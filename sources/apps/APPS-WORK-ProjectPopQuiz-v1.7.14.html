@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rwrnKYyI/UufV8VWZY0ILM4elaXIQgFr/9DB6itjfhw=' 'sha256-kFfcnBu5Ar2z4UOhtzQ1cYh1E8qb7Yb5UB93+pHsSAE='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rwrnKYyI/UufV8VWZY0ILM4elaXIQgFr/9DB6itjfhw=' 'sha256-i5hpokF/HlkowMnKM+qgSKGFIWyEH6PzcOC5Bby23bk='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <title>ProjectPopQuiz Exams</title>
     <meta name="app-version" content="1.7.14">
     <script>
@@ -1163,8 +1163,39 @@ const PMQ_LOG = (() => {
             return true;
         } catch (err) { return false; /* keep what this tab holds */ }
     }
+    // True when the stored value is something this app can read (or nothing is stored).
+    function readable(raw) {
+        if (!raw) return true;
+        try {
+            const o = JSON.parse(raw);
+            return !!o && typeof o === 'object' && Array.isArray(o.events) && !(typeof o.v === 'number' && o.v > PMQ_SCHEMA);
+        } catch (err) { return false; }
+    }
+    const BK = KEY + '_backup_';
+    let notice = '';
+    // Keep one copy of an unreadable stored log before it is replaced. Returns false if no copy could be kept.
+    function backup(raw) {
+        try {
+            const keys = [];
+            for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(BK) === 0) keys.push(k); }
+            if (!keys.some(k => localStorage.getItem(k) === raw)) {
+                let k = BK + Date.now();
+                while (localStorage.getItem(k) !== null) k += 'x';
+                localStorage.setItem(k, raw);
+                keys.push(k);
+            }
+            keys.sort((a, b) => (parseInt(a.slice(BK.length), 10) - parseInt(b.slice(BK.length), 10)) || (a < b ? -1 : 1));
+            while (keys.length > 3) localStorage.removeItem(keys.shift());
+            notice = 'Your saved review log could not be read. A copy was kept; a new log was started.';
+            return true;
+        } catch (err) { return false; }
+    }
     function persist() {
         pull();
+        try {
+            const cur = localStorage.getItem(KEY);
+            if (!readable(cur) && !backup(cur)) { unsaved = true; return false; }
+        } catch (err) { unsaved = true; return false; }
         try { localStorage.setItem(KEY, JSON.stringify({ v: PMQ_SCHEMA, events })); } catch (err) { unsaved = true; return false; }
         unsaved = false;
         if (!asked) { asked = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (err) { /* best effort */ } }
@@ -1195,7 +1226,7 @@ const PMQ_LOG = (() => {
             if (onExternal) { try { onExternal(); } catch (err) { /* UI refresh is best effort */ } }
         });
     } catch (err) { /* no storage events */ }
-    return Object.freeze({ KEY, MAX, valid, load, persist, pull, onExternal: f => { onExternal = f; }, add, merge, clear, unsaved: () => unsaved, all: () => events.slice(), size: () => events.length });
+    return Object.freeze({ KEY, MAX, valid, load, persist, pull, onExternal: f => { onExternal = f; }, add, merge, clear, unsaved: () => unsaved, notice: () => notice, all: () => events.slice(), size: () => events.length });
 })();
 
 window.PMQ_API = Object.freeze({ fsrs: PMQ_FSRS, qid: pmqQid, domains: PMQ_DOMAINS, version: PMQ_APP_VERSION });
@@ -1463,6 +1494,7 @@ class QuizManager {
         if (later.length) text += ` Next due ${Number.isFinite(new Date(later[0].due).getTime()) ? new Date(later[0].due).toISOString().slice(0, 10) : 'later'} (UTC date).`;
         if (!PMQ_LOG.size()) text = 'Nothing saved. Tick Save progress.';
         else if (PMQ_LOG.unsaved()) text += ' Kept for this page only: browser storage failed.';
+        if (PMQ_LOG.notice()) text += ' ' + PMQ_LOG.notice();
         this.dom.reviewStatus.textContent = text;
         if (this.dom.startReviewBtn) this.dom.startReviewBtn.disabled = due.length === 0;
         this._renderStudyStats();
@@ -2815,6 +2847,7 @@ class QuizManager {
                 : this._saving()
                 ? (!PMQ_LOG.unsaved() && !this._logLost ? `Saved. Log holds ${PMQ_LOG.size()}.` : `Not all answers were saved: browser storage is full or blocked, or the log is full. Log holds ${PMQ_LOG.size()}.`)
                 : 'Not saved. Tick Save progress before a quiz.';
+            if (PMQ_LOG.notice()) this.dom.resultsLog.textContent += ' ' + PMQ_LOG.notice();
         }
         this._refreshStudyPanel();
         if (this.dom.resultsBasis) {
