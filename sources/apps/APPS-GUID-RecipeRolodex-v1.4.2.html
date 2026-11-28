@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" data-theme="auto" style="--hue:40">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tGZDRe2H5e99QqeSZ7EcKa9TMg8Qkzqj1MjUZ7dMKIA=' 'sha256-htw0glhwtAfNJRTOXNcOsEOs8Yd0n8QQOyQJr5MEbQc='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tGZDRe2H5e99QqeSZ7EcKa9TMg8Qkzqj1MjUZ7dMKIA=' 'sha256-GL/uBvgpkjYAENdCn+cex2tVuIEoE2M+60SAgBu8Bh8='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Single-file build 1.4.2-single (offline, no network on load). Fonts embedded as subset woff2 (OFL-1.1); no external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Recipes with timers and scaling: pick a recipe, scale the batch, tick ingredients and run step timers.">
@@ -624,7 +624,7 @@ var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelect
 /* ---------- storage (never throws) ---------- */
 var mem={},blocked=false,failN=0,NOSAVE=' Not saved: this browser blocked storage.';
 function sget(k){try{var v=localStorage.getItem(k);return v;}catch(e){blocked=true;return Object.prototype.hasOwnProperty.call(mem,k)?mem[k]:null;}}
-function sset(k,v){try{localStorage.setItem(k,String(v));return true;}catch(e){blocked=true;failN++;mem[k]=String(v);notify('Saving blocked. Data lasts until you close the page.');return false;}}
+function sset(k,v){try{localStorage.setItem(k,String(v));return true;}catch(e){blocked=true;failN++;mem[k]=String(v);notify('Saving blocked. Changes are not saved and may be lost when you reload.');return false;}}
 function sdel(k){try{localStorage.removeItem(k);}catch(e){blocked=true;failN++;}delete mem[k];}
 var live=$('#live');
 function notify(m){live.textContent='';setTimeout(function(){live.textContent=m;},30);var n=$('#notes-state');if(n&&/blocked/.test(m)){n.textContent=m;}}
@@ -821,7 +821,7 @@ $('#reset-yes').addEventListener('click',function(){
   ingBoxes.forEach(function(b,i){b.checked=false;sdel('ingredient-'+i+'-checked');});
   stepBoxes.forEach(function(b){b.checked=false;});saveSteps();paintSteps();
   halves=2;applyBatch();
-  rc.hidden=true;notify('Cleared.'+(failN===fR?'':NOSAVE));$('#reset-open').focus();
+  rc.hidden=true;notify(failN===fR?'Cleared.':'Not saved: this browser blocked storage. Cleared on this page only.');$('#reset-open').focus();
 });
 
 /* ---------- notes ---------- */
@@ -1011,7 +1011,7 @@ $('#del-yes').addEventListener('click',function(){
   var f0=failN;allKeys().forEach(sdel);sdel(NK+'_backup');notesBase='';
   ingBoxes.forEach(function(b){b.checked=false;});stepBoxes.forEach(function(b){b.checked=false;});paintSteps();
   notes.value='';halves=2;lookSel.value=omnLook.get();applyBatchNoSave();
-  dc.hidden=true;$('#help-status').textContent='Deleted.'+(failN===f0?'':NOSAVE);
+  dc.hidden=true;$('#help-status').textContent=(failN===f0?'Deleted.':'Not saved: this browser blocked storage. Deleted on this page only.');
 });
 /* ---------- restore from backup: validate, preview, confirm, then commit ---------- */
 var impData=null,ic=$('#imp-confirm'),ifile=$('#imp-file'),hst=$('#help-status');
@@ -1074,7 +1074,7 @@ $('#imp-yes').addEventListener('click',function(){
   notes.value=d.notes;if(sset(NK,d.notes)){notesBase=d.notes;}
   halves=d.batchHalves;applyBatch();
   impData=null;ic.hidden=true;
-  hst.textContent='Restored.'+(failN===f1?'':NOSAVE);
+  hst.textContent=(failN===f1?'Restored.':'Not saved: this browser blocked storage. Restored on this page only.');
   $('#imp-open').focus();
 });
 function applyBatchNoSave(){var save=sset;sset=function(){};applyBatch();sset=save;}
@@ -1148,7 +1148,7 @@ window.addEventListener('hashchange',function(){showView(false);});
 /* ---------- init ---------- */
 showView(true);
 loadBatch();applyBatch();loadTicks();onScroll();
-if(blocked){notify('Saving blocked. Data lasts until you close the page.');}
+if(blocked){notify('Saving blocked. Changes are not saved and may be lost when you reload.');}
 })();
 </script>
 </body>

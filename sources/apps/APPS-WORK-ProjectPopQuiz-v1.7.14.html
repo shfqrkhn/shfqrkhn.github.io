@@ -846,8 +846,8 @@ function validateQuizData(jsonData, config) {
         if (typeof q.explanation !== 'string' || !q.explanation.trim()) {
             throw new Error(`Question ${qNum}: "explanation" must be a non-empty string.`);
         }
-        if (q.hasOwnProperty('time') && (!Number.isFinite(q.time) || q.time <= 0)) {
-            throw new Error(`Question ${qNum}: If "time" is present, it must be a positive number.`);
+        if (q.hasOwnProperty('time') && (!Number.isFinite(q.time) || q.time <= 0 || q.time > 3600)) {
+            throw new Error(`Question ${qNum}: If "time" is present, it must be a number of seconds above 0 and at most 3600.`);
         }
     }
 }
