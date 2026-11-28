@@ -59,7 +59,7 @@ def goj(p, **kw):
 
 
 def fresh(b):
-    ctx = b.new_context()
+    ctx = b.new_context(bypass_csp=True)
     p = openp(ctx)
     p.evaluate("async()=>{for(const [k] of await NoodleNudge.DB.getAll('')) await NoodleNudge.DB.batch([],[k]);}")
     p.reload()

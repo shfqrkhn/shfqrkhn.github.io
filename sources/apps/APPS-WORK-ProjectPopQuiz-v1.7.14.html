@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rwrnKYyI/UufV8VWZY0ILM4elaXIQgFr/9DB6itjfhw=' 'sha256-GjuCawCB1YEjaXjm7Iy1+LEIv/LlaZKyJ9a3GYlrnvM='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rwrnKYyI/UufV8VWZY0ILM4elaXIQgFr/9DB6itjfhw=' 'sha256-ldPzXJsGXN1tmXtHI779YQPU6d9BY2DI3kbw4M3HSdw='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <title>ProjectPopQuiz Exams</title>
     <meta name="app-version" content="1.7.14">
     <script>
@@ -2354,14 +2354,14 @@ class QuizManager {
         if (this.pendingActionKey !== key) {
             this._clearPending();
             this.pendingActionKey = key;
+            this.pendingSince = Date.now();
             const statusTarget = statusEl || this._getActionStatusTarget();
-            const originalStatus = statusTarget ? statusTarget.textContent : '';
             if (statusTarget) statusTarget.textContent = message;
             const originalText = button ? button.innerHTML : '';
             const originalLabel = button ? button.getAttribute('aria-label') : null;
             if (button) { button.textContent = 'Tap again'; if (originalLabel !== null) button.setAttribute('aria-label', 'Tap again'); }
             this.pendingRestore = () => {
-                if (statusTarget && statusTarget.textContent === message) statusTarget.textContent = originalStatus;
+                if (statusTarget && statusTarget.textContent === message) statusTarget.textContent = '';
                 if (button && originalText) button.innerHTML = originalText;
                 if (button && originalLabel !== null) button.setAttribute('aria-label', originalLabel);
             };
@@ -2373,6 +2373,8 @@ class QuizManager {
             this.pendingAway = () => { document.removeEventListener('click', away, true); document.removeEventListener('change', away, true); };
             return;
         }
+        // A fast double tap is one tap: the second tap must be a separate decision.
+        if (Date.now() - (this.pendingSince || 0) < 600) return;
         this._clearPending();
         action();
     }

@@ -2,7 +2,7 @@
 <html lang="en-CA" data-app data-look="auto" data-theme="paper" style="--hue:93">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dFE0MXVrSYk8KLyxn8aK+/fqY9YO0fBPoDp6BFnPUUI=' 'sha256-NG2jSwBMIsdIeBkH+ySdSxLwU6xHh3MO095YPA3LBCs=' 'sha256-kkHEaiJZmGtcmXDzwFol0Og8ZPWL4lh90q29n8bQVdo='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dFE0MXVrSYk8KLyxn8aK+/fqY9YO0fBPoDp6BFnPUUI=' 'sha256-NG2jSwBMIsdIeBkH+ySdSxLwU6xHh3MO095YPA3LBCs=' 'sha256-3ppT9voEgx1z9ik5rFSNVMd5RgG7xxqG2Y5eW+iXzmc='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- SproutScheduler 1.4.8 (restoring a saved file now clears a place that no longer fits and rewrites the zone text; 1.4.7: the four zone bands no longer overlap: 3 and colder, 4-5, 6-7, 8 and warmer; 1.4.6: a count typed in the bed planner no longer swallows the next tap on another square; 1.4.5: Plant now checks the fall frost against a crop sown today, not on its earliest day); (formerly The Resilient Canadian Garden). Single file, offline, no network on load. Embedded: Chart.js 4.4.2 (MIT, includes @kurkle/color 0.3.2), Crimson Pro and Karla subsets (OFL-1.1). See the Licences panel. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -888,6 +888,10 @@ document.addEventListener('DOMContentLoaded', function () {
     while (d > MLEN[m]) { d -= MLEN[m]; m++; }
     return MON[m] + ' ' + d;
   }
+  function todayLabel(doy) {
+    var t = new Date();
+    return (t.getMonth() === 1 && t.getDate() === 29) ? MON[1] + ' 29' : dayLabel(doy);
+  }
   function todayDoy() {
     var t = new Date(), m = t.getMonth(), d = t.getDate(), n = d, i;
     for (i = 0; i < m; i++) n += MLEN[i];
@@ -1018,11 +1022,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (nowLine) {
       var t = todayDoy(), now = rows.filter(function (r) { return t >= r.sow && t <= r.sow + SOW_DAYS && (F == null || t + r.c[4] <= F); });
       if (now.length) {
-        nowLine.textContent = 'Plant now (' + dayLabel(t) + '): ' + now.map(function (r) { return r.c[2]; }).join(', ') + '.';
+        nowLine.textContent = 'Plant now (' + todayLabel(t) + '): ' + now.map(function (r) { return r.c[2]; }).join(', ') + '.';
       } else {
         var next = rows.filter(function (r) { return r.sow > t; })[0], spring = false;
         if (!next) { next = rows[0]; spring = true; }
-        nowLine.textContent = 'Nothing to sow today (' + dayLabel(t) + '). Next: ' + next.c[2] + ' from ' + dayLabel(next.sow) + (spring ? ' next year' : '') + '.';
+        nowLine.textContent = 'Nothing to sow today (' + todayLabel(t) + '). Next: ' + next.c[2] + ' from ' + dayLabel(next.sow) + (spring ? ' next year' : '') + '.';
       }
     }
     showSum(p, L, F);

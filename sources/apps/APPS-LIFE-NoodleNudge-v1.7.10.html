@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="NoodleNudge Journal: A private space for reflection, a clear path for growth.">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gQEavRcuXkqgwXIfdhQ1JH8efJHuern9he3SWXH0EMY=' 'sha256-tEmKjq5FpSsFRfzLqx/wvWxHWz7uRqULgLX0nZ1/c6Y=' 'sha256-lVjEb701VeF8B44TW1bsZHRxBEldhEkfuUSzF85UNyI=' 'sha256-UaY3RM1a5W8n+rpNKU8wwuKsZrHNlB+p3pUrPrTFqvQ='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gQEavRcuXkqgwXIfdhQ1JH8efJHuern9he3SWXH0EMY=' 'sha256-tEmKjq5FpSsFRfzLqx/wvWxHWz7uRqULgLX0nZ1/c6Y=' 'sha256-lVjEb701VeF8B44TW1bsZHRxBEldhEkfuUSzF85UNyI=' 'sha256-gggJUuC5X/AZPUTNfRqJafFnqrrxxHkI6PAfO8lghKg='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="theme-color" content="#faf8f4">
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3QgeD0nNScgeT0nMycgd2lkdGg9JzIyJyBoZWlnaHQ9JzI2JyByeD0nMicgZmlsbD0nI0ZGRkNGNScgc3Ryb2tlPScjOEI0MTYwJyBzdHJva2Utd2lkdGg9JzInLz48cGF0aCBkPSdNMTIgM3YyNicgc3Ryb2tlPScjOEI0MTYwJyBzdHJva2Utd2lkdGg9JzInLz48L3N2Zz4=">
     <title>NoodleNudge Journal</title>
@@ -928,7 +928,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</script>
 
             /* tell other tabs to re-read the encryption record and entries (same BroadcastChannel signal as delete) */
             const ann = (f) => async (...a) => { const r = await f(...a); try { NoodleNudge.State.announceJournal(); } catch (e) {} return r; };
-            return { PROMPTS, hashPromptId, init, whenReady, status, unlock, lock, save, remove, removeAll, saveDraft, loadDraft, clearDraft, enable: ann(enable), disable: ann(disable), mergeTags, search, tagCounts, dayCounts, daysWritten, onDate, get, exportAs, parseImport, commitImport: ann(commitImport), exportEncrypted, peekEncrypted, openEncrypted, changePass: ann(changePass), parseText, previewImport, getAutoLock, setAutoLock, setLockHooks, resync, setResyncHook, lockSafe, lockReason: () => lockWhy, draftTargets, normTags, validDate, count: () => entries.length, isEncrypted: () => !!meta, unreadable: () => unreadable, storageOk: () => storageOk, cryptoOk, ITER, P, D, META };
+            return { PROMPTS, hashPromptId, init, whenReady, status, unlock, lock, save: ann(save), remove, removeAll, saveDraft, loadDraft, clearDraft, enable: ann(enable), disable: ann(disable), mergeTags, search, tagCounts, dayCounts, daysWritten, onDate, get, exportAs, parseImport, commitImport: ann(commitImport), exportEncrypted, peekEncrypted, openEncrypted, changePass: ann(changePass), parseText, previewImport, getAutoLock, setAutoLock, setLockHooks, resync, setResyncHook, lockSafe, lockReason: () => lockWhy, draftTargets, normTags, validDate, count: () => entries.length, isEncrypted: () => !!meta, unreadable: () => unreadable, storageOk: () => storageOk, cryptoOk, ITER, P, D, META };
         })();
         NoodleNudge.UI = (() => {
             const appRoot = document.getElementById('app-root');
@@ -1153,6 +1153,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</script>
                 cleanupSubscriptions(); updateNav('assessments'); appRoot.innerHTML = '';
                 const results = NoodleNudge.State.get().userResults[id];
                 if (!results) { appRoot.appendChild(sheet([title('Results not found')], [emptyState('No results yet', 'Take the assessment first.', 'assessments', 'Assessments')])); return; }
+                if (!Array.isArray(results.scores) || results.scores.some(s => !s || typeof s !== 'object')) { appRoot.appendChild(sheet([title('Results could not be read')], [emptyState('These results are damaged', 'Retake the assessment, or import a valid backup.', 'assessments', 'Assessments')])); return; }
                 const margin = [title(`${NoodleNudge.L10N.get('resultsTitle')} ${results.assessmentTitle}`), note('Completed ' + esc(NoodleNudge.Utils.longDate(results.timestamp))), createEl('button', { className: 'nn-btn', textContent: NoodleNudge.L10N.get('backToList'), 'data-nav': 'assessments', style: 'align-self:flex-start' })];
                 const body = [];
                 { const a0 = (NoodleNudge.State.get().assessments || {})[results.assessmentId]; if (a0) { framing(a0, false).forEach(n => body.push(n)); if (a0.rev && results.rev !== a0.rev) body.push(note('These results are from an older version of the questions. Retake to see updated results.')); } }
@@ -1383,7 +1384,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</script>
                     saving = true; clearTimeout(timer); timer = null;
                     try { await chain; } catch (e) {}
                     try { const sv = { date: dEl.value, text: tEl.value, tags: gEl.value }; dirty = false; const savedE = await J.save({ id: jEditId, date: sv.date, text: sv.text, tags: sv.tags }); if (dEl.value !== sv.date || tEl.value !== sv.text || gEl.value !== sv.tags) { /* typed while saving: keep the box; the extra text becomes a draft of this entry and the next save updates it */ if (savedE && savedE.id) { jEditId = savedE.id; target = savedE.id; } saving = false; hold = true; dirty = true; sEl.textContent = 'Saved. Text typed while saving was kept; save again to include it.'; NoodleNudge.UI.showToast('Entry saved. Text typed while saving was kept.', 'success'); doSave(); return; } clearTimeout(timer); dirty = false; closed = true; jFlush = null; jEditId = null; const tg = jTagNote(gEl.value); jSavedMsg = 'Entry saved at ' + jNow() + '.' + tg + ' You can write another one here.'; NoodleNudge.UI.showToast('Entry saved.' + tg, 'success'); JournalView(); }
-                    catch (e) { saving = false; dirty = true; eEl.textContent = (e && e.message) || 'Not saved.'; (tEl.value.trim() ? dEl : tEl).focus(); }
+                    catch (e) { saving = false; dirty = true; eEl.textContent = 'Not saved' + (e && e.message ? ': ' + e.message : '.') + ' Your text is still here.'; (tEl.value.trim() ? dEl : tEl).focus(); }
                 });
                 form.querySelector('#jdiscard').addEventListener('click', async () => { clearTimeout(timer); dirty = false; closed = true; jFlush = null; try { await chain; } catch (e) {} try { await J.clearDraft(target); } catch (e) {} jEditId = null; JournalView(); });
                 const del = form.querySelector('#jdel');

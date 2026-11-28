@@ -16,7 +16,7 @@ def env(data, **k):
     d = {"app": "Frugal Ferret", "schemaVersion": 12, "data": data}; d.update(k); return d
 
 with sync_playwright() as p:
-    b = p.chromium.launch(); ctx = b.new_context(); pg = ctx.new_page()
+    b = p.chromium.launch(); ctx = b.new_context(bypass_csp=True); pg = ctx.new_page()
     errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(URL); pg.wait_for_function("window.ffM&&typeof ffM.prep==='function'", timeout=30000)
     acc = {"name": "A", "currency": "CAD"}
