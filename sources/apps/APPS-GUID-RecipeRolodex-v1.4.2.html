@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" data-theme="auto" style="--hue:40">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tGZDRe2H5e99QqeSZ7EcKa9TMg8Qkzqj1MjUZ7dMKIA=' 'sha256-WCiTsrHKGBHaEkzMUtfPe+JPCN5athVPKdCMz0wdkq4='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tGZDRe2H5e99QqeSZ7EcKa9TMg8Qkzqj1MjUZ7dMKIA=' 'sha256-htw0glhwtAfNJRTOXNcOsEOs8Yd0n8QQOyQJr5MEbQc='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Single-file build 1.4.2-single (offline, no network on load). Fonts embedded as subset woff2 (OFL-1.1); no external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Recipes with timers and scaling: pick a recipe, scale the batch, tick ingredients and run step timers.">
@@ -817,10 +817,11 @@ $('#reset-open').addEventListener('click',function(){
 });
 $('#reset-no').addEventListener('click',function(){rc.hidden=true;$('#reset-open').focus();});
 $('#reset-yes').addEventListener('click',function(){
+  var fR=failN;
   ingBoxes.forEach(function(b,i){b.checked=false;sdel('ingredient-'+i+'-checked');});
   stepBoxes.forEach(function(b){b.checked=false;});saveSteps();paintSteps();
   halves=2;applyBatch();
-  rc.hidden=true;notify('Cleared.');$('#reset-open').focus();
+  rc.hidden=true;notify('Cleared.'+(failN===fR?'':NOSAVE));$('#reset-open').focus();
 });
 
 /* ---------- notes ---------- */

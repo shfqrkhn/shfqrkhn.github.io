@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="TickleTodo Tasks: a private, offline to-do list with drawers, due dates and a focus timer.">
 <title>TickleTodo Tasks</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mlBM3Z1mauA93uxPo8vCMa0nzUE8AZjTWbycGkzCBio=' 'sha256-JYboaZAnlsmYSuCTpN+WZ8jporTsmzT/+GHxWX1f5Ts='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mlBM3Z1mauA93uxPo8vCMa0nzUE8AZjTWbycGkzCBio=' 'sha256-+l4n80DdFuM3E5DLwBkfTuL+k+uldkGHgxQq2j/3IVI='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="application-version" content="1.3.12">
 <meta name="theme-color" content="#faf8f4">
 <meta name="color-scheme" content="light dark">
@@ -814,6 +814,10 @@ const DoneDepot = (() => {
     MAX_IMPORT_BYTES: 5 * 1024 * 1024,
     MAX_ITEMS: 20000,
     MAX_DEPTH: 12,
+    MAX_TEXT: 1000000,
+    MAX_NOTES: 5000000,
+    MAX_FIELD: 100000,
+    MAX_LIST: 10000,
     CSS_CLASSES: {
       COMPLETED: 'completed',
       INPUT_VALID: 'is-valid',
@@ -966,6 +970,15 @@ const DoneDepot = (() => {
         if (strict) throw new Error(where + ' has no text.');
         return;
       }
+      if (strict) {
+        /* an import is refused, not trimmed: size limits per field, so one bad row cannot fill the browser's storage */
+        const tooLong = (v, n) => typeof v === 'string' && v.length > n;
+        const listBad = a => Array.isArray(a) && (a.length > config.MAX_LIST || a.some(v => String(v).length > config.MAX_FIELD));
+        if (text.length > config.MAX_TEXT) throw new Error(where + ' has text longer than ' + config.MAX_TEXT + ' characters.');
+        if (tooLong(x.notes, config.MAX_NOTES)) throw new Error(where + ' has notes longer than ' + config.MAX_NOTES + ' characters.');
+        if (tooLong(x.assignee, config.MAX_FIELD) || tooLong(x.section, config.MAX_FIELD) || tooLong(x.completedTimestamp, config.MAX_FIELD)) throw new Error(where + ' has a field longer than ' + config.MAX_FIELD + ' characters.');
+        if (listBad(x.tags) || listBad(x.references)) throw new Error(where + ' has too many or too long tags or links.');
+      }
       ctx.count++;
       if (ctx.count > config.MAX_ITEMS) throw new Error('The file has more than ' + config.MAX_ITEMS + ' tasks.');
       let id = (typeof x.id === 'string' && x.id) ? x.id : '';
@@ -973,9 +986,10 @@ const DoneDepot = (() => {
       ctx.seen.add(id);
       const purpose = PURPOSES.indexOf(x.purpose) >= 0 ? x.purpose : 'standard';
       const status = STATUSES.indexOf(x.status) >= 0 ? x.status : 'pending';
-      const o = Object.assign({}, x, {
+      /* an import keeps only the known fields; data already stored by this app keeps any extra field it holds */
+      const o = Object.assign({}, strict ? {} : x, {
         id, text, status,
-        completedTimestamp: status === 'completed' ? (typeof x.completedTimestamp === 'string' ? x.completedTimestamp : null) : null,
+        completedTimestamp: status === 'completed' ? (typeof x.completedTimestamp === 'string' && Number.isFinite(Date.parse(x.completedTimestamp)) ? x.completedTimestamp : null) : null,
         priority: PRIOS.indexOf(x.priority) >= 0 ? x.priority : 'medium',
         isCritical: x.isCritical === true,
         notes: typeof x.notes === 'string' ? x.notes : '',
@@ -990,7 +1004,9 @@ const DoneDepot = (() => {
         isExpanded: x.isExpanded !== false,
         repeat: REPEATS.indexOf(x.repeat) >= 0 ? x.repeat : ''
       });
-      if (!(o.repeat === 'monthly' && Number.isInteger(x.repeatDay) && x.repeatDay >= 1 && x.repeatDay <= 31)) {
+      if (o.repeat === 'monthly' && Number.isInteger(x.repeatDay) && x.repeatDay >= 1 && x.repeatDay <= 31) {
+        o.repeatDay = x.repeatDay;
+      } else {
         delete o.repeatDay;
         /* older monthly tasks have no stored day: take it from the due date once, so the next copies never drift */
         const dd = o.repeat === 'monthly' ? parseISO(o.dueDate) : null;

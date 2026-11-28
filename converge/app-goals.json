@@ -421,9 +421,11 @@
    "goal": "Help someone write a clear statement of work and evaluation criteria.",
    "success": "Target to test: output is complete, unambiguous and checkable against a checklist.",
    "stable_edge_checks": [
-    "Template validation",
-    "plain-language checks",
-    "export to document"
+    "plain-language checks"
+   ],
+   "not_in_scope": [
+    {"item": "Template validation", "reason": "Reader app: it has no template or form to validate; the page only teaches how to write requirements."},
+    {"item": "export to document", "reason": "Reader app: the only export is the progress file; there is no export to a document."}
    ],
    "basis": "inferred from registry tagline and blurb: Write clear requirements",
    "status": "inferred, owner to confirm"
@@ -436,7 +438,6 @@
    "goal": "Get a person through setting up and caring for everyday gear (car, camera, espresso machine, VR headset, streamer, handheld PC, drum kit) with clear steps.",
    "success": "Target to test: a first-time user completes a setup without outside help; instructions and settings match current manufacturer guidance and firmware and are dated; any setting is found in a few taps.",
    "stable_edge_checks": [
-    "Maintenance reminders without a server",
     "source citations",
     "Step state saved offline",
     "device-specific variants",
@@ -446,6 +447,9 @@
     "Quick search",
     "offline use",
     "verified against the maker's documentation"
+   ],
+   "not_in_scope": [
+    {"item": "Maintenance reminders without a server", "reason": "Reader app with no server and no scheduler or notification code; the page cannot send reminders."}
    ],
    "basis": "inferred from registry tagline and blurb: Device setup, care and handheld games; merged setup-sherpa, ally-ace, drum-deck goal rows on 2026-11-21",
    "status": "inferred, owner to confirm"
@@ -472,8 +476,11 @@
    "goal": "Help someone audit energy use and find savings.",
    "success": "Target to test: A completed audit lists measured use and ranked savings.",
    "stable_edge_checks": [
-    "Current efficiency data and tariffs with dates",
+    "Current efficiency data",
     "printable checklists"
+   ],
+   "not_in_scope": [
+    {"item": "tariffs with dates", "reason": "Reader app: tariff rules are excluded by design and the page holds no dated tariff data."}
    ],
    "basis": "inferred from registry tagline and blurb: Energy audit field guide",
    "status": "inferred, owner to confirm"
@@ -486,8 +493,10 @@
    "goal": "Help decide how to support equipment (repair, replace, contract).",
    "success": "Target to test: the decision is justified with cost and risk shown.",
    "stable_edge_checks": [
-    "Decision analysis methods",
-    "sensitivity display"
+    "Decision analysis methods"
+   ],
+   "not_in_scope": [
+    {"item": "sensitivity display", "reason": "Reader app: no sensitivity chart or table exists; sensitivity appears only as a change-log note."}
    ],
    "basis": "inferred from registry tagline and blurb: Decide how to support equipment",
    "status": "inferred, owner to confirm"

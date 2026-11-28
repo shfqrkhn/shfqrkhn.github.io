@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" data-theme="paper" data-spoilers="hidden" style="--hue:178">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eyrciHsGPbaO/yxMjZo3adW6QOPtpL6e7uNCVVT/Was=' 'sha256-xsPK/lLaVe5ZstEniU5s/H3u5XOwMVe59wayqiTcCZk='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eyrciHsGPbaO/yxMjZo3adW6QOPtpL6e7uNCVVT/Was=' 'sha256-9haqRQlOYYGcZe/TIqaN0gdVmPRQjFuMoaycqPGvIfw='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F6F1E7">
 <meta name="app-version" content="1.2.2">
@@ -1314,7 +1314,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
         }
         // Restore a snapshot: its ticks are added to whatever is stored now, nothing else is removed.
         function applyTicks(o) {
-            return saveTicks(Object.keys(o), null);
+            var okA = saveTicks(Object.keys(o), null);
+            if (!okA && !schemaLocked) {
+                // Not stored: still show the restored ticks on this page, next to what is ticked now.
+                var shown = {};
+                document.querySelectorAll('input[type="checkbox"]').forEach(function (c) { if (c.checked) { shown[c.id] = 1; } });
+                Object.keys(o).forEach(function (id) { shown[id] = 1; });
+                showTicks(shown);
+            }
+            return okA;
         }
         var NOSAVE = ' Not saved: this browser blocked storage.';
         resetChecklistButton.addEventListener('click', function () {
@@ -1607,6 +1615,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
         }
 
         document.getElementById('delete-saved').addEventListener('click', function () {
+            // A save from a newer version is kept as a copy before it is deleted; no copy, no delete.
+            if (schemaLocked) {
+                var rawNew = lsGet(KT);
+                if (rawNew !== null) {
+                    try { localStorage.setItem(KT + '_backup_' + Date.now(), rawNew); }
+                    catch (eBk) { document.getElementById('help-status').textContent = 'Not deleted: a copy of the newer-version save could not be kept.'; return; }
+                }
+            }
             var lk0 = document.getElementById('look');
             delSnap = { ticks: snapTicks(), spoilers: currentSpoilers(), look: lk0 ? lk0.value : 'auto' };
             clearTicks();

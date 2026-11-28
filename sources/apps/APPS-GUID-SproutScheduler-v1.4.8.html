@@ -2,7 +2,7 @@
 <html lang="en-CA" data-app data-look="auto" data-theme="paper" style="--hue:93">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dFE0MXVrSYk8KLyxn8aK+/fqY9YO0fBPoDp6BFnPUUI=' 'sha256-NG2jSwBMIsdIeBkH+ySdSxLwU6xHh3MO095YPA3LBCs=' 'sha256-mm6H4n6qvNcwPriH94fnVRUl5JAPSQhwYHS9Eq485+U='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dFE0MXVrSYk8KLyxn8aK+/fqY9YO0fBPoDp6BFnPUUI=' 'sha256-NG2jSwBMIsdIeBkH+ySdSxLwU6xHh3MO095YPA3LBCs=' 'sha256-kkHEaiJZmGtcmXDzwFol0Og8ZPWL4lh90q29n8bQVdo='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- SproutScheduler 1.4.8 (restoring a saved file now clears a place that no longer fits and rewrites the zone text; 1.4.7: the four zone bands no longer overlap: 3 and colder, 4-5, 6-7, 8 and warmer; 1.4.6: a count typed in the bed planner no longer swallows the next tap on another square; 1.4.5: Plant now checks the fall frost against a crop sown today, not on its earliest day); (formerly The Resilient Canadian Garden). Single file, offline, no network on load. Embedded: Chart.js 4.4.2 (MIT, includes @kurkle/color 0.3.2), Crimson Pro and Karla subsets (OFL-1.1). See the Licences panel. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -1301,7 +1301,7 @@ document.addEventListener('DOMContentLoaded', function () {
       bed = { w: 4, h: 4, cells: {} }; sel = { r: 0, c: 0 };
       fillSelect(bedW, 2, 6, 4); fillSelect(bedH, 2, 8, 4); renderBed(false);
       var hs = document.getElementById('help-status');
-      if (hs) hs.textContent = 'Removed.';
+      if (hs) hs.textContent = 'Removed.' + ([CITY_KEY, BED_KEY].every(gone) ? '' : NOSAVE);
     });
   }
 
@@ -1331,7 +1331,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (zoneReset) zoneReset.addEventListener('click', function () {
     try { localStorage.removeItem(ZONE_KEY); } catch (e) {}
     setPlace('', false); showZone(null, false);
-    hmsg('Removed.');
+    hmsg('Removed.' + (gone(ZONE_KEY) ? '' : NOSAVE));
   });
   var printBtn = document.getElementById('print-btn');
   if (printBtn) printBtn.addEventListener('click', function () { window.print(); });

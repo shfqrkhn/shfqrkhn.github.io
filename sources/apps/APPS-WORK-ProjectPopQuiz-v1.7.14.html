@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rwrnKYyI/UufV8VWZY0ILM4elaXIQgFr/9DB6itjfhw=' 'sha256-i5hpokF/HlkowMnKM+qgSKGFIWyEH6PzcOC5Bby23bk='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rwrnKYyI/UufV8VWZY0ILM4elaXIQgFr/9DB6itjfhw=' 'sha256-GjuCawCB1YEjaXjm7Iy1+LEIv/LlaZKyJ9a3GYlrnvM='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <title>ProjectPopQuiz Exams</title>
     <meta name="app-version" content="1.7.14">
     <script>
@@ -653,7 +653,7 @@ kbd { font: 600 var(--t0)/1 var(--sans); border: 1px solid var(--ctl); border-ra
             <h3>Colour</h3>
             <p>Search <code>&#45;&#45;hue</code>. The first match sits in the opening <code>html</code> tag. Change the number (0 to 359) to move the accent colour. All four looks follow it.</p>
             <h3>Saved here</h3>
-            <p>Answers and flags stay in this tab and end on close or reload. Look is saved as <code>pmquiz.look</code>. The Save progress tick is saved as <code>pmquiz.save</code>. A review log is saved as <code>pmquiz.reviewlog</code> only if you tick Save progress. It holds question codes, times, results and ratings, never question text. Nothing is sent.</p>
+            <p>Answers and flags stay in this tab and end on close or reload. Look is saved as <code>pmquiz.look</code>. The Save progress tick is saved as <code>pmquiz.save</code>. A review log is saved as <code>pmquiz.reviewlog</code> only if you tick Save progress. If a saved log cannot be read, a copy is kept first as <code>pmquiz.reviewlog_backup_</code> plus a time (the newest 3 stay). The shared Look is also kept in <code>hub.prefs.v1</code>. It holds question codes, times, results and ratings, never question text. Nothing is sent.</p>
             <h3>Export</h3>
             <p>Export on the start screen downloads the log as JSON. Import reads it back (needs Save progress ticked). A bad file is refused whole. Print the review sheet to keep a result.</p>
             <h3>Delete</h3>
@@ -3201,10 +3201,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function save(look, keepKeyOff) {
         if (!keepKeyOff) { try { localStorage.setItem('pmquiz.look', look); } catch (e) {} }
         try {
-            let p = JSON.parse(localStorage.getItem('hub.prefs.v1') || 'null');
-            if (!p || typeof p !== 'object') p = {};
-            p.schemaVersion = 1; p.look = look;
-            localStorage.setItem('hub.prefs.v1', JSON.stringify(p));
+            const raw = localStorage.getItem('hub.prefs.v1');
+            let p = raw === null ? {} : JSON.parse(raw);
+            /* Shared with other pages: never replace a value this app cannot read or one from a newer schema. */
+            if (p && typeof p === 'object' && !Array.isArray(p) && !(typeof p.schemaVersion === 'number' && p.schemaVersion > 1)) {
+                p.schemaVersion = 1; p.look = look;
+                localStorage.setItem('hub.prefs.v1', JSON.stringify(p));
+            }
         } catch (e) {}
     }
     apply(LOOKS.indexOf(root.getAttribute('data-look')) >= 0 ? root.getAttribute('data-look') : 'auto');

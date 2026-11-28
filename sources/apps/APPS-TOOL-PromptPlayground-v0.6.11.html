@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf8f4" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-Eo6pCA29QngQpsDOOx5on7iZtyekpR3AA6WDig6XZD4=' 'sha256-Bqp7RNZpfM4Zewxlh3QQrY3EPxSNrdLi0LZi7dWm3QA=' 'sha256-VS5RrFHV4YIZW3mu+RINBAfG+giZqneUumfexgEzLOs=' 'sha256-/gL92DO4qGgiaTMED31/uhFtZjNdwrQs957QoiPSt9I='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-KF7297fpC4dFJXhUFMEOP70eA9HRhUd3NTVWtkRT3kQ=' 'sha256-Bqp7RNZpfM4Zewxlh3QQrY3EPxSNrdLi0LZi7dWm3QA=' 'sha256-VS5RrFHV4YIZW3mu+RINBAfG+giZqneUumfexgEzLOs=' 'sha256-x5MkbOhAT1YIkZ49adcHv/gnkQAPJqzKxrdVTxicil8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
     <meta
       name="description"
       content="PromptPlayground AI Chat is a no-install BYOK AI studio for OpenAI-compatible endpoints and Gemini API keys."
@@ -4066,6 +4066,10 @@ function normalizeState(nextState) {
   nextState.sidebarCollapsed = Boolean(nextState.sidebarCollapsed);
   nextState.settingsCollapsed = Boolean(nextState.settingsCollapsed);
   nextState.schemaVersion = SCHEMA_VERSION;
+  // Unknown top-level keys from an import or another version are dropped, never stored.
+  for (const key of Object.keys(nextState)) {
+    if (key !== "schemaVersion" && !Object.hasOwn(DEFAULT_STATE, key)) delete nextState[key];
+  }
   if (!nextState.conversations.length) {
     const now = new Date().toISOString();
     nextState.conversations.push({ id: uid(), title: "New chat", context: "", createdAt: now, updatedAt: now, messages: [], off: [], picks: {}, seq: 0, overrides: {} });
@@ -4079,14 +4083,13 @@ function normalizeState(nextState) {
 function normalizeSettings(settings = {}) {
   return {
     ...DEFAULT_STATE.settings,
-    ...settings,
     systemPrompt: String(settings.systemPrompt || DEFAULT_STATE.settings.systemPrompt),
     memory: String(settings.memory || ""),
     temperature: clampNumber(settings.temperature, 0, 2, DEFAULT_STATE.settings.temperature),
     topP: clampNumber(settings.topP, 0, 1, DEFAULT_STATE.settings.topP),
-    maxTokens: Math.max(1, Math.floor(numberOrDefault(settings.maxTokens, DEFAULT_STATE.settings.maxTokens))),
-    maxInputTokens: Math.max(512, Math.floor(numberOrDefault(settings.maxInputTokens, DEFAULT_STATE.settings.maxInputTokens))),
-    recentTurns: Math.max(1, Math.floor(numberOrDefault(settings.recentTurns, DEFAULT_STATE.settings.recentTurns))),
+    maxTokens: Math.min(10000000, Math.max(1, Math.floor(numberOrDefault(settings.maxTokens, DEFAULT_STATE.settings.maxTokens)))),
+    maxInputTokens: Math.min(100000000, Math.max(512, Math.floor(numberOrDefault(settings.maxInputTokens, DEFAULT_STATE.settings.maxInputTokens)))),
+    recentTurns: Math.min(10000, Math.max(1, Math.floor(numberOrDefault(settings.recentTurns, DEFAULT_STATE.settings.recentTurns)))),
     autoTrim: settings.autoTrim !== false,
     historyImages: Boolean(settings.historyImages),
     stream: settings.stream !== false,
@@ -4639,6 +4642,24 @@ function onStorageEvent(event) {
   }
 }
 
+
+// A send, edit or regenerate must not run on an out-of-date chat. If another tab changed the open chat, bring this tab up
+// to date and stop with a plain note. Nothing is lost: the typed text stays in the box and the other tab's turns are kept.
+function chatSig() {
+  const chat = activeConversation();
+  if (!chat) return "";
+  return `${chat.id}|${(chat.messages || []).map((m) => m.id).join(",")}|${(chat.off || []).map((m) => m.id).join(",")}`;
+}
+
+function staleChatStop() {
+  const current = readStoredText();
+  if (current === null || current === syncedStored || persistBlocked) return false;
+  const before = chatSig();
+  onStorageEvent({ storageArea: localStorage, key: STORAGE_KEY });
+  if (chatSig() === before) return false;
+  setStatus("This chat changed in another tab. It is updated now and nothing was lost. Check the latest turns, then send, edit or regenerate again.", true);
+  return true;
+}
 
 function saveFailText(result) {
   if (result === "blocked") return "Not saved: stored data is from a newer version of this page.";
@@ -7018,6 +7039,7 @@ function escapeRegExp(value) {
 
 async function sendPrompt() {
   if (activeRequest) return;
+  if (staleChatStop()) return;
   saveDraftForActiveChat();
   if (saveControls({ silent: true }) === "invalid") return;
   saveInstructions({ silent: true });
@@ -8113,6 +8135,7 @@ function localConnectionHelp(provider) {
 
 function regenerateFrom(index) {
   if (activeRequest) return;
+  if (staleChatStop()) return;
   const chat = activeConversation();
   if (!chat) return;
   const userIndex = findPreviousUserIndex(chat.messages, index);
@@ -8125,6 +8148,7 @@ function regenerateFrom(index) {
 
 function editFrom(index) {
   if (activeRequest) return;
+  if (staleChatStop()) return;
   const chat = activeConversation();
   const message = chat?.messages[index];
   if (!chat || !message || message.role !== "user") return;
@@ -8437,25 +8461,23 @@ function applyDataImport() {
     });
     const typedNote = typedCount ? " Unsaved typing in the form was replaced by the imported values." : "";
     syncDiscarded = [];
-    if (keyVault) {
-      try {
-        localStorage.setItem(VAULT_KEY, JSON.stringify(keyVault));
-      } catch {
-        localStorage.removeItem(VAULT_KEY);
-        const saveResult = saveState();
-        renderAll();
-        setStatus(saveResult === "failed"
-          ? "Import loaded in this tab, but local storage and encrypted key vault could not be saved. Export before closing." + typedNote
-          : "Data imported, but encrypted key vault could not be saved in this browser." + typedNote, true);
-        return;
-      }
-    } else {
-      localStorage.removeItem(VAULT_KEY);
-    }
     const saveResult = saveState();
+    if (saveResult === "failed" || saveResult === "blocked") {
+      renderAll();
+      setStatus((saveResult === "blocked" ? "Not saved: stored data is from a newer version of this page." : "Import loaded in this tab, but local storage failed. Export before closing.") + " Your saved key vault was left as it was." + typedNote, true);
+      return;
+    }
+    let vaultFailed = false;
+    try {
+      if (keyVault) localStorage.setItem(VAULT_KEY, JSON.stringify(keyVault));
+      else localStorage.removeItem(VAULT_KEY);
+    } catch {
+      vaultFailed = true;
+      try { localStorage.removeItem(VAULT_KEY); } catch { /* nothing more to do */ }
+    }
     renderAll();
-    if (saveResult === "failed") {
-      setStatus("Import loaded in this tab, but local storage failed. Export before closing." + typedNote, true);
+    if (vaultFailed) {
+      setStatus("Data imported, but encrypted key vault could not be saved in this browser." + typedNote, true);
     } else if (saveResult === "stripped") {
       setStatus("Import loaded, but image payloads were skipped because local storage was full." + typedNote, true);
     } else {
@@ -10092,13 +10114,14 @@ function isHttpLikePage() {
     return v;
   }
   function plainObj(o) { return o && typeof o === "object" && !Array.isArray(o); }
+  function stampOr(v) { var n = +v; return Number.isFinite(n) && n > 0 && Math.abs(n) <= 8.64e15 ? n : Date.now(); }
   function fields(p) { var L = KINDS[p.kind].l; return L.length ? L.map(function (l) { return p.sections[l] || ""; }) : [p.body]; }
   function size(p) { return fields(p).join("").length; }
   function clean(p, info) {
     if (!plainObj(p)) throw new Error("An entry is not a prompt");
     var q = { id: S(p.id, 80, "id") || uid(), title: S(p.title, 120, "title"), desc: S(p.desc, 600, "description"), kind: p.kind, category: S(p.category, 40, "category"),
       collection: S(p.collection, 40, "collection"), tags: [], body: S(p.body, LIMIT, "text"), sections: {}, vars: {}, labels: p.labels !== false, favorite: p.favorite === true,
-      archived: p.archived === true, targetNote: S(p.targetNote, 120, "note"), origin: p.origin === "starter" ? "starter" : "user", created: +p.created || Date.now(), updated: +p.updated || Date.now() };
+      archived: p.archived === true, targetNote: S(p.targetNote, 120, "note"), origin: p.origin === "starter" ? "starter" : "user", created: stampOr(p.created), updated: stampOr(p.updated) };
     if (!q.title.trim()) throw new Error("A prompt has no title");
     if (Array.isArray(p.tags)) p.tags.forEach(function (t) { t = S(t, 30, "tag").trim().toLowerCase(); if (t && q.tags.indexOf(t) < 0 && q.tags.length < 20) q.tags.push(t); });
     var secs = plainObj(p.sections) ? p.sections : {};

@@ -6,7 +6,7 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F1E7" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1E1E1E" />
     <meta name="description" content="DecisionDesk Briefs: a decision briefing kept on this device. Question, ranked options, evidence, review and export." />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LZNcXVpvfuA+Nv77iot7TCcW7k3g4K0fe0A1EO2xR2w=' 'sha256-OmvXK7CbGGA6jwRCPmwJUzfSMxpU3JpheCzkerKbQTQ='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LZNcXVpvfuA+Nv77iot7TCcW7k3g4K0fe0A1EO2xR2w=' 'sha256-kawU6h+yJ1dQIKxZOlFF0AMsf8+RNaSVk8h5v0IVRe0='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <!-- Weight exception: this file is about 237 KB against a 100 KB tier. 41 KB is three embedded font subsets (headings and text, needed for the memo look), 7 KB is two icons, and the rest is the app and the two full licence texts. Recorded as an accepted exception; nothing was trimmed that would remove a licence text or a feature. -->
     <title>DecisionDesk Briefs</title>
     <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAACHElEQVRYCWNgGOmAEVsATC+N7/zPwFAGk3OTPcigzPeAgQrgHmMCgzKyOUzIHBgbaLkijE1lWgndPCZ0AXrzMRxw9epVNnVnH2dhLSOGtx++0tw9GA74/+/rdx4+QQFBaQWGDyycVHeAfrvdUZdFLnIwg1lgDBj948cPxrPrF68B8kOVeTDcBxSmDP39x2D17y+LOdCUR0DMwAQikPGXL5+/yJq7uCOL0ZKN4QBRMQURLh6OP7RKAzXKXxis+L8LwDyF4QBapwEtrt8Mperf4amb7mng67d/DAw//wEJSBhghMCXz7RNAz+6mRg+bPuvBrGeATMRiorTNg0wAP3+ZS/TC5gDMKIAmgYY/jKxAcuBMwzCMJVUpJl+/v0FMw7DAbQuB/4z/P/H95/5Fk4HwNLA45N7YGqoSjudv8KMbCBGIqR5GkC2HcjGiAJ6pAGgvXCE4QBapwG4zVAGRhTA0gBUnuYUhgNG08BoGnBw8uYDFkI7aZ76oBZgZEOQ+IPn75wE+RDtwfefWRn+szEcB8mRjf8zsP37jVm1YHXAvefvTpVm13vCLPvPyPj3HBOjCYxPDv3//z8mnjvbgMXwBBTtWB3w+++/ryIiKPUgUCMDCKNoJpXzQ90DqIUIB4jwcz7ev3v3W6BqMFLg+sgmwvX7I5gDJIA9JwYGEAGs24FcCBvEAImBMJQNY4LUMv77zSnycN9vkNQoRg4BAGKX15ME57AJAAAAAElFTkSuQmCC" />
@@ -1162,7 +1162,15 @@ function openDatabase() {
       }
     };
 
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      /* Another tab upgrading the database must not be blocked by this one. */
+      db.onversionchange = () => {
+        try { db.close(); } catch { /* already closed */ }
+        announce("This app was updated in another tab. Reload this page before you save.");
+      };
+      resolve(db);
+    };
     req.onerror = () => reject(req.error);
   });
 }
@@ -1298,6 +1306,28 @@ async function scanStoreAndRepair(storeName) {
   return removed;
 }
 
+/* Delete a row only if, inside the same transaction, a parent it needs is still missing. Another tab may have
+   created the parent after the repair scan read the store, so a stale scan must never remove live data. */
+async function deleteIfOrphan(storeName, id, parents) {
+  const tx = appState.db.transaction([storeName, ...new Set(parents.map((p) => p[0]))], "readwrite");
+  const done = txDone(tx);
+  const row = tx.objectStore(storeName).get(id);
+  row.onsuccess = () => {
+    if (!row.result) return;
+    const reqs = parents.map(([ps, key]) => tx.objectStore(ps).get(key));
+    let left = reqs.length;
+    let missing = false;
+    reqs.forEach((r) => {
+      r.onsuccess = () => {
+        if (!r.result) missing = true;
+        left -= 1;
+        if (left === 0 && missing) tx.objectStore(storeName).delete(id);
+      };
+    });
+  };
+  await done;
+}
+
 async function runIntegrityRepair() {
   let removedTotal = 0;
   for (const storeName of ENTITY_STORES) {
@@ -1310,7 +1340,7 @@ async function runIntegrityRepair() {
 
   for (const row of cases) {
     if (!workspaceIds.has(row.workspaceId)) {
-      await deleteRecord("cases", row.id);
+      await deleteIfOrphan("cases", row.id, [["workspaces", row.workspaceId]]);
       removedTotal += 1;
     }
   }
@@ -1322,7 +1352,7 @@ async function runIntegrityRepair() {
     const rows = await getAll(storeName);
     for (const row of rows) {
       if (!caseIds.has(row.caseId)) {
-        await deleteRecord(storeName, row.id);
+        await deleteIfOrphan(storeName, row.id, [["cases", row.caseId]]);
         removedTotal += 1;
       }
     }
@@ -1354,7 +1384,7 @@ async function runIntegrityRepair() {
   const criterionIds = new Set((await getAll("criteria")).map((row) => row.id));
   for (const row of await getAll("ratings")) {
     if (!optionIds.has(row.optionId) || !criterionIds.has(row.criterionId)) {
-      await deleteRecord("ratings", row.id);
+      await deleteIfOrphan("ratings", row.id, [["optionSets", row.optionId], ["criteria", row.criterionId]]);
       removedTotal += 1;
     }
   }
@@ -1396,6 +1426,7 @@ function setSelectOptions(select, rows, labelKey) {
   }
 }
 
+const MEMO_FIELDS = ["title", "question", "evidenceSummary", "assumptionSummary", "choice", "rationale"];
 function getMemoPayload() {
   const fd = new FormData(elements.memoForm);
   return {
@@ -1590,6 +1621,12 @@ function applyMemo(caseFile, matrix, outcome, governance) {
   gf.accountability.value = governance?.accountability || "";
   gf.compliance.value = governance?.compliance || "";
   gf.riskNote.value = governance?.riskNote || "";
+
+  formBase.memo = {};
+  MEMO_FIELDS.forEach((k) => { formBase.memo[k] = f[k].value; });
+  formBase.matrix = { dimensions: mf.dimensions.value, notes: mf.notes.value };
+  formBase.outcome = { expectedVsActual: of.expectedVsActual.value, lessons: of.lessons.value };
+  formBase.governance = { accountability: gf.accountability.value, compliance: gf.compliance.value, riskNote: gf.riskNote.value };
 }
 
 async function loadWorkspaces() {
@@ -2169,6 +2206,30 @@ function validateImportShape(data) {
     }
   }
 
+  /* Import-only range checks (the boot repair uses the looser validators above and must not delete rows). */
+  const inRange = (v, lo, hi) => typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi;
+  const ratingPairs = new Set();
+  for (const row of data.entities.ratings) {
+    const pair = `${row.optionId}\u0000${row.criterionId}`;
+    if (ratingPairs.has(pair)) return "ratings contain two values for the same option and criterion.";
+    ratingPairs.add(pair);
+  }
+  for (const row of data.entities.optionSets) {
+    if (row.score !== undefined && !inRange(row.score, 0, 10)) return "An option score is outside 0 to 10.";
+  }
+  for (const row of data.entities.assumptions) {
+    if (row.confidence !== undefined && !inRange(row.confidence, 0, 100)) return "An assumption confidence is outside 0 to 100.";
+  }
+  for (const row of data.entities.criteria) {
+    if (row.order !== undefined && !inRange(row.order, 0, 1e6)) return "A criterion order is not a valid number.";
+  }
+  for (const row of data.entities.journals) {
+    if (row.confidence !== undefined && row.confidence !== null && !inRange(row.confidence, 0, 100)) return "A journal confidence is outside 0 to 100.";
+    for (const k of ["reviewDate", "outcomeDate"]) {
+      if (row[k] !== undefined && row[k] !== "" && !(typeof row[k] === "string" && validDateText(row[k]))) return `A journal ${k} is not a valid date.`;
+    }
+  }
+
   if (data.integrity) {
     if (data.integrity.algorithm !== "fnv1a-32" || typeof data.integrity.value !== "string") {
       return "Invalid integrity metadata.";
@@ -2253,6 +2314,30 @@ async function putMany(entries) {
   await txDone(tx);
 }
 
+/* Field-level merge for single-form saves. base holds the values the form was filled with; only fields the
+   user changed since then are written over the row now in storage, so another tab's edits to other fields stay. */
+function fieldMerge(base, fields, stamp) {
+  return (stored, record) => {
+    if (!stored) return record;
+    const out = { ...stored };
+    let changed = false;
+    for (const f of fields) {
+      const b = Object.prototype.hasOwnProperty.call(base, f) ? base[f] : "";
+      if (record[f] !== b) { out[f] = record[f]; changed = true; }
+    }
+    if (changed) for (const k of stamp) if (k in record) out[k] = record[k];
+    return out;
+  };
+}
+const formBase = { memo: {}, matrix: {}, outcome: {}, governance: {}, journal: {}, hook: {} };
+function adoptFields(kind, form, row, fields, sent) {
+  formBase[kind] = {};
+  for (const f of fields) {
+    formBase[kind][f] = row[f] ?? "";
+    if (row[f] !== sent[f] && form.elements[f]) form.elements[f].value = row[f] ?? "";
+  }
+}
+
 const CASE_GONE_MSG = "This case no longer exists. It was deleted or reset in another tab. Reload.";
 
 /* Write entries only if the case still exists, checked inside the same write transaction.
@@ -2262,6 +2347,11 @@ async function putIfCaseExists(caseId, entries) {
   const tx = appState.db.transaction(stores, "readwrite");
   let gone = false;
   let putError = null;
+  const finals = entries.map((e) => e[1]);
+  const fail = (error) => {
+    putError = error;
+    try { tx.abort(); } catch { /* already finished */ }
+  };
   const done = txDone(tx);
   const req = tx.objectStore("cases").get(caseId);
   req.onsuccess = () => {
@@ -2271,14 +2361,28 @@ async function putIfCaseExists(caseId, entries) {
       return;
     }
     try {
-      for (const [storeName, record] of entries) tx.objectStore(storeName).put(record);
+      entries.forEach(([storeName, record, spec], i) => {
+        const store = tx.objectStore(storeName);
+        if (!spec) { store.put(record); return; }
+        /* Merge entry: read the stored row in this transaction and write only the fields this tab changed. */
+        const rowsReq = spec.byId ? store.get(record.id) : store.index("caseId").getAll(record.caseId);
+        rowsReq.onsuccess = () => {
+          try {
+            const rows = spec.byId ? [rowsReq.result].filter(Boolean) : (rowsReq.result || []);
+            const stored = (spec.match ? rows.find((r) => spec.match(r, record)) : rows[0]) || null;
+            const out = spec.merge(stored, record);
+            finals[i] = out;
+            store.put(out);
+          } catch (error) { fail(error); }
+        };
+      });
     } catch (error) {
-      putError = error;
-      try { tx.abort(); } catch { /* already finished */ }
+      fail(error);
     }
   };
   try {
     await done;
+    return finals;
   } catch (error) {
     if (putError) throw putError;
     if (gone) {
@@ -2305,17 +2409,17 @@ async function saveMemo(event) {
       throw e;
     }
     const payload = getMemoPayload();
-    const decisionRows = await getByIndex("decisionRecords", "caseId", appState.selectedCaseId);
+    const stampNow = nowIso();
     await putIfCaseExists(appState.selectedCaseId, [
-      ["cases", { ...existing, ...payload, updatedAt: nowIso() }],
+      ["cases", { ...existing, ...payload, updatedAt: stampNow }, { byId: true, merge: fieldMerge(formBase.memo, MEMO_FIELDS, ["updatedAt"]) }],
       ["decisionRecords", {
-        id: decisionRows[0]?.id || uid("decision"),
+        id: uid("decision"),
         caseId: appState.selectedCaseId,
         choice: payload.choice,
         rationale: payload.rationale,
-        date: nowIso(),
-        updatedAt: nowIso()
-      }]
+        date: stampNow,
+        updatedAt: stampNow
+      }, { merge: fieldMerge(formBase.memo, ["choice", "rationale"], ["date", "updatedAt"]) }]
     ]);
 
     await loadCases();
@@ -2408,14 +2512,15 @@ async function saveMatrix(event) {
   }
   try {
     const fd = new FormData(elements.matrixForm);
-    const rows = await getByIndex("reviewMatrices", "caseId", appState.selectedCaseId);
-    await putIfCaseExists(appState.selectedCaseId, [["reviewMatrices", {
-      id: rows[0]?.id || uid("matrix"),
+    const sent = {
+      id: uid("matrix"),
       caseId: appState.selectedCaseId,
       dimensions: sanitizeText(fd.get("dimensions"), 300),
       notes: sanitizeText(fd.get("notes"), 600),
       updatedAt: nowIso()
-    }]]);
+    };
+    const [saved] = await putIfCaseExists(appState.selectedCaseId, [["reviewMatrices", sent, { merge: fieldMerge(formBase.matrix, ["dimensions", "notes"], ["updatedAt"]) }]]);
+    adoptFields("matrix", elements.matrixForm, saved, ["dimensions", "notes"], sent);
     announce("Saved.");
   } catch (error) {
     saveFailed(error, "saving matrix");
@@ -2430,14 +2535,15 @@ async function saveOutcome(event) {
   }
   try {
     const fd = new FormData(elements.outcomeForm);
-    const rows = await getByIndex("outcomeReviews", "caseId", appState.selectedCaseId);
-    await putIfCaseExists(appState.selectedCaseId, [["outcomeReviews", {
-      id: rows[0]?.id || uid("outcome"),
+    const sent = {
+      id: uid("outcome"),
       caseId: appState.selectedCaseId,
       expectedVsActual: sanitizeText(fd.get("expectedVsActual"), 700),
       lessons: sanitizeText(fd.get("lessons"), 700),
       updatedAt: nowIso()
-    }]]);
+    };
+    const [saved] = await putIfCaseExists(appState.selectedCaseId, [["outcomeReviews", sent, { merge: fieldMerge(formBase.outcome, ["expectedVsActual", "lessons"], ["updatedAt"]) }]]);
+    adoptFields("outcome", elements.outcomeForm, saved, ["expectedVsActual", "lessons"], sent);
     announce("Saved.");
   } catch (error) {
     saveFailed(error, "saving outcome");
@@ -2452,15 +2558,17 @@ async function saveGovernance(event) {
   }
   try {
     const fd = new FormData(elements.governanceForm);
-    const rows = await getByIndex("governanceReviews", "caseId", appState.selectedCaseId);
-    await putIfCaseExists(appState.selectedCaseId, [["governanceReviews", {
-      id: rows[0]?.id || uid("governance"),
+    const gFields = ["accountability", "compliance", "riskNote"];
+    const sent = {
+      id: uid("governance"),
       caseId: appState.selectedCaseId,
       accountability: sanitizeText(fd.get("accountability"), 700),
       compliance: sanitizeText(fd.get("compliance"), 700),
       riskNote: sanitizeText(fd.get("riskNote"), 700),
       updatedAt: nowIso()
-    }]]);
+    };
+    const [saved] = await putIfCaseExists(appState.selectedCaseId, [["governanceReviews", sent, { merge: fieldMerge(formBase.governance, gFields, ["updatedAt"]) }]]);
+    adoptFields("governance", elements.governanceForm, saved, gFields, sent);
     announce("Saved.");
   } catch (error) {
     saveFailed(error, "saving governance");
@@ -3940,6 +4048,11 @@ function fillJournalForm(j) {
   $("journal-date").value = j?.reviewDate || "";
   $("journal-result").value = j?.result || "";
   $("journal-actual").value = j?.actual || "";
+  formBase.journal = {
+    reversibility: j?.reversibility || "", premortem: j?.premortem || "", expected: j?.expected || "",
+    confidence: j && j.confidence !== undefined ? j.confidence : null, reviewDate: j?.reviewDate || "",
+    result: j?.result || "", actual: j?.actual || ""
+  };
   $("journal-state").textContent = j && j.outcomeDate
     ? `Outcome recorded on ${j.outcomeDate}. You can edit it and save again.`
     : j && j.reviewDate
@@ -3965,9 +4078,8 @@ async function saveJournal(event) {
     return;
   }
   try {
-    const existing = (await getByIndex("journals", "caseId", appState.selectedCaseId))[0] || newJournalRow(appState.selectedCaseId);
-    const row = {
-      ...existing,
+    const sent = {
+      ...newJournalRow(appState.selectedCaseId),
       reversibility: $("journal-rev").value,
       premortem: sanitizeText($("journal-premortem").value, 1200),
       expected: sanitizeText($("journal-expected").value, 1200),
@@ -3975,7 +4087,8 @@ async function saveJournal(event) {
       reviewDate: date,
       updatedAt: nowIso()
     };
-    await putIfCaseExists(row.caseId, [["journals", row]]);
+    const jf = ["reversibility", "premortem", "expected", "confidence", "reviewDate"];
+    const [row] = await putIfCaseExists(sent.caseId, [["journals", sent, { merge: fieldMerge(formBase.journal, jf, ["updatedAt"]) }]]);
     if (appState.cur) appState.cur.journal = row;
     const keepResult = $("journal-result").value;
     const keepActual = $("journal-actual").value;
@@ -4001,9 +4114,8 @@ async function saveJournalOutcome(event) {
     return;
   }
   try {
-    const existing = (await getByIndex("journals", "caseId", appState.selectedCaseId))[0] || newJournalRow(appState.selectedCaseId);
-    const row = { ...existing, result, actual, outcomeDate: localToday(), updatedAt: nowIso() };
-    await putIfCaseExists(row.caseId, [["journals", row]]);
+    const sent = { ...newJournalRow(appState.selectedCaseId), result, actual, outcomeDate: localToday(), updatedAt: nowIso() };
+    const [row] = await putIfCaseExists(sent.caseId, [["journals", sent, { merge: fieldMerge(formBase.journal, ["result", "actual"], ["outcomeDate", "updatedAt"]) }]]);
     if (appState.cur) appState.cur.journal = row;
     const keep = ["journal-rev", "journal-premortem", "journal-expected", "journal-confidence", "journal-date"].map((id) => [id, $(id).value]);
     fillJournalForm(row);
