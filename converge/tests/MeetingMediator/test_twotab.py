@@ -49,7 +49,7 @@ def setup(pg):
 def lock(pg):
     pg.evaluate("()=>{document.querySelectorAll('input[type=radio]').forEach(r=>{if(r.value==='yes')r.click()})}")
     pg.fill("#s-notes", "ok"); pg.select_option("#s-outcome", "suitable")
-    pg.click("text=Complete & Lock Assessment"); W(pg, 800)
+    pg.click("#s-save"); W(pg, 800)
 
 
 def open_m(pg, nth=0):
@@ -186,9 +186,9 @@ with sync_playwright() as p:
     B.evaluate("()=>{document.querySelectorAll('input[type=radio]').forEach(r=>{if(r.value==='yes')r.click()})}")
     B.fill("#s-notes", "B notes")
     A.evaluate("()=>{document.querySelectorAll('input[type=radio]').forEach(r=>{if(r.value==='yes')r.click()})}")
-    A.fill("#s-notes", "A notes"); A.select_option("#s-outcome", "suitable"); A.click("text=Complete & Lock Assessment"); W(A, 800)
+    A.fill("#s-notes", "A notes"); A.select_option("#s-outcome", "suitable"); A.click("#s-save"); W(A, 800)
     B.select_option("#s-outcome", "not-suitable") if B.query_selector("#s-outcome option[value=not-suitable]") else None
-    B.click("text=Complete & Lock Assessment"); W(B, 800)
+    B.click("#s-save"); W(B, 800)
     m = rows(A, "matters")[0]
     err = B.evaluate("document.querySelector('#suitability-error')?.innerText||''")
     check("suitability: A's assessment kept, B told Not saved", m["suitabilityState"] == "suitable" and "Not saved" in err, (m["suitabilityState"], err))

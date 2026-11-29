@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="TickleTodo Tasks: a private, offline to-do list with drawers, due dates and a focus timer.">
 <title>TickleTodo Tasks</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mlBM3Z1mauA93uxPo8vCMa0nzUE8AZjTWbycGkzCBio=' 'sha256-JeDdBJNcAO/XGBMfhA8ujVushUnG7KCtr8+99XI36rw='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mlBM3Z1mauA93uxPo8vCMa0nzUE8AZjTWbycGkzCBio=' 'sha256-JsvMfWVw6dAT5FWIYaBbPGqe9j0/1b3y0QkxDhPKBzU='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="application-version" content="1.3.12">
 <meta name="theme-color" content="#faf8f4">
 <meta name="color-scheme" content="light dark">
@@ -2441,13 +2441,15 @@ const DoneDepot = (() => {
         return { id: o.id, text: o.text.slice(0, 500), state: o.state, endTs: o.endTs, remainMs: o.remainMs, accMs: o.accMs, segStart: o.segStart, planMs: o.planMs, recMs: o.recMs };
       } catch (e) { return null; }
     },
-    save() { store.set(config.FOCUS_KEY, this.st ? JSON.stringify(this.st) : ''); },
+    save() { const v = this.st ? JSON.stringify(this.st) : ''; store.set(config.FOCUS_KEY, v); this._wrote = store.get(config.FOCUS_KEY) === v ? v : null; },
+    adopt() { this.st = this.load(); this._wrote = store.get(config.FOCUS_KEY); },
     init() {
       this.origTitle = document.title;
-      this.st = this.load();
+      this.adopt();
       if (this.st && this.st.state === 'running' && Date.now() >= this.st.endTs) this.finish(false);
       this.render();
       document.addEventListener('visibilitychange', () => { if (!document.hidden) this.update(); });
+      window.addEventListener('storage', e => { if (e.key !== null && e.key !== config.FOCUS_KEY) return; if (store.get(config.FOCUS_KEY) === this._wrote) return; this.adopt(); this.render(); });
     },
     spentMs(now) {
       const s = this.st;
@@ -2499,6 +2501,7 @@ const DoneDepot = (() => {
       UIManager.dom.focusPauseBtn.focus();
     },
     finish(live) {
+      if (this._wrote != null && store.get(config.FOCUS_KEY) !== this._wrote) { this.adopt(); this.render(); if (this.st && this.st.state === 'running' && Date.now() >= this.st.endTs) this.finish(live); return; }
       const s = this.st;
       const spent = this.spentMs(s.endTs);
       s.accMs = spent; s.state = 'done'; s.recMs = spent;

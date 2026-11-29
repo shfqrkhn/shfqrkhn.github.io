@@ -26,7 +26,7 @@ def to_matter(pg):
     pg.click("text=Open"); pg.wait_for_timeout(500)
     pg.evaluate("()=>{document.querySelectorAll('input[type=radio]').forEach(r=>{if(r.value==='yes')r.click()})}")
     pg.fill("textarea", "ok"); pg.select_option("#s-outcome", "suitable")
-    pg.click("text=Complete & Lock Assessment"); pg.wait_for_timeout(800)
+    pg.click("#s-save"); pg.wait_for_timeout(800)
 
 
 def add_p(pg, name):
