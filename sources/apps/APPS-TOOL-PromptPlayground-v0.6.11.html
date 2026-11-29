@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf8f4" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-Q8f0jpZJzI0jfAcV7cQNEEcWsFo5CQTVOUGqNVEbxUc=' 'sha256-Bqp7RNZpfM4Zewxlh3QQrY3EPxSNrdLi0LZi7dWm3QA=' 'sha256-VS5RrFHV4YIZW3mu+RINBAfG+giZqneUumfexgEzLOs=' 'sha256-Ey8Own96TZK1nUpynfYWFYmYFeaqj2nu9k6X2UCWVko='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-aaqT+GDVQm2OqP+lsLgMWQywtVIIRbQgAj/BX2HlC6U=' 'sha256-Bqp7RNZpfM4Zewxlh3QQrY3EPxSNrdLi0LZi7dWm3QA=' 'sha256-VS5RrFHV4YIZW3mu+RINBAfG+giZqneUumfexgEzLOs=' 'sha256-Ey8Own96TZK1nUpynfYWFYmYFeaqj2nu9k6X2UCWVko='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
     <meta
       name="description"
       content="PromptPlayground AI Chat is a no-install BYOK AI studio for OpenAI-compatible endpoints and Gemini API keys."
@@ -1415,7 +1415,7 @@ body[data-pg-view]:not([data-pg-view=chat]) #newChatTop{display:none}
               <button id="deleteChatBtn" class="danger-btn ic i-trash" type="button">Delete chat</button>
               <button id="wipeDataBtn" class="danger-btn ic i-trash" type="button">Wipe all</button>
             </div>
-            <p class="hint">Export has no keys. Full backup encrypts keys with the vault passphrase. Wipe all cannot be undone.</p>
+            <p class="hint">Export has no keys or extra headers. Full backup encrypts keys with the vault passphrase; extra headers stay as typed. Wipe all cannot be undone.</p>
             </div>
           </details>
         </div>
@@ -1831,7 +1831,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <p><strong>Provider:</strong> the service that writes answers. <strong>API key:</strong> your secret code for it. <strong>URL:</strong> its web address. <strong>Vault:</strong> locked storage for keys. <strong>CORS:</strong> a local server must allow web pages.</p>
         <details id="helpMoreDetails" class="help-more">
           <summary>More</summary>
-        <p>Saved file names use today's date in your local time zone. Export: JSON without keys, every branch. Chat as Markdown: the open branch. Full backup: includes keys, encrypted. Import asks before replacing. Up to 100 prices are kept. Roles other than user and assistant come in as Model replies.</p>
+        <p>Saved file names use today's date in your local time zone. Export: JSON without keys or extra headers, every branch. Chat as Markdown: the open branch. Full backup: includes keys, encrypted, and extra headers as typed. Import asks before replacing. Up to 100 prices are kept. Roles other than user and assistant come in as Model replies.</p>
         <p>Markdown import: first line # title, then ## You and ## messages. Max 5 MB, 1000 messages. Added as a new chat.</p>
         <p>Branches: Regenerate and Edit keep old versions. Switch with Prev and Next.</p>
         <p>Cost shows only for models you price in Settings.</p>
@@ -8344,8 +8344,8 @@ function wipeLocalData() {
 }
 
 function exportData() {
-  downloadJson(exportPayload("data"), "promptplayground-data");
-  setStatus("Exported.");
+  downloadJson(exportPayload("data", null, true), "promptplayground-data");
+  setStatus("Exported without keys or extra headers.");
 }
 
 async function exportFullBackup() {
@@ -8382,7 +8382,7 @@ async function keysForFullBackup(passphrase) {
   }
 }
 
-function exportPayload(kind, keyVault = null) {
+function exportPayload(kind, keyVault = null, noHeaders = false) {
   const payload = {
     exportedAt: new Date().toISOString(),
     app: "modeltab",
@@ -8390,15 +8390,15 @@ function exportPayload(kind, keyVault = null) {
     schemaVersion: SCHEMA_VERSION,
     formatVersion: 2,
     kind,
-    state: exportableState()
+    state: exportableState(noHeaders)
   };
   if (keyVault) payload.keyVault = keyVault;
   return payload;
 }
 
-function exportableState() {
+function exportableState(noHeaders = false) {
   const clean = structuredClone(state);
-  clean.providers.forEach((provider) => delete provider.apiKey);
+  clean.providers.forEach((provider) => { delete provider.apiKey; if (noHeaders) provider.extraHeaders = ""; });
   return clean;
 }
 

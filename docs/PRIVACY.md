@@ -16,6 +16,7 @@ Omnevum never publishes personal information. This holds for every app, page and
 - Legally required copyright lines in third-party licences (listed in `site/scripts/privacy-allow.json`).
 - The public site address itself.
 - Names of organisations, products, places and fictional characters.
+- Public GitHub repository addresses (owner/repo and their links) in the RepoRadar catalogue. Its descriptions name no person.
 
 ## How it is enforced
 1. `site/scripts/check_privacy.py` scans every published file for contact data, keys, local paths and credit lines. Names, handles and employment details rely on the private list and on review. A hit fails the check.
