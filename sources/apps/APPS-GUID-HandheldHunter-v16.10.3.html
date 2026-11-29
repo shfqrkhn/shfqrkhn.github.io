@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-app data-look="auto" style="--hue:348"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZRR0PidV+faZqA4C8tbmKZQQVD/IPiya9mwa7E2td6A=' 'sha256-BksM2iSo9NsjkI3owfD9UMWEVPTnxy4vDA0F5Pr67ok=' 'sha256-MNVYsIZjcqoeuchBycZxdanFqg8fSMVrS9Yo2JwK+p4='; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>HandheldHunter PC Games: Handheld Game Finder</title>
+<html lang="en" data-app data-look="auto" style="--hue:348"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZRR0PidV+faZqA4C8tbmKZQQVD/IPiya9mwa7E2td6A=' 'sha256-/AFI7/u2RUCS2K+rf/ITl31n/cxvYSAHq02FZmi3cUA=' 'sha256-MNVYsIZjcqoeuchBycZxdanFqg8fSMVrS9Yo2JwK+p4='; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>HandheldHunter PC Games: Handheld Game Finder</title>
 <meta name="description" content="HandheldHunter PC Games is an offline finder for games that suit a docked handheld PC on a TV with controllers. Unofficial.">
 <!-- Standalone maintenance: export data in the footer before editing. Catalog JSON is inert, not executable code.
      Module roles and schema are documented in the footer. Coordinate schema changes with validation and saving. -->
@@ -251,7 +251,7 @@ dialog details{margin-top:var(--s4)}dialog summary{min-height:44px;display:flex;
 <header class="head"><div class="head-text"><p class="hero-title">Games for a docked handheld</p><p class="lede"><span id="catalog-size">0</span> games for a docked handheld on TV with controllers. Unofficial.</p><p class="wink">Happy hunting for handheld heroes.</p></div><div class="save-area"><small id="save-status" class="save-line">Nothing to save yet.</small></div></header>
 <p id="recovery-notice" class="notice" role="status" hidden></p>
 <div class="layout"><aside class="rail" aria-label="Find and filter games">
-<section aria-labelledby="find-h"><h2 id="find-h">Find games</h2><nav class="seg mode-picker" aria-label="Play mode"><button id="mode-all" type="button" disabled>All modes</button><button id="mode-solo" type="button" disabled>Solo</button><button id="mode-coop" type="button" disabled>Local co-op</button><button id="mode-pvp" type="button" disabled>Local versus</button></nav><div id="quick-fields" class="toolbar"></div><nav class="quick" aria-label="Quick views"><button id="reset" type="button">Reset</button><button id="saved-only" type="button">Saved games: 0</button><button id="clear" type="button">Browse all</button></nav><p id="shortlist-note" class="endnote" role="status" hidden>Kept on this device. Save HTML makes a file copy.</p></section><details id="views"><summary>Saved views <small id="views-count">0</small></summary><div class="inside"><p class="muted">Named filters, kept in this browser.</p><label>View name<input id="view-name" type="text" maxlength="40" autocomplete="off"></label><div class="actions section-space"><button id="view-save" type="button">Save current filters</button></div><ul id="saved-view-list" class="view-list"></ul><label>Link to these filters<input id="view-link" type="text" readonly></label><div class="actions section-space"><button id="views-export" type="button" disabled>Export views</button></div><label class="file-row">Import views JSON<input id="views-import" type="file" accept=".json,application/json"></label><p id="views-status" role="status" class="endnote"></p></div></details>
+<section aria-labelledby="find-h"><h2 id="find-h">Find games</h2><nav class="seg mode-picker" aria-label="Play mode"><button id="mode-all" type="button" disabled>All modes</button><button id="mode-solo" type="button" disabled>Solo</button><button id="mode-coop" type="button" disabled>Local co-op</button><button id="mode-pvp" type="button" disabled>Local versus</button></nav><div id="quick-fields" class="toolbar"></div><nav class="quick" aria-label="Quick views"><button id="reset" type="button">Reset</button><button id="saved-only" type="button">Saved games: 0</button><button id="clear" type="button">Browse all</button></nav><p id="shortlist-note" class="endnote" role="status" hidden>Kept on this device. Save HTML makes a file copy.</p></section><details id="views"><summary>Saved views <small id="views-count">0</small></summary><div class="inside"><p class="muted">Named filters, kept in this browser.</p><label>View name<input id="view-name" type="text" maxlength="40" autocomplete="off"></label><div class="actions section-space"><button id="view-save" type="button">Save current filters</button></div><ul id="saved-view-list" class="view-list"></ul><label>Link to these filters<input id="view-link" type="text" readonly></label><div class="actions section-space"><button id="views-export" type="button" disabled>Export views</button></div><label class="file-row">Import views JSON<input id="views-import" type="file" accept=".json,application/json"></label><p id="views-status" role="status" class="endnote"></p><div class="actions"><button id="views-undo" type="button" hidden>Undo delete</button></div></div></details>
 <details id="filters"><summary>Refine results <small id="filter-count"></small></summary><div class="inside"><p class="muted">Blank number = any.</p><div id="filter-fields" class="filter-groups"></div><p id="filter-errors" role="alert" hidden></p><div class="actions section-space"><button id="restore" type="button">Restore hidden games</button></div><p class="endnote">Missing data does not pass an active threshold in the default mode. Available-ratings mode explicitly skips thresholds only for missing review values, checks every recorded score and count, and labels reduced coverage. Guide power, resolution and VRAM must match one profile.</p></div></details>
 </aside>
 <div class="stage"><div class="result-head"><div><h2 id="results-heading" tabindex="-1">Your matches</h2><p id="count" class="muted" role="status" aria-live="polite"></p><p id="fuzzy-note" class="muted fuzzy-note" role="status" hidden></p></div><div class="view-tools"><small id="sort-description"></small><div class="seg" role="group" aria-label="Result layout"><button id="view-list" type="button" aria-pressed="true">List</button><button id="view-grid" type="button" aria-pressed="false">Grid</button></div></div></div><div id="active-filters" class="chips" aria-label="Active filters"></div>
@@ -376,7 +376,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></div></details><p>Catalog data: Steam
 <h3>What lives where</h3>
 <p>The compare list and your shortlist (saved games) live in the open page. Compare is never saved. Your shortlist, saved views and Look choice are also remembered by this browser, so a reload keeps them. Hidden games and filters are kept only if you press Save this HTML and keep that copy. Nothing is sent anywhere and there is no account.</p>
 <h3>Keep it</h3><p>Press Save this HTML (one button, in the bar at the top) after you change filters or saved games, then keep the downloaded copy. Your original file stays unchanged. Export data JSON saves the catalogue alone.</p>
-<h3>Delete it</h3><p>Reset my choices (in the same footer section) clears filters, saved games and hidden games in this tab, and Undo brings them back. To remove everything, delete the files you downloaded. Delete a saved view with its Delete button. To forget your saved games, your Look choice and every saved view at once, clear this site's data in the browser.</p>
+<h3>Delete it</h3><p>Reset my choices (in the same footer section) clears filters, saved games and hidden games in this tab, and Undo brings them back. To remove everything, delete the files you downloaded. Delete a saved view with its Delete button; Undo delete brings it back until you next change your views. To forget your saved games, your Look choice and every saved view at once, clear this site's data in the browser.</p>
 <h3>Compare</h3><p>Press Compare on two to four games. When the second game is added, the comparison opens over the page with a button "Close and go back to the game". When it is closed, a bar at the bottom of the screen shows "Compare (2): open" so you can look again. It shows the user rating blend (Steam 75%, Metacritic users 25%), tags, source links and retrieval dates. A value that is not recorded says so.</p>
 <h3>Saved views and links</h3><p>Save current filters stores a named set of filters in this browser (up to 20). Export views writes them to a file and Import views reads such a file back. The address of this page also carries the current filters after the # sign, so you can bookmark or share them; it never carries saved games, hidden games or your compare list.</p>
 <h3>Search and counts</h3><p>Search checks titles, genres and tags, and also accepts close spellings when nothing matches exactly. The number in brackets beside a filter option shows how many games it would list, given your other filters. A game with several genres or tags counts once under each, so those counts can add up to more than the total.</p>
@@ -1287,15 +1287,16 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
  const message=text=>{$('action-status').textContent=TextProfile.text(text);$('feedback').hidden=!text;};
  const notice=text=>{$('recovery-notice').textContent=TextProfile.text(text);$('recovery-notice').hidden=!text;};
  const SL_KEY='rog.shortlist.v1';
- let shortlistOk=true,slBase=[];const SL_FAIL='Not saved: this browser refused the write. Use Save HTML to keep a file copy.';
+ let shortlistOk=true,slBase=[],slBackedRaw=null;const SL_FAIL='Not saved: this browser refused the write. Use Save HTML to keep a file copy.';
  const slRead=()=>{try{const raw=localStorage.getItem(SL_KEY);if(raw===null)return {kind:'none'};const v=JSON.parse(raw);if(!Array.isArray(v))return {kind:'bad',raw};return {kind:'ok',ids:[...new Set(v.filter(x=>typeof x!=='object'))]};}catch(e){let raw=null;try{raw=localStorage.getItem(SL_KEY);}catch(e2){}return {kind:'bad',raw};}};
  const slKnown=ids=>{const known=new Set(games.map(g=>g.steam));return ids.filter(id=>known.has(id));};
  // Merge at write time: the stored list is the base, this tab's adds and removes since its last sync are applied on top.
+ // Only games in this tab's catalog can be removed: a tab-only catalog update must not erase stored choices for games it lacks.
  const persistShortlist=()=>{try{
   if(state&&Array.isArray(state.saved)){
-   const mine=state.saved,base=new Set(slBase),mineSet=new Set(mine),cur=slRead();let out;
-   if(cur.kind==='ok'){const gone=new Set([...base].filter(x=>!mineSet.has(x)));out=cur.ids.filter(x=>!gone.has(x));const have=new Set(out);for(const x of mine){if(!base.has(x)&&!have.has(x)){out.push(x);have.add(x);}}}
-   else{if(cur.kind==='bad'&&cur.raw!==null){const bk=SL_KEY+'_backup_'+Date.now();localStorage.setItem(bk,cur.raw);notice('The saved games stored in this browser could not be read. A copy was kept under '+bk+'.');}out=[...new Set(mine)];}
+   const mine=state.saved,base=new Set(slBase),mineSet=new Set(mine),known=new Set(games.map(g=>g.steam)),cur=slRead();let out;
+   if(cur.kind==='ok'){const gone=new Set([...base].filter(x=>!mineSet.has(x)&&known.has(x)));out=cur.ids.filter(x=>!gone.has(x));const have=new Set(out);for(const x of mine){if(!base.has(x)&&!have.has(x)){out.push(x);have.add(x);}}}
+   else{if(cur.kind==='bad'&&cur.raw!==null&&cur.raw!==slBackedRaw){const bk=SL_KEY+'_backup_'+Date.now();localStorage.setItem(bk,cur.raw);slBackedRaw=cur.raw;notice('The saved games stored in this browser could not be read. A copy was kept under '+bk+'.');}out=[...new Set([...mine,...[...base].filter(x=>!known.has(x))])];}
    localStorage.setItem(SL_KEY,JSON.stringify(out));state.saved=slKnown(out);slBase=state.saved.slice();
   }
   shortlistOk=true;return true;}catch(e){shortlistOk=false;return false;}};
@@ -1316,7 +1317,9 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
   $('maintenance').open=true;$('update-status').textContent='Restore an exported data JSON below, or reopen an untouched HTML copy.';
  }
 
- function rememberUndo(){undoState=copyState();$('undo').hidden=false;}
+ // Undo is one step. Keystrokes in one field coalesce into a single step until that field is committed (change or blur).
+ let undoKey=null;
+ function rememberUndo(key=null){if(key!==null&&key===undoKey&&undoState)return;undoState=copyState();undoKey=key;$('undo').hidden=false;}
  function syncControls(){for(const [id,node] of controls)node.value=state.filters[id];}
  function setControls(){
   yearPick=null;controls.clear();controlGroups.clear();controlHelp.clear();$('quick-fields').replaceChildren();$('filter-fields').replaceChildren();
@@ -1346,12 +1349,13 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
     const value=input.validity.badInput?'invalid':TextProfile.text(input.value);
     if(def.type==='search'&&value!==input.value){const caret=TextProfile.text(input.value.slice(0,input.selectionStart??input.value.length)).length;input.value=value;input.setSelectionRange(caret,caret);}
     if(String(state.filters[def.id])===value)return;
-    rememberUndo();state.filters[def.id]=value;page=0;markChanged();render();message('Filter changed. Undo restores your previous selection.');
+    rememberUndo('filter:'+def.id);state.filters[def.id]=value;page=0;markChanged();render();message('Filter changed. Undo restores your previous selection.');
    };
    input.addEventListener(['number','search','date'].includes(def.type)?'input':'change',updateFilter);
    // Native date segments can be invalid without emitting an input event.
    if(def.type==='date')for(const event of ['keyup','change','blur'])input.addEventListener(event,updateFilter);
    if(def.type==='search')input.addEventListener('compositionend',()=>input.dispatchEvent(new Event('input')));
+   for(const event of ['change','blur'])input.addEventListener(event,()=>{if(undoKey==='filter:'+def.id)undoKey=null;});
   }
   syncControls();
  }
@@ -1550,7 +1554,7 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
   next=Portable.normalizeCatalog(next);
   if(data&&JSON.stringify(next)===JSON.stringify(data)){pending=null;$('update-preview').hidden=true;$('update-status').textContent='This catalog is already current. Nothing changed.';return;}
   const diff=Portable.updateSummary(data,next,state);pending={data:next,label,revision:editRevision,diff,changeLimit:Directory.PAGE_SIZE};$('update-changes').open=false;
-  $('update-summary').textContent=label+': '+diff.before+' -> '+diff.after+' games; '+diff.added+' added, '+diff.removed+' removed. '+diff.lostChoices+' saved/hidden choices would no longer exist. Evidence records: '+diff.evidenceBefore+' -> '+diff.evidenceAfter+'. '+(diff.evidenceAfter<diff.evidenceBefore?'Some evidence would be removed. ':'')+(diff.exclusionTagsLost?diff.exclusionTagsLost+' exclusion tags would be removed. ':'')+(diff.provenanceFieldsLost?diff.provenanceFieldsLost+' field source records would be removed. ':'')+(diff.editionScopesChanged?diff.editionScopesChanged+' field edition-scope annotations would change or be removed. ':'')+(diff.technicalFieldsLost?diff.technicalFieldsLost+' technical evidence fields would be removed. ':'')+(diff.multiplayerFieldsLost?diff.multiplayerFieldsLost+' multiplayer evidence fields would be removed. ':'')+(diff.archiveEntriesLost?diff.archiveEntriesLost+' archived omission explanations would be removed. ':'')+(diff.archiveSourcesLost?diff.archiveSourcesLost+' archive source links would be removed. ':'')+'Detailed settings profiles: '+diff.settingsTextBefore+' -> '+diff.settingsTextAfter+'. '+(diff.settingsTextAfter<diff.settingsTextBefore?'Captured settings text would be removed. ':'')+'Ratings '+next.ratingsObserved+'; store details '+next.metadataObserved+'.';
+  $('update-summary').textContent=label+': '+diff.before+' -> '+diff.after+' games; '+diff.added+' added, '+diff.removed+' removed. '+diff.lostChoices+' saved/hidden choices would no longer exist in this catalog'+(diff.lostChoices?' (saved games stay stored in this browser)':'')+'. Evidence records: '+diff.evidenceBefore+' -> '+diff.evidenceAfter+'. '+(diff.evidenceAfter<diff.evidenceBefore?'Some evidence would be removed. ':'')+(diff.exclusionTagsLost?diff.exclusionTagsLost+' exclusion tags would be removed. ':'')+(diff.provenanceFieldsLost?diff.provenanceFieldsLost+' field source records would be removed. ':'')+(diff.editionScopesChanged?diff.editionScopesChanged+' field edition-scope annotations would change or be removed. ':'')+(diff.technicalFieldsLost?diff.technicalFieldsLost+' technical evidence fields would be removed. ':'')+(diff.multiplayerFieldsLost?diff.multiplayerFieldsLost+' multiplayer evidence fields would be removed. ':'')+(diff.archiveEntriesLost?diff.archiveEntriesLost+' archived omission explanations would be removed. ':'')+(diff.archiveSourcesLost?diff.archiveSourcesLost+' archive source links would be removed. ':'')+'Detailed settings profiles: '+diff.settingsTextBefore+' -> '+diff.settingsTextAfter+'. '+(diff.settingsTextAfter<diff.settingsTextBefore?'Captured settings text would be removed. ':'')+'Ratings '+next.ratingsObserved+'; store details '+next.metadataObserved+'.';
   if(diff.filtersReset.length)$('update-summary').textContent+=' Filters reset by this update: '+diff.filtersReset.map(f=>f.label+' ('+f.before+' -> '+f.after+')').join('; ')+'.';
   $('update-summary').textContent+=' '+diff.changedGames+(diff.changedGames===1?' existing game would change.':' existing games would change.');
   if(diff.settingsProfilesLost)$('update-summary').textContent+=' Recorded settings profiles replaced or removed: '+diff.settingsProfilesLost+'.';
@@ -1605,7 +1609,7 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
  for(const [id,delta] of [['previous',-1],['next',1]])$(id).addEventListener('click',()=>{if(ready()){page=Math.max(0,page+delta);render();$('results-heading').focus();}});
 
  /* Facet counts, compare tray, saved views and hash state (added in 16.9.0). */
- let compareIds=[],views=[],viewsBase=[],yearPick=null,compareOpen=false,compareReturn=null;
+ let compareIds=[],views=[],viewsBase=[],viewsBackedRaw=null,viewUndo=null,yearPick=null,compareOpen=false,compareReturn=null;
  const COMPARE_MAX=4,NOT_RECORDED='Not recorded';
  function updateCounts(){
   const hiddenIds=new Set(state.hidden),savedIds=new Set(state.saved);
@@ -1724,10 +1728,11 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
   try{
    const cur=Views.read();
    if(cur.ok)merged=Views.merge(viewsBase,next,cur.views);
-   else{const raw=localStorage.getItem(Views.KEY);if(raw!==null){const bk=Views.KEY+'_backup_'+Date.now();localStorage.setItem(bk,raw);note=' The unreadable stored views were kept under '+bk+'.';}}
+   else{const raw=localStorage.getItem(Views.KEY);if(raw!==null&&raw!==viewsBackedRaw){const bk=Views.KEY+'_backup_'+Date.now();localStorage.setItem(bk,raw);viewsBackedRaw=raw;note=' The unreadable stored views were kept under '+bk+'.';}}
   }catch(e){return fail();}
+  {const sig=l=>JSON.stringify(l.map(v=>[v.name.toLowerCase(),v.filters]).sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0));if(sig(merged)===sig(next))merged=next;} // Same views as this tab: keep this tab's order.
   if(merged.length>Views.MAX){viewsStatus('Up to '+Views.MAX+' views fit, counting views saved in another tab. Delete one first.');return false;}
-  if(Views.write(merged)){const other=JSON.stringify(merged)!==JSON.stringify(next);views=merged;viewsBase=merged.slice();renderViews();viewsStatus(okText+(other?' Merged with views saved in another tab.':'')+note);return true;}
+  if(Views.write(merged)){const other=JSON.stringify(merged)!==JSON.stringify(next);views=merged;viewsBase=merged.slice();setViewUndo(null);renderViews();viewsStatus(okText+(other?' Merged with views saved in another tab.':'')+note);return true;}
   return fail();
  }
  $('view-save').addEventListener('click',()=>{
@@ -1742,7 +1747,22 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
    const n=normalizedFilters(v.filters);applyView(n.filters,false);
    viewsStatus(n.reset?'Applied '+v.name+'. Some choices are no longer available in this catalog and were reset.':'Applied '+v.name+'.');
   }
-  if(d){const name=d.dataset.viewDelete;persistViews(views.filter(x=>x.name!==name),'Deleted view '+name+'.');($('view-name')).focus();}
+  if(d){const name=d.dataset.viewDelete,at=views.findIndex(x=>x.name===name);if(at<0)return;const gone=views[at];
+   if(persistViews(views.filter(x=>x.name!==name),'Deleted view '+name+'. Undo delete brings it back.')){setViewUndo({kind:'delete',view:gone,at});$('views-undo').focus();}else $('view-name').focus();}
+ });
+ // A deleted or import-replaced view can be brought back: one step, held until the next change to the saved views.
+ function setViewUndo(u){viewUndo=u;$('views-undo').hidden=!u;if(u)$('views-undo').textContent=u.kind==='delete'?'Undo delete':'Undo import';}
+ $('views-undo').addEventListener('click',()=>{
+  const u=viewUndo;if(!u)return;
+  if(u.kind==='delete'){
+   const key=u.view.name.toLowerCase();
+   if(views.some(x=>x.name.toLowerCase()===key)){setViewUndo(null);viewsStatus('A view named '+u.view.name+' exists now. Nothing was restored.');return;}
+   const next=views.slice();next.splice(Math.min(u.at,next.length),0,u.view);
+   persistViews(next,'Restored view '+u.view.name+'.');
+  }else{
+   if(JSON.stringify(views)!==JSON.stringify(u.after)){setViewUndo(null);viewsStatus('Your views changed after the import. Nothing was restored.');return;}
+   persistViews(u.before,'Import undone. Your views are as they were before it.');
+  }
  });
  $('views-export').addEventListener('click',()=>{if(views.length){download(Views.packageText(views),'HandheldHunter-Saved-Views.json','application/json');viewsStatus('Export requested. The file holds view names and filters only.');}});
  $('views-import').addEventListener('change',async()=>{
@@ -1750,7 +1770,8 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
   try{
    if(file.size>1024*1024)throw Error('Choose a views file smaller than 1 MB.');
    const text=TextProfile.decodeUtf8(new Uint8Array(await file.arrayBuffer())),r=Views.importText(text,views);
-   persistViews(r.views,'Imported '+r.added+' new and '+r.replaced+' replaced views.');
+   const before=views.slice();
+   if(persistViews(r.views,'Imported '+r.added+' new and '+r.replaced+' replaced views.'+(r.added||r.replaced?' Undo import brings back the views you had.':''))&&(r.added||r.replaced))setViewUndo({kind:'import',before,after:views.slice()});
   }catch(e){viewsStatus('Import rejected: '+TextProfile.text(e.message)+' Your saved views are unchanged.');}
   finally{$('views-import').value='';}
  });

@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf8f4" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-715OAZjM5IZZ4CBiXYr/ZTbZBJoYJICFCumNo5QVgDk=' 'sha256-Bqp7RNZpfM4Zewxlh3QQrY3EPxSNrdLi0LZi7dWm3QA=' 'sha256-VS5RrFHV4YIZW3mu+RINBAfG+giZqneUumfexgEzLOs=' 'sha256-Ey8Own96TZK1nUpynfYWFYmYFeaqj2nu9k6X2UCWVko='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-MRMma7YZt861th0IrK71pKk3tZyEOkjefjYe8gsx5Pc=' 'sha256-Bqp7RNZpfM4Zewxlh3QQrY3EPxSNrdLi0LZi7dWm3QA=' 'sha256-VS5RrFHV4YIZW3mu+RINBAfG+giZqneUumfexgEzLOs=' 'sha256-Zkm7TrzQKLPzH9x1Yek36UDdxVNkHSXR6xo42g1sJVw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
     <meta
       name="description"
       content="PromptPlayground AI Chat is a no-install BYOK AI studio for OpenAI-compatible endpoints and Gemini API keys."
@@ -3246,6 +3246,8 @@ const VAULT_KEY = "modeltab-key-vault-v1";
 const RECOVERY_KEY = "modeltab-state-recovery-v1";
 const LEGACY_STORAGE_KEY = "byok-chat-state-v1";
 const LEGACY_VAULT_KEY = "byok-chat-key-vault-v1";
+// Same key as KEY in the Prompts tab script below.
+const PROMPTS_LIBRARY_KEY = "omn.apps.promptpantry-library.v1";
 const SUPPORTED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_DRAFT_IMAGE_BYTES = 20 * 1024 * 1024;
@@ -3683,6 +3685,10 @@ const dom = {
 
 let loadStateRecoveryMessage = "";
 let persistBlocked = false;
+// True when this browser blocks site storage (the localStorage getter or a read throws). The page then works in memory only.
+let storageUnavailable = false;
+// Why saves are held back when persistBlocked is set for a reason other than newer stored data.
+let persistBlockedText = "";
 let syncDiscarded = [];
 let statusCapture = null;
 let lastCreateSave = "ok";
@@ -3920,8 +3926,32 @@ function migrateState(oldVersion) {
   return found;
 }
 
+// The browser's localStorage, or null when site storage is blocked (reading the getter can throw SecurityError).
+function appStorage() {
+  try {
+    const store = window.localStorage;
+    return store || null;
+  } catch {
+    return null;
+  }
+}
+
+function storageBlockedText() {
+  return "Browser storage is blocked, so nothing can be saved on this device. Chats last only until you close this page. Use Export to keep a copy.";
+}
+
 function loadState() {
   let raw = "";
+  const store = appStorage();
+  let readable = Boolean(store);
+  if (store) {
+    try { store.getItem(STORAGE_KEY); } catch { readable = false; }
+  }
+  if (!readable) {
+    storageUnavailable = true;
+    loadStateRecoveryMessage = storageBlockedText();
+    return normalizeState(structuredClone(DEFAULT_STATE));
+  }
   try {
     migrateLegacyStorage();
     raw = localStorage.getItem(STORAGE_KEY) || "";
@@ -3983,6 +4013,7 @@ function commitMigration(raw, original, next) {
   } catch (error) {
     try { localStorage.setItem(STORAGE_KEY, raw); } catch { /* the old data was never replaced if this fails */ }
     persistBlocked = true;
+    persistBlockedText = "Not saved: the saved chats were not upgraded, so this tab does not save over them. Export your data, then reload.";
     loadStateRecoveryMessage = `Saved chats were not upgraded to the branch format (${compact(String(error && error.message || error), 80)}). Your old data is untouched. Changes in this tab are not saved: export your data, then reload.`;
   }
 }
@@ -3998,7 +4029,23 @@ function quarantineCorruptState(raw, error) {
       compact
     );
   } catch {
-    loadStateRecoveryMessage = "Browser storage is blocked, so nothing can be saved on this device. Use Export to keep a copy.";
+    storageUnavailable = true;
+    loadStateRecoveryMessage = storageBlockedText();
+    return;
+  }
+  if (!raw) return;
+  // Only replace unreadable stored data when an exact copy of it was kept. Otherwise this tab must not save over it.
+  let kept = false;
+  try {
+    const copy = JSON.parse(localStorage.getItem(RECOVERY_KEY) || "null");
+    kept = Boolean(copy && copy.raw === String(raw));
+  } catch {
+    kept = false;
+  }
+  if (!kept) {
+    persistBlocked = true;
+    persistBlockedText = "Not saved: the stored chats could not be read and a safety copy could not be kept, so this tab does not save over them. Use Wipe local data to start fresh.";
+    loadStateRecoveryMessage = "Saved local data could not be loaded, and a safety copy of it could not be kept in this browser. It was left untouched, so changes in this tab are not saved. Use Wipe local data to start fresh.";
   }
 }
 
@@ -4321,6 +4368,7 @@ function isSafeAttachment(attachment) {
 }
 
 function saveState() {
+  if (storageUnavailable) return "failed";
   if (persistBlocked) return "blocked";
   for (const chat of state.conversations) ensureChain(chat);
   state.schemaVersion = SCHEMA_VERSION;
@@ -4340,7 +4388,8 @@ function saveState() {
     }
     for (const chat of state.conversations) ensureChain(chat);
   }
-  const result = PersistenceModule.saveState(localStorage, STORAGE_KEY, state, stripAttachmentPayloads);
+  const store = appStorage();
+  const result = store ? PersistenceModule.saveState(store, STORAGE_KEY, state, stripAttachmentPayloads) : "failed";
   if (result === "ok" || result === "stripped") {
     const written = readStoredText();
     if (written !== null) {
@@ -4649,9 +4698,9 @@ function refreshAfterMerge() {
 }
 
 function onStorageEvent(event) {
-  if (event.storageArea && event.storageArea !== localStorage) return;
+  if (storageUnavailable || persistBlocked) return;
+  if (event.storageArea && event.storageArea !== appStorage()) return;
   if (event.key !== null && event.key !== STORAGE_KEY) return;
-  if (persistBlocked) return;
   const current = readStoredText();
   if (current === null || current === syncedStored) return;
   updateDraftForActiveChat();
@@ -4688,14 +4737,15 @@ function staleChatStop() {
   const current = readStoredText();
   if (current === null || current === syncedStored || persistBlocked) return false;
   const before = chatSig();
-  onStorageEvent({ storageArea: localStorage, key: STORAGE_KEY });
+  onStorageEvent({ storageArea: null, key: STORAGE_KEY });
   if (chatSig() === before) return false;
   setStatus("This chat changed in another tab. It is updated now and nothing was lost. Check the latest turns, then send, edit or regenerate again.", true);
   return true;
 }
 
 function saveFailText(result) {
-  if (result === "blocked") return "Not saved: stored data is from a newer version of this page.";
+  if (storageUnavailable && result !== "ok") return `Not saved: ${storageBlockedText()}`;
+  if (result === "blocked") return persistBlockedText || "Not saved: stored data is from a newer version of this page.";
   if (result === "stripped") return "Saved without images: storage is full. Export before closing.";
   return "Not saved: this browser refused the write. Export before closing.";
 }
@@ -4854,6 +4904,12 @@ function renderAll() {
 }
 
 function renderRuntimeNotice() {
+  const railNote = document.querySelector(".sidebar .rail-head p");
+  if (railNote) railNote.textContent = storageUnavailable ? "Not saved: storage blocked." : "Saved here.";
+  if (storageUnavailable) {
+    dom.runtimeNotice.innerHTML = `<strong>Not saved.</strong> ${escapeHtml(storageBlockedText())}${state.workspace.enabled ? ` Folder on${state.workspace.shareTrace ? ", trace sent" : ""}.` : ""}`;
+    return;
+  }
   if (location.protocol === "file:") {
     dom.runtimeNotice.innerHTML = `<strong>Local file.</strong> Chats stay here. The provider must allow local pages.`;
     return;
@@ -8321,15 +8377,39 @@ function deleteActiveChat() {
 }
 
 function wipeLocalData() {
-  requireSecondClick("wipe-local-data", "Click wipe again to remove local chats, settings, the Prompts library, the encrypted key vault and the older byok-chat copies. The chat backup does not include the Prompts library, so use Save a copy on the Prompts tab first if you want to keep it.", () => {
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(VAULT_KEY);
-    localStorage.removeItem(RECOVERY_KEY);
-    localStorage.removeItem(PREMIGRATION_KEY);
-    localStorage.removeItem(LEGACY_STORAGE_KEY);
-    localStorage.removeItem(LEGACY_VAULT_KEY);
-    localStorage.removeItem("omn.apps.promptpantry-library.v1");
+  requireSecondClick("wipe-local-data", "Click wipe again to remove local chats, settings, the Prompts library, the encrypted key vault, their safety copies and the older byok-chat copies. The chat backup does not include the Prompts library, so use Save a copy on the Prompts tab first if you want to keep it.", () => {
+    const store = storageUnavailable ? null : appStorage();
+    if (!store) {
+      setStatus("Nothing was wiped: browser storage is blocked, so nothing from this page is stored on this device. Reload the page to clear this tab.", true);
+      return;
+    }
+    const removed = (key) => {
+      try {
+        store.removeItem(key);
+        return store.getItem(key) === null;
+      } catch {
+        return false;
+      }
+    };
+    if (!removed(STORAGE_KEY)) {
+      setStatus("Not wiped: this browser refused to remove the saved chats. Nothing was changed.", true);
+      return;
+    }
+    const keys = [VAULT_KEY, RECOVERY_KEY, PREMIGRATION_KEY, LEGACY_STORAGE_KEY, LEGACY_VAULT_KEY, PROMPTS_LIBRARY_KEY];
+    // Dated safety copies of unreadable chats and of the Prompts library hold full text, so they go too.
+    const copyPrefixes = [`${STORAGE_KEY}_backup_`, `${PROMPTS_LIBRARY_KEY}_backup_`];
+    let listed = true;
+    try {
+      for (let i = 0; i < store.length; i += 1) {
+        const key = store.key(i);
+        if (key && copyPrefixes.some((prefix) => key.startsWith(prefix)) && !keys.includes(key)) keys.push(key);
+      }
+    } catch {
+      listed = false;
+    }
+    const left = keys.filter((key) => !removed(key));
     persistBlocked = false;
+    persistBlockedText = "";
     forceReplace = true;
     editTarget = null;
     state = normalizeState(structuredClone(DEFAULT_STATE));
@@ -8338,8 +8418,13 @@ function wipeLocalData() {
     disconnectWorkspaceHandle();
     const saved = saveState();
     renderAll();
+    if (left.length || !listed) {
+      const what = left.length ? `${left.length} saved item${left.length === 1 ? "" : "s"} (${compact(left.join(", "), 160)})` : "the list of saved safety copies";
+      setStatus(`Wipe incomplete: chats were removed, but this browser refused to remove ${what}. Try Wipe again.`, true);
+      return;
+    }
     if (saved !== "ok") {
-      saveReport(saved, "");
+      saveReport(saved, " Saved chats, keys and safety copies were removed.");
       return;
     }
     setStatus("Local data wiped.");
@@ -8374,7 +8459,15 @@ async function exportFullBackup() {
 
 async function keysForFullBackup(passphrase) {
   let keys = sanitizeKeyMap(sessionKeys);
-  const savedVault = localStorage.getItem(VAULT_KEY);
+  let savedVault = null;
+  if (!storageUnavailable) {
+    try {
+      savedVault = appStorage().getItem(VAULT_KEY);
+    } catch {
+      setStatus("Full backup not made: the saved key vault could not be read from this browser.", true);
+      return null;
+    }
+  }
   if (!savedVault) return keys;
   try {
     const payload = await decryptJson(sanitizeVault(JSON.parse(savedVault)), passphrase);
@@ -8519,6 +8612,7 @@ function applyDataImport() {
     });
     state = nextState;
     persistBlocked = false;
+    persistBlockedText = "";
     forceReplace = true;
     editTarget = null;
     sessionKeys = {};
@@ -8561,7 +8655,17 @@ function applyDataImport() {
 
 async function unlockVault() {
   const passphrase = dom.vaultPassphraseInput.value;
-  const vault = localStorage.getItem(VAULT_KEY);
+  if (storageUnavailable) {
+    setStatus("No saved vault: browser storage is blocked, so nothing can be saved on this device. Session keys still work.", true);
+    return;
+  }
+  let vault = null;
+  try {
+    vault = appStorage().getItem(VAULT_KEY);
+  } catch {
+    setStatus("Vault not opened: the saved keys could not be read from this browser.", true);
+    return;
+  }
   if (!vaultCryptoAvailable()) {
     setStatus("Encrypted vault requires browser WebCrypto. Session keys still work.", true);
     return;
@@ -8597,8 +8701,19 @@ async function saveVault() {
     return;
   }
   const payload = { savedAt: new Date().toISOString(), keys };
+  if (storageUnavailable) {
+    setStatus("Vault not saved: browser storage is blocked, so nothing can be saved on this device. Session keys still work until you close this page.", true);
+    return;
+  }
+  let sealed = "";
   try {
-    localStorage.setItem(VAULT_KEY, JSON.stringify(await encryptJson(payload, passphrase)));
+    sealed = JSON.stringify(await encryptJson(payload, passphrase));
+  } catch {
+    setStatus("Vault not saved: the keys could not be encrypted in this browser.", true);
+    return;
+  }
+  try {
+    appStorage().setItem(VAULT_KEY, sealed);
   } catch {
     setStatus("Vault could not be saved: this browser refused the write.", true);
     return;
@@ -8608,7 +8723,16 @@ async function saveVault() {
 
 function clearVault() {
   requireSecondClick("clear-vault", "Click Clear vault again within 7 seconds to erase the saved keys from this browser. This cannot be undone.", () => {
-    localStorage.removeItem(VAULT_KEY);
+    if (!storageUnavailable) {
+      try {
+        const store = appStorage();
+        store.removeItem(VAULT_KEY);
+        if (store.getItem(VAULT_KEY) !== null) throw new Error("still there");
+      } catch {
+        setStatus("Vault not cleared: this browser refused to remove the saved keys. Nothing was changed.", true);
+        return;
+      }
+    }
     sessionKeys = {};
     dom.providerKeyInput.value = "";
     setStatus("Vault cleared.");
@@ -10713,9 +10837,11 @@ function isHttpLikePage() {
     if (add.length) { if (sok) say("Added " + add.length + " starter prompts."); } else say("All starter prompts are already here.");
   });
   window.addEventListener("storage", function (e) {
-    if (e.storageArea && e.storageArea !== localStorage) return;
-    if (e.key !== null && e.key !== KEY) return;
     if (locked || !storageOk) return;
+    var area = null;
+    try { area = localStorage; } catch (x) { return; }
+    if (e.storageArea && e.storageArea !== area) return;
+    if (e.key !== null && e.key !== KEY) return;
     var cur = readNow();
     if (cur === syncText) return;
     var m = mergeStored(cur, false);

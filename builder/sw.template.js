@@ -2,7 +2,7 @@
 /* Omnevum worker. One scope (/) for the hub and every page. Generated from sw.template.js by build.py: edit the template, not sw.js.
    Offline first, fresh when it can be:
    - install caches only the hub shell (fast; never blocked by a big file) and never skips waiting
-   - the hub then asks for every page in the background ("precache"), one page at a time, so one failure never blocks the rest
+   - the hub then asks for every page in the background ("precache"), one page at a time, so one failure never blocks the rest; failures are reported, and a tap retries them
    - pages over 5 MB wait for the owner's tap (mobile data), everything else downloads by itself
    - every page has its own cache (app-<slug>-v<version>-<hash>), so an update replaces only that page
    - requests try the network first, but fall back to the saved copy after 3.5 s (slow networks), and straight away when offline
@@ -47,11 +47,15 @@ self.addEventListener("fetch", function (e) {
   if (req.method !== "GET") return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  var name = cacheFor(url);
+  var name = cacheFor(url), net = null;
+  function go() { if (!net) net = fetch(req); return net; }  // one network request per fetch, shared by the cache path and the fallback below
   e.respondWith(caches.open(name).then(function (cache) {
-    return cache.match(req, { ignoreSearch: req.mode === "navigate" }).then(function (cached) {
-      return race(fetch(req), cached ? SLOW : 0).then(function (res) {
-        if (res && res.ok) { if (req.mode === "navigate" || !url.search) e.waitUntil(cache.put(req, res.clone())); }  // query-stamped update checks are not stored (the cache would grow without bound)
+    return cache.match(req, { ignoreSearch: req.mode === "navigate" }).catch(function () { return undefined; }).then(function (cached) {
+      return race(go(), cached ? SLOW : 0).then(function (res) {
+        if (res && res.ok) {
+          if (!url.search) e.waitUntil(cache.put(req, res.clone()).catch(function () {}));
+          else if (req.mode === "navigate") e.waitUntil(cache.put(url.origin + url.pathname, res.clone()).catch(function () {}));  // one entry per address: ?utm=1, ?utm=2 ... share it (navigations match with ignoreSearch), so the cache cannot grow without bound
+        }  // other query-stamped requests (update checks) are not stored
         else if (cached) return cached;  // an error answer (404, 5xx, captive portal) never hides a saved copy
         return res;
       }).catch(function () {
@@ -67,7 +71,7 @@ self.addEventListener("fetch", function (e) {
         return Response.error();
       });
     });
-  }));
+  }).catch(function () { return go(); }));  // broken or evicted storage (caches.open or a lookup fails): use the network instead of failing every request
 });
 
 function tell(msg) {
@@ -79,37 +83,51 @@ function have(key) {
   return caches.open(p.cache).then(function (c) { return c.match(p.start); }).then(function (r) { return !!r; });
 }
 
+var running = false, again = false, left = 0;  // left: pages this run still has to download; the hub shows "Saving" only while it is above 0
+var failed = new Set();  // pages whose last download failed, so the hub can say so and offer a retry
+
 function status() {
-  var keys = Object.keys(PAGES), done = 0, bigPending = 0;
+  var keys = Object.keys(PAGES), done = 0, bigPending = 0, bad = 0;
   return Promise.all(keys.map(function (k) {
-    return have(k).then(function (ok) { if (ok) done++; else if (PAGES[k].big) bigPending++; });
-  })).then(function () { return { type: "offline", done: done, total: keys.length, bigPending: bigPending }; });
+    return have(k).then(function (ok) { if (ok) { done++; failed.delete(k); } else { if (PAGES[k].big) bigPending++; if (failed.has(k)) bad++; } });
+  })).then(function () { return { type: "offline", done: done, total: keys.length, bigPending: bigPending, failed: bad, running: running && left > 0 }; });
 }
 
-var running = false, again = false;
+// Tell every open page the state; if the caches cannot be read, say so instead of staying silent.
+function report() {
+  return status().then(tell, function () { return tell({ type: "offline", error: true, running: running && left > 0 }); }).catch(function () {});
+}
+
 function precache(withBig) {
   if (running) { if (withBig) again = true; return Promise.resolve(); }  // remember a later "include large pages" request instead of dropping it
-  running = true;
+  running = true; left = 0;
   var keys = Object.keys(PAGES);
-  return keys.reduce(function (chain, k) {
-    return chain.then(function () {
-      var p = PAGES[k];
-      if (p.big && !withBig) return;
-      return have(k).then(function (ok) {
-        if (ok) return;
-        return caches.open(p.cache).then(function (c) { return fill(c, p.files || [p.start]); }).catch(function () {}).then(function () { return status().then(tell); });
-      });
+  return Promise.all(keys.map(function (k) {
+    if (PAGES[k].big && !withBig) return null;
+    return have(k).then(function (ok) { return ok ? null : k; });
+  })).then(function (todo) {
+    todo = todo.filter(Boolean);
+    left = todo.length;
+    return (left ? report() : Promise.resolve()).then(function () {
+      return todo.reduce(function (chain, k) {
+        return chain.then(function () {
+          var p = PAGES[k];
+          return caches.open(p.cache).then(function (c) { return fill(c, p.files || [p.start]); })
+            .then(function () { failed.delete(k); }, function () { failed.add(k); })  // one failure never blocks the rest, but it is recorded
+            .then(function () { left--; return report(); });
+        });
+      }, Promise.resolve());
     });
-  }, Promise.resolve()).then(function () {
-    running = false;
+  }).then(function () {
+    running = false; left = 0;
     var next = again; again = false;
-    return status().then(tell).then(function () { return next ? precache(true) : undefined; });
-  }, function () { running = false; });
+    return report().then(function () { return next ? precache(true) : undefined; });
+  }, function () { running = false; left = 0; again = false; return report(); });
 }
 
 self.addEventListener("message", function (e) {
   var d = e.data || {};
   if (d.type === "skip-waiting") self.skipWaiting();
   else if (d.type === "precache") e.waitUntil(precache(!!d.big));
-  else if (d.type === "status") e.waitUntil(status().then(tell));
+  else if (d.type === "status") e.waitUntil(report());
 });

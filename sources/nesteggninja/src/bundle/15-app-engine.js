@@ -102,10 +102,15 @@
       const federalCredit = D(POLICY.federal.basic_personal_amount).times(POLICY.federal.brackets[0].rate);
       return Decimal.max(0, tax.minus(federalCredit));
     }
+    // 0 is a real value for these fields: only a missing or non-number value takes the default
+    function nfNum(x, d) {
+      return typeof x === "number" && Number.isFinite(x) ? x : d;
+    }
     function grossUpWithdrawal(netNeeded, otherIncome, province) {
       if (netNeeded.lte(0)) return D(0);
       let gross = netNeeded;
-      for (let iteration = 0; iteration < 10; iteration += 1) {
+      // 60 passes: high incomes need more than 10 to settle within a dollar; a settled result is unchanged
+      for (let iteration = 0; iteration < 60; iteration += 1) {
         const combinedTax = calculateTax(D(otherIncome).plus(gross).toNumber(), province);
         const baselineTax = calculateTax(otherIncome, province);
         const nextGross = netNeeded.plus(combinedTax.minus(baselineTax));
@@ -149,13 +154,13 @@
         let pensionIncome = pension.annual;
         if (!profile.pension.isIndexed) {
           const elapsed = age - referenceAge;
-          pensionIncome = pensionIncome.div(Math.pow(1 + (profile.assumptions.inflationRate || 0.02), elapsed));
+          pensionIncome = pensionIncome.div(Math.pow(1 + nfNum(profile.assumptions.inflationRate, 0.02), elapsed));
         }
         if (age < 65) pensionIncome = pensionIncome.plus(pension.bridge);
         spendingNeed = spendingNeed.minus(pensionIncome);
         taxableIncome = taxableIncome.plus(pensionIncome);
       }
-      if (age >= (profile.assumptions.cppStartAge || 65)) {
+      if (age >= nfNum(profile.assumptions.cppStartAge, 65)) {
         const cpp = D(profile.assumptions.cppAmount);
         spendingNeed = spendingNeed.minus(cpp);
         taxableIncome = taxableIncome.plus(cpp);
@@ -216,12 +221,14 @@
       return true;
     }
     function simulate(profile) {
+      // one year for the whole run, so a run across midnight on 31 December never mixes two years
+      const y0 = currentYear();
       const assumptions = {
         realGrowth: D(1 + profile.assumptions.growthRate),
-        nonRegNetGrowth: D(1 + Math.max(0, profile.assumptions.growthRate - (profile.assumptions.taxDrag || 0))),
-        cppAge: profile.assumptions.cppStartAge || 65,
+        nonRegNetGrowth: D(1 + Math.max(0, profile.assumptions.growthRate - nfNum(profile.assumptions.taxDrag, 0))),
+        cppAge: nfNum(profile.assumptions.cppStartAge, 65),
         deathAge: Math.max(profile.assumptions.lifespan, profile.age + 1),
-        inflationRate: profile.assumptions.inflationRate || 0.02,
+        inflationRate: nfNum(profile.assumptions.inflationRate, 0.02),
       };
       const projection = [];
       let rrsp = D(profile.assets.rrsp);
@@ -230,7 +237,7 @@
       let freedomYear = null;
       let coastYear = null;
       if (testSolvency(rrsp, tfsa, nonReg, profile.age, profile, assumptions, profile.age)) {
-        freedomYear = currentYear();
+        freedomYear = y0;
       }
       const initialAssets = rrsp.plus(tfsa).plus(nonReg).toNumber();
       if (profile.annual_spend > profile.annual_income && initialAssets === 0 && !freedomYear) {
@@ -238,12 +245,13 @@
           projection: [],
           freedomYear: "NEVER",
           coastYear: "NEVER",
+          baseYear: y0,
         };
       }
       for (let age = profile.age; age <= assumptions.deathAge; age += 1) {
         const retired = age >= profile.target_retirement_age;
         if (!freedomYear && testSolvency(rrsp, tfsa, nonReg, age, profile, assumptions, age)) {
-          freedomYear = currentYear() + (age - profile.age);
+          freedomYear = y0 + (age - profile.age);
         }
         if (!coastYear) {
           if (!freedomYear) {
@@ -260,10 +268,10 @@
                 age,
               )
             ) {
-              coastYear = currentYear() + (age - profile.age);
+              coastYear = y0 + (age - profile.age);
             }
           } else {
-            coastYear = currentYear() + (age - profile.age);
+            coastYear = y0 + (age - profile.age);
           }
         }
         if (retired) {
@@ -319,6 +327,7 @@
         projection,
         freedomYear: freedomYear || "NEVER",
         coastYear: coastYear || "N/A",
+        baseYear: y0,
       };
     }
     return Object.freeze({

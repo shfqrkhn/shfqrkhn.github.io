@@ -36,7 +36,7 @@ const ChartTooltip = ({ active: e, payload: t, label: n }) => {
     }
     return null;
   },
-  i0e = (e) => (e >= 1e6 ? `$${(e / 1e6).toFixed(1)}M` : e >= 1e3 ? `$${(e / 1e3).toFixed(0)}k` : e);
+  i0e = (e) => (e >= 1e6 ? `$${(e / 1e6).toFixed(1)}M` : e >= 1e3 ? `$${(e / 1e3).toFixed(0)}k` : `$${Math.round(e)}`);
 function SavingsAreaChart({ data: e, fireNumber: t }) {
   return jsxRuntime.jsx("div", {
     className: "nf-plot",

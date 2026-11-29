@@ -67,6 +67,53 @@ function nfBackupStored(stored, bad) {
     localStorage.setItem("nfire_plan_backup_" + Date.now(), JSON.stringify({ replaced: bad, plan: stored }));
   } catch (x) {}
 }
+// the withdrawal rate for the target number: a missing, zero or negative stored rate uses 4%, the same value the ledger shows
+function nfWr(w) {
+  return typeof w === "number" && Number.isFinite(w) && w > 0 ? w : 0.04;
+}
+// the plan without its storage fields, as a plain copy
+function nfPlanCopy(p) {
+  const c = JSON.parse(JSON.stringify(p || {}));
+  delete c.id;
+  delete c.rev;
+  delete c.updated_at;
+  return c;
+}
+function nfPlanKey(p) {
+  return JSON.stringify(nfPlanCopy(p));
+}
+// keep a copy of the plan before a load or restore replaces it; only the newest 5 such copies are kept
+function nfBackupBefore(plan, lab, what) {
+  try {
+    const pre = "nfire_plan_backup_",
+      old = [];
+    for (let k = 0; k < localStorage.length; k++) {
+      const key = localStorage.key(k);
+      if (key && key.indexOf(pre) === 0) {
+        try {
+          const v = JSON.parse(localStorage.getItem(key));
+          v && v.before && old.push(key);
+        } catch (x) {}
+      }
+    }
+    localStorage.setItem(pre + Date.now(), JSON.stringify({ replaced: [what], before: what, plan, lab }));
+    old.sort().slice(0, Math.max(0, old.length - 4)).forEach((key) => localStorage.removeItem(key));
+    return !0;
+  } catch (x) {
+    return !1;
+  }
+}
+// report the outcome of the save queued on nfSync.chain, so a failed save never reads as a plain success
+function nfReportSave(get, ok, conflict, fail, readfail) {
+  if (get().loadFailed) {
+    window.__nfireStatus && window.__nfireStatus(readfail);
+    return;
+  }
+  nfSync.chain.then(() => {
+    const sv = window.__nfSv.s;
+    window.__nfireStatus && window.__nfireStatus(sv === "saved" ? ok : sv === "conflict" ? conflict : fail);
+  });
+}
 function nfSyncWrite(get, set) {
   nfSync.chain = nfSync.chain
     .then(() =>
@@ -203,6 +250,7 @@ const defaultProfile = {
     isHydrated: !1,
     welcomeDismissed: !1,
     loadFailed: !1,
+    nfUndo: null,
     profile: defaultProfile,
     simulationResult: {
       projection: [],
@@ -220,10 +268,10 @@ const defaultProfile = {
               : Math.min(35, Math.max(0, ra - pp.careerStartAge)) * pp.accrualRate * pp.bestAverageEarnings
             : 0,
         i = Math.max(0, n.profile.annual_spend - r),
-        o = n.profile.assumptions.withdrawalRate || 0.04,
-        a = o > 0 ? 1 / o : 0;
+        o = nfWr(n.profile.assumptions.withdrawalRate),
+        a = 1 / o;
       // a pension that starts after retirement still counts, plus its amount for each bridge year before it starts
-      return i * a + r * Math.max(0, (pp.startAge || ra) - ra);
+      return i * a + r * Math.max(0, ((typeof pp.startAge === "number" && Number.isFinite(pp.startAge) ? pp.startAge : ra) - ra));
     },
     dismissWelcome: () => {
       try {
@@ -351,11 +399,36 @@ const defaultProfile = {
       });
     },
     resetProfile: () => {
+      const prev = nfPlanCopy(t().profile),
+        prevLab = window.__nfLab ? window.__nfLab.get() : void 0;
+      nfBackupBefore(prev, prevLab, "restore example plan");
       const n = JSON.parse(JSON.stringify(defaultProfile));
       e({
         profile: n,
       }),
         t().updateProfile(n);
+      e({ nfUndo: { prev, lab: prevLab, what: "restore", after: nfPlanKey(t().profile) } });
+    },
+    // bring back the plan from before the last load or restore, while nothing has been changed since
+    undoReplace: () => {
+      const u = t().nfUndo;
+      if (!u) return !1;
+      if (nfPlanKey(t().profile) !== u.after) {
+        e({ nfUndo: null });
+        window.__nfireStatus && window.__nfireStatus("Nothing changed: the plan was edited after it was replaced, so undo is no longer offered.");
+        return !1;
+      }
+      e({ nfUndo: null });
+      t().updateProfile(u.prev);
+      u.lab && window.__nfLab && window.__nfLab.set(u.lab);
+      nfReportSave(
+        t,
+        "Your earlier plan is back and saved on this device.",
+        "Your earlier plan is back on screen, but not saved: another tab changed this plan. Reload to see it.",
+        "Your earlier plan is back on screen, but not saved on this device (browser storage is blocked or full). Use Save plan file to keep a copy.",
+        "Your earlier plan is back on screen. It is not saved on this device, because your saved plan could not be read. Reload to retry.",
+      );
+      return !0;
     },
     exportData: () => {
       const { profile: n } = t(),
@@ -366,7 +439,13 @@ const defaultProfile = {
                 app: "nFIRE",
                 appVersion: "10.4.5",
                 schemaVersion: 1,
-                exportedAt: new Date().toISOString(),
+                // local time with its offset, so the date matches the date in the file name
+                exportedAt: (() => {
+                  const d = new Date(),
+                    z = -d.getTimezoneOffset(),
+                    p2 = (x) => String(Math.floor(Math.abs(x))).padStart(2, "0");
+                  return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()) + "T" + p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds()) + (z < 0 ? "-" : "+") + p2(z / 60) + ":" + p2(z % 60);
+                })(),
                 data: {
                   ...n,
                   tax_tables_year: NF_DATA.taxYear,
@@ -468,7 +547,7 @@ const defaultProfile = {
                     [
                       ["growthRate", 0, 1],
                       ["inflationRate", 0, 1],
-                      ["withdrawalRate", 0, 1],
+                      ["withdrawalRate", 0.001, 1],
                       ["cppAmount", 0, M],
                       ["oasAmount", 0, M],
                       ["cppStartAge", 0, 120],
@@ -479,6 +558,10 @@ const defaultProfile = {
                 ];
               for (const [k, a, b] of F) {
                 if (k in d && !N(d[k], a, b)) return k;
+              }
+              // ages are whole years
+              for (const k of ["age", "target_retirement_age"]) {
+                if (k in d && !Number.isInteger(d[k])) return k;
               }
               if (
                 "province" in d &&
@@ -511,43 +594,41 @@ const defaultProfile = {
                 );
               return;
             }
-            const u = t().profile,
+            // the file replaces the plan: a field the file leaves out takes the example value, not the value on screen,
+            // and keys this app does not know are dropped
+            const pick = (d, x) => {
+                const r = {};
+                if (x && typeof x === "object") for (const k of Object.keys(d)) if (k in x && !(d[k] !== null && typeof d[k] === "object")) r[k] = x[k];
+                return r;
+              },
+              dp = JSON.parse(JSON.stringify(defaultProfile)),
               c = {
-                ...u,
-                ...o,
-                assets: {
-                  ...u.assets,
-                  ...(o.assets || {}),
-                },
-                pension: {
-                  ...u.pension,
-                  ...(o.pension || {}),
-                },
-                assumptions: {
-                  ...u.assumptions,
-                  ...(o.assumptions || {}),
-                },
-              };
+                ...dp,
+                ...pick(dp, o),
+                assets: { ...dp.assets, ...pick(dp.assets, o.assets) },
+                pension: { ...dp.pension, ...pick(dp.pension, o.pension) },
+                assumptions: { ...dp.assumptions, ...pick(dp.assumptions, o.assumptions) },
+              },
+              gb = o.assumptions && o.assumptions.govBenefits;
+            typeof gb === "number" &&
+              isFinite(gb) &&
+              gb > 0 &&
+              !("cppAmount" in o.assumptions) &&
+              !("oasAmount" in o.assumptions) &&
+              ((c.assumptions.cppAmount = gb * 0.6), (c.assumptions.oasAmount = gb * 0.4));
+            const prev = nfPlanCopy(t().profile),
+              prevLab = window.__nfLab ? window.__nfLab.get() : void 0,
+              kept = nfBackupBefore(prev, prevLab, "load plan file");
             t().updateProfile(c), nfLab && window.__nfLab && window.__nfLab.set(nfLab);
-            if (t().loadFailed) {
-              window.__nfireStatus &&
-                window.__nfireStatus(
-                  "Plan file loaded. Your inputs now match the file. It is not saved on this device, because your saved plan could not be read. Reload to retry.",
-                );
-            } else {
-              // the save is queued on nfSync.chain: report its outcome, so a failed save never reads as a plain success
-              nfSync.chain.then(() => {
-                const sv = window.__nfSv.s;
-                window.__nfireStatus &&
-                  window.__nfireStatus(
-                    sv === "saved"
-                      ? "Plan file loaded and saved on this device. Your inputs now match the file."
-                      : sv === "conflict"
-                        ? "Plan file loaded, but not saved: another tab changed this plan. Reload to see it, then load the file again."
-                        : "Plan file loaded, but not saved on this device (browser storage is blocked or full). Your inputs match the file only until you close this page. Use Save plan file to keep a copy.",
-                  );
-              });
-            }
+            e({ nfUndo: { prev, lab: prevLab, what: "load", after: nfPlanKey(t().profile) } });
+            const back = " Undo load brings back your earlier plan" + (kept ? "; a copy is also kept in this browser." : ".");
+            nfReportSave(
+              t,
+              "Plan file loaded and saved on this device. Your inputs now match the file." + back,
+              "Plan file loaded, but not saved: another tab changed this plan. Reload to see it, then load the file again." + back,
+              "Plan file loaded, but not saved on this device (browser storage is blocked or full). Your inputs match the file only until you close this page. Use Save plan file to keep a copy." + back,
+              "Plan file loaded. Your inputs now match the file. It is not saved on this device, because your saved plan could not be read. Reload to retry." + back,
+            );
           } else
             window.__nfireStatus &&
               window.__nfireStatus(

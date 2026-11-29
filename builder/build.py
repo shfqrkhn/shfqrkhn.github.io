@@ -548,22 +548,33 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
  sw.register("./sw.js",{scope:"./"}).then(function(r){if(r.waiting&&sw.controller)offer(r.waiting);
   r.addEventListener("updatefound",function(){var w=r.installing;if(w)w.addEventListener("statechange",function(){if(w.state==="installed"&&sw.controller)offer(w)})})}).catch(function(){});
  /* offline readiness: the worker saves every page in the background; large pages wait for a tap */
- var off=$("off"),ins=$("install"),dip=null,done=0,total=0,big=0,persisted=false,waited=false;
+ var off=$("off"),ins=$("install"),dip=null,done=0,total=0,big=0,bad=0,run=null,err=false,persisted=false,waited=false;
+ function sd(){return !!(navigator.connection&&navigator.connection.saveData)}
  setTimeout(function(){waited=true;show()},6000);
- function show(){var st,t;
+ /* busy only while the worker says a download is running (run); an older worker that does not say keeps the old rule (run null) */
+ function show(){var st,t,pend=total-done-big;
   if(!navigator.onLine){st="out";t="Offline. Saved pages work."}
-  else if(total&&done<total&&total-done>big){st="busy";t="Saving for offline "+done+"/"+total}
+  else if(run===true||(run===null&&total&&pend>0)){st="busy";t="Saving for offline "+done+"/"+total}
+  else if(err){st="idle";t="Could not check offline status. Tap to retry."}
+  else if(total&&pend>0&&sd()){st="idle";t="Offline saving is off to save data. Saved "+done+"/"+total+". Tap to save now."}
+  else if(total&&pend>0){st="idle";t="Saved for offline "+done+"/"+total+"; "+(bad>0?bad+" could not be saved. Tap to retry.":pend+" not saved yet. Tap to save.")}
+  else if(big>0&&bad>0){st="idle";t="Saved for offline "+done+"/"+total+"; "+bad+" large could not be saved. Tap to retry."}
   else if(big>0){st="idle";t="Tap to save the large pages for offline"}
   else if(total){st="ready";t="Ready offline";if(!persisted&&navigator.storage&&navigator.storage.persist){persisted=true;navigator.storage.persist().catch(function(){})}}
   else if(!total&&waited){st="idle";t="Tap to check offline status"}
-  else{st="busy";t="Saving for offline"}
+  else{st="busy";t="Checking offline status"}
   off.setAttribute("data-s",st);off.title=t;off.setAttribute("aria-label",t);$("offTxt").textContent=t;off.querySelector(".cnt").textContent=st==="busy"&&total?done+"/"+total:""}
  function post(m){if(sw.controller)sw.controller.postMessage(m);else sw.ready.then(function(r){if(r.active)r.active.postMessage(m)})}
- function start(){if(navigator.onLine&&!(navigator.connection&&navigator.connection.saveData))post({type:"precache",big:false});post({type:"status"})}
- sw.addEventListener("message",function(e){var m=e.data;if(m&&m.type==="offline"){done=m.done;total=m.total;big=m.bigPending;show()}});
- off.hidden=false;show();start();sw.ready.then(start);
+ /* Save-Data on: no download by itself; a tap is the owner's choice and downloads anyway */
+ function start(tap){if(navigator.onLine&&(tap||!sd()))post({type:"precache",big:false});post({type:"status"})}
+ function num(v){return Number.isFinite(v)&&v>=0?v:0}
+ sw.addEventListener("message",function(e){var m=e.data;if(!m||m.type!=="offline")return;
+  if(m.error){err=true;run=m.running===true}else{err=false;done=num(m.done);total=num(m.total);big=num(m.bigPending);bad=num(m.failed);run=typeof m.running==="boolean"?m.running:null}show()});
+ off.hidden=false;show();start();sw.ready.then(function(){start()});
  window.addEventListener("online",function(){start();show()});window.addEventListener("offline",show);
- off.addEventListener("click",function(){if(!total){start();return}if(big>0&&navigator.onLine)post({type:"precache",big:true});else post({type:"status"})});
+ /* the tap retries: missing pages first, then the large ones; while a download runs or offline it only asks for the state */
+ off.addEventListener("click",function(){if(!total||err){start(true);return}if(run===true||!navigator.onLine){post({type:"status"});return}
+  if(total-done-big>0)post({type:"precache",big:false});else if(big>0)post({type:"precache",big:true});else post({type:"status"})});
  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e;ins.hidden=false});
  ins.addEventListener("click",function(){if(dip){dip.prompt();dip=null}ins.hidden=true});
  window.addEventListener("appinstalled",function(){ins.hidden=true})}

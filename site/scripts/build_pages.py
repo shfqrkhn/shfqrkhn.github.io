@@ -22,14 +22,28 @@ if not ICON and __name__ == "__main__":
 
 CSS = re.sub(r"\n\s*", "\n", re.sub(r"/\*.*?\*/", "", open(os.path.join(ROOT, "scripts", "ui.css"), encoding="utf-8").read(), flags=re.S).strip())  # the one design system
 
-JS = """(function(){var K="hub.prefs.v1",L=["auto","paper","charcoal","black"],r=document.documentElement,P="auto";
-try{var s=JSON.parse(localStorage.getItem(K)||"null");if(s&&L.indexOf(s.look)>=0)P=s.look}catch(e){}
+JS = """(function(){var K="hub.prefs.v1",L=["auto","paper","charcoal","black"],r=document.documentElement,P="auto",ok=true;
+try{localStorage.getItem(K)}catch(e){ok=false}
+function rd(k){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}
+function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function pref(){var s=rd(K);return s&&!Array.isArray(s)?s:null}
+var s0=pref();if(s0&&L.indexOf(s0.look)>=0)P=s0.look;
 function set(){r.setAttribute("data-look",P)}set();
-document.getElementById("look").addEventListener("click",function(){P=L[(L.indexOf(P)+1)%4];try{var s=JSON.parse(localStorage.getItem(K)||"null")||{schemaVersion:1};s.look=P;localStorage.setItem(K,JSON.stringify(s))}catch(e){}set()});
-var key="omn.page."+location.pathname.replace(/\\W+/g,".")+".v1",boxes=[].slice.call(document.querySelectorAll(".chk input")),st={};
-try{st=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch(e){st={}}
-boxes.forEach(function(b,i){b.checked=!!st[i];b.addEventListener("change",function(){st[i]=b.checked?1:0;try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}})});
-var rs=document.getElementById("reset");if(rs){rs.addEventListener("click",function(){boxes.forEach(function(b){b.checked=false});st={};try{localStorage.removeItem(key)}catch(e){}})}})();"""
+var base=ok?"":"Storage is blocked here. Ticks and look are not saved.",msg=document.createElement("p"),mt=null,ph=document.querySelector(".ph");
+msg.setAttribute("role","status");msg.setAttribute("aria-live","polite");msg.hidden=true;msg.style.cssText="margin:0 0 8px";if(ph&&ph.parentNode)ph.parentNode.insertBefore(msg,ph.nextSibling);
+function say(t,act,fn){clearTimeout(mt);msg.textContent=t||base;msg.hidden=!msg.textContent;if(act){var u=document.createElement("button");u.type="button";u.textContent=act;u.style.cssText="background:none;border:0;padding:0 8px;min-height:44px;font:inherit;color:var(--acc);text-decoration:underline;cursor:pointer";u.addEventListener("click",fn);msg.appendChild(document.createTextNode(" "));msg.appendChild(u)}if(t)mt=setTimeout(function(){say("")},act?10000:6000)}
+document.getElementById("look").addEventListener("click",function(){P=L[(L.indexOf(P)+1)%4];set();if(!ok)return;var s=pref()||{schemaVersion:1};s.look=P;if(!wr(K,s))say("Look changed here but not saved: storage is full.")});
+var key="omn.page."+location.pathname.replace(/\\W+/g,".")+".v1",boxes=[].slice.call(document.querySelectorAll(".chk input")),st=rd(key)||{};
+function paint(){boxes.forEach(function(b,i){b.checked=!!st[i]})}paint();
+if(!ok)say("");
+boxes.forEach(function(b,i){b.addEventListener("change",function(){var v=b.checked?1:0;if(!ok){st[i]=v;return}var f=rd(key)||{};f[i]=v;if(wr(key,f))st=f;else{st[i]=v;say("This tick shows here but was not saved: storage is full.")}})});
+window.addEventListener("storage",function(e){if(e.key===null||e.key===key){st=rd(key)||{};paint()}if(e.key===null||e.key===K){var s=pref();P=s&&L.indexOf(s.look)>=0?s.look:"auto";set()}});
+var rs=document.getElementById("reset");if(rs){rs.addEventListener("click",function(){var snap=ok?rd(key)||{}:JSON.parse(JSON.stringify(st)),any=false,k;boxes.forEach(function(b,i){snap[i]=b.checked?1:0});for(k in snap)if(snap[k])any=true;
+if(!any){say("Nothing to clear.");return}
+if(ok){try{localStorage.removeItem(key)}catch(e){say("Not cleared: storage error.");return}}
+st={};paint();
+say("Cleared.","Undo",function(){var f=ok?rd(key)||{}:st,k;for(k in snap)if(!(k in f))f[k]=snap[k];
+if(ok&&!wr(key,f)){say("Not restored: storage is full.");return}st=f;paint();say(ok?"Restored.":"Restored here. Not saved.")})})}})();"""
 
 
 def _svg(inner):

@@ -2,7 +2,7 @@
 <html lang="en-CA" data-app data-look="auto" data-theme="paper" style="--hue:93">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dFE0MXVrSYk8KLyxn8aK+/fqY9YO0fBPoDp6BFnPUUI=' 'sha256-NG2jSwBMIsdIeBkH+ySdSxLwU6xHh3MO095YPA3LBCs=' 'sha256-wEjiEgZdpK4jftSUJJpW44rMjPOUrD9pUbnOfyR3B08='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dFE0MXVrSYk8KLyxn8aK+/fqY9YO0fBPoDp6BFnPUUI=' 'sha256-NG2jSwBMIsdIeBkH+ySdSxLwU6xHh3MO095YPA3LBCs=' 'sha256-M0XbCOG2+4oj1tzCIEFRjHwr2Yy8DMWZSc/SYchCq34='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- SproutScheduler 1.4.8 (restoring a saved file now clears a place that no longer fits and rewrites the zone text; 1.4.7: the four zone bands no longer overlap: 3 and colder, 4-5, 6-7, 8 and warmer; 1.4.6: a count typed in the bed planner no longer swallows the next tap on another square; 1.4.5: Plant now checks the fall frost against a crop sown today, not on its earliest day); (formerly The Resilient Canadian Garden). Single file, offline, no network on load. Embedded: Chart.js 4.4.2 (MIT, includes @kurkle/color 0.3.2), Crimson Pro and Karla subsets (OFL-1.1). See the Licences panel. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -965,6 +965,9 @@ document.addEventListener('DOMContentLoaded', function () {
   function put(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function stored(k, v) { try { return localStorage.getItem(k) === v; } catch (e) { return false; } }
   function gone(k) { try { return localStorage.getItem(k) === null; } catch (e) { return false; } }
+  // Copies of an unreadable stored bed (see saveBed) live under these keys; delete and reset remove them too.
+  function backupKeys() { var out = []; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(BED_KEY + '_backup_') === 0) out.push(k); } } catch (e) {} return out; }
+  function dropKeys(ks) { ks.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); return ks.every(gone) && backupKeys().length === 0; }
   function showZone(zone, announce, msg) {
     var place = citySel.value ? findPlace(citySel.value) : null;
     if (!zone || !hasOwn(gardenData, zone)) {
@@ -1082,6 +1085,9 @@ document.addEventListener('DOMContentLoaded', function () {
   var sqCrop = document.getElementById('sqCrop'), sqCount = document.getElementById('sqCount');
   var bedTotals = document.getElementById('bed-totals'), bedStatus = document.getElementById('bed-status'), countMsg = document.getElementById('count-msg');
   var bed = { w: 4, h: 4, cells: {} }, sel = { r: 0, c: 0 };
+  // typedN: a valid count typed for an empty square before its crop is picked ({ k: square, n: count }); 0 stays 0.
+  // undoCells: squares removed in the last 10 seconds (Clear, Delete key, Empty crop); Undo puts them back into squares that are still empty.
+  var typedN = null, undoCells = null, undoTimer = null;
   function cropName(id) { for (var i = 0; i < CROPS.length; i++) if (CROPS[i][0] === id) return CROPS[i]; return null; }
   var bedSaved = true;
   function say(t) { if (bedStatus) bedStatus.textContent = t + (bedSaved || t.indexOf('Not saved') >= 0 ? '' : NOSAVE); }
@@ -1185,7 +1191,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     var cur = bed.cells[cellKey(sel.r, sel.c)];
     sqCrop.value = cur ? cur.c : '';
-    if (document.activeElement !== sqCount) { sqCount.value = cur ? String(cur.n) : '0'; if (countMsg) { countMsg.textContent = ''; countMsg.hidden = true; } sqCount.setAttribute('aria-invalid', 'false'); }
+    if (document.activeElement !== sqCount) { typedN = null; sqCount.value = cur ? String(cur.n) : '0'; if (countMsg) { countMsg.textContent = ''; countMsg.hidden = true; } sqCount.setAttribute('aria-invalid', 'false'); }
     sqCrop.setAttribute('aria-label', 'Crop in selected square (row ' + (sel.r + 1) + ', column ' + (sel.c + 1) + ')');
     paintTotals();
     if (focus) { var f = bedEl.querySelector('button[tabindex="0"]'); if (f) f.focus(); }
@@ -1205,11 +1211,36 @@ document.addEventListener('DOMContentLoaded', function () {
     bedTotals.textContent = (any ? 'Totals: ' + list(tot) + '.' : 'Empty.') + (anyHid ? ' Hidden (enlarge grid): ' + list(hid) + '.' : '');
   }
   function paintSq(r, c) { var b = bedEl.querySelector('button.sq[data-r="' + r + '"][data-c="' + c + '"]'); if (b) fillSq(b, r, c); paintTotals(); }
+  // Every write goes through here: a crop must be known and a count must be a whole number from 0 to 99, the same rule the loader and the import use.
+  function okCount(n) { return typeof n === 'number' && n === Math.floor(n) && n >= 0 && n <= 99; }
   function setCell(r, c, cropId, n) {
     var k = cellKey(r, c);
+    if (cropId && (!cropName(cropId) || !okCount(n))) return false;
     if (!cropId) delete bed.cells[k]; else bed.cells[k] = { c: cropId, n: n };
-    saveBed({ keys: [k] });
+    return saveBed({ keys: [k] });
   }
+  // Keep removed squares for 10 seconds. A later removal adds to the same Undo and restarts the timer, so nothing removed earlier is dropped.
+  function offerUndo(removed) {
+    var u = document.getElementById('bed-undo');
+    if (!u) return false;
+    if (!undoCells) undoCells = {};
+    Object.keys(removed).forEach(function (k) { undoCells[k] = { c: removed[k].c, n: removed[k].n }; });
+    u.hidden = false;
+    if (undoTimer) clearTimeout(undoTimer);
+    undoTimer = setTimeout(dropUndo, 10000);
+    return true;
+  }
+  function dropUndo() {
+    if (undoTimer) clearTimeout(undoTimer);
+    undoTimer = null; undoCells = null;
+    var u = document.getElementById('bed-undo');
+    if (!u || u.hidden) return;
+    // Read focus before hiding: a hidden button loses focus at once.
+    var had = document.activeElement === u;
+    u.hidden = true;
+    if (had) { var cb = document.getElementById('bed-clear'); if (cb) cb.focus(); }
+  }
+  function undoNote() { return document.getElementById('bed-undo') ? ' Undo for 10 seconds.' : ''; }
   function selectCell(r, c, focus) { sel.r = r; sel.c = c; renderBed(focus); }
   if (bedEl) {
     loadBed();
@@ -1240,38 +1271,65 @@ document.addEventListener('DOMContentLoaded', function () {
         setCell(r, c, v.c, +k); selectCell(r, c, true); say(cellLabel(r, c) + '.');
       }
       else if (k === 'Delete' || k === 'Backspace') {
-        e.preventDefault(); setCell(r, c, '', 0); selectCell(r, c, true); say(cellLabel(r, c) + '.');
+        e.preventDefault();
+        var dk = cellKey(r, c), dv = bed.cells[dk], rm = {};
+        if (!dv) { say(cellLabel(r, c) + '.'); return; }
+        rm[dk] = dv; setCell(r, c, '', 0); var du = offerUndo(rm); selectCell(r, c, true); say(cellLabel(r, c) + '.' + (du ? undoNote() : ''));
       }
     });
     sqCrop.addEventListener('change', function () {
-      var v = bed.cells[cellKey(sel.r, sel.c)];
-      var n = v ? v.n : (parseInt(sqCount.value, 10) > 0 ? parseInt(sqCount.value, 10) : 1);
-      setCell(sel.r, sel.c, sqCrop.value, n); renderBed(false); say(cellLabel(sel.r, sel.c) + '.');
+      var key = cellKey(sel.r, sel.c), v = bed.cells[key], rm = {}, du = false;
+      // Count for a newly planted square: a valid count typed for it (0 stays 0), else 1. The count box is never read raw.
+      var n = v ? v.n : (typedN && typedN.k === key ? typedN.n : 1);
+      typedN = null; editK = null;
+      if (!sqCrop.value && v) { rm[key] = v; setCell(sel.r, sel.c, '', 0); du = offerUndo(rm); }
+      else if (sqCrop.value) setCell(sel.r, sel.c, sqCrop.value, n);
+      var cur = bed.cells[key]; sqCount.value = cur ? String(cur.n) : '0'; countErr('');
+      renderBed(false); say(cellLabel(sel.r, sel.c) + '.' + (du ? undoNote() : ''));
     });
     // Count box: only a whole number from 0 to 99 is accepted. Anything else shows a message and the grid keeps its value.
     function readCount() { var t = sqCount.value.trim(); return /^[0-9]{1,2}$/.test(t) ? +t : null; }
     function countErr(t) { if (countMsg) { countMsg.textContent = t; countMsg.hidden = !t; } sqCount.setAttribute('aria-invalid', t ? 'true' : 'false'); }
     function badCount() {
-      var held = bed.cells[cellKey(sel.r, sel.c)], t = sqCount.value.trim();
+      var held = bed.cells[cellKey(sel.r, sel.c)];
       countErr('Enter 0 to 99. The square still holds ' + (held ? held.n : 0) + '.');
     }
+    // Each valid keystroke is saved. editN is the count the square held when this edit began (focus, or the text was replaced
+    // rather than typed on or backspaced); a refused value puts it back, so a partial value on the way (1, then 15 for 150) is not left behind.
+    var editK = null, editN = null, lastT = '';
+    sqCount.addEventListener('focus', function () { var k = cellKey(sel.r, sel.c), v = bed.cells[k]; editK = k; editN = v ? v.n : null; lastT = sqCount.value.trim(); });
     sqCount.addEventListener('input', function () {
+      var k = cellKey(sel.r, sel.c), v = bed.cells[k], t = sqCount.value.trim();
+      if (editK !== k) { editK = k; editN = v ? v.n : null; }
+      else if (t.indexOf(lastT) !== 0 && lastT.indexOf(t) !== 0) editN = v ? v.n : null;
+      lastT = t;
       var n = readCount();
-      if (n === null) { badCount(); return; }
+      if (n === null) {
+        typedN = null;
+        if (v && editN !== null && v.n !== editN) { setCell(sel.r, sel.c, v.c, editN); renderBed(false); say(cellLabel(sel.r, sel.c) + '.'); }
+        badCount(); return;
+      }
       countErr('');
-      var v = bed.cells[cellKey(sel.r, sel.c)];
-      if (v && v.n !== n) { setCell(sel.r, sel.c, v.c, n); renderBed(false); say(cellLabel(sel.r, sel.c) + '.'); }
+      if (!v) { typedN = { k: k, n: n }; return; }
+      if (v.n !== n) { setCell(sel.r, sel.c, v.c, n); renderBed(false); say(cellLabel(sel.r, sel.c) + '.'); }
     });
     sqCount.addEventListener('change', function () {
-      var n = readCount(), v = bed.cells[cellKey(sel.r, sel.c)];
-      if (n === null) { badCount(); sqCount.value = v ? String(v.n) : '0'; return; }
+      var k = cellKey(sel.r, sel.c), n = readCount(), v = bed.cells[k];
+      if (n === null) { badCount(); sqCount.value = v ? String(v.n) : '0'; lastT = sqCount.value; return; }
       countErr('');
-      if (!v) { sqCount.value = '0'; say('Pick a crop first.'); return; }
+      if (!v) { typedN = null; sqCount.value = '0'; lastT = '0'; say('Pick a crop first.'); return; }
       setCell(sel.r, sel.c, v.c, n); paintSq(sel.r, sel.c); say(cellLabel(sel.r, sel.c) + '.');
+      editK = k; editN = n; lastT = sqCount.value.trim();
     });
     function resize() {
-      var before = hiddenKeys().length;
-      bed.w = +bedW.value; bed.h = +bedH.value; saveBed({ size: true }); renderBed(false);
+      var before = hiddenKeys().length, w = +bedW.value, h = +bedH.value;
+      // Only the listed sizes are saved; anything else (a scripted or stale value) keeps the current grid.
+      if (!(w === Math.floor(w) && w >= 2 && w <= 6 && h === Math.floor(h) && h >= 2 && h <= 8)) {
+        fillSelect(bedW, 2, 6, bed.w); fillSelect(bedH, 2, 8, bed.h);
+        say('Grid not changed: pick 2 to 6 across and 2 to 8 down. Grid ' + bed.w + ' x ' + bed.h + '.');
+        return;
+      }
+      bed.w = w; bed.h = h; saveBed({ size: true }); renderBed(false);
       var n = hiddenKeys().length, t = 'Grid ' + bed.w + ' x ' + bed.h + '.';
       if (n > before) t += ' ' + sqWord(n - before) + ' now outside the grid, kept and not deleted. Make the grid bigger to see ' + (n - before === 1 ? 'it' : 'them') + ' again.';
       else if (n < before) t += ' ' + sqWord(before - n) + ' back in the grid.';
@@ -1279,24 +1337,23 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     bedW.addEventListener('change', resize); bedH.addEventListener('change', resize);
     document.getElementById('bed-clear').addEventListener('click', function () {
-      var prev = bed.cells, nh = hiddenKeys().length; bed.cells = {}; saveBed({ all: true }); renderBed(false);
-      say('Cleared. Undo for 10 seconds.');
-      var u = document.getElementById('bed-undo');
-      if (!u) return;
-      if (undoTimer) clearTimeout(undoTimer);
-      if (Object.keys(prev).length === 0) { u.hidden = true; say('Cleared.'); return; }
-      undoCells = prev; u.hidden = false;
-      undoTimer = setTimeout(function () {
-        undoCells = null; u.hidden = true;
-        if (document.activeElement === u) { var cb = document.getElementById('bed-clear'); if (cb) cb.focus(); }
-      }, 10000);
+      var prev = bed.cells;
+      // Nothing to clear: leave a pending Undo and its timer alone, so the squares it holds can still come back.
+      if (!Object.keys(prev).length) { say(undoCells ? 'Already empty. Undo still brings back the removed squares.' : 'Already empty.'); return; }
+      bed.cells = {}; saveBed({ all: true }); renderBed(false);
+      say(offerUndo(prev) ? 'Cleared. Undo for 10 seconds.' : 'Cleared.');
     });
-    var undoCells = null, undoTimer = null;
     var undoBtn = document.getElementById('bed-undo');
     if (undoBtn) undoBtn.addEventListener('click', function () {
       if (!undoCells) return;
-      bed.cells = undoCells; undoCells = null; clearTimeout(undoTimer);
-      undoBtn.hidden = true; saveBed({ keys: Object.keys(bed.cells) }); renderBed(false); say('Restored.');
+      // Put removed squares back only where the square is still empty; a crop planted since is kept.
+      var snap = undoCells, ks = Object.keys(snap), back = [];
+      ks.forEach(function (k) { if (!bed.cells[k]) { bed.cells[k] = snap[k]; back.push(k); } });
+      dropUndo();
+      if (back.length) saveBed({ keys: back });
+      renderBed(false);
+      var kept = ks.length - back.length, kt = kept === 1 ? '1 square has a crop planted since, so it was kept.' : kept + ' squares have a crop planted since, so they were kept.';
+      say(!kept ? 'Restored.' : back.length ? 'Restored ' + back.length + ' of ' + ks.length + ' squares. ' + kt : 'Nothing restored: ' + kt);
       var cb = document.getElementById('bed-clear'); if (cb) cb.focus();
     });
     var calReset = document.getElementById('cal-reset');
@@ -1308,12 +1365,15 @@ document.addEventListener('DOMContentLoaded', function () {
     var calYes = document.getElementById('cal-yes');
     if (calYes) calYes.addEventListener('click', function () {
       if (calBox) calBox.hidden = true; calReset.focus();
-      try { localStorage.removeItem(CITY_KEY); localStorage.removeItem(BED_KEY); } catch (e) {}
+      // The bed backups are old copies of the bed, so they go with it. A pending Undo is dropped: this cannot be undone.
+      dropUndo();
+      var calKeys = [CITY_KEY, BED_KEY].concat(backupKeys());
+      dropKeys(calKeys);
       setPlace('', false);
       bed = { w: 4, h: 4, cells: {} }; sel = { r: 0, c: 0 };
       fillSelect(bedW, 2, 6, 4); fillSelect(bedH, 2, 8, 4); renderBed(false);
       var hs = document.getElementById('help-status');
-      if (hs) hs.textContent = 'Removed.' + ([CITY_KEY, BED_KEY].every(gone) ? '' : NOSAVE);
+      if (hs) hs.textContent = 'Removed.' + (dropKeys(calKeys) ? '' : NOSAVE);
     });
   }
 
@@ -1355,7 +1415,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var printBtn = document.getElementById('print-btn');
   if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
 
-  // --- EXPORT, RESTORE, DELETE (only the four garden.* keys) ---
+  // --- EXPORT, RESTORE, DELETE (the four garden.* keys; delete also removes garden.bed_backup_* copies) ---
   var APP_ID = 'canadian-eco-garden-planner', APP_NAME = 'SproutScheduler', APP_VER = '1.4.8', SCHEMA = 1, MAX_BYTES = 1048576;
   var LOOKS = ['auto', 'paper', 'charcoal', 'black'], LOOK_KEY = 'garden.look';
   var helpStatus = document.getElementById('help-status');
@@ -1438,10 +1498,14 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   var restoreFile = document.getElementById('restore-file'), restoreBox = document.getElementById('restore-box');
   var restorePrev = document.getElementById('restore-preview'), pending = null;
+  // Export always writes the place and writes the zone only when one is set. So a file with a place key, no zone key and a place
+  // that gives no zone was saved with no zone. A file without a place key is partial and leaves the zone alone.
+  function noZone(r) { if (r.zone || !('city' in r)) return false; var p = r.city ? findPlace(r.city) : null; return !p || !zoneOfPlace(p); }
   function closeRestore() { pending = null; if (restoreBox) restoreBox.hidden = true; if (restorePrev) restorePrev.textContent = ''; }
   function describe(r) {
     var parts = [];
     if (r.zone) parts.push('zone ' + gardenData[r.zone].label);
+    else if (noZone(r)) parts.push('no zone');
     if ('city' in r) parts.push('place ' + (r.city || 'none chosen'));
     if (r.bed) parts.push('bed grid ' + r.bed.w + ' across by ' + r.bed.h + ' down with ' + Object.keys(r.bed.cells).length + ' filled squares');
     if (r.look) parts.push('look ' + r.look);
@@ -1480,7 +1544,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!pl || !zoneOfPlace(pl)) showZone(r.zone, false);
         else if (!cityGiven && zoneOfPlace(pl) !== r.zone) { setPlace('', false); showZone(r.zone, false); }
       }
-      if (r.bed) { bed = r.bed; sel = { r: 0, c: 0 }; bedOk = saveBed({ all: true }); tally('bed', bedOk); fillSelect(bedW, 2, 6, bed.w); fillSelect(bedH, 2, 8, bed.h); renderBed(false); }
+      // A full export made with no zone has a place but no zone key: restore that as no zone, not as the zone in use now.
+      if (noZone(r)) { try { localStorage.removeItem(ZONE_KEY); } catch (e) {} showZone(null, false); tally('zone', gone(ZONE_KEY)); }
+      if (r.bed) { dropUndo(); bed = r.bed; sel = { r: 0, c: 0 }; bedOk = saveBed({ all: true }); tally('bed', bedOk); fillSelect(bedW, 2, 6, bed.w); fillSelect(bedH, 2, 8, bed.h); renderBed(false); }
       if (r.look) {
         var ls = document.getElementById('look');
         if (ls) { ls.value = r.look; ls.dispatchEvent(new Event('change')); tally('look', stored(LOOK_KEY, r.look)); }
@@ -1493,11 +1559,14 @@ document.addEventListener('DOMContentLoaded', function () {
     delBtn.addEventListener('click', function () { delBox.hidden = false; document.getElementById('del-no').focus(); });
     document.getElementById('del-no').addEventListener('click', function () { delBox.hidden = true; delBtn.focus(); hmsg('Cancelled.'); });
     document.getElementById('del-yes').addEventListener('click', function () {
-      try { [ZONE_KEY, CITY_KEY, BED_KEY, LOOK_KEY].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+      // Every key this page writes: the four values and any bed backup. A pending Undo is dropped: this cannot be undone.
+      dropUndo();
+      var delKeys = [ZONE_KEY, CITY_KEY, BED_KEY, LOOK_KEY].concat(backupKeys());
+      dropKeys(delKeys);
       setPlace('', false); showZone(null, false);
       bed = { w: 4, h: 4, cells: {} }; sel = { r: 0, c: 0 }; fillSelect(bedW, 2, 6, 4); fillSelect(bedH, 2, 8, 4); renderBed(false);
-      var ls = document.getElementById('look'); if (ls) { ls.value = 'auto'; ls.dispatchEvent(new Event('change')); try { localStorage.removeItem(LOOK_KEY); } catch (e) {} }
-      var delOk = [ZONE_KEY, CITY_KEY, BED_KEY, LOOK_KEY].every(gone);
+      var ls = document.getElementById('look'); if (ls) { ls.value = 'auto'; ls.dispatchEvent(new Event('change')); }
+      var delOk = dropKeys(delKeys);
       delBox.hidden = true; delBtn.focus();
       hmsg(delOk ? 'Deleted.' : 'Cleared on screen only.' + NOSAVE);
     });

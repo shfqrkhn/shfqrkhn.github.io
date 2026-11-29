@@ -567,14 +567,15 @@ function ResultPanel() {
     i = n(),
     o = i === 0 ? 1 : Math.min(1, r / i),
     a = e.freedomYear === "NEVER",
-    s = new Date().getFullYear(),
+    s = typeof e.baseYear == "number" ? e.baseYear : new Date().getFullYear(),
     u = typeof e.freedomYear == "number" ? e.freedomYear - s : null,
     c = u !== null ? t.age + u : null,
     f = (x) => "$" + Math.round(x).toLocaleString("en-CA"),
     A = t.assumptions,
     L = t.pension,
-    H = A.lifespan || 95,
-    W = A.withdrawalRate || 0.04,
+    nfN = (x, d) => (typeof x === "number" && Number.isFinite(x) ? x : d),
+    H = Math.max(nfN(A.lifespan, 95), t.age + 1),
+    W = nfWr(A.withdrawalRate),
     pct = (x) => (x * 100).toFixed(1) + "%",
     rows = [
       ["Age now", t.age],
@@ -587,8 +588,8 @@ function ResultPanel() {
       ["TFSA", f(t.assets.tfsa)],
       ["Non-registered or corporate", f(t.assets.non_reg)],
       ["Real growth rate", pct(A.growthRate)],
-      ["Tax drag on non-registered", pct(A.taxDrag || 0)],
-      ["CPP/QPP from age " + (A.cppStartAge || 65), f(A.cppAmount) + " a year"],
+      ["Tax drag on non-registered", pct(nfN(A.taxDrag, 0))],
+      ["CPP/QPP from age " + nfN(A.cppStartAge, 65), f(A.cppAmount) + " a year"],
       ["OAS", f(A.oasAmount) + " a year"],
       [
         "Defined benefit pension",
@@ -601,7 +602,7 @@ function ResultPanel() {
           : "Not included",
       ],
       ["Withdrawal rate for the target number", pct(W)],
-      ["Inflation (non-indexed pension)", pct(A.inflationRate || 0.02)],
+      ["Inflation (non-indexed pension)", pct(nfN(A.inflationRate, 0.02))],
       ["Plan runs to age", H],
       ["Tax tables", nfT("{year} federal and provincial brackets from canada.ca; see the assumptions ledger")],
     ];
@@ -840,16 +841,22 @@ function nfMoney(s) {
     s = cm[1] + cm[2].replace(/,/g, "") + cm[3];
   }
   if (s === "") return "";
-  var g = 1;
+  // one minus sign at most, before or just after the "$": "--5" and "-$-5" are not numbers
+  var g = 1,
+    ng = 0;
   if (s.charAt(0) === "-") {
-    g = -1;
+    ng++;
     s = s.slice(1);
   }
-  if (s.charAt(0) === "$") s = s.slice(1);
-  if (s.charAt(0) === "-") {
-    g = -g;
+  if (s.charAt(0) === "$") {
     s = s.slice(1);
+    if (s.charAt(0) === "-") {
+      ng++;
+      s = s.slice(1);
+    }
   }
+  if (ng > 1) return NaN;
+  ng && (g = -1);
   var m = /^(\d+(?:\.\d*)?|\.\d+)([km]?)$/.exec(s);
   if (!m) return NaN;
   var n = Number(m[1]) * (m[2] === "k" ? 1e3 : m[2] === "m" ? 1e6 : 1);
@@ -930,7 +937,8 @@ function nfMI({ label: L, description: Ds, v: v, on: on, bad: bad, U: U }) {
   });
 }
 function AssumptionsForm() {
-  const { profile: e, updateProfile: t, exportData: n, exportCSV: r, importData: i, resetProfile: RP } = useFireStore(),
+  const { profile: e, updateProfile: t, exportData: n, exportCSV: r, importData: i, resetProfile: RP, nfUndo: nfU, undoReplace: nfUR } = useFireStore(),
+    nfUOk = !!(nfU && nfPlanKey(e) === nfU.after),
     [o, a] = React.useState(e.annual_savings),
     [s, u] = React.useState(e.annual_spend),
     [c, d] = React.useState(e.assumptions.growthRate * 100),
@@ -1284,7 +1292,7 @@ function AssumptionsForm() {
               jsxRuntime.jsx(sl, {
                 color: "var(--accent)",
                 min: 0,
-                max: Math.max(1e5, e.annual_income),
+                max: Math.max(1e5, e.annual_income, e.annual_savings),
                 step: 500,
                 value: o,
                 onChange: a,
@@ -1319,8 +1327,9 @@ function AssumptionsForm() {
               }),
               jsxRuntime.jsx(sl, {
                 color: "var(--accent)",
-                min: 2e4,
-                max: 15e4,
+                // the range always holds the plan value, so the slider never shows or applies a value the plan does not use
+                min: Math.min(2e4, e.annual_spend),
+                max: Math.max(15e4, e.annual_spend),
                 step: 500,
                 value: s,
                 onChange: u,
@@ -1749,6 +1758,15 @@ function AssumptionsForm() {
             leftSection: nfIc("M3 8a5 5 0 1 0 1.5-3.5M3 3v2.5h2.5"),
             children: "Restore example plan",
           }),
+          nfUOk &&
+            jsxRuntime.jsx(Button, {
+              variant: "default",
+              onClick: () => {
+                nfUR() && (sVm({}), nfSRv((x) => x + 1));
+              },
+              leftSection: nfIc("M6 4.5 3 7.5l3 3M3 7.5h7a3 3 0 0 1 0 6H8"),
+              children: nfU.what === "load" ? "Undo load" : "Undo restore",
+            }),
         ],
       }),
       jsxRuntime.jsx("p", {

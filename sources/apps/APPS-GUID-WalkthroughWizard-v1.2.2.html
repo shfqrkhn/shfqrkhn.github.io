@@ -2,14 +2,14 @@
 <html lang="en" data-app data-look="auto" data-theme="paper" data-spoilers="hidden" style="--hue:178">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eyrciHsGPbaO/yxMjZo3adW6QOPtpL6e7uNCVVT/Was=' 'sha256-VLaEBPPTuQRW44MC+aA0v6r6J3P/dBFTZ6U6xI7a0Do='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pGD+yed6C18+XASDEAVqFRnCEhgt6o3PISCrOD7NROQ=' 'sha256-M2mbvGE6aFxFZsPmqxj8pL3wsMdspTroNAZ0E4tVmgM='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F6F1E7">
 <meta name="app-version" content="1.2.2">
 <meta name="description" content="WalkthroughWizard Game Guides: video game guides and checklists. Includes BoonBuilder Hades Guide: field guide to the Adamant Rail build with the Aspect of Eris in Hades: build order, resource priorities, boons table. Unofficial, offline, one file.">
 <title>WalkthroughWizard Game Guides: Game guides and checklists</title>
 <!-- Single-file build 1.2.2 (offline, no network on load). Interface overhaul of 1.0.0-single; 1.1.3 added content block, schema key and update help; 1.1.4 derives repeated facts from the content block; 1.2.1 adds the guide index and wraps each guide in its own section. Fonts embedded: see Licences. -->
-<script>(function(){var K="hades-eris-protocol.look",r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null,ok={auto:1,paper:1,charcoal:1,black:1};function rd(k,h){try{var v=localStorage.getItem(k);if(h){v=JSON.parse(v);v=v&&v.look}return ok[v]===1?v:null}catch(e){return null}}function get(){return rd("hub.prefs.v1",1)||rd(K)||"auto"}function apply(l){var t=l==="auto"?(mq&&mq.matches?"charcoal":"paper"):l;r.setAttribute("data-look",l);r.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000"})[t])}function set(l){if(ok[l]!==1)return;try{localStorage.setItem(K,l)}catch(e){}try{var p=JSON.parse(localStorage.getItem("hub.prefs.v1")||"{}");if(!p||typeof p!=="object"||Array.isArray(p))p={};p.schemaVersion=1;p.look=l;localStorage.setItem("hub.prefs.v1",JSON.stringify(p))}catch(e){}apply(l)}apply(get());try{r.setAttribute("data-spoilers",localStorage.getItem("hades-eris-protocol.spoilers")==="shown"?"shown":"hidden")}catch(e){r.setAttribute("data-spoilers","hidden")}if(mq&&mq.addEventListener)mq.addEventListener("change",function(){get()==="auto"&&apply("auto")});window.omnLook={get:get,set:set}})();function wire(){var s=document.getElementById("look");if(!s)return;s.value=omnLook.get();s.addEventListener("change",function(){omnLook.set(s.value)})}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wire):wire();</script>
+<script>(function(){var K="hades-eris-protocol.look",r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null,ok={auto:1,paper:1,charcoal:1,black:1};function rd(k,h){try{var v=localStorage.getItem(k);if(h){v=JSON.parse(v);v=v&&v.look}return ok[v]===1?v:null}catch(e){return null}}function get(){return rd("hub.prefs.v1",1)||rd(K)||"auto"}function apply(l){var t=l==="auto"?(mq&&mq.matches?"charcoal":"paper"):l;r.setAttribute("data-look",l);r.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000"})[t])}function set(l){if(ok[l]!==1)return false;var w=false,s,p,g=true;try{localStorage.setItem(K,l);w=true}catch(e){}try{s=localStorage.getItem("hub.prefs.v1");p=JSON.parse(s||"{}")}catch(e){g=false}if(g){if(!p||typeof p!=="object"||Array.isArray(p))p={};if(!(p.schemaVersion>1))p.schemaVersion=1;p.look=l;try{localStorage.setItem("hub.prefs.v1",JSON.stringify(p));w=true}catch(e){}}apply(l);var a=w&&get()===l;O.last=a;return a}apply(get());try{r.setAttribute("data-spoilers",localStorage.getItem("hades-eris-protocol.spoilers")==="shown"?"shown":"hidden")}catch(e){r.setAttribute("data-spoilers","hidden")}if(mq&&mq.addEventListener)mq.addEventListener("change",function(){get()==="auto"&&apply("auto")});var O={get:get,set:set,last:true};window.omnLook=O})();function wire(){var s=document.getElementById("look");if(!s)return;s.value=omnLook.get();s.addEventListener("change",function(){omnLook.set(s.value)})}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wire):wire();</script>
 <style>
 /* OMNEVUM KIT:BEGIN */
 :root{--bg:#faf8f4;--fg:#1f1c19;--mut:#5f5951;--card:#fff;--line:#d9d3c8;--acc:#2a5584;--on-acc:#fff;
@@ -351,6 +351,7 @@ html[data-view=index] #progress,html[data-view=index] .omn-bar a[href="#help"],h
   <ul class="gw-list" id="index-list" aria-label="Guides">
     <li><a class="gw-card" href="#boonbuilder-hades"><strong>BoonBuilder Hades Guide</strong><span>Hades: Adamant Rail build with the Aspect of Eris, with a build checklist and field tools.</span></a></li>
   </ul>
+  <p class="sp-note js-look-note" role="status" hidden></p>
 </main>
 <section data-guide="boonbuilder-hades" data-title="BoonBuilder Hades Guide" hidden>
 <p class="gw-all"><a href="#index">All guides</a></p>
@@ -375,6 +376,7 @@ html[data-view=index] #progress,html[data-view=index] .omn-bar a[href="#help"],h
         <button type="button" class="btn js-spoiler-toggle" aria-pressed="false"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>Show spoilers</button>
       </div>
       <p class="sp-note" id="sp-note" role="status"></p>
+      <p class="sp-note js-look-note" role="status" hidden></p>
     <p class="sp-note"><a class="wordlink" href="#words"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-book"/></svg>Glossary</a></p>
     </header>
 <section class="part " id="glance" aria-labelledby="glance-h"><h2 id="glance-h">At a glance</h2>
@@ -1124,7 +1126,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
 
     // Stamp saved beside the choices: app version, content version, game version. Old saves are recognisable by it.
     function stampNow() { return APP_VERSION + '/' + CONTENT.dataVersion + '/' + CONTENT.gameVersion; }
-    function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    // undefined = storage could not be read (not the same as no key, which is null).
+    function lsRead(k) { try { return localStorage.getItem(k); } catch (e) { return undefined; } }
+    function lsGet(k) { var v = lsRead(k); return v === undefined ? null : v; }
+    // A free backup key: KT_backup_<ms>, with _1, _2 added when that key is taken. null = storage could not be read.
+    function backupKey() {
+        var base = KT + '_backup_' + Date.now(), k = base, n = 0, cur;
+        while ((cur = lsRead(k)) !== null) { if (cur === undefined || n > 999) { return null; } n++; k = base + '_' + n; }
+        return k;
+    }
     function lsSet(k, v) { if (schemaLocked && k !== KV) { return false; } try { localStorage.setItem(k, v); return true; } catch (e) { return false; /* storage blocked: the guide still works */ } }
     // Schema key: no key = saved by an older version (1.1.2 or earlier); accept and stamp it.
     // A key higher than SCHEMA = saved by a newer version: refuse to read or change the saved choices.
@@ -1137,7 +1147,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
     }
     (function checkSchema() {
         priorStamp = lsGet(KW);
-        var raw = lsGet(KV), v = raw === null ? 0 : parseInt(raw, 10);
+        var raw = lsRead(KV);
+        // Unreadable marker: do not stamp over it; ticks are not saved while stored ticks cannot be read.
+        if (raw === undefined) { schemaLocked = false; return; }
+        var v = raw === null ? 0 : parseInt(raw, 10);
         if (isNaN(v) || v < 0) { v = 0; }
         schemaLocked = !migrate(v);
     })();
@@ -1242,29 +1255,47 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
         }
 
         // Read the stored ticks. A damaged value is copied to a backup key before anything overwrites it.
+        // true when a stored tick value is there but is not a tick set.
+        function isDamaged(raw) {
+            if (raw === null || raw === undefined) { return false; }
+            var v; try { v = JSON.parse(raw); } catch (e) { return true; }
+            return !v || typeof v !== 'object' || Array.isArray(v);
+        }
         function storedTicks(backup) {
-            var raw = lsGet(KT), o = {};
+            var raw = lsRead(KT), o = {};
+            // Stored ticks that cannot be read are never written over: the caller refuses to save.
+            if (raw === undefined) { return backup ? null : o; }
             if (raw === null) { return o; }
             try { o = JSON.parse(raw); } catch (e) { o = null; }
             if (!o || typeof o !== 'object' || Array.isArray(o)) {
-                if (backup) { lsSet(KT + '_backup_' + Date.now(), raw); }
+                // No copy kept, no overwrite: the caller refuses to save.
+                if (backup) { var bkK = backupKey(); if (bkK === null || !lsSet(bkK, raw)) { return null; } }
                 o = {};
             }
             return o;
         }
         // Merge at write time: start from what is stored now, add the ids this tab ticked, remove only the ids it unticked.
         // With replaceAll the page state is written as it is (reset and delete are whole-set actions).
-        function saveTicks(setIds, unsetIds, replaceAll) {
+        // keepCopy (Clear): a damaged stored value is copied first, as a tick save does; no copy, no write.
+        function saveTicks(setIds, unsetIds, replaceAll, keepCopy) {
             if (schemaLocked) { return false; }
-            var o = {};
+            var o = {}, canWrite = true;
             if (replaceAll) {
                 document.querySelectorAll('input[type="checkbox"]').forEach(function (c) { if (c.checked) { o[c.id] = 1; } });
+                if (keepCopy && storedTicks(true) === null) { canWrite = false; }
             } else {
                 (setIds || []).forEach(function (id) { pendSet[id] = 1; delete pendUnset[id]; });
                 (unsetIds || []).forEach(function (id) { pendUnset[id] = 1; delete pendSet[id]; });
-                o = withPending(storedTicks(true));
+                var st0 = storedTicks(true);
+                if (st0 === null) { return false; }
+                o = withPending(st0);
             }
-            var ok = lsSet(KT, JSON.stringify(o));
+            var ok = canWrite && lsSet(KT, JSON.stringify(o));
+            if (!ok && replaceAll) {
+                // The whole-set write failed: the next save that works must write this page state, not the old stored ticks.
+                pendSet = {}; pendUnset = {};
+                document.querySelectorAll('input[type="checkbox"]').forEach(function (c) { if (c.checked) { pendSet[c.id] = 1; } else { pendUnset[c.id] = 1; } });
+            }
             if (ok) {
                 pendSet = {}; pendUnset = {};
                 var rp = document.querySelector('.route-intro p');
@@ -1315,23 +1346,24 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
         function routeNote() { return schemaLocked ? 'Not saved: saved data is from a newer version. Ticks last until you leave this page.' : 'Not saved: this browser blocked storage. Ticks last until you leave this page.'; }
         function routeWarn() { var rp = document.querySelector('.route-intro p'); if (rp) { if (rp.getAttribute('data-orig') === null) { rp.setAttribute('data-orig', rp.textContent); } rp.textContent = routeNote(); } }
 
-        function clearTicks() {
+        function clearTicks(keepCopy) {
             document.querySelectorAll('input[type="checkbox"]').forEach(function (c) { c.checked = false; });
             updateBuildSummary();
-            return saveTicks(null, null, true);
+            return saveTicks(null, null, true, keepCopy);
         }
 
         var undoClear = document.getElementById('undo-clear');
         var clearSnap = null;
         function snapTicks() {
-            var o = schemaLocked ? {} : storedTicks(false);
+            // Stored ticks with this tab's unsaved changes on top: a failed save never brings back old ticks.
+            var o = schemaLocked ? {} : withPending(storedTicks(false));
             document.querySelectorAll('input[type="checkbox"]').forEach(function (c) { if (c.checked) { o[c.id] = 1; } });
             return o;
         }
         // Restore a snapshot: its ticks are added to whatever is stored now, nothing else is removed.
         function applyTicks(o) {
             var okA = saveTicks(Object.keys(o), null);
-            if (!okA && !schemaLocked) {
+            if (!okA) {
                 // Not stored: still show the restored ticks on this page, next to what is ticked now.
                 var shown = {};
                 document.querySelectorAll('input[type="checkbox"]').forEach(function (c) { if (c.checked) { shown[c.id] = 1; } });
@@ -1341,17 +1373,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
             return okA;
         }
         var NOSAVE = ' Not saved: this browser blocked storage.';
+        // Why a change was not kept: a newer-version save is never blamed on blocked storage.
+        function notKept() { return schemaLocked ? ' Not saved: saved data is from a newer version.' : NOSAVE; }
         resetChecklistButton.addEventListener('click', function () {
-            clearSnap = snapTicks();
-            var okClear = clearTicks();
+            // A repeat click before Undo adds to the snapshot Undo offers; it never replaces it.
+            var snapC = snapTicks();
+            if (clearSnap && !undoClear.hidden) { Object.keys(snapC).forEach(function (id) { clearSnap[id] = 1; }); } else { clearSnap = snapC; }
+            var okClear = clearTicks(true);
             undoClear.hidden = Object.keys(clearSnap).length === 0;
-            document.getElementById('checklist-status').textContent = 'Cleared.' + (okClear ? '' : NOSAVE);
+            document.getElementById('checklist-status').textContent = 'Cleared.' + (okClear ? '' : notKept());
         });
         undoClear.addEventListener('click', function () {
             var okUndo = clearSnap ? applyTicks(clearSnap) : true;
             clearSnap = null;
             undoClear.hidden = true;
-            document.getElementById('checklist-status').textContent = 'Restored.' + (okUndo ? '' : NOSAVE);
+            document.getElementById('checklist-status').textContent = 'Restored.' + (okUndo ? '' : notKept());
         });
 
         populateBuildChecklist();
@@ -1411,10 +1447,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
                 var next = currentSpoilers() === 'shown' ? 'hidden' : 'shown';
                 var okSp = lsSet(KS, next);
                 applySpoilers(next);
-                if (!okSp) { spoilerNote.textContent += NOSAVE; }
+                if (!okSp) { spoilerNote.textContent += notKept(); }
             });
         });
         applySpoilers(currentSpoilers());
+
+        // --- Look: say so when the choice could not be saved ---
+        function lookSaved() { return !window.omnLook || window.omnLook.last !== false; }
+        function showLookNote() {
+            var okL = lookSaved();
+            document.querySelectorAll('.js-look-note').forEach(function (n) { n.textContent = okL ? '' : 'Look changed. Not saved: this browser blocked storage. It lasts until you leave this page.'; n.hidden = okL; });
+        }
+        var lookSel = document.getElementById('look');
+        if (lookSel) { lookSel.addEventListener('change', showLookNote); }
 
         // tool output text with spoiler words wrapped, so the hide choice also covers it
         function setOut(el, text, isError) {
@@ -1620,44 +1665,131 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
         // --- Help: delete saved choices ---
         var undoDelete = document.getElementById('undo-delete');
         var delSnap = null;
+        // Backup copies of damaged or newer saves (KT_backup_<ms>).
+        function backupKeys() {
+            var out = [];
+            try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(KT + '_backup_') === 0) { out.push(k); } } } catch (e) { /* storage blocked: no copies to list */ }
+            return out;
+        }
+        // Write every key of map in order (null removes it). On a failure, put back the keys already written and return false.
+        function putRaw(map) {
+            var keys = Object.keys(map), before = {}, done = [];
+            for (var i = 0; i < keys.length; i++) {
+                var k = keys[i];
+                before[k] = lsGet(k);
+                try { if (map[k] === null) { localStorage.removeItem(k); } else { localStorage.setItem(k, map[k]); } done.push(k); }
+                catch (e) {
+                    done.forEach(function (d) { try { if (before[d] === null) { localStorage.removeItem(d); } else { localStorage.setItem(d, before[d]); } } catch (e2) { /* best effort */ } });
+                    return false;
+                }
+            }
+            return true;
+        }
+        // Set the look as the user would, and say whether it was saved.
+        function setLook(v) {
+            var lkS = document.getElementById('look');
+            if (!lkS) { return true; }
+            lkS.value = v;
+            lkS.dispatchEvent(new Event('change'));
+            return lookSaved();
+        }
         undoDelete.addEventListener('click', function () {
             if (!delSnap) { return; }
+            if (delSnap.locked) {
+                // A newer-version save goes back exactly as it was; this page still may not change it.
+                var map = {}, laterKey = null;
+                // Ticks saved after Delete are kept as a copy, not written over without a word.
+                var curT = lsGet(KT);
+                if (curT !== null && curT !== delSnap.raw[KT] && curT !== '{}') {
+                    laterKey = backupKey();
+                    if (laterKey === null) { document.getElementById('help-status').textContent = 'Not restored: ticks saved after Delete could not be copied.'; return; }
+                    map[laterKey] = curT;
+                }
+                var okLookL = setLook(delSnap.look);
+                Object.keys(delSnap.bk).forEach(function (k) { map[k] = delSnap.bk[k]; });
+                [KT, KS, KL, KW].forEach(function (k) { map[k] = delSnap.raw[k]; });
+                map[KV] = delSnap.raw[KV]; // the newer-version marker goes back last
+                if (!putRaw(map)) {
+                    document.getElementById('help-status').textContent = 'Not restored: this browser blocked storage.' + (delSnap.keeps.length ? ' A copy of the newer-version ticks is kept in this browser.' : '');
+                    return;
+                }
+                // The original is back, so a copy that matches it is not needed; a copy that differs is kept.
+                delSnap.keeps.forEach(function (k) { if (lsGet(k) === delSnap.raw[KT]) { lsDel(k); } });
+                schemaLocked = true;
+                showTicks(delSnap.ticks);
+                applySpoilers(delSnap.spoilers);
+                routeWarn();
+                delSnap = null;
+                undoDelete.hidden = true;
+                document.getElementById('help-status').textContent = 'Restored the newer-version save. This page cannot change it.' + (laterKey ? ' Ticks saved after Delete are kept as a copy in this browser.' : '') + (okLookL ? '' : ' Look not saved: this browser blocked storage.');
+                return;
+            }
             schemaLocked = false;
             var okUndoDel = lsSet(KV, String(SCHEMA));
+            // Damaged stored ticks the page could not read come back as a copy, not lost.
+            if (isDamaged(delSnap.raw[KT])) { var bkD = backupKey(); if (bkD === null || !lsSet(bkD, delSnap.raw[KT])) { okUndoDel = false; } }
             if (!applyTicks(delSnap.ticks)) { okUndoDel = false; }
             if (!lsSet(KS, delSnap.spoilers)) { okUndoDel = false; }
+            if (!putRaw(delSnap.bk)) { okUndoDel = false; }
             applySpoilers(delSnap.spoilers);
-            var lk = document.getElementById('look');
-            if (lk) { lk.value = delSnap.look; lk.dispatchEvent(new Event('change')); }
+            if (!setLook(delSnap.look)) { okUndoDel = false; }
             delSnap = null;
             undoDelete.hidden = true;
-            document.getElementById('help-status').textContent = 'Restored.' + (okUndoDel ? '' : NOSAVE);
+            document.getElementById('help-status').textContent = 'Restored.' + (okUndoDel ? '' : notKept());
         });
         if (!schemaLocked && priorStamp && priorStamp !== stampNow()) {
             document.getElementById('schema-status').textContent = 'Saved with guide ' + priorStamp.split('/')[0] + '; this is ' + APP_VERSION + '. Your ticks were kept.';
         }
 
         document.getElementById('delete-saved').addEventListener('click', function () {
+            var wasLocked = schemaLocked, keepKey = null;
+            var pending = !!delSnap && !undoDelete.hidden;
+            var keepsBefore = pending ? delSnap.keeps : [];
             // A save from a newer version is kept as a copy before it is deleted; no copy, no delete.
-            if (schemaLocked) {
+            if (wasLocked) {
                 var rawNew = lsGet(KT);
                 if (rawNew !== null) {
-                    try { localStorage.setItem(KT + '_backup_' + Date.now(), rawNew); }
-                    catch (eBk) { document.getElementById('help-status').textContent = 'Not deleted: a copy of the newer-version save could not be kept.'; return; }
+                    // A copy kept by an earlier click that still matches is used again: no stray duplicate.
+                    keepsBefore.forEach(function (k) { if (keepKey === null && lsGet(k) === rawNew) { keepKey = k; } });
+                    if (keepKey === null) {
+                        keepKey = backupKey();
+                        try { if (keepKey === null) { throw new Error('no key'); } localStorage.setItem(keepKey, rawNew); }
+                        catch (eBk) { document.getElementById('help-status').textContent = 'Not deleted: a copy of the newer-version save could not be kept.'; return; }
+                    }
                 }
             }
             var lk0 = document.getElementById('look');
-            delSnap = { ticks: snapTicks(), spoilers: currentSpoilers(), look: lk0 ? lk0.value : 'auto' };
+            var snapD = { ticks: snapTicks(), spoilers: currentSpoilers(), look: lk0 ? lk0.value : 'auto', locked: wasLocked, raw: {}, bk: {}, keeps: keepKey ? [keepKey] : [] };
+            [KT, KS, KL, KV, KW].forEach(function (k) { snapD.raw[k] = lsGet(k); });
+            // Older backup copies are deleted too (Undo brings them back); the copy promised by an earlier Delete is kept.
+            backupKeys().forEach(function (k) { if (k !== keepKey && keepsBefore.indexOf(k) < 0) { snapD.bk[k] = lsGet(k); } });
+            if (pending) {
+                // A repeat click before Undo adds to the snapshot Undo offers; it never replaces it.
+                Object.keys(snapD.ticks).forEach(function (id) { delSnap.ticks[id] = 1; });
+                Object.keys(snapD.bk).forEach(function (k) { delSnap.bk[k] = snapD.bk[k]; });
+                if (snapD.spoilers !== 'hidden') { delSnap.spoilers = snapD.spoilers; }
+                if (snapD.look !== 'auto') { delSnap.look = snapD.look; }
+                if (keepKey && delSnap.keeps.indexOf(keepKey) < 0) { delSnap.keeps.push(keepKey); }
+            } else {
+                delSnap = snapD;
+            }
             clearTicks();
-            var okDel = true;
-            var look = document.getElementById('look');
-            if (look) { look.value = 'auto'; look.dispatchEvent(new Event('change')); }
-            okDel = lsDel(KL) && okDel; okDel = lsDel(KT) && okDel; okDel = lsDel(KS) && okDel; lsDel(KV); lsDel(KW);
+            var okLookD = setLook('auto');
+            var okKeys = true;
+            okKeys = lsDel(KL) && okKeys; okKeys = lsDel(KT) && okKeys; okKeys = lsDel(KS) && okKeys;
+            Object.keys(snapD.bk).forEach(function (k) { okKeys = lsDel(k) && okKeys; });
+            undoDelete.hidden = false;
+            if (wasLocked && !okKeys) {
+                // Keep the newer-version marker: a half-deleted newer save must never be read as this version's.
+                document.getElementById('help-status').textContent = 'Not fully deleted: this browser blocked storage. Saved data is still from a newer version.';
+                return;
+            }
+            lsDel(KV); lsDel(KW); // both are written again by migrate(0) below
             schemaLocked = false;
             migrate(0);
             applySpoilers('hidden');
-            undoDelete.hidden = false;
-            document.getElementById('help-status').textContent = 'Deleted.' + (okDel ? '' : NOSAVE);
+            // Never "Deleted." while keys remain.
+            document.getElementById('help-status').textContent = (okKeys ? 'Deleted.' + (okLookD ? '' : ' Look not reset: this browser blocked storage.') : 'Not fully deleted: this browser blocked storage.') + (keepKey ? ' A copy of the newer-version ticks is kept in this browser.' : '');
         });
     }
 })();

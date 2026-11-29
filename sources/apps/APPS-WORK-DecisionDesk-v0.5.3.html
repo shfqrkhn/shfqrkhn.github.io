@@ -6,7 +6,7 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F1E7" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1E1E1E" />
     <meta name="description" content="DecisionDesk Briefs: a decision briefing kept on this device. Question, ranked options, evidence, review and export." />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LZNcXVpvfuA+Nv77iot7TCcW7k3g4K0fe0A1EO2xR2w=' 'sha256-ih461yFykluo77JW+vkrU05J91TbqtFASP/Tub91RqY='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LZNcXVpvfuA+Nv77iot7TCcW7k3g4K0fe0A1EO2xR2w=' 'sha256-0fE+g0D8DNSeFa2Z5xtNuvK913ZQvTtlsMo3lS/dsxg='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <!-- Weight exception: this file is about 237 KB against a 100 KB tier. 41 KB is three embedded font subsets (headings and text, needed for the memo look), 7 KB is two icons, and the rest is the app and the two full licence texts. Recorded as an accepted exception; nothing was trimmed that would remove a licence text or a feature. -->
     <title>DecisionDesk Briefs</title>
     <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAACHElEQVRYCWNgGOmAEVsATC+N7/zPwFAGk3OTPcigzPeAgQrgHmMCgzKyOUzIHBgbaLkijE1lWgndPCZ0AXrzMRxw9epVNnVnH2dhLSOGtx++0tw9GA74/+/rdx4+QQFBaQWGDyycVHeAfrvdUZdFLnIwg1lgDBj948cPxrPrF68B8kOVeTDcBxSmDP39x2D17y+LOdCUR0DMwAQikPGXL5+/yJq7uCOL0ZKN4QBRMQURLh6OP7RKAzXKXxis+L8LwDyF4QBapwEtrt8Mperf4amb7mng67d/DAw//wEJSBhghMCXz7RNAz+6mRg+bPuvBrGeATMRiorTNg0wAP3+ZS/TC5gDMKIAmgYY/jKxAcuBMwzCMJVUpJl+/v0FMw7DAbQuB/4z/P/H95/5Fk4HwNLA45N7YGqoSjudv8KMbCBGIqR5GkC2HcjGiAJ6pAGgvXCE4QBapwG4zVAGRhTA0gBUnuYUhgNG08BoGnBw8uYDFkI7aZ76oBZgZEOQ+IPn75wE+RDtwfefWRn+szEcB8mRjf8zsP37jVm1YHXAvefvTpVm13vCLPvPyPj3HBOjCYxPDv3//z8mnjvbgMXwBBTtWB3w+++/ryIiKPUgUCMDCKNoJpXzQ90DqIUIB4jwcz7ev3v3W6BqMFLg+sgmwvX7I5gDJIA9JwYGEAGs24FcCBvEAImBMJQNY4LUMv77zSnycN9vkNQoRg4BAGKX15ME57AJAAAAAElFTkSuQmCC" />
@@ -1024,6 +1024,18 @@ const validators = {
   recoveryLogs: (row) => row && typeof row.id === "string" && typeof row.message === "string"
 };
 
+/* One line per evidence item or assumption, for lists, the brief and Markdown. A missing field shows as nothing,
+   never as "undefined"; a confidence of 0 still shows as 0%. */
+function evidenceLine(row) {
+  const kind = typeof row?.kind === "string" ? row.kind : "";
+  const citation = typeof row?.citation === "string" ? row.citation : "";
+  return kind ? `${kind}: ${citation}` : citation;
+}
+function assumptionLine(row) {
+  const statement = typeof row?.statement === "string" ? row.statement : "";
+  return Number.isFinite(row?.confidence) ? `${statement} (${row.confidence}%)` : statement;
+}
+
 function nowIso() {
   return new Date().toISOString();
 }
@@ -1054,6 +1066,44 @@ function announce(message) {
     announceTimer = setTimeout(() => {
       elements.status.textContent = "";
     }, Math.min(9000, 3500 + message.length * 40));
+  }
+}
+
+/* A notice that stays on the page (announce() fades). Used when nothing can be saved or records were removed. */
+function showLastingNotice(text) {
+  let node = document.getElementById("lasting-notice");
+  if (!node) {
+    node = document.createElement("p");
+    node.id = "lasting-notice";
+    node.className = "warn";
+    node.setAttribute("role", "alert");
+    const main = document.getElementById("main-content");
+    if (main) main.insertBefore(node, main.firstChild);
+    else document.body.insertBefore(node, document.body.firstChild);
+  }
+  node.textContent = text;
+}
+
+/* No form may navigate: the page has no server (form-action 'none'). Each form's own handler saves. Before those
+   handlers are wired, or when storage is down, say that nothing was saved; the typed text stays in the form. */
+let eventsWired = false;
+let storageDownText = "";
+document.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (storageDownText) announce(`Not saved. ${storageDownText}`);
+  else if (!eventsWired) announce("Still opening. Nothing was saved yet. Try again in a moment.");
+}, true);
+
+function enterStorageDownMode() {
+  storageDownText = "Local storage is not available. Changes on this page cannot be saved. Allow site storage for this page, then reload.";
+  showLastingNotice(storageDownText);
+  document.addEventListener("click", (event) => {
+    const b = event.target && event.target.closest ? event.target.closest("button") : null;
+    if (!b || b.type === "submit") return;
+    announce(`Not done. ${storageDownText}`);
+  }, true);
+  for (const node of [elements.workspaceSelect, elements.caseSelect, elements.importFile]) {
+    if (node) node.addEventListener("change", () => announce(`Not done. ${storageDownText}`));
   }
 }
 
@@ -1268,6 +1318,7 @@ async function ensureDefaultData() {
   if (workspaces.length > 0) {
     return;
   }
+  /* Workspace and case are written in one transaction, so a failure never leaves a workspace with no case. */
 
   const ws = {
     id: uid("ws"),
@@ -1277,7 +1328,6 @@ async function ensureDefaultData() {
     createdAt: nowIso(),
     updatedAt: nowIso()
   };
-  await putRecord("workspaces", ws);
 
   const caseFile = {
     id: uid("case"),
@@ -1294,10 +1344,10 @@ async function ensureDefaultData() {
     createdAt: nowIso(),
     updatedAt: nowIso()
   };
-  await putRecord("cases", caseFile);
+  await putMany([["workspaces", ws], ["cases", caseFile]]);
 }
 
-async function scanStoreAndRepair(storeName) {
+async function scanStoreAndRepair(storeName, beforeDelete) {
   const rows = await getAll(storeName);
   const validator = validators[storeName];
   let removed = 0;
@@ -1305,6 +1355,7 @@ async function scanStoreAndRepair(storeName) {
     if (!validator(row)) {
       const key = row?.id || row?.key;
       if (key) {
+        await beforeDelete();
         await deleteRecord(storeName, key);
         removed += 1;
       }
@@ -1313,12 +1364,30 @@ async function scanStoreAndRepair(storeName) {
   return removed;
 }
 
+/* Before repair removes anything, keep a full copy in this browser (Kept copies). Throws if the copy does not
+   read back, so the caller removes nothing. */
+async function keepCopyBeforeRepair() {
+  const snap = await snapshot(true);
+  const file = JSON.stringify(
+    { app: "ledger-suite", appVersion: snap.appVersion, schemaVersion: snap.schemaVersion, exportedAt: snap.exportedAt, data: snap.entities, integrity: snap.integrity },
+    null,
+    2
+  );
+  const rec = { id: `before-repair-${Date.now()}`, kind: "before-repair", createdAt: nowIso(), label: "Before removing invalid records", file };
+  await putRecord("backups", rec);
+  const back = await getRecord("backups", rec.id);
+  if (!verifyKeptCopy(rec, back)) throw new Error("The kept copy did not read back the same.");
+  await pruneKeptCopies();
+  return file;
+}
+
 /* Delete a row only if, inside the same transaction, a parent it needs is still missing. Another tab may have
    created the parent after the repair scan read the store, so a stale scan must never remove live data. */
 async function deleteIfOrphan(storeName, id, parents) {
   const tx = appState.db.transaction([storeName, ...new Set(parents.map((p) => p[0]))], "readwrite");
   const done = txDone(tx);
   const row = tx.objectStore(storeName).get(id);
+  let deleted = false;
   row.onsuccess = () => {
     if (!row.result) return;
     const reqs = parents.map(([ps, key]) => tx.objectStore(ps).get(key));
@@ -1328,17 +1397,32 @@ async function deleteIfOrphan(storeName, id, parents) {
       r.onsuccess = () => {
         if (!r.result) missing = true;
         left -= 1;
-        if (left === 0 && missing) tx.objectStore(storeName).delete(id);
+        if (left === 0 && missing) {
+          tx.objectStore(storeName).delete(id);
+          deleted = true;
+        }
       };
     });
   };
   await done;
+  return deleted;
 }
 
-async function runIntegrityRepair() {
+/* Removes invalid and orphan records. Before the first removal it keeps a full copy in this browser (and, when
+   opts.download is set, also downloads it). If that copy fails, nothing is removed and the error is thrown.
+   Returns { removed, copy } where copy is the kept file text, or "" when nothing needed removing. */
+async function runIntegrityRepair(opts = {}) {
   let removedTotal = 0;
+  let copy = "";
+  const beforeDelete = async () => {
+    if (copy) return;
+    copy = await keepCopyBeforeRepair();
+    if (opts.download) downloadText(`ponderpad-pre-repair-backup-${Date.now()}.json`, copy, "application/json");
+  };
+  /* On a failure, the error says how many were removed before it and whether the copy was kept, so the message is true. */
+  try {
   for (const storeName of ENTITY_STORES) {
-    removedTotal += await scanStoreAndRepair(storeName);
+    removedTotal += await scanStoreAndRepair(storeName, beforeDelete);
   }
 
   const workspaces = await getAll("workspaces");
@@ -1347,8 +1431,8 @@ async function runIntegrityRepair() {
 
   for (const row of cases) {
     if (!workspaceIds.has(row.workspaceId)) {
-      await deleteIfOrphan("cases", row.id, [["workspaces", row.workspaceId]]);
-      removedTotal += 1;
+      await beforeDelete();
+      if (await deleteIfOrphan("cases", row.id, [["workspaces", row.workspaceId]])) removedTotal += 1;
     }
   }
 
@@ -1359,8 +1443,8 @@ async function runIntegrityRepair() {
     const rows = await getAll(storeName);
     for (const row of rows) {
       if (!caseIds.has(row.caseId)) {
-        await deleteIfOrphan(storeName, row.id, [["cases", row.caseId]]);
-        removedTotal += 1;
+        await beforeDelete();
+        if (await deleteIfOrphan(storeName, row.id, [["cases", row.caseId]])) removedTotal += 1;
       }
     }
   }
@@ -1381,6 +1465,7 @@ async function runIntegrityRepair() {
         (a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")) || String(a.id).localeCompare(String(b.id))
       );
       for (let i = 1; i < list.length; i += 1) {
+        await beforeDelete();
         await deleteRecord(singletonStore, list[i].id);
         removedTotal += 1;
       }
@@ -1391,8 +1476,8 @@ async function runIntegrityRepair() {
   const criterionIds = new Set((await getAll("criteria")).map((row) => row.id));
   for (const row of await getAll("ratings")) {
     if (!optionIds.has(row.optionId) || !criterionIds.has(row.criterionId)) {
-      await deleteIfOrphan("ratings", row.id, [["optionSets", row.optionId], ["criteria", row.criterionId]]);
-      removedTotal += 1;
+      await beforeDelete();
+      if (await deleteIfOrphan("ratings", row.id, [["optionSets", row.optionId], ["criteria", row.criterionId]])) removedTotal += 1;
     }
   }
 
@@ -1412,15 +1497,31 @@ async function runIntegrityRepair() {
       (a, b) => String(b.updatedAt || "").localeCompare(String(a.updatedAt || "")) || String(a.id).localeCompare(String(b.id))
     );
     for (let i = 1; i < list.length; i += 1) {
+      await beforeDelete();
       await deleteRecord("packHooks", list[i].id);
       removedTotal += 1;
     }
   }
 
+  } catch (error) {
+    const wrapped = error instanceof Error ? error : new Error(String(error));
+    wrapped.repairRemoved = removedTotal;
+    wrapped.repairCopyKept = Boolean(copy);
+    throw wrapped;
+  }
+
   if (removedTotal > 0) {
     await logRecovery("integrity-repair", `Removed ${removedTotal} invalid records.`);
   }
-  return removedTotal;
+  return { removed: removedTotal, copy };
+}
+
+/* A true sentence for a repair that stopped part way. */
+function repairFailText(error) {
+  const why = String(error?.message || error);
+  const n = Number(error?.repairRemoved) || 0;
+  if (!error?.repairCopyKept) return `Repair stopped before removing anything: ${why}. Nothing was removed.`;
+  return `Repair stopped: ${why}. ${n} invalid record(s) were removed before it stopped. A copy from before is kept under Kept copies.`;
 }
 
 function setSelectOptions(select, rows, labelKey) {
@@ -1431,6 +1532,11 @@ function setSelectOptions(select, rows, labelKey) {
     opt.textContent = sanitizeText(row[labelKey] || "", 120) || "Untitled";
     select.appendChild(opt);
   }
+}
+
+/* A required box holding only spaces passes the browser check but would save as empty: refuse it. */
+function blankRequired(form) {
+  return [...form.elements].some((n) => n.required && (n.type === "text" || n.tagName === "TEXTAREA") && !n.value.trim());
 }
 
 const MEMO_FIELDS = ["title", "question", "evidenceSummary", "assumptionSummary", "choice", "rationale"];
@@ -1760,10 +1866,10 @@ function renderPrintableBrief(bundle) {
   container.appendChild(pRationale);
 
   container.appendChild(createElementWithText("h3", "Evidence Items"));
-  container.appendChild(createHtmlList(bundle.evidence, (row) => `${row.kind}: ${row.citation}`));
+  container.appendChild(createHtmlList(bundle.evidence, evidenceLine));
 
   container.appendChild(createElementWithText("h3", "Assumptions"));
-  container.appendChild(createHtmlList(bundle.assumptions, (row) => `${row.statement} (${row.confidence}%)`));
+  container.appendChild(createHtmlList(bundle.assumptions, assumptionLine));
 
   appendMatrixBrief(container, bundle);
 
@@ -1812,16 +1918,73 @@ function renderPrintableBrief(bundle) {
   elements.printBrief.appendChild(container);
 }
 
-async function loadCurrentCase(hook) {
-  const bundle = await getCurrentCaseBundle();
-  if (!bundle || !bundle.caseFile) {
+/* Redraw the current case. hook: { before, after } from the caller; "replace" to show storage only (after import or
+   erase); none keeps text the user typed and has not saved, as long as the same case stays on screen. */
+let shownCaseId = "";
+const KEEP_TYPED_HOOK = {
+  before: () => typedNotSaved(),
+  after(keep) {
+    for (const [kn, value, sel, bad] of keep) {
+      if (!bad && kn.value !== value) { kn.value = value; putSel(kn, sel); }
+    }
+  }
+};
+/* Typed text that is not saved, held per case while another case is open, so switching never drops it. It lives
+   in memory only, and a notice on the page says so until the user goes back to that case. */
+const draftStash = new Map();
+function renderDraftNotice() {
+  let node = document.getElementById("draft-notice");
+  if (draftStash.size === 0) {
+    if (node) node.hidden = true;
     return;
   }
+  if (!node) {
+    node = document.createElement("p");
+    node.id = "draft-notice";
+    node.className = "warn";
+    node.setAttribute("role", "status");
+    const main = document.getElementById("main-content");
+    if (main) main.insertBefore(node, main.firstChild);
+    else document.body.insertBefore(node, document.body.firstChild);
+  }
+  const titles = [...draftStash.values()].map((d) => d.title).join(", ");
+  node.textContent = `Typed text not saved yet in: ${titles}. Open that case again to get it back and save it. It is lost if you reload or close this page.`;
+  node.hidden = false;
+}
+function stashTyped(caseId) {
+  const keep = typedNotSaved().filter((k) => !k[3]).map((k) => [k[0], k[1]]);
+  if (!caseId || keep.length === 0) return 0;
+  const title = (appState.cur && appState.cur.caseFile && appState.cur.caseFile.id === caseId && appState.cur.caseFile.title) || "Untitled case";
+  draftStash.set(caseId, { title, keep });
+  return keep.length;
+}
+async function loadCurrentCase(hook) {
+  const bundle = await getCurrentCaseBundle();
+  if (hook === "replace") {
+    /* Import or erase replaced every case; text typed for the old data no longer belongs anywhere. */
+    draftStash.clear();
+    renderDraftNotice();
+    hook = null;
+  } else if (shownCaseId && (!bundle || !bundle.caseFile || bundle.caseFile.id !== shownCaseId)) {
+    /* Another case opens: keep what was typed for the one on screen. */
+    const n = stashTyped(shownCaseId);
+    if (n > 0) announce(`${n === 1 ? "1 field" : `${n} fields`} of typed text in the last case ${n === 1 ? "is" : "are"} not saved. ${n === 1 ? "It is" : "They are"} kept until you open that case again or reload.`);
+    hook = null;
+  } else if (!hook && bundle && bundle.caseFile && bundle.caseFile.id === shownCaseId) {
+    hook = KEEP_TYPED_HOOK;
+  }
+  if (!bundle || !bundle.caseFile) {
+    shownCaseId = "";
+    renderDraftNotice();
+    return;
+  }
+  const opened = bundle.caseFile.id !== shownCaseId;
+  shownCaseId = bundle.caseFile.id;
   const held = hook ? hook.before() : null;
 
   applyMemo(bundle.caseFile, bundle.matrix, bundle.outcome, bundle.governance);
-  renderList(elements.evidenceList, bundle.evidence, (row) => `${row.kind}: ${row.citation}`, "No evidence. Add one.");
-  renderList(elements.assumptionList, bundle.assumptions, (row) => `${row.statement} (${row.confidence}%)`, "No assumptions. Add one.");
+  renderList(elements.evidenceList, bundle.evidence, evidenceLine, "No evidence. Add one.");
+  renderList(elements.assumptionList, bundle.assumptions, assumptionLine, "No assumptions. Add one.");
   renderCaseView(bundle);
   renderList(elements.packHookList, bundle.packHooks || [], (row) => `${HOOK_LABELS[row.hookType] || row.hookType}: ${row.contractNote || ""} (${row.status || "ready"})`, "No review hooks. Add one.");
   renderPrintableBrief(bundle);
@@ -1831,6 +1994,12 @@ async function loadCurrentCase(hook) {
     bundle.options.length === 0 && bundle.evidence.length === 0 && bundle.assumptions.length === 0;
   document.getElementById("blank-case").hidden = !blank;
   if (hook) hook.after(held);
+  if (opened && draftStash.has(shownCaseId)) {
+    /* Back to a case with held text: put it back. It still shows as not saved until the user saves. */
+    for (const [node, value] of draftStash.get(shownCaseId).keep) node.value = value;
+    draftStash.delete(shownCaseId);
+  }
+  renderDraftNotice();
 }
 
 function sortedRows(rows, key = "id") {
@@ -2141,6 +2310,41 @@ function normalizeImportData(rawData) {
   return { data: upgraded, error: "" };
 }
 
+/* Import only (boot repair keeps the looser validators, so it never deletes rows the app itself wrote).
+   key: non-empty text; text: any text; pct: number 0 to 100. Returns a message naming the field, or "". */
+const IMPORT_FIELDS = {
+  meta: { key: "key" },
+  workspaces: { id: "key", name: "text" },
+  cases: { id: "key", workspaceId: "key", title: "text" },
+  evidenceItems: { id: "key", caseId: "key", kind: "text", citation: "text" },
+  assumptions: { id: "key", caseId: "key", statement: "text", confidence: "pct" },
+  optionSets: { id: "key", caseId: "key", name: "text" },
+  reviewMatrices: { id: "key", caseId: "key" },
+  decisionRecords: { id: "key", caseId: "key" },
+  outcomeReviews: { id: "key", caseId: "key" },
+  governanceReviews: { id: "key", caseId: "key" },
+  packHooks: { id: "key", caseId: "key", hookType: "key" },
+  criteria: { id: "key", caseId: "key", name: "text" },
+  ratings: { id: "key", caseId: "key", optionId: "key", criterionId: "key" },
+  journals: { id: "key", caseId: "key" },
+  recoveryLogs: { id: "key", message: "text" }
+};
+function importRowProblem(storeName, row) {
+  if (!row || typeof row !== "object" || Array.isArray(row)) return "a row is not an object.";
+  for (const [field, kind] of Object.entries(IMPORT_FIELDS[storeName] || {})) {
+    const v = row[field];
+    if (kind === "pct") {
+      if (!(typeof v === "number" && Number.isFinite(v))) return `field ${field} is missing or not a number.`;
+      if (v < 0 || v > 100) return `field ${field} is outside 0 to 100.`;
+    } else if (typeof v !== "string") {
+      return `field ${field} is missing or not text.`;
+    } else if (kind === "key" && v.trim() === "") {
+      return `field ${field} is empty.`;
+    }
+  }
+  return "";
+}
+
 function validateImportShape(data) {
   if (!data || typeof data !== "object") {
     return "Import must be a JSON object.";
@@ -2164,8 +2368,10 @@ function validateImportShape(data) {
     }
     const validator = validators[storeName];
     for (const row of rows) {
+      const problem = importRowProblem(storeName, row);
+      if (problem) return `entities.${storeName}: ${problem}`;
       if (!validator(row)) {
-        return `Invalid row found in ${storeName}.`;
+        return `entities.${storeName}: a row is not valid.`;
       }
     }
 
@@ -2213,6 +2419,23 @@ function validateImportShape(data) {
     if (!importedOptionIds.has(row.optionId) || !importedCriterionIds.has(row.criterionId)) {
       return "ratings reference an unknown option or criterion.";
     }
+  }
+
+  /* Rows the boot repair would remove later (with only a kept copy) are refused now, so an import never loses rows. */
+  if (data.entities.cases.length === 0) {
+    return "entities.cases: at least one case is needed. Nothing changed.";
+  }
+  const optionCase = new Map(data.entities.optionSets.map((row) => [row.id, row.caseId]));
+  const criterionCase = new Map(data.entities.criteria.map((row) => [row.id, row.caseId]));
+  for (const row of data.entities.ratings) {
+    if (optionCase.get(row.optionId) !== row.caseId) return `entities.ratings: rating ${row.id} has an option of another case (field optionId).`;
+    if (criterionCase.get(row.criterionId) !== row.caseId) return `entities.ratings: rating ${row.id} has a criterion of another case (field criterionId).`;
+  }
+  const hookKeys = new Set();
+  for (const row of data.entities.packHooks) {
+    const k = `${row.caseId}\u0000${row.hookType}`;
+    if (hookKeys.has(k)) return `entities.packHooks: two hooks of type ${row.hookType} for case ${row.caseId} (field hookType).`;
+    hookKeys.add(k);
   }
 
   /* Import-only range checks (the boot repair uses the looser validators above and must not delete rows). */
@@ -2263,16 +2486,24 @@ async function refreshStorageHealth() {
     return;
   }
 
-  const estimate = await navigator.storage.estimate();
-  const usedMb = ((estimate.usage || 0) / 1024 / 1024).toFixed(2);
-  const quotaMb = ((estimate.quota || 0) / 1024 / 1024).toFixed(2);
+  /* The usage figure is only a hint; if the browser refuses it, the app still opens. */
+  let estimate;
+  try {
+    estimate = await navigator.storage.estimate();
+  } catch {
+    elements.storageHealth.textContent = "Storage usage: not available.";
+    return;
+  }
+  const usedMb = ((estimate?.usage ?? 0) / 1024 / 1024).toFixed(2);
+  const quotaMb = ((estimate?.quota ?? 0) / 1024 / 1024).toFixed(2);
   elements.storageHealth.textContent = `Storage usage: ${usedMb} MB / ${quotaMb} MB`;
 }
 
-async function refreshSelectorsAndCase() {
+/* mode "replace": storage was replaced (import, erase), so the forms show stored values, not old typed text. */
+async function refreshSelectorsAndCase(mode) {
   await loadWorkspaces();
   await loadCases();
-  await loadCurrentCase();
+  await loadCurrentCase(mode === "replace" ? "replace" : undefined);
   await refreshStorageHealth();
   await refreshReminders();
   await refreshKeptCopies();
@@ -2300,9 +2531,16 @@ function typedNotSaved() {
   for (const [f, id] of Object.entries(JOURNAL_IDS)) {
     const node = $(id);
     const b = formBase.journal[f];
-    if (node && node.value !== (b === null || b === undefined ? "" : String(b))) keep.push([node, node.value, selOf(node)]);
+    if (node && node.value !== (b === null || b === undefined ? "" : String(b))) keep.push([node, node.value, selOf(node), Boolean(node.validity && node.validity.badInput)]);
   }
   return keep;
+}
+/* Before a reload, which drops typed text that is not saved: the first try only warns; the same action again
+   within 5 seconds goes on. (Switching case keeps typed text in draftStash instead.) */
+function confirmLeaveTyped(key) {
+  const n = typedNotSaved().length;
+  if (n === 0) return true;
+  return requireSecondClick(`leave:${key}`, `${n === 1 ? "1 field has" : `${n} fields have`} typed text that is not saved. Save it first, or do this again to leave it.`);
 }
 /* Caret and selection of a box, so a refresh does not move where the user is typing. */
 function selOf(node) {
@@ -2365,8 +2603,9 @@ async function refreshFromOtherTab() {
           const now = editValueNow(k);
           if (now !== v) editStart.set(k, now);
         }
-        for (const [kn, value, sel] of h.keep) {
-          if (kn.value !== value) { kn.value = value; putSel(kn, sel); }
+        for (const [kn, value, sel, bad] of h.keep) {
+          /* A part-typed date or number reads as "": putting that back would show a blank, not the stored value. */
+          if (!bad && kn.value !== value) { kn.value = value; putSel(kn, sel); }
         }
         const node = h.focusId ? document.getElementById(h.focusId) : null;
         if (!node) return;
@@ -2518,8 +2757,9 @@ async function putIfCaseExists(caseId, entries) {
 
 async function saveMemo(event) {
   event.preventDefault();
-  if (!elements.memoForm.reportValidity()) {
-    announce("Enter a title and a question.");
+  const mf = elements.memoForm.elements;
+  if (!elements.memoForm.reportValidity() || blankRequired(elements.memoForm)) {
+    announce("Enter a title and a question. Not saved.");
     return;
   }
 
@@ -2530,6 +2770,9 @@ async function saveMemo(event) {
       e.caseGone = true;
       throw e;
     }
+    /* What the boxes held when saved: after the save these count as saved, while text typed in other forms is kept. */
+    const sentRaw = {};
+    MEMO_FIELDS.forEach((k) => { sentRaw[k] = mf[k].value; });
     const payload = getMemoPayload();
     const stampNow = nowIso();
     await putIfCaseExists(appState.selectedCaseId, [
@@ -2543,6 +2786,7 @@ async function saveMemo(event) {
         updatedAt: stampNow
       }, { merge: fieldMerge(formBase.memo, ["choice", "rationale"], ["date", "updatedAt"]) }]
     ]);
+    formBase.memo = sentRaw;
 
     await loadCases();
     await loadCurrentCase();
@@ -2555,6 +2799,10 @@ async function saveMemo(event) {
 async function addEvidence(event) {
   event.preventDefault();
   if (!elements.evidenceForm.reportValidity()) {
+    return;
+  }
+  if (blankRequired(elements.evidenceForm)) {
+    announce("Enter a kind and a source, not only spaces. Not added.");
     return;
   }
 
@@ -2581,6 +2829,10 @@ async function addAssumption(event) {
   if (!elements.assumptionForm.reportValidity()) {
     return;
   }
+  if (blankRequired(elements.assumptionForm)) {
+    announce("Enter the assumption, not only spaces. Not added.");
+    return;
+  }
 
   try {
     const fd = new FormData(elements.assumptionForm);
@@ -2602,8 +2854,8 @@ async function addAssumption(event) {
 
 async function addOption(event) {
   event.preventDefault();
-  if (!elements.optionForm.reportValidity()) {
-    announce(isWeightedCase() ? "Enter a name." : "Enter a name and a rating 0-10.");
+  if (!elements.optionForm.reportValidity() || blankRequired(elements.optionForm)) {
+    announce(isWeightedCase() ? "Enter a name. Not added." : "Enter a name and a rating 0-10. Not added.");
     return;
   }
 
@@ -2863,10 +3115,10 @@ const exportMarkdown = guard("exporting", async function exportMarkdown() {
     bundle.caseFile.assumptionSummary || "(not set)",
     "",
     "## Evidence Items",
-    ...bundle.evidence.map((row) => `- ${row.kind}: ${row.citation}`),
+    ...bundle.evidence.map((row) => `- ${evidenceLine(row)}`),
     "",
     "## Assumptions",
-    ...bundle.assumptions.map((row) => `- ${row.statement} (${row.confidence}%)`),
+    ...bundle.assumptions.map((row) => `- ${assumptionLine(row)}`),
     "",
     ...markdownRankingLines(bundle),
     "",
@@ -3004,7 +3256,7 @@ async function commitImport() {
   resetImportFileInput();
   let refreshed = true;
   try {
-    await refreshSelectorsAndCase();
+    await refreshSelectorsAndCase("replace");
   } catch {
     refreshed = false;
   }
@@ -3050,21 +3302,43 @@ async function resetLocalData() {
     return;
   }
 
+  /* Erase all also removes the export copies kept in this browser's private file space. */
+  const filesGone = await removeOpfsExports();
+
   try {
     await ensureMetaAndMigrate();
     await ensureDefaultData();
     await logRecovery("local-reset", "User reset local data.");
-    await refreshSelectorsAndCase();
+    await refreshSelectorsAndCase("replace");
   } catch {
-    announce(`Erased, and the backup was downloaded, but the fresh start did not finish. ${RELOAD_ADVICE}`);
+    announce(`Erased, and the backup was downloaded, but the fresh start did not finish. ${filesGone ? "File copies kept in this browser were removed too." : "File copies kept in this browser could not be checked or removed."} ${RELOAD_ADVICE}`);
     return;
   }
-  announce("Erased. Backup downloaded.");
+  announce(filesGone ? "Erased. Backup downloaded. File copies kept in this browser were removed too." : "Erased. Backup downloaded. File copies kept in this browser could not be checked or removed. Clear site data in the browser settings to remove them.");
+}
+
+/* Returns true when no export copies are left in the private file space (also when there never were any). */
+async function removeOpfsExports() {
+  if (!navigator.storage || typeof navigator.storage.getDirectory !== "function") return true;
+  try {
+    const root = await navigator.storage.getDirectory();
+    try {
+      await root.removeEntry("ledger-suite-exports", { recursive: true });
+    } catch (error) {
+      if (error?.name !== "NotFoundError") throw error;
+    }
+    if (elements.opfsStatus) elements.opfsStatus.textContent = "";
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function clearAppCache() {
+  /* The reload below would drop typed text that is not saved. */
+  if (!confirmLeaveTyped("clear-cache")) return;
   try {
-    const keys = typeof caches !== "undefined" ? await caches.keys().catch(() => []) : [];
+    const keys = typeof caches !== "undefined" ? await caches.keys() : [];
     for (const key of keys) {
       await caches.delete(key);
     }
@@ -3950,7 +4224,9 @@ function setRating(optId, critId, input) {
   const n = Number(text);
   /* A partial or out-of-range entry is not saved and does not delete the stored rating.
      Typing 15 passes through 1, so the cell goes back to its value before this edit. */
-  if (input.validity.badInput || (text !== "" && (!Number.isFinite(n) || n < 0 || n > 10))) {
+  /* More than one decimal place is refused too, never rounded silently. */
+  const tooFine = text !== "" && input.validity.stepMismatch;
+  if (input.validity.badInput || tooFine || (text !== "" && (!Number.isFinite(n) || n < 0 || n > 10))) {
     const start = editStart.get(id);
     if (pendingWrites.has(`ratings:${id}`)) {
       /* The partial entry was never sent: drop it and leave storage as it is. */
@@ -3970,7 +4246,7 @@ function setRating(optId, critId, input) {
       queueWrite("ratings", row);
     }
     idx = cur.ratings.findIndex((r) => r.id === id);
-    markNotSaved(input, `Not saved: use 0 to 10. Ranked as ${idx >= 0 ? String(cur.ratings[idx].value) : "not rated"}.`);
+    markNotSaved(input, `Not saved: use 0 to 10${tooFine && n >= 0 && n <= 10 ? ", one decimal place at most" : ""}. Ranked as ${idx >= 0 ? String(cur.ratings[idx].value) : "not rated"}.`);
     return;
   }
   markNotSaved(input, "");
@@ -4000,7 +4276,8 @@ function setCriterionField(critId, input) {
     if (!editStart.has(key)) editStart.set(key, c.weight);
     const text = input.value.trim();
     const n = Number(text);
-    if (input.validity.badInput || text === "" || !Number.isFinite(n) || n < 0 || n > 100) {
+    const tooFine = text !== "" && input.validity.stepMismatch;
+    if (input.validity.badInput || tooFine || text === "" || !Number.isFinite(n) || n < 0 || n > 100) {
       const start = editStart.get(key);
       const pend = pendingWrites.get(`criteria:${critId}`);
       if (pend && pend.fields && pend.fields.includes("weight")) {
@@ -4012,13 +4289,19 @@ function setCriterionField(critId, input) {
         c.weight = start;
         queueWrite("criteria", c, ["weight"]);
       }
-      markNotSaved(input, `Not saved: use 0 to 100. Weight used is ${c.weight}.`);
+      markNotSaved(input, `Not saved: use 0 to 100${tooFine && n >= 0 && n <= 100 ? ", one decimal place at most" : ""}. Weight used is ${c.weight}.`);
       return;
     }
     c.weight = Math.round(n * 10) / 10;
   }
   markNotSaved(input, "");
   queueWrite("criteria", c, [input.dataset.field === "name" ? "name" : "weight"]);
+}
+
+/* True when a number box holds an in-range number whose only fault is too many decimal places. */
+function onlyTooFine(input) {
+  const v = input.validity;
+  return input.value.trim() !== "" && v.stepMismatch && !v.badInput && !v.rangeOverflow && !v.rangeUnderflow;
 }
 
 /* Mark a box whose text is not saved, and say which stored value is still used. */
@@ -4043,8 +4326,8 @@ async function addCriterion(event) {
   event.preventDefault();
   if (!isWeightedCase()) return;
   const form = $("criterion-form");
-  if (!form.reportValidity()) {
-    announce("Enter a name and weight 0-100.");
+  if (!form.reportValidity() || blankRequired(form)) {
+    announce("Enter a name and weight 0-100. Not added.");
     return;
   }
   try {
@@ -4310,14 +4593,22 @@ async function saveJournal(event) {
     announce("No case. Create one first.");
     return;
   }
-  const date = $("journal-date").value.trim();
-  if (date && !validDateText(date)) {
-    announce("Enter a valid date.");
+  /* A part-typed date or a non-number reads as "" with badInput: refuse it, never save it as a cleared field. */
+  const dateBox = $("journal-date");
+  const date = dateBox.value.trim();
+  if (dateBox.validity.badInput) {
+    announce("Enter a full review date, or clear it. Not saved.");
     return;
   }
-  const confText = $("journal-confidence").value.trim();
-  if (confText !== "" && !(Number.isFinite(Number(confText)) && Number(confText) >= 0 && Number(confText) <= 100)) {
-    announce("Confidence 0 to 100.");
+  if (date && !validDateText(date)) {
+    announce("Enter a valid date. Not saved.");
+    return;
+  }
+  const confBox = $("journal-confidence");
+  const confText = confBox.value.trim();
+  const confNum = Number(confText);
+  if (confBox.validity.badInput || (confText !== "" && !(Number.isInteger(confNum) && confNum >= 0 && confNum <= 100))) {
+    announce("Confidence 0 to 100. Whole numbers only. Not saved.");
     return;
   }
   try {
@@ -4326,7 +4617,7 @@ async function saveJournal(event) {
       reversibility: $("journal-rev").value,
       premortem: sanitizeText($("journal-premortem").value, 1200),
       expected: sanitizeText($("journal-expected").value, 1200),
-      confidence: confText === "" ? null : Math.round(Number(confText)),
+      confidence: confText === "" ? null : confNum,
       reviewDate: date,
       updatedAt: nowIso()
     };
@@ -4360,7 +4651,9 @@ async function saveJournalOutcome(event) {
     const sent = { ...newJournalRow(appState.selectedCaseId), result, actual, outcomeDate: localToday(), updatedAt: nowIso() };
     const [row] = await putIfCaseExists(sent.caseId, [["journals", sent, { merge: fieldMerge(formBase.journal, ["result", "actual"], ["outcomeDate", "updatedAt"]) }]]);
     if (appState.cur) appState.cur.journal = row;
-    const keep = ["journal-rev", "journal-premortem", "journal-expected", "journal-confidence", "journal-date"].map((id) => [id, $(id).value]);
+    /* A part-typed date or number cannot be put back (it reads as ""): show the stored value instead of a blank. */
+    const keep = ["journal-rev", "journal-premortem", "journal-expected", "journal-confidence", "journal-date"]
+      .filter((id) => !($(id).validity && $(id).validity.badInput)).map((id) => [id, $(id).value]);
     fillJournalForm(row);
     keep.forEach(([id, v]) => { $(id).value = v; });
     renderRigour();
@@ -4401,6 +4694,11 @@ async function refreshReminders() {
     btn.setAttribute("aria-label", `Open the case ${c.title || "Untitled case"}`);
     li.appendChild(btn);
     list.appendChild(li);
+  }
+  /* Only five are listed; say how many more are due so none is hidden silently. */
+  if (due.length > 5) {
+    const more = due.length - 5;
+    list.appendChild(el("li", "rem-item", `And ${more} more ${more === 1 ? "review is" : "reviews are"} due. They show here once the ones above have an outcome.`));
   }
   box.hidden = due.length === 0;
 }
@@ -4676,16 +4974,18 @@ function wireNewEvents() {
     const t = ev.target;
     if (t.dataset && t.dataset.field === "weight" && (t.dataset.bad || !t.checkValidity())) {
       const c = appState.cur.criteria.find((x) => x.id === t.dataset.crit);
+      /* Say the real reason: an in-range number with two or more decimals is refused, not out of range. */
+      const why = onlyTooFine(t) ? "Weight takes one decimal place at most." : "Weight must be 0 to 100.";
       if (c) t.value = String(c.weight);
       markNotSaved(t, "");
-      if (c) announce(`Weight must be 0 to 100. Kept ${c.weight}.`);
+      if (c) announce(`${why} Kept ${c.weight}.`);
       const cid = t.dataset.crit;
       const mem = c ? c.weight : undefined;
       setTimeout(() => flushChain.then(() => getRecord("criteria", cid)).then((r) => {
         if (!r || r.weight === mem) return;
         const pend = pendingWrites.get(`criteria:${cid}`);
         if (pend && (!pend.fields || pend.fields.includes("weight"))) return;
-        announce(`Weight must be 0 to 100. Kept ${r.weight}, as saved in another tab.`);
+        announce(`${why} Kept ${r.weight}, as saved in another tab.`);
         scheduleRefresh();
       }).catch(() => { /* the next refresh shows it */ }), 0);
     }
@@ -4709,15 +5009,16 @@ function wireNewEvents() {
     const t = ev.target;
     if (t.dataset && t.dataset.opt && (t.dataset.bad || !t.checkValidity())) {
       const found = appState.cur.ratings.find((r) => r.optionId === t.dataset.opt && r.criterionId === t.dataset.crit);
+      const why = onlyTooFine(t) ? "Rating takes one decimal place at most." : "Rating must be 0 to 10.";
       t.value = found ? String(found.value) : "";
       markNotSaved(t, "");
-      announce(`Rating must be 0 to 10. Kept ${found ? found.value : "not rated"}.`);
+      announce(`${why} Kept ${found ? found.value : "not rated"}.`);
       const rid = `rt-${t.dataset.opt}-${t.dataset.crit}`;
       const mem = found ? found.value : null;
       setTimeout(() => flushChain.then(() => getRecord("ratings", rid)).then((r) => {
         const v = r ? r.value : null;
         if (v === mem || pendingWrites.has(`ratings:${rid}`)) return;
-        announce(`Rating must be 0 to 10. Kept ${v === null ? "not rated" : v}, as saved in another tab.`);
+        announce(`${why} Kept ${v === null ? "not rated" : v}, as saved in another tab.`);
         scheduleRefresh();
       }).catch(() => { /* the next refresh shows it */ }), 0);
     }
@@ -4749,6 +5050,7 @@ function wireNewEvents() {
 function wireEvents() {
   wireNewEvents();
   elements.workspaceSelect.addEventListener("change", guard("opening the workspace", async () => {
+    /* Typed text that is not saved is held for its case (draftStash), so switching does not lose it. */
     appState.selectedWorkspaceId = elements.workspaceSelect.value;
     appState.selectedCaseId = "";
     await loadCases();
@@ -4781,10 +5083,19 @@ function wireEvents() {
   elements.commitImportBtn.addEventListener("click", guard("importing", commitImport, "Not imported"));
   elements.runRepairBtn.addEventListener("click", guard("repairing records", async () => {
     if (!requireSecondClick("run-repair", "Press again to delete broken records.")) return;
-    const removed = await runIntegrityRepair();
+    /* A copy is downloaded and kept before the first removal; if that copy fails, nothing is removed. */
+    let removed = 0;
+    try {
+      ({ removed } = await runIntegrityRepair({ download: true }));
+    } catch (error) {
+      await refreshSelectorsAndCase();
+      announce(repairFailText(error));
+      return;
+    }
     await refreshSelectorsAndCase();
-    announce(`Repaired. Removed ${removed}.`);
+    announce(removed > 0 ? `Repaired. Removed ${removed}. A copy from before was downloaded and kept under Kept copies.` : "Repaired. Removed 0. Nothing needed removing.");
   }, "Not repaired"));
+  eventsWired = true;
   elements.resetLocalBtn.addEventListener("click", guard("resetting", resetLocalData, "Not erased"));
   elements.clearCacheBtn.addEventListener("click", clearAppCache);
   elements.runRcCheckBtn.addEventListener("click", runRcCheck);
@@ -4795,18 +5106,37 @@ async function boot() {
     appState.db = await openDatabase();
     await ensureMetaAndMigrate();
     await ensureDefaultData();
-    const repaired = await runIntegrityRepair();
-    if (repaired > 0) {
-      announce(`On opening, ${repaired} invalid record(s) were removed. The rest is unchanged.`);
+    /* Repair keeps a copy first (Kept copies). Its note stays on the page and leads the ready message, so it is
+       not overwritten. If the repair stops, the page still opens and says what happened. */
+    let repairNote = "";
+    try {
+      const { removed } = await runIntegrityRepair();
+      if (removed > 0) repairNote = `On opening, ${removed} invalid record(s) were removed. A copy from before is kept under Kept copies.`;
+    } catch (repairError) {
+      repairNote = `On opening: ${repairFailText(repairError)}`;
     }
+    if (repairNote) showLastingNotice(repairNote);
 
     wireEvents();
     await refreshSelectorsAndCase();
     document.documentElement.dataset.appReady = "true";
-    announce(appState.weightedOk ? "Ready. Works offline." : appState.migrationMessage);
+    const ready = appState.weightedOk ? "Ready. Works offline." : appState.migrationMessage;
+    announce(repairNote ? `${repairNote} ${ready}` : ready);
   } catch (error) {
-    if (appState.db) await logRecovery("startup-failure", String(error?.message || error));
-    announce(`Could not open local storage: ${String(error?.message || error)}. Nothing was changed. If it persists, allow site storage for this page. ${RELOAD_ADVICE}`);
+    const why = String(error?.message || error);
+    if (appState.db) {
+      try {
+        await logRecovery("startup-failure", why);
+      } catch {
+        /* Logging is best effort; the message below still shows. */
+      }
+    }
+    if (!eventsWired) {
+      enterStorageDownMode();
+      announce(`Could not open local storage: ${why}. Nothing was changed. If it persists, allow site storage for this page. ${RELOAD_ADVICE}`);
+    } else {
+      announce(`Could not show the saved cases: ${why}. Nothing was changed. ${RELOAD_ADVICE}`);
+    }
   }
 }
 
