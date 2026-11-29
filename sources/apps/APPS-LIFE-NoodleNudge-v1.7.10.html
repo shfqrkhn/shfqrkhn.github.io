@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="NoodleNudge Journal: A private space for reflection, a clear path for growth.">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gQEavRcuXkqgwXIfdhQ1JH8efJHuern9he3SWXH0EMY=' 'sha256-tEmKjq5FpSsFRfzLqx/wvWxHWz7uRqULgLX0nZ1/c6Y=' 'sha256-lVjEb701VeF8B44TW1bsZHRxBEldhEkfuUSzF85UNyI=' 'sha256-bkD/J6DtL528gtu3qFPt6v74LWzyMY9tg95WqWisio8='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gQEavRcuXkqgwXIfdhQ1JH8efJHuern9he3SWXH0EMY=' 'sha256-tEmKjq5FpSsFRfzLqx/wvWxHWz7uRqULgLX0nZ1/c6Y=' 'sha256-lVjEb701VeF8B44TW1bsZHRxBEldhEkfuUSzF85UNyI=' 'sha256-z/E5vALWnPJVO5fdgwBjKvX7oAx5DEfJckb9NQnNyuk='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="theme-color" content="#faf8f4">
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3QgeD0nNScgeT0nMycgd2lkdGg9JzIyJyBoZWlnaHQ9JzI2JyByeD0nMicgZmlsbD0nI0ZGRkNGNScgc3Ryb2tlPScjOEI0MTYwJyBzdHJva2Utd2lkdGg9JzInLz48cGF0aCBkPSdNMTIgM3YyNicgc3Ryb2tlPScjOEI0MTYwJyBzdHJva2Utd2lkdGg9JzInLz48L3N2Zz4=">
     <title>NoodleNudge Journal</title>
@@ -1126,8 +1126,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</script>
                 const unpick = () => { if (picked) { picked.classList.remove('selected'); picked.setAttribute('aria-pressed', 'false'); } picked = null; };
                 const place = (card, z) => {
                     if (!card) return;
+                    if (card.closest('.card-sort-section') !== z.closest('.card-sort-section')) { unpick(); say('That box belongs to another part. Choose a box in the same part.'); return; }
                     const limit = z.classList.contains('card-sort-target') ? (parseInt(z.dataset.limit, 10) || Infinity) : Infinity;
-                    if (card.parentElement !== z && z.querySelectorAll('.sortable-card').length >= limit) { showToast(`The ${zoneName(z)} box is full. Move a card out of it first.`, 'warning'); say(`The ${zoneName(z)} box is full. Move a card out of it first.`); return; }
+                    if (card.parentElement !== z && z.querySelectorAll('.sortable-card').length >= limit) { showToast(`The ${zoneName(z)} box is full. Move a card out of it first.`, 'warning'); say(`The ${zoneName(z)} box is full. Move a card out of it first.`); unpick(); return; }
                     z.appendChild(card); unpick(); say(`${card.textContent} is now in ${zoneName(z)}.`);
                 };
                 const pick = (c) => { if (picked === c) { unpick(); say('Choice cleared.'); return; } unpick(); picked = c; c.classList.add('selected'); c.setAttribute('aria-pressed', 'true'); say(`${c.textContent} chosen. Now tap or select a box.`); };
@@ -1136,7 +1137,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</script>
                     c.setAttribute('aria-label', `${c.textContent}. Press Enter to choose, then pick a box.`);
                     c.addEventListener('dragstart', () => { draggedItem = c; setTimeout(() => c.classList.add('dragging'), 0); });
                     c.addEventListener('dragend', () => { c.classList.remove('dragging'); draggedItem = null; });
-                    c.addEventListener('click', (e) => { e.stopPropagation(); if (picked && picked !== c && picked.parentElement !== c.parentElement) place(picked, c.parentElement); else pick(c); });
+                    c.addEventListener('click', (e) => { e.stopPropagation(); if (picked && picked !== c && picked.parentElement !== c.parentElement && picked.closest('.card-sort-section') === c.closest('.card-sort-section')) place(picked, c.parentElement); else pick(c); });
                     c.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); c.click(); } });
                 });
                 zones.forEach(t => {
