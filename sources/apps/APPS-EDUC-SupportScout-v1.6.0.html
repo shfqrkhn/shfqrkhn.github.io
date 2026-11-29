@@ -1,0 +1,1755 @@
+<!doctype html>
+<!-- standalone study app 1.6.0 | SPDX-License-Identifier: MIT
+MIT License
+Copyright (c) 2026 Contributors to this study app
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+This notice is not proof of a contributor's ownership or a grant of rights to
+unlicensed reference materials or inherited third-party code. Rights clearance
+must be established before making an unqualified MIT compliance claim.
+-->
+<html lang="en" data-look="paper" data-app>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="kd-app" content="kd-app/1.6.0">
+<link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/KyD3MW5c+TSEkgeBwrzGWq2XwEJJ4JszxPepPlO2P0='; style-src 'sha256-rKFOI0iZlf2oc3cRIK6V+XZQIArZNHHy3FC2nY2MlPs='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<title>SupportScout Equipment Support Decisions</title>
+<style>/* OMNEVUM KIT:BEGIN */
+:root{--bg:#faf8f4;--fg:#1f1c19;--mut:#5f5951;--card:#fff;--line:#d9d3c8;--acc:#2a5584;--on-acc:#fff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light}
+:root[data-look=charcoal]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#8fb8e3;--on-acc:#14110d;--shadow:none;color-scheme:dark}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#8fb8e3;--on-acc:#000;--shadow:none;color-scheme:dark}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#8fb8e3;--on-acc:#14110d;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark}}
+/* OMNEVUM KIT:END */
+:root[data-app]{--hue:317}
+
+:root{--h:200;--r:8px;--rc:16px;--lh:1.6;--bg:#F6F1E7;--sf:#ECE5D6;--fg:#2B261F;--mu:#574F43;--bd:#877D6C;--ok:#1E6B35;--wn:#8A4600;--al:24%;--acc:hsl(var(--h) 50% var(--al));--ff:system-ui,sans-serif;--fh:var(--ff);color-scheme:light}
+html[data-look=charcoal]{--bg:#232220;--sf:#2D2B28;--fg:#ECE7DD;--mu:#B9B2A5;--bd:#857E72;--ok:#86D596;--wn:#F2B673;--al:76%;color-scheme:dark}
+html[data-look=black]{--bg:#000;--sf:#0E0D0C;--fg:#E8E3D9;--mu:#B3ACA0;--bd:#756F65;--ok:#86D596;--wn:#F2B673;--al:74%;color-scheme:dark}
+html[data-radius=sharp]{--r:2px;--rc:2px}
+html[data-density=compact]{--lh:1.45}
+html[data-type=humanist]{--ff:ui-sans-serif,sans-serif;--fh:var(--ff)}
+html[data-type=serif]{--ff:ui-serif,serif;--fh:system-ui,sans-serif}
+html{scroll-padding-top:calc(var(--hh,7rem) + 1rem)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:1.125rem/var(--lh) var(--ff);overflow-wrap:anywhere}
+input::placeholder{color:var(--mu);opacity:1}
+h1,h2,h3,header,nav,footer,button,select,input,.lab,.btn{font-family:var(--fh)}
+a{color:var(--acc)}
+button,select,input,.btn,.back{font-size:1rem;color:var(--fg);min-height:44px;padding:.35rem .8rem;border:1px solid var(--bd);border-radius:var(--r);background:var(--sf);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+select{max-width:100%;min-width:0}
+input{cursor:text;background:var(--bg);min-width:0;max-width:100%;flex:1 1 10rem}
+main input[type=search]{width:100%}
+button[aria-pressed=true]{background:var(--bg);border-width:3px;font-weight:700}
+button,.btn{min-width:44px}
+button:disabled{border-style:dashed;color:var(--mu);cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main:focus-visible{outline:none}
+.skip,.sr{position:absolute;left:-999px}
+.sr:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}
+.skip:focus{left:8px;top:8px;background:var(--bg);padding:8px;z-index:9}
+header{padding:.5rem 1rem 0;background:var(--bg)}
+.strip{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;margin:.25rem 0}
+.strip strong{flex:1 1 0;min-width:0}
+header progress{width:100%;height:8px;margin:.25rem 0 0;display:block;accent-color:var(--acc)}
+.srch{display:flex;gap:.5rem;margin:0 0 .5rem}
+.srch input{flex:1 1 0}
+.srch button{flex:0 0 auto;white-space:nowrap}
+.wrap{display:flex;align-items:flex-start}
+#side{flex:0 0 min(17rem,38%);min-width:0;padding:1rem}
+nav a{display:flex;align-items:center;min-height:44px;padding:.2rem .5rem;text-decoration:none;border-radius:var(--r)}
+nav a[aria-current=page]{background:var(--sf);font-weight:700;outline:1px solid var(--bd)}
+nav a.done::after{content:" (done)";margin-left:.3rem;color:var(--ok)}
+nav h2{font-size:1rem;text-transform:none;color:var(--mu);margin:1rem 0 .2rem}
+main{flex:1 1 auto;max-width:66ch;padding:1rem 1.25rem 3rem;min-width:0}
+h1{font-size:1.7rem;line-height:1.25;margin:.3rem 0 1rem}
+h2{font-size:1.3rem;margin:1.6rem 0 .5rem}
+.note,.rule{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rc);padding:.7rem 1rem;margin:.8rem 0}
+.ex{border-left:3px solid var(--bd);padding-left:1rem;margin:1rem 0}
+.q{border-top:1px solid var(--bd);padding:.5rem 0 1rem}
+.mkrow button{flex:1 1 0}
+.plan{margin:.3rem 0}
+.goal{border-left:3px solid var(--acc);padding-left:1rem}
+@media(max-width:40rem){main p>a.btn.primary{display:flex;justify-content:center;min-height:52px}.navrow>*{flex:1 1 100%;justify-content:center}.navrow [role=status]{flex:1 1 100%}.scroll table,.scroll thead,.scroll tbody,.scroll tr,.scroll td{display:block}.scroll thead{display:none}.scroll tr{border-top:1px solid var(--bd);padding:.6rem 0}.scroll td{border:0;padding:.15rem 0}.scroll td::before{content:attr(data-l) ": ";font-weight:700}.scroll{overflow:visible}}
+.stack>*{flex:1 1 14rem;justify-content:center}
+.row.sep{margin-top:2rem}
+details{border-bottom:1px solid var(--bd);padding:0 .2rem}
+.rule{border:1px solid var(--acc);border-radius:6px;padding:.6rem .8rem}.note{border:1px solid var(--wn);border-radius:6px;padding:.6rem .8rem}
+.rule p,.note p{margin:.3rem 0}
+.lab{font-weight:700}.mu{color:var(--mu)}
+summary{cursor:pointer;min-height:44px;display:list-item;padding:.55rem 0;font-weight:700}
+pre{border:1px solid var(--bd);padding:.7rem;overflow:auto;border-radius:var(--rc);white-space:pre-wrap}
+.scroll{overflow:auto;margin:.8rem 0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--bd);padding:.4rem .6rem;text-align:left;vertical-align:top}
+th{overflow-wrap:normal}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0;align-items:center}
+.help{padding-right:.2rem;min-width:44px;justify-content:center}
+.back{border-color:transparent;background:none;color:var(--acc);text-decoration:underline;padding-left:0}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:700}
+.facts{margin:1rem 0}.facts dt{font-weight:700;margin-top:1rem}.facts dd{margin:.15rem 0 0}.facts dd p{margin:.3rem 0 0}
+@media(min-width:40rem){.facts{display:grid;grid-template-columns:12rem 1fr;gap:1rem 1.5rem}.facts dt,.facts dd{margin:0}}
+footer{padding:1rem;border-top:1px solid var(--bd);color:var(--mu)}
+footer p{margin:.2rem 0}
+footer .links{display:flex;flex-wrap:wrap;gap:0 1.25rem}
+footer a,main li>a,main p>a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+#menu{display:none}
+@media(min-width:50em){header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1.5rem}header .strip{margin:0}header .strip:first-child{flex:1 1 auto}header progress{flex:1 0 100%}#side{position:sticky;top:var(--hh,7.5rem);max-height:calc(100vh - var(--hh,7.5rem) - 1rem);overflow:auto}}
+@media(max-width:49.99em){#menu{display:inline-flex}#side{display:none;flex-basis:auto}#side.open{display:block}.wrap{display:block}main{padding:1rem}html{scroll-padding-top:1rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{html[data-look]{--bg:#fff;--sf:#fff;--fg:#000;--mu:#333;--bd:#666;--acc:#000}header,#side,footer,.row,.skip{display:none!important}body{font-size:12pt}main{max-width:none}}
+
+main{overflow-wrap:anywhere}
+html{color-scheme:light}
+html[data-look=charcoal],html[data-look=black]{color-scheme:dark}
+h1,h2,h3{text-wrap:balance}
+p,li,dd{text-wrap:pretty}
+@media(forced-colors:active){button,select,input,.btn,.q,.note,.rule,details{border:1px solid ButtonText}button:disabled{color:GrayText;border-color:GrayText}a{color:LinkText}:focus-visible{outline:3px solid Highlight}}
+.fig{margin:1rem 0}.fig figcaption{font-weight:700;margin-bottom:.3rem}.fig svg{display:block;width:100%;max-width:34rem;height:auto}
+.vb{fill:var(--sf);stroke:var(--bd);stroke-width:1.5}.vt{fill:var(--fg);font:19px var(--ff)}.vm{fill:var(--mu);font:16px var(--ff)}.va{stroke:var(--fg);stroke-width:2;fill:none}.vg{stroke:var(--bd);stroke-width:1;stroke-dasharray:5 4}.vh{fill:var(--fg)}.vd{fill:var(--acc);stroke:var(--fg);stroke-width:1}.vp{fill:var(--acc);stroke:var(--fg);stroke-width:1}.vn{fill:var(--bg);font:700 16px var(--ff)}
+@media(forced-colors:active){.vb{fill:Canvas;stroke:CanvasText}.vt,.vm,.vh{fill:CanvasText}.va,.vg{stroke:CanvasText}.vd,.vp{fill:Highlight;stroke:CanvasText}.vn{fill:HighlightText}}
+
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rc);padding:.8rem 1rem;margin:.8rem 0}
+.card h2,.card h3{margin:0 0 .4rem;font-size:1.15rem}
+.card h2 a{display:inline-flex;align-items:center;min-height:44px}
+.card p{margin:.3rem 0}
+.act fieldset{border:1px solid var(--bd);border-radius:var(--rc);margin:.8rem 0;padding:.4rem 1rem .8rem;min-width:0}
+.act legend{font-weight:700;padding:0 .3rem}
+.ctl{display:flex;flex-wrap:wrap;gap:.3rem .8rem;align-items:center;margin:.7rem 0}
+.ctl>label,.ctl>.lab{flex:1 0 100%;font-weight:700}
+.ctl input[type=range]{flex:1 1 12rem;padding:0;border:0;background:none;accent-color:var(--acc);min-width:0}
+.rd{font-variant-numeric:tabular-nums;font-weight:700}
+.bl,.lg{list-style:none;padding:0;margin:.3rem 0}.bl li{margin:.3rem 0}
+.ord{padding-left:1.4rem}.ord li{margin:.5rem 0}.ord p{margin:.2rem 0}
+.lg li{display:flex;align-items:center;min-height:28px}
+.fig .lgs{display:inline-block;width:2.5rem;height:.7rem;margin-right:.5rem;flex:none}
+.s0,.s1,.s2{fill:none;stroke-width:2.5}.s0{stroke:var(--fg)}.s1{stroke:var(--acc);stroke-dasharray:9 5}.s2{stroke:var(--mu);stroke-dasharray:2 5}
+.vc{fill:var(--bg);stroke:var(--fg);stroke-width:2.5}
+@media(forced-colors:active){.s0,.s1,.s2,.vc{stroke:CanvasText}.vc{fill:Canvas}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+<div class="strip">
+<strong id="ttl"></strong>
+<a class="back" href="../" id="back-to-hub" aria-label="Omnevum home" title="Omnevum home"><svg aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></svg></a><a class="back help" href="#help">Help</a>
+<button id="menu" type="button" aria-expanded="false" aria-controls="side"><span id="mt">Menu</span></button>
+</div>
+<div class="strip">
+
+<label class="sr" for="look">Look</label>
+<select id="look" name="look"><option value="auto">Look: Auto</option><option value="paper">Look: Paper</option><option value="charcoal">Look: Charcoal</option><option value="black">Look: Black</option></select>
+</div>
+<progress id="bar" value="0" max="1" aria-label="Chapters done"></progress>
+</header>
+<div class="wrap"><aside id="side"><div class="srch"><label class="sr" for="q">Search this guide</label><input id="q" type="search" placeholder="Search"><button id="go" type="button">Search</button></div><nav id="nav" aria-label="Guide sections"></nav></aside><main id="main" tabindex="-1"><p>This guide did not start. Its knowledge is still in the data block inside this file. Ask the AI that made it to copy the app template again without changes.</p></main></div>
+<footer>
+<p>Study app 1.6.0. A generated guide: see <span id="ftU">What We Are Not Sure About</span> for its limits. Your progress stays in this browser; the app does not send it anywhere.</p>
+<p class="links"><a href="#help">Help</a><a href="#licences" id="ftL">Licence and reuse</a></p>
+</footer>
+<noscript><p>This guide needs JavaScript. All its knowledge is also written in the data block inside this file.</p></noscript>
+<template data-kd="manifest">{
+ "app": "kd-app",
+ "purpose": "Offline, institution-neutral equipment-support study app with data-driven lessons and activities. Licence scope remains limited by confirmed ownership and permissions.",
+ "parts": {
+  "content": "The study data lives in the template element data-kd=base. Questions and activities are data rather than executable code.",
+  "design": "meta.hue, meta.type, meta.radius, meta.density and meta.design in the base data choose the look. Colours, corner radius, line height and fonts are CSS variables at the top of the style element; font sizes and spacing are plain values inside the style. meta.labels renames the menu items in plain words.",
+  "behaviour": "The one script element builds every screen from the data. It stores progress only in this browser, under keys that start with the guide id.",
+  "activities": "The key activities in the content holds simulations, matching, sorting, ordering, scenarios and estimates. The script reads their formulas with its own small parser and never runs data as code. Add or change activities in the data only.",
+  "security": "The CSP meta element holds a sha256 fingerprint of the script and of the style. Any edit to either needs new fingerprints.",
+  "licensing": "Original software and new teaching prose may be made available under MIT only where the distributor owns or controls the rights. The only mandatory licence notice is the main app notice; no third-party artwork, icon pack, remote code or source documents are bundled."
+ },
+ "update": [
+  "Read this manifest, the data, and the build notes in the data: meta.updated, log, practice and fresh.",
+  "Recheck the items in fresh against a current primary source and update their asOf date: every item on a bare UPDATE or UPDATE FULL, only the items the notes touch on UPDATE with notes. Mark what you cannot check as UNVERIFIED. Never present a remembered fact as current.",
+  "On UPDATE FULL only: run a fresh practice sweep at runtime for each pertinent domain: the subject, learning design, accessibility, web security and privacy, browser storage, plain language, and any other the subject or the app touches (for example print, translation, performance, data export). Use primary sources first. Compare them with the practice list. Adopt only what a current primary source supports. Record each adopted and rejected practice with its source, date and the trigger to check it again.",
+  "Change only the part that needs changing. Keep existing chapter and question ids whenever possible. This edition includes an explicit migration of earlier identifiers; retain it until older saved progress is no longer supported. If storage must change, write a migration that keeps the old copy until the new one is read back.",
+  "After any edit to the style or the script, recompute base64(sha256(exact text between the tags)) for each and write both into the CSP meta. A wrong fingerprint stops the app, which then shows a notice.",
+  "When the style or script changes, raise the version in the file header comment, the kd-app meta tag, the footer and the APPV constant. Set meta.updated and add a log entry.",
+  "Verify: the JSON parses; the fingerprints match; every screen opens; there are no console errors; there is no sideways scroll at 320 px or at 200 percent text; contrast and 44 px targets hold in the three palettes Paper, Charcoal and Black; every activity type completes by keyboard alone; save, restore and reset of progress work, and an older progress file still restores. If you cannot open a browser, say so and cap the delivery class.",
+  "This edition intentionally omits the displayed external source catalogue. Re-establish documentary provenance and reuse permissions before republishing or making official claims.",
+  "The MIT label grants only the rights actually controlled by its grantor. Rights to inherited software and earlier reference materials still require confirmation. Before redistribution, review ownership and preserve all required copyright and licence notices.",
+  "This edition uses plain text labels rather than bundled icon artwork. Do not introduce external icon libraries, fonts, or brand assets in later builds.",
+  "This 1.5.7 revision preserves topic and chapter IDs. The source generator template does not contain this app’s historical progress migration; the app keeps it for supported prior files.",
+  "A local-file browser may not persist progress; advise readers to export backups, and validate restoration without relying on localStorage."
+ ],
+ "rules": [
+  "Never put a fact that can change into the template or this manifest. Changeable facts live in the data with an asOf date.",
+  "No personal data about any private person. Public authors and figures named in published sources may be named.",
+  "Activity answers, formulas and numbers live in the data, never in the template. Every activity links to chapters that teach it.",
+  "Plain text with ASCII punctuation and no emoji. No marketing words. No dated trend names.",
+  "If any independently licensed asset is later added, retain its required notices and avoid presenting an unknown-rights source as MIT-licensed."
+ ]
+}</template>
+<template data-kd="base">{
+ "meta":{"prevId":[115,98,99,97,45,51,102,97,100],"prevCh":[[99,97,102,110,101,101,100],"usage"],"id": "equipment-support-d8a4",
+  "title": "SupportScout Equipment Support Decisions",
+  "topic": "A general method for assessing equipment support options",
+  "reader": "Adult beginner; no previous decision-analysis experience required",
+  "asOf": "2026-11-03",
+  "updated":"2026-11-29",
+  "hue": 217,
+  "type": "humanist",
+  "radius": "sharp",
+  "density": "airy",
+  "lang": "en",
+  "notVerifiedFor": "This is a general learning aid, not a complete technical manual, formal accessibility audit, licence clearance or approved legal, purchasing, financial or safety procedure.",
+  "assumptions": [
+   "This guide is an independent educational model. It does not claim sponsorship, authority or approval.",
+   "The named study stages describe an example sequence, not a mandatory procedure.",
+   "Exercise values, conditions and sample choices are fictional and cannot determine real equipment needs.",
+   "Only material whose rights are controlled by the distributor can be offered under an open-source licence; any earlier material with unresolved rights is excluded from the licence grant."
+  ],
+  "design": {
+   "concept": "A task-led lesson that follows one decision from needs to monitoring.",
+   "voice": "Short explanations, testable decisions and limits visible before risky use.",
+   "hue": "Deep blue separates actionable controls and progress indicators.",
+   "type": "Humanist fonts support extended reading in the browser.",
+   "radius": "Angular controls keep the interface visually utilitarian.",
+   "density": "Relaxed line spacing separates procedures and feedback."
+  },
+  "labels": {
+   "big": "Workflow at a glance",
+   "rules": "Decision principles",
+   "decide": "What to do next",
+   "ref": "Desk reference",
+   "test": "Check understanding",
+   "play": "Practice decisions",
+   "next": "Continue learning",
+   "ai": "For AI tools"
+  }
+ },
+ "start": {
+  "what": "This single offline file teaches a general way to plan and improve equipment support. It is an independent learning exercise, not an official standard or a permission to enter agreements. “Inferred:” marks invented examples; “Not verified:” marks a point that needs external confirmation. See What We Are Not Sure About for limits.",
+  "who": "First-time learners planning the support of equipment, services or other operating assets.",
+  "need": "A modern browser. No account, internet connection or installation is needed. Save progress files because browser storage is not guaranteed for locally opened files.",
+  "gain": "Describe a needed result, define a measurable requirement, identify a shortfall, compare ways to deliver support, and monitor the outcome.",
+  "time": "Allow about two to four hours for reading and practice. Your pace can differ.",
+  "use": "Read Level 1 first, answer the short checks, then use Practice decisions. Level 1 teaches the central method. My Progress can export a portable backup; automatic browser saving can vary for a local file.",
+  "rules": [
+   "Describe the task and desired outcome before choosing a service model.",
+   "For every essential requirement, define how success will be measured.",
+   "Document a shortfall before proposing a remedy.",
+   "Compare effectiveness, flexibility, cost and wider effects.",
+   "Assess feasible choices against a consistent set of criteria.",
+   "Separate a recommendation from a formal approval.",
+   "Review operating results and correct the model when evidence changes."
+  ],
+  "one": "State the user outcome, measure the current gap, compare realistic support choices, and document the reason for the selected approach."
+ },
+ "big": {
+  "text": "Begin with what equipment users must accomplish. Translate that into observable support outcomes and compare those outcomes with current results. Evaluate feasible delivery choices against common criteria, then define responsibilities and measures. Once the choice is implemented, use performance evidence to adjust it. The six study stages below are illustrative labels, not a universal procedure.",
+  "map": [
+   "Stage A — clarify purpose, scope, responsibilities and evidence",
+   "Stage B — describe user demand and measurable requirements",
+   "Stage C — assess gaps, impacts and the next decision",
+   "Stage D — compare delivery choices and allocate work",
+   "Stage E — define oversight and performance accountability",
+   "Stage F — prepare detailed implementation arrangements",
+   "In operation — measure, learn and improve"
+  ]
+ },
+ "glossary": [
+  {
+   "term": "Support analysis",
+   "def": "A structured study of practical ways to keep assets and services ready for use.",
+   "example": "A team compares repair and supply arrangements before choosing one."
+  },
+  {
+   "term": "Support",
+   "def": "Work and resources that allow an asset to remain usable over time.",
+   "example": "Inspection, servicing and replacement components are support activities."
+  },
+  {
+   "term": "Support system",
+   "def": "All people, processes, facilities, tools and agreements contributing to delivery.",
+   "example": "An internal team, an outside repair shop and a parts provider work together."
+  },
+  {
+   "term": "Equipment user",
+   "def": "The person or group that relies on the asset to complete a task.",
+   "example": "An operations team explains when a machine must be available."
+  },
+  {
+   "term": "Decision owner",
+   "def": "The role authorized to accept a choice or require further analysis.",
+   "example": "The owner reviews evidence before an arrangement begins."
+  },
+  {
+   "term": "Stakeholder",
+   "def": "A party affected by, delivering, or providing evidence for a decision.",
+   "example": "Users and maintainers describe different constraints."
+  },
+  {
+   "term": "Stage",
+   "def": "A manageable portion of the study workflow, not a mandatory legal phase.",
+   "example": "One stage records needs; a later stage compares options."
+  },
+  {
+   "term": "Requirement",
+   "def": "A testable condition or result that a service needs to meet.",
+   "example": "A repair must be completed within an agreed period."
+  },
+  {
+   "term": "Metric",
+   "def": "The observation used to measure how well something works.",
+   "example": "Hours from a request to a completed repair."
+  },
+  {
+   "term": "Target",
+   "def": "The desired value or state against which results are assessed.",
+   "example": "The service reaches an agreed response time."
+  },
+  {
+   "term": "Gap",
+   "def": "The difference between a required result and an observed one.",
+   "example": "Only six of the eight needed devices are available."
+  },
+  {
+   "term": "Outcome",
+   "def": "The benefit or operating result the system is expected to deliver.",
+   "example": "The needed equipment is ready when work starts."
+  },
+  {
+   "term": "Options analysis",
+   "def": "A comparison of practical choices using relevant and consistent criteria.",
+   "example": "A team reviews two repair approaches using the same service measures."
+  },
+  {
+   "term": "Work breakdown structure",
+   "def": "A structured list of distinct activities and their interfaces.",
+   "example": "Inspection, parts ordering and component repair are separate entries."
+  },
+  {
+   "term": "Internal delivery",
+   "def": "Work carried out by the organization’s own people or assets.",
+   "example": "An in-house team completes regular servicing."
+  },
+  {
+   "term": "External delivery",
+   "def": "Work assigned to a separate provider under a defined arrangement.",
+   "example": "A specialist shop repairs a component."
+  },
+  {
+   "term": "Partner delivery",
+   "def": "Work shared with an allied organization under an agreed role.",
+   "example": "Two organizations coordinate specialist equipment testing."
+  },
+  {
+   "term": "Resilience",
+   "def": "Ability to keep operating or recover after interruption.",
+   "example": "An alternative parts route limits the impact of a closure."
+  },
+  {
+   "term": "Flexibility",
+   "def": "Ability to adjust when demand, conditions or constraints change.",
+   "example": "Capacity can increase temporarily during busy periods."
+  },
+  {
+   "term": "Performance framework",
+   "def": "Linked outcomes, measures, owners and review actions.",
+   "example": "A service lead reviews delays monthly and investigates causes."
+  },
+  {
+   "term": "Wider stakeholder effects",
+   "def": "Relevant effects beyond direct service delivery, such as inclusion or environmental impact.",
+   "example": "A choice is evaluated for accessibility and waste reduction."
+  },
+  {
+   "term": "Cost-effectiveness",
+   "def": "The relationship among useful results, full costs and accepted risks.",
+   "example": "The lowest quoted price may not provide the best long-term result."
+  }
+ ],
+ "levels": [
+  {
+   "id": 1,
+   "name": "Essentials",
+   "chapters": [
+    {
+     "id": "purpose",
+     "title": "Define the support decision",
+     "goal": "After this you can explain what a support decision study should decide and deliver.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. This lesson uses support analysis to answer a practical question: which arrangement can keep equipment usable for the tasks that matter? Begin with the result users need, not a preferred supplier. The study considers people, spare parts, facilities, information, costs and agreements as one system. It ends in an explained recommendation, subject to the real decision owner’s approval.",
+     "check": [
+      {
+       "q": "What should the analysis deliver?",
+       "a": "A reasoned proposal for an integrated way to sustain the equipment.",
+       "ref": "Define the support decision"
+      },
+      {
+       "q": "Inferred: Why is naming a contractor before establishing the need premature?",
+       "a": "The team has not yet defined the result or examined feasible alternatives.",
+       "ref": "Define the support decision"
+      }
+     ],
+     "rule": {
+      "text": "Define the needed result before favouring a delivery partner.",
+      "fails": "A mandatory constraint can narrow the choices; it should still be made explicit."
+     },
+     "visual": [
+      {
+       "kind": "flow",
+       "title": "A decision pathway",
+       "alt": "Establish the need, measure current support, compare alternatives, then select a recommended model.",
+       "items": [
+        {
+         "label": "Needs",
+         "note": "Requirements"
+        },
+        {
+         "label": "Gaps",
+         "note": "Compare current support"
+        },
+        {
+         "label": "Options",
+         "note": "Test alternatives"
+        },
+        {
+         "label": "Solution",
+         "note": "One recommendation"
+        }
+       ]
+      }
+     ],
+     "examples": [
+      "Inferred: A group needs a set of devices ready for daily operations. The decision is how to maintain usable devices, not whether to select one named supplier."
+     ]
+    },
+    {
+     "id": "principles",
+     "title": "Balance the evaluation criteria",
+     "goal": "After this you can explain the four lenses used to assess support decisions.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. Evaluate a service model from four directions. Service performance covers capability and availability. Flexibility covers changing workload or conditions. Cost-effectiveness compares benefit, total cost and risk. Wider stakeholder effects cover relevant inclusion, environmental or community consequences. An option may improve one area and worsen another; document the trade-offs rather than hiding them.",
+     "check": [
+      {
+       "q": "Which four areas belong in the evaluation?",
+       "a": "Performance, flexibility, cost-effectiveness and wider stakeholder effects.",
+       "ref": "Balance the evaluation criteria"
+      },
+      {
+       "q": "Inferred: An inexpensive service cannot cope with extra deployments. What concern does that raise?",
+       "a": "It raises a flexibility concern, which should be assessed with the other principles.",
+       "ref": "Balance the evaluation criteria"
+      }
+     ],
+     "rule": {
+      "text": "Show the reasoning behind trade-offs among the four areas.",
+      "fails": "Where a criterion truly does not apply, explain that decision instead of fabricating a number."
+     },
+     "visual": [
+      {
+       "kind": "flow",
+       "title": "Four evaluation lenses",
+       "alt": "Every recommendation considers all four areas before selection.",
+       "items": [
+        {
+         "label": "Performance",
+         "note": "Operational support"
+        },
+        {
+         "label": "Cost-effectiveness",
+         "note": "Costs and results"
+        },
+        {
+         "label": "Flexibility",
+         "note": "Changing needs"
+        },
+        {
+         "label": "Wider effects",
+         "note": "Relevant stakeholder outcomes"
+        }
+       ]
+      }
+     ],
+     "examples": [
+      "Inferred: A low-cost service may fail during demand peaks. Compare its usual performance, ability to adapt, full costs and relevant wider effects before choosing."
+     ]
+    },
+    {
+     "id": "scope",
+     "title": "Set clear study boundaries",
+     "goal": "After this you can describe the support boundary and recognize an omitted dependency.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. A useful review has an explicit boundary. Record the types and versions of assets, locations, tasks and participating groups. Show which activities are included and excluded. Note interfaces with outside work, because a proposal that omits a necessary dependency cannot be compared fairly with a complete one.",
+     "check": [
+      {
+       "q": "What makes a scope statement usable?",
+       "a": "It names the equipment, locations, support activities, participating organizations, dependencies and exclusions.",
+       "ref": "Set clear study boundaries"
+      },
+      {
+       "q": "Inferred: A necessary overhaul activity is omitted from the scope. What should be examined?",
+       "a": "Whether the boundary and the relationship to the overhaul service have been defined correctly.",
+       "ref": "Set clear study boundaries"
+      }
+     ],
+     "steps": [
+      {
+       "do": "Inventory equipment types and versions.",
+       "see": "The equipment being examined is identifiable.",
+       "ifNot": "Have technical staff clarify any missing configurations."
+      },
+      {
+       "do": "Map support activities and their participants.",
+       "see": "Internal and outside responsibilities appear in the same overview.",
+       "ifNot": "Compare the map with existing support arrangements."
+      },
+      {
+       "do": "State exclusions and critical interfaces.",
+       "see": "Readers know which work is not covered and where dependencies remain.",
+       "ifNot": "Record the unresolved issue and who must settle it."
+      }
+     ],
+     "rule": {
+      "text": "Make exclusions and interfaces just as visible as inclusions.",
+      "fails": "If the decision boundary changes, obtain agreement on the revised scope."
+     },
+     "examples": [
+      "Inferred: If an outside repair depot handles essential components, state whether that work belongs to the analysis and how it interfaces with other tasks."
+     ]
+    },
+    {
+     "id": "initiation",
+     "title": "Organize the decision work",
+     "goal": "After this you can identify the actions needed to organize a support decision study.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. Stage A creates a common plan for the review. Define the trigger, intended decision, scope, roles, data needs, schedule and material risks. Include users, technical specialists, delivery owners and reviewers as relevant. Assign unresolved questions to a named role and a next action. Agreement on a plan is not the same as authorization to make binding commitments.",
+     "check": [
+      {
+       "q": "What must the initiating team settle early?",
+       "a": "The trigger, study boundary, roles, schedule, information needs and major risks.",
+       "ref": "Organize the decision work"
+      },
+      {
+       "q": "Inferred: Two teams assume the other owns a critical task. What should happen?",
+       "a": "Assign responsibility explicitly and document the interface before the analysis advances.",
+       "ref": "Organize the decision work"
+      }
+     ],
+     "steps": [
+      {
+       "do": "Confirm the reason for the study and the decision expected.",
+       "see": "The team shares a clear mandate.",
+       "ifNot": "Escalate uncertainty over scope or authority."
+      },
+      {
+       "do": "Assign participants, deliverables and dates.",
+       "see": "Every major work item has an owner and schedule.",
+       "ifNot": "Identify missing expertise or resources."
+      },
+      {
+       "do": "Document assumptions, risks and open questions.",
+       "see": "Follow-up work is visible and assigned.",
+       "ifNot": "Give unresolved matters an owner and next review date."
+      }
+     ],
+     "rule": {
+      "text": "Obtain a shared mandate and clear ownership of tasks.",
+      "fails": "Significant new evidence may require the original plan to be revised."
+     },
+     "examples": [
+      "Inferred: A review starts with a one-page statement of its goal, boundaries, decision owner, evidence gaps and the next check-in."
+     ]
+    },
+    {
+     "id": "usage",
+     "title": "Turn usage into support demand",
+     "goal": "After this you can separate the user task from the support needed to enable it.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. Stage B turns a user task into a support workload. Ask what assets must do, how many are needed, and where and when they must be available. Describe duration, configurations, ordinary demand and exceptional peaks. The support team may not operate the equipment, but it must enable users to do so. Link each proposed support requirement to the user outcome it protects.",
+     "check": [
+      {
+       "q": "How is a user need different from a service requirement?",
+       "a": "The first describes what the user needs to do; the second identifies the support needed to make that possible.",
+       "ref": "Turn usage into support demand"
+      },
+      {
+       "q": "Inferred: A unit needs ten operating vehicles during an exercise. What support issue follows?",
+       "a": "The support system must deliver the required number of serviceable vehicles at the specified place and time.",
+       "ref": "Turn usage into support demand"
+      }
+     ],
+     "steps": [
+      {
+       "do": "Ask users about real operations and training demand.",
+       "see": "Quantity, locations, timing and duration are captured.",
+       "ifNot": "Compare the response with actual use and ask about differences."
+      },
+      {
+       "do": "Specify each usage demand so it can be assessed.",
+       "see": "The needed output and conditions are clear.",
+       "ifNot": "Record a reasonable uncertainty range and its basis."
+      },
+      {
+       "do": "Connect support activities to the operating demands they enable.",
+       "see": "Each relevant target has an operating purpose.",
+       "ifNot": "Explain any need that does not translate into a support obligation."
+      }
+     ],
+     "rule": {
+      "text": "Find out demand, location and timing before planning support capacity.",
+      "fails": "Uncertain workload requires an explicit range, confidence estimate or surge assumption."
+     },
+     "examples": [
+      "Inferred: Forecast annual demand using likely operating activity, noting the difference between routine use, planned increases and short-notice peaks."
+     ]
+    },
+    {
+     "id": "requirements",
+     "title": "Write measurable requirements",
+     "goal": "After this you can write a support outcome with a measurement and a defensible threshold.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. Define requirements as observable outcomes, not vague qualities. A metric explains what is measured, and a target defines the result to achieve. State the location, timing, volume, conditions and units when they matter. Explain the evidence behind the chosen threshold. When evidence is weak, report uncertainty instead of inventing precision. Write down who collects each metric, the counting method and how disputed observations are handled.",
+     "check": [
+      {
+       "q": "How do a metric and a target differ?",
+       "a": "The metric specifies what is observed; the target establishes the required result.",
+       "ref": "Write measurable requirements"
+      },
+      {
+       "q": "Inferred: A draft calls for quick repairs. What must be added?",
+       "a": "A defined measure of repair time and a justified performance threshold.",
+       "ref": "Write measurable requirements"
+      }
+     ],
+     "steps": [
+      {
+       "do": "State the outcome the support system must deliver.",
+       "see": "The result can be recognized independently of the method used.",
+       "ifNot": "Return to the user need to clarify the expected outcome."
+      },
+      {
+       "do": "Specify how to observe the result and its units.",
+       "see": "Different observers could collect comparable results.",
+       "ifNot": "Define precisely when the observation begins and ends."
+      },
+      {
+       "do": "Set a defensible target and relevant time period.",
+       "see": "The requirement has a clear success condition.",
+       "ifNot": "Identify missing evidence and who must provide it."
+      }
+     ],
+     "rule": {
+      "text": "Define the measure, required result and period of assessment.",
+      "fails": "If the evidence does not support a numeric threshold, record the uncertainty rather than guessing."
+     },
+     "examples": [
+      "Inferred: A readiness requirement could count how many units are usable at a particular time. The required count should be established from the operating need."
+     ]
+    },
+    {
+     "id": "gaps",
+     "title": "Measure unmet needs",
+     "goal": "After this you can state a measured support deficiency without assuming a solution.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. Stage C compares current results with required results. For each gap, record the target, the observed value, their difference, its practical consequence and the reliability of the evidence. A gap is a finding; a proposal to buy, hire or restructure is a possible response. Do not confuse the two, because an early solution can hide the actual cause.",
+     "check": [
+      {
+       "q": "What evidence is central to gap analysis?",
+       "a": "Observed results compared with the relevant approved targets.",
+       "ref": "Measure unmet needs"
+      },
+      {
+       "q": "Inferred: The team writes “purchase more parts” as the problem. What should it record?",
+       "a": "The actual measured shortage or delay, its cause if known, and the operating consequence.",
+       "ref": "Measure unmet needs"
+      }
+     ],
+     "steps": [
+      {
+       "do": "Choose a requirement with an agreed target.",
+       "see": "There is a valid basis for comparison.",
+       "ifNot": "Complete the metric or target before judging a gap."
+      },
+      {
+       "do": "Compare observations with the requirement.",
+       "see": "The extent of any shortfall is recorded.",
+       "ifNot": "Label missing or poor-quality evidence as such."
+      },
+      {
+       "do": "Describe the operating effect and relative urgency.",
+       "see": "Readers understand why the shortfall matters.",
+       "ifNot": "Ask affected users to assess consequences."
+      }
+     ],
+     "rule": {
+      "text": "Describe the unmet result before discussing possible corrections.",
+      "fails": "A new system may not have comparable historical performance to measure."
+     },
+     "examples": [
+      "Inferred: A need for eight usable units compared with a verified count of six gives a gap of two units. The remedy remains an open decision."
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Core Practice",
+   "chapters": [
+    {
+     "id": "outcomes",
+     "title": "Define whole-system outcomes",
+     "goal": "After this you can state a high-level enterprise outcome rather than a task list.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. Whole-system outcomes describe what the combined support arrangement must achieve, regardless of which team does the work. They connect detailed service requirements to the final operating result. Keep them few, observable and traceable, so they can be used to compare delivery choices and later monitor performance.",
+     "check": [
+      {
+       "q": "Why is an enterprise outcome not the same as a task?",
+       "a": "It describes the result sought, regardless of which activity produces it.",
+       "ref": "Define whole-system outcomes"
+      },
+      {
+       "q": "Inferred: Why is “hire five more technicians” a weak outcome?",
+       "a": "It specifies a resource decision without describing the service result to be achieved.",
+       "ref": "Define whole-system outcomes"
+      }
+     ],
+     "rule": {
+      "text": "Phrase enterprise success as an observable result.",
+      "fails": "Broad outcomes do not remove the need for detailed measures where they matter."
+     },
+     "examples": [
+      "Inferred: A support outcome could require a set share of broken units repaired within an agreed time."
+     ]
+    },
+    {
+     "id": "phasegate",
+     "title": "Choose a proportionate next review",
+     "goal": "After this you can justify the breadth of the next review from the available evidence.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. After recording major gaps, decide how much further analysis is justified. A large or uncertain problem may warrant a broad review; a narrow, well-understood gap may support a smaller study. Document the reasons, what remains outside scope and which owner must approve the route. The stages in this lesson are illustrative and do not replace an organization’s actual approval process.",
+     "check": [
+      {
+       "q": "What should support a decision to limit design study?",
+       "a": "The established gaps, the documented rationale and the relevant approved decision.",
+       "ref": "Choose a proportionate next review"
+      },
+      {
+       "q": "Inferred: A single narrowly defined problem affects an existing asset group. What might be considered?",
+       "a": "A proportionate design study scope, but only with sufficient justification and approval.",
+       "ref": "Choose a proportionate next review"
+      }
+     ],
+     "rule": {
+      "text": "Use evidence about the shortfalls to justify the next analysis route.",
+      "fails": "The controlling applicability criteria and decision authority may require a different route."
+     },
+     "examples": [
+      "Inferred: A focused review can be suitable when one measurable shortfall is well understood, but the decision owner must accept its limits."
+     ]
+    },
+    {
+     "id": "division",
+     "title": "Assign delivery responsibility",
+     "goal": "After this you can distinguish a support task from the organization accountable for it.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. Stage D separates the total support mission into identifiable work packages. For each package, compare internal delivery, external providers and partner organizations where they are feasible. State who owns the result, who performs the task and how handoffs work. The current organizational chart is evidence, not proof that its allocations should remain unchanged.",
+     "check": [
+      {
+       "q": "What does allocating the work establish?",
+       "a": "An accountable delivery path for each defined support activity.",
+       "ref": "Assign delivery responsibility"
+      },
+      {
+       "q": "Inferred: A supplier and an internal depot both participate. What must still be decided?",
+       "a": "Who is responsible for delivery and how their responsibilities connect.",
+       "ref": "Assign delivery responsibility"
+      }
+     ],
+     "steps": [
+      {
+       "do": "Break the support mission into specific activities.",
+       "see": "The work can be assigned without major omissions.",
+       "ifNot": "Review the equipment lifecycle and interfaces."
+      },
+      {
+       "do": "Identify reasonable delivery streams for each activity.",
+       "see": "Plausible in-house, market and organization alternatives are visible.",
+       "ifNot": "Document constraints and missing capability information."
+      },
+      {
+       "do": "Assign accountability and describe handovers.",
+       "see": "The responsibility of each stream is apparent.",
+       "ifNot": "Resolve overlaps or gaps in ownership."
+      }
+     ],
+     "rule": {
+      "text": "Give each defined task clear delivery accountability.",
+      "fails": "The specific provider may change when arrangements are finalized."
+     },
+     "examples": [
+      "Inferred: A repair process has one team receiving faults and another completing work. Document the handoff and who remains accountable for the final result."
+     ]
+    },
+    {
+     "id": "sixsteps",
+     "title": "Compare options in six steps",
+     "goal": "After this you can carry a support decision through six explicit analysis steps.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. Compare delivery alternatives in a traceable order: define the choice, collect reliable facts, identify workable options, select relevant evaluation criteria, assess each option on a common basis, then explain the preferred choice and its trade-offs. Repeat the affected comparison if material constraints or evidence change. Check whether the result still holds when uncertain inputs move within plausible ranges. A preference that reverses needs to be shown as conditional.",
+     "check": [
+      {
+       "q": "What makes two options comparable?",
+       "a": "They answer the same decision question and are assessed against suitable shared requirements.",
+       "ref": "Compare options in six steps"
+      },
+      {
+       "q": "Inferred: A new constraint appears after a preferred option is selected. What is the prudent response?",
+       "a": "Revisit the affected criteria and repeat the relevant comparison.",
+       "ref": "Compare options in six steps"
+      }
+     ],
+     "steps": [
+      {
+       "do": "State the choice that needs to be made.",
+       "see": "The comparison has one defined purpose.",
+       "ifNot": "Narrow or restate an unclear decision."
+      },
+      {
+       "do": "Collect evidence, constraints and relevant assumptions.",
+       "see": "The basis for judging choices is documented.",
+       "ifNot": "Identify any material evidence still missing."
+      },
+      {
+       "do": "Form realistic alternatives.",
+       "see": "Each option could plausibly achieve the required task.",
+       "ifNot": "Remove unworkable choices or document what is needed to test them."
+      },
+      {
+       "do": "Select the requirements that will be used in the comparison.",
+       "see": "The evaluation criteria relate to the defined decision.",
+       "ifNot": "Explain why a proposed test is relevant."
+      },
+      {
+       "do": "Assess each option under the same suitable criteria.",
+       "see": "Results can be compared and trade-offs seen.",
+       "ifNot": "Revisit inconsistent scope or missing evidence."
+      },
+      {
+       "do": "Record a preferred option and its rationale.",
+       "see": "The recommendation can be traced to the comparison.",
+       "ifNot": "Document unresolved trade-offs for the decision authority."
+      }
+     ],
+     "rule": {
+      "text": "Judge all realistic choices against the same relevant tests.",
+      "fails": "A material change to the problem or available evidence can require a new assessment."
+     },
+     "visual": [
+      {
+       "kind": "flow",
+       "title": "The six decision steps",
+       "alt": "Every options analysis proceeds from a decision question to a documented choice.",
+       "items": [
+        {
+         "label": "Question",
+         "note": "What is being decided"
+        },
+        {
+         "label": "Considerations",
+         "note": "Evidence and constraints"
+        },
+        {
+         "label": "Options",
+         "note": "Feasible choices"
+        },
+        {
+         "label": "Requirements",
+         "note": "Basis for comparison"
+        },
+        {
+         "label": "Analysis",
+         "note": "Compare against needs"
+        },
+        {
+         "label": "Recommendation",
+         "note": "Select with reasons"
+        }
+       ]
+      }
+     ],
+     "examples": [
+      "Inferred: Two feasible service choices may rank differently when demand doubles. Record the original comparison, change only the demand assumption, and note whether the preferred choice changes."
+     ]
+    },
+    {
+     "id": "strategy",
+     "title": "Choose a delivery strategy",
+     "goal": "After this you can identify the strategic decisions made before drafting contract terms.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. A delivery strategy sets the overall pattern before detailed agreement terms are drafted. Decide what capability stays internal, which tasks can be grouped, how interfaces and disruptions will be handled, and what market or partner approaches may be workable. Separate these structural decisions from later documents, prices and performance clauses.",
+     "check": [
+      {
+       "q": "What should be settled before detailing contract clauses?",
+       "a": "The intended work division and high-level delivery and purchasing approach.",
+       "ref": "Choose a delivery strategy"
+      },
+      {
+       "q": "Inferred: A team starts drafting payment clauses without a delivery strategy. What should it establish?",
+       "a": "Which work is being acquired, why and under what overall arrangement.",
+       "ref": "Choose a delivery strategy"
+      }
+     ],
+     "rule": {
+      "text": "Select the delivery concept before refining its instruments.",
+      "fails": "Some preparation may overlap, provided decisions remain traceable."
+     },
+     "examples": [
+      "Inferred: A review could compare one shared support arrangement with separate specialist agreements, including the coordination needed for each."
+     ]
+    },
+    {
+     "id": "engagement",
+     "title": "Collect relevant evidence",
+     "goal": "After this you can distinguish valid input from an unsupported preference.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. Different participants reveal different risks. Users explain demand, maintainers describe technical constraints, finance or purchasing teams test resource assumptions, and prospective providers may offer feasibility information. Ask precise questions and record the evidence received. For a competitive purchase, follow the applicable fairness and confidentiality rules; a vendor preference is not independent proof.",
+     "check": [
+      {
+       "q": "What should a consultation produce?",
+       "a": "Relevant evidence and a clear record of how it influenced the analysis.",
+       "ref": "Collect relevant evidence"
+      },
+      {
+       "q": "Inferred: A potential bidder recommends its own solution. How should that input be handled?",
+       "a": "Treat it as information to check, while protecting fairness and following the approved engagement process.",
+       "ref": "Collect relevant evidence"
+      }
+     ],
+     "rule": {
+      "text": "Request verifiable information rather than expressions of preference.",
+      "fails": "A participant with a commercial interest may provide biased or incomplete evidence."
+     },
+     "examples": [
+      "An effective consultation asks participants targeted questions whose answers may change feasibility, cost or risk assessment."
+     ]
+    },
+    {
+     "id": "framework",
+     "title": "Connect measures and owners",
+     "goal": "After this you can describe what an effective support-performance framework contains.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. Stage E turns a preferred delivery pattern into measurable accountability. Specify outcomes, owners, metrics, review periods, data quality checks and escalation routes. A statement such as “provide excellent support” cannot be managed without an observable standard. Use enough measures to guide decisions, but avoid tracking numbers that do not change action.",
+     "check": [
+      {
+       "q": "What belongs in the performance framework?",
+       "a": "Defined outcomes, measures, assigned responsibility and management review.",
+       "ref": "Connect measures and owners"
+      },
+      {
+       "q": "Inferred: A contract says “maintain excellent service” without an observable measure. What is the weakness?",
+       "a": "The organization cannot consistently determine whether the promised service was delivered.",
+       "ref": "Connect measures and owners"
+      }
+     ],
+     "rule": {
+      "text": "Tie significant outcomes to both a metric and a responsible party.",
+      "fails": "An excessive set of measures can create administration without improving decisions."
+     },
+     "examples": [
+      "Inferred: Measure usable units at a fixed interval. Assign a reviewer and state what happens when the result misses the target."
+     ]
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Advanced Decisions",
+   "chapters": [
+    {
+     "id": "pricing",
+     "title": "Select a pricing approach",
+     "goal": "After this you can explain why pricing depends on the certainty and risk of the work.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. A pricing structure should reflect how well the work, volume and costs can be estimated. Fixed totals, unit rates and reimbursable structures place uncertainty and incentives in different places. Compare the quality of cost evidence, risk allocation, controls and likely behaviour. Specialist review and local rules still govern any real agreement.",
+     "check": [
+      {
+       "q": "What affects the choice of pricing method?",
+       "a": "Scope certainty, cost information, delivery risk, incentives and contract controls.",
+       "ref": "Select a pricing approach"
+      },
+      {
+       "q": "Inferred: Faults cannot be known until equipment is opened. What issue becomes important?",
+       "a": "Greater uncertainty in the work and the resulting allocation of cost risk.",
+       "ref": "Select a pricing approach"
+      }
+     ],
+     "rule": {
+      "text": "Choose a pricing method suited to the information and risks available.",
+      "fails": "Specialist purchasing and agreement-related requirements can rule out an otherwise attractive approach."
+     },
+     "examples": [
+      "Inferred: A predictable, well-specified service offers different pricing choices than troubleshooting equipment with faults that cannot be described in advance."
+     ]
+    },
+    {
+     "id": "riskbenefits",
+     "title": "Account for disruption and wider effects",
+     "goal": "After this you can include disruption, adaptability and wider stakeholder effects in a comparison.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. Consider normal operations and disruptions. Resilience concerns continuity and recovery after a failure; flexibility concerns shifts in demand. Cost-effectiveness weighs the results achieved against full cost and uncertainty. Wider stakeholder effects may include inclusive participation, accessibility, environmental impact and community outcomes where relevant. Avoid adding unrelated criteria merely to increase the count. Consider who carries each risk, and whether incentives reward real outcomes rather than easy-to-inflate activity counts.",
+     "check": [
+      {
+       "q": "How does resilience differ from flexibility?",
+       "a": "Resilience addresses disruption; flexibility addresses changing demands and conditions.",
+       "ref": "Account for disruption and wider effects"
+      },
+      {
+       "q": "Inferred: The lowest-cost option fails if the normal supply route closes. What else must be considered?",
+       "a": "Its recovery capability and consequences for performance and value.",
+       "ref": "Account for disruption and wider effects"
+      }
+     ],
+     "rule": {
+      "text": "Make disruption risks and relevant wider stakeholder outcomes part of the decision record.",
+      "fails": "Some programs or measures may not apply to the specific purchasing."
+     },
+     "examples": [
+      "The four principles can be made more concrete by selecting measurable requirements that matter for the case."
+     ]
+    },
+    {
+     "id": "details",
+     "title": "Turn choices into implementation detail",
+     "goal": "After this you can turn the selected strategy into clear implementation instructions.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. Stage F makes the chosen strategy actionable. Record service obligations, measurable outcomes, responsibilities, reporting, data handling, implementation steps and any commercial terms. Trace each important detail to an approved need or decision. A completed plan does not authorize a purchase, contract or other commitment on its own.",
+     "check": [
+      {
+       "q": "What should link detailed documents to earlier decisions?",
+       "a": "A clear record connecting the chosen terms with the requirements and options analysis.",
+       "ref": "Turn choices into implementation detail"
+      },
+      {
+       "q": "Inferred: A new contract term appears without earlier analysis. What needs review?",
+       "a": "Its justification, effect on requirements and appropriate approvals.",
+       "ref": "Turn choices into implementation detail"
+      }
+     ],
+     "rule": {
+      "text": "Translate the selected approach into explicit responsibilities and documents.",
+      "fails": "Authorized legal and purchasing review is still needed before execution."
+     },
+     "examples": [
+      "Inferred: An implementation plan could state how work is requested and accepted. It also identifies evidence of completion and change approval."
+     ]
+    },
+    {
+     "id": "governance",
+     "title": "Separate review and approval",
+     "goal": "After this you can explain the purpose of governance checkpoints without assuming they grant approval.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. Review, recommendation and approval are different actions. A team can compile evidence and suggest a route, while a designated decision owner determines whether it may proceed. Document the authority, decision being sought, required checks and record of approval at each checkpoint. Do not assume the illustrative stages in this guide define real legal authority.",
+     "check": [
+      {
+       "q": "Why is a recommendation not the same as an approval?",
+       "a": "A designated authority must make the required decision through the current process.",
+       "ref": "Separate review and approval"
+      },
+      {
+       "q": "Inferred: A team receives positive feedback in a workshop. Can it execute a contract?",
+       "a": "No. It must verify that the necessary formal approval and purchasing authority exist.",
+       "ref": "Separate review and approval"
+      }
+     ],
+     "rule": {
+      "text": "Identify the decision maker and authorization required at each checkpoint.",
+      "fails": "The active governance system may differ from the illustrative examples."
+     },
+     "examples": [
+      "Inferred: A study team recommends an approach. A separately authorized owner records a go-or-stop decision before any commitment is made."
+     ]
+    },
+    {
+     "id": "monitor",
+     "title": "Monitor service and improve",
+     "goal": "After this you can describe how the enterprise is managed after the choice is implemented.",
+     "explain": "For education only; this is not legal, purchasing, financial or safety advice. After implementation, collect reliable operating results and compare them with agreed expectations. Look at availability, repair histories, workloads, costs and the reasons for exceptions. Distinguish temporary noise from repeated deficiencies. Update responsibilities, capacity or the agreement only through the appropriate change process, keeping the evidence trail intact. Revisit both the target and the measurement method if operations change; do not quietly rewrite past results.",
+     "check": [
+      {
+       "q": "What shows whether the chosen arrangement is working?",
+       "a": "Reliable performance and cost evidence compared with the intended support outcomes.",
+       "ref": "Monitor service and improve"
+      },
+      {
+       "q": "Inferred: Readiness drops after the support model begins. What should the manager do first?",
+       "a": "Check the measurements and causes before changing the arrangement.",
+       "ref": "Monitor service and improve"
+      }
+     ],
+     "steps": [
+      {
+       "do": "Start the approved delivery arrangements.",
+       "see": "Responsibilities and interfaces operate as planned.",
+       "ifNot": "Resolve implementation gaps with the accountable teams."
+      },
+      {
+       "do": "Gather agreed performance and cost information.",
+       "see": "Results can be compared over reporting periods.",
+       "ifNot": "Check data quality and collection definitions."
+      },
+      {
+       "do": "Investigate shortfalls and update plans where justified.",
+       "see": "Changes are based on documented needs and results.",
+       "ifNot": "Escalate decisions that exceed the team’s authority."
+      }
+     ],
+     "rule": {
+      "text": "Manage based on actual enterprise results, not the fact that a contract was signed.",
+      "fails": "Incomplete data or changing demand can make a comparison misleading."
+     },
+     "examples": [
+      "Inferred: A monthly review compares service results with an agreed target. It assigns corrective actions and a date to check again."
+     ]
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "rule": "Define the user result before designing the delivery model.",
+   "works": "When workload and needs are being established.",
+   "fails": "When future demand is uncertain, describe cases and assumptions."
+  },
+  {
+   "rule": "Give each important need a test and a threshold.",
+   "works": "When writing a service requirement.",
+   "fails": "If evidence cannot support a number, explain the uncertainty."
+  },
+  {
+   "rule": "Measure deficiencies before selecting remedies.",
+   "works": "When reviewing an existing service.",
+   "fails": "When there is no credible baseline, do not invent one."
+  },
+  {
+   "rule": "Use suitable common criteria for every option.",
+   "works": "When comparing delivery arrangements.",
+   "fails": "When options have unequal scope, align the scope first."
+  },
+  {
+   "rule": "Include all relevant evaluation dimensions.",
+   "works": "When choices have competing advantages.",
+   "fails": "If a dimension is irrelevant, explain why."
+  },
+  {
+   "rule": "A recommendation does not grant approval.",
+   "works": "Before commitments or material changes.",
+   "fails": "The actual approval route belongs to the organization."
+  },
+  {
+   "rule": "Review service evidence after implementation.",
+   "works": "During operating management.",
+   "fails": "Poor-quality data can hide both problems and successes."
+  }
+ ],
+ "decide": [
+  {
+   "if": "The assets or tasks being studied are unclear.",
+   "then": "Use Stage A to confirm the decision, boundary and roles."
+  },
+  {
+   "if": "Users can describe the task but not the needed support.",
+   "then": "In Stage B, turn usage into measurable service requirements."
+  },
+  {
+   "if": "Targets and actual results are known.",
+   "then": "Use Stage C to record the gap, its impact and uncertainty."
+  },
+  {
+   "if": "The major gaps are understood.",
+   "then": "Select and justify the scope of the next review."
+  },
+  {
+   "if": "Several methods could deliver the service.",
+   "then": "Use Stage D to compare feasible arrangements."
+  },
+  {
+   "if": "The delivery pattern has been selected.",
+   "then": "Define oversight in Stage E and details in Stage F."
+  },
+  {
+   "if": "The arrangement is already operating.",
+   "then": "Measure outcomes, investigate differences and revise if justified."
+  }
+ ],
+ "decideDefault": "If you cannot tell what comes next, find the latest agreed requirement and the evidence or approval that is still missing.",
+ "ref": [
+  {
+   "name": "Illustrative workflow and outputs",
+   "items": [
+    "Stage A: purpose, owners, study boundary and plan.",
+    "Stage B: demand, service requirements, measures and targets.",
+    "Stage C: shortfalls, their consequences and next-review decision.",
+    "Stage D: work allocation, alternatives and delivery strategy.",
+    "Stage E: measurable accountability and oversight.",
+    "Stage F: implementable roles, terms and delivery documents.",
+    "Operation: evidence collection, review and adjustment."
+   ]
+  },
+  {
+   "name": "A six-step comparison",
+   "items": [
+    "State the specific decision.",
+    "Collect evidence and constraints.",
+    "Identify realistic alternatives.",
+    "Set relevant assessment criteria.",
+    "Apply criteria consistently.",
+    "Document the selected option and trade-offs."
+   ]
+  },
+  {
+   "name": "Check a requirement",
+   "items": [
+    "Does it describe an outcome rather than a preferred method?",
+    "Are volume, location, configuration and timing stated where needed?",
+    "Are units and measurement rules clear?",
+    "Is the target supported by evidence?",
+    "Is the reason for the threshold traceable?",
+    "Are uncertainty and dependencies visible?"
+   ]
+  },
+  {
+   "name": "Before a real commitment",
+   "items": [
+    "Check current organizational, safety and legal requirements.",
+    "Confirm approval, purchasing and information-handling authority.",
+    "Use suitably qualified reviewers where consequences warrant it.",
+    "Verify all licences and redistribution rights for any included material."
+   ]
+  }
+ ],
+ "next": {
+  "actions": [
+   "Read the essential chapters in order.",
+   "Try at least one decision activity and review its feedback.",
+   "Use the Self-Test to identify topics needing another look."
+  ],
+  "practice": [
+   "Describe the expected output of a non-sensitive service.",
+   "Work out a fictional result gap using consistent units.",
+   "Compare two possible delivery methods against the same criteria."
+  ],
+  "deeper": [
+   "Check the actual rules for a real organization before using the method.",
+   "Request specialist review for purchases, obligations and safety-critical work.",
+   "Obtain permission for material you did not create before redistributing it."
+  ]
+ },
+ "uncertain": {
+  "gaps": [
+   "This lesson explains a general method. It does not include specialist requirements for every field or organization.",
+   "Completing the exercises does not establish authority to approve work, enter agreements, or certify compliance.",
+   "The six study stages are instructional labels rather than a prescribed universal procedure.",
+   "Real project limits, operating conditions and delegated authority are not included.",
+   "The supplied reference collection is extensive. This compact study guide does not reproduce or validate each specialist rule, form, annex or procedure in it."
+  ],
+  "added": [
+   "Inferred: Exercises, choices and arithmetic values are made up solely to practise a method.",
+   "Inferred: The workload simulation is a capped illustrative plan and separate surge case; it is not a real forecast.",
+   "The four assessment dimensions are an educational structure; each actual project must choose its relevant criteria.",
+   "Inferred: The short chapter examples are hypothetical workflows, not measured cases, procurement instructions or standards."
+  ],
+  "unverified": [
+   "Not verified: Whether any particular organization accepts the illustrated stages and evaluation factors.",
+   "Not verified: The technical, commercial, financial, legal and safety controls for a specific project.",
+   "Not verified: Ownership and licensing permissions for the earlier source materials and inherited template code.",
+   "Not verified: The completeness of this introductory model against every specialist document in the source collection."
+  ],
+  "recheck": [
+   "For practical work, confirm the relevant technical, financial, legal, safety and approval rules.",
+   "Before open-source redistribution, confirm rights to any inherited code, writing, visuals and other protected expression.",
+   "Reconfirm changing factual claims with suitable current evidence before acting."
+  ],
+  "conflicts": [
+   {
+    "claim": "Does the lesson’s illustrative workflow control a real decision?",
+    "sides": [
+     "These stages are a learning sequence suitable for the example.",
+     "Organizations may use different required stages, criteria and authorities."
+    ],
+    "better": "For live work, the organization’s controlling rules and approvals govern.",
+    "why": "A general study model does not establish legal or delegated authority."
+   }
+  ]
+ },
+ "ai": "Use only the embedded lesson data for its substantive claims. Explain the general method and cite its chapter title inside the lesson where useful. Do not imply that the stages are law or policy. Identify gaps or unverified claims; do not invent approvals or instructions. Keep user data private.",
+ "log": [
+  {
+   "date": "2026-11-03",
+   "what": "Recast the guide as a generic, independently worded learning model. Kept the original study app IDs for progress compatibility and included rights-aware licensing guidance."
+  },
+  {
+   "date": "2026-11-03",
+   "what": "Replaced branded icon assets with text-only controls, generalized historical identifiers, and added legacy progress migration. Preserved all study sections and exercises."
+  },
+  {
+   "date": "2026-11-03",
+   "what": "Updated for generic study-app baseline 1.5.5; added original examples, decision sensitivity checks and clearer offline storage limits without changing chapter, test or activity identifiers."
+  }
+ ,{"date":"2026-11-29","what":"Version 1.6.0: chapters play as short lessons with cards, multiple-choice checks, points, a daily goal, a day streak and stars; every chapter can still be read as one page."}],
+ "fresh": [
+  {
+   "what": "General workflow and stage applicability",
+   "asOf": "Illustrative model, 2026-11-03",
+   "recheck": "Before any live decision"
+  },
+  {
+   "what": "Approval, safety and purchasing authority",
+   "asOf": "Not established by this guide",
+   "recheck": "Before committing resources"
+  },
+  {
+   "what": "Assessment criteria",
+   "asOf": "Educational principles, 2026-11-03",
+   "recheck": "When adopting a local decision framework"
+  },
+  {
+   "what": "Source and software licensing",
+   "asOf": "Provisional MIT-licensing review, 2026-11-03",
+   "recheck": "Before public licensing or redistribution"
+  },
+  {
+   "what": "Locally opened file progress storage",
+   "asOf": "Browser-dependent guidance checked 2026-11-03",
+   "recheck": "When browser storage requirements or export behaviour change"
+  }
+ ],
+ "practice": [
+  {
+   "area": "Learning and feedback",
+   "adopted": "Practice questions, applied choices and correction feedback.",
+   "rejected": "Treating marks as certified competence.",
+   "asOf": "2026-11-03",
+   "recheck": "When learning goals change"
+  },
+  {
+   "area": "Accessibility",
+   "adopted": "Keyboard and touch controls, visible focus, responsive reflow and no drag-only or timed practice; full conformance remains unverified.",
+   "rejected": "Requiring mouse drag or timed success.",
+   "asOf": "2026-11-03",
+   "recheck": "On UI change or accessibility requirements change"
+  },
+  {
+   "area": "Clear writing",
+   "adopted": "Specific tasks, short explanations and local feedback.",
+   "rejected": "Decorative or undefined jargon.",
+   "asOf": "2026-11-03",
+   "recheck": "After learner feedback"
+  },
+  {
+   "area": "Local privacy",
+   "adopted": "Offline operation, no telemetry, guarded local storage, and portable progress export when the browser does not retain data.",
+   "rejected": "Accounts, tracking and network calls.",
+   "asOf": "2026-11-03",
+   "recheck": "On browser storage changes"
+  },
+  {
+   "area": "Security and maintainability",
+   "adopted": "Offline dependencies, declarative exercises and integrity hashes for inline code.",
+   "rejected": "Third-party runtime services.",
+   "asOf": "2026-11-03",
+   "recheck": "Before reuse in a public deployment"
+  },
+  {
+   "area": "Licensing",
+   "adopted": "Present an open-source licence only for content the distributor is entitled to license; avoid embedded third-party icon sets.",
+   "rejected": "Claiming that paraphrasing grants rights over source material.",
+   "asOf": "2026-11-03",
+   "recheck": "Before a new public release"
+  },
+  {
+   "area": "Resilient local-file use",
+   "adopted": "Explain that automatic progress saving for directly opened files depends on browser behaviour; recommend regular export.",
+   "rejected": "Promises of durable browser saving on all devices.",
+   "asOf": "2026-11-03",
+   "recheck": "On browser or storage-policy change"
+  }
+ ],
+ "activities": [
+  {
+   "id": "four_principles",
+   "type": "sort",
+   "title": "Classify the four decision criteria",
+   "goal": "After this you can identify the principle behind a support concern.",
+   "claims": [
+    "principles",
+    "riskbenefits"
+   ],
+   "hint": "Place each situation under the principle it most closely illustrates.",
+   "done": "The same support choice may have consequences in all four groups.",
+   "buckets": [
+    {
+     "id": "p",
+     "label": "Performance"
+    },
+    {
+     "id": "v",
+     "label": "Cost-effectiveness"
+    },
+    {
+     "id": "f",
+     "label": "Flexibility"
+    },
+    {
+     "id": "s",
+     "label": "Wider stakeholder effects"
+    }
+   ],
+   "items": [
+    {
+     "label": "Equipment is ready at the needed time",
+     "bucket": "p",
+     "why": "Readiness is part of performance."
+    },
+    {
+     "label": "Support maintains required safety conditions",
+     "bucket": "p",
+     "why": "Safe equipment support belongs to performance."
+    },
+    {
+     "label": "Service benefits justify the cost",
+     "bucket": "v",
+     "why": "Cost-effectiveness considers what is obtained for the spending."
+    },
+    {
+     "label": "Risks and prices are considered together",
+     "bucket": "v",
+     "why": "Cost-effectiveness includes an appropriate risk allocation."
+    },
+    {
+     "label": "Support can expand during a busy period",
+     "bucket": "f",
+     "why": "The capacity to scale is a form of flexibility."
+    },
+    {
+     "label": "The arrangement can accommodate future changes",
+     "bucket": "f",
+     "why": "Flexibility includes adapting the model over time."
+    },
+    {
+     "label": "Inclusive participation by providers",
+     "bucket": "s",
+     "why": "Supplier inclusion may be relevant to wider stakeholder outcomes."
+    },
+    {
+     "label": "Accessibility commitments",
+     "bucket": "s",
+     "why": "Accessibility can be a relevant wider stakeholder effect."
+    }
+   ]
+  },
+  {
+   "id": "phase_match",
+   "type": "match",
+   "title": "Match tasks to study stages",
+   "goal": "After this you can match the study stages to their typical outputs. These stages are teaching labels only.",
+   "claims": [
+    "initiation",
+    "requirements",
+    "gaps",
+    "strategy"
+   ],
+   "hint": "Match each activity to the stage that normally handles it.",
+   "done": "You matched each stage with its main job.",
+   "pairs": [
+    {
+     "left": "Stage A",
+     "right": "Agree scope and team",
+     "why": "Initiation establishes the scope, schedule and roles."
+    },
+    {
+     "left": "Stage B",
+     "right": "Define measurable needs",
+     "why": "Requirements analysis records the needs and targets."
+    },
+    {
+     "left": "Stage C",
+     "right": "Evaluate shortfalls and outcomes",
+     "why": "Gap analysis compares current support with needs."
+    },
+    {
+     "left": "Stage D",
+     "right": "Allocate work and choose delivery approach",
+     "why": "Strategy follows division of enterprise scope."
+    },
+    {
+     "left": "Stage E",
+     "right": "Define accountability and oversight",
+     "why": "The framework sets performance and arrangement structure."
+    },
+    {
+     "left": "Stage F",
+     "right": "Prepare implementation arrangements",
+     "why": "Details translate prior choices into usable documents."
+    }
+   ]
+  },
+  {
+   "id": "oa_order",
+   "type": "order",
+   "title": "Order the option comparison",
+   "goal": "After this you can order a repeatable six-step options comparison.",
+   "claims": [
+    "sixsteps"
+   ],
+   "hint": "Arrange these activities in the order used to reason through a support choice.",
+   "done": "A reviewable choice depends on a consistent sequence.",
+   "items": [
+    {
+     "label": "State the decision to be made",
+     "why": "Inferred: Begin by defining the question."
+    },
+    {
+     "label": "Gather evidence and restrictions",
+     "why": "Understand the context before proposing choices."
+    },
+    {
+     "label": "List workable alternatives",
+     "why": "Identify the feasible responses."
+    },
+    {
+     "label": "Choose the criteria for assessment",
+     "why": "Decide which requirements each alternative must satisfy."
+    },
+    {
+     "label": "Apply the criteria consistently",
+     "why": "Compare suitable choices on a common basis."
+    },
+    {
+     "label": "Record the recommended choice",
+     "why": "Make the reasons and trade-offs explicit."
+    }
+   ]
+  },
+  {
+   "id": "gap_story",
+   "type": "scenario",
+   "title": "Tell a measured gap from a proposed fix",
+   "goal": "After this you can separate evidence of a shortfall from a proposed remedy.",
+   "claims": [
+    "gaps",
+    "requirements"
+   ],
+   "hint": "A deficiency is expressed as observed performance compared with a target.",
+   "done": "Write the shortfall before assessing possible fixes.",
+   "start": "start",
+   "nodes": [
+    {
+     "id": "start",
+     "text": "Inferred: The required number of ready units is eight, but records show six. Which statement reports the deficiency?",
+     "choices": [
+      {
+       "label": "Readiness is two units below the target",
+       "say": "This records the measured deficiency, with its size.",
+       "next": "correct"
+      },
+      {
+       "label": "Order additional spare parts immediately",
+       "say": "This proposes a solution before identifying the cause.",
+       "next": "retry"
+      }
+     ]
+    },
+    {
+     "id": "correct",
+     "text": "The shortfall has been recorded in comparable units.",
+     "lesson": "Next, assess impact and evidence before comparing possible repairs."
+    },
+    {
+     "id": "retry",
+     "text": "A possible fix is not the same as the gap.",
+     "lesson": "Record the requirement, actual result and consequence first."
+    }
+   ]
+  },
+  {
+   "id": "stream_story",
+   "type": "scenario",
+   "title": "Define who is accountable",
+   "goal": "After this you can identify the accountable owner and interface for shared work.",
+   "claims": [
+    "division"
+   ],
+   "hint": "A shared task still requires clear responsibility and interfaces.",
+   "done": "Choose and document an accountable delivery stream.",
+   "start": "first",
+   "nodes": [
+    {
+     "id": "first",
+     "text": "Inferred: An internal shop and an outside provider both repair one machine. What must the review establish?",
+     "choices": [
+      {
+       "label": "Who is accountable and how the work is handed over",
+       "say": "This defines the delivery responsibility and interface.",
+       "next": "good"
+      },
+      {
+       "label": "That neither participant needs one accountable lead",
+       "say": "This leaves unclear who must deliver the defined result.",
+       "next": "bad"
+      }
+     ]
+    },
+    {
+     "id": "good",
+     "text": "The support task now has a clear accountability question.",
+     "lesson": "Assign the work according to the agreed delivery model and document the handoff."
+    },
+    {
+     "id": "bad",
+     "text": "The two participants still need clear responsibilities.",
+     "lesson": "Document the accountable stream and any supporting handoffs."
+    }
+   ]
+  },
+  {
+   "id": "capacity_sim",
+   "type": "sim",
+   "title": "Try a fictional demand curve",
+   "goal": "After this you can see how a staged requirement differs from full surge capacity.",
+   "claims": [
+    "usage"
+   ],
+   "hint": "Change the elapsed years and annual increase to explore a fictional workload pattern.",
+   "done": "A stable demand forecast and a surge need should be stated separately.",
+   "inputs": [
+    {
+     "id": "year",
+     "label": "Years after start",
+     "min": 0,
+     "max": 8,
+     "step": 1,
+     "default": 2,
+     "unit": "years",
+     "control": "slider"
+    },
+    {
+     "id": "rise",
+     "label": "Planned yearly increase",
+     "min": 25,
+     "max": 100,
+     "step": 25,
+     "default": 50,
+     "unit": "units/year",
+     "control": "stepper"
+    }
+   ],
+   "outputs": [
+    {
+     "id": "planned",
+     "label": "Projected annual usage",
+     "unit": "units/year",
+     "digits": 0,
+     "formula": "min(800+year*rise,1200)"
+    },
+    {
+     "id": "surgegap",
+     "label": "Additional surge above plan",
+     "unit": "units/year",
+     "digits": 0,
+     "formula": "1350-planned"
+    }
+   ],
+   "chart": {
+    "kind": "line",
+    "x": "year",
+    "y": [
+     "planned",
+     "surgegap"
+    ],
+    "title": "Illustrative use profile"
+   },
+   "predict": {
+    "ask": "If the elapsed years increases to four, does the planned usage increase, decrease or stay unchanged?",
+    "input": "year",
+    "to": 4,
+    "output": "planned"
+   },
+   "notice": [
+    "Inferred: These fictional activity units show how planned growth may reach a cap while emergency capacity remains separate. They do not describe an actual asset group.",
+    "Planning can distinguish a sustained workload from temporary extra demand."
+   ],
+   "checks": [
+    {
+     "in": {
+      "year": 0,
+      "rise": 25
+     },
+     "out": {
+      "planned": 800,
+      "surgegap": 550
+     },
+     "tol": 0
+    },
+    {
+     "in": {
+      "year": 2,
+      "rise": 50
+     },
+     "out": {
+      "planned": 900,
+      "surgegap": 450
+     },
+     "tol": 0
+    },
+    {
+     "in": {
+      "year": 4,
+      "rise": 100
+     },
+     "out": {
+      "planned": 1200,
+      "surgegap": 150
+     },
+     "tol": 0
+    },
+    {
+     "in": {
+      "year": 8,
+      "rise": 50
+     },
+     "out": {
+      "planned": 1200,
+      "surgegap": 150
+     },
+     "tol": 0
+    }
+   ]
+  },
+  {
+   "id": "gap_estimate",
+   "type": "estimate",
+   "title": "Compute a service quantity gap",
+   "goal": "After this you can subtract an observed count from the required count.",
+   "claims": [
+    "gaps",
+    "requirements"
+   ],
+   "hint": "Find how many units fewer were recorded than required.",
+   "done": "A quantity gap can be calculated before identifying its cause.",
+   "ask": "Inferred: Twelve usable units are required, and only nine are available. How large is the deficit?",
+   "unit": "units",
+   "answer": 3,
+   "tol": 0,
+   "low": "You may have understated the difference. Subtract 9 from 12.",
+   "high": "You may have overstated the difference. Compare the same reporting time.",
+   "reasoning": "Required minus observed gives the deficiency: 12 minus 9 equals 3 units."
+  }
+ ]
+}</template>
+<template data-kd="opts">{"purpose:0":{"ok":"A reasoned proposal for an integrated way to sustain the equipment.","no":["A binding contract with a named supplier covering all of the equipment support.","A priced list of the cheapest suppliers able to repair each part of the equipment.","A detailed design for replacing the equipment with newer models."]},"purpose:1":{"ok":"The team has not yet defined the result or examined feasible alternatives.","no":["The contractor has not yet been told the final price of the support service.","The team has not yet signed the contract with all participating bidders.","The equipment has not yet been delivered to the operating locations in full."]},"principles:0":{"ok":"Performance, flexibility, cost-effectiveness and wider stakeholder effects.","no":["Performance, speed, cost-effectiveness and the profit margin of the supplier.","Reliability, flexibility, lowest purchase price and the length of the contract.","Performance, flexibility, cost-effectiveness and brand reputation of the supplier."]},"principles:1":{"ok":"It raises a flexibility concern, which should be assessed with the other principles.","no":["It raises no concern, since low cost outweighs every other principle in the analysis.","It raises a performance concern only, which can be ignored whenever the cost is low.","It raises a stakeholder concern only, which has no link to any of the other principles."]},"scope:0":{"ok":"It names the equipment, locations, support activities, participating organizations, dependencies and exclusions.","no":["It names the preferred supplier, the price, the contract length, the payment terms and the penalties.","It names the equipment, the budget, the bidders, the evaluation weights and the winning offer in advance.","It names the support activities and the locations, and leaves the exclusions open until a later stage."]},"scope:1":{"ok":"Whether the boundary and the relationship to the overhaul service have been defined correctly.","no":["Nothing, since an omitted activity is automatically treated as being outside the study.","Whether the overhaul service can be removed from the equipment altogether to save money.","Whether the supplier will agree to add the overhaul service at no extra cost to the project."]},"initiation:0":{"ok":"The trigger, study boundary, roles, schedule, information needs and major risks.","no":["The chosen supplier, the contract price, the payment method, the delivery date and penalties.","The final design, the budget, the bid weights, the winning bidder and the award date.","The trigger, the preferred option, the contract clauses and the final approvals needed."]},"initiation:1":{"ok":"Assign responsibility explicitly and document the interface before the analysis advances.","no":["Let each team keep its own assumption about the task, since someone is sure to complete it.","Move ahead with the analysis and settle the owner only when a problem later appears.","Drop the task from the analysis altogether, since no team owns it and nobody has asked for it."]},"usage:0":{"ok":"The first describes what the user needs to do; the second identifies the support needed to make that possible.","no":["The first identifies the support needed to make it possible; the second describes what the user needs to do.","The first sets the price paid for the service; the second sets the contract length for the supplier.","They are the same thing, written twice in two different documents for two different readers."]},"usage:1":{"ok":"The support system must deliver the required number of serviceable vehicles at the specified place and time.","no":["The support system must buy ten new vehicles before the exercise, whatever their condition on arrival.","The support system must repair the vehicles only after the exercise ends, once the users are finished.","The support system must deliver ten vehicles to the exercise, regardless of where or when they arrive."]},"requirements:0":{"ok":"The metric specifies what is observed; the target establishes the required result.","no":["The metric establishes the required result; the target specifies what is observed.","The metric is the price paid; the target is the contract length.","They mean the same thing and can be used in place of each other."]},"requirements:1":{"ok":"A defined measure of repair time and a justified performance threshold.","no":["A named repair supplier and an agreed hourly rate for all repair work done.","A larger stock of spare parts and a list of the current spare part prices.","A promise of faster repairs and a note to review the results at a later date."]},"gaps:0":{"ok":"Observed results compared with the relevant approved targets.","no":["Supplier proposals compared with the lowest price on offer.","Planned budgets compared with last year's spending.","Opinions of the users compared with the opinions of the managers."]},"gaps:1":{"ok":"The actual measured shortage or delay, its cause if known, and the operating consequence.","no":["The name of the missing part and the supplier that should be asked to provide it quickly.","The cost of the missing parts and the budget line that will be used to pay for them all.","The proposed solution to buy more parts, and the date by which the purchase should happen."]},"outcomes:0":{"ok":"It describes the result sought, regardless of which activity produces it.","no":["It describes the activity to perform, regardless of the result it produces.","It names the supplier who will deliver the result, whatever it is.","It sets the price of the task, whatever result it produces."]},"outcomes:1":{"ok":"It specifies a resource decision without describing the service result to be achieved.","no":["It describes the service result sought clearly without naming any particular resource at all.","It sets a measurable target for the service but gives no deadline for reaching it.","It names a service result so broad that no single resource could ever produce it."]},"phasegate:0":{"ok":"The established gaps, the documented rationale and the relevant approved decision.","no":["The preferred supplier, the quoted price and the earliest date for delivery to the users.","The wishes of the team, the available budget and the schedule for the next phase of work.","The established gaps, a verbal opinion and a short note from the supplier concerned."]},"phasegate:1":{"ok":"A proportionate design study scope, but only with sufficient justification and approval.","no":["Skipping the study entirely, since a single small problem needs no justification or approval.","A full design study of every asset, whatever the size of the problem or the cost involved.","Starting the fix at once, since the approval can follow after the delivery is complete."]},"division:0":{"ok":"An accountable delivery path for each defined support activity.","no":["A final price for each defined support activity.","A named supplier for the whole range of support activities.","A shared responsibility for each activity, with no single owner."]},"division:1":{"ok":"Who is responsible for delivery and how their responsibilities connect.","no":["Which of the two will be paid first, and by how much each of them will be paid.","Whether the depot can bid against the supplier for the same work in the next round.","Which one will write the contract and sign it on behalf of both of them."]},"sixsteps:0":{"ok":"They answer the same decision question and are assessed against suitable shared requirements.","no":["They come from the same supplier and carry the same price, so they can be compared directly.","They cost the same amount and are each assessed against a different set of requirements.","They use the same equipment and are each judged by a different team on separate criteria."]},"sixsteps:1":{"ok":"Revisit the affected criteria and repeat the relevant comparison.","no":["Keep the preferred option, since the choice has already been made and agreed.","Drop the new constraint, since it appeared too late in the process to count.","Start the whole analysis again from the very first step with a new team."]},"strategy:0":{"ok":"The intended work division and high-level delivery and purchasing approach.","no":["The payment terms and the penalty clauses of the contract with the supplier.","The supplier names and the price of each support activity in the contract.","The wording of each contract clause and the order of the contract schedules."]},"strategy:1":{"ok":"Which work is being acquired, why and under what overall arrangement.","no":["Which supplier is cheapest, and how fast it can start work.","Which payment method is best, and how late payments are handled.","Which clauses are standard, and how to copy them from older contracts."]},"engagement:0":{"ok":"Relevant evidence and a clear record of how it influenced the analysis.","no":["A list of favoured suppliers and the order in which to invite them to bid.","Agreement from every stakeholder before the analysis is allowed to begin.","A promise to each participant that their own view will be adopted in full."]},"engagement:1":{"ok":"Treat it as information to check, while protecting fairness and following the approved engagement process.","no":["Adopt it at once as the preferred approach, since the bidder knows the equipment better than anyone else.","Ignore it entirely and refuse any further contact with that bidder until the study has been completed.","Share it with every rival bidder at once and let them copy it, so that all of them can use the idea."]},"framework:0":{"ok":"Defined outcomes, measures, assigned responsibility and management review.","no":["Defined prices, penalties, assigned suppliers and annual contract renewal terms.","Defined outcomes, bidders, assigned prices and regular supplier review meetings.","Defined outcomes, measures, general goals and no named owner for the results."]},"framework:1":{"ok":"The organization cannot consistently determine whether the promised service was delivered.","no":["The supplier cannot be paid correctly, since no price is stated anywhere in the contract.","The contract becomes far too long, since writing excellent service into it is hard to do.","The service becomes far too expensive, since excellent service costs much more than basic service."]},"pricing:0":{"ok":"Scope certainty, cost information, delivery risk, incentives and contract controls.","no":["Supplier size, brand, office location, contract length and the language of the contract.","Bid date, bidder count, evaluator count, contract number and the currency of payment.","Contract number, supplier name, delivery risk, brand and the office location of the supplier."]},"pricing:1":{"ok":"Greater uncertainty in the work and the resulting allocation of cost risk.","no":["Lower uncertainty in the work, so a fixed price suits it best.","Greater certainty about the price, so that no cost risk needs to be allocated.","Greater uncertainty about the supplier, so the contract period must be made shorter."]},"riskbenefits:0":{"ok":"Resilience addresses disruption; flexibility addresses changing demands and conditions.","no":["Resilience addresses changing demands and conditions; flexibility addresses disruption.","Resilience addresses changes in price; flexibility addresses changes of supplier over time.","They mean the same thing and so the terms may be used in place of each other."]},"riskbenefits:1":{"ok":"Its recovery capability and consequences for performance and value.","no":["Nothing, since the lowest cost option gives the best value in the long run.","Only the price of the normal supply route when that route is fully open.","Only the reputation of the supplier and the length of the contract it signed."]},"details:0":{"ok":"A clear record connecting the chosen terms with the requirements and options analysis.","no":["A signed list of all the supplier's staff and the roles that each of them will fill.","A copy of the supplier's price sheet and its payment terms attached to the contract.","A full summary of the options that were rejected, but with no link to the chosen terms."]},"details:1":{"ok":"Its justification, effect on requirements and appropriate approvals.","no":["Nothing, since a detailed term needs no earlier analysis or any approval.","Only its price, since price is the sole test that applies to a new term.","Only its wording, since the rest of the contract was settled in an earlier stage."]},"governance:0":{"ok":"A designated authority must make the required decision through the current process.","no":["A recommendation becomes binding as soon as every member of the team has agreed to it.","A recommendation becomes binding once the supplier has accepted it in writing and signed.","An approval is only a formality that automatically follows any recommendation of the team."]},"governance:1":{"ok":"No. It must verify that the necessary formal approval and purchasing authority exist.","no":["Yes. Positive feedback from the workshop is enough for the team to sign the contract.","Yes, but only if the feedback came from the main stakeholders and was recorded in full.","Yes, because the formal approval is only needed after the contract has been signed."]},"monitor:0":{"ok":"Reliable performance and cost evidence compared with the intended support outcomes.","no":["The opinion of the supplier compared with its own report on the same period of work.","The contract price compared with the price offered by the next best supplier in the bid.","The number of meetings held compared with the number of meetings that were planned."]},"monitor:1":{"ok":"Check the measurements and causes before changing the arrangement.","no":["Replace the supplier at once, since the drop is the supplier's fault.","Wait a year, since a drop in readiness is normal at the start.","Change the support model back, whatever the data say."]}}</template>
+<!--ADD-CHUNKS-HERE: paste each extra chunk on the next line-->
+<script>
+@@KD-ENGINE App-1.6.0@@
+</script>
+</body>
+</html>

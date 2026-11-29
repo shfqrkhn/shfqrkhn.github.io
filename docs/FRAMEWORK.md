@@ -262,7 +262,7 @@ Each line is a mistake that happened once. A new page should never repeat it.
 ## 12. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 35 pages in 7 groups: 35 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `349838a9`, last changed 2026-11-28.
+Hub 1.4.3. 35 pages in 7 groups: 35 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `e4824d8a`, last changed 2026-11-29.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->
@@ -274,22 +274,22 @@ Hub 1.4.3. 35 pages in 7 groups: 35 single, 0 bundle, 0 remote, 0 generated; 6 a
 | NoodleNudge Journal | apps | single | health | 1.7.10 | live | MIT | /apps/noodlenudge-journal/ |
 | PennyPlanner Budget | apps | single | money | 1.4.28 | live | MIT | /apps/pennyplanner-budget/ |
 | TickleTodo Tasks | apps | single | health | 1.3.12 | live | MIT | /apps/tickletodo-tasks/ |
-| BalanceBuddy Accounting Reader | courses | single | learning | 1.5.7 | live | MIT | /courses/balancebuddy-accounting/ |
-| BlueprintBuddy Systems Design | courses | single | learning | 1.5.8 | live | MIT | /courses/blueprintbuddy-systems/ |
-| CashCrunch Accounting Calculators | courses | single | learning | 1.5.5 | live | MIT | /courses/cashcrunch-accounting/ |
-| ConfigCompass Change Control | courses | single | learning | 1.5.5 | live | MIT | /courses/configcompass-change/ |
-| DealDojo Negotiation Guide | courses | single | learning | 1.5.10 | live | MIT | /courses/dealdojo-negotiation/ |
-| DebtDial Capital Structure | courses | single | learning | 1.5.5 | live | MIT | /courses/debtdial-capital/ |
-| GlobalGambit Strategy Reader | courses | single | learning | 1.5.5 | live | MIT | /courses/globalgambit-strategy/ |
-| LeadLantern Leadership Reader | courses | single | learning | 1.5.5 | live | MIT | /courses/leadlantern-leadership/ |
-| MoralMap Ethics Guide | courses | single | learning | 1.5.5 | live | MIT | /courses/moralmap-ethics/ |
-| ProcessPilot Operations Reader | courses | single | learning | 1.5.5 | live | MIT | /courses/processpilot-operations/ |
+| BalanceBuddy Accounting Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/balancebuddy-accounting/ |
+| BlueprintBuddy Systems Design | courses | single | learning | 1.6.0 | live | MIT | /courses/blueprintbuddy-systems/ |
+| CashCrunch Accounting Calculators | courses | single | learning | 1.6.0 | live | MIT | /courses/cashcrunch-accounting/ |
+| ConfigCompass Change Control | courses | single | learning | 1.6.0 | live | MIT | /courses/configcompass-change/ |
+| DealDojo Negotiation Guide | courses | single | learning | 1.6.0 | live | MIT | /courses/dealdojo-negotiation/ |
+| DebtDial Capital Structure | courses | single | learning | 1.6.0 | live | MIT | /courses/debtdial-capital/ |
+| GlobalGambit Strategy Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/globalgambit-strategy/ |
+| LeadLantern Leadership Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/leadlantern-leadership/ |
+| MoralMap Ethics Guide | courses | single | learning | 1.6.0 | live | MIT | /courses/moralmap-ethics/ |
+| ProcessPilot Operations Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/processpilot-operations/ |
 | ProjectPopQuiz Exams | courses | single | learning | 1.7.14 | live | MIT | /courses/projectpopquiz-exams/ |
-| ScopeScribe Requirements Guide | courses | single | learning | 1.5.5 | live | MIT | /courses/scopescribe-requirements/ |
-| StatSafari Data Reader | courses | single | learning | 1.5.6 | live | MIT | /courses/statsafari-data/ |
-| SupportScout Equipment Decisions | courses | single | learning | 1.5.7 | live | MIT | /courses/supportscout-equipment/ |
-| SystemSage Information Systems | courses | single | learning | 1.5.6 | live | MIT | /courses/systemsage-info-systems/ |
-| WattWatcher Energy Audit | courses | single | learning | 1.5.5 | live | MIT | /courses/wattwatcher-energy/ |
+| ScopeScribe Requirements Guide | courses | single | learning | 1.6.0 | live | MIT | /courses/scopescribe-requirements/ |
+| StatSafari Data Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/statsafari-data/ |
+| SupportScout Equipment Decisions | courses | single | learning | 1.6.0 | live | MIT | /courses/supportscout-equipment/ |
+| SystemSage Information Systems | courses | single | learning | 1.6.0 | live | MIT | /courses/systemsage-info-systems/ |
+| WattWatcher Energy Audit | courses | single | learning | 1.6.0 | live | MIT | /courses/wattwatcher-energy/ |
 | MeepleMentor Board Game Guides | games | single | games | 14.5.12 | live | MIT | /games/meeplementor-board-game-guides/ |
 | WorldCupWizard Predictions | games | single | games | 1.5.4 | archived | MIT | /games/worldcupwizard-predictions/ |
 | BuildBoss PC Workstation Guide | guides | single | home | 1.0.1 | archived | MIT | /guides/buildboss-workstation/ |
