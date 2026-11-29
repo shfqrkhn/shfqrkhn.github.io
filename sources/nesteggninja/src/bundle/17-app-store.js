@@ -521,15 +521,26 @@ const defaultProfile = {
                   ...(o.assumptions || {}),
                 },
               };
-            t().updateProfile(c),
-              nfLab && window.__nfLab && window.__nfLab.set(nfLab),
+            t().updateProfile(c), nfLab && window.__nfLab && window.__nfLab.set(nfLab);
+            if (t().loadFailed) {
               window.__nfireStatus &&
                 window.__nfireStatus(
-                  "Plan file loaded. Your inputs now match the file." +
-                    (t().loadFailed
-                      ? " It is not saved on this device, because your saved plan could not be read. Reload to retry."
-                      : ""),
+                  "Plan file loaded. Your inputs now match the file. It is not saved on this device, because your saved plan could not be read. Reload to retry.",
                 );
+            } else {
+              // the save is queued on nfSync.chain: report its outcome, so a failed save never reads as a plain success
+              nfSync.chain.then(() => {
+                const sv = window.__nfSv.s;
+                window.__nfireStatus &&
+                  window.__nfireStatus(
+                    sv === "saved"
+                      ? "Plan file loaded and saved on this device. Your inputs now match the file."
+                      : sv === "conflict"
+                        ? "Plan file loaded, but not saved: another tab changed this plan. Reload to see it, then load the file again."
+                        : "Plan file loaded, but not saved on this device (browser storage is blocked or full). Your inputs match the file only until you close this page. Use Save plan file to keep a copy.",
+                  );
+              });
+            }
           } else
             window.__nfireStatus &&
               window.__nfireStatus(

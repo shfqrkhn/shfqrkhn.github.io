@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" data-theme="auto" style="--hue:40">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tGZDRe2H5e99QqeSZ7EcKa9TMg8Qkzqj1MjUZ7dMKIA=' 'sha256-GL/uBvgpkjYAENdCn+cex2tVuIEoE2M+60SAgBu8Bh8='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tGZDRe2H5e99QqeSZ7EcKa9TMg8Qkzqj1MjUZ7dMKIA=' 'sha256-tBxj4lTd+FRnw9opG4O3yzVkw9aHuDs1fynNfN4WeMY='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Single-file build 1.4.2-single (offline, no network on load). Fonts embedded as subset woff2 (OFL-1.1); no external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Recipes with timers and scaling: pick a recipe, scale the batch, tick ingredients and run step timers.">
@@ -985,7 +985,11 @@ function migrate(o){
 }
 window.__eggSchema={SCHEMA:SCHEMA,migrate:migrate};
 var KEYS=['egg-salad-batch','egg-salad-steps-done','egg-salad-user-notes','eggsalad.look'];
-function allKeys(){var k=KEYS.slice();for(var i=0;i<60;i++){k.push('ingredient-'+i+'-checked');}return k;}
+/* every key this page owns: the fixed ones, plus any stored key with its prefixes (step backups, notes backup, wake lock choice) */
+var OWN=/^(egg-salad-|eggsalad\.|eggs\.|ingredient-\d+-checked$)/;
+function allKeys(){var k=KEYS.slice(),i,n;for(i=0;i<60;i++){k.push('ingredient-'+i+'-checked');}k.push(NK+'_backup','eggs.awake');
+  try{for(i=0;i<localStorage.length;i++){n=localStorage.key(i);if(n&&OWN.test(n)&&k.indexOf(n)<0){k.push(n);}}}catch(e){}
+  Object.keys(mem).forEach(function(m){if(k.indexOf(m)<0){k.push(m);}});return k;}
 function buildExport(){
   return {app:'apex-egg-salad',appVersion:APP_VERSION,schemaVersion:SCHEMA,exportedAt:new Date().toISOString(),data:{
     batchHalves:halves,
@@ -1008,7 +1012,7 @@ var dc=$('#del-confirm');
 $('#del-open').addEventListener('click',function(){ic.hidden=true;impData=null;dc.hidden=false;$('#del-no').focus();});
 $('#del-no').addEventListener('click',function(){dc.hidden=true;$('#del-open').focus();});
 $('#del-yes').addEventListener('click',function(){
-  var f0=failN;allKeys().forEach(sdel);sdel(NK+'_backup');notesBase='';
+  var f0=failN;allKeys().forEach(sdel);notesBase='';wlOff=false;if(wlBtn&&!wlBtn.hidden){wlGet();}
   ingBoxes.forEach(function(b){b.checked=false;});stepBoxes.forEach(function(b){b.checked=false;});paintSteps();
   notes.value='';halves=2;lookSel.value=omnLook.get();applyBatchNoSave();
   dc.hidden=true;$('#help-status').textContent=(failN===f0?'Deleted.':'Not saved: this browser blocked storage. Deleted on this page only.');

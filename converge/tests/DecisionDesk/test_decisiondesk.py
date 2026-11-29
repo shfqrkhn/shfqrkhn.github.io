@@ -49,6 +49,209 @@ def fresh_case(page):
     set_val(page, "#memo-question", "Which option?")
     submit(page, "memo-form")
 
+# Live edits (criteria, ratings, review hooks) and cross-tab refresh. Tab B is made stale by
+# removing BroadcastChannel before load, so it never hears tab A.
+NO_BC = "try{delete window.BroadcastChannel;window.BroadcastChannel=undefined;}catch(e){}"
+SETUP = """async () => {
+ const ws=(await getAll('workspaces'))[0]; const ts=nowIso(); const C='case-w';
+ await putMany([
+  ['cases',{id:C,workspaceId:ws.id,title:'AAA Weighted',type:'case-analysis',status:'draft',owner:'local',question:'Q',evidenceSummary:'',assumptionSummary:'',choice:'',rationale:'',method:'weighted',createdAt:ts,updatedAt:ts}],
+  ['optionSets',{id:'opt-p',caseId:C,name:'P',score:0,builtin:'',tradeoff:'',createdAt:ts}],
+  ['optionSets',{id:'opt-q',caseId:C,name:'Q',score:0,builtin:'',tradeoff:'',createdAt:ts}],
+  ['criteria',{id:'crit-cost',caseId:C,name:'Cost',weight:30,order:1,createdAt:ts}],
+  ['criteria',{id:'crit-speed',caseId:C,name:'Speed',weight:70,order:2,createdAt:ts}],
+  ['ratings',{id:'rt-opt-p-crit-cost',caseId:C,optionId:'opt-p',criterionId:'crit-cost',value:6}],
+  ['ratings',{id:'rt-opt-p-crit-speed',caseId:C,optionId:'opt-p',criterionId:'crit-speed',value:8}],
+  ['ratings',{id:'rt-opt-q-crit-cost',caseId:C,optionId:'opt-q',criterionId:'crit-cost',value:4}],
+  ['ratings',{id:'rt-opt-q-crit-speed',caseId:C,optionId:'opt-q',criterionId:'crit-speed',value:9}]
+ ]);
+ appState.selectedWorkspaceId=ws.id; appState.selectedCaseId=C; await refreshSelectorsAndCase();
+}"""
+SELECT = "async () => { const c = await getRecord('cases','case-w'); appState.selectedWorkspaceId=c.workspaceId; appState.selectedCaseId='case-w'; await refreshSelectorsAndCase(); }"
+
+
+def get(page, store, key):
+    return page.evaluate("([s,k]) => getRecord(s,k)", [store, key])
+
+
+def live_edit(page, sel, val):
+    page.fill(sel, val)
+    page.dispatch_event(sel, "change")
+    page.wait_for_timeout(700)
+
+
+def type_into(page, sel, text):
+    page.focus(sel)
+    page.keyboard.press("Control+A")
+    page.keyboard.type(text)
+    page.wait_for_timeout(400)
+
+
+def pair(browser, url, errors, stale_b=True):
+    ctx = browser.new_context(accept_downloads=True, bypass_csp=True)
+    a = ctx.new_page()
+    a.on("pageerror", lambda e: errors.append(str(e)))
+    a.goto(url)
+    wait_ready(a)
+    a.evaluate(SETUP)
+    b = ctx.new_page()
+    b.on("pageerror", lambda e: errors.append(str(e)))
+    if stale_b:
+        b.add_init_script(NO_BC)
+    b.goto(url)
+    wait_ready(b)
+    b.evaluate(SELECT)
+    return ctx, a, b
+
+
+def run_live(browser, url):
+    errors = []
+    # Criteria: stale name edit keeps the other tab's weight; same field, saving tab wins
+    ctx, a, b = pair(browser, url, errors)
+    live_edit(a, "#cw-crit-cost", "50")
+    live_edit(b, "#cn-crit-cost", "Price")
+    c = get(a, "criteria", "crit-cost")
+    check("criterion: stale name edit keeps other tab's weight", c["name"] == "Price" and c["weight"] == 50, c)
+    check("criterion: stale tab adopts the merged weight", b.input_value("#cw-crit-cost") == "50", b.input_value("#cw-crit-cost"))
+    live_edit(a, "#cw-crit-speed", "60")
+    live_edit(b, "#cw-crit-speed", "65")
+    check("criterion: same field, saving tab wins", get(a, "criteria", "crit-speed")["weight"] == 65)
+    # Ratings in different cells, and options added in both tabs
+    live_edit(a, "#mx-opt-p-crit-cost", "1")
+    live_edit(b, "#mx-opt-q-crit-speed", "2")
+    r = {x["id"]: x["value"] for x in rows(a, "ratings")}
+    check("ratings: different cells both kept", r.get("rt-opt-p-crit-cost") == 1 and r.get("rt-opt-q-crit-speed") == 2, r)
+    live_edit(a, "#mx-opt-p-crit-cost", "1")
+    check("ratings: repeat edit keeps one row per cell", len(rows(a, "ratings")) == 4, len(rows(a, "ratings")))
+    ctx.close()
+
+    # Delete in A, stale edit in B: not resurrected, honest message
+    ctx, a, b = pair(browser, url, errors)
+    a.click("button[data-remove-opt='opt-p']")
+    a.click("button[data-remove-opt='opt-p']")
+    a.wait_for_timeout(700)
+    live_edit(b, "#mx-opt-p-crit-cost", "9")
+    check("delete option then stale rating: not resurrected", get(a, "ratings", "rt-opt-p-crit-cost") is None)
+    check("delete option then stale rating: not saved message", "not saved" in status(b).lower(), status(b))
+    ctx.close()
+
+    # Stale remove leaves no orphan ratings (A added an option and rating B never saw)
+    ctx, a, b = pair(browser, url, errors)
+    a.evaluate("""async () => { await putIfCaseExists('case-w', [['optionSets', {id:'opt-r',caseId:'case-w',name:'R',score:0,builtin:'',tradeoff:'',createdAt:nowIso()}],
+      ['ratings', {id:'rt-opt-r-crit-cost',caseId:'case-w',optionId:'opt-r',criterionId:'crit-cost',value:5}]]); }""")
+    b.click("button[data-remove-crit='crit-cost']")
+    b.click("button[data-remove-crit='crit-cost']")
+    b.wait_for_timeout(700)
+    orphans = [x["id"] for x in rows(a, "ratings") if x["criterionId"] == "crit-cost"]
+    check("stale remove criterion: no orphan ratings left", not orphans, orphans)
+    ctx.close()
+
+    # Review hook: a stale save must not replace a note it never saw
+    ctx, a, b = pair(browser, url, errors)
+    a.fill("#pack-hook-contract", "Note from A")
+    submit(a, "pack-hook-form")
+    b.fill("#pack-hook-contract", "Note from B")
+    submit(b, "pack-hook-form")
+    hooks = [h["contractNote"] for h in rows(a, "packHooks")]
+    check("review hook: stale save refused honestly", hooks == ["Note from A"] and "not saved" in status(b).lower(), (hooks, status(b)))
+    check("review hook: typed text kept", b.input_value("#pack-hook-contract") == "Note from B")
+    submit(b, "pack-hook-form")
+    hooks = [h["contractNote"] for h in rows(a, "packHooks")]
+    check("review hook: second save replaces, one row", hooks == ["Note from B"], hooks)
+    ctx.close()
+
+    # Import in A changes a weight; stale name edit in B keeps the imported weight
+    ctx, a, b = pair(browser, url, errors)
+    env = a.evaluate("""async () => { const c = await getRecord('criteria','crit-cost');
+      const tx = appState.db.transaction(['criteria'], 'readwrite'); tx.objectStore('criteria').put({...c, weight: 45}); await txDone(tx);
+      const s = await snapshot(true);
+      const t2 = appState.db.transaction(['criteria'], 'readwrite'); t2.objectStore('criteria').put(c); await txDone(t2);
+      return toEnvelope(s); }""")
+    a.evaluate(SELECT)
+    a.set_input_files("#import-file", files=[{"name": "t.json", "mimeType": "application/json", "buffer": json.dumps(env).encode()}])
+    a.wait_for_timeout(600)
+    a.click("#commit-import-btn")
+    a.click("#commit-import-btn")
+    a.wait_for_timeout(1200)
+    live_edit(b, "#cn-crit-cost", "Price")
+    c = get(a, "criteria", "crit-cost")
+    check("import then stale criterion edit: imported weight kept", c and c["weight"] == 45 and c["name"] == "Price", c)
+    ctx.close()
+
+    # Live refresh in a tab that hears the other: shows the change, keeps typed text
+    ctx, a, b = pair(browser, url, errors, stale_b=False)
+    b.fill("#memo-rationale", "Typing in B, not saved")
+    b.fill("#mx-opt-q-crit-speed", "1")
+    a.fill("#memo-title", "Title from A")
+    submit(a, "memo-form")
+    live_edit(a, "#cw-crit-cost", "20")
+    b.wait_for_timeout(900)
+    check("live refresh: other tab shows new title and weight", b.input_value("#memo-title") == "Title from A" and b.input_value("#cw-crit-cost") == "20",
+          (b.input_value("#memo-title"), b.input_value("#cw-crit-cost")))
+    check("live refresh: typed memo text and rating kept", b.input_value("#memo-rationale") == "Typing in B, not saved" and b.input_value("#mx-opt-q-crit-speed") == "1")
+    # Invalid rating in the focused box survives a refresh, still marked, stored value unchanged
+    type_into(b, "#mx-opt-p-crit-speed", "15")
+    a.fill("#memo-title", "Again")
+    submit(a, "memo-form")
+    b.wait_for_timeout(900)
+    note = b.evaluate("(document.getElementById('mx-opt-p-crit-speed-note') || {}).textContent || ''")
+    check("live refresh: focused invalid rating kept and marked", b.input_value("#mx-opt-p-crit-speed") == "15" and "Not saved" in note, note)
+    check("typed 15: stored rating still 8", get(a, "ratings", "rt-opt-p-crit-speed")["value"] == 8)
+    b.dispatch_event("#mx-opt-p-crit-speed", "change")
+    b.wait_for_timeout(300)
+    ctx.close()
+
+    # Stale tab: refresh when shown again; case deleted elsewhere keeps typed text
+    ctx, a, b = pair(browser, url, errors)
+    a.fill("#memo-title", "Seen on return")
+    submit(a, "memo-form")
+    b.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    b.wait_for_timeout(700)
+    check("visibilitychange refresh shows the other tab's change", b.input_value("#memo-title") == "Seen on return", b.input_value("#memo-title"))
+    b.fill("#memo-choice", "My unsaved choice")
+    a.evaluate("deleteRecord('cases','case-w')")
+    a.wait_for_timeout(300)
+    b.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    b.wait_for_timeout(700)
+    check("case deleted elsewhere: typed text kept, message shown", b.input_value("#memo-choice") == "My unsaved choice" and "no longer exists" in status(b), status(b))
+    submit(b, "memo-form")
+    check("case deleted elsewhere: save refused, not recreated", "no longer exists" in status(b) and get(a, "cases", "case-w") is None, status(b))
+    ctx.close()
+
+    # Out-of-range rating and weight: visible note, stored value used, box restored on leaving
+    ctx, a, b = pair(browser, url, errors)
+    a.fill("#mx-opt-p-crit-speed", "15")
+    a.wait_for_timeout(600)
+    note = a.evaluate("document.getElementById('mx-opt-p-crit-speed').closest('.mx-cell').innerText")
+    check("rating 15: visible not-saved note next to the box", "not saved" in note.lower() and "8" in note, note)
+    check("rating 15: box marked invalid, stored 8", a.evaluate("document.getElementById('mx-opt-p-crit-speed').getAttribute('aria-invalid')") == "true"
+          and get(a, "ratings", "rt-opt-p-crit-speed")["value"] == 8)
+    a.dispatch_event("#mx-opt-p-crit-speed", "change")
+    a.wait_for_timeout(400)
+    check("rating 15: on leaving, box shows 8 and says so", a.input_value("#mx-opt-p-crit-speed") == "8" and "0 to 10" in status(a) and "8" in status(a), status(a))
+    type_into(a, "#mx-opt-p-crit-speed", "-")
+    check("rating partial '-': stored rating not deleted", get(a, "ratings", "rt-opt-p-crit-speed") is not None)
+    a.dispatch_event("#mx-opt-p-crit-speed", "change")
+    a.wait_for_timeout(400)
+    a.fill("#mx-opt-p-crit-speed", "")
+    a.dispatch_event("#mx-opt-p-crit-speed", "change")
+    a.wait_for_timeout(600)
+    check("rating cleared on purpose: deleted", get(a, "ratings", "rt-opt-p-crit-speed") is None)
+    type_into(a, "#cw-crit-cost", "150")
+    wnote = a.evaluate("document.getElementById('cw-crit-cost').closest('li').innerText")
+    check("weight 150: visible not-saved note, stored 30", "not saved" in wnote.lower() and get(a, "criteria", "crit-cost")["weight"] == 30, wnote)
+    a.dispatch_event("#cw-crit-cost", "change")
+    a.wait_for_timeout(400)
+    check("weight 150: box back to 30", a.input_value("#cw-crit-cost") == "30")
+    # Failed live write: honest message, stored value unchanged
+    a.evaluate("""() => { window.__p = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function () { throw new DOMException('full', 'QuotaExceededError'); }; }""")
+    live_edit(a, "#cw-crit-cost", "12")
+    m = status(a)
+    a.evaluate("() => { IDBObjectStore.prototype.put = window.__p; }")
+    check("failed live write: honest message, weight unchanged", ("quota" in m.lower() or "not saved" in m.lower()) and get(a, "criteria", "crit-cost")["weight"] == 30, m)
+    ctx.close()
+    check("live edits: no uncaught page errors", not errors, errors)
+
 
 def run(url):
     with sync_playwright() as pw:
@@ -257,6 +460,7 @@ def run(url):
         check("version change from another tab: message shown", "updated in another tab" in status(a), status(a))
 
         check("no uncaught page errors", not errors, errors)
+        run_live(browser, url)
         browser.close()
     fails = [n for n, ok in results if not ok]
     print("\n%d passed, %d failed" % (len(results) - len(fails), len(fails)))

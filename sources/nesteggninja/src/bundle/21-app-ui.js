@@ -461,7 +461,7 @@ IF Assets > 0 at Age 95 THEN "Solvent"`,
               }),
               jsxRuntime.jsx("p", {
                 children:
-                  "Stored in this browser only: database nFireDB, plus localStorage keys nfire_welcome_seen, nfire_look, nfire_lab. Nothing is sent. The page cannot make network requests.",
+                  "Stored in this browser only: database nFireDB, plus localStorage keys nfire_welcome_seen, nfire_look, nfire_lab, and safety copies named nfire_plan_backup_ and nfire_unreadable_plan_copy. Nothing is sent. The page cannot make network requests.",
               }),
               jsxRuntime.jsx("h3", {
                 className: "nf-h3",

@@ -4,7 +4,8 @@ Usage: python test_promptplayground.py [--url http://127.0.0.1:8833/PromptPlaygr
 
 Serve the page over http. When it is a source file, strip its CSP meta tag in the served copy.
 No network provider is used: a send with no key adds the user turn and an error turn, which is enough
-to test saving. Uses synthetic data only.
+to test saving. Also covers the 100-price limit, price merge across tabs, import notes and link rendering.
+Uses synthetic data only.
 """
 import argparse
 import json
@@ -44,6 +45,187 @@ def send(p, text):
     p.evaluate("(t) => { dom.promptInput.value = t; }", text)
     p.evaluate("sendPrompt()")
     p.wait_for_timeout(400)
+
+
+QUOTA_ON = """() => { window.__setItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) { if (k === STORAGE_KEY) throw new DOMException('full', 'QuotaExceededError'); return window.__setItem.call(this, k, v); }; }"""
+QUOTA_OFF = "() => { Storage.prototype.setItem = window.__setItem; }"
+
+
+def prices_stored(p):
+    return stored(p)["settings"]["prices"]
+
+
+def save_price(p, model, value="1"):
+    p.evaluate("""([m, v]) => { dom.priceModelInput.value = m; dom.priceInInput.value = v; dom.priceOutInput.value = v; savePrice(); }""", [model, value])
+    return status(p)
+
+
+def remove_price(p, model):
+    p.evaluate("""(m) => { const b = [...dom.priceList.querySelectorAll('[data-remove-price]')].find((x) => x.dataset.removePrice === m);
+      if (!b) throw new Error('no remove button for ' + m); b.click(); }""", model)
+    return status(p)
+
+
+def fill_prices(p, n, prefix="model-"):
+    p.evaluate("""([n, pre]) => { for (let i = 0; i < n; i += 1) { dom.priceModelInput.value = pre + String(i).padStart(3, '0');
+      dom.priceInInput.value = '1'; dom.priceOutInput.value = '1'; savePrice(); } }""", [n, prefix])
+
+
+def price_cases(browser, url):
+    """Price limit (100), honest remove, two-tab price merge, import notes, links safe from emphasis."""
+    ctx = browser.new_context()
+    a = ctx.new_page()
+    errors = []
+    a.on("pageerror", lambda e: errors.append(str(e)))
+    a.goto(url)
+    a.wait_for_function("typeof savePrice === 'function'")
+
+    fill_prices(a, 99)
+    check("price: 99 stored", len(prices_stored(a)) == 99, len(prices_stored(a)))
+    msg = save_price(a, "model-099")
+    check("price: 100th saved", msg == "Price saved for model-099." and len(prices_stored(a)) == 100, (msg, len(prices_stored(a))))
+    msg = save_price(a, "model-050", "2")
+    pr = prices_stored(a)
+    check("price: edit at 100 works", msg == "Price saved for model-050." and pr["model-050"]["input"] == "2" and len(pr) == 100, msg)
+    msg = save_price(a, "model-100")
+    pr = prices_stored(a)
+    check("price: 101st refused plainly", "You can keep up to 100 prices. Remove one to add this model." in msg and "saved for" not in msg, msg)
+    check("price: 101st not stored, 100 kept", "model-100" not in pr and len(pr) == 100 and "model-099" in pr)
+    check("price: 101st not in the list", "model-100" not in a.evaluate("dom.priceList.textContent"))
+    msg = remove_price(a, "model-000")
+    check("price: remove reports", msg == "Price removed for model-000." and "model-000" not in prices_stored(a), msg)
+    msg = save_price(a, "model-100")
+    pr = prices_stored(a)
+    check("price: add after remove", msg == "Price saved for model-100." and "model-100" in pr and len(pr) == 100, msg)
+    a.reload()
+    a.wait_for_function("typeof savePrice === 'function'")
+    shown = a.evaluate("dom.priceList.textContent")
+    check("price: reload keeps all 100", a.evaluate("Object.keys(state.settings.prices).length") == 100 and "model-100" in shown and "model-000" not in shown)
+
+    before = a.evaluate("localStorage.getItem(STORAGE_KEY)")
+    a.evaluate(QUOTA_ON)
+    msg = remove_price(a, "model-001")
+    a.evaluate(QUOTA_OFF)
+    check("failed write remove: honest message", msg.startswith("Not saved"), msg)
+    check("failed write remove: stored value kept", a.evaluate("localStorage.getItem(STORAGE_KEY)") == before)
+    a.evaluate(QUOTA_ON)
+    msg = save_price(a, "model-002", "7")
+    a.evaluate(QUOTA_OFF)
+    check("failed write save: honest message", msg.startswith("Not saved"), msg)
+    check("failed write save: stored value kept", a.evaluate("localStorage.getItem(STORAGE_KEY)") == before)
+    ctx.close()
+
+    # Two tabs: b never hears storage events, so it writes from a stale copy.
+    ctx = browser.new_context()
+    a = ctx.new_page()
+    a.on("pageerror", lambda e: errors.append(str(e)))
+    a.goto(url)
+    a.wait_for_function("typeof savePrice === 'function'")
+    save_price(a, "shared", "1")
+    save_price(a, "gone", "1")
+    b = ctx.new_page()
+    b.add_init_script("const o = window.addEventListener; window.addEventListener = function (t, ...r) { if (t === 'storage') return; return o.call(this, t, ...r); };")
+    b.on("pageerror", lambda e: errors.append(str(e)))
+    b.goto(url)
+    b.wait_for_function("typeof savePrice === 'function'")
+    c = ctx.new_page()
+    c.on("pageerror", lambda e: errors.append(str(e)))
+    c.goto(url)
+    c.wait_for_function("typeof savePrice === 'function'")
+    save_price(a, "from-a", "1")
+    msg = save_price(b, "from-b", "1")
+    pr = prices_stored(b)
+    check("two tabs: different prices both kept", "from-a" in pr and "from-b" in pr and "shared" in pr, (msg, list(pr)))
+    check("two tabs: stale tab adopts the other price", "from-a" in b.evaluate("Object.keys(state.settings.prices)"))
+    c.wait_for_timeout(300)
+    check("live tab follows prices", "from-b" in c.evaluate("dom.priceList.textContent"))
+    save_price(a, "shared", "3")
+    save_price(b, "from-a", "9")
+    pr = prices_stored(b)
+    check("two tabs: same price edited, this tab wins, others kept", pr["from-a"]["input"] == "9" and pr["shared"]["input"] == "3", pr)
+    remove_price(a, "gone")
+    save_price(b, "another", "1")
+    pr = prices_stored(b)
+    check("two tabs: delete in one tab is not resurrected by a stale write", "gone" not in pr and "another" in pr, list(pr))
+    remove_price(a, "another")
+    save_price(b, "another", "5")
+    pr = prices_stored(b)
+    check("two tabs: stale save of a deleted price re-adds it (user saved it)", pr.get("another", {}).get("input") == "5", pr)
+    save_price(b, "another", "5")
+    pr = prices_stored(b)
+    check("idempotent: same save twice, no duplicates", len(pr) == len(set(pr)) and list(pr).count("another") == 1)
+
+    # Limit across tabs: both at 99, each adds a different model. The second must not claim success.
+    # Empty storage in the other tab (wiped): a stale price save keeps only this tab's change, no crash.
+    a.evaluate("localStorage.removeItem(STORAGE_KEY)")
+    msg = save_price(b, "after-wipe", "1")
+    raw = b.evaluate("localStorage.getItem(STORAGE_KEY)")
+    check("storage emptied elsewhere: save works", raw and "after-wipe" in json.loads(raw)["settings"]["prices"], msg)
+    ctx.close()
+
+    ctx = browser.new_context()
+    a = ctx.new_page()
+    a.on("pageerror", lambda e: errors.append(str(e)))
+    a.goto(url)
+    a.wait_for_function("typeof savePrice === 'function'")
+    fill_prices(a, 99, "cap-")
+    b = ctx.new_page()
+    b.add_init_script("const o = window.addEventListener; window.addEventListener = function (t, ...r) { if (t === 'storage') return; return o.call(this, t, ...r); };")
+    b.on("pageerror", lambda e: errors.append(str(e)))
+    b.goto(url)
+    b.wait_for_function("typeof savePrice === 'function'")
+    check("cap two tabs: both see 99", b.evaluate("Object.keys(state.settings.prices).length") == 99)
+    save_price(a, "cap-a", "1")
+    msg = save_price(b, "cap-b", "1")
+    pr = prices_stored(b)
+    check("cap two tabs: over-limit save says Not saved", msg.startswith("Not saved") and "100 prices" in msg, msg)
+    check("cap two tabs: other tab's price kept, 100 stored", "cap-a" in pr and "cap-b" not in pr and len(pr) == 100, len(pr))
+    check("cap two tabs: memory matches storage", sorted(b.evaluate("Object.keys(state.settings.prices)")) == sorted(pr))
+
+    ctx.close()
+
+    # Import: prices over the limit and other roles are named
+    ctx = browser.new_context()
+    a = ctx.new_page()
+    a.on("pageerror", lambda e: errors.append(str(e)))
+    a.goto(url)
+    a.wait_for_function("typeof applyDataImport === 'function'")
+    imp = a.evaluate("""() => { const s = structuredClone(DEFAULT_STATE); s.settings.prices = {};
+      for (let i = 0; i < 120; i += 1) s.settings.prices['imp-' + i] = { input: '1', output: '2', unit: '' };
+      s.settings.prices['bad'] = { input: 'x', output: '1' };
+      const now = new Date().toISOString();
+      s.conversations = [{ id: 'c1', title: 'T', createdAt: now, updatedAt: now, messages: [
+        { id: 'm1', role: 'system', content: 'sys', createdAt: now }, { id: 'm2', role: 'user', content: 'hi', createdAt: now, parentId: 'm1' } ], off: [] }];
+      return s; }""")
+    a.evaluate("(imp) => showDataImportPreview({ payload: { kind: 'data-export' }, imported: imp, keyVault: null })", imp)
+    preview = a.evaluate("dom.dataImportCounts.textContent")
+    check("import preview names dropped prices", "20 prices were dropped" in preview, preview)
+    check("import preview names other roles", "1 message with another role" in preview, preview)
+    a.evaluate("applyDataImport()")
+    msg = status(a)
+    check("import: truncation is reported", "20 prices were dropped" in msg and "100 prices" in msg, msg)
+    check("import: role note shown", "comes in as Model reply" in msg, msg)
+    pr = prices_stored(a)
+    check("import: first 100 valid prices kept", len(pr) == 100 and "imp-0" in pr and "imp-99" in pr and "imp-100" not in pr and "bad" not in pr)
+    imp2 = a.evaluate("() => { const s = structuredClone(DEFAULT_STATE); s.settings.prices = { one: { input: '1', output: '1' } }; return s; }")
+    a.evaluate("(imp) => { pendingDataImport = { imported: imp, keyVault: null }; applyDataImport(); }", imp2)
+    msg = status(a)
+    check("import under the limit: no drop note", "dropped" not in msg and "another role" not in msg and len(prices_stored(a)) == 1, msg)
+
+    # Markdown links are safe from emphasis
+    r = a.evaluate("renderInline('[x](https://example.com/a*b*c)')")
+    check("link with asterisks keeps its address", 'href="https://example.com/a*b*c"' in r and "<em>" not in r, r)
+    r = a.evaluate("renderInline('[**b**](https://example.com) and *it*')")
+    check("emphasis still works in and around links", '<a href="https://example.com"' in r and "<strong>b</strong></a>" in r and "<em>it</em>" in r, r)
+    r = a.evaluate("renderInline('*see [x](https://e.com/a*b) now*')")
+    check("emphasis around a link", r.startswith("<em>see <a") and 'href="https://e.com/a*b"' in r, r)
+    r = a.evaluate("renderInline('[x](https://e.com/\"onmouseover=alert(1)) <img src=x> [j](javascript:alert(1))')")
+    check("escaping unchanged", "&quot;onmouseover" in r and "<img" not in r and 'href="javascript' not in r, r)
+    r = a.evaluate("renderInline('a \\u00010\\u0001 b `c*d*e`')")
+    check("control markers in text do not make links", "<a" not in r and "<code>c*d*e</code>" in r, r)
+    check("price cases: no uncaught page errors", not errors, errors)
+    ctx.close()
 
 
 def run(url):
@@ -156,6 +338,7 @@ def run(url):
         # Wipe in one tab while the other is open: other tab adopts the empty state, no resurrect
         b.evaluate("wipeLocalData && 0")
         check("no uncaught page errors", not errors, errors)
+        price_cases(browser, url)
         browser.close()
     fails = [n for n, ok in results if not ok]
     print("\n%d passed, %d failed" % (len(results) - len(fails), len(fails)))

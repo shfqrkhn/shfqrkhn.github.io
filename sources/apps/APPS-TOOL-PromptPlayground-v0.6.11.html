@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf8f4" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-fNFAPguXvgR45PHjyn7jkDSU5/jVMQ8r8X6t9mZGGNM=' 'sha256-Bqp7RNZpfM4Zewxlh3QQrY3EPxSNrdLi0LZi7dWm3QA=' 'sha256-VS5RrFHV4YIZW3mu+RINBAfG+giZqneUumfexgEzLOs=' 'sha256-x5MkbOhAT1YIkZ49adcHv/gnkQAPJqzKxrdVTxicil8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-klH46NUB9l3pF0FDA+TXAbiWni5uSzbWGxCyzKrENLM=' 'sha256-Bqp7RNZpfM4Zewxlh3QQrY3EPxSNrdLi0LZi7dWm3QA=' 'sha256-VS5RrFHV4YIZW3mu+RINBAfG+giZqneUumfexgEzLOs=' 'sha256-x5MkbOhAT1YIkZ49adcHv/gnkQAPJqzKxrdVTxicil8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
     <meta
       name="description"
       content="PromptPlayground AI Chat is a no-install BYOK AI studio for OpenAI-compatible endpoints and Gemini API keys."
@@ -1831,7 +1831,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <p><strong>Provider:</strong> the service that writes answers. <strong>API key:</strong> your secret code for it. <strong>URL:</strong> its web address. <strong>Vault:</strong> locked storage for keys. <strong>CORS:</strong> a local server must allow web pages.</p>
         <details id="helpMoreDetails" class="help-more">
           <summary>More</summary>
-        <p>Saved file names use today's date in your local time zone. Export: JSON without keys, every branch. Chat as Markdown: the open branch. Full backup: includes keys, encrypted. Import asks before replacing.</p>
+        <p>Saved file names use today's date in your local time zone. Export: JSON without keys, every branch. Chat as Markdown: the open branch. Full backup: includes keys, encrypted. Import asks before replacing. Up to 100 prices are kept. Roles other than user and assistant come in as Model replies.</p>
         <p>Markdown import: first line # title, then ## You and ## messages. Max 5 MB, 1000 messages. Added as a new chat.</p>
         <p>Branches: Regenerate and Edit keep old versions. Switch with Prev and Next.</p>
         <p>Cost shows only for models you price in Settings.</p>
@@ -3260,6 +3260,7 @@ const SCHEMA_VERSION = 2;
 const PREMIGRATION_KEY = "modeltab-state-premigration-v1";
 const ROOT_PICK = "~root";
 const PRICE_PATTERN = /^\d{1,9}(\.\d{1,6})?$/;
+const PRICE_LIMIT = 100;
 const PROVIDER_CONTENT = (() => {
   try {
     const data = JSON.parse(document.getElementById("provider-content").textContent);
@@ -4101,16 +4102,23 @@ function normalizeSettings(settings = {}) {
   };
 }
 
-function normalizePrices(prices) {
+// Keeps up to PRICE_LIMIT valid prices. report.over counts valid prices left out by the limit.
+function normalizePrices(prices, report) {
   const out = {};
   if (!prices || typeof prices !== "object" || Array.isArray(prices)) return out;
-  for (const [model, entry] of Object.entries(prices).slice(0, 100)) {
+  let kept = 0;
+  for (const [model, entry] of Object.entries(prices)) {
     if (!isSafeObjectKey(model) || !entry || typeof entry !== "object") continue;
     const input = String(entry.input ?? "").trim();
     const output = String(entry.output ?? "").trim();
     if (!PRICE_PATTERN.test(input) || !PRICE_PATTERN.test(output)) continue;
+    if (kept >= PRICE_LIMIT) {
+      if (report) report.over = (report.over || 0) + 1;
+      continue;
+    }
     const unit = String(entry.unit ?? "").trim().slice(0, 8);
     out[model] = { input, output, unit: /^[^\s<>&"']*$/.test(unit) ? unit : "" };
+    kept += 1;
   }
   return out;
 }
@@ -4511,6 +4519,25 @@ function mergeFields(memObj, storedObj, baseObj, ctx, keys) {
   }
 }
 
+// Prices merge per model: a model this tab changed (added, edited or removed) keeps this tab's version,
+// every other model follows what the other tab stored. The limit is kept: a price only this tab has is
+// left out first, with a note, so stored prices are never dropped silently.
+function mergePrices(mine, theirs, base, ctx) {
+  const sig = (obj, key) => (Object.hasOwn(obj, key) ? JSON.stringify(obj[key]) : undefined);
+  const out = {};
+  for (const key of new Set([...Object.keys(mine), ...Object.keys(theirs)])) {
+    const pick = sig(mine, key) !== sig(base, key) ? mine : theirs;
+    if (Object.hasOwn(pick, key)) out[key] = pick[key];
+  }
+  const onlyHere = Object.keys(out).filter((key) => !Object.hasOwn(theirs, key));
+  for (let over = Object.keys(out).length - PRICE_LIMIT; over > 0 && onlyHere.length; over -= 1) {
+    delete out[onlyHere.pop()];
+    noteMerge(`A price added here was not kept: you can keep up to ${PRICE_LIMIT} prices.`);
+  }
+  if (JSON.stringify(out) !== JSON.stringify(mine)) ctx.changed = true;
+  return out;
+}
+
 function replaceList(target, next) {
   target.splice(0, target.length, ...next);
 }
@@ -4557,7 +4584,9 @@ function mergeStoredState(current, forWrite) {
   replaceList(state.promptLibrary, mergeRecords(state.promptLibrary, stored ? stored.promptLibrary : [], recordSigs(base.promptLibrary), true, ctx));
   replaceList(state.providers, mergeRecords(state.providers, stored ? stored.providers : [], recordSigs(base.providers), false, ctx));
   if (stored) {
-    mergeFields(state.settings, stored.settings, base.settings || {}, ctx);
+    const baseSettings = base.settings || {};
+    mergeFields(state.settings, stored.settings, baseSettings, ctx, Object.keys(stored.settings).filter((key) => key !== "prices"));
+    state.settings.prices = mergePrices(state.settings.prices || {}, stored.settings.prices || {}, baseSettings.prices || {}, ctx);
     mergeFields(state, stored, base, ctx, ["activeProviderId", "workspace", "providerPresetVersion", "promptLibraryVersion"]);
     const theirDrafts = stored.drafts || {};
     const baseDrafts = base.drafts || {};
@@ -7508,23 +7537,35 @@ function savePrice() {
   const output = parsePriceInput(dom.priceOutInput.value);
   if (!model || !isSafeObjectKey(model)) return setStatus("Type the model name.", true);
   if (input === null || output === null) return setStatus("Prices must be numbers like 0.15.", true);
-  state.settings.prices = normalizePrices({ ...state.settings.prices, [model]: { input, output, unit: dom.priceUnitInput.value } });
+  const prices = state.settings.prices || {};
+  const limitText = `You can keep up to ${PRICE_LIMIT} prices. Remove one to add this model.`;
+  if (!Object.hasOwn(prices, model) && Object.keys(prices).length >= PRICE_LIMIT) return setStatus(limitText, true);
+  const next = normalizePrices({ ...prices, [model]: { input, output, unit: dom.priceUnitInput.value } });
+  if (!Object.hasOwn(next, model)) return setStatus(limitText, true);
+  state.settings.prices = next;
   delete dom.priceModelInput.dataset.touched;
   const saved = saveState();
   renderPriceList();
   renderMessages();
   renderSelfCheck();
+  // The write merges with what another tab stored; report success only if this model is still there.
+  if (!Object.hasOwn(state.settings.prices || {}, model)) {
+    lastMergeNote = "";
+    return setStatus(`Not saved: ${limitText}`, true);
+  }
   saveReport(saved, `Price saved for ${model}.`);
 }
 
 function removePrice(event) {
   const button = event.target.closest("[data-remove-price]");
   if (!button) return;
-  delete state.settings.prices[button.dataset.removePrice];
-  saveState();
+  const model = button.dataset.removePrice;
+  delete state.settings.prices[model];
+  const saved = saveState();
   renderPriceList();
   renderMessages();
   renderSelfCheck();
+  saveReport(saved, `Price removed for ${model}.`);
 }
 
 function renderPriceList() {
@@ -8419,11 +8460,36 @@ function showDataImportPreview(pending) {
     li.textContent = row;
     dom.dataImportCounts.appendChild(li);
   }
+  const importNote = dataImportNotes(imported);
+  if (importNote) {
+    const li = document.createElement("li");
+    li.textContent = importNote;
+    dom.dataImportCounts.appendChild(li);
+  }
   dom.dataImportKeys.textContent = keyVault
     ? "This file holds an encrypted key vault. You open it with its passphrase after the import."
     : "This file holds no API keys. Your saved key vault and session keys will be cleared.";
   if (dom.dataImportDialog.showModal) dom.dataImportDialog.showModal();
   else dom.dataImportDialog.setAttribute("open", "");
+}
+
+// Plain notes for what an import changes on the way in: prices over the limit, and roles this app has no slot for.
+function dataImportNotes(imported) {
+  const report = {};
+  normalizePrices(imported.settings && imported.settings.prices, report);
+  let other = 0;
+  for (const chat of Array.isArray(imported.conversations) ? imported.conversations : []) {
+    if (!chat || typeof chat !== "object") continue;
+    for (const list of [chat.messages, chat.off]) {
+      for (const message of Array.isArray(list) ? list : []) {
+        if (message && typeof message === "object" && message.role !== "user" && message.role !== "assistant") other += 1;
+      }
+    }
+  }
+  const notes = [];
+  if (report.over) notes.push(`${report.over} price${report.over === 1 ? " was" : "s were"} dropped: you can keep up to ${PRICE_LIMIT} prices.`);
+  if (other) notes.push(`${other} message${other === 1 ? "" : "s"} with another role (for example system) ${other === 1 ? "comes" : "come"} in as Model ${other === 1 ? "reply" : "replies"}.`);
+  return notes.join(" ");
 }
 
 function dataImportKind(payload) {
@@ -8438,6 +8504,7 @@ function applyDataImport() {
   else dom.dataImportDialog.removeAttribute("open");
   try {
     const { imported, keyVault } = pending;
+    const importNote = dataImportNotes(imported);
     const nextState = normalizeState({
       ...structuredClone(DEFAULT_STATE),
       ...imported,
@@ -8459,7 +8526,7 @@ function applyDataImport() {
       delete field.dataset.synced;
       delete field.dataset.syncedKey;
     });
-    const typedNote = typedCount ? " Unsaved typing in the form was replaced by the imported values." : "";
+    const typedNote = (importNote ? ` ${importNote}` : "") + (typedCount ? " Unsaved typing in the form was replaced by the imported values." : "");
     syncDiscarded = [];
     const saveResult = saveState();
     if (saveResult === "failed" || saveResult === "blocked") {
@@ -8733,12 +8800,20 @@ function renderTable(head, aligns, rows) {
 }
 
 function renderInline(text) {
-  let html = escapeHtml(String(text ?? "").replace(/\u0000/g, ""));
+  let html = escapeHtml(String(text ?? "").replace(/[\u0000\u0001]/g, ""));
   const codeSpans = [];
   html = html.replace(/`([^`]+)`/g, (_, code) => `\u0000${codeSpans.push(code) - 1}\u0000`);
-  html = html.replace(/\*\*([^\s*](?:[^*]*[^\s*])?)\*\*/g, "<strong>$1</strong>");
-  html = html.replace(/\*([^\s*](?:[^*]*[^\s*])?)\*/g, "<em>$1</em>");
-  html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  // Links are set aside before emphasis, so asterisks in an address never change where it points.
+  const links = [];
+  html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, (_, label, href) => `\u0001${links.push({ label, href }) - 1}\u0001`);
+  const emphasis = (text) => text
+    .replace(/\*\*([^\s*](?:[^*]*[^\s*])?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*([^\s*](?:[^*]*[^\s*])?)\*/g, "<em>$1</em>");
+  html = emphasis(html);
+  html = html.replace(/\u0001(\d+)\u0001/g, (_, index) => {
+    const link = links[Number(index)];
+    return `<a href="${link.href}" target="_blank" rel="noopener noreferrer">${emphasis(link.label)}</a>`;
+  });
   html = html.replace(/\u0000(\d+)\u0000/g, (_, index) => `<code>${codeSpans[Number(index)]}</code>`);
   return html;
 }

@@ -6,7 +6,7 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F1E7" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1E1E1E" />
     <meta name="description" content="DecisionDesk Briefs: a decision briefing kept on this device. Question, ranked options, evidence, review and export." />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LZNcXVpvfuA+Nv77iot7TCcW7k3g4K0fe0A1EO2xR2w=' 'sha256-kawU6h+yJ1dQIKxZOlFF0AMsf8+RNaSVk8h5v0IVRe0='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LZNcXVpvfuA+Nv77iot7TCcW7k3g4K0fe0A1EO2xR2w=' 'sha256-ih461yFykluo77JW+vkrU05J91TbqtFASP/Tub91RqY='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <!-- Weight exception: this file is about 237 KB against a 100 KB tier. 41 KB is three embedded font subsets (headings and text, needed for the memo look), 7 KB is two icons, and the rest is the app and the two full licence texts. Recorded as an accepted exception; nothing was trimmed that would remove a licence text or a feature. -->
     <title>DecisionDesk Briefs</title>
     <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAACHElEQVRYCWNgGOmAEVsATC+N7/zPwFAGk3OTPcigzPeAgQrgHmMCgzKyOUzIHBgbaLkijE1lWgndPCZ0AXrzMRxw9epVNnVnH2dhLSOGtx++0tw9GA74/+/rdx4+QQFBaQWGDyycVHeAfrvdUZdFLnIwg1lgDBj948cPxrPrF68B8kOVeTDcBxSmDP39x2D17y+LOdCUR0DMwAQikPGXL5+/yJq7uCOL0ZKN4QBRMQURLh6OP7RKAzXKXxis+L8LwDyF4QBapwEtrt8Mperf4amb7mng67d/DAw//wEJSBhghMCXz7RNAz+6mRg+bPuvBrGeATMRiorTNg0wAP3+ZS/TC5gDMKIAmgYY/jKxAcuBMwzCMJVUpJl+/v0FMw7DAbQuB/4z/P/H95/5Fk4HwNLA45N7YGqoSjudv8KMbCBGIqR5GkC2HcjGiAJ6pAGgvXCE4QBapwG4zVAGRhTA0gBUnuYUhgNG08BoGnBw8uYDFkI7aZ76oBZgZEOQ+IPn75wE+RDtwfefWRn+szEcB8mRjf8zsP37jVm1YHXAvefvTpVm13vCLPvPyPj3HBOjCYxPDv3//z8mnjvbgMXwBBTtWB3w+++/ryIiKPUgUCMDCKNoJpXzQ90DqIUIB4jwcz7ev3v3W6BqMFLg+sgmwvX7I5gDJIA9JwYGEAGs24FcCBvEAImBMJQNY4LUMv77zSnycN9vkNQoRg4BAGKX15ME57AJAAAAAElFTkSuQmCC" />
@@ -1175,9 +1175,16 @@ function openDatabase() {
   });
 }
 
+/* Tell other open tabs that storage changed, so they show it without a reload. */
+let tabChannel = null;
+try { if (typeof BroadcastChannel === "function") tabChannel = new BroadcastChannel(`${DB_NAME}-changes`); } catch { tabChannel = null; }
+function tellOtherTabs() {
+  try { if (tabChannel) tabChannel.postMessage({ changed: Date.now() }); } catch { /* best effort */ }
+}
+
 function txDone(tx) {
   return new Promise((resolve, reject) => {
-    tx.oncomplete = () => resolve();
+    tx.oncomplete = () => { if (tx.mode === "readwrite") tellOtherTabs(); resolve(); };
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error || new Error("transaction aborted"));
   });
@@ -1805,11 +1812,12 @@ function renderPrintableBrief(bundle) {
   elements.printBrief.appendChild(container);
 }
 
-async function loadCurrentCase() {
+async function loadCurrentCase(hook) {
   const bundle = await getCurrentCaseBundle();
   if (!bundle || !bundle.caseFile) {
     return;
   }
+  const held = hook ? hook.before() : null;
 
   applyMemo(bundle.caseFile, bundle.matrix, bundle.outcome, bundle.governance);
   renderList(elements.evidenceList, bundle.evidence, (row) => `${row.kind}: ${row.citation}`, "No evidence. Add one.");
@@ -1822,6 +1830,7 @@ async function loadCurrentCase() {
   const blank = !c.question && !c.choice && !c.rationale && !c.evidenceSummary && !c.assumptionSummary &&
     bundle.options.length === 0 && bundle.evidence.length === 0 && bundle.assumptions.length === 0;
   document.getElementById("blank-case").hidden = !blank;
+  if (hook) hook.after(held);
 }
 
 function sortedRows(rows, key = "id") {
@@ -2269,10 +2278,123 @@ async function refreshSelectorsAndCase() {
   await refreshKeptCopies();
 }
 
+/* Another tab changed storage: show it here, but keep text the user typed and has not saved. */
+const JOURNAL_IDS = { reversibility: "journal-rev", premortem: "journal-premortem", expected: "journal-expected", confidence: "journal-confidence", reviewDate: "journal-date", result: "journal-result", actual: "journal-actual" };
+let refreshBusy = false;
+let refreshAgain = false;
+let refreshTimer = null;
+let goneShownFor = "";
+function scheduleRefresh() {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(refreshFromOtherTab, 150);
+}
+function typedNotSaved() {
+  const keep = [];
+  const forms = { memo: elements.memoForm, matrix: elements.matrixForm, outcome: elements.outcomeForm, governance: elements.governanceForm };
+  for (const [kind, form] of Object.entries(forms)) {
+    for (const [f, b] of Object.entries(formBase[kind] || {})) {
+      const node = form.elements[f];
+      if (node && node.value !== b) keep.push([node, node.value, selOf(node)]);
+    }
+  }
+  for (const [f, id] of Object.entries(JOURNAL_IDS)) {
+    const node = $(id);
+    const b = formBase.journal[f];
+    if (node && node.value !== (b === null || b === undefined ? "" : String(b))) keep.push([node, node.value, selOf(node)]);
+  }
+  return keep;
+}
+/* Caret and selection of a box, so a refresh does not move where the user is typing. */
+function selOf(node) {
+  try { return typeof node.selectionStart === "number" ? [node.selectionStart, node.selectionEnd, node.selectionDirection] : null; } catch { return null; }
+}
+/* A matrix cell or weight holds typed text while its save is queued or while it shows a refused entry; otherwise show what is stored. */
+function typedHere(node) {
+  const d = node.dataset || {};
+  if (d.bad) return true;
+  if (d.opt) return pendingWrites.has(`ratings:rt-${d.opt}-${d.crit}`);
+  if (d.crit) return pendingWrites.has(`criteria:${d.crit}`);
+  return true;
+}
+/* Value held in memory for an editStart key: a rating id, or cw-<criterion id> for a weight. */
+function editValueNow(k) {
+  const cur = appState.cur;
+  if (!cur) return undefined;
+  if (k.startsWith("cw-")) {
+    const c = (cur.criteria || []).find((x) => x.id === k.slice(3));
+    return c ? c.weight : undefined;
+  }
+  const r = (cur.ratings || []).find((x) => x.id === k);
+  return r ? r.value : null;
+}
+function putSel(node, sel) {
+  if (!sel) return;
+  try { node.setSelectionRange(sel[0], sel[1], sel[2] || "none"); } catch { /* not a text box */ }
+}
+async function refreshFromOtherTab() {
+  if (document.documentElement.dataset.appReady !== "true" || !appState.db) return;
+  if (refreshBusy) { refreshAgain = true; return; }
+  refreshBusy = true;
+  try {
+    const caseId = appState.selectedCaseId;
+    if (caseId && !(await getRecord("cases", caseId))) {
+      /* Do not switch case or clear the forms: the user may still copy what they typed. */
+      if (goneShownFor !== caseId) announce(`${CASE_GONE_MSG} Copy any text you typed first.`);
+      goneShownFor = caseId;
+      return;
+    }
+    try { await flushChain; } catch { /* each save reports its own failure */ }
+    await loadWorkspaces();
+    await loadCases();
+    /* Snapshot and restore run with the redraw in one step, so no keystroke lands in between. */
+    await loadCurrentCase({
+      before() {
+        const act = document.activeElement;
+        const focusId = act && act !== document.body && act.id ? act.id : "";
+        const startSeen = new Map();
+        for (const k of editStart.keys()) startSeen.set(k, editValueNow(k));
+        return {
+          keep: typedNotSaved(), focusId, startSeen,
+          focusVal: focusId && typeof act.value === "string" && typedHere(act) ? act.value : null,
+          focusSel: focusId ? selOf(act) : null
+        };
+      },
+      after(h) {
+        /* Another tab changed a value this tab is editing: going back now means going back to that value. */
+        for (const [k, v] of h.startSeen) {
+          const now = editValueNow(k);
+          if (now !== v) editStart.set(k, now);
+        }
+        for (const [kn, value, sel] of h.keep) {
+          if (kn.value !== value) { kn.value = value; putSel(kn, sel); }
+        }
+        const node = h.focusId ? document.getElementById(h.focusId) : null;
+        if (!node) return;
+        if (h.focusVal !== null && node.value !== h.focusVal) {
+          node.value = h.focusVal;
+          if (node.dataset.opt) setRating(node.dataset.opt, node.dataset.crit, node);
+          else if (node.dataset.crit) setCriterionField(node.dataset.crit, node);
+          refreshComputed();
+        }
+        if (document.activeElement !== node) node.focus({ preventScroll: true });
+        if (h.focusSel && (node.selectionStart !== h.focusSel[0] || node.selectionEnd !== h.focusSel[1])) putSel(node, h.focusSel);
+      }
+    });
+    renderRigour();
+    await refreshRemindersSafe();
+    try { await refreshKeptCopies(); } catch { /* list only */ }
+  } catch {
+    /* Best effort. Every save still checks storage itself. */
+  } finally {
+    refreshBusy = false;
+    if (refreshAgain) { refreshAgain = false; scheduleRefresh(); }
+  }
+}
+
 function captureQuotaError(error, context) {
   const message = String(error?.message || error || "unknown").toLowerCase();
   if (message.includes("quota") || error?.name === "QuotaExceededError") {
-    announce(`Storage quota reached while ${context}. Free space or export and reset local data.`);
+    announce(`Not saved: storage quota reached while ${context}. Free space or export and reset local data.`);
     return true;
   }
   return false;
@@ -2585,20 +2707,38 @@ async function savePackHook(event) {
     const fd = new FormData(elements.packHookForm);
     const hookType = sanitizeText(fd.get("hookType"), 80);
     const existing = await getPackHooksByCaseAndType(appState.selectedCaseId, hookType);
-    await putIfCaseExists(appState.selectedCaseId, [["packHooks", {
+    const seen = ((appState.cur && appState.cur.packHooks) || []).find((h) => h.hookType === hookType) || null;
+    const same = (a, b) => a.contractNote === b.contractNote && a.status === b.status && a.updatedAt === b.updatedAt;
+    const [row] = await putIfCaseExists(appState.selectedCaseId, [["packHooks", {
       id: existing[0]?.id || uid("hook"),
       caseId: appState.selectedCaseId,
       hookType,
       contractNote: sanitizeText(fd.get("contractNote"), 600),
       status: sanitizeText(fd.get("status"), 60) || "ready",
       updatedAt: nowIso()
+    }, {
+      match: (r, rec) => r.hookType === rec.hookType,
+      merge: (stored, record) => {
+        /* Replace only the hook this tab's list shows. If another tab changed it, write nothing. */
+        if (stored && !(seen && same(stored, seen))) {
+          const e = new Error("hook changed");
+          e.hookChanged = true;
+          throw e;
+        }
+        return stored ? { ...record, id: stored.id } : record;
+      }
     }]]);
-    for (let i = 1; i < existing.length; i += 1) {
-      await deleteRecord("packHooks", existing[i].id);
+    for (const old of existing) {
+      if (old.id !== row.id) await deleteRecord("packHooks", old.id);
     }
     await loadCurrentCase();
     announce("Saved.");
   } catch (error) {
+    if (error && error.hookChanged) {
+      try { await loadCurrentCase(); } catch { /* the message still stands */ }
+      announce("Not saved: this review hook was changed in another tab. The list now shows it. Press Save again to replace it.");
+      return;
+    }
     saveFailed(error, "saving packhook");
   }
 }
@@ -3264,8 +3404,12 @@ const pendingWrites = new Map();
 let flushTimer = null;
 let flushChain = Promise.resolve();
 
-function queueWrite(store, row) {
-  pendingWrites.set(`${store}:${row.id}`, { store, row });
+function queueWrite(store, row, fields) {
+  const key = `${store}:${row.id}`;
+  const prev = pendingWrites.get(key);
+  const entry = { store, row };
+  if (fields) entry.fields = [...new Set([...((prev && prev.fields) || []), ...fields])];
+  pendingWrites.set(key, entry);
   clearTimeout(flushTimer);
   flushTimer = setTimeout(flushSaves, 350);
 }
@@ -3289,6 +3433,8 @@ function flushSaves() {
       const done = txDone(tx);
       const missing = [];
       const missingChild = [];
+      const found = new Map();
+      const merged = [];
       let putError = null;
       const checks = caseIds.map((cid) => new Promise((resolve) => {
         const rq = tx.objectStore("cases").get(cid);
@@ -3310,7 +3456,7 @@ function flushSaves() {
         const at = key.indexOf(":");
         checks.push(new Promise((resolve) => {
           const rq = tx.objectStore(key.slice(0, at)).get(key.slice(at + 1));
-          rq.onsuccess = () => { if (!rq.result) missingChild.push(key); resolve(); };
+          rq.onsuccess = () => { if (!rq.result) missingChild.push(key); else found.set(key, rq.result); resolve(); };
           rq.onerror = () => resolve();
         }));
       }
@@ -3323,7 +3469,13 @@ function flushSaves() {
           for (const b of batch) {
             const store = tx.objectStore(b.store);
             if (b.del) store.delete(b.id);
-            else store.put(b.row);
+            else if (b.fields && found.has(`${b.store}:${b.row.id}`)) {
+              /* Write only the fields this tab changed over the row now in storage. */
+              const out = { ...found.get(`${b.store}:${b.row.id}`) };
+              for (const f of b.fields) out[f] = b.row[f];
+              merged.push(out);
+              store.put(out);
+            } else store.put(b.row);
           }
         } catch (error) {
           putError = error;
@@ -3349,6 +3501,19 @@ function flushSaves() {
         throw error;
       }
       for (const [key, val] of sent) if (pendingWrites.get(key) === val) pendingWrites.delete(key);
+      /* Adopt the other tab's fields that the merge kept, so this tab shows what is stored. */
+      for (const out of merged) {
+        const c = appState.cur && appState.cur.criteria ? appState.cur.criteria.find((x) => x.id === out.id) : null;
+        if (!c) continue;
+        const busy = pendingWrites.get(`criteria:${out.id}`);
+        for (const [k, v] of Object.entries(out)) {
+          if ((busy && busy.fields && busy.fields.includes(k)) || c[k] === v) continue;
+          c[k] = v;
+          const box = k === "name" ? $(`cn-${c.id}`) : k === "weight" ? $(`cw-${c.id}`) : null;
+          if (box && box !== document.activeElement) box.value = k === "weight" ? String(v) : v || "";
+        }
+      }
+      if (merged.length) refreshComputed();
       return true;
     })
     .catch((error) => {
@@ -3558,6 +3723,8 @@ function renderCriteria() {
     const foot = el("div", "crit-foot");
     const share = el("span", "crit-share", "");
     share.dataset.share = c.id;
+    share.id = `cs-${c.id}`;
+    wIn.setAttribute("aria-describedby", share.id);
     const rm = el("button", "", "Remove");
     rm.type = "button";
     rm.dataset.removeCrit = c.id;
@@ -3610,6 +3777,8 @@ function renderMatrix() {
       const found = cur.ratings.find((r) => r.optionId === opt.id && r.criterionId === c.id);
       input.value = found ? String(found.value) : "";
       const contrib = el("p", "contrib", "");
+      contrib.id = `${id}-note`;
+      input.setAttribute("aria-describedby", contrib.id);
       cell.append(lab, input, contrib);
       grid.appendChild(cell);
       appState.cells.set(`${opt.id}|${c.id}`, { lab, input, contrib });
@@ -3632,13 +3801,13 @@ function updateCells(view) {
     const [optId, critId] = key.split("|");
     const row = byOpt.get(optId);
     const part = row && row.parts.find((p) => p.criterion.id === critId);
-    if (!part) continue;
-    cell.lab.textContent = `${part.criterion.name || "Unnamed criterion"} (${pct(part.share)})`;
-    cell.contrib.textContent = part.rt === null ? "Not rated" : `${pct(part.share)} x ${part.rating.toFixed(1)} = ${part.contrib.toFixed(1)}`;
+    if (part) cell.lab.textContent = `${part.criterion.name || "Unnamed criterion"} (${pct(part.share)})`;
+    showNote(cell.contrib, cell.input.dataset.bad, part ? (part.rt === null ? "Not rated" : `${pct(part.share)} x ${part.rating.toFixed(1)} = ${part.contrib.toFixed(1)}`) : cell.contrib.textContent);
   }
   for (const node of document.querySelectorAll("[data-share]")) {
     const part = view.matrix.crit.findIndex((c) => c.id === node.dataset.share);
-    node.textContent = part >= 0 && view.matrix.total > 0 ? `${pct(view.matrix.wt[part] / view.matrix.total)} of total` : "No share";
+    const box = $(`cw-${node.dataset.share}`);
+    showNote(node, box && box.dataset.bad, part >= 0 && view.matrix.total > 0 ? `${pct(view.matrix.wt[part] / view.matrix.total)} of total` : "No share");
   }
 }
 
@@ -3769,20 +3938,45 @@ function setLive(on) {
   elements.optionSummary.setAttribute("aria-live", on ? "polite" : "off");
 }
 
+/* Value of a cell or weight before the current edit, kept until the box is left. */
+const editStart = new Map();
+
 function setRating(optId, critId, input) {
   const cur = appState.cur;
   const id = `rt-${optId}-${critId}`;
-  const idx = cur.ratings.findIndex((r) => r.id === id);
+  let idx = cur.ratings.findIndex((r) => r.id === id);
+  if (!editStart.has(id)) editStart.set(id, idx >= 0 ? cur.ratings[idx].value : null);
   const text = input.value.trim();
-  input.setCustomValidity("");
-  if (text === "" || !Number.isFinite(Number(text))) {
-    if (idx >= 0) cur.ratings.splice(idx, 1);
-    queueDelete("ratings", id);
+  const n = Number(text);
+  /* A partial or out-of-range entry is not saved and does not delete the stored rating.
+     Typing 15 passes through 1, so the cell goes back to its value before this edit. */
+  if (input.validity.badInput || (text !== "" && (!Number.isFinite(n) || n < 0 || n > 10))) {
+    const start = editStart.get(id);
+    if (pendingWrites.has(`ratings:${id}`)) {
+      /* The partial entry was never sent: drop it and leave storage as it is. */
+      pendingWrites.delete(`ratings:${id}`);
+      if (start === null && idx >= 0) cur.ratings.splice(idx, 1);
+      else if (start !== null && idx >= 0) cur.ratings[idx].value = start;
+      else if (start !== null) cur.ratings.push({ id, caseId: cur.caseFile.id, optionId: optId, criterionId: critId, value: start });
+    } else if (start === null && idx >= 0) {
+      cur.ratings.splice(idx, 1);
+      queueDelete("ratings", id);
+    } else if (start !== null && idx >= 0 && cur.ratings[idx].value !== start) {
+      cur.ratings[idx].value = start;
+      queueWrite("ratings", cur.ratings[idx]);
+    } else if (start !== null && idx < 0) {
+      const row = { id, caseId: cur.caseFile.id, optionId: optId, criterionId: critId, value: start };
+      cur.ratings.push(row);
+      queueWrite("ratings", row);
+    }
+    idx = cur.ratings.findIndex((r) => r.id === id);
+    markNotSaved(input, `Not saved: use 0 to 10. Ranked as ${idx >= 0 ? String(cur.ratings[idx].value) : "not rated"}.`);
     return;
   }
-  const n = Number(text);
-  if (n < 0 || n > 10) {
-    input.setCustomValidity("Rating 0 to 10.");
+  markNotSaved(input, "");
+  if (text === "") {
+    if (idx >= 0) cur.ratings.splice(idx, 1);
+    queueDelete("ratings", id);
     return;
   }
   const value = Math.round(n * 10) / 10;
@@ -3799,19 +3993,50 @@ function setRating(optId, critId, input) {
 function setCriterionField(critId, input) {
   const c = appState.cur.criteria.find((x) => x.id === critId);
   if (!c) return;
-  input.setCustomValidity("");
   if (input.dataset.field === "name") {
     c.name = sanitizeText(input.value, 60);
   } else {
+    const key = `cw-${critId}`;
+    if (!editStart.has(key)) editStart.set(key, c.weight);
     const text = input.value.trim();
     const n = Number(text);
-    if (text === "" || !Number.isFinite(n) || n < 0 || n > 100) {
-      input.setCustomValidity("Weight 0 to 100.");
+    if (input.validity.badInput || text === "" || !Number.isFinite(n) || n < 0 || n > 100) {
+      const start = editStart.get(key);
+      const pend = pendingWrites.get(`criteria:${critId}`);
+      if (pend && pend.fields && pend.fields.includes("weight")) {
+        /* The partial weight was never sent: drop it (keep a pending name change) and leave storage as it is. */
+        pend.fields = pend.fields.filter((f) => f !== "weight");
+        if (!pend.fields.length) pendingWrites.delete(`criteria:${critId}`);
+        c.weight = start;
+      } else if (c.weight !== start) {
+        c.weight = start;
+        queueWrite("criteria", c, ["weight"]);
+      }
+      markNotSaved(input, `Not saved: use 0 to 100. Weight used is ${c.weight}.`);
       return;
     }
     c.weight = Math.round(n * 10) / 10;
   }
-  queueWrite("criteria", c);
+  markNotSaved(input, "");
+  queueWrite("criteria", c, [input.dataset.field === "name" ? "name" : "weight"]);
+}
+
+/* Mark a box whose text is not saved, and say which stored value is still used. */
+function markNotSaved(input, msg) {
+  input.setCustomValidity(msg || "");
+  if (msg) {
+    input.setAttribute("aria-invalid", "true");
+    input.dataset.bad = msg;
+  } else {
+    input.removeAttribute("aria-invalid");
+    delete input.dataset.bad;
+  }
+}
+
+function showNote(node, bad, text) {
+  node.textContent = bad || text;
+  if (bad) node.style.setProperty("color", "var(--warning)");
+  else node.style.removeProperty("color");
 }
 
 async function addCriterion(event) {
@@ -3847,20 +4072,35 @@ async function addCriterion(event) {
   }
 }
 
+/* Delete the ratings now in storage (another tab may have added some), in the same transaction. */
+function dropStoredRatings(tx, caseId, test) {
+  const rq = tx.objectStore("ratings").index("caseId").getAll(caseId);
+  rq.onsuccess = () => {
+    try {
+      for (const r of rq.result || []) if (test(r)) tx.objectStore("ratings").delete(r.id);
+    } catch {
+      try { tx.abort(); } catch { /* already finished */ }
+    }
+  };
+}
+
 const removeCriterion = guard("removing a criterion", async function removeCriterion(id) {
   const c = appState.cur.criteria.find((x) => x.id === id);
   if (!c) return;
   if (!requireSecondClick(`rm-crit-${id}`, `Press Remove again to delete "${c.name || "Unnamed"}".`)) return;
   if (!(await flushSaves())) return;
   const tx = appState.db.transaction(["criteria", "ratings"], "readwrite");
+  const done = txDone(tx);
   try {
     tx.objectStore("criteria").delete(id);
     for (const r of appState.cur.ratings.filter((x) => x.criterionId === id)) tx.objectStore("ratings").delete(r.id);
+    dropStoredRatings(tx, c.caseId || appState.selectedCaseId, (r) => r.criterionId === id);
   } catch (error) {
     try { tx.abort(); } catch { /* already finished */ }
+    done.catch(() => {});
     throw error;
   }
-  await txDone(tx);
+  await done;
   await loadCurrentCase();
   announce("Criterion removed.");
 });
@@ -3871,14 +4111,17 @@ const removeOption = guard("removing an option", async function removeOption(id)
   if (!requireSecondClick(`rm-opt-${id}`, `Press Remove again to delete "${o.name || "Untitled"}".`)) return;
   if (!(await flushSaves())) return;
   const tx = appState.db.transaction(["optionSets", "ratings"], "readwrite");
+  const done = txDone(tx);
   try {
     tx.objectStore("optionSets").delete(id);
     for (const r of appState.cur.ratings.filter((x) => x.optionId === id)) tx.objectStore("ratings").delete(r.id);
+    dropStoredRatings(tx, o.caseId || appState.selectedCaseId, (r) => r.optionId === id);
   } catch (error) {
     try { tx.abort(); } catch { /* already finished */ }
+    done.catch(() => {});
     throw error;
   }
-  await txDone(tx);
+  await done;
   await loadCurrentCase();
   announce("Option removed.");
 });
@@ -4431,11 +4674,22 @@ function wireNewEvents() {
   });
   $("criteria-list").addEventListener("change", (ev) => {
     const t = ev.target;
-    if (t.dataset && t.dataset.field === "weight" && !t.checkValidity()) {
+    if (t.dataset && t.dataset.field === "weight" && (t.dataset.bad || !t.checkValidity())) {
       const c = appState.cur.criteria.find((x) => x.id === t.dataset.crit);
       if (c) t.value = String(c.weight);
-      t.setCustomValidity("");
+      markNotSaved(t, "");
+      if (c) announce(`Weight must be 0 to 100. Kept ${c.weight}.`);
+      const cid = t.dataset.crit;
+      const mem = c ? c.weight : undefined;
+      setTimeout(() => flushChain.then(() => getRecord("criteria", cid)).then((r) => {
+        if (!r || r.weight === mem) return;
+        const pend = pendingWrites.get(`criteria:${cid}`);
+        if (pend && (!pend.fields || pend.fields.includes("weight"))) return;
+        announce(`Weight must be 0 to 100. Kept ${r.weight}, as saved in another tab.`);
+        scheduleRefresh();
+      }).catch(() => { /* the next refresh shows it */ }), 0);
     }
+    if (t.dataset && t.dataset.field === "weight") editStart.delete(`cw-${t.dataset.crit}`);
     setLive(true);
     flushSaves();
     refreshComputed();
@@ -4453,11 +4707,21 @@ function wireNewEvents() {
   });
   $("matrix").addEventListener("change", (ev) => {
     const t = ev.target;
-    if (t.dataset && t.dataset.opt && !t.checkValidity()) {
+    if (t.dataset && t.dataset.opt && (t.dataset.bad || !t.checkValidity())) {
       const found = appState.cur.ratings.find((r) => r.optionId === t.dataset.opt && r.criterionId === t.dataset.crit);
       t.value = found ? String(found.value) : "";
-      t.setCustomValidity("");
+      markNotSaved(t, "");
+      announce(`Rating must be 0 to 10. Kept ${found ? found.value : "not rated"}.`);
+      const rid = `rt-${t.dataset.opt}-${t.dataset.crit}`;
+      const mem = found ? found.value : null;
+      setTimeout(() => flushChain.then(() => getRecord("ratings", rid)).then((r) => {
+        const v = r ? r.value : null;
+        if (v === mem || pendingWrites.has(`ratings:${rid}`)) return;
+        announce(`Rating must be 0 to 10. Kept ${v === null ? "not rated" : v}, as saved in another tab.`);
+        scheduleRefresh();
+      }).catch(() => { /* the next refresh shows it */ }), 0);
     }
+    if (t.dataset && t.dataset.opt) editStart.delete(`rt-${t.dataset.opt}-${t.dataset.crit}`);
     setLive(true);
     flushSaves();
     refreshComputed();
@@ -4477,7 +4741,9 @@ function wireNewEvents() {
   window.addEventListener("pagehide", flushSaves);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flushSaves();
+    else scheduleRefresh();
   });
+  if (tabChannel) tabChannel.onmessage = scheduleRefresh;
 }
 
 function wireEvents() {

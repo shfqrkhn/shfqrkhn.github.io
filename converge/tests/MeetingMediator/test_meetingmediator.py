@@ -81,11 +81,13 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(1000); pg.click("text=Open"); pg.wait_for_timeout(500)
     add_p(pg, "Di")
     check("two tabs adding both kept", idb_count(pg, "participants") == 3)
-    # delete in tab 2, stale add in tab 1
+    # delete in tab 2 while tab 1 has the add dialog open, then stale add in tab 1
     pg2.reload(); pg2.wait_for_timeout(1000); pg2.click("text=Open"); pg2.wait_for_timeout(500)
+    pg.click("[data-action=add-participant] >> nth=0"); pg.wait_for_timeout(200)
+    pg.fill("#modal-participant-name", "Stale")
     pg2.evaluate("document.querySelector('[data-action=delete-matter]').click()"); pg2.wait_for_timeout(300)
     pg2.fill("#modal-delete-phrase", "DELETE"); pg2.click("[data-action=modal-confirm-matter-delete]"); pg2.wait_for_timeout(800)
-    add_p(pg, "Stale")
+    pg.click("[data-action=modal-save-participant]"); pg.wait_for_timeout(500)
     n = notice(pg)
     check("stale add after delete: not resurrected, honest message",
           idb_count(pg, "participants") == 0 and ("no longer exists" in n or "Not saved" in n) and "added" not in n, n)
@@ -135,5 +137,9 @@ with sync_playwright() as p:
     check("real export re-imports", "Import complete" in n, n[:150])
     ctx2.close()
     b.close()
+# two-tab cases (lost update, stale edit, refresh, import, reset) live in test_twotab.py
+import os, subprocess
+rc = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_twotab.py"), "--url", URL]).returncode
+check("two-tab suite (test_twotab.py)", rc == 0)
 print("RESULT", "ALL PASS" if all(res) else "FAILURES", sum(res), "/", len(res))
 sys.exit(0 if all(res) else 1)
