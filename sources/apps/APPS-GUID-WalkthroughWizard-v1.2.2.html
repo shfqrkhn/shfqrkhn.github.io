@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" data-theme="paper" data-spoilers="hidden" style="--hue:178">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eyrciHsGPbaO/yxMjZo3adW6QOPtpL6e7uNCVVT/Was=' 'sha256-9haqRQlOYYGcZe/TIqaN0gdVmPRQjFuMoaycqPGvIfw='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eyrciHsGPbaO/yxMjZo3adW6QOPtpL6e7uNCVVT/Was=' 'sha256-Mh1ryHVxStxaX+Jn3dlwBtwh+aTYrTxOHLFPWKepH08='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F6F1E7">
 <meta name="app-version" content="1.2.2">
@@ -1297,7 +1297,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
             var ids = [c.id]; if (p) { ids.push(p.id); }
             var okSave = c.checked ? saveTicks(ids, null) : saveTicks(null, ids);
             document.getElementById('checklist-status').textContent = schemaLocked ? 'Not saved: newer version.' : (okSave ? 'Saved.' : 'Not saved: this browser blocked storage.');
+            if (schemaLocked || !okSave) { routeWarn(); buildSummary.textContent += ' ' + routeNote(); }
         });
+        // A failed save is shown on the route itself, not only in the closed Tools panel.
+        function routeNote() { return schemaLocked ? 'Not saved: saved data is from a newer version. Ticks last until you leave this page.' : 'Not saved: this browser blocked storage. Ticks last until you leave this page.'; }
+        function routeWarn() { var rp = document.querySelector('.route-intro p'); if (rp) { rp.textContent = routeNote(); } }
 
         function clearTicks() {
             document.querySelectorAll('input[type="checkbox"]').forEach(function (c) { c.checked = false; });
@@ -1349,6 +1353,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
             });
         })();
         updateBuildSummary();
+        // Check once that storage takes a write, so the route never claims "Saved on this device" when it cannot save.
+        (function probeStorage() {
+            if (schemaLocked) { routeWarn(); return; }
+            var okP = false;
+            try { localStorage.setItem('hades-eris-protocol.probe', '1'); localStorage.removeItem('hades-eris-protocol.probe'); okP = true; } catch (e) { okP = false; }
+            if (!okP) { routeWarn(); }
+        })();
 
         // --- Spoilers ---
         var spoilerButtons = document.querySelectorAll('.js-spoiler-toggle');

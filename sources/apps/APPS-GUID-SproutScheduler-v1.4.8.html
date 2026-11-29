@@ -2,7 +2,7 @@
 <html lang="en-CA" data-app data-look="auto" data-theme="paper" style="--hue:93">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dFE0MXVrSYk8KLyxn8aK+/fqY9YO0fBPoDp6BFnPUUI=' 'sha256-NG2jSwBMIsdIeBkH+ySdSxLwU6xHh3MO095YPA3LBCs=' 'sha256-ptNDm8rkMz0G3wbhnL0Q+7xzSkT1AgcBNCoH4Jl6suk='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dFE0MXVrSYk8KLyxn8aK+/fqY9YO0fBPoDp6BFnPUUI=' 'sha256-NG2jSwBMIsdIeBkH+ySdSxLwU6xHh3MO095YPA3LBCs=' 'sha256-9UTE6nqX8va6T5mnEME0iexY+nw6nhYA0iAnBBWnZGw='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- SproutScheduler 1.4.8 (restoring a saved file now clears a place that no longer fits and rewrites the zone text; 1.4.7: the four zone bands no longer overlap: 3 and colder, 4-5, 6-7, 8 and warmer; 1.4.6: a count typed in the bed planner no longer swallows the next tap on another square; 1.4.5: Plant now checks the fall frost against a crop sown today, not on its earliest day); (formerly The Resilient Canadian Garden). Single file, offline, no network on load. Embedded: Chart.js 4.4.2 (MIT, includes @kurkle/color 0.3.2), Crimson Pro and Karla subsets (OFL-1.1). See the Licences panel. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -1092,26 +1092,33 @@ document.addEventListener('DOMContentLoaded', function () {
     if (ka.length !== kb.length) return false;
     return ka.every(function (k) { var x = a.cells[k], y = b.cells[k]; return !!y && x.c === y.c && x.n === y.n; });
   }
+  // Changes whose write never reached storage: carried into the next write, so a square kept on screen is not dropped by it.
+  var pendKeys = {}, pendSize = false, pendAll = false;
+  function pendClear() { pendKeys = {}; pendSize = false; pendAll = false; }
   function saveBed(ch) {
     ch = ch || {};
+    var all = !!(ch.all || pendAll), keys = (ch.keys || []).concat(Object.keys(pendKeys)), size = !!(ch.size || pendSize);
+    function failed() {
+      if (all) pendAll = true; else { (ch.keys || []).forEach(function (k) { pendKeys[k] = 1; }); if (ch.size) pendSize = true; }
+      bedSaved = false; say(NOSAVE.slice(1)); return false;
+    }
     var raw = null, base = null;
     try { raw = localStorage.getItem(BED_KEY); } catch (e) {}
     if (raw) {
       base = parseBed(raw);
       // A stored bed this page cannot read is kept under a backup key before it is replaced.
-      if (!base && !put(BED_KEY + '_backup_' + Date.now(), raw)) { bedSaved = false; say(NOSAVE.slice(1)); return false; }
+      if (!base && !put(BED_KEY + '_backup_' + Date.now(), raw)) return failed();
     }
     var m;
-    if (ch.all || (!base && !bedSaved)) {
+    if (all || (!base && !bedSaved)) {
       // Replace everything, or keep this tab's squares when an earlier write never reached storage.
       m = { w: bed.w, h: bed.h, cells: {} };
       Object.keys(bed.cells).forEach(function (k) { m.cells[k] = { c: bed.cells[k].c, n: bed.cells[k].n }; });
     } else m = base ? { w: base.w, h: base.h, cells: base.cells } : { w: bed.w, h: bed.h, cells: {} };
-    if (!ch.all && ch.size) { m.w = bed.w; m.h = bed.h; }
-    if (!ch.all) (ch.keys || []).forEach(function (k) { var v = bed.cells[k]; if (v) m.cells[k] = { c: v.c, n: v.n }; else delete m.cells[k]; });
-    var ok = put(BED_KEY, JSON.stringify(m));
-    bedSaved = ok;
-    if (!ok) { say(NOSAVE.slice(1)); return false; }
+    if (!all && size) { m.w = bed.w; m.h = bed.h; }
+    if (!all) keys.forEach(function (k) { var v = bed.cells[k]; if (v) m.cells[k] = { c: v.c, n: v.n }; else delete m.cells[k]; });
+    if (!put(BED_KEY, JSON.stringify(m))) return failed();
+    bedSaved = true; pendClear();
     var differs = !sameBed(bed, m);
     bed = m;
     if (differs && bedEl) { fillSelect(bedW, 2, 6, bed.w); fillSelect(bedH, 2, 8, bed.h); renderBed(false); }
@@ -1326,8 +1333,15 @@ document.addEventListener('DOMContentLoaded', function () {
     if ((k === null || k === BED_KEY) && bedEl) {
       var nb = sb ? parseBed(sb) : { w: 4, h: 4, cells: {} };
       if (nb && !sameBed(nb, bed)) {
-        bed = nb; bedSaved = true; fillSelect(bedW, 2, 6, bed.w); fillSelect(bedH, 2, 8, bed.h); renderBed(false);
-        say('Updated from another tab.');
+        // Squares this tab could not save stay on this page on top of the other tab's bed.
+        var pk = Object.keys(pendKeys), held = pendAll || pendSize || pk.length > 0;
+        if (pendAll) nb = bed;
+        else {
+          pk.forEach(function (q) { var v = bed.cells[q]; if (v) nb.cells[q] = { c: v.c, n: v.n }; else delete nb.cells[q]; });
+          if (pendSize) { nb.w = bed.w; nb.h = bed.h; }
+        }
+        bed = nb; bedSaved = !held; fillSelect(bedW, 2, 6, bed.w); fillSelect(bedH, 2, 8, bed.h); renderBed(false);
+        say(held ? 'Updated from another tab. Your unsaved squares stay on this page.' : 'Updated from another tab.');
       }
     }
   });

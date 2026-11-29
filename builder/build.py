@@ -492,8 +492,10 @@ a.tile:hover{border-color:var(--acc)}
 JS = r'''(function(){"use strict";
 var $=function(i){return document.getElementById(i)},root=document.documentElement,KEY="hub.prefs.v1",LOOKS=["auto","paper","charcoal","black"];
 var P={schemaVersion:1,look:"auto",hue:null,size:null};
-try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){if(LOOKS.indexOf(s.look)>=0)P.look=s.look;if(Number.isInteger(s.hue)&&s.hue>=0&&s.hue<360)P.hue=s.hue;if([90,115,130].indexOf(s.size)>=0)P.size=s.size}}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+/* read the stored choice; a write changes only the fields this tab changed, on top of what is stored now, so two open tabs never undo each other */
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");P.look="auto";P.hue=null;P.size=null;if(s){if(LOOKS.indexOf(s.look)>=0)P.look=s.look;if(Number.isInteger(s.hue)&&s.hue>=0&&s.hue<360)P.hue=s.hue;if([90,115,130].indexOf(s.size)>=0)P.size=s.size}}catch(e){}}
+load();
+function save(ch){try{load();var c={schemaVersion:1,look:P.look,hue:P.hue,size:P.size};for(var k in ch)c[k]=ch[k];localStorage.setItem(KEY,JSON.stringify(c));load();return true}catch(e){return false}}
 var NAMES={auto:"Auto",paper:"Light",charcoal:"Dark",black:"Black"};function dark(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
 function look(){root.setAttribute("data-look",P.look);var b=$("look");var nm="Look: "+NAMES[P.look]+(P.look==="auto"?" ("+(dark()?"Dark":"Light")+")":"");b.setAttribute("aria-label",nm);b.title=nm;
  var m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.body).backgroundColor}
@@ -501,21 +503,23 @@ var tt=null;
 function toast(t){var e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");e.setAttribute("aria-live","polite");document.body.appendChild(e)}
  e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on")},1800)}
 /* Auto already shows Light or Dark, so the cycle skips the look that would repeat it */
-$("look").addEventListener("click",function(){var n=P.look,dup=dark()?"charcoal":"paper";
+$("look").addEventListener("click",function(){load();var n=P.look,dup=dark()?"charcoal":"paper";
  do{n=LOOKS[(LOOKS.indexOf(n)+1)%LOOKS.length]}while(n===dup);
- P.look=n;save();look();toast("Look: "+NAMES[n]+(n==="auto"?" ("+(dark()?"Dark":"Light")+" on this device)":""))});look();
+ var ok=save({look:n});P.look=n;look();toast("Look: "+NAMES[n]+(n==="auto"?" ("+(dark()?"Dark":"Light")+" on this device)":"")+(ok?"":". Not saved: this browser blocked storage."))});look();
 /* personalize: accent colour and text size for every page; the pages read the same saved choice */
 var pzd=$("pzd"),pzh=$("pzh"),pzs=$("pzs");
-function pzApply(){save();if(window.omnevumApply)window.omnevumApply()}
+function pzApply(ch){var ok=save(ch);for(var k in ch)P[k]=ch[k];$("pzm").textContent=ok?"":"Not saved: this browser blocked storage.";if(window.omnevumApply)window.omnevumApply()}
 function pzPaint(){var own=P.hue===null;document.querySelector('input[name=hm][value='+(own?"own":"one")+']').checked=true;
  pzh.disabled=own;pzh.value=own?215:P.hue;pzs.style.background=own?"transparent":"hsl("+P.hue+" 70% 45%)";
  var z=document.querySelector('input[name=sz][value="'+(P.size||100)+'"]');if(z)z.checked=true}
 $("pz").addEventListener("click",function(){pzPaint();if(pzd.showModal)pzd.showModal();else pzd.setAttribute("open","")});
 $("pzx").addEventListener("click",function(){if(pzd.close)pzd.close();else pzd.removeAttribute("open")});
-[].forEach.call(document.querySelectorAll("input[name=hm]"),function(r){r.addEventListener("change",function(){P.hue=r.value==="own"?null:+pzh.value;pzApply();pzPaint()})});
-pzh.addEventListener("input",function(){P.hue=+pzh.value;pzApply();pzPaint()});
-[].forEach.call(document.querySelectorAll("input[name=sz]"),function(r){r.addEventListener("change",function(){P.size=+r.value===100?null:+r.value;pzApply()})});
-$("pzr").addEventListener("click",function(){P.hue=null;P.size=null;pzApply();pzPaint()});
+[].forEach.call(document.querySelectorAll("input[name=hm]"),function(r){r.addEventListener("change",function(){pzApply({hue:r.value==="own"?null:+pzh.value});pzPaint()})});
+pzh.addEventListener("input",function(){pzApply({hue:+pzh.value});pzPaint()});
+[].forEach.call(document.querySelectorAll("input[name=sz]"),function(r){r.addEventListener("change",function(){pzApply({size:+r.value===100?null:+r.value})})});
+$("pzr").addEventListener("click",function(){pzApply({hue:null,size:null});pzPaint()});
+/* another tab changed the choice: follow it */
+window.addEventListener("storage",function(e){if(e.key!==KEY&&e.key!==null)return;load();look();if(pzd.open)pzPaint()});
 /* say it */
 var say=$("say");
 if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=false;say.addEventListener("click",function(){
@@ -617,6 +621,7 @@ _pzd = ('<dialog id="pzd" aria-labelledby="pzt"><h2 id="pzt">Personalize</h2>'
         '<label class="pzr"><input type="radio" name="sz" value="100" checked>Default</label>'
         '<label class="pzr"><input type="radio" name="sz" value="115">Large</label>'
         '<label class="pzr"><input type="radio" name="sz" value="130">Larger</label></fieldset>'
+        '<p id="pzm" role="status" aria-live="polite"></p>'
         '<div class="pzb"><button type="button" id="pzr">Reset</button><button type="button" id="pzx" class="pzp">Done</button></div></dialog>\n')
 page = page.replace('<div id="upd" hidden>', _pzd + '<div id="upd" hidden>', 1)
 assert "life" + "os" not in page.lower()  # a retired product word that must never reappear (written in two pieces so the guard itself does not contain it)
@@ -755,7 +760,7 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 # ---- output gate and quality gates (the sources were gated before anything was written)
 gate(OUT, "output")
 import subprocess
-for _chk in ("check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_site.py"):
+for _chk in ("check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
