@@ -1706,7 +1706,7 @@ function AssumptionsForm() {
       }),
       jsxRuntime.jsx(M, {
         title: "Your plan file",
-        subtitle: "Saved in this browser. Save a file as backup.",
+        subtitle: "Changes save in this browser when it allows storage; the status above says if the last save worked. Save a file as backup.",
       }),
       jsxRuntime.jsxs("div", {
         className: "nf-data",

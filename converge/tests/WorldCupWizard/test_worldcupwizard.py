@@ -96,6 +96,30 @@ def run(url):
             nums = [out.get(k) for k in ('rank', 'adj', 'inj', 'sa', 'slope', 'chaos', 'ks', 'heat', 'lat')]
             ok = ('err' not in out) and not out.get('nan') and all(isinstance(v, (int, float)) and abs(v) < 1e6 for v in nums if v is not None)
             r.ok(ok, 'import ' + label + ': sanitised or refused, simulation sane', (res[:90], out))
+        # an invalid score never drops a real result: the whole patch is refused
+        A.evaluate("resetAppState()")
+        res, st = apply(A, {'matches': [{'no': 1, 'scoreA': 2, 'scoreB': 1}]})
+        keep = stored(A)
+        r.ok(A.evaluate("DATA.matches[0].scoreA===2&&DATA.matches[0].played") and 'Saved' in st, 'valid result 2-1 applied', (res, st))
+        for label, o in [('text score', {'matches': [{'no': 1, 'scoreA': 'x', 'scoreB': 1}]}),
+                         ('string number score', {'matches': [{'no': 1, 'scoreA': '2', 'scoreB': 1}]}),
+                         ('huge score with other edit', {'teams': [{'name': n1, 'manualPowerAdj': 8}], 'matches': [{'no': 1, 'scoreA': 1e9, 'scoreB': 1}]}),
+                         ('knockout text score', {'knockout': [{'no': 73, 'scoreA': True, 'scoreB': 0}]}),
+                         ('envelope bad score', {'app': 'fifa-wc-sim', 'schemaVersion': 1, 'data': {'matches': [{'no': 1, 'scoreA': -1, 'scoreB': 0}]}})]:
+            res, st = apply(A, o)
+            r.ok('invalid score' in res and 'Nothing was changed' in res and stored(A) == keep and A.evaluate("DATA.matches[0].scoreA===2&&DATA.matches[0].scoreB===1"),
+                 'refused, result kept: ' + label, (res[:120], st))
+        r.ok(team(A, n1, 'manualPowerAdj') != 8, 'refused patch applied no part')
+        res, st = apply(A, {'matches': [{'no': 2, 'scoreA': None, 'scoreB': None}, {'no': 3, 'scoreA': 0, 'scoreB': 99}]})
+        r.ok('Saved' in st and A.evaluate("DATA.matches[2].scoreB===99&&DATA.matches[0].scoreA===2"), 'null and 0-99 scores accepted', (res[:120], st))
+        fp = os.path.join(os.environ.get('TEMP', '.'), 'wcw_badscore.json')
+        with open(fp, 'w', encoding='utf-8') as fh:
+            json.dump({'matches': [{'no': 1, 'scoreA': 'oops', 'scoreB': 1}]}, fh)
+        keep = stored(A)
+        A.set_input_files('#importDataFile', fp); A.wait_for_timeout(300)
+        res = A.text_content('#dataResult')
+        r.ok('invalid score' in res and stored(A) == keep and A.evaluate("DATA.matches[0].scoreA===2"), 'file import with invalid score refused', res[:120])
+        os.remove(fp)
         r.ok(not errs, 'no page errors', errs)
         b.close()
     r.done()

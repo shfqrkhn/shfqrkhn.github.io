@@ -5,7 +5,7 @@
   var KEY = "nfire_lab";
   var DEF = { seed: 12345, paths: 1000, sd: 12, rule: "plan", rate: 3.5, cpp: 65, oas: 65, rrif: false, rrifAge: 72, dollars: "real", view: "chart" };
   var lab = Object.assign({}, DEF);
-  var last = null, worker = null, runId = 0, staleNote = ""; var lastMode = "";
+  var last = null, worker = null, runId = 0, staleNote = ""; var lastMode = ""; var unsaved = {};
   var RULES = {
     plan: ["Plan spending", "Spend the yearly amount from the planner above, less CPP, OAS and any pension, plus the income tax on them. This is what the planner above does."],
     fixedPct: ["Fixed percent of savings", "Each year draw the chosen percent of the opening balance, so the draw rises and falls with your savings. This is the app's own definition; no single published rule was verified for it."],
@@ -30,6 +30,8 @@
     if (l.view !== "table") l.view = "chart";
     return l;
   }
+  // This tab's settings that storage refused stay in force over what another tab stored.
+  function keepUnsaved() { var o = {}; Object.keys(unsaved).forEach(function (k) { if (k in lab) o[k] = lab[k]; }); return o; }
   function saveMsg(t) { var m = document.getElementById("nx-savemsg"); if (m) m.textContent = t; }
   // Read the stored settings fresh. A corrupt value is kept under a backup key before anything overwrites it.
   function readStored() {
@@ -42,13 +44,19 @@
   }
   // Merge field by field: stored values from other tabs are kept, only the keys this tab changed (keys) win.
   function save(keys) {
+    // Build the new settings first and replace this tab's settings only after the write succeeds.
+    // If storage refuses, this tab keeps exactly what the user entered.
+    // Settings a refused write left unsaved are written with the next change, so they are never dropped.
+    var next;
+    (keys || []).forEach(function (k) { unsaved[k] = true; });
     try {
-      var m = Object.assign({}, DEF, readStored() || {});
-      (keys || []).forEach(function (k) { if (k in lab) m[k] = lab[k]; });
-      lab = sanitize(m);
-      localStorage.setItem(KEY, JSON.stringify(lab));
+      var m = Object.assign({}, DEF, readStored() || lab);
+      Object.keys(unsaved).forEach(function (k) { if (k in lab) m[k] = lab[k]; });
+      next = sanitize(m);
+      localStorage.setItem(KEY, JSON.stringify(next));
+      lab = next; unsaved = {};
       saveMsg("");
-    } catch (e) { saveMsg("Not saved: this browser refused to store the stress settings. They apply to this tab only until the page closes."); }
+    } catch (e) { lab = sanitize(lab); saveMsg("Not saved: this browser refused to store the stress settings. They apply to this tab only until the page closes."); }
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function grp(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
@@ -124,7 +132,7 @@
     f.addEventListener("submit", function (ev) { ev.preventDefault(); run(); });
     function bind(id, key, conv) {
       var el = document.getElementById(id);
-      el.addEventListener("change", function () { lab[key] = conv ? conv(el) : numText(el.value); lab = sanitize(lab); save([key]); sync(); stale("Settings changed since the last run."); });
+      el.addEventListener("change", function () { var raw = conv ? conv(el) : numText(el.value); lab[key] = raw; lab = sanitize(lab); save([key]); if (!conv && String(Number(raw)) !== String(lab[key])) { var lb = document.querySelector('label[for="' + id + '"]'); var m = document.getElementById("nx-savemsg"); var note = "Adjusted: " + (lb ? lb.textContent.trim() : key) + " is " + el.getAttribute("min") + " to " + el.getAttribute("max") + ", so " + (String(raw).trim() === "" || !isFinite(Number(raw)) ? "\"" + String(el.value).slice(0, 20) + "\" was not a number and " : "") + lab[key] + " is used."; if (m) m.textContent = (m.textContent ? m.textContent + " " : "") + note; el.value = lab[key]; } sync(); stale("Settings changed since the last run."); });
     }
     bind("nx-seed", "seed"); bind("nx-paths", "paths"); bind("nx-sd", "sd"); bind("nx-rate", "rate"); bind("nx-cpp", "cpp"); bind("nx-oas", "oas"); bind("nx-rrifage", "rrifAge");
     bind("nx-rrif", "rrif", function (e) { return e.checked; });
@@ -227,12 +235,12 @@
     if (e.key !== null && e.key !== KEY) return;
     var sv = null;
     try { sv = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (x) { return; }
-    lab = sanitize(Object.assign({}, DEF, sv && typeof sv === "object" && !Array.isArray(sv) ? sv : {}));
+    lab = sanitize(Object.assign({}, DEF, sv && typeof sv === "object" && !Array.isArray(sv) ? sv : {}, keepUnsaved()));
     sync();
     if (last) { try { render(); } catch (x) { } stale("Settings changed in another tab."); }
   });
   window.__nfLab = {
-    get: function () { var st = readStored(); if (st) lab = sanitize(Object.assign({}, DEF, st)); return Object.assign({}, lab); },
+    get: function () { var st = readStored(); if (st) lab = sanitize(Object.assign({}, DEF, st, keepUnsaved())); return Object.assign({}, lab); },
     set: function (o) { lab = sanitize(Object.assign({}, lab, o || {})); save(Object.keys(o || {})); sync(); },
     run: run, last: function () { return last; }, mode: function () { return lastMode; }, params: function () { var p = profile(); return p ? paramsFrom(p) : null; }
   };

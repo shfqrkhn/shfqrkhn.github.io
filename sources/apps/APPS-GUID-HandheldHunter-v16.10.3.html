@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-app data-look="auto" style="--hue:348"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZRR0PidV+faZqA4C8tbmKZQQVD/IPiya9mwa7E2td6A=' 'sha256-cPqvVZmtRemQla/bvyRsV0keepfGXbADioBZbu2+4Dg=' 'sha256-MNVYsIZjcqoeuchBycZxdanFqg8fSMVrS9Yo2JwK+p4='; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>HandheldHunter PC Games: Handheld Game Finder</title>
+<html lang="en" data-app data-look="auto" style="--hue:348"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZRR0PidV+faZqA4C8tbmKZQQVD/IPiya9mwa7E2td6A=' 'sha256-BksM2iSo9NsjkI3owfD9UMWEVPTnxy4vDA0F5Pr67ok=' 'sha256-MNVYsIZjcqoeuchBycZxdanFqg8fSMVrS9Yo2JwK+p4='; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>HandheldHunter PC Games: Handheld Game Finder</title>
 <meta name="description" content="HandheldHunter PC Games is an offline finder for games that suit a docked handheld PC on a TV with controllers. Unofficial.">
 <!-- Standalone maintenance: export data in the footer before editing. Catalog JSON is inert, not executable code.
      Module roles and schema are documented in the footer. Coordinate schema changes with validation and saving. -->
@@ -976,6 +976,7 @@ function importPackage(text){
  if(new TextEncoder().encode(text).length>MAX_IMPORT_BYTES)throw Error('Choose a JSON file smaller than 12 MB.');
  let parsed;try{parsed=JSON.parse(text);}catch{throw Error('The selected file is not valid JSON.');}
  if(hasUnsafeKeyRog(parsed))throw Error('The file contains unsafe keys and was refused.');
+ if(parsed&&typeof parsed==='object'&&parsed.app!==undefined&&parsed.app!=='rog-game-finder')throw Error('This file belongs to another app ('+String(parsed.app).slice(0,40)+'), not HandheldHunter.');
  parsed=migrate(parsed);
  if(!((parsed?.format==='rog-game-catalog'&&parsed.schema===SCHEMA)||(parsed?.app==='rog-game-finder'&&parsed.schemaVersion===SCHEMA)))throw Error('Use a schema 1 catalog exported from this app.');
  return normalizeCatalog(parsed.data);

@@ -485,6 +485,13 @@ const defaultProfile = {
                 !["ON", "AB", "BC", "NS", "SK", "MB", "NB", "NL", "PE", "YT", "NT", "NU"].includes(d.province)
               )
                 return "province";
+              if (P(d.pension)) {
+                // pension switches change the result, so a wrong type or unknown mode refuses the file
+                for (const k of ["enabled", "isIndexed", "bridgeEnabled"]) {
+                  if (k in d.pension && typeof d.pension[k] !== "boolean") return "pension." + k;
+                }
+                if ("mode" in d.pension && !["fixed", "service"].includes(d.pension.mode)) return "pension.mode";
+              }
               for (const [g, L] of S) {
                 if (g in d) {
                   if (!P(d[g])) return g;
