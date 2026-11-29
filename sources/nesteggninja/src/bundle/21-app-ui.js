@@ -1484,31 +1484,33 @@ function AssumptionsForm() {
                               label: "Career start age",
                               size: "xs",
                               value: e.pension.careerStartAge,
-                              onChange: (D) =>
-                                t({
-                                  pension: {
-                                    ...e.pension,
-                                    careerStartAge: Number(D) || 20,
-                                  },
-                                }),
+                              onChange: (D) => {
+                                const n = NV("careerStartAge", "Career start age", D, 14, 80, 1, void 0, e.pension.careerStartAge + "");
+                                n !== null && t({ pension: { ...e.pension, careerStartAge: n } });
+                              },
+                              min: 14,
+                              max: 80,
+                              clampBehavior: "none",
                               hideControls: !0,
                             }),
                             jsxRuntime.jsx($n, {
                               label: "Accrual rate",
                               size: "xs",
                               value: Number((e.pension.accrualRate * 100).toFixed(2)),
-                              onChange: (D) =>
-                                t({
-                                  pension: {
-                                    ...e.pension,
-                                    accrualRate: (Number(D) || 2) / 100,
-                                  },
-                                }),
+                              onChange: (D) => {
+                                const n = NV("accrualRate", "Accrual rate", D, 0, 10, 0, void 0, Number((e.pension.accrualRate * 100).toFixed(2)) + "%");
+                                n !== null && t({ pension: { ...e.pension, accrualRate: n / 100 } });
+                              },
+                              min: 0,
+                              max: 10,
+                              clampBehavior: "none",
                               rightSection: "%",
                               hideControls: !0,
                             }),
                           ],
                         }),
+                        FE("careerStartAge"),
+                        FE("accrualRate"),
                         jsxRuntime.jsx(xl, {
                           label: "Include bridge benefit",
                           labelPosition: "left",
@@ -1529,15 +1531,16 @@ function AssumptionsForm() {
                   label: "Pension starts at age",
                   size: "xs",
                   value: e.pension.startAge,
-                  onChange: (D) =>
-                    t({
-                      pension: {
-                        ...e.pension,
-                        startAge: Number(D) || 60,
-                      },
-                    }),
+                  onChange: (D) => {
+                    const n = NV("pensionStartAge", "Pension starts at age", D, 50, 75, 1, void 0, e.pension.startAge + "");
+                    n !== null && t({ pension: { ...e.pension, startAge: n } });
+                  },
+                  min: 50,
+                  max: 75,
+                  clampBehavior: "none",
                   hideControls: !0,
                 }),
+                FE("pensionStartAge"),
                 jsxRuntime.jsx(xl, {
                   label: "Pension rises with inflation",
                   labelPosition: "left",
