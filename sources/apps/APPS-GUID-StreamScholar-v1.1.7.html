@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" style="--hue:315">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-2l/bgFBI68FoN8JvAxOfKyQUEY61QWPT6i7ayQ1YE98='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-3TUQrp+CSsCKTvvZj3IpxQ/13QEMuBfZf3XeanydKcQ='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Single-file build 1.1.7 (offline, no network on load). Font embedded as subset woff2 (Newsreader; SIL OFL 1.1, see Licences). No other external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf8f4">
@@ -864,11 +864,12 @@ function renderChannels(data, searchTerm = '', sortOrder = 'none', filterCategor
         let channels = filteredAndSortedData[category];
         if (searchTerm) {
             const fold = (s) => { const l = String(s).toLowerCase(); try { return l.normalize('NFD').replace(/\p{M}/gu, ''); } catch (e) { return l; } };
-            const q = fold(searchTerm);
-            channels = channels.filter(channel =>
-                fold(channel.name).includes(q) ||
-                (channel.description && fold(channel.description).includes(q))
-            );
+            const terms = fold(searchTerm).split(/\s+/).filter(Boolean);
+            if (terms.length) channels = channels.filter(channel => {
+                const name = fold(channel.name);
+                const hay = name + ' ' + name.replace(/\s+/g, '') + ' ' + (channel.description ? fold(channel.description) : '');
+                return terms.every(t => hay.includes(t));
+            });
         }
         if (sortOrder !== 'none') {
             channels.sort((a, b) => {
