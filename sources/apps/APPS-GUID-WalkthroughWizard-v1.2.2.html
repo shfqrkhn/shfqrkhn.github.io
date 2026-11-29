@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" data-theme="paper" data-spoilers="hidden" style="--hue:178">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eyrciHsGPbaO/yxMjZo3adW6QOPtpL6e7uNCVVT/Was=' 'sha256-Mh1ryHVxStxaX+Jn3dlwBtwh+aTYrTxOHLFPWKepH08='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eyrciHsGPbaO/yxMjZo3adW6QOPtpL6e7uNCVVT/Was=' 'sha256-VLaEBPPTuQRW44MC+aA0v6r6J3P/dBFTZ6U6xI7a0Do='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F6F1E7">
 <meta name="app-version" content="1.2.2">
@@ -1260,13 +1260,25 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
             if (replaceAll) {
                 document.querySelectorAll('input[type="checkbox"]').forEach(function (c) { if (c.checked) { o[c.id] = 1; } });
             } else {
-                o = storedTicks(true);
-                (setIds || []).forEach(function (id) { o[id] = 1; });
-                (unsetIds || []).forEach(function (id) { delete o[id]; });
+                (setIds || []).forEach(function (id) { pendSet[id] = 1; delete pendUnset[id]; });
+                (unsetIds || []).forEach(function (id) { pendUnset[id] = 1; delete pendSet[id]; });
+                o = withPending(storedTicks(true));
             }
             var ok = lsSet(KT, JSON.stringify(o));
-            if (ok && !replaceAll) { showTicks(o); }
+            if (ok) {
+                pendSet = {}; pendUnset = {};
+                var rp = document.querySelector('.route-intro p');
+                if (rp && rp.getAttribute('data-orig') !== null) { rp.textContent = rp.getAttribute('data-orig'); }
+                if (!replaceAll) { showTicks(o); }
+            }
             return ok;
+        }
+        // Ticks changed here while saving failed: written with the next save that works.
+        var pendSet = {}, pendUnset = {};
+        function withPending(o) {
+            Object.keys(pendSet).forEach(function (id) { o[id] = 1; });
+            Object.keys(pendUnset).forEach(function (id) { delete o[id]; });
+            return o;
         }
         // Show a tick set in the page. Ticks hold no typed text, so nothing is lost by refreshing them.
         function showTicks(o) {
@@ -1277,7 +1289,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
         window.addEventListener('storage', function (e) {
             if (schemaLocked) { return; }
             if (e.key !== null && e.key !== KT) { return; }
-            showTicks(e.key === null ? {} : storedTicks(false));
+            showTicks(withPending(e.key === null ? {} : storedTicks(false)));
             var st = document.getElementById('checklist-status');
             if (st) { st.textContent = 'Updated from another tab.'; }
         });
@@ -1301,7 +1313,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
         });
         // A failed save is shown on the route itself, not only in the closed Tools panel.
         function routeNote() { return schemaLocked ? 'Not saved: saved data is from a newer version. Ticks last until you leave this page.' : 'Not saved: this browser blocked storage. Ticks last until you leave this page.'; }
-        function routeWarn() { var rp = document.querySelector('.route-intro p'); if (rp) { rp.textContent = routeNote(); } }
+        function routeWarn() { var rp = document.querySelector('.route-intro p'); if (rp) { if (rp.getAttribute('data-orig') === null) { rp.setAttribute('data-orig', rp.textContent); } rp.textContent = routeNote(); } }
 
         function clearTicks() {
             document.querySelectorAll('input[type="checkbox"]').forEach(function (c) { c.checked = false; });

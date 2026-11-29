@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf8f4" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-Q8f0jpZJzI0jfAcV7cQNEEcWsFo5CQTVOUGqNVEbxUc=' 'sha256-Bqp7RNZpfM4Zewxlh3QQrY3EPxSNrdLi0LZi7dWm3QA=' 'sha256-VS5RrFHV4YIZW3mu+RINBAfG+giZqneUumfexgEzLOs=' 'sha256-3Iwj8xcQ6qWYZ+RUlmiHpV4i7/2yC68Af/U56RTpx6M='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-Q8f0jpZJzI0jfAcV7cQNEEcWsFo5CQTVOUGqNVEbxUc=' 'sha256-Bqp7RNZpfM4Zewxlh3QQrY3EPxSNrdLi0LZi7dWm3QA=' 'sha256-VS5RrFHV4YIZW3mu+RINBAfG+giZqneUumfexgEzLOs=' 'sha256-Ey8Own96TZK1nUpynfYWFYmYFeaqj2nu9k6X2UCWVko='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
     <meta
       name="description"
       content="PromptPlayground AI Chat is a no-install BYOK AI studio for OpenAI-compatible endpoints and Gemini API keys."
@@ -1509,7 +1509,7 @@ body[data-pg-view]:not([data-pg-view=chat]) #newChatTop{display:none}
       <p>Everything stays on this device. Nothing is sent anywhere. Values you type in a fill-in form are not saved.</p>
       <p>Mark a blank in a prompt with <code>{{name}}</code>. Names start with a letter and use letters, digits and underscores, and capitals matter. Every use of a name is filled. To show the characters literally, write <code>\{{</code>. A filled value is never scanned again.</p>
       <p>Copy is blocked while a required blank is empty. If the browser refuses the clipboard, the preview is selected so you can copy it yourself.</p>
-      <p>A kind only supplies section labels. Fragments are reusable blocks you insert as a copy. Prompts of 50,000 characters or more are refused, never cut.</p>
+      <p>A kind only supplies section labels. Fragments are reusable blocks you insert as a copy. Prompts over 50,000 characters are refused, never cut.</p>
       <p>Text written as <code>[LABEL: hint]</code> can be converted to a blank. You choose; nothing is converted on its own.</p>
       <p>Save a copy writes all prompts to a file. Restore shows what the file holds, then replaces the whole library or nothing.</p>
       <p>Images are not stored. If a prompt expects a picture, attach it in the tool you paste into.</p>
@@ -10499,6 +10499,7 @@ function isHttpLikePage() {
   function openEdit(id) {
     var p = id ? byId(id) : null;
     ui.draft = p ? JSON.parse(JSON.stringify(p)) : Object.assign(blank(), { title: "" });
+    ui.base = p ? JSON.stringify(p) : null; ui.conflictOk = "";
     ui.dirty = false; ui.undo = null; ui.sig = ""; ui.armed = ""; ui.lastTa = null;
     $("e-h").textContent = p ? "Edit prompt" : "New prompt";
     var d = ui.draft;
@@ -10593,6 +10594,7 @@ function isHttpLikePage() {
     ta.value = ta.value.slice(0, a) + fr.body + ta.value.slice(b); ta.focus(); ta.setSelectionRange(a + fr.body.length, a + fr.body.length);
     $("e-err").textContent = ""; ui.dirty = true; slotCheck(); varsPanel();
   }
+  function conflictText(old) { return old ? "This prompt was changed in another tab after you opened it. Press Save again to replace that change with yours, or Cancel to keep theirs." : "This prompt was deleted in another tab after you opened it. Press Save again to keep yours, or Cancel to let it go."; }
   function saveEdit() {
     var d = pull(), err = $("e-err"); err.textContent = "";
     if (!d.title.trim()) { err.textContent = "Give the prompt a title."; $("e-title").focus(); return; }
@@ -10602,11 +10604,16 @@ function isHttpLikePage() {
     var total = size(d);
     if (total > LIMIT) { err.textContent = "This prompt is " + total + " characters. The limit is " + LIMIT + ". Nothing was cut; shorten it or split it."; return; }
     var q; try { q = clean(d); } catch (e) { err.textContent = e.message + "."; return; }
-    var old = byId(q.id); q.updated = Date.now(); if (!old) q.created = q.updated;
+    var cur0 = storageOk && !locked ? readNow() : syncText;
+    if (cur0 !== syncText && mergeStored(cur0, false).code === "ok") { syncText = cur0; baseSig = sigsNow(); paintList(); }
+    var old = byId(q.id);
+    if (ui.base && ui.conflictOk !== q.id && (!old || JSON.stringify(old) !== ui.base)) { err.textContent = conflictText(old); ui.conflictOk = q.id; return; }
+    q.updated = Date.now(); if (!old) q.created = q.updated;
     var before = data.prompts.slice();
     if (old) data.prompts[data.prompts.indexOf(old)] = q; else data.prompts.push(q);
     var saved = save();
     if (!saved) { if (storageOk && !locked) { data.prompts = before; err.textContent = "Not saved. Your edits are still on screen."; return; } }
+    ui.base = JSON.stringify(q); ui.conflictOk = "";
     ui.dirty = false; ui.cur = q.id; if (saved) say("Saved " + q.title + "."); else say("Kept on this screen only, not saved to this device. Use Save a copy to keep it.", true); paintList(); openUse(q.id);
   }
 
@@ -10633,7 +10640,7 @@ function isHttpLikePage() {
       ui.pending = list; say("");
       var ul = $("r-list"); ul.textContent = "";
       var arch = list.filter(function (p) { return p.archived; }).length, fr = list.filter(function (p) { return p.kind === "fragment"; }).length;
-      $("r-info").textContent = "This copy is valid. Restoring replaces your " + data.prompts.length + " current prompts with the " + list.length + " below. Save a copy first if you want to keep the current ones.";
+      $("r-info").textContent = locked ? "This copy is valid. Your stored library could not be read. Restoring puts the " + list.length + " prompts below in its place; a copy of the unreadable data is kept in this browser first." : "This copy is valid. Restoring replaces your " + data.prompts.length + " current prompts with the " + list.length + " below. Save a copy first if you want to keep the current ones.";
       ul.appendChild(el("li", "", list.length + " prompts, " + arch + " archived, " + fr + " fragments"));
       if (info.unknown) ul.appendChild(el("li", "", info.unknown + " with an unknown kind will open as freeform, text unchanged"));
       list.slice(0, 8).forEach(function (p) { ul.appendChild(el("li", "", p.title)); });
@@ -10645,8 +10652,15 @@ function isHttpLikePage() {
   }
   function restoreGo() {
     var prev = data.prompts; if (!ui.pending) return;
+    var cur = storageOk ? readNow() : null, ck = "";
+    if (cur !== null && cur !== undefined && (locked || cur !== syncText)) {
+      ck = KEY + "_backup_" + Date.now();
+      try { localStorage.setItem(ck, cur); if (localStorage.getItem(ck) !== cur) throw 0; }
+      catch (e) { try { localStorage.removeItem(ck); } catch (e2) {} ui.pending = null; say("Not restored: a safety copy of the stored library could not be kept. Nothing was changed.", true); show("list"); paintList(); return; }
+    }
     data.prompts = ui.pending; var wasLocked = locked; locked = false; replaceNext = true;
     if (!save()) { replaceNext = false; data.prompts = prev; locked = wasLocked; ui.pending = null; say("Not restored. Your library is unchanged.", true); show("list"); paintList(); return; }
+    if (ck) pendingNote = ((pendingNote ? pendingNote + " " : "") + "The library stored before was kept in this browser as " + ck + ".").trim();
     ui.pending = null; say("Restored " + data.prompts.length + " prompts."); clearFilters(); show("list");
   }
 
@@ -10705,6 +10719,7 @@ function isHttpLikePage() {
     if (m.code !== "ok") return;
     syncText = cur; baseSig = new Map(); data.prompts.forEach(function (p) { baseSig.set(p.id, JSON.stringify(p)); });
     var gone = ui.cur && !byId(ui.cur) && !$("v-use").hidden;
+    if (!$("v-edit").hidden && ui.base && ui.draft) { var sp = byId(ui.draft.id); if (!sp || JSON.stringify(sp) !== ui.base) $("e-err").textContent = conflictText(sp); }
     paintList();
     if (gone) show("list");
     var n = pendingNote; pendingNote = "";
