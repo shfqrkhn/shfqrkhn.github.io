@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="TickleTodo Tasks: a private, offline to-do list with drawers, due dates and a focus timer.">
 <title>TickleTodo Tasks</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mlBM3Z1mauA93uxPo8vCMa0nzUE8AZjTWbycGkzCBio=' 'sha256-AEGcziJy09deh5hT6fRkqrJfDak2E1oyzFlvW4CkCw0='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mlBM3Z1mauA93uxPo8vCMa0nzUE8AZjTWbycGkzCBio=' 'sha256-nv/bYqJKUFkpjTPDBOIDkWHZNKQsIJYqGL8iKTp4xAM='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="application-version" content="1.3.12">
 <meta name="theme-color" content="#faf8f4">
 <meta name="color-scheme" content="light dark">
@@ -1650,6 +1650,8 @@ const DoneDepot = (() => {
             this.lastSpawn = this.spawnRepeat(itemPath);
           }
           this.saveData();
+          /* the merge drops a task another tab deleted: report failure, not success */
+          if (!this.findItemPathById(itemIdToUpdate)) return null;
           return itemPath.item;
         }
         return null;
@@ -1663,6 +1665,7 @@ const DoneDepot = (() => {
           parentPath.item.subItems.push(newItem);
           parentPath.item.isExpanded = true;
           this.saveData();
+          if (!this.findItemPathById(newItem.id)) return null;
           return newItem;
         }
         return null;
@@ -2823,6 +2826,11 @@ const DoneDepot = (() => {
           /* the task was deleted in another tab: keep the dialog open so the typed text is not lost */
           D.itemTextErr.textContent = 'Not saved. This task was deleted in another tab. Copy your text before closing this dialog.';
           D.itemText.focus();
+          this.refreshChecklistDisplay();
+        } else if (!isUpdating && formValues.parentId && !DataManager.findItemPathById(formValues.parentId)) {
+          D.itemTextErr.textContent = 'Not saved. The parent task was deleted in another tab. Copy your text before closing this dialog.';
+          D.itemText.focus();
+          this.refreshChecklistDisplay();
         } else {
           UIManager.closeItemModal();
           UIManager.showAlert(formValues.parentId && !formValues.id ? 'Not saved. Sub-tasks can go only ' + config.MAX_DEPTH + ' levels deep. List unchanged.' : 'Not saved. List unchanged.', 'danger');
@@ -2916,11 +2924,14 @@ const DoneDepot = (() => {
       });
       window.addEventListener('storage', e => {
         if (e.key !== null && e.key !== config.STORAGE_KEY) return;
-        if (this._grab || DataManager.adoptStorage() < 0) return;
+        if (this._grab) { this._missed = true; return; }
+        if (DataManager.adoptStorage() < 0) return;
         this.refreshChecklistDisplay();
         UIManager.showAlert('Updated from another tab.', 'info', 3000);
         if (document.getElementById('notesModal').open && D.notesItemId.value && !DataManager.findItemPathById(D.notesItemId.value)) document.getElementById('notesGone').hidden = false;
       });
+      /* a page restored from the back/forward cache missed storage events */
+      window.addEventListener('pageshow', e => { if (e.persisted && !this._grab && DataManager.adoptStorage() >= 0) this.refreshChecklistDisplay(); });
       D.restoreSafetyBtn.hidden = !DataManager.hasSafetyCopy();
       D.restoreSafetyBtn.addEventListener('click', () => {
         if (!DataManager.hasSafetyCopy()) { D.restoreSafetyBtn.hidden = true; return; }
@@ -3118,7 +3129,14 @@ const DoneDepot = (() => {
       this._rerenderGrab(g.id);
       UIManager.announceToSR(before.text + ' moved to position ' + r.pos + ' of ' + r.size + '.');
     },
-    dropGrab() {
+    /* storage events are skipped during a grab; catch up once it ends */
+    _resyncAfterGrab() {
+      if (!this._missed) return;
+      this._missed = false;
+      if (DataManager.adoptStorage() >= 0) { this.refreshChecklistDisplay(); UIManager.showAlert('Updated from another tab.', 'info', 3000); }
+    },
+    dropGrab() { try { this._dropGrab(); } finally { this._resyncAfterGrab(); } },
+    _dropGrab() {
       const g = this._grab;
       this._grab = null; UIManager._grabId = null;
       const w = this._where(g.id);
@@ -3134,7 +3152,8 @@ const DoneDepot = (() => {
       UIManager.footbar.show({ message: msg, undo: () => { DataManager.restore(g.snap); this.refreshChecklistDisplay(); UIManager.announceToSR('Undone. ' + msg); } });
       UIManager.announceToSR('Dropped ' + w.text + ' at position ' + w.pos + ' of ' + w.size + '.');
     },
-    cancelGrab(refocus) {
+    cancelGrab(refocus) { try { this._cancelGrab(refocus); } finally { this._resyncAfterGrab(); } },
+    _cancelGrab(refocus) {
       const g = this._grab;
       if (!g) return;
       this._grab = null; UIManager._grabId = null;
