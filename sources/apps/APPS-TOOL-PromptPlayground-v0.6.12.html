@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf8f4" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-0aztYeg4loAYBuWlziAP3Y8UED1KthiRsZRIMIcKEKc=' 'sha256-Bqp7RNZpfM4Zewxlh3QQrY3EPxSNrdLi0LZi7dWm3QA=' 'sha256-VS5RrFHV4YIZW3mu+RINBAfG+giZqneUumfexgEzLOs=' 'sha256-Zkm7TrzQKLPzH9x1Yek36UDdxVNkHSXR6xo42g1sJVw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-0JgzuPRCnsici2+CF0BpoWzJV+oH2PAYzI6mOyfbaPc=' 'sha256-Bqp7RNZpfM4Zewxlh3QQrY3EPxSNrdLi0LZi7dWm3QA=' 'sha256-VS5RrFHV4YIZW3mu+RINBAfG+giZqneUumfexgEzLOs=' 'sha256-Zkm7TrzQKLPzH9x1Yek36UDdxVNkHSXR6xo42g1sJVw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
     <meta
       name="description"
       content="PromptPlayground AI Chat is a no-install BYOK AI studio for OpenAI-compatible endpoints and Gemini API keys."
@@ -4092,7 +4092,7 @@ function normalizeState(nextState) {
       archivedAt: typeof chat.archivedAt === "string" ? chat.archivedAt : "",
       createdAt: String(chat.createdAt || new Date().toISOString()),
       updatedAt: String(chat.updatedAt || chat.createdAt || new Date().toISOString()),
-      messages: Array.isArray(chat.messages) ? dedupeById(chat.messages.map(normalizeMessage).filter(Boolean)) : [],
+      messages: Array.isArray(chat.messages) ? dedupeById(chat.messages.map(normalizeMessage).filter(Boolean), [], ({ parentId, seq, ...rest }) => JSON.stringify(rest)) : [],
       off: Array.isArray(chat.off) ? chat.off.slice(0, 5000).map(normalizeMessage).filter(Boolean) : [],
       picks: chat.picks,
       seq: chat.seq,
@@ -4224,13 +4224,8 @@ function ensureChain(chat) {
 }
 
 function normalizeChatTree(chat) {
-  const onPath = new Set(chat.messages.map((message) => message.id));
-  const seen = new Set();
-  chat.off = chat.off.filter((message) => {
-    if (onPath.has(message.id) || seen.has(message.id)) return false;
-    seen.add(message.id);
-    return true;
-  });
+  // parentId and seq are rebuilt below, so they do not make a copy distinct.
+  chat.off = dedupeById(chat.off, chat.messages, ({ parentId, seq, ...rest }) => JSON.stringify(rest));
   const rawPicks = chat.picks && typeof chat.picks === "object" && !Array.isArray(chat.picks) ? chat.picks : {};
   chat.picks = {};
   chat.seq = Number.isInteger(chat.seq) && chat.seq > 0 && chat.seq < 1e12 ? chat.seq : 0;
@@ -4349,13 +4344,23 @@ function normalizeTags(tags) {
   return uniqueStrings(raw.split(/[,\s]+/).map((tag) => tag.trim().toLowerCase())).join(", ");
 }
 
-function dedupeById(items) {
-  const seen = new Set();
-  return items.filter((item) => {
-    if (seen.has(item.id)) return false;
-    seen.add(item.id);
-    return true;
-  });
+// Keep every distinct item: an exact copy of an earlier item is dropped, but an item that only
+// shares an id (hand-merged files) gets a fresh id instead of being lost. Seed items claim ids first.
+function dedupeById(items, seed = [], textOf = (item) => JSON.stringify(item)) {
+  const firstById = new Map(seed.map((item) => [item.id, textOf(item)]));
+  const out = [];
+  for (const item of items) {
+    const text = textOf(item);
+    if (!firstById.has(item.id)) {
+      firstById.set(item.id, text);
+      out.push(item);
+    } else if (firstById.get(item.id) !== text) {
+      const keyed = { ...item, id: uid() };
+      firstById.set(keyed.id, textOf(keyed));
+      out.push(keyed);
+    }
+  }
+  return out;
 }
 
 function isSafeAttachment(attachment) {
