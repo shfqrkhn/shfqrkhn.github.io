@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BWY8mUzGwJmiZQd+9Y0mG+r/rIv6ZPgeBsH+alCShk4='; style-src 'sha256-uUq5OIjybKw4mwT/sX0gZzF2u+d85e4l3rqZ0BafGko='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https: data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TONboW6kPr41F8OZfNmK4kK+uY3iCpZ9BRv6Ee7QohU='; style-src 'sha256-uUq5OIjybKw4mwT/sX0gZzF2u+d85e4l3rqZ0BafGko='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https: data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="application-version" content="0.1.0">
@@ -620,7 +620,11 @@ function defaultState() {
   return { app: "HumHaven", schema: SCHEMA, rev: null, favorites: [], customStations: [], mixes: [], settings: defaultSettings() };
 }
 const FORBIDDEN_KEYS = ["__proto__", "constructor", "prototype"];
-function fail(path, why) { const e = new Error(path + ": " + why); e.validation = true; throw e; }
+function fail(path, why) {
+  // Top-level problems read as plain sentences ("the file is not valid JSON"); nested ones name the field path.
+  const msg = path === "file" ? (why.indexOf("is ") === 0 ? "the file " + why : why) : path + ": " + why;
+  const e = new Error(msg); e.validation = true; throw e;
+}
 function onlyKeys(o, allowed, path) {
   for (const k of Object.keys(o)) if (allowed.indexOf(k) < 0) fail(path, "unknown field \"" + k + "\"");
 }
