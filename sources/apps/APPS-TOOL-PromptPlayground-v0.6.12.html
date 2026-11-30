@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf8f4" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-0JgzuPRCnsici2+CF0BpoWzJV+oH2PAYzI6mOyfbaPc=' 'sha256-Bqp7RNZpfM4Zewxlh3QQrY3EPxSNrdLi0LZi7dWm3QA=' 'sha256-VS5RrFHV4YIZW3mu+RINBAfG+giZqneUumfexgEzLOs=' 'sha256-Zkm7TrzQKLPzH9x1Yek36UDdxVNkHSXR6xo42g1sJVw='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-nl7DfF5ZW9DWUVPpKu5w7g18TycIx2mx8IFX7BoUMzw=' 'sha256-joooXx1NsRBDf3GZb2ogdxppGrEnwmgIveoW83RCWEQ=' 'sha256-gjY9h9npDp9FoJ6L99BBYdfSMCzrxELAdh9Yo9kXGHQ=' 'sha256-+gYMcmK3yPBtif9E3WHNW2LmNiS+nRqJj5Fy5nwcLNk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
     <meta
       name="description"
       content="PromptPlayground AI Chat is a no-install BYOK AI studio for OpenAI-compatible endpoints and Gemini API keys."
@@ -3808,6 +3808,11 @@ function registerEvents() {
   dom.messageList.addEventListener("scroll", onMessageScroll, { passive: true });
   $("jumpLatestBtn").addEventListener("click", jumpToLatest);
   dom.promptInput.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !dom.promptQuickPanel.hidden) {
+      event.preventDefault();
+      closePromptQuickPanel();
+      return;
+    }
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
       sendPrompt();
@@ -7332,6 +7337,7 @@ async function callOpenAICompatible(provider, key, chat, onToken, signal, onUsag
   await readSse(response, (data) => {
     if (data === "[DONE]") return;
     const parsed = JSON.parse(data);
+    if (parsed && parsed.error) throw new Error(parsed.error.message || "The provider stopped the reply with an error.");
     if (parsed.usage) onUsage({ prompt: parsed.usage.prompt_tokens, completion: parsed.usage.completion_tokens, total: parsed.usage.total_tokens });
     const delta = parsed.choices?.[0]?.delta;
     const text = delta?.content || delta?.reasoning_content || "";
@@ -7396,6 +7402,7 @@ async function callGemini(provider, key, chat, onToken, signal, onUsage = () => 
   }
   await readSse(response, (data) => {
     const parsed = JSON.parse(data);
+    if (parsed && parsed.error) throw new Error(parsed.error.message || "The provider stopped the reply with an error.");
     const usage = geminiUsage(parsed);
     if (usage) onUsage(usage);
     const text = extractGeminiText(parsed);
@@ -7869,7 +7876,7 @@ function exportMarkdown() {
   link.href = url;
   link.download = `promptplayground-chat-${localDay()}.md`;
   link.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
   setStatus("Markdown saved.");
 }
 
@@ -8519,7 +8526,7 @@ function downloadJson(payload, basename) {
   link.href = url;
   link.download = `${basename}-${localDay()}.json`;
   link.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
 
 async function importData() {
@@ -8527,7 +8534,8 @@ async function importData() {
   if (!file) return;
   try {
     if (file.size > MAX_IMPORT_BYTES) throw new Error("Import file is too large.");
-    const payload = JSON.parse(await file.text());
+    let payload;
+    try { payload = JSON.parse(await file.text()); } catch { throw new Error("This file is not valid JSON. Nothing was changed."); }
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("Invalid export.");
     assertSafeObjectKeys(payload);
     if (payload && typeof payload === "object" && !Array.isArray(payload) && Object.hasOwn(payload, "app") && payload.app !== null && payload.app !== undefined && payload.app !== "") {
@@ -8541,7 +8549,7 @@ async function importData() {
     }
     const imported = payload.state || payload.data || payload;
     if (!imported || typeof imported !== "object" || !Array.isArray(imported.providers) || !Array.isArray(imported.conversations)) {
-      throw new Error("Invalid export.");
+      throw new Error("Invalid export: chats and providers must be lists. Nothing was changed.");
     }
     const keyVault = payload.keyVault ? sanitizeVault(payload.keyVault) : null;
     showDataImportPreview({ payload, imported, keyVault });
@@ -8557,13 +8565,18 @@ function showDataImportPreview(pending) {
   pendingDataImport = pending;
   const { payload, imported, keyVault } = pending;
   const messageCount = imported.conversations.reduce((n, chat) => n + (Array.isArray(chat?.messages) ? chat.messages.length : 0), 0);
+  // Count what the import keeps: exact duplicate messages are left out, as the import itself does.
+  const keptCount = imported.conversations.reduce((n, chat) => {
+    if (!chat || typeof chat !== "object" || !Array.isArray(chat.messages)) return n;
+    try { return n + dedupeById(chat.messages.map(normalizeMessage).filter(Boolean), [], ({ parentId, seq, ...rest }) => JSON.stringify(rest)).length; } catch { return n + chat.messages.length; }
+  }, 0);
   const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
   const made = typeof payload.exportedAt === "string" ? payload.exportedAt.replace(/[^\x20-\x7E]/g, "").slice(0, 32) : "";
   const ver = typeof payload.appVersion === "string" ? payload.appVersion.replace(/[^\x20-\x7E]/g, "").slice(0, 16) : "";
   dom.dataImportSummary.textContent = `File: ${dataImportKind(payload)}${ver ? `, PromptPlayground ${ver}` : ""}${made ? `, exported ${made}` : ""}.`;
   dom.dataImportCounts.textContent = "";
   for (const row of [
-    `${plural(imported.conversations.length, "chat")} with ${plural(messageCount, "message")}`,
+    `${plural(imported.conversations.length, "chat")} with ${plural(keptCount, "message")}${messageCount > keptCount ? `; ${plural(messageCount - keptCount, "exact duplicate message")} or unreadable entries left out` : ""}`,
     `${plural(imported.providers.length, "provider profile")}`
   ]) {
     const li = document.createElement("li");
@@ -8691,6 +8704,7 @@ async function unlockVault() {
     const payload = await decryptJson(sanitizeVault(JSON.parse(vault)), passphrase);
     sessionKeys = { ...sessionKeys, ...sanitizeKeyMap(payload.keys || {}) };
     syncSettingsForm();
+    renderSelfCheck();
     setStatus("Vault open.");
   } catch {
     setStatus("Vault open failed.", true);
@@ -9229,7 +9243,7 @@ function isHttpLikePage() {
           var dd = new Date(ct);
           if (!isNaN(dd.getTime())) return dd.getFullYear() + "-" + String(dd.getMonth() + 1).padStart(2, "0") + "-" + String(dd.getDate()).padStart(2, "0");
         }
-        if (m) return m[1];
+        if (m) { var pd = new Date(m[1] + "T00:00:00Z"); if (!isNaN(pd.getTime()) && pd.getUTCDate() === +m[1].slice(8)) return m[1]; }
       }
     }
     return "";
@@ -9506,7 +9520,7 @@ function isHttpLikePage() {
 
   function foundKeys(d) {
     var ks = Array.isArray(d) ? ["(a list of " + d.length + ")"] : Object.keys(d).slice(0, 6);
-    return ks.map(function (k) { return String(k).slice(0, 40); }).join(", ");
+    return ks.length ? ks.map(function (k) { return String(k).slice(0, 40); }).join(", ") : "(no keys)";
   }
 
   var REASONS = {
@@ -9666,7 +9680,7 @@ function isHttpLikePage() {
       if (other) fm.push("source_format: " + yamlStr(e.format));
       if (rec.dateValue) fm.push("date: " + rec.dateValue);
       fm.push("date_source: " + yamlStr(rec.dateSource));
-      fm.push("messages: " + e.conversation.length);
+      fm.push("messages: " + e.conversation.filter(function (m) { return m.content || (opts.thoughts && m.hasThoughts); }).length);
       fm.push("reasoning: " + yamlStr(opts.thoughts ? "included" : "omitted"));
       fm.push("converter: " + yamlStr(APP_NAME + " " + OUTPUT_FORMAT_VERSION));
       fm.push("---", "", "");
@@ -9748,7 +9762,7 @@ function isHttpLikePage() {
   var Core = window.TTCore;
   var MAX_PREVIEW = 100000;
   var COMBINED_NAME = "cleaned_chat_history.md";
-  var ZIP_NAME = "chatterchomp-markdown.zip";
+  var ZIP_NAME = "transcripts-markdown.zip";
   function $(id) { return document.getElementById("tt-" + id); }
   var SEC = document.querySelector('[data-view="transcripts"]');
   function active() { return !!SEC && !SEC.hidden; }
@@ -10339,20 +10353,25 @@ function isHttpLikePage() {
       collection: S(p.collection, 40, "collection"), tags: [], body: S(p.body, LIMIT, "text"), sections: {}, vars: {}, labels: p.labels !== false, favorite: p.favorite === true,
       archived: p.archived === true, targetNote: S(p.targetNote, 120, "note"), origin: p.origin === "starter" ? "starter" : "user", created: stampOr(p.created), updated: stampOr(p.updated) };
     if (!q.title.trim()) throw new Error("A prompt has no title");
-    if (Array.isArray(p.tags)) p.tags.forEach(function (t) { t = S(t, 30, "tag").trim().toLowerCase(); if (t && q.tags.indexOf(t) < 0 && q.tags.length < 20) q.tags.push(t); });
+    var lost = 0;
+    if (Array.isArray(p.tags)) p.tags.forEach(function (t) { t = S(t, 30, "tag").trim().toLowerCase(); if (t && q.tags.indexOf(t) < 0) { if (q.tags.length < 20) q.tags.push(t); else lost = 1; } });
     var secs = plainObj(p.sections) ? p.sections : {};
     if (typeof q.kind !== "string" || !has(KINDS, q.kind)) {
       if (info && p.kind != null) info.unknown++;
       q.kind = "freeform";
       var extra = Object.keys(secs).filter(function (k) { return typeof secs[k] === "string" && secs[k]; }).map(function (k) { return k + ":\n" + secs[k]; }).join("\n\n");
       if (extra) q.body = q.body ? q.body + "\n\n" + extra : extra;
-    } else KINDS[q.kind].l.forEach(function (l) { q.sections[l] = S(secs[l], LIMIT, "section"); });
+    } else {
+      KINDS[q.kind].l.forEach(function (l) { q.sections[l] = S(secs[l], LIMIT, "section"); });
+      if (Object.keys(secs).some(function (k) { return KINDS[q.kind].l.indexOf(k) < 0 && typeof secs[k] === "string" && secs[k].trim(); })) lost = 1;
+    }
     var v = plainObj(p.vars) ? p.vars : {};
     Object.keys(v).forEach(function (n) {
-      if (!NAME.test(n) || !plainObj(v[n])) return;
+      if (!NAME.test(n) || !plainObj(v[n])) { lost = 1; return; }
       var m = +v[n].max; q.vars[n] = { label: S(v[n].label, 60, "label"), hint: S(v[n].hint, 200, "hint"), required: v[n].required === true, def: S(v[n].def, 2000, "default"), max: m >= 1 && m <= 20000 ? Math.floor(m) : 2000 };
     });
     if (size(q) > LIMIT) throw new Error("\"" + q.title + "\" is longer than " + LIMIT + " characters");
+    if (lost && info) info.trimmed = (info.trimmed || 0) + 1;
     return q;
   }
 
@@ -10373,7 +10392,7 @@ function isHttpLikePage() {
     var out = text.replace(/\\\{\{|\{\{([A-Za-z][A-Za-z0-9_]*)\}\}/g, function (m, n) {
       if (!n) return "{{";
       var d = metaOf(p, n), v = has(vals, n) && vals[n] !== "" ? vals[n] : d.def;
-      if (v === "" && d.required) { if (miss.indexOf(n) < 0) miss.push(n); return m; }
+      if (d.required && v.trim() === "") { if (miss.indexOf(n) < 0) miss.push(n); return m; }
       if (v.length > d.max && over.indexOf(n) < 0) over.push(n);
       return v;
     });
@@ -10760,19 +10779,22 @@ function isHttpLikePage() {
 
   // ---- backup and restore (schema 1)
   function exportNow() {
+    if (locked) { say("The stored library could not be read, so a copy would be empty. Nothing was saved.", true); return; }
     var obj = { app: "promptpantry", schemaVersion: 1, exported: new Date().toISOString(), prompts: data.prompts };
     var a = document.createElement("a"); a.download = "promptpantry-backup-" + (function (t) { return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); })(new Date()) + ".json";
     a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" })); document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); say("Copy saved to your downloads.");
   }
   function readFile(f) {
+    function pl(n) { return n + (n === 1 ? " prompt" : " prompts"); }
     var rd = new FileReader();
     rd.onload = function () {
       var info = { unknown: 0 }, list;
       try {
         var o = JSON.parse(String(rd.result));
         if (!plainObj(o)) throw new Error("This file is not a PromptPantry copy");
-        if (o.schemaVersion !== 1) throw new Error(o.schemaVersion === undefined ? "This file has no PromptPantry version mark, so it is not a PromptPantry copy. Nothing was changed" : "This copy uses schema version " + String(o.schemaVersion).slice(0, 20) + ", which this app does not know. Nothing was changed");
+        if (o.app !== undefined && o.app !== "promptpantry") throw new Error("This file is from another app, not a PromptPantry copy");
+        if (o.schemaVersion !== 1) throw new Error(o.schemaVersion === undefined ? "This file has no PromptPantry version mark, so it is not a PromptPantry copy" : "This copy uses schema version " + String(o.schemaVersion).slice(0, 20) + ", which this app does not know");
         if (!Array.isArray(o.prompts)) throw new Error("The file has no prompt list");
         if (o.prompts.length > 5000) throw new Error("The file holds more than 5000 prompts");
         list = o.prompts.map(function (p) { return clean(p, info); });
@@ -10781,9 +10803,10 @@ function isHttpLikePage() {
       ui.pending = list; say("");
       var ul = $("r-list"); ul.textContent = "";
       var arch = list.filter(function (p) { return p.archived; }).length, fr = list.filter(function (p) { return p.kind === "fragment"; }).length;
-      $("r-info").textContent = locked ? "This copy is valid. Your stored library could not be read. Restoring puts the " + list.length + " prompts below in its place; a copy of the unreadable data is kept in this browser first." : "This copy is valid. Restoring replaces your " + data.prompts.length + " current prompts with the " + list.length + " below. Save a copy first if you want to keep the current ones.";
-      ul.appendChild(el("li", "", list.length + " prompts, " + arch + " archived, " + fr + " fragments"));
+      $("r-info").textContent = locked ? "This copy is valid. Your stored library could not be read. Restoring puts the " + pl(list.length) + " below in its place; a copy of the unreadable data is kept in this browser first." : "This copy is valid. Restoring replaces your current " + pl(data.prompts.length) + " with the " + list.length + " below. Save a copy first if you want to keep the current ones." + (list.length === 0 && data.prompts.length > 0 ? " This copy has no prompts, so restoring it will leave your library empty." : "");
+      ul.appendChild(el("li", "", pl(list.length) + ", " + arch + " archived, " + fr + " fragments"));
       if (info.unknown) ul.appendChild(el("li", "", info.unknown + " with an unknown kind will open as freeform, text unchanged"));
+      if (info.trimmed) ul.appendChild(el("li", "", info.trimmed + (info.trimmed === 1 ? " prompt has" : " prompts have") + " parts this app does not keep (sections its kind has no place for, tags past 20, or variable names it cannot use). Those parts are left out; your file is unchanged."));
       list.slice(0, 8).forEach(function (p) { ul.appendChild(el("li", "", p.title)); });
       if (list.length > 8) ul.appendChild(el("li", "", "and " + (list.length - 8) + " more"));
       show("restore");
@@ -10802,7 +10825,7 @@ function isHttpLikePage() {
     data.prompts = ui.pending; var wasLocked = locked; locked = false; replaceNext = true;
     if (!save()) { replaceNext = false; data.prompts = prev; locked = wasLocked; ui.pending = null; say("Not restored. Your library is unchanged.", true); show("list"); paintList(); return; }
     if (ck) pendingNote = ((pendingNote ? pendingNote + " " : "") + "The library stored before was kept in this browser as " + ck + ".").trim();
-    ui.pending = null; say("Restored " + data.prompts.length + " prompts."); clearFilters(); show("list");
+    ui.pending = null; say("Restored " + data.prompts.length + (data.prompts.length === 1 ? " prompt." : " prompts.")); clearFilters(); show("list");
   }
 
   // ---- events

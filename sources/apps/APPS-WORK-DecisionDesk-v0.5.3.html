@@ -6,7 +6,7 @@
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F1E7" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1E1E1E" />
     <meta name="description" content="DecisionDesk Briefs: a decision briefing kept on this device. Question, ranked options, evidence, review and export." />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LZNcXVpvfuA+Nv77iot7TCcW7k3g4K0fe0A1EO2xR2w=' 'sha256-0fE+g0D8DNSeFa2Z5xtNuvK913ZQvTtlsMo3lS/dsxg='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LZNcXVpvfuA+Nv77iot7TCcW7k3g4K0fe0A1EO2xR2w=' 'sha256-xx6kFGrWPR1Nmb3b0x7LQUJQAcOux4ZG5Jf9b1zeLdk='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <!-- Weight exception: this file is about 237 KB against a 100 KB tier. 41 KB is three embedded font subsets (headings and text, needed for the memo look), 7 KB is two icons, and the rest is the app and the two full licence texts. Recorded as an accepted exception; nothing was trimmed that would remove a licence text or a feature. -->
     <title>DecisionDesk Briefs</title>
     <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAACHElEQVRYCWNgGOmAEVsATC+N7/zPwFAGk3OTPcigzPeAgQrgHmMCgzKyOUzIHBgbaLkijE1lWgndPCZ0AXrzMRxw9epVNnVnH2dhLSOGtx++0tw9GA74/+/rdx4+QQFBaQWGDyycVHeAfrvdUZdFLnIwg1lgDBj948cPxrPrF68B8kOVeTDcBxSmDP39x2D17y+LOdCUR0DMwAQikPGXL5+/yJq7uCOL0ZKN4QBRMQURLh6OP7RKAzXKXxis+L8LwDyF4QBapwEtrt8Mperf4amb7mng67d/DAw//wEJSBhghMCXz7RNAz+6mRg+bPuvBrGeATMRiorTNg0wAP3+ZS/TC5gDMKIAmgYY/jKxAcuBMwzCMJVUpJl+/v0FMw7DAbQuB/4z/P/H95/5Fk4HwNLA45N7YGqoSjudv8KMbCBGIqR5GkC2HcjGiAJ6pAGgvXCE4QBapwG4zVAGRhTA0gBUnuYUhgNG08BoGnBw8uYDFkI7aZ76oBZgZEOQ+IPn75wE+RDtwfefWRn+szEcB8mRjf8zsP37jVm1YHXAvefvTpVm13vCLPvPyPj3HBOjCYxPDv3//z8mnjvbgMXwBBTtWB3w+++/ryIiKPUgUCMDCKNoJpXzQ90DqIUIB4jwcz7ev3v3W6BqMFLg+sgmwvX7I5gDJIA9JwYGEAGs24FcCBvEAImBMJQNY4LUMv77zSnycN9vkNQoRg4BAGKX15ME57AJAAAAAElFTkSuQmCC" />
@@ -340,7 +340,7 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
             <li><a href="#review">Review</a></li>
             <li><a href="#journal">Journal</a></li>
             <li><a href="#outcome">Outcome</a></li>
-            <li><a href="#copies">Copies</a></li>
+            <li><a href="#copies">Backup</a></li>
             <li><a href="#help">Help</a></li>
           </ul>
         </nav>
@@ -1417,7 +1417,7 @@ async function runIntegrityRepair(opts = {}) {
   const beforeDelete = async () => {
     if (copy) return;
     copy = await keepCopyBeforeRepair();
-    if (opts.download) downloadText(`ponderpad-pre-repair-backup-${Date.now()}.json`, copy, "application/json");
+    if (opts.download) downloadText(`decisiondesk-pre-repair-backup-${Date.now()}.json`, copy, "application/json");
   };
   /* On a failure, the error says how many were removed before it and whether the copy was kept, so the message is true. */
   try {
@@ -2338,6 +2338,8 @@ function importRowProblem(storeName, row) {
       if (v < 0 || v > 100) return `field ${field} is outside 0 to 100.`;
     } else if (typeof v !== "string") {
       return `field ${field} is missing or not text.`;
+    } else if (v.length > 20000) {
+      return `field ${field} is too long.`;
     } else if (kind === "key" && v.trim() === "") {
       return `field ${field} is empty.`;
     }
@@ -2799,6 +2801,7 @@ async function saveMemo(event) {
 async function addEvidence(event) {
   event.preventDefault();
   if (!elements.evidenceForm.reportValidity()) {
+    announce("Check the marked field. Not added.");
     return;
   }
   if (blankRequired(elements.evidenceForm)) {
@@ -2827,6 +2830,7 @@ async function addEvidence(event) {
 async function addAssumption(event) {
   event.preventDefault();
   if (!elements.assumptionForm.reportValidity()) {
+    announce("Check the marked field. Not added.");
     return;
   }
   if (blankRequired(elements.assumptionForm)) {
@@ -2854,7 +2858,11 @@ async function addAssumption(event) {
 
 async function addOption(event) {
   event.preventDefault();
-  if (!elements.optionForm.reportValidity() || blankRequired(elements.optionForm)) {
+  if (!elements.optionForm.reportValidity()) {
+    announce("Check the marked field. Not added.");
+    return;
+  }
+  if (blankRequired(elements.optionForm)) {
     announce(isWeightedCase() ? "Enter a name. Not added." : "Enter a name and a rating 0-10. Not added.");
     return;
   }
@@ -3073,7 +3081,7 @@ const newCase = guard("creating a case", async function newCase() {
 
 const exportJson = guard("exporting", async function exportJson() {
   const data = await snapshot(true);
-  const filename = `ponderpad-snapshot-${Date.now()}.json`;
+  const filename = `decisiondesk-snapshot-${Date.now()}.json`;
   const payload = JSON.stringify(toEnvelope(data), null, 2);
   downloadText(filename, payload, "application/json");
   await saveArtifactToOpfs(filename, payload, "application/json");
@@ -3083,7 +3091,7 @@ const exportJson = guard("exporting", async function exportJson() {
 const exportZip = guard("exporting", async function exportZip() {
   const data = await snapshot(true);
   const payload = JSON.stringify(toEnvelope(data), null, 2);
-  const filename = `ponderpad-snapshot-${Date.now()}.zip`;
+  const filename = `decisiondesk-snapshot-${Date.now()}.zip`;
   const zipBlob = createZipSingleFile("snapshot.json", payload);
   const url = URL.createObjectURL(zipBlob);
   const a = document.createElement("a");
@@ -3143,7 +3151,7 @@ const exportMarkdown = guard("exporting", async function exportMarkdown() {
     `Generated by DecisionDesk v${VERSION} at ${nowIso()}`
   ].join("\n");
 
-  const filename = `ponderpad-brief-${Date.now()}.md`;
+  const filename = `decisiondesk-brief-${Date.now()}.md`;
   downloadText(filename, md, "text/markdown");
   await saveArtifactToOpfs(filename, md, "text/markdown");
   announce("Downloaded. Keep it private.");
@@ -3217,7 +3225,7 @@ async function commitImport() {
   try {
     const pre = await snapshot(true);
     downloadText(
-      `ponderpad-pre-import-backup-${Date.now()}.json`,
+      `decisiondesk-pre-import-backup-${Date.now()}.json`,
       JSON.stringify(toEnvelope(pre), null, 2),
       "application/json"
     );
@@ -3278,7 +3286,7 @@ async function resetLocalData() {
   try {
     const backup = await snapshot(true);
     downloadText(
-      `ponderpad-pre-reset-backup-${Date.now()}.json`,
+      `decisiondesk-pre-reset-backup-${Date.now()}.json`,
       JSON.stringify(toEnvelope(backup), null, 2),
       "application/json"
     );
@@ -3932,7 +3940,7 @@ async function downloadKeptCopy(id) {
     announce("That kept copy is no longer stored.");
     return;
   }
-  downloadText(`ponderpad-kept-${rec.id}.json`, rec.file, "application/json");
+  downloadText(`decisiondesk-kept-${rec.id}.json`, rec.file, "application/json");
   announce("Downloaded. Keep it private.");
 }
 
@@ -4497,7 +4505,7 @@ const convertCurrentCase = guard("converting the case", async function convertCu
   await pruneKeptCopies();
   await loadCurrentCase();
   await refreshKeptCopies();
-  announce("Case converted to the weighted matrix. Every rating is kept as Overall rating, the only criterion, so its share of the weight is the full 100. A copy from before is kept under Fix problems and storage.");
+  announce("Case converted to the weighted matrix. Every rating is kept as Overall rating, the only criterion, so its share of the weight is the full 100. A copy from before is kept under Fix and storage.");
 });
 
 const createFromTemplate = guard("creating a case from a template", async function createFromTemplate() {

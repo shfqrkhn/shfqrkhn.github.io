@@ -2,7 +2,7 @@
 <html lang="en-CA" data-app data-look="auto" data-theme="paper" style="--hue:93">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dFE0MXVrSYk8KLyxn8aK+/fqY9YO0fBPoDp6BFnPUUI=' 'sha256-NG2jSwBMIsdIeBkH+ySdSxLwU6xHh3MO095YPA3LBCs=' 'sha256-pc9x0E5zrJ5wQZN4CW1EiCuJddefm5ES5XbxkgjXrEg='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dFE0MXVrSYk8KLyxn8aK+/fqY9YO0fBPoDp6BFnPUUI=' 'sha256-NG2jSwBMIsdIeBkH+ySdSxLwU6xHh3MO095YPA3LBCs=' 'sha256-hpTVDZG8jAKt/BEHdzCpIG7PgSzkDwwXiN50o0X680M='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- SproutScheduler 1.4.9 (restoring a saved file now clears a place that no longer fits and rewrites the zone text; 1.4.7: the four zone bands no longer overlap: 3 and colder, 4-5, 6-7, 8 and warmer; 1.4.6: a count typed in the bed planner no longer swallows the next tap on another square; 1.4.5: Plant now checks the fall frost against a crop sown today, not on its earliest day); (formerly The Resilient Canadian Garden). Single file, offline, no network on load. Embedded: Chart.js 4.4.2 (MIT, includes @kurkle/color 0.3.2), Crimson Pro and Karla subsets (OFL-1.1). See the Licences panel. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
@@ -354,7 +354,7 @@ main details{overflow-x:auto;max-width:calc(100vw - 32px)}
         <label for="citySelector">Nearest place</label>
         <select id="citySelector" aria-describedby="place-help city-examples"><option value="">Choose a place</option></select>
         <div id="place-sum" class="psum" hidden></div>
-        <p class="est" id="place-help">Saved on this device.</p>
+        <p class="est" id="place-help">Your pick is saved on this device if the browser allows it.</p>
         <p id="city-examples"></p>
         <details class="zonefb" id="zone-fallback">
           <summary>Not listed?</summary>
@@ -410,7 +410,7 @@ main details{overflow-x:auto;max-width:calc(100vw - 32px)}
             <thead><tr><th scope="col">Crop</th><th scope="col">Sow</th><th scope="col" class="n">Days</th><th scope="col">Harvest</th></tr></thead>
             <tbody id="caltab-body"></tbody>
           </table>
-          <p class="cal-note" id="cal-method">Last spring frost: Agriculture and Agri-Food Canada (AAFC), 30-year Average Last Spring Frost (0 C), 1991-2020, 10 km grid. Sowing and maturity: Penn State Extension, York County Master Gardeners, Seed Planting Guide. See Sources. Plant now lists a crop from its earliest sowing date until a crop sown that day would no longer reach first harvest before the first fall frost (30 days where there is no fall frost data); an estimate.</p>
+          <p class="cal-note" id="cal-method">Last spring frost: Agriculture and Agri-Food Canada (AAFC), 30-year Average Last Spring Frost (0 C), 1991-2020, 10 km grid. Sowing and maturity: Penn State Extension, York County Master Gardeners, Seed Planting Guide. Its sowing offsets are for Pennsylvania (counted from a 1 May last frost) and are applied here to Canadian frost dates. See Sources. Plant now lists a crop from its earliest sowing date until a crop sown that day would no longer reach first harvest before the first fall frost (30 days where there is no fall frost data); an estimate.</p>
         </div>
         <div class="bed-wrap">
           <h3>Bed grid</h3>
@@ -1025,7 +1025,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (nowLine) {
       var t = todayDoy(), now = rows.filter(function (r) { return t >= r.sow && (F != null ? t + r.c[4] <= F : t <= r.sow + SOW_DAYS); });
       if (now.length) {
-        nowLine.textContent = 'Plant now (' + todayLabel(t) + '): ' + now.map(function (r) { return r.c[2]; }).join(', ') + '.';
+        nowLine.textContent = 'Plant now (' + todayLabel(t) + '): ' + now.map(function (r) { return r.c[2]; }).join('; ') + '.';
       } else {
         var next = rows.filter(function (r) { return r.sow > t; })[0], spring = false;
         if (!next) { next = rows[0]; spring = true; }
@@ -1238,6 +1238,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Read focus before hiding: a hidden button loses focus at once.
     var had = document.activeElement === u;
     u.hidden = true;
+    if (bedStatus && bedStatus.textContent.indexOf(' Undo for 10 seconds.') >= 0) bedStatus.textContent = bedStatus.textContent.replace(' Undo for 10 seconds.', '');
     if (had) { var cb = document.getElementById('bed-clear'); if (cb) cb.focus(); }
   }
   function undoNote() { return document.getElementById('bed-undo') ? ' Undo for 10 seconds.' : ''; }
@@ -1476,6 +1477,8 @@ document.addEventListener('DOMContentLoaded', function () {
       if (typeof cv !== 'string' || (cv !== '' && !findPlace(cv))) return { err: 'Unknown place.' };
       out.city = cv;
     }
+    // The place sets the zone on load, so show the zone that will be stored.
+    if (out.zone && out.city) { var vp = findPlace(out.city), vz = vp ? zoneOfPlace(vp) : null; if (vz && vz !== out.zone) out.zone = vz; }
     if ('garden.look' in d) {
       if (LOOKS.indexOf(d['garden.look']) < 0) return { err: 'Unknown look.' };
       out.look = d['garden.look'];
@@ -1589,6 +1592,7 @@ document.addEventListener('DOMContentLoaded', function () {
     charts = [];
     if (typeof Chart === 'undefined') { showChartError(); return; }
     try {
+      function alpha(c, a) { try { var x = document.createElement('canvas').getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); var d = x.getImageData(0, 0, 1, 1).data; return 'rgba(' + d[0] + ',' + d[1] + ',' + d[2] + ',' + a + ')'; } catch (e) { return 'transparent'; } }
       var ink = css('--ink'), muted = css('--muted'), line = css('--line'), rule = css('--rule'), accent = css('--accent'), surface = css('--surface');
       Chart.defaults.font.family = css('--sans');
       Chart.defaults.font.size = 14;
@@ -1633,7 +1637,7 @@ document.addEventListener('DOMContentLoaded', function () {
         data: {
           labels: ["Pollinator support", "Drought tolerance", "Wildlife resistance", "Four-season interest", "Weed suppression"],
           datasets: [
-            { label: 'Resilient garden (solid line)', data: [9, 8, 9, 8, 9], backgroundColor: accent + '33', borderColor: accent, borderWidth: 2, pointBackgroundColor: accent, pointBorderColor: accent, pointRadius: 4, pointStyle: 'circle' },
+            { label: 'Resilient garden (solid line)', data: [9, 8, 9, 8, 9], backgroundColor: alpha(accent, 0.2), borderColor: accent, borderWidth: 2, pointBackgroundColor: accent, pointBorderColor: accent, pointRadius: 4, pointStyle: 'circle' },
             { label: 'Conventional garden (dashed line)', data: [3, 4, 3, 5, 2], backgroundColor: 'transparent', borderColor: muted, borderWidth: 2, borderDash: [6, 4], pointBackgroundColor: muted, pointBorderColor: muted, pointRadius: 5, pointStyle: 'rectRot' }
           ]
         },

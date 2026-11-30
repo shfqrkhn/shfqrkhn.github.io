@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" data-theme="paper" data-spoilers="hidden" style="--hue:178">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pGD+yed6C18+XASDEAVqFRnCEhgt6o3PISCrOD7NROQ=' 'sha256-M2mbvGE6aFxFZsPmqxj8pL3wsMdspTroNAZ0E4tVmgM='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pGD+yed6C18+XASDEAVqFRnCEhgt6o3PISCrOD7NROQ=' 'sha256-k0rARRQLarwhG5QFHcUTvF5Afe2Vf+JdvJJP+EvWf8A='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F6F1E7">
 <meta name="app-version" content="1.2.2">
@@ -805,7 +805,7 @@ html[data-view=index] #progress,html[data-view=index] .omn-bar a[href="#help"],h
 <section class="part lic words" id="words" aria-labelledby="words-h"><h2 id="words-h">Glossary</h2>
 <dl>
 <dt>Heat</dt><dd>A difficulty setting from the Pact of Punishment. Each point of Heat makes runs harder and unlocks new rewards.</dd>
-<dt>Pact plan</dt><dd>Which Pact of Punishment conditions to switch on for a chosen Heat. The Heat calculator in Field tools shows the plan this guide has for each Heat.</dd>
+<dt>Pact plan</dt><dd>Which Pact of Punishment conditions to switch on for a chosen Heat. The Heat calculator in Tools shows the plan this guide has for each Heat.</dd>
 <dt>Aspect</dt><dd>An alternate form of a weapon. This guide uses the Aspect of Eris on the Adamant Rail.</dd>
 <dt>Boon</dt><dd>A power-up that a god offers you during a run.</dd>
 <dt>Duo</dt><dd>A combined boon that needs earlier boons from two different gods. Sea Storm is a Duo boon.</dd>
@@ -981,7 +981,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
  "dateNote": "content as shipped in this version",
  "gameVersion": "not recorded",
  "source": "Author's own play experience and testing of Hades (Supergiant Games); see the Sources section",
- "scope": "Field tools data and the repeated facts of the guide. Page text shows them through markers such as {{eris:5:duration}} or {{fact:buffBonus}}. Guide text, boon tables and the run route are otherwise page text (HTML).",
+ "scope": "Tools data and the repeated facts of the guide. Page text shows them through markers such as {{eris:5:duration}} or {{fact:buffBonus}}. Guide text, boon tables and the run route are otherwise page text (HTML).",
  "facts": {
   "buffBonus": "+75%",
   "styxTitanBloodObols": 1200,
@@ -1504,7 +1504,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
                 return;
             }
             var h = Math.floor(raw);
-            var note = h !== raw ? 'Rounded to ' + h + '. ' : '';
+            var note = h !== raw ? 'Rounded down to ' + h + '. ' : '';
             if (h > HEAT_MAX) {
                 setOut(heatOutput, note + CONTENT.heatNoPlan + ' The guide has plans for Heat 0 to ' + HEAT_MAX + '.');
                 return;
@@ -1528,7 +1528,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
             var raw = parseFloat(erisAspectLevelInput.value);
             var level = Math.floor(raw);
             if (!isNaN(raw) && isFinite(raw) && level >= ERIS_LV[0] && level <= ERIS_MAX && CONTENT.eris[level]) {
-                var note = level !== raw ? 'Rounded to ' + level + '. ' : '';
+                var note = level !== raw ? 'Rounded down to ' + level + '. ' : '';
                 var nextCostInfo = level < ERIS_MAX
                     ? ' Next upgrade to Level ' + (level + 1) + ' costs: ' + erisCost(level + 1) + '.'
                     : ' Aspect is maxed.';

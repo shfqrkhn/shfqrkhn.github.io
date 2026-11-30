@@ -2,7 +2,7 @@
 <html lang="en" data-app data-theme="paper" data-look="auto" style="--hue:73">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GG8qhu6pt9f7Tf1QbCNB4l2RDhDK1oX3qxUdAoE/Rfc=' 'sha256-MI6FNRjBXIQje76CEy+EId8z4ftgVRENMY2s4aLa6nU=' 'sha256-impUQYnVaAKxTnVCIwnS1mnMjaLbHcTlAg0K8RxaCLk=' 'sha256-JV0v4MdUE6Yg/9nYHdijK2TTw6oWYcEzDNKUR2FQgR0='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GG8qhu6pt9f7Tf1QbCNB4l2RDhDK1oX3qxUdAoE/Rfc=' 'sha256-idoDnCsmtH0Q2Go0DH0YNDSztn2JC11gp/H0C3mGP30=' 'sha256-impUQYnVaAKxTnVCIwnS1mnMjaLbHcTlAg0K8RxaCLk=' 'sha256-fo5sAhiE3mLt7rbowt+X4GCjtXtlIgcX8sqkcIo0Lew='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- StepSleuth 1.2.4. Single file, offline, no network. Fira Sans (SIL OFL 1.1) embedded as subset woff2. Bootstrap and Bootstrap Icons removed in 1.1.0. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf8f4">
@@ -273,7 +273,7 @@ dialog .btn{margin-top:var(--s5)}
       <div id="result" aria-live="polite">
         <div id="result-grid">
           <div id="steps-result-container">
-            <p id="steps-label" class="fig-label">Steps</p>
+            <p id="steps-label" class="fig-label">Estimated steps</p>
             <p id="stepsResult" class="fig">0</p>
           </div>
           <div id="speed-result-container" class="speed" hidden>
@@ -306,7 +306,7 @@ dialog .btn{margin-top:var(--s5)}
         <div class="row"><dt id="slip-time-k">Time</dt><span class="lead-dots" aria-hidden="true"></span><dd id="slip-time-v"></dd></div>
         <div class="row" id="slip-speed-row" hidden><dt id="slip-speed-k">Speed</dt><span class="lead-dots" aria-hidden="true"></span><dd id="slip-speed-v"></dd></div>
         <div class="row"><dt id="slip-rate-k">Steps/min</dt><span class="lead-dots" aria-hidden="true"></span><dd id="slip-rate-v"></dd></div>
-        <div class="row"><dt id="slip-steps-k">Steps</dt><span class="lead-dots" aria-hidden="true"></span><dd id="slip-steps-v"></dd></div>
+        <div class="row"><dt id="slip-steps-k">Estimated steps</dt><span class="lead-dots" aria-hidden="true"></span><dd id="slip-steps-v"></dd></div>
       </dl>
     </div>
   </aside>
@@ -441,7 +441,7 @@ dialog .btn{margin-top:var(--s5)}
                     distanceLabel: "Distance",
                     minutesLabel: "Minutes",
                     secondsLabel: "Seconds",
-                    stepsLabel: "Steps", stepsWord: "steps",
+                    stepsLabel: "Estimated steps", stepsWord: "steps",
                     speedLabel: "Speed",
                     explanationTitle: "Why",
                     summaryTitle: "Factors",
@@ -459,7 +459,7 @@ dialog .btn{margin-top:var(--s5)}
                     distanceLabel: "Distance",
                     minutesLabel: "Minutes",
                     secondsLabel: "Secondes",
-                    stepsLabel: "Pas", stepsWord: "pas",
+                    stepsLabel: "Pas estimés", stepsWord: "pas",
                     speedLabel: "Vitesse",
                     explanationTitle: "Pourquoi",
                     summaryTitle: "Facteurs",
@@ -562,7 +562,7 @@ Object.assign(Lang.translations.en, {
     closeHelp: "Close", closeLic: "Close",
     footText: "v1.2.4. Nothing you enter is saved.",
     helpTitle: "Help",
-    helpBody: "<ol><li>Pick an activity, tap Next.</li><li>Enter time (and distance if asked), tap Next.</li><li>Read the steps. Print saves a copy.</li></ol><p>Factors lists every rate. Nothing you enter is saved; only Look is.</p>"
+    helpBody: "<ol><li>Pick an activity, tap Next.</li><li>Enter time (and distance if asked), tap Next.</li><li>Read the steps. Print saves a copy.</li></ol><p>These are estimates; real counts vary with stride and pace. Factors lists every rate. Nothing you enter is saved; only Look is.</p>"
 });
 Object.assign(Lang.translations.fr, {
     lookLabel: "Look", helpBtn: "Aide", licencesBtn: "Licences", skip: "Passer", backHub: "Accueil Omnevum",
@@ -589,7 +589,7 @@ Object.assign(Lang.translations.fr, {
     closeHelp: "Fermer", closeLic: "Fermer",
     footText: "v1.2.4. Rien n'est enregistré.",
     helpTitle: "Aide",
-    helpBody: "<ol><li>Choisissez une activité, appuyez sur Suivant.</li><li>Entrez la durée (et la distance si demandée), appuyez sur Suivant.</li><li>Lisez les pas. Imprimer garde une copie.</li></ol><p>Facteurs liste tous les taux. Rien n'est enregistré, sauf Look.</p>"
+    helpBody: "<ol><li>Choisissez une activité, appuyez sur Suivant.</li><li>Entrez la durée (et la distance si demandée), appuyez sur Suivant.</li><li>Lisez les pas. Imprimer garde une copie.</li></ol><p>Ce sont des estimations ; le nombre réel varie selon la foulée et l'allure. Facteurs liste tous les taux. Rien n'est enregistré, sauf Look.</p>"
 });
 
 const UI = {

@@ -868,11 +868,13 @@ function nfMI({ label: L, description: Ds, v: v, on: on, bad: bad, U: U }) {
     [f, F] = React.useState(!1),
     [rd, RD] = React.useState(""),
     ls = React.useRef(v),
-    bd = React.useRef(!1);
+    bd = React.useRef(!1),
+    [iv, IV] = React.useState(!1);
   React.useEffect(() => {
     if (v !== ls.current) {
       ls.current = v;
       bd.current = !1;
+      IV(!1);
       RD("");
       S(fm(v));
       return;
@@ -886,11 +888,14 @@ function nfMI({ label: L, description: Ds, v: v, on: on, bad: bad, U: U }) {
     if (n === "") {
       bd.current = !0;
       RD("");
-      on("") && (ls.current = 0);
+      const ok = on("");
+      ok && (ls.current = 0);
+      IV(!ok);
       return;
     }
     if (typeof n != "number" || isNaN(n)) {
       bd.current = !0;
+      IV(!0);
       RD("");
       bad(
         L +
@@ -905,9 +910,11 @@ function nfMI({ label: L, description: Ds, v: v, on: on, bad: bad, U: U }) {
     if (on(n)) {
       ls.current = n;
       bd.current = !1;
+      IV(!1);
       RD("read as " + U(n));
     } else {
       bd.current = !0;
+      IV(!0);
       RD("");
     }
   };
@@ -920,6 +927,7 @@ function nfMI({ label: L, description: Ds, v: v, on: on, bad: bad, U: U }) {
         size: "xs",
         leftSection: "$",
         value: s,
+        error: iv || void 0,
         onChange: ch,
         onFocus: () => F(!0),
         onBlur: () => F(!1),
@@ -996,7 +1004,7 @@ function AssumptionsForm() {
               ? " cannot be negative. Enter 0 or more."
               : " must be " +
                 (lo === 0 && hi >= 1e9
-                  ? "a number, 0 or more."
+                  ? "a number from 0 to " + hi.toLocaleString("en-CA") + "."
                   : (it ? "a whole number " : "a number ") + "from " + lo + " to " + hi + ".")) +
             " Not applied: your plan still uses " +
             cur +

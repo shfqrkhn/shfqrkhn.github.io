@@ -323,7 +323,7 @@ function WelcomeModal() {
               jsxRuntime.jsx("strong", {
                 children: "Set savings and spending.",
               }),
-              " Savings and spending.",
+              " How much you save each year and spend in retirement.",
             ],
           }),
           jsxRuntime.jsxs("li", {

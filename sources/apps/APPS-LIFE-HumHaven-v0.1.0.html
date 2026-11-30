@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TONboW6kPr41F8OZfNmK4kK+uY3iCpZ9BRv6Ee7QohU='; style-src 'sha256-uUq5OIjybKw4mwT/sX0gZzF2u+d85e4l3rqZ0BafGko='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https: data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5lcY67E+hAhvjF5tZkQRlJIba3zjVARkJyzX3erpx1Q='; style-src 'sha256-uUq5OIjybKw4mwT/sX0gZzF2u+d85e4l3rqZ0BafGko='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https: data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="application-version" content="0.1.0">
@@ -721,7 +721,8 @@ function validateState(s) {
 /* Schema 1 (pre-release format): { schema:1, favs:[{name,url,uuid?}], custom:[{name,url}], mixes:[{name, <sound>:level...}], theme } */
 const MIGRATIONS = {
   1: function (old) {
-    if (!Array.isArray(old.favs) || !Array.isArray(old.custom) || !Array.isArray(old.mixes)) throw new Error("schema 1 data is incomplete");
+    if (!Array.isArray(old.favs) || !Array.isArray(old.custom) || !Array.isArray(old.mixes)) fail("file", "is an older HumHaven backup (data version 1) that is missing its favorites, streams or mixes list");
+    if (![].concat(old.favs, old.custom, old.mixes).every(isObj)) fail("file", "is an older HumHaven backup (data version 1) with an entry that is not a station or mix");
     const s = defaultSettings();
     if (old.theme === "light" || old.theme === "dark") s.theme = old.theme;
     return {
@@ -745,7 +746,7 @@ function migrate(raw) {
   let cur = clone(raw);
   while (cur.schema < SCHEMA) {
     const step = MIGRATIONS[cur.schema];
-    if (!step) throw new Error("no migration from schema " + cur.schema);
+    if (!step) fail("file", "has an unknown data version " + cur.schema);
     cur = step(cur);
   }
   validateState(cur);
@@ -837,7 +838,7 @@ async function commit(mutate, okMsg, msgTarget) {
 }
 function report(target, msg, ok) {
   if (target && $(target)) $(target).textContent = msg;
-  if (ok) { toast(msg); announce(msg); } else { toast(msg); alertMsg(msg); }
+  if (ok) { $("alert").textContent = ""; toast(msg); announce(msg); } else { $("live").textContent = ""; toast(msg); alertMsg(msg); }
 }
 async function reloadFromStore() {
   try {
@@ -1526,7 +1527,7 @@ function renderStationList(ul, stations, opts) {
       const fav = isFav(s.id);
       acts.appendChild(el("button", { type: "button", "aria-pressed": fav ? "true" : "false", "aria-label": (fav ? "Saved: " : "Save ") + s.name, text: fav ? "Saved" : "Save", on: { click: function () { toggleFav(s); } } }));
     }
-    if (s.homepage) acts.appendChild(el("a", { cls: "btn", href: s.homepage, target: "_blank", rel: "noopener noreferrer", "aria-label": "Website of " + s.name + " (opens a new tab)", text: "Website" }));
+    if (s.homepage && webUrl(s.homepage)) acts.appendChild(el("a", { cls: "btn", href: webUrl(s.homepage), target: "_blank", rel: "noopener noreferrer", "aria-label": "Website of " + s.name + " (opens a new tab)", text: "Website" }));
     ul.appendChild(el("li", null, [el("div", { cls: "info" }, [el("span", { cls: "name", text: s.name }), el("span", { cls: "meta", text: stationMeta(s) })]), acts]));
   });
   renderPlayer();
@@ -1645,7 +1646,7 @@ async function saveRename(ev) {
   const name = $("rename-input").value.trim();
   if (!name) { $("rename-msg").textContent = "The name cannot be empty."; return; }
   const id = renameId;
-  const ok = await commit(function (st) { const f = st.favorites.find(function (x) { return x.id === id; }); if (f) f.name = name.slice(0, 200); }, "Renamed to " + name, "rename-msg");
+  const ok = await commit(function (st) { const f = st.favorites.find(function (x) { return x.id === id; }); if (!f) fail("file", "this favorite was removed, perhaps in another tab"); f.name = name.slice(0, 200); }, "Renamed to " + name, "rename-msg");
   if (ok) $("dlg-rename").close();
 }
 function renderCustom() {
@@ -1724,13 +1725,21 @@ async function saveMix(ev) {
   if (!name) { toast("Type a name for the mix first."); $("mix-name").focus(); return; }
   const levels = {};
   SOUND_IDS.forEach(function (id) { const v = Number($("mx-" + id).value) / 100; if (v > 0) levels[id] = v; });
-  const existing = state.mixes.find(function (m) { return m.name.toLowerCase() === name.toLowerCase(); });
-  const ok = await commit(function (st) {
-    if (existing) st.mixes.find(function (m) { return m.id === existing.id; }).levels = levels;
-    else st.mixes.push({ id: uid("m"), name: name.slice(0, 60), levels: levels });
-    st.settings.mixer = levels; st.settings.mixName = name.slice(0, 60);
-  }, (existing ? "Updated mix " : "Saved mix ") + name);
-  if (ok) { $("mix-name").value = ""; $("ambient-name").textContent = state.settings.mixName; if (Ambient.on) now.ambientName = state.settings.mixName; renderPlayer(); }
+  const same = function (m) { return m.name.toLowerCase() === name.slice(0, 60).toLowerCase(); };
+  const existing = state.mixes.find(same);
+  const run = async function () {
+    let updated = false;
+    const ok = await commit(function (st) {
+      const ex = st.mixes.find(same);
+      if (ex) { ex.levels = levels; updated = true; }
+      else st.mixes.push({ id: uid("m"), name: name.slice(0, 60), levels: levels });
+      st.settings.mixer = levels; st.settings.mixName = name.slice(0, 60);
+    }, null);
+    if (ok) { report(null, (updated ? "Updated mix " : "Saved mix ") + name, true); $("mix-name").value = ""; $("ambient-name").textContent = state.settings.mixName; if (Ambient.on) now.ambientName = state.settings.mixName; renderPlayer(); }
+    return ok;
+  };
+  if (existing) confirmAction("A mix named " + existing.name + " already exists. Replace its levels with the current ones?", "Replace", run);
+  else await run();
 }
 async function loadMix(id) {
   const m = state.mixes.find(function (x) { return x.id === id; });
@@ -1882,6 +1891,7 @@ function download(name, obj) {
   setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
 }
 function exportBackup() {
+  if (readOnly) { $("backup-msg").textContent = "Your saved data could not be read, so a normal backup would be empty. Use Export saved data as is in the banner."; alertMsg($("backup-msg").textContent); return; }
   const d = new Date().toISOString();
   download("humhaven-backup-" + d.slice(0, 10) + ".json", { app: "HumHaven", schema: SCHEMA, exported: d, favorites: state.favorites, customStations: state.customStations, mixes: state.mixes, settings: state.settings });
   $("backup-msg").textContent = "Backup file created. Keep it somewhere safe.";
@@ -1895,9 +1905,9 @@ function parseBackup(text) {
   } catch (e) { if (e.validation) throw e; fail("file", "is not valid JSON"); }
   if (!isObj(data)) fail("file", "is not a HumHaven backup");
   if (data.app !== "HumHaven") fail("file", "is not a HumHaven backup");
-  if (typeof data.schema !== "number" || !Number.isInteger(data.schema)) fail("schema", "is missing");
-  if (data.schema > SCHEMA) fail("schema", "the file is from a newer version (data version " + data.schema + "); this version reads up to " + SCHEMA);
-  if (data.schema < 1) fail("schema", "data version " + data.schema + " is unknown");
+  if (typeof data.schema !== "number" || !Number.isInteger(data.schema)) fail("file", "has no data version number");
+  if (data.schema > SCHEMA) fail("file", "is from a newer version (data version " + data.schema + "); this version reads up to " + SCHEMA);
+  if (data.schema < 1) fail("file", "has an unknown data version " + data.schema);
   if (data.schema < SCHEMA) {
     const migrated = migrate(Object.assign({}, data, { rev: null }));
     return { favorites: migrated.favorites, customStations: migrated.customStations, mixes: migrated.mixes, settings: migrated.settings };
@@ -2025,7 +2035,8 @@ function wire() {
   $("fade-sec").addEventListener("change", async function () {
     const v = Number($("fade-sec").value);
     if (!(Number.isInteger(v) && v >= 0 && v <= 300)) { $("settings-msg").textContent = "Fade must be a whole number from 0 to 300 seconds. Kept " + state.settings.fadeSec + "."; $("fade-sec").value = String(state.settings.fadeSec); return; }
-    await commit(function (st) { st.settings.fadeSec = v; }, "Sleep fade set to " + v + " seconds", "settings-msg");
+    const okf = await commit(function (st) { st.settings.fadeSec = v; }, "Sleep fade set to " + v + " seconds", "settings-msg");
+    if (!okf) $("fade-sec").value = String(state.settings.fadeSec);
   });
   ["f-work", "f-break", "f-sessions"].forEach(function (id) { $(id).addEventListener("input", function () { if (!timers.focus) tick(); }); });
   $("focus-start").addEventListener("click", startFocus);

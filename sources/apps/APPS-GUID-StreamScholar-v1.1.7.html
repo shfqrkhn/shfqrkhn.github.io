@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" style="--hue:315">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-3TUQrp+CSsCKTvvZj3IpxQ/13QEMuBfZf3XeanydKcQ='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-Uh+UqzNczogbKHs7v0rfbpMI+wb35UVmJ1j5WRNNaA0='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Single-file build 1.1.7 (offline, no network on load). Font embedded as subset woff2 (Newsreader; SIL OFL 1.1, see Licences). No other external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf8f4">
@@ -935,7 +935,7 @@ function renderChannels(data, searchTerm = '', sortOrder = 'none', filterCategor
     if (shown === 0) {
         const box = el('div', 'state');
         box.appendChild(el('h2', null, searchTerm ? 'No match for "' + searchTerm + '"' : 'Empty group'));
-        box.appendChild(el('p', null, 'Tap Clear to see all.'));
+        box.appendChild(el('p', null, 'Use Clear to see all.'));
         container.appendChild(box);
     } else {
         

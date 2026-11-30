@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="TickleTodo Tasks: a private, offline to-do list with drawers, due dates and a focus timer.">
 <title>TickleTodo Tasks</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mlBM3Z1mauA93uxPo8vCMa0nzUE8AZjTWbycGkzCBio=' 'sha256-ZeP7+klEyL9v8zRb7iIGb5vz0uPPDQhmwW3obMD1DvM='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mlBM3Z1mauA93uxPo8vCMa0nzUE8AZjTWbycGkzCBio=' 'sha256-AEGcziJy09deh5hT6fRkqrJfDak2E1oyzFlvW4CkCw0='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="application-version" content="1.3.12">
 <meta name="theme-color" content="#faf8f4">
 <meta name="color-scheme" content="light dark">
@@ -398,17 +398,17 @@ dialog form,.dlg-box{display:flex;flex-direction:column;min-height:0;max-height:
           <span class="tool-title">Data</span>
           <div class="tool-buttons">
             <input type="file" id="importFile" accept=".json,application/json" hidden>
-            <button class="btn small" type="button" id="importBtnTrigger"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></svg><span>JSON</span></button>
+            <button class="btn small" type="button" id="importBtnTrigger" aria-label="Import JSON" title="Import JSON"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></svg><span>JSON</span></button>
             <input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
-            <button class="btn small" type="button" id="importCsvBtn"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></svg><span>CSV</span></button>
-            <button class="btn small" type="button" id="exportBtn"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg><span>JSON</span></button>
-            <button class="btn small" type="button" id="exportCsvBtn"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg><span>CSV</span></button>
+            <button class="btn small" type="button" id="importCsvBtn" aria-label="Import CSV" title="Import CSV"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></svg><span>CSV</span></button>
+            <button class="btn small" type="button" id="exportBtn" aria-label="Export JSON" title="Export JSON"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg><span>JSON</span></button>
+            <button class="btn small" type="button" id="exportCsvBtn" aria-label="Export CSV" title="Export CSV"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg><span>CSV</span></button>
             <button class="btn small" type="button" id="restoreSafetyBtn" hidden title="Bring back the list kept before the last import, template load, CSV add or clear"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></svg><span>Restore copy</span></button>
             <button class="btn small" type="button" id="oldDataBtn" hidden title="Download the stored data that could not be read, kept before this tab saved over it"><span>Old data</span></button>
             <button class="btn small" type="button" id="clearCompletedBtn"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg><span>Remove done</span></button>
             <button class="btn small danger" type="button" id="clearChecklistBtn"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></svg><span>Clear all</span></button>
           </div>
-          <p class="tool-hint">Saved in this browser only. Export JSON to back up. One safety copy is kept before an import or clear.</p>
+          <p class="tool-hint" id="saveHint">Saved in this browser only. Export JSON to back up. One safety copy is kept before an import or clear.</p>
         </div>
       </div>
     </details>
@@ -666,7 +666,7 @@ dialog form,.dlg-box{display:flex;flex-direction:column;min-height:0;max-height:
           <li>My order sort: Drag button, Space grabs, arrows move, Space drops, Esc cancels.</li>
         </ul>
       </section>
-      <section><h3>Focus</h3><p>Tap Focus on a task. The timer survives a reload.</p></section>
+      <section><h3>Focus</h3><p>Tap Focus on a task. The timer survives a reload when the browser allows storage.</p></section>
       <section><h3>Offline</h3><p>TickleTodo Tasks makes no network requests. Templates are built in.</p></section>
       <p id="helpContentInfo"></p>
     </div>
@@ -864,8 +864,13 @@ const DoneDepot = (() => {
   const daysBetween = (a, b) => Math.round((a - b) / 864e5);
   const fmtDate = iso => {
     const d = parseISO(iso);
-    return d ? d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) : String(iso);
+    if (!d) return String(iso);
+    const o = { weekday: 'short', day: 'numeric', month: 'short' };
+    if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
+    return d.toLocaleDateString(undefined, o);
   };
+  /* task text echoed in a status message is cut to 80 characters, so a long task cannot cover the screen */
+  const clip = s => { s = String(s); return s.length > 80 ? s.slice(0, 79) + '…' : s; };
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -987,6 +992,16 @@ const DoneDepot = (() => {
       ctx.seen.add(id);
       const purpose = PURPOSES.indexOf(x.purpose) >= 0 ? x.purpose : 'standard';
       const status = STATUSES.indexOf(x.status) >= 0 ? x.status : 'pending';
+      if (strict) {
+        /* count values the import resets, so the confirm can say so */
+        const given = v => v !== undefined && v !== null && v !== '';
+        let n = 0;
+        if (given(x.dueDate) && !parseISO(x.dueDate)) n++;
+        if (given(x.status) && STATUSES.indexOf(x.status) < 0) n++;
+        if (given(x.priority) && PRIOS.indexOf(x.priority) < 0) n++;
+        if (given(x.repeat) && REPEATS.indexOf(x.repeat) < 0) n++;
+        ctx.changed = (ctx.changed || 0) + n;
+      }
       /* an import keeps only the known fields; data already stored by this app keeps any extra field it holds */
       const o = Object.assign({}, strict ? {} : x, {
         id, text, status,
@@ -1053,7 +1068,7 @@ const DoneDepot = (() => {
     if (om !== undefined && om !== 'manual' && om !== 'derived') throw new Error('orderMode must be manual or derived');
     const ctx = { seen: new Set(), count: 0 };
     const items = normalizeItems(list, true, ctx, 1, 'Task');
-    return { orderMode: om === 'manual' ? 'manual' : 'derived', name: (typeof name === 'string' && name.trim()) ? name.trim() : config.DEFAULT_CHECKLIST_NAME, items, count: ctx.count };
+    return { orderMode: om === 'manual' ? 'manual' : 'derived', name: (typeof name === 'string' && name.trim()) ? name.trim() : config.DEFAULT_CHECKLIST_NAME, items, count: ctx.count, changed: ctx.changed || 0 };
   }
 
   function csvCell(v) {
@@ -1946,12 +1961,27 @@ const DoneDepot = (() => {
     },
     _startLastSavedUpdater() {
       if (this._lastSavedTimer) clearInterval(this._lastSavedTimer);
-      this._lastSavedTimer = setInterval(() => { this.updateLastSavedTimestamp(); this.renderDayline(); }, config.LAST_SAVED_UPDATE_INTERVAL);
+      this._lastDay = todayStr();
+      this._lastSavedTimer = setInterval(() => {
+        this.updateLastSavedTimestamp();
+        /* after midnight the whole list is redrawn, so view counts and due labels match the new day */
+        const day = todayStr();
+        if (day !== this._lastDay && !AppCore._grab && !AppCore._pd) {
+          this._lastDay = day;
+          const a = document.activeElement, row = a && a.closest ? a.closest('.task') : null;
+          AppCore.refreshChecklistDisplay(null, row && this.dom.checklistContainer.contains(row) ? row.dataset.id : null);
+        }
+        else this.renderDayline();
+      }, config.LAST_SAVED_UPDATE_INTERVAL);
     },
     updateLastSavedTimestamp() {
       const lastSaved = store.get(config.STORAGE_KEY + config.LAST_SAVED_TS_KEY_SUFFIX);
       const tf = { hour: '2-digit', minute: '2-digit' };
       let text;
+      const hint = document.getElementById('saveHint');
+      if (hint) hint.textContent = DataManager.saveFailed
+        ? 'Not saved in this browser. Export JSON to keep your list.'
+        : 'Saved in this browser only. Export JSON to back up. One safety copy is kept before an import or clear.';
       if (DataManager.saveFailed) {
         text = 'Not saved';
       } else if (lastSaved) {
@@ -2326,7 +2356,7 @@ const DoneDepot = (() => {
         let type = opts.type || 'info';
         /* a failed save stays visible: later messages carry the warning */
         if (DataManager.saveFailed && type !== 'danger') {
-          opts = Object.assign({}, opts, { message: opts.message + ' Not saved: browser storage full or blocked. Export JSON now.', duration: 0 });
+          opts = Object.assign({}, opts, { message: 'Not saved: browser storage full or blocked. Export JSON now. On screen only: ' + opts.message, duration: 0 });
           type = 'danger';
         }
         clearTimeout(this.timer);
@@ -2655,7 +2685,7 @@ const DoneDepot = (() => {
           UIManager.announceToSR('Undone. ' + message);
         }
       });
-      UIManager.announceToSR((view.announce || message) + (DataManager.saveFailed ? ' Alert: not saved.' : ''));
+      UIManager.announceToSR((DataManager.saveFailed ? 'Alert: not saved. On screen only: ' : '') + (view.announce || message));
       return result;
     },
     confirmReplace(text, fn) {
@@ -2727,7 +2757,7 @@ const DoneDepot = (() => {
         }
         const filterText = D.searchInput.value.trim();
         let created = null;
-        this.commit('Added: ' + p.text + (p.dueDate ? '. Due ' + fmtDate(p.dueDate) : '') + '.', () => {
+        this.commit('Added: ' + clip(p.text) + (p.dueDate ? '. Due ' + fmtDate(p.dueDate) : '') + '.', () => {
           created = DataManager.addOrUpdateItem({ text: p.text, priority: p.priority, dueDate: p.dueDate, tags: p.tags, section: p.section, repeat: p.repeat }, null, null);
           const pred = DataManager.viewPredicate(DataManager.getView(), todayStr());
           if (pred && !pred(created)) DataManager.setView('all');
@@ -2782,14 +2812,19 @@ const DoneDepot = (() => {
         const isUpdating = !!formValues.id;
         const snap = DataManager.snapshot();
         const result = DataManager.addOrUpdateItem(formValues, formValues.id, formValues.parentId);
-        UIManager.closeItemModal();
         if (result) {
+          UIManager.closeItemModal();
           const spawned = DataManager.lastSpawn;
-          const msg = (isUpdating ? 'Saved: ' : 'Added: ') + result.text + '.' + (spawned ? ' Next copy due ' + fmtDate(spawned.dueDate) + '.' : '');
+          const msg = (isUpdating ? 'Saved: ' : 'Added: ') + clip(result.text) + '.' + (spawned ? ' Next copy due ' + fmtDate(spawned.dueDate) + '.' : '');
           this.refreshChecklistDisplay(isUpdating ? null : result.id, result.id);
           UIManager.footbar.show({ message: msg, undo: () => { DataManager.restore(snap); this.refreshChecklistDisplay(); UIManager.announceToSR('Undone. ' + msg); } });
-          UIManager.announceToSR(msg);
+          UIManager.announceToSR((DataManager.saveFailed ? 'Alert: not saved. On screen only: ' : '') + msg);
+        } else if (isUpdating && !DataManager.findItemPathById(formValues.id)) {
+          /* the task was deleted in another tab: keep the dialog open so the typed text is not lost */
+          D.itemTextErr.textContent = 'Not saved. This task was deleted in another tab. Copy your text before closing this dialog.';
+          D.itemText.focus();
         } else {
+          UIManager.closeItemModal();
           UIManager.showAlert(formValues.parentId && !formValues.id ? 'Not saved. Sub-tasks can go only ' + config.MAX_DEPTH + ' levels deep. List unchanged.' : 'Not saved. List unchanged.', 'danger');
         }
       });
@@ -2835,7 +2870,10 @@ const DoneDepot = (() => {
             let json;
             try { json = JSON.parse(e.target.result); } catch (err) { throw new Error('the file is not valid JSON'); }
             const candidate = parseImport(json);
-            this.confirmReplace('Import ' + candidate.count + (candidate.count === 1 ? ' task' : ' tasks') + ' from ' + file.name + '? This replaces the ' + DataManager.getCounts().all + ' tasks on screen.', () => {
+            const have = DataManager.getCounts().all;
+            this.confirmReplace('Import ' + candidate.count + (candidate.count === 1 ? ' task' : ' tasks') + ' from ' + file.name + '? This replaces the ' + have + (have === 1 ? ' task' : ' tasks') + ' on screen.' +
+              (candidate.count === 0 ? ' The file has no tasks, so the list will be empty.' : '') +
+              (candidate.changed ? ' ' + candidate.changed + (candidate.changed === 1 ? ' value' : ' values') + ' not understood (due date, status, priority or repeat) will be reset to the default.' : ''), () => {
               this.commit('Imported ' + candidate.count + (candidate.count === 1 ? ' task' : ' tasks') + ' from ' + file.name + '.', () => DataManager.commitImport(candidate));
             });
           } catch (err) {
@@ -3278,7 +3316,7 @@ const DoneDepot = (() => {
       else if (b.tasks.length === 0) err = 'No row has a title, so nothing can be added.';
       else if (DataManager.getCounts().all + b.tasks.length > config.MAX_ITEMS) err = 'Adding these would pass the limit of ' + config.MAX_ITEMS + ' tasks.';
       if (!err) {
-        notes.push(b.tasks.length + (b.tasks.length === 1 ? ' task will be added.' : ' tasks will be added.') + ' Your ' + DataManager.getCounts().all + ' current tasks stay.');
+        notes.push(b.tasks.length + (b.tasks.length === 1 ? ' task will be added.' : ' tasks will be added.') + ' Your ' + DataManager.getCounts().all + (DataManager.getCounts().all === 1 ? ' current task stays.' : ' current tasks stay.'));
         const nn = (n, one, many) => n + (n === 1 ? one : many);
         if (b.stats.skipped) notes.push(b.stats.skipped + (b.stats.skipped === 1 ? ' row has no title and is skipped.' : ' rows have no title and are skipped.'));
         if (b.stats.date) notes.push(nn(b.stats.date, ' due date was not understood and is left empty.', ' due dates were not understood and are left empty.') + ' Use the form 2026-11-02.');
@@ -3329,14 +3367,14 @@ const DoneDepot = (() => {
       spawned = DataManager.lastSpawn;
       const note = DataManager.takeNote();
       const msg = (newStatus === 'completed'
-        ? 'Done: ' + text + '.' + (spawned ? ' Next copy due ' + fmtDate(spawned.dueDate) + '.' : '')
-        : 'Reopened: ' + text + '.') + (note ? ' ' + note : '');
+        ? 'Done: ' + clip(text) + '.' + (spawned ? ' Next copy due ' + fmtDate(spawned.dueDate) + '.' : '')
+        : 'Reopened: ' + clip(text) + '.') + (note ? ' ' + note : '');
       this.refreshChecklistDisplay(null, itemId, '.item-checkbox', newStatus === 'completed' ? itemId : null);
       UIManager.footbar.show({
         message: msg,
         undo: () => { DataManager.restore(snap); this.refreshChecklistDisplay(null, itemId, '.item-checkbox'); UIManager.announceToSR('Undone. ' + msg); }
       });
-      UIManager.announceToSR(msg);
+      UIManager.announceToSR((DataManager.saveFailed ? 'Alert: not saved. On screen only: ' : '') + msg);
     },
     previewTemplate(candidate, name, fn) {
       const secs = [];
@@ -3387,7 +3425,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let s = '';
   try {
     const m = JSON.parse(document.getElementById('dd-bundled-checklists').textContent);
-    s = 'Data ' + m.dataVersion + ', ' + m.date;
+    s = 'Template data version ' + m.dataVersion + ', ' + m.date;
   } catch (e) { /* keep the plain message */ }
   ['contentInfo', 'helpContentInfo'].forEach(id => { const e = document.getElementById(id); if (e) e.textContent = s; });
 });

@@ -32,7 +32,7 @@ must be established before making an unqualified MIT compliance claim.
 <meta name="referrer" content="no-referrer">
 <meta name="kd-app" content="kd-app/1.6.0">
 <link rel="icon" href="data:,">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/KyD3MW5c+TSEkgeBwrzGWq2XwEJJ4JszxPepPlO2P0='; style-src 'sha256-rKFOI0iZlf2oc3cRIK6V+XZQIArZNHHy3FC2nY2MlPs='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9yXQZXR6ZL/Xqzu/vXu7PdeBpX4BnNaDKSVwb9V7QmQ='; style-src 'sha256-rKFOI0iZlf2oc3cRIK6V+XZQIArZNHHy3FC2nY2MlPs='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <title>SupportScout Equipment Support Decisions</title>
 <style>/* OMNEVUM KIT:BEGIN */
 :root{--bg:#faf8f4;--fg:#1f1c19;--mut:#5f5951;--card:#fff;--line:#d9d3c8;--acc:#2a5584;--on-acc:#fff;
@@ -187,14 +187,14 @@ p,li,dd{text-wrap:pretty}
   "Read this manifest, the data, and the build notes in the data: meta.updated, log, practice and fresh.",
   "Recheck the items in fresh against a current primary source and update their asOf date: every item on a bare UPDATE or UPDATE FULL, only the items the notes touch on UPDATE with notes. Mark what you cannot check as UNVERIFIED. Never present a remembered fact as current.",
   "On UPDATE FULL only: run a fresh practice sweep at runtime for each pertinent domain: the subject, learning design, accessibility, web security and privacy, browser storage, plain language, and any other the subject or the app touches (for example print, translation, performance, data export). Use primary sources first. Compare them with the practice list. Adopt only what a current primary source supports. Record each adopted and rejected practice with its source, date and the trigger to check it again.",
-  "Change only the part that needs changing. Keep existing chapter and question ids whenever possible. This edition includes an explicit migration of earlier identifiers; retain it until older saved progress is no longer supported. If storage must change, write a migration that keeps the old copy until the new one is read back.",
+  "Change only the part that needs changing. Keep existing chapter and question ids whenever possible. This edition has no migration of earlier identifiers, so progress saved under older ids is not carried over. If storage must change, write a migration that keeps the old copy until the new one is read back.",
   "After any edit to the style or the script, recompute base64(sha256(exact text between the tags)) for each and write both into the CSP meta. A wrong fingerprint stops the app, which then shows a notice.",
   "When the style or script changes, raise the version in the file header comment, the kd-app meta tag, the footer and the APPV constant. Set meta.updated and add a log entry.",
   "Verify: the JSON parses; the fingerprints match; every screen opens; there are no console errors; there is no sideways scroll at 320 px or at 200 percent text; contrast and 44 px targets hold in the three palettes Paper, Charcoal and Black; every activity type completes by keyboard alone; save, restore and reset of progress work, and an older progress file still restores. If you cannot open a browser, say so and cap the delivery class.",
   "This edition intentionally omits the displayed external source catalogue. Re-establish documentary provenance and reuse permissions before republishing or making official claims.",
   "The MIT label grants only the rights actually controlled by its grantor. Rights to inherited software and earlier reference materials still require confirmation. Before redistribution, review ownership and preserve all required copyright and licence notices.",
   "This edition uses plain text labels rather than bundled icon artwork. Do not introduce external icon libraries, fonts, or brand assets in later builds.",
-  "This 1.5.7 revision preserves topic and chapter IDs. The source generator template does not contain this app’s historical progress migration; the app keeps it for supported prior files.",
+  "This 1.5.7 revision preserves topic and chapter IDs. Neither the source template nor this app contains a progress migration from earlier ids.",
   "A local-file browser may not persist progress; advise readers to export backups, and validate restoration without relying on localStorage."
  ],
  "rules": [
@@ -1285,15 +1285,15 @@ p,li,dd{text-wrap:pretty}
  "log": [
   {
    "date": "2026-11-03",
-   "what": "Recast the guide as a generic, independently worded learning model. Kept the original study app IDs for progress compatibility and included rights-aware licensing guidance."
+   "what": "Recast the guide as a generic, independently worded learning model. Included rights-aware licensing guidance."
   },
   {
    "date": "2026-11-03",
-   "what": "Replaced branded icon assets with text-only controls, generalized historical identifiers, and added legacy progress migration. Preserved all study sections and exercises."
+   "what": "Replaced branded icon assets with text-only controls, and generalized historical identifiers. Preserved all study sections and exercises."
   },
   {
    "date": "2026-11-03",
-   "what": "Updated for generic study-app baseline 1.5.5; added original examples, decision sensitivity checks and clearer offline storage limits without changing chapter, test or activity identifiers."
+   "what": "Updated for generic study-app baseline 1.5.5; added original examples and clearer offline storage limits without changing chapter, test or activity identifiers."
   }
  ,{"date":"2026-11-29","what":"Version 1.6.0: chapters play as short lessons with cards, multiple-choice checks, points, a daily goal, a day streak and stars; every chapter can still be read as one page."}],
  "fresh": [
@@ -1619,7 +1619,7 @@ p,li,dd{text-wrap:pretty}
    "claims": [
     "usage"
    ],
-   "hint": "Change the elapsed years and annual increase to explore a fictional workload pattern.",
+   "hint": "Change the elapsed years and annual increase to explore a fictional workload pattern. Plan starts at 800 units a year, is capped at 1200, and the fictional surge need is 1350.",
    "done": "A stable demand forecast and a surge need should be stated separately.",
    "inputs": [
     {

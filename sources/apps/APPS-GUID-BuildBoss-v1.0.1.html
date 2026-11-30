@@ -2,7 +2,7 @@
 <html lang="en" data-look="paper" data-app>
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/i2s8+ZH0IUSw7GfwlauzaCWXipsd9Njh4vhdbsLK+A=' 'sha256-IuI051Gf6WlRM8jUuykacbmA7Gg+cf/pNVq3zgAVxIY=' 'sha256-I5KBQfnfz6e6v3p5G9Dau7CCBgtrCY++qLaN1r+8S5U='; style-src 'sha256-rpHLbaB7mKEZYfRDxKfpasXuAQkh0OkofwmWfr7aklA='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/i2s8+ZH0IUSw7GfwlauzaCWXipsd9Njh4vhdbsLK+A=' 'sha256-IuI051Gf6WlRM8jUuykacbmA7Gg+cf/pNVq3zgAVxIY=' 'sha256-Yut/05ZAH9NXRsoIPptaRmfUmRZb7FDeZv4JJkNXIeM='; style-src 'sha256-rpHLbaB7mKEZYfRDxKfpasXuAQkh0OkofwmWfr7aklA='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <!-- Single-file build 1.0.1-single (offline, no network on load). Embedded Chart.js 3.7.0; Google Fonts removed. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BuildBoss PC Workstation Guide</title>
@@ -599,7 +599,7 @@
                             <div class="component-option">
                                 <label for="nvlink-qty">RTX 3090 NVLink Bridge (Used/New):</label>
                                 <input type="number" id="nvlink-qty" value="1" min="0" max="1" data-mvp-cost="0" data-final-cost="100" aria-label="Quantity of NVLink Bridges">
-                                <span class="secondary-text-color">(Required for 2 GPUs)</span>
+                                <span class="secondary-text-color">(Optional, only with 2 GPUs)</span>
                             </div>
                         </div>
                     </details>
@@ -863,8 +863,8 @@
                 <input type="number" id="cpu-tdp-input" value="120" min="0" aria-label="Input CPU Thermal Design Power in Watts">
                 <label for="gpu-tdp-input">GPU TDP (Watts per GPU):</label>
                 <input type="number" id="gpu-tdp-input" value="350" min="0" aria-label="Input GPU Thermal Design Power in Watts">
-                <div class="result">Estimated Total TDP: <span id="total-tdp" role="status">0W</span></div>
-                <button id="calculate-tdp" aria-label="Calculate Total TDP">Calculate TDP</button>
+                <div class="result">Estimated CPU and GPU TDP: <span id="total-tdp" role="status">0W</span></div>
+                <button id="calculate-tdp" aria-label="Calculate CPU and GPU TDP">Calculate TDP</button>
             </div>
         </div>
     </div>
@@ -940,8 +940,9 @@
                         mvpTotal += Math.min(qty, 1) * mvpCostPerUnit;
                         finalTotal += finalQty * finalCostPerUnit;
                     } else if (input.id === 'nvlink-qty') {
-                        // NVLink bridge only in the final build (2 GPUs)
-                        finalTotal += finalQty * finalCostPerUnit;
+                        // NVLink bridge only in the final build, and only with 2 GPUs
+                        const gpuCount = parseWhole(document.getElementById('gpu-qty'), 0, 2);
+                        finalTotal += (gpuCount >= 2 ? finalQty : 0) * finalCostPerUnit;
                     } else if (input.id === 'case-fan-qty') {
                         // Case fans: 3 included, 3 more recommended for optimal airflow (total 6 for final)
                         // MVP: 3 included (cost 0), Final: 3 more (cost 3 * 20)

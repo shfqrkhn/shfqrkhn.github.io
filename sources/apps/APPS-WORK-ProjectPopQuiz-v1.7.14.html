@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rwrnKYyI/UufV8VWZY0ILM4elaXIQgFr/9DB6itjfhw=' 'sha256-ldPzXJsGXN1tmXtHI779YQPU6d9BY2DI3kbw4M3HSdw='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rwrnKYyI/UufV8VWZY0ILM4elaXIQgFr/9DB6itjfhw=' 'sha256-yOOlGZi4TNYaHQ8hh3zTwQXSnc+OV/5FVNDh0yLxfGg='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <title>ProjectPopQuiz Exams</title>
     <meta name="app-version" content="1.7.14">
     <script>
@@ -1208,9 +1208,9 @@ const PMQ_LOG = (() => {
     }
     function merge(list) {
         const seen = new Set(events.map(keyOf));
-        let added = 0, dup = 0;
-        list.forEach(e => { const k = keyOf(e); if (seen.has(k)) { dup++; } else if (events.length < MAX) { seen.add(k); events.push(clean(e)); added++; } });
-        return { added, dup };
+        let added = 0, dup = 0, skipped = 0;
+        list.forEach(e => { const k = keyOf(e); if (seen.has(k)) { dup++; } else if (events.length < MAX) { seen.add(k); events.push(clean(e)); added++; } else { skipped++; } });
+        return { added, dup, skipped };
     }
     function clear() {
         try { localStorage.removeItem(KEY); if (localStorage.getItem(KEY) !== null) return false; } catch (err) { return false; }
@@ -1492,7 +1492,7 @@ class QuizManager {
         const later = Array.from(cards.values()).filter(c => c.due > now).sort((a, b) => a.due - b.due);
         let text = `${due.length} due now, ${cards.size} scheduled, ${PMQ_LOG.size()} log entries.`;
         if (later.length) text += ` Next due ${Number.isFinite(new Date(later[0].due).getTime()) ? new Date(later[0].due).toISOString().slice(0, 10) : 'later'} (UTC date).`;
-        if (!PMQ_LOG.size()) text = 'Nothing saved. Tick Save progress.';
+        if (!PMQ_LOG.size()) text = this._saving() ? 'No answers saved yet.' : 'Nothing saved. Tick Save progress.';
         else if (PMQ_LOG.unsaved()) text += ' Kept for this page only: browser storage failed.';
         if (PMQ_LOG.notice()) text += ' ' + PMQ_LOG.notice();
         this.dom.reviewStatus.textContent = text;
@@ -1526,7 +1526,7 @@ class QuizManager {
             if (!isCorrect) { ev.r = 1; this._scheduled.add(idx); }
             else if (this.dom.scheduleAll && this.dom.scheduleAll.checked) { ev.r = 3; this._scheduled.add(idx); }
         }
-        this._logEvent(ev);
+        if (!this._logEvent(ev) && this._saving() && this.dom.actionStatus) this.dom.actionStatus.textContent = 'Answer not saved: browser storage is full or blocked, or the log is full.';
     }
 
     _logFlagged() {
@@ -1628,7 +1628,7 @@ class QuizManager {
         const bad = data.events.findIndex(e => unsafe(e) || !PMQ_LOG.valid(e));
         if (bad !== -1) { fail(`Entry ${bad + 1} is not valid.`); return; }
         const res = PMQ_LOG.merge(data.events);
-        st.textContent = PMQ_LOG.persist() ? `Imported ${res.added}; ${res.dup} already present.` : `Imported ${res.added} for this tab only: browser storage is full or blocked, so nothing was saved.`;
+        st.textContent = PMQ_LOG.persist() ? `Imported ${res.added}; ${res.dup} already present.${res.skipped ? ` ${res.skipped} not added: the log is full.` : ''}` : `Imported ${res.added} for this tab only: browser storage is full or blocked, so nothing was saved.`;
         this._refreshStudyPanel();
     }
 

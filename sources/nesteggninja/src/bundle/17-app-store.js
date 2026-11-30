@@ -552,7 +552,7 @@ const defaultProfile = {
                       ["oasAmount", 0, M],
                       ["cppStartAge", 0, 120],
                       ["taxDrag", 0, 1],
-                      ["lifespan", 0, 120],
+                      ["lifespan", 60, 120],
                     ],
                   ],
                 ];

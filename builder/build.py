@@ -607,7 +607,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta chars
  '<button class="ib sm" id="nx" type="button" aria-label="Next day" title="Next day">%s</button></div>@@NUDGES@@</section>\n'
  '%s\n'
  '\n%s\n</main>\n'
- '<footer class="wrap"><span>%s</span><span>Local. Offline. Yours.</span></footer>\n'
+ '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span></footer>\n'
  '<div id="upd" hidden><button class="ib" id="updBtn" type="button" aria-label="Update" title="Update">%s</button></div>\n'
  '<script type="application/json" id="catalogData">%s</script>\n<script>%s</script>\n</body>\n</html>\n'
 ) % (csp, VERSION, CSS,
@@ -703,10 +703,11 @@ manifest = dict(
     shortcuts=[dict(name=t, short_name=t, url="./%s/" % k, icons=[dict(src="./icons/icon-192.png", sizes="192x192", type="image/png")]) for k, t, ic in present[:4]])
 open(os.path.join(OUT, "manifest.webmanifest"), "w", encoding="utf-8", newline="\n").write(json.dumps(manifest, indent=1) + "\n")
 NF = ('<!doctype html>\n<html lang="en" data-look="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-      '<meta name="robots" content="noindex"><meta name="color-scheme" content="light dark"><title>@@BN@@</title><link rel="icon" href="/icon.svg" type="image/svg+xml">'
-      '<style>@@CSS@@</style></head><body><div class="lost"><h1 class="vh">Page not found</h1><a href="/" aria-label="Page not found. Go to @@BN@@ home">@@HOME@@<b>@@BN@@</b><span>Page not found. Go home.</span></a></div>'
+      '<meta name="robots" content="noindex"><meta name="color-scheme" content="light dark"><title>Page not found</title><link rel="icon" href="/icon.svg" type="image/svg+xml">'
+      '<style>@@CSS@@</style></head><body><main class="lost"><h1 class="vh">Page not found</h1><a href="/" id="lostLink" aria-label="Page not found. Go to @@BN@@ home">@@HOME@@<b>@@BN@@</b><span id="lostMsg">Page not found. Go home.</span></a></main>'
       '<script>(function(){var m=@@MAP@@,h=Object.prototype.hasOwnProperty,s=location.pathname.split("/").filter(Boolean),k=s.slice(0,2).join("/"),t=h.call(m,k)?m[k]:h.call(m,s[0])?m[s[0]]:"";if(t)location.replace("/"+t+"/"+location.search+location.hash);'
-      'try{var s=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null");if(s&&s.look)document.documentElement.setAttribute("data-look",s.look)}catch(e){}})();</script></body></html>\n')
+      'try{var s=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null");if(s&&s.look)document.documentElement.setAttribute("data-look",s.look)}catch(e){}'
+      'if(navigator.onLine===false){var o="This page is not saved for offline use yet. Go home and tap Save the large pages.";document.getElementById("lostMsg").textContent=o;document.getElementById("lostLink").setAttribute("aria-label",o)}})();</script></body></html>\n')
 FWD = {a["folder"]: a["dir"] for a in apps if a["dir"]}  # the first flat address, from before pages were grouped
 for a in apps:
     for al in a.get("aliases", []):
