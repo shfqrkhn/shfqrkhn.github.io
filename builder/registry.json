@@ -787,6 +787,23 @@
    ],
    "aliases": [],
    "big": true
+  },
+  {
+   "id": "humhaven-radio",
+   "title": "HumHaven Radio",
+   "kind": "apps",
+   "slug": "humhaven-radio",
+   "source": "apps/APPS-LIFE-HumHaven-v*.html",
+   "topic": "health",
+   "blurb": "Ambient sound, focus music and timers that work offline, plus internet radio search.",
+   "keywords": "ambient sound noise rain focus study lofi music radio stations sleep timer relax calm white noise mixer",
+   "icon": "humhaven-radio",
+   "tagline": "Ambient sound and radio",
+   "lazy": false,
+   "private": false,
+   "archived": false,
+   "license": "MIT",
+   "hue": 168
   }
  ]
 }
