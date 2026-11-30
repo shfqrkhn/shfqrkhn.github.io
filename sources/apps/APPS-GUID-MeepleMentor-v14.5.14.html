@@ -2,15 +2,15 @@
 <html lang="en" data-app data-look="auto" data-theme="paper" style="--hue:263">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OLNfksGYPjVX5y0W1pFbufKgoryX6DM4I1eTsNoJR24=' 'sha256-+C3Wpw8OJtjjTmaCozVwHets9RQc3GgAWyDrVa7WCdA=' 'sha256-e3UW3JkxC1Ig1u8xL6jG39SVO2UV7PhZ4Iw15qbcrMM=' 'sha256-/S3gTQKvdF2cyISRGzmMcKeeVBf/ia/BF2s6p58xR3U=' 'sha256-6FFnlUUz+0u+Gw+HwGHfIwjcjXtDoa0c6GJwJMXWypk=' 'sha256-PbvAqui7n+T0ddEG87B6CYp6IlX0BkFkYXXlw8kzel4='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<!-- MeepleMentor 14.5.13 (formerly Codex Ludus). Interface rebuild over the 14.3.0 data and logic. React 18.3.1 UMD (MIT). Source Serif 4 and Barlow Condensed subsets (OFL-1.1), embedded. No network requests. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OLNfksGYPjVX5y0W1pFbufKgoryX6DM4I1eTsNoJR24=' 'sha256-+C3Wpw8OJtjjTmaCozVwHets9RQc3GgAWyDrVa7WCdA=' 'sha256-e3UW3JkxC1Ig1u8xL6jG39SVO2UV7PhZ4Iw15qbcrMM=' 'sha256-/S3gTQKvdF2cyISRGzmMcKeeVBf/ia/BF2s6p58xR3U=' 'sha256-6FFnlUUz+0u+Gw+HwGHfIwjcjXtDoa0c6GJwJMXWypk=' 'sha256-Qu1iJ35byjNW+B/2ae83C7XUAtEmGzVyh8S5Fv9H38Y='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- MeepleMentor 14.5.14 (formerly Codex Ludus). Interface rebuild over the 14.3.0 data and logic. React 18.3.1 UMD (MIT). Source Serif 4 and Barlow Condensed subsets (OFL-1.1), embedded. No network requests. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F6F1E7">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="MeepleMentor Board Game Guides 14.5.13: short guides to 17 board games, with the strategy chapter sealed.">
+<meta name="description" content="MeepleMentor Board Game Guides 14.5.14: short guides to 18 board games, with the strategy chapter sealed.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MeepleMentor Board Game Guides">
-<title>MeepleMentor Board Game Guides | Guides to 17 games</title>
+<title>MeepleMentor Board Game Guides | Guides to 18 games</title>
 <script>(function(){var K="codex.look",r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null,ok={auto:1,paper:1,charcoal:1,black:1};function rd(k,h){try{var v=localStorage.getItem(k);if(h){v=JSON.parse(v);v=v&&v.look}return ok[v]===1?v:null}catch(e){return null}}function get(){return rd("hub.prefs.v1",1)||rd(K)||"auto"}function apply(l){var t=l==="auto"?(mq&&mq.matches?"charcoal":"paper"):l;r.setAttribute("data-look",l);r.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000"})[t])}function set(l){if(ok[l]!==1)return;try{localStorage.setItem(K,l)}catch(e){}try{var p=JSON.parse(localStorage.getItem("hub.prefs.v1")||"{}");if(!p||typeof p!=="object"||Array.isArray(p))p={};p.schemaVersion=1;p.look=l;localStorage.setItem("hub.prefs.v1",JSON.stringify(p))}catch(e){}apply(l)}apply(get());if(mq&&mq.addEventListener)mq.addEventListener("change",function(){get()==="auto"&&apply("auto")});window.omnLook={get:get,set:set}})();</script>
 <style>
 /* OMNEVUM KIT:BEGIN */
@@ -36,7 +36,7 @@ button,input{font:inherit;color:inherit}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
 @media(prefers-reduced-motion:no-preference){.ib{transition:border-color .15s,transform .12s,box-shadow .15s}}
 /* OMNEVUM KIT:END */
-/* MeepleMentor 14.5.13. Tokens by role; colours come from the Omnevum kit above. */
+/* MeepleMentor 14.5.14. Tokens by role; colours come from the Omnevum kit above. */
 html{--surface:var(--card);--ink:var(--fg);--muted:var(--mut);--accent:var(--acc);--accent-ink:var(--on-acc);--focus:var(--acc);--bd:color-mix(in srgb,var(--fg) 45%,var(--bg));--danger:#9B2C2C;--success:#2F6B3A;--warning:#7A4F00}
 html[data-theme="charcoal"],html[data-theme="black"]{--danger:#F0A3A3;--success:#94D19E;--warning:#E3B15E}
 :root{--s1:4px;--s2:8px;--s3:16px;--s4:24px;--s5:40px;--s6:72px;--r0:3px;--t0:1rem;--t1:1.125rem;--t2:1.375rem;--t3:2.25rem;--t4:clamp(2.75rem,8vw,4.5rem);--serif:"Subset Serif",Georgia,"Times New Roman",serif;--cond:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--rule:var(--line);--print-paper:#fff;--print-ink:#000;--print-grey:#333;--print-line:#555;--print-rule:#999;--p-fine:9pt;--p-small:10pt;--p-body:11pt;--p-lead:12pt;--p-h3:13pt;--p-h2:14pt;--p-h1:22pt}
@@ -226,7 +226,7 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-go]"),function(b){
 </script>
 <main id="root" tabindex="-1"></main>
 <footer class="foot"><div>
-<span>Version 14.5.13</span>
+<span>Version 14.5.14</span>
 <span id="content-ver">-</span>
 <span>Data stays on this device</span>
 <button type="button" class="link" data-go="help">Help</button>
@@ -537,9 +537,9 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
     </script>
 <script type="application/json" id="codex-content">
 {
- "dataVersion": 1,
- "date": "2026-10-31",
- "source": "Written for MeepleMentor; content as shipped in version 14.5.3. No publisher text is copied. Time and weight are rough guides written for this app, not publisher figures: weight runs from 1 (light) to 5 (heavy); Var means the time varies. The four rules chapters are plain summaries written for this app, not full rules; ten games have shorter summaries (listed in thinGames). Check the publisher's rulebook before play.",
+ "dataVersion": 2,
+ "date": "2026-11-29",
+ "source": "Written for MeepleMentor; content as shipped in version 14.5.3, plus Slay the Spire: The Board Game added in 14.5.14 (facts from the online rulebook at rulespal.com and retailer copies of the publisher's product listing; time and weight are this app's rough guides). No publisher text is copied. Time and weight are rough guides written for this app, not publisher figures: weight runs from 1 (light) to 5 (heavy); Var means the time varies. The four rules chapters are plain summaries written for this app, not full rules; ten games have shorter summaries (listed in thinGames). Check the publisher's rulebook before play.",
  "thinGames": [
   "sw",
   "sg",
@@ -1030,6 +1030,42 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
    }
   },
   {
+   "id": "sts",
+   "name": "Slay the Spire: The Board Game",
+   "weight": 2.6,
+   "time": "Var",
+   "type": "Technical",
+   "cat": "Deck Building",
+   "orientation": {
+    "hook": "The video game's roguelike climb, turned into a deckbuilding puzzle the table solves together.",
+    "victory": "**Survive to the last boss.** There are no points. HP is the only score, and it carries from fight to fight until the next Act heals you.",
+    "directive": "**Thin, focused decks.** You draw only 5 a turn, so every added card dilutes your best ones. Skip card rewards that do not fit your plan, and spend Merchant removals on basic Strikes and Defends first.",
+    "finisher": "**Boss prep.** The Act boss waits face down at the top of the map, so plan for a long fight. At the last Campfire, Rest if you are low and Smith only if your HP can take it. Keep potions for the boss; that is where they swing a run."
+   },
+   "tactics": {
+    "opener": "**Act I:** The starter deck is weak. Use early normal fights to add one or two strong attacks, then take an Elite only when your HP is high; Elites pay stronger rewards.",
+    "mistakes": [
+     "**Taking every card:** Card rewards can be skipped. Bloat makes your best cards show up less often.",
+     "**Ignoring the die:** The die is rolled at the start of each round, before you play. Read what each die enemy will do and Block what is actually coming, no more.",
+     "**Blocking an idle enemy:** Block resets every turn. If the enemy in your row is not attacking this round, spend your Energy on damage.",
+     "**Full potion belt:** You hold only 3 (2 from Ascension 4). A full belt wastes the next potion reward, so drink one in a hard fight.",
+     "**Quiet table:** Turns are simultaneous and talk is allowed. Call out Weak, Vulnerable and Block plans before anyone spends Energy."
+    ],
+    "synergy": "**Ironclad:** Strength adds damage to every hit, so it pairs with multi-hit attacks; Exhaust cards trim the deck mid-fight.\n\n**Silent:** Poison ignores Block. Stack it on tough enemies and defend while it works. Shivs add cheap 1-damage hits.\n\n**Defect:** Frost orbs give steady Block and Lightning orbs steady damage every turn without spending cards.\n\n**Watcher:** Leaving Calm gives 2 Energy; Wrath adds damage per hit but has a cost if you stay in it. Plan the exit before you enter.",
+    "setup": "**First run:** The rulebook rates the Ironclad and Silent easiest, the Defect harder and the Watcher hardest. In a group, mix a hero who Blocks well with one who deals damage. Rows can be swapped between fights."
+   },
+   "intel": {
+    "scaling": "1P: **Solo.** Extra gold and the Loaded Die relic; Ascension and some unlocks count the Act III boss. // 2P: **Pairs.** Easy to coordinate; talk through every round. // 3-4P: **Long rounds.** More enemies per fight; normal rewards go to one row, Elite and Boss rewards to everyone.",
+    "meta": "**Runs, not campaigns.** A loss sends you back to Act I, but unlock boxes, Act IV and Ascension levels open as you win. Daily Climb and Custom Run add modifiers. Save between Acts when a session runs long."
+   },
+   "rules": {
+    "aim": "Up to four heroes from the video game climb the Spire together. Fight up each Act's map and beat its boss. You win by defeating the final boss of the Acts you chose to play (three in the base game, plus an Act IV that unlocks later). If any hero drops to 0 HP, the whole party loses and the next run starts fresh.",
+    "setup": "1 to 4 players, age 12 and up; each Act takes roughly 60 to 90 minutes, and you can save between Acts. The box holds four hero boards and figures, two main boards, a merchant board, an HP board for some enemies, over 650 cards in sleeves, one die, cubes and tokens. Each player picks a hero: the Ironclad (Strength and Exhaust, most HP), the Silent (Poison and Shivs), the Defect (Lightning, Frost and Dark orbs) or the Watcher (Calm and Wrath stances, Miracles, Scry). Take its board, figure, starter deck and card reward decks. Set Energy to 3, Block to 0 and HP to the highest number on your board. Shuffle the shared decks: Act I encounters, first encounter cards, elites, events, relics, potions and boss relics, plus Daze, Status and Curse cards; Summons stay sorted. Lay out the Act I board and a random Act I map, shuffle the room tokens onto matching spaces face up, put the figures and the boot meeple at the bottom, and place a random Act I boss face down at the top. Each player draws a Neow's Blessing card, takes its red reward and picks one of its three blue rewards. A solo player also takes gold and the Loaded Die relic. Then set up the first encounter. An upgrade flips a card to its upgraded side in its sleeve.",
+    "turn": "The party moves up the map one room at a time along a path. Encounter: a normal fight, one enemy per player row. Elite: a tougher fight with better rewards. Event: read the card; options in yellow brackets are chosen by each player, some at a price. Campfire: each player Rests (heal 3 HP) or Smiths (upgrade a card). Treasure: each player gains a relic. Merchant: three relics and three potions are laid out, each player reveals three cards from their reward deck, prices are printed, and each player may remove one card from their deck per visit. Combat runs in rounds. Player turn: reset Energy to 3 and Block to 0, draw 5 (no hand limit; shuffle your discards when the draw pile runs out), roll the die once for the whole round, and resolve start of turn effects. Then everyone plays at once, in any order, talking freely: cards cost Energy, Block absorbs damage until your next turn, Powers stay out for the fight, Exhausted cards leave for the fight, and potions can be used any time in this phase. At end of turn discard your hand except Retained cards; Ethereal cards still in hand are exhausted. Enemy turn: enemies lose their Block, then act row by row from the top, left to right, bosses last. Each enemy hits the player in its row; area attacks hit everyone. An enemy card shows its HP, rewards and actions: the same action every round, the action next to the die result, or the action beside a cube that moves down a track each round. The fight ends when every enemy is dead.",
+    "end": "After a normal encounter, the player in the row where the fight ended takes the rewards printed on that enemy; after an Elite or Boss every player does. A card reward reveals three cards from your reward deck: keep one or skip, and the rest go to the bottom. Gold is spent at Merchants and some Events, and you may pay for a teammate. Beating the Act boss ends the Act: take its rewards, then save, stop or go on. The next Act swaps in new encounter, elite, event and boss decks, shuffles skipped cards back into the reward decks, and heals everyone to full. The party wins by defeating the final boss of the Acts it chose. Any hero at 0 HP loses the game for everyone; an optional Last Stand rule lets the others finish a boss fight. Finished games open unlock boxes, and Act IV needs three keys collected on the way: Ruby (everyone skips the Campfire action), Sapphire (everyone skips a relic at a Treasure or Merchant) and Emerald (beat a Burning Elite). Ascension 1 opens after you beat the Act II boss (Act III solo); each higher level adds a handicap on top, such as harder elites, fewer potion slots, starting with a curse, dearer card removal, healing only 4 HP between Acts, and a second Act III boss at level 13."
+   }
+  },
+  {
    "id": "sw",
    "name": "Small World",
    "weight": 2.4,
@@ -1252,8 +1288,8 @@ const useSafeStorage = (key, initial) => {
   return [data, setData, failed];
 };
 
-// ---- Interface layer v14.5.13 (rulebook). Data, storage key, RichText and useSafeStorage above are unchanged. ----
-const APP_VERSION = "14.5.13";
+// ---- Interface layer v14.5.14 (rulebook). Data, storage key, RichText and useSafeStorage above are unchanged. ----
+const APP_VERSION = "14.5.14";
 const h = React.createElement;
 const ICONS = {
   search: "M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z",
