@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PBMRCcBKv/BcrVqwCzEAK+BihmjAv67o/tbZKC0faZ8=' 'sha256-G5d52zjbl7hdFeKLZiaF9nIlWBauVISAVVdTAfWCYbM=' 'sha256-mm9C/sUh1dq65PJawtn39xKUFRq78ndOSgSiv0qlWCU=' 'sha256-oU1nimz2np4cygY9tiK8rIQG/nI5FAmhAMjK+5s5jEA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://generativelanguage.googleapis.com; frame-src blob:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PBMRCcBKv/BcrVqwCzEAK+BihmjAv67o/tbZKC0faZ8=' 'sha256-nfqoXW5uWLPeVLOiq6PN2FAnBdUVlbFOFMGYLIxcXWE=' 'sha256-mm9C/sUh1dq65PJawtn39xKUFRq78ndOSgSiv0qlWCU=' 'sha256-oU1nimz2np4cygY9tiK8rIQG/nI5FAmhAMjK+5s5jEA='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://generativelanguage.googleapis.com; frame-src blob:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <meta name="version" content="1.4.28-single" />
     <meta name="theme-color" content="#faf8f4" />
     <!-- PennyPlanner 1.4.28-single (the stress test keeps your settings when storage refuses them and says when a value was adjusted to its range; a plan file with a wrong pension switch or mode is refused; earlier: Erase all data also removes the retirement planner safety copies; a plan file that loads but cannot be stored now says it is not saved); 1.4.26-single (a typed amount that starts with zero and a comma, such as 0,500, is now read as a decimal and not as 500; 1.4.24-single (typed amounts such as 1,234.50 and 1.234,56 are read right, decided when the field is left; on 1.4.20-single (amounts such as 12,50 with one comma and one or two digits after it are read as decimals, and 1,234 stays thousands; every saved file name uses the local date and the PennyPlanner name; the Licences dialog names this version and lists every bundled component once, planner included); on 1.4.10-single (CSV rows with more fields than the header, such as an unquoted 1,5 amount, are left out and reported, not read as 1); on 1.4.9-single (CSV review checks every row of the file, not the 5-row preview, and says how many transactions are ready; independence number counts a pension that starts after retirement, plus its bridge years); on 1.4.8-single (CSV review reads dates in the same order as the import; rows with no description or a zero amount are counted and reported, not called duplicates; independence number counts only a pension that starts by retirement age); on 1.4.7-single (stored dates follow this browser to a new time zone by calendar day; backups with a missing or bad name, currency or text field are refused or given CAD before anything is replaced); on 1.4.6-single (backups record their time zone and restore calendar dates by day in any zone; on 1.4.5-single (Erase all data also clears the retirement plan); on 1.4.4-single (net worth column, savings cap note, calculator age label, on 1.4.3-single (Retirement planner built from sources/nesteggninja; before that 1.4.1-single (Retirement planner: NestEggNinja 10.4.5 carried in a separate frame; before that 1.3.7-single (Add Transaction saves again, two identical rows in one CSV are both imported, a category made in the nested window is selected, Map Columns fills itself, clear dates; before that 1.3.5-single (a second identical entry is kept, plain words for storage errors, a tag made inside Add Transaction is attached, Enter on a closed list adds, toasts clear of dialogs, Scheduled in the bottom menu; before that 1.3.4-single (Enter on any quick-entry field, ask before discarding typed entries, toasts at the top on phones, Reports in the bottom menu, CA$ chart labels, glossary near the top; before that 1.3.3-single (plain-words fixes: default categories for new data, budget tag flow, Reports link, one accent pair, Help rewritten; before that 1.3.1-single (repairs: CSV thousands separators, reports without transfers and opening balances, 5 MB import limit, names, focus, contrast, reflow, print; on 1.3.0-single: quick entry row and a quieter exchange-rate note, on 1.2.0-single: exact money, envelope export and CSV, on 1.1.1-single; repair of 1.1.0-single, interface rebuild of 1.0.1-single))): single-file offline build of the PennyPlanner docs/ (Vite build).)
@@ -998,12 +998,12 @@ M.prep=x=>{
       for(const f of DATEF){
         if(typeof o[f]==="number"){
           if(!isFinite(o[f])||Math.abs(o[f])>8.64e15)throw new Error(where+": "+f+" is not a valid date.");
-          if(o[f]<1e11)throw new Error(where+": "+f+" is a number too small to be a date (it would fall in 1970). Use a date such as 2026-11-03."+nb);
+          if(o[f]<1e11)throw new Error(where+": "+f+" is a number too small to be a date (it would fall in 1970). Use a date such as 2026-11-03T00:00:00Z."+nb);
           o[f]=new Date(o[f]);
           if(CALF.indexOf(f)>=0)o[f]=M.calday(o[f],x.timeZone);
         }else if(o[f]!==undefined&&o[f]!==null&&typeof o[f]!=="string")throw new Error(where+": "+f+" is not a valid date.");
         if(typeof o[f]==="string"){
-          if(!M.isoOk(o[f]))throw new Error(where+": "+f+" is not a valid date.");
+          if(!M.isoOk(o[f]))throw new Error(where+": "+f+" is not a valid date. Use a date such as 2026-11-03T00:00:00Z."+nb);
           o[f]=new Date(o[f]);
           if(CALF.indexOf(f)>=0)o[f]=M.calday(o[f],x.timeZone);
         }
@@ -1053,6 +1053,7 @@ M.prep=x=>{
   ref("scheduledTransactions","accountId",acc,"account");
   ref("holdings","accountId",acc,"account");
   ref("goals","linkedAccountId",acc,"account");
+  ref("debts","tagId",tg,"tag");
   out.budgets.forEach((r,i)=>{if(!r.tagIds.length||r.tagIds.some(v=>!tg.has(v)))throw new Error("budgets record "+(i+1)+": tagIds must list at least one tag from the file. Nothing was imported.")});
   return {data:out};
 };
