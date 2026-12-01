@@ -1,0 +1,70 @@
+"""Each line was a bypass of the old privacy gate. All must FAIL now; the control lines must stay OK."""
+import os, shutil, subprocess, sys, tempfile
+
+GATE = os.environ.get(
+    "GATE",
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "scripts", "check_privacy.py"),
+)
+ALLOW = os.path.join(os.path.dirname(GATE), "privacy-allow.json")
+BAD = {
+    "trailing period": "Thanks to @janedoe2.",
+    "quoted handle": 'Ping "@janedoe3" for the file.',
+    "github.com within 50 chars": "Reach out to @janedoe4 on github.com for it",
+    "code tag": "<code>@janedoe5</code> knows",
+    "mastodon url": "Follow https://mastodon.social/@janedoe6 today",
+    "bluesky url": "See https://bsky.app/profile/janedoe7.bsky.social now",
+    "tiktok url": "See https://www.tiktok.com/@janedoe8 now",
+    "copyright with a person's name": "Copyright 2026 Jane Doe. All rights reserved.",
+    "coordinates in a note": "home location 43.6532, -79.3832",
+}
+APP = ("sources/apps/x/index.html", "<p>Built for @janedoe9 at home</p>")
+OK = {
+    "json-ld": '{"@context": "https://schema.org", "@type": "Thing"}',
+    "npm scope": "import x from '@mantine/core'",
+    "css": "@media (max-width: 4px) {}",
+    "licence credit": "Copyright (c) 2021 The Example Project Authors",
+}
+
+
+def run(rel, text, allow=None):
+    d = tempfile.mkdtemp()
+    os.makedirs(os.path.join(d, os.path.dirname(rel)), exist_ok=True)
+    open(os.path.join(d, rel), "w").write(text)
+    g = os.path.join(d, "scripts")
+    os.makedirs(g)
+    shutil.copy(GATE, os.path.join(g, "check_privacy.py"))
+    open(os.path.join(g, "privacy-allow.json"), "w").write(allow if allow is not None else open(ALLOW).read())
+    env = {k: v for k, v in os.environ.items() if k != "PRIVACY_NAMES"}
+    env["CI"] = "true"
+    r = subprocess.run(
+        [sys.executable, "-B", os.path.join(g, "check_privacy.py"), "--root", d],
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+    shutil.rmtree(d)
+    return r.returncode
+
+
+def main():
+    bad = 0
+    for k, v in BAD.items():
+        c = run("guides/a.md", v)
+        bad += c == 0
+        print(("PASS" if c else "MISS") + " blocks " + k)
+    c = run(*APP)
+    bad += c == 0
+    print(("PASS" if c else "MISS") + " blocks handle inside a built app page")
+    c = run("guides/a.md", "Contact jane.doe@gmail.com", '{"contains": ["com"]}')
+    bad += c == 0
+    print(("PASS" if c else "MISS") + " short allow-list entry no longer allows every hit")
+    for k, v in OK.items():
+        c = run("guides/a.md", v)
+        bad += c != 0
+        print(("PASS" if c == 0 else "FALSE-POSITIVE") + " allows " + k)
+    print("%d problem(s)" % bad)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

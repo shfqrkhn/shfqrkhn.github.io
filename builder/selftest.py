@@ -151,6 +151,11 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
+r = run([os.path.join(OM, "test_privacy_names.py")])
+ok("private name list tests", r.returncode == 0, r.stdout[-300:])
+r = run([os.path.join(OM, "test_privacy_bypasses.py")])
+ok("privacy bypass regression tests", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+
 # 4. the page generator renders a valid page from data
 sys.path.insert(0, os.path.join(OUT, "scripts"))
 import build_pages
