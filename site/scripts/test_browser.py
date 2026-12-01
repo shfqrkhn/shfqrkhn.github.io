@@ -53,7 +53,10 @@ cat = json.loads(re.search(r'id="catalogData">(.*?)</script>', open(os.path.join
 pages = [(a["kind"], a["address"][2:].rstrip("/"), a["address"].split("/")[-2]) for a in cat["apps"] if not a["sensitive"] and a.get("form") != "remote"]
 kinds = sorted({k for k, _, _ in pages})
 with sync_playwright() as p:
-    b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 390, "height": 800}); pg = ctx.new_page(); errs = []
+    b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 390, "height": 800})
+    nav_ms = 120_000 if os.environ.get("CI") else 60_000
+    ctx.set_default_navigation_timeout(nav_ms)
+    pg = ctx.new_page(); errs = []
     pg.on("console", lambda m: errs.append(m.text[:90]) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)[:90]))
     pg.on("response", lambda r: errs.append("404 " + r.url[-60:]) if r.status == 404 else None)
     pg.goto(B, wait_until="load")
