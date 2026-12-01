@@ -10,7 +10,7 @@ A static, offline-first site of small apps, built from sources by `builder/build
 
 ```bash
 python builder/build.py        # validate, build site/, run every gate; must pass
-python builder/selftest.py     # must pass (30 checks, 28 without Playwright; the last 2 are the browser tests)
+python builder/selftest.py     # must pass (31 checks, 28 without Playwright; the last 3 are the browser tests)
 python builder/publish.py "message" --yes
 # --fast skips the self-test (dry run only; --yes refuses to push without it)
 ```
@@ -36,4 +36,5 @@ Run scripts first (they are free). Use the cheapest model that is sufficient for
 - `sources/method/`: Prompt Clipboard (reusable prompts), Knowledge Distiller, Resource Catalogue (also a page in the hub, RepoRadar). Rebrand: `builder/brand.json`. Any suspicion of PII in history: delete and recreate the repository, then upload the scrubbed files as one commit.
 - `README.md`: contents and repository map. `CONTRIBUTING.md`, `SECURITY.md`: change and report rules.
 - `converge/RADAR.md`: how RepoRadar stays current, what an update request must sweep (technology, content, method, practice), and inherit-not-copy.
+- `docs/BACKLOG.md`: open defects, next goal, owner steps. `sources/humhaven/`: HumHaven spec and tests.
 - `.github/workflows/`: what CI does.
