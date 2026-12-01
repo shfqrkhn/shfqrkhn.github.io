@@ -171,7 +171,7 @@ except ValueError:
 ok("generator refuses bad data", bad)
 
 # 5. every gate on the real site
-for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py"):
+for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_design_slop.py"):
     r = run([os.path.join(OUT, "scripts", chk)], cwd=OUT)
     ok(chk + " passes on the site", r.returncode == 0, r.stdout[-300:])
 # 5b. the gates must fail on planted defects: a script from another site, a stray page, a missing published page, broken JSON, an oversize document
@@ -220,7 +220,14 @@ def _big_readme(t):
     open(os.path.join(t, "README.md"), "a", encoding="utf-8").write("\nA short line of text.\n" * 400)
 
 
-_pl = {"pages": _planted("check_pages.py", _evil_script), "site": _planted("check_site.py", _stray), "pwa": _planted("check_pwa.py", _drop_page), "js": _planted("check_js.py", _bad_json), "docs": _planted("check_docs.py", _big_readme, docs=True)}
+def _plant_slop(t):
+    f = os.path.join(t, "site", "index.html")
+    h = open(f, encoding="utf-8", newline="").read()
+    open(f, "w", encoding="utf-8", newline="").write(
+        h.replace("</head>", '<style>.slop{background:linear-gradient(135deg,#6366f1,#3b82f6)}</style></head>', 1))
+
+
+_pl = {"pages": _planted("check_pages.py", _evil_script), "site": _planted("check_site.py", _stray), "pwa": _planted("check_pwa.py", _drop_page), "js": _planted("check_js.py", _bad_json), "docs": _planted("check_docs.py", _big_readme, docs=True), "design_slop": _planted("check_design_slop.py", _plant_slop)}
 ok("gates fail on planted defects", all(_pl.values()), str(_pl))
 _conv = os.path.join(os.path.dirname(OM), "converge")
 if os.path.isdir(_conv):  # the converge scripts must flag their own planted defects (Omni 8.7 step 1)
