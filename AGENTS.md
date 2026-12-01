@@ -38,7 +38,14 @@ Mechanical checks: pattern privacy gate, `check_secrets.py`, and CI gitleaks (`.
 4. **Free and open source first.** Prefer open licences and open tools; name anything else.
 5. **Check before you claim.** Run the build and the self-test; report what ran and what did not. Verify claims from other models by exact quote against the file.
 6. **Commit with the GitHub noreply address, never a personal email.** In this clone: `git config user.name <github-user>` and `git config user.email <id>+<github-user>@users.noreply.github.com`; commit messages and history are public.
-7. **History is git.** Do not rewrite `main`; branch protection, when on, blocks force-pushes. A history rewrite needs the owner and protection turned off first.
+7. **History is git.** Do not rewrite `main`; branch protection blocks force-pushes when on. No force-push on a remote branch; use `git merge origin/main` and a normal push.
+
+## GitHub repository and CI
+
+1. **Pull requests.** Squash only; merge and rebase merges are rejected.
+2. **Actions token.** Default `GITHUB_TOKEN` is read-only; declare `permissions` in every workflow (`deploy.yml` is the model).
+3. **Required checks.** `secrets` and `build`. Deploy workflow: `secrets` parallels `site` (gates + `selftest.py --no-playwright`, site artifact); four Playwright shards by page kind; `build` aggregates. Main deploy never uses cancel-in-progress; PR runs cancel superseded pushes.
+4. **Branches and tabs.** Merged head branches are deleted; Wiki and Projects are off.
 
 ## Doing the work cheaply
 

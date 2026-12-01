@@ -3,13 +3,17 @@ Run:  python builder/selftest.py
 Checks: (1) the build is idempotent (two builds, identical output), (2) a broken registry is refused with a plain message,
 (3) the privacy gate catches planted personal data, (4) the page generator renders valid pages, (5) every gate passes on the real site,
 (6) archive and restore, rename, bundle and remote forms, and the converge scripts' planted defects, (7) the browser tests pass when Playwright is installed. The code numbers its checks 1 to 6 with sub-steps."""
-import hashlib, json, os, re, shutil, subprocess, sys, tempfile
+import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OM)
 os.environ["OMNEVUM_BUILDER"] = OM
 from paths import OUT
 PY = [sys.executable, "-B"]
+_ap = argparse.ArgumentParser()
+_ap.add_argument("--no-playwright", action="store_true", help="skip browser jobs (CI runs them in parallel)")
+_args = _ap.parse_args()
+_t0 = time.time()
 results = []
 
 
@@ -223,18 +227,22 @@ if os.path.isdir(_conv):  # the converge scripts must flag their own planted def
     _c = [run([os.path.join(_conv, "omni_check.py"), "--control"]), run([os.path.join(_conv, "scan.py"), "--control"]), run([os.path.join(_conv, "apply_edits.py"), "--control"])]
     ok("converge scripts flag their planted defects", all(x.returncode == 0 for x in _c), " | ".join(x.stdout[-120:] for x in _c))
 
-# 6. browser tests (optional)
-try:
-    import playwright  # noqa: F401
-    r = run([os.path.join(OUT, "scripts", "test_browser.py")], cwd=OUT, timeout=1200)
-    ok("browser tests pass", r.returncode == 0, r.stdout[-600:])
-    r = run([os.path.join(OUT, "scripts", "test_personalize.py")], cwd=OUT, timeout=900)
-    ok("personalization tests pass", r.returncode == 0, r.stdout[-600:])
-    r = run([os.path.join(OUT, "scripts", "test_rehearsal.py")], cwd=OUT, timeout=600)
-    ok("stage 0 rehearsal tests pass", r.returncode == 0, r.stdout[-600:])
-except ImportError:
-    print("SKIP browser tests (Playwright is not installed)")
+# 6. browser tests (optional; CI runs them in parallel matrix jobs)
+if not _args.no_playwright:
+    try:
+        import playwright  # noqa: F401
+        r = run([os.path.join(OUT, "scripts", "test_browser.py")], cwd=OUT, timeout=1200)
+        ok("browser tests pass", r.returncode == 0, r.stdout[-600:])
+        r = run([os.path.join(OUT, "scripts", "test_personalize.py")], cwd=OUT, timeout=900)
+        ok("personalization tests pass", r.returncode == 0, r.stdout[-600:])
+        r = run([os.path.join(OUT, "scripts", "test_rehearsal.py")], cwd=OUT, timeout=600)
+        ok("stage 0 rehearsal tests pass", r.returncode == 0, r.stdout[-600:])
+    except ImportError:
+        print("SKIP browser tests (Playwright is not installed)")
+else:
+    print("SKIP playwright block (--no-playwright)")
 
 bad = [n for c, n in results if not c]
 print("\nself-test: %d passed, %d failed" % (len(results) - len(bad), len(bad)))
+print("self-test wall time: %.1fs (playwright %s)" % (time.time() - _t0, "off" if _args.no_playwright else "on"))
 sys.exit(1 if bad else 0)
