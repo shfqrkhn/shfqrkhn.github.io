@@ -2,7 +2,7 @@
 <html lang="en" data-look="paper" data-app>
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/i2s8+ZH0IUSw7GfwlauzaCWXipsd9Njh4vhdbsLK+A=' 'sha256-IuI051Gf6WlRM8jUuykacbmA7Gg+cf/pNVq3zgAVxIY=' 'sha256-Yut/05ZAH9NXRsoIPptaRmfUmRZb7FDeZv4JJkNXIeM='; style-src 'sha256-rpHLbaB7mKEZYfRDxKfpasXuAQkh0OkofwmWfr7aklA='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/i2s8+ZH0IUSw7GfwlauzaCWXipsd9Njh4vhdbsLK+A=' 'sha256-IuI051Gf6WlRM8jUuykacbmA7Gg+cf/pNVq3zgAVxIY=' 'sha256-Yut/05ZAH9NXRsoIPptaRmfUmRZb7FDeZv4JJkNXIeM='; style-src 'sha256-VuohnXRIKrX2cWgA6FJE7nkB1TfqPz32EppkleCbW64='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <!-- Single-file build 1.0.1-single (offline, no network on load). Embedded Chart.js 3.7.0; Google Fonts removed. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BuildBoss PC Workstation Guide</title>
@@ -148,41 +148,36 @@
             border: 1px solid var(--border-color);
         }
 
-        /* Banner Section */
-        .banner {
-            background: linear-gradient(135deg, var(--accent-color-1), #0056b3);
-            color: var(--surface-color);
-            padding: 4rem 1rem;
-            text-align: center;
-            border-bottom-left-radius: 20px;
-            border-bottom-right-radius: 20px;
-            margin-bottom: 2rem;
+        /* Page head (guide title, no marketing hero) */
+        .page-head {
+            padding: var(--s5) 0 var(--s4);
+            margin-bottom: var(--s4);
+            border-bottom: 1px solid var(--border-color);
+            text-align: left;
         }
 
-        .banner h1 {
-            color: var(--surface-color);
-            font-size: 3.5rem;
-            margin-bottom: 0.5rem;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        .page-head h1 {
+            color: var(--primary-text-color);
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            margin: var(--s2) 0 var(--s1);
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            max-width: 40ch;
         }
 
-        .banner p {
-            font-size: 1.25rem;
-            max-width: 800px;
-            margin: 0.5rem auto 0;
-            opacity: 0.9;
+        .page-head .tagline {
+            font-size: 1rem;
+            color: var(--secondary-text-color);
+            margin: 0 0 var(--s2);
+            max-width: 48ch;
         }
 
-        @media (max-width: 768px) {
-            .banner {
-                padding: 3rem 1rem;
-            }
-            .banner h1 {
-                font-size: 2.5rem;
-            }
-            .banner p {
-                font-size: 1rem;
-            }
+        .page-head .lede {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: var(--primary-text-color);
+            margin: 0;
+            max-width: 65ch;
         }
 
         /* Main Content Grid */
@@ -521,7 +516,7 @@
             white-space: nowrap;
             border-width: 0;
         }
-        .banner a { color: var(--surface-color); }
+        .page-head a { color: var(--accent-color-1); }
         .secondary-text-color { color: var(--secondary-text-color); font-size: 0.9rem; }
         .floating-navbar:not(.expanded) .navbar-content { visibility: hidden; }
         @media (prefers-reduced-motion: reduce) {
@@ -531,12 +526,12 @@
 <script>(function(){try{var p=JSON.parse(localStorage.getItem('hub.prefs.v1')||'{}');var v=p&&p.look;if(v==='paper'||v==='charcoal'||v==='black')document.documentElement.setAttribute('data-look',v)}catch(e){}})()</script>
 </head>
 <body>
-    <header class="banner">
+    <header class="page-head">
         <div class="container">
             <p><a href="../" id="back-to-hub" aria-label="Omnevum home" title="Omnevum home"><svg aria-hidden="true" width="22" height="22" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="currentColor"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></svg></a></p>
             <h1>BuildBoss PC Workstation Guide</h1>
             <p class="tagline">High performance from used server parts</p>
-            <p class="banner-description">Explore a two-stage blueprint for a high-performance workstation optimized for AI/ML, 4K gaming, virtualization, and media serving, prioritizing efficiency and quiet operation.</p>
+            <p class="lede">A two-stage blueprint for a workstation built from used server parts: AI and ML, 4K play, virtualization, and media serving, with efficiency and quiet cooling.</p>
         </div>
     </header>
 
