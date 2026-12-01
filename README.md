@@ -51,9 +51,9 @@ https://shfqrkhn.github.io
 | `sources/method/` | The AI method documents: the Prompt Clipboard, the Knowledge Distiller, the Resource Catalogue (also a page in the hub, RepoRadar) |
 | `builder/` | The builder and every tool: build, rename, archive, new app, publish, backup, self-test, icon restore; the registry, icon list, install icons |
 | `site/` | The published site. Authored: `scripts/` (design system, page generator, checks, tests; `ui-icons.json` there is generated), `content/` (generated pages' data), `robots.txt`. Generated and git-ignored: everything else |
-| `docs/` | `FRAMEWORK.md` (how everything works: start here) and `PRIVACY.md` |
+| `docs/` | `FRAMEWORK.md` (how everything works: start here), `PRIVACY.md`, `STAGE0-*.md` (preview, rollback, owner steps) |
 | `converge/` | Review scripts, RepoRadar ledger, change requests, app goals; `RADAR.md` (keeping RepoRadar current, file list) |
-| `.github/workflows/` | `deploy.yml` (build, test, deploy), `health.yml` (weekly live check) and `radar.yml` (weekly RepoRadar report) |
+| `.github/workflows/` | `deploy.yml` (build, test, deploy), `preview-pages.yml` (Stage 0 preview), `health.yml` (weekly live check) and `radar.yml` (weekly RepoRadar report) |
 | `AGENTS.md` | Instructions for AI coding agents working on this repository |
 | `CONTRIBUTING.md` | How to propose a change: edit sources, run the build and self-test, no personal data |
 | `SECURITY.md` | How to report a vulnerability or a privacy leak, and how the repository is kept safe |
