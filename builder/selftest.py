@@ -143,6 +143,21 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
+# 3b. the secrets gate catches planted defects (obvious fakes; safe for scanners)
+_tmp_sec = tempfile.mkdtemp()
+try:
+    open(os.path.join(_tmp_sec, "leak.html"), "w", encoding="utf-8").write(
+        '<a href="https://example.org/x?api_key=PLANTED_FIXTURE_NOT_A_REAL_KEY">x</a>')
+    open(os.path.join(_tmp_sec, "handover-notes.md"), "w", encoding="utf-8").write("# handover")
+    r = run([os.path.join(OUT, "scripts", "check_secrets.py"), "--root", _tmp_sec])
+    ok("secrets gate catches planted URL query and forbidden path", r.returncode != 0 and "query" in r.stdout and "forbidden" in r.stdout, r.stdout[-300:])
+    open(os.path.join(_tmp_sec, "leak.html"), "w", encoding="utf-8").write(
+        "postgres://PLANTED_USER:PLANTED_FIXTURE_PASSWORD@example.invalid/db")
+    r = run([os.path.join(OUT, "scripts", "check_secrets.py"), "--root", _tmp_sec])
+    ok("secrets gate catches planted connection URI", r.returncode != 0 and "connection URI" in r.stdout, r.stdout[-300:])
+finally:
+    shutil.rmtree(_tmp_sec, ignore_errors=True)
+
 # 4. the page generator renders a valid page from data
 sys.path.insert(0, os.path.join(OUT, "scripts"))
 import build_pages

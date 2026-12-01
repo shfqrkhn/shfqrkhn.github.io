@@ -28,7 +28,9 @@ Full wording: `docs/PRIVACY.md`. Summary:
 7. **Branding:** pages are generic; no personal or owner branding.
 8. **Suspected leak:** stop; do not merge a PR that would publish it; report via `SECURITY.md`. Never rewrite history, force-push, or delete the repo or a branch on your own.
 
-Mechanical checks: pattern privacy gate, `check_secrets.py`, and CI gitleaks (`.gitleaks.toml`). PR CI is the preview; there is no separate preview deploy.
+Mechanical checks: pattern privacy gate, `check_secrets.py` (sources and built `site/` via `builder/build.py`), CI gitleaks (`.gitleaks.toml`), and CI TruffleHog verified-only. PR CI is the preview; there is no separate preview deploy.
+
+Optional pre-commit (same scripts as CI where practical): `pip install pre-commit && pre-commit install` (see `.pre-commit-config.yaml`).
 
 ## Rules that always apply
 

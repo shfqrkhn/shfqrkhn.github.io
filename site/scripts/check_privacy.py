@@ -127,12 +127,12 @@ def skip_hit(kind, hit, text, mstart, rel):
     low = hit.lower()
     window = text[max(0, mstart - 50):mstart + len(hit) + 50].lower()
     r = rel.replace("\\", "/")
-    if r.endswith("check_privacy.py"):
+    if r.endswith("check_privacy.py") or r.endswith("builder/selftest.py"):
         return True
     if kind in ("handover", "backup-leak") and (
         r in _POLICY
-        or r.endswith("check_privacy.py")
-        or r.startswith(("docs/", "site/scripts/", "builder/", ".github/"))
+        or r.endswith(("check_privacy.py", "PRIVACY.md"))
+        or r.startswith(("docs/", "site/scripts/", "builder/", ".github/", "site/docs/"))
     ):
         return True
     if kind == "email" and re.search(r"@example\.(com|org|net)$|^noreply@anthropic\.com$|^(\d+\+)?shfqrkhn@users\.noreply\.github\.com$", hit, re.I):

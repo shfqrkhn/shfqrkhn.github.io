@@ -17,8 +17,9 @@ Enforcement is **pattern rules only**, in CI and locally, with no repository sec
 | Tool | Checks |
 | --- | --- |
 | `site/scripts/check_privacy.py` | Emails, phones, government ids, street and postal addresses, keys, local paths (`/home/*`, `/Users/*`, `C:\Users\*`), credit lines naming a person, handles and social profile URLs (except allowed repo noreply addresses), workplace keywords, handover phrases, forbidden backup paths in prose |
-| `site/scripts/check_secrets.py` | Forbidden tracked paths (receipts, `private-skip.txt`, handover filenames) and sensitive URL query fields |
-| Gitleaks (CI) | Token and key shapes on the working tree (`.gitleaks.toml`) |
+| `site/scripts/check_secrets.py` | Forbidden tracked paths (receipts, `.env`, keys, certs, maps, handover files), sensitive URL query fields, connection URIs with credentials, and env-style secret assignments |
+| Gitleaks (CI and optional pre-commit) | Token and key shapes (`.gitleaks.toml`): working tree, full history on `main`, PR commit range |
+| TruffleHog (CI) | Verified live secrets in git history (`--only-verified --fail`) |
 
 The privacy gate scans authored sources, nested data blocks, registry and root docs, and built `site/`. Policy docs may mention "private handover" only to forbid it; live handover content must not appear.
 

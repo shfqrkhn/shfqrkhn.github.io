@@ -1,5 +1,5 @@
-# Gitleaks config for CI and local scans. Complements site/scripts/check_secrets.py and check_privacy.py.
-# Scans the working tree only in CI (--no-git); full history review stays an owner act.
+# Gitleaks config for CI, pre-commit, and local scans. Complements site/scripts/check_secrets.py and check_privacy.py.
+# deploy.yml: working tree on every run; full git history on main; PR commit range on pull requests.
 
 title = "Omnevum secret scan"
 

@@ -26,6 +26,17 @@
 !/converge/receipts/.gitkeep
 /history/
 
+# Secrets and local env (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
 # Tool and OS noise
 __pycache__/
 *.pyc

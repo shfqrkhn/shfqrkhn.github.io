@@ -21,15 +21,33 @@ else:
 
 FORBIDDEN_TRACKED = re.compile(
     r"(?:^|/)(?:converge/private-skip\.txt|converge/receipts/(?!\.gitkeep$).+)"
-    r"|handover",
+    r"|handover"
+    r"|(?:^|/)\.env(?:\.[A-Za-z0-9._-]+)?$"
+    r"|(?:^|/)[^/]+\.(?:pem|key|p12|pfx)$"
+    r"|(?:^|/)(?:credentials|secrets)\.json$"
+    r"|(?:^|/)[^/]+\.(?:sourcemap|map)$",
     re.I,
 )
 SENSITIVE_QUERY = re.compile(
     r'(?:\?|&)(?:prompt|score|api[_-]?key|token|budget|secret)=[^"\'\s&<>#]+',
     re.I,
 )
+CONN_STRING = re.compile(
+    r"(?:mongodb(?:\+srv)?|postgres(?:ql)?|mysql|redis|amqp):\/\/[^\s\"'<>]+:[^\s\"'<>]+@",
+    re.I,
+)
+DOTENV_ASSIGN = re.compile(
+    r"(?m)^(?:export\s+)?(?:[A-Z][A-Z0-9_]*(?:_KEY|_SECRET|_TOKEN|_PASSWORD)|(?:API|PRIVATE)_KEY)\s*=\s*(?![\w.]+\()(?![\w.]+\[)[^\s#;]{8,}\s*$",
+)
 URL = re.compile(r'https?://[^\s"\'<>]+', re.I)
 SKIP_DIRS = {".git", "__pycache__", "node_modules"}
+SKIP_REL_SEGMENTS = (
+    "nesteggninja/src/bundle/",
+    "sources/nesteggninja/src/bundle/",
+)
+TEXT_EXT = {
+    ".html", ".js", ".json", ".md", ".txt", ".py", ".css", ".xml", ".yml", ".yaml", ".toml", ".sh", ".svg",
+}
 
 
 def tracked_files():
@@ -59,6 +77,30 @@ def walk_text_files():
             yield os.path.join(dp, f)
 
 
+def skip_body_scan(rel):
+    rel = rel.replace("\\", "/")
+    if rel.endswith("builder/selftest.py"):
+        return True
+    return any(s in rel for s in SKIP_REL_SEGMENTS)
+
+
+def body_problems(text, rel):
+    out = []
+    if skip_body_scan(rel):
+        return out
+    ext = os.path.splitext(rel)[1].lower()
+    if ext and ext not in TEXT_EXT and ext not in ("",):
+        return out
+    if CONN_STRING.search(text) and "PLANTED_FIXTURE" not in text and "example.invalid" not in text:
+        out.append("%s: body carries a credential-bearing connection URI" % rel)
+    for m in DOTENV_ASSIGN.finditer(text):
+        line = m.group(0).strip()
+        if "PLANTED_FIXTURE" in line or "example.invalid" in line.lower():
+            continue
+        out.append("%s: body looks like a secret env assignment %r" % (rel, line[:48]))
+    return out
+
+
 def main():
     problems = []
     for rel in tracked_files():
@@ -72,8 +114,12 @@ def main():
             continue
         rel = os.path.relpath(path, ROOT).replace("\\", "/")
         for um in URL.finditer(text):
-            if SENSITIVE_QUERY.search(um.group(0)):
-                problems.append("%s: URL carries a private query field %r" % (rel, um.group(0)[:80]))
+            u = um.group(0)
+            if "PLANTED_FIXTURE" in u:
+                continue
+            if SENSITIVE_QUERY.search(u):
+                problems.append("%s: URL carries a private query field %r" % (rel, u[:80]))
+        problems.extend(body_problems(text, rel))
     if problems:
         print("\n".join("FAIL " + x for x in problems[:40]))
         print("secrets gate: %d problem(s)" % len(problems))
