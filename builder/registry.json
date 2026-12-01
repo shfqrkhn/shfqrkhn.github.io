@@ -328,7 +328,7 @@
    "icon": "codex-ludus",
    "lazy": true,
    "private": false,
-   "archived": true,
+   "archived": false,
    "former_names": [
     "Codex Ludus",
     "MeepleMentor",
