@@ -17,6 +17,9 @@
 /site/llms.txt
 /site/sitemap.xml
 /site/scripts/ui-icons.json
+/site/scripts/rebuild/app-manifests.json
+/site/scripts/rebuild/storage-map.json
+/site/scripts/visual-baselines/
 /builder/kit.css
 
 # Local only: never public
