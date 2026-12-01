@@ -225,6 +225,8 @@ try:
     ok("stage 0 rehearsal tests pass", r.returncode == 0, r.stdout[-600:])
     r = run([os.path.join(OUT, "scripts", "test_vault.py")], cwd=OUT)
     ok("vault migration tests pass", r.returncode == 0, r.stdout[-600:])
+    r = run([os.path.join(OUT, "scripts", "test_visual_concepts.py")], cwd=OUT)
+    ok("visual concept captures pass", r.returncode == 0, r.stdout[-400:])
 except ImportError:
     print("SKIP browser tests (Playwright is not installed)")
 

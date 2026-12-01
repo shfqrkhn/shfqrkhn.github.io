@@ -930,7 +930,7 @@ for a in ship:
         ent["big"] = True  # or the registry says so (big: true), for a large page that should wait for a tap
     PAGES[a["dir"]] = ent
 REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/shell.js",
-                 "./scripts/rebuild/sync.js", "./scripts/rebuild/tokens.css",
+                 "./scripts/rebuild/sync.js", "./scripts/rebuild/tokens.css", "./scripts/rebuild/components.css",
                  "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
 SHELL = (["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html",
           "./scripts/personalize.js", "./icons/icon-192.png", "./icons/icon-512.png"]
@@ -974,14 +974,7 @@ for _u in SHELL:
     _rel.update(_u.encode() + b"\0" + open(_shell_file(_u), "rb").read())
 _hub_name = "hub-shell-v" + VERSION + "-" + _rel.hexdigest()[:12]
 _prev_path = os.path.join(OM, "sw-release.json")
-_prev_hub = None
-if os.path.isfile(_prev_path):
-    try:
-        _prev_hub = json.load(open(_prev_path, encoding="utf-8")).get("hub")
-    except (json.JSONDecodeError, OSError):
-        _prev_hub = None
 sw = (_swt.replace("@@VERSION@@", VERSION + "-" + _rel.hexdigest()[:12])
-      .replace("@@PREV_HUB@@", json.dumps(_prev_hub))
       .replace("@@SHELL@@", json.dumps(SHELL)).replace("@@PAGES@@", json.dumps(PAGES, indent=1)))
 open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8", newline="\n").write(sw)
 _rel_payload = dict(hub=_hub_name, updated=__import__("datetime").date.today().isoformat())

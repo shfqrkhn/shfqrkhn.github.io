@@ -9,7 +9,6 @@
    - requests try the network first, but fall back to the saved copy after 3.5 s (slow networks), and straight away when offline
    - a new worker waits until the page sends "skip-waiting": nothing swaps silently under someone mid-task */
 const HUB = "hub-shell-v@@VERSION@@";
-const PREV_HUB = @@PREV_HUB@@;
 const SHELL = @@SHELL@@;
 const PAGES = @@PAGES@@;
 const KEEP = new Set([HUB].concat(Object.keys(PAGES).map(function (k) { return PAGES[k].cache; })));
@@ -40,13 +39,12 @@ function shellComplete() {
 
 self.addEventListener("activate", function (e) {
   e.waitUntil(
-    shellComplete().then(function (ok) {
+    shellComplete().then(function (shellOk) {
       return caches.keys().then(function (keys) {
         return Promise.all(keys.filter(function (k) {
-          if (!KEEP.has(k) && /^(hub-shell-|app-)/.test(k)) {
-            if (PREV_HUB && k === PREV_HUB && !ok) return false;
-            return true;
-          }
+          if (KEEP.has(k)) return false;
+          if (/^hub-shell-/.test(k)) return shellOk;
+          if (/^app-/.test(k)) return true;
           return false;
         }).map(function (k) { return caches.delete(k); }));
       });

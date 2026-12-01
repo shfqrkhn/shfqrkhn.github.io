@@ -118,6 +118,7 @@ REBUILD_SCRIPTS = (
     "scripts/rebuild/shell.js",
     "scripts/rebuild/sync.js",
     "scripts/rebuild/tokens.css",
+    "scripts/rebuild/components.css",
     "scripts/rebuild/app-manifests.json",
     "scripts/rebuild/storage-map.json",
 )

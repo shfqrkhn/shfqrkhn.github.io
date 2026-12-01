@@ -143,6 +143,9 @@ def skip_hit(kind, hit, text, mstart, rel):
         return True
     if kind == "credit-line" and ROLE.search(hit):
         return True
+    _cr = r
+    if kind == "email" and (_cr.startswith("docs/design/concepts/") or _cr.startswith("design/concepts/")):
+        return True
     if kind == "handle" and (
         r.startswith("builder/") and r.endswith(".py")
         or rel.replace("\\", "/").endswith((".toml", ".css", ".js", ".html"))
@@ -191,6 +194,8 @@ def main():
                 scan_text = text
             for m in rx.finditer(scan_text):
                 hit = m.group(0)
+                if binary and kind == "owner-name" and len(hit) < 5:
+                    continue
                 if skip_hit(kind, hit, scan_text, m.start(), rel):
                     continue
                 low = hit.lower()

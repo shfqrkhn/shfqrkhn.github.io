@@ -16,7 +16,7 @@ Turn the static hub into one installable shell plus packaged apps. Each app keep
 | Design | Shared tokens plus per-app accent rules | Gradual, app by app |
 | Courses | Knowledge Distiller engine plus data packages | No meaning changes to lessons |
 
-Preview flag: `localStorage` key `omnevum.shell.preview` set to `1` loads `scripts/rebuild/shell.js` on the hub without changing the default home screen.
+Shell scripts ship in the worker shell cache. Phase 6 removes the `omnevum.shell.preview` gate and makes the Today-first shell the default hub (owner approved 2026-12-01).
 
 ## Display groups (unchanged semantics)
 
@@ -106,9 +106,9 @@ TrendTracker library pins, PromptPlayground connect-src review, archived tools u
 
 KD engine evolution, course data packages, ProjectPopQuiz FSRS share, AuctionAcademy lazy load and WebRTC classroom join pattern.
 
-### Phase 6: hub switch (needs explicit approval)
+### Phase 6: hub switch (approved)
 
-Replace default index with today-first shell home: Yours row, one local suggestion, four groups. Installed PWAs must keep scope `/`. Stop and report before merging.
+Replace default index with today-first shell home: Yours row, one local suggestion, four groups, mobile tabs and desktop vault panel per `docs/design/concepts/`. Remove the preview flag. Worker purges stale caches on next load. Vault migration runs before paint. Document rollback in the PR.
 
 ## Migration and vault
 
@@ -122,7 +122,7 @@ Replace default index with today-first shell home: Yours row, one local suggesti
 
 ## Service worker
 
-Per-app caches stay `app-<slug>-v<version>-<hash8>`. Shell cache stays content-addressed. Activate event keeps `PREV_HUB` until the new shell cache contains every shell URL. App updates stay per page. Atomic rollback: failed `fill` deletes the incomplete cache (existing behaviour).
+Per-app caches stay `app-<slug>-v<version>-<hash8>`. Shell cache stays content-addressed. Activate deletes other `hub-shell-*` caches only when the new shell cache is complete. App updates stay per page. Atomic rollback: failed `fill` deletes the incomplete cache (existing behaviour).
 
 ## Design system
 
