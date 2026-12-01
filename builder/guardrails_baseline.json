@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "build_gates": [
+    "check_docs.py",
+    "check_contrast.py",
+    "check_pages.py",
+    "check_pwa.py",
+    "check_kit.py",
+    "check_js.py",
+    "check_site.py",
+    "check_guardrails.py"
+  ],
+  "required_ci_commands": [
+    "python builder/build.py",
+    "python site/scripts/check_secrets.py",
+    "gitleaks detect"
+  ],
+  "workflow_permissions_ceiling": {
+    ".github/workflows/deploy.yml": {
+      "workflow": {"contents": "read"},
+      "job:deploy": {"pages": "write", "id-token": "write"}
+    },
+    ".github/workflows/health.yml": {
+      "workflow": {"contents": "read"}
+    },
+    ".github/workflows/radar.yml": {
+      "workflow": {"contents": "read"},
+      "job:refresh": {"contents": "read", "issues": "write"}
+    },
+    ".github/workflows/dependabot-automerge.yml": {
+      "workflow": {"contents": "read", "pull-requests": "write"}
+    }
+  }
+}
