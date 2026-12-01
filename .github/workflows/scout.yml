@@ -1,0 +1,36 @@
+name: scout
+# Monthly: mechanical scouting cycle for agents (sprawl, budgets, ledger drift). No secrets beyond GITHUB_TOKEN.
+on:
+  schedule:
+    - cron: "17 6 1 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cycle:
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build site for size and sprawl checks
+        run: python builder/build.py
+      - name: Run scouting cycle
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python converge/scout_cycle.py --out scout-report.md --max-repo-lookups 80
+      - name: Show report in the run summary
+        run: cat scout-report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep one scouting issue current
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head -c 60000 scout-report.md | iconv -c -f UTF-8 -t UTF-8 > body.md
+          n=$(gh issue list --state all --author "app/github-actions" --search "\"Scouting cycle due\" in:title" --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue reopen "$n" 2>/dev/null || true; gh issue edit "$n" --body-file body.md; else gh issue create --title "Scouting cycle due" --body-file body.md; fi

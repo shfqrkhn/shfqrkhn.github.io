@@ -2,6 +2,22 @@
 
 Goal: the hub, RepoRadar, the builder, this repository and every app use current, proven technology, content and practice, without losing stability, robustness, compatibility, speed, token efficiency or low cost.
 
+## Scouting cycle (repeatable for agents)
+
+Any agent with a fresh checkout can run one full cycle without outside context. Search order is fixed:
+
+1. **This repository:** `AGENTS.md`, `docs/FRAMEWORK.md`, `converge/app-goals.json`, `builder/registry.json`, `converge/reporadar-ledger.json`, and the app source named in the goal row.
+2. **RepoRadar:** `sources/method/TECH-AINT-GH-Omni-Resource-Catalogue-v*.html` and ledger rows that name the app family.
+3. **Primary sources:** vendor docs, MDN, webstatus.dev Baseline, and cited standards (never install or run an unvetted candidate to evaluate it).
+
+**Vetting before adopt or adapt:** permissive licence only for runtime code (no GPL, AGPL or LGPL in shipped pages); maintenance and archived flag; supply chain (pinned, vendored, CSP-safe); measured size against hub 300 KB, app 3 MB and file 25 MB; no trackers or default network; accessibility (keyboard, contrast, reduced motion). Compare measured benefit to the current baseline; **do nothing** is valid. Re-check the licence immediately before vendoring; pin version, hash and licence text in the page or shared engine. Cross-app improvements belong in shared source (`site/scripts/ui.css`, `sources/engine/`), not copied per app.
+
+**Record every decision** in `converge/reporadar-ledger.json` (adopt, adapt, study, reference, reject with reason) or in RepoRadar’s next catalogue release when it is a public catalogue row.
+
+**Mechanical monthly pass:** `python converge/scout_cycle.py` after `python builder/build.py`, or wait for the GitHub issue **Scouting cycle due** (workflow `.github/workflows/scout.yml`, first of month plus manual dispatch). Weekly RepoRadar search stays in `radar_refresh.py` and issue **RepoRadar weekly report**.
+
+**Anti-sprawl:** four hub groups only; fold into an existing app when possible. A new page needs `new_app_justification` in the registry, an update to `builder/sprawl-baseline.json` `page_ids`, and a PR description that states why no host app fits. The sprawl gate enforces pun names, frozen topics, near-duplicate taglines, and no hub search. Planned work elsewhere (FileFoundry, PuzzleParlour, RiffReady, and listed fold-ins) is out of scope for duplicate scouting.
+
 ## What is in scope
 
 | Part | Home | What "current" means there |

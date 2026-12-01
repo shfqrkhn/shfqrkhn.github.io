@@ -172,6 +172,8 @@ One rule places every page, archived or not: its topic picks the section, then i
 
 **Self-test everything:** `python builder/selftest.py`.
 
+**Scout (monthly or on demand):** `python builder/build.py`, then `python converge/scout_cycle.py`. Read `converge/RADAR.md` for vetting and ledger steps. The issue **Scouting cycle due** holds the latest mechanical report.
+
 **Update, rebrand, expand, scale (one minute each):**
 
 | Goal | The one place |
@@ -202,6 +204,7 @@ One rule places every page, archived or not: its topic picks the section, then i
 | Kit | every hand-built page carries the current kit block and its own accent hue | build, CI |
 | Scripts | inline scripts, modules, `.js` files and JSON blocks parse (Node.js) | build, CI |
 | Self-test | idempotent build, refusals, planted-PII catch, forms, generator, archive, rename, converge controls, browser tests | CI, every push |
+| Sprawl | hub groups, frozen topics, `new_app_justification` for new ids, pun titles, duplicate taglines, no hub search (`check_sprawl.py`) | build, CI |
 | Live | the published site still matches the catalog | weekly, after publish |
 
 ### Review workflow (scripts first, cheap models, strong tier last)
