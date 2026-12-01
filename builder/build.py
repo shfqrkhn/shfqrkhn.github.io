@@ -431,6 +431,10 @@ for a in apps:  # a slug is unique across every kind and both sources (registry 
     if a.get("folder") in _slugs: fail(["%s and %s share the address word '%s' (it must be unique across kinds)" % (_slugs[a["folder"]], a["id"], a["folder"])])
     _slugs[a.get("folder")] = a["id"]
 
+CHEV = UI("down", "chev")
+PIN_OFF = UI("pin")
+PIN_ON = UI("pinned")
+
 def tile(a, sect=False):
     """A launch row: icon, then the page's name with its plain descriptor (the rest of its title) under it, so a pun never carries the meaning alone.
     The class stays "tile" (tests and the archive tools find rows by it)."""
@@ -439,16 +443,18 @@ def tile(a, sect=False):
     nm, _, tg = a["title"].partition(" ")
     tx = '<span class="tx"><span class="nm">%s</span>%s</span>' % (E(nm), (' <span class="tg">%s</span>' % E(tg)) if tg else "")
     if a["sensitive"]:
-        return ('<li><span class="tile held" role="img" aria-label="%s, private" style="--h:%d"><span class="ic">%s<span class="lock">%s</span></span>%s</span></li>'
+        return ('<li class="launch"><span class="tile held" role="img" aria-label="%s, private" style="--h:%d"><span class="ic">%s<span class="lock">%s</span></span>%s</span></li>'
                 % (E(a["title"]), hue, ico, UI("lock"), tx))
     if a["form"] == "remote":
-        return ('<li><a class="tile ext" href="%s" target="_blank" rel="noopener noreferrer" style="--h:%d" title="%s" data-id="%s"><span class="ic">%s<span class="lock">%s</span></span>%s</a></li>'
+        return ('<li class="launch"><a class="tile ext" href="%s" target="_blank" rel="noopener noreferrer" style="--h:%d" title="%s" data-id="%s"><span class="ic">%s<span class="lock">%s</span></span>%s</a></li>'
                 % (E(a["url"]), hue, E(a["blurb"] + " (opens another site)"), E(a["id"]), ico, UI("external"), tx))
-    return ('<li><a class="tile" href="./%s/" style="--h:%d" title="%s" data-id="%s"><span class="ic">%s</span>%s</a></li>'
-            % (a["folder"] if sect else a["dir"], hue, E(a["blurb"]), E(a["id"]), ico, tx))
+    pin = ('<button type="button" class="pin" aria-label="Pin %s" title="Pin" data-pin-title="%s" data-id="%s" aria-pressed="false">'
+           '<span class="pi" aria-hidden="true">%s</span><span class="po" aria-hidden="true">%s</span></button>'
+           % (E(a["title"]), E(a["title"]), E(a["id"]), PIN_OFF, PIN_ON))
+    return ('<li class="launch"><a class="tile" href="./%s/" style="--h:%d" title="%s" data-id="%s"><span class="ic">%s</span>%s</a>%s</li>'
+            % (a["folder"] if sect else a["dir"], hue, E(a["blurb"]), E(a["id"]), ico, tx, pin))
 
 
-CHEV = UI("down", "chev")
 byname = lambda a: (a["title"].lower(), a["id"])
 _unmapped = sorted({a["topic"] for a in apps if not a["archived"] and a["topic"] not in GROUP_OF})
 if _unmapped: fail(["active topic %s has no display group: add it to GROUPS in build.py" % t for t in _unmapped])
@@ -463,6 +469,18 @@ arch_items = sorted((a for a in apps if a["archived"]), key=byname)
 ARCH_IC = UI("archive")
 archive = ('<details class="sec arch" data-s="archive"><summary><span class="sic" style="--h:220">%s</span><h2>Archive <span class="n">(%d)</span></h2>%s</summary><ul class="rows" role="list">%s</ul></details>'
            % (ARCH_IC, len(arch_items), CHEV, "".join(tile(a) for a in arch_items))) if arch_items else ""
+_hub_ids, _hub_seen = [], set()
+for gid, gtitle, gtopics, gic in GROUPS:
+    lead = LEAD.get(gid, [])
+    for a in sorted((x for x in apps if x["topic"] in gtopics and not x["archived"]), key=lambda x: (x["id"] not in lead, lead.index(x["id"]) if x["id"] in lead else 0, byname(x))):
+        if a["id"] in _hub_seen:
+            fail(["hub lists %s twice in display groups" % a["id"]])
+        _hub_seen.add(a["id"]); _hub_ids.append(a["id"])
+_need_hub = sorted(a["id"] for a in apps if not a["archived"] and not a["sensitive"])
+if sorted(_hub_ids) != _need_hub:
+    fail(["hub display groups: missing %s; extra %s" % (sorted(set(_need_hub) - _hub_seen), sorted(_hub_seen - set(_need_hub)))])
+YOURS = ('<details class="sec yours" id="yours" data-s="yours" hidden open><summary><span class="sic" style="--h:240">%s</span><h2>Yours</h2>%s</summary>'
+         '<ul class="rows" id="yoursRows" role="list"></ul></details>' % (tsvg(TMAP["ui"]["yours"]), CHEV))
 
 today = json.load(open(os.path.join(OM, "today_data.json"), encoding="utf-8"))
 TYPES = ("quotes", "reflections", "meditations", "biases")
@@ -535,8 +553,10 @@ a.tile:hover{border-color:var(--acc)}
 .today{max-width:56rem;margin-left:auto;margin-right:auto}
 .groups{display:grid;gap:0 var(--s5);align-items:start}
 @media(min-width:600px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1000px){.groups{grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:auto auto 1fr}
+@media(min-width:1000px){.groups{grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:auto auto auto 1fr}
+.groups>[data-s=health-habits]{grid-column:1;grid-row:1}.groups>[data-s=home-gear]{grid-column:1;grid-row:2}.groups>[data-s=ai-tools]{grid-column:1;grid-row:3}
 .groups>[data-s=learning]{grid-column:2;grid-row:1/span 3}.groups>[data-s=learning] .rows{grid-template-columns:repeat(auto-fill,minmax(16rem,1fr))}}
+.yours[hidden]{display:none}
 @media(prefers-reduced-motion:no-preference){main.wrap{animation:zenin .6s ease-out}@keyframes zenin{from{opacity:0}to{opacity:1}}.brand b::before{transition:rotate .8s ease}.brand:hover b::before{rotate:330deg}}
 @media(forced-colors:active){.brand b::before{border-color:CanvasText;border-top-color:transparent}}
 """
@@ -639,6 +659,29 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
   [].forEach.call(document.querySelectorAll("a.tile[data-id]"),function(r){var e=best[r.getAttribute("data-id")],f=r.querySelector(".fr");
    if(!e){if(f)f.parentNode.removeChild(f);return}if(!f){f=document.createElement("span");f.className="fr";r.querySelector(".tx").appendChild(f)}f.textContent=L[e[1]];f.title=e[3]})}
  mark();document.addEventListener("visibilitychange",function(){if(!document.hidden)mark()})})();
+/* yours: pins and recent opens stay on this device; the full catalogue always stays below */
+(function(){var YK="hub.yours.v1",MAX=12,sec=$("yours"),rows=$("yoursRows");if(!sec||!rows||typeof localStorage==="undefined")return;
+ function qpin(id){return document.querySelector('button.pin[data-id="'+id+'"]')}
+ function read(){try{var s=JSON.parse(localStorage.getItem(YK)||"null");if(!s||s.schemaVersion!==1)return{pins:[],recent:[]};
+  return{pins:Array.isArray(s.pins)?s.pins.filter(function(x){return typeof x==="string"}):[],recent:Array.isArray(s.recent)?s.recent.filter(function(r){return r&&typeof r.id==="string"}):[]}}catch(e){return{pins:[],recent:[]}}}
+ function write(st){try{localStorage.setItem(YK,JSON.stringify({schemaVersion:1,pins:st.pins,recent:st.recent}))}catch(e){}}
+ function label(b,on){var t=b.getAttribute("data-pin-title")||b.getAttribute("data-id")||"app";b.setAttribute("aria-label",(on?"Unpin ":"Pin ")+t);b.title=(on?"Unpin ":"Pin ")+t}
+ function syncPins(){var st=read();document.querySelectorAll("button.pin[data-id]").forEach(function(b){var on=st.pins.indexOf(b.getAttribute("data-id"))>=0;b.setAttribute("aria-pressed",String(on));label(b,on)})}
+ function order(st){var o=[],seen={};st.pins.forEach(function(id){if(!seen[id]&&qpin(id)){o.push(id);seen[id]=1}});
+  st.recent.slice().sort(function(a,b){return String(b.at||"").localeCompare(String(a.at||""))}).forEach(function(r){if(!seen[r.id]&&qpin(r.id)){o.push(r.id);seen[r.id]=1}});
+  return o.slice(0,MAX)}
+ function paint(){var ids=order(read());if(!ids.length){sec.hidden=true;rows.textContent="";return}sec.hidden=false;rows.textContent="";
+  ids.forEach(function(id){var a=document.querySelector('main .groups a.tile[data-id="'+id+'"], main .arch a.tile[data-id="'+id+'"]'),p=qpin(id);
+   if(!a||!p)return;var li=document.createElement("li");li.className="launch";li.appendChild(a.cloneNode(true));
+   var bp=p.cloneNode(true);label(bp,read().pins.indexOf(id)>=0);li.appendChild(bp);rows.appendChild(li)});
+  rows.querySelectorAll("button.pin").forEach(function(b){b.addEventListener("click",tog)})}
+ function tog(e){e.preventDefault();e.stopPropagation();var id=e.currentTarget.getAttribute("data-id"),st=read(),i=st.pins.indexOf(id);
+  if(i>=0)st.pins.splice(i,1);else st.pins.push(id);write(st);syncPins();paint()}
+ function note(id){if(!id||!qpin(id))return;var st=read();st.recent=st.recent.filter(function(r){return r.id!==id});st.recent.unshift({id:id,at:new Date().toISOString()});
+  if(st.recent.length>48)st.recent.length=48;write(st);paint()}
+ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.tile[data-id]");if(a&&a.closest("main")&&!e.target.closest("button.pin")&&!a.classList.contains("ext"))note(a.getAttribute("data-id"))},true);
+ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.pin[data-id]");if(!b||!b.closest("main"))return;tog({preventDefault:function(){},stopPropagation:function(){},currentTarget:b})});
+ syncPins();paint();window.addEventListener("storage",function(e){if(e.key===YK){syncPins();paint()}})})();
 /* offline and updates */
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
  var sw=navigator.serviceWorker,had=!!sw.controller,ok=false,wt=null;
@@ -728,6 +771,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta chars
  '</div></header>\n'
  '<main class="wrap" id="main" tabindex="-1">\n<h1 class="vh">' + BN + '</h1>\n'
  '@@TODAY@@\n'
+ '@@YOURS@@\n'
  '<div class="groups">%s</div>\n'
  '\n%s\n</main>\n'
  '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span></footer>\n'
@@ -738,7 +782,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta chars
      "\n".join(main), archive, VERSION,
      UI("update"), cj, JS)
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
-page = page.replace("@@TODAY@@", TODAY).replace("@@FRESH@@", fj)
+page = page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@FRESH@@", fj)
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
 _btns = ('<button class="ib" id="install" type="button" aria-label="Install" title="Install" hidden>%s</button>'
          '<button class="ib off" id="off" type="button" data-s="busy" aria-label="Offline status" title="Offline status" hidden>%s%s%s%s<span class="cnt"></span><span class="vh" id="offTxt" role="status" aria-live="polite"></span></button>'
