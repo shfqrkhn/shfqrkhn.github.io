@@ -1,6 +1,6 @@
 """Assemble RiffReady vendor payloads and report byte budgets. Run from repo root:
   python3 sources/riffready/embed_vendor.py [--npm-dir PATH] [--write-measurements]
-Reads @coderline/alphatab from npm (default: sources/riffready/.npm or RIFFREADY_NPM).
+Reads the alphaTab npm package (coderline/alphatab; default: sources/riffready/.npm or RIFFREADY_NPM).
 Does not write the full app HTML; prints component sizes and optional MEASUREMENTS.json."""
 from __future__ import annotations
 import base64

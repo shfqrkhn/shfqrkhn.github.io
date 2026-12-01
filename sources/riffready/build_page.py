@@ -107,6 +107,12 @@ def main() -> int:
     demo = _demo_tex()
     app_js = _app_script()
     at_js = AT_LICENSE_BANNER + _esbuild_at()
+    at_js = re.sub(
+        r"^.*@coderline/alphatab.*\n",
+        "",
+        at_js,
+        flags=re.MULTILINE,
+    )
 
     extra_css = open(os.path.join(RR, "app.css"), encoding="utf-8").read()
     style_block = _kit_css() + "\n" + extra_css
