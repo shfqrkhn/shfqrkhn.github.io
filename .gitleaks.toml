@@ -1,0 +1,18 @@
+# Gitleaks config for CI and local scans. Complements site/scripts/check_secrets.py and check_privacy.py.
+# Scans the working tree only in CI (--no-git); full history review stays an owner act.
+
+title = "Omnevum secret scan"
+
+[extend]
+useDefault = true
+disabledRules = ["generic-api-key"]
+
+[allowlist]
+description = "Paths with known non-secret key-shaped metadata"
+paths = [
+  '''(?i)converge/tests/.*''',
+  '''(?i)sources/method/TECH-AINT-GH-Omni-Resource-Catalogue.*''',
+]
+regexes = [
+  '''(?i)@users\.noreply\.github\.com''',
+]

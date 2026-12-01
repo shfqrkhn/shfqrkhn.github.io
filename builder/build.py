@@ -312,17 +312,33 @@ def resolve(src):
     return sorted(found, key=vkey)[-1]
 
 
+def sanitization_gate():
+    import subprocess
+    root = os.path.dirname(OM)
+    r = subprocess.run(
+        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_secrets.py"), "--root", root],
+        capture_output=True,
+        text=True,
+    )
+    print(_hide("sanitization gate (secrets): %s" % ((r.stdout.strip().splitlines() or ["no output"])[-1])))
+    if r.returncode:
+        fail(["sanitization gate failed:\n" + (r.stdout + r.stderr)[-1500:]])
+
+
+sanitization_gate()
 check_registry()
 gate(APPS_DIR, "sources")
 gate(DOCS, "docs")
 gate(os.path.join(V, "method"), "method documents")
 gate(os.path.join(V, "nesteggninja"), "recovered planner source")
+if os.path.isdir(os.path.join(V, "humhaven")):
+    gate(os.path.join(V, "humhaven"), "humhaven spec and tests")
 # the registry, icon list and the root documents carry names and text too: gate a copy of them
 import tempfile, shutil
 _stage = tempfile.mkdtemp()
 _root = os.path.dirname(OM)
 _staged = ["builder/registry.json", "builder/icons.json", "builder/topics.json", "builder/today_data.json", "builder/app-starter.html", "README.md", "AGENTS.md", "CLAUDE.md", "LICENSE",
-           "CONTRIBUTING.md", "SECURITY.md", "requirements.txt", ".gitignore", ".github/pull_request_template.md", ".github/dependabot.yml", ".gitattributes", "builder/brand.json", "builder/sw.template.js", "builder/freshness.json"]
+           "CONTRIBUTING.md", "SECURITY.md", "requirements.txt", ".gitignore", ".gitleaks.toml", "site/scripts/check_secrets.py", ".github/pull_request_template.md", ".github/dependabot.yml", ".gitattributes", "builder/brand.json", "builder/sw.template.js", "builder/freshness.json"]
 _staged += [".github/workflows/" + _f for _f in sorted(os.listdir(os.path.join(_root, ".github", "workflows")))] if os.path.isdir(os.path.join(_root, ".github", "workflows")) else []
 _staged += ["converge/" + _f for _f in sorted(os.listdir(os.path.join(_root, "converge"))) if _f.endswith((".py", ".json", ".md"))] if os.path.isdir(os.path.join(_root, "converge")) else []
 _staged += ["converge/change-requests/" + _f for _f in sorted(os.listdir(os.path.join(_root, "converge", "change-requests"))) if _f.endswith(".md")] if os.path.isdir(os.path.join(_root, "converge", "change-requests")) else []

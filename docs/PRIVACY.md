@@ -1,32 +1,42 @@
-# Privacy rule
+# Privacy and sanitization
 
-Omnevum never publishes personal information. This holds for every app, page and doc, in any form.
+Nothing published from this repository may identify a person, carry credentials, or preserve private working material. The rules here are the public wording; they apply to agents and to people.
 
-## What counts
-- Names of real people: the owner, family, friends, authors, designers, developers, players, creators, reviewers.
-- Contact and location data: emails, phone numbers, street addresses, postal codes.
-- Identifiers: government or account numbers, usernames and handles, IP addresses.
-- Secrets: API keys, tokens, private keys.
-- Traces: local file paths, credit lines that name a person.
-- Employment: any detail of the owner's employment or workplace (names, units, acronyms), and any handle beyond the owner's GitHub handle in the site and repository addresses. Keep these terms in the private list only.
-- Origin: content taken from work material, internal training or client data. Use public sources only.
+## Never commit
 
-## What is allowed
-- Attributed historical quotes, with the author's name.
-- Legally required copyright lines in third-party licences (listed in `site/scripts/privacy-allow.json`).
-- The public site address itself.
-- Names of organisations, products, places and fictional characters.
-- Public GitHub repository addresses (owner/repo and their links) in the RepoRadar catalogue. Its descriptions name no person.
+Private source files, personal data, employment details, private filenames, logs, receipts, the private name list, personal backups, or any private handover (not even a summary). Do not state where non-public content came from in public notes.
 
-## How it is enforced
-1. `site/scripts/check_privacy.py` scans every published file for contact data, keys, local paths and credit lines. Names, handles and employment details rely on the private list and on review. A hit fails the check.
-2. `site/scripts/check_site.py` runs it, and so does the CI workflow on every push.
-3. The release build also checks the app sources against a private list of owner and household names. That list is kept outside this repo. CI gets it from the repository secret PRIVACY_NAMES and never prints a match.
-4. Apps keep what you type on your own device. They send nothing anywhere unless you start it, and no app ships with someone's records inside.
+## Allowed in public material
 
-## When you add or change an app
-- Use neutral labels in sample data ("Person A", "Customer 12").
-- Cite sources by title and organisation, not by person.
-- Run `python site/scripts/check_privacy.py`. It must print `OK`.
-- If a licence must name a person, add the exact line to `site/scripts/privacy-allow.json`.
-- If something identifying was published, scrub the sources and ask the owner to replace the git history (rewriting history is the owner's act); a later delete-commit leaves it recoverable.
+Historical quotes with attribution, copyright lines a licence requires, and public organisations, products, places, plus repository addresses (`owner/repo` and their links) in RepoRadar. Sample data uses neutral labels ("Person A"). Pages are for any visitor; no personal or owner branding in chrome or docs.
+
+## Public content rules
+
+Sources must be public facts you checked independently, cited by organisation and title, in original wording, with locally created assets. Do not fabricate citations or quotes.
+
+URLs must not carry private prompts, scores, keys or budgets. Previews must not expose secrets or private working notes. Do not store private data in shared caches.
+
+## What the privacy gate checks
+
+`site/scripts/check_privacy.py` scans file bodies (including nested JSON, HTML data blocks and generated pages) for emails, phones, government ids, keys, local paths, credit lines and private-list names.
+
+`site/scripts/check_secrets.py` blocks forbidden tracked paths (name list, receipts, handover filenames) and URLs with sensitive query fields.
+
+| Run | Where | Private name list |
+| --- | --- | --- |
+| Build | sources, docs, method, humhaven, nesteggninja, staged root files, `site/content`, built `site/` | yes when `builder/privacy_names.txt` exists |
+| CI on `main` and PRs | same | yes when secret `PRIVACY_NAMES` is set in deploy |
+| Preview deploy | same build gates | **no** (patterns only; not equivalent to production) |
+| Local without the list | same | patterns only |
+
+A pattern-only pass is **not** proof that the private list ran. CI logs hide match text when `CI` is set.
+
+The list stays in `builder/privacy_names.txt` locally or in the `PRIVACY_NAMES` secret only; never commit it. Preview workflow must not receive `PRIVACY_NAMES` (see `docs/STAGE0-OWNER.md`).
+
+## If you suspect a leak
+
+Stop. Do not open or merge a pull request that would publish it. Report through the repository **Security** tab. Do not rewrite history, force-push, or delete the repository or a branch on your own; the owner chooses remediation.
+
+## When you add or change material
+
+Use neutral fixtures; cite by title and organisation. Run `python builder/build.py` (all gates). If a licence must name a person, add the exact line to `site/scripts/privacy-allow.json`.

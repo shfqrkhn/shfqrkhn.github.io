@@ -51,7 +51,9 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
           python -m playwright install chromium
-      - name: Build the site and run every gate (no private name list on preview)
+      - name: Forbidden tracked paths and sensitive URL query fields
+        run: python site/scripts/check_secrets.py --root .
+      - name: Build the site and run every gate (no private name list on preview; patterns only)
         run: python builder/build.py
       - name: Self-test
         run: python builder/selftest.py

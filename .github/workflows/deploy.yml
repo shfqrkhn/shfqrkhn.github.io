@@ -12,7 +12,24 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Forbidden tracked paths and sensitive URL query fields
+        run: python site/scripts/check_secrets.py --root .
+      - name: Install gitleaks
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar -xz
+          sudo install -m 755 gitleaks /usr/local/bin/gitleaks
+      - name: Gitleaks (working tree; full history review is an owner act)
+        run: gitleaks detect --source . --config .gitleaks.toml --no-git --redact
   build:
+    needs: secrets
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
