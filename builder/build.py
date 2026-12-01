@@ -929,7 +929,14 @@ for a in ship:
     elif a["size"] > BIG or a.get("big"):
         ent["big"] = True  # or the registry says so (big: true), for a large page that should wait for a tap
     PAGES[a["dir"]] = ent
-SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html", "./scripts/personalize.js", "./icons/icon-192.png", "./icons/icon-512.png"] + ["./%s/" % k for k, t, ic in present]
+REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/shell.js",
+                 "./scripts/rebuild/sync.js", "./scripts/rebuild/tokens.css", "./scripts/rebuild/components.css",
+                 "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
+SHELL = (["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html",
+          "./scripts/personalize.js", "./icons/icon-192.png", "./icons/icon-512.png"]
+         + ["./%s/" % k for k, t, ic in present] + REBUILD_SHELL)
+import rebuild_assets
+rebuild_assets.emit(apps, VERSION)
 # install icons: rendered once by make_icons.py, copied here byte for byte
 os.makedirs(os.path.join(OUT, "icons"), exist_ok=True)
 for _f in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"):
@@ -965,9 +972,18 @@ _swt = open(os.path.join(OM, "sw.template.js"), encoding="utf-8").read()
 _rel = hashlib.sha256(json.dumps([SHELL, PAGES], sort_keys=True).encode() + b"\0" + _swt.encode())  # the worker's own code too: a new worker never shares a shell cache name with the old one
 for _u in SHELL:
     _rel.update(_u.encode() + b"\0" + open(_shell_file(_u), "rb").read())
+_hub_name = "hub-shell-v" + VERSION + "-" + _rel.hexdigest()[:12]
+_prev_path = os.path.join(OM, "sw-release.json")
 sw = (_swt.replace("@@VERSION@@", VERSION + "-" + _rel.hexdigest()[:12])
       .replace("@@SHELL@@", json.dumps(SHELL)).replace("@@PAGES@@", json.dumps(PAGES, indent=1)))
 open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8", newline="\n").write(sw)
+_rel_payload = dict(hub=_hub_name, updated=__import__("datetime").date.today().isoformat())
+try:
+    _rel_old = json.load(open(_prev_path, encoding="utf-8")) if os.path.isfile(_prev_path) else {}
+except (json.JSONDecodeError, OSError):
+    _rel_old = {}
+if _rel_old.get("hub") != _hub_name:
+    open(_prev_path, "w", encoding="utf-8", newline="\n").write(json.dumps(_rel_payload, indent=1) + "\n")
 print("hub bytes", len(page.encode()), "tiles", len(apps), "shipped", len(ship), "archive", len(arch_items))
 
 # ---- keep the framework note current: regenerate its two generated blocks, copy a path-free version to the site docs
@@ -1027,7 +1043,7 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 # ---- output gate and quality gates (the sources were gated before anything was written)
 gate(OUT, "output")
 import subprocess
-for _chk in ("check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_design_slop.py"):
+for _chk in ("check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_design_slop.py", "check_guardrails.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))

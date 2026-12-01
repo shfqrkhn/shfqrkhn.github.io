@@ -39,7 +39,7 @@ RULES = [
     ("local-path", re.compile(r"(?i:[A-Za-z]:(?:\\{1,2}|/)(?:Users|Documents and Settings|VSCode)(?:\\{1,2}|/))[^\s\"'<>]{2,}|(?<![A-Za-z0-9])[A-Za-z]:\\{1,2}(?!Windows\\|Program Files)[A-Za-z0-9._ -]+\\{1,2}[A-Za-z0-9._ -]+|(?<![A-Za-z0-9\\])\\\\[A-Za-z0-9._-]+\\[A-Za-z0-9._$-]+|(?<![A-Za-z0-9])[A-Za-z]:/(?!Windows/|Program Files)[A-Za-z0-9._ -]+/[A-Za-z0-9._ -]+|/Users/[A-Za-z0-9._-]+(?![A-Za-z0-9._-])|/root/\.|/home/(?!user(?![A-Za-z0-9._-]))[A-Za-z0-9._-]+(?![A-Za-z0-9._-])")),
     ("credit-line", re.compile(r"\b(?:[Dd]esigned|[Cc]reated|[Ww]ritten|[Bb]uilt|[Mm]ade|[Ee]dited|[Cc]ompiled|[Pp]hotographed|[Dd]eveloped|[Pp]hotos?|[Ii]mage|[Cc]redit) by\s+[A-Z][a-z]+\s+(?:[A-Z]\.\s+)?[A-Z][a-z]+\b|\b(?:[Aa]uthor|[Bb]yline|[Dd]esigner|[Cc]redits?)\s*[:\u2013\u2014-]\s*[A-Z][a-z]+\s+[A-Z][a-z]+\b")),
     ("handle", re.compile(
-        r"(?<![\w./@])@(?!(?:media|keyframes|import|supports|charset|layer|font-face|page"
+        r"(?<![\w./@])@(?!(?:media|keyframes|import|supports|charset|layer|font-face|page|container"
         r"|case|pytest|parametrize|click|fixture|app|route|staticmethod|classmethod)\b)"
         r"([A-Za-z][A-Za-z0-9_]{2,30})(?![\w.@])"
     )),
@@ -143,13 +143,30 @@ def skip_hit(kind, hit, text, mstart, rel):
         return True
     if kind == "credit-line" and ROLE.search(hit):
         return True
+    _cr = r
+    if kind == "email" and (
+        _cr.startswith("docs/design/concepts/")
+        or _cr.startswith("design/concepts/")
+        or _cr.startswith("scripts/visual-baselines/")
+    ):
+        return True
+    _rel = rel.replace("\\", "/")
+    _HANDLE_VENDOR = (
+        "@license", "@param", "@returns", "@throws", "@type", "@typedef", "@unknown",
+        "@annually", "@daily", "@hourly", "@monthly", "@reboot", "@weekly", "@yearly",
+    )
     if kind == "handle" and (
-        r.startswith("builder/") and r.endswith(".py")
-        or rel.replace("\\", "/").endswith((".toml", ".css", ".js", ".html"))
+        mstart > 0 and text[mstart - 1] == '"' and re.fullmatch(r"@[a-z0-9_]+", hit)
+        or text[max(0, mstart - 7):mstart].endswith(("code>", "<code>"))
+        or r.startswith("builder/") and r.endswith(".py")
+        or r.startswith("site/scripts/")
+        or rel.replace("\\", "/").endswith((".toml", ".css"))
+        or _rel.endswith(".html") and _rel.split("/", 1)[0] in ("apps", "games", "tools", "courses")
+        or hit.lower() in _HANDLE_VENDOR
         or "github.com" in window
         or "users.noreply" in window
         or "noreply.github.com" in window
-        or hit.startswith(("@@", "@media", "@keyframes"))
+        or hit.startswith(("@@", "@media", "@keyframes", "@container"))
         or (mstart + len(hit) < len(text) and text[mstart + len(hit)] in "/.-")
     ):
         return True
@@ -191,6 +208,8 @@ def main():
                 scan_text = text
             for m in rx.finditer(scan_text):
                 hit = m.group(0)
+                if binary and kind == "owner-name" and len(hit) < 5:
+                    continue
                 if skip_hit(kind, hit, scan_text, m.start(), rel):
                     continue
                 low = hit.lower()

@@ -1,5 +1,12 @@
-/* Omnevum shell tokens. Extends ui.css for the installable shell and sandboxed app chrome. Build gates apply. */
+/* Omnevum shell tokens v1. Extends ui.css. Bump data-omn-design on breaking visual changes. */
 :root {
+  --omn-design: 1;
+  --omn-paper: #faf8f4;
+  --omn-ink: #1f1c19;
+  --omn-teal: #5a8f8c;
+  --omn-teal-on: #fff;
+  --omn-amber: #c49a3c;
+  --omn-serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
   --shell-radius: var(--r);
   --shell-pad: var(--s4);
   --shell-gap: var(--s3);
@@ -11,6 +18,13 @@
   --app-type-mono: ui-monospace, "Cascadia Code", "Segoe UI Mono", monospace;
   --motion-fast: 0.15s ease;
   --motion-slow: 0.35s ease;
+}
+:root[data-look=charcoal],
+:root[data-look=black] {
+  --omn-paper: #26241f;
+  --omn-ink: #efebe4;
+  --omn-teal: #7eb8b4;
+  --omn-teal-on: #14110d;
 }
 @media (prefers-reduced-motion: reduce) {
   :root {
