@@ -45,11 +45,7 @@ jobs:
       - name: Build the site and run every gate
         run: python builder/build.py
       - name: Self-test (framework, guards, browser, personalization)
-<<<<<<< HEAD
-        timeout-minutes: 45
-=======
         timeout-minutes: 48
->>>>>>> 4a3c38f5bb7d663efad2762fa050210b0b262089
         env:
           PYTHONUNBUFFERED: "1"
         run: python builder/selftest.py
