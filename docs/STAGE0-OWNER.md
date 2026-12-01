@@ -2,6 +2,15 @@
 
 Manual steps the repository cannot do by itself. Complete these before enabling preview deploys or auto-merge rules.
 
+## 0. Production setup (new clone or new account)
+
+1. Settings > Pages > Source: GitHub Actions.
+2. Settings > Actions: allow actions and reusable workflows.
+3. Optional repository secret `PRIVACY_NAMES`: one private name per line. Without it the privacy gate runs pattern checks only.
+4. Secret scanning and push protection: on.
+5. Branch protection on `main`: optional; the owner's choice.
+6. Locally, put private names in `builder/privacy_names.txt` (git-ignored) before you build.
+
 ## 1. Preview GitHub Pages origin (separate org or account)
 
 Production stays at https://shfqrkhn.github.io/. Preview must use a **different** GitHub account or organization so browser storage and the service worker scope do not overlap with production.
@@ -22,7 +31,7 @@ Production stays at https://shfqrkhn.github.io/. Preview must use a **different*
 
 **Do not** set `PRIVACY_NAMES` on preview workflow runs. Pattern-only privacy checks are enough; preview builds must not receive production private name lists.
 
-**Workflow:** `.github/workflows/preview-pages.yml` runs on `workflow_dispatch` and on pushes to `develop/v2` when enabled. It builds the checked-out ref, runs gates and self-test, then pushes the `site/` tree to the preview repo.
+**Workflow:** `.github/workflows/preview-pages.yml` runs on `workflow_dispatch` and on pushes to `preview/*` branches when enabled. It builds the checked-out ref, runs gates and self-test, then pushes the `site/` tree to the preview repo.
 
 After first deploy, verify on the preview origin: relative routes, manifest `id` and `scope`, worker scope `/`, CSP, and asset paths. Use synthetic data in apps; no secrets in the preview tree.
 
