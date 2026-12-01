@@ -807,21 +807,27 @@
    "hue": 168
   },
   {
-   "id": "raster-rework-tools",
-   "title": "RasterRework Tools",
+   "id": "trimtuck-tools",
+   "title": "TrimTuck Tools",
    "kind": "tools",
-   "slug": "raster-rework-tools",
-   "source": "apps/APPS-TOOL-RasterRework-v*.html",
+   "slug": "trimtuck-tools",
+   "source": "apps/APPS-TOOL-TrimTuck-v*.html",
    "topic": "ai",
    "blurb": "QR codes, PDF edits, and image prep on this device only.",
    "keywords": "qr code generator scanner wifi pdf merge split rotate reorder photos to pdf image resize convert compress strip gps exif location privacy offline",
-   "icon": "raster-rework",
+   "icon": "trimtuck",
    "tagline": "QR codes, PDFs and image prep",
    "lazy": false,
    "private": false,
    "archived": false,
    "license": "MIT",
-   "hue": 165
+   "hue": 165,
+   "former_names": [
+    "RasterRework Tools"
+   ],
+   "aliases": [
+    "tools/raster-rework-tools"
+   ]
   }
  ]
 }

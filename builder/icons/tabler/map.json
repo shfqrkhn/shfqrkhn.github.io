@@ -42,7 +42,7 @@
   "fifa-wc-sim": "ball-football",
   "rog-game-finder": "device-gamepad",
   "build-boss": "device-desktop",
-  "raster-rework": "qrcode"
+  "trimtuck": "qrcode"
  },
  "groups": {
   "health": "heartbeat",

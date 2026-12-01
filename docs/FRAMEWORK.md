@@ -262,7 +262,7 @@ Each line is a mistake that happened once. A new page should never repeat it.
 ## 12. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 37 pages in 7 groups: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `8e43b45c`, last changed 2026-12-01.
+Hub 1.4.3. 37 pages in 7 groups: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `49c1898d`, last changed 2026-12-01.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->
@@ -302,14 +302,14 @@ Hub 1.4.3. 37 pages in 7 groups: 37 single, 0 bundle, 0 remote, 0 generated; 6 a
 | RepoRadar GitHub Catalogue | references | single | ai | 4.4.8 | live | MIT | /references/reporadar-github/ |
 | StreamScholar YouTube Channels | references | single | learning | 1.1.7 | live | MIT | /references/streamscholar-youtube-channels/ |
 | PromptPlayground AI Chat | tools | single | ai | 0.6.12 | live | MIT | /tools/promptplayground-ai-chat/ |
-| RasterRework Tools | tools | single | ai | 0.1.0 | live | MIT | /tools/raster-rework-tools/ |
 | StepSleuth Step Counter | tools | single | health | 1.2.4 | archived | MIT | /tools/stepsleuth-step-counter/ |
 | TrendTracker Charts | tools | single | ai | 1.5.17 | live | MIT | /tools/trendtracker-charts/ |
+| TrimTuck Tools | tools | single | ai | 0.1.0 | live | MIT | /tools/trimtuck-tools/ |
 <!-- INV:END -->
 
 ## 13. Change log (newest first)
 
-- 2026-12-01: RasterRework Tools 0.1.0 (QR, PDF and image tools on this device). It inlines qrcode-generator, jsQR and @cantoo/pdf-lib with pinned licence texts; its browser test is `converge/tests/RasterRework/`.
+- 2026-12-01: TrimTuck Tools 0.1.0 (QR, PDF and image tools on this device). It inlines qrcode-generator, jsQR and @cantoo/pdf-lib with pinned licence texts; its browser test is `converge/tests/TrimTuck/`.
 - 2026-12-01: ScopeScribe adds requirements engineering as Levels 1 to 3 (ids kept); Stage 0 gates; hub Yours row, pins; lazy AuctionAcademy, sitemap, social meta; HandheldHunter is `big` (15 MB cap).
 - 2026-11-30, handover 2.0: hub rows in four groups, Tabler hub icons, the Today carousel, an all-or-nothing worker keyed by a shell hash, the freshness ledger.
 - 2026-11-30: OmniWork r70 to r73 and the minors sweep: HumHaven Radio added; MeepleMentor adds Slay the Spire; PromptPlayground import keeps items that share an id; `check_js.py` gate; minors fixed across the apps (see the owner report).

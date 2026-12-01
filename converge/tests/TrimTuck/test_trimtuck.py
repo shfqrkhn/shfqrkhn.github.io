@@ -1,8 +1,8 @@
-"""RasterRework Tools harness (Playwright, chromium, headless).
+"""TrimTuck Tools harness (Playwright, chromium, headless).
 
-Run:  python test_rasterrework.py [--url URL] [--src PATH] [--port 8841] [--strip-csp]
+Run:  python test_trimtuck.py [--url URL] [--src PATH] [--port 8841] [--strip-csp]
   --url        test an already served or built page
-  default      copy sources/apps/APPS-TOOL-RasterRework-v*.html and serve it with its Content-Security-Policy intact,
+  default      copy sources/apps/APPS-TOOL-TrimTuck-v*.html and serve it with its Content-Security-Policy intact,
                so a blocked script, style, image or camera call fails the run. --strip-csp removes the policy in the copy.
 Exit code 0 when every check passes. Fixtures are generated here; no personal data is used.
 """
@@ -24,7 +24,7 @@ if args.url:
     URL = args.url
 else:
     from serve_page import prepare
-    src = args.src or sorted(glob.glob(os.path.join(ROOT, "sources", "apps", "APPS-TOOL-RasterRework-v*.html")))[-1]
+    src = args.src or sorted(glob.glob(os.path.join(ROOT, "sources", "apps", "APPS-TOOL-TrimTuck-v*.html")))[-1]
     srv, URL = prepare(src, args.port, strip=args.strip_csp)
 
 TMP = tempfile.mkdtemp(prefix="rr_")
@@ -116,7 +116,7 @@ def main():
         pg.goto(URL)
         pg.wait_for_selector("#t-qr")
 
-        check("page loads with three tabs", pg.locator("[role=tab]").count() == 3 and pg.title() == "RasterRework Tools", pg.title())
+        check("page loads with three tabs", pg.locator("[role=tab]").count() == 3 and pg.title() == "TrimTuck Tools", pg.title())
         check("libraries are present", pg.evaluate("typeof qrcode==='function'&&typeof jsQR==='function'&&typeof PDFLib==='object'"))
 
         # QR make

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HTb4ZlSL9gJR/yXTrATDt05H/16OJiBnzXGOLcx5dbQ=' 'sha256-S//6uOxZHWrmXlNug1hDZ8gJIGOhl+dmcbIPBULT+4E=' 'sha256-Xruxj161nCMHtPNRRIL9LpSQaA1yHhLxKira5Djrl40=' 'sha256-5FVK683KIBxVNmkbQLcBRGqXo8noyzdOoU2vNSXeB2c='; style-src 'sha256-ytVu/9Jg2MduAthMKXBeA0kRmgQMP7alz1qzh9P35Z4='; img-src data: blob:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HTb4ZlSL9gJR/yXTrATDt05H/16OJiBnzXGOLcx5dbQ=' 'sha256-S//6uOxZHWrmXlNug1hDZ8gJIGOhl+dmcbIPBULT+4E=' 'sha256-Xruxj161nCMHtPNRRIL9LpSQaA1yHhLxKira5Djrl40=' 'sha256-HleL03DRdNVSDcB+reLxjH58EyydDPuEbgBzvjtHWmc='; style-src 'sha256-cuVBGD+GNvb15FsXru+hwRIN6osx++SLre3TPuOsToU='; img-src data: blob:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="QR codes, PDF edits, and image prep on this device only.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
-<title>RasterRework Tools</title>
+<title>TrimTuck Tools</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='4' width='16' height='16' rx='3' fill='none' stroke='%231b6b5a' stroke-width='2'/%3E%3Cpath d='M8 8h3v3H8zM13 13h3v3h-3z' fill='%231b6b5a'/%3E%3C/svg%3E">
 <style>
 /* OMNEVUM KIT:BEGIN */
@@ -130,7 +130,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 #va .one,.all #va .al{display:none}.all #va .one{display:inline}
 @media(forced-colors:active){.dot{border:1px solid CanvasText}.dot[aria-pressed=true]{outline:2px solid Highlight}}
 /* OMNEVUM KIT:END */
-/* RasterRework */
+/* TrimTuck */
 :root[data-app]{--hue:165}
 .ph h1{font-family:Georgia,"Iowan Old Style","Palatino Linotype","Times New Roman",serif;font-weight:700}
 .sprite{position:absolute;width:0;height:0;overflow:hidden}
@@ -192,7 +192,7 @@ main>*+*{margin-top:var(--s3)}
 <div class="wrap narrow">
   <div class="ph">
     <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-house"/></svg></a>
-    <h1>RasterRework Tools</h1>
+    <h1>TrimTuck Tools</h1>
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg viewBox="0 0 256 256" aria-hidden="true"><use href="#i-sun"/></svg></button>
   </div>
   <div class="tabs" role="tablist" aria-label="Tools">
@@ -1034,7 +1034,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   $("im-save").addEventListener("click", function () { if (imOut) save(imOut.blob, imOut.name); });
 
   qrDraw();
-  window.RasterRework = { wifiPayload: wifiPayload, jpegStripGps: jpegStripGps };
+  window.TrimTuck = { wifiPayload: wifiPayload, jpegStripGps: jpegStripGps };
 })();
 </script>
 </body>
