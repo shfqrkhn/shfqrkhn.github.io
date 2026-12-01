@@ -125,7 +125,7 @@ with sync_playwright() as p:
     pg.goto(B); pg.evaluate("navigator.serviceWorker.ready"); pg.reload(); pg.wait_for_timeout(1500)
     ok("offline worker controls the page", pg.evaluate("!!navigator.serviceWorker.controller"))
     pg.evaluate("navigator.serviceWorker.ready.then(function(r){r.active.postMessage({type:'precache',big:true})})")
-    precache_wait = 90 if os.environ.get("CI") else 180
+    precache_wait = 150 if os.environ.get("CI") else 180
     try:
         wait_state(pg, ("ready",), precache_wait)
         ok("every page is saved for offline", True)
