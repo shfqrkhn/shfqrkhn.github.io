@@ -418,7 +418,7 @@
    "title": "ScopeScribe Requirements Guide",
    "kind": "courses",
    "archived": false,
-   "goal": "Help someone write a clear statement of work and evaluation criteria.",
+   "goal": "Help someone turn real needs into clear, testable requirements, then write a clear statement of work and evaluation criteria.",
    "success": "Target to test: output is complete, unambiguous and checkable against a checklist.",
    "stable_edge_checks": [
     "plain-language checks"
