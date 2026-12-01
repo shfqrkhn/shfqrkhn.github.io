@@ -2,7 +2,9 @@
 
 | Component | SPDX | Notes |
 | --- | --- | --- |
-| alphaTab `@coderline/alphatab` | MPL-2.0 | Engine route. SONiVOX soundfont Apache-2.0. Bravura OFL when notation font ships. |
+| alphaTab `@coderline/alphatab` 1.9.0 | MPL-2.0 | **Owner approved** (2026-12-01). Score engine inlined by `build_page.py`; worker and worklet blocks retain MPL headers. Attribution: keep alphaTab.net in rendered scores per upstream licence. |
+| SONiVOX `sonivox.sf3` | Apache-2.0 | Bundled playback soundfont. |
+| Bravura (SMuFL) woff2 | OFL-1.1 | Notation glyphs. |
 | pitchy | 0BSD | Optional; feasibility tuner uses native autocorrelation instead. |
 | Tabler Icons outline | MIT | UI icons only. |
 

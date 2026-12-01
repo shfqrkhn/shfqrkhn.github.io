@@ -23,6 +23,10 @@ DIST = os.environ.get(
 )
 APP_VERSION = "0.1.0"
 DEST = os.path.join(APPS, "APPS-EDUC-RiffReady-v%s.html" % APP_VERSION)
+AT_LICENSE_BANNER = (
+    "/*! alphaTab 1.9.0 — Mozilla Public License 2.0 (MPL-2.0). "
+    "https://github.com/CoderLine/alphaTab SPDX-License-Identifier: MPL-2.0 */\n"
+)
 
 
 def _read(path: str) -> bytes:
@@ -102,7 +106,7 @@ def main() -> int:
     woff2_b64 = _b64(_read(os.path.join(DIST, "font", "Bravura.woff2")))
     demo = _demo_tex()
     app_js = _app_script()
-    at_js = _esbuild_at()
+    at_js = AT_LICENSE_BANNER + _esbuild_at()
 
     extra_css = open(os.path.join(RR, "app.css"), encoding="utf-8").read()
     style_block = _kit_css() + "\n" + extra_css
@@ -194,6 +198,15 @@ def main() -> int:
       </div>
     </section>
   </main>
+  <details class="card notices" id="notices">
+    <summary>Third-party notices</summary>
+    <ul>
+      <li>alphaTab 1.9.0: Mozilla Public License 2.0 (owner approved). Embedded workers retain upstream MPL headers.</li>
+      <li>SONiVOX soundfont: Apache License 2.0.</li>
+      <li>Bravura notation font: SIL Open Font License 1.1.</li>
+      <li>Tabler Icons (outline): MIT.</li>
+    </ul>
+  </details>
 </div>
 <script type="application/json" id="rr-vendor">{vend}</script>
 <script type="text/plain" id="rr-worker">{worker.replace("</script>", "<\\/script>")}</script>

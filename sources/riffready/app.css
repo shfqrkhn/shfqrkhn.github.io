@@ -18,6 +18,8 @@ h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,seri
 .status{color:var(--mut);font-size:var(--fs-s,0.875rem)}
 .hint{color:var(--mut);margin:0 0 var(--s3);font-size:var(--fs-s,0.875rem)}
 .transport{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;position:sticky;bottom:0;z-index:2;padding-bottom:max(var(--s3),env(safe-area-inset-bottom))}
+.notices ul{margin:.5rem 0 0;padding-left:1.25rem}
+.notices li{margin:.25rem 0}
 .score-wrap{overflow:auto;max-height:70vh;min-height:200px}
 .score{min-height:180px}
 .ctl{display:flex;flex-direction:column;gap:var(--s1);min-width:8rem}
