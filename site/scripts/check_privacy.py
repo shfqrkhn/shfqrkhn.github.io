@@ -152,7 +152,7 @@ def skip_hit(kind, hit, text, mstart, rel):
         return True
     _rel = rel.replace("\\", "/")
     _HANDLE_VENDOR = (
-        "@license", "@param", "@returns", "@throws", "@type", "@typedef", "@unknown",
+        "@license", "@preserve", "@param", "@returns", "@throws", "@type", "@typedef", "@unknown",
         "@annually", "@daily", "@hourly", "@monthly", "@reboot", "@weekly", "@yearly",
     )
     if kind == "handle" and (
