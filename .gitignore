@@ -24,6 +24,8 @@
 /converge/private-skip.txt
 /converge/receipts/*
 !/converge/receipts/.gitkeep
+/converge/audit-shots/*
+!/converge/audit-shots/.gitkeep
 /history/
 
 # Tool and OS noise
