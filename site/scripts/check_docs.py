@@ -14,11 +14,13 @@ HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 # document: (max bytes, max Flesch-Kincaid grade, max average sentence length in words)
 DOCS = {
     "README.md": (6_000, 10, 18),
-    "AGENTS.md": (6_000, 10, 20),
+    "AGENTS.md": (4_500, 10, 20),  # a router: rules live in docs/FRAMEWORK.md
     "CONTRIBUTING.md": (1_500, 10, 18),
     "SECURITY.md": (3_200, 11, 20),
     "docs/PRIVACY.md": (4_500, 10, 20),
     "docs/FRAMEWORK.md": (50_000, 12, 22),
+    "docs/HOWTO.md": (24_000, 12, 22),
+    "docs/CHANGELOG.md": (8_000, 12, 22),
     "docs/STAGE0-BASELINE.md": (4_500, 11, 20),
     "docs/STAGE0-ROLLBACK.md": (5_500, 11, 20),
     "docs/STAGE0-OWNER.md": (6_500, 11, 20),

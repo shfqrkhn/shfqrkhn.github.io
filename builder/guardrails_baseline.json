@@ -1,6 +1,7 @@
 {
   "version": 1,
   "build_gates": [
+    "check_rules.py",
     "check_docs.py",
     "check_contrast.py",
     "check_pages.py",
@@ -26,7 +27,7 @@
     },
     ".github/workflows/radar.yml": {
       "workflow": {"contents": "read"},
-      "job:refresh": {"contents": "read", "issues": "write"}
+      "job:refresh": {"contents": "read"}
     },
     ".github/workflows/dependabot-automerge.yml": {
       "workflow": {"contents": "read", "pull-requests": "write"}
