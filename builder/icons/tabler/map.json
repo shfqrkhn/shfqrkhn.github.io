@@ -49,8 +49,11 @@
   "ai": "apps",
   "learning": "school"
  },
- "ui": {
-  "today": "sunrise",
+  "ui": {
+    "yours": "bookmark",
+    "pin": "pin",
+    "pinned": "pinned",
+    "today": "sunrise",
   "quote": "quote",
   "reflection": "bulb",
   "meditation": "yoga",
