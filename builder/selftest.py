@@ -18,8 +18,17 @@ def ok(name, cond, detail=""):
     print(("PASS " if cond else "FAIL ") + name + (("  " + detail) if detail and not cond else ""))
 
 
-def run(args, cwd=None):
-    return subprocess.run(PY + args, capture_output=True, text=True, cwd=cwd)
+def run(args, cwd=None, timeout=600):
+    """Run a checker; default timeout 10 minutes so CI cannot hang forever."""
+    try:
+        return subprocess.run(PY + args, capture_output=True, text=True, cwd=cwd, timeout=timeout)
+    except subprocess.TimeoutExpired as e:
+        class _R:
+            returncode = 124
+            stdout = (e.stdout or b"").decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")
+            stderr = (e.stderr or b"").decode(errors="replace") if isinstance(e.stderr, bytes) else (e.stderr or "")
+        _R.stdout += "\nTIMEOUT after %ss: %s" % (timeout, " ".join(args[-1:] if args else []))
+        return _R()
 
 
 def tree_hash(root):
@@ -122,19 +131,17 @@ finally:
 # 3. the privacy gate catches planted personal data (and lets the allowed things through)
 tmp = tempfile.mkdtemp()
 try:
-    _nf, names = tempfile.mkstemp(suffix=".txt"); os.close(_nf); open(names, "w", encoding="utf-8").write("Zed\n")  # a made-up name stands in for the private list, kept outside the scanned folder
     open(os.path.join(tmp, "a.html"), "w", encoding="utf-8").write(
-        "<p>Mail jane.doe@gmail.com or call 212-555-0142 at 12 Maple Street. Designed by Jane Teamsworth. C:\\Users\\jane\\x. Hello Zed.</p>")
-    r = run([os.path.join(OUT, "scripts", "check_privacy.py"), "--root", tmp, "--names", names])
-    kinds = ("email", "phone", "street", "credit-line", "local-path", "owner-name")
+        "<p>Mail jane.doe@gmail.com or call 212-555-0142 at 12 Maple Street. Designed by Jane Teamsworth. C:\\Users\\jane\\x. Follow @privatehandle.</p>")
+    r = run([os.path.join(OUT, "scripts", "check_privacy.py"), "--root", tmp])
+    kinds = ("email", "phone", "street", "credit-line", "local-path", "handle")
     ok("privacy gate catches planted PII", r.returncode != 0 and all(k + ":" in r.stdout for k in kinds), r.stdout[-300:])
     open(os.path.join(tmp, "a.html"), "w", encoding="utf-8").write(
         '<p>"The unexamined life is not worth living." Socrates. name@example.com. shfqrkhn.github.io. Asia/Khandyga. Epic Games.</p>')
-    r = run([os.path.join(OUT, "scripts", "check_privacy.py"), "--root", tmp, "--names", names])
+    r = run([os.path.join(OUT, "scripts", "check_privacy.py"), "--root", tmp])
     ok("privacy gate allows quotes, the site address and neutral text", r.returncode == 0, r.stdout[-300:])
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
-    os.remove(names)
 
 # 4. the page generator renders a valid page from data
 sys.path.insert(0, os.path.join(OUT, "scripts"))
@@ -210,11 +217,11 @@ if os.path.isdir(_conv):  # the converge scripts must flag their own planted def
 # 6. browser tests (optional)
 try:
     import playwright  # noqa: F401
-    r = run([os.path.join(OUT, "scripts", "test_browser.py")], cwd=OUT)
+    r = run([os.path.join(OUT, "scripts", "test_browser.py")], cwd=OUT, timeout=1200)
     ok("browser tests pass", r.returncode == 0, r.stdout[-600:])
-    r = run([os.path.join(OUT, "scripts", "test_personalize.py")], cwd=OUT)
+    r = run([os.path.join(OUT, "scripts", "test_personalize.py")], cwd=OUT, timeout=900)
     ok("personalization tests pass", r.returncode == 0, r.stdout[-600:])
-    r = run([os.path.join(OUT, "scripts", "test_rehearsal.py")], cwd=OUT)
+    r = run([os.path.join(OUT, "scripts", "test_rehearsal.py")], cwd=OUT, timeout=600)
     ok("stage 0 rehearsal tests pass", r.returncode == 0, r.stdout[-600:])
 except ImportError:
     print("SKIP browser tests (Playwright is not installed)")
