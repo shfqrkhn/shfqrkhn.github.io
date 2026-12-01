@@ -1,0 +1,8 @@
+# Owner review for automation, builder, gates, and agent rules (enable ruleset Code Owners when ready).
+
+.github/ @shfqrkhn
+builder/ @shfqrkhn
+site/scripts/check_*.py @shfqrkhn
+.gitleaks.toml @shfqrkhn
+AGENTS.md @shfqrkhn
+docs/FRAMEWORK.md @shfqrkhn
