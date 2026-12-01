@@ -521,7 +521,10 @@ CSS += """
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 /* Zen look (hub only): quiet space, hairlines, no shadow, an open enso ring by the name, slow fades. Kit tokens only. */
 header.bar{padding-top:var(--s6)}
-.brand b{font-weight:400;letter-spacing:.14em;text-transform:lowercase}
+.brand b{font-weight:400;letter-spacing:.14em;text-transform:lowercase;white-space:nowrap}
+header.bar .top{flex-wrap:wrap}
+@media(max-width:420px){.brand b{font-size:1.3rem;letter-spacing:.08em}}
+@media(max-width:360px){header.bar .top{gap:var(--s1)}.brand b{font-size:1.05rem}header.bar .say{font-size:.8rem}}
 .brand b::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.6em;border:1.5px solid var(--acc);border-top-color:transparent;border-radius:50%;rotate:-30deg;vertical-align:-.05em}
 main.wrap{padding-top:var(--s4)}
 .tile,.card,.today{box-shadow:none;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
