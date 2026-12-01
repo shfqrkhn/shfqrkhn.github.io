@@ -7,6 +7,7 @@ import sys
 
 HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BASELINE = os.path.join(HOME, "builder", "guardrails_baseline.json")
+RULES = os.path.join(HOME, "builder", "protected_diff_rules.json")
 BUILD = os.path.join(HOME, "builder", "build.py")
 WF_DIR = os.path.join(HOME, ".github", "workflows")
 
@@ -136,6 +137,10 @@ def main():
     if not baseline:
         print("\n".join("FAIL " + p for p in problems))
         return 1
+    if not os.path.isfile(RULES):
+        problems.append("missing builder/protected_diff_rules.json (budget and allowlist widen rules)")
+    elif "protected_threshold_policy" not in baseline:
+        problems.append("baseline must document protected_threshold_policy (budget or allowlist raises)")
     check_build_gates(baseline, problems)
     check_deploy_commands(baseline, problems)
     for rel, entry in baseline["workflow_permissions_ceiling"].items():

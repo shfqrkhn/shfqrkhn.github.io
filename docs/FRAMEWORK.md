@@ -250,8 +250,7 @@ Each line is a mistake that happened once. A new page should never repeat it.
 - A dependency that points at a repository must be checked to exist before it is shipped (a page once depended on a repository that was never created).
 - Test on a phone viewport (390 and 320 px) and offline; scrollbar gutters, shrinking flex children and below-the-fold primary controls only show there.
 - Test fixtures must track required registry keys; when a key becomes required, update the self-test in the same change.
-- Naming scales: a page name is `<Pun> <Subject>` where the subject says exactly what this one page is (`Eggspress Egg Salad`, `BoonBuilder Hades Guide`), never only the kind. With many recipes or guides, a bare pun cannot tell them apart. The address is the same words in lowercase with dashes. Check the subject is true (a Hades guide is not a Hades II guide) before naming.
-- App pun rule (owner): catchy, alliterative, punny, CamelCase. Two words, same initial, unique first pun on roster (`check_naming.py`). Clash-check products, repos, packages, stores, trademarks; owner picks shortlist. Mirror in `docs/REQUIREMENTS.md` when added.
+- Naming scales: `<Pun> <Subject>` (subject names this page, not only the kind); address is lowercased words with dashes. Owner pun roster: `AGENTS.md` and `check_naming.py`.
 - Long names must wrap, not push buttons off screen: never `white-space:nowrap` on a header title; the kit rule (`overflow-wrap:anywhere`, `min-width:0`) already handles it. After any rename, run the mobile audit at 320 px for horizontal overflow, tap targets under 36 px and console errors.
 - Pages seen on a phone may be an older cached copy; judge a screenshot against the current build before fixing.
 - Knowledge Distiller changes need a cold re-run and fresh reviewers; never claim convergence from the author's own pass.
@@ -309,7 +308,7 @@ Hub 1.4.3. 36 pages in 7 groups: 36 single, 0 bundle, 0 remote, 0 generated; 6 a
 
 ## 13. Change log (newest first)
 
-- 2026-12-01: App naming gate and PR clash checklist; ScopeScribe requirements Levels 1 to 3; Stage 0; hub Yours row; lazy AuctionAcademy; HandheldHunter `big` (15 MB).
+- 2026-12-01: `check_naming.py`; ScopeScribe requirements Levels 1 to 3; Stage 0; hub Yours row; lazy AuctionAcademy; HandheldHunter `big` (15 MB).
 - 2026-11-30, handover 2.0: hub rows in four groups, Tabler hub icons, the Today carousel, an all-or-nothing worker keyed by a shell hash, the freshness ledger.
 - 2026-11-30: OmniWork r70 to r73 and the minors sweep: HumHaven Radio added; MeepleMentor adds Slay the Spire; PromptPlayground import keeps items that share an id; `check_js.py` gate; minors fixed across the apps (see the owner report).
 - 2026-11-21: OmniWork r1 fixes (7 pages; ProjectPopQuiz shuffles choices). Goal rows of merged pages folded into their hosts; 36 px checkboxes and skip links in PromptPlayground, GearGuardian and DealDojo; `test_mobile.py` checks merged pages at 320 and 390 px. AuctionAcademy ships beside BlueprintBuddy (lazy embed); old addresses forward. NestEggNinja rebuilt from `sources/nesteggninja/`.

@@ -18,7 +18,7 @@ DOCS = {
     "CONTRIBUTING.md": (1_500, 10, 18),
     "SECURITY.md": (3_200, 11, 20),
     "docs/PRIVACY.md": (4_500, 10, 20),
-    "docs/FRAMEWORK.md": (52_000, 12, 22),
+    "docs/FRAMEWORK.md": (50_000, 12, 22),
     "docs/STAGE0-BASELINE.md": (4_500, 11, 20),
     "docs/STAGE0-ROLLBACK.md": (5_500, 11, 20),
     "docs/STAGE0-OWNER.md": (6_500, 11, 20),

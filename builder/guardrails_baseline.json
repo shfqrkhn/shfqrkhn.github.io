@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "protected_threshold_policy": "Raises to doc budgets, gate thresholds, or action allowlists are protected-path changes: independent review vs main (review_protected_paths.py) and owner notice.",
   "build_gates": [
     "check_naming.py",
     "check_docs.py",
@@ -30,6 +31,9 @@
     },
     ".github/workflows/dependabot-automerge.yml": {
       "workflow": {"contents": "read", "pull-requests": "write"}
+    },
+    ".github/workflows/protected-path-review.yml": {
+      "workflow": {"contents": "read"}
     }
   }
 }

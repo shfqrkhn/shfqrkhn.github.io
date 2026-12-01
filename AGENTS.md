@@ -30,7 +30,7 @@ Full wording: `docs/PRIVACY.md`. Summary:
 7. **Branding:** pages are generic; no personal or owner branding.
 8. **Suspected leak:** stop; do not merge a PR that would publish it; report via `SECURITY.md`. Never rewrite history, force-push, or delete the repo or a branch on your own.
 
-Mechanical checks: pattern privacy gate, `check_secrets.py`, and CI gitleaks (`.gitleaks.toml`). PR CI is the preview; there is no separate preview deploy.
+Mechanical checks: privacy pattern gate, `check_secrets.py`, CI gitleaks. PR CI is the preview. Never raise budgets or thresholds to go green; use protected-path review and owner notice (`review_protected_paths.py`).
 
 ## Rules that always apply
 

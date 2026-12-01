@@ -1,0 +1,38 @@
+name: protected-path-review
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Guardrails judge (base branch script)
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "$BASE_REF"
+          BASE="origin/${BASE_REF}"
+          git show "$BASE:site/scripts/check_guardrails.py" > /tmp/check_guardrails.py
+          python3 /tmp/check_guardrails.py
+      - name: Protected path diff review
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          BASE="origin/${BASE_REF}"
+          if git show "$BASE:site/scripts/review_protected_paths.py" > /tmp/review_protected_paths.py 2>/dev/null; then
+            :
+          else
+            cp site/scripts/review_protected_paths.py /tmp/review_protected_paths.py
+          fi
+          python3 /tmp/review_protected_paths.py --base "$BASE" --head HEAD | tee /tmp/review.log
+          if grep -q OWNER_NOTICE /tmp/review.log; then
+            grep OWNER_NOTICE /tmp/review.log >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Summary
+        run: echo "Protected-path PR: independent guardrails judge and diff review passed." >> "$GITHUB_STEP_SUMMARY"
