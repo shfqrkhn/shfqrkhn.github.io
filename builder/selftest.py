@@ -214,6 +214,8 @@ try:
     ok("browser tests pass", r.returncode == 0, r.stdout[-600:])
     r = run([os.path.join(OUT, "scripts", "test_personalize.py")], cwd=OUT)
     ok("personalization tests pass", r.returncode == 0, r.stdout[-600:])
+    r = run([os.path.join(OUT, "scripts", "test_rehearsal.py")], cwd=OUT)
+    ok("stage 0 rehearsal tests pass", r.returncode == 0, r.stdout[-600:])
 except ImportError:
     print("SKIP browser tests (Playwright is not installed)")
 
