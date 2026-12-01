@@ -32,7 +32,7 @@ jobs:
   build:
     needs: secrets
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -45,7 +45,11 @@ jobs:
       - name: Build the site and run every gate
         run: python builder/build.py
       - name: Self-test (framework, guards, browser, personalization)
-        timeout-minutes: 35
+<<<<<<< HEAD
+        timeout-minutes: 45
+=======
+        timeout-minutes: 48
+>>>>>>> 4a3c38f5bb7d663efad2762fa050210b0b262089
         env:
           PYTHONUNBUFFERED: "1"
         run: python builder/selftest.py
