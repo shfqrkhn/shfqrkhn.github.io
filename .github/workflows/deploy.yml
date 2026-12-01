@@ -1,6 +1,6 @@
 name: deploy
 # Build the site from the sources, run every gate and test, and (on main) deploy it to GitHub Pages.
-# Pull requests only build and test; they never deploy.
+# Pull requests only build and test; they never deploy (Stage 0: preview uses preview-pages.yml and separate credentials).
 on:
   push:
     branches: [main]
