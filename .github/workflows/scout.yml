@@ -1,5 +1,5 @@
 name: scout
-# On-demand mechanical scouting checks (sprawl, budgets, ledger sample). No schedule, no issues, no repo writes.
+# On-demand update slice: build, RepoRadar refresh, then scouting. No schedule, no issues, no repo writes.
 on:
   workflow_dispatch:
 permissions:
@@ -15,9 +15,19 @@ jobs:
           python-version: "3.12"
       - name: Build the site and run gates
         run: python builder/build.py
+      - name: RepoRadar refresh (summary only)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python converge/radar_refresh.py --out "$RUNNER_TEMP/radar-report.md" || echo "::warning::RepoRadar refresh ended with an error; see the report"
+          [ -f "$RUNNER_TEMP/radar-report.md" ] || echo "RepoRadar refresh failed before it wrote a report." > "$RUNNER_TEMP/radar-report.md"
+          echo "## RepoRadar refresh" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/radar-report.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Run scouting cycle (summary only)
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           python converge/scout_cycle.py --out "$RUNNER_TEMP/scout-report.md" --max-repo-lookups 80
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Scouting cycle" >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/scout-report.md" >> "$GITHUB_STEP_SUMMARY"

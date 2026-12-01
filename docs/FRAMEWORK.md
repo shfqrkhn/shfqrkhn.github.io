@@ -172,7 +172,7 @@ One rule places every page, archived or not: its topic picks the section, then i
 
 **Self-test everything:** `python builder/selftest.py`.
 
-**Scout (on request):** `python builder/build.py`, then `python converge/scout_cycle.py`. Read `converge/RADAR.md` for vetting and ledger steps. Report outcomes in the PR or agent chat; do not commit scouting findings.
+**Omnevum update (on request):** `python converge/omnevum_update.py` (build, RepoRadar refresh, scout). Details: `converge/RADAR.md`.
 
 **Update, rebrand, expand, scale (one minute each):**
 
