@@ -132,7 +132,7 @@ finally:
 tmp = tempfile.mkdtemp()
 try:
     open(os.path.join(tmp, "a.html"), "w", encoding="utf-8").write(
-        "<p>Mail jane.doe@gmail.com or call 212-555-0142 at 12 Maple Street. Designed by Jane Teamsworth. C:\\Users\\jane\\x. Follow @privatehandle.</p>")
+        "<p>Mail jane.doe@gmail.com or call 212-555-0142 at 12 Maple Street. Designed by Jane Teamsworth. C:\\Users\\jane\\x. Follow @privatehandle</p>")
     r = run([os.path.join(OUT, "scripts", "check_privacy.py"), "--root", tmp])
     kinds = ("email", "phone", "street", "credit-line", "local-path", "handle")
     ok("privacy gate catches planted PII", r.returncode != 0 and all(k + ":" in r.stdout for k in kinds), r.stdout[-300:])
