@@ -2,6 +2,15 @@
 
 Manual steps the repository cannot do by itself. Complete these before enabling preview deploys or auto-merge rules.
 
+## 0. Production setup (new clone or new account)
+
+1. Settings > Pages > Source: GitHub Actions.
+2. Settings > Actions: allow actions and reusable workflows.
+3. Optional repository secret `PRIVACY_NAMES`: one private name per line. Without it the privacy gate runs pattern checks only.
+4. Secret scanning and push protection: on.
+5. Branch protection on `main`: optional; the owner's choice.
+6. Locally, put private names in `builder/privacy_names.txt` (git-ignored) before you build.
+
 ## 1. Preview GitHub Pages origin (separate org or account)
 
 Production stays at https://shfqrkhn.github.io/. Preview must use a **different** GitHub account or organization so browser storage and the service worker scope do not overlap with production.

@@ -1,0 +1,110 @@
+[
+ {
+  "stationuuid": "c1484aa5-b758-47a1-b098-69db58d6fb78",
+  "name": "I Love Music - I Love Chillhop",
+  "url_resolved": "https://ilm.stream12.radiohost.de/ilm_ilovechillhop_mp3-192",
+  "homepage": "https://www.ilovemusic.de/ilovechillhop/",
+  "tags": "chill beats,chillhop,lofi hip hop,music for study",
+  "countrycode": "DE",
+  "language": "german",
+  "codec": "MP3",
+  "bitrate": 192,
+  "hls": 0
+ },
+ {
+  "stationuuid": "37404e52-c3de-497d-b528-8a7ea897f266",
+  "name": "LITT Live - Lofi - Chill & Instrumental Jazz Beats",
+  "url_resolved": "https://das-sa39.cdnstream1.com/5582_128",
+  "homepage": "https://littlive.com/",
+  "tags": "lo-fi,lofi,lofi beats",
+  "countrycode": "US",
+  "language": "english",
+  "codec": "MP3",
+  "bitrate": 128,
+  "hls": 0
+ },
+ {
+  "stationuuid": "e44b3091-c21e-435a-aaef-88bbbe2a6ce5",
+  "name": "Hunter.FM Lo-Fi",
+  "url_resolved": "https://live.hunter.fm/lofi_normal",
+  "homepage": "https://hunter.fm/lofi/",
+  "tags": "lofi",
+  "countrycode": "BR",
+  "language": "",
+  "codec": "AAC",
+  "bitrate": 0,
+  "hls": 0
+ },
+ {
+  "stationuuid": "e35e3676-58e2-48ba-94bf-e32cc024b7cb",
+  "name": "Nightwave Plaza",
+  "url_resolved": "https://radio.plaza.one/ogg",
+  "homepage": "https://plaza.one/",
+  "tags": "ambient,chillwave,citypop,disco",
+  "countrycode": "RU",
+  "language": "english",
+  "codec": "OGG",
+  "bitrate": 64,
+  "hls": 0
+ },
+ {
+  "stationuuid": "478fd7f4-dc36-11e9-a8ba-52543be04c81",
+  "name": "Smooth Chill",
+  "url_resolved": "https://media-ssl.musicradio.com/ChillMP3",
+  "homepage": "https://www.smoothradio.com/chill/",
+  "tags": "chillout,national,public radio,smooth",
+  "countrycode": "GB",
+  "language": "english",
+  "codec": "MP3",
+  "bitrate": 128,
+  "hls": 0
+ },
+ {
+  "stationuuid": "a58da318-7924-400f-a076-a5081c462906",
+  "name": "Music Radio Lo-Fi",
+  "url_resolved": "https://radio.musicradio.ai/listen/music_radio_lo-fi/radio.mp3",
+  "homepage": "https://musicradio.ai/",
+  "tags": "chill,focus,instrumental,lofi",
+  "countrycode": "CH",
+  "language": "english",
+  "codec": "MP3",
+  "bitrate": 192,
+  "hls": 0
+ },
+ {
+  "stationuuid": "6cf9cad4-ef5a-4abc-8802-a2f112ca751d",
+  "name": "FluxFM Chillout Radio",
+  "url_resolved": "https://fluxmusic.api.radiosphere.io/channels/chillout-radio/stream.aac?quality=10",
+  "homepage": "https://www.fluxfm.de/channels/b8b39c8a-6c7f-4525-b0d0-39a00286d7b2",
+  "tags": "chillout,contemporary,downtempo,music only",
+  "countrycode": "DE",
+  "language": "german",
+  "codec": "AAC",
+  "bitrate": 0,
+  "hls": 0
+ },
+ {
+  "stationuuid": "455ffa03-2fed-45f1-b6f6-beb444dc6d44",
+  "name": "Steady State Radio",
+  "url_resolved": "https://radio.steadystateradio.com/listen/steady_state/radio.mp3",
+  "homepage": "https://steadystateradio.com/",
+  "tags": "ai-generated,ambient,electronic,focus",
+  "countrycode": "AR",
+  "language": "english",
+  "codec": "MP3",
+  "bitrate": 128,
+  "hls": 0
+ },
+ {
+  "stationuuid": "e4bb407b-9936-4d36-be5a-32612e7fb7e5",
+  "name": "Music Radio Classical",
+  "url_resolved": "https://radio.musicradio.ai/listen/music_radio_classical/radio.mp3",
+  "homepage": "https://musicradio.ai/",
+  "tags": "classical,concentration,focus,orchestra",
+  "countrycode": "CH",
+  "language": "english",
+  "codec": "MP3",
+  "bitrate": 192,
+  "hls": 0
+ }
+]
