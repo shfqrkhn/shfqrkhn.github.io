@@ -44,10 +44,9 @@ ok("build is idempotent (identical output)", t1 == t2)
 regp = os.path.join(OM, "registry.json"); reg_before = open(regp, "rb").read()
 _notep = os.path.join(os.path.dirname(OM), "docs", "FRAMEWORK.md"); _note_before = open(_notep, "rb").read() if os.path.isfile(_notep) else None  # archive and restore re-date the framework note
 try:
-    _ct = next(x["title"] for x in json.load(open(regp, encoding="utf-8"))["pages"] if x["id"] == "codex-ludus")  # the page's current name
     r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
     page = open(os.path.join(OUT, "index.html"), encoding="utf-8").read(); arch = page[page.index('data-s="archive"'):]
-    ok("archive moves a page into the Archive section", r.returncode == 0 and _ct in arch[:arch.index("</details>")], r.stdout[-200:])
+    ok("archive moves a page into the Archive section", r.returncode == 0 and 'data-id="codex-ludus"' in arch[:arch.index("</details>")], r.stdout[-200:])
     r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
     ok("archiving twice changes nothing", "nothing to do" in r.stdout)
     r = run([os.path.join(OM, "archive.py"), "restore", "Codex Ludus"])  # an earlier name still finds the page (former_names)
@@ -76,7 +75,7 @@ ok("rename is repeatable (a second run changes nothing)", again == out_html and 
 # 2. a broken registry is refused, before anything is written
 tmp = tempfile.mkdtemp()
 try:
-    for f in ("build.py", "paths.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js"):
+    for f in ("build.py", "paths.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json"):
         if os.path.exists(os.path.join(OM, f)):  # privacy_names.txt is local, or written in CI from the PRIVACY_NAMES secret
             shutil.copy(os.path.join(OM, f), tmp)
     for d in ("icons", "pwa-icons"):
@@ -99,7 +98,7 @@ try:
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'wasm-unsafe-eval\'"><meta name="description" content="A bundle test page."><title>Wasm test</title></head>'
         '<body><a href="../../" aria-label="Omnevum home">home</a><p>test</p></body></html>')
     open(os.path.join(bund, "pkg", "m.wasm"), "wb").write(bytes([0, 97, 115, 109, 1, 0, 0, 0]))
-    for f in ("build.py", "paths.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js"):
+    for f in ("build.py", "paths.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json"):
         if os.path.exists(os.path.join(OM, f)):  # privacy_names.txt is local, or written in CI from the PRIVACY_NAMES secret
             shutil.copy(os.path.join(OM, f), tmp)
     for d in ("icons", "pwa-icons"):

@@ -4,7 +4,8 @@
    - install caches only the hub shell (fast; never blocked by a big file) and never skips waiting
    - the hub then asks for every page in the background ("precache"), one page at a time, so one failure never blocks the rest; failures are reported, and a tap retries them
    - pages over 5 MB wait for the owner's tap (mobile data), everything else downloads by itself
-   - every page has its own cache (app-<slug>-v<version>-<hash>), so an update replaces only that page
+   - every page has its own cache (app-<slug>-v<version>-<hash>), so an update replaces only that page; the shell cache is named by a release hash of its content
+   - a cache is filled all or nothing, and a page counts as saved only when all of its files are stored
    - requests try the network first, but fall back to the saved copy after 3.5 s (slow networks), and straight away when offline
    - a new worker waits until the page sends "skip-waiting": nothing swaps silently under someone mid-task */
 const HUB = "hub-shell-v@@VERSION@@";
@@ -14,11 +15,20 @@ const KEEP = new Set([HUB].concat(Object.keys(PAGES).map(function (k) { return P
 const BASE = new URL("./", self.location.href).pathname;
 const SLOW = 3500;
 
-// Fill a cache from the network, never from the browser HTTP cache (Pages sends max-age=600), so a new version never stores old bytes; nothing is stored unless every file is ok.
-function fill(c, urls) { return Promise.all(urls.map(function (u) { return fetch(new Request(u, { cache: "reload" })).then(function (r) { if (!r.ok) throw new Error(u); return r; }); })).then(function (rs) { return Promise.all(rs.map(function (r, i) { return c.put(urls[i], r); })); }); }  // all or nothing, like addAll
+// Fill a cache from the network, never from the browser HTTP cache (Pages sends max-age=600), so a new version never stores old bytes.
+// Transactional: every file is downloaded first; only then is anything stored, and if a store fails the cache is deleted, so a cache is either
+// complete or absent. Each cache name is unique to its content (pages by version and hash, the shell by a release hash), so deleting one never
+// touches a cache another worker is using.
+function fill(name, urls) {
+  return Promise.all(urls.map(function (u) { return fetch(new Request(u, { cache: "reload" })).then(function (r) { if (!r.ok) throw new Error(u); return r; }); }))
+    .then(function (rs) {
+      return caches.open(name).then(function (c) { return Promise.all(rs.map(function (r, i) { return c.put(urls[i], r); })); })
+        .catch(function (err) { return caches.delete(name).then(function () { throw err; }, function () { throw err; }); });
+    });
+}
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(HUB).then(function (c) { return fill(c, SHELL); }));
+  e.waitUntil(fill(HUB, SHELL));
 });
 
 self.addEventListener("activate", function (e) {
@@ -78,9 +88,10 @@ function tell(msg) {
   return self.clients.matchAll({ includeUncontrolled: true }).then(function (list) { list.forEach(function (c) { c.postMessage(msg); }); });
 }
 
+// A page counts as saved only when every one of its files is in its cache.
 function have(key) {
-  var p = PAGES[key];
-  return caches.open(p.cache).then(function (c) { return c.match(p.start); }).then(function (r) { return !!r; });
+  var p = PAGES[key], files = p.files || [p.start];
+  return caches.open(p.cache).then(function (c) { return Promise.all(files.map(function (f) { return c.match(f); })); }).then(function (rs) { return rs.every(Boolean); });
 }
 
 var running = false, again = false, left = 0;  // left: pages this run still has to download; the hub shows "Saving" only while it is above 0
@@ -112,7 +123,7 @@ function precache(withBig) {
       return todo.reduce(function (chain, k) {
         return chain.then(function () {
           var p = PAGES[k];
-          return caches.open(p.cache).then(function (c) { return fill(c, p.files || [p.start]); })
+          return fill(p.cache, p.files || [p.start])
             .then(function () { failed.delete(k); }, function () { failed.add(k); })  // one failure never blocks the rest, but it is recorded
             .then(function () { left--; return report(); });
         });
