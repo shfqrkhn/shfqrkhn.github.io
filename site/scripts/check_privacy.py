@@ -41,7 +41,7 @@ RULES = [
     ("handle", re.compile(
         r"(?<![\w./@])@(?!(?:media|keyframes|import|supports|charset|layer|font-face|page"
         r"|case|pytest|parametrize|click|fixture|app|route|staticmethod|classmethod)\b)"
-        r"([A-Za-z][A-Za-z0-9_]{2,30})(?![\w.@])"
+        r"([A-Za-z][A-Za-z0-9_]{2,30})(?![\w@/])"
     )),
     ("social-url", re.compile(r"https?://(?:www\.)?(?:twitter|x|instagram|facebook|linkedin)\.com/(?:in/)?[A-Za-z0-9._%-]+", re.I)),
     ("workplace", re.compile(r"(?i)\b(?:my employer|performance review|employee number|payroll stub|payslip|hr portal|workday login)\b")),
@@ -150,7 +150,12 @@ def skip_hit(kind, hit, text, mstart, rel):
         or "users.noreply" in window
         or "noreply.github.com" in window
         or hit.startswith(("@@", "@media", "@keyframes"))
-        or (mstart + len(hit) < len(text) and text[mstart + len(hit)] in "/.-")
+        or (mstart + len(hit) < len(text) and text[mstart + len(hit)] in "/-")
+        or (
+            mstart + len(hit) < len(text)
+            and text[mstart + len(hit)] == "."
+            and re.match(r"[A-Za-z]", text[mstart + len(hit) + 1 : mstart + len(hit) + 2] or "")
+        )
     ):
         return True
     if kind == "social-url" and "github.com" in window:
