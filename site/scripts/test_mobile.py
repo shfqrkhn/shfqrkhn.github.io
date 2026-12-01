@@ -103,7 +103,9 @@ with sync_playwright() as p:
                 go = pg.get_by_role("button", name="Play the classroom auction game")
                 ok("%d px %s: Start Here has a way into the auction game" % (w, pid), go.count() == 1 and go.is_visible())
                 go.tap(); pg.wait_for_selector("dialog[data-embed] iframe:not([hidden])", timeout=20000); pg.wait_for_timeout(2500)
-                f = [x for x in pg.frames if x.url.startswith("blob:")][0]
+                fl = pg.frame_locator("dialog[data-embed] iframe")
+                fl.locator("body").wait_for(timeout=20000)
+                f = [x for x in pg.frames if "auctionacademy" in x.url or x.url.startswith("blob:")][-1]
                 ok("%d px %s game: it runs, fits, tap targets at least 36 px (%s)" % (w, pid, ", ".join(sorted(set(f.evaluate(TAPS)))[:4]) or "all good"), f.evaluate("document.querySelector('#app') && document.querySelector('#app').children.length > 0") and f.evaluate(FITS) and not f.evaluate(TAPS))
                 pg.locator("dialog[data-embed]").get_by_role("button", name="Close").tap(); pg.wait_for_selector("dialog[data-embed]", state="detached", timeout=5000); ok("%d px %s game: Close returns to the guide" % (w, pid), pg.locator("dialog[data-embed]").count() == 0 and go.is_visible())
             ok("%d px %s: no console errors %s" % (w, pid, errs[:2]), not errs)

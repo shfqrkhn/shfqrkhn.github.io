@@ -185,6 +185,14 @@ for k, v in pages.items():
     for f in fl:
         if _bundle(f) is None:
             fail("worker lists a bundle file that is not published: " + str(f))
+    hv = v.get("heavy") or []
+    if not isinstance(hv, list):
+        fail("worker heavy for %s is not a list" % k); continue
+    for f in hv:
+        rel = _rel(f)
+        pub = os.path.join(ROOT, rel.replace("/", os.sep))
+        if not os.path.isfile(pub):
+            fail("worker lists a heavy file that is not published: " + str(f))
 _cn = [v.get("cache") for v in pages.values() if isinstance(v, dict)]
 if len(_cn) != len(set(_cn)):
     fail("two pages share a worker cache name")

@@ -47,7 +47,7 @@ Honest limits: "self-healing" means detect, report, and regenerate; no part rewr
 - **Kind** is what a page is, and its top folder: `apps` (stateful personal apps), `tools` (utilities), `games`, `guides`, `recipes`, `courses`, `references` (catalogues, curated lists, databases).
 - **Topic** is what a page is about: money, health, home, food, games, learning, work, travel, local, music, ai. The hub groups by topic. It has no search box and no filter chips (owner decision, 2026-11-02): the landing screen is the Today card, then four groups of rows, then the Archive, collapsed. A row is labelled New course, New content or Updated for 14 UTC days after an event in `builder/freshness.json`. Group pages (`/apps/`, `/games/` and so on) still exist and work as direct addresses, but the hub does not link to them. Topics live in `topics.json`.
 - **Form** is how a page is delivered (section 6): `single`, `bundle`, `remote`.
-- **Address** is `/<kind>/<slug>/` and never changes once published. The Archive is a display flag in the registry, not a folder, so retiring a page never breaks a link. Old flat addresses forward through `404.html`.
+- **Address** is `/<kind>/<slug>/` and never changes once published. The Archive is a display flag in the registry, not a folder, so retiring a page never breaks a link. Old flat addresses forward through `404.html` (client-side map; crawlers may see HTTP 404 first).
 - **Page id and slug.** The slug is the address and must be unique across all kinds; it names the worker cache `app-<slug>-v<version>-<hash8>`. The registry id is an internal key.
 
 ## 4. Where things live
@@ -79,7 +79,7 @@ Repository (github.com/shfqrkhn/shfqrkhn.github.io): everything needed to rebuil
   history/                             local safety copies made by archive.py (git-ignored; git history is the real history)
 
 Published site (the site/ folder, served at the site root)
-  /                                    index.html (hub), today.json (daily content, loaded after first paint), 404.html, sw.js, manifest.webmanifest, icon.svg, robots.txt
+  /                                    index.html (hub), today.json (daily content, loaded after first paint), 404.html, sw.js, manifest.webmanifest, icon.svg, robots.txt, sitemap.xml
   <kind>/index.html                    group page (generated)
   <kind>/<slug>/index.html             a page (single and generated) or a folder of files (bundle)
   content/<kind>/<slug>.json           data for generated pages (folders starting with _ are examples)
@@ -186,7 +186,7 @@ One rule places every page, archived or not: its topic picks the section, then i
 
 **Fold a method document into the hub** (the Resource Catalogue is the example; it appears as RepoRadar): put the file in `sources/method`, add a registry entry whose `source` is `method/<glob>` with `"big": true` when it is large, copy the kit block from any app (`OMNEVUM KIT:BEGIN` to `END`) to the start of its `<style>`, set `data-app` on `<html>` and `:root[data-app]{--hue:N}`, add the icon-only home link (`id="back-to-hub"`, `href="../"` once, `aria-label` and `title` only; no words, so it works in every language), read and write `hub.prefs.v1` for the look, add the CSP meta, then recompute its hashes with `python builder/rename.py --repair-csp <file>` and check the script hash by hand when the page has a JSON data block. Its blurb stays one plain sentence.
 
-**Hub layout rules:** a tile takes the colour of its topic (the page keeps its own accent inside); the Today card comes first, then the groups and the Archive; the build also writes `llms.txt` (a plain list of live pages for assistants) (`robots.txt` is authored in `site/`). Topic labels live in `topics.json`.
+**Hub layout rules:** a tile takes the colour of its topic (the page keeps its own accent inside); the Today card comes first, then the groups and the Archive; the build also writes `llms.txt`, `sitemap.xml`, and Open Graph and Twitter meta on the hub (`robots.txt` is in `site/`). Topic labels live in `topics.json`.
 
 ## 9. Gates
 
@@ -310,7 +310,7 @@ Hub 1.4.3. 36 pages in 7 groups: 36 single, 0 bundle, 0 remote, 0 generated; 6 a
 
 - 2026-11-30, handover 2.0: hub rows in four groups, Tabler hub icons, the Today carousel, an all-or-nothing worker keyed by a shell hash, the freshness ledger.
 - 2026-11-30: OmniWork r70 to r73 and the minors sweep: HumHaven Radio added; MeepleMentor adds Slay the Spire; PromptPlayground import keeps items that share an id; `check_js.py` gate; data-loss, false-claim, accessibility and wording minors fixed across the apps, each listed with its fix or skip reason in the owner report.
-- 2026-11-21: OmniWork r1 fixes (7 pages; ProjectPopQuiz shuffles choices). Goal rows of merged pages folded into their hosts; 36 px checkboxes and skip links in PromptPlayground, GearGuardian and DealDojo; `test_mobile.py` checks merged pages at 320 and 390 px. AuctionAcademy folded into BlueprintBuddy (build-time embed, `data-kd="embed"`); old addresses forward. NestEggNinja rebuilt from `sources/nesteggninja/`.
+- 2026-11-21: OmniWork r1 fixes (7 pages; ProjectPopQuiz shuffles choices). Goal rows of merged pages folded into their hosts; 36 px checkboxes and skip links in PromptPlayground, GearGuardian and DealDojo; `test_mobile.py` checks merged pages at 320 and 390 px. AuctionAcademy ships beside BlueprintBuddy (lazy embed); old addresses forward. NestEggNinja rebuilt from `sources/nesteggninja/`.
 - 2026-11-20: RepoRadar 4.4.0: ledger 615. Consolidation: 5 apps archived; three device guides merged into GearGuardian, MeetingMediator into DealDojo, the retirement planner into PennyPlanner (a Retirement view), the prompt library and transcript cleaner into PromptPlayground; new RecipeRolodex and WalkthroughWizard; courses grouped under Learning.
 
 - 2026-11-08, hub 1.4.3 and later: the Resource Catalogue is part of Omnevum (RepoRadar, `sources/method`, marked `big`); every page has an icon-only home link; apps are grouped by topic (study readers under Learning, Home and gear); tiles take the topic colour; `llms.txt` is generated; the brand lives in `builder/brand.json`.
