@@ -262,49 +262,49 @@ Each line is a mistake that happened once. A new page should never repeat it.
 ## 12. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 37 pages in 7 groups: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `49c1898d`, last changed 2026-12-01.
+Hub 1.4.3. 37 pages in 7 groups: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `4590c35e`, last changed 2026-12-01.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->
 | Page | Kind | Form | Topic | Version | Status | Licence | Address |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| DecisionDesk Briefs | apps | single | money | 0.5.3 | archived | MIT | /apps/decisiondesk-briefs/ |
+| AgendaAnchor Sessions | apps | single | work | 0.5.3 | archived | MIT | /apps/agendaanchor-sessions/ |
 | FlexxFiles Workout Log | apps | single | health | 2.5.16 | live | MIT | /apps/flexxfiles-workout-log/ |
-| HumHaven Radio | apps | single | health | 0.1.0 | live | MIT | /apps/humhaven-radio/ |
-| MeetingMediator Sessions | apps | single | work | 0.5.3 | archived | MIT | /apps/meetingmediator-sessions/ |
-| NoodleNudge Journal | apps | single | health | 1.7.10 | live | MIT | /apps/noodlenudge-journal/ |
-| PennyPlanner Budget | apps | single | money | 1.4.28 | live | MIT | /apps/pennyplanner-budget/ |
+| MellowMuffle Radio | apps | single | health | 0.1.0 | live | MIT | /apps/mellowmuffle-radio/ |
+| MullMatrix Briefs | apps | single | money | 0.5.3 | archived | MIT | /apps/mullmatrix-briefs/ |
+| MusingMug Journal | apps | single | health | 1.7.10 | live | MIT | /apps/musingmug-journal/ |
+| StashSensei Budget | apps | single | money | 1.4.28 | live | MIT | /apps/stashsensei-budget/ |
 | TickleTodo Tasks | apps | single | health | 1.3.12 | live | MIT | /apps/tickletodo-tasks/ |
-| BalanceBuddy Accounting Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/balancebuddy-accounting/ |
-| BlueprintBuddy Systems Design | courses | single | learning | 1.6.0 | live | MIT | /courses/blueprintbuddy-systems/ |
-| CashCrunch Accounting Calculators | courses | single | learning | 1.6.0 | live | MIT | /courses/cashcrunch-accounting/ |
-| ConfigCompass Change Control | courses | single | learning | 1.6.0 | live | MIT | /courses/configcompass-change/ |
-| DealDojo Negotiation Guide | courses | single | learning | 1.6.0 | live | MIT | /courses/dealdojo-negotiation/ |
+| AmpAuditor Energy Audit | courses | single | learning | 1.6.0 | live | MIT | /courses/ampauditor-energy-audit/ |
+| BargainBout Negotiation Guide | courses | single | learning | 1.6.0 | live | MIT | /courses/bargainbout-negotiation-guide/ |
+| BatchBrigade Operations Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/batchbrigade-operations-reader/ |
+| ChangeChisel Change Control | courses | single | learning | 1.6.0 | live | MIT | /courses/changechisel-change-control/ |
 | DebtDial Capital Structure | courses | single | learning | 1.6.0 | live | MIT | /courses/debtdial-capital/ |
-| GlobalGambit Strategy Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/globalgambit-strategy/ |
-| LeadLantern Leadership Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/leadlantern-leadership/ |
-| MoralMap Ethics Guide | courses | single | learning | 1.6.0 | live | MIT | /courses/moralmap-ethics/ |
-| ProcessPilot Operations Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/processpilot-operations/ |
+| DiagramDuel Systems Design | courses | single | learning | 1.6.0 | live | MIT | /courses/diagramduel-systems-design/ |
+| InfluenceInn Leadership Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/influenceinn-leadership-reader/ |
+| MendMentor Equipment Decisions | courses | single | learning | 1.6.0 | live | MIT | /courses/mendmentor-equipment-decisions/ |
+| OutlierOutpost Data Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/outlieroutpost-data-reader/ |
+| PacketPicnic Information Systems | courses | single | learning | 1.6.0 | live | MIT | /courses/packetpicnic-information-systems/ |
+| PivotPassport Strategy Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/pivotpassport-strategy-reader/ |
 | ProjectPopQuiz Exams | courses | single | learning | 1.7.14 | live | MIT | /courses/projectpopquiz-exams/ |
-| ScopeScribe Requirements Guide | courses | single | learning | 1.6.0 | live | MIT | /courses/scopescribe-requirements/ |
-| StatSafari Data Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/statsafari-data/ |
-| SupportScout Equipment Decisions | courses | single | learning | 1.6.0 | live | MIT | /courses/supportscout-equipment/ |
-| SystemSage Information Systems | courses | single | learning | 1.6.0 | live | MIT | /courses/systemsage-info-systems/ |
-| WattWatcher Energy Audit | courses | single | learning | 1.6.0 | live | MIT | /courses/wattwatcher-energy/ |
-| MeepleMentor Board Game Guides | games | single | games | 14.5.14 | live | MIT | /games/meeplementor-board-game-guides/ |
-| WorldCupWizard Predictions | games | single | games | 1.5.4 | archived | MIT | /games/worldcupwizard-predictions/ |
-| BuildBoss PC Workstation Guide | guides | single | home | 1.0.1 | archived | MIT | /guides/buildboss-workstation/ |
-| GearGuardian Care Guides | guides | single | home | 1.5.5 | live | MIT | /guides/gearguardian-care/ |
-| SproutScheduler Planting Calendar | guides | single | home | 1.4.9 | live | MIT | /guides/sproutscheduler-planting-calendar/ |
-| WalkthroughWizard Game Guides | guides | single | games | 1.2.2 | live | MIT | /guides/walkthroughwizard-game-guides/ |
-| RecipeRolodex Recipes | recipes | single | food | 1.4.2 | live | MIT | /recipes/reciperolodex-recipes/ |
-| HandheldHunter PC Games | references | single | games | 16.10.3 | archived | MIT | /references/handheldhunter-pc-games/ |
-| RepoRadar GitHub Catalogue | references | single | ai | 4.4.8 | live | MIT | /references/reporadar-github/ |
-| StreamScholar YouTube Channels | references | single | learning | 1.1.7 | live | MIT | /references/streamscholar-youtube-channels/ |
-| PromptPlayground AI Chat | tools | single | ai | 0.6.12 | live | MIT | /tools/promptplayground-ai-chat/ |
+| RatioRodeo Accounting Calculators | courses | single | learning | 1.6.0 | live | MIT | /courses/ratiorodeo-accounting-calculators/ |
+| ScrupleScale Ethics Guide | courses | single | learning | 1.6.0 | live | MIT | /courses/scruplescope-ethics-guide/ |
+| SpecSpinner Requirements Guide | courses | single | learning | 1.6.0 | live | MIT | /courses/specspinner-requirements-guide/ |
+| TrialTrek Accounting Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/trialtrek-accounting-reader/ |
+| DiceDigest Board Game Guides | games | single | games | 14.5.14 | live | MIT | /games/dicedigest-board-game-guides/ |
+| FixtureFortune Predictions | games | single | games | 1.5.4 | archived | MIT | /games/fixturefortune-predictions/ |
+| LevelLore Game Guides | guides | single | games | 1.2.2 | live | MIT | /guides/levellore-game-guides/ |
+| RootRoutine Planting Calendar | guides | single | home | 1.4.9 | live | MIT | /guides/rootroutine-planting-calendar/ |
+| TowerTinkerer PC Workstation Guide | guides | single | home | 1.0.1 | archived | MIT | /guides/towertinkerer-pc-workstation-guide/ |
+| WidgetWhisperer Care Guides | guides | single | home | 1.5.5 | live | MIT | /guides/widgetwhisperer-care-guides/ |
+| SpoonSpool Recipes | recipes | single | food | 1.4.2 | live | MIT | /recipes/spoonspool-recipes/ |
+| BatteryBingo PC Games | references | single | games | 16.10.3 | archived | MIT | /references/batterybingo-pc-games/ |
+| PlaylistProf YouTube Channels | references | single | learning | 1.1.7 | live | MIT | /references/playlistprof-youtube-channels/ |
+| SourceSifter GitHub Catalogue | references | single | ai | 4.4.8 | live | MIT | /references/sourcesifter-github-catalogue/ |
+| ChartChomp Charts | tools | single | ai | 1.5.17 | live | MIT | /tools/chartchomp-charts/ |
 | StepSleuth Step Counter | tools | single | health | 1.2.4 | archived | MIT | /tools/stepsleuth-step-counter/ |
-| TrendTracker Charts | tools | single | ai | 1.5.17 | live | MIT | /tools/trendtracker-charts/ |
 | TrimTuck Tools | tools | single | ai | 0.1.0 | live | MIT | /tools/trimtuck-tools/ |
+| YapYard AI Chat | tools | single | ai | 0.6.12 | live | MIT | /tools/yapyard-ai-chat/ |
 <!-- INV:END -->
 
 ## 13. Change log (newest first)

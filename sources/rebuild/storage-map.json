@@ -9,59 +9,60 @@
   "indexedDB": [
     {
       "dbName": "FrugalFerretDB",
-      "namespace": "frugal-ferret",
-      "legacyAppId": "frugal-ferret"
+      "namespace": "stashsensei-budget",
+      "legacyAppId": "stashsensei-budget",
+      "note": "IndexedDB name unchanged for migration"
     },
     {
       "dbName": "NoodleNudgeDB",
-      "namespace": "noodle-nudge",
-      "legacyAppId": "noodle-nudge"
+      "namespace": "musingmug-journal",
+      "legacyAppId": "musingmug-journal"
     },
     {
       "dbName": "nFireDB",
-      "namespace": "frugal-ferret",
-      "legacyAppId": "frugal-ferret",
-      "note": "Legacy planner IndexedDB merged into the budget app namespace"
+      "namespace": "stashsensei-budget",
+      "legacyAppId": "stashsensei-budget",
+      "note": "Legacy planner IndexedDB"
     },
     {
       "dbName": "strength_tracker_v2",
-      "namespace": "strength-tracker",
-      "legacyAppId": "strength-tracker"
+      "namespace": "flexxfiles-workout-log",
+      "legacyAppId": "flexxfiles-workout-log"
     }
   ],
   "prefixRules": [
     {
       "prefix": "humhaven:",
-      "namespace": "humhaven-radio"
+      "namespace": "mellowmuffle-radio"
     }
   ],
   "exactKeys": {
     "hub.prefs.v1": "hub",
     "hub.yours.v1": "hub",
     "hub.today.v1": "hub",
-    "pmquiz.save": "pmquiz",
-    "pmquiz.look": "pmquiz",
-    "pm-cert-quiz-theme": "pmquiz",
-    "tsdash.look": "ts-dash",
-    "tsdash.lastDataset": "ts-dash",
-    "modeltab-look": "modeltab",
-    "nn.look": "noodle-nudge",
-    "nn.jprompt": "noodle-nudge",
-    "nn.jlock": "noodle-nudge",
-    "pennyplanner.tz": "frugal-ferret",
-    "fifawcsim.look": "fifa-wc-sim",
-    "wc26_data": "fifa-wc-sim",
-    "eggs.awake": "apex-egg-salad",
-    "hades-eris-protocol.look": "hades-eris-protocol",
-    "hades-eris-protocol.spoilers": "hades-eris-protocol",
-    "commonground.resume": "commonground",
-    "ghOmniTheme": "reporadar",
-    "ff_gen": "strength-tracker"
+    "pmquiz.save": "projectpopquiz-exams",
+    "pmquiz.look": "projectpopquiz-exams",
+    "pm-cert-quiz-theme": "projectpopquiz-exams",
+    "tsdash.look": "chartchomp-charts",
+    "tsdash.lastDataset": "chartchomp-charts",
+    "modeltab-look": "yapyard-ai-chat",
+    "nn.look": "musingmug-journal",
+    "nn.jprompt": "musingmug-journal",
+    "nn.jlock": "musingmug-journal",
+    "pennyplanner.tz": "stashsensei-budget",
+    "fifawcsim.look": "fixturefortune-predictions",
+    "wc26_data": "fixturefortune-predictions",
+    "eggs.awake": "spoonspool-recipes",
+    "hades-eris-protocol.look": "levellore-game-guides",
+    "hades-eris-protocol.spoilers": "levellore-game-guides",
+    "commonground.resume": "agendaanchor-sessions",
+    "ghOmniTheme": "sourcesifter-github-catalogue",
+    "ff_gen": "flexxfiles-workout-log"
   },
   "patternKeys": [
     {
       "pattern": "^nfire_",
-      "namespace": "frugal-ferret"
+      "namespace": "stashsensei-budget"
     },
     {
       "pattern": "^kd:",
@@ -69,21 +70,21 @@
     }
   ],
   "courseLocalPrefixes": [
-    "balance-buddy",
-    "blueprint-buddy",
-    "cash-crunch",
-    "config-compass",
-    "deal-dojo",
+    "ampauditor-energy-audit",
+    "bargainbout-negotiation-guide",
+    "batchbrigade-operations-reader",
+    "changechisel-change-control",
     "debt-dial",
-    "global-gambit",
-    "lead-lantern",
-    "moral-map",
-    "process-pilot",
-    "scope-scribe",
-    "stat-safari",
-    "support-scout",
-    "system-sage",
-    "watt-watcher",
-    "pmquiz"
+    "diagramduel-systems-design",
+    "influenceinn-leadership-reader",
+    "mendmentor-equipment-decisions",
+    "outlieroutpost-data-reader",
+    "packetpicnic-information-systems",
+    "pivotpassport-strategy-reader",
+    "pmquiz",
+    "ratiorodeo-accounting-calculators",
+    "scruplescope-ethics-guide",
+    "specspinner-requirements-guide",
+    "trialtrek-accounting-reader"
   ]
 }

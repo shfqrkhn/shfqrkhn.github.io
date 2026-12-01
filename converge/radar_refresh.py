@@ -1,4 +1,4 @@
-"""RepoRadar refresh: find what is new or changed upstream and write a review report. Read-only; never edits the ledger or any page.
+"""SourceSifter refresh (legacy path: reporadar). Find what is new or changed upstream and write a review report. Read-only; never edits the ledger or any page.
 
 Usage (repository root): python converge/radar_refresh.py [--out converge/receipts/radar-report.md] [--max-queries N]
 Uses only the standard library and the public GitHub API (set GITHUB_TOKEN for a higher rate limit; it is never printed).
@@ -65,7 +65,7 @@ def main():
     led = json.load(open(os.path.join(ROOT, "converge", "reporadar-ledger.json"), encoding="utf-8"))
     known = {str(e.get("id", "")).lower(): e for e in led["entries"]}
     cfg = json.load(open(os.path.join(ROOT, "converge", "radar-queries.json"), encoding="utf-8"))
-    lines = ["# RepoRadar refresh report", "", "Generated %s. Candidates only: nothing here is adopted until it has a ledger entry, a reason and a change request." % datetime.date.today().isoformat(), ""]
+    lines = ["# SourceSifter refresh report", "", "Generated %s. Candidates only: nothing here is adopted until it has a ledger entry, a reason and a change request." % datetime.date.today().isoformat(), ""]
 
     lines += ["## 1. New candidates", ""]
     seen = set()

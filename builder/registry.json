@@ -2,49 +2,53 @@
  "schema": 1,
  "pages": [
   {
-   "id": "noodle-nudge",
-   "title": "NoodleNudge Journal",
+   "id": "musingmug-journal",
+   "title": "MusingMug Journal",
    "kind": "apps",
-   "slug": "noodlenudge-journal",
-   "source": "apps/APPS-LIFE-NoodleNudge-v*.html",
+   "slug": "musingmug-journal",
+   "source": "apps/APPS-LIFE-MusingMug-v*.html",
    "topic": "health",
    "blurb": "A private notebook with a daily reflection, self-assessments and a journal.",
    "keywords": "reflection journal diary meditation quote self assessment mindfulness mood thinking daily prompt personality notebook calm",
-   "icon": "noodle-nudge",
+   "icon": "musingmug",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 0,
    "tagline": "Daily reflection journal",
    "former_names": [
-    "NoodleNudge"
+    "NoodleNudge",
+    "NoodleNudge Journal"
    ],
    "aliases": [
-    "apps/noodlenudge"
+    "apps/noodlenudge",
+    "apps/noodlenudge-journal"
    ]
   },
   {
-   "id": "ts-dash",
-   "title": "TrendTracker Charts",
+   "id": "chartchomp-charts",
+   "title": "ChartChomp Charts",
    "kind": "tools",
-   "slug": "trendtracker-charts",
-   "source": "apps/APPS-TOOL-TrendTracker-v*.html",
+   "slug": "chartchomp-charts",
+   "source": "apps/APPS-TOOL-ChartChomp-v*.html",
    "topic": "ai",
    "blurb": "Charts your own time-series data from CSV files without uploading it anywhere.",
    "keywords": "csv chart graph data time series trends dashboard analytics spreadsheet plot numbers over time",
-   "icon": "ts-dash",
+   "icon": "chartchomp",
    "lazy": false,
    "private": false,
    "archived": false,
    "former_names": [
     "TS-Dash",
     "TrendTinker",
-    "TrendTracker"
+    "TrendTracker",
+    "TrendTracker Charts"
    ],
    "aliases": [
     "tools/tsdash",
     "tools/trendtinker",
-    "tools/trendtracker"
+    "tools/trendtracker",
+    "tools/trendtracker-charts"
    ],
    "hue": 138,
    "tagline": "Chart your own CSV data"
@@ -58,7 +62,7 @@
    "topic": "learning",
    "blurb": "Practice exams for a project management certification, with 1,774 questions.",
    "keywords": "pmp pm exam quiz practice test study certification project management questions timed flashcards",
-   "icon": "pmquiz",
+   "icon": "projectpopquiz",
    "lazy": false,
    "private": false,
    "archived": false,
@@ -82,7 +86,7 @@
    "topic": "health",
    "blurb": "Logs your strength workouts one set at a time and works out which plates to load.",
    "keywords": "workout gym lifting weights barbell plates sets reps training progress exercise fitness body weight strength health",
-   "icon": "strength-tracker",
+   "icon": "flexxfiles",
    "lazy": false,
    "private": false,
    "archived": false,
@@ -102,53 +106,57 @@
    "tagline": "Workout and plate log"
   },
   {
-   "id": "ledgersuite",
-   "title": "DecisionDesk Briefs",
+   "id": "mullmatrix-briefs",
+   "title": "MullMatrix Briefs",
    "kind": "apps",
-   "slug": "decisiondesk-briefs",
-   "source": "apps/APPS-WORK-DecisionDesk-v*.html",
+   "slug": "mullmatrix-briefs",
+   "source": "apps/APPS-WORK-MullMatrix-v*.html",
    "topic": "money",
    "blurb": "Writes up a decision as a briefing: the question, rated options, evidence and a review date.",
    "keywords": "decision choose choice options evidence compare pros cons judgement judgment review rate score weigh money numbers",
-   "icon": "ledgersuite",
+   "icon": "mullmatrix",
    "lazy": false,
    "private": false,
    "archived": true,
    "former_names": [
     "LedgerSuite",
     "PonderPad",
-    "DecisionDesk"
+    "DecisionDesk",
+    "DecisionDesk Briefs"
    ],
    "aliases": [
     "apps/ledgersuite",
     "apps/ponderpad",
-    "apps/decisiondesk"
+    "apps/decisiondesk",
+    "apps/decisiondesk-briefs"
    ],
    "hue": 190,
    "tagline": "Write up a decision"
   },
   {
-   "id": "commonground",
-   "title": "MeetingMediator Sessions",
+   "id": "agendaanchor-sessions",
+   "title": "AgendaAnchor Sessions",
    "kind": "apps",
-   "slug": "meetingmediator-sessions",
-   "source": "apps/APPS-WORK-MeetingMediator-v*.html",
+   "slug": "agendaanchor-sessions",
+   "source": "apps/APPS-WORK-AgendaAnchor-v*.html",
    "topic": "work",
    "blurb": "Helps a facilitator run a session with participants, issues and agreements, saved on this device.",
    "keywords": "facilitation facilitator mediation conflict resolution meeting agreements participants consent team issues follow-up workshop",
-   "icon": "commonground",
+   "icon": "agendaanchor",
    "lazy": false,
    "private": false,
    "archived": true,
    "former_names": [
     "CommonGround",
     "HuddleHub",
-    "MeetingMediator"
+    "MeetingMediator",
+    "MeetingMediator Sessions"
    ],
    "aliases": [
     "apps/commonground",
     "apps/huddlehub",
-    "apps/meetingmediator"
+    "apps/meetingmediator",
+    "apps/meetingmediator-sessions"
    ],
    "hue": 328,
    "tagline": "Run fair group sessions"
@@ -162,7 +170,7 @@
    "topic": "health",
    "blurb": "A task list with due dates, templates and a focus timer.",
    "keywords": "tasks task list todo to-do checklist timer focus pomodoro due dates templates routine productivity csv organize",
-   "icon": "done-depot",
+   "icon": "tickletodo",
    "lazy": true,
    "private": false,
    "archived": false,
@@ -178,15 +186,15 @@
    "tagline": "Tasks with a focus timer"
   },
   {
-   "id": "frugal-ferret",
-   "title": "PennyPlanner Budget",
+   "id": "stashsensei-budget",
+   "title": "StashSensei Budget",
    "kind": "apps",
-   "slug": "pennyplanner-budget",
-   "source": "apps/APPS-FINA-PennyPlanner-v*.html",
+   "slug": "stashsensei-budget",
+   "source": "apps/APPS-FINA-StashSensei-v*.html",
    "topic": "money",
    "blurb": "Tracks accounts, spending and budgets on this device, with a retirement planner for year-by-year scenarios.",
    "keywords": "money budget spending expenses accounts bank transactions track money finance save savings bills csv import reports net worth cash retire retirement fire withdrawal pension independence early nest egg portfolio planner",
-   "icon": "frugal-ferret",
+   "icon": "stashsensei",
    "lazy": true,
    "private": false,
    "archived": false,
@@ -196,7 +204,8 @@
     "PennyPlanner",
     "NestEggNinja Retirement",
     "nFIRE",
-    "NestEggNinja"
+    "NestEggNinja",
+    "PennyPlanner Budget"
    ],
    "aliases": [
     "apps/frugalferret",
@@ -204,21 +213,22 @@
     "apps/pennyplanner",
     "apps/nesteggninja-retirement",
     "apps/nfire",
-    "apps/nesteggninja"
+    "apps/nesteggninja",
+    "apps/pennyplanner-budget"
    ],
    "hue": 243,
    "tagline": "Budgets and retirement plans"
   },
   {
-   "id": "modeltab",
-   "title": "PromptPlayground AI Chat",
+   "id": "yapyard-ai-chat",
+   "title": "YapYard AI Chat",
    "kind": "tools",
-   "slug": "promptplayground-ai-chat",
-   "source": "apps/APPS-TOOL-PromptPlayground-v*.html",
+   "slug": "yapyard-ai-chat",
+   "source": "apps/APPS-TOOL-YapYard-v*.html",
    "topic": "ai",
    "blurb": "Chat with AI models on your own key, keep a prompt library, and tidy exported AI Studio transcripts.",
    "keywords": "ai chat llm api key prompt assistant conversation model endpoint cost bring your own key prompt library templates transcript ai studio export markdown cleaner",
-   "icon": "modeltab",
+   "icon": "yapyard",
    "lazy": true,
    "private": false,
    "archived": false,
@@ -229,7 +239,8 @@
     "AI Studio Cleaner",
     "ChatterChomp",
     "TranscriptTidy",
-    "TranscriptTidy AI Exports"
+    "TranscriptTidy AI Exports",
+    "PromptPlayground AI Chat"
    ],
    "aliases": [
     "tools/modeltab",
@@ -238,7 +249,8 @@
     "tools/transcripttidy-ai-exports",
     "tools/aistudiocleaner",
     "tools/chatterchomp",
-    "tools/transcripttidy"
+    "tools/transcripttidy",
+    "tools/promptplayground-ai-chat"
    ],
    "hue": 158,
    "tagline": "AI chat, prompts and transcripts"
@@ -252,7 +264,7 @@
    "topic": "health",
    "blurb": "Estimates your steps from an activity's distance and time, in English or French.",
    "keywords": "steps step count conversion activity distance time speed walk run km pace fitness print slip french",
-   "icon": "stepsleuth-steps",
+   "icon": "stepsleuth",
    "lazy": true,
    "private": false,
    "archived": true,
@@ -266,118 +278,126 @@
    "tagline": "Steps from distance and time"
   },
   {
-   "id": "fifa-wc-sim",
-   "title": "WorldCupWizard Predictions",
+   "id": "fixturefortune-predictions",
+   "title": "FixtureFortune Predictions",
    "kind": "games",
-   "slug": "worldcupwizard-predictions",
-   "source": "apps/APPS-GAME-WorldCupWizard-v*.html",
+   "slug": "fixturefortune-predictions",
+   "source": "apps/APPS-GAME-FixtureFortune-v*.html",
    "topic": "games",
    "blurb": "Simulates the whole 2026 World Cup many times to show each team's chances.",
    "keywords": "soccer football world cup 2026 tournament bracket groups predictions simulator simulation odds chances fifa sports",
-   "icon": "fifa-wc-sim",
+   "icon": "fixturefortune",
    "lazy": false,
    "private": false,
    "archived": true,
    "former_names": [
     "FIFA World Cup Sim",
     "GoalGuru",
-    "WorldCupWizard"
+    "WorldCupWizard",
+    "WorldCupWizard Predictions"
    ],
    "aliases": [
     "games/fifawcsim",
     "games/goalguru",
-    "games/worldcupwizard"
+    "games/worldcupwizard",
+    "games/worldcupwizard-predictions"
    ],
    "hue": 210,
    "tagline": "World Cup predictions"
   },
   {
-   "id": "rog-game-finder",
-   "title": "HandheldHunter PC Games",
+   "id": "batterybingo-pc-games",
+   "title": "BatteryBingo PC Games",
    "kind": "references",
-   "slug": "handheldhunter-pc-games",
-   "source": "apps/APPS-GUID-HandheldHunter-v*.html",
+   "slug": "batterybingo-pc-games",
+   "source": "apps/APPS-GUID-BatteryBingo-v*.html",
    "topic": "games",
    "blurb": "Helps you pick PC games that suit a handheld, and compares them side by side.",
    "keywords": "rog ally handheld pc games steam compare find games rating shortlist video game what to play",
-   "icon": "rog-game-finder",
+   "icon": "batterybingo",
    "lazy": false,
    "private": false,
    "archived": true,
    "former_names": [
     "ROG Games Database",
-    "HandheldHunter"
+    "HandheldHunter",
+    "HandheldHunter PC Games"
    ],
    "aliases": [
     "references/roggamefinder",
-    "references/handheldhunter"
+    "references/handheldhunter",
+    "references/handheldhunter-pc-games"
    ],
    "hue": 348,
    "tagline": "PC games for handhelds",
    "big": true
   },
   {
-   "id": "codex-ludus",
-   "title": "MeepleMentor Board Game Guides",
+   "id": "dicedigest-board-game-guides",
+   "title": "DiceDigest Board Game Guides",
    "kind": "games",
-   "slug": "meeplementor-board-game-guides",
-   "source": "apps/APPS-GUID-MeepleMentor-v*.html",
+   "slug": "dicedigest-board-game-guides",
+   "source": "apps/APPS-GUID-DiceDigest-v*.html",
    "topic": "games",
    "blurb": "Short guides and strategy for board games, with the strategy chapter hidden until you ask for it. Not a rulebook.",
    "keywords": "board games rules strategy shelf tabletop game night how to play rulebook cards dice",
-   "icon": "codex-ludus",
+   "icon": "dicedigest",
    "lazy": true,
    "private": false,
    "archived": false,
    "former_names": [
     "Codex Ludus",
     "MeepleMentor",
-    "MeepleMentor Board Game Rules"
+    "MeepleMentor Board Game Rules",
+    "MeepleMentor Board Game Guides"
    ],
    "aliases": [
     "games/codexludus",
     "games/meeplementor",
-    "games/meeplementor-board-game-rules"
+    "games/meeplementor-board-game-rules",
+    "games/meeplementor-board-game-guides"
    ],
    "hue": 263,
    "tagline": "Board game guides"
   },
   {
-   "id": "apex-egg-salad",
-   "title": "RecipeRolodex Recipes",
+   "id": "spoonspool-recipes",
+   "title": "SpoonSpool Recipes",
    "kind": "recipes",
-   "slug": "reciperolodex-recipes",
-   "source": "apps/APPS-GUID-RecipeRolodex-v*.html",
+   "slug": "spoonspool-recipes",
+   "source": "apps/APPS-GUID-SpoonSpool-v*.html",
    "topic": "food",
    "blurb": "Recipe cards with servings scaling, timers and steps, starting with Instant Pot egg salad.",
    "keywords": "recipe food cooking egg salad instant pot ingredients servings timer kitchen meal lunch sandwich eggs",
-   "icon": "apex-egg-salad",
+   "icon": "spoonspool",
    "lazy": true,
    "private": false,
    "archived": false,
    "former_names": [
     "Apex Egg Salad",
     "EggspressEats",
-    "Eggspress Egg Salad"
+    "Eggspress Egg Salad",
+    "RecipeRolodex Recipes"
    ],
    "aliases": [
     "recipes/apexeggsalad",
     "recipes/eggspresseats",
-    "recipes/eggspress-egg-salad"
+    "recipes/eggspress-egg-salad",
+    "recipes/reciperolodex-recipes"
    ],
    "hue": 40,
    "tagline": "Recipes with timers and scaling"
   },
   {
-   "id": "hades-eris-protocol",
-   "title": "WalkthroughWizard Game Guides",
+   "id": "levellore-game-guides",
+   "title": "LevelLore Game Guides",
    "kind": "guides",
-   "slug": "walkthroughwizard-game-guides",
-   "source": "apps/APPS-GUID-WalkthroughWizard-v*.html",
+   "slug": "levellore-game-guides",
+   "source": "apps/APPS-GUID-LevelLore-v*.html",
    "topic": "games",
    "blurb": "Video game guides with build orders, checklists and resources, starting with a Hades build.",
    "keywords": "hades eris video game guide boons build walkthrough roguelike adamant rail underworld",
-   "icon": "hades-eris-protocol",
+   "icon": "levellore",
    "lazy": true,
    "private": false,
    "archived": false,
@@ -386,103 +406,117 @@
     "TartarusTactics",
     "BoonBuilder",
     "BoonBuilder Hades II Guide",
-    "BoonBuilder Hades Guide"
+    "BoonBuilder Hades Guide",
+    "WalkthroughWizard Game Guides"
    ],
    "aliases": [
     "guides/hadeserisprotocol",
     "guides/tartarustactics",
     "guides/boonbuilder",
     "guides/boonbuilder-hades-ii-guide",
-    "guides/boonbuilder-hades-guide"
+    "guides/boonbuilder-hades-guide",
+    "guides/walkthroughwizard-game-guides"
    ],
    "hue": 178,
    "tagline": "Game guides and checklists"
   },
   {
-   "id": "youtube-subscriptions",
-   "title": "StreamScholar YouTube Channels",
+   "id": "playlistprof-youtube-channels",
+   "title": "PlaylistProf YouTube Channels",
    "kind": "references",
-   "slug": "streamscholar-youtube-channels",
-   "source": "apps/APPS-GUID-StreamScholar-v*.html",
+   "slug": "playlistprof-youtube-channels",
+   "source": "apps/APPS-GUID-PlaylistProf-v*.html",
    "topic": "learning",
    "blurb": "A list of YouTube channels grouped by what they teach, with each channel's description.",
    "keywords": "youtube channels videos learn watch subscriptions list reading teach education",
-   "icon": "youtube-subscriptions",
+   "icon": "playlistprof",
    "lazy": true,
    "private": false,
    "archived": false,
    "former_names": [
     "YouTube Subscriptions",
     "BingeBrain",
-    "StreamScholar"
+    "StreamScholar",
+    "StreamScholar YouTube Channels"
    ],
    "aliases": [
     "references/youtubesubscriptions",
     "references/bingebrain",
-    "references/streamscholar"
+    "references/streamscholar",
+    "references/streamscholar-youtube-channels"
    ],
    "hue": 315,
    "tagline": "Learning video channels"
   },
   {
-   "id": "canadian-eco-garden",
-   "title": "SproutScheduler Planting Calendar",
+   "id": "rootroutine-planting-calendar",
+   "title": "RootRoutine Planting Calendar",
    "kind": "guides",
-   "slug": "sproutscheduler-planting-calendar",
-   "source": "apps/APPS-GUID-SproutScheduler-v*.html",
+   "slug": "rootroutine-planting-calendar",
+   "source": "apps/APPS-GUID-RootRoutine-v*.html",
    "topic": "home",
    "blurb": "A planting calendar for 56 Canadian places, with a bed layout you can print.",
    "keywords": "garden plant planting vegetables frost calendar beds crops canada hardiness zone yard grow seeds spring fall",
-   "icon": "canadian-eco-garden",
+   "icon": "rootroutine",
    "lazy": true,
    "private": false,
    "archived": false,
    "former_names": [
     "Canadian Eco Garden",
-    "SproutScheduler"
+    "SproutScheduler",
+    "SproutScheduler Planting Calendar"
    ],
    "aliases": [
     "guides/canadianecogarden",
-    "guides/sproutscheduler"
+    "guides/sproutscheduler",
+    "guides/sproutscheduler-planting-calendar"
    ],
    "hue": 93,
    "tagline": "Canadian planting calendar"
   },
   {
-   "id": "cash-crunch",
-   "title": "CashCrunch Accounting Calculators",
+   "id": "ratiorodeo-accounting-calculators",
+   "title": "RatioRodeo Accounting Calculators",
    "kind": "courses",
-   "slug": "cashcrunch-accounting",
-   "source": "apps/APPS-EDUC-CashCrunch-v*.html",
+   "slug": "ratiorodeo-accounting-calculators",
+   "source": "apps/APPS-EDUC-RatioRodeo-v*.html",
    "topic": "learning",
    "blurb": "Worked accounting calculators with plain steps, formulas and practice numbers.",
    "keywords": "accounting ratios calculator statements depreciation inventory practice",
-   "icon": "cash-crunch",
+   "icon": "ratiorodeo",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 11,
    "tagline": "Accounting ratio calculators",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "CashCrunch Accounting Calculators"
+   ],
+   "aliases": [
+    "courses/cashcrunch-accounting"
+   ]
   },
   {
-   "id": "balance-buddy",
-   "title": "BalanceBuddy Accounting Reader",
+   "id": "trialtrek-accounting-reader",
+   "title": "TrialTrek Accounting Reader",
    "kind": "courses",
-   "slug": "balancebuddy-accounting",
-   "source": "apps/APPS-EDUC-BalanceBuddy-v*.html",
+   "slug": "trialtrek-accounting-reader",
+   "source": "apps/APPS-EDUC-TrialTrek-v*.html",
    "topic": "learning",
    "blurb": "A study reader that explains the accounting basics with examples and quick checks.",
    "keywords": "accounting reader balance sheet income statement study notes quiz",
-   "icon": "balance-buddy",
+   "icon": "trialtrek",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 48,
    "tagline": "Accounting study reader",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "BalanceBuddy Accounting Reader"
+   ],
+   "aliases": [
+    "courses/balancebuddy-accounting"
+   ]
   },
   {
    "id": "debt-dial",
@@ -493,7 +527,7 @@
    "topic": "learning",
    "blurb": "Try debt and equity mixes and see the cost of capital move.",
    "keywords": "capital structure debt equity wacc leverage calculator cases",
-   "icon": "debt-dial",
+   "icon": "debtdial",
    "lazy": false,
    "private": false,
    "archived": false,
@@ -503,159 +537,191 @@
    "aliases": []
   },
   {
-   "id": "stat-safari",
-   "title": "StatSafari Data Reader",
+   "id": "outlieroutpost-data-reader",
+   "title": "OutlierOutpost Data Reader",
    "kind": "courses",
-   "slug": "statsafari-data",
-   "source": "apps/APPS-EDUC-StatSafari-v*.html",
+   "slug": "outlieroutpost-data-reader",
+   "source": "apps/APPS-EDUC-OutlierOutpost-v*.html",
    "topic": "learning",
    "blurb": "A study reader for statistics, data and business intelligence with checks.",
    "keywords": "statistics data business intelligence regression probability reader",
-   "icon": "stat-safari",
+   "icon": "outlieroutpost",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 122,
    "tagline": "Statistics and BI reader",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "StatSafari Data Reader"
+   ],
+   "aliases": [
+    "courses/statsafari-data"
+   ]
   },
   {
-   "id": "moral-map",
-   "title": "MoralMap Ethics Guide",
+   "id": "scruplescope-ethics-guide",
+   "title": "ScrupleScale Ethics Guide",
    "kind": "courses",
-   "slug": "moralmap-ethics",
-   "source": "apps/APPS-EDUC-MoralMap-v*.html",
+   "slug": "scruplescope-ethics-guide",
+   "source": "apps/APPS-EDUC-ScrupleScale-v*.html",
    "topic": "learning",
    "blurb": "A guide to business ethics and career choices, with cases and prompts.",
    "keywords": "ethics business career cases decisions guide",
-   "icon": "moral-map",
+   "icon": "scruplescope",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 159,
    "tagline": "Business ethics and career guide",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "MoralMap Ethics Guide"
+   ],
+   "aliases": [
+    "courses/moralmap-ethics"
+   ]
   },
   {
-   "id": "system-sage",
-   "title": "SystemSage Information Systems",
+   "id": "packetpicnic-information-systems",
+   "title": "PacketPicnic Information Systems",
    "kind": "courses",
-   "slug": "systemsage-info-systems",
-   "source": "apps/APPS-EDUC-SystemSage-v*.html",
+   "slug": "packetpicnic-information-systems",
+   "source": "apps/APPS-EDUC-PacketPicnic-v*.html",
    "topic": "learning",
    "blurb": "A study reader on information systems and how firms manage them.",
    "keywords": "information systems management reader it strategy",
-   "icon": "system-sage",
+   "icon": "packetpicnic",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 196,
    "tagline": "Information systems reader",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "SystemSage Information Systems"
+   ],
+   "aliases": [
+    "courses/systemsage-info-systems"
+   ]
   },
   {
-   "id": "deal-dojo",
-   "title": "DealDojo Negotiation Guide",
+   "id": "bargainbout-negotiation-guide",
+   "title": "BargainBout Negotiation Guide",
    "kind": "courses",
-   "slug": "dealdojo-negotiation",
-   "source": "apps/APPS-EDUC-DealDojo-v*.html",
+   "slug": "bargainbout-negotiation-guide",
+   "source": "apps/APPS-EDUC-BargainBout-v*.html",
    "topic": "learning",
    "blurb": "Prepare a negotiation: goals, limits, tactics and practice rounds.",
    "keywords": "negotiation preparation batna tactics practice guide",
-   "icon": "deal-dojo",
+   "icon": "bargainbout",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 270,
    "tagline": "Plan and practise negotiations",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "DealDojo Negotiation Guide"
+   ],
+   "aliases": [
+    "courses/dealdojo-negotiation"
+   ]
   },
   {
-   "id": "process-pilot",
-   "title": "ProcessPilot Operations Reader",
+   "id": "batchbrigade-operations-reader",
+   "title": "BatchBrigade Operations Reader",
    "kind": "courses",
-   "slug": "processpilot-operations",
-   "source": "apps/APPS-EDUC-ProcessPilot-v*.html",
+   "slug": "batchbrigade-operations-reader",
+   "source": "apps/APPS-EDUC-BatchBrigade-v*.html",
    "topic": "learning",
    "blurb": "A study reader on operations, processes and project management.",
    "keywords": "operations projects process management reader",
-   "icon": "process-pilot",
+   "icon": "batchbrigade",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 307,
    "tagline": "Operations and projects reader",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "ProcessPilot Operations Reader"
+   ],
+   "aliases": [
+    "courses/processpilot-operations"
+   ]
   },
   {
-   "id": "lead-lantern",
-   "title": "LeadLantern Leadership Reader",
+   "id": "influenceinn-leadership-reader",
+   "title": "InfluenceInn Leadership Reader",
    "kind": "courses",
-   "slug": "leadlantern-leadership",
-   "source": "apps/APPS-EDUC-LeadLantern-v*.html",
+   "slug": "influenceinn-leadership-reader",
+   "source": "apps/APPS-EDUC-InfluenceInn-v*.html",
    "topic": "learning",
    "blurb": "A study reader on perception, communication and leadership.",
    "keywords": "leadership communication perception teams reader",
-   "icon": "lead-lantern",
+   "icon": "influenceinn",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 344,
    "tagline": "Leadership and communication reader",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "LeadLantern Leadership Reader"
+   ],
+   "aliases": [
+    "courses/leadlantern-leadership"
+   ]
   },
   {
-   "id": "global-gambit",
-   "title": "GlobalGambit Strategy Reader",
+   "id": "pivotpassport-strategy-reader",
+   "title": "PivotPassport Strategy Reader",
    "kind": "courses",
-   "slug": "globalgambit-strategy",
-   "source": "apps/APPS-EDUC-GlobalGambit-v*.html",
+   "slug": "pivotpassport-strategy-reader",
+   "source": "apps/APPS-EDUC-PivotPassport-v*.html",
    "topic": "learning",
    "blurb": "A study reader on strategy, marketing and international business.",
    "keywords": "strategy marketing international business reader",
-   "icon": "global-gambit",
+   "icon": "pivotpassport",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 21,
    "tagline": "Strategy and marketing reader",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "GlobalGambit Strategy Reader"
+   ],
+   "aliases": [
+    "courses/globalgambit-strategy"
+   ]
   },
   {
-   "id": "scope-scribe",
-   "title": "ScopeScribe Requirements Guide",
+   "id": "specspinner-requirements-guide",
+   "title": "SpecSpinner Requirements Guide",
    "kind": "courses",
-   "slug": "scopescribe-requirements",
-   "source": "apps/APPS-EDUC-ScopeScribe-v*.html",
+   "slug": "specspinner-requirements-guide",
+   "source": "apps/APPS-EDUC-SpecSpinner-v*.html",
    "topic": "learning",
    "blurb": "A course in requirements engineering, then writing statements of work and evaluation criteria.",
    "keywords": "requirements engineering needs traceability verification validation change control statement of work evaluation criteria procurement guide",
-   "icon": "scope-scribe",
+   "icon": "specspinner",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 58,
    "tagline": "Write clear requirements",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "ScopeScribe Requirements Guide"
+   ],
+   "aliases": [
+    "courses/scopescribe-requirements"
+   ]
   },
   {
-   "id": "gear-guardian",
-   "title": "GearGuardian Care Guides",
+   "id": "widgetwhisperer-care-guides",
+   "title": "WidgetWhisperer Care Guides",
    "kind": "guides",
-   "slug": "gearguardian-care",
-   "source": "apps/APPS-TECH-GearGuardian-v*.html",
+   "slug": "widgetwhisperer-care-guides",
+   "source": "apps/APPS-TECH-WidgetWhisperer-v*.html",
    "topic": "home",
    "blurb": "Setup and care guides for a car, camera, espresso machine, VR headset, streamer, handheld PC and drum kit.",
    "keywords": "gear care maintenance guide cleaning repair setup device guide handheld pc rog ally games drum kit td-4 quest chromecast camera espresso music sync",
-   "icon": "gear-guardian",
+   "icon": "widgetwhisperer",
    "lazy": false,
    "private": false,
    "archived": false,
@@ -664,78 +730,92 @@
    "former_names": [
     "SetupSherpa Device Guides",
     "AllyAce Handheld Guide",
-    "DrumDeck Kit Reference"
+    "DrumDeck Kit Reference",
+    "GearGuardian Care Guides"
    ],
    "aliases": [
     "guides/setupsherpa-devices",
     "guides/allyace-handheld",
-    "references/drumdeck-kit"
+    "references/drumdeck-kit",
+    "guides/gearguardian-care"
    ]
   },
   {
-   "id": "config-compass",
-   "title": "ConfigCompass Change Control",
+   "id": "changechisel-change-control",
+   "title": "ChangeChisel Change Control",
    "kind": "courses",
-   "slug": "configcompass-change",
-   "source": "apps/APPS-EDUC-ConfigCompass-v*.html",
+   "slug": "changechisel-change-control",
+   "source": "apps/APPS-EDUC-ChangeChisel-v*.html",
    "topic": "learning",
    "blurb": "A toolkit for configuration management and change control.",
    "keywords": "configuration management change control toolkit baseline",
-   "icon": "config-compass",
+   "icon": "changechisel",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 243,
    "tagline": "Configuration management toolkit",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "ConfigCompass Change Control"
+   ],
+   "aliases": [
+    "courses/configcompass-change"
+   ]
   },
   {
-   "id": "watt-watcher",
-   "title": "WattWatcher Energy Audit",
+   "id": "ampauditor-energy-audit",
+   "title": "AmpAuditor Energy Audit",
    "kind": "courses",
-   "slug": "wattwatcher-energy",
-   "source": "apps/APPS-EDUC-WattWatcher-v*.html",
+   "slug": "ampauditor-energy-audit",
+   "source": "apps/APPS-EDUC-AmpAuditor-v*.html",
    "topic": "learning",
    "blurb": "A field guide to auditing energy use, with checklists.",
    "keywords": "energy audit field guide checklist efficiency",
-   "icon": "watt-watcher",
+   "icon": "ampauditor",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 280,
    "tagline": "Energy audit field guide",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "WattWatcher Energy Audit"
+   ],
+   "aliases": [
+    "courses/wattwatcher-energy"
+   ]
   },
   {
-   "id": "support-scout",
-   "title": "SupportScout Equipment Decisions",
+   "id": "mendmentor-equipment-decisions",
+   "title": "MendMentor Equipment Decisions",
    "kind": "courses",
-   "slug": "supportscout-equipment",
-   "source": "apps/APPS-EDUC-SupportScout-v*.html",
+   "slug": "mendmentor-equipment-decisions",
+   "source": "apps/APPS-EDUC-MendMentor-v*.html",
    "topic": "learning",
    "blurb": "Decision aid for equipment support options.",
    "keywords": "equipment support decisions maintenance lifecycle",
-   "icon": "support-scout",
+   "icon": "mendmentor",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 317,
    "tagline": "Decide how to support equipment",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "SupportScout Equipment Decisions"
+   ],
+   "aliases": [
+    "courses/supportscout-equipment"
+   ]
   },
   {
-   "id": "blueprint-buddy",
-   "title": "BlueprintBuddy Systems Design",
+   "id": "diagramduel-systems-design",
+   "title": "DiagramDuel Systems Design",
    "kind": "courses",
-   "slug": "blueprintbuddy-systems",
-   "source": "apps/APPS-EDUC-BlueprintBuddy-v*.html",
+   "slug": "diagramduel-systems-design",
+   "source": "apps/APPS-EDUC-DiagramDuel-v*.html",
    "topic": "learning",
    "blurb": "A systems design lab with worked steps, templates and a classroom auction game.",
    "keywords": "systems design engineering lab templates requirements auction game classroom bidding strategy teams french",
-   "icon": "blueprint-buddy",
+   "icon": "diagramduel",
    "lazy": false,
    "private": false,
    "archived": false,
@@ -743,68 +823,83 @@
    "tagline": "Systems design lab and class game",
    "former_names": [
     "AuctionAcademy Classroom Game",
-    "AuctionAcademy"
+    "AuctionAcademy",
+    "BlueprintBuddy Systems Design"
    ],
    "aliases": [
     "courses/auctionacademy-game",
-    "games/auctionacademy-game"
+    "games/auctionacademy-game",
+    "courses/blueprintbuddy-systems"
    ]
   },
   {
-   "id": "build-boss",
-   "title": "BuildBoss PC Workstation Guide",
+   "id": "towertinkerer-pc-workstation-guide",
+   "title": "TowerTinkerer PC Workstation Guide",
    "kind": "guides",
-   "slug": "buildboss-workstation",
-   "source": "apps/APPS-GUID-BuildBoss-v*.html",
+   "slug": "towertinkerer-pc-workstation-guide",
+   "source": "apps/APPS-GUID-TowerTinkerer-v*.html",
    "topic": "home",
    "blurb": "A guide to planning a high-throughput PC workstation build.",
    "keywords": "pc workstation build parts guide",
-   "icon": "build-boss",
+   "icon": "towertinkerer",
    "lazy": false,
    "private": false,
    "archived": true,
    "hue": 31,
    "tagline": "Plan a workstation build",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "BuildBoss PC Workstation Guide"
+   ],
+   "aliases": [
+    "guides/buildboss-workstation"
+   ]
   },
   {
-   "id": "repo-radar",
-   "title": "RepoRadar GitHub Catalogue",
+   "id": "sourcesifter-github-catalogue",
+   "title": "SourceSifter GitHub Catalogue",
    "kind": "references",
-   "slug": "reporadar-github",
-   "source": "method/TECH-AINT-GH-Omni-Resource-Catalogue-v*.html",
+   "slug": "sourcesifter-github-catalogue",
+   "source": "method/TECH-AINT-GH-SourceSifter-v*.html",
    "topic": "ai",
    "blurb": "A curated, searchable library of GitHub projects and bookmarks for building apps with AI agents.",
    "keywords": "github repositories catalogue bookmarks ai agents tools library curated shortlist open source",
-   "icon": "repo-radar",
+   "icon": "sourcesifter",
    "lazy": true,
    "private": false,
    "archived": false,
    "hue": 200,
    "tagline": "GitHub projects for AI builders",
    "former_names": [
-    "GitHub Omni Resource Catalogue"
+    "GitHub Omni Resource Catalogue",
+    "RepoRadar GitHub Catalogue"
    ],
-   "aliases": [],
+   "aliases": [
+    "references/reporadar-github"
+   ],
    "big": true
   },
   {
-   "id": "humhaven-radio",
-   "title": "HumHaven Radio",
+   "id": "mellowmuffle-radio",
+   "title": "MellowMuffle Radio",
    "kind": "apps",
-   "slug": "humhaven-radio",
-   "source": "apps/APPS-LIFE-HumHaven-v*.html",
+   "slug": "mellowmuffle-radio",
+   "source": "apps/APPS-LIFE-MellowMuffle-v*.html",
    "topic": "health",
    "blurb": "Ambient sound, focus music and timers that work offline, plus internet radio search.",
    "keywords": "ambient sound noise rain focus study lofi music radio stations sleep timer relax calm white noise mixer",
-   "icon": "humhaven-radio",
+   "icon": "mellowmuffle",
    "tagline": "Ambient sound and radio",
    "lazy": false,
    "private": false,
    "archived": false,
    "license": "MIT",
-   "hue": 168
+   "hue": 168,
+   "former_names": [
+    "HumHaven Radio"
+   ],
+   "aliases": [
+    "apps/humhaven-radio"
+   ]
   },
   {
    "id": "trimtuck-tools",
