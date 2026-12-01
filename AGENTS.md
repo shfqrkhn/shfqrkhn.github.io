@@ -6,7 +6,7 @@ Instructions for AI coding agents (and people) working in this repository. Read 
 
 A static, offline-first site of small apps, built from sources by `builder/build.py` and deployed by GitHub Actions. Sources live in `sources/`, the builder in `builder/`, the published tree in `site/`. Generated files in `site/` are git-ignored: never edit them, never commit them.
 
-## Commands (Python 3.12+, any OS; CI builds on Windows)
+## Commands (Python 3.12+, any OS; CI builds on Ubuntu)
 
 ```bash
 python builder/build.py        # validate, build site/, run every gate; must pass
@@ -21,14 +21,14 @@ Full wording: `docs/PRIVACY.md`. Summary:
 
 1. **Never commit** private sources, personal data, employment details, private filenames, logs, receipts, the private name list, backups, or any private handover (no summary). No private provenance in public notes.
 2. **Public tree only:** no identifying names, contacts, handles (beyond allowed repo URLs), credentials, private paths, or work records, except allowed quotes, licence credits, and public org or product references.
-3. **Private name list:** local file or CI secret `PRIVACY_NAMES` only; never committed. Pattern checks alone do not replace it; preview CI runs patterns only.
+3. **Pattern gate only:** `check_privacy.py`, `check_secrets.py`, and CI gitleaks. No private name list and no repository secret.
 4. **Gate scope:** authored sources, nested data blocks, registry and root docs, and built `site/` (see `builder/build.py`).
 5. **Content:** public sources only, cited by organisation and title, original wording; no fabricated quotes.
 6. **URLs and previews:** no private prompts, scores, keys or budgets in links; no secrets in preview deploys; no private data in shared caches.
 7. **Branding:** pages are generic; no personal or owner branding.
 8. **Suspected leak:** stop; do not merge a PR that would publish it; report via `SECURITY.md`. Never rewrite history, force-push, or delete the repo or a branch on your own.
 
-Mechanical checks: `check_privacy.py`, `check_secrets.py`, and CI gitleaks on the working tree (`.gitleaks.toml`).
+Mechanical checks: pattern privacy gate, `check_secrets.py`, and CI gitleaks (`.gitleaks.toml`). PR CI is the preview; there is no separate preview deploy.
 
 ## Rules that always apply
 

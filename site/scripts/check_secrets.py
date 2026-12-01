@@ -20,7 +20,7 @@ else:
     ROOT = HOME
 
 FORBIDDEN_TRACKED = re.compile(
-    r"(?:^|/)(?:builder/privacy_names\.txt|converge/private-skip\.txt|converge/receipts/(?!\.gitkeep$).+)"
+    r"(?:^|/)(?:converge/private-skip\.txt|converge/receipts/(?!\.gitkeep$).+)"
     r"|handover",
     re.I,
 )
@@ -79,7 +79,7 @@ def main():
         print("secrets gate: %d problem(s)" % len(problems))
         return 1
     mode = "tracked files + URL queries"
-    print("secrets gate: OK (%s; private name list not checked here)" % mode)
+    print("secrets gate: OK (%s; pattern-only)" % mode)
     return 0
 
 

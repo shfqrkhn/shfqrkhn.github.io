@@ -54,14 +54,14 @@ https://shfqrkhn.github.io
 | `site/` | The published site. Authored: `scripts/` (design system, page generator, checks, tests; `ui-icons.json` there is generated), `content/` (generated pages' data), `robots.txt`. Generated and git-ignored: everything else |
 | `docs/` | `FRAMEWORK.md` (how everything works: start here), `PRIVACY.md`, `BACKLOG.md`, `STAGE0-*.md` (preview, rollback, owner steps) |
 | `converge/` | Review scripts, RepoRadar ledger, change requests, app goals; `RADAR.md` (keeping RepoRadar current, file list) |
-| `.github/workflows/` | `deploy.yml` (build, test, deploy), `preview-pages.yml` (Stage 0 preview), `health.yml` (weekly live check) and `radar.yml` (weekly RepoRadar report) |
+| `.github/workflows/` | `deploy.yml` (build, test, deploy on `main`; PR CI is the preview), `health.yml` (weekly live check), `radar.yml` (weekly RepoRadar report) |
 | `AGENTS.md` | Instructions for AI coding agents working on this repository |
 | `CONTRIBUTING.md` | How to propose a change: edit sources, run the build and self-test, no personal data |
 | `SECURITY.md` | How to report a vulnerability or a privacy leak, and how the repository is kept safe |
 
 ## Work on it
 
-Python 3.12 or newer, on Windows, macOS or Linux (CI builds on Windows). The repository stands alone: a fresh clone builds with nothing else, and CI deploys, checks the live site and files a weekly RepoRadar report by itself. The browser tests need Playwright: `python -m pip install -r requirements.txt` then `python -m playwright install chromium`.
+Python 3.12 or newer, on Windows, macOS or Linux (CI builds on Ubuntu). The repository stands alone: a fresh clone builds with nothing else, and CI deploys, checks the live site and files a weekly RepoRadar report by itself. The browser tests need Playwright: `python -m pip install -r requirements.txt` then `python -m playwright install chromium`.
 
 ```bash
 python builder/build.py                              # build site/ and run every gate
@@ -80,7 +80,7 @@ Everything about how pages are made, added, moved and published is in [docs/FRAM
 
 - Generated pages, the offline worker and the manifest: `python builder/build.py` rebuilds them, and the deploy workflow does it on every push.
 - The full Phosphor icon pack: `python builder/fetch_icons.py` downloads the pinned version.
-- `builder/privacy_names.txt`, the private list of names that must never appear. It is kept off GitHub by design. CI reads it from the repository secret PRIVACY_NAMES (one name per line) and hides any match in its logs; without the secret the pattern checks run alone.
+- Pattern-only privacy and secret gates (`docs/PRIVACY.md`): no private name list and no extra repository secrets for PII.
 
 ## Contributing
 

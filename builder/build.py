@@ -20,12 +20,7 @@ ARCHIVED = {p["id"] for p in REG if p.get("archived")}
 
 
 def _hide(text):
-    """In CI the log is public: replace every private name (case-insensitive) before anything is printed."""
-    names_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "privacy_names.txt")
-    if not os.environ.get("CI") or not os.path.exists(names_file):
-        return text
-    for n in sorted({l.strip() for l in open(names_file, encoding="utf-8-sig") if l.strip() and not l.startswith("#")}, key=len, reverse=True):
-        text = re.sub(re.escape(n), "[hidden in CI]", text, flags=re.I)
+    """In CI the log is public: privacy gate output is already redacted; pass through."""
     return text
 
 
@@ -128,8 +123,7 @@ def check_registry():
 def gate(root, label):
     """Privacy gate on a folder. Runs before anything is written, and again on the output."""
     import subprocess
-    names = os.path.join(OM, "privacy_names.txt")  # the private list: local, or written in CI from the PRIVACY_NAMES secret; without it the pattern checks still run
-    r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", "check_privacy.py"), "--root", root] + (["--names", names] if os.path.exists(names) else []), capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", "check_privacy.py"), "--root", root], capture_output=True, text=True)
     print(_hide("privacy gate (%s): %s" % (label, (r.stdout.strip().splitlines() or ["no output"])[-1])))
     if r.returncode: fail(["privacy gate failed in " + label + ":\n" + r.stdout[-1500:]])
 

@@ -17,5 +17,5 @@ The live site (https://shfqrkhn.github.io) and the `main` branch. Every page is 
 - GitHub Actions are pinned to full commit hashes and updated by Dependabot.
 - Secret scanning and push protection are on.
 - Branch protection on `main` is the owner's setting; when it is on, `main` blocks force-pushes and deletion.
-- The privacy and sanitization gates (`builder/build.py`) run on every build and in CI; see `docs/PRIVACY.md`. CI also runs gitleaks on the working tree (`.gitleaks.toml`). Production CI should set `PRIVACY_NAMES`; a green build without it used patterns only.
+- The privacy and sanitization gates (`builder/build.py`) run on every build and in CI; see `docs/PRIVACY.md`. CI also runs gitleaks on the working tree (`.gitleaks.toml`). All checks are pattern-based; no private name list.
 - Known trade-off: the shared look script (`personalize.js`, first-party and checked) runs from the site's own origin, so each app's `script-src` also allows `'self'`.
