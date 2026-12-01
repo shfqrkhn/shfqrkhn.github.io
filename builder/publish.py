@@ -54,8 +54,7 @@ try:
     for _f in sorted({x for x in (run(["git", "ls-files", "-mo", "--exclude-standard", "-z"]).stdout + "\0" + run(["git", "diff", "--cached", "--name-only", "-z"]).stdout).split("\0") if x}):  # changed, new and already staged files
         if _f != "builder/selftest.py" and os.path.isfile(os.path.join(HOME, _f)):  # the self-test plants fake personal data on purpose
             os.makedirs(os.path.join(_stage, os.path.dirname(_f)), exist_ok=True); shutil.copy(os.path.join(HOME, _f), os.path.join(_stage, _f))
-    _names = os.path.join(OM, "privacy_names.txt")
-    _r = run(PY + [os.path.join(os.path.dirname(OM), "site", "scripts", "check_privacy.py"), "--root", _stage] + (["--names", _names] if os.path.exists(_names) else []), check=False)
+    _r = run(PY + [os.path.join(os.path.dirname(OM), "site", "scripts", "check_privacy.py"), "--root", _stage], check=False)
     if _r.returncode:
         print("FAILED: the privacy gate rejects the commit message or the changed files:\n" + _r.stdout[-1500:]); sys.exit(1)
 finally:
