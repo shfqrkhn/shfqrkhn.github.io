@@ -262,7 +262,7 @@ Each line is a mistake that happened once. A new page should never repeat it.
 ## 12. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 36 pages in 7 groups: 36 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `a86f15cf`, last changed 2026-12-01.
+Hub 1.4.3. 37 pages in 7 groups: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `8e43b45c`, last changed 2026-12-01.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->
@@ -302,12 +302,14 @@ Hub 1.4.3. 36 pages in 7 groups: 36 single, 0 bundle, 0 remote, 0 generated; 6 a
 | RepoRadar GitHub Catalogue | references | single | ai | 4.4.8 | live | MIT | /references/reporadar-github/ |
 | StreamScholar YouTube Channels | references | single | learning | 1.1.7 | live | MIT | /references/streamscholar-youtube-channels/ |
 | PromptPlayground AI Chat | tools | single | ai | 0.6.12 | live | MIT | /tools/promptplayground-ai-chat/ |
+| RasterRework Tools | tools | single | ai | 0.1.0 | live | MIT | /tools/raster-rework-tools/ |
 | StepSleuth Step Counter | tools | single | health | 1.2.4 | archived | MIT | /tools/stepsleuth-step-counter/ |
 | TrendTracker Charts | tools | single | ai | 1.5.17 | live | MIT | /tools/trendtracker-charts/ |
 <!-- INV:END -->
 
 ## 13. Change log (newest first)
 
+- 2026-12-01: RasterRework Tools 0.1.0 (QR, PDF and image tools on this device). It inlines qrcode-generator, jsQR and @cantoo/pdf-lib with pinned licence texts; its browser test is `converge/tests/RasterRework/`.
 - 2026-12-01: ScopeScribe adds requirements engineering as Levels 1 to 3 (ids kept); Stage 0 gates; hub Yours row, pins; lazy AuctionAcademy, sitemap, social meta; HandheldHunter is `big` (15 MB cap).
 - 2026-11-30, handover 2.0: hub rows in four groups, Tabler hub icons, the Today carousel, an all-or-nothing worker keyed by a shell hash, the freshness ledger.
 - 2026-11-30: OmniWork r70 to r73 and the minors sweep: HumHaven Radio added; MeepleMentor adds Slay the Spire; PromptPlayground import keeps items that share an id; `check_js.py` gate; minors fixed across the apps (see the owner report).
@@ -318,9 +320,9 @@ Hub 1.4.3. 36 pages in 7 groups: 36 single, 0 bundle, 0 remote, 0 generated; 6 a
 
 - 2026-11-04, hub 1.4.3 and later: the builder runs on Windows, macOS and Linux (no hard-coded path separators; CI still builds on Windows); the method documents are now Omni 7.33.1, Resource Catalogue 2.0.1, Prompt Clipboard 1.0.1 and Knowledge Distiller 1.6.0, with local paths replaced by neutral placeholders; `scan.py` now includes the governing Omni text in its keys wherever the repository keeps Omni.
 - 2026-11-04, hub 1.4.3: identity hardening. The privacy rule now also forbids any detail of the owner's employment or workplace and any handle beyond the owner's own; the private list carries them; content must come from public sources; leaks are fixed by rewriting history, not by a later commit; the licence holder is "Omnevum contributors".
-- 2026-11-04, hub 1.4.3: the whole project moved into this repository: sources, builder, framework documents and review scripts live beside the site. GitHub Actions builds and deploys on every push, so generated files are not committed; `publish.py` pushes sources and waits for the deploy; `backup.py` zips tracked and local-only files. The rebuilt site matched the old one byte for byte. The Obsidian vault is no longer part of the workflow.
+- 2026-11-04, hub 1.4.3: the project moved into this repository (sources, builder, documents, review scripts). GitHub Actions builds and deploys on every push, so generated files are not committed; `publish.py` pushes and waits for the deploy; `backup.py` zips tracked and local-only files.
 - 4.0.0, hub 1.4.3 and later: `backup.py` (dated zip with manifest, `--verify`).
-- 4.0.0, hub 1.4.2 (with 1.4.1): FlexxFiles reps-in-reserve buttons moved directly under Complete set (first screen on a phone); Omni 7.31.1 and the Prompt Clipboard converged to PARTIAL under the 3-round cap; Resource Catalogue 1.3.1; review workflow and lessons added; live repo history rewritten to one commit; archived repos deleted; PennyPlanner top bars stay one row from 320 px up; `rename.py --file-stem`; Knowledge Distiller rule to extract its template by script when a shell exists.
+- 4.0.0, hub 1.4.2 (with 1.4.1): FlexxFiles reps-in-reserve buttons moved under Complete set; Omni 7.31.1 and the Prompt Clipboard converged to PARTIAL under the 3-round cap; Resource Catalogue 1.3.1; review workflow and lessons added; live repo history rewritten to one commit; `rename.py --file-stem`.
 - 4.0.0, hub 1.4.0: personalization (accent colour and text size for every page, from the hub); self-explanatory page names (`<Pun> <Subject>`); legacy build folders moved to archive; Converge economy tooling in `converge`.
 - 4.0.0, hub 1.3.0: screen stays awake (dimming allowed) during workouts, cooking, play and meetings; lessons-learned section added.
 - 4.0.0, later the same day: rebrand and convergence: house-style page names with forwarding of old addresses (`rename.py`, `aliases`), per-page accent hues that pass the contrast gate, the shared kit, hub 1.2.0 (Today on the landing screen, no search box), the PWA contract with `check_pwa.py` and an offline browser test, one icon family (Phosphor, MIT), `today.json`, `archive.py`, and monthly grouped Dependabot.

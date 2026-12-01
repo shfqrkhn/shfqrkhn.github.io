@@ -41,7 +41,8 @@
   "stepsleuth-steps": "walk",
   "fifa-wc-sim": "ball-football",
   "rog-game-finder": "device-gamepad",
-  "build-boss": "device-desktop"
+  "build-boss": "device-desktop",
+  "raster-rework": "qrcode"
  },
  "groups": {
   "health": "heartbeat",

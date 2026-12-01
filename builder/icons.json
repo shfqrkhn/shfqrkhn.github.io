@@ -40,5 +40,6 @@
  "build-boss": "desktop-tower",
  "repo-radar": "binoculars",
  "promptpantry-library": "bookmarks",
- "humhaven-radio": "radio"
+ "humhaven-radio": "radio",
+ "raster-rework": "qr-code"
 }

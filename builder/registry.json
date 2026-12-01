@@ -805,6 +805,23 @@
    "archived": false,
    "license": "MIT",
    "hue": 168
+  },
+  {
+   "id": "raster-rework-tools",
+   "title": "RasterRework Tools",
+   "kind": "tools",
+   "slug": "raster-rework-tools",
+   "source": "apps/APPS-TOOL-RasterRework-v*.html",
+   "topic": "ai",
+   "blurb": "QR codes, PDF edits, and image prep on this device only.",
+   "keywords": "qr code generator scanner wifi pdf merge split rotate reorder photos to pdf image resize convert compress strip gps exif location privacy offline",
+   "icon": "raster-rework",
+   "tagline": "QR codes, PDFs and image prep",
+   "lazy": false,
+   "private": false,
+   "archived": false,
+   "license": "MIT",
+   "hue": 165
   }
  ]
 }
