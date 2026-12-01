@@ -35,18 +35,18 @@ Mechanical checks: pattern privacy gate, `check_secrets.py`, and CI gitleaks (`.
 1. **Edit sources, not output.** Apps are `sources/apps/*.html`; page names, addresses, colours and archive state are `builder/registry.json`. Use `builder/rename.py` and `builder/archive.py` instead of editing the registry by hand.
 2. **Content Security Policy.** Each app pins its inline scripts by sha256, computed after converting CRLF to LF (new apps from the starter pin their styles too). After editing inline code, repair the hashes with `python builder/rename.py --repair-csp <file>`; the page-quality gate fails otherwise. Study readers hold one marker line instead of the shared program in `sources/engine/`; the build inlines it and computes their pin.
 3. **House style.** One shared design system (`site/scripts/ui.css`), mobile first, accessible, no external requests, no emoji, no em or en dashes in chrome text and documents (quotes, data and flag glyphs are exempt), plain words, icons first, high signal (each fact once, fewest words; `site/scripts/check_docs.py` enforces it for documents). Page names are `<Pun> <Subject>` with a plain tagline.
-4. **App names (owner rule).** Every app name is catchy, alliterative, punny, and CamelCase (`NoodleNudge`, `TickleTodo`, `HumHaven`). Propose a shortlist; the owner picks after clash checks against existing products, repos, packages, app and extension stores, and trademarks. Do not adopt or rename until that passes. Mechanical checks in `site/scripts/check_naming.py`: the pun is two CamelCase words whose first letters match, and the first pun word is unique on the live roster. After the scout sprawl gate lands, keep the same rules in `check_sprawl.py` or this gate.
+4. **App names (owner rule).** Catchy, alliterative, punny, CamelCase (`NoodleNudge`, `TickleTodo`, `HumHaven`). Owner picks from a shortlist after clash checks (products, repos, packages, stores, trademarks). Gate: `site/scripts/check_naming.py` (two CamelCase pun words, matching initials; unique first pun word). Fold into `check_sprawl.py` when PR #23 lands.
 5. **Free and open source first.** Prefer open licences and open tools; name anything else.
 6. **Check before you claim.** Run the build and the self-test; report what ran and what did not. Verify claims from other models by exact quote against the file.
 7. **Commit with the GitHub noreply address, never a personal email.** In this clone: `git config user.name <github-user>` and `git config user.email <id>+<github-user>@users.noreply.github.com`; commit messages and history are public.
-8. **History is git.** Do not rewrite `main`; branch protection, when on, blocks force-pushes. A history rewrite needs the owner and protection turned off first. Never `git push --force`, `--force-with-lease`, or rebase a branch already on the remote; refresh with `git merge origin/main` and a normal push.
+8. **History is git.** Do not rewrite `main`; branch protection blocks force-pushes when on. No force-push or rebase on a remote branch; use `git merge origin/main` and a normal push.
 
 ## GitHub repository
 
-1. **Pull requests.** Only squash merges are allowed; merge commits and rebase merges are rejected. Close every pull request with squash.
-2. **Actions token.** The default `GITHUB_TOKEN` is read-only. Each workflow must declare the `permissions` it needs; `deploy.yml` already does. New workflows must too; do not rely on default write scopes.
-3. **Branches.** Head branches are deleted automatically after merge; do not depend on a merged branch staying on the remote.
-4. **Tabs.** Wiki and Projects are off; keep docs in the tree, not the wiki.
+1. **Pull requests.** Squash only; merge and rebase merges are rejected.
+2. **Actions token.** Default `GITHUB_TOKEN` is read-only; declare `permissions` in every workflow (`deploy.yml` is the model).
+3. **Branches.** Merged head branches are deleted; do not rely on them on the remote.
+4. **Tabs.** Wiki and Projects off; docs live in the tree.
 
 ## Doing the work cheaply
 
