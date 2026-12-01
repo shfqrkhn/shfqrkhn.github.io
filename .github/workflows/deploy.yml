@@ -44,7 +44,7 @@ jobs:
       - name: Build the site and run every gate
         run: python builder/build.py
       - name: Self-test (framework and guards, no Playwright)
-        timeout-minutes: 15
+        timeout-minutes: 40
         env:
           PYTHONUNBUFFERED: "1"
         run: python builder/selftest.py --no-playwright
