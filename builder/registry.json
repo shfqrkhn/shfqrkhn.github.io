@@ -313,7 +313,8 @@
     "references/handheldhunter"
    ],
    "hue": 348,
-   "tagline": "PC games for handhelds"
+   "tagline": "PC games for handhelds",
+   "big": true
   },
   {
    "id": "codex-ludus",
@@ -634,8 +635,8 @@
    "slug": "scopescribe-requirements",
    "source": "apps/APPS-EDUC-ScopeScribe-v*.html",
    "topic": "learning",
-   "blurb": "A guide to writing statements of work and evaluation criteria.",
-   "keywords": "statement of work requirements evaluation criteria procurement guide",
+   "blurb": "A course in requirements engineering, then writing statements of work and evaluation criteria.",
+   "keywords": "requirements engineering needs traceability verification validation change control statement of work evaluation criteria procurement guide",
    "icon": "scope-scribe",
    "lazy": false,
    "private": false,

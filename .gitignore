@@ -15,6 +15,7 @@
 /site/icon.svg
 /site/today.json
 /site/llms.txt
+/site/sitemap.xml
 /site/scripts/ui-icons.json
 /builder/kit.css
 
@@ -34,4 +35,8 @@ __pycache__/
 Thumbs.db
 node_modules/
 .playwright-mcp/
+/gitleaks
 
+/sources/humhaven/tests/.out/
+/sources/humhaven/dist/
+__pycache__/

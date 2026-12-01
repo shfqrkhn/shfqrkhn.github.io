@@ -47,20 +47,21 @@ https://shfqrkhn.github.io
 |---|---|
 | `sources/apps/` | The apps, one file each, versioned in the file name |
 | `sources/engine/` | The shared study program that 15 readers inline at build |
-| `sources/nesteggninja/` | The NestEggNinja planner's recovered source; the build assembles it and embeds it in PennyPlanner |
+| `sources/nesteggninja/` | NestEggNinja planner source, recovered; the build embeds it in PennyPlanner |
+| `sources/humhaven/` | HumHaven spec, decisions and browser tests |
 | `sources/method/` | The AI method documents: the Prompt Clipboard, the Knowledge Distiller, the Resource Catalogue (also a page in the hub, RepoRadar) |
 | `builder/` | The builder and every tool: build, rename, archive, new app, publish, backup, self-test, icon restore; the registry, icon list, install icons |
 | `site/` | The published site. Authored: `scripts/` (design system, page generator, checks, tests; `ui-icons.json` there is generated), `content/` (generated pages' data), `robots.txt`. Generated and git-ignored: everything else |
-| `docs/` | `FRAMEWORK.md` (how everything works: start here) and `PRIVACY.md` |
+| `docs/` | `FRAMEWORK.md` (how everything works: start here), `PRIVACY.md`, `BACKLOG.md`, `STAGE0-*.md` (preview, rollback, owner steps) |
 | `converge/` | Review scripts, RepoRadar ledger, change requests, app goals; `RADAR.md` (keeping RepoRadar current, file list) |
-| `.github/workflows/` | `deploy.yml` (build, test, deploy), `health.yml` (weekly live check) and `radar.yml` (weekly RepoRadar report) |
+| `.github/workflows/` | `deploy.yml` (build, test, deploy on `main`; PR CI is the preview), `health.yml` (weekly live check), `radar.yml` (weekly RepoRadar report) |
 | `AGENTS.md` | Instructions for AI coding agents working on this repository |
 | `CONTRIBUTING.md` | How to propose a change: edit sources, run the build and self-test, no personal data |
 | `SECURITY.md` | How to report a vulnerability or a privacy leak, and how the repository is kept safe |
 
 ## Work on it
 
-Python 3.12 or newer, on Windows, macOS or Linux (CI builds on Windows). The repository stands alone: a fresh clone builds with nothing else, and CI deploys, checks the live site and files a weekly RepoRadar report by itself. The browser tests need Playwright: `python -m pip install -r requirements.txt` then `python -m playwright install chromium`.
+Python 3.12 or newer, on Windows, macOS or Linux (CI builds on Ubuntu). The repository stands alone: a fresh clone builds with nothing else, and CI deploys, checks the live site and files a weekly RepoRadar report by itself. The browser tests need Playwright: `python -m pip install -r requirements.txt` then `python -m playwright install chromium`.
 
 ```bash
 python builder/build.py                              # build site/ and run every gate
@@ -79,7 +80,7 @@ Everything about how pages are made, added, moved and published is in [docs/FRAM
 
 - Generated pages, the offline worker and the manifest: `python builder/build.py` rebuilds them, and the deploy workflow does it on every push.
 - The full Phosphor icon pack: `python builder/fetch_icons.py` downloads the pinned version.
-- `builder/privacy_names.txt`, the private list of names that must never appear. It is kept off GitHub by design. CI reads it from the repository secret PRIVACY_NAMES (one name per line) and hides any match in its logs; without the secret the pattern checks run alone.
+- Pattern-only privacy and secret gates (`docs/PRIVACY.md`): no private name list and no extra repository secrets for PII.
 
 ## Contributing
 

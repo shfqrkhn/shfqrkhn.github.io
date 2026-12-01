@@ -20,12 +20,7 @@ ARCHIVED = {p["id"] for p in REG if p.get("archived")}
 
 
 def _hide(text):
-    """In CI the log is public: replace every private name (case-insensitive) before anything is printed."""
-    names_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "privacy_names.txt")
-    if not os.environ.get("CI") or not os.path.exists(names_file):
-        return text
-    for n in sorted({l.strip() for l in open(names_file, encoding="utf-8-sig") if l.strip() and not l.startswith("#")}, key=len, reverse=True):
-        text = re.sub(re.escape(n), "[hidden in CI]", text, flags=re.I)
+    """In CI the log is public: privacy gate output is already redacted; pass through."""
     return text
 
 
@@ -128,8 +123,7 @@ def check_registry():
 def gate(root, label):
     """Privacy gate on a folder. Runs before anything is written, and again on the output."""
     import subprocess
-    names = os.path.join(OM, "privacy_names.txt")  # the private list: local, or written in CI from the PRIVACY_NAMES secret; without it the pattern checks still run
-    r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", "check_privacy.py"), "--root", root] + (["--names", names] if os.path.exists(names) else []), capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", "check_privacy.py"), "--root", root], capture_output=True, text=True)
     print(_hide("privacy gate (%s): %s" % (label, (r.stdout.strip().splitlines() or ["no output"])[-1])))
     if r.returncode: fail(["privacy gate failed in " + label + ":\n" + r.stdout[-1500:]])
 
@@ -312,17 +306,33 @@ def resolve(src):
     return sorted(found, key=vkey)[-1]
 
 
+def sanitization_gate():
+    import subprocess
+    from paths import HOME as _HOME
+    r = subprocess.run(
+        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_secrets.py"), "--root", _HOME],
+        capture_output=True,
+        text=True,
+    )
+    print(_hide("sanitization gate (secrets): %s" % ((r.stdout.strip().splitlines() or ["no output"])[-1])))
+    if r.returncode:
+        fail(["sanitization gate failed:\n" + (r.stdout + r.stderr)[-1500:]])
+
+
+sanitization_gate()
 check_registry()
 gate(APPS_DIR, "sources")
 gate(DOCS, "docs")
 gate(os.path.join(V, "method"), "method documents")
 gate(os.path.join(V, "nesteggninja"), "recovered planner source")
+if os.path.isdir(os.path.join(V, "humhaven")):
+    gate(os.path.join(V, "humhaven"), "humhaven spec and tests")
 # the registry, icon list and the root documents carry names and text too: gate a copy of them
 import tempfile, shutil
 _stage = tempfile.mkdtemp()
 _root = os.path.dirname(OM)
 _staged = ["builder/registry.json", "builder/icons.json", "builder/topics.json", "builder/today_data.json", "builder/app-starter.html", "README.md", "AGENTS.md", "CLAUDE.md", "LICENSE",
-           "CONTRIBUTING.md", "SECURITY.md", "requirements.txt", ".gitignore", ".github/pull_request_template.md", ".github/dependabot.yml", ".gitattributes", "builder/brand.json", "builder/sw.template.js", "builder/freshness.json"]
+           "CONTRIBUTING.md", "SECURITY.md", "requirements.txt", ".gitignore", ".gitleaks.toml", "site/scripts/check_secrets.py", ".github/pull_request_template.md", ".github/dependabot.yml", ".gitattributes", "builder/brand.json", "builder/sw.template.js", "builder/freshness.json"]
 _staged += [".github/workflows/" + _f for _f in sorted(os.listdir(os.path.join(_root, ".github", "workflows")))] if os.path.isdir(os.path.join(_root, ".github", "workflows")) else []
 _staged += ["converge/" + _f for _f in sorted(os.listdir(os.path.join(_root, "converge"))) if _f.endswith((".py", ".json", ".md"))] if os.path.isdir(os.path.join(_root, "converge")) else []
 _staged += ["converge/change-requests/" + _f for _f in sorted(os.listdir(os.path.join(_root, "converge", "change-requests"))) if _f.endswith(".md")] if os.path.isdir(os.path.join(_root, "converge", "change-requests")) else []
