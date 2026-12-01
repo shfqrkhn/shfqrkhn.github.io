@@ -34,9 +34,13 @@ tpl = open(os.path.join(OM, "app-starter.html"), encoding="utf-8").read()
 css = re.sub(r"\n\s*", "\n", re.sub(r"/\*.*?\*/", "", open(os.path.join(OUT, "scripts", "ui.css"), encoding="utf-8").read(), flags=re.S).strip())
 m = re.search(r"<script>(.*?)</script>", tpl, re.S)
 script_hash = "sha256-" + base64.b64encode(hashlib.sha256(m.group(1).replace("@@STORAGE_KEY@@", "omn.%s.%s.v1" % (kind, slug)).encode()).digest()).decode()
+_STARTER = {"house": "home", "export": "share", "sun": "sun", "plus-square": "square-plus"}
+
+
 def _icon(m):
-    f = os.path.join(OM, "icons", "phosphor", "regular", m.group(1) + ".svg")
-    return re.search(r"<svg[^>]*>(.*)</svg>", open(f, encoding="utf-8").read(), re.S).group(1)
+    import fetch_tabler
+    slug = _STARTER[m.group(1)]
+    return fetch_tabler.inner(open(os.path.join(OM, "icons", "tabler", "outline", slug + ".svg"), "rb").read())
 
 
 tpl = re.sub(r"@@ICON:([a-z-]+)@@", _icon, tpl)

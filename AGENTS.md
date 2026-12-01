@@ -23,8 +23,10 @@ python builder/publish.py "message" --yes
 4. **House style.** One shared design system (`site/scripts/ui.css`), mobile first, accessible, no external requests, no emoji, no em or en dashes in chrome text and documents (quotes, data and flag glyphs are exempt), plain words, icons first, high signal (each fact once, fewest words; `site/scripts/check_docs.py` enforces it for documents). Page names are `<Pun> <Subject>` with a plain tagline.
 5. **Free and open source first.** Prefer open licences and open tools; name anything else.
 6. **Check before you claim.** Run the build and the self-test; report what ran and what did not. Verify claims from other models by exact quote against the file.
-7. **Commit with the GitHub noreply address, never a personal email.** In this clone: `git config user.name <github-user>` and `git config user.email <id>+<github-user>@users.noreply.github.com`; commit messages and history are public.
-8. **History is git.** Do not rewrite `main`; branch protection, when on, blocks force-pushes. A history rewrite needs the owner and protection turned off first.
+7. **Sibling fixes.** Fix every repo match for the same pattern in one change, or list PR exceptions.
+8. **Propagate kit changes.** Hub or design-system work reaches every consumer it applies to in the same change (`check_icons.py`, `check_kit.py`, `check_app_copy.py`).
+9. **Commit with the GitHub noreply address, never a personal email.** In this clone: `git config user.name <github-user>` and `git config user.email <id>+<github-user>@users.noreply.github.com`; commit messages and history are public.
+10. **History is git.** Do not rewrite `main`; branch protection, when on, blocks force-pushes. A history rewrite needs the owner and protection turned off first.
 
 ## Doing the work cheaply
 

@@ -1,5 +1,12 @@
 ## What changed and why
 
+## Repo-wide sweep (required)
+
+- [ ] Sibling instances of the same issue were fixed in this change, or each leftover is listed below with why it does not apply
+- [ ] Hub, kit, or design-system changes were applied to every app (and engine, starter, bundles) where they apply, not only the hub
+
+**Leftovers (if any):**
+
 ## Checks
 
 - [ ] `python builder/build.py` passes

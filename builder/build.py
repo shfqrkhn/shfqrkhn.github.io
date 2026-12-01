@@ -372,15 +372,9 @@ def P(name, weight="regular"):
 
 # 24px stroke icons, one per page (icons.json)
 IC = json.load(open(os.path.join(OM, "icons.json"), encoding="utf-8"))
-TOPIC_IC = {k: P(v) for k, v in {"money": "coins", "health": "heartbeat", "home": "house-line", "food": "fork-knife", "games": "game-controller",
-                                  "learning": "graduation-cap", "work": "users-three", "travel": "airplane-tilt", "local": "map-pin", "music": "music-notes", "ai": "cpu"}.items()}
 HUE = {"money": 140, "health": 350, "home": 95, "food": 35, "games": 265, "learning": 215, "work": 190, "travel": 15, "local": 315, "music": 290, "ai": 240}
 def svg(inner, cls=""):
     return '<svg%s viewBox="0 0 256 256" aria-hidden="true" focusable="false">%s</svg>' % (' class="%s"' % cls if cls else "", inner)
-LOCK = P("lock-simple")
-EXT = P("arrow-square-out")
-# Tabler Icons (MIT), pinned and vendored by builder/fetch_tabler.py: the hub and group pages draw every icon from this one outline family.
-# Phosphor stays for the generated content pages (ui-icons.json) until they move too.
 import fetch_tabler
 _tbad = fetch_tabler.check()
 if _tbad: fail(["Tabler icons: " + x for x in _tbad])
@@ -388,12 +382,21 @@ TMAP = fetch_tabler.slugs()[0]
 _TB = {}
 
 
-def tsvg(slug, cls=""):
-    """One Tabler outline icon (viewBox 0 0 24 24, stroked) as inline SVG; only checked, vendored files are read."""
+def tin(slug):
     if slug not in _TB:
         _TB[slug] = fetch_tabler.inner(open(os.path.join(fetch_tabler.PACK, "outline", slug + ".svg"), "rb").read())
-    return '<svg class="tb%s" viewBox="0 0 24 24" aria-hidden="true" focusable="false">%s</svg>' % (" " + cls if cls else "", _TB[slug])
+    return _TB[slug]
+
+
+def tsvg(slug, cls=""):
+    """One Tabler outline icon (viewBox 0 0 24 24, stroked) as inline SVG; only checked, vendored files are read."""
+    return '<svg class="tb%s" viewBox="0 0 24 24" aria-hidden="true" focusable="false">%s</svg>' % (" " + cls if cls else "", tin(slug))
 UI = lambda k, cls="": tsvg(TMAP["ui"][k], cls)
+_CHROME = json.load(open(os.path.join(OM, "icons", "tabler", "map_phosphor_chrome.json"), encoding="utf-8"))["phosphor"]
+LOCK = tsvg("lock")
+EXT = tsvg("external-link")
+TOPIC_IC = {k: tsvg(_CHROME[v]) for k, v in {"money": "coins", "health": "heartbeat", "home": "house-line", "food": "fork-knife", "games": "game-controller",
+                                  "learning": "graduation-cap", "work": "users-three", "travel": "airplane-tilt", "local": "map-pin", "music": "music-notes", "ai": "cpu"}.items()}
 # Display groups for the hub: an ordered, authored view over topics. Topics, kinds and addresses stay as they are.
 GROUPS = [("health-habits", "Health and Habits", ("health", "food"), "health"), ("home-gear", "Home and Gear", ("home", "money", "games"), "home"),
           ("ai-tools", "AI and Tools", ("ai",), "ai"), ("learning", "Learning", ("learning",), "learning")]
@@ -434,8 +437,8 @@ def personalize(raw, blurb=""):
         out = out[:m.end()] + b"'self' " + out[m.end():]
     return out
 assert set(KIND) == set(ids), set(KIND) ^ set(ids)
-KINDS = [("apps", "Apps", P("squares-four")), ("tools", "Tools", P("wrench")), ("games", "Games", TOPIC_IC["games"]), ("guides", "Guides", P("book-open")),
-         ("recipes", "Recipes", P("cooking-pot")), ("courses", "Courses", TOPIC_IC["learning"]), ("references", "References", P("bookmarks"))]
+KINDS = [("apps", "Apps", tsvg("layout-grid")), ("tools", "Tools", tsvg("tools")), ("games", "Games", TOPIC_IC["games"]), ("guides", "Guides", tsvg("book")),
+         ("recipes", "Recipes", tsvg("tools-kitchen-2")), ("courses", "Courses", TOPIC_IC["learning"]), ("references", "References", tsvg("bookmark"))]
 for a in apps:
     a["kind"] = KIND[a["id"]]; a["dir"] = None if a["form"] == "remote" else a["kind"] + "/" + a["folder"]
     if a["form"] == "single":
@@ -451,8 +454,8 @@ for a in apps:
 # ---- generated pages: content/<kind>/<slug>.json (one small data file per page)
 sys.path.insert(0, os.path.join(OUT, "scripts"))
 # ---- icon support files for the page generator (written first: build_pages reads them, and a clean checkout has none)
-_ui = {"home": "house", "look": "sun", "reset": "arrow-counter-clockwise", "list": "list-bullets", "steps": "list-numbers", "text": "text-align-left", "table": "table"}
-open(os.path.join(OUT, "scripts", "ui-icons.json"), "w", encoding="utf-8", newline="\n").write(json.dumps({k: P(v) for k, v in _ui.items()}, indent=1))
+_ui = {"home": "home", "look": "sun", "reset": "rotate", "list": "list", "steps": "list-numbers", "text": "align-left", "table": "table"}
+open(os.path.join(OUT, "scripts", "ui-icons.json"), "w", encoding="utf-8", newline="\n").write(json.dumps({k: tin(v) for k, v in _ui.items()}, indent=1))
 import build_pages
 try:
     _content = build_pages.load_all(os.path.join(OUT, "content"))
@@ -1005,7 +1008,8 @@ os.makedirs(os.path.join(OUT, "docs"), exist_ok=True)
 open(os.path.join(OUT, "docs", "ICONS-LICENSE.txt"), "w", encoding="utf-8", newline="\n").write(
     "Icons on the hub and generated pages: Tabler Icons %s, https://github.com/tabler/tabler-icons, commit %s (MIT)\n\n" % (fetch_tabler.slugs()[0]["release"], fetch_tabler.slugs()[0]["commit"])
     + open(os.path.join(fetch_tabler.PACK, "LICENSE"), encoding="utf-8").read().replace("\r\n", "\n").strip() + "\n\n----\n\n"
-    "Icons in the page generator and older pages: Phosphor Icons, https://github.com/phosphor-icons/core (MIT)\n\n" + open(os.path.join(PACK, "LICENSE"), encoding="utf-8").read().replace("\r\n", "\n"))
+    "Phosphor Icons (MIT) rollback map only: builder/icons/phosphor/ and builder/icons/tabler/map_phosphor_chrome.json map Phosphor names to Tabler slugs.\n\n"
+    + open(os.path.join(PACK, "LICENSE"), encoding="utf-8").read().replace("\r\n", "\n"))
 
 # ---- the kit that hand-built apps copy their tokens and chrome from: always the current shared stylesheet
 shutil.copyfile(os.path.join(OUT, "scripts", "ui.css"), os.path.join(OM, "kit.css"))
@@ -1017,7 +1021,7 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 # ---- output gate and quality gates (the sources were gated before anything was written)
 gate(OUT, "output")
 import subprocess
-for _chk in ("check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py"):
+for _chk in ("check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))

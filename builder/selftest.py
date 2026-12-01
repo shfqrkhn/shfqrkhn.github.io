@@ -151,7 +151,7 @@ except ValueError:
 ok("generator refuses bad data", bad)
 
 # 5. every gate on the real site
-for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py"):
+for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py"):
     r = run([os.path.join(OUT, "scripts", chk)], cwd=OUT)
     ok(chk + " passes on the site", r.returncode == 0, r.stdout[-300:])
 # 5b. the gates must fail on planted defects: a script from another site, a stray page, a missing published page, broken JSON, an oversize document
@@ -200,7 +200,35 @@ def _big_readme(t):
     open(os.path.join(t, "README.md"), "a", encoding="utf-8").write("\nA short line of text.\n" * 400)
 
 
-_pl = {"pages": _planted("check_pages.py", _evil_script), "site": _planted("check_site.py", _stray), "pwa": _planted("check_pwa.py", _drop_page), "js": _planted("check_js.py", _bad_json), "docs": _planted("check_docs.py", _big_readme, docs=True)}
+def _phos_chrome(t):
+    app = os.path.join(os.path.dirname(OM), "sources", "apps")
+    one = sorted(x for x in os.listdir(app) if x.endswith(".html"))[0]
+    os.makedirs(os.path.join(t, "sources", "apps"), exist_ok=True)
+    shutil.copy(os.path.join(app, one), os.path.join(t, "sources", "apps", one))
+    f = os.path.join(t, "sources", "apps", one)
+    h = open(f, encoding="utf-8", newline="").read()
+    open(f, "w", encoding="utf-8", newline="").write(
+        h.replace("</head>", '<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M0 0"/></svg></head>', 1)
+    )
+
+
+def _planted_icons(plant):
+    with tempfile.TemporaryDirectory() as t:
+        os.makedirs(os.path.join(t, "sources", "apps"), exist_ok=True)
+        base = run([os.path.join(OUT, "scripts", "check_icons.py"), "--root", os.path.dirname(OM)]).returncode == 0
+        plant(t)
+        bad = run([os.path.join(OUT, "scripts", "check_icons.py"), "--root", t]).returncode != 0
+        return base and bad
+
+
+_pl = {
+    "pages": _planted("check_pages.py", _evil_script),
+    "site": _planted("check_site.py", _stray),
+    "pwa": _planted("check_pwa.py", _drop_page),
+    "js": _planted("check_js.py", _bad_json),
+    "docs": _planted("check_docs.py", _big_readme, docs=True),
+    "icons": _planted_icons(_phos_chrome),
+}
 ok("gates fail on planted defects", all(_pl.values()), str(_pl))
 _conv = os.path.join(os.path.dirname(OM), "converge")
 if os.path.isdir(_conv):  # the converge scripts must flag their own planted defects (Omni 8.7 step 1)
