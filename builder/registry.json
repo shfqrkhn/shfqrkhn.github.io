@@ -313,7 +313,8 @@
     "references/handheldhunter"
    ],
    "hue": 348,
-   "tagline": "PC games for handhelds"
+   "tagline": "PC games for handhelds",
+   "big": true
   },
   {
    "id": "codex-ludus",

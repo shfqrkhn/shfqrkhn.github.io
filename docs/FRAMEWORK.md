@@ -308,9 +308,9 @@ Hub 1.4.3. 36 pages in 7 groups: 36 single, 0 bundle, 0 remote, 0 generated; 6 a
 
 ## 13. Change log (newest first)
 
-- 2026-12-01: ScopeScribe adds a requirements engineering course as Levels 1 to 3 (old ids kept, progress carries over); Stage 0 safety gates; hub Yours row and pins; lazy AuctionAcademy, sitemap, social meta.
+- 2026-12-01: ScopeScribe adds requirements engineering as Levels 1 to 3 (ids kept); Stage 0 gates; hub Yours row, pins; lazy AuctionAcademy, sitemap, social meta; HandheldHunter is `big` (15 MB cap).
 - 2026-11-30, handover 2.0: hub rows in four groups, Tabler hub icons, the Today carousel, an all-or-nothing worker keyed by a shell hash, the freshness ledger.
-- 2026-11-30: OmniWork r70 to r73 and the minors sweep: HumHaven Radio added; MeepleMentor adds Slay the Spire; PromptPlayground import keeps items that share an id; `check_js.py` gate; data-loss, false-claim, accessibility and wording minors fixed across the apps, each listed with its fix or skip reason in the owner report.
+- 2026-11-30: OmniWork r70 to r73 and the minors sweep: HumHaven Radio added; MeepleMentor adds Slay the Spire; PromptPlayground import keeps items that share an id; `check_js.py` gate; minors fixed across the apps (see the owner report).
 - 2026-11-21: OmniWork r1 fixes (7 pages; ProjectPopQuiz shuffles choices). Goal rows of merged pages folded into their hosts; 36 px checkboxes and skip links in PromptPlayground, GearGuardian and DealDojo; `test_mobile.py` checks merged pages at 320 and 390 px. AuctionAcademy ships beside BlueprintBuddy (lazy embed); old addresses forward. NestEggNinja rebuilt from `sources/nesteggninja/`.
 - 2026-11-20: RepoRadar 4.4.0: ledger 615. Consolidation: 5 apps archived; three device guides merged into GearGuardian, MeetingMediator into DealDojo, the retirement planner into PennyPlanner (a Retirement view), the prompt library and transcript cleaner into PromptPlayground; new RecipeRolodex and WalkthroughWizard; courses grouped under Learning.
 
