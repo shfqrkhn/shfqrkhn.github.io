@@ -805,6 +805,24 @@
    "archived": false,
    "license": "MIT",
    "hue": 168
+  },
+  {
+   "id": "riffready-music-practice",
+   "title": "RiffReady Music Practice",
+   "kind": "apps",
+   "slug": "riffready-music-practice",
+   "source": "apps/APPS-EDUC-RiffReady-v*.html",
+   "topic": "learning",
+   "blurb": "Play, practise and master songs offline.",
+   "keywords": "guitar tab sheet music practice metronome tuner offline gp musicxml",
+   "icon": "riffready-music-practice",
+   "tagline": "Play, practise and master songs offline",
+   "hue": 168,
+   "lazy": true,
+   "big": true,
+   "private": false,
+   "archived": false,
+   "license": "MIT"
   }
  ]
 }

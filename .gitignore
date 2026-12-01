@@ -39,4 +39,6 @@ node_modules/
 
 /sources/humhaven/tests/.out/
 /sources/humhaven/dist/
+/sources/riffready/.at-bundle.js
+/sources/riffready/.npm/
 __pycache__/

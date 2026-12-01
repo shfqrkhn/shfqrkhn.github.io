@@ -1,0 +1,227 @@
+"""Build sources/apps/APPS-EDUC-RiffReady-v0.1.0.html from template + vendor blobs.
+  python3 sources/riffready/build_page.py
+Requires npm install of @coderline/alphatab@1.9.0 (see embed_vendor.py)."""
+from __future__ import annotations
+import base64
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OM = os.path.join(REPO, "builder")
+sys.path.insert(0, OM)
+from rename import repair_csp  # noqa: E402
+OUT = os.path.join(REPO, "site")
+APPS = os.path.join(REPO, "sources", "apps")
+RR = os.path.join(REPO, "sources", "riffready")
+DIST = os.environ.get(
+    "RIFFREADY_NPM",
+    "/tmp/riffready-vendor/node_modules/@coderline/alphatab/dist",
+)
+APP_VERSION = "0.1.0"
+DEST = os.path.join(APPS, "APPS-EDUC-RiffReady-v%s.html" % APP_VERSION)
+
+
+def _read(path: str) -> bytes:
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def _b64(data: bytes) -> str:
+    return base64.b64encode(data).decode("ascii")
+
+
+def _kit_css() -> str:
+    raw = open(os.path.join(OUT, "scripts", "ui.css"), encoding="utf-8").read()
+    raw = re.sub(r"/\*.*?\*/", "", raw, flags=re.S)
+    return "/* OMNEVUM KIT:BEGIN */\n" + raw.strip() + "\n/* OMNEVUM KIT:END */"
+
+
+def _tabler_inner(slug: str) -> str:
+    p = os.path.join(OM, "icons", "tabler", "outline", slug + ".svg")
+    raw = _read(p).decode("utf-8")
+    inner = re.search(r"<svg[^>]*>(.*)</svg>", raw, re.S)
+    if not inner:
+        raise SystemExit("bad tabler icon: " + slug)
+    return inner.group(1).strip()
+
+
+def _sha256_csp(content: str) -> str:
+    h = hashlib.sha256(content.replace("\r\n", "\n").encode("utf-8")).digest()
+    return "sha256-" + base64.b64encode(h).decode()
+
+
+def _demo_tex() -> str:
+    return open(os.path.join(RR, "fixtures", "demo.alphatex"), encoding="utf-8").read().strip()
+
+
+def _app_script() -> str:
+    return open(os.path.join(RR, "app.js"), encoding="utf-8").read()
+
+
+def _esbuild_at() -> str:
+    out = os.path.join(RR, ".at-bundle.js")
+    core = os.path.join(DIST, "alphaTab.core.min.mjs")
+    subprocess.run(
+        [
+            "npx",
+            "--yes",
+            "esbuild@0.25.0",
+            core,
+            "--bundle",
+            "--format=iife",
+            "--global-name=alphaTab",
+            "--platform=browser",
+            "--legal-comments=none",
+            f"--outfile={out}",
+        ],
+        check=True,
+        capture_output=True,
+    )
+    return open(out, encoding="utf-8").read()
+
+
+def main() -> int:
+    for label, path in (
+        ("core", os.path.join(DIST, "alphaTab.core.min.mjs")),
+        ("worker", os.path.join(DIST, "alphaTab.worker.min.mjs")),
+        ("worklet", os.path.join(DIST, "alphaTab.worklet.min.mjs")),
+        ("sf3", os.path.join(DIST, "soundfont", "sonivox.sf3")),
+        ("woff2", os.path.join(DIST, "font", "Bravura.woff2")),
+    ):
+        if not os.path.isfile(path):
+            print("Missing %s at %s" % (label, path))
+            return 2
+
+    worker = _read(os.path.join(DIST, "alphaTab.worker.min.mjs")).decode("utf-8")
+    worklet = _read(os.path.join(DIST, "alphaTab.worklet.min.mjs")).decode("utf-8")
+    sf3_b64 = _b64(_read(os.path.join(DIST, "soundfont", "sonivox.sf3")))
+    woff2_b64 = _b64(_read(os.path.join(DIST, "font", "Bravura.woff2")))
+    demo = _demo_tex()
+    app_js = _app_script()
+    at_js = _esbuild_at()
+
+    extra_css = open(os.path.join(RR, "app.css"), encoding="utf-8").read()
+    style_block = _kit_css() + "\n" + extra_css
+    at_hash = _sha256_csp(at_js)
+    app_hash = _sha256_csp(app_js)
+
+    tb_home = _tabler_inner("home")
+    tb_look = _tabler_inner("sun")
+    tb_volume = _tabler_inner("volume")
+    tb_play = _tabler_inner("player-play")
+    tb_pause = _tabler_inner("player-pause")
+
+    demo_json = json.dumps(demo)
+    vend = json.dumps({"sf3": sf3_b64, "woff2": woff2_b64, "demo": demo, "engine": "alphatab-1.9.0"})
+    html = f"""<!doctype html>
+<html lang="en" data-app data-look="auto" style="--hue:168">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '{at_hash}' '{app_hash}'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src blob: data:; worker-src blob:; child-src blob:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Play, practise and master songs offline.">
+<meta name="application-version" content="{APP_VERSION}">
+<title>RiffReady Music Practice</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a7a78' stroke-width='2'%3E%3Cpath d='M9 18v-6a3 3 0 0 1 6 0v6'/%3E%3Cpath d='M6 8v12'/%3E%3Cpath d='M18 8v12'/%3E%3C/svg%3E">
+<style>
+{style_block}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<div class="wrap">
+  <header class="ph">
+    <a class="ib tb" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum home"><svg class="tb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">{tb_home}</svg></a>
+    <h1>RiffReady Music Practice</h1>
+    <p class="tag">Play, practise and master songs offline</p>
+    <button class="ib tb" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">{tb_look}</svg></button>
+  </header>
+  <nav class="tabs" aria-label="Sections">
+    <button type="button" class="tab on" data-panel="practice" aria-current="page">Practice</button>
+    <button type="button" class="tab" data-panel="tools">Tools</button>
+  </nav>
+  <main id="main" tabindex="-1">
+    <section class="panel on" id="panel-practice" aria-labelledby="practice-h">
+      <h2 id="practice-h" class="vh">Practice</h2>
+      <div class="card row-actions">
+        <label class="file-btn"><span>Import</span><input type="file" id="import-file" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mxl,.tex,.atx,.txt,application/octet-stream" hidden></label>
+        <button type="button" class="btn" id="export-tex" disabled title="Export alphaTex">Export alphaTex</button>
+        <span id="status" class="status" role="status"></span>
+      </div>
+      <div class="card" id="audio-hint" hidden>
+        <p>Tap play to start audio.</p>
+      </div>
+      <div class="card transport" id="transport">
+        <button type="button" class="ib tb" id="btn-play" disabled aria-label="Play" title="Play"><svg class="tb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">{tb_play}</svg></button>
+        <button type="button" class="ib tb" id="btn-pause" disabled aria-label="Pause" title="Pause"><svg class="tb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">{tb_pause}</svg></button>
+        <button type="button" class="btn" id="btn-stop" disabled>Stop</button>
+        <label class="ctl">Speed <input type="range" id="speed" min="25" max="200" value="100" disabled></label>
+      </div>
+      <div class="card score-wrap">
+        <div id="score" class="score" aria-label="Score"></div>
+      </div>
+    </section>
+    <section class="panel" id="panel-tools" hidden>
+      <h2 class="vh">Tools</h2>
+      <div class="card">
+        <h3>Reference tone</h3>
+        <p class="hint">No microphone. Tap a note.</p>
+        <div class="tone-grid" id="tone-grid"></div>
+      </div>
+      <div class="card">
+        <h3>Metronome</h3>
+        <label class="ctl">Tempo <input type="number" id="metro-bpm" min="30" max="240" value="96"></label>
+        <button type="button" class="btn" id="metro-tap">Tap tempo</button>
+        <button type="button" class="btn primary" id="metro-start">Start</button>
+        <button type="button" class="btn" id="metro-stop" disabled>Stop</button>
+      </div>
+      <div class="card">
+        <h3>Chromatic tuner</h3>
+        <p class="hint">Microphone is optional. Nothing is recorded.</p>
+        <button type="button" class="btn primary" id="tuner-mic">Use microphone</button>
+        <button type="button" class="btn" id="tuner-stop" disabled>Stop mic</button>
+        <dl class="readout" id="tuner-readout">
+          <div><dt>Note</dt><dd id="tuner-note">--</dd></div>
+          <div><dt>Cents</dt><dd id="tuner-cents">--</dd></div>
+          <div><dt>Hz</dt><dd id="tuner-hz">--</dd></div>
+          <div><dt>Confidence</dt><dd id="tuner-conf">--</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+</div>
+<script type="application/json" id="rr-vendor">{vend}</script>
+<script type="text/plain" id="rr-worker">{worker.replace("</script>", "<\\/script>")}</script>
+<script type="text/plain" id="rr-worklet">{worklet.replace("</script>", "<\\/script>")}</script>
+<script>
+{at_js.replace("</script>", "<\\/script>")}
+</script>
+<script>
+{app_js.replace("</script>", "<\\/script>")}
+</script>
+</body>
+</html>
+"""
+
+    html = html.replace("\r\n", "\n")
+    html, _ = repair_csp(html)
+    open(DEST, "w", encoding="utf-8", newline="\n").write(html)
+    size = os.path.getsize(DEST)
+    print("Wrote %s (%d bytes, %.2f MB)" % (DEST, size, size / 1_000_000))
+    meta = {
+        "output_bytes": size,
+        "app_budget_soft": 3_000_000,
+        "registry_big_recommended": size > 3_000_000,
+        "under_25mb": size < 25_000_000,
+    }
+    print(json.dumps(meta, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

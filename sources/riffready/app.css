@@ -1,0 +1,30 @@
+:root[data-app]{--acc:hsl(var(--hue,168) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif;font-weight:600}
+.tb svg{display:block;width:24px;height:24px;stroke:currentColor;fill:none}
+.tag{margin:0 0 0 var(--s2);font-size:var(--fs-s,0.875rem);color:var(--mut);flex:1 1 100%}
+@media(min-width:600px){.ph{flex-wrap:nowrap}.tag{flex:1}}
+.tabs{display:flex;gap:var(--s2);padding:0 0 var(--s3);border-bottom:1px solid var(--line)}
+.tab{min-height:44px;padding:var(--s2) var(--s4);border:1px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer}
+.tab.on{border-color:var(--acc);outline:2px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.panel{display:none}
+.panel.on{display:block}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.row-actions{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center}
+.btn,.file-btn span{min-height:44px;padding:var(--s2) var(--s4);border:1px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer;display:inline-flex;align-items:center}
+.btn.primary,.file-btn span{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.btn:disabled,.file-btn input:disabled+span{opacity:.5;cursor:not-allowed}
+.file-btn input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.status{color:var(--mut);font-size:var(--fs-s,0.875rem)}
+.hint{color:var(--mut);margin:0 0 var(--s3);font-size:var(--fs-s,0.875rem)}
+.transport{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;position:sticky;bottom:0;z-index:2;padding-bottom:max(var(--s3),env(safe-area-inset-bottom))}
+.score-wrap{overflow:auto;max-height:70vh;min-height:200px}
+.score{min-height:180px}
+.ctl{display:flex;flex-direction:column;gap:var(--s1);min-width:8rem}
+.ctl input{min-height:44px}
+.tone-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.5rem,1fr));gap:var(--s2)}
+.tone-grid button{min-height:44px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:var(--s2) var(--s4);margin:var(--s3) 0 0}
+.readout dt{color:var(--mut)}
+.readout dd{margin:0;font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
