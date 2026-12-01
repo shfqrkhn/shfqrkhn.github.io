@@ -137,6 +137,7 @@ try:
     r = run([os.path.join(OUT, "scripts", "check_privacy.py"), "--root", tmp])
     kinds = ("email", "phone", "street", "credit-line", "local-path", "handle")
     ok("privacy gate catches planted PII", r.returncode != 0 and all(k + ":" in r.stdout for k in kinds), r.stdout[-300:])
+    os.remove(os.path.join(tmp, "planted-pii.txt"))
     open(os.path.join(tmp, "a.html"), "w", encoding="utf-8").write(
         '<p>"The unexamined life is not worth living." Socrates. name@example.com. shfqrkhn.github.io. Asia/Khandyga. Epic Games.</p>')
     r = run([os.path.join(OUT, "scripts", "check_privacy.py"), "--root", tmp])
