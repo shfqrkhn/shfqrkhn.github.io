@@ -253,8 +253,12 @@ def main():
     for dp, dn, fn in os.walk(ROOT):
         dn[:] = [d for d in dn if d not in (".git", "__pycache__") and not (dp == ROOT and d == ".github") and not (dp == ROOT and d in ("docs", "scripts", "content", "templates"))]
         for f in fn:
-            if (f != "index.html" and f != "404.html") or classify(os.path.relpath(os.path.join(dp, f), ROOT))[0] is None:
-                extra_files(os.path.join(dp, f), os.path.relpath(os.path.join(dp, f), ROOT))
+            rel_path = os.path.relpath(os.path.join(dp, f), ROOT)
+            parts = rel_path.replace("\\", "/").split("/")
+            if len(parts) == 3 and parts[0] in KINDS and f.endswith(".html") and f not in ("index.html", "404.html"):
+                continue  # a lazy embed sidecar beside index.html is opened by its host, not listed in the catalog
+            if (f != "index.html" and f != "404.html") or classify(rel_path)[0] is None:
+                extra_files(os.path.join(dp, f), rel_path)
                 continue
             full = os.path.join(dp, f); rel = os.path.relpath(full, ROOT)
             kind, strict = classify(rel)

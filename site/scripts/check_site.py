@@ -6,7 +6,7 @@ The catalog inside index.html is the single list of pages; this check makes the 
 import hashlib, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ROOT_FILES = {"index.html", "404.html", "sw.js", "manifest.webmanifest", "icon.svg", "today.json", "robots.txt", "llms.txt", "LICENSE", "README.md", ".gitignore", ".gitattributes", ".nojekyll"}
+ROOT_FILES = {"index.html", "404.html", "sw.js", "manifest.webmanifest", "icon.svg", "today.json", "robots.txt", "sitemap.xml", "llms.txt", "LICENSE", "README.md", ".gitignore", ".gitattributes", ".nojekyll"}
 ROOT_DIRS = {"docs", "scripts", "content", "templates", "icons", ".github"}
 errors = []
 
@@ -23,7 +23,9 @@ catalog = json.loads(m.group(1).replace("<\\/", "</"))
 sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
 _start = sw.index("const PAGES = ") + len("const PAGES = ")
 _end = sw.index(";\nconst KEEP", _start)
-sw_keys = set(json.loads(sw[_start:_end]).keys())  # the worker's page table is plain JSON
+_pages = json.loads(sw[_start:_end])
+sw_keys = set(_pages.keys())  # the worker's page table is plain JSON
+_heavy_ok = {k: {f.rstrip("/").split("/")[-1] for f in v.get("heavy") or []} for k, v in _pages.items() if isinstance(v, dict)}
 
 expected = {}  # kind -> set of page folders
 MAX_FILE = 25_000_000      # GitHub Pages serves up to 100 MB per file; 25 MB keeps phones happy
@@ -70,7 +72,7 @@ for a in catalog["apps"]:
             fail("hash differs from catalog: " + rel)
         if len(data) != a["size"]:
             fail("size differs from catalog: " + rel)
-        extra = set(os.listdir(os.path.join(ROOT, rel))) - {"index.html"}
+        extra = set(os.listdir(os.path.join(ROOT, rel))) - {"index.html"} - _heavy_ok.get(rel, set())
         if extra:
             fail(rel + " has extra files: " + ", ".join(sorted(extra)))
     if not a.get("own_pwa") and rel not in sw_keys:

@@ -17,7 +17,7 @@ if(k==='levels'){if(!Array.isArray(v))return;objs(v).forEach(function(L){var t=o
 else if(Array.isArray(v))d[k]=arr(d[k]).concat(v);
 else if(v&&typeof v==='object'){if(!d[k]||typeof d[k]!=='object'||Array.isArray(d[k]))d[k]={};merge(d[k],v,n+1)}else if(v!=null&&typeof v!=='object'&&kd(d[k])==='u')d[k]=v})}
 var D=readTpl($('template[data-kd=base]'))||{};
-var EMB=[];document.querySelectorAll('template[data-kd=embed]').forEach(function(t){var id=t.getAttribute('data-id')||'',lab=(t.getAttribute('data-label')||'').trim();if(/^[\w-]{1,30}$/.test(id)&&lab&&lab.length<=80)EMB.push({id:id,label:lab,note:(t.getAttribute('data-note')||'').trim().slice(0,300),t:t,u:null})});
+var EMB=[];document.querySelectorAll('template[data-kd=embed]').forEach(function(t){var id=t.getAttribute('data-id')||'',lab=(t.getAttribute('data-label')||'').trim(),href=(t.getAttribute('data-href')||'').trim();if(/^[\w-]{1,30}$/.test(id)&&lab&&lab.length<=80)EMB.push({id:id,label:lab,note:(t.getAttribute('data-note')||'').trim().slice(0,300),t:t,u:null,h:href&&/^[\w./-]+\.html$/.test(href)?href:''})});
 function embOpen(e,from){var dg=h('dialog',{'aria-label':e.label,'data-embed':e.id}),cl=h('button',{type:'button','class':'btn',text:'Close'}),msg=h('p',{role:'status','class':'mu'}),fr=h('iframe',{title:e.label});
 var S1=function(el,o){for(var k in o)el.style[k]=o[k]};S1(dg,{position:'fixed',top:'0',left:'0',width:'100%',height:'100%',maxWidth:'100%',maxHeight:'100%',margin:'0',padding:'0',border:'0',display:'flex',flexDirection:'column',background:'Canvas',color:'CanvasText'});
 var hint=h('span',{'class':'mu',text:'Use Close to return.'}),bar=h('div',null,[h('strong',{text:e.label}),hint,cl]);S1(bar,{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'.5rem',padding:'.4rem .75rem',flex:'0 0 auto'});S1(msg,{margin:'0',padding:'0 .75rem'});S1(fr,{display:'block',width:'100%',border:'0',flex:'1 1 auto',minHeight:'0'});fr.hidden=true;
@@ -29,8 +29,9 @@ function inOpen(){try{var d=fr.contentWindow&&fr.contentWindow.document;return !
 dg.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&inOpen()){ev.preventDefault();say(WAIT)}});
 dg.addEventListener('cancel',function(ev){if(inOpen()){ev.preventDefault();say(WAIT)}});
 fr.addEventListener('load',function(){try{var w=fr.contentWindow;if(w&&w.document){var busy=false;w.addEventListener('keydown',function(ev){if(ev.key==='Escape')busy=inOpen()},true);w.addEventListener('keydown',function(ev){if(ev.key!=='Escape')return;var b=busy;busy=false;if(b||ev.defaultPrevented||inOpen())return;bye=true;dg.close()});hint.textContent='Press Escape or Close to return.'}}catch(x){hint.textContent='Use Close to return.'}});
-function show(){fr.src=e.u;fr.hidden=false;say('')}
-if(e.u){show();return}
+function show(u){fr.src=u;fr.hidden=false;say('')}
+if(e.h){show(e.h);return}
+if(e.u){show(e.u);return}
 if(!window.DecompressionStream||!window.Response||!window.Blob||!window.URL){say('This browser cannot open it. Update the browser and try again.');return}
 say('Loading...');try{var b=atob(e.t.content.textContent.replace(/\s+/g,'')),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
 new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(function(x){e.u=URL.createObjectURL(new Blob([x],{type:'text/html'}));show()}).catch(function(){say('It could not be opened. Reload the page and try again.')})}catch(x){say('It could not be opened. Reload the page and try again.')}}

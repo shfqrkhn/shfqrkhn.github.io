@@ -88,10 +88,22 @@ function tell(msg) {
   return self.clients.matchAll({ includeUncontrolled: true }).then(function (list) { list.forEach(function (c) { c.postMessage(msg); }); });
 }
 
-// A page counts as saved only when every one of its files is in its cache.
-function have(key) {
-  var p = PAGES[key], files = p.files || [p.start];
-  return caches.open(p.cache).then(function (c) { return Promise.all(files.map(function (f) { return c.match(f); })); }).then(function (rs) { return rs.every(Boolean); });
+function requiredFiles(p) {
+  return p.files || [p.start];
+}
+
+function cacheFiles(p, withHeavy) {
+  var f = requiredFiles(p).slice();
+  if (withHeavy && p.heavy) f = f.concat(p.heavy);
+  return f;
+}
+
+// A page counts as saved when every required file is in its cache (heavy sidecars wait for a tap to save).
+function have(key, withHeavy) {
+  var p = PAGES[key];
+  return caches.open(p.cache).then(function (c) {
+    return Promise.all(cacheFiles(p, !!withHeavy).map(function (f) { return c.match(f); }));
+  }).then(function (rs) { return rs.every(Boolean); });
 }
 
 var running = false, again = false, left = 0;  // left: pages this run still has to download; the hub shows "Saving" only while it is above 0
@@ -115,7 +127,7 @@ function precache(withBig) {
   var keys = Object.keys(PAGES);
   return Promise.all(keys.map(function (k) {
     if (PAGES[k].big && !withBig) return null;
-    return have(k).then(function (ok) { return ok ? null : k; });
+    return have(k, withBig).then(function (ok) { return ok ? null : k; });
   })).then(function (todo) {
     todo = todo.filter(Boolean);
     left = todo.length;
@@ -123,7 +135,7 @@ function precache(withBig) {
       return todo.reduce(function (chain, k) {
         return chain.then(function () {
           var p = PAGES[k];
-          return fill(p.cache, p.files || [p.start])
+          return fill(p.cache, cacheFiles(p, withBig))
             .then(function () { failed.delete(k); }, function () { failed.add(k); })  // one failure never blocks the rest, but it is recorded
             .then(function () { left--; return report(); });
         });
