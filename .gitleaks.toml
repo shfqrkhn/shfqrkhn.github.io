@@ -13,6 +13,9 @@ paths = [
   '''(?i)converge/tests/.*''',
   '''(?i)sources/method/TECH-AINT-GH-Omni-Resource-Catalogue.*''',
   '''(?i)^site/''',
+  # RiffReady: vendored alphaTab + sf3; generic-api-key false positives on synth field names
+  '''(?i)sources/apps/APPS-EDUC-RiffReady-.*''',
+  '''(?i)sources/riffready/\.at-bundle\.js''',
 ]
 regexes = [
   '''(?i)@users\.noreply\.github\.com''',
