@@ -41,6 +41,13 @@ Mechanical checks: pattern privacy gate, `check_secrets.py`, and CI gitleaks (`.
 7. **Commit with the GitHub noreply address, never a personal email.** In this clone: `git config user.name <github-user>` and `git config user.email <id>+<github-user>@users.noreply.github.com`; commit messages and history are public.
 8. **History is git.** Do not rewrite `main`; branch protection, when on, blocks force-pushes. A history rewrite needs the owner and protection turned off first. Never `git push --force`, `--force-with-lease`, or rebase a branch already on the remote; refresh with `git merge origin/main` and a normal push.
 
+## GitHub repository
+
+1. **Pull requests.** Only squash merges are allowed; merge commits and rebase merges are rejected. Close every pull request with squash.
+2. **Actions token.** The default `GITHUB_TOKEN` is read-only. Each workflow must declare the `permissions` it needs; `deploy.yml` already does. New workflows must too; do not rely on default write scopes.
+3. **Branches.** Head branches are deleted automatically after merge; do not depend on a merged branch staying on the remote.
+4. **Tabs.** Wiki and Projects are off; keep docs in the tree, not the wiki.
+
 ## Doing the work cheaply
 
 Run scripts first (they are free). Use the cheapest model that is sufficient for reading and first-pass review, a stronger one for adversarial review and for applying edits. Plan with the strong model, execute with the cheap one, and have the strong one check the result. `docs/FRAMEWORK.md` has the review workflow; `converge/` has the scripts.
