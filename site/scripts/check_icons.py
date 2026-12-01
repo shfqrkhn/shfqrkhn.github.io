@@ -5,6 +5,7 @@ import argparse, os, re, sys
 
 _DEFAULT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PHOS = re.compile(r"viewBox\s*=\s*['\"]0\s+0\s+256\s+256['\"]", re.I)
+PHOS_PATH = re.compile(r"a8,8,0,0,\d|a16,16,0,0,\d|a12,12,0,0,\d", re.I)
 errors = []
 SCAN = (
     ("sources/apps", (".html",)),
@@ -13,6 +14,8 @@ SCAN = (
     ("sources/nesteggninja", (".html", ".js")),
 )
 EXTRA = ("builder/app-starter.html",)
+# Bundled third-party script may contain the same arc token in unrelated SVG path math.
+PATH_SKIP = frozenset({"sources/apps/APPS-FINA-PennyPlanner-v1.4.28.html"})
 
 
 def _scan_file(path, rel):
@@ -25,6 +28,15 @@ def _scan_file(path, rel):
             "%s: still uses Phosphor chrome (viewBox 0 0 256 256); use Tabler via builder/convert_phosphor_tabler.py or map_phosphor_chrome.json"
             % rel
         )
+        return
+    if rel in PATH_SKIP:
+        return
+    if 'viewBox="0 0 24 24"' in raw or "viewBox='0 0 24 24'" in raw:
+        if PHOS_PATH.search(raw):
+            errors.append(
+                "%s: Tabler viewBox but Phosphor path data (a8,8 arc); replace paths with Tabler outline markup"
+                % rel
+            )
 
 
 def main():

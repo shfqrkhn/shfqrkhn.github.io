@@ -125,7 +125,7 @@
       field("nx-oas", "OAS start age", num("nx-oas", lab.oas, 65, 70, 1, 1), "65 to 70. The OAS amount above is read as the amount at 65.") +
       '<div class="nx-f"><label class="nx-chk" for="nx-rrif"><input type="checkbox" id="nx-rrif"' + (lab.rrif ? " checked" : "") + '><span class="nx-l">Apply RRIF minimum withdrawals</span></label></div>' +
       field("nx-rrifage", "RRIF minimums start at age", num("nx-rrifage", lab.rrifAge, 65, 95, 1, 1), "Your input. Minimums use the CRA factor for your age at the start of each year.") +
-      '<div class="nx-f nx-wide"><button type="submit" class="nx-btn nx-primary" id="nx-run"><svg class="nf-ic" class="tb" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></svg>&nbsp;Run stress test</button></div>' +
+      '<div class="nx-f nx-wide"><button type="submit" class="nx-btn nx-primary" id="nx-run"><svg class="tb nf-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4v16l13 -8z"/></svg>&nbsp;Run stress test</button></div>' +
       "</form>" +
       '<p class="nx-h" id="nx-savemsg" role="status"></p><div id="nx-out" class="nx-out" aria-live="polite" tabindex="-1"><p class="nx-h">No run yet. Choose Run stress test.</p></div>';
     var f = document.getElementById("nx-form");
