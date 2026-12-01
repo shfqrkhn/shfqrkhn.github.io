@@ -22,7 +22,7 @@ Production stays at https://shfqrkhn.github.io/. Preview must use a **different*
 
 **Do not** set `PRIVACY_NAMES` on preview workflow runs. Pattern-only privacy checks are enough; preview builds must not receive production private name lists.
 
-**Workflow:** `.github/workflows/preview-pages.yml` runs on `workflow_dispatch` and on pushes to `develop/v2` when enabled. It builds the checked-out ref, runs gates and self-test, then pushes the `site/` tree to the preview repo.
+**Workflow:** `.github/workflows/preview-pages.yml` runs on `workflow_dispatch` and on pushes to `preview/*` branches when enabled. It builds the checked-out ref, runs gates and self-test, then pushes the `site/` tree to the preview repo.
 
 After first deploy, verify on the preview origin: relative routes, manifest `id` and `scope`, worker scope `/`, CSP, and asset paths. Use synthetic data in apps; no secrets in the preview tree.
 

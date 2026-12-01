@@ -8,10 +8,10 @@ on:
       ref:
         description: Branch, tag, or SHA to build
         required: false
-        default: develop/v2
+        default: main
   push:
     branches:
-      - develop/v2
+      - 'preview/**'
 permissions:
   contents: read
 concurrency:
