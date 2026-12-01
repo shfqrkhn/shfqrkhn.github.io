@@ -314,9 +314,9 @@ def resolve(src):
 
 def sanitization_gate():
     import subprocess
-    root = os.path.dirname(OM)
+    from paths import HOME as _HOME
     r = subprocess.run(
-        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_secrets.py"), "--root", root],
+        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_secrets.py"), "--root", _HOME],
         capture_output=True,
         text=True,
     )
