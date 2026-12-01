@@ -1,4 +1,4 @@
-"""Monthly scouting cycle: mechanical checks only. Read-only on sources; writes a report file.
+"""On-demand scouting cycle: mechanical checks only. Read-only on sources; writes a report file.
 
 Usage (repository root): python converge/scout_cycle.py [--out PATH] [--max-repo-lookups N]
 Uses the public GitHub API with GITHUB_TOKEN when set (never printed). Never clones or runs candidates.
@@ -141,7 +141,7 @@ def sample_leads():
 
 
 def main():
-    out = os.path.join(ROOT, "converge", "scout-report.md")
+    out = os.path.join(ROOT, "converge", "receipts", "scout-report.md")
     max_n = 120
     args = sys.argv[1:]
     if "--out" in args:

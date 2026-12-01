@@ -172,7 +172,7 @@ One rule places every page, archived or not: its topic picks the section, then i
 
 **Self-test everything:** `python builder/selftest.py`.
 
-**Scout (monthly or on demand):** `python builder/build.py`, then `python converge/scout_cycle.py`. Read `converge/RADAR.md` for vetting and ledger steps. The issue **Scouting cycle due** holds the latest mechanical report.
+**Scout (on request):** `python builder/build.py`, then `python converge/scout_cycle.py`. Read `converge/RADAR.md` for vetting and ledger steps. Report outcomes in the PR or agent chat; do not commit scouting findings.
 
 **Update, rebrand, expand, scale (one minute each):**
 

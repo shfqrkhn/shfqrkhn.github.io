@@ -14,7 +14,7 @@ Any agent with a fresh checkout can run one full cycle without outside context. 
 
 **Record every decision** in `converge/reporadar-ledger.json` (adopt, adapt, study, reference, reject with reason) or in RepoRadar’s next catalogue release when it is a public catalogue row.
 
-**Mechanical monthly pass:** `python converge/scout_cycle.py` after `python builder/build.py`, or wait for the GitHub issue **Scouting cycle due** (workflow `.github/workflows/scout.yml`, first of month plus manual dispatch). Weekly RepoRadar search stays in `radar_refresh.py` and issue **RepoRadar weekly report**.
+**Mechanical pass (on request only):** `python builder/build.py`, then `python converge/scout_cycle.py` (report goes to `converge/receipts/scout-report.md`, git-ignored, or the CI run summary when using workflow dispatch). Summarize adopt, reject and watch in the PR or agent chat; do not commit a findings note. Weekly RepoRadar search stays in `radar_refresh.py` and issue **RepoRadar weekly report** (separate from scouting).
 
 **Anti-sprawl:** four hub groups only; fold into an existing app when possible. A new page needs `new_app_justification` in the registry, an update to `builder/sprawl-baseline.json` `page_ids`, and a PR description that states why no host app fits. The sprawl gate enforces pun names, frozen topics, near-duplicate taglines, and no hub search. Planned work elsewhere (FileFoundry, PuzzleParlour, RiffReady, and listed fold-ins) is out of scope for duplicate scouting.
 

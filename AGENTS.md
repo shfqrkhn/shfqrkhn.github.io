@@ -50,8 +50,8 @@ Run scripts first (they are free). Use the cheapest model that is sufficient for
 - `docs/PRIVACY.md`: sanitization and privacy gates.
 - `sources/method/`: Prompt Clipboard, Knowledge Distiller, Resource Catalogue (hub page RepoRadar). Rebrand: `builder/brand.json`. Suspected PII anywhere: stop and report; remediation is the owner's act.
 - `README.md`, `CONTRIBUTING.md`, `SECURITY.md`.
-- `converge/RADAR.md`: keeping RepoRadar current and the **scouting cycle** (search order, vetting, ledger, monthly scout issue).
-- `converge/scout_cycle.py`: mechanical scout report after a build; `.github/workflows/scout.yml` opens **Scouting cycle due**.
+- `converge/RADAR.md`: keeping RepoRadar current and the **scouting cycle** (search order, vetting, ledger; on-demand only).
+- `converge/scout_cycle.py`: optional mechanical pass after a build; optional `workflow_dispatch` on `.github/workflows/scout.yml` (run summary only).
 - `builder/sprawl-baseline.json` and `site/scripts/check_sprawl.py`: hub group lock, frozen topics, new-app justification, pun names.
 - `docs/BACKLOG.md`, `sources/humhaven/`.
 - `.github/workflows/`: deploy, health, radar, preview, secret scan.
