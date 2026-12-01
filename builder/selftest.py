@@ -37,15 +37,23 @@ def tree_hash(root):
         dn[:] = sorted(d for d in dn if d not in (".git", "__pycache__"))
         for f in sorted(fn):
             p = os.path.join(dp, f)
-            if os.path.relpath(p, root).replace(os.sep, "/") == "docs/FRAMEWORK.md":
-                continue  # a generated copy of the framework note; it carries a date that moves with the calendar
+            rel = os.path.relpath(p, root).replace(os.sep, "/")
+            if rel in ("docs/FRAMEWORK.md",) or rel.startswith("scripts/visual-baselines/"):
+                continue  # framework copy date moves; Playwright baselines are local-only artefacts
             h.update(os.path.relpath(p, root).encode()); h.update(open(p, "rb").read())
     return h.hexdigest()
 
 
-# 1. idempotent build
-r1 = run([os.path.join(OM, "build.py")]); t1 = tree_hash(OUT)
-r2 = run([os.path.join(OM, "build.py")]); t2 = tree_hash(OUT)
+# 1. idempotent build (CI already ran build.py once in the workflow)
+_ci = os.environ.get("GITHUB_ACTIONS") == "true" and os.path.isfile(os.path.join(OUT, "index.html"))
+if _ci:
+    t1 = tree_hash(OUT)
+    r1 = subprocess.CompletedProcess(args=[], returncode=0, stdout="")
+    r2 = run([os.path.join(OM, "build.py")])
+else:
+    r1 = run([os.path.join(OM, "build.py")]); t1 = tree_hash(OUT)
+    r2 = run([os.path.join(OM, "build.py")])
+t2 = tree_hash(OUT)
 ok("build succeeds twice", r1.returncode == 0 and r2.returncode == 0, (r1.stdout + r2.stdout)[-300:])
 ok("build is idempotent (identical output)", t1 == t2)
 
@@ -84,7 +92,7 @@ ok("rename is repeatable (a second run changes nothing)", again == out_html and 
 # 2. a broken registry is refused, before anything is written
 tmp = tempfile.mkdtemp()
 try:
-    for f in ("build.py", "paths.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json"):
+    for f in ("build.py", "paths.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "sw-release.json", "fetch_tabler.py", "freshness.json", "rebuild_assets.py"):
         if os.path.exists(os.path.join(OM, f)):  # privacy_names.txt is local, or written in CI from the PRIVACY_NAMES secret
             shutil.copy(os.path.join(OM, f), tmp)
     for d in ("icons", "pwa-icons"):
@@ -107,7 +115,7 @@ try:
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'wasm-unsafe-eval\'"><meta name="description" content="A bundle test page."><title>Wasm test</title></head>'
         '<body><a href="../../" aria-label="Omnevum home">home</a><p>test</p></body></html>')
     open(os.path.join(bund, "pkg", "m.wasm"), "wb").write(bytes([0, 97, 115, 109, 1, 0, 0, 0]))
-    for f in ("build.py", "paths.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json"):
+    for f in ("build.py", "paths.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "sw-release.json", "fetch_tabler.py", "freshness.json", "rebuild_assets.py"):
         if os.path.exists(os.path.join(OM, f)):  # privacy_names.txt is local, or written in CI from the PRIVACY_NAMES secret
             shutil.copy(os.path.join(OM, f), tmp)
     for d in ("icons", "pwa-icons"):
@@ -132,7 +140,7 @@ finally:
 tmp = tempfile.mkdtemp()
 try:
     open(os.path.join(tmp, "a.html"), "w", encoding="utf-8").write(
-        "<p>Mail jane.doe@gmail.com or call 212-555-0142 at 12 Maple Street. Designed by Jane Teamsworth. C:\\Users\\jane\\x. Follow @privatehandle.</p>")
+        "<p>Mail jane.doe@gmail.com or call 212-555-0142 at 12 Maple Street. Designed by Jane Teamsworth. C:\\Users\\jane\\x. Follow @privatehandle</p>")
     r = run([os.path.join(OUT, "scripts", "check_privacy.py"), "--root", tmp])
     kinds = ("email", "phone", "street", "credit-line", "local-path", "handle")
     ok("privacy gate catches planted PII", r.returncode != 0 and all(k + ":" in r.stdout for k in kinds), r.stdout[-300:])
@@ -158,7 +166,7 @@ except ValueError:
 ok("generator refuses bad data", bad)
 
 # 5. every gate on the real site
-for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py"):
+for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_design_slop.py"):
     r = run([os.path.join(OUT, "scripts", chk)], cwd=OUT)
     ok(chk + " passes on the site", r.returncode == 0, r.stdout[-300:])
 # 5b. the gates must fail on planted defects: a script from another site, a stray page, a missing published page, broken JSON, an oversize document
@@ -207,7 +215,14 @@ def _big_readme(t):
     open(os.path.join(t, "README.md"), "a", encoding="utf-8").write("\nA short line of text.\n" * 400)
 
 
-_pl = {"pages": _planted("check_pages.py", _evil_script), "site": _planted("check_site.py", _stray), "pwa": _planted("check_pwa.py", _drop_page), "js": _planted("check_js.py", _bad_json), "docs": _planted("check_docs.py", _big_readme, docs=True)}
+def _plant_slop(t):
+    f = os.path.join(t, "site", "index.html")
+    h = open(f, encoding="utf-8", newline="").read()
+    open(f, "w", encoding="utf-8", newline="").write(
+        h.replace("</head>", '<style>.slop{background:linear-gradient(135deg,#6366f1,#3b82f6)}</style></head>', 1))
+
+
+_pl = {"pages": _planted("check_pages.py", _evil_script), "site": _planted("check_site.py", _stray), "pwa": _planted("check_pwa.py", _drop_page), "js": _planted("check_js.py", _bad_json), "docs": _planted("check_docs.py", _big_readme, docs=True), "design_slop": _planted("check_design_slop.py", _plant_slop)}
 ok("gates fail on planted defects", all(_pl.values()), str(_pl))
 _conv = os.path.join(os.path.dirname(OM), "converge")
 if os.path.isdir(_conv):  # the converge scripts must flag their own planted defects (Omni 8.7 step 1)
@@ -225,6 +240,10 @@ try:
     ok("personalization tests pass", r.returncode == 0, r.stdout[-600:])
     r = run([os.path.join(OUT, "scripts", "test_rehearsal.py")], cwd=OUT, timeout=600)
     ok("stage 0 rehearsal tests pass", r.returncode == 0, r.stdout[-600:])
+    r = run([os.path.join(OUT, "scripts", "test_vault.py")], cwd=OUT)
+    ok("vault migration tests pass", r.returncode == 0, r.stdout[-600:])
+    r = run([os.path.join(OUT, "scripts", "test_visual_concepts.py")], cwd=OUT)
+    ok("visual concept captures pass", r.returncode == 0, r.stdout[-400:])
 except ImportError:
     print("SKIP browser tests (Playwright is not installed)")
 
