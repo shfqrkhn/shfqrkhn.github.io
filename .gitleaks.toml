@@ -12,6 +12,7 @@ description = "Paths with known non-secret key-shaped metadata"
 paths = [
   '''(?i)converge/tests/.*''',
   '''(?i)sources/method/TECH-AINT-GH-Omni-Resource-Catalogue.*''',
+  '''(?i)sources/method/TECH-AINT-GH-SourceSifter.*''',
   '''(?i)^site/''',
 ]
 regexes = [

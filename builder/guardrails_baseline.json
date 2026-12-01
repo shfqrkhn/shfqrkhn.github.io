@@ -8,6 +8,7 @@
     "check_kit.py",
     "check_js.py",
     "check_site.py",
+    "check_design_slop.py",
     "check_guardrails.py"
   ],
   "required_ci_commands": [
