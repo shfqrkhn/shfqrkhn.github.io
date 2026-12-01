@@ -10,13 +10,13 @@ Private source files, personal data, employment details, private filenames, logs
 
 Historical quotes with attribution, copyright lines a licence requires, and public organisations, products, places, plus repository addresses (`owner/repo` and their links) in RepoRadar. Sample data uses neutral labels ("Person A"). Pages are for any visitor; no personal branding in chrome or docs.
 
-## Pattern gate (no private list)
+## Pattern gate and private name list
 
-Enforcement is **pattern rules only**, in CI and locally, with no repository secret and no committed name list.
+Pattern rules always run. A separate private name list (real people who must never appear) is loaded in memory from the repository secret `PRIVACY_NAMES` in CI, or from the git-ignored local file `builder/privacy_names.txt` when you build offline. The list is never committed and matches are reported without echoing the name. Fork pull requests without secrets skip the name pass with a warning; pushes to `main` and in-repo pull requests use the secret.
 
 | Tool | Checks |
 | --- | --- |
-| `site/scripts/check_privacy.py` | Emails, phones, government ids, street and postal addresses, keys, local paths (`/home/*`, `/Users/*`, `C:\Users\*`), credit lines naming a person, handles and social profile URLs (except allowed repo noreply addresses), workplace keywords, handover phrases, forbidden backup paths in prose |
+| `site/scripts/check_privacy.py` | Pattern rules (emails, phones, government ids, street and postal addresses, keys, local paths (`/home/*`, `/Users/*`, `C:\Users\*`), credit lines naming a person, handles and social profile URLs, copyright name marks, coordinates in notes, workplace keywords, handover phrases, forbidden backup paths in prose) plus the private name list when available |
 | `site/scripts/check_secrets.py` | Forbidden tracked paths (receipts, `private-skip.txt`, handover filenames) and sensitive URL query fields |
 | Gitleaks (CI) | Token and key shapes on the working tree (`.gitleaks.toml`) |
 
