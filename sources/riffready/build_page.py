@@ -66,26 +66,27 @@ def _app_script() -> str:
     return open(os.path.join(RR, "app.js"), encoding="utf-8").read()
 
 
-def _esbuild_at() -> str:
-    out = os.path.join(RR, ".at-bundle.js")
-    core = os.path.join(DIST, "alphaTab.core.min.mjs")
-    subprocess.run(
-        [
-            "npx",
-            "--yes",
-            "esbuild@0.25.0",
-            core,
-            "--bundle",
-            "--format=iife",
-            "--global-name=alphaTab",
-            "--platform=browser",
-            "--legal-comments=none",
-            f"--outfile={out}",
-        ],
-        check=True,
-        capture_output=True,
-    )
+def _esbuild(entry: str, out: str, *, iife: bool = False, global_name: str = "") -> str:
+    cmd = [
+        "npx",
+        "--yes",
+        "esbuild@0.25.0",
+        entry,
+        "--bundle",
+        "--platform=browser",
+        "--legal-comments=none",
+        f"--outfile={out}",
+    ]
+    if iife:
+        cmd.extend(["--format=iife", "--global-name=" + global_name])
+    else:
+        cmd.append("--format=esm")
+    subprocess.run(cmd, check=True, capture_output=True)
     return open(out, encoding="utf-8").read()
+
+
+def _esbuild_at() -> str:
+    return _esbuild(os.path.join(DIST, "alphaTab.core.min.mjs"), os.path.join(RR, ".at-bundle.js"), iife=True, global_name="alphaTab")
 
 
 def main() -> int:
@@ -217,7 +218,7 @@ def main() -> int:
 <script type="application/json" id="rr-vendor">{vend}</script>
 <script type="text/plain" id="rr-worker">{worker.replace("</script>", "<\\/script>")}</script>
 <script type="text/plain" id="rr-worklet">{worklet.replace("</script>", "<\\/script>")}</script>
-<script>
+<script id="rr-engine">
 {at_js.replace("</script>", "<\\/script>")}
 </script>
 <script>

@@ -31,11 +31,17 @@
     return URL.createObjectURL(new Blob([el.textContent], { type: mime || "text/javascript" }));
   }
 
+  function engineUrl() {
+    var el = document.getElementById("rr-engine");
+    if (!el || !el.textContent) throw new Error("engine missing");
+    return URL.createObjectURL(new Blob([el.textContent], { type: "text/javascript" }));
+  }
+
   async function loadAlphaTab() {
     var alphaTab = window.alphaTab;
     if (!alphaTab || !alphaTab.AlphaTabApi) throw new Error("alphaTab missing");
+    var coreUrl = engineUrl();
     var workerUrl = blobUrl("rr-worker", "text/javascript");
-    var coreUrl = workerUrl;
     var woff = "data:font/woff2;base64," + vendor.woff2;
     var scoreEl = document.getElementById("score");
     var settings = {
@@ -44,7 +50,8 @@
         useWorkers: true,
         smuflFontSources: { woff2: woff },
         workerFile: workerUrl,
-        scriptFile: coreUrl
+        scriptFile: coreUrl,
+        useWorkers: false
       },
       player: {
         enablePlayer: true,
@@ -255,19 +262,33 @@
     });
   });
 
+  var engineReady = null;
+  function ensureEngine() {
+    if (!engineReady) {
+      engineReady = loadAlphaTab().catch(function (e) {
+        engineReady = null;
+        setStatus(e && e.message ? e.message : "Engine failed to start");
+        throw e;
+      });
+    }
+    return engineReady;
+  }
+
   document.getElementById("import-file").addEventListener("change", function (ev) {
     var f = ev.target.files && ev.target.files[0];
-    if (!f || !atApi) return;
+    if (!f) return;
     var reader = new FileReader();
     reader.onload = function () {
-      try {
-        var name = (f.name || "").toLowerCase();
-        if (name.endsWith(".tex") || name.endsWith(".atx")) atApi.tex(String(reader.result));
-        else atApi.load(new Uint8Array(reader.result));
-        setStatus("Imported");
-      } catch (e) {
-        setStatus("Import failed");
-      }
+      ensureEngine().then(function () {
+        try {
+          var name = (f.name || "").toLowerCase();
+          if (name.endsWith(".tex") || name.endsWith(".atx")) atApi.tex(String(reader.result));
+          else atApi.load(new Uint8Array(reader.result));
+          setStatus("Imported");
+        } catch (e) {
+          setStatus("Import failed");
+        }
+      }).catch(function () {});
     };
     reader.readAsArrayBuffer(f);
     ev.target.value = "";
@@ -290,8 +311,10 @@
   document.getElementById("btn-play").addEventListener("click", function () {
     unlockAudio().then(function () {
       document.getElementById("audio-hint").hidden = true;
+      return ensureEngine();
+    }).then(function () {
       if (atApi) atApi.play();
-    });
+    }).catch(function () {});
   });
   document.getElementById("btn-pause").addEventListener("click", function () { if (atApi) atApi.pause(); });
   document.getElementById("btn-stop").addEventListener("click", function () { if (atApi) atApi.stop(); });
@@ -343,7 +366,5 @@
   });
 
   buildTones();
-  loadAlphaTab().catch(function () {
-    setStatus("Engine failed to start");
-  });
+  setStatus("Import a score or tap play for the demo");
 })();
