@@ -750,7 +750,6 @@ dialog::backdrop { background: var(--scrim); }
 [data-view="prompts"] #pp-help p,[data-view="prompts"] #pp-help li{margin:var(--s1) 0}
 [data-view="prompts"] #pp-help code{background:var(--bg);padding:0 4px;border-radius:4px}
 [data-view="prompts"] .dock{position:sticky;bottom:0;z-index:2;margin:var(--s3) 0 0;padding:var(--s3) 0 max(var(--s3),env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
-@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-view="prompts"] .dock{background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1)}}
 [data-view="prompts"] .lnk{all:unset;cursor:pointer;color:var(--fg);font-weight:600;border-radius:6px}
 [data-view="prompts"] .lnk:hover{text-decoration:underline;text-underline-offset:3px}
 [data-view="prompts"] .lnk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
