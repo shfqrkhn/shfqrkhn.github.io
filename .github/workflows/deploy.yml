@@ -48,7 +48,7 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: python builder/selftest.py --no-playwright
-      - uses: actions/upload-artifact@ea165f8d65b6e75b1f079b4993f65b36c3c673e # v4.6.2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: site-built
           path: site
