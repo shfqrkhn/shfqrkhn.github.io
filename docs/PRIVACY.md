@@ -14,11 +14,17 @@ Nothing published from this repository may identify a person, carry credentials,
 | V-06 | Sanitize to the maximum: scan every ref, the published site, file metadata and CI logs for secrets and personal data. Never print a found secret; report only its type and location. | gitleaks, `check_secrets.py`; full-history and TruffleHog scans (#21) |
 | V-07 | If a leak is suspected, even only in history, the site or logs: stop, merge nothing that would publish it, and report through the repository Security tab and to the owner. The owner chooses the remediation (rotate or revoke first). | manual; W-01 |
 
-## Pattern gate
+## Allowed in public material
+
+Historical quotes with attribution, copyright lines a licence requires, and public organisations, products, places, plus repository addresses (`owner/repo` and their links) in RepoRadar. Sample data uses neutral labels ("Person A"). Pages are for any visitor; no personal branding in chrome or docs.
+
+## Pattern gate and private name list
+
+Pattern rules always run. A separate private name list (real people who must never appear) is loaded in memory from the repository secret `PRIVACY_NAMES` in CI, or from the git-ignored local file `builder/privacy_names.txt` when you build offline. The list is never committed and matches are reported without echoing the name. Fork pull requests without secrets skip the name pass with a warning; pushes to `main` and in-repo pull requests use the secret.
 
 | Tool | Checks |
 | --- | --- |
-| `site/scripts/check_privacy.py` | Pattern rules (emails, phones, addresses, keys, paths, handles, social URLs, workplace and handover phrases) plus the private name list when `PRIVACY_NAMES` is set |
+| `site/scripts/check_privacy.py` | Pattern rules (emails, phones, government ids, street and postal addresses, keys, local paths (`/home/*`, `/Users/*`, `C:\Users\*`), credit lines naming a person, handles and social profile URLs, copyright name marks, coordinates in notes, workplace keywords, handover phrases, forbidden backup paths in prose) plus the private name list when available |
 | `site/scripts/check_secrets.py` | Forbidden tracked paths (receipts, `private-skip.txt`, handover filenames) and sensitive URL query fields |
 | Gitleaks (CI) | Token and key shapes on the working tree (`.gitleaks.toml`) |
 
