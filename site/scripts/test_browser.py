@@ -56,7 +56,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 390, "height": 800}); pg = ctx.new_page(); errs = []
     pg.on("console", lambda m: errs.append(m.text[:90]) if m.type == "error" else None); pg.on("pageerror", lambda e: errs.append(str(e)[:90]))
     pg.on("response", lambda r: errs.append("404 " + r.url[-60:]) if r.status == 404 else None)
-    pg.goto(B); pg.wait_for_load_state("networkidle")
+    pg.goto(B, wait_until="load")
     ok("hub: title, pronunciation, no horizontal scroll", pg.title() == BN and "VEE" in pg.text_content(".say") and pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
     pg.wait_for_selector("#today:not([hidden])", timeout=10000)
     ok("hub: one tile per page, no search box and no filter chips", pg.locator(".groups a.tile, .arch a.tile").count() == len(pages) and pg.locator("#q, .kinds, .find").count() == 0)
@@ -78,7 +78,7 @@ with sync_playwright() as p:
     nj.context.close()
     ok("hub: the Today card sits above the topic sections", pg.evaluate("(function(){var t=document.getElementById('today'),s=document.querySelector('main .groups .sec');return !!t&&!!s&&(t.compareDocumentPosition(s)&Node.DOCUMENT_POSITION_FOLLOWING)!==0})()"))
     ok("hub: Yours stays hidden until something is saved", pg.evaluate("document.getElementById('yours').hidden") is True)
-    pg.evaluate("localStorage.setItem('hub.yours.v1',JSON.stringify({schemaVersion:1,pins:['gear-guardian'],recent:[]}))"); pg.reload(); pg.wait_for_load_state("networkidle")
+    pg.evaluate("localStorage.setItem('hub.yours.v1',JSON.stringify({schemaVersion:1,pins:['gear-guardian'],recent:[]}))"); pg.reload(wait_until="load")
     ok("hub: Yours shows pinned apps", pg.evaluate("!document.getElementById('yours').hidden") and pg.locator("#yoursRows a.tile").count() == 1)
     ok("hub: the pronunciation stays on one line", pg.evaluate("(function(){var r=document.querySelector('.say').getBoundingClientRect();return r.height<44})()"))
     pg.set_viewport_size({"width": 320, "height": 800}); pg.wait_for_timeout(200)
@@ -122,8 +122,9 @@ with sync_playwright() as p:
     pg.goto(B); pg.evaluate("navigator.serviceWorker.ready"); pg.reload(); pg.wait_for_timeout(1500)
     ok("offline worker controls the page", pg.evaluate("!!navigator.serviceWorker.controller"))
     pg.evaluate("navigator.serviceWorker.ready.then(function(r){r.active.postMessage({type:'precache',big:true})})")
+    precache_wait = 90 if os.environ.get("CI") else 180
     try:
-        wait_state(pg, ("ready",), 180)
+        wait_state(pg, ("ready",), precache_wait)
         ok("every page is saved for offline", True)
     except Exception:
         ok("every page is saved for offline (state: %s)" % pg.get_attribute("#off", "data-s"), False)

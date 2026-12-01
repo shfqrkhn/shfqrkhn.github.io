@@ -35,6 +35,7 @@ __pycache__/
 Thumbs.db
 node_modules/
 .playwright-mcp/
+/gitleaks
 
 /sources/humhaven/tests/.out/
 /sources/humhaven/dist/

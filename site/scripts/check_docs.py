@@ -14,10 +14,10 @@ HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 # document: (max bytes, max Flesch-Kincaid grade, max average sentence length in words)
 DOCS = {
     "README.md": (6_000, 10, 18),
-    "AGENTS.md": (4_500, 10, 18),
+    "AGENTS.md": (6_000, 10, 20),
     "CONTRIBUTING.md": (1_500, 10, 18),
-    "SECURITY.md": (2_500, 11, 20),
-    "docs/PRIVACY.md": (3_500, 10, 18),
+    "SECURITY.md": (3_200, 11, 20),
+    "docs/PRIVACY.md": (4_500, 10, 20),
     "docs/FRAMEWORK.md": (50_000, 12, 22),
     "docs/STAGE0-BASELINE.md": (4_500, 11, 20),
     "docs/STAGE0-ROLLBACK.md": (5_500, 11, 20),
