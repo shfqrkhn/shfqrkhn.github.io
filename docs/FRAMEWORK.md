@@ -220,7 +220,7 @@ One file: `site/scripts/ui.css`. Tokens (`--bg --fg --mut --card --line --acc --
 
 ### Personalization (visitor choices and owner rebrands)
 
-- Visitor choices: the hub's Personalize button opens a dialog with an accent colour (each page keeps its own, or one colour for all) and a text size (small, default, large, larger). They are saved in `hub.prefs.v1` as `{schemaVersion, look, hue, size}`. Every single-file page loads `site/scripts/personalize.js` at the end of its head, so the choice applies before paint, offline, and across tabs.
+- Visitor choices: the hub Personalize dialog sets accent (per page or one for all) and text size; saved in `hub.prefs.v1`. Every single-file page loads `site/scripts/personalize.js` before paint, offline and across tabs.
 - The build injects that script tag and adds `'self'` to the page's `script-src`; the sources stay untouched. Bundles are not touched.
 - The script merges writes to `hub.prefs.v1`, so a page that saves only its own look never erases the hue or size. A page with no hue of its own simply falls back to its own accent when the choice is reset.
 - Any hue is safe: the contrast gate proves every hue against all four looks.
@@ -229,12 +229,12 @@ One file: `site/scripts/ui.css`. Tokens (`--bg --fg --mut --card --line --acc --
 
 ### Applied practices
 
-Survey (`converge/reporadar-ledger.json`): anti-slop rubric (`check_docs.py`), visual anti-slop (`docs/ANTI-SLOP-DESIGN.md`, `check_design_slop.py`), pre-push gate (`publish.py`), plan strong, execute cheap (`AGENTS.md`). Tokens: `ui.css`.
+Survey (`converge/reporadar-ledger.json`): anti-slop rubric (`check_docs.py`), visual anti-slop (`ANTI-SLOP-DESIGN.md`, `check_design_slop.py`), pre-push gate (`publish.py`), plan strong, execute cheap (`AGENTS.md`). Tokens: `ui.css`.
 
 ## 11. Known limits and owner decisions
 
 - Pages share one origin, so any page on the site could read another page's stored data. Pages here are all the owner's, and no page ships third-party scripts. A page that must be isolated should live on its own origin as a `remote` page.
-- The live repo's history was rewritten on 2026-11-02 to a single commit with a noreply author, so earlier content is gone from `main`. GitHub may still hold old pull request refs; only deleting and recreating the repo clears them (needs the owner's delete permission). `shfqrkhn.github.io` is the only repo; the five archived ones are deleted. Branch protection on `main` is off at the owner's choice and blocks force-pushes when on.
+- The live repo's history was rewritten on 2026-11-02 to one noreply commit; earlier content is gone from `main`. Old pull refs may linger until the repo is recreated. Branch protection on `main` is off at the owner's choice and blocks force-pushes when on.
 - Some third-party licences name their authors in a copyright line that the licence requires; those lines are kept.
 - The self-test runs browser tests in headless Chromium; `test_mobile.py` (Chromium and Firefox) is run by hand. Real-device checks are manual.
 

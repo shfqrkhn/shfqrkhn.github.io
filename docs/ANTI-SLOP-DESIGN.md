@@ -2,6 +2,12 @@
 
 Visual companion to the prose anti-slop rules in `site/scripts/check_docs.py` and the Knowledge Distiller style (no gradients, glow, or emoji in course chrome). Use this when auditing or editing the hub, any app, or a Knowledge Distiller theme.
 
+## Visual target (owner, versioned, replaceable)
+
+Owner-approved concept mockups (2026-12) set the north star for every app and the hub: **warm paper-white** or **deep charcoal** surfaces, **ink** text, **one muted teal** accent with **amber** only as a small secondary (room codes, live state), **serif** display headings, **sans** body, **thin Tabler line** icons, generous spacing. No gradients, glassmorphism, purple, emoji, or stock illustration. Labels in the mocks (app names, dates, URLs) are placeholders only.
+
+**Implement through shared tokens, not per-app paint.** Today hand-built pages inherit `site/scripts/ui.css`; the rebuild foundation (`cursor/rebuild-foundation-9808`, PR #12) adds `site/scripts/rebuild/tokens.css` and shell components. Restyle by bumping token generations and kit classes, then letting pages pick **hue and subject** on top. When a better token layout ships, replace the generation in CSS and this doc; do not fork bespoke heroes in each HTML file. Future mockup revisions follow the same rule.
+
 ## Sources (read for full rationale)
 
 | Source | Role |
@@ -120,7 +126,7 @@ From unslop-anything [web.md](https://github.com/erkamyaman/unslop-anything/blob
 
 ## Omnevum-specific
 
-- [ ] Hub and apps use **`site/scripts/ui.css`** tokens (or kit block in single-file apps); per-app identity is **hue plus subject metaphor**, not a new purple template.
+- [ ] Hub and apps use **`site/scripts/ui.css`** today and **`site/scripts/rebuild/tokens.css`** where the rebuild shell is wired; per-app identity is **hue plus subject metaphor** on shared tokens, not one-off chrome CSS.
 - [ ] Knowledge Distiller courses: **four design fields** (`hue`, `type`, `radius`, `density`) differ when topics differ; defaults (hue 200, sans, soft, airy) need justification in `meta.design`.
 - [ ] Offline, CSP, 44px targets, contrast gate, and size budgets unchanged.
 
