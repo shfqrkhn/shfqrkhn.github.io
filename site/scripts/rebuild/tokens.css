@@ -13,6 +13,9 @@
   --shell-max: 72rem;
   --shell-frame: color-mix(in srgb, var(--line) 55%, transparent);
   --shell-sandbox-bg: var(--bg);
+  --app-type-display: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --app-type-body: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --app-type-mono: ui-monospace, "Cascadia Code", "Segoe UI Mono", monospace;
   --motion-fast: 0.15s ease;
   --motion-slow: 0.35s ease;
 }
@@ -39,4 +42,11 @@
   border-radius: var(--shell-radius);
   background: var(--shell-sandbox-bg);
   overflow: hidden;
+}
+.omn-frame iframe {
+  display: block;
+  width: 100%;
+  min-height: min(70vh, 640px);
+  border: 0;
+  background: var(--shell-sandbox-bg);
 }
