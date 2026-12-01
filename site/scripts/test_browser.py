@@ -144,10 +144,24 @@ def run_suite():
             for n in range(4):
                 pg.click("#d%d" % n)
                 wait_visible(nudges.nth(n))
+                pg.wait_for_function(
+                    """(idx) => {
+                      const nodes = document.querySelectorAll('.slides>.nudge');
+                      let visible = 0, activeOk = false;
+                      nodes.forEach((el, i) => {
+                        const r = el.getBoundingClientRect();
+                        const s = getComputedStyle(el);
+                        const shown = r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.05;
+                        if (shown) { visible++; if (i === idx) activeOk = true; }
+                      });
+                      return visible === 1 && activeOk;
+                    }""",
+                    arg=n,
+                    timeout=TEST_TIMEOUT_MS,
+                )
                 seen4.append(
                     nudges.nth(n).is_visible()
                     and len(nudges.nth(n).inner_text().strip()) > 10
-                    and [nudges.nth(k).is_visible() for k in range(4)].count(True) == 1
                 )
             ok(
                 "hub: Today shows one piece at a time and every piece is reachable from its indicator, each with text",

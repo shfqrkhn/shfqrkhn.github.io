@@ -34,7 +34,7 @@ BACKDROP_USE = re.compile(
 )
 
 UPPER_TRACKED = re.compile(
-    r"text-transform\s*:\s*uppercase[^;]{0,100}letter-spacing\s*:\s*0\.(?:0[5-9]|[1-9])",
+    r"text-transform\s*:\s*uppercase(?:[^;}]*;)?\s*letter-spacing\s*:\s*0\.(?:0[5-9]|[1-9])",
     re.I,
 )
 
