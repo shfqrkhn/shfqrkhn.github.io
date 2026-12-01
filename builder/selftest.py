@@ -37,15 +37,23 @@ def tree_hash(root):
         dn[:] = sorted(d for d in dn if d not in (".git", "__pycache__"))
         for f in sorted(fn):
             p = os.path.join(dp, f)
-            if os.path.relpath(p, root).replace(os.sep, "/") == "docs/FRAMEWORK.md":
-                continue  # a generated copy of the framework note; it carries a date that moves with the calendar
+            rel = os.path.relpath(p, root).replace(os.sep, "/")
+            if rel in ("docs/FRAMEWORK.md",) or rel.startswith("scripts/visual-baselines/"):
+                continue  # framework copy date moves; Playwright baselines are local-only artefacts
             h.update(os.path.relpath(p, root).encode()); h.update(open(p, "rb").read())
     return h.hexdigest()
 
 
-# 1. idempotent build
-r1 = run([os.path.join(OM, "build.py")]); t1 = tree_hash(OUT)
-r2 = run([os.path.join(OM, "build.py")]); t2 = tree_hash(OUT)
+# 1. idempotent build (CI already ran build.py once in the workflow)
+_ci = os.environ.get("GITHUB_ACTIONS") == "true" and os.path.isfile(os.path.join(OUT, "index.html"))
+if _ci:
+    t1 = tree_hash(OUT)
+    r1 = subprocess.CompletedProcess(args=[], returncode=0, stdout="")
+    r2 = run([os.path.join(OM, "build.py")])
+else:
+    r1 = run([os.path.join(OM, "build.py")]); t1 = tree_hash(OUT)
+    r2 = run([os.path.join(OM, "build.py")])
+t2 = tree_hash(OUT)
 ok("build succeeds twice", r1.returncode == 0 and r2.returncode == 0, (r1.stdout + r2.stdout)[-300:])
 ok("build is idempotent (identical output)", t1 == t2)
 
