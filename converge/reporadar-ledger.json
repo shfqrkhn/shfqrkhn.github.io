@@ -1,6 +1,6 @@
 {
  "generated": "2026-11-20",
- "scope": "all 507 RepoRadar repositories plus 16 owner-added, plus 9 added 2026-11-10 from bookmarks and GitHub Trending, plus 2 owner leads, 6 earlier radar-report leads and 75 radar-report leads added 2026-11-20 (615 entries)",
+ "scope": "all 507 RepoRadar repositories plus 16 owner-added, plus 9 added 2026-11-10 from bookmarks and GitHub Trending, plus 2 owner leads, 6 earlier radar-report leads and 75 radar-report leads added 2026-11-20, plus 3 owner leads added 2026-12-01 (618 entries)",
  "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository",
  "counts": {
   "reject": 313,
@@ -51,6 +51,7 @@
     "hardikpandya/stop-slop",
     "pbakaus/impeccable",
     "heydamir/unslop",
+    "erkamyaman/unslop-anything",
     "nutlope/hallmark",
     "dodaios/ste80-humanizer"
    ],
@@ -8058,6 +8059,48 @@
    ],
    "reason": "Apache-2.0, Python, 10117 stars, pushed 2026-11-18. A scanner that probes an LLM app for prompt injection, leakage and similar faults. Useful as a list of failure types when Omni reviews prompts; not run here.",
    "limits": "README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "erkamyaman/unslop-anything",
+   "status": "researched_addition",
+   "category": "Owner lead",
+   "disposition": "adapt",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "applies_to": [
+    "omnevum",
+    "omni",
+    "quality"
+   ],
+   "reason": "MIT, JavaScript, 1,697 stars as of 2026-12-01, pushed 2026-12-01. Agent skill plus dependency-free detector for AI-looking mobile and web UI. Adapt rule IDs and review passes across Omnevum apps; do not ship the npm tool inside pages.",
+   "limits": "README excerpt only; nothing cloned or run. Visual rules are subjective; check on real devices. Stars counted 2026-12-01."
+  },
+  {
+   "id": "intrepidkarthi/dailyvox",
+   "status": "researched_addition",
+   "category": "Owner lead",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "applies_to": [
+    "noodle-nudge"
+   ],
+   "reason": "MIT, 24 stars as of 2026-12-01, pushed 2026-12-01. On-device voice journal for iOS and Android with mood labels and offline transcription. Study UX patterns for NoodleNudge; native app, not code to embed.",
+   "limits": "README excerpt only; nothing cloned or run. Private Twin engine not in the public tree. Stars counted 2026-12-01."
+  },
+  {
+   "id": "ATG1285/AST-RIX",
+   "status": "researched_addition",
+   "category": "Owner lead",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "applies_to": [
+    "blueprint-buddy",
+    "games"
+   ],
+   "reason": "MIT, JavaScript, 1 star as of 2026-12-01, pushed 2026-12-01. Quiz host with LAN links, Socket.IO sync and optional Cloudflare or Tailscale tunnel. Reference only: needs a Node host, unlike static GitHub Pages games.",
+   "limits": "README excerpt only; nothing cloned or run. Online mode uses third-party tunnels unless self-hosted. Stars counted 2026-12-01."
   }
  ]
 }
