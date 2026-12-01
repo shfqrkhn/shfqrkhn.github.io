@@ -222,18 +222,41 @@ def assemble_page(path):
 
 
 EMBED_MARK = re.compile(rb'<template data-kd="embed"([^>]*?) data-src="([^"<>]+)"([^>]*)></template>')
+LAZY_EMBED = re.compile(rb'data-lazy="fetch"')
+EMBED_FILE = re.compile(rb'data-file="([^"<>]+)"')
 HUB_LINK = re.compile(rb'<a class="ib" href="\.\./" id="back-to-hub"[^>]*>.*?</a>', re.S)
+SIDE_CARS = {}  # source path -> [(file name, html bytes), ...] for data-lazy="fetch" embeds
 
 
 def embed_pages(raw, what=""):
     """A reader can carry another page whole (a page merged into it). The source holds an empty template with data-src naming that page's source;
     the build fills it with the page, gzip and base64, drops the page's hub link (the reader's Close replaces it), and adds the page's script and
-    style pins and frame-src blob: to the reader's policy, because the page opens in a blob: frame that inherits it. The merged page stays an editable source."""
+    style pins and frame-src blob: to the reader's policy, because the page opens in a blob: frame that inherits it. The merged page stays an editable source.
+    With data-lazy=\"fetch\" and data-file, the build writes a sidecar HTML file at publish time instead of inlining it (first load stays small; the game
+    file is listed as heavy in the worker for offline saves)."""
     found = list(EMBED_MARK.finditer(raw))
     if not found:
-        return raw
-    out, pins = raw, {b"script-src": [], b"style-src": []}
+        return raw, []
+    out, pins, sidecars = raw, {b"script-src": [], b"style-src": []}, []
+    inline = False
     for m in reversed(found):
+        attrs = m.group(1) + m.group(3)
+        if LAZY_EMBED.search(attrs):
+            fm = EMBED_FILE.search(attrs)
+            assert fm, ("a lazy embed needs data-file", what, m.group(2))
+            fname = fm.group(1)
+            assert re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,62}\.html", fname.decode()), ("bad lazy embed file name", what, fname)
+            g = assemble_page(resolve(m.group(2).decode()))
+            assert len(HUB_LINK.findall(g)) <= 1, ("an embedded page has more than one hub link", what)
+            g = HUB_LINK.sub(b"", g)
+            g = g.replace(b'href="../"', b'href="../../"')
+            sidecars.append((fname.decode(), g))
+            lean = re.sub(rb'\s*data-src="[^"]+"', b"", attrs)
+            lean = re.sub(rb'\s*data-lazy="fetch"', b"", lean)
+            lean = re.sub(rb'\s*data-file="[^"]+"', b"", lean)
+            out = out[:m.start()] + b'<template data-kd="embed"' + lean + b' data-href="./' + fname + b'"></template>' + out[m.end():]
+            continue
+        inline = True
         g = assemble_page(resolve(m.group(2).decode()))
         assert len(HUB_LINK.findall(g)) <= 1, ("an embedded page has more than one hub link", what)
         g = HUB_LINK.sub(b"", g)
@@ -244,22 +267,37 @@ def embed_pages(raw, what=""):
             pins[d] += [t for t in (dm.group(1).split() if dm else []) if t.startswith(b"'sha256-") and t not in pins[d]]
         body = base64.b64encode(gzip.compress(g.replace(b"\r\n", b"\n"), 9, mtime=0))
         out = out[:m.start()] + b'<template data-kd="embed"' + m.group(1) + m.group(3) + b">" + body + b"</template>" + out[m.end():]
+    if not inline and not sidecars:
+        return out, sidecars
     pm = re.search(rb'(http-equiv="Content-Security-Policy" content=")([^"]*)"', out)
     assert pm, ("a reader with an embedded page needs a policy", what)
     pol = pm.group(2)
     for d, ts in pins.items():
+        if not ts:
+            continue
         dm = re.search(rb"(?<![\w-])" + d + rb"\s+[^;]*", pol)
         assert dm, ("the reader policy needs " + d.decode(), what)
         add = b"".join(b" " + t for t in ts if t not in dm.group(0).split())
         pol = pol[:dm.end()] + add + pol[dm.end():]
-    if not re.search(rb"(?<![\w-])frame-src\s", pol):
-        pol = pol.rstrip(b"; ") + b"; frame-src blob:"
-    assert re.search(rb"(?<![\w-])frame-src\s+blob:\s*(;|$)", pol), ("the reader policy must allow frame-src blob: and nothing else", what)
-    return out[:pm.start(2)] + pol + out[pm.end(2):]
+    if inline:
+        if not re.search(rb"(?<![\w-])frame-src\s", pol):
+            pol = pol.rstrip(b"; ") + b"; frame-src blob:"
+        assert re.search(rb"(?<![\w-])frame-src\s+blob:\s*(;|$)", pol), ("the reader policy must allow frame-src blob: for inline embeds", what)
+    if sidecars:
+        if not re.search(rb"(?<![\w-])frame-src\s", pol):
+            pol = pol.rstrip(b"; ") + b"; frame-src 'self'"
+        elif b"'self'" not in pol:
+            dm = re.search(rb"(?<![\w-])frame-src\s+([^;]*)", pol)
+            pol = (pol[:dm.end()] + b" 'self'" + pol[dm.end():]) if dm else pol.rstrip(b"; ") + b"; frame-src 'self'"
+    out = out[:pm.start(2)] + pol + out[pm.end(2):]
+    return out, sidecars
 
 
 def read_source(path):
-    return embed_pages(inline_engine(open(path, "rb").read(), path), path)
+    out, sidecars = embed_pages(inline_engine(open(path, "rb").read(), path), path)
+    if sidecars:
+        SIDE_CARS[path] = sidecars
+    return out
 
 
 def resolve(src):
@@ -407,6 +445,8 @@ for a in apps:
         a["bytes"] = personalize(raw.replace(b'href="../"', b'href="../../"'), a["blurb"])
         a["sha256"] = hashlib.sha256(a["bytes"]).hexdigest(); a["size"] = len(a["bytes"])
         a["cache"] = (a["version"] if a["version"] != "unversioned" else "20261030") + "-" + a["sha256"][:8]
+        if a["path"] in SIDE_CARS:
+            a["sidecars"] = SIDE_CARS[a["path"]]
 
 # ---- generated pages: content/<kind>/<slug>.json (one small data file per page)
 sys.path.insert(0, os.path.join(OUT, "scripts"))
@@ -719,6 +759,16 @@ page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta chars
  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
  '<meta http-equiv="Content-Security-Policy" content="%s">\n<meta name="referrer" content="no-referrer">\n<script src="./scripts/personalize.js"></script>\n'
  '<meta name="description" content="' + BN + ' (' + BRAND["say"] + '): ' + BRAND["description"] + '">\n'
+ '<meta property="og:type" content="website">\n'
+ '<meta property="og:site_name" content="' + BN + '">\n'
+ '<meta property="og:title" content="' + BN + '">\n'
+ '<meta property="og:description" content="' + BN + ': ' + BRAND["description"] + '">\n'
+ '<meta property="og:url" content="' + BRAND["site_url"] + '/">\n'
+ '<meta property="og:image" content="' + BRAND["site_url"] + '/icons/icon-512.png">\n'
+ '<meta name="twitter:card" content="summary">\n'
+ '<meta name="twitter:title" content="' + BN + '">\n'
+ '<meta name="twitter:description" content="' + BN + ': ' + BRAND["description"] + '">\n'
+ '<meta name="twitter:image" content="' + BRAND["site_url"] + '/icons/icon-512.png">\n'
  '<meta name="color-scheme" content="light dark">\n<meta name="theme-color" content="#faf8f4">\n<meta name="omnevum-hub-version" content="%s">\n'
  '<title>' + BN + '</title>\n<link rel="icon" href="./icon.svg" type="image/svg+xml">\n<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">\n<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">\n<link rel="manifest" href="./manifest.webmanifest">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Omnevum">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<style>%s</style>\n</head>\n<body>\n'
  '<a class="skip" href="#main">Skip</a>\n<header class="bar"><div class="wrap"><div class="top"><div class="brand"><b>' + BN + '</b>'
@@ -768,6 +818,17 @@ for _t in TOPICS:
         _ll += ["## " + _t["title"], ""] + ["- [%s](/%s/): %s" % (a["title"], a["dir"], a["blurb"]) for a in sorted(_items, key=lambda x: x["title"])] + [""]
 open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8", newline="\n").write("\n".join(_ll))  # llmstxt.org: a plain index for assistants
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8", newline="\n").write(page)
+_site = BRAND["site_url"].rstrip("/")
+_sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+       "  <url><loc>%s/</loc></url>" % _site]
+for _a in sorted(apps, key=lambda x: x["dir"] or ""):
+    if _a.get("sensitive") or _a.get("archived") or _a.get("form") == "remote" or not _a.get("dir"):
+        continue
+    _sm.append("  <url><loc>%s/%s/</loc></url>" % (_site, _a["dir"]))
+for _k, _t, _ic in present:
+    _sm.append("  <url><loc>%s/%s/</loc></url>" % (_site, _k))
+_sm.append("</urlset>")
+open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8", newline="\n").write("\n".join(_sm) + "\n")
 
 ship = [a for a in apps if not a["sensitive"] and a.get("form", "single") != "remote"]
 import shutil
@@ -783,6 +844,8 @@ for a in ship:
             dest = os.path.join(d, *rel.split("/")); os.makedirs(os.path.dirname(dest), exist_ok=True); shutil.copyfile(full, dest)
     else:
         open(os.path.join(d, "index.html"), "wb").write(a["bytes"])
+        for name, body in a.get("sidecars") or ():
+            open(os.path.join(d, name), "wb").write(personalize(body.replace(b'href="../"', b'href="../../"')))
 for k, t, ic in present:
     items = [a for a in apps if a["kind"] == k and not a["sensitive"]]
     key = lambda x: x["title"].lower()
@@ -807,7 +870,10 @@ for a in ship:
     ent = dict(cache="app-%s-v%s" % (a["folder"], a["cache"]), start="./%s/" % a["dir"])
     if a.get("form", "single") == "bundle":
         ent["files"] = ["./%s/" % a["dir"]] + ["./%s/%s" % (a["dir"], rel) for rel, _ in tree_files(a["path"]) if rel != "index.html"]
-    if a["size"] > BIG or a.get("big"): ent["big"] = True  # or the registry says so (big: true), for a large page that should wait for a tap
+    if a.get("sidecars"):
+        ent["heavy"] = ["./%s/%s" % (a["dir"], n) for n, _ in a["sidecars"]]
+    elif a["size"] > BIG or a.get("big"):
+        ent["big"] = True  # or the registry says so (big: true), for a large page that should wait for a tap
     PAGES[a["dir"]] = ent
 SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html", "./scripts/personalize.js", "./icons/icon-192.png", "./icons/icon-512.png"] + ["./%s/" % k for k, t, ic in present]
 # install icons: rendered once by make_icons.py, copied here byte for byte

@@ -6,7 +6,7 @@ The retirement planner that PennyPlanner opens from Planning, Retirement. Its or
 
 - `NEN-Planner-v10.4.5.html` is the page shell: the original page with each inline block replaced by a marker such as `@@NEN src/app.css@@`.
 - `builder/build.py` (`assemble_page`) puts each file back in place of its marker. `@@NEN src/bundle@@` takes every `.js` file in `src/bundle/` in name order. It then recomputes the shell's `script-src` sha256 pins, so nobody edits a hash by hand.
-- PennyPlanner holds `<template data-kd="embed" id="ff-nen" data-src="nesteggninja/NEN-Planner-v*.html">`. The build's `embed_pages` fills it with the assembled page (gzip, base64), drops the page's hub link, and merges the page's pins and `frame-src blob:` into PennyPlanner's policy. The same embed carries AuctionAcademy in BlueprintBuddy.
+- PennyPlanner holds `<template data-kd="embed" id="ff-nen" data-src="nesteggninja/NEN-Planner-v*.html">`. The build's `embed_pages` fills it with the assembled page (gzip, base64), drops the page's hub link, and merges the page's pins and `frame-src blob:` into PennyPlanner's policy. BlueprintBuddy uses the same template with `data-lazy="fetch"` so AuctionAcademy ships as a sidecar file and loads only when the owner opens it.
 - To change the planner: edit a file here, run `python builder/build.py`, then step PennyPlanner's version.
 
 ## Layout
