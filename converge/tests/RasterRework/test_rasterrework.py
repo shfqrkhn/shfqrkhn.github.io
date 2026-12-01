@@ -42,6 +42,14 @@ def entry(tag, typ, count, value):
     return struct.pack("<HHI", tag, typ, count) + value.ljust(4, b"\0")
 
 
+def jpeg_with_xmp_ext_gps(base):
+    """GPS only in an Extended XMP APP1 segment (not the classic Exif GPS IFD)."""
+    xml = b'<rdf:RDF xmlns:exif="http://ns.adobe.com/exif/1.0/"><exif:GPSLatitude>45,30N</exif:GPSLatitude></rdf:RDF>'
+    payload = b"http://ns.adobe.com/xmp/extension/\0" + (b"\xab" * 16) + struct.pack(">II", len(xml), 0) + xml
+    seg = b"\xff\xe1" + struct.pack(">H", len(payload) + 2) + payload
+    return base[:2] + seg + base[2:]
+
+
 def jpeg_with_gps(base):
     """Insert an Exif segment holding a Make tag and a GPS block (latitude and longitude) right after the SOI marker."""
     ifd0_len = 2 + 2 * 12 + 4
@@ -201,6 +209,14 @@ def main():
         pg.set_input_files("#im-file", write("plain.jpg", base))
         until(pg, "() => document.getElementById('im-msg').textContent.startsWith('No location')")
         check("image tab reports a file with no location", "No location found" in pg.inner_text("#im-msg"), pg.inner_text("#im-msg"))
+        ext = jpeg_with_xmp_ext_gps(base)
+        check("extended XMP fixture still names GPS before strip", b"GPSLatitude" in ext)
+        pg.set_input_files("#im-file", write("xmp-gps.jpg", ext))
+        until(pg, "() => document.getElementById('im-msg').textContent.startsWith('Location removed')")
+        with pg.expect_download() as dl:
+            pg.click("#im-save")
+        xout = open(dl.value.path(), "rb").read()
+        check("image tab strips GPS from extended XMP", b"GPSLatitude" not in xout and b"45,30" not in xout, b"GPSLatitude" in ext)
 
         # Image: resize, convert, compress
         pg.select_option("#im-mode", "re")

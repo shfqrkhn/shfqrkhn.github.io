@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HTb4ZlSL9gJR/yXTrATDt05H/16OJiBnzXGOLcx5dbQ=' 'sha256-S//6uOxZHWrmXlNug1hDZ8gJIGOhl+dmcbIPBULT+4E=' 'sha256-Xruxj161nCMHtPNRRIL9LpSQaA1yHhLxKira5Djrl40=' 'sha256-5LjPpYf0kwShqe1wS35PBhj7PypFVDTSxacOVqyvM4Y='; style-src 'sha256-ytVu/9Jg2MduAthMKXBeA0kRmgQMP7alz1qzh9P35Z4='; img-src data: blob:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HTb4ZlSL9gJR/yXTrATDt05H/16OJiBnzXGOLcx5dbQ=' 'sha256-S//6uOxZHWrmXlNug1hDZ8gJIGOhl+dmcbIPBULT+4E=' 'sha256-Xruxj161nCMHtPNRRIL9LpSQaA1yHhLxKira5Djrl40=' 'sha256-5FVK683KIBxVNmkbQLcBRGqXo8noyzdOoU2vNSXeB2c='; style-src 'sha256-ytVu/9Jg2MduAthMKXBeA0kRmgQMP7alz1qzh9P35Z4='; img-src data: blob:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="QR codes, PDF edits, and image prep on this device only.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -732,10 +732,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject()).then(
       function () { say($("scan-msg"), "Copied."); }, function () { say($("scan-msg"), "Copy is blocked here. Select the text instead.", true); });
   });
-  var stream = null, timer = 0, busy = false, vid = $("cam");
+  var stream = null, timer = 0, busy = false, vid = $("cam"), camGen = 0, camPending = false;
+  function stopTracks(s) { if (s) s.getTracks().forEach(function (t) { t.stop(); }); }
   function stopCam() {
+    camGen++;
+    camPending = false;
     clearInterval(timer); timer = 0;
-    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    stopTracks(stream); stream = null;
     vid.srcObject = null; vid.hidden = true; $("cam-stop").hidden = true; $("cam-go").hidden = false;
   }
   function tick() {
@@ -746,14 +749,19 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     }).catch(function () {}).then(function () { busy = false; });
   }
   $("cam-go").addEventListener("click", function () {
+    if (camPending || stream) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say($("scan-msg"), "No camera access here. Use an image.", true); return; }
     $("scan-out").hidden = true; $("scan-copy").hidden = true; say($("scan-msg"), "Starting the camera...");
+    camPending = true;
+    var myGen = camGen;
     navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }).then(function (s) {
+      if (myGen !== camGen || $("p-qr").hidden) { stopTracks(s); camPending = false; return; }
       stream = s; vid.srcObject = s; vid.hidden = false; $("cam-go").hidden = true; $("cam-stop").hidden = false;
+      camPending = false;
       say($("scan-msg"), "Point the camera at a code.");
       var p = vid.play(); if (p && p.catch) p.catch(function () {});
       timer = setInterval(tick, 250);
-    }, function () { say($("scan-msg"), "Camera blocked or missing. Use an image.", true); });
+    }, function () { camPending = false; say($("scan-msg"), "Camera blocked or missing. Use an image.", true); });
   });
   $("cam-stop").addEventListener("click", function () { stopCam(); say($("scan-msg"), ""); });
   window.addEventListener("pagehide", stopCam);
@@ -804,13 +812,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         return f.arrayBuffer().then(function (buf) { return PDFLib.PDFDocument.load(new Uint8Array(buf)); }).then(function (doc) {
           var cnt = doc.getPageCount();
           if (pages.length + cnt > PMAX) { bad++; return; }
-          srcs.push({ kind: "pdf", name: f.name, doc: doc });
+          var fields = 0;
+          try { fields = doc.getForm().getFields().length; } catch (e) { fields = 0; }
+          srcs.push({ kind: "pdf", name: f.name, doc: doc, forms: fields > 0 });
           for (var i = 0; i < cnt; i++) pages.push({ s: srcs.length - 1, i: i, rot: 0, sel: false });
         }).catch(function () { bad++; });
       });
     });
     return chain.then(function () {
-      pdfRender(); pdfMsg(bad ? bad + " file(s) could not be added: damaged, locked or too big." : pages.length + " page(s) ready.", !!bad);
+      var formWarn = srcs.some(function (s) { return s.kind === "pdf" && s.forms; });
+      var msg = bad ? bad + " file(s) could not be added: damaged, locked or too big." : pages.length + " page(s) ready.";
+      if (formWarn) msg += " Some inputs have form fields; saving here drops them.";
+      pdfRender(); pdfMsg(msg, !!bad);
     });
   }
   function addPhotos(files) {
@@ -865,9 +878,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     var list = only ? pages.filter(function (p) { return p.sel; }) : pages.slice();
     if (!list.length) return;
     pdfMsg("Building...");
+    var dropForms = list.some(function (p) { var s = srcs[p.s]; return s.kind === "pdf" && s.forms; });
     build(list).then(function (bytes) {
       save(new Blob([bytes], { type: "application/pdf" }), only ? "pages.pdf" : srcs.length > 1 ? "merged.pdf" : "edited.pdf");
-      pdfMsg("Saved " + list.length + " page(s), " + size(bytes.length) + ".");
+      var msg = "Saved " + list.length + " page(s), " + size(bytes.length) + ".";
+      if (dropForms) msg += " Form fields were not kept.";
+      pdfMsg(msg);
     }).catch(function () { pdfMsg("Could not build the PDF.", true); });
   }
   function parseRange(t, n) {
@@ -921,6 +937,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     return true;
   }
   function latin(b, from, to) { var s = ""; for (var i = from; i < to; i++) s += String.fromCharCode(b[i]); return s; }
+  function app1Id(o, pos, end) {
+    var s = "", i;
+    for (i = pos + 4; i < end && o[i]; i++) s += String.fromCharCode(o[i]);
+    return s;
+  }
+  function app1Body(o, pos, end) {
+    var i = pos + 4;
+    while (i < end && o[i]) i++;
+    return i < end ? i + 1 : end;
+  }
   function jpegStripGps(b) {
     if (b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8) return null;
     var o = b.slice(), pos = 2, found = false, drop = [];
@@ -933,8 +959,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       var len = (o[pos + 2] << 8) | o[pos + 3], end = pos + 2 + len;
       if (len < 2 || end > o.length) return null;
       if (m === 0xe1) {
-        if (latin(o, pos + 4, pos + 10) === "Exif\0\0") { if (exifStrip(o, pos + 10, end)) found = true; }
-        else if (latin(o, pos + 4, pos + 33) === "http://ns.adobe.com/xap/1.0/\0" && /GPS/.test(latin(o, pos + 33, end))) { drop.push([pos, end]); found = true; }
+        var tag4 = latin(o, pos + 4, pos + 10);
+        if (tag4 === "Exif\0\0") { if (exifStrip(o, pos + 10, end)) found = true; }
+        else {
+          var id = app1Id(o, pos, end), body = latin(o, app1Body(o, pos, end), end);
+          var gpsXmp = /GPSLatitude|GPSLongitude|GPSPosition|exif:GPS|tiff:GPS|\bGPS\b/.test(body);
+          if ((id === "http://ns.adobe.com/xap/1.0/" || id === "http://ns.adobe.com/xmp/extension/") && gpsXmp) {
+            drop.push([pos, end]); found = true;
+          }
+        }
       }
       pos = end;
     }
