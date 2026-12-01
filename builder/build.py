@@ -284,7 +284,7 @@ import tempfile, shutil
 _stage = tempfile.mkdtemp()
 _root = os.path.dirname(OM)
 _staged = ["builder/registry.json", "builder/icons.json", "builder/topics.json", "builder/today_data.json", "builder/app-starter.html", "README.md", "AGENTS.md", "CLAUDE.md", "LICENSE",
-           "CONTRIBUTING.md", "SECURITY.md", "requirements.txt", ".gitignore", ".github/pull_request_template.md", ".github/dependabot.yml", ".gitattributes", "builder/brand.json", "builder/sw.template.js"]
+           "CONTRIBUTING.md", "SECURITY.md", "requirements.txt", ".gitignore", ".github/pull_request_template.md", ".github/dependabot.yml", ".gitattributes", "builder/brand.json", "builder/sw.template.js", "builder/freshness.json"]
 _staged += [".github/workflows/" + _f for _f in sorted(os.listdir(os.path.join(_root, ".github", "workflows")))] if os.path.isdir(os.path.join(_root, ".github", "workflows")) else []
 _staged += ["converge/" + _f for _f in sorted(os.listdir(os.path.join(_root, "converge"))) if _f.endswith((".py", ".json", ".md"))] if os.path.isdir(os.path.join(_root, "converge")) else []
 _staged += ["converge/change-requests/" + _f for _f in sorted(os.listdir(os.path.join(_root, "converge", "change-requests"))) if _f.endswith(".md")] if os.path.isdir(os.path.join(_root, "converge", "change-requests")) else []
@@ -341,6 +341,26 @@ def svg(inner, cls=""):
     return '<svg%s viewBox="0 0 256 256" aria-hidden="true" focusable="false">%s</svg>' % (' class="%s"' % cls if cls else "", inner)
 LOCK = P("lock-simple")
 EXT = P("arrow-square-out")
+# Tabler Icons (MIT), pinned and vendored by builder/fetch_tabler.py: the hub and group pages draw every icon from this one outline family.
+# Phosphor stays for the generated content pages (ui-icons.json) until they move too.
+import fetch_tabler
+_tbad = fetch_tabler.check()
+if _tbad: fail(["Tabler icons: " + x for x in _tbad])
+TMAP = fetch_tabler.slugs()[0]
+_TB = {}
+
+
+def tsvg(slug, cls=""):
+    """One Tabler outline icon (viewBox 0 0 24 24, stroked) as inline SVG; only checked, vendored files are read."""
+    if slug not in _TB:
+        _TB[slug] = fetch_tabler.inner(open(os.path.join(fetch_tabler.PACK, "outline", slug + ".svg"), "rb").read())
+    return '<svg class="tb%s" viewBox="0 0 24 24" aria-hidden="true" focusable="false">%s</svg>' % (" " + cls if cls else "", _TB[slug])
+UI = lambda k, cls="": tsvg(TMAP["ui"][k], cls)
+# Display groups for the hub: an ordered, authored view over topics. Topics, kinds and addresses stay as they are.
+GROUPS = [("health-habits", "Health and Habits", ("health", "food"), "health"), ("home-gear", "Home and Gear", ("home", "money", "games"), "home"),
+          ("ai-tools", "AI and Tools", ("ai",), "ai"), ("learning", "Learning", ("learning",), "learning")]
+GROUP_OF = {t: g for g in GROUPS for t in g[2]}
+LEAD = {"learning": ["youtube-subscriptions"]}  # pinned first in a group (StreamScholar leads Learning); the rest follow by name
 
 apps = []
 for a in APPS:
@@ -411,52 +431,75 @@ for a in apps:  # a slug is unique across every kind and both sources (registry 
     if a.get("folder") in _slugs: fail(["%s and %s share the address word '%s' (it must be unique across kinds)" % (_slugs[a["folder"]], a["id"], a["folder"])])
     _slugs[a.get("folder")] = a["id"]
 
-def _tile(a, sect=False):
-    hue = HUE[a["topic"]]  # a tile takes its section's hue, so colour means the topic; the page keeps its own accent hue inside
-    ico = svg(P(IC[a["icon"]]) if a.get("icon") in IC else TOPIC_IC[a["topic"]])
-    if a["sensitive"]:
-        return ('<li><span class="tile held" role="img" aria-label="%s, private" style="--h:%d" data-k="%s">'
-                '<span class="ic">%s<span class="lock">%s</span></span><span class="nm">%s</span></span></li>'
-                % (E(a["title"]), hue, E((a["title"] + " " + a["keywords"]).lower()), ico, svg(LOCK), E(a["title"])))
-    if a["form"] == "remote":
-        return ('<li><a class="tile ext" href="%s" target="_blank" rel="noopener noreferrer" style="--h:%d" title="%s" data-k="%s"><span class="ic">%s<span class="lock">%s</span></span><span class="nm">%s</span></a></li>'
-                % (E(a["url"]), hue, E(a["blurb"] + " (opens another site)"), E((a["title"] + " " + a["keywords"] + " " + a["blurb"]).lower()), ico, svg(EXT), E(a["title"])))
-    return ('<li><a class="tile" href="./%s/" style="--h:%d" title="%s" data-k="%s"><span class="ic">%s</span><span class="nm">%s</span></a></li>'
-            % (a["folder"] if sect else a["dir"], hue, E(a["blurb"]), E((a["title"] + " " + a["keywords"] + " " + a["blurb"]).lower()), ico, E(a["title"])))
-
 def tile(a, sect=False):
-    """A tile is the page's name with its plain descriptor under it, so a pun never has to carry the meaning alone."""
-    h = _tile(a, sect); nm = '<span class="nm">%s</span>' % E(a["title"])
-    return h.replace(nm, nm + ('<span class="tg">%s</span>' % E(a["tagline"]) if a.get("tagline") else ""), 1)
+    """A launch row: icon, then the page's name with its plain descriptor (the rest of its title) under it, so a pun never carries the meaning alone.
+    The class stays "tile" (tests and the archive tools find rows by it)."""
+    hue = HUE[a["topic"]]  # a row takes its topic's hue, so colour means the topic; the page keeps its own accent hue inside
+    ico = tsvg(TMAP["apps"].get(a["id"], TMAP["ui"]["fallback"]))
+    nm, _, tg = a["title"].partition(" ")
+    tx = '<span class="tx"><span class="nm">%s</span>%s</span>' % (E(nm), (' <span class="tg">%s</span>' % E(tg)) if tg else "")
+    if a["sensitive"]:
+        return ('<li><span class="tile held" role="img" aria-label="%s, private" style="--h:%d"><span class="ic">%s<span class="lock">%s</span></span>%s</span></li>'
+                % (E(a["title"]), hue, ico, UI("lock"), tx))
+    if a["form"] == "remote":
+        return ('<li><a class="tile ext" href="%s" target="_blank" rel="noopener noreferrer" style="--h:%d" title="%s" data-id="%s"><span class="ic">%s<span class="lock">%s</span></span>%s</a></li>'
+                % (E(a["url"]), hue, E(a["blurb"] + " (opens another site)"), E(a["id"]), ico, UI("external"), tx))
+    return ('<li><a class="tile" href="./%s/" style="--h:%d" title="%s" data-id="%s"><span class="ic">%s</span>%s</a></li>'
+            % (a["folder"] if sect else a["dir"], hue, E(a["blurb"]), E(a["id"]), ico, tx))
 
 
-def section(sid, label_ic, label, items, extra=""):
-    return ('<details class="sec" open%s data-s="%s"><summary><span class="sic" style="--h:%d">%s</span><h2>%s</h2></summary><ul class="grid" role="list">%s</ul></details>'
-            % (extra, sid, HUE.get(sid, 220), svg(label_ic), E(label), "".join(tile(a) for a in items)))
-
-# One rule places every page, archived or not: its topic decides the section, then its kind, then its title. Restoring a page from the Archive
-# therefore puts it straight back where it belongs; nothing is remembered about where it used to sit.
-KIND_RANK = {k: n for n, (k, _t, _i) in enumerate(KINDS)}
-place = lambda a: (KIND_RANK[a["kind"]], a["title"].lower())
+CHEV = UI("down", "chev")
+byname = lambda a: (a["title"].lower(), a["id"])
+_unmapped = sorted({a["topic"] for a in apps if not a["archived"] and a["topic"] not in GROUP_OF})
+if _unmapped: fail(["active topic %s has no display group: add it to GROUPS in build.py" % t for t in _unmapped])
 main = []
-for t in TOPICS:
-    items = sorted((a for a in apps if a["topic"] == t["id"] and not a["archived"]), key=place)
-    if items: main.append(section(t["id"], TOPIC_IC[t["id"]], t["title"], items))
-arch_items = [a for a in apps if a["archived"]]
-ARCH_IC = P("archive")
-arch_groups = "".join(
-    '<h3 class="sub"><span class="sic" style="--h:%d">%s</span>%s</h3><ul class="grid" role="list">%s</ul>'
-    % (HUE.get(t["id"], 220), svg(TOPIC_IC[t["id"]]), E(t["title"]), "".join(tile(a) for a in sorted((a for a in arch_items if a["topic"] == t["id"]), key=place)))
-    for t in TOPICS if any(a["topic"] == t["id"] for a in arch_items))
-archive = ('<details class="sec arch" data-s="archive"><summary><span class="sic" style="--h:220">%s</span><h2>Archive</h2><span class="n">%d</span></summary>%s</details>'
-           % (svg(ARCH_IC), len(arch_items), arch_groups)) if arch_items else ""
+for gid, gtitle, gtopics, gic in GROUPS:
+    lead = LEAD.get(gid, [])
+    items = sorted((a for a in apps if a["topic"] in gtopics and not a["archived"]), key=lambda a: (a["id"] not in lead, lead.index(a["id"]) if a["id"] in lead else 0, byname(a)))
+    if items:
+        main.append('<details class="sec grp" open data-s="%s"><summary><span class="sic" style="--h:%d">%s</span><h2>%s</h2>%s</summary><ul class="rows" role="list">%s</ul></details>'
+                    % (gid, HUE[gic], tsvg(TMAP["groups"][gic]), E(gtitle), CHEV, "".join(tile(a) for a in items)))
+arch_items = sorted((a for a in apps if a["archived"]), key=byname)
+ARCH_IC = UI("archive")
+archive = ('<details class="sec arch" data-s="archive"><summary><span class="sic" style="--h:220">%s</span><h2>Archive <span class="n">(%d)</span></h2>%s</summary><ul class="rows" role="list">%s</ul></details>'
+           % (ARCH_IC, len(arch_items), CHEV, "".join(tile(a) for a in arch_items))) if arch_items else ""
 
 today = json.load(open(os.path.join(OM, "today_data.json"), encoding="utf-8"))
+TYPES = ("quotes", "reflections", "meditations", "biases")
+_tb2 = []
+for _k in TYPES:  # the page and the snapshot trust this shape: 366 entries of [text, second line], text never blank, no repeated entry
+    _a = today.get(_k)
+    if not isinstance(_a, list) or len(_a) != 366: _tb2.append("%s: expected 366 entries" % _k); continue
+    if not all(isinstance(x, list) and len(x) == 2 and all(isinstance(s, str) for s in x) and x[0].strip() for x in _a): _tb2.append("%s: an entry is not [text, line] with text" % _k)
+    elif len({tuple(" ".join(s.split()) for s in x) for x in _a}) != 366: _tb2.append("%s: repeated entry" % _k)
+if _tb2: fail(["today_data.json " + x for x in _tb2])
 tj = json.dumps({k: today[k] for k in ("quotes", "reflections", "meditations", "biases")}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 catalog = [dict(id=a["id"], title=a["title"], kind=a["kind"], form=a.get("form", "single"), license=a.get("license", "MIT"), own_pwa=bool(a.get("own_pwa")),
                 address=(a["url"] if a.get("form") == "remote" else "./%s/" % a["dir"]), version=a["version"], sha256=a["sha256"], size=a["size"],
                 topic=a["topic"], sensitive=a["sensitive"], archived=a["archived"], hue=a.get("hue")) for a in apps]
 cj = json.dumps(dict(version=VERSION, apps=catalog), ensure_ascii=False, indent=1).replace("<", "\\u003c")  # no < at all, so no title can open a tag or comment inside the script
+# freshness: one authored ledger of meaningful published events (builder/freshness.json), never file times or automated scans.
+# Each event: id (immutable, unique), page (an active, public page id), type (content, course or software), date (UTC publication, YYYY-MM-DD), summary.
+# The hub marks a row for 14 UTC calendar days including the publication day; a future date is not shown until it arrives.
+FRESH = json.load(open(os.path.join(OM, "freshness.json"), encoding="utf-8"))
+_fb, _fid, _live = [], set(), {a["id"] for a in apps if not a["archived"] and not a["sensitive"]}
+if FRESH.get("schemaVersion") != 1 or not isinstance(FRESH.get("events"), list): _fb.append("expected schemaVersion 1 and an events list")
+for _ev in FRESH.get("events", []) if isinstance(FRESH.get("events"), list) else []:
+    _eid = _ev.get("id") if isinstance(_ev, dict) else None
+    if not isinstance(_eid, str) or not re.match(r"^[a-z0-9][a-z0-9-]{2,63}$", _eid): _fb.append("event id %r is not a lowercase slug" % (_eid,)); continue
+    if _eid in _fid: _fb.append("event id %s repeats" % _eid)
+    _fid.add(_eid)
+    if set(_ev) != {"id", "page", "type", "date", "summary"}: _fb.append("%s: fields must be exactly id, page, type, date, summary" % _eid)
+    if _ev.get("page") not in _live: _fb.append("%s: page %r is not an active public page" % (_eid, _ev.get("page")))
+    if _ev.get("type") not in ("content", "course", "software"): _fb.append("%s: type must be content, course or software" % _eid)
+    try:
+        if not re.match(r"^\d{4}-\d{2}-\d{2}$", str(_ev.get("date"))): raise ValueError
+        __import__("datetime").date.fromisoformat(_ev["date"])
+    except ValueError: _fb.append("%s: date must be a real YYYY-MM-DD" % _eid)
+    _sm = _ev.get("summary")
+    if not isinstance(_sm, str) or not _sm.strip() or len(_sm) > 120 or re.search(r"[<>–—]", _sm): _fb.append("%s: summary must be 1 to 120 characters, no angle brackets or long dashes" % _eid)
+if _fb: fail(["freshness.json " + x for x in _fb])
+fj = json.dumps([[e["page"], e["type"], e["date"], e["summary"]] for e in sorted(FRESH["events"], key=lambda e: (e["date"], e["id"]))], ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 CSS = open(os.path.join(OUT, "scripts", "ui.css"), encoding="utf-8").read()  # the one design system, shared with generated pages
 CSS = re.sub(r"\n\s*", "\n", re.sub(r"/\*.*?\*/", "", CSS, flags=re.S).strip())
@@ -482,9 +525,15 @@ header.bar{padding-top:var(--s6)}
 .brand b::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.6em;border:1.5px solid var(--acc);border-top-color:transparent;border-radius:50%;rotate:-30deg;vertical-align:-.05em}
 main.wrap{padding-top:var(--s4)}
 .tile,.card,.today{box-shadow:none;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
-.tile{gap:var(--s2);padding:var(--s4) var(--s2);font-weight:400}
 a.tile:hover{border-color:var(--acc)}
-.sec{margin-top:var(--s6)}
+.sec{margin-top:var(--s5)}
+/* launcher: one column on phones, two from 600px; from 1000px Learning (the largest group) takes the wide right column */
+.wrap{max-width:1600px}
+.today{max-width:56rem;margin-left:auto;margin-right:auto}
+.groups{display:grid;gap:0 var(--s5);align-items:start}
+@media(min-width:600px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){.groups{grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:auto auto 1fr}
+.groups>[data-s=learning]{grid-column:2;grid-row:1/span 3}.groups>[data-s=learning] .rows{grid-template-columns:repeat(auto-fill,minmax(16rem,1fr))}}
 @media(prefers-reduced-motion:no-preference){main.wrap{animation:zenin .6s ease-out}@keyframes zenin{from{opacity:0}to{opacity:1}}.brand b::before{transition:rotate .8s ease}.brand:hover b::before{rotate:330deg}}
 @media(forced-colors:active){.brand b::before{border-color:CanvasText;border-top-color:transparent}}
 """
@@ -524,21 +573,69 @@ window.addEventListener("storage",function(e){if(e.key!==KEY&&e.key!==null)retur
 var say=$("say");
 if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=false;say.addEventListener("click",function(){
  var u=new SpeechSynthesisUtterance("om nee vee um");u.lang="en";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)})}
-/* today */
-var T=null,shown=sod(new Date());
-fetch("./today.json").then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){T=d;$("today").hidden=false;paint()}).catch(function(){});
-function sod(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
-function doy(d){return Math.floor((Date.UTC(2000,d.getMonth(),d.getDate())-Date.UTC(2000,0,0))/864e5)}/* fixed leap year: the same month and day always pick the same entry */
-var fmt;try{fmt=new Intl.DateTimeFormat(undefined,{day:"numeric",month:"short"})}catch(e){}
-function put(id,t){var el=$(id);el.textContent=t||"";el.hidden=!t}
-function paint(){if(!T)return;var now=sod(new Date());if(shown>now)shown=now;var n=doy(shown)-1;
- function g(k){return (T[k]||[])[n]||["",""]}
- var q=g("quotes"),r=g("reflections"),m=g("meditations"),b=g("biases");
- put("qt",q[0]);put("qa",q[1]);put("rt",r[0]);put("rb",r[1]);put("mt",m[0]);put("mb",m[1]);put("bt",b[0]);put("bb",b[1]);
- $("dt").textContent=fmt?fmt.format(shown):shown.toDateString();$("nx").disabled=shown.getTime()===now.getTime()}
-function mv(n){shown=new Date(shown.getFullYear(),shown.getMonth(),shown.getDate()+n);paint()}
-$("pv").addEventListener("click",function(){mv(-1)});$("nx").addEventListener("click",function(){mv(1)});
-document.addEventListener("visibilitychange",function(){if(!document.hidden)paint()});paint();
+/* today: the page holds a dated snapshot of all four pieces. Once today.json passes validation the script follows the reader's date and shows
+   one piece at a time. It rotates only while nothing stops it: a saved pause, a hold (pointer, touch, focus or selection inside the panel),
+   hover, a hidden page, the panel not fully in view or taller than the window, reduced motion, View all, or missing browser support. */
+(function(){var tdy=$("today"),sl=[].slice.call(tdy.querySelectorAll(".slides>.nudge")),dots=[].slice.call(tdy.querySelectorAll(".dot")),pp=$("pp"),
+ TK="hub.today.v1",TY=["quotes","reflections","meditations","biases"],F=[["qt","qa"],["rt","rb"],["mt","mb"],["bt","bb"]],NM=["Quote","Reflection","Meditation","Cognitive bias"],
+ T=null,shown=sod(new Date()),follow=true,idx=0,all=false,pref=lp(),latch=false,hover=false,inView=false,fits=true,timer=0,mid=0,gen=0,
+ rq=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):null,rm=!!(rq&&rq.matches),can=!!(window.IntersectionObserver&&rq&&typeof document.hidden==="boolean"),fmt;
+ try{fmt=new Intl.DateTimeFormat(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}
+ function sod(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+ function doy(d){var y=d.getFullYear();return Math.floor((Date.UTC(y,d.getMonth(),d.getDate())-Date.UTC(y,0,1))/86400000)}
+ function lp(){try{var s=JSON.parse(localStorage.getItem(TK)||"null");return !!(s&&s.schemaVersion===1&&s.paused===true)}catch(e){return false}}
+ function sp(p){try{localStorage.setItem(TK,JSON.stringify({schemaVersion:1,paused:p}))}catch(e){}}
+ function valid(d){if(!d||typeof d!=="object")return false;for(var i=0;i<4;i++){var a=d[TY[i]];if(!Array.isArray(a)||a.length!==366)return false;
+  for(var j=0;j<366;j++){var x=a[j];if(!Array.isArray(x)||x.length!==2||typeof x[0]!=="string"||typeof x[1]!=="string"||!x[0].trim())return false}}return true}
+ function put(id,t){var el=$(id);el.textContent=t;el.hidden=!t.trim()}
+ function paint(){var now=sod(new Date()),fut=shown>now,at=shown.getTime()===now.getTime(),n=doy(shown);
+  for(var i=0;i<4;i++){var e=T[TY[i]][n];put(F[i][0],e[0]);put(F[i][1],e[1])}
+  $("dt").textContent=fmt?fmt.format(shown):shown.toDateString();$("nx").disabled=at||fut;$("pv").disabled=fut;$("tr").hidden=at}
+ function reconcile(){if(!T)return;var now=sod(new Date());if(follow&&!latch&&!hover)shown=now;paint()}
+ function pick(i,say){idx=(i+4)%4;sl.forEach(function(s,k){var on=all||k===idx;s.classList.toggle("off",!on);if(on)s.removeAttribute("inert");else s.setAttribute("inert","")});
+  dots.forEach(function(b,k){b.setAttribute("aria-pressed",String(!all&&k===idx))});if(say)$("tl").textContent=NM[idx]+", "+(idx+1)+" of 4"}
+ function manual(){return !can||rm}
+ function run(){return !!T&&!all&&!pref&&!latch&&!hover&&!document.hidden&&inView&&fits&&!manual()}
+ function ppPaint(){var m=manual(),held=pref||latch,t=m?"Play unavailable":held?"Play rotation":"Pause rotation";
+  pp.setAttribute("aria-label",t);pp.title=m?t+(rm?": reduced motion is on":""):t;pp.classList.toggle("paused",m||held);if(m)pp.setAttribute("aria-disabled","true");else pp.removeAttribute("aria-disabled")}
+ function dwell(){var w=(sl[idx].textContent||"").trim().split(/\s+/).length;return Math.max(20,Math.ceil(60*w/120)+8)*1000}
+ function sched(){clearTimeout(timer);timer=0;gen++;ppPaint();if(!run())return;var g=gen;
+  timer=setTimeout(function(){if(g!==gen)return;timer=0;reconcile();if(run())pick(idx+1,false);sched()},dwell())}
+ function hold(e){if(!T||pp.contains(e.target))return;if(!latch){latch=true;sched()}}
+ function armMid(){clearTimeout(mid);var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);mid=setTimeout(function(){reconcile();armMid()},Math.max(1000,t-n+500))}
+ function mv(n){shown=new Date(shown.getFullYear(),shown.getMonth(),shown.getDate()+n);follow=shown.getTime()===sod(new Date()).getTime();paint()}
+ tdy.classList.add("cz");pick(0,false);/* fades only after the first frame, so the hidden pieces never show on load */
+ requestAnimationFrame(function(){requestAnimationFrame(function(){tdy.classList.add("fx")})});
+ fetch("./today.json").then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
+  if(!valid(d))throw 0;T=d;["pp","pv","nx","tc"].forEach(function(i){$(i).hidden=false});reconcile();pick(0,false);armMid();
+  ["pointerdown","touchstart","focusin"].forEach(function(t){tdy.addEventListener(t,hold,{passive:true})});
+  document.addEventListener("selectionchange",function(){var s=window.getSelection&&getSelection();if(s&&!s.isCollapsed&&s.anchorNode&&tdy.contains(s.anchorNode))hold({target:tdy})});
+  tdy.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse"){hover=true;sched()}});tdy.addEventListener("pointerleave",function(e){if(hover){hover=false;sched()}});
+  if(can){new IntersectionObserver(function(es){inView=es[es.length-1].intersectionRatio>=.99;sched()},{threshold:[0,.99,1]}).observe(tdy);
+   var fit=function(){var f=tdy.getBoundingClientRect().height<=innerHeight;if(f!==fits){fits=f;sched()}};fit();addEventListener("resize",fit);
+   var rc=function(e){rm=e.matches;if(!rm)latch=true;sched()};if(rq.addEventListener)rq.addEventListener("change",rc);else if(rq.addListener)rq.addListener(rc)}
+  pp.addEventListener("click",function(){if(manual())return;if(pref||latch){pref=false;latch=false;sp(false)}else{pref=true;sp(true)}sched()});
+  $("pv").addEventListener("click",function(){mv(-1)});$("nx").addEventListener("click",function(){mv(1)});
+  $("tr").addEventListener("click",function(){shown=sod(new Date());follow=true;paint();pp.focus()});
+  $("sp").addEventListener("click",function(){pick(idx-1,true)});$("sn").addEventListener("click",function(){pick(idx+1,true)});
+  dots.forEach(function(b,k){b.addEventListener("click",function(){pick(k,true)})});
+  $("va").addEventListener("click",function(){all=!all;tdy.classList.toggle("all",all);var t=all?"Return to one":"View all four",v=$("va");v.setAttribute("aria-pressed",String(all));v.setAttribute("aria-label",t);v.title=t;
+   ["sp","sn"].forEach(function(i){$(i).hidden=all});tdy.querySelector(".dots").hidden=all;pick(idx,false);sched()});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)reconcile();sched()});
+  addEventListener("focus",function(){reconcile();sched()});
+  addEventListener("pageshow",function(){reconcile();armMid();sched()});
+  addEventListener("pagehide",function(){clearTimeout(timer);clearTimeout(mid);timer=mid=0;gen++});
+  /* another tab paused or played: a pause applies here; a play never lifts this tab's hold */
+  addEventListener("storage",function(e){if(e.key!==TK&&e.key!==null)return;pref=lp();sched()});
+  sched()}).catch(function(){T=null;tdy.classList.remove("cz");pick(0,false)})})();
+/* freshness: a quiet label on a row for 14 UTC calendar days from a published event (age 0 to 13); a future date waits. Checked on load and when the tab returns. */
+(function(){var F;try{F=JSON.parse($("freshData").textContent)}catch(e){return}if(!Array.isArray(F)||!F.length)return;
+ var L={content:"New content",course:"New course",software:"Updated"};
+ function mark(){var n=new Date(),t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()),best={};
+  F.forEach(function(e){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(e[2]);if(!m||!L[e[1]])return;var a=(t-Date.UTC(+m[1],m[2]-1,+m[3]))/864e5;if(a>=0&&a<=13&&(!best[e[0]]||e[2]>=best[e[0]][2]))best[e[0]]=e});
+  [].forEach.call(document.querySelectorAll("a.tile[data-id]"),function(r){var e=best[r.getAttribute("data-id")],f=r.querySelector(".fr");
+   if(!e){if(f)f.parentNode.removeChild(f);return}if(!f){f=document.createElement("span");f.className="fr";r.querySelector(".tx").appendChild(f)}f.textContent=L[e[1]];f.title=e[3]})}
+ mark();document.addEventListener("visibilitychange",function(){if(!document.hidden)mark()})})();
 /* offline and updates */
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
  var sw=navigator.serviceWorker,had=!!sw.controller,ok=false,wt=null;
@@ -584,12 +681,37 @@ GJS = """(function(){try{var s=JSON.parse(localStorage.getItem("hub.prefs.v1")||
 def sri(s): return "sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
 csp = "default-src 'none'; script-src 'self' '%s'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" % sri(JS)
 I = lambda n: svg(n)
+# Today: a dated snapshot of the source date's four pieces is in the page, so it reads in full with no script, in print and if today.json fails.
+# The script then follows the reader's date (same year-day index as here) and turns the four into a controlled carousel.
+import datetime as _dt, subprocess
+try:  # the source date: the last commit's date, so a rebuild of the same commit gives the same page
+    _src = _dt.date.fromisoformat(subprocess.run(["git", "log", "-1", "--format=%cs"], capture_output=True, text=True, cwd=OM, timeout=20).stdout.strip())
+except (OSError, ValueError, subprocess.SubprocessError):
+    _src = _dt.date.today()
+_n = (_src - _dt.date(_src.year, 1, 1)).days
+SNAP_DATE = "%s %d %s %d" % (_src.strftime("%A"), _src.day, _src.strftime("%B"), _src.year)
+TSLIDES = (("quote", "Quote", 215, "qt", "nb", "qa", "na"), ("reflection", "Reflection", 265, "rt", "nt", "rb", "nb"),
+           ("meditation", "Meditation", 160, "mt", "nt", "mb", "nb"), ("bias", "Cognitive bias", 25, "bt", "nt", "bb", "nb"))
 NUDGES = "".join(
-    '<article class="nudge" style="--h:%d"><span class="nic">%s</span><div>%s</div></article>' % (h, svg(P(n, "fill")), body) for h, n, body in (
-        (215, "quotes", '<p class="nb" id="qt"></p><p class="na" id="qa"></p>'),
-        (265, "eye", '<p class="nt" id="rt"></p><p class="nb" id="rb"></p>'),
-        (160, "flower-lotus", '<p class="nt" id="mt"></p><p class="nb" id="mb"></p>'),
-        (25, "brain", '<p class="nt" id="bt"></p><p class="nb" id="bb"></p>')))
+    '<article class="nudge" id="sl%d" style="--h:%d" role="group" aria-roledescription="slide" aria-label="%s, %d of 4"><span class="nic">%s</span><div>'
+    '<p class="%s" id="%s">%s</p><p class="%s" id="%s"%s>%s</p></div></article>'
+    % (i, h, nm, i + 1, UI(ik), c1, i1, E(today[TYPES[i]][_n][0]), c2, i2, "" if today[TYPES[i]][_n][1].strip() else " hidden", E(today[TYPES[i]][_n][1]))
+    for i, (ik, nm, h, i1, c1, i2, c2) in enumerate(TSLIDES))
+DOTS = "".join('<button class="dot" type="button" id="d%d" aria-label="%s" title="%s" aria-pressed="%s">%s</button>' % (i, nm, nm, "true" if i == 0 else "false", UI(ik))
+               for i, (ik, nm, *_r) in enumerate(TSLIDES))
+TODAY = ('<section class="today" id="today" aria-label="Today" aria-roledescription="carousel"><div class="th"><span class="td">%s</span><span class="dt" id="dt" aria-live="polite">%s</span>'
+         '<button class="ib sm" id="pp" type="button" aria-label="Pause rotation" title="Pause rotation" hidden>%s%s</button>'
+         '<button class="ib sm" id="pv" type="button" aria-label="Previous day" title="Previous day" hidden>%s</button>'
+         '<button class="ib sm" id="nx" type="button" aria-label="Next day" title="Next day" hidden>%s</button>'
+         '<button class="ib sm" id="tr" type="button" aria-label="Return to today" title="Return to today" hidden>%s</button></div>'
+         '<div class="slides" id="slides">%s</div>'
+         '<div class="tc" id="tc" hidden><button class="ib sm" id="sp" type="button" aria-label="Previous piece" title="Previous piece">%s</button>'
+         '<div class="dots" role="group" aria-label="Pieces">%s</div>'
+         '<button class="ib sm" id="sn" type="button" aria-label="Next piece" title="Next piece">%s</button>'
+         '<button class="ib sm" id="va" type="button" aria-pressed="false" aria-label="View all four" title="View all four">%s%s</button></div>'
+         '<p class="vh" id="tl" aria-live="polite"></p></section>') % (
+    UI("today"), SNAP_DATE, UI("pause", "pa"), UI("play", "pl"), UI("prev"), UI("next"), UI("today-return"), NUDGES,
+    UI("prev"), DOTS, UI("next"), UI("all", "al"), UI("one", "one"))
 page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta charset="utf-8">\n'
  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
  '<meta http-equiv="Content-Security-Policy" content="%s">\n<meta name="referrer" content="no-referrer">\n<script src="./scripts/personalize.js"></script>\n'
@@ -602,25 +724,23 @@ page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta chars
  '<button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button></div>'
  '</div></header>\n'
  '<main class="wrap" id="main" tabindex="-1">\n<h1 class="vh">' + BN + '</h1>\n'
- '<section class="today" id="today" aria-label="Today"><div class="th"><span class="td">@@TODAY@@</span><span class="dt" id="dt" aria-live="polite"></span>'
- '<button class="ib sm" id="pv" type="button" aria-label="Previous day" title="Previous day">%s</button>'
- '<button class="ib sm" id="nx" type="button" aria-label="Next day" title="Next day">%s</button></div>@@NUDGES@@</section>\n'
- '%s\n'
+ '@@TODAY@@\n'
+ '<div class="groups">%s</div>\n'
  '\n%s\n</main>\n'
  '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span></footer>\n'
  '<div id="upd" hidden><button class="ib" id="updBtn" type="button" aria-label="Update" title="Update">%s</button></div>\n'
- '<script type="application/json" id="catalogData">%s</script>\n<script>%s</script>\n</body>\n</html>\n'
+ '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n<script>%s</script>\n</body>\n</html>\n'
 ) % (csp, VERSION, CSS,
-     I(P("speaker-high")), I(P("sun")),
-     I(P("caret-left")), I(P("caret-right")), "\n".join(main), archive, VERSION,
-     I(P("arrow-clockwise")), cj, JS)
+     UI("say"), UI("look"),
+     "\n".join(main), archive, VERSION,
+     UI("update"), cj, JS)
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
-page = page.replace("@@TODAY@@", svg(P("sun-horizon"))).replace("@@NUDGES@@", NUDGES)
+page = page.replace("@@TODAY@@", TODAY).replace("@@FRESH@@", fj)
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
 _btns = ('<button class="ib" id="install" type="button" aria-label="Install" title="Install" hidden>%s</button>'
          '<button class="ib off" id="off" type="button" data-s="busy" aria-label="Offline status" title="Offline status" hidden>%s%s%s%s<span class="cnt"></span><span class="vh" id="offTxt" role="status" aria-live="polite"></span></button>'
-         % (svg(P("device-mobile")), svg(P("cloud-arrow-down"), "st st-idle"), svg(P("circle-notch"), "st st-busy"), svg(P("cloud-check"), "st st-ready"), svg(P("wifi-slash"), "st st-out")))
-_pzbtn = '<button class="ib" id="pz" type="button" aria-label="Personalize" title="Personalize">%s</button>' % svg(P("sliders-horizontal"))
+         % (UI("install"), UI("off-idle", "st st-idle"), UI("off-busy", "st st-busy"), UI("off-ready", "st st-ready"), UI("off-out", "st st-out")))
+_pzbtn = '<button class="ib" id="pz" type="button" aria-label="Personalize" title="Personalize">%s</button>' % UI("personalize")
 page = page.replace('<button class="ib" id="look"', _btns + _pzbtn + '<button class="ib" id="look"', 1)
 _pzd = ('<dialog id="pzd" aria-labelledby="pzt"><h2 id="pzt">Personalize</h2>'
         '<fieldset><legend>Accent colour</legend>'
@@ -665,17 +785,17 @@ for k, t, ic in present:
     key = lambda x: x["title"].lower()
     live = "".join(tile(a, True) for a in sorted((a for a in items if not a["archived"]), key=key))
     old = [a for a in sorted(items, key=key) if a["archived"]]
-    body = '<ul class="grid" role="list">%s</ul>' % live if live else ""
+    body = '<ul class="rows" role="list">%s</ul>' % live if live else ""
     if old:
-        body += ('<details class="sec arch"><summary><span class="sic" style="--h:220">%s</span><h2>Archive</h2><span class="n">%d</span></summary>'
-                 '<ul class="grid" role="list">%s</ul></details>' % (svg(ARCH_IC), len(old), "".join(tile(a, True) for a in old)))
+        body += ('<details class="sec arch"><summary><span class="sic" style="--h:220">%s</span><h2>Archive <span class="n">(%d)</span></h2>%s</summary>'
+                 '<ul class="rows" role="list">%s</ul></details>' % (ARCH_IC, len(old), CHEV, "".join(tile(a, True) for a in old)))
     gp = ('<!doctype html>\n<html lang="en" data-look="auto"><head><meta charset="utf-8">'
           '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
           '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'%s\'; style-src \'unsafe-inline\'; img-src \'self\' data:; base-uri \'none\'; form-action \'none\'">'
           '<meta name="color-scheme" content="light dark"><meta name="description" content="%s: small offline pages on ' + BN + '."><title>%s - ' + BN + '</title>'
           '<link rel="icon" href="../icon.svg" type="image/svg+xml"><style>%s</style></head><body>'
           '<main class="wrap"><div class="ph"><a class="ib" href="../" aria-label="' + BN + ' home" title="' + BN + '">%s</a><h1>%s</h1></div>%s</main>'
-          '<script>%s</script></body></html>\n') % (sri(GJS), E(t), E(t), CSS, svg(P("house")), E(t), body, GJS)
+          '<script>%s</script></body></html>\n') % (sri(GJS), E(t), E(t), CSS, UI("home"), E(t), body, GJS)
     open(os.path.join(OUT, k, "index.html"), "w", encoding="utf-8", newline="\n").write(re.sub(r' data-k="[^"]*"', "", gp))
 BIG = 5_000_000  # pages over 5 MB download only when the owner taps (mobile data)
 PAGES = {}
@@ -687,8 +807,6 @@ for a in ship:
     if a["size"] > BIG or a.get("big"): ent["big"] = True  # or the registry says so (big: true), for a large page that should wait for a tap
     PAGES[a["dir"]] = ent
 SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html", "./scripts/personalize.js", "./icons/icon-192.png", "./icons/icon-512.png"] + ["./%s/" % k for k, t, ic in present]
-sw = open(os.path.join(OM, "sw.template.js"), encoding="utf-8").read().replace("@@VERSION@@", VERSION).replace("@@SHELL@@", json.dumps(SHELL)).replace("@@PAGES@@", json.dumps(PAGES, indent=1))
-open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8", newline="\n").write(sw)
 # install icons: rendered once by make_icons.py, copied here byte for byte
 os.makedirs(os.path.join(OUT, "icons"), exist_ok=True)
 for _f in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"):
@@ -713,8 +831,20 @@ for a in apps:
     for al in a.get("aliases", []):
         if a["dir"]:
             FWD[al] = a["dir"]; FWD.setdefault(al.split("/")[-1], a["dir"])
-NF = NF.replace("@@BN@@", html.escape(BN)).replace("@@CSS@@", CSS).replace("@@HOME@@", svg(P("house"))).replace("@@MAP@@", json.dumps(FWD, separators=(",", ":")))
+NF = NF.replace("@@BN@@", html.escape(BN)).replace("@@CSS@@", CSS).replace("@@HOME@@", UI("home")).replace("@@MAP@@", json.dumps(FWD, separators=(",", ":")))
 open(os.path.join(OUT, "404.html"), "w", encoding="utf-8", newline="\n").write(NF)
+# the worker last, once every shell file is written: its shell cache is named by a hash of the page list, the shell list and the shell's bytes,
+# so any change to the hub shell installs a new cache even when the hub version number stays the same
+def _shell_file(u):
+    r = u[2:] or "index.html"
+    return os.path.join(OUT, *(r + "index.html" if r.endswith("/") else r).split("/"))
+_swt = open(os.path.join(OM, "sw.template.js"), encoding="utf-8").read()
+_rel = hashlib.sha256(json.dumps([SHELL, PAGES], sort_keys=True).encode() + b"\0" + _swt.encode())  # the worker's own code too: a new worker never shares a shell cache name with the old one
+for _u in SHELL:
+    _rel.update(_u.encode() + b"\0" + open(_shell_file(_u), "rb").read())
+sw = (_swt.replace("@@VERSION@@", VERSION + "-" + _rel.hexdigest()[:12])
+      .replace("@@SHELL@@", json.dumps(SHELL)).replace("@@PAGES@@", json.dumps(PAGES, indent=1)))
+open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8", newline="\n").write(sw)
 print("hub bytes", len(page.encode()), "tiles", len(apps), "shipped", len(ship), "archive", len(arch_items))
 
 # ---- keep the framework note current: regenerate its two generated blocks, copy a path-free version to the site docs
@@ -760,7 +890,9 @@ else:
 # ---- icon support files: the few icons the page generator needs, and the icon licence (MIT requires it to travel with the icons)
 os.makedirs(os.path.join(OUT, "docs"), exist_ok=True)
 open(os.path.join(OUT, "docs", "ICONS-LICENSE.txt"), "w", encoding="utf-8", newline="\n").write(
-    "Icons: Phosphor Icons, https://github.com/phosphor-icons/core (MIT)\n\n" + open(os.path.join(PACK, "LICENSE"), encoding="utf-8").read().replace("\r\n", "\n"))
+    "Icons on the hub and generated pages: Tabler Icons %s, https://github.com/tabler/tabler-icons, commit %s (MIT)\n\n" % (fetch_tabler.slugs()[0]["release"], fetch_tabler.slugs()[0]["commit"])
+    + open(os.path.join(fetch_tabler.PACK, "LICENSE"), encoding="utf-8").read().replace("\r\n", "\n").strip() + "\n\n----\n\n"
+    "Icons in the page generator and older pages: Phosphor Icons, https://github.com/phosphor-icons/core (MIT)\n\n" + open(os.path.join(PACK, "LICENSE"), encoding="utf-8").read().replace("\r\n", "\n"))
 
 # ---- the kit that hand-built apps copy their tokens and chrome from: always the current shared stylesheet
 shutil.copyfile(os.path.join(OUT, "scripts", "ui.css"), os.path.join(OM, "kit.css"))
