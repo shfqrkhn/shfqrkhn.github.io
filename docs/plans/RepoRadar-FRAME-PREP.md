@@ -4,7 +4,8 @@
 
 ## This branch keeps (catalogue only)
 
-- CSP: `script-src` / `style-src` / `worker-src` include `'self'` for shared frame scripts after #49.
+- CSP: `script-src` / `style-src` / `worker-src` include `'self'` for shared frame scripts after #49 (big-app `app-frame-boot.js` chain and `personalize.js`; #49 may add build-time `sha256-` pins instead of forking builder).
+- `builder/test_reporadar_frame_csp.py`: fails when an injected frame script would be CSP-blocked; source check until #49 build injects boot.
 - Themed `id="factory-reset"` hook (hidden until frame chrome replaces footer).
 - `data-omnevum-app="repo-radar"` on `<html>`.
 - `builder/test_app_frame_reporadar.py` (SKIP until built page has frame scripts).
