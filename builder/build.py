@@ -899,7 +899,9 @@ for a in ship:
     else:
         open(os.path.join(d, "index.html"), "wb").write(a["bytes"])
         for name, body in a.get("sidecars") or ():
-            open(os.path.join(d, name), "wb").write(personalize(body.replace(b'href="../"', b'href="../../"')))
+            if name.endswith(".html"):
+                body = personalize(body.replace(b'href="../"', b'href="../../"'))
+            open(os.path.join(d, name), "wb").write(body)
 for k, t, ic in present:
     items = [a for a in apps if a["kind"] == k and not a["sensitive"]]
     key = lambda x: x["title"].lower()
