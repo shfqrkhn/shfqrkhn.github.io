@@ -1,12 +1,12 @@
 {
- "generated": "2026-11-20",
- "scope": "all 507 RepoRadar repositories plus 16 owner-added, plus 9 added 2026-11-10 from bookmarks and GitHub Trending, plus 2 owner leads, 6 earlier radar-report leads and 75 radar-report leads added 2026-11-20, plus 3 owner leads added 2026-12-01 (618 entries)",
+ "generated": "2026-12-02",
+ "scope": "618 ledger rows. Header counts match row dispositions: reject 313, reference 191, study 99, adapt 12, adopt 1, unavailable 2.",
  "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository",
  "counts": {
   "reject": 313,
-  "reference": 190,
-  "study": 98,
-  "adapt": 11,
+  "reference": 191,
+  "study": 99,
+  "adapt": 12,
   "adopt": 1,
   "unavailable": 2
  },
