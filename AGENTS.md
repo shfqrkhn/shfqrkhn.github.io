@@ -52,7 +52,7 @@ Detail: [FRAMEWORK §6.2](docs/FRAMEWORK.md#agent-lesson-1) (rows link to matchi
 | [5](docs/FRAMEWORK.md#agent-lesson-5) | Config moves; explicit storage-map keys (B-02). | check_config_paths.py |
 | [6](docs/FRAMEWORK.md#agent-lesson-6) | Policy skips exit 0; queue labels only. | test_policy_skip_exit.py |
 | [7](docs/FRAMEWORK.md#agent-lesson-7) | CI shard budgets (G-01). | ci_shard_budget_report.py |
-| [8](docs/FRAMEWORK.md#agent-lesson-8) | Frame, demo (P-24 #42), no skipWaiting bypass. | check_app_frame.py |
+| [8](docs/FRAMEWORK.md#agent-lesson-8) | Frame, embedded demo, no skipWaiting bypass. | check_app_frame.py |
 | [9](docs/FRAMEWORK.md#agent-lesson-9) | One change per app rebuild. | |
 | [10](docs/FRAMEWORK.md#agent-lesson-10) | Registry, slug, storage aligned (N-01 to N-05). | check_registry_hub.py |
 | [11](docs/FRAMEWORK.md#agent-lesson-11) | New rule triggers repo sweep (P-10). | check_access_policy.py |
