@@ -7,7 +7,7 @@ import os, sys, re, json, hashlib, base64, html, glob, gzip
 sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OM)
-from paths import OUT, V, APPS_DIR, SUP, DOCS
+from paths import OUT, V, APPS_DIR, SUP, DOCS, HOME
 VERSION = "1.4.3"
 REG = json.load(open(os.path.join(OM, "registry.json"), encoding="utf-8"))["pages"]
 TOPICS = json.load(open(os.path.join(OM, "topics.json"), encoding="utf-8"))
@@ -331,7 +331,7 @@ if os.path.isdir(os.path.join(V, "humhaven")):
 # the registry, icon list and the root documents carry names and text too: gate a copy of them
 import tempfile, shutil
 _stage = tempfile.mkdtemp()
-_root = os.path.dirname(OM)
+_root = HOME
 _staged = ["builder/registry.json", "builder/icons.json", "builder/topics.json", "builder/today_data.json", "builder/app-starter.html", "README.md", "AGENTS.md", "CLAUDE.md", "LICENSE",
            "CONTRIBUTING.md", "SECURITY.md", "requirements.txt", ".gitignore", ".gitleaks.toml", "site/scripts/check_secrets.py", ".github/pull_request_template.md", ".github/dependabot.yml", ".gitattributes", "builder/brand.json", "builder/sw.template.js", "builder/freshness.json"]
 _staged += [".github/workflows/" + _f for _f in sorted(os.listdir(os.path.join(_root, ".github", "workflows")))] if os.path.isdir(os.path.join(_root, ".github", "workflows")) else []
@@ -427,22 +427,84 @@ ids = [a["id"] for a in apps]
 # Where each page lives: <kind>/<folder>/index.html. The kind is the only place to change when a page moves between groups;
 # the archive is a display flag, not a folder, so retiring a page never changes its address.
 KIND = {p["id"]: p["kind"] for p in REG}
+# Big single-file pages that opt into the shared frame via 'self' CSP (see rebuild PR for RepoRadar).
+FRAME_BIG_ALLOWLIST = frozenset({"repo-radar"})
 
-def personalize(raw, blurb=""):
+APP_FRAME_HEAD = (b'<link rel="stylesheet" href="../../scripts/rebuild/app-frame.css">\n')
+DEMO_MODE_SCRIPT = (b'<script src="../../scripts/rebuild/demo-mode.js"></script>\n')
+APP_FRAME_SCRIPTS = (b'<script src="../../scripts/rebuild/app-frame.js"></script>\n')
+RESET_SCRIPTS = (b'<script src="../../scripts/rebuild/vault.js"></script>\n'
+                 b'<script src="../../scripts/rebuild/reset.js"></script>\n'
+                 b'<script src="../../scripts/rebuild/reset-ui.js"></script>\n')
+FRAME_SCRIPTS = RESET_SCRIPTS + DEMO_MODE_SCRIPT + APP_FRAME_HEAD + APP_FRAME_SCRIPTS
+HUB_RESET_SCRIPTS = RESET_SCRIPTS + b'<script src="./scripts/rebuild/reset-ui.js"></script>\n'
+FRAME_FACTORY_RESET = (
+    b'<button type="button" id="factory-reset" class="omn-frame-reset">Reset app data</button>'
+    b'<button type="button" data-omnevum-about class="omn-frame-about">About</button>'
+)
+FRAME_FOOTER = (
+    b'<footer class="omn-frame-kit" data-omnevum-injected="1">'
+    b'<a id="back-to-hub" class="omn-frame-home" href="../../">Back to hub</a>'
+    + FRAME_FACTORY_RESET
+    + b'</footer>\n'
+)
+FRAME_FOOTER_RESET_ONLY = (
+    b'<footer class="omn-frame-kit" data-omnevum-injected="1">'
+    + FRAME_FACTORY_RESET
+    + b'</footer>\n'
+)
+
+
+def _has_back_to_hub(raw):
+    return b'id="back-to-hub"' in raw or b"id='back-to-hub'" in raw
+
+
+def inject_frame_chrome(raw):
+    """Inject minimal frame footer when the app source has no factory-reset control. Rebuilds replace this with themed chrome."""
+    if b'id="factory-reset"' in raw or b"id='factory-reset'" in raw:
+        return raw
+    if b'data-action="factory-reset"' in raw:
+        return re.sub(
+            rb'(<button\b[^>]*)\bdata-action="factory-reset"',
+            rb'\1id="factory-reset" data-action="factory-reset"',
+            raw,
+            count=1,
+            flags=re.I,
+        )
+    if b"</body>" not in raw:
+        return raw
+    footer = FRAME_FOOTER_RESET_ONLY if _has_back_to_hub(raw) else FRAME_FOOTER
+    idx = raw.rfind(b"</body>")
+    if idx < 0:
+        return raw
+    return raw[:idx] + footer + raw[idx:]
+
+
+def personalize(raw, blurb="", app_id=None, frame=True):
     """Load the shared personalization script at the end of the head of a page (before the body paints) and let the page's policy load scripts from its own site.
     Pages without a head or without a script-src (nothing could run there anyway) are left as they are."""
     if b"personalize.js" in raw or b"</head>" not in raw:
         return raw
-    out = raw.replace(b"</head>", b'<script src="../../scripts/personalize.js"></script>\n</head>', 1)
+    head = (FRAME_SCRIPTS if frame else b"") + b'<script src="../../scripts/personalize.js"></script>\n'
+    out = raw.replace(b"</head>", head + b"</head>", 1)
+    if app_id and b"data-omnevum-app" not in out:
+        out = re.sub(rb"<html(\s[^>]*)?>", lambda m: b"<html" + (m.group(1) or b"") + b' data-omnevum-app="' + app_id.encode() + b'">', out, count=1, flags=re.I)
     # Lighthouse: the charset must sit in the first 1024 bytes and a page needs a description; meta tags need no CSP hash
     if not re.search(rb"<meta[^>]+charset", out[:1024], re.I):
         # right after the doctype (the head start tag may be omitted), because a long licence comment pushes <head> past the first 1024 bytes
         out = re.sub(rb"(<!doctype html>)", lambda m: m.group(1) + b'<meta charset="utf-8">', out, count=1, flags=re.I)
     if blurb and not re.search(rb'<meta[^>]+name=["\']description', out, re.I):
         out = out.replace(b"</head>", b'<meta name="description" content="' + html.escape(blurb, quote=True).encode("utf-8") + b'">\n</head>', 1)
-    m = re.search(rb"script-src ", out)
-    if m and b"'self'" not in out[m.end():m.end() + 400].split(b";")[0]:
-        out = out[:m.end()] + b"'self' " + out[m.end():]
+    if frame:
+        m = re.search(rb"script-src ", out)
+        if m and b"'self'" not in out[m.end():m.end() + 400].split(b";")[0]:
+            out = out[:m.end()] + b"'self' " + out[m.end():]
+        m = re.search(rb"worker-src ([^;\"]*)", out)  # the frame registers the hub worker from the same site; 'none' cannot sit beside other sources
+        if m and b"'self'" not in m.group(1):
+            out = out[:m.start(1)] + (b"'self'" if m.group(1).strip() == b"'none'" else b"'self' " + m.group(1)) + out[m.end(1):]
+        m = re.search(rb"style-src ", out)  # the frame stylesheet is a file on the same site
+        if m and b"'self'" not in out[m.end():m.end() + 200].split(b";")[0]:
+            out = out[:m.end()] + b"'self' " + out[m.end():]
     return out
 assert set(KIND) == set(ids), set(KIND) ^ set(ids)
 KINDS = [("apps", "Apps", P("squares-four")), ("tools", "Tools", P("wrench")), ("games", "Games", TOPIC_IC["games"]), ("guides", "Guides", P("book-open")),
@@ -453,7 +515,11 @@ for a in apps:
         # the apps link home with href="../"; one folder deeper in the site, home is "../../". Sources stay untouched (flat use in the sources).
         raw = read_source(a["path"])
         assert raw.count(b'href="../"') == 1, ("expected exactly one home link", a["id"])
-        a["bytes"] = personalize(raw.replace(b'href="../"', b'href="../../"'), a["blurb"])
+        _use_frame = not a.get("archived") and (not a.get("big") or a["id"] in FRAME_BIG_ALLOWLIST)
+        _frame = _use_frame
+        _inject = _use_frame
+        body = personalize(raw.replace(b'href="../"', b'href="../../"'), a["blurb"], a["id"], frame=_frame)
+        a["bytes"] = inject_frame_chrome(body) if _inject else body
         a["sha256"] = hashlib.sha256(a["bytes"]).hexdigest(); a["size"] = len(a["bytes"])
         a["cache"] = (a["version"] if a["version"] != "unversioned" else "20261030") + "-" + a["sha256"][:8]
         if a["path"] in SIDE_CARS:
@@ -470,7 +536,8 @@ try:
 except (ValueError, TypeError, KeyError) as _e:
     fail(["content page: %s" % _e])
 for d in _content:
-    raw = personalize(d["html"], d["blurb"]); sha = hashlib.sha256(raw).hexdigest(); pid = d["kind"] + "-" + d["slug"]
+    pid = d["kind"] + "-" + d["slug"]
+    raw = inject_frame_chrome(personalize(d["html"], d["blurb"], pid)); sha = hashlib.sha256(raw).hexdigest()
     assert pid not in KIND, ("duplicate id", pid)
     apps.append(dict(id=pid, title=d["title"], folder=d["slug"], version=d["version"], path=None, cache=d["version"] + "-" + sha[:8], lazy=True, sensitive=False,
                      archived=d["archived"], topic=d["topic"], blurb=d["blurb"], keywords=d["keywords"], sha256=sha, size=len(raw), kind=d["kind"], form="single", license=d.get("license", "MIT"), own_pwa=False, url=None, aliases=[], hue=d.get("hue"), former_names=[], tagline=d.get("tagline", ""),
@@ -591,6 +658,9 @@ CSS += """
 #toast{position:fixed;left:50%;bottom:calc(var(--s4) + env(safe-area-inset-bottom));transform:translate(-50%,8px);max-width:calc(100vw - 2*var(--s4));padding:var(--s2) var(--s4);border-radius:var(--r);background:var(--fg);color:var(--bg);font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.upd-toast{position:fixed;left:50%;bottom:calc(var(--s4) + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:var(--s3);align-items:center;padding:var(--s2) var(--s3);border-radius:var(--r);background:var(--fg);color:var(--bg);font-size:.9rem;z-index:50;box-shadow:0 4px 16px color-mix(in srgb,var(--fg) 25%,transparent)}
+.upd-toast[hidden]{display:none}
+.sw-fail{margin:0 0 var(--s3);font-size:.85rem;color:var(--mut)}
 /* Zen look (hub only): quiet space, hairlines, no shadow, an open enso ring by the name, slow fades. Kit tokens only. */
 header.bar{padding-top:var(--s6)}
 .brand b{font-weight:400;letter-spacing:.14em;text-transform:lowercase;white-space:nowrap}
@@ -676,7 +746,9 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  function ppPaint(){var m=manual(),held=pref||latch,t=m?"Play unavailable":held?"Play rotation":"Pause rotation";
   pp.setAttribute("aria-label",t);pp.title=m?t+(rm?": reduced motion is on":""):t;pp.classList.toggle("paused",m||held);if(m)pp.setAttribute("aria-disabled","true");else pp.removeAttribute("aria-disabled")}
  function dwell(){var w=(sl[idx].textContent||"").trim().split(/\s+/).length;return Math.max(20,Math.ceil(60*w/120)+8)*1000}
- function sched(){clearTimeout(timer);timer=0;gen++;ppPaint();if(!run())return;var g=gen;
+ var wake=null;function lockWake(){if(!navigator.wakeLock||wake)return;navigator.wakeLock.request("screen").then(function(s){wake=s;s.addEventListener("release",function(){wake=null})}).catch(function(){})}
+ function unlockWake(){if(wake){try{wake.release()}catch(e){}wake=null}}
+ function sched(){clearTimeout(timer);timer=0;gen++;ppPaint();if(!run()){unlockWake();return}lockWake();var g=gen;
   timer=setTimeout(function(){if(g!==gen)return;timer=0;reconcile();if(run())pick(idx+1,false);sched()},dwell())}
  function hold(e){if(!T||pp.contains(e.target))return;if(!latch){latch=true;sched()}}
  function armMid(){clearTimeout(mid);var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);mid=setTimeout(function(){reconcile();armMid()},Math.max(1000,t-n+500))}
@@ -701,7 +773,8 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
   document.addEventListener("visibilitychange",function(){if(!document.hidden)reconcile();sched()});
   addEventListener("focus",function(){reconcile();sched()});
   addEventListener("pageshow",function(){reconcile();armMid();sched()});
-  addEventListener("pagehide",function(){clearTimeout(timer);clearTimeout(mid);timer=mid=0;gen++});
+  addEventListener("pagehide",function(){unlockWake();clearTimeout(timer);clearTimeout(mid);timer=mid=0;gen++});
+  document.addEventListener("visibilitychange",function(){if(document.hidden)unlockWake()});
   /* another tab paused or played: a pause applies here; a play never lifts this tab's hold */
   addEventListener("storage",function(e){if(e.key!==TK&&e.key!==null)return;pref=lp();sched()});
   sched()}).catch(function(){T=null;tdy.classList.remove("cz");pick(0,false)})})();
@@ -738,12 +811,28 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  syncPins();paint();window.addEventListener("storage",function(e){if(e.key===YK){syncPins();paint()}})})();
 /* offline and updates */
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
- var sw=navigator.serviceWorker,had=!!sw.controller,ok=false,wt=null;
- function offer(w){wt=w;$("upd").hidden=false}
- sw.addEventListener("controllerchange",function(){if(!had){had=true;start();return}if(ok)location.reload();else offer(null)});
- $("updBtn").addEventListener("click",function(){if(wt){ok=true;wt.postMessage({type:"skip-waiting"})}else location.reload()});
- sw.register("./sw.js",{scope:"./"}).then(function(r){if(r.waiting&&sw.controller)offer(r.waiting);
-  r.addEventListener("updatefound",function(){var w=r.installing;if(w)w.addEventListener("statechange",function(){if(w.state==="installed"&&sw.controller)offer(w)})})}).catch(function(){});
+ var sw=navigator.serviceWorker,had=!!sw.controller,ok=false,reloaded=false,wt=null,reg=null,tick=null;
+ function unsaved(){try{return window.omnevumUnsaved===true}catch(e){return false}}
+ function newSession(){try{return!sessionStorage.getItem("hub.sess")}catch(e){return true}}
+ try{sessionStorage.setItem("hub.sess","1")}catch(e){}
+ function offer(w){wt=w||wt;if(!wt)return;
+  if(newSession()&&!unsaved()){ok=true;wt.postMessage({type:"skip-waiting"});return}
+  var u=$("upd");if(!u)return;u.hidden=false;var m=u.querySelector("span");
+  if(m)m.textContent=unsaved()?"Update ready. Finish your edit, then reopen the app.":"Update ready on next launch.";
+  var b=$("updBtn");if(b)b.hidden=true}
+ function bump(){if(!reg)return;reg.update().catch(function(){});}
+ function sched(){clearInterval(tick);tick=setInterval(bump,36e5);}
+ sw.addEventListener("controllerchange",function(){if(!had){had=true;start();return}
+  if(ok&&!reloaded&&!unsaved()){reloaded=true;location.reload()}});
+ if($("updBtn"))$("updBtn").addEventListener("click",function(){if(unsaved())return;if(wt){ok=true;wt.postMessage({type:"skip-waiting"})}else location.reload()});
+ sw.register("./sw.js",{scope:"./",updateViaCache:"none"}).then(function(r){reg=r;bump();sched();
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)bump()});
+  addEventListener("focus",bump);
+  if(r.waiting&&sw.controller)offer(r.waiting);
+  r.addEventListener("updatefound",function(){var w=r.installing;if(!w)return;
+   w.addEventListener("statechange",function(){if(w.state==="installed"&&sw.controller)offer(w)})})}).catch(function(){
+  var n=$("swFail");if(!n){n=document.createElement("p");n.id="swFail";n.className="sw-fail";n.setAttribute("role","status");var f=document.querySelector("footer.wrap");if(f)f.prepend(n)}
+  if(n)n.textContent="Offline install could not start. Try again when you are online."});
  /* offline readiness: the worker saves every page in the background; large pages wait for a tap */
  var off=$("off"),ins=$("install"),dip=null,done=0,total=0,big=0,bad=0,run=null,err=false,persisted=false,waited=false;
  function sd(){return !!(navigator.connection&&navigator.connection.saveData)}
@@ -812,7 +901,7 @@ TODAY = ('<section class="today" id="today" aria-label="Today" aria-roledescript
          '<p class="vh" id="tl" aria-live="polite"></p></section>') % (
     UI("today"), SNAP_DATE, UI("pause", "pa"), UI("play", "pl"), UI("prev"), UI("next"), UI("today-return"), NUDGES,
     UI("prev"), DOTS, UI("next"), UI("all", "al"), UI("one", "one"))
-page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta charset="utf-8">\n'
+page = ('<!doctype html>\n<html lang="en" data-look="auto" data-omnevum-app="hub">\n<head>\n<meta charset="utf-8">\n'
  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
  '<meta http-equiv="Content-Security-Policy" content="%s">\n<meta name="referrer" content="no-referrer">\n<script src="./scripts/personalize.js"></script>\n'
  '<meta name="description" content="' + BN + ' (' + BRAND["say"] + '): ' + BRAND["description"] + '">\n'
@@ -840,14 +929,17 @@ page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta chars
  '@@REBUILD@@\n'
  '<div class="groups">%s</div>\n'
  '\n%s\n</main>\n'
- '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span></footer>\n'
- '<div id="upd" hidden><button class="ib" id="updBtn" type="button" aria-label="Update" title="Update">%s</button></div>\n'
+ '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span>'
+ '<button type="button" class="ib" data-omnevum-about aria-label="Export or reset everything">Data</button></footer>\n'
+ '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready on next launch</span><button class="ib" id="updBtn" type="button" title="Reload now to finish the update" hidden>Reload</button></div>\n'
  '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n'
- '<script src="./scripts/rebuild/shell.js"></script>\n<script>%s</script>\n</body>\n</html>\n'
+ '<script src="./scripts/rebuild/shell.js"></script>\n'
+ '<script src="./scripts/rebuild/vault.js"></script>\n<script src="./scripts/rebuild/reset.js"></script>\n<script src="./scripts/rebuild/reset-ui.js"></script>\n'
+ '<script>%s</script>\n</body>\n</html>\n'
 ) % (csp, VERSION, CSS,
      UI("say"), UI("look"),
      "\n".join(main), archive, VERSION,
-     UI("update"), cj, JS)
+     cj, JS)
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
 page = page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@REBUILD@@", REBUILD_PREV).replace("@@FRESH@@", fj)
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
@@ -868,7 +960,7 @@ _pzd = ('<dialog id="pzd" aria-labelledby="pzt"><h2 id="pzt">Personalize</h2>'
         '<label class="pzr"><input type="radio" name="sz" value="130">Larger</label></fieldset>'
         '<p id="pzm" role="status" aria-live="polite"></p>'
         '<div class="pzb"><button type="button" id="pzr">Reset</button><button type="button" id="pzx" class="pzp">Done</button></div></dialog>\n')
-page = page.replace('<div id="upd" hidden>', _pzd + '<div id="upd" hidden>', 1)
+page = page.replace('<footer class="wrap">', _pzd + '<footer class="wrap">', 1)
 assert "life" + "os" not in page.lower()  # a retired product word that must never reappear (written in two pieces so the guard itself does not contain it)
 os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, "today.json"), "w", encoding="utf-8", newline="\n").write(tj)
@@ -906,9 +998,11 @@ for a in ship:
     else:
         open(os.path.join(d, "index.html"), "wb").write(a["bytes"])
         for name, body in a.get("sidecars") or ():
+            body = body.replace(b'href="../"', b'href="../../"') if name.endswith(".html") else body
+            out = personalize(body, a["blurb"], a["id"])
             if name.endswith(".html"):
-                body = personalize(body.replace(b'href="../"', b'href="../../"'))
-            open(os.path.join(d, name), "wb").write(body)
+                out = inject_frame_chrome(out)
+            open(os.path.join(d, name), "wb").write(out)
 for k, t, ic in present:
     items = [a for a in apps if a["kind"] == k and not a["sensitive"]]
     key = lambda x: x["title"].lower()
@@ -939,8 +1033,10 @@ for a in ship:
         ent["big"] = True  # or the registry says so (big: true), for a large page that should wait for a tap
     PAGES[a["dir"]] = ent
 REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/shell.js",
-                 "./scripts/rebuild/sync.js", "./scripts/rebuild/tokens.css",
-                 "./scripts/rebuild/components.css", "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
+                 "./scripts/rebuild/sync.js", "./scripts/rebuild/reset.js", "./scripts/rebuild/reset-ui.js",
+                 "./scripts/rebuild/demo-mode.js", "./scripts/rebuild/app-frame.js", "./scripts/rebuild/app-frame.css",
+                 "./scripts/rebuild/tokens.css", "./scripts/rebuild/components.css",
+                 "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
 SHELL = (["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html",
           "./scripts/personalize.js", "./icons/icon-192.png", "./icons/icon-512.png"]
          + ["./%s/" % k for k, t, ic in present] + REBUILD_SHELL)
@@ -986,13 +1082,9 @@ _prev_path = os.path.join(OM, "sw-release.json")
 sw = (_swt.replace("@@VERSION@@", VERSION + "-" + _rel.hexdigest()[:12])
       .replace("@@SHELL@@", json.dumps(SHELL)).replace("@@PAGES@@", json.dumps(PAGES, indent=1)))
 open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8", newline="\n").write(sw)
-_rel_payload = dict(hub=_hub_name, updated=__import__("datetime").date.today().isoformat())
-try:
-    _rel_old = json.load(open(_prev_path, encoding="utf-8")) if os.path.isfile(_prev_path) else {}
-except (json.JSONDecodeError, OSError):
-    _rel_old = {}
-if _rel_old.get("hub") != _hub_name:
-    open(_prev_path, "w", encoding="utf-8", newline="\n").write(json.dumps(_rel_payload, indent=1) + "\n")
+_fp = _rel.hexdigest()
+_rel_payload = dict(hub=_hub_name, shellFingerprint=_fp, updated=__import__("datetime").date.today().isoformat())
+open(_prev_path, "w", encoding="utf-8", newline="\n").write(json.dumps(_rel_payload, indent=1) + "\n")
 print("hub bytes", len(page.encode()), "tiles", len(apps), "shipped", len(ship), "archive", len(arch_items))
 
 # ---- keep the framework note current: regenerate its two generated blocks, copy a path-free version to the site docs
@@ -1054,7 +1146,7 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 gate(OUT, "output")
 sanitization_gate(OUT, "built site")
 import subprocess
-for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
+for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_storage_map.py", "test_reset.py", "check_sw_release.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py", "check_demo.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
@@ -1065,4 +1157,18 @@ _r = subprocess.run(
 )
 _iout = (_r.stdout + _r.stderr).strip()
 print(_hide("check_innerhtml_sink.py -> %s" % ((_iout.splitlines() or ["ok"])[-1])))
+if _r.returncode:
+    fail(["check_innerhtml_sink.py failed: " + _iout[-1500:].replace("\n", " | ")])
+_r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_sw_upgrade.py")], capture_output=True, text=True, cwd=OM)
+_out = (_r.stdout + _r.stderr).strip()
+print(_hide("test_sw_upgrade.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
+if _r.returncode: fail(["test_sw_upgrade.py failed: " + _out[-1500:].replace("\n", " | ")])
+_r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_app_frame_factory_reset.py")], capture_output=True, text=True, cwd=OM)
+_out = (_r.stdout + _r.stderr).strip()
+print(_hide("test_app_frame_factory_reset.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
+if _r.returncode: fail(["test_app_frame_factory_reset.py failed: " + _out[-1500:].replace("\n", " | ")])
+_r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_app_frame_reporadar.py")], capture_output=True, text=True, cwd=OM)
+_out = (_r.stdout + _r.stderr).strip()
+print(_hide("test_app_frame_reporadar.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
+if _r.returncode: fail(["test_app_frame_reporadar.py failed: " + _out[-1500:].replace("\n", " | ")])
 _DONE = True  # every gate passed: keep the rewritten FRAMEWORK.md
