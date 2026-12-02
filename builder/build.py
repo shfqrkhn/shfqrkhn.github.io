@@ -427,12 +427,47 @@ ids = [a["id"] for a in apps]
 # the archive is a display flag, not a folder, so retiring a page never changes its address.
 KIND = {p["id"]: p["kind"] for p in REG}
 
-def personalize(raw, blurb=""):
+
+def app_data_files(folder):
+    """Shipped JSON and other static data for one app slug (sources/apps/data/<slug>/)."""
+    root = os.path.join(APPS_DIR, "data", folder)
+    if not os.path.isdir(root):
+        return []
+    out = []
+    for dirpath, _, names in os.walk(root):
+        for name in names:
+            full = os.path.join(dirpath, name)
+            rel = os.path.relpath(full, root).replace("\\", "/")
+            out.append((rel, full))
+    return sorted(out)
+
+
+def app_ship_cache_id(version, folder, page_bytes):
+    d = hashlib.sha256(page_bytes)
+    for rel, full in app_data_files(folder):
+        d.update(b"\0" + rel.encode() + b"\0" + open(full, "rb").read())
+    ver = version if version != "unversioned" else "20261030"
+    return ver + "-" + d.hexdigest()[:8]
+
+
+APP_FRAME_HEAD = b'<link rel="stylesheet" href="../../scripts/rebuild/app-frame.css">\n'
+APP_FRAME_SCRIPTS = b'<script src="../../scripts/rebuild/app-frame.js"></script>\n'
+RESET_SCRIPTS = (
+    b'<script src="../../scripts/rebuild/vault.js"></script>\n'
+    b'<script src="../../scripts/rebuild/reset.js"></script>\n'
+    b'<script src="../../scripts/rebuild/reset-ui.js"></script>\n'
+)
+FRAME_SCRIPTS = RESET_SCRIPTS + APP_FRAME_HEAD + APP_FRAME_SCRIPTS
+
+
+def personalize(raw, blurb="", app_id=None):
     """Load the shared personalization script at the end of the head of a page (before the body paints) and let the page's policy load scripts from its own site.
     Pages without a head or without a script-src (nothing could run there anyway) are left as they are."""
     if b"personalize.js" in raw or b"</head>" not in raw:
         return raw
-    out = raw.replace(b"</head>", b'<script src="../../scripts/personalize.js"></script>\n</head>', 1)
+    out = raw.replace(b"</head>", FRAME_SCRIPTS + b'<script src="../../scripts/personalize.js"></script>\n</head>', 1)
+    if app_id and b"data-omnevum-app" not in out:
+        out = re.sub(rb"<html(\s[^>]*)?>", lambda m: b"<html" + (m.group(1) or b"") + b' data-omnevum-app="' + app_id.encode() + b'">', out, count=1, flags=re.I)
     # Lighthouse: the charset must sit in the first 1024 bytes and a page needs a description; meta tags need no CSP hash
     if not re.search(rb"<meta[^>]+charset", out[:1024], re.I):
         # right after the doctype (the head start tag may be omitted), because a long licence comment pushes <head> past the first 1024 bytes
@@ -452,9 +487,9 @@ for a in apps:
         # the apps link home with href="../"; one folder deeper in the site, home is "../../". Sources stay untouched (flat use in the sources).
         raw = read_source(a["path"])
         assert raw.count(b'href="../"') == 1, ("expected exactly one home link", a["id"])
-        a["bytes"] = personalize(raw.replace(b'href="../"', b'href="../../"'), a["blurb"])
+        a["bytes"] = personalize(raw.replace(b'href="../"', b'href="../../"'), a["blurb"], a["id"])
         a["sha256"] = hashlib.sha256(a["bytes"]).hexdigest(); a["size"] = len(a["bytes"])
-        a["cache"] = (a["version"] if a["version"] != "unversioned" else "20261030") + "-" + a["sha256"][:8]
+        a["cache"] = app_ship_cache_id(a["version"], a["folder"], a["bytes"])
         if a["path"] in SIDE_CARS:
             a["sidecars"] = SIDE_CARS[a["path"]]
 
@@ -919,20 +954,6 @@ for name in os.listdir(OUT):  # remove the old flat app folders and stale group 
     full = os.path.join(OUT, name)
     if os.path.isdir(full) and name not in KEEP_ROOT:
         shutil.rmtree(full)
-def app_data_files(folder):
-    """Shipped JSON and other static data for one app slug (sources/apps/data/<slug>/)."""
-    root = os.path.join(APPS_DIR, "data", folder)
-    if not os.path.isdir(root):
-        return []
-    out = []
-    for dirpath, _, names in os.walk(root):
-        for name in names:
-            full = os.path.join(dirpath, name)
-            rel = os.path.relpath(full, root).replace("\\", "/")
-            out.append((rel, full))
-    return sorted(out)
-
-
 for a in ship:
     d = os.path.join(OUT, a["kind"], a["folder"]); os.makedirs(d, exist_ok=True)
     if a.get("form", "single") == "bundle":
@@ -980,8 +1001,9 @@ for a in ship:
     elif a["size"] > BIG or a.get("big"):
         ent["big"] = True  # or the registry says so (big: true), for a large page that should wait for a tap
     PAGES[a["dir"]] = ent
-REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/shell.js",
-                 "./scripts/rebuild/sync.js", "./scripts/rebuild/tokens.css",
+REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/reset.js",
+                 "./scripts/rebuild/reset-ui.js", "./scripts/rebuild/app-frame.js", "./scripts/rebuild/app-frame.css",
+                 "./scripts/rebuild/shell.js", "./scripts/rebuild/sync.js", "./scripts/rebuild/tokens.css",
                  "./scripts/rebuild/components.css", "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
 SHELL = (["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html",
           "./scripts/personalize.js", "./icons/icon-192.png", "./icons/icon-512.png"]

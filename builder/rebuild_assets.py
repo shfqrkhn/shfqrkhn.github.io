@@ -4,7 +4,8 @@ import os
 import re
 import shutil
 
-from paths import OM, OUT
+from paths import OM, OUT, APPS_DIR
+import os
 
 GROUPS = [
     ("health-habits", "Health and Habits", ("health", "food")),
@@ -15,6 +16,11 @@ GROUPS = [
 GROUP_OF = {t: g[0] for g in GROUPS for t in g[2]}
 SRC = os.path.join(OM, "..", "sources", "rebuild")
 REBUILD_SCRIPTS = os.path.join(OUT, "scripts", "rebuild")
+
+
+def _has_shipped_data(slug):
+    root = os.path.join(APPS_DIR, "data", slug or "")
+    return os.path.isdir(root) and any(os.scandir(root))
 
 
 def _perm(a):
@@ -53,6 +59,7 @@ def build_manifests(apps, version):
                 entry="./%s/" % a["dir"] if a.get("dir") else None,
                 lazy=bool(a.get("lazy")),
                 hue=a.get("hue"),
+                retainOfflineShell=_has_shipped_data(a.get("folder")),
             )
         )
     return manifest

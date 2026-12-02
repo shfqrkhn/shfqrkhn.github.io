@@ -139,6 +139,10 @@ for name in sorted(os.listdir(ROOT)):
 REBUILD_SCRIPTS = (
     "scripts/rebuild/vault.js",
     "scripts/rebuild/migrate.js",
+    "scripts/rebuild/reset.js",
+    "scripts/rebuild/reset-ui.js",
+    "scripts/rebuild/app-frame.js",
+    "scripts/rebuild/app-frame.css",
     "scripts/rebuild/shell.js",
     "scripts/rebuild/sync.js",
     "scripts/rebuild/hub-vault.js",

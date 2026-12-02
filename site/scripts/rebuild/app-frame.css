@@ -1,0 +1,48 @@
+/* Shared app frame (themeable). Adopts each page's tokens; not a uniform Omnevum skin. */
+.omn-upd-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: var(--omn-frame-radius, var(--r, var(--r-ctl, 8px)));
+  background: var(--omn-frame-toast-bg, var(--ink, var(--fg)));
+  color: var(--omn-frame-toast-fg, var(--bg, var(--surface)));
+  font-size: 0.9rem;
+  z-index: 60;
+  box-shadow: 0 4px 16px color-mix(in srgb, currentColor 25%, transparent);
+}
+.omn-upd-toast[hidden] {
+  display: none;
+}
+.omn-frame-demo,
+.omn-frame-about {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--omn-frame-ctl, var(--line, var(--ctl)));
+  border-radius: var(--omn-frame-radius, var(--r-ctl, 8px));
+  background: var(--omn-frame-surface, var(--card, var(--surface)));
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.omn-frame-demo[hidden] {
+  display: none;
+}
+.omn-frame-home:focus-visible,
+.omn-frame-demo:focus-visible,
+.omn-frame-about:focus-visible {
+  outline: 3px solid var(--omn-frame-focus, var(--acc, var(--accent)));
+  outline-offset: 2px;
+}
+html[data-omn-reduce-motion] *,
+html[data-omn-reduce-motion] *::before,
+html[data-omn-reduce-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
