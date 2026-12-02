@@ -55,4 +55,35 @@ ok("demo storageKey isolation", eng.storageKey(eng.KEY).indexOf("demo.") === 0 &
 delete global.OmnevumDemo;
 ok("storageKey passthrough", eng.storageKey(eng.KEY) === eng.KEY);
 
+var demoCode = fs.readFileSync(path.join(__dirname, "demo-mode.js"), "utf8");
+var lsData = {};
+var lsKeys = [];
+var mockLs = {
+  getItem: function (k) { return Object.prototype.hasOwnProperty.call(lsData, k) ? lsData[k] : null; },
+  setItem: function (k, v) {
+    lsData[k] = String(v);
+    if (lsKeys.indexOf(k) < 0) lsKeys.push(k);
+  },
+  removeItem: function (k) {
+    delete lsData[k];
+    lsKeys = lsKeys.filter(function (x) { return x !== k; });
+  },
+  key: function (i) { return lsKeys[i] || null; },
+  get length() { return lsKeys.length; }
+};
+global.localStorage = mockLs;
+global.document = {
+  documentElement: { setAttribute: function () {} },
+  querySelectorAll: function () { return []; }
+};
+new (require("vm")).Script(demoCode + "\n//# sourceURL=demo-mode.js").runInThisContext();
+lsData["hub.prefs.v1"] = JSON.stringify({ schemaVersion: 1, look: "paper" });
+OmnevumDemo.beginSession("slysolve", {});
+lsData["hub.prefs.v1"] = JSON.stringify({ schemaVersion: 1, look: "black" });
+OmnevumDemo.endSession("slysolve");
+ok(
+  "demo endSession restores hub.prefs",
+  JSON.parse(lsData["hub.prefs.v1"]).look === "paper"
+);
+
 process.exit(fail ? 1 : 0);

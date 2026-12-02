@@ -175,7 +175,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 .ss-bridge-link{min-height:44px}
 .ss-toolbar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
 .ss-toolbar button{min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
-.ph .brand b{font-family:var(--type-display);font-size:1.35rem;color:hsl(278 58% 42%)}
+.ph .brand b{font-family:var(--type-display);font-size:1.35rem;color:var(--acc)}
 .omn-demo-focus{outline:3px solid var(--acc);outline-offset:4px}
 .ss-tour{position:fixed;left:max(var(--s4),env(safe-area-inset-left));right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom));padding:var(--s3);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);z-index:8;max-width:420px;margin:0 auto}
 #demo-banner{font-weight:600;color:var(--acc)}
@@ -225,11 +225,13 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   </main>
 </div>
 <script>
-/* Omnevum demo data engine. Isolated demo store; real keys untouched until exit. */
+/* Omnevum demo data engine. Isolated demo store; frame chrome ships separately (PR #49). */
 (function (global) {
   "use strict";
   var ACTIVE_KEY = "omn.demo.active.v1";
   var DATA_PREFIX = "omn.demo.data.";
+  var HUB_PREFS_KEY = "hub.prefs.v1";
+  var hubPrefsSnapshot = {};
   var frame = null;
   var tourStrings = { tourSkip: "Skip", tourNext: "Next", tourDone: "Done" };
 
@@ -238,6 +240,39 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   }
   function write(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+
+  function snapshotHubPrefs(appId) {
+    if (Object.prototype.hasOwnProperty.call(hubPrefsSnapshot, appId)) return;
+    try {
+      var v = localStorage.getItem(HUB_PREFS_KEY);
+      hubPrefsSnapshot[appId] = v === null ? "" : v;
+    } catch (e) {
+      hubPrefsSnapshot[appId] = "";
+    }
+  }
+
+  function applyHubLookFromStorage() {
+    if (typeof document === "undefined" || !document.documentElement) return;
+    var look = "auto";
+    try {
+      var p = JSON.parse(localStorage.getItem(HUB_PREFS_KEY) || "null");
+      if (p && p.look) look = p.look;
+    } catch (e) {}
+    try {
+      document.documentElement.setAttribute("data-look", look);
+    } catch (e) {}
+  }
+
+  function restoreHubPrefs(appId) {
+    if (!Object.prototype.hasOwnProperty.call(hubPrefsSnapshot, appId)) return;
+    var snap = hubPrefsSnapshot[appId];
+    delete hubPrefsSnapshot[appId];
+    try {
+      if (!snap) localStorage.removeItem(HUB_PREFS_KEY);
+      else localStorage.setItem(HUB_PREFS_KEY, snap);
+    } catch (e) {}
+    applyHubLookFromStorage();
   }
 
   function configure(patch) {
@@ -321,6 +356,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   }
 
   function endSession(appId) {
+    restoreHubPrefs(appId);
     exit(appId);
     setDemoUi(appId, false);
     var hook = global.OmnevumDemo && global.OmnevumDemo.onAfterExit;
@@ -329,6 +365,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 
   function beginSession(appId, hooks) {
     hooks = hooks || {};
+    snapshotHubPrefs(appId);
     enter(appId);
     setDemoUi(appId, true, hooks.banner);
     if (hooks.onEnter) hooks.onEnter();
@@ -426,6 +463,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     attachFrame: attachFrame,
     ACTIVE_KEY: ACTIVE_KEY,
     DATA_PREFIX: DATA_PREFIX,
+    HUB_PREFS_KEY: HUB_PREFS_KEY,
     isActive: isActive,
     storageKey: storageKey,
     enter: enter,

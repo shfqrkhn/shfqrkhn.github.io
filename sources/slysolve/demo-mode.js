@@ -1,8 +1,10 @@
-/* Omnevum demo data engine. Isolated demo store; real keys untouched until exit. */
+/* Omnevum demo data engine. Isolated demo store; frame chrome ships separately (PR #49). */
 (function (global) {
   "use strict";
   var ACTIVE_KEY = "omn.demo.active.v1";
   var DATA_PREFIX = "omn.demo.data.";
+  var HUB_PREFS_KEY = "hub.prefs.v1";
+  var hubPrefsSnapshot = {};
   var frame = null;
   var tourStrings = { tourSkip: "Skip", tourNext: "Next", tourDone: "Done" };
 
@@ -11,6 +13,39 @@
   }
   function write(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+
+  function snapshotHubPrefs(appId) {
+    if (Object.prototype.hasOwnProperty.call(hubPrefsSnapshot, appId)) return;
+    try {
+      var v = localStorage.getItem(HUB_PREFS_KEY);
+      hubPrefsSnapshot[appId] = v === null ? "" : v;
+    } catch (e) {
+      hubPrefsSnapshot[appId] = "";
+    }
+  }
+
+  function applyHubLookFromStorage() {
+    if (typeof document === "undefined" || !document.documentElement) return;
+    var look = "auto";
+    try {
+      var p = JSON.parse(localStorage.getItem(HUB_PREFS_KEY) || "null");
+      if (p && p.look) look = p.look;
+    } catch (e) {}
+    try {
+      document.documentElement.setAttribute("data-look", look);
+    } catch (e) {}
+  }
+
+  function restoreHubPrefs(appId) {
+    if (!Object.prototype.hasOwnProperty.call(hubPrefsSnapshot, appId)) return;
+    var snap = hubPrefsSnapshot[appId];
+    delete hubPrefsSnapshot[appId];
+    try {
+      if (!snap) localStorage.removeItem(HUB_PREFS_KEY);
+      else localStorage.setItem(HUB_PREFS_KEY, snap);
+    } catch (e) {}
+    applyHubLookFromStorage();
   }
 
   function configure(patch) {
@@ -94,6 +129,7 @@
   }
 
   function endSession(appId) {
+    restoreHubPrefs(appId);
     exit(appId);
     setDemoUi(appId, false);
     var hook = global.OmnevumDemo && global.OmnevumDemo.onAfterExit;
@@ -102,6 +138,7 @@
 
   function beginSession(appId, hooks) {
     hooks = hooks || {};
+    snapshotHubPrefs(appId);
     enter(appId);
     setDemoUi(appId, true, hooks.banner);
     if (hooks.onEnter) hooks.onEnter();
@@ -199,6 +236,7 @@
     attachFrame: attachFrame,
     ACTIVE_KEY: ACTIVE_KEY,
     DATA_PREFIX: DATA_PREFIX,
+    HUB_PREFS_KEY: HUB_PREFS_KEY,
     isActive: isActive,
     storageKey: storageKey,
     enter: enter,

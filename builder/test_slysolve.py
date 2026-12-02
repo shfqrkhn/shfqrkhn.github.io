@@ -35,6 +35,9 @@ def main():
     if row:
         ok("registry topic home", row[0].get("topic") == "home")
 
+    demo_path = os.path.join(ROOT, "sources", "slysolve", "demo-mode.js")
+    demo_src = open(demo_path, encoding="utf-8").read()
+    ok("demo-mode restores hub.prefs on exit", "restoreHubPrefs" in demo_src and "snapshotHubPrefs" in demo_src)
     r = subprocess.run(["node", NODE], cwd=os.path.join(ROOT, "sources", "slysolve"))
     ok("slysolve engine node harness", r.returncode == 0)
 
