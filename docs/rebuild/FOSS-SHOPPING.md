@@ -1,154 +1,78 @@
 # FOSS shopping log
 
-Per-app and shell library decisions for the rebuild. Qualification matches RepoRadar: MIT-compatible licence, maintenance, size, no telemetry, strict Content-Security-Policy, offline use. Libraries vendored in-tree; no runtime CDN.
+Per-app and shell library decisions for the rebuild. Full survey with best-in-class bars: **`docs/rebuild/foss/index.md`** and batch files. Qualification matches RepoRadar: MIT-compatible licence for vendored runtime (P-14 exceptions documented), maintenance, size, no telemetry, strict CSP, offline use. Libraries vendored in-tree; no runtime CDN.
 
-Recorded: 2026-12-01. Status `adopt` means ship in rebuild; `keep` means retain current inline code; `decline` means do not add.
+Recorded: 2026-12-02. Status **adopt** means ship in rebuild; **keep** means retain current inline code; **decline** means do not add; **reference-only** means gates or docs only.
 
 ## Shell and platform
 
 | Item | Decision | Notes |
 | --- | --- | --- |
-| Workbox | decline | Current hand-rolled worker already matches per-app caches; Workbox adds weight without rollback clarity |
-| idb / Dexie (shell) | adopt idb 8.x | Thin IndexedDB wrapper for vault only; vendored single file |
-| peerjs | adopt for phase 5 | WebRTC classroom join; qualify size and CSP before BlueprintBuddy game work |
-| qrcode.js | adopt for phase 5 | QR offer strings for device sync; vendored MIT build |
-| Comlink | decline | Shell iframes use postMessage first |
+| Workbox | decline | Hand-rolled worker matches per-app caches |
+| idb 8.0.3 | adopt | Vault wrapper only; ISC; npm time 2026-10-06 |
+| peerjs (peers/peerjs) | **decline** | Default PeerServer violates P-07; use RTCPeerConnection plus QR or pasted SDP |
+| davidshimjs/qrcodejs | adopt phase 5 | MIT; pushed 2024-05-01; encode offer strings only; pin and hash |
+| Plain WebRTC + BroadcastChannel | adopt | No third-party signalling (P-07); AuctionAcademy lobby, SlySolve party modes |
+| Comlink | decline | postMessage first |
+| erkamyaman/unslop-anything | reference-only | MIT; build-time rules; in v4.5.1 catalogue |
+| axe-core 4.14.x | adopt dev-only | MPL CI tool |
 
-## NoodleNudge Journal
+## Cross-app shared vendors (pin once in builder)
 
-**Target:** Chart moods; encrypt journal export.
-
-| Project | Licence | Decision | Why |
-| --- | --- | --- | --- |
-| Chart.js 4.6.x | MIT | adopt | Pin one copy in builder; shared with SproutScheduler |
-| DOMPurify 3.5.x | Apache-2.0 OR MPL-2.0 | adopt | Trusted Types report-only path |
-| Bootstrap 5.3.9 | MIT | decline | Remove on rebuild; use kit components |
-
-## HumHaven Radio
-
-**Target:** Background audio, lock screen hints, optional cast.
-
-| Project | Licence | Decision | Why |
-| --- | --- | --- | --- |
-| Media Session API | Web standard | keep | Baseline limited; feature detect |
-| Google Cast Web Sender | Google terms | adopt | Progressive enhancement; needs connect-src for cast infra when used |
-| Remote Playback API | Web standard | adopt | TV remote UI where supported |
-| webkitPlaybackTargetAvailability | Apple API | adopt | AirPlay button where WebKit exposes it; graceful omit elsewhere |
-| hls.js 1.7.x | Apache-2.0 | decline | npm unpack over budget; native HLS on Safari only |
-| Moodist / Freesound CC0 clips | mixed | adopt subset | CC0 only; per-file licence in bundle manifest |
-
-## FlexxFiles Workout Log
-
-| Project | Decision | Why |
+| Item | Decision | Consumers |
 | --- | --- | --- |
-| Native IndexedDB | keep | Conflict UI already matches product needs |
-| Dexie | decline | No ORM needed for sets schema |
+| Chart.js 4.6.2 | adopt | NoodleNudge, SproutScheduler |
+| DOMPurify 3.5.x | adopt | HTML-heavy apps |
+| Dexie 4.4.7 | adopt | TrendTracker, PennyPlanner |
+| PapaParse 5.7.1 | adopt | TrendTracker, IntelInsight MVP |
+| uPlot 1.6.32 | adopt | TrendTracker |
+| FSRS-5 in-tree | adopt → engine | pmquiz, KD readers, PlaylistProf 1.0 |
 
-## TickleTodo Tasks
+## Health and Habits (summary)
 
-| Project | Decision | Why |
+| App | Top adopt | Top decline |
 | --- | --- | --- |
-| Hand-rolled CSV | keep | RFC 4180 plus formula guard matches OWASP CSV guidance |
+| NoodleNudge | Chart.js, DOMPurify | Bootstrap |
+| HumHaven | CC0 audio, Cast PE | hls.js full |
+| TickleTodo | keep CSV | Dexie |
+| FlexxFiles | keep IDB, add DOMPurify | n/a |
+| RecipeRolodex / SpoonSpool | data cites later | libs until content |
 
-## PennyPlanner Budget
+## Home and Gear (summary)
 
-| Project | Decision | Why |
+| App | Top adopt | Top decline |
 | --- | --- | --- |
-| Dexie 4.4.7 | adopt | Pin; migration from 4.0.x |
-| Recharts / lodash | audit | Reachability check on bundled lodash before pin |
-| @faker-js/faker | decline | Remove from production bundle |
-| @google/generative-ai | decline | User keys only via fetch; no bundled SDK |
+| PennyPlanner | Dexie pin, strip faker/Gemini | dead SDKs |
+| SproutScheduler | Chart.js shared, Canadian data | n/a |
+| TrimTuck | fflate if needed | CDN image APIs |
+| Archived pages | openfootball CC0 for WC | live ESPN |
 
-## TrendTracker Charts
+## AI and Tools (summary)
 
-| Project | Decision | Why |
+| App | Top adopt | Top decline |
 | --- | --- | --- |
-| uPlot 1.6.32 | adopt | Fixes GHSA prototype pollution |
-| PapaParse 5.7.1 | adopt | Hygiene |
-| Dexie 4.4.7 | adopt | Hygiene |
-| React 19.3.1 | adopt | Stay on current major |
+| TrendTracker | uPlot, PapaParse, Dexie, React 19.3.1 | n/a |
+| PromptPlayground | keep crypto vault | langchain, marked |
+| IntelInsight | MiniSearch, exifr, fflate, tldts, ipaddr.js, jsdiff; 1.0 cytoscape, leaflet, PDF.js | MapLibre, ReplayWeb |
+| RepoRadar | ledger rows on pin | runtime npm |
 
-## PromptPlayground AI Chat
+## Learning (summary)
 
-| Project | Decision | Why |
+| App | Top adopt | Top decline |
 | --- | --- | --- |
-| Native Web Crypto | keep | Vault matches OWASP PBKDF2 work factor |
-| marked | decline | Escape-first markdown stays |
-| langchain | decline | Size and egress |
-
-## ProjectPopQuiz Exams
-
-| Project | Decision | Why |
-| --- | --- | --- |
-| In-tree FSRS-5 | adopt as engine default | Promote to `sources/engine` for all readers |
-| ts-fsrs 6.x | decline | ESM and CSP friction; own port is smaller |
-
-## Knowledge Distiller readers (15 courses)
-
-**Target:** One reader engine, course data packages, optional lazy game embeds.
-
-| Project | Decision | Why |
-| --- | --- | --- |
-| ENGN-KD-App 1.6.x | keep evolving | h() builder, no framework |
-| three.js 0.186.x | keep in BlueprintBuddy embed only | Lazy load; 14.8 MB exception documented |
-| FSRS from pmquiz | adopt | Shared spaced repetition |
-
-## BlueprintBuddy Systems Design Lab
-
-| Project | Decision | Why |
-| --- | --- | --- |
-| AuctionAcademy embed | keep lazy | Never precache; same route as course tile |
-| AST-RIX style WebRTC | adopt pattern | peerjs plus QR; no signaling server |
-
-## SproutScheduler Planting Calendar
-
-| Project | Decision | Why |
-| --- | --- | --- |
-| Chart.js 4.6.x | adopt | Shared vendor copy |
-| AAFC frost normals | keep data | Attribution in page |
-| Canadian crop primary source | adopt when found | Replace US-only extension table |
-
-## GearGuardian Care
-
-| Project | Decision | Why |
-| --- | --- | --- |
-| No new libs | keep | Add dated manual citations in data pass |
-
-## MeepleMentor Board Game Guides
-
-| Project | Decision | Why |
-| --- | --- | --- |
-| React 18 UMD | keep until rebuild | Single bundle; migrate to web components later |
-
-## RecipeRolodex and WalkthroughWizard
-
-Structural migration only. No new FOSS until content work resumes.
-
-## StreamScholar YouTube Channels
-
-| Project | Decision | Why |
-| --- | --- | --- |
-| None | keep | Static lists; add `asOf` dates in data pass |
-
-## WorldCupWizard, HandheldHunter, BuildBoss, StepSleuth, DecisionDesk, MeetingMediator
-
-Archived. Keep code frozen; WorldCupWizard may adopt openfootball/worldcup.json (CC0) for static snapshots.
-
-## Service worker and tests
-
-| Project | Decision | Why |
-| --- | --- | --- |
-| Hand-rolled sw.template.js | keep | Per-app caches plus shell hash |
-| axe-core 4.14.x | adopt dev-only | Playwright accessibility report |
-| Lighthouse CI | decline | Local Playwright plus size gates suffice |
+| KD + courses | FSRS engine | ts-fsrs |
+| PlaylistProf | hls.js light lazy | AGPL app vendoring |
+| RiffReady | alphaTab MPL exception | size cuts |
+| LevelLore hold | structure only | n/a |
 
 ## RepoRadar coordination
 
-When an `adopt` row ships, add the repository through RepoRadar qualification (licence, maintenance, size, CSP, offline). Do not duplicate bookmark entries. Rebase on main before editing `sources/method/TECH-AINT-GH-Omni-Resource-Catalogue-v*.html`.
+Baseline: **v4.5.1** on PR #10. After merge, open follow-up PR for catalogue rows listed in `docs/rebuild/foss/index.md` if still missing. Do not duplicate bookmarks.
+
+## Expansion (summary)
+
+Full bars: **`docs/rebuild/foss/expansion-survey.md`** (SlySolve, L-055..L-071 fold-ins, AuctionAcademy QR lobby, TrimTuck B through E). Host map for ledger ids stays in the parallel PLAN and BACKLOG expansion tables (do not duplicate here).
 
 ## Declined global patterns
 
-- Runtime npm or CDN loaders
-- Analytics or error reporting SDKs
-- Fonts from third-party hosts
-- Frameworks for pages already under 3 MB without clear win
+Runtime npm or CDN loaders; analytics SDKs; external fonts; frameworks without measured win; automatic cross-app data reads; **PeerJS or any default cloud signalling**; React or Vue on new expansion UI (web components only).
