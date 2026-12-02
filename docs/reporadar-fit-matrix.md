@@ -7,8 +7,8 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 ## Verdict counts (all cells)
 
 - no_fit: 23665
-- study: 502
-- adapt: 88
+- study: 510
+- adapt: 80
 - adopt: 3
 
 ## Per-app counts
@@ -19,10 +19,9 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 | `hub` | Meta and dev | 1 | 13 | 90 |
 | `builder` | Meta and dev | 1 | 12 | 88 |
 | `modeltab` | Meta and dev | 0 | 9 | 39 |
-| `codex-ludus` | Games | 0 | 6 | 47 |
 | `ts-dash` | Meta and dev | 0 | 6 | 37 |
-| `frugal-ferret` | Money | 0 | 2 | 15 |
-| `hades-eris-protocol` | Games | 0 | 1 | 14 |
+| `codex-ludus` | Games | 0 | 1 | 52 |
+| `frugal-ferret` | Money | 0 | 1 | 16 |
 | `rog-game-finder` | Games | 0 | 1 | 11 |
 | `strength-tracker` | Health and Habits | 0 | 1 | 5 |
 | `blueprint-buddy` | Learning | 0 | 1 | 3 |
@@ -41,14 +40,15 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 | `support-scout` | Learning | 0 | 1 | 1 |
 | `system-sage` | Learning | 0 | 1 | 1 |
 | `watt-watcher` | Learning | 0 | 1 | 1 |
-| `apex-egg-salad` | Food | 0 | 1 | 0 |
 | `noodle-nudge` | Health and Habits | 0 | 1 | 0 |
+| `hades-eris-protocol` | Games | 0 | 0 | 15 |
 | `gear-guardian` | Home and Gear | 0 | 0 | 8 |
 | `stepsleuth-steps` | Health and Habits | 0 | 0 | 6 |
 | `riffready-music-practice` | Learning | 0 | 0 | 3 |
 | `build-boss` | Home and Gear | 0 | 0 | 2 |
 | `canadian-eco-garden` | Home and Gear | 0 | 0 | 2 |
 | `commonground` | Work | 0 | 0 | 2 |
+| `apex-egg-salad` | Food | 0 | 0 | 1 |
 | `ledgersuite` | Money | 0 | 0 | 1 |
 | `youtube-subscriptions` | Learning | 0 | 0 | 1 |
 | `done-depot` | Health and Habits | 0 | 0 | 0 |
@@ -63,20 +63,20 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `plugin87/ux-ui-agent-skills` → `builder` (adapt): Strong domain overlap; study row supports adapt for this app.
 - `leeoniya/uPlot` → `ts-dash` (adapt): Strong domain overlap; study row supports adapt for this app.
 - `actualbudget/actual` → `frugal-ferret` (adapt): Strong domain overlap; study row supports adapt for this app.
+- `rawgraphs/rawgraphs-app` → `ts-dash` (adapt): Strong domain overlap; study row supports adapt for this app.
 - `bryllim/workout-guide` → `strength-tracker` (adapt): Strong domain overlap; study row supports adapt for this app.
+- `paragonie/csp-builder` → `builder` (adapt): Strong domain overlap; study row supports adapt for this app.
 - `intrepidkarthi/dailyvox` → `noodle-nudge` (adapt): Strong domain overlap; study row supports adapt for this app.
 - `donchitos/claude-code-game-studios` → `rog-game-finder` (adapt): Strong domain overlap; study row supports adapt for this app.
 - `donchitos/claude-code-game-studios` → `codex-ludus` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `viettranx/3dviz-pro-max` → `apex-egg-salad` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `jakubkrehel/skills` → `hades-eris-protocol` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `anshuxinha/karpathy-skills-extended` → `codex-ludus` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `AgriciDaniel/claude-obsidian` → `codex-ludus` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `bryllim/workout-guide` → `frugal-ferret` (adapt): Strong domain overlap; study row supports adapt for this app.
 - `Aaryan1524/Visualize` → `pmquiz` (adapt): Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.
 - `Aaryan1524/Visualize` → `cash-crunch` (adapt): Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.
 - `Aaryan1524/Visualize` → `balance-buddy` (adapt): Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.
 - `Aaryan1524/Visualize` → `debt-dial` (adapt): Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.
 - `Aaryan1524/Visualize` → `stat-safari` (adapt): Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.
+- `Aaryan1524/Visualize` → `moral-map` (adapt): Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.
+- `Aaryan1524/Visualize` → `system-sage` (adapt): Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.
+- `Aaryan1524/Visualize` → `deal-dojo` (adapt): Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.
 
 ## App gaps (zero adopt, adapt, or study)
 
