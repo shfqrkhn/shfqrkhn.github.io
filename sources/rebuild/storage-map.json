@@ -63,8 +63,7 @@
   "playlistprof.notes.v1": "playlistprof-youtube-channels",
   "playlistprof.progress.v1": "playlistprof-youtube-channels",
   "playlistprof.review.v1": "playlistprof-youtube-channels",
-  "playlistprof.instances.v1": "playlistprof-youtube-channels",
-  "omn.apps.intelinsight-workbench.v1": "intelinsight"
+  "playlistprof.instances.v1": "playlistprof-youtube-channels"
  },
  "namespaceAliases": {
   "youtube-subscriptions": "playlistprof-youtube-channels"

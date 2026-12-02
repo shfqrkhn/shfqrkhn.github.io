@@ -280,7 +280,7 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 ## 16. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 38 pages in 4 groups, 8 topics: 38 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `086056a8`, last changed 2026-12-02.
+Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `9528233d`, last changed 2026-12-02.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->
@@ -289,7 +289,6 @@ Hub 1.4.3. 38 pages in 4 groups, 8 topics: 38 single, 0 bundle, 0 remote, 0 gene
 | DecisionDesk Briefs | apps | single | money | 0.5.3 | archived | MIT | /apps/decisiondesk-briefs/ |
 | FlexxFiles Workout Log | apps | single | health | 2.5.16 | live | MIT | /apps/flexxfiles-workout-log/ |
 | HumHaven Radio | apps | single | health | 0.1.0 | live | MIT | /apps/humhaven-radio/ |
-| IntelInsight Workbench | apps | single | ai | 0.1.0 | live | MIT | /apps/intelinsight-workbench/ |
 | MeetingMediator Sessions | apps | single | work | 0.5.3 | archived | MIT | /apps/meetingmediator-sessions/ |
 | NoodleNudge Journal | apps | single | health | 1.7.10 | live | MIT | /apps/noodlenudge-journal/ |
 | PennyPlanner Budget | apps | single | money | 1.4.28 | live | MIT | /apps/pennyplanner-budget/ |

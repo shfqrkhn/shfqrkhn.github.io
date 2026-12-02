@@ -92,8 +92,7 @@
     "ts-dash",
     "watt-watcher",
     "playlistprof-youtube-channels",
-    "riffready-music-practice",
-    "intelinsight"
+    "riffready-music-practice"
   ],
   "near_duplicate_jaccard": 0.62,
   "pun_word_pattern": "^[A-Z][a-z]+([A-Z][a-z0-9]+)*$"
