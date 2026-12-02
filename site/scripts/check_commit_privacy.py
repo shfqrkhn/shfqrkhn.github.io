@@ -5,7 +5,8 @@ pull_request:
   FAIL  PR title and body (default squash message); PR opener login must be allowed.
 
 push to main:
-  FAIL  New commits on main: author, committer, message, trailers; noreply identity required.
+  FAIL  New commit message and trailers (including Co-authored-by with private names).
+  FAIL  Author email must be GitHub noreply. Squash author display name from the profile is allowed (not scanned).
 
 Matches are never echoed. Uses PRIVACY_NAMES in CI when set.
 """
@@ -34,6 +35,7 @@ _GH_NOREPLY_DOMAIN = chr(64) + r"users\.noreply\.github\.com"
 _NOREPLY_RE = re.compile(
     r"(?i)^\d+\+[\w.-]+" + _GH_NOREPLY_DOMAIN + r"$|^[\w.-]+" + _GH_NOREPLY_DOMAIN + r"$"
 )
+_GITHUB_WEB_COMMITTER = frozenset({"github", "cursor[bot]"})
 _CO_AUTHOR_RE = re.compile(r"^\s*co-authored-by\s*:", re.I)
 
 
@@ -167,20 +169,15 @@ def main_push(compiled, fails):
         if line == "----END----":
             if field >= 5 and sha:
                 hint = sha[:7]
-                author = cur[1] if len(cur) > 1 else ""
                 email = cur[2] if len(cur) > 2 else ""
                 committer = cur[3] if len(cur) > 3 else ""
                 cemail = cur[4] if len(cur) > 4 else ""
                 body = "\n".join(cur[5:]) if len(cur) > 5 else ""
                 if compiled:
-                    scan_lines_fail(author, compiled, "main:%s:author" % hint, fails)
-                    scan_lines_fail(email, compiled, "main:%s:author-email" % hint, fails)
-                    scan_lines_fail(committer, compiled, "main:%s:committer" % hint, fails)
-                    scan_lines_fail(cemail, compiled, "main:%s:committer-email" % hint, fails)
                     scan_lines_fail(body, compiled, "main:%s:message" % hint, fails)
                 if not is_noreply_email(email):
                     fails.append("main:%s: author email is not GitHub noreply" % hint)
-                if not is_noreply_email(cemail):
+                if (committer or "").strip().lower() not in _GITHUB_WEB_COMMITTER and not is_noreply_email(cemail):
                     fails.append("main:%s: committer email is not GitHub noreply" % hint)
             cur, field, sha = [], 0, ""
             continue

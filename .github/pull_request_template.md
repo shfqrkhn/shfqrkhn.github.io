@@ -35,7 +35,7 @@ If this adds a registry page: state why no existing app could host it, the disti
 - [ ] Nothing private or identifying (V-01, V-02); stop and report if unsure (V-07)
 - [ ] Protected paths touched (M-05): listed here, owner notice sent at merge
 
-**Squash commit message (required):** On merge, edit the squash title and body yourself. That text is what reaches `main`; branch commit trailers are not copied, but CI still **warns** on them in the run summary. CI **fails** if the PR title, body, or opener would put private names into the squash message. After merge, deploy fails if the new `main` commit carries owner trailers or non-noreply identity (fix roll-forward only; no rewrite). Never force-push (V-08, M-11).
+**Squash commit message (required):** Set an explicit neutral squash **title** and an **empty or neutral body** (do not inherit branch commit text). GitHub may set squash author to your profile display name; that is allowed. CI **fails** if the PR title or body would put private names on `main`, or if the new `main` commit message carries trailers such as `Co-authored-by` with private names. Branch trailers **warn** only. Roll forward only; never force-push (V-08, M-11).
 
 **Git identity for agents:** `git config user.name` = GitHub login; `user.email` = `<id>+<login>@users.noreply.github.com`. Cloud hosts may inject `Co-authored-by` on `git commit`; warnings are OK on the branch, but keep the squash message clean.
 

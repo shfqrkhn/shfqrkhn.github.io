@@ -39,7 +39,7 @@ Push to `main`, force-push, rewrite history, touch tags, delete an unmerged bran
 
 ## GitHub repository and CI
 
-1. **Pull requests.** Squash only; merge and rebase merges are rejected. Use a single-line squash subject; avoid inherited commit bodies with personal trailers (V-08).
+1. **Pull requests.** Squash only; merge and rebase merges are rejected. Set an explicit neutral squash subject and an empty or neutral body (no trailers). Profile display name as squash author is allowed (V-08).
 2. **Actions token.** Default `GITHUB_TOKEN` is read-only; declare `permissions` in every workflow (`deploy.yml` is the model).
 3. **Required checks.** `secrets` and `build`. Deploy: `secrets` and `protected-path` parallel with `site` (build + `selftest.py --no-playwright`, artifact); four Playwright shards; `build` aggregates. Main queues deploy; PR runs cancel superseded pushes.
 4. **Branches and tabs.** Merged head branches are deleted; Wiki and Projects are off.
