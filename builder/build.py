@@ -749,7 +749,9 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
  try{sessionStorage.setItem("hub.sess","1")}catch(e){}
  function offer(w){wt=w||wt;if(!wt)return;
   if(newSession()&&!unsaved()){ok=true;wt.postMessage({type:"skip-waiting"});return}
-  var u=$("upd");if(!u)return;u.hidden=false;var b=$("updBtn");if(b){b.textContent="Reload";b.setAttribute("aria-label","Update ready. Reload to finish.")}}
+  var u=$("upd");if(!u)return;u.hidden=false;var m=u.querySelector("span");
+  if(m)m.textContent=unsaved()?"Update ready. Finish your edit, then reopen the app.":"Update ready on next launch.";
+  var b=$("updBtn");if(b)b.hidden=true}
  function bump(){if(!reg)return;reg.update().catch(function(){});}
  function sched(){clearInterval(tick);tick=setInterval(bump,36e5);}
  sw.addEventListener("controllerchange",function(){if(!had){had=true;start();return}
@@ -860,7 +862,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta chars
  '<div class="groups">%s</div>\n'
  '\n%s\n</main>\n'
  '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span></footer>\n'
- '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready</span><button class="ib" id="updBtn" type="button" title="Update ready">Reload</button></div>\n'
+ '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready on next launch</span><button class="ib" id="updBtn" type="button" title="Reload now to finish the update" hidden>Reload</button></div>\n'
  '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n'
  '<script src="./scripts/rebuild/shell.js"></script>\n<script>%s</script>\n</body>\n</html>\n'
 ) % (csp, VERSION, CSS,
