@@ -1,7 +1,7 @@
 {
  "schema": "omnevum-vendor-lock/v1",
  "scope": "RepoRadar planned libraries (not yet imported by catalogue HTML)",
- "total_bytes": 2417601,
+ "total_bytes": 2385051,
  "packages": [
   {
    "id": "qrcodejs",
@@ -23,19 +23,19 @@
   },
   {
    "id": "pdfjs",
-   "version": "4.10.38",
+   "version": "5.7.284",
    "spdx": "Apache-2.0",
    "source": "https://github.com/mozilla/pdf.js",
    "files": [
     {
      "path": "vendor/pdf.min.mjs",
-     "bytes": 398237,
-     "sha256": "44ec6f011027ee77791386b66c14876a5fc29e20bf0433c07c6726fff7212b72"
+     "bytes": 496989,
+     "sha256": "93a1c3b8106822070313c9a001623d086be33bc1f7743081eef27353f7266959"
     },
     {
      "path": "vendor/pdf.worker.min.mjs",
-     "bytes": 1417586,
-     "sha256": "bd88805178a26c729db8c0107a5b630cb900ec070f4d8c7529a3e45530afd41d"
+     "bytes": 1286284,
+     "sha256": "cd10f3bdfa9bb5eb7632776675385f5948f4b09afe6b8b563b6199aa99d5da52"
     },
     {
      "path": "vendor/pdfjs-LICENSE",

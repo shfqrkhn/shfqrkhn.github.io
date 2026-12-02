@@ -32,20 +32,20 @@ PIN = [
     },
     {
         "id": "pdfjs",
-        "version": "4.10.38",
+        "version": "5.7.284",
         "spdx": "Apache-2.0",
         "source": "https://github.com/mozilla/pdf.js",
         "artifacts": [
             {
-                "url": "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.min.mjs",
+                "url": "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/legacy/build/pdf.min.mjs",
                 "path": "vendor/pdf.min.mjs",
             },
             {
-                "url": "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/pdf.worker.min.mjs",
+                "url": "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/legacy/build/pdf.worker.min.mjs",
                 "path": "vendor/pdf.worker.min.mjs",
             },
             {
-                "url": "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/LICENSE",
+                "url": "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/LICENSE",
                 "path": "vendor/pdfjs-LICENSE",
             },
         ],

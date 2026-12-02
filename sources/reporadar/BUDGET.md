@@ -8,15 +8,15 @@ Measured on 2026-12-02 from `vendor-lock.json` (minified legacy PDF.js build). C
 | --- | ---: | --- |
 | `vendor/qrcode.min.js` | 19,927 | yes (QR / device sync UI only) |
 | `vendor/qrcodejs-LICENSE` | 1,098 | n/a |
-| `vendor/pdf.min.mjs` | 398,237 | yes (PDF extract feature only) |
-| `vendor/pdf.worker.min.mjs` | 1,417,586 | yes (with `pdf.min.mjs`) |
+| `vendor/pdf.min.mjs` | 496,989 | yes (PDF extract feature only) |
+| `vendor/pdf.worker.min.mjs` | 1,286,284 | yes (with `pdf.min.mjs`) |
 | `vendor/pdfjs-LICENSE` | 10,174 | n/a |
 | `vendor/en/index.aff` | 3,086 | yes (spellcheck feature only) |
 | `vendor/en/index.dic` | 551,762 | yes (with aff) |
 | `vendor/en/license` | 15,731 | n/a |
-| **Vendor total** | **2,417,601** (~2.30 MiB) | |
+| **Vendor total** | **2,385,051** (~2.27 MiB) | |
 
-PDF.js main plus worker alone: **1,815,823** bytes (~1.73 MiB).
+PDF.js main plus worker alone: **1,783,273** bytes (~1.70 MiB).
 
 ## Soft budgets (FRAMEWORK P-11 / `docs/rebuild/PLAN.md`)
 
@@ -24,7 +24,7 @@ PDF.js main plus worker alone: **1,815,823** bytes (~1.73 MiB).
 | --- | ---: | ---: | ---: |
 | Hub HTML | 300 KB warn | unchanged (vendors not on hub) | unchanged |
 | App page | 3 MB warn | catalogue only (~2.37 MB source; monitor built `index.html`) | ~4.78 MB (over warn) |
-| Single file | 25 MB warn | largest file worker **1.42 MB** | worker **1.42 MB** |
+| Single file | 25 MB warn | largest file worker **1.29 MB** | worker **1.29 MB** |
 
 ## Load and precache policy (required at wire time)
 
@@ -38,7 +38,7 @@ PDF.js main plus worker alone: **1,815,823** bytes (~1.73 MiB).
 | Scenario | Approximate bytes | vs 3 MB app warn |
 | --- | ---: | --- |
 | First paint (catalogue, no vendors) | ~2.37 MB (source; verify built) | under |
-| User opens PDF feature (one-time fetch) | +1,815,823 | separate files, not added to first paint |
+| User opens PDF feature (one-time fetch) | +1,783,273 | separate files, not added to first paint |
 | User opens spellcheck | +554,848 | lazy |
 | User opens QR sync | +19,927 | lazy |
 | Naive inline everything | ~4,784,005 | **over** |
