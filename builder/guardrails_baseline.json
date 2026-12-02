@@ -25,6 +25,7 @@
   "required_ci_commands": [
     "python builder/build.py",
     "python site/scripts/check_secrets.py",
+    "python site/scripts/check_merge_conflict_markers.py",
     "gitleaks detect"
   ],
   "workflow_permissions_ceiling": {

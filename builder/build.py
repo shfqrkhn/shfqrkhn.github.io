@@ -321,6 +321,23 @@ def sanitization_gate(root=None, label="repository root"):
 
 
 sanitization_gate()
+
+
+def conflict_marker_gate(root=None):
+    import subprocess
+    from paths import HOME as _HOME
+    root = root or _HOME
+    r = subprocess.run(
+        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_merge_conflict_markers.py"), "--root", root],
+        capture_output=True,
+        text=True,
+    )
+    print(_hide("merge conflict marker gate: %s" % ((r.stdout.strip().splitlines() or ["no output"])[-1])))
+    if r.returncode:
+        fail(["merge conflict marker gate failed:\n" + (r.stdout + r.stderr)[-1500:]])
+
+
+conflict_marker_gate()
 check_registry()
 gate(APPS_DIR, "sources")
 gate(DOCS, "docs")

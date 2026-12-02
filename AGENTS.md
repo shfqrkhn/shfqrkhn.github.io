@@ -45,9 +45,9 @@ Detail: [FRAMEWORK §6.2](docs/FRAMEWORK.md#agent-lesson-1) (rows link to matchi
 
 | # | Lesson | CI |
 | --- | --- | --- |
-| [1](docs/FRAMEWORK.md#agent-lesson-1) | One owner; one frame package (M-10). | |
+| [1](docs/FRAMEWORK.md#agent-lesson-1) | Owning stream merges `main` into its PR; others ask coordinator (M-10). | |
 | [2](docs/FRAMEWORK.md#agent-lesson-2) | Base on `main`; no stacks (M-01). | check_pr_policy.py |
-| [3](docs/FRAMEWORK.md#agent-lesson-3) | Merge `main`; no rebase or stash (M-07). | |
+| [3](docs/FRAMEWORK.md#agent-lesson-3) | Merge `main`; no rebase; own-stream pushes only (M-07). | |
 | [4](docs/FRAMEWORK.md#agent-lesson-4) | Small PRs; renames apart (N-01 to N-05). | check_pr_policy.py |
 | [5](docs/FRAMEWORK.md#agent-lesson-5) | Config moves; explicit storage-map keys (B-02). | check_config_paths.py |
 | [6](docs/FRAMEWORK.md#agent-lesson-6) | Policy skips exit 0; queue labels only. | test_policy_skip_exit.py |
@@ -59,6 +59,7 @@ Detail: [FRAMEWORK §6.2](docs/FRAMEWORK.md#agent-lesson-1) (rows link to matchi
 | [12](docs/FRAMEWORK.md#agent-lesson-12) | Own-branch CI only. | |
 | [13](docs/FRAMEWORK.md#agent-lesson-13) | Real SHAs; no agent ids in public docs (G-06). | |
 | [14](docs/FRAMEWORK.md#agent-lesson-14) | Thin hot docs (O-09). | |
+| [15](docs/FRAMEWORK.md#agent-lesson-15) | After merging `main`, run the merge-marker gate before every push. | check_merge_conflict_markers.py |
 
 ## GitHub and CI
 

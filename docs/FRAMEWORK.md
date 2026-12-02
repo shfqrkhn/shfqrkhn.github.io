@@ -128,13 +128,13 @@ Spec-driven: decide what "done" means before code exists.
 Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here by `agent-lesson-N` anchors.
 
 <a id="agent-lesson-1"></a>
-1. **One owner (M-10).** One shared app frame package (#49); shared demo engine contract. Other agents merge `main` into foreign PRs only, with no content edits.
+1. **Stream ownership (M-10).** Only the stream that owns a pull request merges `origin/main` into that branch; every other stream asks the coordinator before updating that PR.
 
 <a id="agent-lesson-2"></a>
 2. **Base on `main` (M-01).** No stacked PRs; if a base merges, retarget at once.
 
 <a id="agent-lesson-3"></a>
-3. **No rebase (M-07).** Merge `origin/main` to update. Never rebase, force-push, or rewrite history. Never `git stash` for handoffs; commit on the branch.
+3. **No rebase (M-07).** The owning stream merges `origin/main` to update its PR. Never rebase, force-push, or rewrite history; push only to pull requests in your own stream. Never `git stash` for handoffs; commit on the branch.
 
 <a id="agent-lesson-4"></a>
 4. **Small PRs (N-01 to N-05).** Split wide diffs. Renames stay out of content PRs. Exception: a clean-room rebuild may ship the final name alone via `builder/rename.py`, with redirect and storage migration.
@@ -164,10 +164,13 @@ Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here 
 12. **Own events.** React to CI on your branch only.
 
 <a id="agent-lesson-13"></a>
-13. **Real values (G-06).** SHAs and check results from git or the API only. No cloud agent `bc-*` ids in public docs, comments, or commit bodies (V-01).
+13. **Real values (G-06).** SHAs and check results from git or the API only. No cloud agent `bc-*` ids in PR titles, tracked additions, or authored PR body above `<!-- CURSOR_AGENT_PR_BODY_END -->` (V-01). The automatic Open in Cursor footer below that marker is fine.
 
 <a id="agent-lesson-14"></a>
 14. **Thin docs (O-09).** Per-app detail in per-app files; keep `PLAN.md` and `BACKLOG.md` thin.
+
+<a id="agent-lesson-15"></a>
+15. **Clean merges.** After merging `main`, run `check_merge_conflict_markers.py` before every push.
 
 ## 7. Stage 4: Gates
 
