@@ -88,17 +88,18 @@ Each row is one shipped HTML app. Slug is the address folder name. Rebuild `grou
 | commonground | MeetingMediator Sessions | apps | ai-tools | Archived |
 | AuctionAcademy | Classroom game (inside BlueprintBuddy) | embedded | learning | 14.8 MB lazy extra; documented budget exception |
 
-SourceSifter (method catalogue page, formerly RepoRadar) and other method pages are out of scope for the 36-app count but gain entries when libraries are adopted. The live catalogue rename is owned by **bc-7b014dc4** (PR #10), not the per-app rebuild queue in `docs/BACKLOG.md`.
+SourceSifter (method catalogue page, formerly RepoRadar) and other method pages are out of scope for the 36-app count but gain entries when libraries are adopted. The live catalogue rename is owner PR #10, not the per-app rebuild queue in `docs/BACKLOG.md`.
 
 ## Approved expansion (2026-12-01)
 
-Record every approved item so parallel agents do not drop work. **Phases 2 to 6 ordering will be refreshed** when the per-app FOSS survey lands (`bc-7674bb92`); rebase this plan onto that PR instead of duplicating a full phase rewrite here.
+Record every approved item so parallel agents do not drop work. **Phases 2 to 6 ordering will be refreshed** when the per-app FOSS survey lands (PR #39); merge `main` and that PR instead of duplicating a full phase rewrite here.
 
 | Track | Item | Phase (initial) |
 | --- | --- | --- |
-| New apps (Home and Gear) | **SlySolve**, **PuzzleParlour**, **RiffReady** (`riffready-music-practice`; bc-3dcb6de7; PRs #53, #46) | not sequential rebuild queue |
-| New apps (other) | IntelInsight, PlaylistProf | **bc-3dcb6de7** (not sequential rebuild queue) |
-| Method catalogue | SourceSifter (rename of live `repo-radar`; bc-7b014dc4; PR #10) | separate from greenfield and numbered rebuild queue |
+| New apps (Home and Gear) | **SlySolve**, **RiffReady** (owner PRs #53, #46) | not sequential rebuild queue |
+| New apps (other) | IntelInsight | greenfield when scheduled |
+| Renames on main | SourceSifter (`repo-radar`), PlaylistProf (`youtube-subscriptions`) | owner PRs; not numbered rebuild queue |
+| Planned (not on main) | TrimTuck Tools | unowned until scheduled |
 | Fold-ins | Ledger **L-055 through L-071** (14 rows) into existing host apps | Phases 2 to 5 by host group |
 | Multiplayer lobby | **AuctionAcademy QR lobby** (LAN QR plus WebRTC data, no cloud signalling) | Phase 5 (with BlueprintBuddy) |
 | TrimTuck / FileFoundry | Batch **B**: PDF; **C**: image codecs; **D**: diagrams; **E**: later OCR | Phase 4 (AI and Tools) and follow-on |
@@ -107,13 +108,13 @@ Record every approved item so parallel agents do not drop work. **Phases 2 to 6 
 
 ## Rollout model (2026-12-02)
 
-**One rebuild per app.** Each live app is rebuilt exactly once at full quality: final name, per-app theme (not uniform Omnevum chrome), themeable **app-frame** (hub link, update toast, reset, demo slot; `docs/rebuild/APP-FRAME.md`), demo data via `omn-demo.js` (bc-3dcb6de7), factory reset, D-05 auto-update (#36), #39 survey features, vault migration, axe and budgets. **#32** propagated hub Tabler chrome to legacy pages; rebuilds replace it with the minimal frame. No legacy polish passes.
+**One rebuild per app.** Each live app is rebuilt exactly once at full quality: final name, per-app theme (not uniform Omnevum chrome), themeable **app-frame** (hub link, update toast, reset, demo slot; `docs/rebuild/APP-FRAME.md`), demo data via `sources/engine/demo-mode.js`, factory reset, D-05 auto-update (PR #49 toast), #39 survey features, vault migration, axe and budgets. **#32** propagated hub Tabler chrome to legacy pages; rebuilds replace it with the minimal frame. No legacy polish passes.
 
 **YapYard (#2 after TickleTodo):** works with **no API key**: built-in Omni prompt library (owner `prompts.json` pending), browse, search, `{{variable}}` fill-in, copy-out, local saves and export; optional on-device model; user key only as an extra, never required (P-10, no-login rule).
 
 **Progressive Pages deploy.** Each app merges to `main` on its own small PR when its gates pass, same URL, data kept. Phase 6 hub checklist does **not** block individual app swaps.
 
-**Parallel work.** One PR per app (or a tight pair). Shared modules first: #30, #36, demo-mode, factory reset, Tabler hub pass.
+**Parallel work.** One PR per app (or a tight pair). Shared modules first: #30, #49 app frame, factory reset, Tabler hub pass #32.
 
 **Group order:** Health and Habits, Home and Gear, AI and Tools, Learning. Per-app merge sequence is in `docs/BACKLOG.md`.
 
@@ -121,9 +122,9 @@ Record every approved item so parallel agents do not drop work. **Phases 2 to 6 
 
 | Item | Owner run | PR |
 | --- | --- | --- |
-| SlySolve, PuzzleParlour | bc-3dcb6de7 | #53 |
-| RiffReady Music Practice | bc-3dcb6de7 | #46 |
-| SourceSifter (RepoRadar rename) | bc-7b014dc4 | #10 |
+| SlySolve | #53 |
+| RiffReady Music Practice | #46 |
+| SourceSifter (RepoRadar rename) | #10 |
 
 ## Phases
 
@@ -139,11 +140,11 @@ Wire rebuild styles, vault backup UI, namespace summary, and suggested next step
 
 ### Phase 2: Health and Habits (per-app PRs)
 
-One PR each per `docs/BACKLOG.md` (TickleTodo #1, then **YapYard #2**, then MellowMuffle, MusingMug, FlexxFiles). SpoonSpool structure only; StepSleuth if restored. Fold-ins L-055 through L-071 ship inside the host app's single rebuild.
+One PR each per `docs/BACKLOG.md` (Q1 TickleTodo, then Q2 YapYard, then MellowMuffle, MusingMug, FlexxFiles). SpoonSpool structure only; StepSleuth if restored. Fold-ins L-055 through L-071 ship inside the host app's single rebuild.
 
 ### Phase 3: Home and Gear (per-app PRs)
 
-StashSensei, WidgetWhisperer, RootRoutine, DiceDigest. SpoonSpool structure only. **SlySolve**, **PuzzleParlour**, and **RiffReady** are bc-3dcb6de7 only (see table above). SourceSifter is bc-7b014dc4 only.
+MellowMuffle, WidgetWhisperer, RootRoutine, DiceDigest (see `docs/rebuild/names.md`). SpoonSpool structure only. **SlySolve** and **RiffReady** are owner PRs only (table above). SourceSifter is PR #10 only.
 
 ### Phase 4: AI and Tools (per-app PRs)
 
@@ -151,7 +152,7 @@ ChartChomp (YapYard ships at backlog #2). TrimTuck batches B through E per appro
 
 ### Phase 5: Learning (per-app PRs)
 
-ProjectPopQuiz, KD readers (post-#20 names), AuctionAcademy lazy load and QR lobby, SpecSpinner checks. AST-RIX LAN sync without third-party signalling. LevelLore structure only.
+ProjectPopQuiz, KD readers (per `docs/rebuild/names.md`), AuctionAcademy lazy load and QR lobby, SpecSpinner checks. AST-RIX LAN sync without third-party signalling. LevelLore structure only.
 
 ### Phase 6: hub switch (verification-gated; automatic cutover)
 
@@ -190,7 +191,7 @@ Base tokens: `site/scripts/ui.css`. Shell extensions: `site/scripts/rebuild/toke
 
 | Risk | Mitigation |
 | --- | --- |
-| Parallel agents touch registry or icons | Small PRs, rebase on main often |
+| Parallel agents touch registry or icons | Small PRs, merge `main` often (no rebase) |
 | PennyPlanner size and minified stack | Rebuild from sources only with data-loss tests |
 | AuctionAcademy precache size | Never precache; lazy fetch; budget exception in FRAMEWORK |
 | Wide PromptPlayground connect-src | Shrink host list where models allow |
@@ -199,7 +200,7 @@ Base tokens: `site/scripts/ui.css`. Shell extensions: `site/scripts/rebuild/toke
 
 ## Parallel work coordination
 
-SourceSifter catalogue updates, Tabler refresh, anti-slop design (#8), scouting (#23), faster CI (#25), and framework fixes (#28) may land on main first. The **per-app FOSS survey** (`bc-7674bb92`) replans Phases 2 to 6: when its PR merges, rebase this file and defer duplicate phase edits. Rebase before each batch PR. Do not edit the same app HTML another open design PR owns.
+SourceSifter catalogue updates, Tabler refresh, anti-slop design (#8), scouting (#23), faster CI (#25), and framework fixes (#28) may land on main first. The **per-app FOSS survey** (PR #39) replans Phases 2 to 6: when its PR merges, merge `main` into this branch and defer duplicate phase edits. Merge `main` before each batch PR (no rebase). Do not edit the same app HTML another open design PR owns.
 
 ## Acceptance checklist (every PR)
 
