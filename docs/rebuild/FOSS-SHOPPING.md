@@ -10,8 +10,10 @@ Recorded: 2026-12-01. Status `adopt` means ship in rebuild; `keep` means retain 
 | --- | --- | --- |
 | Workbox | decline | Current hand-rolled worker already matches per-app caches; Workbox adds weight without rollback clarity |
 | idb / Dexie (shell) | adopt idb 8.x | Thin IndexedDB wrapper for vault only; vendored single file |
-| peerjs | adopt for phase 5 | WebRTC classroom join; qualify size and CSP before BlueprintBuddy game work |
-| qrcode.js | adopt for phase 5 | QR offer strings for device sync; vendored MIT build |
+| peerjs | adopt for phase 5 (BlueprintBuddy only) | WebRTC classroom join; not vendored for RepoRadar |
+| qrcode.js | adopt for RepoRadar phase 5 | QR offer strings; pin in `sources/reporadar/vendor-lock.json` |
+| PDF.js | adopt for RepoRadar phase 5 | Apache-2.0; legacy worker build for offline readme extract |
+| dictionary-en (wooorm/dictionaries) | adopt for RepoRadar phase 5 | MIT Hunspell en; npm pin 4.0.0 |
 | Comlink | decline | Shell iframes use postMessage first |
 
 ## NoodleNudge Journal

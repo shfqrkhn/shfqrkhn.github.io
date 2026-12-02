@@ -1,0 +1,70 @@
+{
+ "schema": "omnevum-vendor-lock/v1",
+ "scope": "RepoRadar planned libraries (not yet imported by catalogue HTML)",
+ "packages": [
+  {
+   "id": "qrcodejs",
+   "version": "1.0.0",
+   "spdx": "MIT",
+   "source": "https://github.com/davidshimjs/qrcodejs",
+   "files": [
+    {
+     "path": "vendor/qrcode.min.js",
+     "bytes": 19927,
+     "sha256": "c541ef06327885a8415bca8df6071e14189b4855336def4f36db54bde8484f36"
+    },
+    {
+     "path": "vendor/qrcodejs-LICENSE",
+     "bytes": 1098,
+     "sha256": "aaa1f349028a59432eb00222b8ddfe4d2ccebdce04cf8348dcb8d41b7068107b"
+    }
+   ]
+  },
+  {
+   "id": "pdfjs",
+   "version": "4.10.38",
+   "spdx": "Apache-2.0",
+   "source": "https://github.com/mozilla/pdf.js",
+   "files": [
+    {
+     "path": "vendor/pdf.min.mjs",
+     "bytes": 398237,
+     "sha256": "44ec6f011027ee77791386b66c14876a5fc29e20bf0433c07c6726fff7212b72"
+    },
+    {
+     "path": "vendor/pdf.worker.min.mjs",
+     "bytes": 1417586,
+     "sha256": "bd88805178a26c729db8c0107a5b630cb900ec070f4d8c7529a3e45530afd41d"
+    },
+    {
+     "path": "vendor/pdfjs-LICENSE",
+     "bytes": 10174,
+     "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    }
+   ]
+  },
+  {
+   "id": "dictionary-en",
+   "version": "4.0.0",
+   "spdx": "MIT",
+   "source": "https://github.com/wooorm/dictionaries/tree/main/dictionaries/en",
+   "files": [
+    {
+     "path": "vendor/en/index.aff",
+     "bytes": 3086,
+     "sha256": "8ae1f19d4840d957728ad90555d5a8dff6cc5c046279c95ff0c00fc0a0136c7b"
+    },
+    {
+     "path": "vendor/en/index.dic",
+     "bytes": 551762,
+     "sha256": "f0b1a234bd178bdd01875b2a392a9647f888b8fe879f79c52aae62c2759b3647"
+    },
+    {
+     "path": "vendor/en/license",
+     "bytes": 15731,
+     "sha256": "2a7e8d8ae9e8facc84818546ae2a8d83aec5e9c80a675ff789acd1c338b53b3d"
+    }
+   ]
+  }
+ ]
+}
