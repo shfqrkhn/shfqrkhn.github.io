@@ -17,7 +17,7 @@ Loose targets for design and phone performance. **Enforced gates** only warn fro
 | Single shipped file | 25 MB | none (guideline in docs) |
 | Any file under `site/` | 50 MB | warn (`check_site.py`) |
 | Any file under `site/` | 100 MB | hard fail (`check_site.py`) |
-| Whole site | 900 MB | hard fail (`check_site.py`) |
+| Whole site | 900 MB | warn at 900 MB, hard fail at 1 GB (`check_site.py`) |
 
 ## Architecture summary
 
