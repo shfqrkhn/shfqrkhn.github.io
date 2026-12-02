@@ -368,6 +368,18 @@ def applies_to_app(entry: dict, app_id: str) -> bool:
 
 def manual_cell(entry: dict, app: dict) -> tuple[str, str, str] | None:
     rid = entry.get("id")
+    if rid == "NVIDIA/SkillEvaluator":
+        if app["id"] in ("hub", "builder"):
+            note = (
+                "Study for framework and governance: Tier 1 Agent Skill static checks if skills are packaged later; "
+                "never adopt tiers that need an NVIDIA Build key."
+            )
+            return "study", note, f"Reviewer: {note}"
+        return (
+            "no_fit",
+            "SkillEvaluator applies to framework governance and CI policy, not product app surfaces.",
+            "Reviewer: ledger applies_to framework and governance via hub and builder targets.",
+        )
     if rid == "orwa-mahmoud/nightshift":
         if app["id"] in ("hub", "builder"):
             note = (

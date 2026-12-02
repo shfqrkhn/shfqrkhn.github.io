@@ -1,11 +1,11 @@
 {
  "generated": "2026-12-02",
- "scope": "618 ledger rows on main plus held intake owner leads through 2026-12-02 (624 entries after nightshift); header counts match row dispositions.",
+ "scope": "618 ledger rows on main plus held intake owner leads through 2026-12-02 (625 entries after SkillEvaluator); header counts match row dispositions.",
  "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository",
  "counts": {
   "reject": 313,
   "reference": 191,
-  "study": 103,
+  "study": 104,
   "adapt": 14,
   "adopt": 1,
   "unavailable": 2
@@ -8195,6 +8195,22 @@
    ],
    "reason": "MIT Claude Code, Codex, Cursor and Antigravity plugin (pin verified GitHub API 2026-12-02): planning plus autonomous shifts with per-item receipts (delivered, tried and rejected, checks run, evidence, defaults chosen), definition of done with evidence chosen per item at plan time, parking lot for blocked decisions with recorded default, clock-out gate. Do not install: Omnevum agents are coordinated cloud agents with their own routines; a second orchestration layer and hook install would conflict. Patterns only into framework docs and governance practice.",
    "limits": "MIT from upstream LICENSE at pin; README excerpt only; nothing installed or run. Plugin marketplace target; no vendoring."
+  },
+  {
+   "id": "NVIDIA/SkillEvaluator",
+   "status": "researched_addition",
+   "category": "Agent Skills quality",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "820de146618aa99a9a9b569846ca54da2d0aa12c",
+   "applies_to": [
+    "framework",
+    "governance"
+   ],
+   "reason": "Apache-2.0 Agent Skills evaluator (pin verified GitHub API 2026-12-02): offline Tier 1 static checks on SKILL.md folders (quality, schema, PII, licence, Unicode, Gitleaks, Bandit). Tiers 2-3 need an NVIDIA Build key and live agent runs. Omnevum ships no Agent Skills today (framework docs are markdown; Omni prompts live in YapYard modeltab). Privacy gate and GitHub secret scanning already cover PII and secret checks. Trigger to upgrade to adopt: if framework or YapYard prompts are ever packaged as Agent Skills, wire Tier 1 only into CI; never require the NVIDIA key.",
+   "limits": "Apache-2.0 from upstream LICENSE at pin; README excerpt only; nothing installed or run. Tier 2-3 and Build API key out of scope."
   }
  ],
  "sibling_name_audit": [
