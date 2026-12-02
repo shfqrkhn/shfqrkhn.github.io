@@ -177,7 +177,7 @@ Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core 
 | M-08 | Delete a branch only after its PR has merged (auto-delete is on). Never delete a branch with an open PR or with commits not in `main`. | repo setting; manual |
 | M-09 | Every PR keeps production working and states its rollback path. Strict on safety and rollback, light on paperwork. | PR template |
 | M-10 | One owner per PR and per file set: no duplicate PRs, no two agents on the same files, and no PR that carries another PR's commits. | `self_review.py` (proposed); manual |
-| M-11 | Commit with the GitHub noreply address only; commit messages and history are public. Squash merges: no `Co-authored-by` naming private people; set `user.name` to the GitHub login and noreply email in every clone (AGENTS rule 7). | `publish.py` check; `site/scripts/check_commit_privacy.py` on pull requests (V-08); `check_identity.py` locally (proposed) |
+| M-11 | Commit with the GitHub noreply address only; commit messages and history are public. Squash merges: edit a neutral title and body at merge; no private `Co-authored-by` on `main`. Branch commit trailers warn only (V-08). | `publish.py` check; `site/scripts/check_commit_privacy.py` on PRs and `main` push (V-08); local `git config` check (proposed) |
 
 ## 10. Stage 7: Deploy and rollback
 

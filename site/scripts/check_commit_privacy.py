@@ -1,9 +1,13 @@
-"""Gate: PR commit metadata and squash fields must not carry private names (V-08, M-11).
+"""V-08 / M-11: commit and PR metadata privacy (squash-aware).
 
-Fails on matching commit author, email, message body (including Co-authored-by trailers
-some cloud agents append), and PR title/body. Matches are never echoed.
-Uses PRIVACY_NAMES in CI. Pull-request events only; other contexts no-op OK.
-Squash merges must use an explicit neutral title and body only so trailers never land on main.
+pull_request:
+  WARN  Branch commits: message and trailer lines matching the private name list.
+  FAIL  PR title and body (default squash message); PR opener login must be allowed.
+
+push to main:
+  FAIL  New commits on main: author, committer, message, trailers; noreply identity required.
+
+Matches are never echoed. Uses PRIVACY_NAMES in CI when set.
 """
 import json
 import os
@@ -17,6 +21,19 @@ SCRIPTS = os.path.join(REPO, "site", "scripts")
 if SCRIPTS not in sys.path:
     sys.path.insert(0, SCRIPTS)
 import check_privacy as cp  # noqa: E402
+
+_ALLOWED_LOGINS = frozenset(
+    {
+        "shfqrkhn",
+        "cursor[bot]",
+        "dependabot[bot]",
+        "github-actions[bot]",
+    }
+)
+_NOREPLY_RE = re.compile(
+    r"(?i)^\d+\+[\w.-]+@users\.noreply\.github\.com$|^[\w.-]+@users\.noreply\.github\.com$"
+)
+_CO_AUTHOR_RE = re.compile(r"^\s*co-authored-by\s*:", re.I)
 
 
 def git_range(base_ref, head):
@@ -34,30 +51,205 @@ def git_range(base_ref, head):
     return "%s..%s" % (mb, head)
 
 
-_CO_AUTHOR_RE = re.compile(r"^\s*co-authored-by\s*:", re.I)
+def compile_names(names):
+    compiled = []
+    for n in names:
+        compiled.extend(cp._name_patterns(n))
+    return compiled
 
 
-def scan_text(label, text, compiled, problems):
-    if not text:
+def line_matches(line, compiled):
+    for pat in compiled:
+        if pat.search(line):
+            return True
+    return False
+
+
+def scan_lines_warn(text, compiled, commit_hint, warns):
+    if not text or not compiled:
         return
     for i, line in enumerate(text.splitlines(), 1):
-        for pat in compiled:
-            if pat.search(line):
-                kind = label
-                if _CO_AUTHOR_RE.match(line):
-                    kind = "commit-trailer:Co-authored-by"
-                elif label == "author":
-                    kind = "commit-author"
-                elif label == "email":
-                    kind = "commit-email"
-                problems.append("%s:%d: private name match" % (kind, i))
-                return
+        if not line_matches(line, compiled):
+            continue
+        kind = "branch-commit-message"
+        if _CO_AUTHOR_RE.match(line):
+            kind = "branch-commit-trailer"
+        warns.append("%s %s:%d: private name match" % (commit_hint, kind, i))
+
+
+def scan_lines_fail(text, compiled, prefix, fails):
+    if not text or not compiled:
+        return
+    for i, line in enumerate(text.splitlines(), 1):
+        if line_matches(line, compiled):
+            fails.append("%s:%d: private name match" % (prefix, i))
+
+
+def is_noreply_email(email):
+    if not email:
+        return False
+    return bool(_NOREPLY_RE.match(email.strip()))
+
+
+def write_summary(warns, fails):
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    lines = ["## Commit privacy (V-08)"]
+    if warns:
+        lines.append("")
+        lines.append("### Warnings (branch commits; squash does not ship these)")
+        for w in warns:
+            lines.append("- " + w)
+    if fails:
+        lines.append("")
+        lines.append("### Failures")
+        for f in fails:
+            lines.append("- " + f)
+    if len(lines) > 1:
+        with open(path, "a", encoding="utf-8") as out:
+            out.write("\n".join(lines) + "\n")
+
+
+def check_pr_opener(pr, compiled, fails):
+    user = pr.get("user") or {}
+    login = (user.get("login") or "").strip()
+    if not login:
+        fails.append("pr-author: missing pull request user login")
+        return
+    if login not in _ALLOWED_LOGINS:
+        fails.append("pr-author: login not in allowed set for squash identity")
+    if compiled and line_matches(login, compiled):
+        fails.append("pr-author: private name match")
+
+
+def iterate_commits(rng, compiled, warns):
+    if not rng or not compiled:
+        return
+    fmt = ["git", "log", rng, "--format=%H%n%B%n----END----"]
+    r = subprocess.run(fmt, capture_output=True, text=True, cwd=GIT_ROOT)
+    if r.returncode != 0 or not r.stdout.strip():
+        return
+    sha, body_lines, field = "", [], 0
+    for line in r.stdout.splitlines():
+        if line == "----END----":
+            if sha:
+                scan_lines_warn("\n".join(body_lines), compiled, sha[:7], warns)
+            sha, body_lines, field = "", [], 0
+            continue
+        if field == 0:
+            sha = line.strip()
+            field = 1
+        else:
+            body_lines.append(line)
+
+
+def main_push(compiled, fails):
+    ev_path = os.environ.get("GITHUB_EVENT_PATH")
+    if not ev_path or not os.path.isfile(ev_path):
+        fails.append("main-push: missing GitHub event payload")
+        return
+    ev = json.load(open(ev_path, encoding="utf-8"))
+    before = ev.get("before") or ""
+    after = ev.get("after") or os.environ.get("GITHUB_SHA", "HEAD")
+    if before and before != "0" * 40:
+        rng = "%s..%s" % (before, after)
+    else:
+        rng = after
+    fmt = ["git", "log", rng, "--format=%H%n%an%n%ae%n%cn%n%ce%n%B%n----END----"]
+    r = subprocess.run(fmt, capture_output=True, text=True, cwd=GIT_ROOT)
+    if r.returncode != 0 or not r.stdout.strip():
+        return
+    cur, field, sha = [], 0, ""
+    labels = ("sha", "author", "email", "committer", "committer-email", "body")
+    for line in r.stdout.splitlines():
+        if line == "----END----":
+            if field >= 5 and sha:
+                hint = sha[:7]
+                author = cur[1] if len(cur) > 1 else ""
+                email = cur[2] if len(cur) > 2 else ""
+                committer = cur[3] if len(cur) > 3 else ""
+                cemail = cur[4] if len(cur) > 4 else ""
+                body = "\n".join(cur[5:]) if len(cur) > 5 else ""
+                if compiled:
+                    scan_lines_fail(author, compiled, "main:%s:author" % hint, fails)
+                    scan_lines_fail(email, compiled, "main:%s:author-email" % hint, fails)
+                    scan_lines_fail(committer, compiled, "main:%s:committer" % hint, fails)
+                    scan_lines_fail(cemail, compiled, "main:%s:committer-email" % hint, fails)
+                    scan_lines_fail(body, compiled, "main:%s:message" % hint, fails)
+                if not is_noreply_email(email):
+                    fails.append("main:%s: author email is not GitHub noreply" % hint)
+                if not is_noreply_email(cemail):
+                    fails.append("main:%s: committer email is not GitHub noreply" % hint)
+            cur, field, sha = [], 0, ""
+            continue
+        if field == 0:
+            sha = line.strip()
+            cur = [line]
+            field = 1
+        elif field < 5:
+            cur.append(line)
+            field += 1
+        else:
+            cur.append(line)
+
+
+def run_pull_request(names, src, compiled):
+    warns, fails = [], []
+    base = os.environ.get("GITHUB_BASE_REF", "main")
+    head = os.environ.get("GITHUB_SHA", "HEAD")
+    subprocess.run(["git", "fetch", "origin", base], cwd=GIT_ROOT, capture_output=True, text=True)
+    rng = git_range("origin/%s" % base, head)
+    iterate_commits(rng, compiled, warns)
+    ev_path = os.environ.get("GITHUB_EVENT_PATH")
+    if ev_path and os.path.isfile(ev_path):
+        ev = json.load(open(ev_path, encoding="utf-8"))
+        pr = ev.get("pull_request") or {}
+        scan_lines_fail(pr.get("title") or "", compiled, "pr-title", fails)
+        scan_lines_fail(pr.get("body") or "", compiled, "pr-body", fails)
+        check_pr_opener(pr, compiled, fails)
+    for w in warns:
+        print("WARN " + w)
+    if fails:
+        print("commit privacy gate failed (squash fields):")
+        for p in fails:
+            print("  FAIL " + p)
+    else:
+        print(
+            "commit privacy gate: OK (%s, %d names); %d branch warning(s)"
+            % (src, len(names), len(warns))
+        )
+    write_summary(warns, fails)
+    return 1 if fails else 0
+
+
+def run_main_push(names, src, compiled):
+    fails = []
+    main_push(compiled, fails)
+    if fails:
+        print("main commit privacy gate failed (roll forward; no history rewrite):")
+        for p in fails:
+            print("  FAIL " + p)
+        write_summary([], fails)
+        return 1
+    print("main commit privacy gate: OK (%s, %d names)" % (src, len(names)))
+    return 0
 
 
 def main():
     event = os.environ.get("GITHUB_EVENT_NAME", "")
+    ref = os.environ.get("GITHUB_REF", "")
+    if event == "push" and ref == "refs/heads/main":
+        names, src = cp.load_private_names()
+        if names is None:
+            print("WARN main commit privacy: private name list skipped (PRIVACY_NAMES not set)")
+            return 0
+        if not names:
+            print("WARN main commit privacy: private name list skipped (empty)")
+            return 0
+        return run_main_push(names, src, compile_names(names))
     if event != "pull_request":
-        print("commit privacy gate: skip (not a pull request)")
+        print("commit privacy gate: skip (%s)" % (event or "unknown"))
         return 0
     names, src = cp.load_private_names()
     if names is None:
@@ -66,49 +258,11 @@ def main():
     if not names:
         print("WARN commit privacy gate: private name list skipped (empty)")
         return 0
-    compiled = []
-    for n in names:
-        compiled.extend(cp._name_patterns(n))
+    compiled = compile_names(names)
     if not compiled:
         print("commit privacy gate: OK (no patterns)")
         return 0
-    problems = []
-    base = os.environ.get("GITHUB_BASE_REF", "main")
-    head = os.environ.get("GITHUB_SHA", "HEAD")
-    base_ref = "origin/%s" % base
-    subprocess.run(["git", "fetch", "origin", base], cwd=GIT_ROOT, capture_output=True, text=True)
-    rng = git_range(base_ref, head)
-    if rng:
-        fmt = ["git", "log", rng, "--format=%H%n%an%n%ae%n%B%n----END----"]
-        r = subprocess.run(fmt, capture_output=True, text=True, cwd=GIT_ROOT)
-        if r.returncode == 0 and r.stdout.strip():
-            cur = []
-            field = 0
-            labels = ("commit", "author", "email", "body")
-            for line in r.stdout.splitlines():
-                if line == "----END----":
-                    if field >= 3:
-                        scan_text("commit-message", "\n".join(cur), compiled, problems)
-                    cur, field = [], 0
-                    continue
-                if field < 3:
-                    scan_text(labels[field], line, compiled, problems)
-                    field += 1
-                else:
-                    cur.append(line)
-    ev_path = os.environ.get("GITHUB_EVENT_PATH")
-    if ev_path and os.path.isfile(ev_path):
-        ev = json.load(open(ev_path, encoding="utf-8"))
-        pr = ev.get("pull_request") or {}
-        scan_text("pr-title", pr.get("title") or "", compiled, problems)
-        scan_text("pr-body", pr.get("body") or "", compiled, problems)
-    if problems:
-        print("commit privacy gate failed:")
-        for p in problems:
-            print("  FAIL " + p)
-        return 1
-    print("commit privacy gate: OK (%s, %d names)" % (src, len(names)))
-    return 0
+    return run_pull_request(names, src, compiled)
 
 
 if __name__ == "__main__":

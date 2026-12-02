@@ -41,6 +41,15 @@ jobs:
           GITHUB_BASE_REF: ${{ github.base_ref }}
           GITHUB_SHA: ${{ github.sha }}
         run: python site/scripts/check_commit_privacy.py
+      - name: Main squash commit privacy (V-08)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: python site/scripts/check_commit_privacy.py
   protected-path:
     runs-on: ubuntu-latest
     timeout-minutes: 10

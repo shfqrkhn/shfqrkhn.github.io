@@ -13,7 +13,7 @@ Nothing published from this repository may identify a person, carry credentials,
 | V-05 | No private records, prompts, scores, keys or budgets in URLs or previews. Never cache private data in a shared cache. | `check_secrets.py` (URL fields); manual |
 | V-06 | Sanitize to the maximum: scan every ref, the published site, file metadata and CI logs for secrets and personal data. Never print a found secret; report only its type and location. | gitleaks, `check_secrets.py`; full-history and TruffleHog scans (#21) |
 | V-07 | If a leak is suspected, even only in history, the site or logs: stop, merge nothing that would publish it, and report through the repository Security tab and to the owner. The owner chooses the remediation (rotate or revoke first). | manual; W-01 |
-| V-08 | Commit and pull-request metadata stay neutral: no private names in commit authors, emails, messages, or trailers (including `Co-authored-by` some cloud agents add automatically), or in the PR title or body. Squash merges: type an explicit neutral title and body at merge time; no private `Co-authored-by`. Fix bad branch commits forward only; never force-push or rewrite history. Older commits on `main` are grandfathered. | `site/scripts/check_commit_privacy.py` on pull requests (matches are never echoed) |
+| V-08 | Squash merges ship only the edited PR title and body plus GitHub noreply author/committer on `main`. **Pull requests:** CI **warns** (step summary) when branch commits carry private names in messages or trailers (including auto `Co-authored-by`); **fails** when the PR title, body, or opener login would leak names into the squash message. **Push to `main`:** CI **fails** if the new commit carries private names or non-noreply identity (catch and roll forward; no rewrite). Older `main` history is grandfathered. | `site/scripts/check_commit_privacy.py` in deploy `secrets` on pull requests and on `main` push |
 
 ## Allowed in public material
 
@@ -26,7 +26,7 @@ Pattern rules always run. A separate private name list (real people who must nev
 | Tool | Checks |
 | --- | --- |
 | `site/scripts/check_privacy.py` | Pattern rules (emails, phones, government ids, street and postal addresses, keys, local paths (`/home/*`, `/Users/*`, `C:\Users\*`), credit lines naming a person, handles and social profile URLs, copyright name marks, coordinates in notes, workplace keywords, handover phrases, forbidden backup paths in prose) plus the private name list when available |
-| `site/scripts/check_commit_privacy.py` | Pull requests only: every commit on the branch (author, email, message) plus PR title and body against the private name list when `PRIVACY_NAMES` is set |
+| `site/scripts/check_commit_privacy.py` | PR: warn on branch commit messages/trailers; fail on PR title, body, opener. `main` push: fail on new commit author, committer, message, trailers, and noreply identity |
 | `site/scripts/check_secrets.py` | Forbidden tracked paths (receipts, `private-skip.txt`, handover filenames) and sensitive URL query fields |
 | Gitleaks (CI) | Token and key shapes on the working tree (`.gitleaks.toml`) |
 

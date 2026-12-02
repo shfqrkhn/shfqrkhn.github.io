@@ -15,7 +15,17 @@ def fake_origin_main(d, base="main"):
     subprocess.run(["git", "update-ref", "refs/remotes/origin/%s" % base, sha], cwd=d, check=True)
 
 
-def run_repo(env_extra, setup):
+def run_pr(d, env):
+    return subprocess.run(
+        [sys.executable, "-B", GATE],
+        capture_output=True,
+        text=True,
+        cwd=d,
+        env=env,
+    )
+
+
+def test_clean_commit():
     with tempfile.TemporaryDirectory() as d:
         subprocess.run(["git", "init", "-b", "main"], cwd=d, capture_output=True, check=True)
         subprocess.run(["git", "config", "user.email", "41898282+shfqrkhn@users.noreply.github.com"], cwd=d, check=True)
@@ -24,8 +34,15 @@ def run_repo(env_extra, setup):
         subprocess.run(["git", "add", "README.md"], cwd=d, check=True)
         subprocess.run(["git", "commit", "-m", "init"], cwd=d, check=True)
         subprocess.run(["git", "checkout", "-b", "feature"], cwd=d, check=True)
-        setup(d)
+        open(os.path.join(d, "touch.txt"), "w").write("x\n")
+        subprocess.run(["git", "add", "touch.txt"], cwd=d, check=True)
+        subprocess.run(["git", "commit", "-m", "chore: touch"], cwd=d, check=True)
         fake_origin_main(d)
+        ev_path = os.path.join(d, "event.json")
+        json.dump(
+            {"pull_request": {"title": "Neutral", "body": "ok", "user": {"login": "shfqrkhn"}}},
+            open(ev_path, "w"),
+        )
         env = {
             **os.environ,
             "CI": "true",
@@ -33,37 +50,13 @@ def run_repo(env_extra, setup):
             "GITHUB_EVENT_NAME": "pull_request",
             "GITHUB_BASE_REF": "main",
             "GITHUB_SHA": "HEAD",
+            "GITHUB_EVENT_PATH": ev_path,
         }
-        env.update(env_extra)
-        ev = {
-            "pull_request": {
-                "title": "Neutral title",
-                "body": "No private names here.",
-            }
-        }
-        ev_path = os.path.join(d, "event.json")
-        json.dump(ev, open(ev_path, "w"))
-        env["GITHUB_EVENT_PATH"] = ev_path
-        return subprocess.run(
-            [sys.executable, "-B", GATE],
-            capture_output=True,
-            text=True,
-            cwd=d,
-            env=env,
-        )
+        r = run_pr(d, env)
+        assert r.returncode == 0, r.stdout + r.stderr
 
 
-def test_clean_commit():
-    def setup(d):
-        open(os.path.join(d, "touch.txt"), "w").write("x\n")
-        subprocess.run(["git", "add", "touch.txt"], cwd=d, check=True)
-        subprocess.run(["git", "commit", "-m", "chore: touch"], cwd=d, check=True)
-
-    r = run_repo({}, setup)
-    assert r.returncode == 0, r.stdout + r.stderr
-
-
-def test_co_authored_trailer():
+def test_co_authored_trailer_warn_only():
     with tempfile.TemporaryDirectory() as d:
         subprocess.run(["git", "init", "-b", "main"], cwd=d, capture_output=True, check=True)
         subprocess.run(["git", "config", "user.email", "41898282+shfqrkhn@users.noreply.github.com"], cwd=d, check=True)
@@ -76,7 +69,10 @@ def test_co_authored_trailer():
         subprocess.run(["git", "commit", "--allow-empty", "-m", msg], cwd=d, check=True)
         fake_origin_main(d)
         ev_path = os.path.join(d, "event.json")
-        json.dump({"pull_request": {"title": "ok", "body": ""}}, open(ev_path, "w"))
+        json.dump(
+            {"pull_request": {"title": "ok", "body": "", "user": {"login": "shfqrkhn"}}},
+            open(ev_path, "w"),
+        )
         env = {
             **os.environ,
             "CI": "true",
@@ -86,25 +82,13 @@ def test_co_authored_trailer():
             "GITHUB_SHA": "HEAD",
             "GITHUB_EVENT_PATH": ev_path,
         }
-        r = subprocess.run([sys.executable, "-B", GATE], capture_output=True, text=True, cwd=d, env=env)
-        assert r.returncode != 0
-        assert "Co-authored-by" in r.stdout
+        r = run_pr(d, env)
+        assert r.returncode == 0, r.stdout + r.stderr
+        assert "WARN" in r.stdout
         assert "Zephyr" not in r.stdout
 
 
 def test_bad_pr_title():
-    def setup(d):
-        subprocess.run(["git", "commit", "--allow-empty", "-m", "empty"], cwd=d, check=True)
-
-    ev = {
-        "pull_request": {
-            "title": "Notes for Zephyr Quokka",
-            "body": "ok",
-        }
-    }
-    with tempfile.TemporaryDirectory() as d:
-        pass  # use custom event in run via monkeypatch - simpler inline test:
-
     with tempfile.TemporaryDirectory() as d:
         subprocess.run(["git", "init", "-b", "main"], cwd=d, capture_output=True, check=True)
         subprocess.run(["git", "config", "user.email", "41898282+shfqrkhn@users.noreply.github.com"], cwd=d, check=True)
@@ -116,7 +100,10 @@ def test_bad_pr_title():
         subprocess.run(["git", "commit", "--allow-empty", "-m", "step"], cwd=d, check=True)
         fake_origin_main(d)
         ev_path = os.path.join(d, "event.json")
-        json.dump({"pull_request": {"title": "Meet Zephyr Quokka", "body": ""}}, open(ev_path, "w"))
+        json.dump(
+            {"pull_request": {"title": "Meet Zephyr Quokka", "body": "", "user": {"login": "shfqrkhn"}}},
+            open(ev_path, "w"),
+        )
         env = {
             **os.environ,
             "CI": "true",
@@ -126,14 +113,42 @@ def test_bad_pr_title():
             "GITHUB_SHA": "HEAD",
             "GITHUB_EVENT_PATH": ev_path,
         }
-        r = subprocess.run([sys.executable, "-B", GATE], capture_output=True, text=True, cwd=d, env=env)
+        r = run_pr(d, env)
         assert r.returncode != 0 and "pr-title" in r.stdout and "Zephyr" not in r.stdout
+
+
+def test_main_push_bad_trailer():
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run(["git", "init", "-b", "main"], cwd=d, capture_output=True, check=True)
+        subprocess.run(["git", "config", "user.email", "41898282+shfqrkhn@users.noreply.github.com"], cwd=d, check=True)
+        subprocess.run(["git", "config", "user.name", "shfqrkhn"], cwd=d, check=True)
+        open(os.path.join(d, "README.md"), "w").write("t\n")
+        subprocess.run(["git", "add", "README.md"], cwd=d, check=True)
+        subprocess.run(["git", "commit", "-m", "init"], cwd=d, check=True)
+        before = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=d, text=True).strip()
+        bad = "squash: x\n\nCo-authored-by: Zephyr Quokka <41898282+shfqrkhn@users.noreply.github.com>\n"
+        subprocess.run(["git", "commit", "--allow-empty", "-m", bad], cwd=d, check=True)
+        after = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=d, text=True).strip()
+        ev_path = os.path.join(d, "push.json")
+        json.dump({"before": before, "after": after}, open(ev_path, "w"))
+        env = {
+            **os.environ,
+            "CI": "true",
+            "PRIVACY_NAMES": FAKE,
+            "GITHUB_EVENT_NAME": "push",
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_SHA": after,
+            "GITHUB_EVENT_PATH": ev_path,
+        }
+        r = run_pr(d, env)
+        assert r.returncode != 0 and "main:" in r.stdout and "Zephyr" not in r.stdout
 
 
 def main():
     test_clean_commit()
-    test_co_authored_trailer()
+    test_co_authored_trailer_warn_only()
     test_bad_pr_title()
+    test_main_push_bad_trailer()
     print("test_commit_privacy: OK")
 
 
