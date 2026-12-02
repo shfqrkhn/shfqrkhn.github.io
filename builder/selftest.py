@@ -301,6 +301,8 @@ if not _args.no_playwright:
         ok("stage 0 rehearsal tests pass", r.returncode == 0, r.stdout[-600:])
         r = run([os.path.join(OUT, "scripts", "test_app_frame_csp.py")], cwd=OUT, timeout=120000)
         ok("app-frame loads under script-src self", r.returncode == 0, r.stdout[-600:])
+        r = run([os.path.join(OUT, "scripts", "test_kd_hidden_reveal.py")], cwd=OUT, timeout=600)
+        ok("KD reveal content hidden until action", r.returncode == 0, r.stdout[-600:])
     except ImportError:
         print("SKIP browser tests (Playwright is not installed)")
 else:
@@ -312,6 +314,8 @@ r = run([os.path.join(OM, "test_app_frame_csp.py")])
 ok("frame scripts are strict-CSP safe", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 r = run([os.path.join(OM, "test_demo_mode_sync.py")])
 ok("demo-mode.js matches engine source", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_kd_hidden_reveal.py")])
+ok("KD engine honours [hidden] in source", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 bad = [n for c, n in results if not c]
 print("\nself-test: %d passed, %d failed" % (len(results) - len(bad), len(bad)))
