@@ -978,7 +978,7 @@ for a in ship:
     PAGES[a["dir"]] = ent
 REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/shell.js",
                  "./scripts/rebuild/sync.js", "./scripts/rebuild/reset.js", "./scripts/rebuild/reset-ui.js",
-                 "./scripts/rebuild/app-frame.js", "./scripts/rebuild/app-frame.css",
+                 "./scripts/rebuild/demo-mode.js", "./scripts/rebuild/app-frame.js", "./scripts/rebuild/app-frame.css",
                  "./scripts/rebuild/tokens.css", "./scripts/rebuild/components.css",
                  "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
 SHELL = (["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html",
