@@ -44,6 +44,4 @@ Commit an updated JSON only when those contracts intentionally change.
 
 ## Branch policy for redesign work
 
-- Production deploys only from `main` via `.github/workflows/deploy.yml`.
-- Use `cursor/*` branches for experiments; delete them once merged. Do not commit personal backups or private handover files. PR CI is the preview.
-- Preview deploys use a separate GitHub Pages origin (see `docs/STAGE0-OWNER.md`).
+Rules D-01, M-01 and M-08 in `docs/FRAMEWORK.md`: production deploys only from `main`, every change comes through a PR, and PR CI is the preview.

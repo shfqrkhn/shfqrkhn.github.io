@@ -1,5 +1,5 @@
 name: dependabot-automerge
-# Patch and minor Dependabot PRs only: enable squash auto-merge when CI passes. Majors need review.
+# Pip patch Dependabot PRs only (M-06): enable squash auto-merge when CI passes. Minor/major need agent review.
 on:
   pull_request:
     types: [opened, synchronize, reopened]

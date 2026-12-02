@@ -1011,8 +1011,9 @@ if os.path.isfile(NOTE):
     prior = re.search(r"fingerprint `(\w+)`, last changed (\d{4}-\d{2}-\d{2})", note)
     day = prior.group(2) if prior and prior.group(1) == sig else datetime.date.today().isoformat()  # the date moves only when the inventory does
     forms = [("generated" if (a.get("path") is None and a.get("form", "single") == "single") else a.get("form", "single")) for a in apps]
-    rec = ("Hub %s. %d pages in %d groups: %d single, %d bundle, %d remote, %d generated; %d archived, %d private. Inventory fingerprint `%s`, last changed %s."
-           % (VERSION, len(apps), len({a["kind"] for a in apps}), forms.count("single"), forms.count("bundle"), forms.count("remote"), forms.count("generated"),
+    topics = len({a.get("topic") for a in apps if a.get("topic")})
+    rec = ("Hub %s. %d pages in 4 groups, %d topics: %d single, %d bundle, %d remote, %d generated; %d archived, %d private. Inventory fingerprint `%s`, last changed %s."
+           % (VERSION, len(apps), topics, forms.count("single"), forms.count("bundle"), forms.count("remote"), forms.count("generated"),
               sum(1 for a in apps if a["archived"]), sum(1 for a in apps if a["sensitive"]), sig, day))
     new = set_block(set_block(note, "INV", inv), "BUILD", rec)
     if new != note:
@@ -1043,7 +1044,7 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 # ---- output gate and quality gates (the sources were gated before anything was written)
 gate(OUT, "output")
 import subprocess
-for _chk in ("check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
+for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
