@@ -5,7 +5,9 @@ pull_request:
   FAIL  PR title and body (default squash message); PR opener login must be allowed.
 
 push to main:
-  FAIL  New commit message and trailers (including Co-authored-by with private names).
+  FAIL  Any Co-authored-by trailer on a new main commit.
+  FAIL  Private names in the commit message when PRIVACY_NAMES is set.
+  WARN  Non-empty squash body (lines after the subject).
   FAIL  Author email must be GitHub noreply. Squash author display name from the profile is allowed (not scanned).
 
 Matches are never echoed. Uses PRIVACY_NAMES in CI when set.
@@ -147,7 +149,7 @@ def iterate_commits(rng, compiled, warns):
             body_lines.append(line)
 
 
-def main_push(compiled, fails):
+def main_push(compiled, fails, warns):
     ev_path = os.environ.get("GITHUB_EVENT_PATH")
     if not ev_path or not os.path.isfile(ev_path):
         fails.append("main-push: missing GitHub event payload")
@@ -173,6 +175,15 @@ def main_push(compiled, fails):
                 committer = cur[3] if len(cur) > 3 else ""
                 cemail = cur[4] if len(cur) > 4 else ""
                 body = "\n".join(cur[5:]) if len(cur) > 5 else ""
+                body_lines = body.splitlines()
+                for i, line in enumerate(body_lines, 1):
+                    if _CO_AUTHOR_RE.match(line):
+                        fails.append("main:%s: Co-authored-by trailer not allowed on main" % hint)
+                extra = [ln for ln in body_lines[1:] if ln.strip()]
+                if extra:
+                    warns.append(
+                        "main:%s: squash body is not empty (%d extra line(s))" % (hint, len(extra))
+                    )
                 if compiled:
                     scan_lines_fail(body, compiled, "main:%s:message" % hint, fails)
                 if not is_noreply_email(email):
@@ -222,15 +233,21 @@ def run_pull_request(names, src, compiled):
 
 
 def run_main_push(names, src, compiled):
-    fails = []
-    main_push(compiled, fails)
+    fails, warns = [], []
+    main_push(compiled, fails, warns)
+    for w in warns:
+        print("WARN " + w)
     if fails:
         print("main commit privacy gate failed (roll forward; no history rewrite):")
         for p in fails:
             print("  FAIL " + p)
-        write_summary([], fails)
+        write_summary(warns, fails)
         return 1
-    print("main commit privacy gate: OK (%s, %d names)" % (src, len(names)))
+    print(
+        "main commit privacy gate: OK (%s, %d names); %d warning(s)"
+        % (src, len(names or []), len(warns))
+    )
+    write_summary(warns, [])
     return 0
 
 
@@ -239,10 +256,11 @@ def main():
     ref = os.environ.get("GITHUB_REF", "")
     if event == "push" and ref == "refs/heads/main":
         names, src = cp.load_private_names()
+        compiled = compile_names(names) if names else []
         if names is None or not names:
             cp.warn_private_names_unconfigured(src if names is None else "empty")
-            return 0
-        return run_main_push(names, src, compile_names(names))
+            src = src or "pattern-only"
+        return run_main_push(names or [], src, compiled)
     if event != "pull_request":
         print("commit privacy gate: skip (%s)" % (event or "unknown"))
         return 0
