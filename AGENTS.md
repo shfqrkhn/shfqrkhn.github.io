@@ -59,10 +59,7 @@ Detail: [FRAMEWORK §6.2](docs/FRAMEWORK.md#agent-lesson-1) (rows link to matchi
 | [12](docs/FRAMEWORK.md#agent-lesson-12) | Own-branch CI only. | |
 | [13](docs/FRAMEWORK.md#agent-lesson-13) | Real SHAs; no agent ids in public docs (G-06). | |
 | [14](docs/FRAMEWORK.md#agent-lesson-14) | Thin hot docs (O-09). | |
-| [15](docs/FRAMEWORK.md#agent-lesson-15) | After merging `main`, run the merge-marker gate before every push. | check_merge_conflict_markers.py |
-| [16](docs/FRAMEWORK.md#agent-lesson-16) | PR Receipt: delivered, rejects, checks, evidence, parked defaults (R-03). | check_pr_receipt.py |
-| [17](docs/FRAMEWORK.md#agent-lesson-17) | Plan each item: definition of done plus chosen evidence (T-01). | |
-| [18](docs/FRAMEWORK.md#agent-lesson-18) | No done report until planned evidence exists; park reversibles (G-03, W-02). | |
+| [18](docs/FRAMEWORK.md#agent-lesson-18) | After merging `main`, run the merge-marker gate before every push. | check_merge_conflict_markers.py |
 
 ## GitHub and CI
 

@@ -169,17 +169,8 @@ Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here 
 <a id="agent-lesson-14"></a>
 14. **Thin docs (O-09).** Per-app detail in per-app files; keep `PLAN.md` and `BACKLOG.md` thin.
 
-<a id="agent-lesson-15"></a>
-15. **Clean merges.** After merging `main`, run `check_merge_conflict_markers.py` before every push.
-
-<a id="agent-lesson-16"></a>
-16. **PR Receipt (R-03).** Every PR body gets a short `## Receipt`: delivered, tried and rejected, checks with results, evidence attached, and parked decisions with the default chosen and why.
-
-<a id="agent-lesson-17"></a>
-17. **Plan evidence (T-01, G-03).** Before execution, each item names definition of done and the evidence that will prove it (named screenshot widths, before-and-after figures, and similar).
-
 <a id="agent-lesson-18"></a>
-18. **Clock-out (G-03).** Do not report done while any planned item lacks its agreed evidence. Reversible choices use W-02 defaults in the Receipt, not a blocker.
+18. **Clean merges.** After merging `main`, run `check_merge_conflict_markers.py` before every push.
 
 ## 7. Stage 4: Gates
 
@@ -338,7 +329,7 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 ## 16. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `c514210a`, last changed 2026-12-01.
+Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 generated; 7 archived, 0 private. Inventory fingerprint `2569fbff`, last changed 2026-12-02.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->
@@ -368,7 +359,7 @@ Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 gene
 | SupportScout Equipment Decisions | courses | single | learning | 1.6.0 | live | MIT | /courses/supportscout-equipment/ |
 | SystemSage Information Systems | courses | single | learning | 1.6.0 | live | MIT | /courses/systemsage-info-systems/ |
 | WattWatcher Energy Audit | courses | single | learning | 1.6.0 | live | MIT | /courses/wattwatcher-energy/ |
-| MeepleMentor Board Game Guides | games | single | games | 14.5.14 | live | MIT | /games/meeplementor-board-game-guides/ |
+| MeepleMentor Board Game Guides | games | single | games | 14.5.14 | archived | MIT | /games/meeplementor-board-game-guides/ |
 | WorldCupWizard Predictions | games | single | games | 1.5.4 | archived | MIT | /games/worldcupwizard-predictions/ |
 | BuildBoss PC Workstation Guide | guides | single | home | 1.0.1 | archived | MIT | /guides/buildboss-workstation/ |
 | GearGuardian Care Guides | guides | single | home | 1.5.5 | live | MIT | /guides/gearguardian-care/ |
