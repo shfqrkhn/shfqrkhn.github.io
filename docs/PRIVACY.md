@@ -8,7 +8,7 @@ Nothing published from this repository may identify a person, carry credentials,
 | --- | --- | --- |
 | V-01 | Never commit private source files, personal data, employment details, private filenames, logs, receipts, private name lists, personal backups, or any private handover, not even a summary or paraphrase. Public notes never say where non-public material came from. | `check_secrets.py`, `check_privacy.py` |
 | V-02 | Source, history, fixtures, output and diagnostics hold no identifying names, addresses, contacts or handles beyond the approved repository addresses, and no credentials, private paths or work records. Allowed: attributed quotes, copyright credits a licence requires, and public organisation, product and place names. SourceSifter may show public `owner/repo` addresses. Sample data uses neutral labels ("Person A"). | `check_privacy.py` |
-| V-03 | Pattern rules always run. A private name list loads in memory from the `PRIVACY_NAMES` Actions secret in CI, or git-ignored `builder/privacy_names.txt` locally; never committed and matches are not echoed. Fork PRs without secrets skip the name pass with a warning. | `check_privacy.py`, `check_secrets.py`, gitleaks |
+| V-03 | Pattern rules always run. **Optional:** a private name list loads in memory from the `PRIVACY_NAMES` Actions secret in CI, or git-ignored `builder/privacy_names.txt` locally; never committed and matches are not echoed. When unset, pattern gates still run and CI logs a warn-only summary notice; no fail, no backlog item. Fork PRs without secrets skip the name pass with a warning. | `check_privacy.py`, `check_secrets.py`, gitleaks |
 | V-04 | The gates cover authored and built material: sources, nested data blocks, registry, root docs, workflows and the built `site/`. | `build.py` (sources and output) |
 | V-05 | No private records, prompts, scores, keys or budgets in URLs or previews. Never cache private data in a shared cache. | `check_secrets.py` (URL fields); manual |
 | V-06 | Sanitize to the maximum: scan every ref, the published site, file metadata and CI logs for secrets and personal data. Never print a found secret; report only its type and location. | gitleaks, `check_secrets.py`; full-history and TruffleHog scans (#21) |
@@ -21,7 +21,7 @@ Historical quotes with attribution, copyright lines a licence requires, and publ
 
 ## Pattern gate and private name list
 
-Pattern rules always run. A separate private name list (real people who must never appear) is loaded in memory from the repository secret `PRIVACY_NAMES` in CI, or from the git-ignored local file `builder/privacy_names.txt` when you build offline. The list is never committed and matches are reported without echoing the name. Fork pull requests without secrets skip the name pass with a warning; pushes to `main` and in-repo pull requests use the secret.
+Pattern rules always run. **Optionally**, a separate private name list (real people who must never appear) may load in memory from the repository secret `PRIVACY_NAMES` in CI, or from the git-ignored local file `builder/privacy_names.txt` when you build offline. The list is never committed and matches are reported without echoing the name. Absence of the secret is fine: pattern gates still run, and CI adds an informational warn-only step summary. Fork pull requests without secrets skip the name pass with a warning.
 
 | Tool | Checks |
 | --- | --- |

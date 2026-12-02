@@ -172,7 +172,7 @@ Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core 
 | M-03 | Merge autonomously once every required check is green and no hold applies. Holds: M-04, M-05, P-06, R-02 (an open hole), V-07 (any privacy hit) and W-01 (an owner decision). Merge one PR at a time; wait for the `main` deploy and its live check (D-02) to pass before the next. | manual (merge routine); `ship.py --auto` (#26) |
 | M-04 | Merge only trusted PRs: the head branch is in this repository and the author is the owner account or `dependabot[bot]`. Never merge a fork PR, even when green; it waits for the owner. | `ship.py` trust check (#26); fork-approval setting (X-04) |
 | M-05 | Protected paths are the paths in `.github/CODEOWNERS`: workflows, builder, gate scripts and configs, agent rules and this note. A PR that touches one merges only after the gates from `main` (not the PR's copy) pass on it, and the owner gets a one-line notice in the chat naming the PR and the paths (never a GitHub issue). Allowance files such as `privacy-allow.json` are protected too. | `guardrails` job from `main` (proposed); manual notice |
-| M-06 | Dependabot: pip patch updates auto-merge when green, after a 7-day cooldown from release. Pip minor and major updates, and every GitHub Actions update, wait for the owner's review. | `dependabot.yml` cooldown; auto-merge workflow (#26, needs change) |
+| M-06 | Dependabot: pip **patch** updates auto-merge when green, after a 7-day cooldown from release. Pip minor and major updates, and every GitHub Actions update, need **agent** review (upstream release notes, breaking changes, full CI including browser shards); squash with a neutral subject when green, or close with a neutral note when not. | `dependabot.yml` cooldown; `dependabot-automerge.yml`; `builder/dependabot_automerge.py` |
 | M-07 | Never rewrite history, force-push (including `--force-with-lease`), rebase a pushed branch, or create, move or delete tags. Update a branch by merging `origin/main` and pushing normally. | ruleset (no force-push on `main`); tag ruleset |
 | M-08 | Delete a branch only after its PR has merged (auto-delete is on). Never delete a branch with an open PR or with commits not in `main`. | repo setting; manual |
 | M-09 | Every PR keeps production working and states its rollback path. Strict on safety and rollback, light on paperwork. | PR template |
@@ -202,7 +202,7 @@ Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core 
 | O-06 | For each app and the hub, look for the best FOSS inside and outside SourceSifter, and look for new apps only under P-04. Follow current practice: web.dev PWA guidance, WCAG 2.2 AA, OWASP, strict CSP, Core Web Vitals, privacy by default. | manual |
 | O-07 | Retire a page with `builder/archive.py`: archiving keeps its address; deleting removes it on the next deploy and its address then shows the 404 page. | `build.py`, `archive.py` |
 | O-08 | No issues. The repository takes none (Issues is off, X-04). No workflow or agent opens, reads, edits or depends on an issue. Automated reports go to run summaries and PRs only; agents report to the owner in the chat. The security contact is private vulnerability reporting (`SECURITY.md`). | `check_guardrails.py` (#26): no `issues` permission, no `gh issue` call (proposed) |
-| O-09 | Another agent must resume from the repository alone: keep `docs/STATUS.md` and `docs/BACKLOG.md` accurate (queue, gaps, next steps). No private names or handover text in STATUS. Substantive app, builder or workflow changes in a PR also touch at least one of those docs (same commit). Link to FRAMEWORK and PLAN; do not duplicate them. | `check_pr_doc_resumption.py` (warn, PR `protected-path` job); `check_docs.py` on STATUS |
+| O-09 | Another agent must resume from the repository alone: keep `docs/STATUS.md` and `docs/BACKLOG.md` accurate (queue, gaps, next steps). No private names or handover text in STATUS. Do not list optional owner enhancements as open gaps or to-dos (W-05). Substantive app, builder or workflow changes in a PR also touch at least one of those docs (same commit). Link to FRAMEWORK and PLAN; do not duplicate them. | `check_pr_doc_resumption.py` (warn, PR `protected-path` job); `check_docs.py` on STATUS |
 
 ## 12. Security and privacy
 
@@ -221,8 +221,9 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 
 | ID | Rule | Enforced by |
 | --- | --- | --- |
-| W-01 | Owner-only acts: deleting the repository or an unmerged branch, rewriting history, changing repository settings or rulesets, spending money, choosing leak remediation, picking app names, licence exceptions, lifting a hold, adding a group, topic or kind, and merging fork PRs. | M-04, M-07, X-04 |
+| W-01 | Owner-only acts: deleting the repository or an unmerged branch, rewriting history, changing repository settings or rulesets, spending money, choosing leak remediation, picking app names, licence exceptions, lifting a hold, adding a group, topic or kind, merging fork PRs, **shipping the Phase 6 hub switch**, and creating or rotating repository secrets (agents cannot write them). Optional secret-backed gates (V-03 name list) work without the secret; the owner may add one later. | M-04, M-07, X-04 |
 | W-02 | Ask questions any time as multiple choice with the recommended option marked. Never block on reversible work; do it and report. | manual |
+| W-05 | Owner involvement is minimal. Agents decide using best judgement and current industry best practice, and escalate to the owner only for irreversible actions or explicitly reserved ones (Phase 6 hub switch, suspected privacy leak, history rewrite, and other W-01 acts). Never list **optional** owner enhancements as pending work in `docs/STATUS.md` or `docs/BACKLOG.md` (e.g. an unset optional secret is not a gap). | manual; M-03, M-06, O-09 |
 | W-03 | Report each result as it lands, even small ones: PR opened, CI fix, merge with its commit, deploy status, branches deleted, what is still open and why. | manual |
 | W-04 | The owner keeps no notes. Rules live in `docs/FRAMEWORK.md` and `docs/PRIVACY.md`; resumption state in `docs/STATUS.md` and open work in `docs/BACKLOG.md` (O-09). Nothing from a conversation is dropped unless it is superseded (section 14). | `check_rules.py`; O-09 |
 
@@ -241,7 +242,7 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 | Extra groups, one Courses tile, filters or filter chips | P-02, P-03, P-05 |
 | Weekly SourceSifter issue; monthly "Scouting cycle due" issue; "close all issues" | O-02, O-08 |
 | `publish.py --yes` pushes to `main` | M-01 |
-| Monthly Dependabot PRs merged by hand; then "auto-merge patch and minor" | M-06 |
+| Monthly Dependabot PRs merged by hand; then "auto-merge patch and minor"; Dependabot minor/major waits for owner review | M-06, W-05 |
 | Phosphor icons inside apps | P-18 |
 | Branch protection on `main` is off | X-04 |
 | CI on Windows is the reference | G-02 (CI builds on Ubuntu) |

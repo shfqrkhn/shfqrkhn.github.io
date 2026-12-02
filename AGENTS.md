@@ -23,13 +23,17 @@ python builder/publish.py "message"   # dry run only; ship through a PR (M-01)
 | 3 Build | Edit sources; sweep siblings; carry the change to every page it fits | B-01 to B-08 |
 | 4 Gates | `build.py` and `selftest.py` green; report what ran | G-01 to G-05 |
 | 5 Red-team | Attack the change, patch every hole with a test, fill the PR template | R-01 to R-06 |
-| 6 Merge | PR from a branch here, squash, one at a time, trusted authors only | M-01 to M-11 |
+| 6 Merge | PR from a branch here, squash, one at a time, trusted authors only (W-05: no owner wait unless W-01) | M-01 to M-11, W-05 |
 | 7 Deploy | Watch the deploy and the live check; roll back by redeploy or revert PR | D-01 to D-06 |
 | 8 Operate | "Omnevum update" runs build, RepoRadar refresh, then scouting, on demand | O-01 to O-09 |
 
-## Never, without the owner
+## Judgement and escalation (W-05)
 
-Push to `main`, force-push, rewrite history, touch tags, delete an unmerged branch or the repository, change repository settings, spend money, pick a final app name, or merge a fork PR. Full list: W-01.
+Owner involvement is minimal: decide using best judgement and current practice; escalate only for irreversible or reserved work (W-01). Do not treat optional enhancements as blockers or backlog items (unset `PRIVACY_NAMES` is optional extra name matching per V-03; pattern gates still run).
+
+## Never, without the owner (W-01)
+
+Push to `main`, force-push, rewrite history, touch tags, delete an unmerged branch or the repository, change repository settings, spend money, pick a final app name, merge a fork PR, or ship Phase 6. Creating or rotating repo secrets is owner-only when you choose to enable one; missing optional secrets is not an escalation. Full list: W-01 in `docs/FRAMEWORK.md`.
 
 ## Stop and report
 

@@ -1,6 +1,6 @@
 # Backlog
 
-Open work, owner steps and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-09). Fix an item, then delete its line in the same commit.
+Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-09). Fix an item, then delete its line in the same commit. Optional owner enhancements (W-05) never belong here or in STATUS gaps.
 
 ## Next goal
 
@@ -23,10 +23,12 @@ Open work, owner steps and standing disclosures. Queue and merge order: `docs/ST
 - SourceSifter bookmark folder title stays as is: changing it fails its Verify check.
 - MellowMuffle "My streams" wording stays.
 
-## Owner steps
+## App-specific owner follow-ups (not blockers)
+
+Recorded only where an app spec names an owner-only external check; they are not repository gaps.
 
 - MellowMuffle O1: check the name and trademark. O5: test background play on iPhone and Android. O6 (optional): ask SomaFM for permission.
-- Repository settings: see `docs/STAGE0-OWNER.md` section 0.
+- Repository settings drift: verify against X-04 (`docs/STAGE0-OWNER.md`); only the owner changes settings.
 
 ## Standing disclosures
 

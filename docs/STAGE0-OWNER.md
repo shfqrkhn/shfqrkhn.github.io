@@ -1,6 +1,6 @@
 # Stage 0 owner checklist
 
-Manual steps the repository cannot do by itself.
+Steps only a human with account access can perform. Optional enhancements (e.g. V-03 private name list via `PRIVACY_NAMES`) are documented in `docs/PRIVACY.md`; absence is not an open item (W-05).
 
 ## Production setup
 

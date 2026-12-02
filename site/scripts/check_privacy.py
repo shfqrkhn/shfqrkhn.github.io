@@ -151,7 +151,7 @@ def warn_private_names_unconfigured(name_src):
     with open(path, "a", encoding="utf-8") as out:
         out.write("\n## Private name list (warn)\n\n")
         out.write("- %s\n" % msg)
-        out.write("- Add the repository secret `PRIVACY_NAMES` or use local `builder/privacy_names.txt` offline.\n")
+        out.write("- Optional: enable the private name-list pass with `PRIVACY_NAMES` in Actions or `builder/privacy_names.txt` locally (V-03).\n")
 
 
 def _name_patterns(name):
