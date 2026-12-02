@@ -2,7 +2,7 @@
 
 **Say it:** om-nee-VEE-um, like *continuum*. **Home:** https://shfqrkhn.github.io (GitHub Pages). **Repository:** https://github.com/shfqrkhn/shfqrkhn.github.io.
 
-This note is the one rulebook. Every rule has an ID, one home (here, or `docs/PRIVACY.md` for the V rules) and a named gate or "manual". Other files link to a rule by its ID and never restate it. How-tos live in `docs/HOWTO.md`, history in `docs/CHANGELOG.md`. The build copies this note to `site/docs/FRAMEWORK.md` and rewrites the two generated blocks at the end. Never edit those blocks by hand.
+This note is the one rulebook. Every rule has an ID, one home (here, or `docs/PRIVACY.md` for the V rules) and a named gate or "manual". Other files link to a rule by its ID and never restate it. How-tos live in `docs/HOWTO.md`, runbooks in `docs/runbooks/`, history in `docs/CHANGELOG.md`. The build copies this note to `site/docs/FRAMEWORK.md` and rewrites the two generated blocks at the end. Never edit those blocks by hand.
 
 ## 1. How to read and change the rules
 
@@ -244,7 +244,7 @@ Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core 
 
 | ID | Rule | Enforced by |
 | --- | --- | --- |
-| O-01 | An "Omnevum update" request from the owner, for the whole site, one app or a family of apps, always runs three steps: build with every gate, the SourceSifter refresh by its own protocol, then the scouting cycle. | `update.yml` (#23), `converge/omnevum_update.py` (#23) |
+| O-01 | An **update Omnevum** request (whole site, one app or a family) follows `docs/runbooks/omnevum-update-cycle.md`: baseline audit, RepoRadar refresh, gap analysis, rank, spec, small PRs, live smoke, record. Mechanical entrypoint: `python converge/omnevum_update.py` or `update.yml` (build plus radar plus scout reports only). | `docs/runbooks/omnevum-update-cycle.md`; `update.yml`; `converge/omnevum_update.py` |
 | O-02 | SourceSifter refresh and scouting run on demand only: no schedules, no committed findings notes. Reports go to the run summary or the PR (O-08). Dependabot and D-06 are not scouting. | `radar.yml` with no schedule (#23); `check_guardrails.py` (#26): no `issues` permission (proposed) |
 | O-03 | Scouting order is fixed: this repository, then SourceSifter, then primary sources. Vet each candidate for licence (P-14), upkeep, supply chain, size (P-11), CSP, privacy and accessibility. "Do nothing" is a valid result. Community sources (the Reddit feeds in SourceSifter, from #23) give leads only: confirm every claim in a primary source (R-04, R-05). | manual; procedure in `converge/RADAR.md` |
 | O-04 | Adopt only for a measured gain against the app's goal, from a stable, primary-sourced technology, with a test and a rollback. No change for novelty. | manual |
