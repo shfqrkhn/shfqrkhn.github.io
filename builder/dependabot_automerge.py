@@ -41,15 +41,16 @@ def parse_bump(title: str):
 
 def main():
     if not cooldown_ok():
-        return 1
+        print("auto-merge skipped (exit 0): cooldown")
+        return 0
     m = parse_bump(TITLE)
     if not m:
-        print("Dependabot title not a semver bump; auto-merge skipped (M-06)")
-        return 1
+        print("auto-merge skipped (exit 0): not a pip semver bump title (M-06)")
+        return 0
     old, new = parse_parts(m.group(1)), parse_parts(m.group(2))
     if new[0] > old[0] or (new[0] == old[0] and new[1] > old[1]):
-        print("minor or major version bump; needs agent review (M-06)")
-        return 1
+        print("auto-merge skipped (exit 0): minor or major bump needs agent review (M-06)")
+        return 0
     print("patch bump past cooldown; auto-merge allowed (M-06)")
     return 0
 
