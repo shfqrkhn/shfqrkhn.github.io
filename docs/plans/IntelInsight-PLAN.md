@@ -228,6 +228,14 @@ WCAG 2.2 AA. Keyboard and visible focus for every action. Semantic names on icon
 - Catalogue links go stale. Show review dates. No background health pings.
 - Defend directory links go stale. Show last-checked dates; refresh copy on release only, never background fetch.
 
+## Product backlog (queued; post-current-PR)
+
+Ideas only. Pick up after the open IntelInsight PR merges and the repo WIP cap allows. Clean-room implementation; permissive vendored pins only if the item ships.
+
+| Idea | Value | Effort | Notes |
+| --- | --- | --- | --- |
+| Defensive file hygiene panels | H | M | Local photo EXIF and location reader with one-tap strip before sharing. File triage panel: type from magic bytes, SHA-256, metadata summary. Link decoder for tracking parameters and timestamps in URLs. All offline; nothing leaves the device. Fits Tools or Defend; no background network. |
+
 ## Plan alignment notes
 
 - **Modes:** MVP stays at three modes; **1.0 adds Defend** as a fourth mode (updates the earlier "three modes only" MVP bullet, not a contradiction for ship order).
