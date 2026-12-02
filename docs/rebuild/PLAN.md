@@ -88,7 +88,7 @@ Each row is one shipped HTML app. Slug is the address folder name. Rebuild `grou
 | commonground | MeetingMediator Sessions | apps | ai-tools | Archived |
 | AuctionAcademy | Classroom game (inside BlueprintBuddy) | embedded | learning | 14.8 MB lazy extra; documented budget exception |
 
-SourceSifter (method catalogue page, formerly RepoRadar) and other method pages are out of scope for the 36-app count but gain entries when libraries are adopted.
+SourceSifter (method catalogue page, formerly RepoRadar) and other method pages are out of scope for the 36-app count but gain entries when libraries are adopted. The live catalogue rename is owned by **bc-7b014dc4** (PR #10), not the per-app rebuild queue in `docs/BACKLOG.md`.
 
 ## Approved expansion (2026-12-01)
 
@@ -96,9 +96,9 @@ Record every approved item so parallel agents do not drop work. **Phases 2 to 6 
 
 | Track | Item | Phase (initial) |
 | --- | --- | --- |
-| New apps (Home and Gear) | **SlySolve**, **PuzzleParlour** (`cursor/slysolve-puzzleparlour-2643`, bc-3dcb6de7) | not sequential rebuild queue |
+| New apps (Home and Gear) | **SlySolve**, **PuzzleParlour**, **RiffReady** (`riffready-music-practice`; bc-3dcb6de7; PRs #53, #46) | not sequential rebuild queue |
 | New apps (other) | IntelInsight, PlaylistProf | **bc-3dcb6de7** (not sequential rebuild queue) |
-| Method catalogue | SourceSifter (rename of live `repo-radar`) | separate from greenfield new apps |
+| Method catalogue | SourceSifter (rename of live `repo-radar`; bc-7b014dc4; PR #10) | separate from greenfield and numbered rebuild queue |
 | Fold-ins | Ledger **L-055 through L-071** (14 rows) into existing host apps | Phases 2 to 5 by host group |
 | Multiplayer lobby | **AuctionAcademy QR lobby** (LAN QR plus WebRTC data, no cloud signalling) | Phase 5 (with BlueprintBuddy) |
 | TrimTuck / FileFoundry | Batch **B**: PDF; **C**: image codecs; **D**: diagrams; **E**: later OCR | Phase 4 (AI and Tools) and follow-on |
@@ -116,6 +116,14 @@ Record every approved item so parallel agents do not drop work. **Phases 2 to 6 
 **Parallel work.** One PR per app (or a tight pair). Shared modules first: #30, #36, demo-mode, factory reset, Tabler hub pass.
 
 **Group order:** Health and Habits, Home and Gear, AI and Tools, Learning. Per-app merge sequence is in `docs/BACKLOG.md`.
+
+**Outside the numbered rebuild queue** (parallel owner runs; merge `main` when their PRs land; do not slot them into BACKLOG rows 1 through N):
+
+| Item | Owner run | PR |
+| --- | --- | --- |
+| SlySolve, PuzzleParlour | bc-3dcb6de7 | #53 |
+| RiffReady Music Practice | bc-3dcb6de7 | #46 |
+| SourceSifter (RepoRadar rename) | bc-7b014dc4 | #10 |
 
 ## Phases
 
@@ -135,7 +143,7 @@ One PR each per `docs/BACKLOG.md` (TickleTodo #1, then **YapYard #2**, then Mell
 
 ### Phase 3: Home and Gear (per-app PRs)
 
-StashSensei, WidgetWhisperer, RootRoutine, DiceDigest, RiffReady (`riffready-music-practice`, live on main). **SlySolve** and **PuzzleParlour** are bc-3dcb6de7 only (not here). SpoonSpool structure only.
+StashSensei, WidgetWhisperer, RootRoutine, DiceDigest. SpoonSpool structure only. **SlySolve**, **PuzzleParlour**, and **RiffReady** are bc-3dcb6de7 only (see table above). SourceSifter is bc-7b014dc4 only.
 
 ### Phase 4: AI and Tools (per-app PRs)
 
