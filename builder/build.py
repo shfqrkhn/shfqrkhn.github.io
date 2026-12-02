@@ -435,14 +435,56 @@ RESET_SCRIPTS = (b'<script src="../../scripts/rebuild/vault.js"></script>\n'
                  b'<script src="../../scripts/rebuild/reset.js"></script>\n'
                  b'<script src="../../scripts/rebuild/reset-ui.js"></script>\n')
 FRAME_SCRIPTS = RESET_SCRIPTS + DEMO_MODE_SCRIPT + APP_FRAME_HEAD + APP_FRAME_SCRIPTS
+HUB_RESET_SCRIPTS = RESET_SCRIPTS + b'<script src="./scripts/rebuild/reset-ui.js"></script>\n'
+FRAME_FACTORY_RESET = (
+    b'<button type="button" id="factory-reset" class="omn-frame-reset">Reset app data</button>'
+    b'<button type="button" data-omnevum-about class="omn-frame-about">About</button>'
+)
+FRAME_FOOTER = (
+    b'<footer class="omn-frame-kit" data-omnevum-injected="1">'
+    b'<a id="back-to-hub" class="omn-frame-home" href="../../">Back to hub</a>'
+    + FRAME_FACTORY_RESET
+    + b'</footer>\n'
+)
+FRAME_FOOTER_RESET_ONLY = (
+    b'<footer class="omn-frame-kit" data-omnevum-injected="1">'
+    + FRAME_FACTORY_RESET
+    + b'</footer>\n'
+)
 
 
-def personalize(raw, blurb="", app_id=None):
+def _has_back_to_hub(raw):
+    return b'id="back-to-hub"' in raw or b"id='back-to-hub'" in raw
+
+
+def inject_frame_chrome(raw):
+    """Inject minimal frame footer when the app source has no factory-reset control. Rebuilds replace this with themed chrome."""
+    if b'id="factory-reset"' in raw or b"id='factory-reset'" in raw:
+        return raw
+    if b'data-action="factory-reset"' in raw:
+        return re.sub(
+            rb'(<button\b[^>]*)\bdata-action="factory-reset"',
+            rb'\1id="factory-reset" data-action="factory-reset"',
+            raw,
+            count=1,
+            flags=re.I,
+        )
+    if b"</body>" not in raw:
+        return raw
+    footer = FRAME_FOOTER_RESET_ONLY if _has_back_to_hub(raw) else FRAME_FOOTER
+    idx = raw.rfind(b"</body>")
+    if idx < 0:
+        return raw
+    return raw[:idx] + footer + raw[idx:]
+
+
+def personalize(raw, blurb="", app_id=None, frame=True):
     """Load the shared personalization script at the end of the head of a page (before the body paints) and let the page's policy load scripts from its own site.
     Pages without a head or without a script-src (nothing could run there anyway) are left as they are."""
     if b"personalize.js" in raw or b"</head>" not in raw:
         return raw
-    out = raw.replace(b"</head>", FRAME_SCRIPTS + b'<script src="../../scripts/personalize.js"></script>\n</head>', 1)
+    head = (FRAME_SCRIPTS if frame else b"") + b'<script src="../../scripts/personalize.js"></script>\n'
+    out = raw.replace(b"</head>", head + b"</head>", 1)
     if app_id and b"data-omnevum-app" not in out:
         out = re.sub(rb"<html(\s[^>]*)?>", lambda m: b"<html" + (m.group(1) or b"") + b' data-omnevum-app="' + app_id.encode() + b'">', out, count=1, flags=re.I)
     # Lighthouse: the charset must sit in the first 1024 bytes and a page needs a description; meta tags need no CSP hash
@@ -451,15 +493,16 @@ def personalize(raw, blurb="", app_id=None):
         out = re.sub(rb"(<!doctype html>)", lambda m: m.group(1) + b'<meta charset="utf-8">', out, count=1, flags=re.I)
     if blurb and not re.search(rb'<meta[^>]+name=["\']description', out, re.I):
         out = out.replace(b"</head>", b'<meta name="description" content="' + html.escape(blurb, quote=True).encode("utf-8") + b'">\n</head>', 1)
-    m = re.search(rb"script-src ", out)
-    if m and b"'self'" not in out[m.end():m.end() + 400].split(b";")[0]:
-        out = out[:m.end()] + b"'self' " + out[m.end():]
-    m = re.search(rb"worker-src ([^;\"]*)", out)  # the frame registers the hub worker from the same site; 'none' cannot sit beside other sources
-    if m and b"'self'" not in m.group(1):
-        out = out[:m.start(1)] + (b"'self'" if m.group(1).strip() == b"'none'" else b"'self' " + m.group(1)) + out[m.end(1):]
-    m = re.search(rb"style-src ", out)  # the frame stylesheet is a file on the same site
-    if m and b"'self'" not in out[m.end():m.end() + 200].split(b";")[0]:
-        out = out[:m.end()] + b"'self' " + out[m.end():]
+    if frame:
+        m = re.search(rb"script-src ", out)
+        if m and b"'self'" not in out[m.end():m.end() + 400].split(b";")[0]:
+            out = out[:m.end()] + b"'self' " + out[m.end():]
+        m = re.search(rb"worker-src ([^;\"]*)", out)  # the frame registers the hub worker from the same site; 'none' cannot sit beside other sources
+        if m and b"'self'" not in m.group(1):
+            out = out[:m.start(1)] + (b"'self'" if m.group(1).strip() == b"'none'" else b"'self' " + m.group(1)) + out[m.end(1):]
+        m = re.search(rb"style-src ", out)  # the frame stylesheet is a file on the same site
+        if m and b"'self'" not in out[m.end():m.end() + 200].split(b";")[0]:
+            out = out[:m.end()] + b"'self' " + out[m.end():]
     return out
 assert set(KIND) == set(ids), set(KIND) ^ set(ids)
 KINDS = [("apps", "Apps", P("squares-four")), ("tools", "Tools", P("wrench")), ("games", "Games", TOPIC_IC["games"]), ("guides", "Guides", P("book-open")),
@@ -470,7 +513,10 @@ for a in apps:
         # the apps link home with href="../"; one folder deeper in the site, home is "../../". Sources stay untouched (flat use in the sources).
         raw = read_source(a["path"])
         assert raw.count(b'href="../"') == 1, ("expected exactly one home link", a["id"])
-        a["bytes"] = personalize(raw.replace(b'href="../"', b'href="../../"'), a["blurb"], a["id"])
+        _frame = not a.get("archived") and not a.get("big")
+        _inject = not a.get("archived") and not a.get("big")
+        body = personalize(raw.replace(b'href="../"', b'href="../../"'), a["blurb"], a["id"], frame=_frame)
+        a["bytes"] = inject_frame_chrome(body) if _inject else body
         a["sha256"] = hashlib.sha256(a["bytes"]).hexdigest(); a["size"] = len(a["bytes"])
         a["cache"] = (a["version"] if a["version"] != "unversioned" else "20261030") + "-" + a["sha256"][:8]
         if a["path"] in SIDE_CARS:
@@ -488,7 +534,7 @@ except (ValueError, TypeError, KeyError) as _e:
     fail(["content page: %s" % _e])
 for d in _content:
     pid = d["kind"] + "-" + d["slug"]
-    raw = personalize(d["html"], d["blurb"], pid); sha = hashlib.sha256(raw).hexdigest()
+    raw = inject_frame_chrome(personalize(d["html"], d["blurb"], pid)); sha = hashlib.sha256(raw).hexdigest()
     assert pid not in KIND, ("duplicate id", pid)
     apps.append(dict(id=pid, title=d["title"], folder=d["slug"], version=d["version"], path=None, cache=d["version"] + "-" + sha[:8], lazy=True, sensitive=False,
                      archived=d["archived"], topic=d["topic"], blurb=d["blurb"], keywords=d["keywords"], sha256=sha, size=len(raw), kind=d["kind"], form="single", license=d.get("license", "MIT"), own_pwa=False, url=None, aliases=[], hue=d.get("hue"), former_names=[], tagline=d.get("tagline", ""),
@@ -880,10 +926,13 @@ page = ('<!doctype html>\n<html lang="en" data-look="auto" data-omnevum-app="hub
  '@@REBUILD@@\n'
  '<div class="groups">%s</div>\n'
  '\n%s\n</main>\n'
- '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span></footer>\n'
+ '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span>'
+ '<button type="button" class="ib" data-omnevum-about aria-label="Export or reset everything">Data</button></footer>\n'
  '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready on next launch</span><button class="ib" id="updBtn" type="button" title="Reload now to finish the update" hidden>Reload</button></div>\n'
  '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n'
- '<script src="./scripts/rebuild/shell.js"></script>\n<script>%s</script>\n</body>\n</html>\n'
+ '<script src="./scripts/rebuild/shell.js"></script>\n'
+ '<script src="./scripts/rebuild/vault.js"></script>\n<script src="./scripts/rebuild/reset.js"></script>\n<script src="./scripts/rebuild/reset-ui.js"></script>\n'
+ '<script>%s</script>\n</body>\n</html>\n'
 ) % (csp, VERSION, CSS,
      UI("say"), UI("look"),
      "\n".join(main), archive, VERSION,
@@ -947,7 +996,10 @@ for a in ship:
         open(os.path.join(d, "index.html"), "wb").write(a["bytes"])
         for name, body in a.get("sidecars") or ():
             body = body.replace(b'href="../"', b'href="../../"') if name.endswith(".html") else body
-            open(os.path.join(d, name), "wb").write(personalize(body, a["blurb"], a["id"]))
+            out = personalize(body, a["blurb"], a["id"])
+            if name.endswith(".html"):
+                out = inject_frame_chrome(out)
+            open(os.path.join(d, name), "wb").write(out)
 for k, t, ic in present:
     items = [a for a in apps if a["kind"] == k and not a["sensitive"]]
     key = lambda x: x["title"].lower()
@@ -1108,4 +1160,8 @@ _r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_sw_upgrade.py"
 _out = (_r.stdout + _r.stderr).strip()
 print(_hide("test_sw_upgrade.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
 if _r.returncode: fail(["test_sw_upgrade.py failed: " + _out[-1500:].replace("\n", " | ")])
+_r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_app_frame_factory_reset.py")], capture_output=True, text=True, cwd=OM)
+_out = (_r.stdout + _r.stderr).strip()
+print(_hide("test_app_frame_factory_reset.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
+if _r.returncode: fail(["test_app_frame_factory_reset.py failed: " + _out[-1500:].replace("\n", " | ")])
 _DONE = True  # every gate passed: keep the rewritten FRAMEWORK.md

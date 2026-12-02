@@ -88,7 +88,7 @@ ok("rename is repeatable (a second run changes nothing)", again == out_html and 
 # 2. a broken registry is refused, before anything is written
 tmp = tempfile.mkdtemp()
 try:
-    for f in ("build.py", "paths.py", "rebuild_assets.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json"):
+    for f in ("build.py", "paths.py", "rebuild_assets.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json", "test_sw_upgrade.py"):
         if os.path.exists(os.path.join(OM, f)):  # privacy_names.txt is local, or written in CI from the PRIVACY_NAMES secret
             shutil.copy(os.path.join(OM, f), tmp)
     for d in ("icons", "pwa-icons"):
@@ -114,7 +114,7 @@ try:
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'wasm-unsafe-eval\'"><meta name="description" content="A bundle test page."><title>Wasm test</title></head>'
         '<body><a href="../../" aria-label="Omnevum home">home</a><p>test</p></body></html>')
     open(os.path.join(bund, "pkg", "m.wasm"), "wb").write(bytes([0, 97, 115, 109, 1, 0, 0, 0]))
-    for f in ("build.py", "paths.py", "rebuild_assets.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json"):
+    for f in ("build.py", "paths.py", "rebuild_assets.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json", "test_sw_upgrade.py"):
         if os.path.exists(os.path.join(OM, f)):  # privacy_names.txt is local, or written in CI from the PRIVACY_NAMES secret
             shutil.copy(os.path.join(OM, f), tmp)
     for d in ("icons", "pwa-icons"):
@@ -294,6 +294,9 @@ if not _args.no_playwright:
         print("SKIP browser tests (Playwright is not installed)")
 else:
     print("SKIP playwright block (--no-playwright)")
+
+r = run([os.path.join(OM, "test_app_frame_factory_reset.py")])
+ok("every shipped app has factory-reset chrome", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 bad = [n for c, n in results if not c]
 print("\nself-test: %d passed, %d failed" % (len(results) - len(bad), len(bad)))
