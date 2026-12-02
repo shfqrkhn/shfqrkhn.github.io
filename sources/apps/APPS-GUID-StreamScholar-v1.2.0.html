@@ -2,13 +2,13 @@
 <html lang="en" data-app data-look="auto" style="--hue:315">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-A9GXMwp1A09roVHiOc1IXEYNwk0wd1XuZXmZo+fJ7OQ=' 'sha256-6Qqdnfge5pnDDM9dy6nOL3MlcBqwIdO3zlvu8EB4IHE='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https://pipedapi.kavin.rocks https://pipedapi.adminforge.de https://pipedapi.syncpundit.io; media-src https: blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<!-- Single-file build 1.2.0 (catalogue offline; user-started playback). Font embedded as subset woff2 (Newsreader; SIL OFL 1.1, see Licences). No other external dependencies. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-A9GXMwp1A09roVHiOc1IXEYNwk0wd1XuZXmZo+fJ7OQ=' 'sha256-UvyXTvHwpUNcazypXUlmqP+0YSXCN4hUL605k5nLiFI=' 'sha256-0dNA5oztDrl6ZUJDPUbzN/luXawy8JP9jsKHCj1vu6U='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https://pipedapi.kavin.rocks https://pipedapi.adminforge.de https://pipedapi.syncpundit.io; media-src https: blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- Single-file build 1.2.0 (catalogue offline; user-started playback; demo tour). Font embedded as subset woff2 (Newsreader; SIL OFL 1.1, see Licences). No other external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf8f4">
-<meta name="description" content="StreamScholar YouTube Channels: teaching channels offline, optional in-app study playback.">
+<meta name="description" content="PlaylistProf YouTube Channels: teaching channels offline, optional in-app study playback.">
 <meta name="application-version" content="1.2.0">
-<title>StreamScholar YouTube Channels</title>
+<title>PlaylistProf YouTube Channels</title>
 <script>(function(){var K="ytsubs.look",H="hub.prefs.v1",L=["auto","paper","charcoal","black"],r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;function ok(v){return L.indexOf(v)>=0}function get(){try{var p=JSON.parse(localStorage.getItem(H)||"null");if(p&&ok(p.look))return p.look}catch(e){}try{var v=localStorage.getItem(K);if(ok(v))return v}catch(e){}return"auto"}function save(l){try{localStorage.setItem(K,l)}catch(e){}try{var p=JSON.parse(localStorage.getItem(H)||"null");if(!p||typeof p!=="object")p={};p.schemaVersion=1;p.look=l;localStorage.setItem(H,JSON.stringify(p))}catch(e){}}function apply(l){var t=l==="auto"?(mq&&mq.matches?"charcoal":"paper"):l;r.setAttribute("data-look",l);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000"})[t]);var b=document.getElementById("look");if(b){b.setAttribute("aria-label","Look: "+l);b.title="Look: "+l}}apply(get());if(mq&&mq.addEventListener)mq.addEventListener("change",function(){if(get()==="auto")apply("auto")});function wire(){var b=document.getElementById("look");if(!b)return;apply(get());b.addEventListener("click",function(){var l=L[(L.indexOf(get())+1)%L.length];save(l);apply(l)})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);else wire()})();</script>
 <style>
 /* OMNEVUM KIT:BEGIN */
@@ -241,6 +241,12 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
 @media (min-width:640px){.study-grid{grid-template-columns:1fr auto}.dialog-backdrop{align-items:center}}
 @media print{.study,.dialog-backdrop{display:none!important}}
 
+.pp-demo-banner{margin:0 0 var(--s2);font-size:var(--t-small);font-weight:600;color:var(--acc)}
+.pp-tour{position:fixed;left:max(var(--gutter),env(safe-area-inset-left));right:max(var(--gutter),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom));padding:var(--s3) var(--s4);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);z-index:25;max-width:420px;margin:0 auto}
+.pp-tour p{margin:0 0 var(--s2)}
+.pp-tour .dialog-actions{margin-top:var(--s2)}
+.omn-demo-focus{outline:3px solid var(--acc);outline-offset:4px}
+
 </style>
 </head>
 <body id="top">
@@ -248,7 +254,8 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
 <header class="top">
  <a class="ib" href="../" id="back-to-hub" aria-label="Omnevum home" title="Omnevum home"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
  <span class="appic"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4v16l13 -8l-13 -8"/></svg></span>
- <h1>StreamScholar YouTube Channels</h1>
+ <h1>PlaylistProf YouTube Channels</h1>
+ <button class="ib" id="factory-reset" type="button" aria-label="Factory reset" title="Factory reset"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg></button>
  <a class="ib" href="#help" aria-label="Help" title="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg></a>
  <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.173 14.83a4 4 0 1 1 5.657 -5.657"/><path d="M11.294 12.707l.174 .247a7.5 7.5 0 0 0 8.845 2.492a9 9 0 0 1 -14.671 2.914"/><path d="M3 12h1"/><path d="M12 3v1"/><path d="M5.6 5.6l.7 .7"/><path d="M3 21l18 -18"/></svg></button>
 </header>
@@ -257,6 +264,11 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
  <div class="mast">
   <p class="joke">Stream smart, learn more.</p>
   <p class="lede">YouTube channels by topic. Tap a name for YouTube, or Study to watch here after you accept the network warning.</p>
+  <p class="pp-demo-banner" id="demo-banner" role="status" hidden>Demo mode</p>
+  <div class="study-actions" id="demo-cta">
+   <button type="button" id="try-demo">Try demo</button>
+   <button type="button" id="exit-demo" hidden>Exit demo</button>
+  </div>
  </div>
 
  <section class="tools" aria-label="Search">
@@ -355,7 +367,7 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
    <dt>Export</dt>
    <dd>Use Export data in Study to download JSON. It does not include the shipped channel list.</dd>
    <dt>Delete</dt>
-   <dd>Clear this site's data in the browser. Deleting the file removes the list.</dd>
+   <dd>Use Factory reset in the top bar to clear playlistprof keys and ytsubs.look. Hub look prefs stay unless you reset the whole site.</dd>
    <dt>Network</dt>
    <dd>Play and Check backends call allowlisted Piped hosts only after you accept the warning. No login or API keys.</dd>
    <dt>Links</dt>
@@ -371,7 +383,7 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
   <p class="figures">Subscriber counts are saved figures, undated.</p>
   <nav class="jump" aria-label="Groups" id="jump"></nav>
   <dl>
-   <dt>App</dt><dd>StreamScholar YouTube Channels</dd>
+   <dt>App</dt><dd>PlaylistProf YouTube Channels</dd>
    <dt>Version</dt><dd>1.2.0</dd>
    <dt>Data</dt><dd id="content-version">...</dd>
       <dt>Source</dt><dd><a href="https://shfqrkhn.github.io/" rel="noopener">shfqrkhn.github.io</a></dd>
@@ -1122,12 +1134,244 @@ document.addEventListener('click', e => {
 document.addEventListener('DOMContentLoaded', mainInit);
 </script>
 <script>
+/* Omnevum demo data engine. Isolated demo store; real keys untouched until exit. */
+(function (global) {
+  "use strict";
+  var ACTIVE_KEY = "omn.demo.active.v1";
+  var DATA_PREFIX = "omn.demo.data.";
+  var frame = null;
+  var tourStrings = { tourSkip: "Skip", tourNext: "Next", tourDone: "Done" };
+
+  function read(k) {
+    try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; }
+  }
+  function write(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+
+  function configure(patch) {
+    if (patch && patch.strings) {
+      Object.keys(patch.strings).forEach(function (k) {
+        tourStrings[k] = patch.strings[k];
+      });
+    }
+  }
+
+  function attachFrame(api) {
+    frame = api || null;
+    if (frame && typeof frame.bindExitDemo === "function") {
+      frame.bindExitDemo(function () {
+        var id = typeof frame.getAppId === "function" ? frame.getAppId() : null;
+        if (id) endSession(id);
+      });
+    }
+    return frame;
+  }
+
+  function isActive(appId) {
+    var a = read(ACTIVE_KEY);
+    return !!(a && a[appId]);
+  }
+
+  function dataPrefix(appId) {
+    return DATA_PREFIX + appId + ".";
+  }
+
+  function storageKey(appId, realKey) {
+    if (!isActive(appId)) return realKey;
+    return dataPrefix(appId) + realKey;
+  }
+
+  function listDataKeys(appId) {
+    var p = dataPrefix(appId);
+    var keys = [];
+    var i;
+    for (i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(p) === 0) keys.push(k);
+    }
+    return keys;
+  }
+
+  function listAllDemoKeys() {
+    var keys = [];
+    var i;
+    for (i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && (k === ACTIVE_KEY || k.indexOf(DATA_PREFIX) === 0)) keys.push(k);
+    }
+    return keys;
+  }
+
+  function enter(appId) {
+    listDataKeys(appId).forEach(function (k) { localStorage.removeItem(k); });
+    var a = read(ACTIVE_KEY) || {};
+    a[appId] = true;
+    write(ACTIVE_KEY, a);
+  }
+
+  function exit(appId) {
+    listDataKeys(appId).forEach(function (k) { localStorage.removeItem(k); });
+    var a = read(ACTIVE_KEY);
+    if (!a || !a[appId]) return;
+    delete a[appId];
+    if (Object.keys(a).length) write(ACTIVE_KEY, a);
+    else localStorage.removeItem(ACTIVE_KEY);
+  }
+
+  function setDemoUi(appId, on, meta) {
+    if (frame && typeof frame.setDemoActive === "function") {
+      frame.setDemoActive(!!on, meta || {});
+      return;
+    }
+    if (global.OmnevumDemo && typeof global.OmnevumDemo._uiSetDemoActive === "function") {
+      global.OmnevumDemo._uiSetDemoActive(appId, !!on, meta || {});
+    }
+  }
+
+  function endSession(appId) {
+    exit(appId);
+    setDemoUi(appId, false);
+    var hook = global.OmnevumDemo && global.OmnevumDemo.onAfterExit;
+    if (typeof hook === "function") hook(appId);
+  }
+
+  function beginSession(appId, hooks) {
+    hooks = hooks || {};
+    enter(appId);
+    setDemoUi(appId, true, hooks.banner);
+    if (hooks.onEnter) hooks.onEnter();
+    if (hooks.tourSteps) runTour(appId, hooks.tourSteps, hooks);
+    return true;
+  }
+
+  function factoryReset(appId, realKeys) {
+    exit(appId);
+    (realKeys || []).forEach(function (k) {
+      if (k) localStorage.removeItem(k);
+    });
+  }
+
+  function clearAllDemo() {
+    listAllDemoKeys().forEach(function (k) { localStorage.removeItem(k); });
+  }
+
+  function clearHighlights() {
+    document.querySelectorAll("[data-demo-tour]").forEach(function (n) {
+      n.classList.remove("omn-demo-focus");
+    });
+  }
+
+  function highlightTarget(step) {
+    clearHighlights();
+    if (!step || !step.target) return null;
+    var node = document.querySelector(step.target);
+    if (!node) return null;
+    if (frame && typeof frame.focusTarget === "function") {
+      frame.focusTarget(step.target, { panel: step.panel });
+    } else {
+      node.classList.add("omn-demo-focus");
+      if (step.panel) {
+        var tab = document.querySelector('.tab[data-panel="' + step.panel + '"]');
+        if (tab) tab.click();
+      }
+    }
+    return node;
+  }
+
+  function runTour(appId, steps, hooks) {
+    if (!steps || !steps.length) return;
+    hooks = hooks || {};
+    var idx = 0;
+
+    function finish() {
+      clearHighlights();
+      if (frame && typeof frame.closeTour === "function") frame.closeTour();
+      else if (hooks.adapter && hooks.adapter.close) hooks.adapter.close();
+      if (hooks.onDone) hooks.onDone();
+    }
+
+    function show(i) {
+      var step = steps[i];
+      if (!step) {
+        finish();
+        return;
+      }
+      var node = highlightTarget(step);
+      if (hooks.onStep) hooks.onStep(step, node);
+      var labels = {
+        skip: tourStrings.tourSkip,
+        next: tourStrings.tourNext,
+        done: tourStrings.tourDone
+      };
+      var isLast = i >= steps.length - 1;
+      if (frame && typeof frame.openTourStep === "function") {
+        frame.openTourStep(
+          { title: step.title || "", body: step.body || "" },
+          {
+            isLast: isLast,
+            labels: labels,
+            onNext: function () { show(i + 1); },
+            onSkip: finish
+          }
+        );
+      } else if (hooks.adapter && hooks.adapter.showStep) {
+        hooks.adapter.showStep(step, i, steps.length, {
+          onNext: function () { show(i + 1); },
+          onSkip: finish,
+          labels: labels,
+          isLast: isLast
+        });
+      } else if (hooks.onDone) {
+        hooks.onDone();
+      }
+    }
+
+    show(0);
+  }
+
+  global.OmnevumDemo = {
+    configure: configure,
+    attachFrame: attachFrame,
+    ACTIVE_KEY: ACTIVE_KEY,
+    DATA_PREFIX: DATA_PREFIX,
+    isActive: isActive,
+    storageKey: storageKey,
+    enter: enter,
+    exit: exit,
+    beginSession: beginSession,
+    endSession: endSession,
+    runTour: runTour,
+    factoryReset: factoryReset,
+    clearAllDemo: clearAllDemo,
+    highlightTarget: highlightTarget,
+    clearHighlights: clearHighlights
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
 (function studyPlayer() {
     const ALLOWED = [
         { id: 'piped-kavin', kind: 'piped', base: 'https://pipedapi.kavin.rocks' },
         { id: 'piped-adminforge', kind: 'piped', base: 'https://pipedapi.adminforge.de' },
         { id: 'piped-sync', kind: 'piped', base: 'https://pipedapi.syncpundit.io' }
     ];
+    const APP_ID = 'playlistprof-youtube-channels';
+    const DEMO_LOOK = 'ytsubs.look';
+    const REAL_KEYS = [
+        DEMO_LOOK,
+        'playlistprof.prefs.v1',
+        'playlistprof.library.v1',
+        'playlistprof.notes.v1',
+        'playlistprof.progress.v1',
+        'playlistprof.review.v1',
+        'playlistprof.instances.v1'
+    ];
+    function storageKey(real) {
+        const Demo = globalThis.OmnevumDemo;
+        if (Demo && typeof Demo.storageKey === 'function') return Demo.storageKey(APP_ID, real);
+        return real;
+    }
     const KEYS = {
         prefs: 'playlistprof.prefs.v1',
         instances: 'playlistprof.instances.v1',
@@ -1151,7 +1395,7 @@ document.addEventListener('DOMContentLoaded', mainInit);
 
     function loadJson(key, fallback) {
         try {
-            const raw = localStorage.getItem(key);
+            const raw = localStorage.getItem(storageKey(key));
             if (!raw) return fallback;
             const v = JSON.parse(raw);
             return v && typeof v === 'object' ? v : fallback;
@@ -1160,7 +1404,7 @@ document.addEventListener('DOMContentLoaded', mainInit);
         }
     }
     function saveJson(key, value) {
-        try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+        try { localStorage.setItem(storageKey(key), JSON.stringify(value)); return true; } catch (e) { return false; }
     }
     function prefs() {
         const p = loadJson(KEYS.prefs, { schemaVersion: 1 });
@@ -1369,7 +1613,7 @@ document.addEventListener('DOMContentLoaded', mainInit);
     function exportData() {
         const blob = new Blob([JSON.stringify({
             exportedAt: new Date().toISOString(),
-            keys: Object.keys(KEYS).reduce((o, k) => { o[KEYS[k]] = loadJson(KEYS[k], null); return o; }, { 'ytsubs.look': localStorage.getItem('ytsubs.look') })
+            keys: Object.keys(KEYS).reduce((o, k) => { o[KEYS[k]] = loadJson(KEYS[k], null); return o; }, { 'ytsubs.look': localStorage.getItem(storageKey(DEMO_LOOK)) })
         }, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -1409,7 +1653,100 @@ document.addEventListener('DOMContentLoaded', mainInit);
         }
         renderNotes();
     }
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
+
+    const Demo = globalThis.OmnevumDemo;
+    function tourAdapter() {
+        var host = null;
+        function ensureHost() {
+            if (host) return host;
+            host = document.createElement('div');
+            host.id = 'demo-tour';
+            host.className = 'pp-tour';
+            host.hidden = true;
+            document.body.appendChild(host);
+            return host;
+        }
+        return {
+            close: function () {
+                var h = document.getElementById('demo-tour');
+                if (h) h.hidden = true;
+            },
+            showStep: function (step, i, total, ctl) {
+                var h = ensureHost();
+                h.hidden = false;
+                h.textContent = '';
+                var p = document.createElement('p');
+                p.textContent = (step.title ? step.title + '. ' : '') + (step.body || '');
+                h.appendChild(p);
+                var bar = document.createElement('div');
+                bar.className = 'dialog-actions';
+                var skip = document.createElement('button');
+                skip.type = 'button';
+                skip.textContent = ctl.labels.skip;
+                skip.addEventListener('click', ctl.onSkip);
+                var next = document.createElement('button');
+                next.type = 'button';
+                next.textContent = ctl.isLast ? ctl.labels.done : ctl.labels.next;
+                next.addEventListener('click', ctl.onNext);
+                bar.appendChild(skip);
+                bar.appendChild(next);
+                h.appendChild(bar);
+            }
+        };
+    }
+    function seedDemoPack() {
+        saveJson(KEYS.prefs, { schemaVersion: 1, demo: true });
+        saveJson(KEYS.notes, {
+            schemaVersion: 1,
+            items: [{ videoId: 'M7lc1UVf-VE', t: 30, text: 'Sample study note at 0:30.', at: Date.now() }]
+        });
+        if (inputEl) inputEl.value = 'M7lc1UVf-VE';
+        currentVideoId = 'M7lc1UVf-VE';
+        renderNotes();
+        setStatus('Demo data loaded. Playback still needs the network warning.', 'ok');
+    }
+    function reloadFromStore() {
+        renderNotes();
+        const p = prefs();
+        if (!p.networkAcceptedAt) setStatus('Offline catalogue only until you play or check backends.');
+    }
+    if (Demo) {
+        Demo._uiSetDemoActive = function (appId, on, meta) {
+            const banner = $('demo-banner');
+            const exitBtn = $('exit-demo');
+            const tryBtn = $('try-demo');
+            if (banner) {
+                banner.hidden = !on;
+                banner.textContent = (meta && meta.label) || 'Demo mode';
+            }
+            if (exitBtn) exitBtn.hidden = !on;
+            if (tryBtn) tryBtn.hidden = !!on;
+        };
+        Demo.onAfterExit = function () { reloadFromStore(); };
+        function startDemo() {
+            Demo.beginSession(APP_ID, {
+                banner: { label: 'Demo mode. Sample notes only.' },
+                onEnter: function () { seedDemoPack(); },
+                tourSteps: [
+                    { target: '#search-channels', title: 'Search', body: 'Filter the offline catalogue.' },
+                    { target: '#study', panel: '', title: 'Study', body: 'Paste a video link or id here.' },
+                    { target: '#study-play', title: 'Play', body: 'Starts only after you accept the network warning.' },
+                    { target: '#study-notes', title: 'Notes', body: 'Timestamped notes stay on this device.' }
+                ],
+                adapter: tourAdapter()
+            });
+        }
+        $('try-demo') && $('try-demo').addEventListener('click', startDemo);
+        $('exit-demo') && $('exit-demo').addEventListener('click', function () { Demo.endSession(APP_ID); });
+        $('factory-reset') && $('factory-reset').addEventListener('click', function () {
+            if (!window.confirm('Delete all PlaylistProf data on this device?')) return;
+            Demo.factoryReset(APP_ID, REAL_KEYS);
+            reloadFromStore();
+            setStatus('Factory reset complete.', 'ok');
+        });
+        if (Demo.isActive(APP_ID)) Demo._uiSetDemoActive(APP_ID, true, { label: 'Demo mode. Sample notes only.' });
+    }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();
 </script>
 </body>

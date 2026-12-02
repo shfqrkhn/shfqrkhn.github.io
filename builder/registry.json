@@ -399,15 +399,15 @@
    "tagline": "Game guides and checklists"
   },
   {
-   "id": "youtube-subscriptions",
-   "title": "StreamScholar YouTube Channels",
+   "id": "playlistprof-youtube-channels",
+   "title": "PlaylistProf YouTube Channels",
    "kind": "references",
-   "slug": "streamscholar-youtube-channels",
+   "slug": "playlistprof-youtube-channels",
    "source": "apps/APPS-GUID-StreamScholar-v*.html",
    "topic": "learning",
-   "blurb": "A list of YouTube channels grouped by what they teach, with each channel's description.",
-   "keywords": "youtube channels videos learn watch subscriptions list reading teach education",
-   "icon": "youtube-subscriptions",
+   "blurb": "Watch and study teaching channels, with notes, transcripts and review, on this device.",
+   "keywords": "youtube channels learn watch teach education player playlist transcript notes review course captions",
+   "icon": "playlistprof-youtube-channels",
    "lazy": true,
    "private": false,
    "archived": false,
@@ -419,10 +419,11 @@
    "aliases": [
     "references/youtubesubscriptions",
     "references/bingebrain",
-    "references/streamscholar"
+    "references/streamscholar",
+    "references/streamscholar-youtube-channels"
    ],
    "hue": 315,
-   "tagline": "Learning video channels"
+   "tagline": "Study teaching videos"
   },
   {
    "id": "canadian-eco-garden",
@@ -824,6 +825,26 @@
    "archived": false,
    "license": "MIT",
    "new_app_justification": "No existing app renders guitar tab or MusicXML offline with playback, metronome, and tuner together. Learning apps here are quizzes or guides, not interactive score practice. This slice uses a single lazy big page within soft size budgets. Checked overlap with HumHaven radio and PromptPlayground; neither hosts tab practice or sheet rendering."
+  },
+  {
+   "id": "intelinsight",
+   "title": "IntelInsight Workbench",
+   "kind": "apps",
+   "slug": "intelinsight-workbench",
+   "source": "apps/APPS-TOOL-IntelInsight-v*.html",
+   "topic": "ai",
+   "blurb": "Research, verify and connect open evidence on this device.",
+   "keywords": "osint research evidence verify hash report investigation",
+   "icon": "intelinsight",
+   "lazy": true,
+   "private": false,
+   "archived": false,
+   "hue": 204,
+   "tagline": "Private open-source research",
+   "former_names": [],
+   "aliases": [],
+   "license": "MIT",
+   "new_app_justification": "No current app is an investigative workbench with cases, custody logs and analyst tools."
   }
  ]
 }

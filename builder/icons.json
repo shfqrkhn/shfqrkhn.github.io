@@ -17,6 +17,7 @@
  "apex-egg-salad": "egg",
  "hades-eris-protocol": "skull",
  "youtube-subscriptions": "play-circle",
+ "playlistprof-youtube-channels": "play-circle",
  "canadian-eco-garden": "plant",
  "cash-crunch": "coins",
  "balance-buddy": "scales",
@@ -42,5 +43,6 @@
  "promptpantry-library": "bookmarks",
  "humhaven-radio": "radio",
  "riffready-music-practice": "music-notes",
- "starter": "plus-square"
+ "starter": "plus-square",
+ "intelinsight": "topology-star-3"
 }

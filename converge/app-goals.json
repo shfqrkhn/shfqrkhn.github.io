@@ -239,8 +239,8 @@
    "status": "inferred, owner to confirm"
   },
   {
-   "id": "youtube-subscriptions",
-   "title": "StreamScholar YouTube Channels",
+   "id": "playlistprof-youtube-channels",
+   "title": "PlaylistProf YouTube Channels",
    "kind": "references",
    "archived": false,
    "goal": "Point learners to good video channels by subject.",

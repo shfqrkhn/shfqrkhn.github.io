@@ -1,96 +1,100 @@
 {
-  "schemaVersion": 1,
-  "description": "Maps localStorage and IndexedDB origins to vault namespaces for lossless migration.",
-  "hubKeys": [
-    "hub.prefs.v1",
-    "hub.yours.v1",
-    "hub.today.v1"
-  ],
-  "indexedDB": [
-    {
-      "dbName": "FrugalFerretDB",
-      "namespace": "frugal-ferret",
-      "legacyAppId": "frugal-ferret"
-    },
-    {
-      "dbName": "NoodleNudgeDB",
-      "namespace": "noodle-nudge",
-      "legacyAppId": "noodle-nudge"
-    },
-    {
-      "dbName": "nFireDB",
-      "namespace": "frugal-ferret",
-      "legacyAppId": "frugal-ferret",
-      "note": "Legacy planner IndexedDB merged into the budget app namespace"
-    },
-    {
-      "dbName": "strength_tracker_v2",
-      "namespace": "strength-tracker",
-      "legacyAppId": "strength-tracker"
-    }
-  ],
-  "prefixRules": [
-    {
-      "prefix": "humhaven:",
-      "namespace": "humhaven-radio"
-    }
-  ],
-  "exactKeys": {
-    "hub.prefs.v1": "hub",
-    "hub.yours.v1": "hub",
-    "hub.today.v1": "hub",
-    "pmquiz.save": "pmquiz",
-    "pmquiz.look": "pmquiz",
-    "pm-cert-quiz-theme": "pmquiz",
-    "tsdash.look": "ts-dash",
-    "tsdash.lastDataset": "ts-dash",
-    "modeltab-look": "modeltab",
-    "nn.look": "noodle-nudge",
-    "nn.jprompt": "noodle-nudge",
-    "nn.jlock": "noodle-nudge",
-    "pennyplanner.tz": "frugal-ferret",
-    "fifawcsim.look": "fifa-wc-sim",
-    "wc26_data": "fifa-wc-sim",
-    "eggs.awake": "apex-egg-salad",
-    "hades-eris-protocol.look": "hades-eris-protocol",
-    "hades-eris-protocol.spoilers": "hades-eris-protocol",
-    "commonground.resume": "commonground",
-    "ghOmniTheme": "reporadar",
-    "ff_gen": "strength-tracker",
-    "ytsubs.look": "youtube-subscriptions",
-    "playlistprof.prefs.v1": "youtube-subscriptions",
-    "playlistprof.library.v1": "youtube-subscriptions",
-    "playlistprof.notes.v1": "youtube-subscriptions",
-    "playlistprof.progress.v1": "youtube-subscriptions",
-    "playlistprof.review.v1": "youtube-subscriptions",
-    "playlistprof.instances.v1": "youtube-subscriptions"
+ "schemaVersion": 1,
+ "description": "Maps localStorage and IndexedDB origins to vault namespaces for lossless migration.",
+ "hubKeys": [
+  "hub.prefs.v1",
+  "hub.yours.v1",
+  "hub.today.v1"
+ ],
+ "indexedDB": [
+  {
+   "dbName": "FrugalFerretDB",
+   "namespace": "frugal-ferret",
+   "legacyAppId": "frugal-ferret"
   },
-  "patternKeys": [
-    {
-      "pattern": "^nfire_",
-      "namespace": "frugal-ferret"
-    },
-    {
-      "pattern": "^kd:",
-      "namespace": "study-engine"
-    }
-  ],
-  "courseLocalPrefixes": [
-    "balance-buddy",
-    "blueprint-buddy",
-    "cash-crunch",
-    "config-compass",
-    "deal-dojo",
-    "debt-dial",
-    "global-gambit",
-    "lead-lantern",
-    "moral-map",
-    "process-pilot",
-    "scope-scribe",
-    "stat-safari",
-    "support-scout",
-    "system-sage",
-    "watt-watcher",
-    "pmquiz"
-  ]
+  {
+   "dbName": "NoodleNudgeDB",
+   "namespace": "noodle-nudge",
+   "legacyAppId": "noodle-nudge"
+  },
+  {
+   "dbName": "nFireDB",
+   "namespace": "frugal-ferret",
+   "legacyAppId": "frugal-ferret",
+   "note": "Legacy planner IndexedDB merged into the budget app namespace"
+  },
+  {
+   "dbName": "strength_tracker_v2",
+   "namespace": "strength-tracker",
+   "legacyAppId": "strength-tracker"
+  }
+ ],
+ "prefixRules": [
+  {
+   "prefix": "humhaven:",
+   "namespace": "humhaven-radio"
+  }
+ ],
+ "exactKeys": {
+  "hub.prefs.v1": "hub",
+  "hub.yours.v1": "hub",
+  "hub.today.v1": "hub",
+  "pmquiz.save": "pmquiz",
+  "pmquiz.look": "pmquiz",
+  "pm-cert-quiz-theme": "pmquiz",
+  "tsdash.look": "ts-dash",
+  "tsdash.lastDataset": "ts-dash",
+  "modeltab-look": "modeltab",
+  "nn.look": "noodle-nudge",
+  "nn.jprompt": "noodle-nudge",
+  "nn.jlock": "noodle-nudge",
+  "pennyplanner.tz": "frugal-ferret",
+  "fifawcsim.look": "fifa-wc-sim",
+  "wc26_data": "fifa-wc-sim",
+  "eggs.awake": "apex-egg-salad",
+  "hades-eris-protocol.look": "hades-eris-protocol",
+  "hades-eris-protocol.spoilers": "hades-eris-protocol",
+  "commonground.resume": "commonground",
+  "ghOmniTheme": "reporadar",
+  "ff_gen": "strength-tracker",
+  "ytsubs.look": "playlistprof-youtube-channels",
+  "playlistprof.prefs.v1": "playlistprof-youtube-channels",
+  "playlistprof.library.v1": "playlistprof-youtube-channels",
+  "playlistprof.notes.v1": "playlistprof-youtube-channels",
+  "playlistprof.progress.v1": "playlistprof-youtube-channels",
+  "playlistprof.review.v1": "playlistprof-youtube-channels",
+  "playlistprof.instances.v1": "playlistprof-youtube-channels",
+  "omn.apps.intelinsight-workbench.v1": "intelinsight"
+ },
+ "namespaceAliases": {
+  "youtube-subscriptions": "playlistprof-youtube-channels"
+ },
+ "patternKeys": [
+  {
+   "pattern": "^nfire_",
+   "namespace": "frugal-ferret"
+  },
+  {
+   "pattern": "^kd:",
+   "namespace": "study-engine"
+  }
+ ],
+ "courseLocalPrefixes": [
+  "balance-buddy",
+  "blueprint-buddy",
+  "cash-crunch",
+  "config-compass",
+  "deal-dojo",
+  "debt-dial",
+  "global-gambit",
+  "lead-lantern",
+  "moral-map",
+  "process-pilot",
+  "scope-scribe",
+  "stat-safari",
+  "support-scout",
+  "system-sage",
+  "watt-watcher",
+  "pmquiz"
+ ]
 }

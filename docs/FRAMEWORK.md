@@ -280,7 +280,7 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 ## 16. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `c514210a`, last changed 2026-12-01.
+Hub 1.4.3. 38 pages in 4 groups, 8 topics: 38 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `086056a8`, last changed 2026-12-02.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->
@@ -289,6 +289,7 @@ Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 gene
 | DecisionDesk Briefs | apps | single | money | 0.5.3 | archived | MIT | /apps/decisiondesk-briefs/ |
 | FlexxFiles Workout Log | apps | single | health | 2.5.16 | live | MIT | /apps/flexxfiles-workout-log/ |
 | HumHaven Radio | apps | single | health | 0.1.0 | live | MIT | /apps/humhaven-radio/ |
+| IntelInsight Workbench | apps | single | ai | 0.1.0 | live | MIT | /apps/intelinsight-workbench/ |
 | MeetingMediator Sessions | apps | single | work | 0.5.3 | archived | MIT | /apps/meetingmediator-sessions/ |
 | NoodleNudge Journal | apps | single | health | 1.7.10 | live | MIT | /apps/noodlenudge-journal/ |
 | PennyPlanner Budget | apps | single | money | 1.4.28 | live | MIT | /apps/pennyplanner-budget/ |
@@ -318,8 +319,8 @@ Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 gene
 | WalkthroughWizard Game Guides | guides | single | games | 1.2.2 | live | MIT | /guides/walkthroughwizard-game-guides/ |
 | RecipeRolodex Recipes | recipes | single | food | 1.4.2 | live | MIT | /recipes/reciperolodex-recipes/ |
 | HandheldHunter PC Games | references | single | games | 16.10.3 | archived | MIT | /references/handheldhunter-pc-games/ |
+| PlaylistProf YouTube Channels | references | single | learning | 1.2.0 | live | MIT | /references/playlistprof-youtube-channels/ |
 | RepoRadar GitHub Catalogue | references | single | ai | 4.4.8 | live | MIT | /references/reporadar-github/ |
-| StreamScholar YouTube Channels | references | single | learning | 1.1.7 | live | MIT | /references/streamscholar-youtube-channels/ |
 | PromptPlayground AI Chat | tools | single | ai | 0.6.12 | live | MIT | /tools/promptplayground-ai-chat/ |
 | StepSleuth Step Counter | tools | single | health | 1.2.4 | archived | MIT | /tools/stepsleuth-step-counter/ |
 | TrendTracker Charts | tools | single | ai | 1.5.17 | live | MIT | /tools/trendtracker-charts/ |
