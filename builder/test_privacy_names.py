@@ -39,13 +39,13 @@ def test_clean_skip_when_no_secret():
         env["CI"] = "true"
         open(os.path.join(d, "note.md"), "w", encoding="utf-8").write("Zephyr Quokka")
         r = subprocess.run([sys.executable, "-B", GATE, "--root", d], capture_output=True, text=True, env=env)
-        assert r.returncode == 0 and "WARN private name list skipped" in r.stdout
+        assert r.returncode == 0 and "PRIVACY_NAMES is not configured" in (r.stdout + r.stderr)
 
 
 def test_warn_empty_secret():
     with tempfile.TemporaryDirectory() as d:
         r = run(d, "hello", names="   \n")
-        assert r.returncode == 0 and "WARN private name list skipped" in r.stdout
+        assert r.returncode == 0 and "PRIVACY_NAMES is not configured" in (r.stdout + r.stderr)
 
 
 def main():
