@@ -1,5 +1,5 @@
-name: dependabot-automerge
-# Pip patch Dependabot PRs only (M-06): enable squash auto-merge when CI passes. Minor/major need agent review.
+name: dependabot-classify
+# M-06: classify Dependabot PRs only. The merge routine squashes; no gh pr merge --auto.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -7,7 +7,7 @@ permissions:
   contents: read
   pull-requests: write
 jobs:
-  auto-merge:
+  classify:
     if: >-
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -16,24 +16,26 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - id: merge_gate
-        name: Patch and cooldown check (M-06)
+      - name: M-06 pip patch / cooldown / ecosystem check
+        id: m06
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_CREATED: ${{ github.event.pull_request.created_at }}
+          DEPENDABOT_NAME: ${{ github.event.pull_request.head.ref }}
           COOLDOWN_DAYS: "7"
         run: |
           set -e
-          log="$(python3 builder/dependabot_automerge.py)"
-          echo "$log"
-          if echo "$log" | grep -q 'auto-merge allowed'; then
-            echo "allow=1" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Enable squash auto-merge
-        if: steps.merge_gate.outputs.allow == '1'
+          python3 builder/dependabot_automerge.py | tee /tmp/m06.log
+          if grep -q 'M-06: pip patch eligible' /tmp/m06.log; then echo "eligible=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Label classification
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           n="${{ github.event.pull_request.number }}"
-          title="$(gh pr view "$n" --json title -q .title)"
-          gh pr merge --auto --squash "$n" --subject "${title} (#${n})" --body ""
+          gh pr label "$n" --add dependencies
+          if [ "${{ steps.m06.outputs.eligible }}" = "true" ]; then
+            gh pr label "$n" --add m06-pip-patch-ready
+          else
+            gh pr label "$n" --add m06-needs-agent-review
+          fi
+          echo "Dependabot classified; merge routine only (no auto-merge)."

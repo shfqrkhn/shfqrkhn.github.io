@@ -1,15 +1,32 @@
-"""Agent rule 10: hub registry title matches each built page; slug or alias changes need former_names/aliases."""
+"""Agent rule 10: hub registry title matches each built page; slug or alias changes need migration."""
 import json
 import os
 import re
+import subprocess
 import sys
 
 HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ROOT = os.path.join(HOME, "site")
 REG = os.path.join(HOME, "builder", "registry.json")
+ROLLOUT = os.path.join(HOME, "site", "scripts", "demo-rollout.json")
 TITLE_RE = re.compile(r"<title[^>]*>([^<]+)</title>", re.I)
 OMNI_TITLE = re.compile(r'class="omni-title"[^>]*>([^<]+)<', re.I)
 H1_RE = re.compile(r"<h1[^>]*>([^<]+)</h1>", re.I)
+
+# Known legacy title drifts (warn until each app's rebuild lands).
+LEGACY_TITLE_DRIFT = frozenset(
+    {
+        "tickletodo-tasks",
+        "noodlenudge-journal",
+        "pennyplanner-budget",
+        "riffready-music-practice",
+        "humhaven-radio",
+        "meetingmediator-sessions",
+        "promptplayground-ai-chat",
+        "trendtracker-charts",
+        "reciperolodex-recipes",
+    }
+)
 
 
 def visible_title(html):
@@ -25,15 +42,36 @@ def visible_title(html):
     return ""
 
 
+def hard_fail_ids():
+    if not os.path.isfile(ROLLOUT):
+        return set()
+    data = json.load(open(ROLLOUT, encoding="utf-8"))
+    return set(data.get("rebuilt") or []) | set(data.get("injected_reset") or []) | set(data.get("new_apps") or [])
+
+
+def load_base_registry():
+    base = os.environ.get("GITHUB_BASE_REF", "main")
+    ref = "origin/%s" % base if not base.startswith("origin/") else base
+    try:
+        raw = subprocess.check_output(["git", "show", "%s:builder/registry.json" % ref], cwd=HOME, text=True)
+        return json.loads(raw)
+    except (subprocess.CalledProcessError, json.JSONDecodeError, FileNotFoundError):
+        return None
+
+
 def main():
     reg = json.load(open(REG, encoding="utf-8"))
-    pages = reg["pages"] if isinstance(reg, dict) else reg
+    pages = {p["id"]: p for p in (reg["pages"] if isinstance(reg, dict) else reg)}
+    base_reg = load_base_registry()
+    base_pages = {}
+    if base_reg:
+        base_pages = {p["id"]: p for p in (base_reg.get("pages") or base_reg)}
+    hard = hard_fail_ids()
     warns, fails = [], []
     hub = open(os.path.join(ROOT, "index.html"), encoding="utf-8", errors="replace").read()
-    for p in pages:
+    for pid, p in pages.items():
         if p.get("archived") or p.get("form") == "remote":
             continue
-        pid = p.get("id", "?")
         title = (p.get("title") or "").strip()
         kind = p.get("kind", "apps")
         slug = p.get("slug")
@@ -43,24 +81,50 @@ def main():
         if not os.path.isfile(path):
             continue
         html = open(path, encoding="utf-8", errors="replace").read()
+        doc_title = TITLE_RE.search(html)
+        doc_val = doc_title.group(1).strip().split("|")[0].strip() if doc_title else ""
         vis = visible_title(html)
-        if vis and vis != title and title not in vis and vis not in title:
-            warns.append("%s: registry title %r vs visible %r" % (pid, title, vis))
-        hub_pat = 'data-id="%s"' % pid
-        if hub_pat in hub:
-            chunk = hub[hub.index(hub_pat) : hub.index(hub_pat) + 400]
-            if title not in chunk and title.split()[0] not in chunk:
-                warns.append("%s: hub tile may not show registry title %r" % (pid, title))
+        strict = pid in hard
+        if doc_val and doc_val != title and title not in doc_val and doc_val not in title:
+            msg = "%s: registry title %r vs app <title> %r" % (pid, title, doc_val)
+            if strict:
+                fails.append(msg)
+            elif pid not in LEGACY_TITLE_DRIFT:
+                warns.append(msg)
+            else:
+                warns.append(msg)
+        elif vis and vis != title and title not in vis and vis not in title:
+            msg = "%s: registry title %r vs visible %r" % (pid, title, vis)
+            if strict:
+                fails.append(msg)
+            else:
+                warns.append(msg)
+        bp = base_pages.get(pid)
+        if bp:
+            if bp.get("slug") != slug and not (p.get("aliases") or p.get("former_names")):
+                msg = "%s: slug changed %r -> %r without aliases/former_names" % (pid, bp.get("slug"), slug)
+                if strict:
+                    fails.append(msg)
+                else:
+                    warns.append(msg)
+            if (bp.get("title") or "").strip() != title and not p.get("former_names"):
+                warns.append("%s: title changed without former_names (add migration)" % pid)
         fn = p.get("former_names") or []
         al = p.get("aliases") or []
         if fn and not al:
-            warns.append("%s: former_names without aliases (add kind/slug aliases for redirects)" % pid)
+            msg = "%s: former_names without aliases (storage-map migration required)" % pid
+            if strict:
+                fails.append(msg)
+            else:
+                warns.append(msg)
     for w in warns:
         print("WARN " + w)
+    for f in fails:
+        print("FAIL " + f)
     if fails:
-        print("\n".join("FAIL " + f for f in fails))
+        print("registry hub gate: %d failure(s)" % len(fails))
         return 1
-    print("registry hub gate: OK (%d warns, warn-only until title drift closes)" % len(warns))
+    print("registry hub gate: OK (%d warns)" % len(warns))
     return 0
 
 
