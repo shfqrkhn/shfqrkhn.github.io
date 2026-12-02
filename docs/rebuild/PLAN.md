@@ -1,24 +1,37 @@
 # Rebuild plan
 
-Last updated: 2026-12-02. Source of truth for the installable shell, shared vault, and per-app packages while the public site keeps working. FOSS decisions and per-app best-in-class bars live under `docs/rebuild/foss/` (see `index.md`).
+Last updated: 2026-12-02. Source of truth for staging the installable shell, shared vault, and per-app packages while the public site keeps working. FOSS decisions and per-app best-in-class bars live under `docs/rebuild/foss/` (see `index.md`).
 
 ## Goal
 
-Turn the static hub into one installable shell plus packaged apps. Each app keeps its public address. Offline use, strict Content-Security-Policy, and WCAG 2.2 AA stay mandatory. Size budgets stay: hub 300 KB, app page 3 MB soft, single file 25 MB hard warn, whole site 900 MB soft.
+Turn the static hub into one installable shell plus packaged apps. Each app keeps its public address. Offline use, strict Content-Security-Policy, and WCAG 2.2 AA stay mandatory.
 
 **Whole greater than sum:** one vault export, shared FSRS and chart vendors where they fit, one factory-reset contract, and explicit local-only hand-offs. Apps **do not share one visual skin**: each has a topic-fitting UI per `docs/rebuild/foss/ux-emulate-index.md`, plus a minimal common frame only.
+
+## Size budgets
+
+Loose targets for design and phone performance. **Enforced gates** only warn from 50 MB per published file and fail hard at 100 MB (GitHub Pages). Hub, app, and 25 MB targets are guidelines: `check_pages.py` prints warnings when a page exceeds them but does not fail the build.
+
+| Target | Guideline | Enforced gate |
+| --- | --- | --- |
+| Hub HTML | 300 KB | warn only (`check_pages.py`) |
+| App or group page | 3 MB | warn only (worker `big` marks exceptions) |
+| Single shipped file | 25 MB | none (guideline in docs) |
+| Any file under `site/` | 50 MB | warn (`check_site.py`) |
+| Any file under `site/` | 100 MB | hard fail (`check_site.py`) |
+| Whole site | 900 MB | warn at 900 MB, hard fail at 1 GB (`check_site.py`) |
 
 ## Architecture summary
 
 | Layer | Deliverable | User-visible change |
 | --- | --- | --- |
 | Shell | Manifest per app, shared services, optional sandboxed frame | None until Phase 6 default |
-| Vault | One IndexedDB database, namespaces per app, OPFS for large blobs later | Export and import on hub first |
-| Worker | Versioned caches per app, shell hash, rollback guard | Update ready then next cold launch (PR #36) |
-| Design | Shared tokens plus per-app accent rules | Tabler + kit propagation (#32) |
+| Vault | One IndexedDB database, namespaces per app, OPFS for large blobs later | Export and import on the hub first (preview flag) |
+| Worker | Versioned caches per app, shell hash, stale shell drop when complete | **Update ready** toast (D-05); applies on next cold launch; no standing Reload control mid-session (#36) |
+| Design | Shared tokens plus per-app accent rules | Tabler + kit propagation (#32); anti-slop gate |
 | Courses | Knowledge Distiller engine plus data packages | FSRS shared across readers |
 
-Shell scripts ship in the worker shell cache. Phase 6 removes the `omnevum.shell.preview` gate and makes the Today-first shell the default hub.
+Shell scripts ship in the worker shell cache. Phase 6 is **owner-approved** (2026-12-01, 8:26 PM America/Toronto) but **not started** until Phases 1 through 5 are merged to `main` and verified; then remove the preview flag for the Today-first default hub.
 
 ## Display groups (unchanged)
 
@@ -26,9 +39,54 @@ Four hub groups only. No search, filters, or fifth group on the **hub** (P-02, P
 
 **Accepted stack:** serverless device sync (WebRTC plus QR or pasted codes, no third-party signalling, P-07), optional passphrase on vault export, plain web components with shared kit (no new React or Vue on expansion UI).
 
-## App inventory
+## App inventory (36 live pages)
 
-37 shipped registry pages plus hub shell, three method tools, planned IntelInsight and TrimTuck (PR #20), and rename-hold identities SpoonSpool and LevelLore (same routes after #20). Detail table unchanged from 2026-12-01 with these survey additions:
+Each row is one shipped HTML app. Slug is the address folder name. Rebuild `group` comes from the topic map in `builder/build.py`.
+
+| Id | Title | Route kind | Group | Migration notes |
+| --- | --- | --- | --- | --- |
+| noodle-nudge | NoodleNudge Journal | apps | health-habits | IndexedDB plus local keys `nn.*` |
+| humhaven-radio | HumHaven Radio | apps | health-habits | Prefix `humhaven:` keys |
+| done-depot | TickleTodo Tasks | apps | health-habits | localStorage task data |
+| strength-tracker | FlexxFiles Workout Log | apps | health-habits | IndexedDB `strength_tracker_v2` |
+| stepsleuth-steps | StepSleuth Step Counter | tools | health-habits | Archived; storage only |
+| apex-egg-salad | SpoonSpool Recipes | recipes | health-habits | Content on hold; structure only (registry slug `recipe*` until rename) |
+| frugal-ferret | PennyPlanner Budget | apps | home-gear | IndexedDB `FrugalFerretDB`, legacy `nFireDB` |
+| gear-guardian | GearGuardian Care | guides | home-gear | localStorage |
+| canadian-eco-garden | SproutScheduler Planting Calendar | guides | home-gear | localStorage |
+| codex-ludus | MeepleMentor Board Game Guides | games | home-gear | localStorage |
+| fifa-wc-sim | WorldCupWizard Predictions | games | home-gear | Archived; `wc26_data` |
+| rog-game-finder | HandheldHunter PC Games | references | home-gear | Archived |
+| build-boss | BuildBoss Workstation | guides | home-gear | Archived |
+| ts-dash | TrendTracker Charts | tools | ai-tools | Dexie, uPlot, PapaParse |
+| modeltab | PromptPlayground AI Chat | tools | ai-tools | Vault crypto, wide connect-src |
+| pmquiz | ProjectPopQuiz Exams | courses | learning | FSRS, large question bank |
+| youtube-subscriptions | StreamScholar YouTube Channels | references | learning | Link catalogue |
+| hades-eris-protocol | LevelLore Game Guides | guides | learning | Content on hold; structure only (registry slug `walkthrough*` until rename) |
+| blueprint-buddy | BlueprintBuddy Systems Design Lab | courses | learning | KD reader plus lazy game extra |
+| balance-buddy | BalanceBuddy Accounting | courses | learning | KD reader |
+| cash-crunch | CashCrunch Accounting | courses | learning | KD reader |
+| config-compass | ConfigCompass Change | courses | learning | KD reader |
+| deal-dojo | DealDojo Negotiation | courses | learning | KD reader |
+| debt-dial | DebtDial Capital | courses | learning | KD reader |
+| global-gambit | GlobalGambit Strategy | courses | learning | KD reader |
+| lead-lantern | LeadLantern Leadership | courses | learning | KD reader |
+| moral-map | MoralMap Ethics | courses | learning | KD reader |
+| process-pilot | ProcessPilot Operations | courses | learning | KD reader |
+| scope-scribe | ScopeScribe Requirements | courses | learning | KD reader |
+| stat-safari | StatSafari Data | courses | learning | KD reader |
+| support-scout | SupportScout Equipment | courses | learning | KD reader |
+| system-sage | SystemSage Info Systems | courses | learning | KD reader |
+| watt-watcher | WattWatcher Energy | courses | learning | KD reader |
+| ledgersuite | DecisionDesk Briefs | apps | home-gear | Archived |
+| commonground | MeetingMediator Sessions | apps | ai-tools | Archived |
+| AuctionAcademy | Classroom game (inside BlueprintBuddy) | embedded | learning | 14.8 MB lazy extra; documented budget exception |
+
+SourceSifter (method catalogue page, formerly RepoRadar) and other method pages are out of scope for the 36-app count but gain entries when libraries are adopted.
+
+### Survey additions (37+ planned)
+
+37 shipped registry pages plus hub shell, three method tools, planned IntelInsight and TrimTuck (PR #20), and rename-hold identities SpoonSpool and LevelLore (same routes after #20):
 
 | Planned | Group | Notes |
 | --- | --- | --- |
@@ -58,9 +116,9 @@ Phase 0 and 1 may proceed in parallel with #10 and #20 only where docs and non-o
 
 ## Phases and measurable acceptance
 
-### Phase 0 (foundation)
+### Phase 0: foundation (shipped, PR #12)
 
-**Ships:** `docs/rebuild/*`, `storage-map.json`, rebuild scripts, vault tests, `sw-release.json` rollback guard.
+**Ships:** `docs/rebuild/*`, `sources/rebuild/storage-map.json`, `site/scripts/rebuild/*`, `builder/rebuild_assets.py`, worker shell rollback guard, `builder/sw-release.json`, vault and visual capture tests, concept JPEGs under `docs/design/concepts/`.
 
 | AC | Measure |
 | --- | --- |
@@ -69,9 +127,11 @@ Phase 0 and 1 may proceed in parallel with #10 and #20 only where docs and non-o
 | AC-P0-3 | Built hub HTML ≤ 300 KB |
 | AC-P0-4 | Production URLs and 404 aliases unchanged |
 
-### Phase 1 (shell services)
+**Acceptance (summary):** build and self-test green; hub layout unchanged without `omnevum.shell.preview=1` in `localStorage`.
 
-**Ships:** theme tokens on hub, vault summary, backup UI, suggested next step; factory reset wired per PR #35.
+### Phase 1: shell services on the hub (in progress, PR #30)
+
+Wire rebuild styles, vault backup UI, namespace summary, and suggested next step from `hub.yours.v1` recents. Visible only when the preview flag is set. Factory reset wired per PR #35.
 
 | AC | Measure |
 | --- | --- |
@@ -81,6 +141,8 @@ Phase 0 and 1 may proceed in parallel with #10 and #20 only where docs and non-o
 | AC-P1-4 | Hub size ≤ 300 KB; no default layout change without preview flag |
 
 ### Phase 2 (Health and Habits)
+
+Package and tokenize: **NoodleNudge** (DailyVox-style ideas from `docs/PLAN-REPORADAR-2026-12.md`: optional mood chips, typed shortcut, bring-back lines, Web Speech only when CSP and browser allow), **HumHaven** (Chromecast casting and AirPlay where the platform supports it; automated or documented cast smoke tests), TickleTodo, FlexxFiles, **SpoonSpool** structure only (recipe content on hold), StepSleuth if restored.
 
 **Apps:** NoodleNudge, HumHaven, TickleTodo, FlexxFiles, SpoonSpool structure hold.
 
@@ -124,9 +186,11 @@ Phase 0 and 1 may proceed in parallel with #10 and #20 only where docs and non-o
 | AC-P5-3 | BlueprintBuddy lazy game never precached; AuctionAcademy lobby uses plain WebRTC plus QR, not PeerJS |
 | AC-P5-4 | RiffReady remains `lazy` + `big` registry flags |
 
-### Phase 6 (hub switch)
+### Phase 6: hub switch (approved; gated)
 
-**Ships:** Today-first default, Yours row rules, mobile tabs and desktop vault panel.
+**Approval:** 2026-12-01, 8:26 PM America/Toronto. **Gate:** Phases 1 to 5 merged and verified on `main` first.
+
+**Ships:** Today-first default, Yours row rules, mobile tabs and desktop vault panel. Replace default index per `docs/design/concepts/`. Remove the preview flag. Worker purges stale caches. Vault migration runs before paint.
 
 | AC | Measure |
 | --- | --- |
@@ -136,19 +200,43 @@ Phase 0 and 1 may proceed in parallel with #10 and #20 only where docs and non-o
 | AC-P6-4 | Live smoke D-02 pass after deploy |
 | AC-P6-5 | Preview flag removed; no hub search or filters added |
 
+| Gate | Requirement |
+| --- | --- |
+| Data | Migration tests pass; moves are additive and backward-compatible |
+| Rollback | Kill-switch worker rehearsal on a pinned ref documented in the PR |
+| Staging | Feature flag or staged cohort before removing the preview-only path |
+| Live | Smoke check from current production worker upgrade; results in the PR |
+| Merge | Independent protected-path check against `main`; squash with neutral subject, empty body |
+
 ## Migration and vault
 
-Unchanged from 2026-12-01: `migrate.js`, `storage-map.json`, namespaces, backup `omnevum-vault` JSON. Extend map in the same PR as each batch.
+1. On first vault open, `migrate.js` copies every `localStorage` key through `storage-map.json` into `OmnevumVault` without deleting source keys.
+2. IndexedDB databases listed in the map copy into namespaced records prefixed `idb:`.
+3. Hub keys `hub.prefs.v1`, `hub.yours.v1`, and `hub.today.v1` use namespace `hub`.
+4. Backup format: JSON `omnevum-vault` with optional encrypted wrapper in a later phase (WebCrypto PBKDF2 plus AES-GCM, same pattern as NoodleNudge).
+5. OPFS paths: `opfs/<namespace>/<key>` for blobs over 256 KB (not wired in phase 0).
 
-**Cross-app migrations:** FSRS promotion must migrate ladder state losslessly (AC in Phase 5). PlaylistProf keys additive per plan.
+**Cross-app migrations:** FSRS promotion must migrate ladder state losslessly (AC in Phase 5). PlaylistProf keys additive per plan. Extend `storage-map.json` in the same PR as each batch.
+
+**Round-trip tests:** `site/scripts/test_vault.py` (Playwright). Extend with per-app fixtures as batches land.
 
 ## Service worker
 
-Per-app caches unchanged. Coordinate auto-update semantics with PR #36 before Phase 6.
+Per-app caches stay `app-<slug>-v<version>-<hash8>`. Shell cache stays content-addressed. Activate deletes other `hub-shell-*` caches only when the new shell cache is complete. Coordinate auto-update semantics with PR #36 before Phase 6.
 
 ## Design system
 
-Tabler on all surfaces (#32). Shared vendors pinned in builder. Anti-slop gates reference erkamyaman/unslop-anything rule IDs in build only.
+Base tokens: `site/scripts/ui.css`. Shell extensions: `site/scripts/rebuild/tokens.css` and `components.css` (see `docs/rebuild/COMPONENTS.md` and ADR-001). Tabler on all surfaces (#32). Shared vendors pinned in builder. Per-app rules: `docs/ANTI-SLOP-DESIGN.md` and `site/scripts/check_design_slop.py` (#8).
+
+## Platform gates (main since Phase 0)
+
+| Area | Mechanism |
+| --- | --- |
+| Privacy | `check_privacy.py` pattern rules; optional `PRIVACY_NAMES` scan in CI (#27) |
+| Secrets | `check_secrets.py`, gitleaks in CI |
+| Scout loop | `converge/scout_cycle.py`, `scout.yml` on demand (#23) |
+| Sprawl | `check_sprawl.py` |
+| Reporting | GitHub issues disabled; use PR descriptions and agent run summaries |
 
 ## Cross-app hand-offs (planned)
 
@@ -166,18 +254,21 @@ Tabler on all surfaces (#32). Shared vendors pinned in builder. Anti-slop gates 
 | --- | --- |
 | Parallel agents on registry (#20, #32) | docs-only survey PR; small implementation PRs |
 | PennyPlanner rebuild | data-loss tests before cutover |
+| AuctionAcademy precache size | Never precache; lazy fetch; budget exception in FRAMEWORK |
 | PlaylistProf instance churn | catalogue-first UX; CSP allowlist versioned |
+| Wide PromptPlayground connect-src | Shrink host list where models allow |
 | WebRTC without broker | RTCPeerConnection plus QR or paste; test ICE on LAN; no PeerJS cloud |
 | Coupling via shared vault bug | namespace isolation tests; #35 |
+| Installed user hub swap | Phase 6 after Phases 1 to 5; staged rollout and rollback rehearsal |
 
 ## Parallel work coordination
 
 | PR | Action for rebuild |
 | --- | --- |
-| #10 | RepoRadar baseline v4.5.1; follow-up catalogue for new adopts after merge |
+| #10 | SourceSifter baseline v4.5.1; follow-up catalogue for new adopts after merge |
 | #20 | Renames; TrimTuck; refresh PLAN paths after merge |
 | #21 | audit gates; ignore in docs PR |
-| #30 | Phase 1 implementation |
+| #30 | Phase 1 implementation (merged to `main` 01bc0d3) |
 | #32 | icons |
 | #33 | governance |
 | #35 | factory reset AC-P1-3 |
@@ -219,3 +310,4 @@ Findings below were attacked as licence traps, supply chain, size creep, privacy
 - Privacy gate clean
 - Rollback steps in PR description
 - `docs/rebuild/foss/*` and FOSS-SHOPPING updated for touched apps
+- No GitHub issues opened for reports (PR or run summary only)
