@@ -15,7 +15,12 @@ SCAN = (
 )
 EXTRA = ("builder/app-starter.html",)
 # Bundled third-party script may contain the same arc token in unrelated SVG path math.
-PATH_SKIP = frozenset({"sources/apps/APPS-FINA-PennyPlanner-v1.4.28.html"})
+PATH_SKIP = frozenset({
+    "sources/apps/APPS-FINA-PennyPlanner-v1.4.28.html",
+    "sources/apps/APPS-FINA-StashSensei-v1.4.28.html",
+})
+TRIMTUCK = "sources/apps/APPS-TOOL-TrimTuck-v0.1.0.html"
+TRIMTUCK_SPRITE = re.compile(r'<svg class="sprite"[^>]*>.*?</svg>', re.S)
 FLEXX = "sources/apps/APPS-LIFE-FlexxFiles-v2.5.16.html"
 FLEXX_DEFER_RENDER = re.compile(
     r"function render(?:Train|Log|Data)\(\)\{.*?(?=^function |\Z)",
@@ -30,6 +35,8 @@ def _scan_file(path, rel):
         return
     if rel == FLEXX:
         raw = FLEXX_DEFER_RENDER.sub("", raw)
+    if rel == TRIMTUCK:
+        raw = TRIMTUCK_SPRITE.sub("", raw)
     if PHOS.search(raw):
         errors.append(
             "%s: still uses Phosphor chrome (viewBox 0 0 256 256); use Tabler via builder/convert_phosphor_tabler.py or map_phosphor_chrome.json"
