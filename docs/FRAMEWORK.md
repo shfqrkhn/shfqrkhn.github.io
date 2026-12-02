@@ -202,10 +202,11 @@ Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core 
 | O-06 | For each app and the hub, look for the best FOSS inside and outside SourceSifter, and look for new apps only under P-04. Follow current practice: web.dev PWA guidance, WCAG 2.2 AA, OWASP, strict CSP, Core Web Vitals, privacy by default. | manual |
 | O-07 | Retire a page with `builder/archive.py`: archiving keeps its address; deleting removes it on the next deploy and its address then shows the 404 page. | `build.py`, `archive.py` |
 | O-08 | No issues. The repository takes none (Issues is off, X-04). No workflow or agent opens, reads, edits or depends on an issue. Automated reports go to run summaries and PRs only; agents report to the owner in the chat. The security contact is private vulnerability reporting (`SECURITY.md`). | `check_guardrails.py` (#26): no `issues` permission, no `gh issue` call (proposed) |
+| O-09 | Another agent must resume from the repository alone: keep `docs/STATUS.md` and `docs/BACKLOG.md` accurate (queue, gaps, next steps). No private names or handover text in STATUS. Substantive app, builder or workflow changes in a PR also touch at least one of those docs (same commit). Link to FRAMEWORK and PLAN; do not duplicate them. | `check_pr_doc_resumption.py` (warn, PR `protected-path` job); `check_docs.py` on STATUS |
 
 ## 12. Security and privacy
 
-Data and sanitization rules V-01 to V-07 live in `docs/PRIVACY.md`. Reporting lives in `SECURITY.md`. The repository and supply-chain rules live here.
+Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting lives in `SECURITY.md`. The repository and supply-chain rules live here.
 
 | ID | Rule | Enforced by |
 | --- | --- | --- |
@@ -223,7 +224,7 @@ Data and sanitization rules V-01 to V-07 live in `docs/PRIVACY.md`. Reporting li
 | W-01 | Owner-only acts: deleting the repository or an unmerged branch, rewriting history, changing repository settings or rulesets, spending money, choosing leak remediation, picking app names, licence exceptions, lifting a hold, adding a group, topic or kind, and merging fork PRs. | M-04, M-07, X-04 |
 | W-02 | Ask questions any time as multiple choice with the recommended option marked. Never block on reversible work; do it and report. | manual |
 | W-03 | Report each result as it lands, even small ones: PR opened, CI fix, merge with its commit, deploy status, branches deleted, what is still open and why. | manual |
-| W-04 | The owner keeps no notes. This note and `docs/PRIVACY.md` hold the rules; the app roster and holds live in the requirements ledger. Nothing from a conversation is dropped unless it is superseded (section 14). | `check_rules.py` (proposed) |
+| W-04 | The owner keeps no notes. Rules live in `docs/FRAMEWORK.md` and `docs/PRIVACY.md`; resumption state in `docs/STATUS.md` and open work in `docs/BACKLOG.md` (O-09). Nothing from a conversation is dropped unless it is superseded (section 14). | `check_rules.py`; O-09 |
 
 ## 14. Superseded decisions
 

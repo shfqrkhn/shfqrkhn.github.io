@@ -34,6 +34,7 @@ If this adds a registry page: state why no existing app could host it, the disti
 - [ ] Sources edited, not generated files in `site/` (B-01)
 - [ ] Nothing private or identifying (V-01, V-02); stop and report if unsure (V-07)
 - [ ] Protected paths touched (M-05): listed here, owner notice sent at merge
+- [ ] App, `builder/`, or workflow changes: updated `docs/STATUS.md` and/or `docs/BACKLOG.md` (O-09)
 
 **Squash commit message (required):** Set an explicit neutral squash **title** and an **empty or neutral body** (do not inherit branch commit text). GitHub may set squash author to your profile display name; that is allowed. CI **fails** if the PR title or body would put private names on `main`, or if the new `main` commit message carries trailers such as `Co-authored-by` with private names. Branch trailers **warn** only. Roll forward only; never force-push (V-08, M-11).
 

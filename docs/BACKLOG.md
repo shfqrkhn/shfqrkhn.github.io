@@ -1,6 +1,6 @@
 # Backlog
 
-Open work, owner steps and standing disclosures, as of 2026-12-01. Fix an item, then delete its line in the same commit.
+Open work, owner steps and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-09). Fix an item, then delete its line in the same commit.
 
 ## Next goal
 

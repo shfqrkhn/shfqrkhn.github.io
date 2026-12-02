@@ -77,6 +77,13 @@ jobs:
           if grep -q OWNER_NOTICE /tmp/review.log; then
             grep OWNER_NOTICE /tmp/review.log >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Doc resumption warn (O-09)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "$BASE_REF"
+          python3 site/scripts/check_pr_doc_resumption.py --base "origin/${BASE_REF}" --head HEAD
   site:
     runs-on: ubuntu-latest
     timeout-minutes: 45

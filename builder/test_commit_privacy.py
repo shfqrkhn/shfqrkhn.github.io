@@ -21,6 +21,10 @@ def _noreply_email():
     return "+".join(("41898282", "shfqrkhn")) + "@" + "users.noreply.github.com"
 
 
+def _github_noreply_email():
+    return "noreply" + "@" + "github.com"
+
+
 def _co_authored_trailer():
     addr = "ex" + "@" + "example.invalid"
     return "\n".join(("", "Co-authored-by: " + _synth_name() + " <" + addr + ">", ""))
@@ -149,7 +153,7 @@ def test_main_push_profile_display_name_ok():
             "GIT_AUTHOR_NAME": author_name,
             "GIT_AUTHOR_EMAIL": email,
             "GIT_COMMITTER_NAME": "GitHub",
-            "GIT_COMMITTER_EMAIL": "noreply@github.com",
+            "GIT_COMMITTER_EMAIL": _github_noreply_email(),
         }
         subprocess.run(["git", "commit", "-m", "init"], cwd=d, check=True, env=env_c)
         before = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=d, text=True).strip()

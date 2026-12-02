@@ -139,11 +139,11 @@ Icons: Tabler on the hub; Phosphor inside legacy apps until each app migrates.
 | AuctionAcademy precache size | Never precache; lazy fetch; budget exception in FRAMEWORK |
 | Wide PromptPlayground connect-src | Shrink host list where models allow |
 | Course meaning drift | Structural migration only; no lesson text edits |
-| Installed user hub swap | Phase 6 gated on approval |
+| Installed user hub swap | Phase 6 approved; track in [docs/STATUS.md](../STATUS.md) |
 
 ## Parallel work coordination
 
-RepoRadar, icon refresh, anti-slop copy, and BlueprintBuddy game links may land on main first. Rebase before each batch PR. Add adopted libraries to RepoRadar through its qualification protocol, not ad hoc links.
+SourceSifter, icon refresh, anti-slop copy, and game links may land on `main` first. Rebase before each batch PR. Adopt libraries through the SourceSifter qualification protocol (`converge/RADAR.md`), not ad hoc links.
 
 ## Acceptance checklist (every PR)
 

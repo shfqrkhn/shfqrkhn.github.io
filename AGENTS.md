@@ -25,7 +25,7 @@ python builder/publish.py "message"   # dry run only; ship through a PR (M-01)
 | 5 Red-team | Attack the change, patch every hole with a test, fill the PR template | R-01 to R-06 |
 | 6 Merge | PR from a branch here, squash, one at a time, trusted authors only | M-01 to M-11 |
 | 7 Deploy | Watch the deploy and the live check; roll back by redeploy or revert PR | D-01 to D-06 |
-| 8 Operate | "Omnevum update" runs build, RepoRadar refresh, then scouting, on demand | O-01 to O-08 |
+| 8 Operate | "Omnevum update" runs build, RepoRadar refresh, then scouting, on demand | O-01 to O-09 |
 
 ## Never, without the owner
 
@@ -44,8 +44,13 @@ Push to `main`, force-push, rewrite history, touch tags, delete an unmerged bran
 3. **Required checks.** `secrets` and `build`. Deploy: `secrets` and `protected-path` parallel with `site` (build + `selftest.py --no-playwright`, artifact); four Playwright shards; `build` aggregates. Main queues deploy; PR runs cancel superseded pushes.
 4. **Branches and tabs.** Merged head branches are deleted; Wiki and Projects are off.
 
+## Resumption (O-09)
+
+Keep `docs/STATUS.md` and `docs/BACKLOG.md` current so a new agent can resume without chat history (O-09). Same PR as substantive app, builder, or workflow edits. STATUS stays public: queue, gaps, next steps only.
+
 ## Where to look
 
+- `docs/STATUS.md`: merge queue, open PRs, phase pointer, gaps (start here after a break).
 - `docs/FRAMEWORK.md`: every rule, by lifecycle stage, with its gate.
 - `docs/PRIVACY.md`: sanitization rules and the pattern gates.
 - `docs/HOWTO.md`: recipes (new app, rename, archive, icons, design tokens, review tooling).
