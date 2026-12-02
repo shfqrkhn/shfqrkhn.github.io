@@ -427,9 +427,12 @@ ids = [a["id"] for a in apps]
 # the archive is a display flag, not a folder, so retiring a page never changes its address.
 KIND = {p["id"]: p["kind"] for p in REG}
 
+APP_FRAME_HEAD = (b'<link rel="stylesheet" href="../../scripts/rebuild/app-frame.css">\n')
+APP_FRAME_SCRIPTS = (b'<script src="../../scripts/rebuild/app-frame.js"></script>\n')
 RESET_SCRIPTS = (b'<script src="../../scripts/rebuild/vault.js"></script>\n'
                  b'<script src="../../scripts/rebuild/reset.js"></script>\n'
                  b'<script src="../../scripts/rebuild/reset-ui.js"></script>\n')
+FRAME_SCRIPTS = RESET_SCRIPTS + APP_FRAME_HEAD + APP_FRAME_SCRIPTS
 
 
 def personalize(raw, blurb="", app_id=None):
@@ -437,7 +440,7 @@ def personalize(raw, blurb="", app_id=None):
     Pages without a head or without a script-src (nothing could run there anyway) are left as they are."""
     if b"personalize.js" in raw or b"</head>" not in raw:
         return raw
-    out = raw.replace(b"</head>", RESET_SCRIPTS + b'<script src="../../scripts/personalize.js"></script>\n</head>', 1)
+    out = raw.replace(b"</head>", FRAME_SCRIPTS + b'<script src="../../scripts/personalize.js"></script>\n</head>', 1)
     if app_id and b"data-omnevum-app" not in out:
         out = re.sub(rb"<html(\s[^>]*)?>", lambda m: b"<html" + (m.group(1) or b"") + b' data-omnevum-app="' + app_id.encode() + b'">', out, count=1, flags=re.I)
     # Lighthouse: the charset must sit in the first 1024 bytes and a page needs a description; meta tags need no CSP hash
@@ -968,6 +971,7 @@ for a in ship:
     PAGES[a["dir"]] = ent
 REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/shell.js",
                  "./scripts/rebuild/sync.js", "./scripts/rebuild/reset.js", "./scripts/rebuild/reset-ui.js",
+                 "./scripts/rebuild/app-frame.js", "./scripts/rebuild/app-frame.css",
                  "./scripts/rebuild/tokens.css", "./scripts/rebuild/components.css",
                  "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
 SHELL = (["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html",
@@ -1078,7 +1082,7 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 # ---- output gate and quality gates (the sources were gated before anything was written)
 gate(OUT, "output")
 import subprocess
-for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_storage_map.py", "test_reset.py", "check_sw_release.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py", "check_demo.py"):
+for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_storage_map.py", "test_reset.py", "check_sw_release.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py", "check_demo.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
