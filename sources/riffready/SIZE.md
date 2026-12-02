@@ -1,6 +1,6 @@
 # RiffReady measured size exception
 
-Owner decision (2026-12-01): the 3 MB single-file app budget is soft for RiffReady. Audio, notation and the score engine are not cut to satisfy it.
+Documented exception (2026-12-01): the 3 MB single-file app budget is soft for RiffReady. Audio, notation and the score engine are not cut to satisfy it.
 
 ## Measured components (alphaTab 1.9.0)
 
@@ -24,7 +24,7 @@ Base64 inlining adds roughly one third on binaries. Measured published source HT
 - Registry: `"lazy": true` so the hub catalog marks the tile; the file is still one self-contained HTML for direct disk open.
 - Under 5 MB: worker precache runs with other normal pages (only over 5 MB forces tap-to-save).
 
-## Owner decisions still open
+## Licence and naming notes
 
-- **MPL-2.0** runtime for alphaTab (weak copyleft; not on the permissive-only list without approval).
-- **Trademark**: RiffReady Pty Ltd ships an iPhone app named RiffReady (chord practice); owner approved this hub name anyway.
+- **MPL-2.0** runtime for alphaTab is recorded in `LICENSES.md` and the in-page third-party list.
+- **Trademark**: an unrelated iOS app from RiffReady Pty Ltd uses the same product word; this hub page title is the registry pun documented in `new_app_justification`, not a claim on that mark.

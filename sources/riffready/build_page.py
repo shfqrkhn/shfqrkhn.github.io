@@ -85,8 +85,28 @@ def _esbuild(entry: str, out: str, *, iife: bool = False, global_name: str = "")
     return open(out, encoding="utf-8").read()
 
 
+def _dom_harden_bundle(js: str) -> str:
+    """Remove fixable innerHTML clears; prefer textContent for engine CSS. See VENDOR-DOM.md."""
+    js = js.replace(
+        "this.innerHTML = \"\", this.append(...t2)",
+        "for(;this.firstChild;)this.removeChild(this.firstChild);this.append(...t2)",
+    )
+    js = js.replace(
+        "t2.innerHTML = \"\", this.iy.clear()",
+        "for(;t2.firstChild;)t2.removeChild(t2.firstChild);this.iy.clear()",
+    )
+    js = js.replace("s2.innerHTML = t2.cssSource", "s2.textContent = t2.cssSource")
+    js = js.replace(
+        'e2.innerHTML = "\\n                .at-surface * {\\n                    cursor: default;\\n                    vertical-align: top;\\n                    overflow: visible;\\n                }\\n                .at-surface-svg text {\\n                    dominant-baseline: alphabetic;\\n                    white-space:pre;\\n                }"',
+        'e2.textContent = "\\n                .at-surface * {\\n                    cursor: default;\\n                    vertical-align: top;\\n                    overflow: visible;\\n                }\\n                .at-surface-svg text {\\n                    dominant-baseline: alphabetic;\\n                    white-space:pre;\\n                }"',
+    )
+    return js
+
+
 def _esbuild_at() -> str:
-    return _esbuild(os.path.join(DIST, "alphaTab.core.min.mjs"), os.path.join(RR, ".at-bundle.js"), iife=True, global_name="alphaTab")
+    return _dom_harden_bundle(
+        _esbuild(os.path.join(DIST, "alphaTab.core.min.mjs"), os.path.join(RR, ".at-bundle.js"), iife=True, global_name="alphaTab")
+    )
 
 
 def main() -> int:
@@ -208,7 +228,7 @@ def main() -> int:
   <details class="card notices" id="notices">
     <summary>Third-party notices</summary>
     <ul>
-      <li>alphaTab 1.9.0: Mozilla Public License 2.0 (owner approved). Embedded workers retain upstream MPL headers.</li>
+      <li>alphaTab 1.9.0: Mozilla Public License 2.0. Embedded workers retain upstream MPL headers.</li>
       <li>SONiVOX soundfont: Apache License 2.0.</li>
       <li>Bravura notation font: SIL Open Font License 1.1.</li>
       <li>Tabler Icons (outline): MIT.</li>

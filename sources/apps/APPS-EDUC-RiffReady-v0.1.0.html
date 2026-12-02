@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vNbWnpgLoCjH03m46Fd84EoX1rLPOQl5VLYm8ikgRqc=' 'sha256-1Z6Mec25m3GD9f5cFXHwvJMlFp6VzWPZY9zzzzBfU1U='; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src blob: data:; worker-src blob:; child-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lQCFVxC7n/bvRFlvClAe3tfEIZUccssfh9ePlNDhTYw=' 'sha256-1Z6Mec25m3GD9f5cFXHwvJMlFp6VzWPZY9zzzzBfU1U='; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src blob: data:; worker-src blob:; child-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Play, practise and master songs offline.">
 <meta name="application-version" content="0.1.0">
@@ -11,18 +11,19 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a7a78' stroke-width='2'%3E%3Cpath d='M9 18v-6a3 3 0 0 1 6 0v6'/%3E%3Cpath d='M6 8v12'/%3E%3Cpath d='M18 8v12'/%3E%3C/svg%3E">
 <style>
 /* OMNEVUM KIT:BEGIN */
-:root{--bg:#faf8f4;--fg:#1f1c19;--mut:#5f5951;--card:#fff;--line:#d9d3c8;--acc:#2a5584;--on-acc:#fff;
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#faf8f4;--fg:#1f1c19;--mut:#5f5951;--card:#fff;--line:#d9d3c8;--acc:#2f6b5e;--on-acc:#fff;
 --r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
 --ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light}
-:root[data-look=charcoal]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#8fb8e3;--on-acc:#14110d;--shadow:none;color-scheme:dark}
-:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#8fb8e3;--on-acc:#000;--shadow:none;color-scheme:dark}
+:root[data-look=charcoal]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;color-scheme:dark}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark}
 :root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
-@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#8fb8e3;--on-acc:#14110d;--shadow:none;
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;
 --ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark}}
 
 :root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 ::selection{background:var(--acc);color:var(--on-acc)}
 svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
 svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -38,7 +39,7 @@ header.bar{padding:var(--s5) 0 var(--s2)}
 .ph{padding:var(--s4) 0 var(--s2)}
 .ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
 .brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
-.brand b{font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
 .say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
 .say i{font-style:normal}
 .ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
@@ -241,7 +242,7 @@ h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,seri
   <details class="card notices" id="notices">
     <summary>Third-party notices</summary>
     <ul>
-      <li>alphaTab 1.9.0: Mozilla Public License 2.0 (owner approved). Embedded workers retain upstream MPL headers.</li>
+      <li>alphaTab 1.9.0: Mozilla Public License 2.0. Embedded workers retain upstream MPL headers.</li>
       <li>SONiVOX soundfont: Apache License 2.0.</li>
       <li>Bravura notation font: SIL Open Font License 1.1.</li>
       <li>Tabler Icons (outline): MIT.</li>
@@ -458,7 +459,7 @@ var alphaTab = (() => {
     }
   };
   void 0 === Symbol.dispose && (Symbol.dispose = Symbol("Symbol.dispose")), "undefined" != typeof window && ("ResizeObserver" in globalThis || (globalThis.ResizeObserver = s), "IntersectionObserver" in globalThis || (globalThis.IntersectionObserver = i), "replaceChildren" in Element.prototype || (Element.prototype.replaceChildren = function(...t2) {
-    this.innerHTML = "", this.append(...t2);
+    for(;this.firstChild;)this.removeChild(this.firstChild);this.append(...t2);
   }, Document.prototype.replaceChildren = Element.prototype.replaceChildren, DocumentFragment.prototype.replaceChildren = Element.prototype.replaceChildren)), "replaceAll" in String.prototype || (String.prototype.replaceAll = function(t2, e2) {
     return this.replace(new RegExp(t2, "g"), e2);
   });
@@ -21167,7 +21168,7 @@ ${ge.generateSignatures(e2)}`, severity: 2, start: i2.start, end: i2.end }), n2 
     destroy() {
       this.Jw = true, this.Kw.disconnect();
       const t2 = this.rootContainer.element;
-      t2.innerHTML = "", this.iy.clear();
+      for(;t2.firstChild;)t2.removeChild(t2.firstChild);this.iy.clear();
       const e2 = this.ty, s2 = e2.elements.get(t2.ownerDocument);
       s2 && (s2.usages--, s2.usages <= 0 && (s2.element.remove(), e2.elements.delete(t2.ownerDocument))), 0 === e2.elements.size && _ba.yy.delete(e2.hash);
     }
@@ -21249,7 +21250,7 @@ ${ge.generateSignatures(e2)}`, severity: 2, start: i2.start, end: i2.end }), n2 
     Sy(t2, e2) {
       if (t2.elements.has(e2)) return void t2.elements.get(e2).usages++;
       const s2 = e2.createElement("style");
-      s2.id = `alphaTabStyle${t2.fontSuffix}`, s2.innerHTML = t2.cssSource, e2.getElementsByTagName("head").item(0).appendChild(s2), t2.elements.set(e2, { element: s2, usages: 1 });
+      s2.id = `alphaTabStyle${t2.fontSuffix}`, s2.textContent = t2.cssSource, e2.getElementsByTagName("head").item(0).appendChild(s2), t2.elements.set(e2, { element: s2, usages: 1 });
     }
     static _y(t2) {
       switch (t2) {
@@ -21278,7 +21279,7 @@ ${ge.generateSignatures(e2)}`, severity: 2, start: i2.start, end: i2.end }), n2 
     }
     static createSharedStyleElement(t2) {
       let e2 = t2.getElementById("alphaTabStyle");
-      e2 || (e2 = document.createElement("style"), e2.id = "alphaTabStyleShared", e2.innerHTML = "\n                .at-surface * {\n                    cursor: default;\n                    vertical-align: top;\n                    overflow: visible;\n                }\n                .at-surface-svg text {\n                    dominant-baseline: alphabetic;\n                    white-space:pre;\n                }", document.getElementsByTagName("head").item(0).appendChild(e2));
+      e2 || (e2 = document.createElement("style"), e2.id = "alphaTabStyleShared", e2.textContent = "\n                .at-surface * {\n                    cursor: default;\n                    vertical-align: top;\n                    overflow: visible;\n                }\n                .at-surface-svg text {\n                    dominant-baseline: alphabetic;\n                    white-space:pre;\n                }", document.getElementsByTagName("head").item(0).appendChild(e2));
     }
     parseTracks(t2) {
       if (!t2) return [];
