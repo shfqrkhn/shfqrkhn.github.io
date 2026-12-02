@@ -23,16 +23,14 @@ Full wording: `docs/PRIVACY.md`. Summary:
 
 1. **Never commit** private sources, personal data, employment details, private filenames, logs, receipts, the private name list, backups, or any private handover (no summary). No private provenance in public notes.
 2. **Public tree only:** no identifying names, contacts, handles (beyond allowed repo URLs), credentials, private paths, or work records, except allowed quotes, licence credits, and public org or product references.
-3. **Pattern gate plus private name list in CI:** `check_privacy.py` (patterns and in-memory `PRIVACY_NAMES` from the repository secret, never committed), `check_secrets.py`, CI gitleaks, and CI TruffleHog verified-only.
+3. **Sanitization gates:** pattern rules, optional `PRIVACY_NAMES` in CI (never committed), `check_secrets.py`, gitleaks, TruffleHog (`docs/PRIVACY.md`).
 4. **Gate scope:** authored sources, nested data blocks, registry and root docs, and built `site/` (see `builder/build.py`).
 5. **Content:** public sources only, cited by organisation and title, original wording; no fabricated quotes.
 6. **URLs and previews:** no private prompts, scores, keys or budgets in links; no secrets in preview deploys; no private data in shared caches.
 7. **Branding:** pages are generic; no personal or owner branding.
 8. **Suspected leak:** stop; do not merge a PR that would publish it; report via `SECURITY.md`. Never rewrite history, force-push, or delete the repo or a branch on your own.
 
-Mechanical checks: pattern privacy gate, `check_secrets.py` (sources and built `site/` via `builder/build.py`), CI gitleaks (`.gitleaks.toml`), and CI TruffleHog verified-only. PR CI is the preview; there is no separate preview deploy.
-
-Optional pre-commit (same scripts as CI where practical): `pip install pre-commit && pre-commit install` (see `.pre-commit-config.yaml`).
+Optional pre-commit: `pip install pre-commit && pre-commit install` (`.pre-commit-config.yaml`).
 
 ## Rules that always apply
 
@@ -48,7 +46,7 @@ Optional pre-commit (same scripts as CI where practical): `pip install pre-commi
 
 1. **Pull requests.** Squash only; merge and rebase merges are rejected.
 2. **Actions token.** Default `GITHUB_TOKEN` is read-only; declare `permissions` in every workflow (`deploy.yml` is the model).
-3. **Required checks.** `secrets` and `build`. Deploy: `secrets` parallels `site` (build + `selftest.py --no-playwright`, artifact); four Playwright shards; `build` aggregates. Main queues deploy; PR runs cancel superseded pushes.
+3. **Required checks.** `secrets` and `build`; parallel Playwright shards; main deploy queues, PR cancels superseded runs.
 4. **Branches and tabs.** Merged head branches are deleted; Wiki and Projects are off.
 
 ## Doing the work cheaply
@@ -64,4 +62,4 @@ Run scripts first (they are free). Use the cheapest model that is sufficient for
 - `converge/RADAR.md`: scouting and sprawl; Omnevum update: `python converge/omnevum_update.py` or `.github/workflows/update.yml`.
 - `builder/sprawl-baseline.json`, `site/scripts/check_sprawl.py`: anti-sprawl gate.
 - `docs/BACKLOG.md`, `sources/humhaven/`.
-- `.github/workflows/`: deploy, health, radar, preview, secret scan.
+- `.github/workflows/`: deploy, health, radar, scout, update.
