@@ -6,15 +6,15 @@
  "cell_count": 24258,
  "verdict_counts": {
   "no_fit": 23665,
-  "study": 510,
-  "adapt": 80,
+  "study": 522,
+  "adapt": 68,
   "adopt": 3
  },
  "per_app_counts": [
   {
    "app": "noodle-nudge",
    "title": "NoodleNudge Journal",
-   "group": "Health and Habits",
+   "hub_group": "Health and Habits",
    "adopt": 0,
    "adapt": 1,
    "study": 0,
@@ -23,7 +23,7 @@
   {
    "app": "ts-dash",
    "title": "TrendTracker Charts",
-   "group": "Meta and dev",
+   "hub_group": "AI and Tools",
    "adopt": 0,
    "adapt": 6,
    "study": 37,
@@ -32,25 +32,25 @@
   {
    "app": "pmquiz",
    "title": "ProjectPopQuiz Exams",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
-   "adapt": 1,
-   "study": 2,
+   "adapt": 0,
+   "study": 3,
    "no_fit": 619
   },
   {
    "app": "strength-tracker",
    "title": "FlexxFiles Workout Log",
-   "group": "Health and Habits",
+   "hub_group": "Health and Habits",
    "adopt": 0,
-   "adapt": 1,
-   "study": 5,
+   "adapt": 0,
+   "study": 6,
    "no_fit": 616
   },
   {
    "app": "ledgersuite",
    "title": "DecisionDesk Briefs",
-   "group": "Money",
+   "hub_group": "Home and Gear",
    "adopt": 0,
    "adapt": 0,
    "study": 1,
@@ -59,7 +59,7 @@
   {
    "app": "commonground",
    "title": "MeetingMediator Sessions",
-   "group": "Work",
+   "hub_group": "Not a hub app",
    "adopt": 0,
    "adapt": 0,
    "study": 2,
@@ -68,7 +68,7 @@
   {
    "app": "done-depot",
    "title": "TickleTodo Tasks",
-   "group": "Health and Habits",
+   "hub_group": "Health and Habits",
    "adopt": 0,
    "adapt": 0,
    "study": 0,
@@ -77,7 +77,7 @@
   {
    "app": "frugal-ferret",
    "title": "PennyPlanner Budget",
-   "group": "Money",
+   "hub_group": "Home and Gear",
    "adopt": 0,
    "adapt": 1,
    "study": 16,
@@ -86,7 +86,7 @@
   {
    "app": "modeltab",
    "title": "PromptPlayground AI Chat",
-   "group": "Meta and dev",
+   "hub_group": "AI and Tools",
    "adopt": 0,
    "adapt": 9,
    "study": 39,
@@ -95,7 +95,7 @@
   {
    "app": "stepsleuth-steps",
    "title": "StepSleuth Step Counter",
-   "group": "Health and Habits",
+   "hub_group": "Health and Habits",
    "adopt": 0,
    "adapt": 0,
    "study": 6,
@@ -104,7 +104,7 @@
   {
    "app": "fifa-wc-sim",
    "title": "WorldCupWizard Predictions",
-   "group": "Games",
+   "hub_group": "Home and Gear",
    "adopt": 0,
    "adapt": 0,
    "study": 0,
@@ -113,7 +113,7 @@
   {
    "app": "rog-game-finder",
    "title": "HandheldHunter PC Games",
-   "group": "Games",
+   "hub_group": "Home and Gear",
    "adopt": 0,
    "adapt": 1,
    "study": 11,
@@ -122,7 +122,7 @@
   {
    "app": "codex-ludus",
    "title": "MeepleMentor Board Game Guides",
-   "group": "Games",
+   "hub_group": "Home and Gear",
    "adopt": 0,
    "adapt": 1,
    "study": 52,
@@ -131,7 +131,7 @@
   {
    "app": "apex-egg-salad",
    "title": "RecipeRolodex Recipes",
-   "group": "Food",
+   "hub_group": "Health and Habits",
    "adopt": 0,
    "adapt": 0,
    "study": 1,
@@ -140,7 +140,7 @@
   {
    "app": "hades-eris-protocol",
    "title": "WalkthroughWizard Game Guides",
-   "group": "Games",
+   "hub_group": "Home and Gear",
    "adopt": 0,
    "adapt": 0,
    "study": 15,
@@ -149,7 +149,7 @@
   {
    "app": "youtube-subscriptions",
    "title": "StreamScholar YouTube Channels",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
    "adapt": 0,
    "study": 1,
@@ -158,7 +158,7 @@
   {
    "app": "canadian-eco-garden",
    "title": "SproutScheduler Planting Calendar",
-   "group": "Home and Gear",
+   "hub_group": "Home and Gear",
    "adopt": 0,
    "adapt": 0,
    "study": 2,
@@ -167,61 +167,61 @@
   {
    "app": "cash-crunch",
    "title": "CashCrunch Accounting Calculators",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
-   "adapt": 1,
-   "study": 1,
+   "adapt": 0,
+   "study": 2,
    "no_fit": 620
   },
   {
    "app": "balance-buddy",
    "title": "BalanceBuddy Accounting Reader",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
-   "adapt": 1,
-   "study": 2,
+   "adapt": 0,
+   "study": 3,
    "no_fit": 619
   },
   {
    "app": "debt-dial",
    "title": "DebtDial Capital Structure",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
-   "adapt": 1,
-   "study": 1,
+   "adapt": 0,
+   "study": 2,
    "no_fit": 620
   },
   {
    "app": "stat-safari",
    "title": "StatSafari Data Reader",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
-   "adapt": 1,
-   "study": 1,
+   "adapt": 0,
+   "study": 2,
    "no_fit": 620
   },
   {
    "app": "moral-map",
    "title": "MoralMap Ethics Guide",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
-   "adapt": 1,
-   "study": 1,
+   "adapt": 0,
+   "study": 2,
    "no_fit": 620
   },
   {
    "app": "system-sage",
    "title": "SystemSage Information Systems",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
-   "adapt": 1,
-   "study": 1,
+   "adapt": 0,
+   "study": 2,
    "no_fit": 620
   },
   {
    "app": "deal-dojo",
    "title": "DealDojo Negotiation Guide",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
    "adapt": 1,
    "study": 1,
@@ -230,7 +230,7 @@
   {
    "app": "process-pilot",
    "title": "ProcessPilot Operations Reader",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
    "adapt": 1,
    "study": 1,
@@ -239,25 +239,25 @@
   {
    "app": "lead-lantern",
    "title": "LeadLantern Leadership Reader",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
-   "adapt": 1,
-   "study": 1,
+   "adapt": 0,
+   "study": 2,
    "no_fit": 620
   },
   {
    "app": "global-gambit",
    "title": "GlobalGambit Strategy Reader",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
-   "adapt": 1,
-   "study": 1,
+   "adapt": 0,
+   "study": 2,
    "no_fit": 620
   },
   {
    "app": "scope-scribe",
    "title": "ScopeScribe Requirements Guide",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
    "adapt": 1,
    "study": 3,
@@ -266,7 +266,7 @@
   {
    "app": "gear-guardian",
    "title": "GearGuardian Care Guides",
-   "group": "Home and Gear",
+   "hub_group": "Home and Gear",
    "adopt": 0,
    "adapt": 0,
    "study": 8,
@@ -275,7 +275,7 @@
   {
    "app": "config-compass",
    "title": "ConfigCompass Change Control",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
    "adapt": 1,
    "study": 1,
@@ -284,7 +284,7 @@
   {
    "app": "watt-watcher",
    "title": "WattWatcher Energy Audit",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
    "adapt": 1,
    "study": 1,
@@ -293,7 +293,7 @@
   {
    "app": "support-scout",
    "title": "SupportScout Equipment Decisions",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
    "adapt": 1,
    "study": 1,
@@ -302,7 +302,7 @@
   {
    "app": "blueprint-buddy",
    "title": "BlueprintBuddy Systems Design",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
    "adapt": 1,
    "study": 3,
@@ -311,7 +311,7 @@
   {
    "app": "build-boss",
    "title": "BuildBoss PC Workstation Guide",
-   "group": "Home and Gear",
+   "hub_group": "Home and Gear",
    "adopt": 0,
    "adapt": 0,
    "study": 2,
@@ -320,16 +320,16 @@
   {
    "app": "repo-radar",
    "title": "RepoRadar GitHub Catalogue",
-   "group": "Meta and dev",
+   "hub_group": "AI and Tools",
    "adopt": 1,
-   "adapt": 19,
-   "study": 109,
+   "adapt": 17,
+   "study": 111,
    "no_fit": 493
   },
   {
    "app": "humhaven-radio",
    "title": "HumHaven Radio",
-   "group": "Health and Habits",
+   "hub_group": "Health and Habits",
    "adopt": 0,
    "adapt": 0,
    "study": 0,
@@ -338,7 +338,7 @@
   {
    "app": "riffready-music-practice",
    "title": "RiffReady Music Practice",
-   "group": "Learning",
+   "hub_group": "Learning",
    "adopt": 0,
    "adapt": 0,
    "study": 3,
@@ -347,7 +347,7 @@
   {
    "app": "hub",
    "title": "Omnevum hub",
-   "group": "Meta and dev",
+   "hub_group": "Not a hub app",
    "adopt": 1,
    "adapt": 13,
    "study": 90,
@@ -356,11 +356,56 @@
   {
    "app": "builder",
    "title": "Builder and gates",
-   "group": "Meta and dev",
+   "hub_group": "Not a hub app",
    "adopt": 1,
    "adapt": 12,
    "study": 88,
    "no_fit": 521
+  }
+ ],
+ "per_hub_group_counts": [
+  {
+   "hub_group": "Health and Habits",
+   "adopt": 0,
+   "adapt": 1,
+   "study": 13,
+   "app_count": 6
+  },
+  {
+   "hub_group": "Home and Gear",
+   "adopt": 0,
+   "adapt": 3,
+   "study": 107,
+   "app_count": 9
+  },
+  {
+   "hub_group": "AI and Tools",
+   "adopt": 1,
+   "adapt": 32,
+   "study": 187,
+   "app_count": 3
+  },
+  {
+   "hub_group": "Learning",
+   "adopt": 0,
+   "adapt": 7,
+   "study": 35,
+   "app_count": 18
+  },
+  {
+   "hub_group": "Not a hub app",
+   "adopt": 2,
+   "adapt": 25,
+   "study": 180,
+   "app_count": 3
+  }
+ ],
+ "governance_hub_mapping_findings": [
+  {
+   "app": "commonground",
+   "title": "MeetingMediator Sessions",
+   "registry_topic": "work",
+   "finding": "Registry topic is not in builder/build.py GROUP_OF; no hub display group."
   }
  ],
  "cells": [
@@ -5727,12 +5772,12 @@
    "shared_tokens": [
     "simulation",
     "world",
-    "world",
-    "simulation"
+    "simulation",
+    "world"
    ],
    "keyword_hits": [
-    "world",
-    "simulation"
+    "simulation",
+    "world"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -26477,15 +26522,15 @@
    "shared_tokens": [
     "chart",
     "data",
-    "data",
-    "chart"
+    "chart",
+    "data"
    ],
    "keyword_hits": [
-    "data",
-    "chart"
+    "chart",
+    "data"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chart, data, data, chart; may improve ts-dash UX. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on chart, data, chart, data; may improve ts-dash UX. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "mehal45/linkcharts",
@@ -56951,12 +56996,12 @@
    "shared_tokens": [
     "design",
     "systems",
-    "design",
-    "systems"
+    "systems",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "systems"
+    "systems",
+    "design"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -57016,15 +57061,15 @@
    "shared_tokens": [
     "design",
     "system",
-    "design",
-    "system"
+    "system",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "system"
+    "system",
+    "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, system, design, system; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, system, system, design; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "donnemartin/system-design-primer",
@@ -72590,15 +72635,15 @@
    "shared_tokens": [
     "design",
     "catalogue",
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on design, catalogue, catalogue, design; may improve hub features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "cathrynlavery/diagram-design",
@@ -73453,8 +73498,8 @@
   {
    "resource": "cursor/plugins",
    "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API reports no SPDX licence (None) on 2026-12-02.",
    "score": 14,
    "shared_tokens": [
     "agents",
@@ -73465,7 +73510,7 @@
     "agents"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on agents, licence, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on agents, licence, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API reports no SPDX licence (None) on 2026-12-02."
   },
   {
    "resource": "cursor/plugins",
@@ -75324,12 +75369,12 @@
    "shared_tokens": [
     "review",
     "compare",
-    "compare",
-    "review"
+    "review",
+    "compare"
    ],
    "keyword_hits": [
-    "compare",
-    "review"
+    "review",
+    "compare"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -104871,12 +104916,12 @@
     "engineering",
     "verification",
     "scope",
-    "engineering",
-    "verification"
+    "verification",
+    "engineering"
    ],
    "keyword_hits": [
-    "engineering",
-    "verification"
+    "verification",
+    "engineering"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -114724,12 +114769,12 @@
    "shared_tokens": [
     "verification",
     "change",
-    "verification",
-    "change"
+    "change",
+    "verification"
    ],
    "keyword_hits": [
-    "verification",
-    "change"
+    "change",
+    "verification"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -150684,12 +150729,12 @@
    "shared_tokens": [
     "review",
     "evidence",
-    "evidence",
-    "review"
+    "review",
+    "evidence"
    ],
    "keyword_hits": [
-    "evidence",
-    "review"
+    "review",
+    "evidence"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -150952,12 +150997,12 @@
    "shared_tokens": [
     "engineering",
     "verification",
-    "engineering",
-    "verification"
+    "verification",
+    "engineering"
    ],
    "keyword_hits": [
-    "engineering",
-    "verification"
+    "verification",
+    "engineering"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -180890,8 +180935,8 @@
   {
    "resource": "humanlayer/12-factor-agents",
    "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API reports no SPDX licence ('NOASSERTION') on 2026-12-02.",
    "score": 13,
    "shared_tokens": [
     "agents",
@@ -180901,7 +180946,7 @@
     "agents"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on agents, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on agents, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API reports no SPDX licence ('NOASSERTION') on 2026-12-02."
   },
   {
    "resource": "humanlayer/12-factor-agents",
@@ -201146,12 +201191,12 @@
     "work",
     "engineering",
     "scope",
-    "engineering",
-    "work"
+    "work",
+    "engineering"
    ],
    "keyword_hits": [
-    "engineering",
-    "work"
+    "work",
+    "engineering"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -213375,15 +213420,15 @@
     "prompt",
     "prompts",
     "rules",
-    "chat",
-    "prompt"
+    "prompt",
+    "chat"
    ],
    "keyword_hits": [
-    "chat",
-    "prompt"
+    "prompt",
+    "chat"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chat, prompt, prompts, rules, chat, prompt; may improve modeltab features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on chat, prompt, prompts, rules, prompt, chat; may improve modeltab features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "f/prompts.chat",
@@ -220452,15 +220497,15 @@
    "shared_tokens": [
     "design",
     "catalogue",
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on design, catalogue, catalogue, design; may improve hub features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "opencut-app/opencut",
@@ -222770,15 +222815,15 @@
    "shared_tokens": [
     "chat",
     "library",
-    "chat",
-    "library"
+    "library",
+    "chat"
    ],
    "keyword_hits": [
-    "chat",
-    "library"
+    "library",
+    "chat"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chat, library, chat, library; may improve modeltab features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on chat, library, library, chat; may improve modeltab features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "simplex-chat/simplex-chat",
@@ -227192,12 +227237,12 @@
     "data",
     "search",
     "reporadar",
-    "tools",
-    "catalogue"
+    "catalogue",
+    "tools"
    ],
    "keyword_hits": [
-    "tools",
-    "catalogue"
+    "catalogue",
+    "tools"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on catalogue, tools, map, data, search, reporadar; may improve repo-radar features. Reference material with app-specific topic overlap."
@@ -228154,15 +228199,15 @@
     "curated",
     "licence",
     "reporadar",
-    "curated",
-    "catalogue"
+    "catalogue",
+    "curated"
    ],
    "keyword_hits": [
-    "curated",
-    "catalogue"
+    "catalogue",
+    "curated"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, curated, licence, reporadar, curated, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on catalogue, curated, licence, reporadar, catalogue, curated; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "matiassingers/awesome-readme",
@@ -229126,15 +229171,15 @@
    "shared_tokens": [
     "design",
     "catalogue",
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, catalogue, catalogue, design; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "Mayur-Pagote/README_Design_Kit",
@@ -231361,12 +231406,12 @@
    "shared_tokens": [
     "design",
     "templates",
-    "templates",
-    "design"
+    "design",
+    "templates"
    ],
    "keyword_hits": [
-    "templates",
-    "design"
+    "design",
+    "templates"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -231432,17 +231477,17 @@
     "design",
     "system",
     "catalogue",
-    "design",
     "system",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "keyword_hits": [
-    "design",
     "system",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, system, catalogue, design, system, catalogue; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, system, catalogue, system, catalogue, design; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "builtbyai/documentation-kit",
@@ -232798,15 +232843,15 @@
     "library",
     "licence",
     "reporadar",
-    "library",
-    "catalogue"
+    "catalogue",
+    "library"
    ],
    "keyword_hits": [
-    "library",
-    "catalogue"
+    "catalogue",
+    "library"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, library, licence, reporadar, library, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on catalogue, library, licence, reporadar, catalogue, library; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "greensock/gsap",
@@ -233315,15 +233360,15 @@
    "shared_tokens": [
     "design",
     "catalogue",
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, catalogue, catalogue, design; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "juliangarnier/anime",
@@ -235073,12 +235118,12 @@
    "shared_tokens": [
     "work",
     "engineering",
-    "engineering",
-    "work"
+    "work",
+    "engineering"
    ],
    "keyword_hits": [
-    "engineering",
-    "work"
+    "work",
+    "engineering"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -242070,17 +242115,17 @@
     "accessibility",
     "size",
     "gate",
-    "gate",
     "size",
-    "accessibility"
+    "accessibility",
+    "gate"
    ],
    "keyword_hits": [
-    "gate",
     "size",
-    "accessibility"
+    "accessibility",
+    "gate"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, gate, size; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, size, accessibility; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "ng-primitives/ng-primitives",
@@ -244994,12 +245039,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "study",
-    "notes"
+    "notes",
+    "study"
    ],
    "keyword_hits": [
-    "study",
-    "notes"
+    "notes",
+    "study"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -246294,17 +246339,17 @@
     "money",
     "finance",
     "worth",
-    "finance",
     "worth",
-    "money"
+    "money",
+    "finance"
    ],
    "keyword_hits": [
-    "finance",
     "worth",
-    "money"
+    "money",
+    "finance"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, finance, worth, finance, worth, money; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on money, finance, worth, worth, money, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "ananthakumaran/paisa",
@@ -247708,17 +247753,17 @@
     "guides",
     "tabletop",
     "reference",
-    "rules",
     "game",
+    "rules",
     "tabletop"
    ],
    "keyword_hits": [
-    "rules",
     "game",
+    "rules",
     "tabletop"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on rules, game, guides, tabletop, reference, rules; may improve codex-ludus features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on rules, game, guides, tabletop, reference, game; may improve codex-ludus features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "fairy-stockfish/Fairy-Stockfish",
@@ -248059,14 +248104,14 @@
     "series",
     "own",
     "canvas",
-    "data",
+    "series",
     "chart",
-    "series"
+    "data"
    ],
    "keyword_hits": [
-    "data",
+    "series",
     "chart",
-    "series"
+    "data"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on chart, charts, data, series, own, canvas; may improve ts-dash UX. Strong domain overlap; study row supports adapt for this app."
@@ -254514,15 +254559,15 @@
    "shared_tokens": [
     "data",
     "analytics",
-    "data",
-    "analytics"
+    "analytics",
+    "data"
    ],
    "keyword_hits": [
-    "data",
-    "analytics"
+    "analytics",
+    "data"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on data, analytics, data, analytics; may improve ts-dash features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on data, analytics, analytics, data; may improve ts-dash features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "guess-js/guess",
@@ -255905,12 +255950,12 @@
     "study",
     "flashcards",
     "spaced",
-    "study",
-    "flashcards"
+    "flashcards",
+    "study"
    ],
    "keyword_hits": [
-    "study",
-    "flashcards"
+    "flashcards",
+    "study"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -256372,12 +256417,12 @@
     "spaced",
     "fit",
     "review",
-    "study",
-    "flashcards"
+    "flashcards",
+    "study"
    ],
    "keyword_hits": [
-    "study",
-    "flashcards"
+    "flashcards",
+    "study"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -256570,12 +256615,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "study",
-    "notes"
+    "notes",
+    "study"
    ],
    "keyword_hits": [
-    "study",
-    "notes"
+    "notes",
+    "study"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -256924,18 +256969,18 @@
     "worth",
     "finance",
     "budget",
-    "finance",
     "worth",
-    "money"
+    "money",
+    "finance"
    ],
    "keyword_hits": [
     "budget",
-    "finance",
     "worth",
-    "money"
+    "money",
+    "finance"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, budget, finance; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, budget, worth; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "actualbudget/actual",
@@ -257859,15 +257904,15 @@
    "shared_tokens": [
     "money",
     "finance",
-    "finance",
-    "money"
+    "money",
+    "finance"
    ],
    "keyword_hits": [
-    "finance",
-    "money"
+    "money",
+    "finance"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, finance, finance, money; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on money, finance, money, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "moneymanagerex/moneymanagerex",
@@ -258838,19 +258883,19 @@
     "rules",
     "game",
     "tabletop",
-    "rules",
     "game",
+    "rules",
     "tabletop",
     "board"
    ],
    "keyword_hits": [
-    "rules",
     "game",
+    "rules",
     "tabletop",
     "board"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on board, rules, game, tabletop, rules, game; may improve codex-ludus features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on board, rules, game, tabletop, game, rules; may improve codex-ludus features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "SabakiHQ/Sabaki",
@@ -259322,19 +259367,19 @@
     "rules",
     "play",
     "tabletop",
-    "rules",
     "game",
-    "tabletop",
-    "play"
+    "rules",
+    "play",
+    "tabletop"
    ],
    "keyword_hits": [
-    "rules",
     "game",
-    "tabletop",
-    "play"
+    "rules",
+    "play",
+    "tabletop"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, rules, play, tabletop, rules, game; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on game, rules, play, tabletop, game, rules; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "pokerth/pokerth",
@@ -259666,15 +259711,15 @@
     "chart",
     "data",
     "charts",
-    "data",
-    "chart"
+    "chart",
+    "data"
    ],
    "keyword_hits": [
-    "data",
-    "chart"
+    "chart",
+    "data"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chart, data, charts, data, chart; may improve ts-dash UX. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on chart, data, charts, chart, data; may improve ts-dash UX. Reference material with app-specific topic overlap."
   },
   {
    "resource": "c3js/c3",
@@ -260121,12 +260166,12 @@
    "shared_tokens": [
     "prompt",
     "notebook",
-    "prompt",
-    "notebook"
+    "notebook",
+    "prompt"
    ],
    "keyword_hits": [
-    "prompt",
-    "notebook"
+    "notebook",
+    "prompt"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -262492,12 +262537,12 @@
    "shared_tokens": [
     "review",
     "evidence",
-    "evidence",
-    "review"
+    "review",
+    "evidence"
    ],
    "keyword_hits": [
-    "evidence",
-    "review"
+    "review",
+    "evidence"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -268435,15 +268480,15 @@
    "shared_tokens": [
     "money",
     "finance",
-    "finance",
-    "money"
+    "money",
+    "finance"
    ],
    "keyword_hits": [
-    "finance",
-    "money"
+    "money",
+    "finance"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, finance, finance, money; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on money, finance, money, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "firefly-iii/firefly-iii",
@@ -269353,19 +269398,19 @@
     "workout",
     "progress",
     "exercise",
-    "progress",
-    "fitness",
     "exercise",
+    "fitness",
+    "progress",
     "workout"
    ],
    "keyword_hits": [
-    "progress",
-    "fitness",
     "exercise",
+    "fitness",
+    "progress",
     "workout"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on fitness, workout, progress, exercise, progress, fitness; may improve strength-tracker features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on fitness, workout, progress, exercise, exercise, fitness; may improve strength-tracker features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "Snouzy/workout-cool",
@@ -269807,24 +269852,24 @@
   {
    "resource": "bryllim/workout-guide",
    "app": "strength-tracker",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: ledger limits cite CC BY-SA or share-alike bundled assets.",
    "score": 30,
    "shared_tokens": [
     "workout",
     "exercise",
     "fitness",
-    "fitness",
     "exercise",
+    "fitness",
     "workout"
    ],
    "keyword_hits": [
-    "fitness",
     "exercise",
+    "fitness",
     "workout"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on workout, exercise, fitness, fitness, exercise, workout; may improve strength-tracker features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on workout, exercise, fitness, exercise, fitness, workout; may improve strength-tracker features. Strong domain overlap; study row supports adapt for this app. Demoted: ledger limits cite CC BY-SA or share-alike bundled assets."
   },
   {
    "resource": "bryllim/workout-guide",
@@ -270443,17 +270488,17 @@
     "guides",
     "tabletop",
     "reference",
-    "rules",
     "game",
+    "rules",
     "tabletop"
    ],
    "keyword_hits": [
-    "rules",
     "game",
+    "rules",
     "tabletop"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, rules, guides, tabletop, reference, rules; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on game, rules, guides, tabletop, reference, game; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "opendilab/LightZero",
@@ -271291,15 +271336,15 @@
     "data",
     "charts",
     "svg",
-    "data",
-    "chart"
+    "chart",
+    "data"
    ],
    "keyword_hits": [
-    "data",
-    "chart"
+    "chart",
+    "data"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chart, data, charts, svg, data, chart; may improve ts-dash UX. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on chart, data, charts, svg, chart, data; may improve ts-dash UX. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "rawgraphs/rawgraphs-app",
@@ -276783,15 +276828,15 @@
     "journal",
     "mood",
     "noodlenudge",
-    "journal",
-    "mood"
+    "mood",
+    "journal"
    ],
    "keyword_hits": [
-    "journal",
-    "mood"
+    "mood",
+    "journal"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on journal, mood, noodlenudge, journal, mood; may improve noodle-nudge features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on journal, mood, noodlenudge, mood, journal; may improve noodle-nudge features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "intrepidkarthi/dailyvox",
@@ -278661,15 +278706,15 @@
     "github",
     "open",
     "role",
-    "github",
-    "open"
+    "open",
+    "github"
    ],
    "keyword_hits": [
-    "github",
-    "open"
+    "open",
+    "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, open, role, github, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on github, open, role, open, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "ArjunKheni/autonomous-software-agency",
@@ -278760,12 +278805,12 @@
   {
    "resource": "Aaryan1524/Visualize",
    "app": "pmquiz",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "verdict": "study",
+   "reason": "Learning reader or exam without primary process-flow diagram need; Visualize deferred.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: study-only for Visualize on non-flow courses."
   },
   {
    "resource": "Aaryan1524/Visualize",
@@ -278910,112 +278955,112 @@
   {
    "resource": "Aaryan1524/Visualize",
    "app": "cash-crunch",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "verdict": "study",
+   "reason": "Learning reader or exam without primary process-flow diagram need; Visualize deferred.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: study-only for Visualize on non-flow courses."
   },
   {
    "resource": "Aaryan1524/Visualize",
    "app": "balance-buddy",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "verdict": "study",
+   "reason": "Learning reader or exam without primary process-flow diagram need; Visualize deferred.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: study-only for Visualize on non-flow courses."
   },
   {
    "resource": "Aaryan1524/Visualize",
    "app": "debt-dial",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "verdict": "study",
+   "reason": "Learning reader or exam without primary process-flow diagram need; Visualize deferred.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: study-only for Visualize on non-flow courses."
   },
   {
    "resource": "Aaryan1524/Visualize",
    "app": "stat-safari",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "verdict": "study",
+   "reason": "Learning reader or exam without primary process-flow diagram need; Visualize deferred.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: study-only for Visualize on non-flow courses."
   },
   {
    "resource": "Aaryan1524/Visualize",
    "app": "moral-map",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "verdict": "study",
+   "reason": "Learning reader or exam without primary process-flow diagram need; Visualize deferred.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: study-only for Visualize on non-flow courses."
   },
   {
    "resource": "Aaryan1524/Visualize",
    "app": "system-sage",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "verdict": "study",
+   "reason": "Learning reader or exam without primary process-flow diagram need; Visualize deferred.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: study-only for Visualize on non-flow courses."
   },
   {
    "resource": "Aaryan1524/Visualize",
    "app": "deal-dojo",
    "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "reason": "Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion."
   },
   {
    "resource": "Aaryan1524/Visualize",
    "app": "process-pilot",
    "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "reason": "Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion."
   },
   {
    "resource": "Aaryan1524/Visualize",
    "app": "lead-lantern",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "verdict": "study",
+   "reason": "Learning reader or exam without primary process-flow diagram need; Visualize deferred.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: study-only for Visualize on non-flow courses."
   },
   {
    "resource": "Aaryan1524/Visualize",
    "app": "global-gambit",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "verdict": "study",
+   "reason": "Learning reader or exam without primary process-flow diagram need; Visualize deferred.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: study-only for Visualize on non-flow courses."
   },
   {
    "resource": "Aaryan1524/Visualize",
    "app": "scope-scribe",
    "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "reason": "Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion."
   },
   {
    "resource": "Aaryan1524/Visualize",
@@ -279031,41 +279076,41 @@
    "resource": "Aaryan1524/Visualize",
    "app": "config-compass",
    "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "reason": "Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion."
   },
   {
    "resource": "Aaryan1524/Visualize",
    "app": "watt-watcher",
    "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "reason": "Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion."
   },
   {
    "resource": "Aaryan1524/Visualize",
    "app": "support-scout",
    "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "reason": "Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion."
   },
   {
    "resource": "Aaryan1524/Visualize",
    "app": "blueprint-buddy",
    "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "reason": "Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion."
   },
   {
    "resource": "Aaryan1524/Visualize",
@@ -279574,29 +279619,6 @@
    "reviewer_note": "Reviewer: quality tooling for platform apps."
   },
   {
-   "resource": "plugin87/ux-ui-agent-skills",
-   "app": "builder",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 40,
-   "shared_tokens": [
-    "gates",
-    "accessibility",
-    "size",
-    "gate",
-    "gate",
-    "size",
-    "accessibility"
-   ],
-   "keyword_hits": [
-    "gate",
-    "size",
-    "accessibility"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, gate, size; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
    "resource": "leeoniya/uPlot",
    "app": "ts-dash",
    "verdict": "adapt",
@@ -279609,17 +279631,40 @@
     "series",
     "own",
     "canvas",
-    "data",
+    "series",
     "chart",
-    "series"
+    "data"
    ],
    "keyword_hits": [
-    "data",
+    "series",
     "chart",
-    "series"
+    "data"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on chart, charts, data, series, own, canvas; may improve ts-dash UX. Strong domain overlap; study row supports adapt for this app."
+  },
+  {
+   "resource": "plugin87/ux-ui-agent-skills",
+   "app": "builder",
+   "verdict": "adapt",
+   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "score": 40,
+   "shared_tokens": [
+    "gates",
+    "accessibility",
+    "size",
+    "gate",
+    "size",
+    "accessibility",
+    "gate"
+   ],
+   "keyword_hits": [
+    "size",
+    "accessibility",
+    "gate"
+   ],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, size, accessibility; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "actualbudget/actual",
@@ -279633,18 +279678,18 @@
     "worth",
     "finance",
     "budget",
-    "finance",
     "worth",
-    "money"
+    "money",
+    "finance"
    ],
    "keyword_hits": [
     "budget",
-    "finance",
     "worth",
-    "money"
+    "money",
+    "finance"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, budget, finance; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, budget, worth; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "rawgraphs/rawgraphs-app",
@@ -279657,37 +279702,15 @@
     "data",
     "charts",
     "svg",
-    "data",
-    "chart"
+    "chart",
+    "data"
    ],
    "keyword_hits": [
-    "data",
-    "chart"
+    "chart",
+    "data"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chart, data, charts, svg, data, chart; may improve ts-dash UX. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "bryllim/workout-guide",
-   "app": "strength-tracker",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 30,
-   "shared_tokens": [
-    "workout",
-    "exercise",
-    "fitness",
-    "fitness",
-    "exercise",
-    "workout"
-   ],
-   "keyword_hits": [
-    "fitness",
-    "exercise",
-    "workout"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on workout, exercise, fitness, fitness, exercise, workout; may improve strength-tracker features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on chart, data, charts, svg, chart, data; may improve ts-dash UX. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "paragonie/csp-builder",
@@ -279717,15 +279740,92 @@
     "journal",
     "mood",
     "noodlenudge",
-    "journal",
-    "mood"
+    "mood",
+    "journal"
    ],
    "keyword_hits": [
-    "journal",
-    "mood"
+    "mood",
+    "journal"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on journal, mood, noodlenudge, journal, mood; may improve noodle-nudge features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on journal, mood, noodlenudge, mood, journal; may improve noodle-nudge features. Strong domain overlap; study row supports adapt for this app."
+  },
+  {
+   "resource": "jonimmswordpressdev/claude-dashboard",
+   "app": "ts-dash",
+   "verdict": "adapt",
+   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "score": 24,
+   "shared_tokens": [
+    "data",
+    "dashboard",
+    "files",
+    "cost",
+    "dashboard",
+    "data"
+   ],
+   "keyword_hits": [
+    "dashboard",
+    "data"
+   ],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on data, dashboard, files, cost, dashboard, data; may improve ts-dash features. Strong domain overlap; study row supports adapt for this app."
+  },
+  {
+   "resource": "JustVugg/colibri",
+   "app": "repo-radar",
+   "verdict": "adapt",
+   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "score": 22,
+   "shared_tokens": [
+    "catalogue",
+    "open",
+    "reporadar",
+    "open",
+    "catalogue"
+   ],
+   "keyword_hits": [
+    "open",
+    "catalogue"
+   ],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on catalogue, open, reporadar, open, catalogue; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+  },
+  {
+   "resource": "viettranx/3dviz-pro-max",
+   "app": "repo-radar",
+   "verdict": "adapt",
+   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "score": 22,
+   "shared_tokens": [
+    "catalogue",
+    "verified",
+    "reporadar",
+    "catalogue"
+   ],
+   "keyword_hits": [
+    "catalogue"
+   ],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on catalogue, verified, reporadar, catalogue; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+  },
+  {
+   "resource": "jakubkrehel/skills",
+   "app": "builder",
+   "verdict": "adapt",
+   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "score": 21,
+   "shared_tokens": [
+    "gate",
+    "pages",
+    "lighthouse",
+    "gate"
+   ],
+   "keyword_hits": [
+    "gate"
+   ],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on gate, pages, lighthouse, gate; may improve builder features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "donchitos/claude-code-game-studios",
@@ -279767,83 +279867,53 @@
   },
   {
    "resource": "Aaryan1524/Visualize",
-   "app": "pmquiz",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
-   "score": 6,
-   "shared_tokens": [],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
-  },
-  {
-   "resource": "Aaryan1524/Visualize",
-   "app": "cash-crunch",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
-   "score": 6,
-   "shared_tokens": [],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
-  },
-  {
-   "resource": "Aaryan1524/Visualize",
-   "app": "balance-buddy",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
-   "score": 6,
-   "shared_tokens": [],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
-  },
-  {
-   "resource": "Aaryan1524/Visualize",
-   "app": "debt-dial",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
-   "score": 6,
-   "shared_tokens": [],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
-  },
-  {
-   "resource": "Aaryan1524/Visualize",
-   "app": "stat-safari",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
-   "score": 6,
-   "shared_tokens": [],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
-  },
-  {
-   "resource": "Aaryan1524/Visualize",
-   "app": "moral-map",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
-   "score": 6,
-   "shared_tokens": [],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
-  },
-  {
-   "resource": "Aaryan1524/Visualize",
-   "app": "system-sage",
-   "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
-   "score": 6,
-   "shared_tokens": [],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
-  },
-  {
-   "resource": "Aaryan1524/Visualize",
    "app": "deal-dojo",
    "verdict": "adapt",
-   "reason": "Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4.",
+   "reason": "Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Build-time course explainer pipeline fits Learning readers; embed offline SVG or CSS motion, not runtime MP4."
+   "reviewer_note": "Reviewer: Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion."
+  },
+  {
+   "resource": "Aaryan1524/Visualize",
+   "app": "process-pilot",
+   "verdict": "adapt",
+   "reason": "Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion.",
+   "score": 6,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion."
+  },
+  {
+   "resource": "Aaryan1524/Visualize",
+   "app": "scope-scribe",
+   "verdict": "adapt",
+   "reason": "Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion.",
+   "score": 6,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion."
+  },
+  {
+   "resource": "Aaryan1524/Visualize",
+   "app": "config-compass",
+   "verdict": "adapt",
+   "reason": "Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion.",
+   "score": 6,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion."
+  },
+  {
+   "resource": "Aaryan1524/Visualize",
+   "app": "watt-watcher",
+   "verdict": "adapt",
+   "reason": "Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion.",
+   "score": 6,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion."
   }
  ],
  "combinations": [
@@ -279922,17 +279992,17 @@
   {
    "app": "done-depot",
    "title": "TickleTodo Tasks",
-   "group": "Health and Habits"
+   "hub_group": "Health and Habits"
   },
   {
    "app": "fifa-wc-sim",
    "title": "WorldCupWizard Predictions",
-   "group": "Games"
+   "hub_group": "Home and Gear"
   },
   {
    "app": "humhaven-radio",
    "title": "HumHaven Radio",
-   "group": "Health and Habits"
+   "hub_group": "Health and Habits"
   }
  ],
  "reverse_audit": {
@@ -279947,12 +280017,12 @@
       "journal",
       "mood",
       "noodlenudge",
-      "journal",
-      "mood"
+      "mood",
+      "journal"
      ],
      "keyword_hits": [
-      "journal",
-      "mood"
+      "mood",
+      "journal"
      ],
      "ledger_disposition": "study"
     }
@@ -279968,13 +280038,13 @@
       "series",
       "own",
       "canvas",
-      "data",
+      "series",
       "chart"
      ],
      "keyword_hits": [
-      "data",
+      "series",
       "chart",
-      "series"
+      "data"
      ],
      "ledger_disposition": "study"
     },
@@ -279986,12 +280056,12 @@
       "data",
       "charts",
       "svg",
-      "data",
-      "chart"
+      "chart",
+      "data"
      ],
      "keyword_hits": [
-      "data",
-      "chart"
+      "chart",
+      "data"
      ],
      "ledger_disposition": "study"
     },
@@ -280018,12 +280088,12 @@
      "shared_tokens": [
       "chart",
       "data",
-      "data",
-      "chart"
+      "chart",
+      "data"
      ],
      "keyword_hits": [
-      "data",
-      "chart"
+      "chart",
+      "data"
      ],
      "ledger_disposition": "reject"
     },
@@ -280033,12 +280103,12 @@
      "shared_tokens": [
       "data",
       "analytics",
-      "data",
-      "analytics"
+      "analytics",
+      "data"
      ],
      "keyword_hits": [
-      "data",
-      "analytics"
+      "analytics",
+      "data"
      ],
      "ledger_disposition": "reject"
     },
@@ -280049,12 +280119,12 @@
       "chart",
       "data",
       "charts",
-      "data",
-      "chart"
+      "chart",
+      "data"
      ],
      "keyword_hits": [
-      "data",
-      "chart"
+      "chart",
+      "data"
      ],
      "ledger_disposition": "reference"
     },
@@ -280110,15 +280180,15 @@
       "workout",
       "progress",
       "exercise",
-      "progress",
-      "fitness",
       "exercise",
+      "fitness",
+      "progress",
       "workout"
      ],
      "keyword_hits": [
-      "progress",
-      "fitness",
       "exercise",
+      "fitness",
+      "progress",
       "workout"
      ],
      "ledger_disposition": "reference"
@@ -280149,13 +280219,13 @@
       "workout",
       "exercise",
       "fitness",
-      "fitness",
       "exercise",
+      "fitness",
       "workout"
      ],
      "keyword_hits": [
-      "fitness",
       "exercise",
+      "fitness",
       "workout"
      ],
      "ledger_disposition": "study"
@@ -280254,15 +280324,15 @@
       "worth",
       "finance",
       "budget",
-      "finance",
       "worth",
-      "money"
+      "money",
+      "finance"
      ],
      "keyword_hits": [
       "budget",
-      "finance",
       "worth",
-      "money"
+      "money",
+      "finance"
      ],
      "ledger_disposition": "study"
     },
@@ -280273,14 +280343,14 @@
       "money",
       "finance",
       "worth",
-      "finance",
       "worth",
-      "money"
+      "money",
+      "finance"
      ],
      "keyword_hits": [
-      "finance",
       "worth",
-      "money"
+      "money",
+      "finance"
      ],
      "ledger_disposition": "reference"
     },
@@ -280306,12 +280376,12 @@
      "shared_tokens": [
       "money",
       "finance",
-      "finance",
-      "money"
+      "money",
+      "finance"
      ],
      "keyword_hits": [
-      "finance",
-      "money"
+      "money",
+      "finance"
      ],
      "ledger_disposition": "reference"
     },
@@ -280321,12 +280391,12 @@
      "shared_tokens": [
       "money",
       "finance",
-      "finance",
-      "money"
+      "money",
+      "finance"
      ],
      "keyword_hits": [
-      "finance",
-      "money"
+      "money",
+      "finance"
      ],
      "ledger_disposition": "reference"
     },
@@ -280397,12 +280467,12 @@
       "prompt",
       "prompts",
       "rules",
-      "chat",
-      "prompt"
+      "prompt",
+      "chat"
      ],
      "keyword_hits": [
-      "chat",
-      "prompt"
+      "prompt",
+      "chat"
      ],
      "ledger_disposition": "reference"
     },
@@ -280697,13 +280767,13 @@
       "guides",
       "tabletop",
       "reference",
-      "rules",
       "game",
+      "rules",
       "tabletop"
      ],
      "keyword_hits": [
-      "rules",
       "game",
+      "rules",
       "tabletop"
      ],
      "ledger_disposition": "reference"
@@ -280716,14 +280786,14 @@
       "rules",
       "game",
       "tabletop",
-      "rules",
       "game",
+      "rules",
       "tabletop",
       "board"
      ],
      "keyword_hits": [
-      "rules",
       "game",
+      "rules",
       "tabletop",
       "board"
      ],
@@ -280738,13 +280808,13 @@
       "guides",
       "tabletop",
       "reference",
-      "rules",
       "game",
+      "rules",
       "tabletop"
      ],
      "keyword_hits": [
-      "rules",
       "game",
+      "rules",
       "tabletop"
      ],
      "ledger_disposition": "reject"
@@ -280757,16 +280827,16 @@
       "rules",
       "play",
       "tabletop",
-      "rules",
       "game",
-      "tabletop",
-      "play"
+      "rules",
+      "play",
+      "tabletop"
      ],
      "keyword_hits": [
-      "rules",
       "game",
-      "tabletop",
-      "play"
+      "rules",
+      "play",
+      "tabletop"
      ],
      "ledger_disposition": "reject"
     },
@@ -281162,12 +281232,12 @@
       "data",
       "search",
       "reporadar",
-      "tools",
-      "catalogue"
+      "catalogue",
+      "tools"
      ],
      "keyword_hits": [
-      "tools",
-      "catalogue"
+      "catalogue",
+      "tools"
      ],
      "ledger_disposition": "reference"
     },
@@ -281179,12 +281249,12 @@
       "curated",
       "licence",
       "reporadar",
-      "curated",
-      "catalogue"
+      "catalogue",
+      "curated"
      ],
      "keyword_hits": [
-      "curated",
-      "catalogue"
+      "catalogue",
+      "curated"
      ],
      "ledger_disposition": "reference"
     },
@@ -281196,12 +281266,12 @@
       "library",
       "licence",
       "reporadar",
-      "library",
-      "catalogue"
+      "catalogue",
+      "library"
      ],
      "keyword_hits": [
-      "library",
-      "catalogue"
+      "catalogue",
+      "library"
      ],
      "ledger_disposition": "reference"
     },
@@ -281317,14 +281387,14 @@
       "design",
       "system",
       "catalogue",
-      "design",
       "system",
-      "catalogue"
+      "catalogue",
+      "design"
      ],
      "keyword_hits": [
-      "design",
       "system",
-      "catalogue"
+      "catalogue",
+      "design"
      ],
      "ledger_disposition": "reference"
     },
@@ -281334,12 +281404,12 @@
      "shared_tokens": [
       "design",
       "system",
-      "design",
-      "system"
+      "system",
+      "design"
      ],
      "keyword_hits": [
-      "design",
-      "system"
+      "system",
+      "design"
      ],
      "ledger_disposition": "reference"
     },
@@ -281364,12 +281434,12 @@
      "shared_tokens": [
       "design",
       "catalogue",
-      "design",
-      "catalogue"
+      "catalogue",
+      "design"
      ],
      "keyword_hits": [
-      "design",
-      "catalogue"
+      "catalogue",
+      "design"
      ],
      "ledger_disposition": "reject"
     },
@@ -281379,12 +281449,12 @@
      "shared_tokens": [
       "design",
       "catalogue",
-      "design",
-      "catalogue"
+      "catalogue",
+      "design"
      ],
      "keyword_hits": [
-      "design",
-      "catalogue"
+      "catalogue",
+      "design"
      ],
      "ledger_disposition": "study"
     },
@@ -281443,14 +281513,14 @@
       "accessibility",
       "size",
       "gate",
-      "gate",
       "size",
-      "accessibility"
+      "accessibility",
+      "gate"
      ],
      "keyword_hits": [
-      "gate",
       "size",
-      "accessibility"
+      "accessibility",
+      "gate"
      ],
      "ledger_disposition": "study"
     },
@@ -281475,12 +281545,12 @@
       "selftest",
       "gate",
       "lighthouse",
-      "gate",
-      "selftest"
+      "selftest",
+      "gate"
      ],
      "keyword_hits": [
-      "gate",
-      "selftest"
+      "selftest",
+      "gate"
      ],
      "ledger_disposition": "adopt"
     },
@@ -281507,12 +281577,12 @@
       "size",
       "gate",
       "lighthouse",
-      "gate",
-      "size"
+      "size",
+      "gate"
      ],
      "keyword_hits": [
-      "gate",
-      "size"
+      "size",
+      "gate"
      ],
      "ledger_disposition": "adapt"
     },
@@ -281672,6 +281742,283 @@
  },
  "red_team": {
   "adopt_adapt_licence_flags": [],
+  "licence_verification_demotions": [
+   {
+    "resource": "cursor/plugins",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API reports no SPDX licence (None) on 2026-12-02."
+   },
+   {
+    "resource": "humanlayer/12-factor-agents",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": "NOASSERTION",
+    "reason": "Demoted: GitHub API reports no SPDX licence ('NOASSERTION') on 2026-12-02."
+   },
+   {
+    "resource": "bryllim/workout-guide",
+    "app": "strength-tracker",
+    "from": "adapt",
+    "spdx_id": "MIT",
+    "reason": "Demoted: ledger limits cite CC BY-SA or share-alike bundled assets."
+   }
+  ],
+  "licence_verification_checked": [
+   {
+    "resource": "Aaryan1524/Visualize",
+    "spdx_id": "MIT",
+    "pin_verified": true,
+    "pin": "4d04e0f976496e0272e3a07557ba179815957b9e"
+   },
+   {
+    "resource": "AgriciDaniel/claude-obsidian",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "ArjunKheni/autonomous-software-agency",
+    "spdx_id": "MIT",
+    "pin_verified": true,
+    "pin": "b107d2bac6aa0d5d972cff518eb2d9b69ecef1ac"
+   },
+   {
+    "resource": "DanilZabolotskiy/skink3-engine",
+    "spdx_id": "MIT",
+    "pin_verified": true,
+    "pin": "d65892cefbd54d965a9357b4ba2d073bd6c43eaf"
+   },
+   {
+    "resource": "Dodaios/ste80-humanizer",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "JustVugg/colibri",
+    "spdx_id": "Apache-2.0",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "RichardLitt/standard-readme",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "actualbudget/actual",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "addyosmani/web-quality-skills",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "amarnath3003/quickLiquid",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "bryllim/workout-guide",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "cathrynlavery/diagram-design",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "chromoany/readme-atlas",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "cursor/plugins",
+    "spdx_id": null,
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "donchitos/claude-code-game-studios",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "google-labs-code/design.md",
+    "spdx_id": "Apache-2.0",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "googlechrome/lighthouse",
+    "spdx_id": "Apache-2.0",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "headroomlabs-ai/headroom",
+    "spdx_id": "Apache-2.0",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "humanlayer/12-factor-agents",
+    "spdx_id": "NOASSERTION",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "incluud/accessible-astro-components",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "intrepidkarthi/dailyvox",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "jakubkrehel/skills",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "jonimmswordpressdev/claude-dashboard",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "kaankiziltug/logo-design-skill",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "leeoniya/uPlot",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "microsoft/cuawright",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "microsoft/generative-ai-for-beginners",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "nagisanzenin/engram",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "nateherkai/scroll-craft",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "nexu-io/open-design",
+    "spdx_id": "Apache-2.0",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "nutlope/hallmark",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "open-multi-agent/open-multi-agent",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "ossf/scorecard",
+    "spdx_id": "Apache-2.0",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "othneildrew/Best-README-Template",
+    "spdx_id": "Unlicense",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "paragonie/csp-builder",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "plugin87/ux-ui-agent-skills",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "rawgraphs/rawgraphs-app",
+    "spdx_id": "Apache-2.0",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "shadcn/improve",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "tester-army/e2e",
+    "spdx_id": "Apache-2.0",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "viettranx/3dviz-pro-max",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "voltagent/awesome-design-md",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   },
+   {
+    "resource": "wshobson/agents",
+    "spdx_id": "MIT",
+    "pin_verified": null,
+    "pin": null
+   }
+  ],
   "unreviewed_non_no_fit": 0
  }
 }

@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import urllib.error
+import urllib.request
 from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
@@ -35,7 +37,6 @@ GENERIC_SHARED = frozenset(
     """.split()
 )
 
-QUALITY_STACK_APPS = frozenset({"hub", "builder", "repo-radar", "modeltab", "ts-dash"})
 COURSE_APPS = None  # filled at runtime
 
 TOPIC_PRIMARY = {
@@ -55,7 +56,46 @@ TOPIC_PRIMARY = {
     "work": frozenset("meeting agenda decision operations process brief".split()),
 }
 
-META_APP_IDS = frozenset({"hub", "builder", "repo-radar", "modeltab", "ts-dash"})
+# Hub display groups match builder/build.py GROUPS (topic → group title).
+TOPIC_TO_HUB_GROUP: dict[str, str] = {
+    "health": "Health and Habits",
+    "food": "Health and Habits",
+    "home": "Home and Gear",
+    "money": "Home and Gear",
+    "games": "Home and Gear",
+    "ai": "AI and Tools",
+    "learning": "Learning",
+}
+VALID_HUB_GROUPS = frozenset(TOPIC_TO_HUB_GROUP.values())
+NOT_HUB_APP_IDS = frozenset({"hub", "builder"})
+PLATFORM_TARGETS = frozenset({"hub", "builder", "repo-radar", "modeltab", "ts-dash"})
+QUALITY_STACK_APPS = PLATFORM_TARGETS
+
+MIT_OK_SPDX = frozenset(
+    {
+        "MIT",
+        "Apache-2.0",
+        "BSD-2-Clause",
+        "BSD-3-Clause",
+        "ISC",
+        "0BSD",
+        "Unlicense",
+        "CC0-1.0",
+        "WTFPL",
+    }
+)
+
+VISUALIZE_ADAPT_APPS = frozenset(
+    {
+        "blueprint-buddy",
+        "process-pilot",
+        "config-compass",
+        "scope-scribe",
+        "watt-watcher",
+        "support-scout",
+        "deal-dojo",
+    }
+)
 
 META_RESOURCE_HINTS = frozenset(
     """
@@ -104,21 +144,30 @@ def weighted_counter(parts: list[tuple[str, int]]) -> Counter:
     return c
 
 
-def app_group(app: dict) -> str:
-    if app["id"] in META_APP_IDS:
-        return "Meta and dev"
-    by_topic = {
-        "health": "Health and Habits",
-        "home": "Home and Gear",
-        "learning": "Learning",
-        "games": "Games",
-        "food": "Food",
-        "money": "Money",
-        "work": "Work",
-    }
-    if app.get("topic") == "ai" and app.get("kind") in ("tools", "references"):
-        return "Meta and dev"
-    return by_topic.get(app.get("topic", ""), "Other")
+def hub_group(app: dict) -> str:
+    if app["id"] in NOT_HUB_APP_IDS or app.get("topic") == "hub":
+        return "Not a hub app"
+    topic = app.get("topic", "")
+    return TOPIC_TO_HUB_GROUP.get(topic, "Not a hub app")
+
+
+def governance_hub_mapping_findings(apps: list[dict]) -> list[dict]:
+    """Apps whose registry topic is not mapped to a hub display group (for governance stream)."""
+    findings: list[dict] = []
+    for app in apps:
+        if app["id"] in NOT_HUB_APP_IDS:
+            continue
+        topic = app.get("topic", "")
+        if topic and topic not in TOPIC_TO_HUB_GROUP:
+            findings.append(
+                {
+                    "app": app["id"],
+                    "title": app.get("title", app["id"]),
+                    "registry_topic": topic,
+                    "finding": "Registry topic is not in builder/build.py GROUP_OF; no hub display group.",
+                }
+            )
+    return findings
 
 
 def app_manifests() -> list[dict]:
@@ -141,7 +190,7 @@ def app_manifests() -> list[dict]:
                 "goal": g.get("goal", page.get("tagline", "")),
                 "success": g.get("success", ""),
                 "stable_edge_checks": checks,
-                "group": "",
+                "hub_group": "",
             }
         )
     apps.append(
@@ -175,7 +224,7 @@ def app_manifests() -> list[dict]:
         }
     )
     for a in apps:
-        a["group"] = app_group(a)
+        a["hub_group"] = hub_group(a)
         a["need_tokens"] = app_need_tokens(a)
         a["keyword_set"] = frozenset(tokenize(a.get("keywords", "")))
     global COURSE_APPS
@@ -295,12 +344,17 @@ def applies_to_app(entry: dict, app_id: str) -> bool:
 def manual_cell(entry: dict, app: dict) -> tuple[str, str, str] | None:
     rid = entry.get("id")
     if rid == "Aaryan1524/Visualize":
-        if app["id"] in COURSE_APPS or app["id"] == "blueprint-buddy":
+        if app["id"] in VISUALIZE_ADAPT_APPS:
             note = (
-                "Build-time course explainer pipeline fits Learning readers; "
-                "embed offline SVG or CSS motion, not runtime MP4."
+                "Diagram-worthy process or flow course; build-time explainer fits offline SVG or CSS motion."
             )
             return "adapt", note, f"Reviewer: {note}"
+        if app.get("topic") == "learning" and app.get("kind") in ("courses", "guides"):
+            return (
+                "study",
+                "Learning reader or exam without primary process-flow diagram need; Visualize deferred.",
+                "Reviewer: study-only for Visualize on non-flow courses.",
+            )
         if app["id"] in ("builder", "hub"):
             return (
                 "study",
@@ -349,7 +403,7 @@ def manual_cell(entry: dict, app: dict) -> tuple[str, str, str] | None:
                 "Hub shell does not take external curriculum scans; no concrete hub feature gain.",
                 "Reviewed: roadmap is for course apps, not navigation or PWA.",
             )
-        if app["id"] in META_APP_IDS:
+        if app["id"] in PLATFORM_TARGETS:
             return (
                 "no_fit",
                 "Curriculum roadmap does not change builder, catalogue, or chart tooling.",
@@ -362,7 +416,7 @@ def verdict_from_score(
     entry: dict, app: dict, score: int, shared: list[str], hits: list[str]
 ) -> tuple[str, str]:
     disp = entry.get("disposition", "reject")
-    is_meta = app["id"] in META_APP_IDS or app_group(app) == "Meta and dev"
+    is_meta = app["id"] in PLATFORM_TARGETS
     prim = primary_hits(app, hits)
 
     if len(prim) >= 2:
@@ -620,7 +674,7 @@ def top_actionable(cells: list[dict], apps: list[dict], limit: int = 20) -> list
     for c in cells:
         if c["verdict"] not in ("adopt", "adapt"):
             continue
-        g = app_by_id[c["app"]]["group"]
+        g = app_by_id[c["app"]]["hub_group"]
         by_group[g].append(c)
     for g in by_group:
         by_group[g].sort(key=lambda x: (-{"adopt": 2, "adapt": 1}[x["verdict"]], -x["score"]))
@@ -637,6 +691,108 @@ def top_actionable(cells: list[dict], apps: list[dict], limit: int = 20) -> list
     return picked[:limit]
 
 
+def github_api(path: str) -> dict:
+    headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "Omnevum-RADAR-fit-matrix",
+    }
+    token = __import__("os").environ.get("GITHUB_TOKEN") or __import__("os").environ.get("GH_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(f"https://api.github.com{path}", headers=headers)
+    with urllib.request.urlopen(req, timeout=45) as resp:
+        return json.loads(resp.read().decode())
+
+
+def verify_licence_and_pins(
+    cells: list[dict], entries: list[dict]
+) -> tuple[list[dict], list[dict]]:
+    """Live GitHub check for every adopt/adapt cell; demote incompatible to study."""
+    by_id = {e["id"]: e for e in entries}
+    repo_cache: dict[str, dict] = {}
+    demotions: list[dict] = []
+    checked: list[dict] = []
+    resources = sorted({c["resource"] for c in cells if c["verdict"] in ("adopt", "adapt")})
+    for rid in resources:
+        try:
+            repo_cache[rid] = github_api(f"/repos/{rid}")
+        except urllib.error.HTTPError as exc:
+            repo_cache[rid] = {"_error": str(exc.code)}
+        pin = by_id.get(rid, {}).get("pin")
+        pin_ok = None
+        if pin:
+            try:
+                github_api(f"/repos/{rid}/commits/{pin}")
+                pin_ok = True
+            except urllib.error.HTTPError:
+                pin_ok = False
+        spdx = (repo_cache[rid].get("license") or {}).get("spdx_id")
+        checked.append({"resource": rid, "spdx_id": spdx, "pin_verified": pin_ok, "pin": pin})
+
+    for cell in cells:
+        if cell["verdict"] not in ("adopt", "adapt"):
+            continue
+        rid = cell["resource"]
+        entry = by_id.get(rid, {})
+        repo = repo_cache.get(rid, {})
+        limits = (entry.get("limits") or "") + " " + (entry.get("reason") or "")
+        spdx = (repo.get("license") or {}).get("spdx_id")
+        demote_reason = None
+        if repo.get("_error"):
+            demote_reason = f"Demoted: GitHub API repo check failed ({repo['_error']})."
+        elif not spdx or spdx == "NOASSERTION":
+            demote_reason = f"Demoted: GitHub API reports no SPDX licence ({spdx!r}) on {date.today().isoformat()}."
+        elif spdx.startswith("GPL") or spdx in ("AGPL-3.0", "LGPL-2.1", "LGPL-3.0"):
+            demote_reason = f"Demoted: {spdx} is not acceptable for runtime adopt or adapt."
+        elif spdx not in MIT_OK_SPDX:
+            demote_reason = f"Demoted: {spdx} is not in the MIT-compatible adopt list."
+        elif re.search(r"\bcc-by-sa\b", limits, re.I) or "share-alike" in limits.lower():
+            demote_reason = "Demoted: ledger limits cite CC BY-SA or share-alike bundled assets."
+        elif entry.get("pin"):
+            pin_row = next((x for x in checked if x["resource"] == rid), None)
+            if pin_row and pin_row.get("pin_verified") is False:
+                demote_reason = f"Demoted: ledger pin {entry['pin'][:12]}… not verified on GitHub API."
+        if demote_reason:
+            prior = cell["verdict"]
+            cell["verdict"] = "study"
+            cell["reason"] = demote_reason
+            cell["reviewer_note"] = (cell.get("reviewer_note", "") + " " + demote_reason).strip()
+            demotions.append(
+                {
+                    "resource": rid,
+                    "app": cell["app"],
+                    "from": prior,
+                    "spdx_id": spdx,
+                    "reason": demote_reason,
+                }
+            )
+    return demotions, checked
+
+def per_hub_group_counts(per_app: list[dict]) -> list[dict]:
+    agg: dict[str, dict] = defaultdict(lambda: {"adopt": 0, "adapt": 0, "study": 0, "app_count": 0})
+    for row in per_app:
+        g = row["hub_group"]
+        agg[g]["app_count"] += 1
+        agg[g]["adopt"] += row["adopt"]
+        agg[g]["adapt"] += row["adapt"]
+        agg[g]["study"] += row["study"]
+    order = [
+        "Health and Habits",
+        "Home and Gear",
+        "AI and Tools",
+        "Learning",
+        "Not a hub app",
+    ]
+    out = []
+    for g in order:
+        if g in agg:
+            out.append({"hub_group": g, **agg[g]})
+    for g in sorted(agg):
+        if g not in order:
+            out.append({"hub_group": g, **agg[g]})
+    return out
+
+
 def per_app_counts(cells: list[dict], apps: list[dict]) -> list[dict]:
     rows = []
     for app in apps:
@@ -645,7 +801,7 @@ def per_app_counts(cells: list[dict], apps: list[dict]) -> list[dict]:
             {
                 "app": app["id"],
                 "title": app["title"],
-                "group": app["group"],
+                "hub_group": app["hub_group"],
                 "adopt": sum(1 for c in sub if c["verdict"] == "adopt"),
                 "adapt": sum(1 for c in sub if c["verdict"] == "adapt"),
                 "study": sum(1 for c in sub if c["verdict"] == "study"),
@@ -715,6 +871,9 @@ def build_matrix() -> dict:
                 }
             )
 
+    licence_demotions, licence_checked = verify_licence_and_pins(cells, entries)
+    gov_findings = governance_hub_mapping_findings(apps)
+
     counts = Counter(c["verdict"] for c in cells)
 
     combos: list[dict] = []
@@ -749,8 +908,9 @@ def build_matrix() -> dict:
         if BLOCKED_LICENCE.search(lim) and "mit" not in lim[:120].lower():
             licence_flags.append({"resource": c["resource"], "app": c["app"], "issue": "non-MIT phrase in limits"})
 
+    per_app = per_app_counts(cells, apps)
     gaps = [
-        {"app": a["id"], "title": a["title"], "group": a["group"]}
+        {"app": a["id"], "title": a["title"], "hub_group": a["hub_group"]}
         for a in apps
         if not any(c["app"] == a["id"] and c["verdict"] != "no_fit" for c in cells)
     ]
@@ -777,7 +937,9 @@ def build_matrix() -> dict:
         "app_count": len(apps),
         "cell_count": len(cells),
         "verdict_counts": dict(counts),
-        "per_app_counts": per_app_counts(cells, apps),
+        "per_app_counts": per_app,
+        "per_hub_group_counts": per_hub_group_counts(per_app),
+        "governance_hub_mapping_findings": gov_findings,
         "cells": cells,
         "top_actionable": top_actionable(cells, apps, 20),
         "combinations": combos[:40],
@@ -791,6 +953,8 @@ def build_matrix() -> dict:
         "sample_rows": sample_rows,
         "red_team": {
             "adopt_adapt_licence_flags": licence_flags,
+            "licence_verification_demotions": licence_demotions,
+            "licence_verification_checked": licence_checked,
             "unreviewed_non_no_fit": sum(1 for c in cells if c["verdict"] != "no_fit" and not c.get("reviewed")),
         },
     }
@@ -809,10 +973,27 @@ def write_md(report: dict) -> None:
     ]
     for k in ("no_fit", "study", "adapt", "adopt"):
         lines.append(f"- {k}: {report['verdict_counts'].get(k, 0)}")
-    lines.extend(["", "## Per-app counts", "", "| App | Group | adopt | adapt | study |", "| --- | --- | ---: | ---: | ---: |"])
+    lines.extend(
+        [
+            "",
+            "## Per hub group (rollup)",
+            "",
+            "| Hub group | Apps | adopt | adapt | study |",
+            "| --- | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    for row in report.get("per_hub_group_counts", []):
+        lines.append(
+            f"| {row['hub_group']} | {row['app_count']} | {row['adopt']} | {row['adapt']} | {row['study']} |"
+        )
+    if report.get("governance_hub_mapping_findings"):
+        lines.extend(["", "## Governance findings (registry topic not in hub GROUP_OF)", ""])
+        for f in report["governance_hub_mapping_findings"]:
+            lines.append(f"- `{f['app']}` topic `{f['registry_topic']}`: {f['finding']}")
+    lines.extend(["", "## Per-app counts", "", "| App | Hub group | adopt | adapt | study |", "| --- | --- | ---: | ---: | ---: |"])
     for row in sorted(report["per_app_counts"], key=lambda r: (-r["adopt"] - r["adapt"], -r["study"], r["app"])):
         lines.append(
-            f"| `{row['app']}` | {row['group']} | {row['adopt']} | {row['adapt']} | {row['study']} |"
+            f"| `{row['app']}` | {row['hub_group']} | {row['adopt']} | {row['adapt']} | {row['study']} |"
         )
     lines.extend(["", "## Top actionable (adopt or adapt, spread across groups)", ""])
     for row in report.get("top_actionable", []):
@@ -821,7 +1002,7 @@ def write_md(report: dict) -> None:
         )
     lines.extend(["", "## App gaps (zero adopt, adapt, or study)", ""])
     for g in report.get("gaps", []):
-        lines.append(f"- `{g['app']}` ({g['group']}): {g['title']}")
+        lines.append(f"- `{g['app']}` ({g['hub_group']}): {g['title']}")
     if not report.get("gaps"):
         lines.append("- none")
     lines.extend(["", "## Reverse search", ""])
@@ -839,15 +1020,17 @@ def write_md(report: dict) -> None:
         if key in sr:
             r = sr[key]
             lines.append(f"- `{r['resource']}` → `{r['app']}`: **{r['verdict']}** — {r.get('reviewer_note', '')[:140]}")
+    rt = report.get("red_team", {})
+    dem = rt.get("licence_verification_demotions") or []
+    if dem:
+        lines.extend(["", "## Licence demotions (live GitHub check)", ""])
+        for d in dem[:25]:
+            lines.append(f"- `{d['resource']}` → `{d['app']}` (was {d['from']}): {d['reason'][:100]}")
+        if len(dem) > 25:
+            lines.append(f"- … and {len(dem) - 25} more")
     lines.extend(["", "## Duplicate repo basenames", ""])
     for d in report.get("duplicate_name_resolution", [])[:10]:
         lines.append(f"- `{d['sibling_name']}`: {d['verdict']} ({len(d['ids'])} rows)")
-    lines.extend(["", "## Sample rows (ai-path)", ""])
-    sr = report.get("sample_rows", {})
-    for key in ("ai_path_learning", "ai_path_hub"):
-        if key in sr:
-            r = sr[key]
-            lines.append(f"- `{r['resource']}` → `{r['app']}`: **{r['verdict']}** — {r['reviewer_note'][:160]}")
     OUT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
