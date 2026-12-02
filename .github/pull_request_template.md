@@ -1,8 +1,8 @@
 <!-- Every section is required (rule R-03 in docs/FRAMEWORK.md). Write "none" only with a reason. -->
 
-**Stream:** (role name, e.g. GOV, REBUILD, CI; no cloud agent ids in public text)
+**Stream:** `governance`, `frame`, `apps`, `radar`, or `Hotfix:` plus one line stating why (defect on `main`, red CI on `main`, or security)
 
-**Depends on:** (open PR numbers this PR needs merged first, or `none`)
+**Depends on:** open pull request numbers this change needs merged first, or `none`
 
 ## What changed and why
 

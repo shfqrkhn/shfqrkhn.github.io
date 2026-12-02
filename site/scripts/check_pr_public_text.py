@@ -7,7 +7,20 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 AGENT_BC = re.compile(r"\bbc-[0-9a-f]{8}\b", re.I)
+PLAN_CODE = re.compile(r"\b(?:[A-Z]{1,6}\s*)?[A-Z]\d{2}\b")
+PRIVATE_SRC = re.compile(r"private-omnevum|/workspace/private", re.I)
 BODY_END = "<!-- CURSOR_AGENT_PR_BODY_END -->"
+
+
+def _scan_text(label, text, warns):
+    if not text:
+        return
+    if AGENT_BC.search(text):
+        warns.append("%s: cloud agent id" % label)
+    if PLAN_CODE.search(text):
+        warns.append("%s: internal plan code pattern" % label)
+    if PRIVATE_SRC.search(text):
+        warns.append("%s: private source citation" % label)
 
 
 def _event_pr():
@@ -51,18 +64,21 @@ def _added_lines(base, head):
 def main():
     warns = []
     title, body = _event_pr()
-    if title and AGENT_BC.search(title):
-        warns.append("PR title contains cloud agent id")
+    _scan_text("PR title", title, warns)
     authored = _authored_body(body)
-    for m in AGENT_BC.finditer(authored):
-        warns.append("PR body (above agent footer) contains %s" % m.group(0))
+    _scan_text("PR body (above agent footer)", authored, warns)
     base = os.environ.get("GITHUB_BASE_REF", "origin/main")
     if not base.startswith("origin/"):
         base = "origin/" + base
     head = os.environ.get("GITHUB_HEAD_REF", "HEAD")
     for ln in _added_lines(base, head):
+        bit = ln.strip()[:120]
         if AGENT_BC.search(ln):
-            warns.append("added line contains cloud agent id: %s" % ln.strip()[:80])
+            warns.append("added line: cloud agent id (%s)" % bit)
+        elif PLAN_CODE.search(ln):
+            warns.append("added line: plan code (%s)" % bit)
+        elif PRIVATE_SRC.search(ln):
+            warns.append("added line: private source (%s)" % bit)
     if warns:
         for w in warns:
             print("WARN pr public text:", w)
