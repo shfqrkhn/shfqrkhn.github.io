@@ -149,6 +149,9 @@ Cross-stream operations rules. AGENTS.md holds the one-line table (lands with #5
 <a id="agent-lesson-16"></a>
 16. **Latest stable pins (P-15).** Every vendored or pinned dependency uses the latest stable release unless the PR cites a concrete incompatibility.
 
+<a id="agent-lesson-17"></a>
+17. **Open PR WIP cap.** While 20 or more pull requests are open, agents open no new PR in their stream except a hotfix for red `main` or a security issue; stack further work on an open PR for the same concern or hold it locally. Close a draft only when another PR supersedes it (name the replacement); never delete a closed, unmerged branch.
+
 ## 7. Stage 4: Gates
 
 | ID | Rule | Enforced by |

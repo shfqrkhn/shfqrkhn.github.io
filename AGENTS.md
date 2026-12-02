@@ -26,6 +26,7 @@ python builder/publish.py "message"   # dry run only; ship through a PR (M-01)
 | 6 Merge | PR from a branch here, squash, one at a time, trusted authors (W-05) | M-01 to M-11 |
 | 7 Deploy | Watch deploy and live check; roll back by redeploy or revert PR | D-01 to D-06 |
 | 8 Operate | Omnevum update, shop order, adoption gates, ledger | O-01 to O-11 |
+| WIP | While 20 or more PRs are open, open no new PR in your stream (red `main` or security hotfix excepted); extend an existing PR or hold work locally ([lesson 17](docs/FRAMEWORK.md#agent-lesson-17)) | manual |
 
 ## Judgement and escalation (W-05)
 
