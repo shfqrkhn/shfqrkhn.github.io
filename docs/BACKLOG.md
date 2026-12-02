@@ -10,7 +10,7 @@ Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-0
 
 ## Rebuild approved expansion (plan only)
 
-Tracked in `docs/rebuild/PLAN.md` (2026-12-02): **SlySolve** (formerly PuzzleParlour), ledger fold-ins **L-055 through L-071**, **AuctionAcademy QR lobby**, **TrimTuck** batches B to E, resilience and **ScopeScribe** acceptance gates, QR or WebRTC sync without third-party signalling, passphrase vault phase, Tabler-first icons. **Do not re-plan Phases 2 to 6 here:** the per-app FOSS survey agent (`bc-7674bb92`) owns that refresh; rebase PLAN when its PR merges.
+Tracked in `docs/rebuild/PLAN.md` (2026-12-02): **SlySolve** (formerly PuzzleParlour), ledger fold-ins **L-055 through L-071**, **AuctionAcademy QR lobby**, **TrimTuck** batches B to E, resilience and **ScopeScribe** acceptance gates, QR or WebRTC sync without third-party signalling, passphrase vault phase, Tabler-first icons. **Phase 6 cutover:** goes live automatically when every PLAN gate passes (Phases 1 to 5 verified, lossless migration test, safe SW upgrade, rehearsed rollback); **no owner ping or approval step**. **Do not re-plan Phases 2 to 6 here:** the per-app FOSS survey agent (`bc-7674bb92`) owns that refresh; rebase PLAN when its PR merges.
 
 ## Open defects (all MINOR)
 

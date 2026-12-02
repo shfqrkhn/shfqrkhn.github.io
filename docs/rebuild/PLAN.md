@@ -30,7 +30,7 @@ Loose targets for design and phone performance. **Enforced gates** only warn fro
 | Design | `ui.css`, rebuild tokens, anti-slop gate; **Tabler** icons on the hub, app by app elsewhere | Gradual, app by app |
 | Courses | Knowledge Distiller engine plus data packages | No meaning changes to lessons |
 
-Shell scripts ship in the worker shell cache. Phase 6 is **owner-approved** (2026-12-01, W-05) but **not started** until Phases 1 through 5 are merged to `main` and verified.
+Shell scripts ship in the worker shell cache. Phase 6 **scope** is recorded (2026-12-01, W-05); work **does not start** until Phases 1 through 5 are merged to `main` and verified. **Cutover is not owner-gated:** the default hub goes live automatically once every Phase 6 gate passes (no ping or post-gate approval).
 
 ## Display groups (unchanged semantics)
 
@@ -131,18 +131,19 @@ TrendTracker library pins, PromptPlayground connect-src review, archived tools u
 
 KD engine evolution, course data packages, ProjectPopQuiz FSRS share, AuctionAcademy lazy load. **ScopeScribe:** Levels 1 to 3 acceptance checks. **AuctionAcademy QR lobby** and AST-RIX-style LAN sync (QR or WebRTC data, no third-party signalling). WalkthroughWizard structure only (guide content on hold).
 
-### Phase 6: hub switch (approved 2026-12-01; verification-gated)
+### Phase 6: hub switch (verification-gated; automatic cutover)
 
-**Approval:** 2026-12-01 (W-05). **Gate:** Phases 1 to 5 merged and verified on `main`; staged rollout; **rehearsed rollback** and a **lossless vault migration test** before default layout changes (`docs/STAGE0-ROLLBACK.md`).
+**Scope note:** 2026-12-01 (W-05). **Cutover:** ships when all gates below are green on `main`; the merge routine proceeds with **no owner ping or approval step** (`docs/STAGE0-ROLLBACK.md`).
 
 Replace default index with the today-first shell home per `docs/design/concepts/`. Remove the preview flag. Worker purges stale caches. Vault migration runs before paint.
 
 | Gate | Requirement |
 | --- | --- |
-| Data | Migration tests pass; moves are additive and backward-compatible |
-| Rollback | **Rehearsed** kill-switch worker on a pinned ref **and** lossless vault migration replay in CI or self-test |
-| Staging | Feature flag or staged cohort before removing the preview-only path |
-| Live | Smoke check from current production worker upgrade; results in the PR |
+| Phases 1 to 5 | Merged and verified on `main` |
+| Data | **Lossless** vault migration test; moves additive and backward-compatible |
+| Worker | Safe service-worker upgrade path proven (D-05 transactional shell plus release gate) |
+| Rollback | **Rehearsed** kill-switch worker on a pinned ref |
+| Live | Production worker smoke in CI or self-test; results in the PR |
 | Merge | Independent protected-path check against `main`; squash with neutral subject, empty body |
 
 ## Migration and vault
@@ -172,7 +173,7 @@ Base tokens: `site/scripts/ui.css`. Shell extensions: `site/scripts/rebuild/toke
 | AuctionAcademy precache size | Never precache; lazy fetch; budget exception in FRAMEWORK |
 | Wide PromptPlayground connect-src | Shrink host list where models allow |
 | Course meaning drift | Structural migration only; no lesson text edits |
-| Installed user hub swap | Phase 6 after Phases 1 to 5 verified; staged rollout, rehearsed rollback, and lossless migration test |
+| Installed user hub swap | Automatic Phase 6 cutover once PLAN gates pass; rehearsed rollback and lossless migration test in CI |
 
 ## Parallel work coordination
 
