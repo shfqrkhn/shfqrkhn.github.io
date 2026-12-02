@@ -272,6 +272,10 @@ if shard_on(2):
     ok("privacy bypass regression tests", r.returncode == 0, (r.stdout + r.stderr)[-400:])
     r = run([os.path.join(OM, "test_dependabot_automerge.py")])
     ok("dependabot automerge helper", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+    r = run([os.path.join(OM, "test_ci_shell_pipefail.py")])
+    ok("ci shell pipefail", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+    r = run([os.path.join(OM, "test_review_protected_paths.py")])
+    ok("protected-path budget justification", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
     # 4. the page generator renders a valid page from data
     sys.path.insert(0, os.path.join(OUT, "scripts"))

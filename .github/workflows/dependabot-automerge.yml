@@ -23,8 +23,9 @@ jobs:
           PR_CREATED: ${{ github.event.pull_request.created_at }}
           DEPENDABOT_NAME: ${{ github.event.pull_request.head.ref }}
           COOLDOWN_DAYS: "7"
+        shell: bash
         run: |
-          set -e
+          set -euo pipefail
           python3 builder/dependabot_automerge.py | tee /tmp/m06.log
           if grep -q 'M-06: pip patch eligible' /tmp/m06.log; then echo "eligible=true" >> "$GITHUB_OUTPUT"; fi
       - name: Label classification
