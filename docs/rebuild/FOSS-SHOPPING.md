@@ -1,6 +1,6 @@
 # FOSS shopping log
 
-Per-app and shell library decisions for the rebuild. Qualification matches RepoRadar: MIT-compatible licence, maintenance, size, no telemetry, strict Content-Security-Policy, offline use. Libraries vendored in-tree; no runtime CDN.
+Per-app and shell library decisions for the rebuild. Qualification matches SourceSifter (method catalogue): MIT-compatible licence, maintenance, size, no telemetry, strict Content-Security-Policy, offline use. Libraries vendored in-tree; no runtime CDN.
 
 Recorded: 2026-12-01. Status `adopt` means ship in rebuild; `keep` means retain current inline code; `decline` means do not add.
 
@@ -120,9 +120,9 @@ Recorded: 2026-12-01. Status `adopt` means ship in rebuild; `keep` means retain 
 | --- | --- | --- |
 | React 18 UMD | keep until rebuild | Single bundle; migrate to web components later |
 
-## RecipeRolodex and WalkthroughWizard
+## SpoonSpool and LevelLore
 
-Structural migration only. No new FOSS until content work resumes.
+Structural migration only (pages still ship under legacy slugs until a registry rename). No new FOSS until content work resumes.
 
 ## StreamScholar YouTube Channels
 
@@ -142,9 +142,17 @@ Archived. Keep code frozen; WorldCupWizard may adopt openfootball/worldcup.json 
 | axe-core 4.14.x | adopt dev-only | Playwright accessibility report |
 | Lighthouse CI | decline | Local Playwright plus size gates suffice |
 
-## RepoRadar coordination
+## SourceSifter coordination
 
-When an `adopt` row ships, add the repository through RepoRadar qualification (licence, maintenance, size, CSP, offline). Do not duplicate bookmark entries. Rebase on main before editing `sources/method/TECH-AINT-GH-Omni-Resource-Catalogue-v*.html`.
+When an `adopt` row ships, add the repository through SourceSifter qualification (licence, maintenance, size, CSP, offline). Do not duplicate bookmark entries. Rebase on main before editing `sources/method/TECH-AINT-GH-Omni-Resource-Catalogue-v*.html`.
+
+## HumHaven casting (Phase 2)
+
+| Project | Decision | Why |
+| --- | --- | --- |
+| Google Cast Web Receiver | adopt when wired | User-initiated stream URL; no Google account in app |
+| AirPlay (Safari) | adopt when supported | `webkitShowPlaybackTargetPicker` or audio element AirPlay; feature-detect only |
+| No always-on discovery | keep | Avoid background network when radio is idle |
 
 ## Declined global patterns
 
