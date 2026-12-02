@@ -1,6 +1,6 @@
 # Rebuild carryover from hub-era passes
 
-Last updated: 2026-12-02. Owner: app-frame rebuild stream (`bc-f6358e37`); design stream closed. Parent plan: `docs/rebuild/PLAN.md`.
+Last updated: 2026-12-02. Owner: app-frame rebuild stream (`bc-f6358e37`). Parent plan: `docs/rebuild/PLAN.md`.
 
 ## Purpose
 

@@ -72,4 +72,5 @@ Keep `docs/STATUS.md` (durable state) and `docs/BACKLOG.md` (defects) current. O
 - `sources/method/`: Prompt Clipboard, Knowledge Distiller, SourceSifter catalogue (RepoRadar hub page).
 - `converge/RADAR.md`: scouting protocol. `python converge/omnevum_update.py` or `update.yml`.
 - `builder/protected_diff_rules.json`, `site/scripts/review_protected_paths.py`: protected-path PR job.
+- `.pre-commit-config.yaml`: optional local gitleaks and gate hooks.
 - `.github/pull_request_template.md`, `docs/STAGE0-ROLLBACK.md`, `README.md`, `SECURITY.md`.
