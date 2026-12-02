@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Inject vendored hls.js into PlaylistProf page; emit APPS-GUID-PlaylistProf-v*.html."""
+import hashlib
+import json
 import os
 import re
 import sys
@@ -9,13 +11,24 @@ OM = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(OM)
 SRC = os.path.join(ROOT, "sources", "playlistprof")
 HLS = os.path.join(SRC, "hls.light.min.js")
-LEGACY = os.path.join(ROOT, "sources", "apps", "APPS-GUID-StreamScholar-v1.2.0.html")
+META = os.path.join(SRC, "hls.vendor.json")
 DEST = os.path.join(ROOT, "sources", "apps", "APPS-GUID-PlaylistProf-v1.2.0.html")
 
 
+def verify_hls():
+    meta = json.load(open(META, encoding="utf-8"))
+    body = open(HLS, "rb").read()
+    digest = hashlib.sha256(body).hexdigest()
+    if digest != meta["sha256"]:
+        raise SystemExit("hls.light.min.js sha256 mismatch (update hls.vendor.json)")
+    if len(body) != meta["bytes"]:
+        raise SystemExit("hls.light.min.js size mismatch")
+
+
 def main():
+    verify_hls()
     hls = open(HLS, encoding="utf-8").read().strip()
-    html = open(LEGACY, encoding="utf-8").read()
+    html = open(DEST, encoding="utf-8").read()
     marker = '<script>\n(function studyPlayer()'
     if marker not in html:
         raise SystemExit("studyPlayer block not found")

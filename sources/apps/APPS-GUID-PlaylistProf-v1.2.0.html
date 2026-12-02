@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" style="--hue:315">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-SqegunRVFdXlWBEeAiSIAJfOevJQTRiYA1Mn60bCOtI=' 'sha256-A9GXMwp1A09roVHiOc1IXEYNwk0wd1XuZXmZo+fJ7OQ=' 'sha256-UvyXTvHwpUNcazypXUlmqP+0YSXCN4hUL605k5nLiFI=' 'sha256-pdcuYEjUBfOOwCKP5kfewL00VLZ28AJS3T1CLzwzoEQ=' 'sha256-g2pfzNuQozfuwcEOcpjTMjku6TjGc0eRXMlylhVlnUk='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https://pipedapi.kavin.rocks https://pipedapi.adminforge.de https://pipedapi.syncpundit.io; media-src https: blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-SqegunRVFdXlWBEeAiSIAJfOevJQTRiYA1Mn60bCOtI=' 'sha256-A9GXMwp1A09roVHiOc1IXEYNwk0wd1XuZXmZo+fJ7OQ=' 'sha256-UvyXTvHwpUNcazypXUlmqP+0YSXCN4hUL605k5nLiFI=' 'sha256-pdcuYEjUBfOOwCKP5kfewL00VLZ28AJS3T1CLzwzoEQ=' 'sha256-mdG5Hc9XXG3mFl8hCzFJhoER4uuccS4Y6Gp6Wg6kX3U='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https://pipedapi.kavin.rocks https://pipedapi.adminforge.de https://pipedapi.syncpundit.io; media-src https: blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Single-file build 1.2.0 (catalogue offline; user-started playback; demo tour). Font embedded as subset woff2 (Newsreader; SIL OFL 1.1, see Licences). No other external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf8f4">
@@ -391,6 +391,8 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
  <details class="lic" id="licences">
   <summary>Licences</summary>
   <div class="box">
+   <h3>hls.js light 1.5.7</h3>
+   <p>SPDX: Apache-2.0. Copyright (c) hls.js contributors. Vendored build used only when a Piped instance returns an HLS manifest on user-started playback. Lock: sha256 1a455ae69452d928f210401cb4fe50a283cefabfd1fdb8f2449472f39ed4d450 (295978 bytes). See sources/playlistprof/hls.vendor.json.</p>
    <h3>Newsreader 1.003</h3>
    <p>SPDX: OFL-1.1. Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader). Embedded as two static instances (weight 400 at optical size 16, weight 500 at optical size 60), subset to Latin.</p>
    <pre tabindex="0">Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
@@ -1433,6 +1435,15 @@ document.addEventListener('DOMContentLoaded', mainInit);
             return CSP_BASES.some(b => u.origin === b || url.startsWith(b + '/'));
         } catch (e) { return false; }
     }
+    const BLOCKED_MEDIA = /(?:^|\.)googlevideo\.com$|(?:^|\.)youtube\.com$|(?:^|\.)youtu\.be$|(?:^|\.)ytimg\.com$/i;
+    function streamUrlAllowed(url, backend) {
+        try {
+            const u = new URL(url);
+            if (BLOCKED_MEDIA.test(u.hostname)) return false;
+            if (backend && (url.startsWith(backend.base) || u.origin === new URL(backend.base).origin)) return true;
+            return hostAllowed(url);
+        } catch (e) { return false; }
+    }
     function parseVideoId(raw) {
         if (!raw) return '';
         const t = String(raw).trim();
@@ -1582,8 +1593,8 @@ document.addEventListener('DOMContentLoaded', mainInit);
                 setStatus('No progressive stream from this backend. Try Open on YouTube.', 'err');
                 return;
             }
-            if (!hostAllowed(payload.stream.url) && !/^https:\/\//.test(payload.stream.url)) {
-                setStatus('Stream URL blocked by policy. Try another backend.', 'err');
+            if (!streamUrlAllowed(payload.stream.url, backend)) {
+                setStatus('This stream must come from the allowlisted backend, not YouTube or googlevideo. Open on YouTube instead.', 'err');
                 return;
             }
             wrapEl.hidden = false;
