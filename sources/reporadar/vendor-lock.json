@@ -1,6 +1,7 @@
 {
  "schema": "omnevum-vendor-lock/v1",
  "scope": "RepoRadar planned libraries (not yet imported by catalogue HTML)",
+ "total_bytes": 2417601,
  "packages": [
   {
    "id": "qrcodejs",
@@ -64,7 +65,8 @@
      "bytes": 15731,
      "sha256": "2a7e8d8ae9e8facc84818546ae2a8d83aec5e9c80a675ff789acd1c338b53b3d"
     }
-   ]
+   ],
+   "license_note": "npm package MIT; en_US Hunspell data SCOWL-derived (vendor/en/license)"
   }
  ]
 }
