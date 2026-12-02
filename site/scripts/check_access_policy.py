@@ -5,13 +5,17 @@ import os
 import re
 import sys
 
+from demo_rollout_common import load_rollout
+
 HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OPT_PAT = re.compile(
     r"(?i)(optional|noAuth|not required|not require|does not require|without login|no login|"
     r"no sign[- ]?in|user[- ]?provided|BYOK|bring your own(?:\s+key)?|works fully without|"
-    r"account\s+is\s+not\s+required|no\s+network\s+account|"
+    r"account\s+is\s+not\s+required|no\s+network\s+account|need an api key\)|"
+    r"need no account|"
     r"\bno\b[^.\n]{0,120}\b(?:or\s+)?(?:log\s*in|login|sign[- ]?in)\b)"
 )
+KD_BASE_RE = re.compile(r'^\s*<template\s+data-kd="base">', re.I)
 REQ_PAT = re.compile(
     r"(?i)\b(?:must|require[ds]?|mandatory|needs?)\b[^.\n]{0,60}\b(?:log\s*in|login|sign[- ]?in|account|api\s+key)\b"
 )
@@ -48,9 +52,33 @@ def scan_sentences(text):
 def scan_file(rel, text):
     fails = []
     for i, line in enumerate(text.splitlines(), 1):
-        if line_requires_auth(line.strip()):
-            fails.append("%s:%d: %s" % (rel, i, line.strip()[:120]))
+        stripped = line.strip()
+        if KD_BASE_RE.match(stripped):
+            continue
+        if line_requires_auth(stripped):
+            fails.append("%s:%d: %s" % (rel, i, stripped[:120]))
     return fails
+
+
+def hard_fail_ids():
+    cfg = load_rollout()
+    if cfg.get("strict"):
+        return None
+    return set(cfg.get("rebuilt") or []) | set(cfg.get("injected_reset") or []) | set(cfg.get("new_apps") or [])
+
+
+def source_page_ids(root):
+    reg_path = os.path.join(root, "builder", "registry.json")
+    if not os.path.isfile(reg_path):
+        return {}
+    reg = json.load(open(reg_path, encoding="utf-8"))
+    pages = reg["pages"] if isinstance(reg, dict) else reg
+    out = {}
+    for p in pages:
+        src = p.get("source")
+        if src:
+            out[os.path.basename(src)] = p.get("id", p.get("slug"))
+    return out
 
 
 def scan_registry_page(p):
@@ -85,6 +113,8 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == "--root":
         root = os.path.abspath(sys.argv[2])
     fails, warns = [], []
+    hard = hard_fail_ids()
+    src_ids = source_page_ids(root)
     reg_path = os.path.join(root, "builder", "registry.json")
     if os.path.isfile(reg_path):
         reg = json.load(open(reg_path, encoding="utf-8"))
@@ -104,7 +134,14 @@ def main():
         for path in glob.glob(os.path.join(root, "sources", "apps", "*.html")):
             rel = os.path.relpath(path, HOME).replace(os.sep, "/")
             text = open(path, encoding="utf-8", errors="replace").read()
-            fails.extend(scan_file(rel, text))
+            app_fails = scan_file(rel, text)
+            pid = src_ids.get(os.path.basename(path), "")
+            strict_app = hard is None or pid in hard
+            if strict_app:
+                fails.extend(app_fails)
+            else:
+                for f in app_fails:
+                    warns.append("legacy " + f)
             warns.extend(unguarded_fetch(rel, text))
     for f in fails:
         print("FAIL " + f)

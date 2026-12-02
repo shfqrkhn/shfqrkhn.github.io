@@ -176,6 +176,8 @@ r = run([os.path.join(OM, "test_policy_skip_exit.py")])
 ok("policy skip exit", r.returncode == 0, r.stdout[-300:])
 r = run([os.path.join(OM, "test_docs_byte_budget.py")])
 ok("docs router byte budget", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_registry_hub.py")])
+ok("registry hub no-base", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 r = run([os.path.join(OM, "test_access_policy.py")])
 ok("access policy rule 11", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 

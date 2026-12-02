@@ -49,9 +49,29 @@ def hard_fail_ids():
     return set(data.get("rebuilt") or []) | set(data.get("injected_reset") or []) | set(data.get("new_apps") or [])
 
 
-def load_base_registry():
-    base = os.environ.get("GITHUB_BASE_REF", "main")
-    ref = "origin/%s" % base if not base.startswith("origin/") else base
+def resolve_base_ref(cli_ref=None):
+    if os.environ.get("REGISTRY_SKIP_BASE", "").strip().lower() in ("1", "true", "yes"):
+        return None
+    ref = (cli_ref or os.environ.get("REGISTRY_BASE_REF") or "").strip()
+    if not ref:
+        base = (os.environ.get("GITHUB_BASE_REF") or "").strip()
+        if base:
+            ref = base if base.startswith("origin/") else "origin/%s" % base
+    elif not ref.startswith("origin/") and not ref.startswith("refs/") and "/" not in ref:
+        ref = "origin/%s" % ref
+    if not ref:
+        return None
+    ok = subprocess.run(
+        ["git", "rev-parse", "--verify", "%s^{commit}" % ref],
+        cwd=HOME,
+        capture_output=True,
+    ).returncode == 0
+    return ref if ok else None
+
+
+def load_base_registry(ref):
+    if not ref:
+        return None
     try:
         raw = subprocess.check_output(["git", "show", "%s:builder/registry.json" % ref], cwd=HOME, text=True)
         return json.loads(raw)
@@ -60,12 +80,21 @@ def load_base_registry():
 
 
 def main():
+    cli_ref = None
+    argv = sys.argv[1:]
+    if "--base-ref" in argv:
+        cli_ref = argv[argv.index("--base-ref") + 1]
+    base_ref = resolve_base_ref(cli_ref)
     reg = json.load(open(REG, encoding="utf-8"))
     pages = {p["id"]: p for p in (reg["pages"] if isinstance(reg, dict) else reg)}
-    base_reg = load_base_registry()
+    base_reg = load_base_registry(base_ref) if base_ref else None
     base_pages = {}
     if base_reg:
         base_pages = {p["id"]: p for p in (base_reg.get("pages") or base_reg)}
+    elif base_ref:
+        print("WARN registry hub: base ref %r missing builder/registry.json; skipping base compare" % base_ref)
+    else:
+        print("registry hub gate: base compare skipped (no base ref; OK for shallow CI or push)")
     hard = hard_fail_ids()
     warns, fails = [], []
     hub = open(os.path.join(ROOT, "index.html"), encoding="utf-8", errors="replace").read()
