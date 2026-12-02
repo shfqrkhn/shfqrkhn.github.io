@@ -290,6 +290,8 @@ if not _args.no_playwright:
         ok("personalization tests pass", r.returncode == 0, r.stdout[-600:])
         r = run([os.path.join(OUT, "scripts", "test_rehearsal.py")], cwd=OUT, timeout=600)
         ok("stage 0 rehearsal tests pass", r.returncode == 0, r.stdout[-600:])
+        r = run([os.path.join(OUT, "scripts", "test_app_frame_csp.py")], cwd=OUT, timeout=120000)
+        ok("app-frame loads under script-src self", r.returncode == 0, r.stdout[-600:])
     except ImportError:
         print("SKIP browser tests (Playwright is not installed)")
 else:
@@ -297,6 +299,8 @@ else:
 
 r = run([os.path.join(OM, "test_app_frame_factory_reset.py")])
 ok("every shipped app has factory-reset chrome", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_app_frame_csp.py")])
+ok("frame scripts are strict-CSP safe", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 bad = [n for c, n in results if not c]
 print("\nself-test: %d passed, %d failed" % (len(results) - len(bad), len(bad)))

@@ -127,6 +127,7 @@ REBUILD_SCRIPTS = (
     "scripts/rebuild/reset.js",
     "scripts/rebuild/reset-ui.js",
     "scripts/rebuild/demo-mode.js",
+    "scripts/rebuild/app-frame-boot.js",
     "scripts/rebuild/app-frame.js",
     "scripts/rebuild/app-frame.css",
     "scripts/rebuild/tokens.css",

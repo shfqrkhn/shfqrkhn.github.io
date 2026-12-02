@@ -21,7 +21,7 @@ def main():
     missing = []
     checked = 0
     for page in REG:
-        if page.get("form", "single") == "remote" or page.get("sensitive") or page.get("archived") or page.get("big"):
+        if page.get("form", "single") == "remote" or page.get("sensitive") or page.get("archived"):
             continue
         checked += 1
         pid = page["id"]
@@ -46,7 +46,8 @@ def main():
         fail("hub missing data-omnevum-about for export and hub-wide reset")
     if "reset.js" not in hub_html or "reset-ui.js" not in hub_html:
         fail("hub missing shared reset scripts")
-    if not re.search(r'resetOmnevum|Reset everything', hub_html + open(os.path.join(OUT, "scripts", "rebuild", "reset-ui.js"), encoding="utf-8").read()):
+    reset_ui = open(os.path.join(OUT, "scripts", "rebuild", "reset-ui.js"), encoding="utf-8").read()
+    if not re.search(r"resetOmnevum|Reset everything", hub_html + reset_ui):
         fail("hub-wide reset wiring not present")
     print("test_app_frame_factory_reset: OK (%d apps)" % checked)
 

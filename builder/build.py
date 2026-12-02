@@ -435,6 +435,7 @@ RESET_SCRIPTS = (b'<script src="../../scripts/rebuild/vault.js"></script>\n'
                  b'<script src="../../scripts/rebuild/reset.js"></script>\n'
                  b'<script src="../../scripts/rebuild/reset-ui.js"></script>\n')
 FRAME_SCRIPTS = RESET_SCRIPTS + DEMO_MODE_SCRIPT + APP_FRAME_HEAD + APP_FRAME_SCRIPTS
+FRAME_BOOT = b'<script src="../../scripts/rebuild/app-frame-boot.js" defer></script>\n'
 HUB_RESET_SCRIPTS = RESET_SCRIPTS + b'<script src="./scripts/rebuild/reset-ui.js"></script>\n'
 FRAME_FACTORY_RESET = (
     b'<button type="button" id="factory-reset" class="omn-frame-reset">Reset app data</button>'
@@ -478,6 +479,19 @@ def inject_frame_chrome(raw):
     return raw[:idx] + footer + raw[idx:]
 
 
+def inject_frame_scripts(raw, big=False):
+    """Strict CSP: big pages get one external boot script; others get the full frame head bundle."""
+    if b"app-frame-boot.js" in raw:
+        return raw
+    if not big and b"app-frame.js" in raw and b"reset-ui.js" in raw:
+        return raw
+    tag = FRAME_BOOT if big else FRAME_SCRIPTS
+    idx = raw.find(b"</head>")
+    if idx < 0:
+        return raw
+    return raw[:idx] + tag + raw[idx:]
+
+
 def personalize(raw, blurb="", app_id=None, frame=True):
     """Load the shared personalization script at the end of the head of a page (before the body paints) and let the page's policy load scripts from its own site.
     Pages without a head or without a script-src (nothing could run there anyway) are left as they are."""
@@ -513,10 +527,14 @@ for a in apps:
         # the apps link home with href="../"; one folder deeper in the site, home is "../../". Sources stay untouched (flat use in the sources).
         raw = read_source(a["path"])
         assert raw.count(b'href="../"') == 1, ("expected exactly one home link", a["id"])
-        _frame = not a.get("archived") and not a.get("big")
-        _inject = not a.get("archived") and not a.get("big")
+        _big = bool(a.get("big"))
+        _archived = bool(a.get("archived"))
+        _frame = not _archived and not _big
         body = personalize(raw.replace(b'href="../"', b'href="../../"'), a["blurb"], a["id"], frame=_frame)
-        a["bytes"] = inject_frame_chrome(body) if _inject else body
+        if not _archived:
+            body = inject_frame_scripts(body, big=_big)
+            body = inject_frame_chrome(body)
+        a["bytes"] = body
         a["sha256"] = hashlib.sha256(a["bytes"]).hexdigest(); a["size"] = len(a["bytes"])
         a["cache"] = (a["version"] if a["version"] != "unversioned" else "20261030") + "-" + a["sha256"][:8]
         if a["path"] in SIDE_CARS:
@@ -1031,7 +1049,8 @@ for a in ship:
     PAGES[a["dir"]] = ent
 REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/shell.js",
                  "./scripts/rebuild/sync.js", "./scripts/rebuild/reset.js", "./scripts/rebuild/reset-ui.js",
-                 "./scripts/rebuild/demo-mode.js", "./scripts/rebuild/app-frame.js", "./scripts/rebuild/app-frame.css",
+                 "./scripts/rebuild/demo-mode.js", "./scripts/rebuild/app-frame-boot.js",
+                 "./scripts/rebuild/app-frame.js", "./scripts/rebuild/app-frame.css",
                  "./scripts/rebuild/tokens.css", "./scripts/rebuild/components.css",
                  "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
 SHELL = (["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html",
@@ -1164,4 +1183,8 @@ _r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_app_frame_fact
 _out = (_r.stdout + _r.stderr).strip()
 print(_hide("test_app_frame_factory_reset.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
 if _r.returncode: fail(["test_app_frame_factory_reset.py failed: " + _out[-1500:].replace("\n", " | ")])
+_r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_app_frame_csp.py")], capture_output=True, text=True, cwd=OM)
+_out = (_r.stdout + _r.stderr).strip() or "no output"
+print(_hide("test_app_frame_csp.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
+if _r.returncode: fail(["test_app_frame_csp.py failed: " + _out[-1500:].replace("\n", " | ")])
 _DONE = True  # every gate passed: keep the rewritten FRAMEWORK.md
