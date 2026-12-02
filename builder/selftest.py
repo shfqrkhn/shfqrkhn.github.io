@@ -91,34 +91,6 @@ if shard_on(0):
         ok("build succeeds twice", r1.returncode == 0 and r2.returncode == 0, (r1.stdout + r2.stdout)[-300:])
         ok("build is idempotent (identical output)", t1 == t2)
 
-    # 1b. archive and restore round trip: a page moves to the Archive section and back, leaving everything identical
-    reg_before = open(regp, "rb").read()
-    try:
-        r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
-        page = open(os.path.join(OUT, "index.html"), encoding="utf-8").read()
-        arch = page[page.index('data-s="archive"'):]
-        ok(
-            "archive moves a page into the Archive section",
-            r.returncode == 0 and 'data-id="codex-ludus"' in arch[: arch.index("</details>")],
-            r.stdout[-200:],
-        )
-        r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
-        ok("archiving twice changes nothing", "nothing to do" in r.stdout)
-        r = run([os.path.join(OM, "archive.py"), "restore", "Codex Ludus"])
-        ok(
-            "restore returns it, output identical to before",
-            r.returncode == 0 and tree_hash(OUT) == t2 and open(regp, "rb").read() == reg_before,
-            r.stdout[-200:],
-        )
-        r = run([os.path.join(OM, "archive.py"), "restore", "no-such-page"])
-        ok("an unknown name is refused and changes nothing", r.returncode != 0 and open(regp, "rb").read() == reg_before)
-    finally:
-        if open(regp, "rb").read() != reg_before:
-            open(regp, "wb").write(reg_before)
-            run([os.path.join(OM, "build.py")])
-        if _note_before is not None and open(_notep, "rb").read() != _note_before:
-            open(_notep, "wb").write(_note_before)
-
     # 1c. renaming is safe: the name changes in visible text and safe attributes only, never in scripts, styles or identifiers
     sys.path.insert(0, OM)
     import rename as _rn
@@ -331,6 +303,34 @@ if shard_on(2):
     ok("generator refuses bad data", bad)
 
 if shard_on(3):
+    # 1b. archive and restore (shard 3: each archive.py run rebuilds site; too heavy for shard 0 CI budget)
+    reg_before = open(regp, "rb").read()
+    site_before = tree_hash(OUT)
+    try:
+        r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
+        page = open(os.path.join(OUT, "index.html"), encoding="utf-8").read()
+        arch = page[page.index('data-s="archive"'):]
+        ok(
+            "archive moves a page into the Archive section",
+            r.returncode == 0 and 'data-id="codex-ludus"' in arch[: arch.index("</details>")],
+            r.stdout[-200:],
+        )
+        r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
+        ok("archiving twice changes nothing", "nothing to do" in r.stdout)
+        r = run([os.path.join(OM, "archive.py"), "restore", "Codex Ludus"])
+        ok(
+            "restore returns it, output identical to before",
+            r.returncode == 0 and tree_hash(OUT) == site_before and open(regp, "rb").read() == reg_before,
+            r.stdout[-200:],
+        )
+        r = run([os.path.join(OM, "archive.py"), "restore", "no-such-page"])
+        ok("an unknown name is refused and changes nothing", r.returncode != 0 and open(regp, "rb").read() == reg_before)
+    finally:
+        if open(regp, "rb").read() != reg_before:
+            open(regp, "wb").write(reg_before)
+            run([os.path.join(OM, "build.py")])
+        if _note_before is not None and open(_notep, "rb").read() != _note_before:
+            open(_notep, "wb").write(_note_before)
 
     # 5. every gate on the real site (CI build.py already ran them when --ci-skip-gate-pass)
     if not _args.ci_skip_gate_pass:

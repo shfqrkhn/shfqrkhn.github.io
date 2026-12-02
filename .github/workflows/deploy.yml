@@ -148,7 +148,19 @@ jobs:
     strategy:
       fail-fast: true
       matrix:
-        shard: [0, 1, 2, 3]
+        include:
+          - shard: 0
+            max_sec: "600"
+            step_timeout_min: 11
+          - shard: 1
+            max_sec: "900"
+            step_timeout_min: 16
+          - shard: 2
+            max_sec: "600"
+            step_timeout_min: 11
+          - shard: 3
+            max_sec: "900"
+            step_timeout_min: 16
     env:
       PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
     steps:
@@ -162,12 +174,12 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements.txt
-      - name: Self-test shard ${{ matrix.shard }} (budget 10 min)
-        timeout-minutes: 11
+      - name: Self-test shard ${{ matrix.shard }} (budget ${{ matrix.max_sec }}s)
+        timeout-minutes: ${{ matrix.step_timeout_min }}
         env:
           OMNEVUM_SELFTEST_SHARD: ${{ matrix.shard }}
           OMNEVUM_SELFTEST_SHARDS: "4"
-          OMNEVUM_SELFTEST_MAX_SEC: "600"
+          OMNEVUM_SELFTEST_MAX_SEC: ${{ matrix.max_sec }}
           OMNEVUM_CI_SITE_ARTIFACT: "1"
         run: python builder/ci_selftest_run.py
   browser:
