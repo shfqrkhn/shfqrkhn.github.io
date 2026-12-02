@@ -122,6 +122,7 @@ Spec-driven: decide what "done" means before code exists.
 - Stop every local test server you start when the test ends.
 - Knowledge Distiller changes need a cold re-run with fresh reviewers; never claim convergence from the author's own pass.
 - Data apps: block deletes of items other rows use; compute a value one way on every screen; a converted total names what it omits; compare dates by calendar day; validate cross-field input in the form; keyword rules match whole words; saved import templates win over auto-mapping; a Dexie `where()` needs an index.
+- While twenty or more pull requests are open, open no new PR in your stream except a hotfix for red `main` or a security issue; put the same concern on an existing PR or hold locally; get ready PRs green first; close a draft only when another PR supersedes it and never delete the closed branch.
 
 ## 7. Stage 4: Gates
 
