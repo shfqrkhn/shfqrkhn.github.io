@@ -122,6 +122,11 @@ jobs:
         run: |
           git fetch origin "$BASE_REF"
           python3 site/scripts/check_pr_doc_resumption.py --base "origin/${BASE_REF}" --head HEAD
+      - name: PR Receipt warn (R-03)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: python site/scripts/check_pr_receipt.py
       - name: PR policy (agent rules 2, 4)
         if: github.event_name == 'pull_request'
         env:
