@@ -87,7 +87,8 @@ Libraries already vendored in pages (Chart.js, Dexie, uPlot, etc.) get ledger **
 | [batch-learning.md](batch-learning.md) | 15 KD courses, ProjectPopQuiz, StreamScholar / PlaylistProf, RiffReady, WalkthroughWizard / LevelLore hold |
 | [platform-and-planned.md](platform-and-planned.md) | Hub shell, SW, vault, factory reset, method pages |
 | [expansion-survey.md](expansion-survey.md) | SlySolve, fold-ins L-055..L-071, AuctionAcademy lobby, TrimTuck B to E |
-| [ux-emulate-index.md](ux-emulate-index.md) | one UX emulate line per hub surface (37 pages plus planned) |
+| [peer-benchmarks.md](peer-benchmarks.md) | FOSS and commercial peer lists for spec citations |
+| [ux-emulate-index.md](ux-emulate-index.md) | one UX north star line per hub surface |
 
 ## Architecture alignment
 

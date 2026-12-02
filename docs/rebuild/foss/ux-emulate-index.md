@@ -73,4 +73,4 @@ Recorded: 2026-12-02. **UX emulate** names the strongest UI and UX references to
 | watt-watcher | Home Energy Saver audit walkthrough |
 | AuctionAcademy (embed) | Jackbox party lobby plus local scoreboard |
 
-Cross-reference FOSS rows in batch `*.md` files; this file holds UX only.
+**Spec peers:** cite [`peer-benchmarks.md`](peer-benchmarks.md) for FOSS and commercial peer lists. This file holds UX north stars only.

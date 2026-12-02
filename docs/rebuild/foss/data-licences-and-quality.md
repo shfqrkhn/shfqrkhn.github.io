@@ -127,6 +127,6 @@ The hub must score as **greater than the sum of tiles**, without making every ap
 - **Shared formats and data:** `omnevum-vault` export, engine FSRS cards, CSV import guards, versioned schemas.
 - **Cross-app hand-offs:** user-started file pick or export import only; **no** third-party signalling servers (P-07); no silent namespace reads.
 
-**Acceptance:** Vault round-trip test; factory reset isolation; hand-off matrix in rebuild plan; hub UI has no search or filters (P-03). Per-app `ux-emulate` line in `docs/rebuild/foss/ux-emulate-index.md`. In-app search and filter remain allowed.
+**Acceptance:** Vault round-trip test; factory reset isolation; hand-off matrix in rebuild plan; hub UI has no search or filters (P-03). Each spec cites peers in `docs/rebuild/foss/peer-benchmarks.md` and UX north stars in `ux-emulate-index.md`. In-app search and filter remain allowed.
 
 <!-- FRAMEWORK-DRAFT-END -->
