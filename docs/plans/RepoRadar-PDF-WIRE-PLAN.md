@@ -20,7 +20,7 @@
 
 - qrcodejs / dictionary-en feature wiring (later).
 - SourceSifter rename (#10 / rename PR).
-- PDF.js major bump (handled in #54 at 5.7.284).
+- PDF.js major bump (handled in #54 at 6.5.438).
 
 ## Verify
 

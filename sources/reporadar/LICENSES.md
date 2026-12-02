@@ -3,7 +3,7 @@
 | Component | Version | Licence | Upstream | Role |
 | --- | --- | --- | --- | --- |
 | qrcodejs | 1.0.0 | MIT | https://github.com/davidshimjs/qrcodejs | QR offer strings; `vendor/qrcodejs-LICENSE` |
-| PDF.js | 5.7.284 | Apache-2.0 | https://github.com/mozilla/pdf.js | PDF extract; full text in `vendor/pdfjs-LICENSE` |
+| PDF.js | 6.5.438 | Apache-2.0 | https://github.com/mozilla/pdf.js | PDF extract; full text in `vendor/pdfjs-LICENSE` |
 | dictionary-en (npm) | 4.0.0 | MIT (packaging only) | https://github.com/wooorm/dictionaries | Ships Hunspell `index.aff` / `index.dic` |
 | en_US Hunspell data | 2020.12.07 | SCOWL / Hunspell-derived (permissive; see file) | Kevin Atkinson via SCOWL | **Full terms in `vendor/en/license`** |
 
