@@ -88,4 +88,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Report a vulnerability or a privacy leak
 
 ## Licence
 
-Code and documents are MIT licensed (see `LICENSE`). Each app is MIT unless its `license` field in `builder/registry.json` says otherwise. Tabler Icons and the legacy Phosphor icons are MIT (`site/docs` carries the notice in the published site).
+Code and documents are MIT licensed (see `LICENSE`). Each app is MIT unless its `license` field in `builder/registry.json` says otherwise. Tabler Icons are MIT (`site/docs` carries the notice in the published site).
