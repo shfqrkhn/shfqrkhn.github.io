@@ -1,11 +1,11 @@
 {
  "generated": "2026-12-02",
- "scope": "Held intake through community survey 2026-12-02 (715 entries); header counts match row dispositions.",
+ "scope": "Held intake through plan gap 2026-12-02 (836 entries); header counts match row dispositions.",
  "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository",
  "counts": {
-  "reject": 365,
-  "reference": 205,
-  "study": 124,
+  "reject": 368,
+  "reference": 269,
+  "study": 178,
   "adapt": 13,
   "adopt": 1,
   "unavailable": 7
@@ -5567,7 +5567,10 @@
    "reason": "Relies on remote apps and provider logins; project already has Remote Control preference and needs no extra harness UI.",
    "limits": "MIT; v0.1.13 on main at pin; Electron and remote control stack; reference only for harness comparison.",
    "date": "2026-12-02",
-   "pin": "42dbf4debc8947d47181098969f50ea622fa409d"
+   "pin": "42dbf4debc8947d47181098969f50ea622fa409d",
+   "adopt_ideas": [
+    "Isolated workspaces and per-step approval as a pattern for local agent receipts (clean-room; do not install remote harness)."
+   ]
   },
   {
    "id": "rebelytics/one-skill-to-rule-them-all",
@@ -9306,6 +9309,2183 @@
    "date": "2026-12-02",
    "reason": "GitHub API could not load repository at survey time. Source: via r/coolgithubprojects.",
    "limits": "Pin verified GitHub API 2026-12-02; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "coderline/alphatab",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "ef0021cd4e7f5c274146830afcf6d2db7ca6354b",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Guitar Pro/MusicXML parse+render+playback is the canonical engine; MPL-2.0 file-level copyleft, so adopt only as an unmodified vendored pin after size check (large with soundfont)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Guitar Pro/MusicXML parse+render+playback is the canonical engine; MPL-2.0 file-level copyleft, so adopt only as an unmodified vendored pin after size check (large with soundfont) Upstream pin verified; 1960 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 1960, archived False, licence 'MPL-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "vexflow/vexflow",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "d1c853010d073fe19c03913a27610bad15418086",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Lightweight notation rendering; compare size against a small custom tab renderer"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Lightweight notation rendering; compare size against a small custom tab renderer Upstream pin verified; 276 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 276, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "paulrosen/abcjs",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "dfdc22340217bac4504e6f00dd9e0c1635727a4b",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Lightweight notation rendering; compare size against a small custom tab renderer"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Lightweight notation rendering; compare size against a small custom tab renderer Upstream pin verified; 2381 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 2381, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "opensheetmusicdisplay/opensheetmusicdisplay",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "3bfed9f002360c06ee036272fb412d4e2d2edb83",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Lightweight notation rendering; compare size against a small custom tab renderer"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Lightweight notation rendering; compare size against a small custom tab renderer Upstream pin verified; 2041 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 2041, archived False, licence 'BSD-3-Clause' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "rism-digital/verovio",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "349b413dd7aed9e560b8ce170da45b7261e9948a",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code Upstream pin verified; 991 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 991, archived False, licence 'LGPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: LGPL-3.0; format or catalogue reference only. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "fluidsynth/fluidsynth",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "5f606c30a5b4ebab2521bf8e9057026af9ad7dcf",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Reference for SoundFont semantics"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Reference for SoundFont semantics Upstream pin verified; 2573 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 2573, archived False, licence 'LGPL-2.1' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: LGPL-2.1; format or catalogue reference only. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "audiveris/audiveris",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "7a36078e7ba0c006052c1f661b949cf9b729f505",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code Upstream pin verified; 3029 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 3029, archived False, licence 'AGPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: AGPL-3.0; format or catalogue reference only. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "musescore/musescore",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "c117dd611e52d502d9d2062df8294fc3ffc933c8",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code Upstream pin verified; 15518 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 15518, archived False, licence 'GPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: GPL-3.0; format or catalogue reference only. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "perlence/pyguitarpro",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "624f23c77183d36e38e995e1e114cabea6b4cd02",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code Upstream pin verified; 374 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 374, archived False, licence 'LGPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: LGPL-3.0; format or catalogue reference only. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "helge17/tuxguitar",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "ccc370c79dede2922ff8c2d46a14b33c7218c50a",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code Upstream pin verified; 1671 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 1671, archived False, licence None from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: custom or unstated licence at pin. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "tonejs/tone.js",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "b48d2990b92e8c1068ea912a43dd5fd3ac6f64c3",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Metronome click scheduling on the audio clock, MIDI parse, small SoundFont synth for tab playback"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Metronome click scheduling on the audio clock, MIDI parse, small SoundFont synth for tab playback Upstream pin verified; 15012 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 15012, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "tonejs/midi",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "1d3a1f539a2de55a448687285a393bc3aff7da1a",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Metronome click scheduling on the audio clock, MIDI parse, small SoundFont synth for tab playback"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Metronome click scheduling on the audio clock, MIDI parse, small SoundFont synth for tab playback Upstream pin verified; 1013 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 1013, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "spessasus/spessasynth",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "74cdd4f6083fdb1bc743d9cdad8c1432d88047b1",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Metronome click scheduling on the audio clock, MIDI parse, small SoundFont synth for tab playback"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Metronome click scheduling on the audio clock, MIDI parse, small SoundFont synth for tab playback Upstream pin verified; 438 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 438, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "spotify/basic-pitch",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "fa5997af0a8210982619003269994a1be25eddf3",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Note-transcription model; too heavy, idea only: show detected note names under the tuner"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Note-transcription model; too heavy, idea only: show detected note names under the tuner Upstream pin verified; 6161 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 6161, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "ianprime0509/pitchy",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "d41851e038d05be4352245a4de414997b507cc53",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "[Adopt candidate, clean-room only] Tiny McLeod pitch detector for the tuner and a \"hit the note\" meter"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Tiny McLeod pitch detector for the tuner and a \"hit the note\" meter Upstream pin verified; 140 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 140, archived False, licence '0BSD' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "martijnversluis/chordsheetjs",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "c6948f3a7624570a771bbe3141977218adcce4f3",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Chord-sheet parse and transpose"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Chord-sheet parse and transpose Upstream pin verified; 450 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 450, archived False, licence 'GPL-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: GPL-2.0 blocks runtime adopt or adapt in shipped pages. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "bubiche/fretwork",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "e72878a19ab4ff82bc3d29a936a498add95bdf3b",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded Upstream pin verified; 5 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 5, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "cgarst/majestictab",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "63a2762c571f2c21c4261972e212933af896af31",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded Upstream pin verified; 0 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 0, archived False, licence 'MPL-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "lumbeecheraw75/tabvault",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "e1f59d815f4909fff578c4846dbe4aaafca6fa1e",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded Upstream pin verified; 4 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 4, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "louislam/its-mytabs",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "92611c8d43e7ff9e00788402e68dc9dee0aabe4b",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded Upstream pin verified; 607 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 607, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "paulobrandaodev/guitarlab",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "0cb5824bb659e0552f3c6bd07ab4efb61b41920e",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded Upstream pin verified; 5 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 5, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "tablatures/tablatures",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "d5d4426b94274f3f3600ea927244039caba009a0",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded Upstream pin verified; 56 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 56, archived False, licence 'MPL-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "grawl/tabrender",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "29a5011cf6ff9d6cd8d5cb2267bb660e99bf5c70",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded Upstream pin verified; 3 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 3, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "artemarius/pickhero",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "944a47cf4dc8c8772dc0e446a3f038b04c4fdb40",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded Upstream pin verified; 25 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 25, archived False, licence None from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: custom or unstated licence at pin. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "monsterbat/score-player",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "f7afc241f96aae608b327ad5810337755f7f9c42",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Single-HTML score player with loop, speed trainer, transposition and fretboard view: nearest existing pattern to RiffReady; read for single-file packaging"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Single-HTML score player with loop, speed trainer, transposition and fretboard view: nearest existing pattern to RiffReady; read for single-file packaging Upstream pin verified; 0 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 0, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "pjdoland/openvoicing",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "14fdab72deb2de21727c74b4db7155efff7607e5",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Open bundle format (score, recording, sync map) and pitch-preserving slow-down synced to a recording"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Open bundle format (score, recording, sync map) and pitch-preserving slow-down synced to a recording Upstream pin verified; 1 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 1, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "squarebow/orfeo",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "9c85a03950000fbd19c8ef39e96c663b27bac86f",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Wait-mode (play pauses until the right note), falling-notes view, per-bar loop and progress; MIDI-keyboard input via Web MIDI"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Wait-mode (play pauses until the right note), falling-notes view, per-bar loop and progress; MIDI-keyboard input via Web MIDI Upstream pin verified; 822 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 822, archived False, licence 'GPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: GPL-3.0 blocks runtime adopt or adapt in shipped pages. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "kunalgehlot/opentiles",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "29c35d29d8edd6bcc0406af753fe93acfd341f79",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "adopt_ideas": [
+    "Wait-mode (play pauses until the right note), falling-notes view, per-bar loop and progress; MIDI-keyboard input via Web MIDI"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Wait-mode (play pauses until the right note), falling-notes view, per-bar loop and progress; MIDI-keyboard input via Web MIDI Upstream pin verified; 9 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 9, archived False, licence 'AGPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: AGPL-3.0 blocks runtime adopt or adapt in shipped pages. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "smicallef/spiderfoot",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "0f815a203afebf05c98b605dba5cf0475a0ee5fd",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope) Upstream pin verified; 25198 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 25198, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "misp/misp",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "d66fb5ce29e7f8209db70380555d80ef93141801",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope) Upstream pin verified; 6720 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 6720, archived False, licence 'AGPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: AGPL-3.0; format or catalogue reference only. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "opencti-platform/opencti",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "3c4e4b127f34fcaaf5aa8c99beb2c144263611eb",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope) Upstream pin verified; 10485 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 10485, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "alephdata/aleph",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "fafcc8dfa4384f5d73ab47f84c03e469a91741c2",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope) Upstream pin verified; 2517 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 2517, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "google/timesketch",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "857504e1094cf313da28ae70964bcd34e0e62491",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope) Upstream pin verified; 3462 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 3462, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "log2timeline/plaso",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "34d63daad1beee52006f93de75ff17934700e3af",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope) Upstream pin verified; 2209 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 2209, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "dfir-iris/iris-web",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "37c5521ac009bd018a2fac7bc01d70735d130c6c",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope) Upstream pin verified; 1648 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 1648, archived False, licence 'LGPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: LGPL-3.0; format or catalogue reference only. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "sleuthkit/autopsy",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "cb3dacdcad67abe7cf863c74f10dcdb8e25a5c21",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope) Upstream pin verified; 3474 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 3474, archived False, licence None from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: custom or unstated licence at pin. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "huridocs/uwazi",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "ed6cb088eb4fd997bf1d857e435eb4753dfcb825",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope) Upstream pin verified; 331 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 331, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "gephi/gephi",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "1e209fab97237af41f5119726b7f05e3af8ea7d0",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope) Upstream pin verified; 6717 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 6717, archived False, licence 'GPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: GPL-3.0; format or catalogue reference only. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "archivebox/archivebox",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "55f43f3761256f9542b2902fbfeb8ad47429eb77",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope) Upstream pin verified; 29147 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 29147, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "webrecorder/browsertrix-crawler",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "819c7c560f505c6775767844e3e4aa83bed298c9",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope) Upstream pin verified; 1206 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 1206, archived False, licence 'AGPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: AGPL-3.0; format or catalogue reference only. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "accentusoft/linkscope_client",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "16be1c5ee4e5aecc5d0b07a61841046341fe70ec",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope) Upstream pin verified; 500 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 500, archived False, licence 'AGPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: AGPL-3.0; format or catalogue reference only. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "alephdata/followthemoney",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "c70a89ffa59ea785956f6095643310da3735b7fb",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Entity/property schema as a model for a local case file (person, org, domain, document) exported as JSON"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Entity/property schema as a model for a local case file (person, org, domain, document) exported as JSON Upstream pin verified; 314 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 314, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "bellingcat/open-source-research-notebooks",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "70e2c34a51d2ca882c3613e66a0847fb2a5f2859",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Method write-ups turned into offline checklists (verify an image, chronolocate, check a profile); links only"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Method write-ups turned into offline checklists (verify an image, chronolocate, check a profile); links only Upstream pin verified; 344 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 344, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "bellingcat/osm-search",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "87876caf5ec14795addeacca9255fea7700c16a2",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Method write-ups turned into offline checklists (verify an image, chronolocate, check a profile); links only"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Method write-ups turned into offline checklists (verify an image, chronolocate, check a profile); links only Upstream pin verified; 222 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 222, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "bellingcat/toolkit",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "ed52561639698c0246ef34237dccffb5b35e637c",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Method write-ups turned into offline checklists (verify an image, chronolocate, check a profile); links only"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Method write-ups turned into offline checklists (verify an image, chronolocate, check a profile); links only Upstream pin verified; 715 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 715, archived False, licence None from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: licence not SPDX-clear at API read. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "lockfale/osint-framework",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "08720d5b594cb7513d7ec81f8e70c400375a85fc",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Category tree of external resources as a link-only directory; static dashboard with per-category sections"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Category tree of external resources as a link-only directory; static dashboard with per-category sections Upstream pin verified; 12559 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 12559, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "osintshifu/awesome-osint-repos",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "850ecc7de90a52948c7e0cdb625c2159001fa9c7",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Category tree of external resources as a link-only directory; static dashboard with per-category sections"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Category tree of external resources as a link-only directory; static dashboard with per-category sections Upstream pin verified; 134 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 134, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "recuon/threat-intel-osint-dashboard",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "f04078d4e07caaa78c897f642e24d70af23de2de",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Category tree of external resources as a link-only directory; static dashboard with per-category sections"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Category tree of external resources as a link-only directory; static dashboard with per-category sections Upstream pin verified; 0 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 0, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "obsidianforensics/unfurl",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "55093f643765c9b8ab773933a920f36b4249416d",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Offline URL/timestamp decoder (UUID, Snowflake, base64, tracking params) as a local \"what does this link reveal\" panel"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Offline URL/timestamp decoder (UUID, Snowflake, base64, tracking params) as a local \"what does this link reveal\" panel Upstream pin verified; 792 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 792, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "mikekovarik/exifr",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "6cbf6e921688faf7723e1f2e0b9e672d1f0aa21c",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "[Adopt candidate, clean-room only] Local EXIF/GPS reader with one-tap strip before sharing a photo (defensive); vendored pin, MPL for exifreader"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Local EXIF/GPS reader with one-tap strip before sharing a photo (defensive); vendored pin, MPL for exifreader Upstream pin verified; 1257 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 1257, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "mattiasw/exifreader",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "89087d8817480571c769c42228ee373a809ce2f3",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "[Adopt candidate, clean-room only] Local EXIF/GPS reader with one-tap strip before sharing a photo (defensive); vendored pin, MPL for exifreader"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Local EXIF/GPS reader with one-tap strip before sharing a photo (defensive); vendored pin, MPL for exifreader Upstream pin verified; 1012 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 1012, archived False, licence 'MPL-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "exiftool/exiftool",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "3d7a0538324e9b04aa8930201b007009491321d2",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Metadata field catalogue and forensic views (ELA); no code"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Metadata field catalogue and forensic views (ELA); no code Upstream pin verified; 5345 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 5345, archived False, licence 'GPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: GPL-3.0; format or catalogue reference only. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "guidobartoli/sherloq",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "3fe95fcb56037e47e2eefbc2d3785804a31a74f5",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Metadata field catalogue and forensic views (ELA); no code"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Metadata field catalogue and forensic views (ELA); no code Upstream pin verified; 3275 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 3275, archived False, licence 'GPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: GPL-3.0; format or catalogue reference only. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "0x0806/image-forensics-tool",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "41248ac25907d96abe028c3a71b87359d612990b",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Zero-backend file triage: type from magic bytes, hashes, metadata, entropy; ELA view. Single static page: close pattern to a local file-check panel"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Zero-backend file triage: type from magic bytes, hashes, metadata, entropy; ELA view. Single static page: close pattern to a local file-check panel Upstream pin verified; 0 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 0, archived False, licence None from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: licence not SPDX-clear at API read. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "kostajovanovic/universal-file-analyser",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "e04672bcc3e033f5a9f9f773e79f82e388e655c5",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Zero-backend file triage: type from magic bytes, hashes, metadata, entropy; ELA view. Single static page: close pattern to a local file-check panel"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Zero-backend file triage: type from magic bytes, hashes, metadata, entropy; ELA view. Single static page: close pattern to a local file-check panel Upstream pin verified; 2 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 2, archived False, licence 'GPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: GPL-3.0 blocks runtime adopt or adapt in shipped pages. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "afp-medialab/invid-verification-plugin",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "565ee400e9e577054203978b3633b89a60e7b994",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Verification checklist order (source, context, reverse search by link-out); browser plugin that calls services, not adoptable"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Verification checklist order (source, context, reverse search by link-out); browser plugin that calls services, not adoptable Upstream pin verified; 47 stars; archived=True.",
+   "limits": "GitHub API 2026-12-02: stars 47, archived True, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Archived upstream. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "contentauth/c2pa-js",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "2b4bba3a0e92dd6d17609867dbc86bbeba9982b8",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Read content credentials (provenance) in an image locally; wasm size to be measured"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Read content credentials (provenance) in an image locally; wasm size to be measured Upstream pin verified; 46 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 46, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "mediaarea/mediainfo",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "fd64c0c961c95bd6879786419b29f66e51be39a3",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Media technical-metadata fields list"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Media technical-metadata fields list Upstream pin verified; 2085 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 2085, archived False, licence 'BSD-2-Clause' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "webrecorder/replayweb.page",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "dc3b997ca42220aace04cb18eb385f6626648aeb",
+   "applies_to": [
+    "framework"
+   ],
+   "adopt_ideas": [
+    "Self-contained archive of a page: informs the single-file builder (inline all assets, hash manifest) and an offline \"save a copy\" export"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Self-contained archive of a page: informs the single-file builder (inline all assets, hash manifest) and an offline \"save a copy\" export Upstream pin verified; 1018 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 1018, archived False, licence 'AGPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: AGPL-3.0; format or catalogue reference only. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "webrecorder/warcio.js",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "e0fec5a0b5832b07eb9248226c042ac8f4be04ad",
+   "applies_to": [
+    "framework"
+   ],
+   "adopt_ideas": [
+    "Self-contained archive of a page: informs the single-file builder (inline all assets, hash manifest) and an offline \"save a copy\" export"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Self-contained archive of a page: informs the single-file builder (inline all assets, hash manifest) and an offline \"save a copy\" export Upstream pin verified; 55 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 55, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "gildas-lormeau/singlefile",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "f376759ae5df35c428e68134ef8e18159a2f90ff",
+   "applies_to": [
+    "framework"
+   ],
+   "adopt_ideas": [
+    "Self-contained archive of a page: informs the single-file builder (inline all assets, hash manifest) and an offline \"save a copy\" export"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Self-contained archive of a page: informs the single-file builder (inline all assets, hash manifest) and an offline \"save a copy\" export Upstream pin verified; 23065 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 23065, archived False, licence 'AGPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: AGPL-3.0; format or catalogue reference only. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "whitequark/ipaddr.js",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "a129a2e242619dd1f4b8c41b2fd2ea216df7341e",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Parsing helpers (IP, domain, phone, URLs) for a local paste-and-parse panel; small MIT, adopt only if the panel ships"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Parsing helpers (IP, domain, phone, URLs) for a local paste-and-parse panel; small MIT, adopt only if the panel ships Upstream pin verified; 671 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 671, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "remusao/tldts",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "39ced1a59e7633b48323fcc93d414e75a76fa7f3",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Parsing helpers (IP, domain, phone, URLs) for a local paste-and-parse panel; small MIT, adopt only if the panel ships"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Parsing helpers (IP, domain, phone, URLs) for a local paste-and-parse panel; small MIT, adopt only if the panel ships Upstream pin verified; 787 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 787, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "catamphetamine/libphonenumber-js",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "62b53e750ac3f862ab76da922cf58fc0266136b5",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Parsing helpers (IP, domain, phone, URLs) for a local paste-and-parse panel; small MIT, adopt only if the panel ships"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Parsing helpers (IP, domain, phone, URLs) for a local paste-and-parse panel; small MIT, adopt only if the panel ships Upstream pin verified; 3008 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 3008, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "hypercontext/linkifyjs",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "672c14607b26d62b4a3c94e922d8bbc239c667cd",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "adopt_ideas": [
+    "Parsing helpers (IP, domain, phone, URLs) for a local paste-and-parse panel; small MIT, adopt only if the panel ships"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Parsing helpers (IP, domain, phone, URLs) for a local paste-and-parse panel; small MIT, adopt only if the panel ships Upstream pin verified; 2050 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 2050, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "cytoscape/cytoscape-web",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "3eec642f4d826c13364766a3149998d72b00e514",
+   "applies_to": [
+    "learning"
+   ],
+   "adopt_ideas": [
+    "Graph layout for relationship maps and for flow-course diagrams (alternative to hand SVG); size to be measured"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Graph layout for relationship maps and for flow-course diagrams (alternative to hand SVG); size to be measured Upstream pin verified; 37 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 37, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "cytoscape/cytoscape.js",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "b768734100fa49d24f5652361e4f2f3bdbcbce86",
+   "applies_to": [
+    "learning"
+   ],
+   "adopt_ideas": [
+    "Graph layout for relationship maps and for flow-course diagrams (alternative to hand SVG); size to be measured"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Graph layout for relationship maps and for flow-course diagrams (alternative to hand SVG); size to be measured Upstream pin verified; 11321 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 11321, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "visjs/vis-timeline",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "3d86216ac80ec78c58dcec7da2fbf3a3d63d6ec3",
+   "applies_to": [
+    "decisiondesk"
+   ],
+   "adopt_ideas": [
+    "Timeline view of decisions and review dates; also a case timeline in IntelInsight"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Timeline view of decisions and review dates; also a case timeline in IntelInsight Upstream pin verified; 2587 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 2587, archived False, licence 'NOASSERTION' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: licence not SPDX-clear at API read. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "nuknightlab/timelinejs3",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "4f8132d181e32858227cfc5eaba23e5c7b7b9c63",
+   "applies_to": [
+    "decisiondesk"
+   ],
+   "adopt_ideas": [
+    "Timeline view of decisions and review dates; also a case timeline in IntelInsight"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Timeline view of decisions and review dates; also a case timeline in IntelInsight Upstream pin verified; 3241 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 3241, archived False, licence 'MPL-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "tyrasd/overpass-turbo",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "688b676c755cb9eeb52b2ed0d7c3d3e406777b45",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote Upstream pin verified; 1274 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 1274, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "leaflet/leaflet",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "bb6d49398dca4355297dbd2e6c4301d897cd0722",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote Upstream pin verified; 46025 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 46025, archived False, licence 'BSD-2-Clause' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "maplibre/maplibre-gl-js",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "5664da207beb111cc55be830206f2852e43c80ea",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote Upstream pin verified; 12241 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 12241, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "turfjs/turf",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "a7d3727b49d8cdb9d0ad87fb66dcab6f66abfa12",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote Upstream pin verified; 10562 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 10562, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "proj4js/proj4js",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "a0a66322fbefb334fae42a5e299ba5da5e9130a9",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote Upstream pin verified; 2245 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 2245, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "d3/d3-geo",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "75c41d04fdcea78183f4c408961f6fa705102fd3",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote Upstream pin verified; 1124 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 1124, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "101arrowz/fflate",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "dcb3714a6c25db3a2748641019c5277413d09714",
+   "applies_to": [
+    "omnevum"
+   ],
+   "adopt_ideas": [
+    "[Adopt candidate, clean-room only] Tiny zip: multi-file backup export/import and a bundled \"export all my data\" for factory-reset safety"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Tiny zip: multi-file backup export/import and a bundled \"export all my data\" for factory-reset safety Upstream pin verified; 3118 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 3118, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "ajv-validator/ajv",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "f177fe323420ccb23e1a79445fd470cbf80aee7c",
+   "applies_to": [
+    "omnevum"
+   ],
+   "adopt_ideas": [
+    "Schema-validate imported backups before applying; size is large, a 60-line validator may beat it"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Schema-validate imported backups before applying; size is large, a 60-line validator may beat it Upstream pin verified; 14892 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 14892, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "cure53/dompurify",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "dcc3c0d57f224e4c0cca8ded3ab14c9b87eb61b0",
+   "applies_to": [
+    "omnevum"
+   ],
+   "adopt_ideas": [
+    "[Adopt candidate, clean-room only] Sanitise any user-supplied Markdown/HTML before render (innerHTML scope); Apache/MPL dual"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Sanitise any user-supplied Markdown/HTML before render (innerHTML scope); Apache/MPL dual Upstream pin verified; 17566 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 17566, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "cantoo-scribe/pdf-lib",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "e2c09ed146cbee250aedf86ae602f7845c533c2e",
+   "applies_to": [
+    "omnevum"
+   ],
+   "adopt_ideas": [
+    "Local PDF fill/export (opt-out letters, inventory report) and read; pdf.js too large except lazy"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Local PDF fill/export (opt-out letters, inventory report) and read; pdf.js too large except lazy Upstream pin verified; 369 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 369, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "mozilla/pdf.js",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "99b87c5d5def9240e31daa1b9c18a1e85b9f2bb9",
+   "applies_to": [
+    "omnevum"
+   ],
+   "adopt_ideas": [
+    "Local PDF fill/export (opt-out letters, inventory report) and read; pdf.js too large except lazy"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Local PDF fill/export (opt-out letters, inventory report) and read; pdf.js too large except lazy Upstream pin verified; 54227 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 54227, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "naptha/tesseract.js",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "a1ca80d9e31c34512d0ded75ff8821ddcf3f2f91",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "Needs language-data download (network) and large wasm; reject for offline default; user-supplied bundle only"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Needs language-data download (network) and large wasm; reject for offline default; user-supplied bundle only Upstream pin verified; 38883 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 38883, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "cozmo/jsqr",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "8e6a036beafa7053dd44b1b76ac578d22b1b3311",
+   "applies_to": [
+    "tooltote"
+   ],
+   "adopt_ideas": [
+    "[Adopt candidate, clean-room only] QR make and scan locally (camera): ToolTote and GearGuardian labels; pick one scanner"
+   ],
+   "reason": "Plan gap pass (2026-12-02): QR make and scan locally (camera): ToolTote and GearGuardian labels; pick one scanner Upstream pin verified; 4051 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 4051, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "nimiq/qr-scanner",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "abcfe1bce2703721408d8ce7ebde94a359998506",
+   "applies_to": [
+    "tooltote"
+   ],
+   "adopt_ideas": [
+    "[Adopt candidate, clean-room only] QR make and scan locally (camera): ToolTote and GearGuardian labels; pick one scanner"
+   ],
+   "reason": "Plan gap pass (2026-12-02): QR make and scan locally (camera): ToolTote and GearGuardian labels; pick one scanner Upstream pin verified; 2903 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 2903, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "kazuhikoarase/qrcode-generator",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "83b7e8fe3fddd3b0368dbafd6ce56995bd25e3c8",
+   "applies_to": [
+    "tooltote"
+   ],
+   "adopt_ideas": [
+    "[Adopt candidate, clean-room only] QR make and scan locally (camera): ToolTote and GearGuardian labels; pick one scanner"
+   ],
+   "reason": "Plan gap pass (2026-12-02): QR make and scan locally (camera): ToolTote and GearGuardian labels; pick one scanner Upstream pin verified; 2395 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 2395, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "daninet/hash-wasm",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "867bb9764fbff6dc4808a54f40e3249f474678f9",
+   "applies_to": [
+    "tooltote"
+   ],
+   "adopt_ideas": [
+    "Streaming hashes of large files; small wasm"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Streaming hashes of large files; small wasm Upstream pin verified; 1176 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 1176, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "dexie/dexie.js",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "d9b3642ee2c69423834be47b89e6f85fc76b26e6",
+   "applies_to": [
+    "omnevum"
+   ],
+   "adopt_ideas": [
+    "IndexedDB wrapper; apps use localStorage/IDB directly; idea: versioned schema migrations on update"
+   ],
+   "reason": "Plan gap pass (2026-12-02): IndexedDB wrapper; apps use localStorage/IDB directly; idea: versioned schema migrations on update Upstream pin verified; 14699 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 14699, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "mholt/papaparse",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "7fe53c8c46cf00f7b59db403af4f2a91eaa54dc4",
+   "applies_to": [
+    "pennyplanner"
+   ],
+   "adopt_ideas": [
+    "[Adopt candidate, clean-room only] Streaming CSV parse with header detection for PennyPlanner import and TrendTracker; MIT"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Streaming CSV parse with header detection for PennyPlanner import and TrendTracker; MIT Upstream pin verified; 13612 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 13612, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "kpdecker/jsdiff",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "2105324b72974d0016d963a82d17d1ac9fafd635",
+   "applies_to": [
+    "tooltote"
+   ],
+   "adopt_ideas": [
+    "[Adopt candidate, clean-room only] Text diff for DecisionDesk revision history and ToolTote"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Text diff for DecisionDesk revision history and ToolTote Upstream pin verified; 9232 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 9232, archived False, licence 'BSD-3-Clause' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "krisk/fuse",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "b7590957d868fcd68634b3546b893ae1633a49b1",
+   "applies_to": [
+    "apps"
+   ],
+   "adopt_ideas": [
+    "In-app (not hub) fuzzy search for large lists such as recipes, exercise library, glossary; minisearch smallest"
+   ],
+   "reason": "Plan gap pass (2026-12-02): In-app (not hub) fuzzy search for large lists such as recipes, exercise library, glossary; minisearch smallest Upstream pin verified; 20547 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 20547, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "nextapps-de/flexsearch",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "f7ed963096a0792da7b2fd63bb7114b3fbac55ed",
+   "applies_to": [
+    "apps"
+   ],
+   "adopt_ideas": [
+    "In-app (not hub) fuzzy search for large lists such as recipes, exercise library, glossary; minisearch smallest"
+   ],
+   "reason": "Plan gap pass (2026-12-02): In-app (not hub) fuzzy search for large lists such as recipes, exercise library, glossary; minisearch smallest Upstream pin verified; 13825 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 13825, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "lucaong/minisearch",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "3d239d1c3ae7aef1bf5d8945dd7b5f0709f646f5",
+   "applies_to": [
+    "apps"
+   ],
+   "adopt_ideas": [
+    "In-app (not hub) fuzzy search for large lists such as recipes, exercise library, glossary; minisearch smallest"
+   ],
+   "reason": "Plan gap pass (2026-12-02): In-app (not hub) fuzzy search for large lists such as recipes, exercise library, glossary; minisearch smallest Upstream pin verified; 6218 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 6218, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "moment/luxon",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "f427515a38f6a671f8de663e6bcc040ed81f114e",
+   "applies_to": [
+    "omnevum"
+   ],
+   "adopt_ideas": [
+    "Time-zone and duration maths; native Intl may suffice"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Time-zone and duration maths; native Intl may suffice Upstream pin verified; 16462 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 16462, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "josdejong/mathjs",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "0f5c9095c38db71180a175990c73407db4a0db70",
+   "applies_to": [
+    "statsafari"
+   ],
+   "adopt_ideas": [
+    "Expression parser (calculators) and descriptive stats/regression for StatSafari and TrendTracker; simple-statistics is small"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Expression parser (calculators) and descriptive stats/regression for StatSafari and TrendTracker; simple-statistics is small Upstream pin verified; 15111 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 15111, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "simple-statistics/simple-statistics",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "cc130a5adac67d13fe775d98739b6692aaee379a",
+   "applies_to": [
+    "statsafari"
+   ],
+   "adopt_ideas": [
+    "Expression parser (calculators) and descriptive stats/regression for StatSafari and TrendTracker; simple-statistics is small"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Expression parser (calculators) and descriptive stats/regression for StatSafari and TrendTracker; simple-statistics is small Upstream pin verified; 3531 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 3531, archived False, licence 'ISC' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "convert-units/convert-units",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "f2b0cb4fdf2d449a1bc8fc68c65ba866f72dc9e7",
+   "applies_to": [
+    "tooltote"
+   ],
+   "adopt_ideas": [
+    "[Adopt candidate, clean-room only] Unit conversion tables for ToolTote and recipe unit toggle"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Unit conversion tables for ToolTote and recipe unit toggle Upstream pin verified; 854 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 854, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "validatorjs/validator.js",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "9ff342479591ca5a43cb30000195bcf55c1bbed9",
+   "applies_to": [
+    "omnevum"
+   ],
+   "adopt_ideas": [
+    "Input validators; native checks suffice"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Input validators; native checks suffice Upstream pin verified; 23734 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 23734, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "markdown-it/markdown-it",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "a8c00d474ec9b304fad9b71c16d6fa8b4909279e",
+   "applies_to": [
+    "omnevum"
+   ],
+   "adopt_ideas": [
+    "Markdown render for notes/guides; Readability for \"clean reading view\" of pasted article text"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Markdown render for notes/guides; Readability for \"clean reading view\" of pasted article text Upstream pin verified; 22079 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 22079, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "mozilla/readability",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "ab4027a8b37669745016869a37a504727992b2ba",
+   "applies_to": [
+    "omnevum"
+   ],
+   "adopt_ideas": [
+    "Markdown render for notes/guides; Readability for \"clean reading view\" of pasted article text"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Markdown render for notes/guides; Readability for \"clean reading view\" of pasted article text Upstream pin verified; 11573 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 11573, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "googlechromelabs/squoosh",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "e8d35e0fb66eb16eff6fe8fc773eabcbb7128de3",
+   "applies_to": [
+    "tooltote"
+   ],
+   "adopt_ideas": [
+    "In-browser image compress/resize to keep per-app size budgets; wasm codecs"
+   ],
+   "reason": "Plan gap pass (2026-12-02): In-browser image compress/resize to keep per-app size budgets; wasm codecs Upstream pin verified; 26254 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 26254, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "jamsinclair/jsquash",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "da47a2be3b302beb5a5ae164a2ab7aa21a041d90",
+   "applies_to": [
+    "tooltote"
+   ],
+   "adopt_ideas": [
+    "In-browser image compress/resize to keep per-app size budgets; wasm codecs"
+   ],
+   "reason": "Plan gap pass (2026-12-02): In-browser image compress/resize to keep per-app size budgets; wasm codecs Upstream pin verified; 752 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 752, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "ffmpeg/ffmpeg",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "b43823c32ee7dced4a6775a842af9e9360009dd5",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "Build-time asset tools only"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Build-time asset tools only Upstream pin verified; 68743 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 68743, archived False, licence 'NOASSERTION' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: custom or unstated licence at pin. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "imagemagick/imagemagick",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "3a1f56277760f042cac2172925f74ada2597a305",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "Build-time asset tools only"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Build-time asset tools only Upstream pin verified; 17992 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 17992, archived False, licence 'NOASSERTION' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: custom or unstated licence at pin. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "sindresorhus/file-type",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "9b7912ae4753442312d36aff810abc8c151388dd",
+   "applies_to": [
+    "tooltote"
+   ],
+   "adopt_ideas": [
+    "Magic-byte detection for file-type check"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Magic-byte detection for file-type check Upstream pin verified; 4348 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 4348, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "mauriciopoppe/function-plot",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "c55c85114861c81821fb61e3df3db2ea801efe24",
+   "applies_to": [
+    "learning"
+   ],
+   "adopt_ideas": [
+    "Plot a function from an expression in math/finance courses"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Plot a function from an expression in math/finance courses Upstream pin verified; 1069 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 1069, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "raspberrypifoundation/blockly",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "64f63d7ce592d277eadc95e7f162f94619e9ac34",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "Visual blocks editor; large; idea only for a future coding course"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Visual blocks editor; large; idea only for a future coding course Upstream pin verified; 13628 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 13628, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "jhlywa/chess.js",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "d43e6683efeefbd07f8c53e8e7a47c62cf612439",
+   "applies_to": [
+    "meeplementor"
+   ],
+   "adopt_ideas": [
+    "Rules-correct move validation, board rendering and puzzle generators as pattern for guide boards (chess/Go); sgt-puzzles is a mirror of a C collection, MIT"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Rules-correct move validation, board rendering and puzzle generators as pattern for guide boards (chess/Go); sgt-puzzles is a mirror of a C collection, MIT Upstream pin verified; 4471 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 4471, archived False, licence 'BSD-2-Clause' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "sabakihq/shudan",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "bf2be30c568338c77294a782742036c1b3167c72",
+   "applies_to": [
+    "meeplementor"
+   ],
+   "adopt_ideas": [
+    "Rules-correct move validation, board rendering and puzzle generators as pattern for guide boards (chess/Go); sgt-puzzles is a mirror of a C collection, MIT"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Rules-correct move validation, board rendering and puzzle generators as pattern for guide boards (chess/Go); sgt-puzzles is a mirror of a C collection, MIT Upstream pin verified; 109 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 109, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "medmunds/sgt-puzzles",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "503b59effa39e338fe626784b60793fe46988c42",
+   "applies_to": [
+    "meeplementor"
+   ],
+   "adopt_ideas": [
+    "Rules-correct move validation, board rendering and puzzle generators as pattern for guide boards (chess/Go); sgt-puzzles is a mirror of a C collection, MIT"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Rules-correct move validation, board rendering and puzzle generators as pattern for guide boards (chess/Go); sgt-puzzles is a mirror of a C collection, MIT Upstream pin verified; 1 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 1, archived False, licence 'NOASSERTION' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: licence not SPDX-clear at API read. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "tiddlywiki/tiddlywiki5",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "474f81ec866a300d568776170ac434a809c500b1",
+   "applies_to": [
+    "framework"
+   ],
+   "adopt_ideas": [
+    "Single-file self-saving app model: \"save a copy of this app with my data\" export; plugin-free portability"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Single-file self-saving app model: \"save a copy of this app with my data\" export; plugin-free portability Upstream pin verified; 8720 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 8720, archived False, licence 'NOASSERTION' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: licence not SPDX-clear at API read. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "gitleaks/gitleaks",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c",
+   "applies_to": [
+    "governance"
+   ],
+   "adopt_ideas": [
+    "[Adopt candidate, clean-room only] Pre-push secret scan with allow-list; MIT; run as pinned binary in CI only, as one of the privacy gates"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Pre-push secret scan with allow-list; MIT; run as pinned binary in CI only, as one of the privacy gates Upstream pin verified; 31510 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 31510, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "gchq/cyberchef",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "2d82ad577c8a99a279b65deb7c601e614f655d60",
+   "applies_to": [
+    "tooltote"
+   ],
+   "adopt_ideas": [
+    "Operation-pipeline (\"recipe\") UX and tool list for ToolTote; it-tools GPL-3.0 so ideas only"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Operation-pipeline (\"recipe\") UX and tool list for ToolTote; it-tools GPL-3.0 so ideas only Upstream pin verified; 36649 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 36649, archived False, licence 'Apache-2.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "iib0011/omni-tools",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "9244e02923d99cde143ddd5b8d761d9ed0997da4",
+   "applies_to": [
+    "tooltote"
+   ],
+   "adopt_ideas": [
+    "Operation-pipeline (\"recipe\") UX and tool list for ToolTote; it-tools GPL-3.0 so ideas only"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Operation-pipeline (\"recipe\") UX and tool list for ToolTote; it-tools GPL-3.0 so ideas only Upstream pin verified; 10836 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 10836, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "corentinth/it-tools",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "d505845f918e946ec300af7b36efc107e2f66e9e",
+   "applies_to": [
+    "tooltote"
+   ],
+   "adopt_ideas": [
+    "Operation-pipeline (\"recipe\") UX and tool list for ToolTote; it-tools GPL-3.0 so ideas only"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Operation-pipeline (\"recipe\") UX and tool list for ToolTote; it-tools GPL-3.0 so ideas only Upstream pin verified; 41413 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 41413, archived False, licence 'GPL-3.0' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: GPL-3.0 blocks runtime adopt or adapt in shipped pages. Link-only; no install, copy or run of upstream code."
+  },
+  {
+   "id": "openrefine/openrefine",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "e285681e4d2ecfd82bc87aa5d1001b5adee36068",
+   "applies_to": [
+    "trendtracker"
+   ],
+   "adopt_ideas": [
+    "Facet and cluster to clean messy CSV columns before charting; ideas only (BSD, Java)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Facet and cluster to clean messy CSV columns before charting; ideas only (BSD, Java) Upstream pin verified; 12134 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 12134, archived False, licence 'BSD-3-Clause' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "open-spaced-repetition/ts-fsrs",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "40d46835e2b96d1e92c097d5f21342ff56605f26",
+   "applies_to": [
+    "learning"
+   ],
+   "adopt_ideas": [
+    "[Adopt candidate, clean-room only] Reference FSRS scheduler in TypeScript: the review-queue and RecallRoom engine; MIT, small, vendored pin"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Reference FSRS scheduler in TypeScript: the review-queue and RecallRoom engine; MIT, small, vendored pin Upstream pin verified; 899 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 899, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "peers/peerjs",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "125f450c547887982ddecc86a6719f22e0f8f952",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "WebRTC needs a signalling server (network); conflicts with local-only"
+   ],
+   "reason": "Plan gap pass (2026-12-02): WebRTC needs a signalling server (network); conflicts with local-only Upstream pin verified; 13528 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 13528, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "mjmirza/app-store-compliance",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "efec0b149101e0e630a5162eedb2133e78423b46",
+   "applies_to": [
+    "omnevum"
+   ],
+   "adopt_ideas": [
+    "Conditional: store-readiness checklist only if Omnevum ever packages for stores; link only; non-open licence"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Conditional: store-readiness checklist only if Omnevum ever packages for stores; link only; non-open licence Upstream pin verified; 10582 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 10582, archived False, licence 'NOASSERTION' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only: custom or unstated licence at pin. Link-only; no install, copy or run of upstream code. Conditional store-rules reference; OpenRoots ORA 2.3; link-only."
+  },
+  {
+   "id": "yetone/magpie",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "3cf1b868ba91423ec78c4f5f4490e7e2088d2ab9",
+   "applies_to": [
+    "omni"
+   ],
+   "adopt_ideas": [
+    "Provider-pool routing; credential handling forbidden; study compatibility notes only if ever justified"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Provider-pool routing; credential handling forbidden; study compatibility notes only if ever justified Upstream pin verified; 44877 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 44877, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run. Link-only; no install, copy or run of upstream code. Provider compatibility notes only; never handle credentials."
+  },
+  {
+   "id": "xbotter/promptplayground",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "310e341dfacf3aac9c67a5f265d40242beecb77d",
+   "applies_to": [
+    "modeltab"
+   ],
+   "adopt_ideas": [
+    "Windows desktop Semantic Kernel prompt tool; a name-collision check for PromptPlayground only; no idea beyond variable templates already listed"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Windows desktop Semantic Kernel prompt tool; a name-collision check for PromptPlayground only; no idea beyond variable templates already listed Upstream pin verified; 30 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 30, archived False, licence 'MIT' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "mourner/suncalc",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "e74c269603dc232d0b3c9d0b4cabe9d75be35c25",
+   "applies_to": [
+    "canadian-eco-garden",
+    "humhaven-radio"
+   ],
+   "adopt_ideas": [
+    "Sun position and day length offline: SproutScheduler day-length hint and a HumHaven sunrise/sunset-aware wind-down preset; BSD-2 (unread, from knowledge)"
+   ],
+   "reason": "Plan gap pass (2026-12-02): Sun position and day length offline: SproutScheduler day-length hint and a HumHaven sunrise/sunset-aware wind-down preset; BSD-2 (unread, from knowledge) Upstream pin verified; 3519 stars; archived=False.",
+   "limits": "GitHub API 2026-12-02: stars 3519, archived False, licence 'BSD-2-Clause' from API/LICENSE at pin; README excerpt only; nothing cloned or run."
+  },
+  {
+   "id": "en/actions",
+   "status": "plan_gap_2026-12-02",
+   "category": "Plan gap",
+   "disposition": "reject",
+   "evidence": "metadata-only",
+   "date": "2026-12-02",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "n/a"
+   ],
+   "reason": "Plan gap pass (2026-12-02): listed as reject; GitHub API returned 404 for slug en/actions at write time (no public repo at that path).",
+   "limits": "GitHub API 2026-12-02; nothing cloned or run."
   }
  ],
  "sibling_name_audit": [

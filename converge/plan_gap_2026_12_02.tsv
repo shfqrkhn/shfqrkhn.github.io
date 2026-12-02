@@ -1,0 +1,122 @@
+id	verdict	applies_to	idea	prov_note
+coderline/alphatab	reference	riffready	Guitar Pro/MusicXML parse+render+playback is the canonical engine; MPL-2.0 file-level copyleft, so adopt only as an unmodified vendored pin after size check (large with soundfont)	MPL-2.0
+vexflow/vexflow	study	riffready	Lightweight notation rendering; compare size against a small custom tab renderer	MIT
+paulrosen/abcjs	study	riffready	Lightweight notation rendering; compare size against a small custom tab renderer	MIT
+opensheetmusicdisplay/opensheetmusicdisplay	study	riffready	Lightweight notation rendering; compare size against a small custom tab renderer	BSD
+rism-digital/verovio	reference	riffready	Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code	GPL-3.0
+fluidsynth/fluidsynth	reference	riffready	Reference for SoundFont semantics	LGPL
+audiveris/audiveris	reference	riffready	Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code	AGPL-3.0
+musescore/musescore	reference	riffready	Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code	GPL-3.0
+perlence/pyguitarpro	reference	riffready	Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code	LGPL
+helge17/tuxguitar	reference	riffready	Format knowledge only (LGPL/GPL, desktop or wasm-heavy); no code	LGPL unread
+tonejs/tone.js	study	riffready	Metronome click scheduling on the audio clock, MIDI parse, small SoundFont synth for tab playback	MIT
+tonejs/midi	study	riffready	Metronome click scheduling on the audio clock, MIDI parse, small SoundFont synth for tab playback	MIT
+spessasus/spessasynth	study	riffready	Metronome click scheduling on the audio clock, MIDI parse, small SoundFont synth for tab playback	Apache-2.0
+spotify/basic-pitch	reference	riffready	Note-transcription model; too heavy, idea only: show detected note names under the tuner	Apache-2.0
+ianprime0509/pitchy	study-adopt	riffready	Tiny McLeod pitch detector for the tuner and a "hit the note" meter	ISC
+martijnversluis/chordsheetjs	study	riffready	Chord-sheet parse and transpose	LGPL
+bubiche/fretwork	reference	riffready	Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded	MIT
+cgarst/majestictab	reference	riffready	Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded	MPL-2.0
+lumbeecheraw75/tabvault	reference	riffready	Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded	MPL-2.0
+louislam/its-mytabs	reference	riffready	Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded	MIT
+paulobrandaodev/guitarlab	reference	riffready	Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded	MIT
+tablatures/tablatures	reference	riffready	Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded	MPL-2.0
+grawl/tabrender	reference	riffready	Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded	MIT
+artemarius/pickhero	reference	riffready	Practice UX: draggable loop handles, per-track mixer, per-section progress, count-in, tab-synced cursor; server/desktop shells excluded	NOASSERTION
+monsterbat/score-player	study	riffready	Single-HTML score player with loop, speed trainer, transposition and fretboard view: nearest existing pattern to RiffReady; read for single-file packaging	MIT
+pjdoland/openvoicing	study	riffready	Open bundle format (score, recording, sync map) and pitch-preserving slow-down synced to a recording	MIT
+squarebow/orfeo	study	riffready	Wait-mode (play pauses until the right note), falling-notes view, per-bar loop and progress; MIDI-keyboard input via Web MIDI	GPL-3.0
+kunalgehlot/opentiles	study	riffready	Wait-mode (play pauses until the right note), falling-notes view, per-bar loop and progress; MIDI-keyboard input via Web MIDI	AGPL-3.0
+smicallef/spiderfoot	reference	intelinsight	Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)	MIT
+misp/misp	reference	intelinsight	Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)	AGPL-3.0
+opencti-platform/opencti	reference	intelinsight	Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)	Apache-2.0
+alephdata/aleph	reference	intelinsight	Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)	MIT
+google/timesketch	reference	intelinsight	Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)	Apache-2.0
+log2timeline/plaso	reference	intelinsight	Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)	Apache-2.0
+dfir-iris/iris-web	reference	intelinsight	Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)	LGPL
+sleuthkit/autopsy	reference	intelinsight	Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)	Apache unread
+huridocs/uwazi	reference	intelinsight	Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)	MIT
+gephi/gephi	reference	intelinsight	Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)	GPL-3.0
+archivebox/archivebox	reference	intelinsight	Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)	MIT
+webrecorder/browsertrix-crawler	reference	intelinsight	Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)	AGPL-3.0
+accentusoft/linkscope_client	reference	intelinsight	Server or desktop investigation platforms; borrow only the entity types and case-file layout; never run (active collection conflicts with defensive, no-network scope)	AGPL-3.0
+alephdata/followthemoney	study	intelinsight	Entity/property schema as a model for a local case file (person, org, domain, document) exported as JSON	MIT
+bellingcat/open-source-research-notebooks	study	intelinsight	Method write-ups turned into offline checklists (verify an image, chronolocate, check a profile); links only	MIT
+bellingcat/osm-search	study	intelinsight	Method write-ups turned into offline checklists (verify an image, chronolocate, check a profile); links only	MIT
+bellingcat/toolkit	study	intelinsight	Method write-ups turned into offline checklists (verify an image, chronolocate, check a profile); links only	unrecognised
+lockfale/osint-framework	study	intelinsight	Category tree of external resources as a link-only directory; static dashboard with per-category sections	MIT
+osintshifu/awesome-osint-repos	study	intelinsight	Category tree of external resources as a link-only directory; static dashboard with per-category sections	MIT
+recuon/threat-intel-osint-dashboard	study	intelinsight	Category tree of external resources as a link-only directory; static dashboard with per-category sections	MIT
+obsidianforensics/unfurl	study	intelinsight	Offline URL/timestamp decoder (UUID, Snowflake, base64, tracking params) as a local "what does this link reveal" panel	Apache-2.0
+mikekovarik/exifr	study-adopt	intelinsight	Local EXIF/GPS reader with one-tap strip before sharing a photo (defensive); vendored pin, MPL for exifreader	MIT
+mattiasw/exifreader	study-adopt	intelinsight	Local EXIF/GPS reader with one-tap strip before sharing a photo (defensive); vendored pin, MPL for exifreader	MPL-2.0
+exiftool/exiftool	reference	intelinsight	Metadata field catalogue and forensic views (ELA); no code	GPL-3.0
+guidobartoli/sherloq	reference	intelinsight	Metadata field catalogue and forensic views (ELA); no code	GPL-3.0
+0x0806/image-forensics-tool	study	intelinsight	Zero-backend file triage: type from magic bytes, hashes, metadata, entropy; ELA view. Single static page: close pattern to a local file-check panel	unrecognised
+kostajovanovic/universal-file-analyser	study	intelinsight	Zero-backend file triage: type from magic bytes, hashes, metadata, entropy; ELA view. Single static page: close pattern to a local file-check panel	GPL-3.0
+afp-medialab/invid-verification-plugin	reference	intelinsight	Verification checklist order (source, context, reverse search by link-out); browser plugin that calls services, not adoptable	MIT
+contentauth/c2pa-js	study	intelinsight	Read content credentials (provenance) in an image locally; wasm size to be measured	MIT
+mediaarea/mediainfo	reference	intelinsight	Media technical-metadata fields list	BSD
+webrecorder/replayweb.page	reference	framework	Self-contained archive of a page: informs the single-file builder (inline all assets, hash manifest) and an offline "save a copy" export	AGPL-3.0
+webrecorder/warcio.js	reference	framework	Self-contained archive of a page: informs the single-file builder (inline all assets, hash manifest) and an offline "save a copy" export	MIT
+gildas-lormeau/singlefile	reference	framework	Self-contained archive of a page: informs the single-file builder (inline all assets, hash manifest) and an offline "save a copy" export	AGPL unread
+whitequark/ipaddr.js	reference	intelinsight	Parsing helpers (IP, domain, phone, URLs) for a local paste-and-parse panel; small MIT, adopt only if the panel ships	MIT
+remusao/tldts	reference	intelinsight	Parsing helpers (IP, domain, phone, URLs) for a local paste-and-parse panel; small MIT, adopt only if the panel ships	MIT
+catamphetamine/libphonenumber-js	reference	intelinsight	Parsing helpers (IP, domain, phone, URLs) for a local paste-and-parse panel; small MIT, adopt only if the panel ships	MIT
+hypercontext/linkifyjs	reference	intelinsight	Parsing helpers (IP, domain, phone, URLs) for a local paste-and-parse panel; small MIT, adopt only if the panel ships	MIT
+cytoscape/cytoscape-web	study	learning	Graph layout for relationship maps and for flow-course diagrams (alternative to hand SVG); size to be measured	MIT
+cytoscape/cytoscape.js	study	learning	Graph layout for relationship maps and for flow-course diagrams (alternative to hand SVG); size to be measured	MIT
+visjs/vis-timeline	study	decisiondesk	Timeline view of decisions and review dates; also a case timeline in IntelInsight	Apache/MIT dual
+nuknightlab/timelinejs3	study	decisiondesk	Timeline view of decisions and review dates; also a case timeline in IntelInsight	MPL-2.0
+tyrasd/overpass-turbo	reference	none	Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote	MIT
+leaflet/leaflet	reference	none	Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote	BSD
+maplibre/maplibre-gl-js	reference	none	Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote	BSD
+turfjs/turf	reference	none	Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote	MIT
+proj4js/proj4js	reference	none	Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote	MIT
+d3/d3-geo	reference	none	Maps need tile downloads (network); only geometry maths (turf, proj4, d3-geo) could serve an offline coordinate converter in ToolTote	MIT
+101arrowz/fflate	study-adopt	omnevum	Tiny zip: multi-file backup export/import and a bundled "export all my data" for factory-reset safety	MIT
+ajv-validator/ajv	study	omnevum	Schema-validate imported backups before applying; size is large, a 60-line validator may beat it	MIT
+cure53/dompurify	study-adopt	omnevum	Sanitise any user-supplied Markdown/HTML before render (innerHTML scope); Apache/MPL dual	Apache-2.0
+cantoo-scribe/pdf-lib	study	omnevum	Local PDF fill/export (opt-out letters, inventory report) and read; pdf.js too large except lazy	MIT
+mozilla/pdf.js	study	omnevum	Local PDF fill/export (opt-out letters, inventory report) and read; pdf.js too large except lazy	Apache-2.0
+naptha/tesseract.js	reference	none	Needs language-data download (network) and large wasm; reject for offline default; user-supplied bundle only	Apache-2.0
+cozmo/jsqr	study-adopt	tooltote	QR make and scan locally (camera): ToolTote and GearGuardian labels; pick one scanner	Apache-2.0
+nimiq/qr-scanner	study-adopt	tooltote	QR make and scan locally (camera): ToolTote and GearGuardian labels; pick one scanner	MIT
+kazuhikoarase/qrcode-generator	study-adopt	tooltote	QR make and scan locally (camera): ToolTote and GearGuardian labels; pick one scanner	MIT
+daninet/hash-wasm	study	tooltote	Streaming hashes of large files; small wasm	MIT
+dexie/dexie.js	reference	omnevum	IndexedDB wrapper; apps use localStorage/IDB directly; idea: versioned schema migrations on update	Apache-2.0
+mholt/papaparse	study-adopt	pennyplanner	Streaming CSV parse with header detection for PennyPlanner import and TrendTracker; MIT	MIT
+kpdecker/jsdiff	study-adopt	tooltote	Text diff for DecisionDesk revision history and ToolTote	BSD
+krisk/fuse	study	apps	In-app (not hub) fuzzy search for large lists such as recipes, exercise library, glossary; minisearch smallest	Apache-2.0
+nextapps-de/flexsearch	study	apps	In-app (not hub) fuzzy search for large lists such as recipes, exercise library, glossary; minisearch smallest	Apache-2.0
+lucaong/minisearch	study	apps	In-app (not hub) fuzzy search for large lists such as recipes, exercise library, glossary; minisearch smallest	MIT
+moment/luxon	study	omnevum	Time-zone and duration maths; native Intl may suffice	MIT
+josdejong/mathjs	study	statsafari	Expression parser (calculators) and descriptive stats/regression for StatSafari and TrendTracker; simple-statistics is small	Apache-2.0
+simple-statistics/simple-statistics	study	statsafari	Expression parser (calculators) and descriptive stats/regression for StatSafari and TrendTracker; simple-statistics is small	ISC
+convert-units/convert-units	study-adopt	tooltote	Unit conversion tables for ToolTote and recipe unit toggle	MIT
+validatorjs/validator.js	reference	omnevum	Input validators; native checks suffice	MIT
+markdown-it/markdown-it	study	omnevum	Markdown render for notes/guides; Readability for "clean reading view" of pasted article text	MIT
+mozilla/readability	study	omnevum	Markdown render for notes/guides; Readability for "clean reading view" of pasted article text	Apache-2.0
+googlechromelabs/squoosh	study	tooltote	In-browser image compress/resize to keep per-app size budgets; wasm codecs	Apache-2.0
+jamsinclair/jsquash	study	tooltote	In-browser image compress/resize to keep per-app size budgets; wasm codecs	Apache-2.0
+ffmpeg/ffmpeg	reference	none	Build-time asset tools only	LGPL
+imagemagick/imagemagick	reference	none	Build-time asset tools only	ImageMagick
+sindresorhus/file-type	study	tooltote	Magic-byte detection for file-type check	MIT
+mauriciopoppe/function-plot	study	learning	Plot a function from an expression in math/finance courses	MIT
+raspberrypifoundation/blockly	reference	none	Visual blocks editor; large; idea only for a future coding course	Apache-2.0
+jhlywa/chess.js	study	meeplementor	Rules-correct move validation, board rendering and puzzle generators as pattern for guide boards (chess/Go); sgt-puzzles is a mirror of a C collection, MIT	BSD
+sabakihq/shudan	study	meeplementor	Rules-correct move validation, board rendering and puzzle generators as pattern for guide boards (chess/Go); sgt-puzzles is a mirror of a C collection, MIT	MIT
+medmunds/sgt-puzzles	study	meeplementor	Rules-correct move validation, board rendering and puzzle generators as pattern for guide boards (chess/Go); sgt-puzzles is a mirror of a C collection, MIT	MIT
+tiddlywiki/tiddlywiki5	study	framework	Single-file self-saving app model: "save a copy of this app with my data" export; plugin-free portability	BSD
+gitleaks/gitleaks	study-adopt	quality	Pre-push secret scan with allow-list; MIT; run as pinned binary in CI only, as one of the privacy gates	MIT
+gchq/cyberchef	study	tooltote	Operation-pipeline ("recipe") UX and tool list for ToolTote; it-tools GPL-3.0 so ideas only	Apache-2.0
+iib0011/omni-tools	study	tooltote	Operation-pipeline ("recipe") UX and tool list for ToolTote; it-tools GPL-3.0 so ideas only	MIT
+corentinth/it-tools	study	tooltote	Operation-pipeline ("recipe") UX and tool list for ToolTote; it-tools GPL-3.0 so ideas only	GPL-3.0
+openrefine/openrefine	study	trendtracker	Facet and cluster to clean messy CSV columns before charting; ideas only (BSD, Java)	BSD
+open-spaced-repetition/ts-fsrs	study-adopt	learning	Reference FSRS scheduler in TypeScript: the review-queue and RecallRoom engine; MIT, small, vendored pin	MIT
+peers/peerjs	reject	none	WebRTC needs a signalling server (network); conflicts with local-only	MIT
+mjmirza/app-store-compliance	reference	omnevum	Conditional: store-readiness checklist only if Omnevum ever packages for stores; link only; non-open licence	NOASSERTION
+yetone/magpie	reference	omni	Provider-pool routing; credential handling forbidden; study compatibility notes only if ever justified	MIT
+xbotter/promptplayground	reject	promptplayground	Windows desktop Semantic Kernel prompt tool; a name-collision check for PromptPlayground only; no idea beyond variable templates already listed	MIT
+en/actions	reject	none	n/a	unverified
+mourner/suncalc	study	sproutscheduler,humhaven-radio	Sun position and day length offline: SproutScheduler day-length hint and a HumHaven sunrise/sunset-aware wind-down preset; BSD-2 (unread, from knowledge)	BSD-2-Clause
