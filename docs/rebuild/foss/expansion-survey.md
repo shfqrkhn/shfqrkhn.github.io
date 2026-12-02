@@ -1,12 +1,14 @@
 # Approved expansion FOSS survey
 
-Recorded: 2026-12-02. Covers the expansion surface beyond the 37 registry pages: **SlySolve** (games host), **ledger fold-ins L-055 through L-071**, **AuctionAcademy QR lobby**, and **TrimTuck batches B through E**.
+Recorded: 2026-12-02. Covers the expansion surface beyond the 37 registry pages: **SlySolve** (games host, PR #53), **ledger fold-ins L-055 through L-071**, **AuctionAcademy QR lobby**, and **TrimTuck batches B through E**.
 
-**Ledger ids:** The canonical host map for L-055..L-071 is owned by the parallel expansion roadmap pass on `docs/rebuild/PLAN.md` and `docs/BACKLOG.md` (do not duplicate that table here). Rows below survey FOSS and best-in-class bars by **working name** from BACKLOG and SECURITY until ids link on `main`.
+Approved working titles and ids: **`docs/rebuild/names.md`** (PR #50).
 
-**Architecture (accepted):** serverless device sync (P-07): `RTCPeerConnection` plus QR or pasted SDP codes, or `BroadcastChannel` for same-origin tabs. No third-party signalling servers. Passphrase encryption via Web Crypto (PBKDF2 plus AES-GCM, same pattern as NoodleNudge vault). New UI: plain **web components** plus minimal shared frame; each app keeps its own hue and layout (P-19). No React or Vue on new surfaces unless an existing UMD page is frozen until rebuild.
+**Ledger ids:** The canonical host map for L-055..L-071 is owned by the parallel expansion roadmap pass on `docs/rebuild/PLAN.md` and `docs/BACKLOG.md` (do not duplicate that table here). Rows below survey FOSS and best-in-class bars by **approved name** from the name map until ids link on `main`.
 
-**Hub vs app chrome:** P-03 forbids search and filters on the **hub** landing only. In-app search, sort and filter remain allowed (StreamScholar catalogue, TrimTuck file lists, IntelInsight case search, SlySolve puzzle index).
+**Architecture (accepted):** serverless device sync (P-07): `RTCPeerConnection` plus QR or pasted SDP codes, or `BroadcastChannel` for same-origin tabs. No third-party signalling servers. Passphrase encryption via Web Crypto (PBKDF2 plus AES-GCM, same pattern as MusingMug vault). New UI: plain **web components** plus minimal shared frame; each app keeps its own hue and layout (P-19). No React or Vue on new surfaces unless an existing UMD page is frozen until rebuild.
+
+**Hub vs app chrome:** P-03 forbids search and filters on the **hub** landing only. In-app search, sort and filter remain allowed (PlaylistProf catalogue, TrimTuck file lists, IntelInsight case search, SlySolve puzzle index).
 
 ## Sync and multiplayer pattern (all expansion)
 
@@ -24,15 +26,15 @@ Recorded: 2026-12-02. Covers the expansion surface beyond the 37 registry pages:
 
 ---
 
-## SlySolve (games host, working name)
+## SlySolve Puzzle Parlour (PR #53)
 
-**Goal:** One **home and gear** games tile hosting local logic puzzles and party games (fold target for PuzzleParlour and related mini-games), offline, seed-replayable (S-03).
+**Goal:** One **home and gear** games tile hosting local logic puzzles and party games. Ledger **L-058 PuzzleParlour** folds into this host (not a separate hub app). Offline, seed-replayable (S-03).
 
 **UX emulate:** NYT Games daily plus Simon Tatham puzzle collection.
 
 **Best-in-class bar:** FOSS refs: Simon Tatham Portable Puzzle Collection (MIT ports), Lichess puzzles (server ref); commercial: NYT Games, Baba Is You.
 
-**Gaps today:** PuzzleParlour not on `main`; no unified games shell; MeepleMentor and WorldCupWizard are separate.
+**Gaps today:** No unified games shell; DiceDigest (`codex-ludus`) and FixtureFortune (`fifa-wc-sim`) stay separate pages until their rename rebuilds (#50).
 
 | Candidate | Licence | Notes | Decision |
 | --- | --- | --- | --- |
@@ -47,37 +49,39 @@ Recorded: 2026-12-02. Covers the expansion surface beyond the 37 registry pages:
 
 ---
 
-## Fold-ins L-055 through L-071 (FOSS by working name)
+## Fold-ins L-055 through L-071 (FOSS by approved name)
 
 Each row is a **fold into host app** (P-04). Re-survey when ledger rows land on `main`.
 
-| Ledger id | Working name | Likely host | Top FOSS / pattern | Hidden network audit | Decision |
+| Ledger id | Approved / host name | Current main id | Top FOSS / pattern | Hidden network audit | Decision |
 | --- | --- | --- | --- | --- | --- |
-| L-055 | YapYard (prompts) | PromptPlayground | keep escape-first; no langchain | local LLM hosts in CSP only | fold; no new SDK |
-| L-056 | StashSensei (planner) | PennyPlanner | Dexie pin; strip dead AI SDKs | none if keys user-only | fold; reject bundled Gemini |
+| L-055 | YapYard | modeltab / PromptPlayground | keep escape-first; no langchain | local LLM hosts in CSP only | fold; no new SDK |
+| L-056 | StashSensei | frugal-ferret / PennyPlanner | Dexie pin; strip dead AI SDKs | none if keys user-only | fold; reject bundled Gemini |
 | L-057 | NestEggNinja | PennyPlanner embed | same as StashSensei | embed only | keep pattern |
-| L-058 | PuzzleParlour | SlySolve | puzzle engines in-tree | none | fold |
-| L-059 | RootRoutine | TBD host | habit loops | none | survey on id link |
-| L-060 | FixtureFortune | archived host | static data | legacy API hosts in CSP | freeze |
-| L-061 | AgendaAnchor | archived | static | CSP listed hosts | freeze |
-| L-062 | MullMatrix | TBD host | grid math | none | survey on id link |
-| L-063 | MusingMug rename | NoodleNudge | Chart.js, DOMPurify | none | rename #20 |
-| L-064 | ChartChomp rename | TrendTracker | uPlot pin | none | rename #20 |
-| L-065 | SpoonSpool hold | RecipeRolodex | data cites later | none | P-06 |
-| L-066 | LevelLore hold | WalkthroughWizard | structure only | none | P-06 |
-| L-067 | PlaylistProf | StreamScholar | hls.js light lazy | Invidious/Piped user-started | fold-in plan |
-| L-068 | TrimTuck batch A | TrimTuck | canvas, EXIF strip | none | PR #20 |
-| L-069 | RasterRework merge | TrimTuck | same as TrimTuck | none | #20 |
+| L-058 | SlySolve (absorbs PuzzleParlour) | new #53 | puzzle engines in-tree | none | fold; not a second tile |
+| L-059 | RootRoutine | canadian-eco-garden / SproutScheduler | habit loops | none | rename per #50 |
+| L-060 | FixtureFortune | fifa-wc-sim | static data | legacy API hosts in CSP | freeze |
+| L-061 | AgendaAnchor | commonground archived | static | CSP listed hosts | freeze |
+| L-062 | MullMatrix | ledgersuite archived | grid math | none | freeze |
+| L-063 | MusingMug | noodle-nudge | Chart.js, DOMPurify | none | rename #50 |
+| L-064 | ChartChomp | ts-dash / TrendTracker | uPlot pin | none | rename #50 |
+| L-065 | SpoonSpool | apex-egg-salad / RecipeRolodex | data cites later | none | P-06 |
+| L-066 | LevelLore | hades-eris-protocol | structure only | none | P-06 |
+| L-067 | PlaylistProf | youtube-subscriptions / StreamScholar | hls.js light lazy | Invidious/Piped user-started | one rebuild PR; not new app |
+| L-068 | TrimTuck batch A | trimtuck-tools | canvas, EXIF strip | none | slug unchanged |
+| L-069 | RasterRework merge | TrimTuck | same as TrimTuck | none | same tile |
 | L-070 | IntelInsight MVP | new app | MiniSearch, fflate | MVP connect none | plan |
-| L-071 | Hub factory reset map | shell | idb vault | none | PR #35 |
+| L-071 | Hub factory reset map | shell | idb vault | none | PR #49 |
 
-Ids L-059, L-062 hosts stay **TBD** until the expansion roadmap table merges; FOSS posture is in-app search allowed, no hub search, web components for new UI.
+**SourceSifter** (`repo-radar` rename) is not listed here: method catalogue rename per names map (#50), FOSS survey in `batch-ai-tools.md`.
+
+Ids L-059, L-062 hosts follow the name map; FOSS posture is in-app search allowed, no hub search, web components for new UI.
 
 ---
 
 ## TrimTuck batches B through E
 
-Batch **A** (image trim, EXIF, CSP camera) ships on PR #20. Later batches stay inside **one tools tile** (no hub sprawl).
+Batch **A** (image trim, EXIF, CSP camera) ships with the TrimTuck rebuild while the slug stays `trimtuck-tools`. Later batches stay inside **one tools tile** (no hub sprawl).
 
 | Batch | Job | Best-in-class bar | Candidates | Size / risk | Decision |
 | --- | --- | --- | --- | --- | --- |

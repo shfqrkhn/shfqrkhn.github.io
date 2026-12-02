@@ -12,7 +12,7 @@ Recorded: 2026-12-02.
 
 **Best-in-class bar:** FOSS — Habitica shell (server ref); static — GOV.UK Design System offline docs.
 
-**Gaps today:** Preview gating; partial vault UI; Phosphor in legacy apps; factory reset scattered (PR #35 unifies).
+**Gaps today:** Preview gating; partial vault UI; Phosphor in legacy apps; factory reset scattered (PR #49 unifies).
 
 | Candidate | Activity 2026-12-02 | Decision |
 | --- | --- | --- |
@@ -21,13 +21,13 @@ Recorded: 2026-12-02.
 | idb 8.0.3 | npm modified 2026-10-06 | adopt vault |
 | axe-core 4.14.x | CI only MPL | adopt dev |
 
-**Bar checklist:** WCAG on hub chrome; offline hub open; vault export round-trip (`test_vault.py`); Update-ready (PR #36).
+**Bar checklist:** WCAG on hub chrome; offline hub open; vault export round-trip (`test_vault.py`); Update-ready (PR #49).
 
 **Synergy:** Owns `hub.prefs.v1`, `hub.yours.v1`, `hub.today.v1`; never reads app namespaces without user export.
 
 ---
 
-## Factory reset (PR #35 + rebuild)
+## Factory reset (PR #49 + rebuild)
 
 **Goal:** Per-app and hub reset without clearing other apps.
 
@@ -37,7 +37,7 @@ Recorded: 2026-12-02.
 
 **Gaps:** storage-map incomplete for all keys; MeetingMediator has pattern.
 
-**Decision:** keep shared reset module from #35; extend map per batch PR.
+**Decision:** keep shared reset module from #49; extend map per batch PR.
 
 **Red-team:** accidental hub wipe — require typed phrase; test cross-app isolation.
 
@@ -63,7 +63,7 @@ Recorded: 2026-12-02.
 
 ---
 
-## Method: RepoRadar / SourceSifter
+## Method: SourceSifter (rename of RepoRadar `repo-radar`)
 
 Covered in `batch-ai-tools.md`; version baseline v4.5.1 on PR #10.
 

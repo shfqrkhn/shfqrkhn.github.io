@@ -29,7 +29,7 @@ Recorded: 2026-12-02. Group: Health and Habits (`health`, `food`).
 
 ---
 
-## HumHaven Radio (`humhaven-radio`)
+## MellowMuffle Radio (`humhaven-radio`; rename per #50)
 
 **Goal:** Ambient and radio listening offline-capable.
 
@@ -108,7 +108,7 @@ Recorded: 2026-12-02. Group: Health and Habits (`health`, `food`).
 
 **Best-in-class bar:** FOSS — Tandoor, Mealie (AGPL, reference-only); Paprika (commercial) for UX polish.
 
-**Gaps today:** Content hold; US-centric; no Canadian nutrition cite; rename-only until SpoonSpool lands (#20).
+**Gaps today:** Content hold; US-centric; no Canadian nutrition cite; rename-only until SpoonSpool lands (#50 name map).
 
 | Candidate | Decision |
 | --- | --- |

@@ -85,7 +85,7 @@ Frozen code. WorldCupWizard: adopt **openfootball/worldcup.json** (CC0, pushed 2
 
 ---
 
-## TrimTuck Tools (`trimtuck-tools`, PR #20)
+## TrimTuck Tools (`trimtuck-tools`, slug unchanged)
 
 **Goal:** Local image trim and file utilities (FileFoundry batch).
 

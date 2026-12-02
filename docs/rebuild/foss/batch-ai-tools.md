@@ -4,7 +4,7 @@ Recorded: 2026-12-02. Group: AI and Tools (`ai`).
 
 ---
 
-## TrendTracker Charts (`ts-dash` → ChartChomp on #20)
+## ChartChomp Charts (`ts-dash` / TrendTracker; rename per #50)
 
 **Goal:** User CSV time-series charts offline.
 
@@ -44,7 +44,7 @@ Recorded: 2026-12-02. Group: AI and Tools (`ai`).
 
 ---
 
-## RepoRadar (`repo-radar` → SourceSifter on #20)
+## SourceSifter (`repo-radar` / RepoRadar method page; rename per #50, not a new app)
 
 **Goal:** Offline FOSS catalogue with verify digest.
 

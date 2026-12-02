@@ -67,7 +67,7 @@ Recorded: 2026-12-02. Status **adopt** means ship in rebuild; **keep** means ret
 
 ## SourceSifter coordination
 
-Baseline: **v4.5.1** on PR #10. After merge, open follow-up PR for catalogue rows listed in `docs/rebuild/foss/index.md` if still missing. When an `adopt` row ships, add the repository through SourceSifter qualification (licence, maintenance, size, CSP, offline). Do not duplicate bookmark entries. Rebase on main before editing `sources/method/TECH-AINT-GH-Omni-Resource-Catalogue-v*.html`.
+Baseline: **v4.5.1** on PR #10. After merge, open follow-up PR for catalogue rows listed in `docs/rebuild/foss/index.md` if still missing. When an `adopt` row ships, add the repository through SourceSifter qualification (licence, maintenance, size, CSP, offline). Do not duplicate bookmark entries. Merge `main` before editing `sources/method/TECH-AINT-GH-Omni-Resource-Catalogue-v*.html` (lesson 3: no rebase).
 
 ## HumHaven casting (Phase 2)
 

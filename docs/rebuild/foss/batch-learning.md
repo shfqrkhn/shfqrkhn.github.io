@@ -41,7 +41,7 @@ Recorded: 2026-12-02. Group: Learning (`learning`).
 
 ---
 
-## StreamScholar (`youtube-subscriptions`) → PlaylistProf upgrade
+## PlaylistProf YouTube Channels (`youtube-subscriptions` / StreamScholar; one rebuild PR per #50, not a new tile)
 
 **Goal:** Learning channels offline; upgrade adds in-app study playback.
 
@@ -92,4 +92,4 @@ See `docs/plans/PlaylistProf-PLAN.md` for CSP allowlist and SponsorBlock CC BY-N
 
 **Gaps:** Content hold; no patch stamp.
 
-**Decision:** structural migration only; rename LevelLore in #20 without new FOSS.
+**Decision:** structural migration only; rename LevelLore per #50 without new FOSS.

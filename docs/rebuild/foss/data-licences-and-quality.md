@@ -101,7 +101,7 @@ Recorded: 2026-12-02. Public sources only; dates are read dates.
 
 ---
 
-## FRAMEWORK draft for landing agent bc-a59a8f8d
+## FRAMEWORK draft (handoff block)
 
 <!-- FRAMEWORK-DRAFT-BEGIN: peak quality and hub coherence (do not edit FRAMEWORK.md here; handoff only) -->
 

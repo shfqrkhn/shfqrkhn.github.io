@@ -27,7 +27,7 @@ Loose targets for design and phone performance. **Enforced gates** only warn fro
 | --- | --- | --- |
 | Shell | Manifest per app, shared services, optional sandboxed frame | None until Phase 6 default |
 | Vault | One IndexedDB database, namespaces per app, OPFS for large blobs later | Export and import on the hub first (preview flag) |
-| Worker | Versioned caches per app, shell hash, stale shell drop when complete | **Update ready** toast (D-05); applies on next cold launch; no standing Reload control mid-session (#36) |
+| Worker | Versioned caches per app, shell hash, stale shell drop when complete | **Update ready** toast (D-05); applies on next cold launch; no standing Reload control mid-session (#49) |
 | Design | Shared tokens plus per-app accent rules | Tabler + kit propagation (#32); anti-slop gate |
 | Courses | Knowledge Distiller engine plus data packages | FSRS shared across readers |
 
@@ -86,17 +86,18 @@ SourceSifter (method catalogue page, formerly RepoRadar) and other method pages 
 
 ### Survey additions (37+ planned)
 
-37 shipped registry pages plus hub shell, three method tools, planned IntelInsight and TrimTuck (PR #20), and rename-hold identities SpoonSpool and LevelLore (same routes after #20):
+37 shipped registry pages plus hub shell, three method tools, **new** IntelInsight and SlySolve (#53), TrimTuck unchanged on main, and rename targets per `docs/rebuild/names.md` (PR #50):
 
-| Planned | Group | Notes |
+| Surface | Group | Notes |
 | --- | --- | --- |
-| IntelInsight Workbench | ai-tools | spec in `docs/plans/IntelInsight-PLAN.md`; vault ns `intelinsight` |
-| TrimTuck Tools | ai-tools (tools kind) | PR #20 FileFoundry batch |
-| PlaylistProf upgrade | learning | fold-in `docs/plans/PlaylistProf-PLAN.md`; after #20 rename |
+| IntelInsight Workbench | ai-tools | new app; spec in `docs/plans/IntelInsight-PLAN.md`; vault ns `intelinsight` |
+| SlySolve Puzzle Parlour | home-gear | PR #53; L-058 PuzzleParlour fold |
+| TrimTuck Tools | ai-tools (tools kind) | slug unchanged; batches B through E in expansion survey |
+| PlaylistProf YouTube Channels | learning | rename of StreamScholar per names map (#50); rebuild in one PR, not a new tile |
 
 RiffReady is live with documented 3.49 MB soft exception (`sources/riffready/SIZE.md`).
 
-**Approved expansion (FOSS survey only):** SlySolve games host, ledger fold-ins L-055 through L-071, AuctionAcademy QR lobby, TrimTuck batches B through E. Detail in `docs/rebuild/foss/expansion-survey.md`. The inventory and roadmap tables for those ids are maintained in parallel on this file and `docs/BACKLOG.md` (agent bc-f6358e37); this pass does not duplicate that table.
+**Approved expansion (FOSS survey only):** SlySolve games host, ledger fold-ins L-055 through L-071, AuctionAcademy QR lobby, TrimTuck batches B through E. Detail in `docs/rebuild/foss/expansion-survey.md`. The inventory and roadmap tables for those ids are maintained in parallel on this file and `docs/BACKLOG.md`; this pass does not duplicate that table.
 
 ## Phase order ranked by user value
 
@@ -105,14 +106,14 @@ Phases reordered for **shared vault and export first**, then daily-use batches, 
 | Rank | Phase | Why first | Depends on |
 | ---: | --- | --- | --- |
 | 0 | Foundation | vault, SW rollback, storage-map | none |
-| 1 | Shell services + vault UI | every app gains export, reset contract (#35), onboarding | 0; coordinate #30, #35, #36 |
+| 1 | Shell services + vault UI | every app gains export, reset contract (#49), onboarding | 0; coordinate #30, #49 |
 | 2 | Health and Habits | highest daily engagement | 1 migration path |
-| 3 | Home and Gear | money + home jobs; TrimTuck after #20 merges | 1 |
+| 3 | Home and Gear | money + home jobs; SlySolve after #53 | 1 |
 | 4 | AI and Tools | security pins (uPlot), IntelInsight MVP, RepoRadar #10 | 1; IntelInsight after shared vendors |
-| 5 | Learning | FSRS engine, PlaylistProf, courses | 1; #20 renames for PlaylistProf tests |
-| 6 | Hub switch | only after phases 1 through 5 verified plus safe SW and rollback tested | owner gate; #36 behaviour green |
+| 5 | Learning | FSRS engine, PlaylistProf rebuild, courses | 1; #50 name map for PlaylistProf tests |
+| 6 | Hub switch | only after phases 1 through 5 verified plus safe SW and rollback tested | owner gate; #49 behaviour green |
 
-Phase 0 and 1 may proceed in parallel with #10 and #20 only where docs and non-overlapping code paths agree; implementation PRs rebase on `main` after each merge.
+Phase 0 and 1 may proceed in parallel with #10 and #50 only where docs and non-overlapping code paths agree; implementation PRs merge `main` after each merge (lesson 3: no rebase).
 
 ## Phases and measurable acceptance
 
@@ -131,7 +132,7 @@ Phase 0 and 1 may proceed in parallel with #10 and #20 only where docs and non-o
 
 ### Phase 1: shell services on the hub (in progress, PR #30)
 
-Wire rebuild styles, vault backup UI, namespace summary, and suggested next step from `hub.yours.v1` recents. Visible only when the preview flag is set. Factory reset wired per PR #35.
+Wire rebuild styles, vault backup UI, namespace summary, and suggested next step from `hub.yours.v1` recents. Visible only when the preview flag is set. Factory reset wired per PR #49.
 
 | AC | Measure |
 | --- | --- |
@@ -222,7 +223,7 @@ Package and tokenize: **NoodleNudge** (DailyVox-style ideas from `docs/PLAN-REPO
 
 ## Service worker
 
-Per-app caches stay `app-<slug>-v<version>-<hash8>`. Shell cache stays content-addressed. Activate deletes other `hub-shell-*` caches only when the new shell cache is complete. Coordinate auto-update semantics with PR #36 before Phase 6.
+Per-app caches stay `app-<slug>-v<version>-<hash8>`. Shell cache stays content-addressed. Activate deletes other `hub-shell-*` caches only when the new shell cache is complete. Coordinate auto-update semantics with PR #49 before Phase 6.
 
 ## Design system
 
@@ -252,13 +253,13 @@ Base tokens: `site/scripts/ui.css`. Shell extensions: `site/scripts/rebuild/toke
 
 | Risk | Mitigation |
 | --- | --- |
-| Parallel agents on registry (#20, #32) | docs-only survey PR; small implementation PRs |
+| Parallel agents on registry (#50, #32) | docs-only survey PR; small implementation PRs |
 | PennyPlanner rebuild | data-loss tests before cutover |
 | AuctionAcademy precache size | Never precache; lazy fetch; budget exception in FRAMEWORK |
 | PlaylistProf instance churn | catalogue-first UX; CSP allowlist versioned |
 | Wide PromptPlayground connect-src | Shrink host list where models allow |
 | WebRTC without broker | RTCPeerConnection plus QR or paste; test ICE on LAN; no PeerJS cloud |
-| Coupling via shared vault bug | namespace isolation tests; #35 |
+| Coupling via shared vault bug | namespace isolation tests; #49 |
 | Installed user hub swap | Phase 6 after Phases 1 to 5; staged rollout and rollback rehearsal |
 
 ## Parallel work coordination
@@ -266,13 +267,12 @@ Base tokens: `site/scripts/ui.css`. Shell extensions: `site/scripts/rebuild/toke
 | PR | Action for rebuild |
 | --- | --- |
 | #10 | SourceSifter baseline v4.5.1; follow-up catalogue for new adopts after merge |
-| #20 | Renames; TrimTuck; refresh PLAN paths after merge |
+| #50 | Approved name map (`docs/rebuild/names.md`); merge `main` after land |
 | #21 | audit gates; ignore in docs PR |
 | #30 | Phase 1 implementation (merged to `main` 01bc0d3) |
 | #32 | icons |
 | #33 | governance |
-| #35 | factory reset AC-P1-3 |
-| #36 | Phase 6 SW AC-P6-2 |
+| #49 | factory reset, PWA update toast; AC-P1-3, AC-P6-2 |
 
 ## Red-team (rebuild and cross-app coupling)
 
@@ -293,11 +293,11 @@ Findings below were attacked as licence traps, supply chain, size creep, privacy
 | Coupling | auto mood sync NoodleNudge → SproutScheduler | **reject** |
 | Coupling | vault migration order | migrate hub keys before app ns; rollback via redeploy ref |
 | One app fails | TrendTracker import breaks | isolated Dexie db; hub still lists tile |
-| Open PR overlap | #35 reset vs storage-map docs | map extends in same PR as code |
+| Open PR overlap | #49 reset vs storage-map docs | map extends in same PR as code |
 | P-07 signalling | PeerJS default cloud | declined; WebRTC plus QR only |
 | ODbL food data | Open Food Facts dump in repo | reference-only; user import only |
 | CC BY-SA art | FlexxFiles L-093 | subset plus attribution block |
-| Open PR overlap | #20 renames vs PLAN inventory | rebase PLAN after #20 |
+| Open PR overlap | #50 names vs PLAN inventory | merge `main` after #50; #39 survey only |
 | Supply chain | unrecorded uPlot | Phase 4 pin mandatory |
 
 **Coupling red-team summary:** Only **user-initiated file or export** hand-offs are allowed between apps v1. Automatic namespace reads are rejected. Hub factory reset requires confirmation separate from per-app reset.

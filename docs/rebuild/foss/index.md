@@ -1,6 +1,6 @@
 # Rebuild FOSS survey index
 
-Recorded: 2026-12-02. RepoRadar baseline: catalogue **v4.5.1** on PR #10 branch `cursor/reporadar-refresh-dec-2026-1dae` (591 identities observed 2026-12-01 per PR body). Main still ships v4.4.8 until #10 merges. Qualification rules match `converge/RADAR.md` and P-14 to P-16.
+Recorded: 2026-12-02. Approved rebuild titles: `docs/rebuild/names.md` (PR #50). RepoRadar baseline: catalogue **v4.5.1** on PR #10 branch `cursor/reporadar-refresh-dec-2026-1dae` (591 identities observed 2026-12-01 per PR body). Main still ships v4.4.8 until #10 merges. Qualification rules match `converge/RADAR.md` and P-14 to P-16.
 
 ## Survey coverage
 
@@ -9,11 +9,11 @@ Recorded: 2026-12-02. RepoRadar baseline: catalogue **v4.5.1** on PR #10 branch 
 | Shipped registry pages | 37 | batch files below |
 | Hub installable shell | 1 | `platform-and-planned.md` |
 | Method surfaces (RepoRadar, Knowledge Distiller, Prompt Clipboard) | 3 | `platform-and-planned.md` |
-| Planned new (IntelInsight, TrimTuck on PR #20) | 2 | `platform-and-planned.md` |
+| Planned new (IntelInsight, SlySolve #53) | 2 | `platform-and-planned.md` |
 | Rename-hold identities (SpoonSpool, LevelLore) | 2 | folded into recipe and guide batch rows; P-06 bars only |
 | Fold-in upgrades (PlaylistProf on StreamScholar) | 1 | `batch-learning.md` |
 
-**Total surveyed surfaces: 43** shipped plus **expansion pack** in `expansion-survey.md` (SlySolve, 17 ledger ids L-055..L-071 including TrimTuck B to E and AuctionAcademy lobby). SpoonSpool and LevelLore do not add pages; they add rename-only bars in PR #20.
+**Total surveyed surfaces: 43** shipped plus **expansion pack** in `expansion-survey.md` (SlySolve, 17 ledger ids L-055..L-071 including TrimTuck B to E and AuctionAcademy lobby). SpoonSpool and LevelLore do not add pages; rename-only bars per `docs/rebuild/names.md` (PR #50). SourceSifter is the RepoRadar method-page rename, not a new app.
 
 ## How to read each app row
 
@@ -96,17 +96,16 @@ Serverless sync (QR or pasted SDP), passphrase vault export, web components on n
 
 ## Data licences and FRAMEWORK handoff
 
-Open Food Facts, offline dictionaries, offline maps, Plain Notes policy, and L-093 exercise art: **`data-licences-and-quality.md`**. Peak-quality **FRAMEWORK draft** for agent bc-a59a8f8d is in the marked block at the bottom of that file (do not land in FRAMEWORK from this PR).
+Open Food Facts, offline dictionaries, offline maps, Plain Notes policy, and L-093 exercise art: **`data-licences-and-quality.md`**. Peak-quality **FRAMEWORK draft** is in the marked block at the bottom of that file (do not land in FRAMEWORK from this PR).
 
 ## Open PR coordination (do not duplicate)
 
 | PR | Touch | This survey |
 | --- | --- | --- |
 | #10 | RepoRadar v4.5.1 | baseline only; no edits |
-| #20 | Renames, TrimTuck, SourceSifter naming | bars for SpoonSpool, LevelLore, TrimTuck; rebase PLAN after merge |
+| #50 | Approved name map | FOSS bars for rename targets; merge `main` after land |
 | #21 | Audit gates | docs untouched |
 | #30 | Phase 1 hub vault preview | Phase 1 AC align |
 | #32 | Tabler icons | design synergy noted; no icon work here |
 | #33 | Governance | no overlap |
-| #35 | Factory reset module | platform synergy and AC |
-| #36 | PWA auto-update | Phase 6 gate dependency |
+| #49 | Reset module and PWA update | platform synergy and AC |
