@@ -24,10 +24,10 @@ def main():
         print("FAIL patch Bump title should allow auto-merge"); return 1
     if run_title("Update pkg requirement from 2.1.0 to 2.1.1") != 0:
         print("FAIL patch Update requirement title should allow auto-merge"); return 1
-    if run_title("Bump pkg from 1.0.0 to 1.1.0") == 0:
-        print("FAIL minor bump should block auto-merge"); return 1
-    if run_title("Bump pkg from 1.0.0 to 1.0.1", created=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")) == 0:
-        print("FAIL young PR should block cooldown"); return 1
+    if run_title("Bump pkg from 1.0.0 to 1.1.0") != 0:
+        print("FAIL minor bump should skip with exit 0"); return 1
+    if run_title("Bump pkg from 1.0.0 to 1.0.1", created=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")) != 0:
+        print("FAIL young PR should skip cooldown with exit 0"); return 1
     print("OK dependabot automerge titles and cooldown")
     return 0
 

@@ -89,6 +89,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Record job start (rule 7)
+        run: echo "CI_JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
       - name: Skip on non-PR
         if: github.event_name != 'pull_request'
         run: echo "Protected-path independent review runs on pull requests only."
@@ -117,12 +119,22 @@ jobs:
         run: |
           git fetch origin "$BASE_REF"
           python3 site/scripts/check_pr_doc_resumption.py --base "origin/${BASE_REF}" --head HEAD
+      - name: PR policy (agent rules 2, 4)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: python3 site/scripts/check_pr_policy.py
+      - name: CI shard budget (rule 7)
+        if: always()
+        run: python3 builder/ci_shard_budget_report.py --job protected-path --start-epoch "${{ env.CI_JOB_START_EPOCH }}"
   site:
     runs-on: ubuntu-latest
     timeout-minutes: 65
     env:
       PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
     steps:
+      - name: Record job start (rule 7)
+        run: echo "CI_JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -136,6 +148,9 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: python builder/selftest.py --no-playwright
+      - name: CI shard budget (rule 7)
+        if: always()
+        run: python3 builder/ci_shard_budget_report.py --job site --start-epoch "${{ env.CI_JOB_START_EPOCH }}"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: site-built
@@ -150,6 +165,8 @@ jobs:
       matrix:
         shard: [0, 1, 2, 3]
     steps:
+      - name: Record job start (rule 7)
+        run: echo "CI_JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@65a9edc5881444af0b9093a5e628f2fe47ea3b2e # v4.1.7
         with:
@@ -177,6 +194,9 @@ jobs:
           OMNEVUM_BROWSER_SHARDS: "4"
           OMNEVUM_TEST_TIMEOUT_MS: "15000"
         run: python site/scripts/test_browser.py
+      - name: CI shard budget (rule 7)
+        if: always()
+        run: python3 builder/ci_shard_budget_report.py --job browser --start-epoch "${{ env.CI_JOB_START_EPOCH }}"
   personalize:
     needs: site
     runs-on: ubuntu-latest

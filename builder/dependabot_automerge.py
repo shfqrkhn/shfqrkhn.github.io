@@ -21,15 +21,15 @@ def parse_parts(v):
 
 def cooldown_ok():
     if not CREATED:
-        print("PR_CREATED not set; blocking auto-merge")
+        print("PR_CREATED not set; auto-merge skipped (M-06)")
         return False
     try:
         opened = datetime.fromisoformat(CREATED.replace("Z", "+00:00"))
     except ValueError:
-        print("unparseable PR_CREATED; blocking auto-merge")
+        print("unparseable PR_CREATED; auto-merge skipped (M-06)")
         return False
     if datetime.now(timezone.utc) - opened < timedelta(days=COOLDOWN_DAYS):
-        print("PR younger than %d days; auto-merge blocked (M-06 cooldown)" % COOLDOWN_DAYS)
+        print("PR younger than %d days; auto-merge skipped (M-06 cooldown)" % COOLDOWN_DAYS)
         return False
     return True
 
@@ -41,15 +41,15 @@ def parse_bump(title: str):
 
 def main():
     if not cooldown_ok():
-        return 1
+        return 0
     m = parse_bump(TITLE)
     if not m:
         print("Dependabot title not a semver bump; auto-merge skipped (M-06)")
-        return 1
+        return 0
     old, new = parse_parts(m.group(1)), parse_parts(m.group(2))
     if new[0] > old[0] or (new[0] == old[0] and new[1] > old[1]):
         print("minor or major version bump; needs agent review (M-06)")
-        return 1
+        return 0
     print("patch bump past cooldown; auto-merge allowed (M-06)")
     return 0
 

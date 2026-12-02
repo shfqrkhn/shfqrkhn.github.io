@@ -1,0 +1,7 @@
+{
+  "strict": false,
+  "rebuilt": [],
+  "injected_reset": [],
+  "pilots": [],
+  "notes": "injected_reset and rebuilt lists flip rule 8 from warn to hard-fail when frame ids land"
+}

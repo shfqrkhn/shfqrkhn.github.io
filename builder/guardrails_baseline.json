@@ -15,6 +15,10 @@
     "check_app_copy.py",
     "check_design_slop.py",
     "check_guardrails.py",
+    "check_config_paths.py",
+    "check_app_frame.py",
+    "check_registry_hub.py",
+    "check_access_policy.py",
     "check_sprawl.py"
   ],
   "required_ci_commands": [

@@ -172,6 +172,8 @@ r = run([os.path.join(OM, "test_privacy_bypasses.py")])
 ok("privacy bypass regression tests", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 r = run([os.path.join(OM, "test_dependabot_automerge.py")])
 ok("dependabot automerge helper", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_policy_skip_exit.py")])
+ok("policy skip exit (rule 6)", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 # 4. the page generator renders a valid page from data
 sys.path.insert(0, os.path.join(OUT, "scripts"))
@@ -188,7 +190,22 @@ except ValueError:
 ok("generator refuses bad data", bad)
 
 # 5. every gate on the real site
-for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py"):
+for chk in (
+    "check_privacy.py",
+    "check_docs.py",
+    "check_pages.py",
+    "check_pwa.py",
+    "check_kit.py",
+    "check_js.py",
+    "check_site.py",
+    "check_icons.py",
+    "check_app_copy.py",
+    "check_design_slop.py",
+    "check_app_frame.py",
+    "check_registry_hub.py",
+    "check_access_policy.py",
+    "check_config_paths.py",
+):
     r = run([os.path.join(OUT, "scripts", chk)], cwd=OUT)
     ok(chk + " passes on the site", r.returncode == 0, r.stdout[-300:])
 # 5b. the gates must fail on planted defects: a script from another site, a stray page, a missing published page, broken JSON, an oversize document

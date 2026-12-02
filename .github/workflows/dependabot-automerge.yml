@@ -16,13 +16,21 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Patch and cooldown check (M-06)
+      - id: merge_gate
+        name: Patch and cooldown check (M-06)
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_CREATED: ${{ github.event.pull_request.created_at }}
           COOLDOWN_DAYS: "7"
-        run: python3 builder/dependabot_automerge.py
+        run: |
+          set -e
+          log="$(python3 builder/dependabot_automerge.py)"
+          echo "$log"
+          if echo "$log" | grep -q 'auto-merge allowed'; then
+            echo "allow=1" >> "$GITHUB_OUTPUT"
+          fi
       - name: Enable squash auto-merge
+        if: steps.merge_gate.outputs.allow == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
