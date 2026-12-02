@@ -25,7 +25,7 @@ python builder/publish.py "message"   # dry run only; ship through a PR (M-01)
 | 5 Red-team | Attack the change, patch every hole with a test, fill the PR template | R-01 to R-06 |
 | 6 Merge | PR from a branch here, squash, one at a time, trusted authors (W-05) | M-01 to M-11 |
 | 7 Deploy | Watch deploy and live check; roll back by redeploy or revert PR | D-01 to D-06 |
-| 8 Operate | Omnevum update (`docs/runbooks/omnevum-update-cycle.md`), shop order, adoption gates, ledger | O-01 to O-11 |
+| 8 Operate | Omnevum update, shop order, adoption gates, ledger | O-01 to O-11 |
 
 ## Judgement and escalation (W-05)
 
