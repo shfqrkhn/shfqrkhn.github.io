@@ -204,6 +204,8 @@ Findings below were attacked as licence traps, supply chain, size creep, privacy
 | One app fails | TrendTracker import breaks | isolated Dexie db; hub still lists tile |
 | Open PR overlap | #35 reset vs storage-map docs | map extends in same PR as code |
 | P-07 signalling | PeerJS default cloud | declined; WebRTC plus QR only |
+| ODbL food data | Open Food Facts dump in repo | reference-only; user import only |
+| CC BY-SA art | FlexxFiles L-093 | subset plus attribution block |
 | Open PR overlap | #20 renames vs PLAN inventory | rebase PLAN after #20 |
 | Supply chain | unrecorded uPlot | Phase 4 pin mandatory |
 

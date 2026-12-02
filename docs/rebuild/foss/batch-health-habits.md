@@ -21,7 +21,9 @@ Recorded: 2026-12-02. Group: Health and Habits (`health`, `food`).
 
 **Synergy:** Exports encrypted backup; vault ns `noodle-nudge`. No inbound auto-import.
 
-**Bar checklist:** WCAG — focus on journal controls; offline — full; portability — JSON export AC in specs.
+**Plain Notes:** keep text-first notes; no rich editor SDK (see `data-licences-and-quality.md`).
+
+**Bar checklist:** WCAG on journal controls; offline full; JSON export AC in specs.
 
 ---
 
@@ -74,7 +76,9 @@ Recorded: 2026-12-02. Group: Health and Habits (`health`, `food`).
 | Native IndexedDB | keep |
 | DOMPurify | adopt on rebuild shared |
 
-**Synergy:** Export CSV for TrendTracker optional user path.
+**L-093 exercise art:** bryllim/workout-guide CC BY-SA 4.0 assets; adopt bounded subset with notice, not full 906 SVG inline.
+
+**Hand-off:** Export CSV for TrendTracker optional user path.
 
 ---
 
@@ -97,6 +101,6 @@ Recorded: 2026-12-02. Group: Health and Habits (`health`, `food`).
 | Candidate | Decision |
 | --- | --- |
 | None new | structural migration |
-| USDA / OpenFoodFacts data | reference-only for future content |
+| Open Food Facts | reference-only | ODbL plus CC BY-SA photos; see `data-licences-and-quality.md` |
 
 **Synergy:** Shopping list export could feed PennyPlanner manual import later (documented optional CSV; not auto).

@@ -69,6 +69,10 @@ Recorded: 2026-12-02. Status **adopt** means ship in rebuild; **keep** means ret
 
 Baseline: **v4.5.1** on PR #10. After merge, open follow-up PR for catalogue rows listed in `docs/rebuild/foss/index.md` if still missing. Do not duplicate bookmarks.
 
+## Data sources (summary)
+
+See **`docs/rebuild/foss/data-licences-and-quality.md`**: Open Food Facts reference-only; Natural Earth plus wooorm/dictionaries adopt; Protomaps and OFF dumps reject in-tree; Plain Notes text policy; L-093 CC BY-SA exercise subset.
+
 ## Expansion (summary)
 
 Full bars: **`docs/rebuild/foss/expansion-survey.md`** (SlySolve, L-055..L-071 fold-ins, AuctionAcademy QR lobby, TrimTuck B through E). Host map for ledger ids stays in the parallel PLAN and BACKLOG expansion tables (do not duplicate here).

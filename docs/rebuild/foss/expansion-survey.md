@@ -80,7 +80,7 @@ Batch **A** (image trim, EXIF, CSP camera) ships on PR #20. Later batches stay i
 | Batch | Job | Best-in-class bar | Candidates | Size / risk | Decision |
 | --- | --- | --- | --- | --- | --- |
 | **B PDF** | merge, split, extract text pages | FOSS: Stirling-PDF (AGPL ref), Adobe Reader; commercial: Smallpdf | **PDF.js** (Apache-2.0); **pdf-lib** (MIT) | PDF.js workers may need `form: bundle`; measure pin | adopt pdf-lib edits; PDF.js for extract; no remote render |
-| **C Image codecs** | convert, compress, strip metadata | Squoosh (Apache ref), XnConvert | Canvas API; **UPNG.js** (MIT); **@jsquash** WASM (Apache) optional | WASM budget; lazy load | adopt Canvas plus UPNG first; WASM only if measured under soft budget |
+| **C Image codecs** | convert, compress, strip metadata | Squoosh (Apache ref), XnConvert | Canvas API; **UPNG.js** (MIT); jsquash WASM codecs (Apache) optional | WASM budget; lazy load | adopt Canvas plus UPNG first; WASM only if measured under soft budget |
 | **D Diagrams** | flowcharts, simple graphs | diagrams.net (Apache ref), Mermaid Live | **Rough.js** (MIT) sketch; **ELK** (EPL-2.0 **reject** runtime); **dagre** (MIT) if needed | Mermaid full bundle heavy | adopt Rough or hand SVG; reject EPL runtime |
 | **E OCR** | extract text from image | Tesseract desktop; iOS Live Text | **tesseract.js** (Apache-2.0) | large WASM; 25 MB file cap | defer until measured; lazy worker; or reject if over budget |
 

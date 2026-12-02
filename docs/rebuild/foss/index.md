@@ -91,6 +91,10 @@ Libraries already vendored in pages (Chart.js, Dexie, uPlot, etc.) get ledger **
 
 Serverless sync (QR or pasted SDP), passphrase vault export, web components on new work, in-app search allowed, hub search forbidden (P-03).
 
+## Data licences and FRAMEWORK handoff
+
+Open Food Facts, offline dictionaries, offline maps, Plain Notes policy, and L-093 exercise art: **`data-licences-and-quality.md`**. Peak-quality **FRAMEWORK draft** for agent bc-a59a8f8d is in the marked block at the bottom of that file (do not land in FRAMEWORK from this PR).
+
 ## Open PR coordination (do not duplicate)
 
 | PR | Touch | This survey |
