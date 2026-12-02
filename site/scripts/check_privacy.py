@@ -308,7 +308,9 @@ def main():
                 if skip_hit(kind, hit, scan_text, m.start(), rel):
                     continue
                 low = hit.lower()
-                if low.strip() in allow or any(a in low for a in allow):
+                if low.strip() in allow or any(
+                    a in low for a in allow if " " in a
+                ):
                     continue
                 ctx = scan_text[max(0, m.start() - 40):m.end() + 40].replace("\n", " ")
                 if os.environ.get("CI"):
