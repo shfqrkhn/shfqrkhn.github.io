@@ -4,6 +4,8 @@ Queued from (a) a repeat survey of catalogued resources and (b) a gap pass over 
 
 **No open PR** while twenty or more PRs are open (declared hotfixes excepted). Fold into a single-concern PR after the current frame queue (**#49**, **#47**, **#59**, pedagogy audit hold) unless the cap allows sooner.
 
+**App rebuild ownership:** the frame stream owns clean-room rebuild of every existing app (including approved renames in `docs/rebuild/names.md`). Survey ideas below fold into the matching **rebuild PR**, not a net-new app PR. Two possible **new** apps and three **absorbable** coordinator notes are out of scope here.
+
 **Product rules (unchanged):** no hub search or filters; no background network; Tabler icons only; factory reset and isolated demo with guided tour per app.
 
 | # | Target | Idea | Value | Effort | Notes |
@@ -15,6 +17,21 @@ Queued from (a) a repeat survey of catalogued resources and (b) a gap pass over 
 | 5 | Builder | **Inline-everything** build step with **render check:** single HTML output, no external requests, size report and asset-hash manifest. | H | M | Extends `builder/build.py` gates; whole-site budgets unchanged. |
 | 6 | Course engine | Per-course **glossary drawer** with term-on-hover; cards generated from it for the review queue. | M | S | Reuse existing key-term markup where possible. |
 | 7 | Course engine | **Progress export/import** as small JSON; **printable completion** summary. | M | S | Lossless round-trip; factory reset must not orphan exports (document in spec). |
+
+## App survey (ten ideas; misrouted from apps stream)
+
+Recorded here so they are not lost. Implement only inside the named rebuild; clean-room only.
+
+| Survey # | Plan or registry name | Approved name | Fold into rebuild | Ideas |
+| --- | --- | --- | --- | --- |
+| 1 | NoodleNudge Journal | **MusingMug** Journal | MusingMug rebuild | "On this day" resurfacing; optional prompts; mood tags; local trends. |
+| 2, 9 | FlexxFiles Workout Log | **FlexxFiles** (unchanged) | FlexxFiles rebuild | Next-set suggestions; rest timer that survives screen lock; personal-record badges; per-exercise volume sparkline; CSV export. |
+| 3 | HumHaven Radio | **MellowMuffle** Radio | MellowMuffle rebuild | Sleep timer with fade-out; saved focus or sleep mix presets. |
+| 4, 5 | PennyPlanner Budget | **StashSensei** Budget | StashSensei rebuild | Envelope or zero-based view with rollover and recurring-transaction detection; CSV or OFX import with saved column mappings, de-duplication and preview; no bank login. |
+| 6 | TrendTracker Charts | **ChartChomp** Charts | ChartChomp rebuild | Downsampling and canvas rendering so large series stay smooth on a phone. |
+| 7 | PromptPlayground AI Chat | **YapYard** AI Chat | **#47** YapYard rebuild (after frame) | Prompt templates with variables; saved sets; side-by-side compare on the user's own key. |
+| 8 | RecipeRolodex Recipes | **SpoonSpool** Recipes | SpoonSpool rename or structure PR (P-06) | Cook mode (large text, step highlight, wake lock, per-step timers); servings scaler. |
+| 10 | TickleTodo Tasks | **TickleTodo** Tasks | TickleTodo rebuild PR | Recurring rules; optional habit-style heatmap that never shames. |
 
 ## Gap pass (uncatalogued leads)
 
@@ -33,6 +50,14 @@ Queued from (a) a repeat survey of catalogued resources and (b) a gap pass over 
 5. **#1** step types, then **#6** glossary, then **G3** and **#2** review queue.
 6. **#4** roadmap (after syllabus-outline topics on pedagogy hold).
 7. **#7** per-course progress export (may share schema pieces with **G1**).
+
+App survey rows ship only inside each app's rebuild branch when that rebuild is active (same queue as `#49` and rename map **#50**).
+
+## After **#49** merges (frame stream only)
+
+1. **#47** YapYard and the open **TickleTodo** rebuild: add `Stream: frame` and declared `Depends on:` in the PR body; merge `origin/main`; fix the two failing YapYard restore and unknown-name tests; regenerate.
+2. **#59** and other rebuild PRs: follow coordinator order (merge main, keep main's frame files).
+3. Pedagogy hold (`cursor/course-engine-pedagogy-audit-9808`): `shfqrkhn/syllabus-outline` stays reference-only; no scans as course content.
 
 ## Branch
 
