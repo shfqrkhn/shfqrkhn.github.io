@@ -686,7 +686,9 @@
    ],
    "reason": "record shape for next Omni revision; Omni frozen",
    "limits": "MIT; security-focused; multi-agent cost heavy; no release.",
-   "applied": "deferred"
+   "applied": "deferred",
+   "date": "2026-12-02",
+   "pin": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8"
   },
   {
    "id": "coplaydev/unity-mcp",
@@ -1946,7 +1948,9 @@
     "omni"
    ],
    "reason": "Its Floor/Reflex/Finish gate tiers and fresh-context reviewer echo Omni convergence passes and the Omnevum quality gate; the 50 themes and photos are not needed.",
-   "limits": "Fifty themes and photo library; no release; large skill."
+   "limits": "Fifty themes and photo library; no release; large skill.",
+   "date": "2026-12-02",
+   "pin": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92"
   },
   {
    "id": "open-gsd/gsd-core",
@@ -1986,7 +1990,9 @@
     "quality"
    ],
    "reason": "Its critique and audit review vocabulary resembles Omni review passes; an npx-installed command set conflicts with minimal dependencies.",
-   "limits": "npx install; many agent targets; fast-moving."
+   "limits": "npx install; many agent targets; fast-moving.",
+   "date": "2026-12-02",
+   "pin": "4832897cc8393c2000e5f0c6d92b85bb1cd7940a"
   },
   {
    "id": "pvjbuilds/delegate-router",
@@ -4366,7 +4372,9 @@
     "none"
    ],
    "reason": "LLM-backed server application needing API keys and services; Omnevum courses are static and offline.",
-   "limits": "Apache-2.0; heavy server stack; README mostly badges."
+   "limits": "Apache-2.0; heavy server stack; README mostly badges.",
+   "date": "2026-12-02",
+   "pin": "122cd9846e692fe8e5637815a626e906d4f7dc9c"
   },
   {
    "id": "iptv-org/iptv",
@@ -5489,7 +5497,9 @@
     "none"
    ],
    "reason": "Depends on live external social APIs and keys; conflicts with offline, no-external-request and no-PII goals.",
-   "limits": "MIT; needs external services and credentials."
+   "limits": "MIT; needs external services and credentials.",
+   "date": "2026-12-02",
+   "pin": "9549d211bc68559e42d29463c6febee29d57a193"
   },
   {
    "id": "nixtla/statsforecast",
@@ -5555,7 +5565,9 @@
     "none"
    ],
    "reason": "Relies on remote apps and provider logins; project already has Remote Control preference and needs no extra harness UI.",
-   "limits": "MIT; v0.1.7 early; Electron app."
+   "limits": "MIT; v0.1.13 on main at pin; Electron and remote control stack; reference only for harness comparison.",
+   "date": "2026-12-02",
+   "pin": "42dbf4debc8947d47181098969f50ea622fa409d"
   },
   {
    "id": "rebelytics/one-skill-to-rule-them-all",
@@ -5711,7 +5723,9 @@
     "none"
    ],
    "reason": "SEO auditing is outside Omni, Omnevum and vault scope; Omnevum apps need no search-ranking work beyond basic metadata.",
-   "limits": "MIT; large plugin; optional live-data extensions call external services."
+   "limits": "MIT; large plugin; optional live-data extensions call external services.",
+   "date": "2026-12-02",
+   "pin": "b209a0976b2bf5b1363c537c2505a53c2680316f"
   },
   {
    "id": "altic-dev/fluidvoice",
