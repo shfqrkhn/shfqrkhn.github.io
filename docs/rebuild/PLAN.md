@@ -96,7 +96,7 @@ Record every approved item so parallel agents do not drop work. **Phases 2 to 6 
 
 | Track | Item | Phase (initial) |
 | --- | --- | --- |
-| New games app | **SlySolve** (working name; formerly PuzzleParlour) | Phase 3 (Home and Gear) |
+| New apps | SlySolve, SourceSifter, IntelInsight, PlaylistProf, RiffReady pilot | **bc-3dcb6de7** (not sequential rebuild queue) |
 | Fold-ins | Ledger **L-055 through L-071** (14 rows) into existing host apps | Phases 2 to 5 by host group |
 | Multiplayer lobby | **AuctionAcademy QR lobby** (LAN QR plus WebRTC data, no cloud signalling) | Phase 5 (with BlueprintBuddy) |
 | TrimTuck / FileFoundry | Batch **B**: PDF; **C**: image codecs; **D**: diagrams; **E**: later OCR | Phase 4 (AI and Tools) and follow-on |
@@ -105,7 +105,9 @@ Record every approved item so parallel agents do not drop work. **Phases 2 to 6 
 
 ## Rollout model (2026-12-02)
 
-**One rebuild per app.** Each live app is rebuilt exactly once at full quality: final name, Tabler icons, shared demo-mode (RiffReady pilot, `bc-3dcb6de7`), factory reset, D-05 auto-update (#36), #39 survey features, vault migration, axe and budgets. No legacy polish passes.
+**One rebuild per app.** Each live app is rebuilt exactly once at full quality: final name, per-app theme (not uniform Omnevum chrome), themeable **app-frame** (hub link, update toast, reset, demo slot; `docs/rebuild/APP-FRAME.md`), demo data via `omn-demo.js` (bc-3dcb6de7), factory reset, D-05 auto-update (#36), #39 survey features, vault migration, axe and budgets. **#32** propagated hub Tabler chrome to legacy pages; rebuilds replace it with the minimal frame. No legacy polish passes.
+
+**YapYard (#2 after TickleTodo):** works with **no API key**: built-in Omni prompt library (owner `prompts.json` pending), browse, search, `{{variable}}` fill-in, copy-out, local saves and export; optional on-device model; user key only as an extra, never required (P-10, no-login rule).
 
 **Progressive Pages deploy.** Each app merges to `main` on its own small PR when its gates pass, same URL, data kept. Phase 6 hub checklist does **not** block individual app swaps.
 
@@ -127,15 +129,15 @@ Wire rebuild styles, vault backup UI, namespace summary, and suggested next step
 
 ### Phase 2: Health and Habits (per-app PRs)
 
-One PR each in backlog order: TickleTodo, HumHaven, NoodleNudge, FlexxFiles. SpoonSpool structure only; StepSleuth if restored. Fold-ins L-055 through L-071 ship inside the host app's single rebuild.
+One PR each per `docs/BACKLOG.md` (TickleTodo #1, then **YapYard #2**, then MellowMuffle, MusingMug, FlexxFiles). SpoonSpool structure only; StepSleuth if restored. Fold-ins L-055 through L-071 ship inside the host app's single rebuild.
 
 ### Phase 3: Home and Gear (per-app PRs)
 
-StashSensei, WidgetWhisperer, RootRoutine, DiceDigest; **SlySolve** (new app); **RiffReady** (demo-mode pilot, owner group Home and Gear 2 Dec). SpoonSpool structure only.
+StashSensei, WidgetWhisperer, RootRoutine, DiceDigest. **RiffReady** rebuild: bc-3dcb6de7 pilot only (Home and Gear). SpoonSpool structure only.
 
 ### Phase 4: AI and Tools (per-app PRs)
 
-ChartChomp, YapYard. TrimTuck batches B through E per approved expansion.
+ChartChomp (YapYard ships at backlog #2). TrimTuck batches B through E per approved expansion.
 
 ### Phase 5: Learning (per-app PRs)
 

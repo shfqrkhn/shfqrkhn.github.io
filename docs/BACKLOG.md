@@ -10,33 +10,30 @@ Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-0
 
 ## Rebuild approved expansion (plan only)
 
-Tracked in `docs/rebuild/PLAN.md`: SlySolve, L-055 through L-071 fold-ins, AuctionAcademy QR lobby, TrimTuck B to E, resilience, ScopeScribe, QR or WebRTC sync, passphrase vault phase, Tabler-first icons. Phase 6 cutover is automatic when PLAN gates pass (no owner ping).
+Tracked in `docs/rebuild/PLAN.md`: fold-ins L-055 through L-071, AuctionAcademy QR lobby, TrimTuck B to E, resilience, SpecSpinner, passphrase vault. New apps (SlySolve, SourceSifter, IntelInsight, PlaylistProf, and demo pilot RiffReady): **bc-3dcb6de7**, not this queue. Phase 6 cutover is automatic when PLAN gates pass.
 
-## Rebuild ship order (merge sequence after shared modules)
+## Rebuild ship order (after P0)
 
-ETA is whatever the routine merge cadence produces once each PR is green (no separate calendar gate). Order:
-
-| # | Final title (post-#20) | Slug | Registry id | Group |
+| # | Title (post-#20) | Slug | id | Group |
 | --- | --- | --- | --- | --- |
-| P0 | Shared modules (#30, #36, demo-mode, factory reset, Tabler hub) | — | — | platform |
+| P0 | Modules (#30, #36, factory reset, demo slot, Tabler #32) | | | platform |
 | 1 | TickleTodo Tasks | `tickletodo-tasks` | `done-depot` | health-habits |
-| 2 | MellowMuffle Radio | `mellowmuffle-radio` | `mellowmuffle-radio` | health-habits |
-| 3 | MusingMug Journal | `musingmug-journal` | `musingmug-journal` | health-habits |
-| 4 | FlexxFiles Workout Log | `flexxfiles-workout-log` | `strength-tracker` | health-habits |
-| 5 | StashSensei Budget | `stashsensei-budget` | `stashsensei-budget` | home-gear |
-| 6 | WidgetWhisperer Care Guides | `widgetwhisperer-care-guides` | `widgetwhisperer-care-guides` | home-gear |
-| 7 | RootRoutine Planting Calendar | `rootroutine-planting-calendar` | `rootroutine-planting-calendar` | home-gear |
-| 8 | DiceDigest Board Game Guides | `dicedigest-board-game-guides` | `dicedigest-board-game-guides` | home-gear |
-| 9 | SlySolve (working name) | TBD | TBD | home-gear |
-| 10 | RiffReady Music Practice | `riffready-music-practice` | `riffready-music-practice` | home-gear |
-| 11 | ChartChomp Charts | `chartchomp-charts` | `chartchomp-charts` | ai-tools |
-| 12 | YapYard AI Chat | `yapyard-ai-chat` | `yapyard-ai-chat` | ai-tools |
-| 13 | ProjectPopQuiz Exams | `projectpopquiz-exams` | `pmquiz` | learning |
-| 14+ | KD readers (TrialTrek, RatioRodeo, DiagramDuel, … per #20) | per registry | per registry | learning |
-| 15 | SpecSpinner Requirements Guide | `specspinner-requirements-guide` | `specspinner-requirements-guide` | learning |
-| 16 | AuctionAcademy (DiagramDuel embed) | — | `diagramduel-systems-design` | learning |
+| 2 | YapYard AI Chat (PromptPlayground rebuild) | `yapyard-ai-chat` | `yapyard-ai-chat` | ai-tools |
+| 3 | MellowMuffle Radio | `mellowmuffle-radio` | `mellowmuffle-radio` | health-habits |
+| 4 | MusingMug Journal | `musingmug-journal` | `musingmug-journal` | health-habits |
+| 5 | FlexxFiles Workout Log | `flexxfiles-workout-log` | `strength-tracker` | health-habits |
+| 6 | StashSensei Budget | `stashsensei-budget` | `stashsensei-budget` | home-gear |
+| 7 | WidgetWhisperer Care Guides | `widgetwhisperer-care-guides` | `widgetwhisperer-care-guides` | home-gear |
+| 8 | RootRoutine Planting Calendar | `rootroutine-planting-calendar` | `rootroutine-planting-calendar` | home-gear |
+| 9 | DiceDigest Board Game Guides | `dicedigest-board-game-guides` | `dicedigest-board-game-guides` | home-gear |
+| | RiffReady Music Practice | `riffready-music-practice` | `riffready-music-practice` | home-gear |
+| 10 | ChartChomp Charts | `chartchomp-charts` | `chartchomp-charts` | ai-tools |
+| 11 | ProjectPopQuiz Exams | `projectpopquiz-exams` | `pmquiz` | learning |
+| 12+ | KD readers (post-#20 names) | per registry | per registry | learning |
+| | SpecSpinner Requirements Guide | `specspinner-requirements-guide` | `specspinner-requirements-guide` | learning |
+| | AuctionAcademy (DiagramDuel embed) | | `diagramduel-systems-design` | learning |
 
-Phase 6 hub switch does not block rows 1 through 16. **Next app PR:** TickleTodo (#1). **Demo-mode pilot:** RiffReady (#10, Home and Gear).
+**Next app PR:** #1 TickleTodo. **#2:** YapYard (no-key prompt library; owner `prompts.json` pending). **RiffReady:** full rebuild only in bc-3dcb6de7 pilot PR (not queued here). **#32** spread hub Tabler chrome; each rebuild swaps in themeable `app-frame` (`docs/rebuild/APP-FRAME.md`).
 
 ## Open defects (all MINOR)
 
