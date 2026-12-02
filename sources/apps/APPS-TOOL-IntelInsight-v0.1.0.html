@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UvyXTvHwpUNcazypXUlmqP+0YSXCN4hUL605k5nLiFI=' 'sha256-XxPP3Gr2EoVOmUaDXVM3ZSqynI8MHGaRJYzB+oh1v4o=' 'sha256-FUOKB5IOCL3Wu5NlwZrtvjqXFxKo02EUgPBCYNfpjeE=' 'sha256-VRVXoPKhr2yFKGc3jtcOSEmjxy6CkVQl+b0bDLUDvX8=' 'sha256-PGLHpggAw2pZhVWiOLzKvtikG/EQIg2Q0PoLx6sx+GY='; style-src 'sha256-too5oYigXXJFiP5cVp7QhPd209Xe6hzmYAN146m4Sm8='; img-src data: blob:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UvyXTvHwpUNcazypXUlmqP+0YSXCN4hUL605k5nLiFI=' 'sha256-XxPP3Gr2EoVOmUaDXVM3ZSqynI8MHGaRJYzB+oh1v4o=' 'sha256-FUOKB5IOCL3Wu5NlwZrtvjqXFxKo02EUgPBCYNfpjeE=' 'sha256-VRVXoPKhr2yFKGc3jtcOSEmjxy6CkVQl+b0bDLUDvX8=' 'sha256-PGLHpggAw2pZhVWiOLzKvtikG/EQIg2Q0PoLx6sx+GY='; style-src 'sha256-ex25t1lZYLcaiEiyepv10bozW5nc/oAdFXYV/XQP3Ys='; img-src data: blob:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Research, verify and connect open evidence on this device.">
 <meta name="application-version" content="0.1.0">
@@ -132,7 +132,17 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 @media(forced-colors:active){.dot{border:1px solid CanvasText}.dot[aria-pressed=true]{outline:2px solid Highlight}}
 /* OMNEVUM KIT:END */
 /* IntelInsight */
-:root[data-app]{--hue:204}\n.wrap.wide{max-width:1120px}\n.layout{display:grid;gap:var(--s3)}\n.nav button[aria-current=page]{background:var(--acc);color:var(--on-acc)}\n.stack{display:grid;gap:var(--s3)}\n.btn{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 var(--s3);cursor:pointer}\n.btn.pri{background:var(--acc);color:var(--on-acc)}\n.res{white-space:pre-wrap;font:85%/1.4 monospace;padding:var(--s3);border:1px solid var(--line);border-radius:12px}\n
+:root[data-app]{--hue:204}
+[hidden]{display:none!important}
+.wrap.wide{max-width:1120px}
+.layout{display:grid;gap:var(--s3)}
+.nav button[aria-current=page]{background:var(--acc);color:var(--on-acc)}
+.stack{display:grid;gap:var(--s3)}
+.btn{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 var(--s3);cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--on-acc)}
+.res{white-space:pre-wrap;font:85%/1.4 monospace;padding:var(--s3);border:1px solid var(--line);border-radius:12px}
+.demo-cta{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.msg{margin:var(--s2) 0;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--card)}
 </style>
 </head>
 <body>
