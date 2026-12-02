@@ -1057,6 +1057,8 @@ _POST_BUILD_FULL = (
     "check_kit.py",
     "check_js.py",
     "check_site.py",
+    "check_icons.py",
+    "check_app_copy.py",
     "check_design_slop.py",
     "check_guardrails.py",
     "check_sprawl.py",

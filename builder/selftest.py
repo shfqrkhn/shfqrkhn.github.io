@@ -342,6 +342,8 @@ if shard_on(3):
             "check_kit.py",
             "check_js.py",
             "check_site.py",
+            "check_icons.py",
+            "check_app_copy.py",
             "check_design_slop.py",
         ):
             r = run([os.path.join(OUT, "scripts", chk)], cwd=OUT)
@@ -399,6 +401,25 @@ if shard_on(3):
             h.replace("</head>", '<style>.slop{background:linear-gradient(135deg,#6366f1,#3b82f6)}</style></head>', 1)
         )
 
+    def _phos_chrome(t):
+        app = os.path.join(os.path.dirname(OM), "sources", "apps")
+        one = sorted(x for x in os.listdir(app) if x.endswith(".html"))[0]
+        os.makedirs(os.path.join(t, "sources", "apps"), exist_ok=True)
+        shutil.copy(os.path.join(app, one), os.path.join(t, "sources", "apps", one))
+        f = os.path.join(t, "sources", "apps", one)
+        h = open(f, encoding="utf-8", newline="").read()
+        open(f, "w", encoding="utf-8", newline="").write(
+            h.replace("</head>", '<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M0 0"/></svg></head>', 1)
+        )
+
+    def _planted_icons(plant):
+        with tempfile.TemporaryDirectory() as t:
+            os.makedirs(os.path.join(t, "sources", "apps"), exist_ok=True)
+            base = run([os.path.join(OUT, "scripts", "check_icons.py"), "--root", os.path.dirname(OM)]).returncode == 0
+            plant(t)
+            bad = run([os.path.join(OUT, "scripts", "check_icons.py"), "--root", t]).returncode != 0
+            return base and bad
+
     _pl = {
         "pages": _planted("check_pages.py", _evil_script),
         "site": _planted("check_site.py", _stray),
@@ -406,6 +427,7 @@ if shard_on(3):
         "js": _planted("check_js.py", _bad_json),
         "docs": _planted("check_docs.py", _big_readme, docs=True),
         "design_slop": _planted("check_design_slop.py", _plant_slop),
+        "icons": _planted_icons(_phos_chrome),
     }
     ok("gates fail on planted defects", all(_pl.values()), str(_pl))
     _conv = os.path.join(os.path.dirname(OM), "converge")
