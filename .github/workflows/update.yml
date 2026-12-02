@@ -19,15 +19,24 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python converge/radar_refresh.py --out "$RUNNER_TEMP/radar-report.md" || echo "::warning::RepoRadar refresh ended with an error; see the report"
+          set +e
+          python converge/radar_refresh.py --out "$RUNNER_TEMP/radar-report.md"
+          fail=$?
+          set -e
           [ -f "$RUNNER_TEMP/radar-report.md" ] || echo "RepoRadar refresh failed before it wrote a report." > "$RUNNER_TEMP/radar-report.md"
           echo "## RepoRadar refresh" >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/radar-report.md" >> "$GITHUB_STEP_SUMMARY"
+          exit $fail
       - name: Scouting cycle (summary)
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
+          set +e
           python converge/scout_cycle.py --out "$RUNNER_TEMP/scout-report.md" --max-repo-lookups 80
+          fail=$?
+          set -e
+          [ -f "$RUNNER_TEMP/scout-report.md" ] || echo "Scouting cycle failed before it wrote a report." > "$RUNNER_TEMP/scout-report.md"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "## Scouting cycle" >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/scout-report.md" >> "$GITHUB_STEP_SUMMARY"
+          exit $fail
