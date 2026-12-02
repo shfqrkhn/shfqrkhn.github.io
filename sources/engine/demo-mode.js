@@ -1,4 +1,4 @@
-/* Omnevum demo data engine (P-24). No shared app frame: see bc-f6358e37 app-frame package. */
+/* Omnevum demo data engine (P-24). No shared app frame: see app-frame stream (PR #49). */
 (function (global) {
   "use strict";
   var ACTIVE_KEY = "omn.demo.active.v1";
