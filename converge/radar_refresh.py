@@ -4,10 +4,11 @@ Usage (repository root): python converge/radar_refresh.py [--out converge/receip
 Uses only the standard library and the public GitHub API (set GITHUB_TOKEN for a higher rate limit; it is never printed).
 Three checks:
   1. NEW: popular, recently pushed, openly licensed repositories for each query in converge/radar-queries.json that the ledger does not know.
-  2. DRIFT: ledger entries marked adopt, adapt or study that are now archived, renamed or stale (no push for 18 months).
-  3. PINS: GitHub Actions pinned in .github/workflows whose latest release tag differs from the pinned comment.
+  2. REDDIT: GitHub repo links from configured subreddits (public JSON or RSS; no titles or usernames in the report).
+  3. DRIFT: ledger entries marked adopt, adapt or study that are now archived, renamed or stale (no push for 18 months).
+  4. PINS: GitHub Actions pinned in .github/workflows whose latest release tag differs from the pinned comment.
 Every candidate still goes through the normal path: read the README, add a ledger entry with a disposition and a reason, then a change request.
-Exit 0 always unless the API is unreachable for every request (exit 2), so a weekly job reports instead of failing on noise.
+Exit 0 always unless the API is unreachable for every request (exit 2), so an on-demand run reports instead of failing on noise.
 """
 import datetime
 import json
@@ -19,9 +20,27 @@ import urllib.parse
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_CONV = os.path.join(ROOT, "converge")
+if _CONV not in sys.path:
+    sys.path.insert(0, _CONV)
+import radar_reddit
 API = "https://api.github.com"
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 STALE_DAYS = 548
+PUSH_WINDOW_DAYS = 180
+RUNTIME_COPYLEFT = re.compile(r"^(GPL|AGPL|LGPL)", re.I)
+PERMISSIVE = {
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "MPL-2.0",
+    "Unlicense",
+    "CC0-1.0",
+    "OFL-1.1",
+    "Zlib",
+}
 calls = {"ok": 0, "fail": 0}
 
 
@@ -45,6 +64,37 @@ def days_since(iso):
     except (ValueError, AttributeError):
         return 99999
     return (datetime.datetime.now(datetime.timezone.utc) - t).days
+
+
+def budget_left(cfg):
+    return cfg["max_calls"] - calls["ok"] - calls["fail"]
+
+
+def repo_passes_filters(repo, cfg, known, seen):
+    if not repo or not isinstance(repo, dict):
+        return False
+    fid = (repo.get("full_name") or "").lower()
+    if not fid or fid in known or fid in seen:
+        return False
+    if repo.get("archived"):
+        return False
+    if (repo.get("stargazers_count") or 0) < cfg.get("min_stars", 0):
+        return False
+    if days_since(repo.get("pushed_at")) > PUSH_WINDOW_DAYS:
+        return False
+    lic = (repo.get("license") or {}).get("spdx_id") or "NONE"
+    if lic in ("NONE", "NOASSERTION") or RUNTIME_COPYLEFT.match(lic or ""):
+        return False
+    return lic in PERMISSIVE
+
+
+def vet_repo_id(repo_id, cfg, known, seen):
+    if budget_left(cfg) <= 0:
+        return None
+    r = get("/repos/" + repo_id)
+    if repo_passes_filters(r, cfg, known, seen):
+        return r
+    return None
 
 
 def main():
@@ -89,7 +139,36 @@ def main():
             rows.append("- %s (%s stars, %s, pushed %s): `%s`" % (r["full_name"], r.get("stargazers_count", "?"), lic, (r.get("pushed_at") or "unknown")[:10], re.sub(r"[`\s]+", " ", str(r.get("description") or ""))[:100]))
         lines += ["### %s (serves: %s)" % (q["name"], q.get("serves", "")), ""] + (rows or ["- none new" if res is not None else "- UNCHECKED: the search call failed (rate limit or network); rerun later"]) + [""]
 
-    lines += ["## 2. Drift in adopted, adapted or studied entries", ""]
+    lines += ["## 2. Reddit community sources", ""]
+    community = cfg.get("community_sources") or []
+    comm_seen = set()
+    for src in community:
+        slug = radar_reddit.subreddit_slug(src)
+        label = slug or src.get("name") or "unknown"
+        if not slug:
+            lines.append("- r/%s: WARNING invalid source config" % label)
+            lines.append("")
+            continue
+        ids, warn = radar_reddit.fetch_reddit_repo_ids(slug)
+        if warn:
+            lines.append("- r/%s: WARNING %s (skipped or empty)" % (label, warn))
+            lines.append("")
+            continue
+        rows = []
+        for repo_id in ids:
+            if budget_left(cfg) <= 0:
+                rows.append("- stopped at the GitHub call budget")
+                break
+            if repo_id in known or repo_id in seen or repo_id in comm_seen:
+                continue
+            r = vet_repo_id(repo_id, cfg, known, seen)
+            if r:
+                comm_seen.add(repo_id)
+                seen.add(repo_id)
+                rows.append("- %s (via r/%s)" % (r["full_name"], label))
+        lines += ["### r/%s (serves: %s)" % (label, src.get("serves", "")), ""] + (rows or ["- none new after vetting"]) + [""]
+
+    lines += ["## 3. Drift in adopted, adapted or studied entries", ""]
     drift = []
     f2 = calls["fail"]
     for e in led["entries"]:
@@ -112,7 +191,7 @@ def main():
             break
     lines += (drift or ["- none"]) + (["- UNCHECKED: %d lookups failed; the list above may be incomplete" % (calls["fail"] - f2)] if calls["fail"] > f2 else []) + [""]
 
-    lines += ["## 3. Pinned actions", ""]
+    lines += ["## 4. Pinned actions", ""]
     pins = []
     f3 = calls["fail"]
     wf = os.path.join(ROOT, ".github", "workflows")
@@ -133,4 +212,5 @@ def main():
     return 2 if calls["ok"] == 0 and calls["fail"] else 0
 
 
-sys.exit(main())
+if __name__ == "__main__":
+    sys.exit(main())

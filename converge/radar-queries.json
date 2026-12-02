@@ -103,5 +103,27 @@
    "serves": "study readers, Knowledge Distiller",
    "q": "topic:retrieval-practice"
   }
+ ],
+ "community_sources": [
+  {
+   "name": "BestGitHubRepos",
+   "url": "https://www.reddit.com/r/BestGitHubRepos/",
+   "serves": "curated GitHub repositories"
+  },
+  {
+   "name": "coolgithubprojects",
+   "url": "https://www.reddit.com/r/coolgithubprojects/",
+   "serves": "showcase GitHub projects"
+  },
+  {
+   "name": "IMadeThis",
+   "url": "https://www.reddit.com/r/IMadeThis/",
+   "serves": "maker releases that may link to repos"
+  },
+  {
+   "name": "sideprojects",
+   "url": "https://www.reddit.com/r/sideprojects/",
+   "serves": "side projects and demos"
+  }
  ]
 }

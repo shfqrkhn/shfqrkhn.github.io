@@ -75,7 +75,7 @@ Repository (github.com/shfqrkhn/shfqrkhn.github.io): everything needed to rebuil
     fetch_icons.py                     restore the full icon pack from the pinned npm package
   site/                                the published tree: authored scripts/, content/, robots.txt; build.py generates the rest (git-ignored)
   converge/                            review scripts, RADAR.md (file list); receipts/ and private-skip.txt stay local
-  .github/workflows/                   deploy (build, test, Pages on main), health (weekly live), radar (weekly)
+  .github/workflows/                   deploy (build, test, Pages on main), health (weekly live), radar and scout (on demand)
   history/                             local safety copies made by archive.py (git-ignored; git history is the real history)
 
 Published site (the site/ folder, served at the site root)
@@ -172,6 +172,8 @@ One rule places every page, archived or not: its topic picks the section, then i
 
 **Self-test everything:** `python builder/selftest.py`.
 
+**Omnevum update (on request):** `python converge/omnevum_update.py` (build, RepoRadar refresh, scout). Details: `converge/RADAR.md`.
+
 **Update, rebrand, expand, scale (one minute each):**
 
 | Goal | The one place |
@@ -202,6 +204,7 @@ One rule places every page, archived or not: its topic picks the section, then i
 | Kit | every hand-built page carries the current kit block and its own accent hue | build, CI |
 | Scripts | inline scripts, modules, `.js` files and JSON blocks parse (Node.js) | build, CI |
 | Self-test | idempotent build, refusals, planted-PII catch, forms, generator, archive, rename, converge controls, browser tests | CI, every push |
+| Sprawl | hub groups, frozen topics, `new_app_justification` for new ids, pun titles, duplicate taglines, no hub search (`check_sprawl.py`) | build, CI |
 | Live | the published site still matches the catalog | weekly, after publish |
 
 ### Review workflow (scripts first, cheap models, strong tier last)
