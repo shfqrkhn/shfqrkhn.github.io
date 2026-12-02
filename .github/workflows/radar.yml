@@ -1,16 +1,11 @@
 name: radar
-# Weekly: look for new upstream resources and drift in what RepoRadar already tracks. Read-only on the code; it writes the report to the run summary and to one tracking issue.
+# On-demand RepoRadar refresh (queries, drift, action pins). No schedule, no issues, no repo writes.
 on:
-  schedule:
-    - cron: "43 5 * * 1"
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   refresh:
-    permissions:
-      contents: read
-      issues: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -22,15 +17,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python converge/radar_refresh.py --out radar-report.md || echo "::warning::RepoRadar refresh ended with an error; see the report"
-          [ -f radar-report.md ] || echo "RepoRadar refresh failed before it wrote a report. Rerun later." > radar-report.md
+          python converge/radar_refresh.py --out "$RUNNER_TEMP/radar-report.md" || echo "::warning::RepoRadar refresh ended with an error; see the report"
+          [ -f "$RUNNER_TEMP/radar-report.md" ] || echo "RepoRadar refresh failed before it wrote a report. Rerun later." > "$RUNNER_TEMP/radar-report.md"
       - name: Show the report in the run summary
-        run: cat radar-report.md >> "$GITHUB_STEP_SUMMARY"
-      - name: Keep one tracking issue current (public repository names only)
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          head -c 60000 radar-report.md | iconv -c -f UTF-8 -t UTF-8 > body.md
-          n=$(gh issue list --state all --author "app/github-actions" --search "\"RepoRadar weekly report\" in:title" --json number --jq '.[0].number')
-          if [ -n "$n" ]; then gh issue reopen "$n" 2>/dev/null || true; gh issue edit "$n" --body-file body.md; else gh issue create --title "RepoRadar weekly report" --body-file body.md; fi
+        run: cat "$RUNNER_TEMP/radar-report.md" >> "$GITHUB_STEP_SUMMARY"

@@ -233,6 +233,8 @@ _conv = os.path.join(os.path.dirname(OM), "converge")
 if os.path.isdir(_conv):  # the converge scripts must flag their own planted defects (Omni 8.7 step 1)
     _c = [run([os.path.join(_conv, "omni_check.py"), "--control"]), run([os.path.join(_conv, "scan.py"), "--control"]), run([os.path.join(_conv, "apply_edits.py"), "--control"])]
     ok("converge scripts flag their planted defects", all(x.returncode == 0 for x in _c), " | ".join(x.stdout[-120:] for x in _c))
+    _rt = run(["-m", "unittest", "discover", "-s", os.path.join(_conv, "tests"), "-p", "test_radar_reddit.py"], cwd=os.path.dirname(_conv))
+    ok("radar Reddit fixture tests", _rt.returncode == 0, (_rt.stdout + _rt.stderr)[-300:])
 
 # 6. browser tests (optional)
 try:

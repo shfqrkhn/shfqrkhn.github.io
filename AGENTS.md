@@ -52,6 +52,7 @@ Run scripts first (they are free). Use the cheapest model that is sufficient for
 - `docs/PRIVACY.md`: sanitization and privacy gates.
 - `sources/method/`: Prompt Clipboard, Knowledge Distiller, Resource Catalogue (hub page RepoRadar). Rebrand: `builder/brand.json`. Suspected PII anywhere: stop and report; remediation is the owner's act.
 - `README.md`, `CONTRIBUTING.md`, `SECURITY.md`.
-- `converge/RADAR.md`: keeping RepoRadar current.
+- `converge/RADAR.md`: scouting and sprawl; Omnevum update: `python converge/omnevum_update.py` or `.github/workflows/update.yml` (always refreshes RepoRadar).
+- `builder/sprawl-baseline.json`, `site/scripts/check_sprawl.py`: anti-sprawl gate.
 - `docs/BACKLOG.md`, `sources/humhaven/`.
 - `.github/workflows/`: deploy, health, radar, preview, secret scan.
