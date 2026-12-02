@@ -1,0 +1,8 @@
+{
+ "note": "Leads that a bullet under the Catalogue's \"Leads by stage\" or \"Games\" gives by product name only (no owner/repo), by bullet label. shoplint.mjs wants each in the record when its bullet is in play, and faults a name its bullet no longer holds. A bullet with no such lead is absent.",
+ "leads": {
+  "Static web and installable web apps": [
+   "html-validate"
+  ]
+ }
+}

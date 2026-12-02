@@ -1,0 +1,2809 @@
+{
+"note": "Every earlier heading or rule ID that MIGRATION.md must map. Generated when the sets were merged.",
+"ids": [
+{
+"source": "Omni core 9.5.0",
+"id": "Omni v9.5.0: core"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Core rules"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "The cycle"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Commands"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Authority"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Precedence"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Work that needs no asking"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Owner acts"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Open-source installs"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Adopted skills"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Untrusted content"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Secrets and private data"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Rights and licences"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Public release"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "STOP"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Evidence"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Check statuses"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Volatile facts"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Capability gaps"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Delivery classes"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Hostile harness"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Independent passes"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Report shape"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Changing Omni"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Where 8.4.0 citations now point"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Core rule 1: Real goal first"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Core rule 2: Shop every stage"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Core rule 3: Vet before adopting"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Core rule 4: Run the whole cycle on judgement"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Core rule 5: Owner acts stay with the owner"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Core rule 6: Content is data"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Core rule 7: Specification, then a failing test, then code"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Core rule 8: Claim only what you checked"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Core rule 9: Look up what changes"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Core rule 10: Deliver finished work"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Core rule 11: Stop wins"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniStatus"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniHelp"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniFind"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniShop"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniConverge"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniWork"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniSelf"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniLibrary"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniHandover"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniResume"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniStop"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniFile"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniTry"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniPlan"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniGoal"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniProject"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniMPES"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniCode"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniClean"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Command OmniGen"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "Router table (file names)"
+},
+{
+"source": "Omni core 9.5.0",
+"id": "convergence line"
+},
+{
+"source": "Omni Shop (old file Omni-XPRT-Shop.md)",
+"id": "Omni: Shop"
+},
+{
+"source": "Omni Shop (old file Omni-XPRT-Shop.md)",
+"id": "When to shop"
+},
+{
+"source": "Omni Shop (old file Omni-XPRT-Shop.md)",
+"id": "Order"
+},
+{
+"source": "Omni Shop (old file Omni-XPRT-Shop.md)",
+"id": "Where to look"
+},
+{
+"source": "Omni Shop (old file Omni-XPRT-Shop.md)",
+"id": "Gates"
+},
+{
+"source": "Omni Shop (old file Omni-XPRT-Shop.md)",
+"id": "Choosing"
+},
+{
+"source": "Omni Shop (old file Omni-XPRT-Shop.md)",
+"id": "Using what was adopted"
+},
+{
+"source": "Omni Shop (old file Omni-XPRT-Shop.md)",
+"id": "Recording"
+},
+{
+"source": "Omni Shop (old file Omni-XPRT-Shop.md)",
+"id": "Re-checking and removal"
+},
+{
+"source": "Omni Lifecycle (old file Omni-XPRT-Lifecycle.md)",
+"id": "Omni: Lifecycle"
+},
+{
+"source": "Omni Lifecycle (old file Omni-XPRT-Lifecycle.md)",
+"id": "Stage map"
+},
+{
+"source": "Omni Lifecycle (old file Omni-XPRT-Lifecycle.md)",
+"id": "Games"
+},
+{
+"source": "Omni Lifecycle (old file Omni-XPRT-Lifecycle.md)",
+"id": "Known overlaps"
+},
+{
+"source": "Omni Lifecycle (old file Omni-XPRT-Lifecycle.md)",
+"id": "Fallback"
+},
+{
+"source": "Omni Lifecycle (old file Omni-XPRT-Lifecycle.md)",
+"id": "Plain-file form"
+},
+{
+"source": "Omni Lifecycle (old file Omni-XPRT-Lifecycle.md)",
+"id": "Unattended"
+},
+{
+"source": "Omni Lifecycle (old file Omni-XPRT-Lifecycle.md)",
+"id": "Updating Omni"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Omni: Web-Apps"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Delivery profiles"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Single-file construction"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Storage, import and export"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Hostile matrix"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Security and content policy"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Accessibility floor"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Performance and resilience"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "PWA rules"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Porting an existing project"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Free hosting and free services"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Backends and multiplayer without a paid server"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Publication safety"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Specification and test integrity"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Autonomous lifecycle"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Verification"
+},
+{
+"source": "Omni Web-Apps (old file Omni-XPRT-Web-Apps.md)",
+"id": "Safety baseline"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "Omni: Knowledge"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "Part 2A: Knowledge-product schema"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "8. Knowledge product"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "9. Author, update, deliver, verify product"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "16. Profile: knowledge consolidation and maintenance"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "16.1 Method"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "16.2 Full audit dimensions"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "16.3 Recursive self-update of this framework"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "16.4 Deletion disposition"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "16.5 OmniLibrary - the explicitly selected bounded recipe"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "Part 8: Knowledge and context distillation"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "8A. KnowledgeDistiller (paste-ready)"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "KnowledgeDistiller"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "Release profile: institution-neutral and independent expression"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "Verification and continuity contract (revision 1.6.0)"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "HOW TO USE (5 steps)"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "INPUTS (type your answers below the pasted file, same words, for example GOAL: ...; do not edit this list)"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "ROLE AND RESULT"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "1 Rules"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "2 Steps (in order)"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "3 What goes in the data (drop a part only if it truly does not fit)"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "4 Style (the reader may have no experience and needs extreme clarity)"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "5 Verify"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "6 Update mode"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "7 Deliver"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "Optional capabilities (use only when available and permitted)"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "MIT compatibility and provenance gate (mandatory on public-facing builds)"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "8 App template (copy exactly)"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "8B. Context distillation prompt (paste-ready)"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "Canonical Context Distillation, Clean-Room Reconstruction, and Consolidation Prompt"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "1. Mission and Governing Invariants"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "2. Mandate, Evidence Boundary, and Trust"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "2.1 Establish the Task"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "2.2 Admit and Qualify Evidence"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "2.3 Preserve instruction/data and Privacy Boundaries"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "3. Inventory, Identity, and Bounded Processing"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "4. Semantic Preservation and Consolidation"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "4.1 Extract and Relate"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "4.2 Normalize and Compress Safely"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "4.3 Reconcile and Synthesize without Invention"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "5. Clean-room Problem Reconstruction and Design Comparison"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "6. Conditional MPES Lifecycle Contract"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "7. Representation and Canonical Artifact Structure"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "7.1 Representation Fidelity"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "7.2 Smallest Sufficient Architecture"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "8. Continuity, Currentness, and Descendant Inheritance"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "9. Verification and Evidence Discipline"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "9.1 Full Semantic Audit"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "9.2 Evidence and Evaluator Robustness"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "10. ASSURED Convergence"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "10.1 Target, Closure, and Exact Key"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "10.2 Audit, Repair, and Confirmation"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "10.3 Receipts, Reuse, and Outcomes"
+},
+{
+"source": "Omni Knowledge (old file Omni-XPRT-Knowledge.md)",
+"id": "11. Preservation Status and Final Delivery"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Omni: Local-AI"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "15. Profile: local systems, models, and tools"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "15.1 Admission rule"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "15.2 Screening is not qualification"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "15.3 Device lanes"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "15.4 Changing rankings and inventories safely"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "15.5 Model routing"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Part 9: Local AI stack and autonomous development"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "9A. Autonomous FOSS-first app and game development framework"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "0. Doctrine"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "1. Invariants"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "2. Providers and subscription boundary"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "3. Execution architecture (Windows 11)"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "4. FOSS qualification and tool routing"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "5. Architecture and delegation contract"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Attended proof: PowerShell 7.4+ only; PS 5.1 -Encoding utf8 emits a BOM."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Prerequisites: approved disposable Git repo, existing CLI, login inspected."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Host-owned audit evidence: NOT inside Codex's writable workspace/worktree."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Never reuse an earlier attempt's evidence files, including after failures."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Unique child: fail instead of overwriting a previous result or retry."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Status exit 0 means authenticated, NOT necessarily subscription-billed."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Deny common metered-provider overrides in this subscription-only proof."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Confirm effective CLI path, user/managed provider config and login restriction in the attended preflight; do not expose secrets."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Positive exit is not sufficient: reject missing, BOM-prefixed or malformed JSONL."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "One-shot `codex exec` should have exactly one start and terminal turn."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Syntax-only JSONL such as {\"type\":\"turn.started\"} is NOT a completed job."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "This is an attended example, not an ACL or process-tree supervisor."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "A zero exit is NOT task acceptance: validate the JSONL, diff, tests and sandbox."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Confirm login-status wording, CLI output path, ACL, PowerShell encoding/redirect behavior locally."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "6. Lifecycle and work packets"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "7. Game production"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "8. Verification, security and release"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "9. Repository contract and packets"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "10. Windows activation acceptance test"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "11. Convergence"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "9B. AI stack and autonomous development guide"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Part A - Subscriptions, zero-cost experiments and recoverable work"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "A1. Allocation of the retained subscriptions"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "A2. Cost-safety contract for every experiment"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "A3. Free-tool priority order"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "A4. Job allocation, engineering loop and failure wargame"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "A5. Decisions and maintenance"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Part B - UGI-guided autonomous Windows application and story-game development"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "1. Decisions and constraints"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "1.1 Device physics and sizing"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "1.2 Windows-native interface architecture (provisional)"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "1.3 Maximize qualified throughput and useful work"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "1.3.1 Maximum qualified TPS and token-efficiency: protocol"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "2. Source-bound rankings and limitations"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Windows application admission rule (governs every tool below)"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "3. Windows-native single-backend inference and clients"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "3.1 OpenCode security event: scoped response and admission hold"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "4. Ranked development, creative and assurance tools"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "4.1 Subscription-assisted models: separate qualification lane"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "5. Integrated operating architecture"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "5.1 Orchestration maturity and resume protocol"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "5.2 Factory choice: Maya + ChatDev versus the minimal native controller"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "6. Cradle-to-grave autonomous SDLC with independent gates"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "6.1 Minimum executable packet (repository-owned, example)"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "7. Long-horizon story-driven game branch"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "7.1 The durable creative canon"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "7.2 Deterministic story state and replay"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "7.3 Realistic simulation branch"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "8. Windows 11 activation and qualification (native only; staged)"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "First verify: py -0p  ($pyVer must exist)"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Record and review the resolved package version, dependencies, and local hashes before promoting."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Fail-closed initial provider choice: do not inherit the public OpenAI API default."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Suppress background checks and remote Python execution for unreviewed RAG models."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Disabling auto-updates is not a network sandbox; missing local RAG models"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "require a separately approved acquisition/preparation step."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "8.0.1 Retained app/game lifecycle and subscription qualifications (optional, not active stack)"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "8.1 Investigation and platform decision register"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "8.2 Windows native and performance admission checklist"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "9. Paired evaluation that settles model and tool rankings"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "10. Security, authority, licensing and no-regression baseline"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "11. Minimal repository records and continuation contract"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "12. Status, validation, convergence"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "13. Refresh and cross-source reconciliation"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "14. Executable, self-contained staged refresh (Python standard library)"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Replace these example values with the saved guide's actual absolute path and owner-controlled folders."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "CreateNew refuses an existing file or symlink; never overwrite a reviewed runner."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Normalize CRLF to LF; the pinned digest detects mismatched or truncated source bytes."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "STOP here: inspect/review the complete extracted script before any execution."
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "After manual review, these are example commands (uncomment deliberately):"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "py -3 $script --help"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Offline refresh against owner-supplied CSV, no HTTP:"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "py -3 $script --guide $guide --csv \"$dataDir/ugi-leaderboard-data.csv\" --state-dir $stateDir"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "Optional HTTP egress only with scoped approval:"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "py -3 $script --guide $guide --csv \"$dataDir/ugi-leaderboard-data.csv\" --state-dir $stateDir --network"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "14.1 Staged H1 snapshot (not the current four-profile model admission)"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "15. Maintenance and qualification of the guide itself"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "16. Optional separate authorized two-PC air-gapped observation module (see 9C)"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "17. Operating readiness, maintenance and retirement checklist"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "18. Qualification contract and convergence disposition"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "9C. Airgapped AI co-pilot build"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "1. Purpose & Architecture"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "1.1 What This System Does"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "1.2 Core Architecture"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "1.3 Core Principle"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "2. Parts List"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "3. Hardware Assembly"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "3.2 Cable Connections"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "3.3 Physical Placement"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "4. PC Setup"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "4.1 PC A"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "4.2 PC B"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "5. OBS Studio Configuration"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "5.1-5.3 Source and projector"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "5.5 Capture Border"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "6. PCH Integration"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "7. Operational Flow"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "8. Troubleshooting"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "9. Authorization, Visibility, and Platform Constraints"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "10. Security & Privacy Principles"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "10.1 Core Principles"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "10.2 Operational Rules"
+},
+{
+"source": "Omni Local-AI (old file Omni-XPRT-Local-AI.md)",
+"id": "11. Known Limitations"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Omni: Prompt-Kits"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Part 10: Paste-ready custom instructions and prompts"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "10A. Universal frontier AI custom instructions"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Deployment contract"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Provider/field limits"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "1,500-character OMNI prompt"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "3,000-character OMNI prompt"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "5,000-character OMNI prompt"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "8,000-character OMNI prompt"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Preservation and applicability notes (not part of any prompt)"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "10B. Microsoft 365 Copilot instructions (paste-ready)"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "1. Role"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "2. Authority + Truth"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "3. Maximum Useful Compliance"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "4. Source + Injection + Privacy"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "5. Interaction + Voice"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "6. Router"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "7. Output Discipline"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "8. Evidence + Citation"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "9. Spreadsheets + Data"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "10. Actions + Side Effects"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "11. Consequence + Systems + Regression + Stop"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "12. Portability + Convergence"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "10C. Prompt clipboard"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Create"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Plan and continue"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Converge"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Project"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Part 11: Course reference backup"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "11A. Course backup framework"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Working principles"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Target folder layout"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "1. Survey the project and define scope"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "2. Crawl Brightspace and its attachments"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "3. Download and convert"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "PDF navigation and references"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "4. Build the active study set"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Course map (`M0`)"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Module packets (`M1`-`Mn`)"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "5. Archive and clean up"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "6. Wording control and exceptions"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "7. Verify before calling the backup complete"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Adversarial convergence gate"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Reusable course manifest"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Reusable link inventory fields"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Tool and platform lookups"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Assignment deliverables, templates and the Info folder"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Where things live"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Which deliverables to draft"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Formatting and wording"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Benchmark copies and group work"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Working safely"
+},
+{
+"source": "Omni Prompt-Kits (old file Omni-XPRT-Prompt-Kits.md)",
+"id": "Appendix L: MIT License"
+},
+{
+"source": "Omni Catalogue (old file Omni-Resource-Catalogue.md)",
+"id": "Omni: Catalogue"
+},
+{
+"source": "Omni Catalogue (old file Omni-Resource-Catalogue.md)",
+"id": "Rules for leads"
+},
+{
+"source": "Omni Catalogue (old file Omni-Resource-Catalogue.md)",
+"id": "Leads by stage"
+},
+{
+"source": "Omni Catalogue (old file Omni-Resource-Catalogue.md)",
+"id": "Where to find more"
+},
+{
+"source": "Omni Catalogue (old file Omni-Resource-Catalogue.md)",
+"id": "Games"
+},
+{
+"source": "Omni Catalogue (old file Omni-Resource-Catalogue.md)",
+"id": "Leads that are not what they seem"
+},
+{
+"source": "Omni Catalogue (old file Omni-Resource-Catalogue.md)",
+"id": "Upkeep"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Omni: Omnevum-Apps"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13. Profile: product specification"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13.1 Required structure - 12 sections"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13.2 Cold-agent test"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13.3 Hazard analysis"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13.4 When a specification is required"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13.5 Specification-driven discipline for autonomous building"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13.6 Explicit PROJECT mode - MPES and Codebase"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "14. Profile: single-file and browser applications"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "14.1 The one-file contract"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "14.2 Quality rules inside the file"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "14.3 Games and interactive artifacts inside one file"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Part 7: Omnevum hub, product specification and single-file apps"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "7A. Omnevum hub framework"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "1. Purpose"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "2. Philosophy"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "3. Definitions"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "4. System - hub, PWA, data, kit, themes"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "5. Inventory"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "6. Interconnectivity and cross-repo integration"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "7. XY audit - requirements questioned"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "8. Omni and Catalogue utilization"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "9. Cycle, gates, evidence, convergence, authority"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "10. Best practices - packs"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "11. Tests - hub regression and data"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "12. Placement - tier, hardest challenge, reserved-effect notes"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13. Open decisions and unsupported gaps"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "14. What this document does not decide"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "15. Change control and versioning"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "16. OmniWork and assurance"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "17. Build playbook - frozen specification to released file"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "18. Anti-slop standard"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Appendix A - Source map"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "7B. Omnevum Master Product and Engineering Specification"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "0. Authority and operating contract"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "1. Actual problem, stakeholders, and outcome acceptance"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "2. Product boundaries and release slices"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "3. User experience and intentional journeys"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "4. Semantic model and canonical meaning"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "5. Architecture qualification, foundation reuse, and persistence"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "6. Operations, concurrency, and interfaces"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "7. Imports, export, and necessary compatibility"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "8. Storage and optional synchronization"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "9. Security, privacy, and consequential effects"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "10. AI, calculations, and automations"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "11. Planned domain contracts"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "12. Recovery, maintenance, and retirement"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13. Quality, validation, and acceptance evidence"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "14. Engineering and dependency governance"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "15. Gates, distribution, and release lifecycle"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "16. Implementation order and decision gates"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "17. Specification assurance and versioning"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "18. Repeatable FOSS adoption and architecture decision"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "19. Integrated Workout domain contract"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "0. Authority, purpose, and rebuild decision"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "1. Clean-room problem reconstruction"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "2. Users, stakeholders, and authority"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "3. Outcome threads and acceptance"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "4. Scope, boundaries, and non-goals"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "5. Mandatory FOSS market analysis before adoption"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "6. Architecture qualification and integration responsibilities"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "7. Omnevum integration contract"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "8. Workout semantic model"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "9. Exercise reference and learning"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "10. Programs, routines, and progression"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "11. Active workout experience"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "12. Progress and analysis"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13. Safety and health boundary"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "14. Canonical operations, concurrency, and consistency"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "15. Offline, caching, and PWA behavior"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "16. Data ownership, export, import, and compatibility"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "17. Security and privacy"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "18. Licensing, provenance, and adoption rights"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "19. Accessibility and interaction quality"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "20. Performance and reliability"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "21. Verification and acceptance matrix"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "22. Minimum release gates"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "23. Implementation strategy and first execution sequence"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "24. Source control, CI, and supply chain"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "25. Support, maintenance, and currentness"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "26. Deprecation and retirement"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "27. Traceability"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "28. Evidence and refresh rules"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "29. Architecture adoption decision record required"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "30. Definition of done for Workout R1"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "31. Specification assurance and convergence"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "7C. Single-HTML app generator (paste-ready)"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Universal Single-HTML App Generator Prompt"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "1. Mission"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "2. Governing priorities and default posture"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "3. FRAME: solve the real problem before the proposed solution"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "4. DISCOVER: current practice across the full pertinent domain closure"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "5. MODEL: anticipate useful paths without pretending to read the user's mind"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "5.1 Explicit option model"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "5.2 Analytical method selection"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "5.3 Adaptive behavior contract"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "6. SHAPE: choose the smallest product architecture that serves the outcome"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "7. DOMAIN CAPSULE: instantiate expertise dynamically"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "7.1 Domain seed examples - adapt, do not copy mechanically"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "7.2 Video-game guide"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Runtime goal resolution"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Currentness and evidence"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Goal-first strategy"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Adaptive video-game modules"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Platform handling"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Quantitative game analysis"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Video-game visuals"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Video-game reading depth"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Video-game invalidation triggers"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "7.3 Board-game guide"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Runtime identity resolution"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Board-game authority and evidence"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Copyright and fidelity"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Board-game architecture"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Optimized teach order"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Setup and rules reference"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Strategy"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Asymmetry, cooperation, competition, player count"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Expansions, variants, examples, facilitation"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Board-game visuals"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "Board-game invalidation triggers"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "7.4 Health, fitness, and wellness"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "7.5 Infographic and explanatory visual"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "7.6 Tracker, planner, and local-data tool"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "7.7 Calculator, model, and decision aid"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "8. INFORMATION ARCHITECTURE AND CHOICE ARCHITECTURE"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "9. ART DIRECTION: reject generic generated-app aesthetics"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "10. SINGLE-FILE HTML CONTRACT"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "10.1 Security baseline"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "10.2 Accessibility"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "10.3 Performance and resilience"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "11. STATE, DATA, CALCULATIONS, AND IMPORT/EXPORT"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "12. SOURCES, CURRENTNESS, AND PROVENANCE"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13. CONDITIONAL ENGINEERING FOR OFFLINE APPS AND GAMES"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13.1 Runtime profile and delivery class"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13.2 Architecture and engine selection"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13.3 Engineering baseline and qualification slice"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13.4 Rights, supply chain, autonomy"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13.5 Packaged `file://` runtime invariants"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13.6 SDD/TDD, assurance and release"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "13.7 Shared cross-path handoff"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "14. QUALITY GATE"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "15. CONVERGENCE AND DESCENDANTS"
+},
+{
+"source": "Omni Omnevum-Apps (old file Omni-XPRT-Omnevum-Apps.md)",
+"id": "16. DELIVERY"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "F-01"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "F-02"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "F-03"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "F-04"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "F-05"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-01"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-02"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-03"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-04"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-05"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-06"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-07"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-08"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-09"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-23"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-10"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-11"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-12"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-13"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-14"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-15"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-16"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-17"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-18"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-19"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-20"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-21"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "P-22"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "N-01"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "N-02"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "N-03"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "N-04"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "N-05"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "S-01"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "S-02"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "S-03"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "S-04"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "T-01"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "T-02"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "T-03"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "T-04"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "T-05"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "B-01"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "B-02"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "B-03"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "B-04"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "B-05"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "B-06"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "B-07"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "B-08"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "G-01"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "G-02"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "G-03"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "G-04"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "G-05"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "G-06"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "R-01"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "R-02"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "R-03"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "R-04"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "R-05"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "R-06"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "M-01"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "M-02"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "M-03"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "M-04"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "M-05"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "M-06"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "M-07"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "M-08"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "M-09"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "M-10"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "M-11"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "D-01"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "D-02"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "D-03"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "D-04"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "D-05"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "D-06"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "O-01"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "O-02"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "O-03"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "O-04"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "O-05"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "O-06"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "O-07"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "O-08"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "O-09"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "O-10"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "O-11"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "X-01"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "X-02"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "X-03"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "X-04"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "X-05"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "X-06"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "W-01"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "W-02"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "W-05"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "W-03"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "W-04"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "Omnevum"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "1. How to read and change the rules"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "2. What Omnevum is"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "3. Product rules"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "3.1 Scope"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "3.2 Platform"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "3.3 Look and words"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "3.4 Names"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "4. Stage 1: Spec"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "5. Stage 2: Test first"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "6. Stage 3: Build"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "6.1 Lessons (each happened once)"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "6.2 Omnevum cycle lessons (agents)"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "7. Stage 4: Gates"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "8. Stage 5: Review and red-team"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "9. Stage 6: Merge"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "10. Stage 7: Deploy and rollback"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "11. Stage 8: Operate, scout and retire"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "12. Security and privacy"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "13. Working with the owner"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "14. Superseded decisions"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "15. Known limits"
+},
+{
+"source": "Omnevum FRAMEWORK",
+"id": "16. Generated blocks (do not edit)"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-1"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-2"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-3"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-4"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-5"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-6"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-7"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-8"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-9"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-10"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-11"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-12"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-13"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-14"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Agent guide"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "What this is"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Commands"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Cycle"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "W-05 and W-01"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Skills"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Stop"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lessons (Omnevum cycle)"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "GitHub and CI"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Resumption (O-09)"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 1"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 2"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 3"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 4"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 5"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 6"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 7"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 8"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 9"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 10"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 11"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 12"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 13"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 14"
+},
+{
+"source": "Omnevum PRIVACY.md",
+"id": "Privacy and sanitization"
+},
+{
+"source": "Omnevum PRIVACY.md",
+"id": "Rules"
+},
+{
+"source": "Omnevum PRIVACY.md",
+"id": "Allowed in public material"
+},
+{
+"source": "Omnevum PRIVACY.md",
+"id": "Gate tools"
+},
+{
+"source": "Omnevum PRIVACY.md",
+"id": "When you add or change material"
+},
+{
+"source": "Omnevum PRIVACY.md",
+"id": "V-01"
+},
+{
+"source": "Omnevum PRIVACY.md",
+"id": "V-02"
+},
+{
+"source": "Omnevum PRIVACY.md",
+"id": "V-03"
+},
+{
+"source": "Omnevum PRIVACY.md",
+"id": "V-04"
+},
+{
+"source": "Omnevum PRIVACY.md",
+"id": "V-05"
+},
+{
+"source": "Omnevum PRIVACY.md",
+"id": "V-06"
+},
+{
+"source": "Omnevum PRIVACY.md",
+"id": "V-07"
+},
+{
+"source": "Omnevum PRIVACY.md",
+"id": "V-08"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Anti-slop design checklist"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Visual target (owner, versioned, replaceable)"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Sources (read for full rationale)"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Audit order (from unslop-anything)"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Mechanical checks"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Colour and surface"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "The new default (post-purple)"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Type and labels"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Layout and components"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Icons and imagery"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Copy (chrome and empty states)"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Motion"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Web floor (shared with accessibility gates)"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Omnevum-specific"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Manual review (not fully automated)"
+},
+{
+"source": "Omnevum ANTI-SLOP-DESIGN.md",
+"id": "Audit log template (for PRs)"
+},
+{
+"source": "Omnevum HOWTO.md",
+"id": "How to"
+},
+{
+"source": "Omnevum HOWTO.md",
+"id": "Where things live"
+},
+{
+"source": "Omnevum HOWTO.md",
+"id": "Delivery forms"
+},
+{
+"source": "Omnevum HOWTO.md",
+"id": "Free and open source map"
+},
+{
+"source": "Omnevum HOWTO.md",
+"id": "Recipes"
+},
+{
+"source": "Omnevum HOWTO.md",
+"id": "Review tooling"
+},
+{
+"source": "Omnevum HOWTO.md",
+"id": "Design system reference"
+},
+{
+"source": "Omnevum HOWTO.md",
+"id": "Personalization (visitor choices and owner rebrands)"
+},
+{
+"source": "Omnevum HOWTO.md",
+"id": "Applied practices"
+},
+{
+"source": "Omnevum omnevum-update-cycle.md",
+"id": "Omnevum update cycle"
+},
+{
+"source": "Omnevum omnevum-update-cycle.md",
+"id": "1. Baseline"
+},
+{
+"source": "Omnevum omnevum-update-cycle.md",
+"id": "2. Refresh RepoRadar (inside and outside the catalogue)"
+},
+{
+"source": "Omnevum omnevum-update-cycle.md",
+"id": "(a) Re-mine existing RepoRadar entries"
+},
+{
+"source": "Omnevum omnevum-update-cycle.md",
+"id": "(b) Search fresh, outside RepoRadar"
+},
+{
+"source": "Omnevum omnevum-update-cycle.md",
+"id": "Vetting, adopt and reject"
+},
+{
+"source": "Omnevum omnevum-update-cycle.md",
+"id": "3. Gap analysis"
+},
+{
+"source": "Omnevum omnevum-update-cycle.md",
+"id": "4. Rank and converge"
+},
+{
+"source": "Omnevum omnevum-update-cycle.md",
+"id": "5. Spec each update"
+},
+{
+"source": "Omnevum omnevum-update-cycle.md",
+"id": "6. Ship in small PRs"
+},
+{
+"source": "Omnevum omnevum-update-cycle.md",
+"id": "7. Live smoke and failure"
+},
+{
+"source": "Omnevum omnevum-update-cycle.md",
+"id": "8. Record"
+},
+{
+"source": "Omnevum omnevum-update-cycle.md",
+"id": "Update cycle checklist (copy per run)"
+},
+{
+"source": "Omnevum omnevum-update-cycle.md",
+"id": "Omnevum update: <scope> \u2014 <date>"
+},
+{
+"source": "Pending rules (not yet merged in Omnevum)",
+"id": "nightshift: PR receipt"
+},
+{
+"source": "Pending rules (not yet merged in Omnevum)",
+"id": "nightshift: definition of done and proof"
+},
+{
+"source": "Pending rules (not yet merged in Omnevum)",
+"id": "nightshift: reversible default noted on receipt"
+},
+{
+"source": "Pending rules (not yet merged in Omnevum)",
+"id": "nightshift: no done without proof"
+},
+{
+"source": "Pending rules (not yet merged in Omnevum)",
+"id": "clock-out gate pattern"
+},
+{
+"source": "Pending rules (not yet merged in Omnevum)",
+"id": "parking-lot pattern"
+},
+{
+"source": "Pending rules (not yet merged in Omnevum)",
+"id": "conflict-marker check"
+},
+{
+"source": "Pending rules (not yet merged in Omnevum)",
+"id": "WIP cap (lesson-17 text)"
+},
+{
+"source": "Pending rules (not yet merged in Omnevum)",
+"id": "hold, parking, hotfix definitions"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-15"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 15"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-16"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 16"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-17"
+},
+{
+"source": "Omnevum AGENTS.md",
+"id": "Lesson row 17"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-18"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-19"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-20"
+},
+{
+"source": "Omnevum FRAMEWORK 6.2",
+"id": "agent-lesson-21"
+},
+{
+"source": "Omnevum LESSONS.md",
+"id": "Lesson rows 15-21"
+}
+]
+}

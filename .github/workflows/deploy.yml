@@ -127,6 +127,11 @@ jobs:
       PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@97e12d992b5aec800ae36ef4add155ab413b987d # v4.4.3
+        with:
+          node-version: "20"
+      - name: Omni framework harness (structure and privacy patterns)
+        run: node framework/harness/check.mjs
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"

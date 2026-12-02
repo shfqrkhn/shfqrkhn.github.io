@@ -1,0 +1,11 @@
+{
+  "note": "Benchmark cases for shoplint.mjs. Each case names what a shopping record for that prompt must mention (gated, or dropped with the reason). A name here is a lead to account for, never an approved pick.",
+  "cases": [
+    {
+      "id": "threejs-4x-tower-defence-pwa",
+      "prompt": "Run OmniShop for a 4X interstellar tower defense game in ThreeJS, mobile-first, optimized, PWA.",
+      "catalogue_sections": "Frame and ideas|Specify and plan|Build and debug|Interface, accessibility, performance|Static web and installable web apps|Studio templates",
+      "must_appear": ["obra/superpowers", "Donchitos/Claude-Code-Game-Studios","GoogleChrome/workbox", "vite-pwa/vite-plugin-pwa"]
+    }
+  ]
+}
