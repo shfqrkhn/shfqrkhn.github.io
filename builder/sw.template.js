@@ -7,7 +7,7 @@
    - every page has its own cache (app-<slug>-v<version>-<hash>), so an update replaces only that page; the shell cache is named by a release hash of its content
    - a cache is filled all or nothing, and a page counts as saved only when all of its files are stored
    - requests try the network first, but fall back to the saved copy after 3.5 s (slow networks), and straight away when offline
-   - the hub "Update ready" control may still post skip-waiting when the owner taps apply mid-session; app pages show a toast only and never skip mid-task */
+   - updates apply on the next cold launch: hub and app pages show a toast only and never call skipWaiting mid-session */
 const HUB = "hub-shell-v@@VERSION@@";
 const SHELL = @@SHELL@@;
 const PAGES = @@PAGES@@;
@@ -211,7 +211,6 @@ function precache(withBig) {
 
 self.addEventListener("message", function (e) {
   var d = e.data || {};
-  if (d.type === "skip-waiting") self.skipWaiting();
-  else if (d.type === "precache") e.waitUntil(precache(!!d.big));
+  if (d.type === "precache") e.waitUntil(precache(!!d.big));
   else if (d.type === "status") e.waitUntil(report());
 });

@@ -49,7 +49,7 @@ Honest limits: "self-healing" means detect, report and regenerate. "Self-improvi
 | P-08 | Local-first data: everything a user enters stays on the device. Every page that stores data offers export and restore. Schemas carry a version and are validated on read. | manual; per-app tests |
 | P-09 | Storage keys and schemas never change without a lossless, tested migration. Never tell users to clear site data. | `test_rehearsal.py`, `test_vault.py` (self-test); manual |
 | P-23 | Factory reset (per app and whole hub): export first, two-step confirm, offline, storage isolation, no double-tap half-wipe, a stale worker cache must not undo it, never advise clear site data (P-09). A gate fails on unmapped storage keys. Implementation: #35. | manual; gate in (#35) |
-| P-24 | Every app ships embedded demo mode: sample data in an isolated namespace that never reads or writes live storage; a guided tour that reaches every feature; **Exit demo** wipes demo data only; demo works offline with no network; factory reset clears demo data too (P-23); sample content is original or public domain only. Shared module: `site/scripts/omn-demo.js` (pilot RiffReady, bc-3dcb6de7). | `check_demo.py` (warn-only until rollout; then fail) |
+| P-24 | Every app ships embedded demo mode: sample data in an isolated namespace that never reads or writes live storage; a guided tour that reaches every feature; **Exit demo** wipes demo data only; demo works offline with no network; factory reset clears demo data too (P-23); sample content is original or public domain only. Shared module: `sources/engine/demo-mode.js` (RiffReady pilot on #46). | `check_app_frame.py` (proposed, #52) |
 | P-10 | No network unless the user starts it. Hosts an app may call are listed in its CSP `connect-src`. No analytics, no external fonts, scripts, styles, images or frames. | `check_pages.py` |
 | P-11 | Size budgets: hub page 300 KB, app page 3 MB, group page 60 KB, generated page 120 KB, any single file 25 MB warn from 50 MB and fail at 100 MB (GitHub push limit). **Whole site:** warn at 900 MB, **fail at 1 GB**. A page over 5 MB is `big` and is saved offline only after a tap. A PR over a warn target states measured size and reason. Measure real output bytes. Other gate thresholds stay strict (G-01, M-05). | `check_pages.py`, `check_site.py`, `check_pwa.py` |
 | P-12 | Accessible: WCAG 2.2 AA, real buttons and links, labelled controls, keyboard use, visible focus, 44 px targets (64 px for the main action mid-activity), reflow at 320 px, text to 200 percent, reduced motion, one `h1`, no skipped heading level. | `check_pages.py`, `check_contrast.py`; axe-core CI run (proposed) |
@@ -124,52 +124,6 @@ Spec-driven: decide what "done" means before code exists.
 - Knowledge Distiller changes need a cold re-run with fresh reviewers; never claim convergence from the author's own pass.
 - Data apps: block deletes of items other rows use; compute a value one way on every screen; a converted total names what it omits; compare dates by calendar day; validate cross-field input in the form; keyword rules match whole words; saved import templates win over auto-mapping; a Dexie `where()` needs an index.
 
-### 6.2 Omnevum cycle lessons (agents)
-
-Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here by `agent-lesson-N` anchors.
-
-<a id="agent-lesson-1"></a>
-1. **Stream ownership (M-10).** Only the stream that owns a pull request merges `origin/main` into that branch; every other stream asks the coordinator before updating that PR.
-
-<a id="agent-lesson-2"></a>
-2. **Base on `main` (M-01).** No stacked PRs; if a base merges, retarget at once.
-
-<a id="agent-lesson-3"></a>
-3. **No rebase (M-07).** The owning stream merges `origin/main` to update its PR. Never rebase, force-push, or rewrite history; push only to pull requests in your own stream. Never `git stash` for handoffs; commit on the branch.
-
-<a id="agent-lesson-4"></a>
-4. **Small PRs (N-01 to N-05).** Split wide diffs. Renames stay out of content PRs. Exception: a clean-room rebuild may ship the final name alone via `builder/rename.py`, with redirect and storage migration.
-
-<a id="agent-lesson-5"></a>
-5. **Config moves (B-02).** When a list, path, or key moves, grep every reader in the same PR. `storage-map.json` lists explicit keys and prefixes only; no catch-all namespace bucket.
-
-<a id="agent-lesson-6"></a>
-6. **Skip is not fail.** Policy scripts exit 0 when they skip on purpose. Dependabot **queue labels** (`m06-pip-patch-ready`, `m06-needs-agent-review`) classify only; the merge routine merges, never `gh pr merge --auto`.
-
-<a id="agent-lesson-7"></a>
-7. **CI budgets (G-01).** Each shard budget comes from a measured run with headroom.
-
-<a id="agent-lesson-8"></a>
-8. **Frame and demo.** Back-to-hub, update toast, factory reset, demo entry, WCAG 2.2 AA. Embedded demo contract: `sources/engine/demo-mode.js` (rule row in §3.2 lands with PR A demo mode). Legacy apps stay warn-only until rebuild. Service worker: no ungated `skipWaiting()`; D-05 toast and cold-launch apply.
-
-<a id="agent-lesson-9"></a>
-9. **One change per app.** One rebuild PR per app; no legacy drive-by patches.
-
-<a id="agent-lesson-10"></a>
-10. **Renames (N-01 to N-05).** Registry, visible title, slug, and storage stay aligned; redirects and migration when keys move.
-
-<a id="agent-lesson-11"></a>
-11. **Rule sweeps (P-10).** New product rules trigger a spec, plan, backlog, and open-PR sweep in the same pass.
-
-<a id="agent-lesson-12"></a>
-12. **Own events.** React to CI on your branch only.
-
-<a id="agent-lesson-13"></a>
-13. **Real values (G-06).** SHAs and check results from git or the API only. No cloud agent `bc-*` ids in PR titles, tracked additions, or authored PR body above `<!-- CURSOR_AGENT_PR_BODY_END -->` (V-01). The automatic Open in Cursor footer below that marker is fine.
-
-<a id="agent-lesson-14"></a>
-14. **Thin docs (O-09).** Per-app detail in per-app files; keep `PLAN.md` and `BACKLOG.md` thin.
-
 ## 7. Stage 4: Gates
 
 | ID | Rule | Enforced by |
@@ -197,7 +151,6 @@ Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here 
 | Live (`check_live.py`) | the published site matches the catalog | D-02 | weekly, after deploy |
 | Sprawl (`check_sprawl.py`) | hub groups, frozen topics, `new_app_justification`, pun titles, duplicate taglines, no hub search | P-02 to P-04 | build, CI |
 | Naming (`check_naming.py`) | alliterative CamelCase pun titles on the roster | N-01 | build, CI |
-| Demo (`check_demo.py`) | each live app declares embedded demo (`data-omn-demo=ready`) | P-24 | build, CI (warn-only) |
 | Design slop, icons, app copy, guardrails | listed with their rules | P-18 to P-21, X-01 | land with #8, #6, #26 |
 
 Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core in CI only (P-14).
@@ -317,8 +270,8 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 | Committing private framework or handover files | V-01 |
 | ASSURED status as a merge bar | G-06 (reporting vocabulary only) |
 | DECISIONS.md as a rule ledger | FRAMEWORK IDs and section 14 |
-| RiffReady under Learning (`learning` topic) | Home and Gear (`home` topic), owner 2026-12-02 |
-| Optional demo or tour per app | P-24 embedded demo mode (warn-only rollout, then `check_demo.py` strict) |
+| RiffReady under Learning (`learning` topic) | Home and Gear (`home` topic) |
+| Optional demo or tour per app | P-24 embedded demo mode (rollout gate on #52) |
 
 ## 15. Known limits
 

@@ -11,8 +11,8 @@ from paths import OUT, OM as BUILDER
 REG = json.load(open(os.path.join(BUILDER, "registry.json"), encoding="utf-8"))["pages"]
 KIND = {p["id"]: p["kind"] for p in REG}
 PENDING_OWNER = {
-    "riffready-music-practice": "#46 bc-3dcb6de7",
-    "repo-radar": "#10 bc-7b014dc4",
+    "riffready-music-practice": "#46",
+    "repo-radar": "#10",
 }
 REBUILD = os.path.join(OUT, "scripts", "rebuild")
 FORBIDDEN = re.compile(

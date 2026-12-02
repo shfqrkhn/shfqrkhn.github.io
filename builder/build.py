@@ -835,10 +835,8 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
  var sw=navigator.serviceWorker,had=!!sw.controller,ok=false,reloaded=false,wt=null,reg=null,tick=null;
  function unsaved(){try{return window.omnevumUnsaved===true}catch(e){return false}}
- function newSession(){try{return!sessionStorage.getItem("hub.sess")}catch(e){return true}}
  try{sessionStorage.setItem("hub.sess","1")}catch(e){}
  function offer(w){wt=w||wt;if(!wt)return;
-  if(newSession()&&!unsaved()){ok=true;wt.postMessage({type:"skip-waiting"});return}
   var u=$("upd");if(!u)return;u.hidden=false;var m=u.querySelector("span");
   if(m)m.textContent=unsaved()?"Update ready. Finish your edit, then reopen the app.":"Update ready on next launch.";
   var b=$("updBtn");if(b)b.hidden=true}
@@ -846,7 +844,6 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
  function sched(){clearInterval(tick);tick=setInterval(bump,36e5);}
  sw.addEventListener("controllerchange",function(){if(!had){had=true;start();return}
   if(ok&&!reloaded&&!unsaved()){reloaded=true;location.reload()}});
- if($("updBtn"))$("updBtn").addEventListener("click",function(){if(unsaved())return;if(wt){ok=true;wt.postMessage({type:"skip-waiting"})}else location.reload()});
  sw.register("./sw.js",{scope:"./",updateViaCache:"none"}).then(function(r){reg=r;bump();sched();
   document.addEventListener("visibilitychange",function(){if(!document.hidden)bump()});
   addEventListener("focus",bump);
@@ -1174,7 +1171,7 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 gate(OUT, "output")
 sanitization_gate(OUT, "built site")
 import subprocess
-for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_storage_map.py", "test_reset.py", "check_sw_release.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py", "check_demo.py"):
+for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_storage_map.py", "test_reset.py", "check_sw_release.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
