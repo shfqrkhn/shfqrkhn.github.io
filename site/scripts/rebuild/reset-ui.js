@@ -1,0 +1,60 @@
+/* About and factory reset affordances on hub and apps. */
+(function () {
+  "use strict";
+  var APP = document.documentElement.getAttribute("data-omnevum-app") || "hub";
+  var reset = window.OmnevumReset;
+  if (!reset) return;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+  }
+
+  function ensureAbout() {
+    var existing = document.getElementById("omnAbout");
+    if (existing) return existing;
+    var dlg = el("dialog", "omn-about");
+    dlg.id = "omnAbout";
+    dlg.setAttribute("aria-labelledby", "omnAboutTitle");
+    var h = el("h2");
+    h.id = "omnAboutTitle";
+    h.textContent = APP === "hub" ? "About this hub" : "About this app";
+    var body = el("div", "omn-about-body");
+    var actions = el("div", "omn-about-actions");
+    var btnExport = el("button", "", "Export data");
+    btnExport.type = "button";
+    var btnReset = el("button", "danger", APP === "hub" ? "Reset everything" : "Reset app data");
+    btnReset.type = "button";
+    var btnClose = el("button", "", "Close");
+    btnClose.type = "button";
+    actions.append(btnExport, btnReset, btnClose);
+    dlg.append(h, body, actions);
+    document.body.appendChild(dlg);
+    btnClose.addEventListener("click", function () { dlg.close(); });
+    btnExport.addEventListener("click", function () {
+      var job = APP === "hub" ? reset.exportAllData() : reset.exportAppData(APP);
+      job.then(function (json) {
+        if (JSON.parse(json).secretWarning) alert(reset.SECRET_WARN);
+        reset.downloadText(APP + "-export.json", json);
+      }).catch(function () { alert("Could not export."); });
+    });
+    btnReset.addEventListener("click", function () {
+      var msg = APP === "hub"
+        ? "Remove all Omnevum data and service workers on this device?"
+        : "Remove all saved data for this app on this device?";
+      if (!confirm(msg)) return;
+      if (APP === "hub") reset.resetOmnevum();
+      else reset.resetApp(APP).then(function () { location.reload(); });
+    });
+    return dlg;
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("[data-omnevum-about]");
+    if (!t) return;
+    e.preventDefault();
+    ensureAbout().showModal();
+  });
+})();
