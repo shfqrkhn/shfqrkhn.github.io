@@ -39,7 +39,7 @@ Honest limits: "self-healing" means detect, report and regenerate. "Self-improvi
 | P-03 | No hub search, no filters, no filter chips. The landing screen is Today first, then the four groups, then the Archive, collapsed. | `check_sprawl.py` (#23) |
 | P-04 | No app sprawl. Fold new features into an existing app when one fits. A new page needs a written case: why no existing app can host it, its distinct everyday job, its budget fit and a duplicate check. | `check_sprawl.py` `new_app_justification` (#23) |
 | P-05 | Each course reader keeps its own tile. The local-only Yours row stays hidden until used and is not a category. | manual |
-| P-06 | A page the owner puts on hold gets structural changes only (gates, kit, icons, security fixes), never new content. Held today: SpoonSpool, LevelLore. Only the owner lifts a hold. | manual; `check_specs.py` `status: on-hold` (proposed) |
+| P-06 | Rename-only holds today: SpoonSpool and LevelLore (structure, gates, kit, icons, and security fixes only; no new content until rename lands). No other pages are on hold. | manual; `check_specs.py` `status: on-hold` (proposed) |
 
 ### 3.2 Platform
 
@@ -49,7 +49,7 @@ Honest limits: "self-healing" means detect, report and regenerate. "Self-improvi
 | P-08 | Local-first data: everything a user enters stays on the device. Every page that stores data offers export and restore. Schemas carry a version and are validated on read. | manual; per-app tests |
 | P-09 | Storage keys and schemas never change without a lossless, tested migration. Never tell users to clear site data. | `test_rehearsal.py`, `test_vault.py` (self-test); manual |
 | P-10 | No network unless the user starts it. Hosts an app may call are listed in its CSP `connect-src`. No analytics, no external fonts, scripts, styles, images or frames. | `check_pages.py` |
-| P-11 | Size budgets are soft targets: a gate warns, never fails, when one is passed. Targets: hub page 300 KB, app page 3 MB, group page 60 KB, generated page 120 KB, any single file 25 MB, whole site 900 MB. Quality comes first; a PR that passes a target states the measured size and the reason in its budget section. The only hard size limit is GitHub's 100 MB per-file push limit: fail at 100 MB, warn from 50 MB. A page over 5 MB is `big` and is saved offline only after a tap. Measure real output bytes. This applies to size budgets only; other gate thresholds and allowlists stay strict (G-01, M-05). | `check_pages.py`, `check_site.py`, `check_pwa.py` (today they fail; warn-only change proposed) |
+| P-11 | Size budgets: hub page 300 KB, app page 3 MB, group page 60 KB, generated page 120 KB, any single file 25 MB warn from 50 MB and fail at 100 MB (GitHub push limit). **Whole site:** warn at 900 MB, **fail at 1 GB**. A page over 5 MB is `big` and is saved offline only after a tap. A PR over a warn target states measured size and reason. Measure real output bytes. Other gate thresholds stay strict (G-01, M-05). | `check_pages.py`, `check_site.py`, `check_pwa.py` |
 | P-12 | Accessible: WCAG 2.2 AA, real buttons and links, labelled controls, keyboard use, visible focus, 44 px targets (64 px for the main action mid-activity), reflow at 320 px, text to 200 percent, reduced motion, one `h1`, no skipped heading level. | `check_pages.py`, `check_contrast.py`; axe-core CI run (proposed) |
 | P-13 | Free and open source first: open and self-hostable, then open with a free tier, then free but closed only when nothing open exists, recorded in the registry. Every page declares an SPDX licence (default MIT). | `build.py` FOSS report (prints; proposed to fail) |
 | P-14 | Shipped runtime code uses permissive licences only: no GPL, AGPL or LGPL. Owner-approved exceptions: alphaTab (MPL-2.0) inside RiffReady with its notice kept; axe-core (MPL-2.0) as a CI-only tool, never shipped. Any other exception is an owner decision. | `check_vendored.py` (proposed) |
@@ -61,7 +61,7 @@ Honest limits: "self-healing" means detect, report and regenerate. "Self-improvi
 
 | ID | Rule | Enforced by |
 | --- | --- | --- |
-| P-18 | Tabler icons only, outline, on every surface: hub, generated pages, app chrome, toolbars, engine. Never hand-draw an icon. Phosphor stays only as a rollback map until no page uses it. Buttons are icons with an accessible name. | `check_icons.py` (#6) |
+| P-18 | Tabler icons only, outline, on every surface: hub, generated pages, app chrome, toolbars, engine. Never hand-draw an icon. Buttons are icons with an accessible name. | `check_icons.py` (#6) |
 | P-19 | The look is the owner-approved concept: warm paper-white or deep charcoal, ink text, one muted teal accent with amber only as a small secondary, serif display headings, sans body, thin line icons, generous spacing. No gradients, glassmorphism, purple, emoji or stock illustration. Mobile uses bottom tabs (Today, Apps, Vault, Settings); desktop uses a sidebar. Reference mocks live in `docs/design/concepts/`, outside the site. | `check_design_slop.py` (#8); `test_visual_concepts.py` |
 | P-20 | Build the look only from shared, versioned, replaceable tokens and components (`site/scripts/ui.css`, the kit block, ADR-001). A page picks only its hue, icon, name, layout and one short line; it never hard-codes colours or banned styles. A token change reaches every page. | `check_kit.py`, `check_contrast.py`, `check_design_slop.py` (#8) |
 | P-21 | Anti-slop covers words and visuals. No page may look or read like generic AI output. Visual checklist: `docs/ANTI-SLOP-DESIGN.md` (#8). | `check_docs.py`, `check_app_copy.py` (#6), `check_design_slop.py` (#8) |
@@ -73,7 +73,7 @@ Honest limits: "self-healing" means detect, report and regenerate. "Self-improvi
 | --- | --- | --- |
 | N-01 | An app name is catchy, alliterative and punny, CamelCase in the MusingMug style: two capitalised words with the same first letter, and a first word unique on the roster. Passing the gate is the floor, not the bar. | `check_naming.py` |
 | N-02 | Clash-check every new name before use: products, repositories, packages, app and extension stores, and trademarks. Never a trademark or a person's name. | manual; PR template |
-| N-03 | Agents propose a shortlist with the clash results and a marked pick; the owner chooses. | manual; PR template |
+| N-03 | Agents clash-check (N-02), pick a name that passes N-01 and N-04, and record the choice in the PR. No owner sign-off for routine renames. | manual; `check_naming.py`; PR template |
 | N-04 | A page title is `<Pun> <Subject>`. The subject says exactly what this one page is and must be true. A plain tagline of 40 characters or fewer carries the meaning. | `build.py` registry check |
 | N-05 | Rename only with `builder/rename.py`, so old names and addresses keep working (`former_names`, `aliases`). | `build.py`, 404 forwarding |
 
@@ -169,7 +169,7 @@ Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core 
 | --- | --- | --- |
 | M-01 | Every change reaches `main` through a PR from a branch in this repository. Never push to `main`; never use `publish.py --yes`. | ruleset "Protect main" (PR and checks required) |
 | M-02 | Squash merge only. | repo setting; ruleset merge methods |
-| M-03 | Merge autonomously once every required check is green and no hold applies. Holds: M-04, M-05, P-06, R-02 (an open hole), V-07 (any privacy hit) and W-01 (an owner decision). Merge one PR at a time; wait for the `main` deploy and its live check (D-02) to pass before the next. | manual (merge routine); `ship.py --auto` (#26) |
+| M-03 | Merge autonomously once every required check is green and no hold applies. Holds: M-04, M-05, P-06 (rename-only pages), R-02 (an open hole), V-07 (any privacy hit). Merge one PR at a time; wait for the `main` deploy and its live check (D-02) to pass before the next. | manual (merge routine); `ship.py --auto` (#26) |
 | M-04 | Merge only trusted PRs: the head branch is in this repository and the author is the owner account or `dependabot[bot]`. Never merge a fork PR, even when green; it waits for the owner. | `ship.py` trust check (#26); fork-approval setting (X-04) |
 | M-05 | Protected paths are the paths in `.github/CODEOWNERS`: workflows, builder, gate scripts and configs, agent rules and this note. A PR that touches one merges only after the gates from `main` (not the PR's copy) pass on it, and the owner gets a one-line notice in the chat naming the PR and the paths (never a GitHub issue). Allowance files such as `privacy-allow.json` are protected too. | `guardrails` job from `main` (proposed); manual notice |
 | M-06 | Dependabot: pip **patch** updates auto-merge when green, after a 7-day cooldown from release. Pip minor and major updates, and every GitHub Actions update, need **agent** review (upstream release notes, breaking changes, full CI including browser shards); squash with a neutral subject when green, or close with a neutral note when not. | `dependabot.yml` cooldown; `dependabot-automerge.yml`; `builder/dependabot_automerge.py` |
@@ -187,7 +187,7 @@ Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core 
 | D-02 | After every deploy a live smoke test checks the hub version, the worker, every tile and a sample of apps online and offline. | `verify` job and `test_live_smoke.py` (proposed); `check_live.py` |
 | D-03 | Auto-rollback: when the live smoke test fails, the workflow redeploys the last good commit by ref, without touching `main` history, then a revert PR fixes the source. | `deploy.yml` redeploy by ref (proposed) |
 | D-04 | Rollback never uses `git reset --hard`, a direct push or a force-push. It uses redeploy by ref or a revert PR. Runbook: `docs/STAGE0-ROLLBACK.md`. | M-01, M-07 |
-| D-05 | Installed copies update through the worker only when the person taps update. Each release gets new cache names and the worker drops old ones. User data survives every rollback. | `test_rehearsal.py`, `check_pwa.py` |
+| D-05 | Installed copies use **automatic updates**: the worker signals **Update ready** (toast), applies the new release on the **next cold launch**, keeps user data across update and rollback. Each release gets new cache names; stale caches drop after apply. | `test_rehearsal.py`, `check_pwa.py` |
 | D-06 | `health.yml` checks the live site weekly and writes only a run summary. | `health.yml` |
 
 ## 11. Stage 8: Operate, scout and retire
@@ -202,7 +202,7 @@ Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core 
 | O-06 | For each app and the hub, look for the best FOSS inside and outside SourceSifter, and look for new apps only under P-04. Follow current practice: web.dev PWA guidance, WCAG 2.2 AA, OWASP, strict CSP, Core Web Vitals, privacy by default. | manual |
 | O-07 | Retire a page with `builder/archive.py`: archiving keeps its address; deleting removes it on the next deploy and its address then shows the 404 page. | `build.py`, `archive.py` |
 | O-08 | No issues. The repository takes none (Issues is off, X-04). No workflow or agent opens, reads, edits or depends on an issue. Automated reports go to run summaries and PRs only; agents report to the owner in the chat. The security contact is private vulnerability reporting (`SECURITY.md`). | `check_guardrails.py` (#26): no `issues` permission, no `gh issue` call (proposed) |
-| O-09 | Another agent must resume from the repository alone: keep `docs/STATUS.md` and `docs/BACKLOG.md` accurate (queue, gaps, next steps). No private names or handover text in STATUS. Do not list optional owner enhancements as open gaps or to-dos (W-05). Substantive app, builder or workflow changes in a PR also touch at least one of those docs (same commit). Link to FRAMEWORK and PLAN; do not duplicate them. | `check_pr_doc_resumption.py` (warn, PR `protected-path` job); `check_docs.py` on STATUS |
+| O-09 | Another agent must resume from the repository alone: keep `docs/STATUS.md` (durable state only: phase gates, gaps, pointers) and `docs/BACKLOG.md` (defects). **Open PR order:** `gh pr list`, not STATUS. No private names or handover text in STATUS. Do not list optional owner enhancements as open gaps (W-05). Substantive app, builder or workflow changes in a PR also touch STATUS or BACKLOG (same commit). Link to FRAMEWORK; do not duplicate rules. | `check_pr_doc_resumption.py` (warn, PR `protected-path` job); `check_docs.py` on STATUS |
 
 ## 12. Security and privacy
 
@@ -221,9 +221,9 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 
 | ID | Rule | Enforced by |
 | --- | --- | --- |
-| W-01 | Owner-only acts: deleting the repository or an unmerged branch, rewriting history, changing repository settings or rulesets, spending money, choosing leak remediation, picking app names, licence exceptions, lifting a hold, adding a group, topic or kind, merging fork PRs, **shipping the Phase 6 hub switch**, and creating or rotating repository secrets (agents cannot write them). Optional secret-backed gates (V-03 name list) work without the secret; the owner may add one later. | M-04, M-07, X-04 |
+| W-01 | Owner-only acts: deleting the repository or an unmerged branch, changing repository settings or rulesets, spending money, choosing leak remediation (V-07), licence exceptions (P-14), adding a group, topic or kind (P-02), merging fork PRs (M-04), and creating or rotating repository secrets agents cannot write. Optional secret-backed gates (V-03) work without the secret. Routine app names and renames follow N-01 to N-05; agents decide (N-03, W-05). | M-04, M-07, X-04 |
 | W-02 | Ask questions any time as multiple choice with the recommended option marked. Never block on reversible work; do it and report. | manual |
-| W-05 | Owner involvement is minimal. Agents decide using best judgement and current industry best practice, and escalate to the owner only for irreversible actions or explicitly reserved ones (Phase 6 hub switch, suspected privacy leak, history rewrite, and other W-01 acts). Never list **optional** owner enhancements as pending work in `docs/STATUS.md` or `docs/BACKLOG.md` (e.g. an unset optional secret is not a gap). | manual; M-03, M-06, O-09 |
+| W-05 | Owner involvement is minimal. Agents decide using best judgement and current industry best practice, and escalate only for W-01 acts or suspected privacy harm (V-07). **Phase 6** hub switch is **approved** (2025-12-01); ship after phases 1 to 5 are verified in CI, rollout is staged, and rollback is rehearsed (`docs/rebuild/PLAN.md`). Never list optional owner enhancements as pending work in STATUS or BACKLOG. | manual; M-03, M-06, O-09 |
 | W-03 | Report each result as it lands, even small ones: PR opened, CI fix, merge with its commit, deploy status, branches deleted, what is still open and why. | manual |
 | W-04 | The owner keeps no notes. Rules live in `docs/FRAMEWORK.md` and `docs/PRIVACY.md`; resumption state in `docs/STATUS.md` and open work in `docs/BACKLOG.md` (O-09). Nothing from a conversation is dropped unless it is superseded (section 14). | `check_rules.py`; O-09 |
 
@@ -234,7 +234,12 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 | Owner approval before each production merge; risk-tier merge table; auto-merge for small fixes only | M-03, M-05 |
 | Preview on a separate org, `preview/*` deploys, the preview workflow | D-01 |
 | Private name list, `privacy_names.txt`, a name-list repository secret | V-03 |
-| Recreate the repository or rewrite history on suspicion of a leak | V-07, M-07, W-01 |
+| Recreate the repository or rewrite history on suspicion of a leak | V-07, M-07, W-01 (roll forward only) |
+| Owner picks app names (N-03); owner lifts content holds | N-03, P-06, W-05 |
+| STAGE0-OWNER blocks general work until owner approves Phase 6 | W-05; Phase 6 approved 2025-12-01 with phased rollout gates |
+| Installed copies update only when the person taps Update | D-05 |
+| Whole site soft cap 900 MB with no hard fail | P-11 (`check_site.py` warns 900 MB, fails 1 GB) |
+| Dependabot minor/major waits for owner review | M-06, W-05 |
 | Hard size caps (hub 300 KB, app page 3 MB, file 25 MB); a per-app exception file; shrink AuctionAcademy under 3 MB | P-11 |
 | Branches are never deleted by agents | M-08 |
 | Force-push allowed when rebasing one's own branch | M-07 |
@@ -242,22 +247,23 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 | Extra groups, one Courses tile, filters or filter chips | P-02, P-03, P-05 |
 | Weekly SourceSifter issue; monthly "Scouting cycle due" issue; "close all issues" | O-02, O-08 |
 | `publish.py --yes` pushes to `main` | M-01 |
-| Monthly Dependabot PRs merged by hand; then "auto-merge patch and minor"; Dependabot minor/major waits for owner review | M-06, W-05 |
-| Phosphor icons inside apps | P-18 |
+| Monthly Dependabot PRs merged by hand; then "auto-merge patch and minor" | M-06 |
+| Phosphor icons inside apps | P-18 (Tabler only) |
+| Doc byte overages: raise budget in check_docs.py | trim text or adjust budget in `check_docs.py` |
 | Branch protection on `main` is off | X-04 |
 | CI on Windows is the reference | G-02 (CI builds on Ubuntu) |
 
 ## 15. Known limits
 
 - Pages share one origin, so a page could read another page's stored data (X-06). No page ships third-party scripts from elsewhere.
-- The live history was rewritten once, on 2026-11-02, by the owner. Old pull request refs may linger until the repository is recreated, which is an owner act.
+- Old pull request refs may linger after a past history cleanup; roll forward on `main` (M-07).
 - Some third-party licences name their authors in a required copyright line; those lines stay.
 - Real-device, screen-reader and translation checks are manual. The self-test runs headless Chromium; `test_mobile.py` (Chromium and Firefox) runs by hand.
 
 ## 16. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 36 pages in 7 groups: 36 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `a86f15cf`, last changed 2026-12-01.
+Hub 1.4.3. 36 pages in 4 groups, 8 topics: 36 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `a86f15cf`, last changed 2026-12-01.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->

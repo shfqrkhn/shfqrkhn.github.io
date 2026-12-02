@@ -30,4 +30,4 @@ Update `docs/STAGE0-BASELINE.md` when you record a new baseline commit.
 
 ## Escalation
 
-Settings and history remediation are owner acts (W-01). Leak response: V-07 in `docs/PRIVACY.md`.
+Repository settings changes are owner acts (W-01, X-04). Leak response: V-07 in `docs/PRIVACY.md` (roll forward on `main`, M-07).

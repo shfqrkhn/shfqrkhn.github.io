@@ -4,7 +4,7 @@ Goal: the hub, RepoRadar, the builder, this repository and every app use current
 
 ## Scouting cycle (repeatable for agents)
 
-**Omnevum update always includes a RepoRadar refresh** (owner rule). Run `python converge/omnevum_update.py` or workflow dispatch on `.github/workflows/update.yml` for the full pass (build, `radar_refresh.py`, `scout_cycle.py`).
+**Omnevum update always includes a RepoRadar refresh** (owner rule). Run `python converge/omnevum_update.py` or workflow dispatch on `.github/workflows/update.yml` for the full pass (build, `radar_refresh.py`, `scout_cycle.py`). `scout.yml` also runs radar before scouting.
 
 Any agent with a fresh checkout can run one full cycle without outside context. Search order is fixed:
 
@@ -16,7 +16,7 @@ Any agent with a fresh checkout can run one full cycle without outside context. 
 
 **Record every decision** in `converge/reporadar-ledger.json` (adopt, adapt, study, reference, reject with reason) or in RepoRadar’s next catalogue release when it is a public catalogue row.
 
-**Mechanical passes (on request only):** Prefer `python converge/omnevum_update.py` (reports under `converge/receipts/`, git-ignored) or `update.yml` (run summary). `radar.yml` is radar only. Summarize adopt, reject and watch in the PR or agent chat; do not commit findings and do not open issues from automation.
+**Mechanical passes (on request only):** Prefer `python converge/omnevum_update.py` (reports under `converge/receipts/`, git-ignored) or `update.yml` / `scout.yml` (run summary). `radar.yml` is radar only. Summarize adopt, reject and watch in the PR or agent chat; do not commit findings and do not open issues from automation.
 
 **Anti-sprawl:** four hub groups only; fold into an existing app when possible. A new page needs `new_app_justification` in the registry, an update to `builder/sprawl-baseline.json` `page_ids`, and a PR description that states why no host app fits. The sprawl gate enforces pun names, frozen topics, near-duplicate taglines, and no hub search. Planned work elsewhere (FileFoundry, PuzzleParlour, RiffReady, and listed fold-ins) is out of scope for duplicate scouting.
 

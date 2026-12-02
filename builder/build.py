@@ -1011,8 +1011,9 @@ if os.path.isfile(NOTE):
     prior = re.search(r"fingerprint `(\w+)`, last changed (\d{4}-\d{2}-\d{2})", note)
     day = prior.group(2) if prior and prior.group(1) == sig else datetime.date.today().isoformat()  # the date moves only when the inventory does
     forms = [("generated" if (a.get("path") is None and a.get("form", "single") == "single") else a.get("form", "single")) for a in apps]
-    rec = ("Hub %s. %d pages in %d groups: %d single, %d bundle, %d remote, %d generated; %d archived, %d private. Inventory fingerprint `%s`, last changed %s."
-           % (VERSION, len(apps), len({a["kind"] for a in apps}), forms.count("single"), forms.count("bundle"), forms.count("remote"), forms.count("generated"),
+    topics = len({a.get("topic") for a in apps if a.get("topic")})
+    rec = ("Hub %s. %d pages in 4 groups, %d topics: %d single, %d bundle, %d remote, %d generated; %d archived, %d private. Inventory fingerprint `%s`, last changed %s."
+           % (VERSION, len(apps), topics, forms.count("single"), forms.count("bundle"), forms.count("remote"), forms.count("generated"),
               sum(1 for a in apps if a["archived"]), sum(1 for a in apps if a["sensitive"]), sig, day))
     new = set_block(set_block(note, "INV", inv), "BUILD", rec)
     if new != note:

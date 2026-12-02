@@ -1,63 +1,36 @@
 # Repository status (agent resumption)
 
-Public snapshot only. No private names, handover text, or chat context (O-09, V-01). Refresh this file in the same PR as substantive app, builder, or workflow changes, or when the merge queue shifts.
+Public snapshot only. No private names, handover text, or chat context (O-09, V-01). Refresh when substantive app, builder, or workflow land, or when durable gaps change.
 
 **Updated:** 2026-12-02. **Default branch:** `main`. **Ship path:** squash PR with neutral title and empty or neutral body (V-08, M-11).
 
-## Merge queue (priority)
+**Open PRs:** use `gh pr list` (O-09). This file does not mirror the queue.
 
-1. **PR #28** (`cursor/framework-consolidation-5a39`): framework docs, rules gate, naming/sprawl, protected-path job, V-08 commit privacy. Rebased onto sharded deploy (#25 on `main`).
-2. **PR #21** (`cursor/audit-gate-hardening-5650`): history gitleaks, TruffleHog, built `site/` secrets gate.
-3. Design batch **#31** and **#32** after framework lands (anti-slop groups, Tabler recut of #6).
-4. **#30** Phase 1 vault preview (Phase 6 switch reserved, W-01); **#29** SourceSifter rename batch B; **#22** RiffReady; **#10** RepoRadar refresh; **#19** Dependabot Playwright per M-06 (agent review, not owner).
-5. **PR #20** held until explicit go (roster renames).
+## Rebuild and Phase 6
 
-Squash merges: explicit subject; do not inherit branch bodies with `Co-authored-by` trailers. Profile display name as squash author is allowed.
+Hub plan: [docs/rebuild/PLAN.md](rebuild/PLAN.md). **Phase 6** (today-first default hub) is **approved** (2025-12-01, W-05). Ship only after phases 1 to 5 are verified in CI, rollout is staged, and rollback is rehearsed (D-04, `docs/STAGE0-ROLLBACK.md`).
 
-## Open pull requests
+**Rename-only holds (P-06):** SpoonSpool, LevelLore only.
 
-| PR | Branch | Purpose |
-| --- | --- | --- |
-| 28 | `cursor/framework-consolidation-5a39` | Rulebook, HOWTO, `check_rules.py`, V-08, scout/update workflows |
-| 21 | `cursor/audit-gate-hardening-5650` | Deep secrets CI and sanitization on built output |
-| 32 | `cursor/tabler-icons-recut-b2cc` | Tabler chrome on all apps |
-| 31 | `cursor/anti-slop-apps-combined-b2cc` | Launcher-group anti-slop (#13 to #17 combined) |
-| 30 | `cursor/phase1-hub-vault-9808` | Hub vault preview, soft budgets, rebuild plan sync |
-| 29 | `cursor/batch-b-sourcesifter-rename-2643` | RepoRadar → SourceSifter naming (stacked on batch A) |
-| 22 | `cursor/riffready-feasibility-ffa8` | alphaTab offline shell slice |
-| 20 | `cursor/file-foundry-batch-a-2643` | TrimTuck + roster renames (hold) |
-| 19 | `dependabot/pip/python-316e6e6ba4` | Playwright bump |
-| 10 | `cursor/reporadar-refresh-dec-2026-1dae` | RepoRadar metadata refresh |
-
-Closed recently on `main`: **#25** sharded CI; **#8** anti-slop gate and first fixes; **#24** folded into #28.
-
-## Rebuild phase
-
-Hub rebuild plan: [docs/rebuild/PLAN.md](rebuild/PLAN.md). Phases 0 to 5 are incremental batches. **Phase 6** (today-first default hub) is documented in PLAN only; **no merge ships phase 6 until the owner explicitly approves** (W-01), regardless of earlier plan notes.
-
-## Standing rules (read first)
+## Standing pointers
 
 | Doc | Role |
 | --- | --- |
-| [AGENTS.md](../AGENTS.md) | Router for agents |
-| [FRAMEWORK.md](FRAMEWORK.md) | All rule IDs and gates (**W-05**: minimal owner involvement; **W-01**: reserved acts) |
+| [AGENTS.md](../AGENTS.md) | Agent router |
+| [FRAMEWORK.md](FRAMEWORK.md) | Rule IDs and gates (W-05 minimal owner role; W-01 reserved acts) |
 | [PRIVACY.md](PRIVACY.md) | V-01 to V-08 |
-| [BACKLOG.md](BACKLOG.md) | Defects and app follow-ups (not optional owner gaps) |
-| [HOWTO.md](HOWTO.md) | Commands and recipes |
+| [BACKLOG.md](BACKLOG.md) | Defects and app follow-ups |
 
-Operating constraints: no GitHub Issues (O-08); required CI checks `secrets` and `build`; no history rewrite on `main` (M-07). Do not list optional owner enhancements (e.g. private name list via `PRIVACY_NAMES`, V-03) as open work or gaps (O-09).
+Operating constraints: no GitHub Issues (O-08); required checks `secrets` and `build`; no force-push on `main` (M-07). Optional owner enhancements are not gaps (W-05).
 
-## Known gaps
+## Known gaps (durable)
 
-- **Dependabot:** policy in FRAMEWORK **M-06** (pip patch auto-merge after cooldown; minor/major and Actions bumps are agent review per W-05).
-- Proposed gates still unwired: `check_gate_tests.py`, pin verify, settings audit, vendored lock (see FRAMEWORK X-* and G-05 rows).
-- `docs/PRIVACY.md` over byte budget (warn-only); trim or raise budget in `check_docs.py`.
-- FOSS audit and assure pass in [BACKLOG.md](BACKLOG.md) remain open.
-- Live smoke rollback (D-03) and Dependabot auto-merge not yet on `main`.
+- Dependabot policy: **M-06** (pip patch auto-merge after cooldown on `main`; minors and Actions bumps need agent review).
+- Proposed gates still unwired: `check_gate_tests.py`, pin verify, settings audit, vendored lock (FRAMEWORK G-05, X-*).
+- `docs/PRIVACY.md` over byte budget (warn-only); trim or adjust budget in `check_docs.py`.
+- FOSS audit and assure pass: [BACKLOG.md](BACKLOG.md).
+- Live smoke auto-rollback (D-03) and Dependabot auto-merge workflow not yet on `main`.
 
-## Next steps after #28
+## Follow-up after this consolidation PR
 
-1. Green CI on #28, squash merge with neutral message.
-2. Rebase #21, merge audit hardening.
-3. Land #31/#32 design queue; continue SourceSifter rename (#29) without duplicating status here.
-4. Keep STATUS and BACKLOG current per O-09.
+S1 follow-up branch: Dependabot 7-day cooldown, release-age check, CodeQL hold on M-03, innerHTML-sink warn gate, refresh workflow hard-fail, `ship.py --auto` squash flags, converge doc privacy scan.

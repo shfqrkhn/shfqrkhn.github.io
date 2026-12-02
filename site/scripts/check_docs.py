@@ -88,7 +88,7 @@ def main():
             errors.append("%s: the document is empty" % rel)
         low = re.sub(r"[\s\u00a0]+", " ", raw.lower())  # one space between words, so a line break or a no-break space cannot hide a phrase
         if len(raw.encode("utf-8")) > budget:
-            msg = "%s: %d bytes is over its %d byte budget (cut text, or raise the budget in check_docs.py on purpose)" % (rel, len(raw.encode("utf-8")), budget)
+            msg = "%s: %d bytes is over its %d byte budget (trim text, or adjust the budget in check_docs.py on purpose)" % (rel, len(raw.encode("utf-8")), budget)
             warnings.append(msg)
             print("WARN " + msg, file=sys.stderr)
             print("WARN " + msg)

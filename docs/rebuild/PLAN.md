@@ -16,7 +16,7 @@ Turn the static hub into one installable shell plus packaged apps. Each app keep
 | Design | Shared tokens plus per-app accent rules | Gradual, app by app |
 | Courses | Knowledge Distiller engine plus data packages | No meaning changes to lessons |
 
-Shell scripts ship in the worker shell cache. Phase 6 removes the `omnevum.shell.preview` gate and makes the Today-first shell the default hub only after explicit owner approval (W-01); see [docs/STATUS.md](../STATUS.md).
+Shell scripts ship in the worker shell cache. Phase 6 removes the `omnevum.shell.preview` gate and makes the Today-first shell the default hub (owner approved 2026-12-01).
 
 ## Display groups (unchanged semantics)
 
@@ -106,9 +106,9 @@ TrendTracker library pins, PromptPlayground connect-src review, archived tools u
 
 KD engine evolution, course data packages, ProjectPopQuiz FSRS share, AuctionAcademy lazy load and WebRTC classroom join pattern.
 
-### Phase 6: hub switch (planned; owner approval required to ship)
+### Phase 6: hub switch (approved)
 
-Replace default index with today-first shell home: Yours row, one local suggestion, four groups, mobile tabs and desktop vault panel per `docs/design/concepts/`. Remove the preview flag. Worker purges stale caches on next load. Vault migration runs before paint. Document rollback in the PR. **Do not merge the switch until the owner lifts the hold (W-01).** Track readiness in [docs/STATUS.md](../STATUS.md).
+Replace default index with today-first shell home: Yours row, one local suggestion, four groups, mobile tabs and desktop vault panel per `docs/design/concepts/`. Remove the preview flag. Worker purges stale caches on next load. Vault migration runs before paint. Document rollback in the PR.
 
 ## Migration and vault
 
@@ -139,11 +139,11 @@ Icons: Tabler on the hub; Phosphor inside legacy apps until each app migrates.
 | AuctionAcademy precache size | Never precache; lazy fetch; budget exception in FRAMEWORK |
 | Wide PromptPlayground connect-src | Shrink host list where models allow |
 | Course meaning drift | Structural migration only; no lesson text edits |
-| Installed user hub swap | Phase 6 blocked on explicit owner approval (W-01); see [docs/STATUS.md](../STATUS.md) |
+| Installed user hub swap | Phase 6 gated on approval |
 
 ## Parallel work coordination
 
-SourceSifter, icon refresh, anti-slop copy, and game links may land on `main` first. Rebase before each batch PR. Adopt libraries through the SourceSifter qualification protocol (`converge/RADAR.md`), not ad hoc links.
+RepoRadar, icon refresh, anti-slop copy, and BlueprintBuddy game links may land on main first. Rebase before each batch PR. Add adopted libraries to RepoRadar through its qualification protocol, not ad hoc links.
 
 ## Acceptance checklist (every PR)
 
