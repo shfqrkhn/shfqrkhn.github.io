@@ -1,0 +1,30 @@
+[
+  {
+    "id": "etude-a",
+    "title": "Practice Etude A",
+    "license": "Original. Public domain dedication.",
+    "file": "etude-a.alphatex",
+    "hint": "Playback and speed"
+  },
+  {
+    "id": "greensleeves",
+    "title": "Greensleeves (trad.)",
+    "license": "Traditional melody. Public domain.",
+    "file": "greensleeves-trad.alphatex",
+    "hint": "Loop and transpose"
+  },
+  {
+    "id": "scale-e",
+    "title": "E major scale run",
+    "license": "Original warm-up. Public domain dedication.",
+    "file": "scale-e-major.alphatex",
+    "hint": "Tempo with metronome"
+  },
+  {
+    "id": "chord-shift",
+    "title": "Chord shift drill",
+    "license": "Original strum pattern. Public domain dedication.",
+    "file": "chord-shift-drill.alphatex",
+    "hint": "Tuner and reference tones"
+  }
+]

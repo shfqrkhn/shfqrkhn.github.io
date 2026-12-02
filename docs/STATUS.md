@@ -4,6 +4,8 @@ Public snapshot only. No private names, handover text, or chat context (O-09, V-
 
 **Updated:** 2026-12-02. **Default branch:** `main`. **Ship path:** squash PR with neutral title and empty or neutral body (V-08, M-11).
 
+**In flight:** RiffReady hub group Home and Gear; demo mode pilot (`sources/engine/demo-mode.js`, rule P-24).
+
 **Open PRs:** use `gh pr list` (O-09). This file does not mirror the queue.
 
 ## Rebuild and Phase 6

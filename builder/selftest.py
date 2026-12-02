@@ -253,6 +253,14 @@ if not _args.no_playwright:
 else:
     print("SKIP playwright block (--no-playwright)")
 
+_demo = os.path.join(os.path.dirname(OM), "sources", "engine", "demo-mode.js")
+ok("demo-mode module present", os.path.isfile(_demo) and "OmnevumDemo" in open(_demo, encoding="utf-8").read())
+try:
+    _rr = next(p for p in json.load(open(regp, encoding="utf-8"))["pages"] if p.get("id") == "riffready-music-practice")
+    ok("RiffReady hub topic is home", _rr.get("topic") == "home")
+except StopIteration:
+    ok("RiffReady hub topic is home", False, "registry entry missing")
+
 bad = [n for c, n in results if not c]
 print("\nself-test: %d passed, %d failed" % (len(results) - len(bad), len(bad)))
 print("self-test wall time: %.1fs (playwright %s)" % (time.time() - _t0, "off" if _args.no_playwright else "on"))

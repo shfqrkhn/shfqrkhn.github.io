@@ -539,7 +539,7 @@
    "kind": "apps",
    "archived": false,
    "goal": "Let a musician practise offline with tab playback, a metronome, a tuner and local score import.",
-   "success": "Target to test: demo alphaTex plays with sound and cursor; GP or MusicXML import works locally; metronome and tuner run without network; exported alphaTex round-trips; phone audio is verified by the owner.",
+   "success": "Target to test: embedded sample tabs play with sound and cursor; Try demo isolates storage and tour covers tools; GP or MusicXML import works locally; loop, transpose, metronome and tuner run without network; factory reset clears app and demo keys; phone audio is verified by the owner.",
    "stable_edge_checks": [
     "alphaTab 1.9.0 (MPL-2.0) with worker blob URLs",
     "Web Audio and AudioWorklet playback",

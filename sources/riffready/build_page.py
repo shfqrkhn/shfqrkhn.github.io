@@ -59,11 +59,22 @@ def _sha256_csp(content: str) -> str:
 
 
 def _demo_tex() -> str:
-    return open(os.path.join(RR, "fixtures", "demo.alphatex"), encoding="utf-8").read().strip()
+    return open(os.path.join(RR, "fixtures", "etude-a.alphatex"), encoding="utf-8").read().strip()
+
+
+def _sample_payload() -> list:
+    meta = json.loads(open(os.path.join(RR, "fixtures", "samples.json"), encoding="utf-8").read())
+    out = []
+    for row in meta:
+        tex = open(os.path.join(RR, "fixtures", row["file"]), encoding="utf-8").read().strip()
+        out.append({k: row[k] for k in row if k != "file"} | {"tex": tex})
+    return out
 
 
 def _app_script() -> str:
-    return open(os.path.join(RR, "app.js"), encoding="utf-8").read()
+    demo = open(os.path.join(REPO, "sources", "engine", "demo-mode.js"), encoding="utf-8").read()
+    app = open(os.path.join(RR, "app.js"), encoding="utf-8").read()
+    return demo + "\n" + app
 
 
 def _esbuild(entry: str, out: str, *, iife: bool = False, global_name: str = "") -> str:
@@ -126,6 +137,7 @@ def main() -> int:
     sf3_b64 = _b64(_read(os.path.join(DIST, "soundfont", "sonivox.sf3")))
     woff2_b64 = _b64(_read(os.path.join(DIST, "font", "Bravura.woff2")))
     demo = _demo_tex()
+    sample_list = _sample_payload()
     app_js = _app_script()
     at_js = AT_LICENSE_BANNER + _esbuild_at()
     at_js = re.sub(
@@ -147,7 +159,9 @@ def main() -> int:
     tb_pause = _tabler_inner("player-pause")
 
     demo_json = json.dumps(demo)
-    vend = json.dumps({"sf3": sf3_b64, "woff2": woff2_b64, "demo": demo, "engine": "alphatab-1.9.0"})
+    vend = json.dumps(
+        {"sf3": sf3_b64, "woff2": woff2_b64, "demo": demo, "samples": sample_list, "engine": "alphatab-1.9.0"}
+    )
     html = f"""<!doctype html>
 <html lang="en" data-app data-look="auto" style="--hue:168">
 <head>
@@ -176,13 +190,24 @@ def main() -> int:
     <button type="button" class="tab on" data-panel="practice" aria-current="page">Practice</button>
     <button type="button" class="tab" data-panel="tools">Tools</button>
   </nav>
+  <div id="rr-demo-strip" class="rr-demo-strip" hidden role="status">
+    <p><strong id="rr-demo-strip-title">Practice room</strong> <span id="rr-demo-strip-body">Demo scores only. Your imports stay separate.</span></p>
+    <button type="button" class="btn" id="rr-demo-exit">Leave demo</button>
+  </div>
   <main id="main" tabindex="-1">
     <section class="panel on" id="panel-practice" aria-labelledby="practice-h">
       <h2 id="practice-h" class="vh">Practice</h2>
       <div class="card row-actions">
         <label class="file-btn"><span>Import</span><input type="file" id="import-file" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mxl,.tex,.atx,.txt,application/octet-stream" hidden></label>
+        <button type="button" class="btn primary" id="btn-try-demo" data-demo-tour="try">Try practice room</button>
         <button type="button" class="btn" id="export-tex" disabled title="Export alphaTex">Export alphaTex</button>
         <span id="status" class="status" role="status"></span>
+      </div>
+      <div class="card" id="sample-card">
+        <h3>Sample tabs</h3>
+        <p class="hint">Original or public-domain material only. Licence is shown for the active sample.</p>
+        <div class="sample-list" id="sample-list" role="list"></div>
+        <p class="hint" id="sample-license" aria-live="polite"></p>
       </div>
       <div class="card" id="audio-hint" hidden>
         <p>Tap play to start audio.</p>
@@ -192,6 +217,14 @@ def main() -> int:
         <button type="button" class="ib tb" id="btn-pause" disabled aria-label="Pause" title="Pause"><svg class="tb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">{tb_pause}</svg></button>
         <button type="button" class="btn" id="btn-stop" disabled>Stop</button>
         <label class="ctl">Speed <input type="range" id="speed" min="25" max="200" value="100" disabled></label>
+        <label class="ctl"><input type="checkbox" id="loop-on"> Loop opening</label>
+        <div class="transpose" id="transpose" data-demo-tour="transpose">
+          <span>Transpose</span>
+          <button type="button" class="btn" id="transpose-down" aria-label="Down one semitone">-</button>
+          <span id="transpose-val" aria-live="polite">0</span>
+          <button type="button" class="btn" id="transpose-up" aria-label="Up one semitone">+</button>
+          <button type="button" class="btn" id="transpose-reset">Reset</button>
+        </div>
       </div>
       <div class="card score-wrap">
         <div id="score" class="score" aria-label="Score"></div>
@@ -235,6 +268,14 @@ def main() -> int:
     </ul>
   </details>
 </div>
+<dialog id="rr-tour" class="rr-tour" aria-labelledby="rr-tour-title">
+  <h2 id="rr-tour-title"></h2>
+  <p id="rr-tour-body"></p>
+  <div class="rr-tour-actions">
+    <button type="button" class="btn" id="rr-tour-skip">Skip tour</button>
+    <button type="button" class="btn primary" id="rr-tour-next">Next</button>
+  </div>
+</dialog>
 <script type="application/json" id="rr-vendor">{vend}</script>
 <script type="text/plain" id="rr-worker">{worker.replace("</script>", "<\\/script>")}</script>
 <script type="text/plain" id="rr-worklet">{worklet.replace("</script>", "<\\/script>")}</script>
