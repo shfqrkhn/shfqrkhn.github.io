@@ -28,7 +28,11 @@ function fill(name, urls) {
 }
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(fill(HUB, SHELL).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(fill(HUB, SHELL).then(function () {
+    return shellComplete();
+  }).then(function (ok) {
+    if (ok) return self.skipWaiting();
+  }));
 });
 
 function shellComplete() {
@@ -37,18 +41,54 @@ function shellComplete() {
   }).then(function (rs) { return rs.every(Boolean); });
 }
 
+function slugFromAppCache(name) {
+  var m = /^app-([^-]+)-/.exec(name || "");
+  return m ? m[1] : null;
+}
+
+function currentAppCacheForSlug(slug) {
+  var cur = null;
+  Object.keys(PAGES).forEach(function (pk) {
+    var n = PAGES[pk].cache;
+    if (n.indexOf("app-" + slug + "-") === 0) cur = n;
+  });
+  return cur;
+}
+
+function dropSupersededAppCaches() {
+  return caches.keys().then(function (keys) {
+    var drops = [];
+    return Promise.all(keys.map(function (k) {
+      if (KEEP.has(k) || k === HUB || !/^app-/.test(k)) return null;
+      var slug = slugFromAppCache(k);
+      if (!slug) return null;
+      var cur = currentAppCacheForSlug(slug);
+      if (!cur || cur === k) return null;
+      var pk = null;
+      Object.keys(PAGES).forEach(function (key) {
+        if (PAGES[key].cache === cur) pk = key;
+      });
+      if (!pk) return null;
+      return have(pk, true).then(function (ready) {
+        if (ready) drops.push(k);
+      });
+    })).then(function () {
+      return Promise.all(drops.map(function (k) { return caches.delete(k); }));
+    });
+  });
+}
+
 self.addEventListener("activate", function (e) {
   e.waitUntil(
     shellComplete().then(function (shellOk) {
+      if (!shellOk) return null;
       return caches.keys().then(function (keys) {
         return Promise.all(keys.filter(function (k) {
-          if (KEEP.has(k)) return false;
-          if (/^hub-shell-/.test(k)) return shellOk;
-          if (/^app-/.test(k)) return true;
-          return false;
+          return KEEP.has(k) || k === HUB ? false : /^hub-shell-/.test(k);
         }).map(function (k) { return caches.delete(k); }));
       });
-    }).then(function () { return self.clients.claim(); })
+    }).then(function () { return dropSupersededAppCaches(); })
+      .then(function () { return self.clients.claim(); })
   );
 });
 
@@ -149,7 +189,17 @@ function precache(withBig) {
         return chain.then(function () {
           var p = PAGES[k];
           return fill(p.cache, cacheFiles(p, withBig))
-            .then(function () { failed.delete(k); }, function () { failed.add(k); })  // one failure never blocks the rest, but it is recorded
+            .then(function () {
+              failed.delete(k);
+              var slug = slugFromAppCache(p.cache);
+              if (!slug) return;
+              return caches.keys().then(function (keys) {
+                var cur = p.cache;
+                return Promise.all(keys.filter(function (n) {
+                  return /^app-/.test(n) && n !== cur && slugFromAppCache(n) === slug;
+                }).map(function (n) { return caches.delete(n); }));
+              });
+            }, function () { failed.add(k); })  // one failure never blocks the rest, but it is recorded
             .then(function () { left--; return report(); });
         });
       }, Promise.resolve());

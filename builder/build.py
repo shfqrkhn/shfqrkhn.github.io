@@ -678,7 +678,9 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  function ppPaint(){var m=manual(),held=pref||latch,t=m?"Play unavailable":held?"Play rotation":"Pause rotation";
   pp.setAttribute("aria-label",t);pp.title=m?t+(rm?": reduced motion is on":""):t;pp.classList.toggle("paused",m||held);if(m)pp.setAttribute("aria-disabled","true");else pp.removeAttribute("aria-disabled")}
  function dwell(){var w=(sl[idx].textContent||"").trim().split(/\s+/).length;return Math.max(20,Math.ceil(60*w/120)+8)*1000}
- function sched(){clearTimeout(timer);timer=0;gen++;ppPaint();if(!run())return;var g=gen;
+ var wake=null;function lockWake(){if(!navigator.wakeLock||wake)return;navigator.wakeLock.request("screen").then(function(s){wake=s;s.addEventListener("release",function(){wake=null})}).catch(function(){})}
+ function unlockWake(){if(wake){try{wake.release()}catch(e){}wake=null}}
+ function sched(){clearTimeout(timer);timer=0;gen++;ppPaint();if(!run()){unlockWake();return}lockWake();var g=gen;
   timer=setTimeout(function(){if(g!==gen)return;timer=0;reconcile();if(run())pick(idx+1,false);sched()},dwell())}
  function hold(e){if(!T||pp.contains(e.target))return;if(!latch){latch=true;sched()}}
  function armMid(){clearTimeout(mid);var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);mid=setTimeout(function(){reconcile();armMid()},Math.max(1000,t-n+500))}
@@ -703,7 +705,8 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
   document.addEventListener("visibilitychange",function(){if(!document.hidden)reconcile();sched()});
   addEventListener("focus",function(){reconcile();sched()});
   addEventListener("pageshow",function(){reconcile();armMid();sched()});
-  addEventListener("pagehide",function(){clearTimeout(timer);clearTimeout(mid);timer=mid=0;gen++});
+  addEventListener("pagehide",function(){unlockWake();clearTimeout(timer);clearTimeout(mid);timer=mid=0;gen++});
+  document.addEventListener("visibilitychange",function(){if(document.hidden)unlockWake()});
   /* another tab paused or played: a pause applies here; a play never lifts this tab's hold */
   addEventListener("storage",function(e){if(e.key!==TK&&e.key!==null)return;pref=lp();sched()});
   sched()}).catch(function(){T=null;tdy.classList.remove("cz");pick(0,false)})})();
@@ -859,7 +862,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta chars
  '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span></footer>\n'
  '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready</span><button class="ib" id="updBtn" type="button" title="Update ready">Reload</button></div>\n'
  '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n'
- '<script src="./scripts/rebuild/shell.js"></script>\n<script src="./scripts/rebuild/hub-vault.js"></script>\n<script>%s</script>\n</body>\n</html>\n'
+ '<script src="./scripts/rebuild/shell.js"></script>\n<script>%s</script>\n</body>\n</html>\n'
 ) % (csp, VERSION, CSS,
      UI("say"), UI("look"),
      "\n".join(main), archive, VERSION,
@@ -953,7 +956,7 @@ for a in ship:
         ent["big"] = True  # or the registry says so (big: true), for a large page that should wait for a tap
     PAGES[a["dir"]] = ent
 REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/shell.js",
-                 "./scripts/rebuild/hub-vault.js", "./scripts/rebuild/sync.js", "./scripts/rebuild/tokens.css",
+                 "./scripts/rebuild/sync.js", "./scripts/rebuild/tokens.css",
                  "./scripts/rebuild/components.css", "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
 SHELL = (["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html",
           "./scripts/personalize.js", "./icons/icon-192.png", "./icons/icon-512.png"]
@@ -1062,9 +1065,13 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 # ---- output gate and quality gates (the sources were gated before anything was written)
 gate(OUT, "output")
 import subprocess
-for _chk in ("check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_sw_release.py", "test_sw_upgrade.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
+for _chk in ("check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_sw_release.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
     if _r.returncode: fail([_chk + " failed: " + _out[-1500:].replace("\n", " | ")])
+_r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_sw_upgrade.py")], capture_output=True, text=True, cwd=OM)
+_out = (_r.stdout + _r.stderr).strip()
+print(_hide("test_sw_upgrade.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
+if _r.returncode: fail(["test_sw_upgrade.py failed: " + _out[-1500:].replace("\n", " | ")])
 _DONE = True  # every gate passed: keep the rewritten FRAMEWORK.md
