@@ -1,5 +1,5 @@
 name: CodeQL
-# Requires Code scanning "Default setup" OFF (repo setting; owner only).
+# Requires Code scanning Default setup OFF (repo setting; owner turned off 2026-12-02).
 # While Default setup is on, GAS still queues CodeQL and may reject advanced SARIF uploads.
 # Replaces the dynamic workflow once Default setup is off; per-ref concurrency unblocks PRs.
 on:
