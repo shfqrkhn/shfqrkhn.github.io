@@ -50,21 +50,12 @@
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     var sw = navigator.serviceWorker;
     var had = !!sw.controller;
-    var ok = false;
-    var reloaded = false;
     var wt = null;
     function unsaved() {
       try {
         return window.omnevumUnsaved === true;
       } catch (e) {
         return false;
-      }
-    }
-    function newSession() {
-      try {
-        return !sessionStorage.getItem("hub.sess");
-      } catch (e) {
-        return true;
       }
     }
     try {
@@ -74,28 +65,16 @@
       wt = w || wt;
       if (!wt) return;
       var u = ensureToast();
-      if (newSession() && !unsaved()) {
-        ok = true;
-        wt.postMessage({ type: "skip-waiting" });
-        return;
-      }
       u.hidden = false;
       var m = u.querySelector("span");
       if (m) {
         m.textContent = unsaved()
-          ? "Update ready. Finish your edit, then reopen the app."
+          ? "Update ready. Finish your edit, then close and reopen the app."
           : "Update ready on next launch.";
       }
     }
     sw.addEventListener("controllerchange", function () {
-      if (!had) {
-        had = true;
-        return;
-      }
-      if (ok && !reloaded && !unsaved()) {
-        reloaded = true;
-        location.reload();
-      }
+      if (!had) had = true;
     });
     sw.register("../../sw.js", { scope: "../../", updateViaCache: "none" })
       .then(function (r) {

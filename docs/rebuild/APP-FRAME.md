@@ -29,8 +29,8 @@ These apps ship the boot tag and reset footer from the builder today; **reset do
 
 | App | Owner |
 | --- | --- |
-| RiffReady (`riffready-music-practice`) | [bc-3dcb6de7](https://cursor.com/agents) #46 |
-| RepoRadar / SourceSifter (`repo-radar`) | bc-7b014dc4 #10 |
+| RiffReady (`riffready-music-practice`) | owner PR #46 |
+| RepoRadar / SourceSifter (`repo-radar`) | owner PR #10 |
 
 Owner checklist:
 
@@ -46,9 +46,9 @@ Rebuilt apps use the full head bundle or a themed copy of this contract; they do
 | Piece | Owner | Notes |
 | --- | --- | --- |
 | Back to hub | App frame | Requires an obvious `href="../"` link; adds `omn-frame-home` and label if missing |
-| Update toast | App frame (#36) | Toast only on app pages; same skip-waiting rules as the hub |
+| Update toast | App frame | Toast on app pages only: "Update ready on next launch"; never skipWaiting mid-task |
 | Factory reset | `reset.js` / `reset-ui.js` | About dialog via `data-omnevum-about` |
-| Demo entry | App frame slot | Button calls `window.OmnevumDemo.open()` when demo-mode is present (bc-3dcb6de7). **No second demo engine here.** |
+| Demo entry | App frame slot | Button calls `window.OmnevumDemo.open()` when `sources/engine/demo-mode.js` is present. No second demo engine here. |
 | Accessibility baseline | App frame CSS plus host app | AA contrast in every theme, 44 px targets, `:focus-visible`, `prefers-reduced-motion` |
 
 ## Theming

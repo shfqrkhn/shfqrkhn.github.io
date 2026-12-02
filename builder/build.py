@@ -492,18 +492,16 @@ def inject_frame_scripts(raw, big=False):
     return raw[:idx] + tag + raw[idx:]
 
 
-def personalize(raw, blurb="", app_id=None, frame=True):
-    """Load the shared personalization script at the end of the head of a page (before the body paints) and let the page's policy load scripts from its own site.
-    Pages without a head or without a script-src (nothing could run there anyway) are left as they are."""
+def personalize(raw, blurb="", app_id=None, frame=True, worker_self=False):
+    """Load personalize.js at end of head. frame=True adds the full frame script bundle and widens CSP for same-origin frame assets.
+    worker_self=True (big or hash-only CSP pages) adds worker-src 'self' only so app-frame can register the hub worker."""
     if b"personalize.js" in raw or b"</head>" not in raw:
         return raw
     head = (FRAME_SCRIPTS if frame else b"") + b'<script src="../../scripts/personalize.js"></script>\n'
     out = raw.replace(b"</head>", head + b"</head>", 1)
     if app_id and b"data-omnevum-app" not in out:
         out = re.sub(rb"<html(\s[^>]*)?>", lambda m: b"<html" + (m.group(1) or b"") + b' data-omnevum-app="' + app_id.encode() + b'">', out, count=1, flags=re.I)
-    # Lighthouse: the charset must sit in the first 1024 bytes and a page needs a description; meta tags need no CSP hash
     if not re.search(rb"<meta[^>]+charset", out[:1024], re.I):
-        # right after the doctype (the head start tag may be omitted), because a long licence comment pushes <head> past the first 1024 bytes
         out = re.sub(rb"(<!doctype html>)", lambda m: m.group(1) + b'<meta charset="utf-8">', out, count=1, flags=re.I)
     if blurb and not re.search(rb'<meta[^>]+name=["\']description', out, re.I):
         out = out.replace(b"</head>", b'<meta name="description" content="' + html.escape(blurb, quote=True).encode("utf-8") + b'">\n</head>', 1)
@@ -511,12 +509,16 @@ def personalize(raw, blurb="", app_id=None, frame=True):
         m = re.search(rb"script-src ", out)
         if m and b"'self'" not in out[m.end():m.end() + 400].split(b";")[0]:
             out = out[:m.end()] + b"'self' " + out[m.end():]
-        m = re.search(rb"worker-src ([^;\"]*)", out)  # the frame registers the hub worker from the same site; 'none' cannot sit beside other sources
+        m = re.search(rb"worker-src ([^;\"]*)", out)
         if m and b"'self'" not in m.group(1):
             out = out[:m.start(1)] + (b"'self'" if m.group(1).strip() == b"'none'" else b"'self' " + m.group(1)) + out[m.end(1):]
-        m = re.search(rb"style-src ", out)  # the frame stylesheet is a file on the same site
+        m = re.search(rb"style-src ", out)
         if m and b"'self'" not in out[m.end():m.end() + 200].split(b";")[0]:
             out = out[:m.end()] + b"'self' " + out[m.end():]
+    elif worker_self:
+        m = re.search(rb"worker-src ([^;\"]*)", out)
+        if m and b"'self'" not in m.group(1):
+            out = out[:m.start(1)] + (b"'self'" if m.group(1).strip() == b"'none'" else b"'self' " + m.group(1)) + out[m.end(1):]
     return out
 assert set(KIND) == set(ids), set(KIND) ^ set(ids)
 KINDS = [("apps", "Apps", P("squares-four")), ("tools", "Tools", P("wrench")), ("games", "Games", TOPIC_IC["games"]), ("guides", "Guides", P("book-open")),
@@ -529,8 +531,13 @@ for a in apps:
         assert raw.count(b'href="../"') == 1, ("expected exactly one home link", a["id"])
         _big = bool(a.get("big"))
         _archived = bool(a.get("archived"))
-        _frame = not _archived and not _big
-        body = personalize(raw.replace(b'href="../"', b'href="../../"'), a["blurb"], a["id"], frame=_frame)
+        body = personalize(
+            raw.replace(b'href="../"', b'href="../../"'),
+            a["blurb"],
+            a["id"],
+            frame=not _archived and not _big,
+            worker_self=not _archived and _big,
+        )
         if not _archived:
             body = inject_frame_scripts(body, big=_big)
             body = inject_frame_chrome(body)
@@ -1058,6 +1065,11 @@ SHELL = (["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today
          + ["./%s/" % k for k, t, ic in present] + REBUILD_SHELL)
 import rebuild_assets
 rebuild_assets.emit(apps, VERSION)
+_r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_demo_mode_sync.py")], capture_output=True, text=True, cwd=OM)
+_out = (_r.stdout + _r.stderr).strip() or "no output"
+print(_hide("test_demo_mode_sync.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
+if _r.returncode:
+    fail(["test_demo_mode_sync.py failed: " + _out[-1500:].replace("\n", " | ")])
 # install icons: rendered once by make_icons.py, copied here byte for byte
 os.makedirs(os.path.join(OUT, "icons"), exist_ok=True)
 for _f in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"):

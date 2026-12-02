@@ -110,6 +110,7 @@
     "modeltab-state-premigration-v1": "modeltab",
     "modeltab-state-recovery-v1": "modeltab",
     "omn.apps.promptpantry-library.v1": "modeltab",
+    "omn.apps.riffready-music-practice.v1": "riffready-music-practice",
     "codex_save_v7": "codex-ludus",
     "codex_save_v7_recovery": "codex-ludus",
     "codex.look": "codex-ludus",
@@ -138,10 +139,6 @@
     {
       "pattern": "^kd:",
       "namespace": "study-engine"
-    },
-    {
-      "pattern": "^omn\\.apps\\.",
-      "namespace": "modeltab"
     },
     {
       "pattern": "^wc26_data_backup_",
