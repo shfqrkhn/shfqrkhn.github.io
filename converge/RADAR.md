@@ -45,7 +45,7 @@ Run it locally with `python converge/radar_refresh.py`; the report goes to `conv
 
 A report is a list of leads, never a change. The queries cover the app families and the expert domains (local models, agents, evaluation, prompt practice, knowledge management). Each lead used goes through the same path:
 
-1. Read its README and licence. Add a ledger entry (`converge/reporadar-ledger.json`) with a disposition (reject, reference, study, adapt, adopt), the apps it applies to, a reason and its limits.
+1. Read its README and licence. Add a ledger entry (`converge/reporadar-ledger.json`) with a disposition (reject, reference, study, adapt, adopt), the apps it applies to, a reason and its limits. Optional study fields: `adopt_ideas` (up to two concrete clean-room ideas with a named app, hub or framework target) and `new_app_idea` (only when no registry app can absorb it; still needs a written case before any new page). Record ideas even on reject and reference rows, with a licence note (clean-room unless adopt or adapt with a permissive licence).
 2. For adopt or adapt, write a change request that names the app, the measured gain, the test and the rollback.
 3. Apply it, run `python builder/build.py` and `python builder/selftest.py` alone, and record the result.
 4. Fold accepted entries into the next RepoRadar release (`sources/method`).

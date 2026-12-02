@@ -1005,6 +1005,27 @@ def build_matrix() -> dict:
         "hub_target_confirm": {"id": hub_id["id"], "title": hub_id["title"], "in_app_count": len(apps)},
     }
 
+    ideas_by_target: dict[str, list[dict]] = defaultdict(list)
+    for e in entries:
+        targets = e.get("applies_to") or []
+        if not targets and e.get("new_app_idea"):
+            targets = ["new-app-idea"]
+        if not targets:
+            targets = ["(unscoped)"]
+        for idea in e.get("adopt_ideas") or []:
+            for t in targets:
+                ideas_by_target[t].append(
+                    {"resource": e["id"], "disposition": e.get("disposition"), "idea": idea}
+                )
+        if e.get("new_app_idea"):
+            ideas_by_target["new-app-idea"].append(
+                {
+                    "resource": e["id"],
+                    "disposition": e.get("disposition"),
+                    "idea": e["new_app_idea"],
+                }
+            )
+
     return {
         "generated": date.today().isoformat(),
         "method": (
@@ -1036,6 +1057,7 @@ def build_matrix() -> dict:
             "licence_verification_checked": licence_checked,
             "unreviewed_non_no_fit": sum(1 for c in cells if c["verdict"] != "no_fit" and not c.get("reviewed")),
         },
+        "ideas_by_target": {k: v for k, v in sorted(ideas_by_target.items()) if v},
     }
 
 
@@ -1074,6 +1096,24 @@ def write_md(report: dict) -> None:
         lines.append(
             f"| `{row['app']}` | {row['hub_group']} | {row['adopt']} | {row['adapt']} | {row['study']} |"
         )
+    ideas = report.get("ideas_by_target") or {}
+    if ideas:
+        lines.extend(
+            [
+                "",
+                "## Ideas (study notes; clean-room unless ledger adopt or adapt)",
+                "",
+            ]
+        )
+        for target in sorted(ideas.keys()):
+            lines.append(f"### {target}")
+            for row in ideas[target][:12]:
+                lines.append(
+                    f"- `{row['resource']}` ({row.get('disposition', '?')}): {str(row.get('idea', ''))[:160]}"
+                )
+            if len(ideas[target]) > 12:
+                lines.append(f"- … and {len(ideas[target]) - 12} more")
+            lines.append("")
     lines.extend(["", "## Top actionable (adopt or adapt, spread across groups)", ""])
     for row in report.get("top_actionable", []):
         lines.append(
