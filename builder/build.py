@@ -919,6 +919,20 @@ for name in os.listdir(OUT):  # remove the old flat app folders and stale group 
     full = os.path.join(OUT, name)
     if os.path.isdir(full) and name not in KEEP_ROOT:
         shutil.rmtree(full)
+def app_data_files(folder):
+    """Shipped JSON and other static data for one app slug (sources/apps/data/<slug>/)."""
+    root = os.path.join(APPS_DIR, "data", folder)
+    if not os.path.isdir(root):
+        return []
+    out = []
+    for dirpath, _, names in os.walk(root):
+        for name in names:
+            full = os.path.join(dirpath, name)
+            rel = os.path.relpath(full, root).replace("\\", "/")
+            out.append((rel, full))
+    return sorted(out)
+
+
 for a in ship:
     d = os.path.join(OUT, a["kind"], a["folder"]); os.makedirs(d, exist_ok=True)
     if a.get("form", "single") == "bundle":
@@ -930,6 +944,10 @@ for a in ship:
             if name.endswith(".html"):
                 body = personalize(body.replace(b'href="../"', b'href="../../"'))
             open(os.path.join(d, name), "wb").write(body)
+    for rel, full in app_data_files(a["folder"]):
+        dest = os.path.join(d, "data", *rel.split("/"))
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        shutil.copyfile(full, dest)
 for k, t, ic in present:
     items = [a for a in apps if a["kind"] == k and not a["sensitive"]]
     key = lambda x: x["title"].lower()
@@ -954,6 +972,9 @@ for a in ship:
     ent = dict(cache="app-%s-v%s" % (a["folder"], a["cache"]), start="./%s/" % a["dir"])
     if a.get("form", "single") == "bundle":
         ent["files"] = ["./%s/" % a["dir"]] + ["./%s/%s" % (a["dir"], rel) for rel, _ in tree_files(a["path"]) if rel != "index.html"]
+    _adata = app_data_files(a["folder"])
+    if _adata and a.get("form", "single") != "bundle":
+        ent["files"] = ["./%s/" % a["dir"]] + ["./%s/data/%s" % (a["dir"], rel) for rel, _ in _adata]
     if a.get("sidecars"):
         ent["heavy"] = ["./%s/%s" % (a["dir"], n) for n, _ in a["sidecars"]]
     elif a["size"] > BIG or a.get("big"):

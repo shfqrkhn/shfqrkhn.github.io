@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf8f4" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-z7VlanXfruaz3Ly02Z/zRFbPY1Pxz6pBJoisZj9NmrY=' 'sha256-joooXx1NsRBDf3GZb2ogdxppGrEnwmgIveoW83RCWEQ=' 'sha256-gjY9h9npDp9FoJ6L99BBYdfSMCzrxELAdh9Yo9kXGHQ=' 'sha256-+gYMcmK3yPBtif9E3WHNW2LmNiS+nRqJj5Fy5nwcLNk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
-    <meta name="description" content="PromptPlayground AI Chat: chat with AI models on your own key, keep a prompt library, and tidy exported AI Studio transcripts." />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-Tf6uPmj2oX10hFNi7qS/Wjizx52Jo5EDYlO/joXYYe8=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-z7VlanXfruaz3Ly02Z/zRFbPY1Pxz6pBJoisZj9NmrY=' 'sha256-joooXx1NsRBDf3GZb2ogdxppGrEnwmgIveoW83RCWEQ=' 'sha256-gjY9h9npDp9FoJ6L99BBYdfSMCzrxELAdh9Yo9kXGHQ=' 'sha256-GguVeL8gS/6x7HXujE+PhQEkRTCPFpzd2O3tbYMAWHY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src 'self' https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
+    <meta name="description" content="PromptPlayground: browse a built-in prompt library, fill variables, copy, and save your own prompts locally. Optional AI chat on your key and AI Studio transcript tidy." />
     <meta name="application-name" content="PromptPlayground AI Chat" />
     <meta name="version" content="0.6.12-single" />
     <meta name="apple-mobile-web-app-title" content="PromptPlayground AI Chat" />
@@ -932,7 +932,12 @@ body[data-pg-view]:not([data-pg-view=chat]) #newChatTop{display:none}
 .vpanel[hidden]{display:none}
 .vpanel,.vpanel *,.vpanel *::before,.vpanel *::after{box-sizing:border-box}
 [data-view="prompts"],[data-view="transcripts"]{--acc:hsl(var(--hue) var(--app-s) var(--app-l));--on-acc:var(--app-on);--accent:var(--acc);--accent-ink:var(--on-acc);--focus:var(--acc);color:var(--ink)}
-[data-view="prompts"]{--hue:28}
+[data-view="prompts"]{--hue:158;--app-s:48%;--app-l:42%}
+[data-view="prompts"] .pp-wrap{max-width:min(52rem,100%);padding:0 var(--s2)}
+[data-view="prompts"] .pi{padding:var(--s3);border:1px solid var(--line);border-radius:14px;margin:var(--s2) 0;background:color-mix(in srgb,var(--card) 92%,var(--acc) 8%)}
+[data-view="prompts"] .pi:first-of-type{border-top:1px solid var(--line)}
+[data-view="prompts"] .filters{align-items:end}
+[data-view="prompts"] .pp-ttl{font-family:var(--sans);letter-spacing:-.02em}
 [data-view="transcripts"]{--hue:295;font-family:var(--sans);font-variant-numeric:tabular-nums}
 /* PromptPantry panel */
 [data-view="prompts"] .pp-wrap{max-width:720px;margin:0 auto}
@@ -1420,7 +1425,7 @@ body[data-pg-view]:not([data-pg-view=chat]) #newChatTop{display:none}
     </div>
     <section id="panel-prompts" class="vpanel" data-view="prompts" role="tabpanel" aria-labelledby="tab-prompts" hidden>
 <div class="pp-wrap">
-<div class="pp-bar"><h2 class="pp-ttl">PromptPantry Library</h2>
+<div class="pp-bar"><h2 class="pp-ttl">Prompt library</h2>
 <button class="ib" id="pp-export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button></div>
 <p class="state" role="status"><b id="pp-save">Loading</b><span id="pp-msg"></span></p>
 <div id="pp-main" tabindex="-1">
@@ -1508,9 +1513,10 @@ body[data-pg-view]:not([data-pg-view=chat]) #newChatTop{display:none}
       <p>Copy is blocked while a required blank is empty. If the browser refuses the clipboard, the preview is selected so you can copy it yourself.</p>
       <p>A kind only supplies section labels. Fragments are reusable blocks you insert as a copy. Prompts over 50,000 characters are refused, never cut.</p>
       <p>Text written as <code>[LABEL: hint]</code> can be converted to a blank. You choose; nothing is converted on its own.</p>
-      <p>Save a copy writes all prompts to a file. Restore shows what the file holds, then replaces the whole library or nothing.</p>
+      <p>Built-in prompts ship with the app and are not edited here. Duplicate one to save your own version locally.</p>
+      <p>Save a copy writes your personal prompts to a file. Restore shows what the file holds, then replaces your saved prompts or nothing.</p>
       <p>Images are not stored. If a prompt expects a picture, attach it in the tool you paste into.</p>
-      <div class="row"><button class="b sm" id="pp-h-seed" type="button">Add the starter prompts back</button></div>
+      <div class="row"><button class="b sm" id="pp-h-seed" type="button" hidden>Add sample image prompts</button></div>
     </details>
 </div>
 </div>
@@ -1774,7 +1780,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       var s = h.querySelector("summary"); if (s) s.focus();
     }
   }, true);
-  set(fromHash() || stored() || "chat", false);
+  set(fromHash() || stored() || "prompts", false);
 })();</script>
     <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="false"></div>
 
@@ -10315,6 +10321,9 @@ function isHttpLikePage() {
 (function () {
   "use strict";
   var KEY = "omn.apps.promptpantry-library.v1";
+  var BUILTIN_URL = "./data/prompts.json";
+  var BUILTIN_FAV_KEY = "omn.apps.promptpantry-builtin-favs.v1";
+  var builtinPrompts = [], builtinReady = false, builtinLoadErr = "";
   var LIMIT = 50000, OUTMAX = 100000, NAME = /^[A-Za-z][A-Za-z0-9_]*$/;
   var KINDS = {
     "text-task": { n: "Text task", l: ["Role", "Context", "Task", "Constraints", "Output", "Evaluation"], h: "Sections: Role, Context, Task, Constraints, Output, Evaluation." },
@@ -10348,7 +10357,7 @@ function isHttpLikePage() {
     if (!plainObj(p)) throw new Error("An entry is not a prompt");
     var q = { id: S(p.id, 80, "id") || uid(), title: S(p.title, 120, "title"), desc: S(p.desc, 600, "description"), kind: p.kind, category: S(p.category, 40, "category"),
       collection: S(p.collection, 40, "collection"), tags: [], body: S(p.body, LIMIT, "text"), sections: {}, vars: {}, labels: p.labels !== false, favorite: p.favorite === true,
-      archived: p.archived === true, targetNote: S(p.targetNote, 120, "note"), origin: p.origin === "starter" ? "starter" : "user", created: stampOr(p.created), updated: stampOr(p.updated) };
+      archived: p.archived === true, targetNote: S(p.targetNote, 120, "note"), origin: p.origin === "builtin" ? "builtin" : (p.origin === "starter" ? "starter" : "user"), created: stampOr(p.created), updated: stampOr(p.updated) };
     if (!q.title.trim()) throw new Error("A prompt has no title");
     var lost = 0;
     if (Array.isArray(p.tags)) p.tags.forEach(function (t) { t = S(t, 30, "tag").trim().toLowerCase(); if (t && q.tags.indexOf(t) < 0) { if (q.tags.length < 20) q.tags.push(t); else lost = 1; } });
@@ -10398,6 +10407,37 @@ function isHttpLikePage() {
   function wantsAttach(p, names) {
     if (p.kind === "image-transform") return true;
     return names.some(function (n) { var d = metaOf(p, n); return /attach/i.test(d.hint + " " + d.label + " " + d.def); });
+  }
+
+  function allPrompts() { return builtinPrompts.concat(data.prompts); }
+  function mapBuiltinItem(o) {
+    if (!plainObj(o) || typeof o.id !== "string" || typeof o.template !== "string") return null;
+    var vars = {}, info = null;
+    if (Array.isArray(o.variables)) o.variables.forEach(function (v) {
+      if (!v || typeof v.name !== "string" || !NAME.test(v.name)) return;
+      vars[v.name] = { label: S(v.description || v.name, 60, "label"), hint: S(v.description || "", 200, "hint"), required: false, def: S(v.example || "", 2000, "default"), max: 2000 };
+    });
+    var tags = Array.isArray(o.tags) ? o.tags : [];
+    try {
+      return clean({ id: o.id, title: o.title, desc: o.purpose, kind: "freeform", category: o.category, tags: tags, body: o.template, vars: vars, labels: false, favorite: false, origin: "builtin", created: 1, updated: 1 }, info);
+    } catch (e) { return null; }
+  }
+  function loadBuiltins() {
+    if (builtinReady) return Promise.resolve();
+    return fetch(BUILTIN_URL).then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); }).then(function (arr) {
+      if (!Array.isArray(arr)) throw new Error("shape");
+      var out = [];
+      arr.forEach(function (x) { var p = mapBuiltinItem(x); if (p) out.push(p); });
+      var favs = read(BUILTIN_FAV_KEY);
+      if (Array.isArray(favs)) favs.forEach(function (id) { var p = out.find(function (q) { return q.id === id; }); if (p) p.favorite = true; });
+      builtinPrompts = out;
+      builtinReady = true;
+      builtinLoadErr = out.length ? "" : "Built-in library is empty.";
+    }).catch(function () { builtinLoadErr = "Built-in library could not be loaded."; builtinReady = true; });
+  }
+  function saveBuiltinFavs() {
+    var ids = builtinPrompts.filter(function (p) { return p.favorite; }).map(function (p) { return p.id; });
+    write(BUILTIN_FAV_KEY, ids);
   }
 
   // ---- starter prompts (original text; no real people or artists)
@@ -10452,7 +10492,7 @@ function isHttpLikePage() {
   var data = { schema: 1, prompts: [] }, locked = false, ui = { q: "", cat: "", col: "", fav: false, arch: false, cur: null, vals: {}, draft: null, dirty: false, lastTa: null, undo: null, sig: "", pending: null, armed: "" };
   var storageOk = true, raw = null;
   try { raw = localStorage.getItem(KEY); } catch (e) { storageOk = false; }
-  if (raw == null) { data.prompts = starters(); }
+  if (raw == null) { data.prompts = []; }
   else {
     try {
       var o = JSON.parse(raw);
@@ -10460,7 +10500,11 @@ function isHttpLikePage() {
       data.prompts = o.prompts.map(function (p) { return clean(p); });
     } catch (e) { locked = true; data.prompts = []; }
   }
-  function byId(id) { for (var i = 0; i < data.prompts.length; i++) if (data.prompts[i].id === id) return data.prompts[i]; return null; }
+  function byId(id) {
+    for (var i = 0; i < builtinPrompts.length; i++) if (builtinPrompts[i].id === id) return builtinPrompts[i];
+    for (var j = 0; j < data.prompts.length; j++) if (data.prompts[j].id === id) return data.prompts[j];
+    return null;
+  }
 
   var pendingNote = "";
   function say(t, bad) {
@@ -10557,7 +10601,7 @@ function isHttpLikePage() {
     s.animate([{ opacity: 0, scale: "1.5", rotate: "-14deg" }, { opacity: 1, scale: "1", rotate: "-6deg", offset: 0.25 }, { opacity: 1, scale: "1", rotate: "-6deg", offset: 0.8 }, { opacity: 0, scale: "1", rotate: "-6deg" }], { duration: 1200, easing: "cubic-bezier(.2,.7,.2,1)" }).onfinish = function () { s.hidden = true; };
   }
 
-  function uniq(key) { var a = []; data.prompts.forEach(function (p) { if (p[key] && a.indexOf(p[key]) < 0) a.push(p[key]); }); return a.sort(); }
+  function uniq(key) { var a = []; allPrompts().forEach(function (p) { if (p[key] && a.indexOf(p[key]) < 0) a.push(p[key]); }); return a.sort(); }
   function fillSel(sel, items, cur, all) {
     sel.textContent = ""; var o = el("option", "", all); o.value = ""; sel.appendChild(o);
     items.forEach(function (x) { var op = el("option", "", x); op.value = x; sel.appendChild(op); });
@@ -10567,14 +10611,17 @@ function isHttpLikePage() {
   function hay(p) { return [p.title, p.desc, p.tags.join(" "), p.category, p.collection, p.targetNote, fields(p).join("\n")].join("\n").toLowerCase(); }
   function matches() {
     var toks = ui.q.toLowerCase().split(/\s+/).filter(Boolean);
-    return data.prompts.filter(function (p) {
+    return allPrompts().filter(function (p) {
       if (p.archived && !ui.arch) return false;
       if (ui.fav && !p.favorite) return false;
       if (ui.cat && p.category !== ui.cat) return false;
       if (ui.col && p.collection !== ui.col) return false;
       if (!toks.length) return true;
       var h = hay(p); return toks.every(function (t) { return h.indexOf(t) >= 0; });
-    }).sort(function (a, b) { return (b.favorite - a.favorite) || (b.updated - a.updated) || (a.title < b.title ? -1 : 1); });
+    }).sort(function (a, b) {
+      var ab = a.origin === "builtin" ? 1 : 0, bb = b.origin === "builtin" ? 1 : 0;
+      return (b.favorite - a.favorite) || (ab - bb) || (b.updated - a.updated) || (a.title < b.title ? -1 : 1);
+    });
   }
   function paintList() {
     ui.cat = fillSel($("f-cat"), uniq("category"), ui.cat, "All categories");
@@ -10584,7 +10631,8 @@ function isHttpLikePage() {
       var it = el("article", "pi" + (p.archived ? " old" : "")), h = el("h3"), ttl = el("button", "lnk", p.title);
       ttl.type = "button"; ttl.addEventListener("click", function () { openUse(p.id); }); h.appendChild(ttl);
       it.appendChild(h);
-      it.appendChild(el("p", "meta", KINDS[p.kind].n + (p.category ? " · " + p.category : "") + (p.collection ? " · " + p.collection : "") + (p.favorite ? " · favorite" : "") + (p.archived ? " · archived" : "")));
+      var kindLbl = p.origin === "builtin" ? "Built-in" : KINDS[p.kind].n;
+      it.appendChild(el("p", "meta", kindLbl + (p.category ? " · " + p.category : "") + (p.collection ? " · " + p.collection : "") + (p.favorite ? " · favorite" : "") + (p.archived ? " · archived" : "")));
       if (p.desc) it.appendChild(el("p", "", p.desc));
       if (p.tags.length) {
         var tg = el("div", "tags");
@@ -10593,14 +10641,19 @@ function isHttpLikePage() {
       }
       var r = el("div", "row"), e = el("button", "b sm", "Edit"), f = el("button", "b sm", p.favorite ? "Unfavorite" : "Favorite");
       e.type = f.type = "button"; e.setAttribute("aria-label", "Edit " + p.title); f.setAttribute("aria-label", (p.favorite ? "Unfavorite " : "Favorite ") + p.title);
-      e.addEventListener("click", function () { openEdit(p.id); });
-      f.addEventListener("click", function () { p.favorite = !p.favorite; p.updated = Date.now(); save(); paintList(); });
+      if (p.origin !== "builtin") e.addEventListener("click", function () { openEdit(p.id); });
+      else e.hidden = true;
+      f.addEventListener("click", function () {
+        p.favorite = !p.favorite;
+        if (p.origin === "builtin") { saveBuiltinFavs(); paintList(); return; }
+        p.updated = Date.now(); save(); paintList();
+      });
       r.appendChild(e); r.appendChild(f); it.appendChild(r); box.appendChild(it);
     });
-    var any = data.prompts.length > 0;
-    $("count").textContent = rows.length + (rows.length === 1 ? " prompt" : " prompts") + (any ? " of " + data.prompts.length : "");
+    var total = allPrompts().length;
+    $("count").textContent = rows.length + (rows.length === 1 ? " prompt" : " prompts") + (total ? " of " + total : "");
     $("empty").hidden = rows.length > 0;
-    if (!rows.length) { $("empty-t").textContent = any ? "Nothing matches." : "No prompts yet. Make one, or restore a copy."; $("clear").hidden = !any; }
+    if (!rows.length) { $("empty-t").textContent = total ? "Nothing matches." : "No prompts yet. Make one, or restore a copy."; $("clear").hidden = !total; }
   }
   function clearFilters() { ui.q = ""; ui.cat = ""; ui.col = ""; ui.fav = false; ui.arch = false; $("q").value = ""; $("f-fav").checked = false; $("f-arch").checked = false; paintList(); }
 
@@ -10609,8 +10662,12 @@ function isHttpLikePage() {
     var p = byId(id); if (!p) return;
     ui.cur = id; ui.vals = {};
     $("u-h").textContent = p.title;
-    $("u-meta").textContent = KINDS[p.kind].n + (p.targetNote ? " · written for " + p.targetNote : "");
+    var kindLbl = p.origin === "builtin" ? "Built-in" : KINDS[p.kind].n;
+    $("u-meta").textContent = kindLbl + (p.targetNote ? " · written for " + p.targetNote : "");
     $("u-desc").textContent = p.desc; $("u-desc").hidden = !p.desc;
+    $("u-edit").hidden = p.origin === "builtin";
+    $("u-arch").hidden = p.origin === "builtin";
+    $("u-del").hidden = p.origin === "builtin" || !p.archived;
     var form = $("u-form"); form.textContent = "";
     var names = scan(compile(p, p.labels)).names;
     names.forEach(function (n) {
@@ -10623,8 +10680,8 @@ function isHttpLikePage() {
       form.appendChild(w);
     });
     $("u-fav").setAttribute("aria-pressed", String(p.favorite)); $("u-fav").textContent = p.favorite ? "Unfavorite" : "Favorite";
-    $("u-arch").textContent = p.archived ? "Restore" : "Archive";
-    $("u-del").hidden = !p.archived; $("u-del").textContent = "Delete forever"; ui.armed = "";
+    if (p.origin !== "builtin") $("u-arch").textContent = p.archived ? "Restore" : "Archive";
+    $("u-del").hidden = p.origin === "builtin" || !p.archived; $("u-del").textContent = "Delete forever"; ui.armed = "";
     paintPreview(); show("use");
   }
   function paintPreview() {
@@ -10655,6 +10712,7 @@ function isHttpLikePage() {
   function blank() { return clean({ id: uid(), title: "x", kind: "freeform", body: "" }); }
   function openEdit(id) {
     var p = id ? byId(id) : null;
+    if (p && p.origin === "builtin") return;
     ui.draft = p ? JSON.parse(JSON.stringify(p)) : Object.assign(blank(), { title: "" });
     ui.base = p ? JSON.stringify(p) : null; ui.conflictOk = "";
     ui.dirty = false; ui.undo = null; ui.sig = ""; ui.armed = ""; ui.lastTa = null;
@@ -10842,10 +10900,19 @@ function isHttpLikePage() {
   $("u-dup").addEventListener("click", function () {
     var p = byId(ui.cur); if (!p) return; var c = clean(JSON.parse(JSON.stringify(p)));
     c.id = uid(); c.title = (c.title + " copy").slice(0, 120); c.favorite = false; c.archived = false; c.origin = "user"; c.created = c.updated = Date.now();
+    if (p.origin === "builtin") c.origin = "user";
     data.prompts.push(c); var dok = save(); openEdit(c.id); if (dok) say("Duplicated.");
   });
-  $("u-fav").addEventListener("click", function () { var p = byId(ui.cur); if (!p) return; p.favorite = !p.favorite; p.updated = Date.now(); save(); openUse(p.id); });
-  $("u-arch").addEventListener("click", function () { var p = byId(ui.cur); if (!p) return; p.archived = !p.archived; p.updated = Date.now(); var aok = save(); openUse(p.id); if (aok) say(p.archived ? "Archived." : "Restored."); });
+  $("u-fav").addEventListener("click", function () {
+    var p = byId(ui.cur); if (!p) return;
+    p.favorite = !p.favorite;
+    if (p.origin === "builtin") { saveBuiltinFavs(); openUse(p.id); return; }
+    p.updated = Date.now(); save(); openUse(p.id);
+  });
+  $("u-arch").addEventListener("click", function () {
+    var p = byId(ui.cur); if (!p || p.origin === "builtin") return;
+    p.archived = !p.archived; p.updated = Date.now(); var aok = save(); openUse(p.id); if (aok) say(p.archived ? "Archived." : "Restored.");
+  });
   $("u-del").addEventListener("click", function () {
     var p = byId(ui.cur); if (!p || !p.archived) return;
     if (ui.armed !== p.id) { ui.armed = p.id; $("u-del").textContent = "Delete forever? Press again"; return; }
@@ -10890,10 +10957,13 @@ function isHttpLikePage() {
   });
   window.addEventListener("beforeunload", function (e) { if (!$("v-edit").hidden && ui.dirty) { e.preventDefault(); e.returnValue = ""; } });
 
-  paintList();
-  if (locked) { setSave("bad", "Not saved"); say("The stored library could not be read. It was left untouched. Restore a copy to continue.", true); }
-  else if (!storageOk) { setSave("bad", "Storage unavailable"); say("Prompts will not be kept after you close this page. Use Save a copy.", true); }
-  else if (raw == null) { save(); } else setSave("ok", "Saved");
+  loadBuiltins().then(function () {
+    paintList();
+    if (builtinLoadErr) say(builtinLoadErr, true);
+    if (locked) { setSave("bad", "Not saved"); say("The stored library could not be read. It was left untouched. Restore a copy to continue.", true); }
+    else if (!storageOk) { setSave("bad", "Storage unavailable"); say("Your prompts will not be kept after you close this page. Use Save a copy.", true); }
+    else if (raw == null) { save(); } else setSave("ok", "Saved");
+  });
 })();
 </script>
   </body>

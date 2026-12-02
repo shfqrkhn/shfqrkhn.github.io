@@ -27,6 +27,23 @@ _pages = json.loads(sw[_start:_end])
 sw_keys = set(_pages.keys())  # the worker's page table is plain JSON
 _heavy_ok = {k: {f.rstrip("/").split("/")[-1] for f in v.get("heavy") or []} for k, v in _pages.items() if isinstance(v, dict)}
 
+
+def _allowed_extras(rel):
+    """Sidecar files and builder-shipped app data (for example data/prompts.json) stay beside index.html."""
+    allowed = set(_heavy_ok.get(rel, set()))
+    ent = _pages.get(rel)
+    if not isinstance(ent, dict):
+        return allowed
+    prefix = rel + "/"
+    for u in ent.get("files") or []:
+        u = u.removeprefix("./")
+        if not u.startswith(prefix):
+            continue
+        tail = u[len(prefix) :]
+        if tail and tail != "index.html":
+            allowed.add(tail.split("/")[0])
+    return allowed
+
 expected = {}  # kind -> set of page folders
 WARN_FILE = 50_000_000       # P-11: warn at 50 MB per file
 FAIL_FILE = 100_000_000      # P-11: fail at 100 MB (GitHub push limit)
@@ -74,7 +91,7 @@ for a in catalog["apps"]:
             fail("hash differs from catalog: " + rel)
         if len(data) != a["size"]:
             fail("size differs from catalog: " + rel)
-        extra = set(os.listdir(os.path.join(ROOT, rel))) - {"index.html"} - _heavy_ok.get(rel, set())
+        extra = set(os.listdir(os.path.join(ROOT, rel))) - {"index.html"} - _allowed_extras(rel)
         if extra:
             fail(rel + " has extra files: " + ", ".join(sorted(extra)))
     if not a.get("own_pwa") and rel not in sw_keys:

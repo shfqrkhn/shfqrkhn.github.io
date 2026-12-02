@@ -216,7 +216,7 @@
    "slug": "promptplayground-ai-chat",
    "source": "apps/APPS-TOOL-PromptPlayground-v*.html",
    "topic": "ai",
-   "blurb": "Chat with AI models on your own key, keep a prompt library, and tidy exported AI Studio transcripts.",
+   "blurb": "Browse a built-in prompt library, save your own locally, optional AI chat on your key, and tidy AI Studio transcripts.",
    "keywords": "ai chat llm api key prompt assistant conversation model endpoint cost bring your own key prompt library templates transcript ai studio export markdown cleaner",
    "icon": "modeltab",
    "lazy": true,
