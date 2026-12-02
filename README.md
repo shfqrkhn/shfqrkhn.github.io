@@ -53,15 +53,15 @@ https://shfqrkhn.github.io
 | `builder/` | The builder and every tool: build, rename, archive, new app, publish, backup, self-test, icon restore; the registry, icon list, install icons |
 | `site/` | The published site. Authored: `scripts/` (design system, page generator, checks, tests; `ui-icons.json` there is generated), `content/` (generated pages' data), `robots.txt`. Generated and git-ignored: everything else |
 | `docs/` | `FRAMEWORK.md` (every rule: start here), `PRIVACY.md`, `HOWTO.md` (recipes), `CHANGELOG.md`, `BACKLOG.md`, `STAGE0-*.md` (baseline, rollback, owner steps) |
-| `converge/` | Review scripts, SourceSifter ledger, change requests, app goals; `RADAR.md` (keeping SourceSifter current, file list) |
-| `.github/workflows/` | `deploy.yml` (build, test, deploy on `main`; PR CI is the preview), `health.yml` (weekly live check), `radar.yml` (SourceSifter refresh, on demand) |
+| `converge/` | Review scripts, RepoRadar ledger, change requests, app goals; `RADAR.md` (keeping RepoRadar current, file list) |
+| `.github/workflows/` | `deploy.yml` (build, test, deploy on `main`; PR CI is the preview), `health.yml` (weekly live check), `radar.yml` and `update.yml` (on-demand RepoRadar and full Omnevum update; no schedule, no issues) |
 | `AGENTS.md` | Instructions for AI coding agents working on this repository |
 | `CONTRIBUTING.md` | How to propose a change: edit sources, run the build and self-test, no personal data |
 | `SECURITY.md` | How to report a vulnerability or a privacy leak, and how the repository is kept safe |
 
 ## Work on it
 
-Python 3.12 or newer, on Windows, macOS or Linux (CI builds on Ubuntu). The repository stands alone: a fresh clone builds with nothing else, and CI builds, deploys and checks the live site by itself. The browser tests need Playwright: `python -m pip install -r requirements.txt` then `python -m playwright install chromium`.
+Python 3.12 or newer, on Windows, macOS or Linux (CI builds on Ubuntu). The repository stands alone: a fresh clone builds with nothing else, and CI builds, deploys and checks the live site by itself. RepoRadar and scouting run on hand dispatch (`update.yml` runs both; `python converge/omnevum_update.py` locally). The browser tests need Playwright: `python -m pip install -r requirements.txt` then `python -m playwright install chromium`.
 
 ```bash
 python builder/build.py                              # build site/ and run every gate

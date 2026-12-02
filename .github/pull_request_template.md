@@ -2,6 +2,8 @@
 
 ## What changed and why
 
+If this adds a registry page: state why no existing app could host it, the distinct everyday job, budget fit, and duplication check. Add `new_app_justification` and update `builder/sprawl-baseline.json` `page_ids`.
+
 ## Spec and acceptance criteria
 
 <!-- specs/<slug>.md and the AC ids this PR adds or changes (S-01). Docs-only or refactor: say so. -->
@@ -24,7 +26,7 @@
 
 ## New or renamed page (when it applies)
 
-<!-- Sprawl case (P-04), name shortlist with clash results and the owner's pick (N-01 to N-03). -->
+<!-- Sprawl case (P-04). For a new or renamed app: pun title (`check_naming.py`), clash check across products, repos, packages, stores and trademarks; shortlist with results and the owner's pick (N-01 to N-03). -->
 
 ## Checks
 
@@ -32,3 +34,9 @@
 - [ ] Sources edited, not generated files in `site/` (B-01)
 - [ ] Nothing private or identifying (V-01, V-02); stop and report if unsure (V-07)
 - [ ] Protected paths touched (M-05): listed here, owner notice sent at merge
+
+**Squash commit message:** Title and body only. No `Co-authored-by` naming private people (V-08, M-11). CI fails when PR commits or squash title or body match the privacy name list (matches are never printed).
+
+**Git identity for agents:** `user.name` = GitHub login; `user.email` = `<id>+<login>@users.noreply.github.com`.
+
+**Protected paths CI:** An independent `protected-path` job in deploy compares this branch to base; OWNER_NOTICE lines land in the job summary when the guardrails baseline shifts.

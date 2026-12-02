@@ -1,7 +1,9 @@
 {
   "version": 1,
+  "protected_threshold_policy": "Raises to doc budgets, gate thresholds, or action allowlists are protected-path changes: independent review vs main (review_protected_paths.py) and owner notice.",
   "build_gates": [
     "check_rules.py",
+    "check_naming.py",
     "check_docs.py",
     "check_contrast.py",
     "check_pages.py",
@@ -10,7 +12,8 @@
     "check_js.py",
     "check_site.py",
     "check_design_slop.py",
-    "check_guardrails.py"
+    "check_guardrails.py",
+    "check_sprawl.py"
   ],
   "required_ci_commands": [
     "python builder/build.py",
@@ -28,6 +31,10 @@
     ".github/workflows/radar.yml": {
       "workflow": {"contents": "read"},
       "job:refresh": {"contents": "read"}
+    },
+    ".github/workflows/update.yml": {
+      "workflow": {"contents": "read"},
+      "job:update": {"contents": "read"}
     },
     ".github/workflows/dependabot-automerge.yml": {
       "workflow": {"contents": "read", "pull-requests": "write"}

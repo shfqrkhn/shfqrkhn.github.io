@@ -14,6 +14,7 @@ This note is the one rulebook. Every rule has an ID, one home (here, or `docs/PR
 | F-04 | The repository is self-sufficient: a fresh agent with only a clone and `AGENTS.md` can take an app or game from idea to deletion through sections 3 to 11, with no private context. | manual; this note |
 | F-05 | Nothing here may need private material to follow. Private sources, handover files and their summaries never enter the repository (V-01). | `check_privacy.py`, `check_secrets.py` |
 
+
 ## 2. What Omnevum is
 
 One hub and one framework for small local-first apps, tools, games, guides, recipes, courses and references. One address, one look, one set of rules, one build, one check. Pages are static files. The hub lists them, caches them for offline use, and links home from every page.
@@ -70,7 +71,7 @@ Honest limits: "self-healing" means detect, report and regenerate. "Self-improvi
 
 | ID | Rule | Enforced by |
 | --- | --- | --- |
-| N-01 | An app name is catchy, alliterative and punny, CamelCase in the MusingMug style: two capitalised words with the same first letter, and a first word unique on the roster. Passing the gate is the floor, not the bar. | `check_naming.py` (#24) |
+| N-01 | An app name is catchy, alliterative and punny, CamelCase in the MusingMug style: two capitalised words with the same first letter, and a first word unique on the roster. Passing the gate is the floor, not the bar. | `check_naming.py` |
 | N-02 | Clash-check every new name before use: products, repositories, packages, app and extension stores, and trademarks. Never a trademark or a person's name. | manual; PR template |
 | N-03 | Agents propose a shortlist with the clash results and a marked pick; the owner chooses. | manual; PR template |
 | N-04 | A page title is `<Pun> <Subject>`. The subject says exactly what this one page is and must be true. A plain tagline of 40 characters or fewer carries the meaning. | `build.py` registry check |
@@ -83,7 +84,7 @@ Spec-driven: decide what "done" means before code exists.
 | ID | Rule | Enforced by |
 | --- | --- | --- |
 | S-01 | A new page, a new feature or a behaviour change starts with a spec in `specs/<slug>.md`: the job in one sentence, non-goals, numbered acceptance criteria (`AC-1`, `AC-2`), storage and offline notes, accessibility path, group (one of the four) and budget. | `check_specs.py` (proposed, with a shrink-only baseline for today's pages) |
-| S-02 | A new page's spec carries the P-04 case and its proposed name follows N-01 to N-03 before any code. | `check_sprawl.py` (#23), `check_naming.py` (#24) |
+| S-02 | A new page's spec carries the P-04 case and its proposed name follows N-01 to N-03 before any code. | `check_sprawl.py`, `check_naming.py` |
 | S-03 | A game spec also states its seeded random source, its frame budget and the inputs it supports (keys, pointer, touch). Game logic stays pure and replayable from a seed. | `check_specs.py` (proposed), `check_game.py` (proposed) |
 | S-04 | App goals in `converge/app-goals.json` stay "inferred" until the owner confirms them; a spec may cite a goal, never invent one. | manual |
 
@@ -145,7 +146,9 @@ Spec-driven: decide what "done" means before code exists.
 | Scripts (`check_js.py`) | inline scripts, modules and JSON blocks parse | B-01 | build, CI |
 | Self-test (`selftest.py`) | idempotent build, refusals, planted defects, forms, archive, rename, browser tests | B-05, T-03, T-04 | CI |
 | Live (`check_live.py`) | the published site matches the catalog | D-02 | weekly, after deploy |
-| Design slop, icons, app copy, naming, sprawl, guardrails | listed with their rules | P-18 to P-21, N-01, P-02 to P-04, X-01 | land with #8, #6, #24, #23, #26 |
+| Sprawl (`check_sprawl.py`) | hub groups, frozen topics, `new_app_justification`, pun titles, duplicate taglines, no hub search | P-02 to P-04 | build, CI |
+| Naming (`check_naming.py`) | alliterative CamelCase pun titles on the roster | N-01 | build, CI |
+| Design slop, icons, app copy, guardrails | listed with their rules | P-18 to P-21, X-01 | land with #8, #6, #26 |
 
 Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core in CI only (P-14).
 
@@ -174,7 +177,7 @@ Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core 
 | M-08 | Delete a branch only after its PR has merged (auto-delete is on). Never delete a branch with an open PR or with commits not in `main`. | repo setting; manual |
 | M-09 | Every PR keeps production working and states its rollback path. Strict on safety and rollback, light on paperwork. | PR template |
 | M-10 | One owner per PR and per file set: no duplicate PRs, no two agents on the same files, and no PR that carries another PR's commits. | `self_review.py` (proposed); manual |
-| M-11 | Commit with the GitHub noreply address only; commit messages and history are public. | `publish.py` check; author check (proposed) |
+| M-11 | Commit with the GitHub noreply address only; commit messages and history are public. Squash merges: no `Co-authored-by` naming private people; set `user.name` to the GitHub login and noreply email in every clone (AGENTS rule 7). | `publish.py` check; `site/scripts/check_commit_privacy.py` on pull requests (V-08); `site/scripts/check_identity.py` locally |
 
 ## 10. Stage 7: Deploy and rollback
 

@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency:
   group: pages-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   secrets:
     runs-on: ubuntu-latest
@@ -19,6 +19,8 @@ jobs:
       PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -31,8 +33,43 @@ jobs:
           sudo install -m 755 "$RUNNER_TEMP/gitleaks/gitleaks" /usr/local/bin/gitleaks
       - name: Gitleaks (working tree; full history review is an owner act)
         run: gitleaks detect --source . --config .gitleaks.toml --no-git --redact
+      - name: Commit and PR metadata privacy (V-08)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: python site/scripts/check_commit_privacy.py
+  protected-path:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Skip on non-PR
+        if: github.event_name != 'pull_request'
+        run: echo "Protected-path independent review runs on pull requests only."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: github.event_name == 'pull_request'
+        with:
+          python-version: "3.12"
+      - name: Independent protected-path review vs base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "$BASE_REF"
+          python3 site/scripts/review_protected_paths.py --base "origin/${BASE_REF}" --head HEAD | tee /tmp/review.log
+          if grep -q OWNER_NOTICE /tmp/review.log; then
+            grep OWNER_NOTICE /tmp/review.log >> "$GITHUB_STEP_SUMMARY"
+          fi
   build:
-    needs: secrets
+    needs:
+      - secrets
+      - protected-path
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:

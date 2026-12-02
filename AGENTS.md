@@ -25,7 +25,7 @@ python builder/publish.py "message"   # dry run only; ship through a PR (M-01)
 | 5 Red-team | Attack the change, patch every hole with a test, fill the PR template | R-01 to R-06 |
 | 6 Merge | PR from a branch here, squash, one at a time, trusted authors only | M-01 to M-11 |
 | 7 Deploy | Watch the deploy and the live check; roll back by redeploy or revert PR | D-01 to D-06 |
-| 8 Operate | "Omnevum update" runs build, SourceSifter refresh, then scouting, on demand | O-01 to O-08 |
+| 8 Operate | "Omnevum update" runs build, RepoRadar refresh, then scouting, on demand | O-01 to O-08 |
 
 ## Never, without the owner
 
@@ -43,6 +43,10 @@ Push to `main`, force-push, rewrite history, touch tags, delete an unmerged bran
 - `docs/PRIVACY.md`: sanitization rules and the pattern gates.
 - `docs/HOWTO.md`: recipes (new app, rename, archive, icons, design tokens, review tooling).
 - `docs/CHANGELOG.md`: history. `docs/BACKLOG.md`: open work.
-- `converge/RADAR.md`: the SourceSifter and scouting procedure.
-- `docs/STAGE0-ROLLBACK.md`: the rollback runbook. `SECURITY.md`: how to report a problem.
+- `sources/method/`: Prompt Clipboard, Knowledge Distiller, Resource Catalogue (hub page RepoRadar). Rebrand: `builder/brand.json`. Suspected PII anywhere: stop and report; remediation is the owner's act.
+- `converge/RADAR.md`: RepoRadar and scouting; Omnevum update: `python converge/omnevum_update.py` or `.github/workflows/update.yml` (always refreshes RepoRadar).
+- `builder/sprawl-baseline.json`, `site/scripts/check_sprawl.py`: anti-sprawl gate. App pun names: N-01 in FRAMEWORK, `site/scripts/check_naming.py`.
+- `builder/protected_diff_rules.json`, `site/scripts/review_protected_paths.py`: protected-path diff review (no dedicated workflow).
+- `docs/STAGE0-ROLLBACK.md`: the rollback runbook. `README.md`, `CONTRIBUTING.md`, `SECURITY.md`.
 - `.github/pull_request_template.md`: the PR sections every change must fill.
+- `.github/workflows/`: deploy, health, radar, update, preview, secret scan.
