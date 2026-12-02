@@ -174,6 +174,8 @@ r = run([os.path.join(OM, "test_dependabot_automerge.py")])
 ok("dependabot automerge helper", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 r = run([os.path.join(OM, "test_publish_no_main.py")])
 ok("publish.py refuses --yes main push (M-01)", r.returncode == 0, (r.stdout + r.stderr)[-300:])
+r = run([os.path.join(OM, "test_ledger_gate.py")])
+ok("ledger gate planted defects", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 # 4. the page generator renders a valid page from data
 sys.path.insert(0, os.path.join(OUT, "scripts"))

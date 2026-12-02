@@ -190,6 +190,7 @@ Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here 
 | Site (`check_site.py`) | files, worker, catalog and hashes agree; nothing unlisted; size targets (warn), 100 MB file limit (fail) | B-01, P-11 | build, CI |
 | Contrast (`check_contrast.py`) | every colour pair in every look and hue meets WCAG 2.2 | P-12, P-20 | build, CI |
 | Docs (`check_docs.py`) | filler, slop words, repeated sentences, reading grade, headings, size budgets | P-21, P-22 | build, CI |
+| Ledger (`check_ledger.py`) | RepoRadar ledger unique ids, header counts match rows | O-05 | build, CI |
 | Kit (`check_kit.py`) | every hand-built page carries the current kit block and its hue | P-20, B-03 | build, CI |
 | Scripts (`check_js.py`) | inline scripts, modules and JSON blocks parse | B-01 | build, CI |
 | Self-test (`selftest.py`) | idempotent build, refusals, planted defects, forms, archive, rename, browser tests | B-05, T-03, T-04 | CI |
