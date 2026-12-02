@@ -39,6 +39,11 @@
       "dbName": "commonground-suite",
       "namespace": "commonground",
       "legacyAppId": "commonground"
+    },
+    {
+      "dbName": "TSDashDB",
+      "namespace": "ts-dash",
+      "legacyAppId": "ts-dash"
     }
   ],
   "prefixRules": [

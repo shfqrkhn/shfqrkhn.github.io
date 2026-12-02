@@ -47,7 +47,8 @@
     "tools/trendtracker"
    ],
    "hue": 138,
-   "tagline": "Chart your own CSV data"
+   "tagline": "Chart your own CSV data",
+   "big": true
   },
   {
    "id": "pmquiz",

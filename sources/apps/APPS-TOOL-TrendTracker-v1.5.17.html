@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" style="--hue:138">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uetjpcNajb8RKI+e/QoBO9NGTEEqq7F74vPzdiemcZs=' 'sha256-ElUa/oJyoQk1/uq1aJEJBtNqnj4YDJxggHLsx1QE2cs='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; child-src 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uetjpcNajb8RKI+e/QoBO9NGTEEqq7F74vPzdiemcZs=' 'sha256-ElUa/oJyoQk1/uq1aJEJBtNqnj4YDJxggHLsx1QE2cs='; style-src 'self' 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; child-src 'none'" />
     <meta name="referrer" content="no-referrer" />
     <meta name="app-version" content="1.5.17-single" />
     <!-- TrendTracker 1.5.17-single single-file build (7 and 30 day averages follow the data time zone; extra CSV fields are reported). Interface layer 1.5.17: tokens, Atkinson Hyperlegible Next and Fira Sans Condensed subsets (OFL-1.1), layout. No network use. Bundled libs inside the module: React 19.2.5 (MIT), Dexie 4.4.2 (Apache-2.0), PapaParse 5.5.3 (MIT), uPlot 1.6.32 (MIT). -->
@@ -332,6 +332,7 @@ table{break-inside:auto}tr{break-inside:avoid}
 .ts-sumt{font-size:var(--fs-body);font-weight:600;color:var(--ink)}
 .ts-sumh{font-size:var(--fs-s);color:var(--muted)}
 </style>
+    <script src="../../scripts/rebuild/app-frame-boot.js" defer></script>
   </head>
   <body class="bg-bg text-text-primary antialiased">
     
@@ -345,7 +346,7 @@ table{break-inside:auto}tr{break-inside:avoid}
     </nav>
     <script type="application/json" id="content-meta">{"dataVersion":1,"date":"2026-10-31","source":"No bundled content: TrendTracker ships no catalogue or figures of its own, only the files you import. The wording and Help text are part of this file. Content as shipped in this version."}</script>
     <div id="root"></div>
-    <footer class="ts-foot"><p><b>TrendTracker Charts 1.5.17</b>. Data stays in this browser. Exports are not encrypted.</p><ul><li><button type="button" id="open-help">Help</button></li><li><button type="button" id="open-lic">Licences</button></li><li><a href="https://shfqrkhn.github.io/" target="_blank" rel="noopener noreferrer">Source</a></li></ul></footer>
+    <footer class="ts-foot"><p><b>TrendTracker Charts 1.5.17</b>. Data stays in this browser. Exports are not encrypted.</p><ul><li><button type="button" id="open-help" data-omnevum-about>Help</button></li><li><button type="button" id="open-lic">Licences</button></li><li><button type="button" id="factory-reset" class="omn-frame-reset">Reset app data</button></li><li><a href="https://shfqrkhn.github.io/" target="_blank" rel="noopener noreferrer">Source</a></li></ul></footer>
     <dialog class="ts-dlg" id="help-dlg" aria-labelledby="help-h"><div><h2 id="help-h">Help</h2>
 <ol><li>Import CSV: a date column and a value column.</li><li>Check the mapping, pick the unit, confirm.</li><li>Use the range buttons. Drag the chart to zoom.</li></ol>
 <h3>Data</h3><p>Saved in this browser (IndexedDB). Nothing is uploaded. Clearing site data deletes it. Export first to keep a copy.</p>
