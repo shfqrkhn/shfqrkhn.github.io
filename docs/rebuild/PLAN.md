@@ -103,6 +103,16 @@ Record every approved item so parallel agents do not drop work. **Phases 2 to 6 
 | Resilience | Storage fault-tolerance wrappers, quota and eviction surfacing on the hub | Platform work through Phases 1 to 3 |
 | ScopeScribe | Levels 1 to 3 acceptance checks (requirements traceability, SOW builder smoke) | Phase 5 (Learning) |
 
+## Rollout model (2026-12-02)
+
+**One rebuild per app.** Each live app is rebuilt exactly once at full quality: final name, Tabler icons, shared demo-mode (RiffReady pilot, `bc-3dcb6de7`), factory reset, D-05 auto-update (#36), #39 survey features, vault migration, axe and budgets. No legacy polish passes.
+
+**Progressive Pages deploy.** Each app merges to `main` on its own small PR when its gates pass, same URL, data kept. Phase 6 hub checklist does **not** block individual app swaps.
+
+**Parallel work.** One PR per app (or a tight pair). Shared modules first: #30, #36, demo-mode, factory reset, Tabler hub pass.
+
+**Group order:** Health and Habits, Home and Gear, AI and Tools, Learning. Per-app merge sequence is in `docs/BACKLOG.md`.
+
 ## Phases
 
 ### Phase 0: foundation (shipped)
@@ -115,21 +125,21 @@ Record every approved item so parallel agents do not drop work. **Phases 2 to 6 
 
 Wire rebuild styles, vault backup UI, namespace summary, and suggested next step from `hub.yours.v1` recents. Visible only when the preview flag is set. No default layout change.
 
-### Phase 2: Health and Habits batch
+### Phase 2: Health and Habits (per-app PRs)
 
-Package and tokenize: **NoodleNudge** (DailyVox-style ideas from `docs/PLAN-REPORADAR-2026-12.md`), **HumHaven**, TickleTodo, FlexxFiles, RecipeRolodex structure only, StepSleuth if restored. Host **fold-ins** from ledger L-055 through L-071 where the map assigns them here.
+One PR each in backlog order: TickleTodo, HumHaven, NoodleNudge, FlexxFiles. SpoonSpool structure only; StepSleuth if restored. Fold-ins L-055 through L-071 ship inside the host app's single rebuild.
 
-### Phase 3: Home and Gear batch
+### Phase 3: Home and Gear (per-app PRs)
 
-PennyPlanner, GearGuardian, SproutScheduler, MeepleMentor, guides on hold. **SlySolve** (formerly PuzzleParlour) as the new games app. Remaining **fold-ins** from L-055 through L-071 by host.
+PennyPlanner, GearGuardian, SproutScheduler, MeepleMentor; **SlySolve** (new app). Guides on hold stay structure-only.
 
-### Phase 4: AI and Tools batch
+### Phase 4: AI and Tools (per-app PRs)
 
-TrendTracker library pins, PromptPlayground connect-src review, archived tools unchanged. **TrimTuck** batches **B** (PDF), **C** (image codecs), and **D** (diagrams); batch **E** (OCR) follows when codecs land.
+TrendTracker, PromptPlayground. TrimTuck batches B through E per approved expansion.
 
-### Phase 5: Learning batch
+### Phase 5: Learning (per-app PRs)
 
-KD engine evolution, course data packages, ProjectPopQuiz FSRS share, AuctionAcademy lazy load. **ScopeScribe:** Levels 1 to 3 acceptance checks. **AuctionAcademy QR lobby** and AST-RIX-style LAN sync (QR or WebRTC data, no third-party signalling). WalkthroughWizard structure only (guide content on hold).
+RiffReady (demo-mode pilot), ProjectPopQuiz, KD readers, AuctionAcademy lazy load and QR lobby, ScopeScribe checks. AST-RIX LAN sync without third-party signalling. LevelLore structure only.
 
 ### Phase 6: hub switch (verification-gated; automatic cutover)
 

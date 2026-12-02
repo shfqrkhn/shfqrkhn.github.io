@@ -4,13 +4,39 @@ Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-0
 
 ## Next goal
 
-1. Triage the open defects below; fix in small batches: edit sources, repair CSP, `python builder/build.py`, browser-check at 390 and 1280 px, then ship each batch as a PR (M-01).
-2. Assure: freeze the pushed HEAD (key = full SHA), serve the frozen `site/` on a free local port, run independent read-only reviewers (`converge/apps-brief.md`), verify each BLOCKING finding adversarially, and repeat until three clean rounds in a row.
-3. Work through the FOSS audit (`converge/FOSS-AUDIT-2026-11-29.md`), smallest effort first.
+1. Land shared rebuild modules (#30, #36, demo-mode, factory reset, Tabler hub pass), then one small rebuild PR per app (`docs/rebuild/PLAN.md` rollout model, 2026-12-02).
+2. Triage open defects below only when they block an app rebuild PR.
+3. Per-app features come from #39 (`bc-7674bb92`); do not duplicate that survey here.
 
 ## Rebuild approved expansion (plan only)
 
-Tracked in `docs/rebuild/PLAN.md` (2026-12-02): **SlySolve** (formerly PuzzleParlour), ledger fold-ins **L-055 through L-071**, **AuctionAcademy QR lobby**, **TrimTuck** batches B to E, resilience and **ScopeScribe** acceptance gates, QR or WebRTC sync without third-party signalling, passphrase vault phase, Tabler-first icons. **Phase 6 cutover:** goes live automatically when every PLAN gate passes (Phases 1 to 5 verified, lossless migration test, safe SW upgrade, rehearsed rollback); **no owner ping or approval step**. **Do not re-plan Phases 2 to 6 here:** the per-app FOSS survey agent (`bc-7674bb92`) owns that refresh; rebase PLAN when its PR merges.
+Tracked in `docs/rebuild/PLAN.md`: SlySolve, L-055 through L-071 fold-ins, AuctionAcademy QR lobby, TrimTuck B to E, resilience, ScopeScribe, QR or WebRTC sync, passphrase vault phase, Tabler-first icons. Phase 6 cutover is automatic when PLAN gates pass (no owner ping).
+
+## Rebuild ship order (merge sequence after shared modules)
+
+ETA is whatever the routine merge cadence produces once each PR is green (no separate calendar gate). Order:
+
+| # | App (slug) | Group |
+| --- | --- | --- |
+| P0 | Shared modules (#30, #36, demo-mode, factory reset, Tabler hub) | platform |
+| 1 | TickleTodo (`done-depot`) | health-habits |
+| 2 | HumHaven Radio (`humhaven-radio`) | health-habits |
+| 3 | NoodleNudge (`noodle-nudge`) | health-habits |
+| 4 | FlexxFiles (`strength-tracker`) | health-habits |
+| 5 | PennyPlanner (`frugal-ferret`) | home-gear |
+| 6 | GearGuardian (`gear-guardian`) | home-gear |
+| 7 | SproutScheduler (`canadian-eco-garden`) | home-gear |
+| 8 | MeepleMentor (`codex-ludus`) | home-gear |
+| 9 | SlySolve (slug TBD) | home-gear |
+| 10 | TrendTracker (`ts-dash`) | ai-tools |
+| 11 | PromptPlayground (`modeltab`) | ai-tools |
+| 12 | RiffReady (`riffready-music-practice`) | learning |
+| 13 | ProjectPopQuiz (`pmquiz`) | learning |
+| 14+ | KD course readers (per FOSS survey) | learning |
+| 15 | ScopeScribe (`scope-scribe`) | learning |
+| 16 | AuctionAcademy (BlueprintBuddy) | learning |
+
+Phase 6 hub switch does not block rows 1 through 16. **Next app PR after blockers:** TickleTodo (#1); RiffReady is the demo-mode pilot reference (#12) but not the first ship.
 
 ## Open defects (all MINOR)
 
