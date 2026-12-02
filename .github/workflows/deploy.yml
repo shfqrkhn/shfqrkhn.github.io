@@ -194,23 +194,23 @@ jobs:
     if: github.event_name == 'pull_request'
     needs: site
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 17
     strategy:
       fail-fast: true
       matrix:
         include:
           - shard: 0
-            max_sec: "600"
-            step_timeout_min: 11
+            max_sec: "900"
+            step_timeout_min: 16
           - shard: 1
             max_sec: "900"
             step_timeout_min: 16
           - shard: 2
-            max_sec: "600"
-            step_timeout_min: 11
+            max_sec: "900"
+            step_timeout_min: 16
           - shard: 3
-            max_sec: "1200"
-            step_timeout_min: 20
+            max_sec: "900"
+            step_timeout_min: 16
     env:
       PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
     steps:
