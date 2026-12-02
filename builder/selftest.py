@@ -172,6 +172,8 @@ r = run([os.path.join(OM, "test_privacy_bypasses.py")])
 ok("privacy bypass regression tests", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 r = run([os.path.join(OM, "test_dependabot_automerge.py")])
 ok("dependabot automerge helper", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_slysolve.py")])
+ok("slysolve engine and app tests", r.returncode == 0, (r.stdout + r.stderr)[-500:])
 
 # 4. the page generator renders a valid page from data
 sys.path.insert(0, os.path.join(OUT, "scripts"))

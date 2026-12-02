@@ -10,33 +10,35 @@
 
 ## Survey bar and FOSS references
 
-PR **#39** / `docs/rebuild/foss/expansion-survey.md` sets the bar: emulate NYT daily variety plus **Simon Tatham Portable Puzzle Collection** (MIT; we reimplement mechanics in original puzzles, no code port). Commercial refs: NYT Games, Baba Is You (mechanics only, original content).
+PR **#39** / `docs/rebuild/foss/expansion-survey.md` and **Simon Tatham Portable Puzzle Collection** (MIT on his programs; we reimplement mechanics with **original** puzzle data only).
 
-| Mechanic | Shipped in v0.1 | Why |
+| Mechanic | v0.1 | Why |
 | --- | --- | --- |
-| Association match grid | 3x3 and 4x4 curated | Core logic-grid bar |
-| Latin square (Sudoku family) | Curated + daily generator | Seeded 4x4 from date (mulberry32, no seedrandom dep) |
-| Light up (Akari family) | Two curated rooms | Tatham MIT collection includes Light Up; original layouts |
-| Net, Loopy, Bridges | not yet | Next slices after frame and CI green |
-| Party / sync modes | not yet | WebRTC pattern in survey; no PeerJS |
+| Association match grid | Curated + seeded easy, medium, hard (3 to 4) | Core logic-grid bar; CSP uniqueness check |
+| Latin square | Curated + seeded levels + **daily** from **local** calendar date | mulberry32; unique-solution peel |
+| Light up (Akari family) | Curated + seeded bank; solver uniqueness on boards <= 12 white cells, else hand-verified clued boards | Tatham Light Up; bank rotated by seed |
+| Net (rotate pipes) | Curated intro + seeded 3x3 trees | Tatham Net; rotation solver uniqueness |
+| Loopy, Bridges | Deferred | Loopy needs loop-drawing UX and clue parity; Bridges needs island-degree generator QA. Target v0.2 after frame lands. |
 
-**Licence note:** Simon Tatham collection is MIT for his **programs**; Omnevum ships **original** puzzle data only (no puzzle file import).
+**Daily puzzles:** `localDateSeed()` uses `getFullYear`, `getMonth`, and `getDate` (not UTC) so the daily pack flips at local midnight.
+
+**Code layout:** `sources/slysolve/engine.js` (generators and solvers), `app-ui.js` (DOM), `build_page.py` assembles `sources/apps/APPS-GAME-SlySolve-v*.html`.
 
 ## Demo dataset and feature tour
 
-Demo pack: `match-tea`, `match-pets`, `latin-starter`, `lights-hall` (seeded on first visit via `SlySolve.seedDemoPack()`).
+Curated starters plus generated packs per type and difficulty. Daily entry per type (medium difficulty) from local date seed.
 
-After **#46** and **#49** on `main`: merge `main`, wire `OmnevumDemo.beginSession`, frame `attachFrame`, factory reset placeholder, and tour steps (filters, board focus, pencil, undo, check).
+After **#46** and **#49** on `main`: merge `main`, wire `OmnevumDemo.beginSession`, frame `attachFrame`, factory reset placeholder, and tour steps.
 
 ## Acceptance criteria
 
 - **AC-1:** Hub lists SlySolve under **Home and Gear** (`topic: home`).
-- **AC-2:** Three puzzle **types** with easy and medium entries; latin **daily** from UTC date seed.
-- **AC-3:** Undo and redo (48-deep); latin **pencil marks** mode.
+- **AC-2:** Four types; **easy, medium, hard** generated packs; daily per type (local date).
+- **AC-3:** Undo and redo (48-deep); latin **pencil marks**.
 - **AC-4:** Keyboard arrows, Space, digits 1 to 4 on latin; `aria-live` status; board `role=application`.
-- **AC-5:** In-app type and difficulty filters (allowed per survey; not hub search).
+- **AC-5:** In-app type and difficulty filters.
 - **AC-6:** After frame lands: demo isolated storage via `OmnevumDemo.storageKey`; tour hits every control.
-- **AC-7:** `python3 builder/build.py` pass; storage-map lists app key.
+- **AC-7:** `python3 builder/build.py` pass; storage-map lists app key; `builder/test_slysolve.py` pass in self-test.
 
 **Storage:** `omn.games.slysolve-puzzle-parlour.v1`.
 
