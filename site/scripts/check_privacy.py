@@ -157,7 +157,14 @@ def scan_private_names(names, problems):
         compiled.extend(_name_patterns(n))
     if not compiled:
         return
-    skip_tail = ("check_privacy.py", "privacy_names.txt", "test_privacy_names.py", "test_privacy_bypasses.py")
+    skip_tail = (
+        "check_privacy.py",
+        "check_commit_privacy.py",
+        "privacy_names.txt",
+        "test_privacy_names.py",
+        "test_privacy_bypasses.py",
+        "test_commit_privacy.py",
+    )
     for p in files():
         rel = os.path.relpath(p, ROOT).replace("\\", "/")
         if rel.endswith(skip_tail) or rel == "builder/privacy_names.txt":
