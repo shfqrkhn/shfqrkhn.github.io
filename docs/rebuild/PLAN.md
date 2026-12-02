@@ -173,7 +173,7 @@ Package and tokenize: **NoodleNudge** (DailyVox-style ideas from `docs/PLAN-REPO
 | AC-P4-1 | uPlot ≥ 1.6.31 pinned; import/export round trip |
 | AC-P4-2 | PromptPlayground connect-src diff reviewed; no new `*` |
 | AC-P4-3 | IntelInsight MVP AC-1 through AC-4 from plan if shipped this phase |
-| AC-P4-4 | RepoRadar catalogue digest verify pass |
+| AC-P4-4 | SourceSifter catalogue digest verify pass |
 
 ### Phase 5 (Learning)
 
