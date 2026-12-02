@@ -1,0 +1,44 @@
+{
+ "schema": 1,
+ "meta": {
+  "id": "process-types-flow",
+  "title": "One unit moving through a line",
+  "question": "Where is the unit?",
+  "look": "drawing",
+  "engine": "svg",
+  "voice": false
+ },
+ "pin": {
+  "tool": "Visualize",
+  "repository": "Aaryan1524/Visualize",
+  "license": "MIT",
+  "release": "v3.1.0",
+  "commit": "4d04e0f976496e0272e3a07557ba179815957b9e"
+ },
+ "steps": [
+  {
+   "index": 0,
+   "caption": "A new unit waits in the input queue on the left.",
+   "viewBox": "0 0 400 100",
+   "svg": "<line x1=\"68\" y1=\"54\" x2=\"332\" y2=\"54\" class=\"xa\"/><rect x=\"24\" y=\"28\" width=\"88\" height=\"52\" rx=\"8\" class=\"vb on\"/><rect x=\"156\" y=\"28\" width=\"88\" height=\"52\" rx=\"8\" class=\"vb\"/><rect x=\"288\" y=\"28\" width=\"88\" height=\"52\" rx=\"8\" class=\"vb\"/><text x=\"68\" y=\"58\" class=\"vt\" text-anchor=\"middle\">Input</text><text x=\"200\" y=\"58\" class=\"vt\" text-anchor=\"middle\">Process</text><text x=\"332\" y=\"58\" class=\"vt\" text-anchor=\"middle\">Output</text><circle cx=\"89.1\" cy=\"54\" r=\"9\" class=\"vp\"/>"
+  },
+  {
+   "index": 1,
+   "caption": "The unit enters the process stage in the middle.",
+   "viewBox": "0 0 400 100",
+   "svg": "<line x1=\"68\" y1=\"54\" x2=\"332\" y2=\"54\" class=\"xa\"/><rect x=\"24\" y=\"28\" width=\"88\" height=\"52\" rx=\"8\" class=\"vb\"/><rect x=\"156\" y=\"28\" width=\"88\" height=\"52\" rx=\"8\" class=\"vb on\"/><rect x=\"288\" y=\"28\" width=\"88\" height=\"52\" rx=\"8\" class=\"vb\"/><text x=\"68\" y=\"58\" class=\"vt\" text-anchor=\"middle\">Input</text><text x=\"200\" y=\"58\" class=\"vt\" text-anchor=\"middle\">Process</text><text x=\"332\" y=\"58\" class=\"vt\" text-anchor=\"middle\">Output</text><circle cx=\"200.0\" cy=\"54\" r=\"9\" class=\"vp\"/>"
+  },
+  {
+   "index": 2,
+   "caption": "Finished work leaves to the output queue on the right.",
+   "viewBox": "0 0 400 100",
+   "svg": "<line x1=\"68\" y1=\"54\" x2=\"332\" y2=\"54\" class=\"xa\"/><rect x=\"24\" y=\"28\" width=\"88\" height=\"52\" rx=\"8\" class=\"vb\"/><rect x=\"156\" y=\"28\" width=\"88\" height=\"52\" rx=\"8\" class=\"vb\"/><rect x=\"288\" y=\"28\" width=\"88\" height=\"52\" rx=\"8\" class=\"vb on\"/><text x=\"68\" y=\"58\" class=\"vt\" text-anchor=\"middle\">Input</text><text x=\"200\" y=\"58\" class=\"vt\" text-anchor=\"middle\">Process</text><text x=\"332\" y=\"58\" class=\"vt\" text-anchor=\"middle\">Output</text><circle cx=\"310.9\" cy=\"54\" r=\"9\" class=\"vp\"/>"
+  },
+  {
+   "index": 3,
+   "caption": "The line is ready for the next unit.",
+   "viewBox": "0 0 400 100",
+   "svg": "<line x1=\"68\" y1=\"54\" x2=\"332\" y2=\"54\" class=\"xa\"/><rect x=\"24\" y=\"28\" width=\"88\" height=\"52\" rx=\"8\" class=\"vb\"/><rect x=\"156\" y=\"28\" width=\"88\" height=\"52\" rx=\"8\" class=\"vb\"/><rect x=\"288\" y=\"28\" width=\"88\" height=\"52\" rx=\"8\" class=\"vb on\"/><text x=\"68\" y=\"58\" class=\"vt\" text-anchor=\"middle\">Input</text><text x=\"200\" y=\"58\" class=\"vt\" text-anchor=\"middle\">Process</text><text x=\"332\" y=\"58\" class=\"vt\" text-anchor=\"middle\">Output</text><circle cx=\"310.9\" cy=\"54\" r=\"9\" class=\"vp\"/>"
+  }
+ ]
+}
