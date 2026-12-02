@@ -3,23 +3,32 @@ from __future__ import annotations
 
 import datetime
 import re
-from dataclasses import dataclass, field
 
 CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 MAX_NOTE = 240
 MAX_LIMIT = 320
 
 
-@dataclass
 class RadarLead:
     """One deduped candidate or evidence line in a refresh report."""
 
-    source_id: str
-    provider: str
-    retrieved: str
-    limitation: str
-    note: str = ""
-    status: str = "ok"  # ok, duplicate, unavailable, provider-error
+    __slots__ = ("source_id", "provider", "retrieved", "limitation", "note", "status")
+
+    def __init__(
+        self,
+        source_id: str,
+        provider: str,
+        retrieved: str,
+        limitation: str,
+        note: str = "",
+        status: str = "ok",
+    ):
+        self.source_id = source_id
+        self.provider = provider
+        self.retrieved = retrieved
+        self.limitation = limitation
+        self.note = note
+        self.status = status
 
 
 def today_iso() -> str:
