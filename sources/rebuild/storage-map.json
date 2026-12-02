@@ -56,7 +56,14 @@
     "hades-eris-protocol.spoilers": "hades-eris-protocol",
     "commonground.resume": "commonground",
     "ghOmniTheme": "reporadar",
-    "ff_gen": "strength-tracker"
+    "ff_gen": "strength-tracker",
+    "ytsubs.look": "youtube-subscriptions",
+    "playlistprof.prefs.v1": "youtube-subscriptions",
+    "playlistprof.library.v1": "youtube-subscriptions",
+    "playlistprof.notes.v1": "youtube-subscriptions",
+    "playlistprof.progress.v1": "youtube-subscriptions",
+    "playlistprof.review.v1": "youtube-subscriptions",
+    "playlistprof.instances.v1": "youtube-subscriptions"
   },
   "patternKeys": [
     {
