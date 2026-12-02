@@ -75,4 +75,11 @@ Keep `docs/STATUS.md` (durable state) and `docs/BACKLOG.md` (defects) current. O
 
 ## Where to look
 
-`docs/FRAMEWORK.md`, `docs/PRIVACY.md`, `docs/HOWTO.md`, STATUS, BACKLOG, `converge/RADAR.md`, `docs/runbooks/omnevum-update-cycle.md`, PR template, `site/scripts/review_protected_paths.py`.
+- `docs/STATUS.md`: phase gates, durable gaps.
+- `docs/FRAMEWORK.md`, `docs/PRIVACY.md`, `docs/HOWTO.md`, `docs/BACKLOG.md`.
+- `sources/method/`: Prompt Clipboard, Knowledge Distiller, SourceSifter catalogue (RepoRadar hub page).
+- `converge/RADAR.md`: scouting protocol. `python converge/omnevum_update.py` or `update.yml`.
+- `docs/runbooks/omnevum-update-cycle.md`: Omnevum update stream.
+- `builder/protected_diff_rules.json`, `site/scripts/review_protected_paths.py`: protected-path PR job.
+- `.pre-commit-config.yaml`: optional local gitleaks and gate hooks.
+- `.github/pull_request_template.md`, `docs/STAGE0-ROLLBACK.md`, `README.md`, `SECURITY.md`.
