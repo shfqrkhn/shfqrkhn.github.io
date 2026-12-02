@@ -1,4 +1,4 @@
-"""Router doc byte budgets in check_docs.py must hard-fail (not WARN-only)."""
+"""AGENTS.md byte budget in check_docs.py must hard-fail; other router docs WARN only."""
 import os
 import shutil
 import subprocess
@@ -33,10 +33,12 @@ def run_check(root):
 def main():
     bad = []
     src = open(CHK, encoding="utf-8").read()
-    if "ROUTER_DOCS" not in src:
-        bad.append("check_docs.py must define ROUTER_DOCS for hard-fail router byte budgets")
-    elif 'if rel in ROUTER_DOCS:' not in src:
-        bad.append("check_docs.py must branch byte overages on ROUTER_DOCS")
+    if "AGENTS_BYTE_HARD_FAIL" not in src:
+        bad.append("check_docs.py must define AGENTS_BYTE_HARD_FAIL")
+    elif 'if rel == AGENTS_BYTE_HARD_FAIL:' not in src:
+        bad.append("check_docs.py must hard-fail only AGENTS.md byte overages")
+    if "ROUTER_DOCS" in src and 'if rel in ROUTER_DOCS:' in src:
+        bad.append("check_docs.py must not hard-fail README, CONTRIBUTING or SECURITY byte budgets")
 
     with tempfile.TemporaryDirectory() as t:
         _copy_doc_inputs(t)
@@ -51,10 +53,19 @@ def main():
         elif "byte budget" not in (over.stdout + over.stderr):
             bad.append("over-budget AGENTS failure should mention byte budget")
 
+        with tempfile.TemporaryDirectory() as t2:
+            _copy_doc_inputs(t2)
+            open(os.path.join(t2, "README.md"), "a", encoding="utf-8").write("\n" + ("x" * 3000))
+            readme = run_check(t2)
+        if readme.returncode != 0:
+            bad.append("README.md over byte budget must WARN only, not fail the gate")
+        elif "p-11-size-gates" not in (readme.stdout + readme.stderr):
+            bad.append("README byte WARN should cite FRAMEWORK P-11 soft and hard gates")
+
     if bad:
         print("\n".join("FAIL " + b for b in bad))
         return 1
-    print("OK docs router byte budget hard-fail")
+    print("OK docs AGENTS byte budget hard-fail; other routers WARN")
     return 0
 
 
