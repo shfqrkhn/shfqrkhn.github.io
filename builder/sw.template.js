@@ -31,10 +31,23 @@ self.addEventListener("install", function (e) {
   e.waitUntil(fill(HUB, SHELL));
 });
 
+function shellComplete() {
+  return caches.open(HUB).then(function (c) {
+    return Promise.all(SHELL.map(function (u) { return c.match(u); }));
+  }).then(function (rs) { return rs.every(Boolean); });
+}
+
 self.addEventListener("activate", function (e) {
   e.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return !KEEP.has(k) && /^(hub-shell-|app-)/.test(k); }).map(function (k) { return caches.delete(k); }));
+    shellComplete().then(function (shellOk) {
+      return caches.keys().then(function (keys) {
+        return Promise.all(keys.filter(function (k) {
+          if (KEEP.has(k)) return false;
+          if (/^hub-shell-/.test(k)) return shellOk;
+          if (/^app-/.test(k)) return true;
+          return false;
+        }).map(function (k) { return caches.delete(k); }));
+      });
     }).then(function () { return self.clients.claim(); })
   );
 });

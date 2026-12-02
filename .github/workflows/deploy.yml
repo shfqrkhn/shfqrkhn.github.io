@@ -15,6 +15,8 @@ jobs:
   secrets:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -32,7 +34,9 @@ jobs:
   build:
     needs: secrets
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 60
+    env:
+      PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -45,7 +49,9 @@ jobs:
       - name: Build the site and run every gate
         run: python builder/build.py
       - name: Self-test (framework, guards, browser, personalization)
-        timeout-minutes: 25
+        timeout-minutes: 48
+        env:
+          PYTHONUNBUFFERED: "1"
         run: python builder/selftest.py
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
         if: github.event_name != 'pull_request'

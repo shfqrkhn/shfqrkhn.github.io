@@ -1,0 +1,33 @@
+name: update
+# Omnevum update: build, RepoRadar refresh, scouting. On demand only; run summary; no issues or repo writes.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build the site and run gates
+        run: python builder/build.py
+      - name: RepoRadar refresh (summary)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python converge/radar_refresh.py --out "$RUNNER_TEMP/radar-report.md" || echo "::warning::RepoRadar refresh ended with an error; see the report"
+          [ -f "$RUNNER_TEMP/radar-report.md" ] || echo "RepoRadar refresh failed before it wrote a report." > "$RUNNER_TEMP/radar-report.md"
+          echo "## RepoRadar refresh" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/radar-report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Scouting cycle (summary)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python converge/scout_cycle.py --out "$RUNNER_TEMP/scout-report.md" --max-repo-lookups 80
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "## Scouting cycle" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/scout-report.md" >> "$GITHUB_STEP_SUMMARY"

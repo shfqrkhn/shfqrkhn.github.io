@@ -1,5 +1,7 @@
 ## What changed and why
 
+If this adds a registry page: state why no existing app could host it, the distinct everyday job, budget fit, and duplication check. Add `new_app_justification` and update `builder/sprawl-baseline.json` `page_ids`.
+
 ## Checks
 
 - [ ] `python builder/build.py` passes
