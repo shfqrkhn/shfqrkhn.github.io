@@ -778,7 +778,7 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
 
 GJS = """(function(){try{var s=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null");if(s&&["auto","paper","charcoal","black"].indexOf(s.look)>=0)document.documentElement.setAttribute("data-look",s.look)}catch(e){}})();"""
 def sri(s): return "sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
-csp = "default-src 'none'; script-src 'self' '%s'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" % sri(JS)
+csp = "default-src 'none'; script-src 'self' '%s'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" % sri(JS)
 I = lambda n: svg(n)
 # Today: a dated snapshot of the source date's four pieces is in the page, so it reads in full with no script, in print and if today.json fails.
 # The script then follows the reader's date (same year-day index as here) and turns the four into a controlled carousel.

@@ -9,7 +9,7 @@ Plan only. No NoodleNudge or multiplayer feature work in this pass. RepoRadar sh
 | Static GitHub Pages, no paid backend | AST-RIX patterns must use browser-only sync; no Socket.IO server on Pages |
 | CSP, no external requests in apps | Any borrowed UI rule is prose or build-time lint, not a live npm call from a page |
 | Offline-first, no accounts | DailyVox ideas must use local storage and optional file export, not cloud speech |
-| Hub 300 KB, app 3 MB, file 25 MB (guidelines; gates warn from 50 MB, fail at 100 MB per file) | Voice models and multiplayer stacks stay out of single-file apps |
+| Hub 300 KB, app 3 MB, file 25 MB | Voice models and multiplayer stacks stay out of single-file apps |
 | Four launcher groups, no hub search or filters | New features attach inside existing apps, not new hub chrome |
 | No personal or owner branding | Adopt patterns and words, not README voice or sponsor blocks |
 

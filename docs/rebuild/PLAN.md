@@ -29,7 +29,7 @@ Loose targets for design and phone performance. **Enforced gates** only warn fro
 | Design | `ui.css`, rebuild tokens, anti-slop gate | Gradual, app by app |
 | Courses | Knowledge Distiller engine plus data packages | No meaning changes to lessons |
 
-Shell scripts ship in the worker shell cache. Phase 6 replaces the default hub layout only after **explicit owner approval** (not pre-approved).
+Shell scripts ship in the worker shell cache. Phase 6 is **owner-approved** (2026-12-01, 8:26 PM America/Toronto) but **not started** until Phases 1 through 5 are merged to `main` and verified.
 
 ## Display groups (unchanged semantics)
 
@@ -117,9 +117,19 @@ TrendTracker library pins, PromptPlayground connect-src review, archived tools u
 
 KD engine evolution, course data packages, ProjectPopQuiz FSRS share, AuctionAcademy lazy load. **AST-RIX-style local multiplayer** (room codes, BroadcastChannel or WebRTC data on LAN, no shipped Socket.IO server) per `docs/PLAN-REPORADAR-2026-12.md`, starting with AuctionAcademy. LevelLore structure only (guide content on hold).
 
-### Phase 6: hub switch (explicit owner approval required)
+### Phase 6: hub switch (approved; gated)
 
-Replace default index with today-first shell home per `docs/design/concepts/`. Remove the preview flag. Worker purges stale caches. Vault migration runs before paint. **Not approved in advance; stop all rebuild work here until the owner approves Phase 6 in a PR or run summary.**
+**Approval:** 2026-12-01, 8:26 PM America/Toronto. **Gate:** Phases 1 to 5 merged and verified on `main` first; then staged rollout and rehearsed rollback before default layout changes.
+
+Replace default index with the today-first shell home per `docs/design/concepts/`. Remove the preview flag. Worker purges stale caches. Vault migration runs before paint.
+
+| Gate | Requirement |
+| --- | --- |
+| Data | Migration tests pass; moves are additive and backward-compatible |
+| Rollback | Kill-switch worker rehearsal on a pinned ref documented in the PR |
+| Staging | Feature flag or staged cohort before removing the preview-only path |
+| Live | Smoke check from current production worker upgrade; results in the PR |
+| Merge | Independent protected-path check against `main`; squash with neutral subject, empty body |
 
 ## Migration and vault
 
@@ -158,7 +168,7 @@ Base tokens: `site/scripts/ui.css`. Shell extensions: `site/scripts/rebuild/toke
 | AuctionAcademy precache size | Never precache; lazy fetch; budget exception in FRAMEWORK |
 | Wide PromptPlayground connect-src | Shrink host list where models allow |
 | Course meaning drift | Structural migration only; no lesson text edits |
-| Installed user hub swap | Phase 6 gated on approval |
+| Installed user hub swap | Phase 6 after Phases 1 to 5; staged rollout and rollback rehearsal |
 
 ## Parallel work coordination
 

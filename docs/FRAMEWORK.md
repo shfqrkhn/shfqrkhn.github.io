@@ -28,7 +28,7 @@ A quality word is only worth writing if something enforces it. This table is the
 | Trustworthy, private | The privacy gate (section 5). No network calls by default, no tracking, no accounts. Data stays on the device. |
 | Free and open | Free and open source options first, always (section 7). Every page declares its licence; the build reports any that is not open. |
 | Accessible, polished | One design system with four looks, 44 px targets, AA contrast checked on every colour pair in every look, reduced-motion, high-contrast, print, safe areas. |
-| Fast, minimal | Page size targets guide design; hard limits are whole-site 900 MB and 100 MB per file (`check_site.py`). Pages stay small. No frameworks are required. |
+| Fast, minimal | Size budgets are enforced. Pages are small. No frameworks are required. |
 | Token-efficient, high signal | Say each thing once, in the fewest plain words that stay complete. No filler, no history inside rules (section 13 holds history). Every document has a size budget, so an AI can load `AGENTS.md` first and read more only on need. `check_docs.py` fails on filler, a repeated sentence, a high reading grade, bad heading structure or a blown budget. |
 | Grandma test, plain words | The first-time-user test of section 10 applies to every page and document. Documents stay at reading grade 10 to 12 or lower, set per document (`check_docs.py`); page text follows rule 6 of section 5. |
 | Pictorial, language-light | Icons first (section 5, rule 6): meaning never rests on colour, on text inside an image or on one language. Every icon control has an accessible name; every page sets `lang`; dates, numbers and units come from the browser's `Intl`; labels stay short so a translation fits; text may grow to 200 percent and reflow at 320 px. `check_pages.py` checks `lang`, names, alt text and zoom. |
@@ -97,7 +97,7 @@ Published site (the site/ folder, served at the site root)
 6. **Icons first, few words.** One icon family per surface: the hub uses Tabler Icons outline (MIT, pinned commit, `builder/fetch_tabler.py`, checked by the build); the apps keep Phosphor Icons (MIT), Regular weight, with the Fill weight for the selected state. Never hand-draw an icon. Buttons are icons with an accessible name. Labels are one to three words. Help is one short line. Empty states are an icon and three to six words. Sentences stay under 20 words. No emoji. No em or en dashes in text the owner writes for the page chrome and the documents; quoted text, imported data and country-flag glyphs are exempt.
 7. **Accessible.** Real buttons and links, labelled controls, keyboard operable, visible focus, 44 px targets, AA contrast, reflow to 320 px, respects reduced motion.
 8. **Looks.** Auto, Paper, Charcoal, Black. The choice lives in `hub.prefs.v1` and every page reads it.
-9. **Small.** Soft targets (gates warn, not fail): hub 300 KB, app page 3 MB, group page 60 KB, generated page 120 KB, single shipped file 25 MB (guideline in docs). Hard limits: whole site 900 MB; any file under `site/` warns from 50 MB and fails at 100 MB (GitHub Pages). A page over 5 MB takes the worker's `big` flag and waits for a tap before it is saved offline.
+9. **Small.** Budgets: hub 300 KB, group page 60 KB, generated page 120 KB, any file 25 MB, whole site 900 MB. Any app page: 3 MB; a page over 5 MB would be exempt by the worker's `big` flag and wait for a tap before it is saved offline.
 10. **Licence.** Every page declares an SPDX licence in the registry (default MIT). Prefer free and open source for every dependency (section 7).
 11. **Never publish what the gates reject.** A failing gate stops the build. Do not weaken a gate to pass; fix the cause, or add an exact, reasoned allowance in `site/scripts/privacy-allow.json`.
 12. **Nothing irreversible without the owner.** Deleting repositories, rewriting history and spending money are the owner's acts.
@@ -196,9 +196,9 @@ One rule places every page, archived or not: its topic picks the section, then i
 | --- | --- | --- |
 | Registry | required fields, forms, unique ids and addresses, blurb length, icons and topics exist | build |
 | Privacy | personal data patterns, keys, credit lines, private name list; also the registry, root documents, workflows and converge files, and the commit message in `publish.py` | build (sources, content, output), publish, CI |
-| Pages | doctype, lang, title, viewport (zoom allowed), meta description, one h1, heading order, unique ids, alt text, named controls, tab order, noopener, reduced motion, no outside requests, CSP (not 404), internal links, size targets (warn) | build, CI |
+| Pages | doctype, lang, title, viewport (zoom allowed), meta description, one h1, heading order, unique ids, alt text, named controls, tab order, noopener, reduced motion, no outside requests, CSP (not 404), internal links, size budgets | build, CI |
 | PWA | manifest, icons at the stated sizes, maskable icon, iOS tags, worker shell and page table match the catalog, download budget | build, CI |
-| Site | files, worker, catalog and hashes agree; nothing unlisted; per-file warn from 50 MB, fail at 100 MB; whole site 900 MB | build, CI |
+| Site | files, worker, catalog and hashes agree; nothing unlisted; size limits | build, CI |
 | Contrast | every colour pair in every look meets WCAG 2.2 (1468 checks, hues in steps of 5) | build, CI |
 | Docs | filler, repeated sentences, reading grade, heading structure and size budget of the repository documents | build, CI |
 | Kit | every hand-built page carries the current kit block and its own accent hue | build, CI |
@@ -265,7 +265,7 @@ Each line is a mistake that happened once. A new page should never repeat it.
 ## 12. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 36 pages in 7 groups: 36 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `a86f15cf`, last changed 2026-12-01.
+Hub 1.4.3. 36 pages in 7 groups: 36 single, 0 bundle, 0 remote, 0 generated; 7 archived, 0 private. Inventory fingerprint `4abb219b`, last changed 2026-12-02.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->
@@ -294,7 +294,7 @@ Hub 1.4.3. 36 pages in 7 groups: 36 single, 0 bundle, 0 remote, 0 generated; 6 a
 | SupportScout Equipment Decisions | courses | single | learning | 1.6.0 | live | MIT | /courses/supportscout-equipment/ |
 | SystemSage Information Systems | courses | single | learning | 1.6.0 | live | MIT | /courses/systemsage-info-systems/ |
 | WattWatcher Energy Audit | courses | single | learning | 1.6.0 | live | MIT | /courses/wattwatcher-energy/ |
-| MeepleMentor Board Game Guides | games | single | games | 14.5.14 | live | MIT | /games/meeplementor-board-game-guides/ |
+| MeepleMentor Board Game Guides | games | single | games | 14.5.14 | archived | MIT | /games/meeplementor-board-game-guides/ |
 | WorldCupWizard Predictions | games | single | games | 1.5.4 | archived | MIT | /games/worldcupwizard-predictions/ |
 | BuildBoss PC Workstation Guide | guides | single | home | 1.0.1 | archived | MIT | /guides/buildboss-workstation/ |
 | GearGuardian Care Guides | guides | single | home | 1.5.5 | live | MIT | /guides/gearguardian-care/ |

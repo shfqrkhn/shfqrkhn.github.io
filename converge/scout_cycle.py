@@ -163,11 +163,11 @@ def main():
     lines += ["## 2. Size and budgets", ""]
     hb = hub_bytes()
     if hb is not None:
-        flag = "over guideline" if hb > 307_200 else "ok"
-        lines.append("- Hub index.html: %d bytes (%s, guideline 300 KB)" % (hb, flag))
+        flag = "OVER" if hb > 307_200 else "ok"
+        lines.append("- Hub index.html: %d bytes (%s, budget 300 KB)" % (hb, flag))
     for sz, path in largest_apps():
-        flag = "over guideline" if sz > 3_145_728 else "ok"
-        lines.append("- %s: %d bytes (%s, app guideline 3 MB)" % (path, sz, flag))
+        flag = "OVER" if sz > 3_145_728 else "ok"
+        lines.append("- %s: %d bytes (%s, app budget 3 MB)" % (path, sz, flag))
     lines.append("")
 
     lines += ["## 3. Sprawl gate", ""]
