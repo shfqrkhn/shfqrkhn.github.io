@@ -1,11 +1,11 @@
 {
- "generated": "2026-11-20",
- "scope": "all 507 RepoRadar repositories plus 16 owner-added, plus 9 added 2026-11-10 from bookmarks and GitHub Trending, plus 2 owner leads, 6 earlier radar-report leads and 75 radar-report leads added 2026-11-20, plus 3 owner leads added 2026-12-01 (618 entries)",
+ "generated": "2026-12-02",
+ "scope": "all 507 RepoRadar repositories plus 16 owner-added, plus 9 added 2026-11-10 from bookmarks and GitHub Trending, plus 2 owner leads, 6 earlier radar-report leads and 75 radar-report leads added 2026-11-20, plus 3 owner leads added 2026-12-01, plus 1 owner lead added 2026-12-02 on held intake (619 entries)",
  "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository",
  "counts": {
   "reject": 313,
   "reference": 190,
-  "study": 98,
+  "study": 99,
   "adapt": 11,
   "adopt": 1,
   "unavailable": 2
@@ -8101,6 +8101,21 @@
    ],
    "reason": "MIT, JavaScript, 1 star as of 2026-12-01, pushed 2026-12-01. Quiz host with LAN links, Socket.IO sync and optional Cloudflare or Tailscale tunnel. Reference only: needs a Node host, unlike static GitHub Pages games.",
    "limits": "README excerpt only; nothing cloned or run. Online mode uses third-party tunnels unless self-hosted. Stars counted 2026-12-01."
+  },
+  {
+   "id": "DanilZabolotskiy/skink3-engine",
+   "status": "researched_addition",
+   "category": "Owner lead",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "d65892cefbd54d965a9357b4ba2d073bd6c43eaf",
+   "applies_to": [
+    "omnevum"
+   ],
+   "reason": "Build-time Node and TypeScript renderer: Skia on the GPU and ffmpeg to MP4 explainer video; no browser runtime for offline single-file course pages; no GitHub releases for the pin rule; video output would exceed per-app budget and is less accessible than text plus inline SVG. Ideas for the course engine: scenes as code, deterministic time-driven motion, palette-driven automatic lighting, recreated as small inline SVG or CSS animation with prefers-reduced-motion.",
+   "limits": "MIT from upstream LICENSE at pin; README excerpt only; nothing cloned or run. Example Copernicus DEM data is all rights reserved and must never be copied. No releases; default-branch pin from GitHub API 2026-12-02."
   }
  ]
 }
