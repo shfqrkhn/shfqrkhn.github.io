@@ -209,8 +209,8 @@ jobs:
             max_sec: "600"
             step_timeout_min: 11
           - shard: 3
-            max_sec: "900"
-            step_timeout_min: 16
+            max_sec: "1200"
+            step_timeout_min: 20
     env:
       PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
     steps:
