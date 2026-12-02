@@ -123,6 +123,25 @@ Spec-driven: decide what "done" means before code exists.
 - Knowledge Distiller changes need a cold re-run with fresh reviewers; never claim convergence from the author's own pass.
 - Data apps: block deletes of items other rows use; compute a value one way on every screen; a converted total names what it omits; compare dates by calendar day; validate cross-field input in the form; keyword rules match whole words; saved import templates win over auto-mapping; a Dexie `where()` needs an index.
 
+### 6.2 Omnevum cycle lessons (agents)
+
+Cross-stream operations rules. AGENTS.md holds a one-line table; this subsection is the detail.
+
+1. **One owner (M-10).** Shared modules (app frame, demo engine) have one owner and a README contract; others plug in, never fork. Other agents may only merge `main` into a PR they do not own, with no content changes.
+2. **Base on `main` (M-01).** No stacked PRs; if a base merges, retarget at once.
+3. **No rebase (M-07).** Bring branches up to date by merging `main`. Never rebase, force-push, or rewrite history.
+4. **Small PRs (N-01 to N-05).** Split anything whose file list cannot be fetched in one call. Renames never ship with content changes. Exception: a clean-room rebuild PR may ship the app's final name in its own commit via `builder/rename.py`, with redirect and storage migration.
+5. **Config moves (B-02).** When a list, path, or key moves, grep every script and test that reads it in the same PR.
+6. **Skip is not fail.** Policy or bot scripts exit 0 with a log line when they skip on purpose; only real failures go red.
+7. **CI budgets (G-01).** Each shard's budget comes from a measured run with headroom; no step re-runs the full build unless it must.
+8. **Frame and demo.** Every app PR keeps back-to-hub, update toast, factory reset, demo entry, and WCAG 2.2 AA, with a selftest; frame and demo checks stay warn-only for legacy apps until their rebuild lands.
+9. **One change per app.** Pending per-app changes go into that app's single rebuild PR, not legacy patches.
+10. **Renames (N-01 to N-05).** No hub versus app name mismatch; no URL or storage-key change without redirect and data migration.
+11. **Rule sweeps (P-10).** When a product rule is added (for example no required login or key), check every spec, plan, backlog item, and open PR against it in the same pass.
+12. **Own events.** Agents act on CI events for their own branches only.
+13. **Real values (G-06).** SHAs, check results, and timings come from git or the CI API, never inferred by hand.
+14. **Thin docs (O-09).** Per-app detail lives in per-app files so `docs/rebuild/PLAN.md` and `docs/BACKLOG.md` do not conflict on every merge.
+
 ## 7. Stage 4: Gates
 
 | ID | Rule | Enforced by |
