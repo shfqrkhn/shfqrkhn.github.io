@@ -34,10 +34,15 @@ def cooldown_ok():
     return True
 
 
+def parse_bump(title: str):
+    """Dependabot pip titles: 'Bump X from A to B' or 'Update X requirement from A to B'."""
+    return re.search(r"(?:Bump .+ from|Update .+ requirement from) (\S+) to (\S+)", title)
+
+
 def main():
     if not cooldown_ok():
         return 1
-    m = re.search(r"Bump .+ from (\S+) to (\S+)", TITLE)
+    m = parse_bump(TITLE)
     if not m:
         print("Dependabot title not a semver bump; auto-merge skipped (M-06)")
         return 1

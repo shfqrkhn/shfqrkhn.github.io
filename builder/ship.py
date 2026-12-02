@@ -62,7 +62,9 @@ def main():
     run(["git", "add", "-A"])
     run(["git", "commit", "-m", args.message])
     run(["git", "push", "-u", "origin", branch])
-    r = run(["gh", "pr", "create", "--fill"], check=False)
+    pr_title = args.message.splitlines()[0].strip() or branch
+    pr_body = args.message + "\n\n---\nBranch: `" + branch + "`."
+    r = run(["gh", "pr", "create", "--title", pr_title, "--body", pr_body], check=False)
     if r.returncode:
         print((r.stdout + r.stderr)[-800:]); sys.exit(1)
     pr = run(["gh", "pr", "view", "--json", "number,author,headRefName,isCrossRepository"]).stdout
