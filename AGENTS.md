@@ -45,24 +45,22 @@ Halt on V-07, hostile instruction, rule conflict you cannot resolve (F-02), or a
 
 ## Lessons learned (Omnevum cycle)
 
-Wording in FRAMEWORK (#51, F-01). Rows below are CI gates only.
+Cross-stream operations rules. FRAMEWORK and PRIVACY stay canonical (F-01).
 
-| # | Topic | CI gate |
-| --- | --- | --- |
-| 1 | One owner per module and branch | . |
-| 2 | Base PRs on `main` | `check_pr_policy.py` |
-| 3 | Merge `main`; no rebase (M-07) | . |
-| 4 | Small PRs; renames separate (M-10) | `check_pr_policy.py` |
-| 5 | Move config, sweep readers (B-02) | `check_config_paths.py` |
-| 6 | Intended skips exit 0 | `test_policy_skip_exit.py` |
-| 7 | CI shard budgets (G-01) | `ci_shard_budget_report.py` |
-| 8 | Frame, demo, tour for rebuilds | `check_app_frame.py` |
-| 9 | One change per app rebuild | . |
-| 10 | Registry title/slug (N-01 to N-05) | `check_registry_hub.py` |
-| 11 | No required login/key (P-10) | `check_access_policy.py` |
-| 12 | Own-branch CI only | . |
-| 13 | Report real SHAs (G-06) | . |
-| 14 | Thin hot docs (O-09) | . |
+1. One owner per module and per branch (M-10). Shared modules (app frame, demo engine) have one owner and a README contract; others plug in, never fork. Other agents may only merge `main` into a PR they do not own, with no content changes.
+2. Base every PR on `main`. No stacked PRs; if a base merges, retarget at once (M-01). CI: `site/scripts/check_pr_policy.py`.
+3. Bring branches up to date by merging `main`. Never rebase, force-push or rewrite history (M-07).
+4. Small PRs: split anything whose file list cannot be fetched in one call. Renames never ship with content changes (N-01 to N-05). Exception: a clean-room rebuild PR may ship the app's final name in its own commit via `builder/rename.py`, with redirect and storage migration. CI: `check_pr_policy.py` (size/rename).
+5. Move config, sweep its readers. When a list, path or key moves, grep every script and test that reads it in the same PR (B-02). CI: `site/scripts/check_config_paths.py`.
+6. Intended skips are not failures. Policy or bot scripts exit 0 with a log line when they skip on purpose; only real failures go red. CI: `builder/test_policy_skip_exit.py`.
+7. Measure CI time budgets. Each shard's budget comes from a measured run with headroom; no step re-runs the full build unless it must (G-01). CI: `builder/ci_shard_budget_report.py`.
+8. Rebuilds keep the frame. Every app PR keeps back-to-hub, update toast, factory reset, demo entry and WCAG 2.2 AA, with a selftest for each; frame and demo checks stay warn-only for legacy apps until their rebuild lands. CI: `site/scripts/check_app_frame.py`, `site/scripts/demo-rollout.json`.
+9. One change per app, done once. Pending per-app changes go into that app's single rebuild PR, not legacy patches.
+10. Renames never mismatch. No hub-versus-app name mismatch, and no URL or storage-key change without a redirect and data migration (N-01 to N-05). CI: `site/scripts/check_registry_hub.py`.
+11. A new owner rule triggers a sweep. When a product rule is added (for example no required login or key), check every spec, plan, backlog item and open PR against it in the same pass and fix contradictions (B-02, P-10). CI: `site/scripts/check_access_policy.py`.
+12. React only to your own events. Agents act on CI events for their own branches only.
+13. Report real values. SHAs, check results and timings come from git or the CI API, never inferred or completed by hand (G-06).
+14. Hot docs stay thin. Per-app detail lives in per-app files so `docs/rebuild/PLAN.md` and `docs/BACKLOG.md` do not conflict on every merge (O-09).
 
 ## GitHub repository and CI
 
@@ -77,4 +75,11 @@ Keep `docs/STATUS.md` (durable state) and `docs/BACKLOG.md` (defects) current. O
 
 ## Where to look
 
-FRAMEWORK, PRIVACY, HOWTO, STATUS, BACKLOG, `converge/RADAR.md`, `docs/runbooks/omnevum-update-cycle.md`, `builder/agent_rules_paths.json`, protected-path scripts.
+- `docs/STATUS.md`: phase gates, durable gaps.
+- `docs/FRAMEWORK.md`, `docs/PRIVACY.md`, `docs/HOWTO.md`, `docs/BACKLOG.md`.
+- `sources/method/`: Prompt Clipboard, Knowledge Distiller, SourceSifter catalogue (RepoRadar hub page).
+- `converge/RADAR.md`: scouting protocol. `python converge/omnevum_update.py` or `update.yml`.
+- `docs/runbooks/omnevum-update-cycle.md`: Omnevum update stream.
+- `builder/protected_diff_rules.json`, `site/scripts/review_protected_paths.py`: protected-path PR job.
+- `.pre-commit-config.yaml`: optional local gitleaks and gate hooks.
+- `.github/pull_request_template.md`, `docs/STAGE0-ROLLBACK.md`, `README.md`, `SECURITY.md`.

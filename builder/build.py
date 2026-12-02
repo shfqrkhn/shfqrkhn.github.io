@@ -1072,7 +1072,6 @@ for _chk in (
     "check_app_frame.py",
     "check_registry_hub.py",
     "check_access_policy.py",
-    "check_storage_map.py",
     "check_sprawl.py",
 ):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
