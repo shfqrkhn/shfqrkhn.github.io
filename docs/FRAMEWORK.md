@@ -128,7 +128,7 @@ Spec-driven: decide what "done" means before code exists.
 | ID | Rule | Enforced by |
 | --- | --- | --- |
 | G-01 | A failing gate stops the build and the merge. Never weaken, skip or delete a gate to pass. Fix the cause, or add an exact, reasoned allowance in the gate's own allowance file (for example `site/scripts/privacy-allow.json`). | `build.py` (fail-closed); X-02 |
-| G-02 | Gates run in `python builder/build.py`, in CI on every PR and every push to `main`, and the ruleset requires the checks `secrets` and `build`. A gate that does not run in CI does not count. When CI is split into jobs, an aggregator job keeps the required names. | `deploy.yml`; ruleset |
+| G-02 | Gates run in `python builder/build.py`, in CI on every PR and every push to `main` (`deploy-fast` defers heavy post-build checks on push; full profile on PR and `nightly-full.yml`). The ruleset requires `secrets` and `build`. When CI is split into jobs, an aggregator job keeps the required names. | `deploy.yml`; `nightly-full.yml`; ruleset |
 | G-03 | Check before you claim: run the build and the self-test (and Playwright when pages change), then report what ran, what passed and what did not run. | manual; CI |
 | G-04 | Every CI job and step has a timeout, so CI fails fast. | `check_guardrails.py` (#26, proposed rule) |
 | G-05 | Adding a gate means one script, one planted-defect case (T-03), one row in the table below, and the rule rows it enforces. | `check_gate_tests.py` (proposed) |
@@ -185,7 +185,7 @@ Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core 
 
 | ID | Rule | Enforced by |
 | --- | --- | --- |
-| D-01 | A merge to `main` deploys to production Pages through `deploy.yml`. PRs build and test but never deploy. PR CI is the preview; there is no preview site or preview workflow. A `main` deploy run is never cancelled; a superseded PR run is. | `deploy.yml` job conditions; `check_guardrails.py` (#26) |
+| D-01 | A merge to `main` deploys through `deploy.yml` (deploy-fast build, axe hub smoke, live smoke). PRs run the full gate and test matrix and never deploy. **Concurrency** group `pages` on `main`: a newer push supersedes a queued deploy. PR runs cancel in progress. | `deploy.yml`; `nightly-full.yml`; `check_guardrails.py` (#26) |
 | D-02 | After every deploy a live smoke test checks the hub version, the worker, every tile and a sample of apps online and offline. | `verify` job and `test_live_smoke.py` (proposed); `check_live.py` |
 | D-03 | Auto-rollback: when the live smoke test fails, the workflow redeploys the last good commit by ref, without touching `main` history, then a revert PR fixes the source. | `deploy.yml` redeploy by ref (proposed) |
 | D-04 | Rollback never uses `git reset --hard`, a direct push or a force-push. It uses redeploy by ref or a revert PR. Runbook: `docs/STAGE0-ROLLBACK.md`. | M-01, M-07 |
@@ -263,6 +263,7 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 | Repository recreate or history export on leak suspicion | V-07, M-07 (roll forward) |
 | Extra hub zones or Today as one app | P-02, P-03 |
 | Tap-only installed updates | D-05 |
+| main deploy run never cancelled; PR-only `cancel-in-progress` | D-01: `pages` concurrency cancels superseded main deploys |
 | Lighthouse CI as a required check | section 7 (axe-core CI only, P-14) |
 | Remote fonts or CDN assets | P-10 |
 | Single-file app as the default for every page | P-07, P-11 |
