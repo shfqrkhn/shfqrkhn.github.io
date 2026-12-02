@@ -174,7 +174,7 @@ Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core 
 | M-03 | Merge autonomously once every required check is green and no hold applies. Holds: M-04, M-05, P-06 (rename-only pages), R-02 (an open hole), V-07 (any privacy hit), and any failing **CodeQL** or **code-scanning** check on the PR. Merge one PR at a time; wait for the `main` deploy and its live check (D-02) to pass before the next. | manual (merge routine); `ship.py --auto` (#26) |
 | M-04 | Merge only trusted PRs: the head branch is in this repository and the author is the owner account or `dependabot[bot]`. Never merge a fork PR, even when green; it waits for the owner. | `ship.py` trust check (#26); fork-approval setting (X-04) |
 | M-05 | Protected paths are the paths in `.github/CODEOWNERS`: workflows, builder, gate scripts and configs, agent rules and this note. A PR that touches one merges only after the gates from `main` (not the PR's copy) pass on it, and the owner gets a one-line notice in the chat naming the PR and the paths (never a GitHub issue). Allowance files such as `privacy-allow.json` are protected too. | `guardrails` job from `main` (proposed); manual notice |
-| M-06 | Dependabot: pip **patch** updates auto-merge when green, after a 7-day cooldown from release. Pip minor and major updates, and every GitHub Actions update, need **agent** review (upstream release notes, breaking changes, full CI including browser shards); squash with a neutral subject when green, or close with a neutral note when not. | `dependabot.yml` cooldown; `dependabot-automerge.yml`; `builder/dependabot_automerge.py` |
+| M-06 | Dependabot: pip **patch** PRs are classified after a 7-day cooldown; the merge routine squashes when green (no `gh pr merge --auto`). Pip minor and major updates, and every GitHub Actions update, need **agent** review; squash with a neutral subject when green, or close with a neutral note when not. | `dependabot.yml` cooldown; `dependabot-automerge.yml`; `builder/dependabot_automerge.py` |
 | M-07 | Never rewrite history, force-push (including `--force-with-lease`), rebase a pushed branch, or create, move or delete tags. Update a branch by merging `origin/main` and pushing normally. | ruleset (no force-push on `main`); tag ruleset |
 | M-08 | Delete a branch only after its PR has merged (auto-delete is on). Never delete a branch with an open PR or with commits not in `main`. | repo setting; manual |
 | M-09 | Every PR keeps production working and states its rollback path. Strict on safety and rollback, light on paperwork. | PR template |
@@ -251,7 +251,7 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 | Extra groups, one Courses tile, filters or filter chips | P-02, P-03, P-05 |
 | Weekly SourceSifter issue; monthly "Scouting cycle due" issue; "close all issues" | O-02, O-08 |
 | `publish.py --yes` pushes to `main` | M-01 |
-| Monthly Dependabot PRs merged by hand; then "auto-merge patch and minor" | M-06 |
+| Monthly Dependabot PRs merged by hand; then "classify pip patch and let merge routine squash" | M-06 |
 | Phosphor icons inside apps | P-18 (Tabler only) |
 | Doc byte overages: raise budget in check_docs.py | trim text or adjust budget in `check_docs.py` |
 | `scout.yml` scheduled scouting workflow | deleted; `update.yml` and `radar.yml` on demand (O-02) |
