@@ -26,7 +26,6 @@ python builder/publish.py "message"   # dry run only; ship through a PR (M-01)
 | 6 Merge | PR from a branch here, squash, one at a time, trusted authors (W-05) | M-01 to M-11 |
 | 7 Deploy | Watch deploy and live check; roll back by redeploy or revert PR | D-01 to D-06 |
 | 8 Operate | Omnevum update, shop order, adoption gates, ledger | O-01 to O-11 |
-| Git | Never rebase or force-push a PR branch; push only to PRs in your stream; merge `origin/main` after dependencies land (M-07, FRAMEWORK §6.2) | M-07 |
 
 ## Judgement and escalation (W-05)
 
