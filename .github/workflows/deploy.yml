@@ -169,15 +169,18 @@ jobs:
         if: steps.site-tree.outputs.cache-hit != 'true'
         timeout-minutes: ${{ github.event_name == 'push' && 10 || 18 }}
         run: python builder/build.py
-      - name: Cached site sanity check
+      - name: Cached site policy and budget gates
         if: steps.site-tree.outputs.cache-hit == 'true'
         env:
           PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
         run: |
           test -f site/index.html
-          python site/scripts/check_site.py
-          python site/scripts/check_privacy.py
+          python site/scripts/check_secrets.py --root .
+          python site/scripts/check_privacy.py --root .
           python site/scripts/check_docs.py
+          python site/scripts/check_site.py
+          python site/scripts/check_pages.py
+          python site/scripts/check_pwa.py
       - name: Axe hub smoke (main deploy-fast only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         timeout-minutes: 4
@@ -421,7 +424,6 @@ jobs:
   post-selftest:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [site, deploy]
-    continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 14
     env:
@@ -437,7 +439,7 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements.txt
-      - name: Post-deploy self-test shard 0 (alert only)
+      - name: Post-deploy self-test shard 0
         timeout-minutes: 12
         env:
           OMNEVUM_SELFTEST_SHARD: "0"
@@ -445,10 +447,12 @@ jobs:
           OMNEVUM_SELFTEST_MAX_SEC: "600"
           OMNEVUM_CI_SITE_ARTIFACT: "1"
         run: python builder/ci_selftest_run.py
+      - name: Job summary on smoke failure
+        if: failure()
+        run: echo "## Main push smoke FAILED — post-selftest (self-test shard 0)" >> "$GITHUB_STEP_SUMMARY"
   post-browser:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [site, deploy]
-    continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 14
     steps:
@@ -470,7 +474,7 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
           python -m playwright install --with-deps chromium
-      - name: Post-deploy browser shard 0 (alert only)
+      - name: Post-deploy browser shard 0
         timeout-minutes: 12
         env:
           PYTHONUNBUFFERED: "1"
@@ -479,10 +483,12 @@ jobs:
           OMNEVUM_BROWSER_SHARDS: "4"
           OMNEVUM_TEST_TIMEOUT_MS: "12000"
         run: python site/scripts/test_browser.py
+      - name: Job summary on smoke failure
+        if: failure()
+        run: echo "## Main push smoke FAILED — post-browser (Playwright shard 0)" >> "$GITHUB_STEP_SUMMARY"
   post-personalize:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [site, deploy]
-    continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -504,15 +510,17 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
           python -m playwright install --with-deps chromium
-      - name: Post-deploy personalization (alert only)
+      - name: Post-deploy personalization
         timeout-minutes: 10
         env:
           CI: "true"
         run: python site/scripts/test_personalize.py
+      - name: Job summary on smoke failure
+        if: failure()
+        run: echo "## Main push smoke FAILED — post-personalize" >> "$GITHUB_STEP_SUMMARY"
   post-rehearsal:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: [site, deploy]
-    continue-on-error: true
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -534,8 +542,11 @@ jobs:
         run: |
           python -m pip install -r requirements.txt
           python -m playwright install --with-deps chromium
-      - name: Post-deploy rehearsal (alert only)
+      - name: Post-deploy rehearsal
         timeout-minutes: 8
         env:
           CI: "true"
         run: python site/scripts/test_rehearsal.py
+      - name: Job summary on smoke failure
+        if: failure()
+        run: echo "## Main push smoke FAILED — post-rehearsal" >> "$GITHUB_STEP_SUMMARY"
