@@ -57,10 +57,10 @@ ok("build is idempotent (identical output)", t1 == t2)
 regp = os.path.join(OM, "registry.json"); reg_before = open(regp, "rb").read()
 _notep = os.path.join(os.path.dirname(OM), "docs", "FRAMEWORK.md"); _note_before = open(_notep, "rb").read() if os.path.isfile(_notep) else None  # archive and restore re-date the framework note
 try:
-    r = run([os.path.join(OM, "archive.py"), "archive", "dicedigest-board-game-guides"])
+    r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
     page = open(os.path.join(OUT, "index.html"), encoding="utf-8").read(); arch = page[page.index('data-s="archive"'):]
-    ok("archive moves a page into the Archive section", r.returncode == 0 and 'data-id="dicedigest-board-game-guides"' in arch[:arch.index("</details>")], r.stdout[-200:])
-    r = run([os.path.join(OM, "archive.py"), "archive", "dicedigest-board-game-guides"])
+    ok("archive moves a page into the Archive section", r.returncode == 0 and 'data-id="codex-ludus"' in arch[:arch.index("</details>")], r.stdout[-200:])
+    r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
     ok("archiving twice changes nothing", "nothing to do" in r.stdout)
     r = run([os.path.join(OM, "archive.py"), "restore", "Codex Ludus"])  # an earlier name still finds the page (former_names)
     ok("restore returns it, output identical to before", r.returncode == 0 and tree_hash(OUT) == t2 and open(regp, "rb").read() == reg_before, r.stdout[-200:])
@@ -117,7 +117,7 @@ try:
     for d in ("icons", "pwa-icons"):
         shutil.copytree(os.path.join(OM, d), os.path.join(tmp, d))
     reg = json.load(open(os.path.join(OM, "registry.json"), encoding="utf-8"))
-    base = dict(topic="ai", blurb="Test page.", tagline="Test page", keywords="test", icon="chartchomp", lazy=True)
+    base = dict(topic="ai", blurb="Test page.", tagline="Test page", keywords="test", icon="ts-dash", lazy=True)
     reg["pages"].append(dict(base, id="zz-wasm", title="Wasm test", kind="tools", slug="zzwasm", form="bundle", source=bund, version="1.0.0", wasm=True, pwa=True))
     reg["pages"].append(dict(base, id="zz-remote", title="Remote test", kind="apps", slug="zzremote", form="remote", url="https://example.org/app/", host="example.org", license="AGPL-3.0-only"))
     json.dump(reg, open(os.path.join(tmp, "registry.json"), "w", encoding="utf-8"))
@@ -151,8 +151,12 @@ finally:
 
 r = run([os.path.join(OM, "test_privacy_names.py")])
 ok("private name list tests", r.returncode == 0, r.stdout[-300:])
+r = run([os.path.join(OM, "test_commit_privacy.py")])
+ok("commit privacy gate tests", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 r = run([os.path.join(OM, "test_privacy_bypasses.py")])
 ok("privacy bypass regression tests", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_dependabot_automerge.py")])
+ok("dependabot automerge helper", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 # 4. the page generator renders a valid page from data
 sys.path.insert(0, os.path.join(OUT, "scripts"))
@@ -169,7 +173,7 @@ except ValueError:
 ok("generator refuses bad data", bad)
 
 # 5. every gate on the real site
-for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_design_slop.py"):
+for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py"):
     r = run([os.path.join(OUT, "scripts", chk)], cwd=OUT)
     ok(chk + " passes on the site", r.returncode == 0, r.stdout[-300:])
 # 5b. the gates must fail on planted defects: a script from another site, a stray page, a missing published page, broken JSON, an oversize document
@@ -215,7 +219,7 @@ def _bad_json(t):
 
 
 def _big_readme(t):
-    open(os.path.join(t, "README.md"), "a", encoding="utf-8").write("\nA short line of text.\n" * 400)
+    open(os.path.join(t, "README.md"), "a", encoding="utf-8").write("\nWe must delve into seamless integration.\n")
 
 
 def _plant_slop(t):
@@ -225,7 +229,28 @@ def _plant_slop(t):
         h.replace("</head>", '<style>.slop{background:linear-gradient(135deg,#6366f1,#3b82f6)}</style></head>', 1))
 
 
-_pl = {"pages": _planted("check_pages.py", _evil_script), "site": _planted("check_site.py", _stray), "pwa": _planted("check_pwa.py", _drop_page), "js": _planted("check_js.py", _bad_json), "docs": _planted("check_docs.py", _big_readme, docs=True), "design_slop": _planted("check_design_slop.py", _plant_slop)}
+def _phos_chrome(t):
+    app = os.path.join(os.path.dirname(OM), "sources", "apps")
+    one = sorted(x for x in os.listdir(app) if x.endswith(".html"))[0]
+    os.makedirs(os.path.join(t, "sources", "apps"), exist_ok=True)
+    shutil.copy(os.path.join(app, one), os.path.join(t, "sources", "apps", one))
+    f = os.path.join(t, "sources", "apps", one)
+    h = open(f, encoding="utf-8", newline="").read()
+    open(f, "w", encoding="utf-8", newline="").write(
+        h.replace("</head>", '<svg viewBox="0 0 256 256" aria-hidden="true"><path d="M0 0"/></svg></head>', 1)
+    )
+
+
+def _planted_icons(plant):
+    with tempfile.TemporaryDirectory() as t:
+        os.makedirs(os.path.join(t, "sources", "apps"), exist_ok=True)
+        base = run([os.path.join(OUT, "scripts", "check_icons.py"), "--root", os.path.dirname(OM)]).returncode == 0
+        plant(t)
+        bad = run([os.path.join(OUT, "scripts", "check_icons.py"), "--root", t]).returncode != 0
+        return base and bad
+
+
+_pl = {"pages": _planted("check_pages.py", _evil_script), "site": _planted("check_site.py", _stray), "pwa": _planted("check_pwa.py", _drop_page), "js": _planted("check_js.py", _bad_json), "docs": _planted("check_docs.py", _big_readme, docs=True), "design_slop": _planted("check_design_slop.py", _plant_slop), "icons": _planted_icons(_phos_chrome)}
 ok("gates fail on planted defects", all(_pl.values()), str(_pl))
 _conv = os.path.join(os.path.dirname(OM), "converge")
 if os.path.isdir(_conv):  # the converge scripts must flag their own planted defects (Omni 8.7 step 1)
