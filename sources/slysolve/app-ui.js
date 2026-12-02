@@ -12,6 +12,7 @@
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
+  var Demo = globalThis.OmnevumDemo;
   var data = { schema: 2, puzzleId: CATALOG[0].id, states: {}, undo: [], redo: [], pencil: false };
   var saved = read(storageKey(KEY));
   if (saved && saved.schema === 2) data = saved;
@@ -538,6 +539,106 @@
   document.getElementById("check").addEventListener("click", checkPuzzle);
   document.getElementById("clear").addEventListener("click", clearPuzzle);
 
-  if (!saved || saved.schema < 2) seedDemoPack();
+  function reloadFromStore() {
+    saved = read(storageKey(KEY));
+    if (saved && saved.schema === 2) data = saved;
+    else {
+      data = { schema: 2, puzzleId: CATALOG[0].id, states: {}, undo: [], redo: [], pencil: false };
+    }
+    paintAll();
+  }
+
+  function tourAdapter() {
+  var host = null;
+    function ensureHost() {
+      if (host) return host;
+      host = document.createElement("div");
+      host.id = "demo-tour";
+      host.className = "ss-tour";
+      host.hidden = true;
+      document.body.appendChild(host);
+      return host;
+    }
+    return {
+      close: function () {
+        var h = document.getElementById("demo-tour");
+        if (h) h.hidden = true;
+      },
+      showStep: function (step, i, total, ctl) {
+        var h = ensureHost();
+        h.hidden = false;
+        h.textContent = "";
+        var p = document.createElement("p");
+        p.textContent = (step.title ? step.title + ". " : "") + (step.body || "");
+        h.appendChild(p);
+        var bar = document.createElement("div");
+        bar.className = "ss-toolbar";
+        var skip = document.createElement("button");
+        skip.type = "button";
+        skip.textContent = ctl.labels.skip;
+        skip.addEventListener("click", ctl.onSkip);
+        var next = document.createElement("button");
+        next.type = "button";
+        next.textContent = ctl.isLast ? ctl.labels.done : ctl.labels.next;
+        next.addEventListener("click", ctl.onNext);
+        bar.appendChild(skip);
+        bar.appendChild(next);
+        h.appendChild(bar);
+      }
+    };
+  }
+
+  Demo._uiSetDemoActive = function (appId, on, meta) {
+    var banner = document.getElementById("demo-banner");
+    var exitBtn = document.getElementById("exit-demo");
+    var tryBtn = document.getElementById("try-demo");
+    if (banner) {
+      banner.hidden = !on;
+      banner.textContent = (meta && meta.label) || "Demo mode";
+    }
+    if (exitBtn) exitBtn.hidden = !on;
+    if (tryBtn) tryBtn.hidden = !!on;
+  };
+
+  Demo.onAfterExit = function () { reloadFromStore(); };
+
+  function startDemo() {
+    Demo.beginSession(APP_ID, {
+      banner: { label: "Demo mode. Sample puzzles only." },
+      onEnter: function () {
+        seedDemoPack();
+        reloadFromStore();
+      },
+      tourSteps: [
+        { target: "#filter-type", title: "Filter", body: "Narrow puzzle types." },
+        { target: "#puzzle-pick", title: "Pick", body: "Choose a sample puzzle." },
+        { target: "#board", title: "Board", body: "Use keys or taps to solve." },
+        { target: "#check", title: "Check", body: "Verify your answer." }
+      ],
+      adapter: tourAdapter()
+    });
+  }
+
+  document.getElementById("try-demo").addEventListener("click", startDemo);
+  document.getElementById("exit-demo").addEventListener("click", function () { Demo.endSession(APP_ID); });
+  document.getElementById("factory-reset").addEventListener("click", function () {
+    if (!window.confirm("Delete all SlySolve data on this device?")) return;
+    Demo.factoryReset(APP_ID, [KEY]);
+    reloadFromStore();
+  });
+
+  if (Demo.isActive(APP_ID)) Demo._uiSetDemoActive(APP_ID, true, { label: "Demo mode. Sample puzzles only." });
+  else if (saved && saved.schema < 2 && saved.schema >= 1) {
+    data = {
+      schema: 2,
+      puzzleId: data.puzzleId,
+      states: saved.states || {},
+      undo: [],
+      redo: [],
+      pencil: false
+    };
+    persist();
+  }
+
   paintAll();
 })();

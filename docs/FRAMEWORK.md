@@ -280,7 +280,7 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 ## 16. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 38 pages in 4 groups, 8 topics: 38 single, 0 bundle, 0 remote, 0 generated; 7 archived, 0 private. Inventory fingerprint `0632a13c`, last changed 2026-12-02.
+Hub 1.4.3. 38 pages in 4 groups, 8 topics: 38 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `28b0179e`, last changed 2026-12-02.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->
@@ -310,8 +310,8 @@ Hub 1.4.3. 38 pages in 4 groups, 8 topics: 38 single, 0 bundle, 0 remote, 0 gene
 | SupportScout Equipment Decisions | courses | single | learning | 1.6.0 | live | MIT | /courses/supportscout-equipment/ |
 | SystemSage Information Systems | courses | single | learning | 1.6.0 | live | MIT | /courses/systemsage-info-systems/ |
 | WattWatcher Energy Audit | courses | single | learning | 1.6.0 | live | MIT | /courses/wattwatcher-energy/ |
-| MeepleMentor Board Game Guides | games | single | games | 14.5.14 | archived | MIT | /games/meeplementor-board-game-guides/ |
-| SlySolve Puzzle Parlour | games | single | home | 0.1.0 | live | MIT | /games/slysolve-puzzle-parlour/ |
+| MeepleMentor Board Game Guides | games | single | games | 14.5.14 | live | MIT | /games/meeplementor-board-game-guides/ |
+| SlySolve | games | single | home | 0.1.0 | live | MIT | /games/slysolve/ |
 | WorldCupWizard Predictions | games | single | games | 1.5.4 | archived | MIT | /games/worldcupwizard-predictions/ |
 | BuildBoss PC Workstation Guide | guides | single | home | 1.0.1 | archived | MIT | /guides/buildboss-workstation/ |
 | GearGuardian Care Guides | guides | single | home | 1.5.5 | live | MIT | /guides/gearguardian-care/ |

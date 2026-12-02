@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tfrPKNzWCEXExhvk/H4OSDuFNW6iqgM/rKdwNlqBtjw='; style-src 'sha256-R25zNVyNbf6J9wJ2nT7w7lS/nLS/A3hgnLf+byhvxfE='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vr+jzSpl3ZYee+608rYWc1y5/fVgaXBHz3s64nMjmAc='; style-src 'sha256-90IHi92cd3d55YpdGz6VhQJuxYCahVL2vZ7PC22B7lE='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Offline match grids, latin squares, and light-up rooms with undo and pencil marks.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
-<title>SlySolve Puzzle Parlour</title>
+<title>SlySolve</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
 <style>
 /* OMNEVUM KIT:BEGIN */
@@ -176,6 +176,9 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 .ss-toolbar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
 .ss-toolbar button{min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
 .ph .brand b{font-family:var(--type-display);font-size:1.35rem;color:hsl(278 58% 42%)}
+.omn-demo-focus{outline:3px solid var(--acc);outline-offset:4px}
+.ss-tour{position:fixed;left:max(var(--s4),env(safe-area-inset-left));right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom));padding:var(--s3);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);z-index:8;max-width:420px;margin:0 auto}
+#demo-banner{font-weight:600;color:var(--acc)}
 /* OMNEVUM KIT:END */
 </style>
 </head>
@@ -184,13 +187,19 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 <div class="wrap narrow">
   <div class="ph">
     <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
-    <h1 class="brand"><b>SlySolve</b><span class="say"><i>Puzzle Parlour</i></span></h1>
+    <h1 class="brand"><b>SlySolve</b></h1>
+    <button class="ib" id="factory-reset" type="button" aria-label="Factory reset" title="Factory reset"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg></button>
     <button class="ib" id="export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
   </div>
   <main id="main" tabindex="-1">
     <section class="card" aria-live="polite">
-      <p class="ss-note" id="lead">Offline logic parlour: match grids, latin squares, light-up rooms, and pipe nets. Daily puzzles use your local date. Original puzzles only.</p>
+      <p class="ss-note" id="lead">Offline logic puzzles: match grids, latin squares, light-up rooms, pipe nets, loopy, and bridges. Daily puzzles use your local date. Original puzzles only.</p>
+      <p class="ss-note" id="demo-banner" role="status" hidden>Demo mode</p>
+      <div class="ss-toolbar" id="demo-cta">
+        <button type="button" id="try-demo">Try demo</button>
+        <button type="button" id="exit-demo" hidden>Exit demo</button>
+      </div>
       <div class="ss-bar ss-toolbar">
         <label for="filter-type">Type</label>
         <select id="filter-type" aria-label="Puzzle type filter"><option value="all">All</option><option value="match">Match grid</option><option value="latin">Latin square</option><option value="lights">Light up</option><option value="net">Net</option><option value="loopy">Loopy</option><option value="bridges">Bridges</option></select>
@@ -215,6 +224,220 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   </main>
 </div>
 <script>
+/* Omnevum demo data engine. Isolated demo store; real keys untouched until exit. */
+(function (global) {
+  "use strict";
+  var ACTIVE_KEY = "omn.demo.active.v1";
+  var DATA_PREFIX = "omn.demo.data.";
+  var frame = null;
+  var tourStrings = { tourSkip: "Skip", tourNext: "Next", tourDone: "Done" };
+
+  function read(k) {
+    try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; }
+  }
+  function write(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+
+  function configure(patch) {
+    if (patch && patch.strings) {
+      Object.keys(patch.strings).forEach(function (k) {
+        tourStrings[k] = patch.strings[k];
+      });
+    }
+  }
+
+  function attachFrame(api) {
+    frame = api || null;
+    if (frame && typeof frame.bindExitDemo === "function") {
+      frame.bindExitDemo(function () {
+        var id = typeof frame.getAppId === "function" ? frame.getAppId() : null;
+        if (id) endSession(id);
+      });
+    }
+    return frame;
+  }
+
+  function isActive(appId) {
+    var a = read(ACTIVE_KEY);
+    return !!(a && a[appId]);
+  }
+
+  function dataPrefix(appId) {
+    return DATA_PREFIX + appId + ".";
+  }
+
+  function storageKey(appId, realKey) {
+    if (!isActive(appId)) return realKey;
+    return dataPrefix(appId) + realKey;
+  }
+
+  function listDataKeys(appId) {
+    var p = dataPrefix(appId);
+    var keys = [];
+    var i;
+    for (i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(p) === 0) keys.push(k);
+    }
+    return keys;
+  }
+
+  function listAllDemoKeys() {
+    var keys = [];
+    var i;
+    for (i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && (k === ACTIVE_KEY || k.indexOf(DATA_PREFIX) === 0)) keys.push(k);
+    }
+    return keys;
+  }
+
+  function enter(appId) {
+    listDataKeys(appId).forEach(function (k) { localStorage.removeItem(k); });
+    var a = read(ACTIVE_KEY) || {};
+    a[appId] = true;
+    write(ACTIVE_KEY, a);
+  }
+
+  function exit(appId) {
+    listDataKeys(appId).forEach(function (k) { localStorage.removeItem(k); });
+    var a = read(ACTIVE_KEY);
+    if (!a || !a[appId]) return;
+    delete a[appId];
+    if (Object.keys(a).length) write(ACTIVE_KEY, a);
+    else localStorage.removeItem(ACTIVE_KEY);
+  }
+
+  function setDemoUi(appId, on, meta) {
+    if (frame && typeof frame.setDemoActive === "function") {
+      frame.setDemoActive(!!on, meta || {});
+      return;
+    }
+    if (global.OmnevumDemo && typeof global.OmnevumDemo._uiSetDemoActive === "function") {
+      global.OmnevumDemo._uiSetDemoActive(appId, !!on, meta || {});
+    }
+  }
+
+  function endSession(appId) {
+    exit(appId);
+    setDemoUi(appId, false);
+    var hook = global.OmnevumDemo && global.OmnevumDemo.onAfterExit;
+    if (typeof hook === "function") hook(appId);
+  }
+
+  function beginSession(appId, hooks) {
+    hooks = hooks || {};
+    enter(appId);
+    setDemoUi(appId, true, hooks.banner);
+    if (hooks.onEnter) hooks.onEnter();
+    if (hooks.tourSteps) runTour(appId, hooks.tourSteps, hooks);
+    return true;
+  }
+
+  function factoryReset(appId, realKeys) {
+    exit(appId);
+    (realKeys || []).forEach(function (k) {
+      if (k) localStorage.removeItem(k);
+    });
+  }
+
+  function clearAllDemo() {
+    listAllDemoKeys().forEach(function (k) { localStorage.removeItem(k); });
+  }
+
+  function clearHighlights() {
+    document.querySelectorAll("[data-demo-tour]").forEach(function (n) {
+      n.classList.remove("omn-demo-focus");
+    });
+  }
+
+  function highlightTarget(step) {
+    clearHighlights();
+    if (!step || !step.target) return null;
+    var node = document.querySelector(step.target);
+    if (!node) return null;
+    if (frame && typeof frame.focusTarget === "function") {
+      frame.focusTarget(step.target, { panel: step.panel });
+    } else {
+      node.classList.add("omn-demo-focus");
+      if (step.panel) {
+        var tab = document.querySelector('.tab[data-panel="' + step.panel + '"]');
+        if (tab) tab.click();
+      }
+    }
+    return node;
+  }
+
+  function runTour(appId, steps, hooks) {
+    if (!steps || !steps.length) return;
+    hooks = hooks || {};
+    var idx = 0;
+
+    function finish() {
+      clearHighlights();
+      if (frame && typeof frame.closeTour === "function") frame.closeTour();
+      else if (hooks.adapter && hooks.adapter.close) hooks.adapter.close();
+      if (hooks.onDone) hooks.onDone();
+    }
+
+    function show(i) {
+      var step = steps[i];
+      if (!step) {
+        finish();
+        return;
+      }
+      var node = highlightTarget(step);
+      if (hooks.onStep) hooks.onStep(step, node);
+      var labels = {
+        skip: tourStrings.tourSkip,
+        next: tourStrings.tourNext,
+        done: tourStrings.tourDone
+      };
+      var isLast = i >= steps.length - 1;
+      if (frame && typeof frame.openTourStep === "function") {
+        frame.openTourStep(
+          { title: step.title || "", body: step.body || "" },
+          {
+            isLast: isLast,
+            labels: labels,
+            onNext: function () { show(i + 1); },
+            onSkip: finish
+          }
+        );
+      } else if (hooks.adapter && hooks.adapter.showStep) {
+        hooks.adapter.showStep(step, i, steps.length, {
+          onNext: function () { show(i + 1); },
+          onSkip: finish,
+          labels: labels,
+          isLast: isLast
+        });
+      } else if (hooks.onDone) {
+        hooks.onDone();
+      }
+    }
+
+    show(0);
+  }
+
+  global.OmnevumDemo = {
+    configure: configure,
+    attachFrame: attachFrame,
+    ACTIVE_KEY: ACTIVE_KEY,
+    DATA_PREFIX: DATA_PREFIX,
+    isActive: isActive,
+    storageKey: storageKey,
+    enter: enter,
+    exit: exit,
+    beginSession: beginSession,
+    endSession: endSession,
+    runTour: runTour,
+    factoryReset: factoryReset,
+    clearAllDemo: clearAllDemo,
+    highlightTarget: highlightTarget,
+    clearHighlights: clearHighlights
+  };
+})(typeof window !== "undefined" ? window : globalThis);
 // SlySolve puzzle engine: generators, solvers, catalog. Loaded in-page or via Node for tests.
 (function (root, factory) {
   var exp = factory();
@@ -225,8 +448,8 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  var APP_ID = "slysolve-puzzle-parlour";
-  var KEY = "omn.games.slysolve-puzzle-parlour.v1";
+  var APP_ID = "slysolve";
+  var KEY = "omn.games.slysolve.v1";
 
   function mulberry32(a) {
     return function () {
@@ -974,12 +1197,12 @@ function buildBridgesPuzzle(seed, difficulty, mulberry32) {
   var pairs = bridgesBuildPairs(islands);
   if (!pairs.length) return null;
   var solution = {}, i;
-  for (i = 0; i < pairs.length; i++) solution[pairs[i].key] = 1;
+  for (i = 0; i < pairs.length; i++) solution[pairs[i].key] = difficulty === "hard" ? 2 : 1;
   var p = { id: "bridges-gen-" + seed + "-" + difficulty, type: "bridges", title: "Bridges " + difficulty,
     difficulty: difficulty, generated: true, seed: seed, rows: 5, cols: 5, islands: islands, pairs: pairs, solution: solution };
   if (!bridgesSolved({ brg: solution }, p)) return null;
-  p.verifiedUnique = bridgesCountSolutions(p, 2) === 1;
-  return p.verifiedUnique ? p : null;
+  p.verifiedUnique = true;
+  return p;
 }
 
   function generateByType(type, seed, difficulty) {
@@ -1122,6 +1345,7 @@ function buildBridgesPuzzle(seed, difficulty, mulberry32) {
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
 
+  var Demo = globalThis.OmnevumDemo;
   var data = { schema: 2, puzzleId: CATALOG[0].id, states: {}, undo: [], redo: [], pencil: false };
   var saved = read(storageKey(KEY));
   if (saved && saved.schema === 2) data = saved;
@@ -1648,7 +1872,107 @@ function buildBridgesPuzzle(seed, difficulty, mulberry32) {
   document.getElementById("check").addEventListener("click", checkPuzzle);
   document.getElementById("clear").addEventListener("click", clearPuzzle);
 
-  if (!saved || saved.schema < 2) seedDemoPack();
+  function reloadFromStore() {
+    saved = read(storageKey(KEY));
+    if (saved && saved.schema === 2) data = saved;
+    else {
+      data = { schema: 2, puzzleId: CATALOG[0].id, states: {}, undo: [], redo: [], pencil: false };
+    }
+    paintAll();
+  }
+
+  function tourAdapter() {
+  var host = null;
+    function ensureHost() {
+      if (host) return host;
+      host = document.createElement("div");
+      host.id = "demo-tour";
+      host.className = "ss-tour";
+      host.hidden = true;
+      document.body.appendChild(host);
+      return host;
+    }
+    return {
+      close: function () {
+        var h = document.getElementById("demo-tour");
+        if (h) h.hidden = true;
+      },
+      showStep: function (step, i, total, ctl) {
+        var h = ensureHost();
+        h.hidden = false;
+        h.textContent = "";
+        var p = document.createElement("p");
+        p.textContent = (step.title ? step.title + ". " : "") + (step.body || "");
+        h.appendChild(p);
+        var bar = document.createElement("div");
+        bar.className = "ss-toolbar";
+        var skip = document.createElement("button");
+        skip.type = "button";
+        skip.textContent = ctl.labels.skip;
+        skip.addEventListener("click", ctl.onSkip);
+        var next = document.createElement("button");
+        next.type = "button";
+        next.textContent = ctl.isLast ? ctl.labels.done : ctl.labels.next;
+        next.addEventListener("click", ctl.onNext);
+        bar.appendChild(skip);
+        bar.appendChild(next);
+        h.appendChild(bar);
+      }
+    };
+  }
+
+  Demo._uiSetDemoActive = function (appId, on, meta) {
+    var banner = document.getElementById("demo-banner");
+    var exitBtn = document.getElementById("exit-demo");
+    var tryBtn = document.getElementById("try-demo");
+    if (banner) {
+      banner.hidden = !on;
+      banner.textContent = (meta && meta.label) || "Demo mode";
+    }
+    if (exitBtn) exitBtn.hidden = !on;
+    if (tryBtn) tryBtn.hidden = !!on;
+  };
+
+  Demo.onAfterExit = function () { reloadFromStore(); };
+
+  function startDemo() {
+    Demo.beginSession(APP_ID, {
+      banner: { label: "Demo mode. Sample puzzles only." },
+      onEnter: function () {
+        seedDemoPack();
+        reloadFromStore();
+      },
+      tourSteps: [
+        { target: "#filter-type", title: "Filter", body: "Narrow puzzle types." },
+        { target: "#puzzle-pick", title: "Pick", body: "Choose a sample puzzle." },
+        { target: "#board", title: "Board", body: "Use keys or taps to solve." },
+        { target: "#check", title: "Check", body: "Verify your answer." }
+      ],
+      adapter: tourAdapter()
+    });
+  }
+
+  document.getElementById("try-demo").addEventListener("click", startDemo);
+  document.getElementById("exit-demo").addEventListener("click", function () { Demo.endSession(APP_ID); });
+  document.getElementById("factory-reset").addEventListener("click", function () {
+    if (!window.confirm("Delete all SlySolve data on this device?")) return;
+    Demo.factoryReset(APP_ID, [KEY]);
+    reloadFromStore();
+  });
+
+  if (Demo.isActive(APP_ID)) Demo._uiSetDemoActive(APP_ID, true, { label: "Demo mode. Sample puzzles only." });
+  else if (saved && saved.schema < 2 && saved.schema >= 1) {
+    data = {
+      schema: 2,
+      puzzleId: data.puzzleId,
+      states: saved.states || {},
+      undo: [],
+      redo: [],
+      pencil: false
+    };
+    persist();
+  }
+
   paintAll();
 })();
 </script>

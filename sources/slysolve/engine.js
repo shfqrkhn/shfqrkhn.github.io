@@ -8,8 +8,8 @@
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  var APP_ID = "slysolve-puzzle-parlour";
-  var KEY = "omn.games.slysolve-puzzle-parlour.v1";
+  var APP_ID = "slysolve";
+  var KEY = "omn.games.slysolve.v1";
 
   function mulberry32(a) {
     return function () {
