@@ -6,8 +6,8 @@
  "cell_count": 25120,
  "verdict_counts": {
   "no_fit": 24470,
-  "study": 575,
-  "adapt": 72,
+  "study": 576,
+  "adapt": 71,
   "adopt": 3
  },
  "per_app_counts": [
@@ -358,8 +358,8 @@
    "title": "IntelInsight Workbench",
    "hub_group": "AI and Tools",
    "adopt": 0,
-   "adapt": 4,
-   "study": 43,
+   "adapt": 3,
+   "study": 44,
    "no_fit": 581
   },
   {
@@ -390,8 +390,8 @@
   {
    "hub_group": "AI and Tools",
    "adopt": 1,
-   "adapt": 36,
-   "study": 232,
+   "adapt": 35,
+   "study": 233,
    "app_count": 4
   },
   {
@@ -5923,12 +5923,12 @@
    "shared_tokens": [
     "simulation",
     "world",
-    "world",
-    "simulation"
+    "simulation",
+    "world"
    ],
    "keyword_hits": [
-    "world",
-    "simulation"
+    "simulation",
+    "world"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -40548,12 +40548,12 @@
    "shared_tokens": [
     "design",
     "game",
-    "design",
-    "game"
+    "game",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "game"
+    "game",
+    "design"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -45253,15 +45253,15 @@
    "shared_tokens": [
     "osint",
     "privacy",
-    "privacy",
-    "osint"
+    "osint",
+    "privacy"
    ],
    "keyword_hits": [
-    "privacy",
-    "osint"
+    "osint",
+    "privacy"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on osint, privacy, privacy, osint; may improve intelinsight features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on osint, privacy, osint, privacy; may improve intelinsight features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "lissy93/web-check",
@@ -58584,15 +58584,15 @@
    "shared_tokens": [
     "design",
     "system",
-    "design",
-    "system"
+    "system",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "system"
+    "system",
+    "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, system, design, system; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, system, system, design; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "donnemartin/system-design-primer",
@@ -74603,15 +74603,15 @@
    "shared_tokens": [
     "design",
     "catalogue",
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on design, catalogue, catalogue, design; may improve hub features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "cathrynlavery/diagram-design",
@@ -75043,15 +75043,15 @@
     "open",
     "source",
     "licence",
-    "source",
-    "open"
+    "open",
+    "source"
    ],
    "keyword_hits": [
-    "source",
-    "open"
+    "open",
+    "source"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on open, source, licence, source, open; may improve repo-radar features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on open, source, licence, open, source; may improve repo-radar features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "codpal-limited/deckgauge",
@@ -81932,15 +81932,15 @@
    "shared_tokens": [
     "evidence",
     "report",
-    "report",
-    "evidence"
+    "evidence",
+    "report"
    ],
    "keyword_hits": [
-    "report",
-    "evidence"
+    "evidence",
+    "report"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, report, report, evidence; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on evidence, report, evidence, report; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "millwright-labs/minto-pyramid-skill",
@@ -107787,12 +107787,12 @@
     "engineering",
     "verification",
     "scope",
-    "verification",
-    "engineering"
+    "engineering",
+    "verification"
    ],
    "keyword_hits": [
-    "verification",
-    "engineering"
+    "engineering",
+    "verification"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -119944,15 +119944,15 @@
    "shared_tokens": [
     "osint",
     "privacy",
-    "privacy",
-    "osint"
+    "osint",
+    "privacy"
    ],
    "keyword_hits": [
-    "privacy",
-    "osint"
+    "osint",
+    "privacy"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on osint, privacy, privacy, osint; may improve intelinsight features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on osint, privacy, osint, privacy; may improve intelinsight features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "osintmethat/azimut",
@@ -119963,15 +119963,15 @@
    "shared_tokens": [
     "privacy",
     "python",
-    "privacy",
-    "python"
+    "python",
+    "privacy"
    ],
    "keyword_hits": [
-    "privacy",
-    "python"
+    "python",
+    "privacy"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on privacy, python, privacy, python; may improve builder features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on privacy, python, python, privacy; may improve builder features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "phaserjs/phaser",
@@ -127740,15 +127740,15 @@
    "shared_tokens": [
     "open",
     "source",
-    "source",
-    "open"
+    "open",
+    "source"
    ],
    "keyword_hits": [
-    "source",
-    "open"
+    "open",
+    "source"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on open, source, source, open; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on open, source, open, source; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "bobeff/open-source-games",
@@ -154867,12 +154867,12 @@
    "shared_tokens": [
     "review",
     "evidence",
-    "review",
-    "evidence"
+    "evidence",
+    "review"
    ],
    "keyword_hits": [
-    "review",
-    "evidence"
+    "evidence",
+    "review"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -155135,12 +155135,12 @@
    "shared_tokens": [
     "engineering",
     "verification",
-    "verification",
-    "engineering"
+    "engineering",
+    "verification"
    ],
    "keyword_hits": [
-    "verification",
-    "engineering"
+    "engineering",
+    "verification"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -157966,15 +157966,15 @@
    "shared_tokens": [
     "osint",
     "privacy",
-    "privacy",
-    "osint"
+    "osint",
+    "privacy"
    ],
    "keyword_hits": [
-    "privacy",
-    "osint"
+    "osint",
+    "privacy"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on osint, privacy, privacy, osint; may improve intelinsight features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on osint, privacy, osint, privacy; may improve intelinsight features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "sherlock-project/sherlock",
@@ -157985,15 +157985,15 @@
    "shared_tokens": [
     "privacy",
     "python",
-    "privacy",
-    "python"
+    "python",
+    "privacy"
    ],
    "keyword_hits": [
-    "privacy",
-    "python"
+    "python",
+    "privacy"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on privacy, python, privacy, python; may improve builder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on privacy, python, python, privacy; may improve builder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "spotbye/spotiflac",
@@ -163647,15 +163647,15 @@
    "shared_tokens": [
     "game",
     "guide",
-    "guide",
-    "game"
+    "game",
+    "guide"
    ],
    "keyword_hits": [
-    "guide",
-    "game"
+    "game",
+    "guide"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, guide, guide, game; may improve hades-eris-protocol content or pedagogy. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on game, guide, game, guide; may improve hades-eris-protocol content or pedagogy. Reference material with app-specific topic overlap."
   },
   {
    "resource": "chenglou/handwired",
@@ -173126,15 +173126,15 @@
    "shared_tokens": [
     "evidence",
     "report",
-    "report",
-    "evidence"
+    "evidence",
+    "report"
    ],
    "keyword_hits": [
-    "report",
-    "evidence"
+    "evidence",
+    "report"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, report, report, evidence; may improve intelinsight features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on evidence, report, evidence, report; may improve intelinsight features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "openbin-ai/binny",
@@ -195354,12 +195354,12 @@
    "shared_tokens": [
     "marketing",
     "business",
-    "business",
-    "marketing"
+    "marketing",
+    "business"
    ],
    "keyword_hits": [
-    "business",
-    "marketing"
+    "marketing",
+    "business"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -196802,15 +196802,15 @@
    "shared_tokens": [
     "open",
     "source",
-    "source",
-    "open"
+    "open",
+    "source"
    ],
    "keyword_hits": [
-    "source",
-    "open"
+    "open",
+    "source"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on open, source, source, open; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on open, source, open, source; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "zapier/connectors",
@@ -204154,15 +204154,15 @@
     "dashboard",
     "files",
     "cost",
-    "dashboard",
-    "data"
+    "data",
+    "dashboard"
    ],
    "keyword_hits": [
-    "dashboard",
-    "data"
+    "data",
+    "dashboard"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on data, dashboard, files, cost, dashboard, data; may improve ts-dash features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on data, dashboard, files, cost, data, dashboard; may improve ts-dash features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "jonimmswordpressdev/claude-dashboard",
@@ -206732,12 +206732,12 @@
     "work",
     "engineering",
     "scope",
-    "work",
-    "engineering"
+    "engineering",
+    "work"
    ],
    "keyword_hits": [
-    "work",
-    "engineering"
+    "engineering",
+    "work"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -211419,15 +211419,15 @@
    "shared_tokens": [
     "osint",
     "privacy",
-    "privacy",
-    "osint"
+    "osint",
+    "privacy"
    ],
    "keyword_hits": [
-    "privacy",
-    "osint"
+    "osint",
+    "privacy"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on osint, privacy, privacy, osint; may improve intelinsight features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on osint, privacy, osint, privacy; may improve intelinsight features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "simoneavogadro/android-reverse-engineering-skill",
@@ -226582,15 +226582,15 @@
    "shared_tokens": [
     "design",
     "catalogue",
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on design, catalogue, catalogue, design; may improve hub features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "opencut-app/opencut",
@@ -233500,12 +233500,12 @@
     "data",
     "search",
     "reporadar",
-    "tools",
-    "catalogue"
+    "catalogue",
+    "tools"
    ],
    "keyword_hits": [
-    "tools",
-    "catalogue"
+    "catalogue",
+    "tools"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on catalogue, tools, map, data, search, reporadar; may improve repo-radar features. Reference material with app-specific topic overlap."
@@ -234007,15 +234007,15 @@
     "catalogue",
     "open",
     "reporadar",
-    "catalogue",
-    "open"
+    "open",
+    "catalogue"
    ],
    "keyword_hits": [
-    "catalogue",
-    "open"
+    "open",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, open, reporadar, catalogue, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on catalogue, open, reporadar, open, catalogue; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "JustVugg/colibri",
@@ -235494,15 +235494,15 @@
    "shared_tokens": [
     "design",
     "catalogue",
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, catalogue, catalogue, design; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "Mayur-Pagote/README_Design_Kit",
@@ -237795,12 +237795,12 @@
    "shared_tokens": [
     "design",
     "templates",
-    "design",
-    "templates"
+    "templates",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "templates"
+    "templates",
+    "design"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -237866,17 +237866,17 @@
     "design",
     "system",
     "catalogue",
-    "design",
+    "system",
     "catalogue",
-    "system"
+    "design"
    ],
    "keyword_hits": [
-    "design",
+    "system",
     "catalogue",
-    "system"
+    "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, system, catalogue, design, catalogue, system; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, system, catalogue, system, catalogue, design; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "builtbyai/documentation-kit",
@@ -239798,15 +239798,15 @@
    "shared_tokens": [
     "design",
     "catalogue",
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "catalogue"
+    "catalogue",
+    "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, catalogue, catalogue, design; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "juliangarnier/anime",
@@ -241609,12 +241609,12 @@
    "shared_tokens": [
     "work",
     "engineering",
-    "work",
-    "engineering"
+    "engineering",
+    "work"
    ],
    "keyword_hits": [
-    "work",
-    "engineering"
+    "engineering",
+    "work"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -244014,15 +244014,15 @@
    "shared_tokens": [
     "bookmarks",
     "library",
-    "bookmarks",
-    "library"
+    "library",
+    "bookmarks"
    ],
    "keyword_hits": [
-    "bookmarks",
-    "library"
+    "library",
+    "bookmarks"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on bookmarks, library, bookmarks, library; may improve repo-radar features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on bookmarks, library, library, bookmarks; may improve repo-radar features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "0xs4n4tg/papercut-explainer",
@@ -248801,17 +248801,17 @@
     "accessibility",
     "size",
     "gate",
-    "size",
     "gate",
+    "size",
     "accessibility"
    ],
    "keyword_hits": [
-    "size",
     "gate",
+    "size",
     "accessibility"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, size, gate; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, gate, size; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "ng-primitives/ng-primitives",
@@ -252674,15 +252674,15 @@
     "portfolio",
     "finance",
     "shows",
-    "portfolio",
-    "finance"
+    "finance",
+    "portfolio"
    ],
    "keyword_hits": [
-    "portfolio",
-    "finance"
+    "finance",
+    "portfolio"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on portfolio, finance, shows, portfolio, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on portfolio, finance, shows, finance, portfolio; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "ghostfolio/ghostfolio",
@@ -253143,17 +253143,17 @@
     "money",
     "finance",
     "worth",
-    "finance",
     "money",
-    "worth"
+    "worth",
+    "finance"
    ],
    "keyword_hits": [
-    "finance",
     "money",
-    "worth"
+    "worth",
+    "finance"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, finance, worth, finance, money, worth; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on money, finance, worth, money, worth, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "ananthakumaran/paisa",
@@ -253566,17 +253566,17 @@
     "fitness",
     "weight",
     "tracker",
+    "weight",
     "fitness",
-    "workout",
-    "weight"
+    "workout"
    ],
    "keyword_hits": [
+    "weight",
     "fitness",
-    "workout",
-    "weight"
+    "workout"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on workout, fitness, weight, tracker, fitness, workout; may improve strength-tracker features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on workout, fitness, weight, tracker, weight, fitness; may improve strength-tracker features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "wger-project/wger",
@@ -254592,17 +254592,17 @@
     "guides",
     "tabletop",
     "reference",
-    "rules",
     "game",
+    "rules",
     "tabletop"
    ],
    "keyword_hits": [
-    "rules",
     "game",
+    "rules",
     "tabletop"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on rules, game, guides, tabletop, reference, rules; may improve codex-ludus features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on rules, game, guides, tabletop, reference, game; may improve codex-ludus features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "fairy-stockfish/Fairy-Stockfish",
@@ -261584,15 +261584,15 @@
    "shared_tokens": [
     "data",
     "analytics",
-    "data",
-    "analytics"
+    "analytics",
+    "data"
    ],
    "keyword_hits": [
-    "data",
-    "analytics"
+    "analytics",
+    "data"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on data, analytics, data, analytics; may improve ts-dash features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on data, analytics, analytics, data; may improve ts-dash features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "guess-js/guess",
@@ -264055,19 +264055,19 @@
     "budget",
     "worth",
     "finance",
-    "finance",
     "money",
     "worth",
+    "finance",
     "budget"
    ],
    "keyword_hits": [
-    "finance",
     "money",
     "worth",
+    "finance",
     "budget"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, finance, money; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, money, worth; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "actualbudget/actual",
@@ -265017,15 +265017,15 @@
    "shared_tokens": [
     "money",
     "finance",
-    "finance",
-    "money"
+    "money",
+    "finance"
    ],
    "keyword_hits": [
-    "finance",
-    "money"
+    "money",
+    "finance"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, finance, finance, money; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on money, finance, money, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "moneymanagerex/moneymanagerex",
@@ -266025,19 +266025,19 @@
     "rules",
     "game",
     "tabletop",
-    "rules",
     "game",
-    "tabletop",
-    "board"
+    "board",
+    "rules",
+    "tabletop"
    ],
    "keyword_hits": [
-    "rules",
     "game",
-    "tabletop",
-    "board"
+    "board",
+    "rules",
+    "tabletop"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on board, rules, game, tabletop, rules, game; may improve codex-ludus features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on board, rules, game, tabletop, game, board; may improve codex-ludus features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "SabakiHQ/Sabaki",
@@ -266502,15 +266502,15 @@
     "game",
     "play",
     "references",
-    "play",
-    "game"
+    "game",
+    "play"
    ],
    "keyword_hits": [
-    "play",
-    "game"
+    "game",
+    "play"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, play, references, play, game; may improve rog-game-finder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on game, play, references, game, play; may improve rog-game-finder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "pokerth/pokerth",
@@ -266523,19 +266523,19 @@
     "rules",
     "play",
     "tabletop",
+    "game",
     "play",
     "rules",
-    "game",
     "tabletop"
    ],
    "keyword_hits": [
+    "game",
     "play",
     "rules",
-    "game",
     "tabletop"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, rules, play, tabletop, play, rules; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on game, rules, play, tabletop, game, play; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "pokerth/pokerth",
@@ -269783,12 +269783,12 @@
    "shared_tokens": [
     "review",
     "evidence",
-    "review",
-    "evidence"
+    "evidence",
+    "review"
    ],
    "keyword_hits": [
-    "review",
-    "evidence"
+    "evidence",
+    "review"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -275889,15 +275889,15 @@
    "shared_tokens": [
     "money",
     "finance",
-    "finance",
-    "money"
+    "money",
+    "finance"
    ],
    "keyword_hits": [
-    "finance",
-    "money"
+    "money",
+    "finance"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, finance, finance, money; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on money, finance, money, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "firefly-iii/firefly-iii",
@@ -276832,19 +276832,19 @@
     "workout",
     "progress",
     "exercise",
-    "fitness",
     "progress",
+    "fitness",
     "workout",
     "exercise"
    ],
    "keyword_hits": [
-    "fitness",
     "progress",
+    "fitness",
     "workout",
     "exercise"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on fitness, workout, progress, exercise, fitness, progress; may improve strength-tracker features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on fitness, workout, progress, exercise, progress, fitness; may improve strength-tracker features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "Snouzy/workout-cool",
@@ -277948,17 +277948,17 @@
     "guides",
     "tabletop",
     "reference",
-    "rules",
     "game",
+    "rules",
     "tabletop"
    ],
    "keyword_hits": [
-    "rules",
     "game",
+    "rules",
     "tabletop"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, rules, guides, tabletop, reference, rules; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on game, rules, guides, tabletop, reference, game; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "opendilab/LightZero",
@@ -287297,7 +287297,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "noodle-nudge",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287307,7 +287307,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "ts-dash",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287317,7 +287317,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "pmquiz",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287327,7 +287327,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "strength-tracker",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287337,7 +287337,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "ledgersuite",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287347,7 +287347,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "commonground",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287357,7 +287357,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "done-depot",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287367,7 +287367,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "frugal-ferret",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287377,7 +287377,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "modeltab",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287387,7 +287387,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "stepsleuth-steps",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287397,7 +287397,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "fifa-wc-sim",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287407,7 +287407,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "rog-game-finder",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287417,7 +287417,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "codex-ludus",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287427,7 +287427,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "apex-egg-salad",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287437,7 +287437,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "hades-eris-protocol",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287447,7 +287447,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "youtube-subscriptions",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287457,7 +287457,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "canadian-eco-garden",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287467,7 +287467,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "cash-crunch",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287477,7 +287477,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "balance-buddy",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287487,7 +287487,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "debt-dial",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287497,7 +287497,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "stat-safari",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287507,7 +287507,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "moral-map",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287517,7 +287517,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "system-sage",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287527,7 +287527,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "deal-dojo",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287537,7 +287537,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "process-pilot",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287547,7 +287547,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "lead-lantern",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287557,7 +287557,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "global-gambit",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287567,7 +287567,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "scope-scribe",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287577,7 +287577,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "gear-guardian",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287587,7 +287587,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "config-compass",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287597,7 +287597,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "watt-watcher",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287607,7 +287607,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "support-scout",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287617,7 +287617,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "blueprint-buddy",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287627,7 +287627,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "build-boss",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287637,7 +287637,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "repo-radar",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287647,7 +287647,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "humhaven-radio",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287657,7 +287657,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "riffready-music-practice",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287667,7 +287667,7 @@
    "resource": "gary23w/f-ck_data_brokers",
    "app": "hub",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -287676,18 +287676,18 @@
   {
    "resource": "gary23w/f-ck_data_brokers",
    "app": "intelinsight",
-   "verdict": "adapt",
-   "reason": "Defend module: clean-room browser port of broker opt-out workflow and self-exposure audit; broker list provenance kept separate from MIT code.",
+   "verdict": "study",
+   "reason": "Defend defensive mode: study a curated link-only data-broker opt-out directory pattern; agency registry provenance separate from MIT code; nothing copied or run.",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Defend module: clean-room browser port of broker opt-out workflow and self-exposure audit; broker list provenance kept separate from MIT code."
+   "reviewer_note": "Reviewer: Defend defensive mode: study a curated link-only data-broker opt-out directory pattern; agency registry provenance separate from MIT code; nothing copied or run."
   },
   {
    "resource": "gary23w/f-ck_data_brokers",
    "app": "builder",
    "verdict": "no_fit",
-   "reason": "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+   "reason": "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
    "score": 0,
    "shared_tokens": [],
    "reviewed": true,
@@ -289940,17 +289940,17 @@
     "accessibility",
     "size",
     "gate",
-    "size",
     "gate",
+    "size",
     "accessibility"
    ],
    "keyword_hits": [
-    "size",
     "gate",
+    "size",
     "accessibility"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, size, gate; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, gate, size; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "actualbudget/actual",
@@ -289963,19 +289963,19 @@
     "budget",
     "worth",
     "finance",
-    "finance",
     "money",
     "worth",
+    "finance",
     "budget"
    ],
    "keyword_hits": [
-    "finance",
     "money",
     "worth",
+    "finance",
     "budget"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, finance, money; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, money, worth; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "rawgraphs/rawgraphs-app",
@@ -290067,15 +290067,15 @@
     "dashboard",
     "files",
     "cost",
-    "dashboard",
-    "data"
+    "data",
+    "dashboard"
    ],
    "keyword_hits": [
-    "dashboard",
-    "data"
+    "data",
+    "dashboard"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on data, dashboard, files, cost, dashboard, data; may improve ts-dash features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on data, dashboard, files, cost, data, dashboard; may improve ts-dash features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "JustVugg/colibri",
@@ -290087,15 +290087,15 @@
     "catalogue",
     "open",
     "reporadar",
-    "catalogue",
-    "open"
+    "open",
+    "catalogue"
    ],
    "keyword_hits": [
-    "catalogue",
-    "open"
+    "open",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, open, reporadar, catalogue, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on catalogue, open, reporadar, open, catalogue; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "jakubkrehel/skills",
@@ -290361,12 +290361,12 @@
       "dashboard",
       "files",
       "cost",
-      "dashboard",
-      "data"
+      "data",
+      "dashboard"
      ],
      "keyword_hits": [
-      "dashboard",
-      "data"
+      "data",
+      "dashboard"
      ],
      "ledger_disposition": "study"
     },
@@ -290391,12 +290391,12 @@
      "shared_tokens": [
       "data",
       "analytics",
-      "data",
-      "analytics"
+      "analytics",
+      "data"
      ],
      "keyword_hits": [
-      "data",
-      "analytics"
+      "analytics",
+      "data"
      ],
      "ledger_disposition": "reject"
     },
@@ -290468,14 +290468,14 @@
       "workout",
       "progress",
       "exercise",
-      "fitness",
       "progress",
+      "fitness",
       "workout",
       "exercise"
      ],
      "keyword_hits": [
-      "fitness",
       "progress",
+      "fitness",
       "workout",
       "exercise"
      ],
@@ -290489,14 +290489,14 @@
       "fitness",
       "weight",
       "tracker",
+      "weight",
       "fitness",
-      "workout",
-      "weight"
+      "workout"
      ],
      "keyword_hits": [
+      "weight",
       "fitness",
-      "workout",
-      "weight"
+      "workout"
      ],
      "ledger_disposition": "reference"
     },
@@ -290611,15 +290611,15 @@
       "budget",
       "worth",
       "finance",
-      "finance",
       "money",
       "worth",
+      "finance",
       "budget"
      ],
      "keyword_hits": [
-      "finance",
       "money",
       "worth",
+      "finance",
       "budget"
      ],
      "ledger_disposition": "study"
@@ -290631,14 +290631,14 @@
       "money",
       "finance",
       "worth",
-      "finance",
       "money",
-      "worth"
+      "worth",
+      "finance"
      ],
      "keyword_hits": [
-      "finance",
       "money",
-      "worth"
+      "worth",
+      "finance"
      ],
      "ledger_disposition": "reference"
     },
@@ -290649,12 +290649,12 @@
       "portfolio",
       "finance",
       "shows",
-      "portfolio",
-      "finance"
+      "finance",
+      "portfolio"
      ],
      "keyword_hits": [
-      "portfolio",
-      "finance"
+      "finance",
+      "portfolio"
      ],
      "ledger_disposition": "reference"
     },
@@ -290664,12 +290664,12 @@
      "shared_tokens": [
       "money",
       "finance",
-      "finance",
-      "money"
+      "money",
+      "finance"
      ],
      "keyword_hits": [
-      "finance",
-      "money"
+      "money",
+      "finance"
      ],
      "ledger_disposition": "reference"
     },
@@ -290679,12 +290679,12 @@
      "shared_tokens": [
       "money",
       "finance",
-      "finance",
-      "money"
+      "money",
+      "finance"
      ],
      "keyword_hits": [
-      "finance",
-      "money"
+      "money",
+      "finance"
      ],
      "ledger_disposition": "reference"
     },
@@ -290954,12 +290954,12 @@
       "game",
       "play",
       "references",
-      "play",
-      "game"
+      "game",
+      "play"
      ],
      "keyword_hits": [
-      "play",
-      "game"
+      "game",
+      "play"
      ],
      "ledger_disposition": "reject"
     },
@@ -291055,13 +291055,13 @@
       "guides",
       "tabletop",
       "reference",
-      "rules",
       "game",
+      "rules",
       "tabletop"
      ],
      "keyword_hits": [
-      "rules",
       "game",
+      "rules",
       "tabletop"
      ],
      "ledger_disposition": "reference"
@@ -291074,16 +291074,16 @@
       "rules",
       "game",
       "tabletop",
-      "rules",
       "game",
-      "tabletop",
-      "board"
+      "board",
+      "rules",
+      "tabletop"
      ],
      "keyword_hits": [
-      "rules",
       "game",
-      "tabletop",
-      "board"
+      "board",
+      "rules",
+      "tabletop"
      ],
      "ledger_disposition": "reference"
     },
@@ -291096,13 +291096,13 @@
       "guides",
       "tabletop",
       "reference",
-      "rules",
       "game",
+      "rules",
       "tabletop"
      ],
      "keyword_hits": [
-      "rules",
       "game",
+      "rules",
       "tabletop"
      ],
      "ledger_disposition": "reject"
@@ -291115,15 +291115,15 @@
       "rules",
       "play",
       "tabletop",
+      "game",
       "play",
       "rules",
-      "game",
       "tabletop"
      ],
      "keyword_hits": [
+      "game",
       "play",
       "rules",
-      "game",
       "tabletop"
      ],
      "ledger_disposition": "reject"
@@ -291224,12 +291224,12 @@
      "shared_tokens": [
       "game",
       "guide",
-      "guide",
-      "game"
+      "game",
+      "guide"
      ],
      "keyword_hits": [
-      "guide",
-      "game"
+      "game",
+      "guide"
      ],
      "ledger_disposition": "reference"
     },
@@ -291511,6 +291511,26 @@
    ],
    "repo-radar": [
     {
+     "resource": "gary23w/f-ck_data_brokers",
+     "score": 50,
+     "shared_tokens": [
+      "github",
+      "curated",
+      "source",
+      "useful",
+      "verified",
+      "stays",
+      "data",
+      "source"
+     ],
+     "keyword_hits": [
+      "source",
+      "curated",
+      "github"
+     ],
+     "ledger_disposition": "study"
+    },
+    {
      "resource": "non-ai-licenses/non-ai-licenses",
      "score": 39,
      "shared_tokens": [
@@ -291539,12 +291559,12 @@
       "data",
       "search",
       "reporadar",
-      "tools",
-      "catalogue"
+      "catalogue",
+      "tools"
      ],
      "keyword_hits": [
-      "tools",
-      "catalogue"
+      "catalogue",
+      "tools"
      ],
      "ledger_disposition": "reference"
     },
@@ -291631,21 +291651,6 @@
       "source"
      ],
      "ledger_disposition": "reference"
-    },
-    {
-     "resource": "hesreallyhim/awesome-claude-code",
-     "score": 24,
-     "shared_tokens": [
-      "source",
-      "useful",
-      "reporadar",
-      "licence",
-      "source"
-     ],
-     "keyword_hits": [
-      "source"
-     ],
-     "ledger_disposition": "reference"
     }
    ],
    "humhaven-radio": [],
@@ -291683,14 +291688,14 @@
       "design",
       "system",
       "catalogue",
-      "design",
+      "system",
       "catalogue",
-      "system"
+      "design"
      ],
      "keyword_hits": [
-      "design",
+      "system",
       "catalogue",
-      "system"
+      "design"
      ],
      "ledger_disposition": "reference"
     },
@@ -291700,12 +291705,12 @@
      "shared_tokens": [
       "design",
       "system",
-      "design",
-      "system"
+      "system",
+      "design"
      ],
      "keyword_hits": [
-      "design",
-      "system"
+      "system",
+      "design"
      ],
      "ledger_disposition": "reference"
     },
@@ -291730,12 +291735,12 @@
      "shared_tokens": [
       "design",
       "catalogue",
-      "design",
-      "catalogue"
+      "catalogue",
+      "design"
      ],
      "keyword_hits": [
-      "design",
-      "catalogue"
+      "catalogue",
+      "design"
      ],
      "ledger_disposition": "reject"
     },
@@ -291760,12 +291765,12 @@
      "shared_tokens": [
       "design",
       "catalogue",
-      "design",
-      "catalogue"
+      "catalogue",
+      "design"
      ],
      "keyword_hits": [
-      "design",
-      "catalogue"
+      "catalogue",
+      "design"
      ],
      "ledger_disposition": "study"
     },
@@ -291803,25 +291808,24 @@
    "intelinsight": [
     {
      "resource": "gary23w/f-ck_data_brokers",
-     "score": 97,
+     "score": 69,
      "shared_tokens": [
       "broker",
       "opt-out",
       "defend",
-      "audit",
       "intelinsight",
-      "letters",
+      "cli",
       "registry",
-      "privacy"
+      "privacy",
+      "vendored"
      ],
      "keyword_hits": [
-      "privacy",
+      "defend",
       "opt-out",
       "broker",
-      "audit",
-      "defend"
+      "privacy"
      ],
-     "ledger_disposition": "adapt"
+     "ledger_disposition": "study"
     },
     {
      "resource": "nolabs-ai/nono",
@@ -291874,12 +291878,12 @@
      "shared_tokens": [
       "evidence",
       "report",
-      "report",
-      "evidence"
+      "evidence",
+      "report"
      ],
      "keyword_hits": [
-      "report",
-      "evidence"
+      "evidence",
+      "report"
      ],
      "ledger_disposition": "reference"
     },
@@ -291889,12 +291893,12 @@
      "shared_tokens": [
       "evidence",
       "report",
-      "report",
-      "evidence"
+      "evidence",
+      "report"
      ],
      "keyword_hits": [
-      "report",
-      "evidence"
+      "evidence",
+      "report"
      ],
      "ledger_disposition": "study"
     },
@@ -291935,13 +291939,13 @@
       "accessibility",
       "size",
       "gate",
-      "size",
       "gate",
+      "size",
       "accessibility"
      ],
      "keyword_hits": [
-      "size",
       "gate",
+      "size",
       "accessibility"
      ],
      "ledger_disposition": "study"
@@ -291999,14 +292003,30 @@
       "size",
       "gate",
       "lighthouse",
-      "size",
-      "gate"
+      "gate",
+      "size"
      ],
      "keyword_hits": [
-      "size",
-      "gate"
+      "gate",
+      "size"
      ],
      "ledger_disposition": "adapt"
+    },
+    {
+     "resource": "gary23w/f-ck_data_brokers",
+     "score": 23,
+     "shared_tokens": [
+      "privacy",
+      "python",
+      "sources",
+      "python",
+      "privacy"
+     ],
+     "keyword_hits": [
+      "python",
+      "privacy"
+     ],
+     "ledger_disposition": "study"
     },
     {
      "resource": "jakubkrehel/skills",
@@ -292036,20 +292056,6 @@
       "gate"
      ],
      "ledger_disposition": "study"
-    },
-    {
-     "resource": "TypeError/secure",
-     "score": 21,
-     "shared_tokens": [
-      "python",
-      "csp",
-      "builder",
-      "python"
-     ],
-     "keyword_hits": [
-      "python"
-     ],
-     "ledger_disposition": "reference"
     }
    ]
   }
@@ -292283,12 +292289,6 @@
     "spdx_id": "MIT",
     "pin_verified": null,
     "pin": null
-   },
-   {
-    "resource": "gary23w/f-ck_data_brokers",
-    "spdx_id": "MIT",
-    "pin_verified": true,
-    "pin": "9a270694c33ce4c8c95406b5f9927c9dd422aabe"
    },
    {
     "resource": "google-labs-code/design.md",

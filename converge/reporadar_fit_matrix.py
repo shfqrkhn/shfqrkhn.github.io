@@ -413,13 +413,13 @@ def manual_cell(entry: dict, app: dict) -> tuple[str, str, str] | None:
     if rid == "gary23w/f-ck_data_brokers":
         if app["id"] == "intelinsight":
             note = (
-                "Defend module: clean-room browser port of broker opt-out workflow and self-exposure audit; "
-                "broker list provenance kept separate from MIT code."
+                "Defend defensive mode: study a curated link-only data-broker opt-out directory pattern; "
+                "agency registry provenance separate from MIT code; nothing copied or run."
             )
-            return "adapt", note, f"Reviewer: {note}"
+            return "study", note, f"Reviewer: {note}"
         return (
             "no_fit",
-            "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+            "Data-broker directory pattern is scoped to planned IntelInsight Defend module only.",
             "Reviewer: ledger applies_to intelinsight only.",
         )
     if rid == "Aaryan1524/Visualize":

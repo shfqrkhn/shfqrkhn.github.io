@@ -5,8 +5,8 @@
  "counts": {
   "reject": 313,
   "reference": 193,
-  "study": 105,
-  "adapt": 14,
+  "study": 106,
+  "adapt": 13,
   "adopt": 1,
   "unavailable": 2
  },
@@ -8168,7 +8168,7 @@
    "id": "gary23w/f-ck_data_brokers",
    "status": "researched_addition",
    "category": "Privacy and data brokers",
-   "disposition": "adapt",
+   "disposition": "study",
    "evidence": "readme-read",
    "readme_bytes": 5000,
    "date": "2026-12-02",
@@ -8176,9 +8176,8 @@
    "applies_to": [
     "intelinsight"
    ],
-   "reason": "MIT Python CLI (default-branch pin verified 2026-12-02): opt-out and deletion letter workflow against a broker list near nine hundred entries, local-only PII. Fits IntelInsight planned Defend module: self-exposure audit plus data-broker opt-out letters in the browser. Upstream is CLI-only; adaptation is a clean-room offline port, not vendored Python.",
-   "limits": "MIT for f-ck_data_brokers.py and supporting code at pin from GitHub API 2026-12-02; README excerpt only; nothing cloned or run. brokers.json is the State of California data broker public registry (CPPA); that registry data is not under MIT and must be cited to the agency source and terms separately. Oregon and Texas registry extracts are hand-downloaded per upstream README, not live API fetches in our port. User sends all letters; no service keys.",
-   "applied": "deferred"
+   "reason": "MIT Python CLI (default-branch pin verified GitHub API 2026-12-02): maintains a curated broker index near nine hundred entries plus an opt-out letter generator. Useful pattern for planned IntelInsight Defend defensive mode: a curated, link-only opt-out directory that points users to each broker and agency registry source; study only, nothing copied or run. Upstream CLI and bundled list are not vendored or ported.",
+   "limits": "MIT for f-ck_data_brokers.py at pin; README excerpt only; nothing cloned, installed, or run. Broker registry rows cite CPPA and other agency sources on their own terms, not under MIT. Letter automation stays out of scope for Omnevum."
   },
   {
    "id": "orwa-mahmoud/nightshift",

@@ -7,8 +7,8 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 ## Verdict counts (all cells)
 
 - no_fit: 24470
-- study: 575
-- adapt: 72
+- study: 576
+- adapt: 71
 - adopt: 3
 
 ## Per hub group (rollup)
@@ -17,7 +17,7 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 | --- | ---: | ---: | ---: | ---: |
 | Health and Habits | 6 | 0 | 1 | 13 |
 | Home and Gear | 9 | 0 | 3 | 108 |
-| AI and Tools | 4 | 1 | 36 | 232 |
+| AI and Tools | 4 | 1 | 35 | 233 |
 | Learning | 18 | 0 | 7 | 35 |
 | Not a hub app | 3 | 2 | 25 | 187 |
 
@@ -34,7 +34,7 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 | `builder` | Not a hub app | 1 | 12 | 91 |
 | `modeltab` | AI and Tools | 0 | 9 | 40 |
 | `ts-dash` | AI and Tools | 0 | 6 | 37 |
-| `intelinsight` | AI and Tools | 0 | 4 | 43 |
+| `intelinsight` | AI and Tools | 0 | 3 | 44 |
 | `codex-ludus` | Home and Gear | 0 | 1 | 53 |
 | `frugal-ferret` | Home and Gear | 0 | 1 | 16 |
 | `rog-game-finder` | Home and Gear | 0 | 1 | 11 |
