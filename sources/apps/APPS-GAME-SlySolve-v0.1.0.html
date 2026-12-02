@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" data-app data-look="auto" style="--hue:278">
+<html lang="en" data-app data-look="auto">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZGvyi5kGoE54d8HoxJ22f2xBNvdVrdX0rahqJuLds8A='; style-src 'sha256-E3M1W56phjsTyGcUsTryQetIiFXKTMpQqf37imNxbWI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ixjCIjwcuegnY3gWnMV/8GeDRUxE5y+9G1gN8oXrqLM='; style-src 'sha256-w7NGVzRM/g0J188DYaPnjIh7cWiKrBH+wPKDkdvzwuQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Offline logic grids with clues, hints, and a demo puzzle pack.">
+<meta name="description" content="Offline match grids, latin squares, and light-up rooms with undo and pencil marks.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
 <title>SlySolve Puzzle Parlour</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
@@ -20,7 +20,7 @@
 :root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
 @media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;
 --ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark}}
-:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+:root[data-app]{--hue:278;--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 ::selection{background:var(--acc);color:var(--on-acc)}
@@ -149,35 +149,54 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 .ss-ok{color:var(--acc);font-weight:600}
 .ss-bad{color:var(--mut)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.ss-tabs{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
+.ss-latin{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:280px;margin:var(--s3) auto}
+.ss-latin button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:1.1rem;cursor:pointer}
+.ss-latin button[data-given=true]{font-weight:700;background:color-mix(in srgb,var(--card) 70%,var(--acc))}
+.ss-latin button[data-pencil]{font-size:.75rem;color:var(--mut)}
+.ss-lights{display:grid;gap:2px;max-width:360px;margin:var(--s3) auto}
+.ss-lights button{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:.7rem;color:var(--mut)}
+.ss-lights button[data-wall]{background:#1a1a1a;color:#aaa;cursor:default}
+.ss-lights button[data-lit]{background:color-mix(in srgb,var(--acc) 20%,var(--card))}
+.ss-lights button[data-bulb]{background:color-mix(in srgb,var(--acc) 55%,var(--card));color:var(--on-acc);font-weight:700}
+.ss-toolbar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.ss-toolbar button{min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.ph .brand b{font-family:var(--type-display);font-size:1.35rem;color:hsl(278 58% 42%)}
 /* OMNEVUM KIT:END */
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip</a>
-<!-- RULES (Omnevum framework): one file; no network; no personal data; home link first; short words plus icons; works offline.
-     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
 <div class="wrap narrow">
   <div class="ph">
     <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
-    <h1>SlySolve Puzzle Parlour</h1>
+    <h1 class="brand"><b>SlySolve</b><span class="say"><i>Puzzle Parlour</i></span></h1>
     <button class="ib" id="export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
   </div>
   <main id="main" tabindex="-1">
     <section class="card" aria-live="polite">
-      <p class="ss-note" id="lead">Mark matches with taps: blank, match, ruled out. All puzzles are original; no account.</p>
-      <div class="ss-bar">
+      <p class="ss-note" id="lead">Offline logic parlour: match grids, latin squares, and light-up rooms. Original puzzles only. No account or network.</p>
+      <div class="ss-bar ss-toolbar">
+        <label for="filter-type">Type</label>
+        <select id="filter-type" aria-label="Puzzle type filter"><option value="all">All</option><option value="match">Match grid</option><option value="latin">Latin square</option><option value="lights">Light up</option></select>
+        <label for="filter-diff">Level</label>
+        <select id="filter-diff" aria-label="Difficulty filter"><option value="all">All</option><option value="easy">Easy</option><option value="medium">Medium</option></select>
         <label for="puzzle-pick">Puzzle</label>
         <select id="puzzle-pick" aria-describedby="lead"></select>
       </div>
       <h2 class="sr-only" id="clue-h">Clues</h2>
-      <ol class="ss-clues" id="clues" aria-labelledby="clue-h"></ol>
-      <div class="ss-grid" id="grid" role="region" aria-label="Logic grid"></div>
+      <ol class="ss-clues" id="clues" aria-labelledby="clue-h" hidden></ol>
+      <div id="board" role="application" aria-label="Puzzle board" tabindex="0"></div>
       <p id="status" class="ss-note" aria-live="polite"></p>
-      <div class="ss-actions">
+      <div class="ss-actions ss-toolbar">
+        <button type="button" id="undo" disabled>Undo</button>
+        <button type="button" id="redo" disabled>Redo</button>
+        <button type="button" id="pencil" hidden aria-pressed="false">Pencil marks</button>
         <button type="button" id="hint">Hint</button>
-        <button type="button" id="check">Check grid</button>
-        <button type="button" id="clear">Clear marks</button>
+        <button type="button" id="check">Check</button>
+        <button type="button" id="clear">Clear</button>
       </div>
     </section>
   </main>
@@ -190,221 +209,531 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   var HUB = "hub.prefs.v1";
   var LOOKS = ["auto", "paper", "charcoal", "black"];
   var root = document.documentElement;
-  var PACK = [
-    {
-      id: "demo-tea",
-      title: "Three drinks",
-      rows: ["Alex", "Blair", "Casey"],
-      cols: ["Tea", "Juice", "Water"],
-      clues: [
-        "Casey took Tea.",
-        "Alex did not take Water.",
-        "The Juice drinker is listed above Blair."
-      ],
-      yes: ["0-1", "1-2", "2-0"]
-    },
-    {
-      id: "demo-pets",
-      title: "Three pets",
-      rows: ["Dana", "Ellis", "Finn"],
-      cols: ["Cat", "Dog", "Fish"],
-      clues: [
-        "Finn keeps the Fish.",
-        "Dana does not have the Dog.",
-        "Ellis is listed between Dana and Finn."
-      ],
-      yes: ["0-0", "1-1", "2-2"]
+  var SYM = ["", "1", "2", "3", "4"];
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shuffle(arr, rng) {
+    var i = arr.length, j, t;
+    while (i) {
+      j = Math.floor(rng() * i--);
+      t = arr[i]; arr[i] = arr[j]; arr[j] = t;
     }
+    return arr;
+  }
+  function dailySeed() {
+    var d = new Date();
+    return (d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate()) | 0;
+  }
+  function buildLatinPuzzle(seed, difficulty) {
+    var rng = mulberry32(seed);
+    var n = 4;
+    var sym = [1, 2, 3, 4];
+    shuffle(sym, rng);
+    var grid = [];
+    var r, c, row;
+    for (r = 0; r < n; r++) {
+      row = [];
+      for (c = 0; c < n; c++) row.push(sym[(c + r) % n]);
+      grid.push(row);
+    }
+    var order = [0, 1, 2, 3];
+    shuffle(order, rng);
+    grid = order.map(function (ri) { return grid[ri].slice(); });
+    shuffle(order, rng);
+    for (r = 0; r < n; r++) {
+      var ncol = [];
+      for (c = 0; c < n; c++) ncol.push(grid[r][order[c]]);
+      grid[r] = ncol;
+    }
+    var givens = {};
+    var cells = [];
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) cells.push(r + "-" + c);
+    shuffle(cells, rng);
+    var keep = difficulty === "easy" ? 8 : 6;
+    for (c = 0; c < keep; c++) givens[cells[c]] = grid[parseInt(cells[c][0], 10)][parseInt(cells[c][2], 10)];
+    return { solution: grid, givens: givens, size: n };
+  }
+
+  var BASE = [
+    { id: "match-tea", type: "match", title: "Three drinks", difficulty: "easy", rows: ["Alex", "Blair", "Casey"], cols: ["Tea", "Juice", "Water"],
+      clues: ["Casey took Tea.", "Alex did not take Water.", "The Juice drinker is listed above Blair."], yes: ["0-1", "1-2", "2-0"] },
+    { id: "match-pets", type: "match", title: "Three pets", difficulty: "easy", rows: ["Dana", "Ellis", "Finn"], cols: ["Cat", "Dog", "Fish"],
+      clues: ["Finn keeps the Fish.", "Dana does not have the Dog.", "Ellis is listed between Dana and Finn."], yes: ["0-0", "1-1", "2-2"] },
+    { id: "match-tools", type: "match", title: "Four tools", difficulty: "medium",
+      rows: ["Ana", "Bo", "Cy", "Di"], cols: ["Hammer", "Saw", "Wrench", "Tape"],
+      clues: ["Bo uses the Saw.", "Cy does not use Hammer or Tape.", "Ana uses Tape.", "Di uses Wrench.", "Each person has one tool."],
+      yes: ["0-3", "1-1", "2-2", "3-0"] },
+    { id: "latin-starter", type: "latin", title: "Latin starter", difficulty: "easy",
+      solution: [[2,1,4,3],[4,3,2,1],[1,4,3,2],[3,2,1,4]], givens: {"0-0":2,"1-2":2,"2-1":4,"3-3":4,"0-3":3,"2-3":2} },
+    { id: "lights-hall", type: "lights", title: "Hall lights", difficulty: "easy",
+      rows: 5, cols: 5,
+      walls: ".....\n.#2#.\n.....\n.#1#.\n.....",
+      numbers: {"1-1":2,"1-3":2,"3-1":1,"3-3":1},
+      bulbs: ["0-0","0-4","4-0","4-4","2-2"] },
+    { id: "lights-nook", type: "lights", title: "Corner nook", difficulty: "medium",
+      rows: 6, cols: 6,
+      walls: "...#..\n......\n..#...\n......\n...#..\n......",
+      numbers: {"0-3":1,"2-2":1,"4-3":1},
+      bulbs: ["1-0","1-5","4-1","3-5","5-2"] }
   ];
+
+  function catalog() {
+    var list = BASE.slice();
+    var lat = buildLatinPuzzle(dailySeed(), "medium");
+    list.push({
+      id: "latin-daily",
+      type: "latin",
+      title: "Latin daily",
+      difficulty: "medium",
+      solution: lat.solution,
+      givens: lat.givens,
+      seed: dailySeed()
+    });
+    return list;
+  }
+
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   function storageKey(real) {
-    if (window.OmnevumDemo && typeof window.OmnevumDemo.storageKey === "function") {
-      return window.OmnevumDemo.storageKey(APP_ID, real);
-    }
+    if (global.OmnevumDemo && typeof global.OmnevumDemo.storageKey === "function") return global.OmnevumDemo.storageKey(APP_ID, real);
     return real;
   }
-  var data = { schema: 1, puzzleId: PACK[0].id, marks: {} };
+
+  var CATALOG = catalog();
+  var data = {
+    schema: 2,
+    puzzleId: CATALOG[0].id,
+    states: {},
+    undo: [],
+    redo: [],
+    pencil: false
+  };
   var saved = read(storageKey(KEY));
-  if (saved && saved.schema === 1 && saved.marks) data = saved;
+  if (saved && saved.schema === 2) data = saved;
   var look = (read(HUB) || {}).look;
   if (LOOKS.indexOf(look) < 0) look = "auto";
+  var focusRC = { r: 0, c: 0 };
+
   function puzzleById(id) {
     var i;
-    for (i = 0; i < PACK.length; i++) if (PACK[i].id === id) return PACK[i];
-    return PACK[0];
+    for (i = 0; i < CATALOG.length; i++) if (CATALOG[i].id === id) return CATALOG[i];
+    return CATALOG[0];
   }
   function persist() { write(storageKey(KEY), data); }
-  function yesSet(p) {
-    var s = Object.create(null), i;
-    for (i = 0; i < p.yes.length; i++) s[p.yes[i]] = true;
-    return s;
+  function stateFor(id) {
+    if (!data.states[id]) data.states[id] = { marks: {}, latin: {}, pencils: {}, bulbs: {} };
+    return data.states[id];
   }
-  function cellId(r, c) { return r + "-" + c; }
-  function paintLook() { root.setAttribute("data-look", look); }
-  function renderSelect() {
-    var sel = document.getElementById("puzzle-pick");
-    sel.textContent = "";
-    PACK.forEach(function (p) {
-      var o = document.createElement("option");
-      o.value = p.id;
-      o.textContent = p.title;
-      if (p.id === data.puzzleId) o.selected = true;
-      sel.appendChild(o);
-    });
+  function snap() {
+    data.undo.push(JSON.stringify(data.states[data.puzzleId] || {}));
+    if (data.undo.length > 48) data.undo.shift();
+    data.redo = [];
+    refreshUndoButtons();
   }
-  function renderClues(p) {
-    var ol = document.getElementById("clues");
-    ol.textContent = "";
-    p.clues.forEach(function (t) {
-      var li = document.createElement("li");
-      li.textContent = t;
-      ol.appendChild(li);
-    });
-  }
-  function renderGrid(p) {
-    var wrap = document.getElementById("grid");
-    wrap.textContent = "";
-    var table = document.createElement("table");
-    var thead = document.createElement("thead");
-    var hr = document.createElement("tr");
-    var corner = document.createElement("th");
-    corner.textContent = "";
-    hr.appendChild(corner);
-    p.cols.forEach(function (c) {
-      var th = document.createElement("th");
-      th.scope = "col";
-      th.textContent = c;
-      hr.appendChild(th);
-    });
-    thead.appendChild(hr);
-    table.appendChild(thead);
-    var tbody = document.createElement("tbody");
-    p.rows.forEach(function (rowLabel, ri) {
-      var tr = document.createElement("tr");
-      var th = document.createElement("th");
-      th.scope = "row";
-      th.textContent = rowLabel;
-      tr.appendChild(th);
-      p.cols.forEach(function (_col, ci) {
-        var td = document.createElement("td");
-        var id = cellId(ri, ci);
-        td.className = "ss-cell";
-        td.setAttribute("role", "button");
-        td.tabIndex = 0;
-        td.setAttribute("aria-label", rowLabel + " and " + p.cols[ci]);
-        var v = data.marks[id] || "";
-        if (v) td.setAttribute("data-v", v);
-        td.textContent = v === "yes" ? "Yes" : v === "no" ? "No" : "";
-        td.addEventListener("click", function () { cycleCell(id); });
-        td.addEventListener("keydown", function (e) {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycleCell(id); }
-        });
-        tr.appendChild(td);
-      });
-      tbody.appendChild(tr);
-    });
-    table.appendChild(tbody);
-    wrap.appendChild(table);
-  }
-  function cycleCell(id) {
-    var order = ["", "yes", "no"];
-    var cur = data.marks[id] || "";
-    var next = order[(order.indexOf(cur) + 1) % order.length];
-    if (next) data.marks[id] = next;
-    else delete data.marks[id];
-    persist();
-    paintAll();
+  function refreshUndoButtons() {
+    document.getElementById("undo").disabled = !data.undo.length;
+    document.getElementById("redo").disabled = !data.redo.length;
   }
   function setStatus(msg, ok) {
     var el = document.getElementById("status");
     el.textContent = msg;
     el.className = "ss-note " + (ok ? "ss-ok" : "ss-bad");
   }
+  function paintLook() { root.setAttribute("data-look", look); }
+
+  function filteredCatalog() {
+    var type = document.getElementById("filter-type").value;
+    var diff = document.getElementById("filter-diff").value;
+    return CATALOG.filter(function (p) {
+      if (type !== "all" && p.type !== type) return false;
+      if (diff !== "all" && p.difficulty !== diff) return false;
+      return true;
+    });
+  }
+  function renderPicker() {
+    var sel = document.getElementById("puzzle-pick");
+    var cur = data.puzzleId;
+    var items = filteredCatalog();
+    if (!items.length) items = CATALOG;
+    sel.textContent = "";
+    items.forEach(function (p) {
+      var o = document.createElement("option");
+      o.value = p.id;
+      o.textContent = p.title + " (" + p.type + ", " + p.difficulty + ")";
+      if (p.id === cur) o.selected = true;
+      sel.appendChild(o);
+    });
+    if (!items.some(function (p) { return p.id === cur; }) && items[0]) {
+      data.puzzleId = items[0].id;
+      persist();
+    }
+  }
+
+  function renderMatch(p) {
+    var st = stateFor(p.id);
+    var board = document.getElementById("board");
+    board.className = "ss-grid";
+    board.textContent = "";
+    var table = document.createElement("table");
+    var thead = document.createElement("thead");
+    var hr = document.createElement("tr");
+    hr.appendChild(document.createElement("th"));
+    p.cols.forEach(function (c) {
+      var th = document.createElement("th"); th.scope = "col"; th.textContent = c; hr.appendChild(th);
+    });
+    thead.appendChild(hr); table.appendChild(thead);
+    var tbody = document.createElement("tbody");
+    p.rows.forEach(function (rowLabel, ri) {
+      var tr = document.createElement("tr");
+      var th = document.createElement("th"); th.scope = "row"; th.textContent = rowLabel; tr.appendChild(th);
+      p.cols.forEach(function (colLabel, ci) {
+        var td = document.createElement("td");
+        var id = ri + "-" + ci;
+        td.className = "ss-cell";
+        td.setAttribute("role", "button");
+        td.tabIndex = ri === focusRC.r && ci === focusRC.c ? 0 : -1;
+        td.setAttribute("data-r", String(ri)); td.setAttribute("data-c", String(ci));
+        td.setAttribute("aria-label", rowLabel + " with " + colLabel);
+        var v = st.marks[id] || "";
+        if (v) td.setAttribute("data-v", v);
+        td.textContent = v === "yes" ? "Yes" : v === "no" ? "No" : "";
+        td.addEventListener("click", function () { focusRC = { r: ri, c: ci }; cycleMatch(p.id, id); });
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    board.appendChild(table);
+    var clues = document.getElementById("clues");
+    clues.hidden = false;
+    clues.textContent = "";
+    p.clues.forEach(function (t) {
+      var li = document.createElement("li"); li.textContent = t; clues.appendChild(li);
+    });
+  }
+
+  function renderLatin(p) {
+    var st = stateFor(p.id);
+    var board = document.getElementById("board");
+    board.className = "ss-latin";
+    board.textContent = "";
+    document.getElementById("clues").hidden = true;
+    var n = p.solution.length;
+    var r, c, btn, id, val, giv;
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) {
+      id = r + "-" + c;
+      giv = p.givens[id];
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("data-r", String(r)); btn.setAttribute("data-c", String(c));
+      btn.tabIndex = r === focusRC.r && c === focusRC.c ? 0 : -1;
+      btn.setAttribute("aria-label", "Row " + (r + 1) + " column " + (c + 1));
+      if (giv) {
+        btn.setAttribute("data-given", "true");
+        btn.textContent = String(giv);
+        btn.disabled = true;
+      } else {
+        val = st.latin[id] || 0;
+        if (data.pencil && st.pencils[id]) {
+          btn.setAttribute("data-pencil", "true");
+          btn.textContent = st.pencils[id];
+        } else btn.textContent = val ? String(val) : "";
+        btn.addEventListener("click", function (ev) {
+          var b = ev.currentTarget;
+          focusRC = { r: parseInt(b.getAttribute("data-r"), 10), c: parseInt(b.getAttribute("data-c"), 10) };
+          cycleLatin(p.id, focusRC.r, focusRC.c);
+        });
+      }
+      board.appendChild(btn);
+    }
+  }
+
+  function renderLights(p) {
+    var st = stateFor(p.id);
+    var board = document.getElementById("board");
+    board.className = "ss-lights";
+    board.style.gridTemplateColumns = "repeat(" + p.cols + ", 1fr)";
+    board.textContent = "";
+    document.getElementById("clues").hidden = true;
+    var rows = p.walls.split("\n");
+    var r, c, ch, btn, id, wall;
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+      id = r + "-" + c;
+      ch = rows[r][c];
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.setAttribute("data-r", String(r)); btn.setAttribute("data-c", String(c));
+      btn.tabIndex = r === focusRC.r && c === focusRC.c ? 0 : -1;
+      wall = ch === "#";
+      if (wall) {
+        btn.setAttribute("data-wall", "true");
+        var n = p.numbers[id];
+        btn.textContent = n ? String(n) : "";
+        btn.setAttribute("aria-label", "Wall" + (n ? " clue " + n : ""));
+      } else {
+        var bulb = st.bulbs[id];
+        if (bulb) { btn.setAttribute("data-bulb", "true"); btn.textContent = "Bulb"; }
+        else if (litFrom(st, p, r, c)) { btn.setAttribute("data-lit", "true"); btn.textContent = ""; }
+        btn.setAttribute("aria-label", "Cell row " + (r + 1) + " column " + (c + 1));
+        btn.addEventListener("click", function (ev) {
+          var b = ev.currentTarget;
+          if (b.hasAttribute("data-wall")) return;
+          focusRC = { r: parseInt(b.getAttribute("data-r"), 10), c: parseInt(b.getAttribute("data-c"), 10) };
+          toggleBulb(p.id, focusRC.r, focusRC.c);
+        });
+      }
+      board.appendChild(btn);
+    }
+  }
+
+  function litFrom(st, p, r, c) {
+    var dirs = [[0,1],[0,-1],[1,0],[-1,0]];
+    var d, nr, nc, id;
+    for (d = 0; d < dirs.length; d++) {
+      nr = r; nc = c;
+      while (true) {
+        nr += dirs[d][0]; nc += dirs[d][1];
+        if (nr < 0 || nc < 0 || nr >= p.rows || nc >= p.cols) break;
+        if (p.walls.split("\n")[nr][nc] === "#") break;
+        id = nr + "-" + nc;
+        if (st.bulbs[id]) return true;
+      }
+    }
+    return false;
+  }
+
+  function paintBoard() {
+    var p = puzzleById(data.puzzleId);
+    document.getElementById("pencil").hidden = p.type !== "latin";
+    if (p.type === "match") renderMatch(p);
+    else if (p.type === "latin") renderLatin(p);
+    else renderLights(p);
+  }
   function paintAll() {
     paintLook();
-    var p = puzzleById(data.puzzleId);
-    renderClues(p);
-    renderGrid(p);
+    renderPicker();
+    paintBoard();
+    refreshUndoButtons();
   }
-  function checkGrid() {
-    var p = puzzleById(data.puzzleId);
-    var truth = yesSet(p);
-    var ok = true;
-    var ri, ci, id;
-    for (ri = 0; ri < p.rows.length; ri++) {
-      var rowYes = 0;
-      for (ci = 0; ci < p.cols.length; ci++) {
-        id = cellId(ri, ci);
-        if (data.marks[id] === "yes") rowYes++;
-        if (data.marks[id] === "yes" && !truth[id]) ok = false;
-        if (data.marks[id] === "no" && truth[id]) ok = false;
-      }
-      if (rowYes !== 1) ok = false;
+
+  function cycleMatch(id, cell) {
+    snap();
+    var st = stateFor(id);
+    var order = ["", "yes", "no"];
+    var cur = st.marks[cell] || "";
+    var next = order[(order.indexOf(cur) + 1) % order.length];
+    if (next) st.marks[cell] = next; else delete st.marks[cell];
+    persist(); paintBoard();
+  }
+  function cycleLatin(id, r, c) {
+    var idc = r + "-" + c;
+  var p = puzzleById(id);
+    if (p.givens[idc]) return;
+    snap();
+    var st = stateFor(id);
+    if (data.pencil) {
+      var cur = st.pencils[idc] || "";
+      var d, next = "";
+      for (d = 1; d <= 4; d++) if (cur.indexOf(String(d)) < 0) next = String(d);
+      if (!next) delete st.pencils[idc];
+      else if (cur.indexOf(next) >= 0) st.pencils[idc] = cur.replace(next, "");
+      else st.pencils[idc] = (cur + next).split("").sort().join("");
+    } else {
+      var v = st.latin[idc] || 0;
+      v = (v % 4) + 1;
+      if (st.latin[idc] === v) { delete st.latin[idc]; } else st.latin[idc] = v;
+      delete st.pencils[idc];
     }
-    for (ci = 0; ci < p.cols.length; ci++) {
-      var colYes = 0;
+    persist(); paintBoard();
+  }
+  function toggleBulb(id, r, c) {
+    snap();
+    var st = stateFor(id);
+    var idc = r + "-" + c;
+    if (st.bulbs[idc]) delete st.bulbs[idc]; else st.bulbs[idc] = true;
+    persist(); paintBoard();
+  }
+
+  function checkPuzzle() {
+    var p = puzzleById(data.puzzleId);
+    var st = stateFor(p.id);
+    var ok = false;
+    if (p.type === "match") {
+      ok = true;
+      var truth = Object.create(null), i;
+      for (i = 0; i < p.yes.length; i++) truth[p.yes[i]] = true;
+      var ri, ci, id, rowYes, colYes;
       for (ri = 0; ri < p.rows.length; ri++) {
-        if (data.marks[cellId(ri, ci)] === "yes") colYes++;
+        rowYes = 0;
+        for (ci = 0; ci < p.cols.length; ci++) {
+          id = ri + "-" + ci;
+          if (st.marks[id] === "yes") {
+            if (!truth[id]) ok = false;
+            rowYes++;
+          } else if (st.marks[id] === "no" && truth[id]) ok = false;
+        }
+        if (rowYes !== 1) ok = false;
       }
-      if (colYes !== 1) ok = false;
+      for (ci = 0; ci < p.cols.length; ci++) {
+        colYes = 0;
+        for (ri = 0; ri < p.rows.length; ri++) if (st.marks[ri + "-" + ci] === "yes") colYes++;
+        if (colYes !== 1) ok = false;
+      }
+      setStatus(ok ? "Grid matches the clues." : "Not solved yet.", ok);
+    } else if (p.type === "latin") {
+      ok = true;
+      var r, c, v;
+      for (r = 0; r < 4; r++) for (c = 0; c < 4; c++) {
+        v = p.givens[r + "-" + c] || st.latin[r + "-" + c];
+        if (p.solution[r][c] !== v) ok = false;
+      }
+      setStatus(ok ? "Latin square complete." : "Some cells are wrong or empty.", ok);
+    } else {
+      ok = lightsSolved(p, st);
+      setStatus(ok ? "Room fully lit with no clashing bulbs." : "Not solved yet.", ok);
     }
-    setStatus(ok ? "Grid matches the clues." : "Not solved yet. Check each row and column has one match.", ok);
   }
+
+  function lightsSolved(p, st) {
+    var r, c, id, wall, seen;
+    var rows = p.walls.split("\n");
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+      if (rows[r][c] === "#") continue;
+      if (!litFrom(st, p, r, c)) return false;
+    }
+    for (id in st.bulbs) {
+      if (!st.bulbs[id]) continue;
+      var parts = id.split("-");
+      if (bulbSeesBulb(st, p, parseInt(parts[0], 10), parseInt(parts[1], 10))) return false;
+    }
+    return true;
+  }
+  function bulbSeesBulb(st, p, r, c) {
+    var dirs = [[0,1],[0,-1],[1,0],[-1,0]];
+    var d, nr, nc, id;
+    for (d = 0; d < dirs.length; d++) {
+      nr = r; nc = c;
+      while (true) {
+        nr += dirs[d][0]; nc += dirs[d][1];
+        if (nr < 0 || nc < 0 || nr >= p.rows || nc >= p.cols) break;
+        if (p.walls.split("\n")[nr][nc] === "#") break;
+        id = nr + "-" + nc;
+        if (st.bulbs[id]) return true;
+      }
+    }
+    return false;
+  }
+
   function applyHint() {
     var p = puzzleById(data.puzzleId);
-    var truth = yesSet(p);
-    var i;
-    for (i = 0; i < p.yes.length; i++) {
-      var id = p.yes[i];
-      if (data.marks[id] !== "yes") {
-        data.marks[id] = "yes";
-        persist();
-        paintAll();
-        setStatus("Hint placed one match.", true);
-        return;
+    var st = stateFor(p.id);
+    snap();
+    if (p.type === "match") {
+      var i, id;
+      for (i = 0; i < p.yes.length; i++) {
+        id = p.yes[i];
+        if (st.marks[id] !== "yes") { st.marks[id] = "yes"; persist(); paintBoard(); setStatus("Hint placed.", true); return; }
+      }
+    } else if (p.type === "latin") {
+      var r, c, idc;
+      for (r = 0; r < 4; r++) for (c = 0; c < 4; c++) {
+        idc = r + "-" + c;
+        if (!p.givens[idc] && st.latin[idc] !== p.solution[r][c]) {
+          st.latin[idc] = p.solution[r][c]; persist(); paintBoard(); setStatus("Hint placed.", true); return;
+        }
+      }
+    } else {
+      var j, bid;
+      for (j = 0; j < p.bulbs.length; j++) {
+        bid = p.bulbs[j];
+        if (!st.bulbs[bid]) { st.bulbs[bid] = true; persist(); paintBoard(); setStatus("Hint placed.", true); return; }
       }
     }
-    setStatus("No more hints for this grid.", false);
+    setStatus("No more hints.", false);
   }
-  function clearMarks() {
-    data.marks = {};
-    persist();
-    paintAll();
-    setStatus("Marks cleared.", false);
+
+  function clearPuzzle() {
+    snap();
+    data.states[data.puzzleId] = { marks: {}, latin: {}, pencils: {}, bulbs: {} };
+    persist(); paintBoard(); setStatus("Cleared.", false);
   }
   function seedDemoPack() {
-    data.puzzleId = PACK[0].id;
-    data.marks = {};
+    data.puzzleId = "match-tea";
+    data.states = {};
+    data.undo = []; data.redo = [];
     persist();
   }
-  global.SlySolve = { seedDemoPack: seedDemoPack, PACK: PACK, APP_ID: APP_ID };
+
+  function onKey(e) {
+    var p = puzzleById(data.puzzleId);
+    var maxR = p.type === "match" ? p.rows.length : (p.type === "latin" ? 4 : p.rows);
+    var maxC = p.type === "match" ? p.cols.length : (p.type === "latin" ? 4 : p.cols);
+    if (e.key === "ArrowRight") { focusRC.c = Math.min(maxC - 1, focusRC.c + 1); paintBoard(); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { focusRC.c = Math.max(0, focusRC.c - 1); paintBoard(); e.preventDefault(); }
+    else if (e.key === "ArrowDown") { focusRC.r = Math.min(maxR - 1, focusRC.r + 1); paintBoard(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { focusRC.r = Math.max(0, focusRC.r - 1); paintBoard(); e.preventDefault(); }
+    else if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      if (p.type === "match") cycleMatch(p.id, focusRC.r + "-" + focusRC.c);
+      else if (p.type === "latin") cycleLatin(p.id, focusRC.r, focusRC.c);
+      else toggleBulb(p.id, focusRC.r, focusRC.c);
+    } else if (p.type === "latin" && !data.pencil && e.key >= "1" && e.key <= "4") {
+      var idc = focusRC.r + "-" + focusRC.c;
+      snap();
+      var st = stateFor(p.id);
+      if (!puzzleById(p.id).givens[idc]) { st.latin[idc] = parseInt(e.key, 10); persist(); paintBoard(); }
+    }
+  }
+
+  global.SlySolve = { seedDemoPack: seedDemoPack, catalog: function () { return CATALOG; }, APP_ID: APP_ID };
+
+  document.getElementById("board").addEventListener("keydown", onKey);
+  document.getElementById("filter-type").addEventListener("change", function () { renderPicker(); paintBoard(); });
+  document.getElementById("filter-diff").addEventListener("change", function () { renderPicker(); paintBoard(); });
   document.getElementById("puzzle-pick").addEventListener("change", function (e) {
     data.puzzleId = e.target.value;
-    data.marks = {};
-    persist();
-    paintAll();
-    setStatus("", false);
+    focusRC = { r: 0, c: 0 };
+    persist(); paintAll(); setStatus("", false);
   });
   document.getElementById("look").addEventListener("click", function () {
     look = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length];
-    var hub = read(HUB) || { schemaVersion: 1 };
-    hub.look = look;
-    write(HUB, hub);
-    paintLook();
+    var hub = read(HUB) || { schemaVersion: 1 }; hub.look = look; write(HUB, hub); paintLook();
   });
   document.getElementById("export").addEventListener("click", function () {
     var a = document.createElement("a");
     a.download = "slysolve-backup.json";
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-    a.click();
-    URL.revokeObjectURL(a.href);
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+  document.getElementById("undo").addEventListener("click", function () {
+    if (!data.undo.length) return;
+    data.redo.push(JSON.stringify(data.states[data.puzzleId]));
+    data.states[data.puzzleId] = JSON.parse(data.undo.pop());
+    persist(); paintBoard(); refreshUndoButtons();
+  });
+  document.getElementById("redo").addEventListener("click", function () {
+    if (!data.redo.length) return;
+    data.undo.push(JSON.stringify(data.states[data.puzzleId]));
+    data.states[data.puzzleId] = JSON.parse(data.redo.pop());
+    persist(); paintBoard(); refreshUndoButtons();
+  });
+  document.getElementById("pencil").addEventListener("click", function () {
+    data.pencil = !data.pencil;
+    document.getElementById("pencil").setAttribute("aria-pressed", data.pencil ? "true" : "false");
+    paintBoard();
   });
   document.getElementById("hint").addEventListener("click", applyHint);
-  document.getElementById("check").addEventListener("click", checkGrid);
-  document.getElementById("clear").addEventListener("click", clearMarks);
-  if (!saved) seedDemoPack();
-  renderSelect();
+  document.getElementById("check").addEventListener("click", checkPuzzle);
+  document.getElementById("clear").addEventListener("click", clearPuzzle);
+
+  if (!saved || saved.schema < 2) seedDemoPack();
   paintAll();
 })();
 </script>

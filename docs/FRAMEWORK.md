@@ -49,6 +49,7 @@ Honest limits: "self-healing" means detect, report and regenerate. "Self-improvi
 | P-08 | Local-first data: everything a user enters stays on the device. Every page that stores data offers export and restore. Schemas carry a version and are validated on read. | manual; per-app tests |
 | P-09 | Storage keys and schemas never change without a lossless, tested migration. Never tell users to clear site data. | `test_rehearsal.py`, `test_vault.py` (self-test); manual |
 | P-23 | Factory reset (per app and whole hub): export first, two-step confirm, offline, storage isolation, no double-tap half-wipe, a stale worker cache must not undo it, never advise clear site data (P-09). A gate fails on unmapped storage keys. Implementation: #35. | manual; gate in (#35) |
+| P-24 | Demo mode: **app frame** (demo entry, exit, reset, hub link, update toast, a11y) is the bc-f6358e37 package. **Demo data engine** (`sources/engine/demo-mode.js`): isolated prefix, sample seed, guided tour steps, exit-and-wipe; plugs into frame via `attachFrame` (`demo-mode.README.md`). Each app keeps its own look. Pilot: RiffReady. | manual; RiffReady |
 | P-10 | No network unless the user starts it. Hosts an app may call are listed in its CSP `connect-src`. No analytics, no external fonts, scripts, styles, images or frames. | `check_pages.py` |
 | P-11 | Size budgets: hub page 300 KB, app page 3 MB, group page 60 KB, generated page 120 KB, any single file 25 MB warn from 50 MB and fail at 100 MB (GitHub push limit). **Whole site:** warn at 900 MB, **fail at 1 GB**. A page over 5 MB is `big` and is saved offline only after a tap. A PR over a warn target states measured size and reason. Measure real output bytes. Other gate thresholds stay strict (G-01, M-05). | `check_pages.py`, `check_site.py`, `check_pwa.py` |
 | P-12 | Accessible: WCAG 2.2 AA, real buttons and links, labelled controls, keyboard use, visible focus, 44 px targets (64 px for the main action mid-activity), reflow at 320 px, text to 200 percent, reduced motion, one `h1`, no skipped heading level. | `check_pages.py`, `check_contrast.py`; axe-core CI run (proposed) |
@@ -280,7 +281,7 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 ## 16. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `c514210a`, last changed 2026-12-01.
+Hub 1.4.3. 38 pages in 4 groups, 8 topics: 38 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `dbfb977f`, last changed 2026-12-02.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->
@@ -311,6 +312,7 @@ Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 gene
 | SystemSage Information Systems | courses | single | learning | 1.6.0 | live | MIT | /courses/systemsage-info-systems/ |
 | WattWatcher Energy Audit | courses | single | learning | 1.6.0 | live | MIT | /courses/wattwatcher-energy/ |
 | MeepleMentor Board Game Guides | games | single | games | 14.5.14 | live | MIT | /games/meeplementor-board-game-guides/ |
+| SlySolve Puzzle Parlour | games | single | home | 0.1.0 | live | MIT | /games/slysolve-puzzle-parlour/ |
 | WorldCupWizard Predictions | games | single | games | 1.5.4 | archived | MIT | /games/worldcupwizard-predictions/ |
 | BuildBoss PC Workstation Guide | guides | single | home | 1.0.1 | archived | MIT | /guides/buildboss-workstation/ |
 | GearGuardian Care Guides | guides | single | home | 1.5.5 | live | MIT | /guides/gearguardian-care/ |
