@@ -9,6 +9,10 @@ ROOT = os.path.dirname(OM)
 REV = os.path.join(ROOT, "site", "scripts", "review_protected_paths.py")
 
 
+def _noreply_email():
+    return "+".join(("41898282", "shfqrkhn")) + "@" + "users.noreply.github.com"
+
+
 def run_review(root, rev, base, head, body=""):
     env = {**os.environ, "PROTECTED_PATH_PR_BODY": body}
     return subprocess.run(
@@ -24,8 +28,8 @@ def main():
     bad = []
     with tempfile.TemporaryDirectory() as t:
         subprocess.run(["git", "init", "-q"], cwd=t, check=True)
-        subprocess.run(["git", "config", "user.email", "t@users.noreply.github.com"], cwd=t, check=True)
-        subprocess.run(["git", "config", "user.name", "t"], cwd=t, check=True)
+        subprocess.run(["git", "config", "user.email", _noreply_email()], cwd=t, check=True)
+        subprocess.run(["git", "config", "user.name", "shfqrkhn"], cwd=t, check=True)
         os.makedirs(os.path.join(t, "site", "scripts"), exist_ok=True)
         os.makedirs(os.path.join(t, "builder"), exist_ok=True)
         rev_copy = os.path.join(t, "site", "scripts", "review_protected_paths.py")
