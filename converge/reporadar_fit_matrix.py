@@ -1107,12 +1107,10 @@ def write_md(report: dict) -> None:
         )
         for target in sorted(ideas.keys()):
             lines.append(f"### {target}")
-            for row in ideas[target][:12]:
+            for row in ideas[target]:
                 lines.append(
-                    f"- `{row['resource']}` ({row.get('disposition', '?')}): {str(row.get('idea', ''))[:160]}"
+                    f"- `{row['resource']}` ({row.get('disposition', '?')}): {str(row.get('idea', ''))[:200]}"
                 )
-            if len(ideas[target]) > 12:
-                lines.append(f"- … and {len(ideas[target]) - 12} more")
             lines.append("")
     lines.extend(["", "## Top actionable (adopt or adapt, spread across groups)", ""])
     for row in report.get("top_actionable", []):

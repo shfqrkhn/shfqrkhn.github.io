@@ -6,9 +6,7 @@
  "cell_count": 28600,
  "verdict_counts": {
   "no_fit": 27838,
-  "study": 730,
-  "adapt": 29,
-  "adopt": 3
+  "study": 762
  },
  "per_app_counts": [
   {
@@ -16,8 +14,8 @@
    "title": "NoodleNudge Journal",
    "hub_group": "Health and Habits",
    "adopt": 0,
-   "adapt": 1,
-   "study": 0,
+   "adapt": 0,
+   "study": 1,
    "no_fit": 714
   },
   {
@@ -25,8 +23,8 @@
    "title": "TrendTracker Charts",
    "hub_group": "AI and Tools",
    "adopt": 0,
-   "adapt": 3,
-   "study": 40,
+   "adapt": 0,
+   "study": 43,
    "no_fit": 672
   },
   {
@@ -79,8 +77,8 @@
    "title": "PennyPlanner Budget",
    "hub_group": "Home and Gear",
    "adopt": 0,
-   "adapt": 1,
-   "study": 16,
+   "adapt": 0,
+   "study": 17,
    "no_fit": 698
   },
   {
@@ -88,8 +86,8 @@
    "title": "PromptPlayground AI Chat",
    "hub_group": "AI and Tools",
    "adopt": 0,
-   "adapt": 5,
-   "study": 44,
+   "adapt": 0,
+   "study": 49,
    "no_fit": 666
   },
   {
@@ -321,9 +319,9 @@
    "app": "repo-radar",
    "title": "RepoRadar GitHub Catalogue",
    "hub_group": "AI and Tools",
-   "adopt": 1,
-   "adapt": 10,
-   "study": 206,
+   "adopt": 0,
+   "adapt": 0,
+   "study": 217,
    "no_fit": 498
   },
   {
@@ -348,9 +346,9 @@
    "app": "hub",
    "title": "Omnevum hub",
    "hub_group": "Not a hub app",
-   "adopt": 1,
-   "adapt": 6,
-   "study": 121,
+   "adopt": 0,
+   "adapt": 0,
+   "study": 128,
    "no_fit": 587
   },
   {
@@ -358,17 +356,17 @@
    "title": "IntelInsight Workbench",
    "hub_group": "AI and Tools",
    "adopt": 0,
-   "adapt": 1,
-   "study": 47,
+   "adapt": 0,
+   "study": 48,
    "no_fit": 667
   },
   {
    "app": "builder",
    "title": "Builder and gates",
    "hub_group": "Not a hub app",
-   "adopt": 1,
-   "adapt": 2,
-   "study": 101,
+   "adopt": 0,
+   "adapt": 0,
+   "study": 104,
    "no_fit": 611
   }
  ],
@@ -376,22 +374,22 @@
   {
    "hub_group": "Health and Habits",
    "adopt": 0,
-   "adapt": 1,
-   "study": 13,
+   "adapt": 0,
+   "study": 14,
    "app_count": 6
   },
   {
    "hub_group": "Home and Gear",
    "adopt": 0,
-   "adapt": 1,
-   "study": 113,
+   "adapt": 0,
+   "study": 114,
    "app_count": 9
   },
   {
    "hub_group": "AI and Tools",
-   "adopt": 1,
-   "adapt": 19,
-   "study": 337,
+   "adopt": 0,
+   "adapt": 0,
+   "study": 357,
    "app_count": 4
   },
   {
@@ -403,9 +401,9 @@
   },
   {
    "hub_group": "Not a hub app",
-   "adopt": 2,
-   "adapt": 8,
-   "study": 224,
+   "adopt": 0,
+   "adapt": 0,
+   "study": 234,
    "app_count": 3
   }
  ],
@@ -26271,15 +26269,15 @@
    "shared_tokens": [
     "install",
     "design",
-    "design",
-    "install"
+    "install",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "install"
+    "install",
+    "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, design, design, install; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on install, design, install, design; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "justrach/codegraff",
@@ -27235,15 +27233,15 @@
    "shared_tokens": [
     "chart",
     "data",
-    "chart",
-    "data"
+    "data",
+    "chart"
    ],
    "keyword_hits": [
-    "chart",
-    "data"
+    "data",
+    "chart"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chart, data, chart, data; may improve ts-dash UX. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on chart, data, data, chart; may improve ts-dash UX. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "mehal45/linkcharts",
@@ -35934,8 +35932,8 @@
   {
    "resource": "wshobson/agents",
    "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 13,
    "shared_tokens": [
     "agents",
@@ -35945,7 +35943,7 @@
     "agents"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on agents, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on agents, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "wshobson/agents",
@@ -38468,15 +38466,15 @@
    "shared_tokens": [
     "guide",
     "video",
-    "video",
-    "guide"
+    "guide",
+    "video"
    ],
    "keyword_hits": [
-    "video",
-    "guide"
+    "guide",
+    "video"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on guide, video, video, guide; may improve hades-eris-protocol content or pedagogy. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on guide, video, guide, video; may improve hades-eris-protocol content or pedagogy. Reference material with app-specific topic overlap."
   },
   {
    "resource": "calesthio/openmontage",
@@ -40548,12 +40546,12 @@
    "shared_tokens": [
     "design",
     "game",
-    "game",
-    "design"
+    "design",
+    "game"
    ],
    "keyword_hits": [
-    "game",
-    "design"
+    "design",
+    "game"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -60008,12 +60006,12 @@
   {
    "resource": "googlechrome/lighthouse",
    "app": "ts-dash",
-   "verdict": "adapt",
-   "reason": "Audits performance and accessibility against our gate budgets.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: quality tooling for platform apps."
+   "reviewer_note": "Reviewer: quality tooling for platform apps. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "googlechrome/lighthouse",
@@ -60078,12 +60076,12 @@
   {
    "resource": "googlechrome/lighthouse",
    "app": "modeltab",
-   "verdict": "adapt",
-   "reason": "Audits performance and accessibility against our gate budgets.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: quality tooling for platform apps."
+   "reviewer_note": "Reviewer: quality tooling for platform apps. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "googlechrome/lighthouse",
@@ -60338,12 +60336,12 @@
   {
    "resource": "googlechrome/lighthouse",
    "app": "repo-radar",
-   "verdict": "adopt",
-   "reason": "Audits performance and accessibility against our gate budgets.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: quality tooling for platform apps."
+   "reviewer_note": "Reviewer: quality tooling for platform apps. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "googlechrome/lighthouse",
@@ -60368,12 +60366,12 @@
   {
    "resource": "googlechrome/lighthouse",
    "app": "hub",
-   "verdict": "adopt",
-   "reason": "Audits performance and accessibility against our gate budgets.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: quality tooling for platform apps."
+   "reviewer_note": "Reviewer: quality tooling for platform apps. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "googlechrome/lighthouse",
@@ -60388,12 +60386,12 @@
   {
    "resource": "googlechrome/lighthouse",
    "app": "builder",
-   "verdict": "adopt",
-   "reason": "Audits performance and accessibility against our gate budgets.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 6,
    "shared_tokens": [],
    "reviewed": true,
-   "reviewer_note": "Reviewer: quality tooling for platform apps."
+   "reviewer_note": "Reviewer: quality tooling for platform apps. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "heygen-com/hyperframes",
@@ -74597,8 +74595,8 @@
   {
    "resource": "cathrynlavery/diagram-design",
    "app": "hub",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 20,
    "shared_tokens": [
     "design",
@@ -74611,7 +74609,7 @@
     "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "cathrynlavery/diagram-design",
@@ -75497,7 +75495,7 @@
    "resource": "cursor/plugins",
    "app": "repo-radar",
    "verdict": "study",
-   "reason": "Demoted: GitHub API reports no SPDX licence (None) on 2026-12-02.",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 14,
    "shared_tokens": [
     "agents",
@@ -75508,7 +75506,7 @@
     "agents"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on agents, licence, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API reports no SPDX licence (None) on 2026-12-02."
+   "reviewer_note": "Reviewer: overlap on agents, licence, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "cursor/plugins",
@@ -78752,15 +78750,15 @@
    "shared_tokens": [
     "install",
     "catalogue",
-    "catalogue",
-    "install"
+    "install",
+    "catalogue"
    ],
    "keyword_hits": [
-    "catalogue",
-    "install"
+    "install",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, catalogue, catalogue, install; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on install, catalogue, install, catalogue; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "heyputer/everything",
@@ -81932,15 +81930,15 @@
    "shared_tokens": [
     "evidence",
     "report",
-    "evidence",
-    "report"
+    "report",
+    "evidence"
    ],
    "keyword_hits": [
-    "evidence",
-    "report"
+    "report",
+    "evidence"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, report, evidence, report; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
+   "reviewer_note": "Reviewer: overlap on evidence, report, report, evidence; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "millwright-labs/minto-pyramid-skill",
@@ -97600,15 +97598,15 @@
    "shared_tokens": [
     "library",
     "export",
-    "export",
-    "library"
+    "library",
+    "export"
    ],
    "keyword_hits": [
-    "export",
-    "library"
+    "library",
+    "export"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on library, export, export, library; may improve modeltab offline behavior and data or export. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
+   "reviewer_note": "Reviewer: overlap on library, export, library, export; may improve modeltab offline behavior and data or export. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "kaankiziltug/logo-design-skill",
@@ -106408,12 +106406,12 @@
    "shared_tokens": [
     "verification",
     "validation",
-    "verification",
-    "validation"
+    "validation",
+    "verification"
    ],
    "keyword_hits": [
-    "verification",
-    "validation"
+    "validation",
+    "verification"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -107787,12 +107785,12 @@
     "engineering",
     "verification",
     "scope",
-    "verification",
-    "engineering"
+    "engineering",
+    "verification"
    ],
    "keyword_hits": [
-    "verification",
-    "engineering"
+    "engineering",
+    "verification"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -117909,12 +117907,12 @@
    "shared_tokens": [
     "verification",
     "change",
-    "verification",
-    "change"
+    "change",
+    "verification"
    ],
    "keyword_hits": [
-    "verification",
-    "change"
+    "change",
+    "verification"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -119963,15 +119961,15 @@
    "shared_tokens": [
     "privacy",
     "python",
-    "privacy",
-    "python"
+    "python",
+    "privacy"
    ],
    "keyword_hits": [
-    "privacy",
-    "python"
+    "python",
+    "privacy"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on privacy, python, privacy, python; may improve builder features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on privacy, python, python, privacy; may improve builder features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "phaserjs/phaser",
@@ -122209,8 +122207,8 @@
   {
    "resource": "shadcn/improve",
    "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Concrete overlap with app goals and adapt ledger disposition.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 10,
    "shared_tokens": [
     "agents",
@@ -122220,7 +122218,7 @@
     "agents"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on agents, agents; may improve repo-radar features. Concrete overlap with app goals and adapt ledger disposition."
+   "reviewer_note": "Reviewer: overlap on agents, agents; may improve repo-radar features. Concrete overlap with app goals and adapt ledger disposition. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "shadcn/improve",
@@ -155135,12 +155133,12 @@
    "shared_tokens": [
     "engineering",
     "verification",
-    "verification",
-    "engineering"
+    "engineering",
+    "verification"
    ],
    "keyword_hits": [
-    "verification",
-    "engineering"
+    "engineering",
+    "verification"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -155680,8 +155678,8 @@
   {
    "resource": "ossf/scorecard",
    "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 13,
    "shared_tokens": [
     "github",
@@ -155692,7 +155690,7 @@
     "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, reporadar, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on github, reporadar, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "ossf/scorecard",
@@ -157985,15 +157983,15 @@
    "shared_tokens": [
     "privacy",
     "python",
-    "privacy",
-    "python"
+    "python",
+    "privacy"
    ],
    "keyword_hits": [
-    "privacy",
-    "python"
+    "python",
+    "privacy"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on privacy, python, privacy, python; may improve builder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on privacy, python, python, privacy; may improve builder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "spotbye/spotiflac",
@@ -163647,15 +163645,15 @@
    "shared_tokens": [
     "game",
     "guide",
-    "game",
-    "guide"
+    "guide",
+    "game"
    ],
    "keyword_hits": [
-    "game",
-    "guide"
+    "guide",
+    "game"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, guide, game, guide; may improve hades-eris-protocol content or pedagogy. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on game, guide, guide, game; may improve hades-eris-protocol content or pedagogy. Reference material with app-specific topic overlap."
   },
   {
    "resource": "chenglou/handwired",
@@ -164357,15 +164355,15 @@
     "catalogue",
     "source",
     "licence",
-    "source",
-    "catalogue"
+    "catalogue",
+    "source"
    ],
    "keyword_hits": [
-    "source",
-    "catalogue"
+    "catalogue",
+    "source"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, source, licence, source, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on catalogue, source, licence, catalogue, source; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "composiohq/awesome-claude-skills",
@@ -173126,15 +173124,15 @@
    "shared_tokens": [
     "evidence",
     "report",
-    "evidence",
-    "report"
+    "report",
+    "evidence"
    ],
    "keyword_hits": [
-    "evidence",
-    "report"
+    "report",
+    "evidence"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, report, evidence, report; may improve intelinsight features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on evidence, report, report, evidence; may improve intelinsight features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "openbin-ai/binny",
@@ -185915,7 +185913,7 @@
    "resource": "humanlayer/12-factor-agents",
    "app": "repo-radar",
    "verdict": "study",
-   "reason": "Demoted: GitHub API reports no SPDX licence ('NOASSERTION') on 2026-12-02.",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 13,
    "shared_tokens": [
     "agents",
@@ -185925,7 +185923,7 @@
     "agents"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on agents, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API reports no SPDX licence ('NOASSERTION') on 2026-12-02."
+   "reviewer_note": "Reviewer: overlap on agents, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "humanlayer/12-factor-agents",
@@ -195355,12 +195353,12 @@
    "shared_tokens": [
     "marketing",
     "business",
-    "marketing",
-    "business"
+    "business",
+    "marketing"
    ],
    "keyword_hits": [
-    "marketing",
-    "business"
+    "business",
+    "marketing"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -202719,8 +202717,8 @@
   {
    "resource": "google-labs-code/design.md",
    "app": "hub",
-   "verdict": "adapt",
-   "reason": "Concrete overlap with app goals and adapt ledger disposition.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 9,
    "shared_tokens": [
     "design",
@@ -202730,7 +202728,7 @@
     "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, design; may improve hub features. Concrete overlap with app goals and adapt ledger disposition."
+   "reviewer_note": "Reviewer: overlap on design, design; may improve hub features. Concrete overlap with app goals and adapt ledger disposition. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "google-labs-code/design.md",
@@ -202854,8 +202852,8 @@
   {
    "resource": "headroomlabs-ai/headroom",
    "app": "modeltab",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 18,
    "shared_tokens": [
     "library",
@@ -202867,7 +202865,7 @@
     "library"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on library, json, rules, library; may improve modeltab data or export. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on library, json, rules, library; may improve modeltab data or export. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "headroomlabs-ai/headroom",
@@ -204147,8 +204145,8 @@
   {
    "resource": "jonimmswordpressdev/claude-dashboard",
    "app": "ts-dash",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 24,
    "shared_tokens": [
     "data",
@@ -204163,7 +204161,7 @@
     "dashboard"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on data, dashboard, files, cost, data, dashboard; may improve ts-dash features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on data, dashboard, files, cost, data, dashboard; may improve ts-dash features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "jonimmswordpressdev/claude-dashboard",
@@ -204245,8 +204243,8 @@
   {
    "resource": "jonimmswordpressdev/claude-dashboard",
    "app": "modeltab",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 18,
    "shared_tokens": [
     "cost",
@@ -204259,7 +204257,7 @@
     "cost"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on cost, files, data, reads, cost; may improve modeltab features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on cost, files, data, reads, cost; may improve modeltab features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "jonimmswordpressdev/claude-dashboard",
@@ -206733,12 +206731,12 @@
     "work",
     "engineering",
     "scope",
-    "engineering",
-    "work"
+    "work",
+    "engineering"
    ],
    "keyword_hits": [
-    "engineering",
-    "work"
+    "work",
+    "engineering"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -219316,15 +219314,15 @@
     "prompt",
     "prompts",
     "rules",
-    "prompt",
-    "chat"
+    "chat",
+    "prompt"
    ],
    "keyword_hits": [
-    "prompt",
-    "chat"
+    "chat",
+    "prompt"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chat, prompt, prompts, rules, prompt, chat; may improve modeltab features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on chat, prompt, prompts, rules, chat, prompt; may improve modeltab features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "f/prompts.chat",
@@ -225654,8 +225652,8 @@
   {
    "resource": "nolabs-ai/nono",
    "app": "intelinsight",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 25,
    "shared_tokens": [
     "evidence",
@@ -225669,7 +225667,7 @@
     "evidence"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, audit, map, audit, evidence; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on evidence, audit, map, audit, evidence; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "nolabs-ai/nono",
@@ -234491,15 +234489,15 @@
     "curated",
     "licence",
     "reporadar",
-    "curated",
-    "catalogue"
+    "catalogue",
+    "curated"
    ],
    "keyword_hits": [
-    "curated",
-    "catalogue"
+    "catalogue",
+    "curated"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, curated, licence, reporadar, curated, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on catalogue, curated, licence, reporadar, catalogue, curated; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "matiassingers/awesome-readme",
@@ -234532,15 +234530,15 @@
    "shared_tokens": [
     "install",
     "catalogue",
-    "catalogue",
-    "install"
+    "install",
+    "catalogue"
    ],
    "keyword_hits": [
-    "catalogue",
-    "install"
+    "install",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, catalogue, catalogue, install; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on install, catalogue, install, catalogue; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "matiassingers/awesome-readme",
@@ -234969,8 +234967,8 @@
   {
    "resource": "chromoany/readme-atlas",
    "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 21,
    "shared_tokens": [
     "catalogue",
@@ -234983,7 +234981,7 @@
     "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, map, repo, reporadar, catalogue; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on catalogue, map, repo, reporadar, catalogue; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "chromoany/readme-atlas",
@@ -235010,8 +235008,8 @@
   {
    "resource": "chromoany/readme-atlas",
    "app": "hub",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 14,
    "shared_tokens": [
     "every",
@@ -235022,7 +235020,7 @@
     "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on every, catalogue, catalogue; may improve hub features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on every, catalogue, catalogue; may improve hub features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "chromoany/readme-atlas",
@@ -236377,8 +236375,8 @@
   {
    "resource": "othneildrew/Best-README-Template",
    "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Concrete overlap with app goals and adapt ledger disposition.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 18,
    "shared_tokens": [
     "catalogue",
@@ -236390,7 +236388,7 @@
     "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, licence, reporadar, catalogue; may improve repo-radar features. Concrete overlap with app goals and adapt ledger disposition."
+   "reviewer_note": "Reviewer: overlap on catalogue, licence, reporadar, catalogue; may improve repo-radar features. Concrete overlap with app goals and adapt ledger disposition. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "othneildrew/Best-README-Template",
@@ -236419,8 +236417,8 @@
   {
    "resource": "othneildrew/Best-README-Template",
    "app": "hub",
-   "verdict": "adapt",
-   "reason": "Concrete overlap with app goals and adapt ledger disposition.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 9,
    "shared_tokens": [
     "catalogue",
@@ -236430,7 +236428,7 @@
     "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, catalogue; may improve hub features. Concrete overlap with app goals and adapt ledger disposition."
+   "reviewer_note": "Reviewer: overlap on catalogue, catalogue; may improve hub features. Concrete overlap with app goals and adapt ledger disposition. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "othneildrew/Best-README-Template",
@@ -236848,8 +236846,8 @@
   {
    "resource": "RichardLitt/standard-readme",
    "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Concrete overlap with app goals and adapt ledger disposition.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 18,
    "shared_tokens": [
     "catalogue",
@@ -236861,7 +236859,7 @@
     "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, licence, reporadar, catalogue; may improve repo-radar features. Concrete overlap with app goals and adapt ledger disposition."
+   "reviewer_note": "Reviewer: overlap on catalogue, licence, reporadar, catalogue; may improve repo-radar features. Concrete overlap with app goals and adapt ledger disposition. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "RichardLitt/standard-readme",
@@ -236888,21 +236886,21 @@
   {
    "resource": "RichardLitt/standard-readme",
    "app": "hub",
-   "verdict": "adapt",
-   "reason": "Concrete overlap with app goals and adapt ledger disposition.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 20,
    "shared_tokens": [
     "install",
     "catalogue",
-    "catalogue",
-    "install"
+    "install",
+    "catalogue"
    ],
    "keyword_hits": [
-    "catalogue",
-    "install"
+    "install",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, catalogue, catalogue, install; may improve hub features. Concrete overlap with app goals and adapt ledger disposition."
+   "reviewer_note": "Reviewer: overlap on install, catalogue, install, catalogue; may improve hub features. Concrete overlap with app goals and adapt ledger disposition. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "RichardLitt/standard-readme",
@@ -237796,12 +237794,12 @@
    "shared_tokens": [
     "design",
     "templates",
-    "templates",
-    "design"
+    "design",
+    "templates"
    ],
    "keyword_hits": [
-    "templates",
-    "design"
+    "design",
+    "templates"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -239266,15 +239264,15 @@
     "library",
     "licence",
     "reporadar",
-    "library",
-    "catalogue"
+    "catalogue",
+    "library"
    ],
    "keyword_hits": [
-    "library",
-    "catalogue"
+    "catalogue",
+    "library"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, library, licence, reporadar, library, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on catalogue, library, licence, reporadar, catalogue, library; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "greensock/gsap",
@@ -240275,8 +240273,8 @@
   {
    "resource": "viettranx/3dviz-pro-max",
    "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 22,
    "shared_tokens": [
     "catalogue",
@@ -240288,7 +240286,7 @@
     "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, verified, reporadar, catalogue; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on catalogue, verified, reporadar, catalogue; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "viettranx/3dviz-pro-max",
@@ -241610,12 +241608,12 @@
    "shared_tokens": [
     "work",
     "engineering",
-    "engineering",
-    "work"
+    "work",
+    "engineering"
    ],
    "keyword_hits": [
-    "engineering",
-    "work"
+    "work",
+    "engineering"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -244992,8 +244990,8 @@
   {
    "resource": "Dodaios/ste80-humanizer",
    "app": "builder",
-   "verdict": "adapt",
-   "reason": "Concrete overlap with app goals and adapt ledger disposition.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 16,
    "shared_tokens": [
     "pass",
@@ -245004,7 +245002,7 @@
     "python"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on pass, python, python; may improve builder features. Concrete overlap with app goals and adapt ledger disposition."
+   "reviewer_note": "Reviewer: overlap on pass, python, python; may improve builder features. Concrete overlap with app goals and adapt ledger disposition. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "mankidev/antialgorithm",
@@ -246856,15 +246854,15 @@
    "shared_tokens": [
     "agents",
     "open",
-    "open",
-    "agents"
+    "agents",
+    "open"
    ],
    "keyword_hits": [
-    "open",
-    "agents"
+    "agents",
+    "open"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on agents, open, open, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
+   "reviewer_note": "Reviewer: overlap on agents, open, agents, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "nexu-io/open-design",
@@ -248803,16 +248801,16 @@
     "size",
     "gate",
     "gate",
-    "accessibility",
-    "size"
+    "size",
+    "accessibility"
    ],
    "keyword_hits": [
     "gate",
-    "accessibility",
-    "size"
+    "size",
+    "accessibility"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, gate, accessibility; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
+   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, gate, size; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "ng-primitives/ng-primitives",
@@ -251804,12 +251802,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -253145,16 +253143,16 @@
     "finance",
     "worth",
     "finance",
-    "money",
-    "worth"
+    "worth",
+    "money"
    ],
    "keyword_hits": [
     "finance",
-    "money",
-    "worth"
+    "worth",
+    "money"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, finance, worth, finance, money, worth; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on money, finance, worth, finance, worth, money; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "ananthakumaran/paisa",
@@ -253568,16 +253566,16 @@
     "weight",
     "tracker",
     "weight",
-    "workout",
-    "fitness"
+    "fitness",
+    "workout"
    ],
    "keyword_hits": [
     "weight",
-    "workout",
-    "fitness"
+    "fitness",
+    "workout"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on workout, fitness, weight, tracker, weight, workout; may improve strength-tracker features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on workout, fitness, weight, tracker, weight, fitness; may improve strength-tracker features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "wger-project/wger",
@@ -254957,13 +254955,13 @@
     "series",
     "own",
     "canvas",
-    "chart",
     "data",
+    "chart",
     "series"
    ],
    "keyword_hits": [
-    "chart",
     "data",
+    "chart",
     "series"
    ],
    "reviewed": true,
@@ -261585,15 +261583,15 @@
    "shared_tokens": [
     "data",
     "analytics",
-    "analytics",
-    "data"
+    "data",
+    "analytics"
    ],
    "keyword_hits": [
-    "analytics",
-    "data"
+    "data",
+    "analytics"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on data, analytics, analytics, data; may improve ts-dash features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on data, analytics, data, analytics; may improve ts-dash features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "guess-js/guess",
@@ -263014,12 +263012,12 @@
     "study",
     "flashcards",
     "spaced",
-    "flashcards",
-    "study"
+    "study",
+    "flashcards"
    ],
    "keyword_hits": [
-    "flashcards",
-    "study"
+    "study",
+    "flashcards"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -263494,12 +263492,12 @@
     "spaced",
     "fit",
     "review",
-    "flashcards",
-    "study"
+    "study",
+    "flashcards"
    ],
    "keyword_hits": [
-    "flashcards",
-    "study"
+    "study",
+    "flashcards"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -263692,12 +263690,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -264048,27 +264046,27 @@
   {
    "resource": "actualbudget/actual",
    "app": "frugal-ferret",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 39,
    "shared_tokens": [
     "money",
     "budget",
     "worth",
     "finance",
-    "budget",
     "finance",
-    "money",
-    "worth"
+    "worth",
+    "budget",
+    "money"
    ],
    "keyword_hits": [
-    "budget",
     "finance",
-    "money",
-    "worth"
+    "worth",
+    "budget",
+    "money"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, budget, finance; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, finance, worth; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "actualbudget/actual",
@@ -264396,8 +264394,8 @@
   {
    "resource": "actualbudget/actual",
    "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 13,
    "shared_tokens": [
     "tools",
@@ -264408,7 +264406,7 @@
     "tools"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on tools, data, tools; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on tools, data, tools; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "actualbudget/actual",
@@ -264437,8 +264435,8 @@
   {
    "resource": "actualbudget/actual",
    "app": "hub",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 15,
    "shared_tokens": [
     "design",
@@ -264449,7 +264447,7 @@
     "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, local-first, design; may improve hub offline behavior. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on design, local-first, design; may improve hub offline behavior. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "actualbudget/actual",
@@ -266028,14 +266026,14 @@
     "tabletop",
     "rules",
     "game",
-    "board",
-    "tabletop"
+    "tabletop",
+    "board"
    ],
    "keyword_hits": [
     "rules",
     "game",
-    "board",
-    "tabletop"
+    "tabletop",
+    "board"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on board, rules, game, tabletop, rules, game; may improve codex-ludus features. Reference material with app-specific topic overlap."
@@ -266503,15 +266501,15 @@
     "game",
     "play",
     "references",
-    "game",
-    "play"
+    "play",
+    "game"
    ],
    "keyword_hits": [
-    "game",
-    "play"
+    "play",
+    "game"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, play, references, game, play; may improve rog-game-finder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on game, play, references, play, game; may improve rog-game-finder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "pokerth/pokerth",
@@ -266524,19 +266522,19 @@
     "rules",
     "play",
     "tabletop",
+    "play",
     "rules",
     "game",
-    "tabletop",
-    "play"
+    "tabletop"
    ],
    "keyword_hits": [
+    "play",
     "rules",
     "game",
-    "tabletop",
-    "play"
+    "tabletop"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, rules, play, tabletop, rules, game; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on game, rules, play, tabletop, play, rules; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "pokerth/pokerth",
@@ -266884,15 +266882,15 @@
     "chart",
     "data",
     "charts",
-    "chart",
-    "data"
+    "data",
+    "chart"
    ],
    "keyword_hits": [
-    "chart",
-    "data"
+    "data",
+    "chart"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chart, data, charts, chart, data; may improve ts-dash UX. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on chart, data, charts, data, chart; may improve ts-dash UX. Reference material with app-specific topic overlap."
   },
   {
    "resource": "c3js/c3",
@@ -267352,12 +267350,12 @@
    "shared_tokens": [
     "prompt",
     "notebook",
-    "prompt",
-    "notebook"
+    "notebook",
+    "prompt"
    ],
    "keyword_hits": [
-    "prompt",
-    "notebook"
+    "notebook",
+    "prompt"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -267447,8 +267445,8 @@
   {
    "resource": "microsoft/generative-ai-for-beginners",
    "app": "modeltab",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 18,
    "shared_tokens": [
     "prompt",
@@ -267459,7 +267457,7 @@
     "prompt"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on prompt, llm, prompt; may improve modeltab features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on prompt, llm, prompt; may improve modeltab features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "microsoft/generative-ai-for-beginners",
@@ -270139,15 +270137,15 @@
    "shared_tokens": [
     "open",
     "agents",
-    "open",
-    "agents"
+    "agents",
+    "open"
    ],
    "keyword_hits": [
-    "open",
-    "agents"
+    "agents",
+    "open"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on open, agents, open, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
+   "reviewer_note": "Reviewer: overlap on open, agents, agents, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "open-multi-agent/open-multi-agent",
@@ -274806,8 +274804,8 @@
   {
    "resource": "paragonie/csp-builder",
    "app": "builder",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 26,
    "shared_tokens": [
     "csp",
@@ -274819,7 +274817,7 @@
     "python"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on csp, builder, python, python; may improve builder features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on csp, builder, python, python; may improve builder features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "echo-loop/Echo-Loop",
@@ -276833,19 +276831,19 @@
     "workout",
     "progress",
     "exercise",
-    "progress",
     "exercise",
-    "workout",
-    "fitness"
+    "fitness",
+    "progress",
+    "workout"
    ],
    "keyword_hits": [
-    "progress",
     "exercise",
-    "workout",
-    "fitness"
+    "fitness",
+    "progress",
+    "workout"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on fitness, workout, progress, exercise, progress, exercise; may improve strength-tracker features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on fitness, workout, progress, exercise, exercise, fitness; may improve strength-tracker features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "Snouzy/workout-cool",
@@ -277308,16 +277306,16 @@
     "exercise",
     "fitness",
     "exercise",
-    "workout",
-    "fitness"
+    "fitness",
+    "workout"
    ],
    "keyword_hits": [
     "exercise",
-    "workout",
-    "fitness"
+    "fitness",
+    "workout"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on workout, exercise, fitness, exercise, workout, fitness; may improve strength-tracker features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
+   "reviewer_note": "Reviewer: overlap on workout, exercise, fitness, exercise, fitness, workout; may improve strength-tracker features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "bryllim/workout-guide",
@@ -278815,23 +278813,23 @@
   {
    "resource": "rawgraphs/rawgraphs-app",
    "app": "ts-dash",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 31,
    "shared_tokens": [
     "chart",
     "data",
     "charts",
     "svg",
-    "chart",
-    "data"
+    "data",
+    "chart"
    ],
    "keyword_hits": [
-    "chart",
-    "data"
+    "data",
+    "chart"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chart, data, charts, svg, chart, data; may improve ts-dash UX. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on chart, data, charts, svg, data, chart; may improve ts-dash UX. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "rawgraphs/rawgraphs-app",
@@ -278914,8 +278912,8 @@
   {
    "resource": "rawgraphs/rawgraphs-app",
    "app": "modeltab",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 13,
    "shared_tokens": [
     "export",
@@ -278926,7 +278924,7 @@
     "export"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on export, data, export; may improve modeltab offline behavior and data or export. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on export, data, export; may improve modeltab offline behavior and data or export. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "rawgraphs/rawgraphs-app",
@@ -284450,22 +284448,22 @@
   {
    "resource": "intrepidkarthi/dailyvox",
    "app": "noodle-nudge",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 25,
    "shared_tokens": [
     "journal",
     "mood",
     "noodlenudge",
-    "mood",
-    "journal"
+    "journal",
+    "mood"
    ],
    "keyword_hits": [
-    "mood",
-    "journal"
+    "journal",
+    "mood"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on journal, mood, noodlenudge, mood, journal; may improve noodle-nudge features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on journal, mood, noodlenudge, journal, mood; may improve noodle-nudge features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "intrepidkarthi/dailyvox",
@@ -286376,15 +286374,15 @@
     "github",
     "open",
     "role",
-    "github",
-    "open"
+    "open",
+    "github"
    ],
    "keyword_hits": [
-    "github",
-    "open"
+    "open",
+    "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, open, role, github, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
+   "reviewer_note": "Reviewer: overlap on github, open, role, open, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "ArjunKheni/autonomous-software-agency",
@@ -288925,12 +288923,12 @@
     "repo",
     "reporadar",
     "verified",
-    "github",
-    "catalogue"
+    "catalogue",
+    "github"
    ],
    "keyword_hits": [
-    "github",
-    "catalogue"
+    "catalogue",
+    "github"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on catalogue, github, licence, repo, reporadar, verified; may improve repo-radar features. Reference material with app-specific topic overlap."
@@ -288968,15 +288966,15 @@
    "shared_tokens": [
     "install",
     "catalogue",
-    "catalogue",
-    "install"
+    "install",
+    "catalogue"
    ],
    "keyword_hits": [
-    "catalogue",
-    "install"
+    "install",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, catalogue, catalogue, install; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on install, catalogue, install, catalogue; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "non-ai-licenses/non-ai-licenses",
@@ -290089,12 +290087,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -290758,8 +290756,8 @@
   {
    "resource": "0xplaygrounds/rig",
    "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 22,
    "shared_tokens": [
     "github",
@@ -290773,7 +290771,7 @@
     "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, source, verified, source, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on github, source, verified, source, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "0xplaygrounds/rig",
@@ -293611,17 +293609,17 @@
     "catalogue",
     "source",
     "verified",
+    "catalogue",
     "source",
-    "github",
-    "catalogue"
+    "github"
    ],
    "keyword_hits": [
+    "catalogue",
     "source",
-    "github",
-    "catalogue"
+    "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, source, github; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, catalogue, source; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "agentscope-ai/agentscope",
@@ -293901,12 +293899,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -294393,12 +294391,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -295065,17 +295063,17 @@
     "catalogue",
     "source",
     "verified",
+    "catalogue",
     "source",
-    "github",
-    "catalogue"
+    "github"
    ],
    "keyword_hits": [
+    "catalogue",
     "source",
-    "github",
-    "catalogue"
+    "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, source, github; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, catalogue, source; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "alesha-pro/llm.asm",
@@ -295546,17 +295544,17 @@
     "tools",
     "repo",
     "verified",
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "keyword_hits": [
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, source; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
+   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, tools; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "altastor/abr-core",
@@ -296494,17 +296492,17 @@
     "tools",
     "repo",
     "verified",
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "keyword_hits": [
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, source; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
+   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, tools; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "amitshekhariitbhu/forward-deployed-engineer-roadmap",
@@ -297738,12 +297736,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -298412,8 +298410,8 @@
   {
    "resource": "arjun988/blender-skills",
    "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
+   "verdict": "study",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 32,
    "shared_tokens": [
     "github",
@@ -298421,17 +298419,17 @@
     "tools",
     "repo",
     "verified",
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "keyword_hits": [
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, source; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, tools; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "arjun988/blender-skills",
@@ -298716,12 +298714,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -299389,7 +299387,7 @@
    "resource": "awslabs/cli-agent-orchestrator",
    "app": "repo-radar",
    "verdict": "study",
-   "reason": "Demoted: ledger pin 94acb195f251\u2026 not verified on GitHub API.",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 32,
    "shared_tokens": [
     "github",
@@ -299397,17 +299395,17 @@
     "tools",
     "repo",
     "verified",
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "keyword_hits": [
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, source; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: ledger pin 94acb195f251\u2026 not verified on GitHub API."
+   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, tools; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "awslabs/cli-agent-orchestrator",
@@ -299693,12 +299691,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -302045,12 +302043,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -304590,7 +304588,7 @@
    "resource": "datazip-inc/olake-go",
    "app": "repo-radar",
    "verdict": "study",
-   "reason": "Demoted: ledger pin 5a9d90fc2534\u2026 not verified on GitHub API.",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 22,
    "shared_tokens": [
     "github",
@@ -304604,7 +304602,7 @@
     "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, source, verified, source, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: ledger pin 5a9d90fc2534\u2026 not verified on GitHub API."
+   "reviewer_note": "Reviewer: overlap on github, source, verified, source, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "datazip-inc/olake-go",
@@ -305359,12 +305357,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -305851,12 +305849,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -306343,12 +306341,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -306565,12 +306563,12 @@
    "shared_tokens": [
     "music",
     "study",
-    "music",
-    "study"
+    "study",
+    "music"
    ],
    "keyword_hits": [
-    "music",
-    "study"
+    "study",
+    "music"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -307962,17 +307960,17 @@
     "catalogue",
     "source",
     "verified",
+    "catalogue",
     "source",
-    "github",
-    "catalogue"
+    "github"
    ],
    "keyword_hits": [
+    "catalogue",
     "source",
-    "github",
-    "catalogue"
+    "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, source, github; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, catalogue, source; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "esmuellert/codediff.nvim",
@@ -309659,12 +309657,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -312514,12 +312512,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -313195,17 +313193,17 @@
     "tools",
     "repo",
     "verified",
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "keyword_hits": [
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, source; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
+   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, tools; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "leigest519/opengame",
@@ -313490,12 +313488,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -314491,12 +314489,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -315674,7 +315672,7 @@
    "resource": "mikelgmh/bundeck",
    "app": "repo-radar",
    "verdict": "study",
-   "reason": "Demoted: ledger pin 33d0228e3763\u2026 not verified on GitHub API.",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 22,
    "shared_tokens": [
     "github",
@@ -315688,7 +315686,7 @@
     "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, source, verified, source, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: ledger pin 33d0228e3763\u2026 not verified on GitHub API."
+   "reviewer_note": "Reviewer: overlap on github, source, verified, source, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "mikelgmh/bundeck",
@@ -317365,12 +317363,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -319299,12 +319297,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -321847,17 +321845,17 @@
     "tools",
     "repo",
     "verified",
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "keyword_hits": [
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, source; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
+   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, tools; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "petergyang/human-review",
@@ -324484,12 +324482,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -325165,17 +325163,17 @@
     "tools",
     "repo",
     "verified",
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "keyword_hits": [
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, source; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
+   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, tools; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "rusty4444/ares",
@@ -326120,7 +326118,7 @@
    "resource": "simpsoka/zigzag",
    "app": "repo-radar",
    "verdict": "study",
-   "reason": "Demoted: ledger pin b15cf718a383\u2026 not verified on GitHub API.",
+   "reason": "Demoted: GitHub API repo check failed (403).",
    "score": 22,
    "shared_tokens": [
     "github",
@@ -326134,7 +326132,7 @@
     "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, source, verified, source, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: ledger pin b15cf718a383\u2026 not verified on GitHub API."
+   "reviewer_note": "Reviewer: overlap on github, source, verified, source, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "simpsoka/zigzag",
@@ -328355,12 +328353,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -329036,17 +329034,17 @@
     "tools",
     "repo",
     "verified",
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "keyword_hits": [
+    "tools",
     "source",
-    "github",
-    "tools"
+    "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, source; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
+   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, tools; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (403)."
   },
   {
    "resource": "thesolyboy/gary",
@@ -331440,367 +331438,7 @@
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
   }
  ],
- "top_actionable": [
-  {
-   "resource": "googlechrome/lighthouse",
-   "app": "repo-radar",
-   "verdict": "adopt",
-   "reason": "Audits performance and accessibility against our gate budgets.",
-   "score": 6,
-   "shared_tokens": [],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: quality tooling for platform apps."
-  },
-  {
-   "resource": "googlechrome/lighthouse",
-   "app": "hub",
-   "verdict": "adopt",
-   "reason": "Audits performance and accessibility against our gate budgets.",
-   "score": 6,
-   "shared_tokens": [],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: quality tooling for platform apps."
-  },
-  {
-   "resource": "googlechrome/lighthouse",
-   "app": "builder",
-   "verdict": "adopt",
-   "reason": "Audits performance and accessibility against our gate budgets.",
-   "score": 6,
-   "shared_tokens": [],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: quality tooling for platform apps."
-  },
-  {
-   "resource": "actualbudget/actual",
-   "app": "frugal-ferret",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 39,
-   "shared_tokens": [
-    "money",
-    "budget",
-    "worth",
-    "finance",
-    "budget",
-    "finance",
-    "money",
-    "worth"
-   ],
-   "keyword_hits": [
-    "budget",
-    "finance",
-    "money",
-    "worth"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, budget, finance; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "arjun988/blender-skills",
-   "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 32,
-   "shared_tokens": [
-    "github",
-    "source",
-    "tools",
-    "repo",
-    "verified",
-    "source",
-    "github",
-    "tools"
-   ],
-   "keyword_hits": [
-    "source",
-    "github",
-    "tools"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, source; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "rawgraphs/rawgraphs-app",
-   "app": "ts-dash",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 31,
-   "shared_tokens": [
-    "chart",
-    "data",
-    "charts",
-    "svg",
-    "chart",
-    "data"
-   ],
-   "keyword_hits": [
-    "chart",
-    "data"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chart, data, charts, svg, chart, data; may improve ts-dash UX. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "paragonie/csp-builder",
-   "app": "builder",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 26,
-   "shared_tokens": [
-    "csp",
-    "builder",
-    "python",
-    "python"
-   ],
-   "keyword_hits": [
-    "python"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on csp, builder, python, python; may improve builder features. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "intrepidkarthi/dailyvox",
-   "app": "noodle-nudge",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 25,
-   "shared_tokens": [
-    "journal",
-    "mood",
-    "noodlenudge",
-    "mood",
-    "journal"
-   ],
-   "keyword_hits": [
-    "mood",
-    "journal"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on journal, mood, noodlenudge, mood, journal; may improve noodle-nudge features. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "nolabs-ai/nono",
-   "app": "intelinsight",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 25,
-   "shared_tokens": [
-    "evidence",
-    "audit",
-    "map",
-    "audit",
-    "evidence"
-   ],
-   "keyword_hits": [
-    "audit",
-    "evidence"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, audit, map, audit, evidence; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "jonimmswordpressdev/claude-dashboard",
-   "app": "ts-dash",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 24,
-   "shared_tokens": [
-    "data",
-    "dashboard",
-    "files",
-    "cost",
-    "data",
-    "dashboard"
-   ],
-   "keyword_hits": [
-    "data",
-    "dashboard"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on data, dashboard, files, cost, data, dashboard; may improve ts-dash features. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "viettranx/3dviz-pro-max",
-   "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 22,
-   "shared_tokens": [
-    "catalogue",
-    "verified",
-    "reporadar",
-    "catalogue"
-   ],
-   "keyword_hits": [
-    "catalogue"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, verified, reporadar, catalogue; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "0xplaygrounds/rig",
-   "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 22,
-   "shared_tokens": [
-    "github",
-    "source",
-    "verified",
-    "source",
-    "github"
-   ],
-   "keyword_hits": [
-    "source",
-    "github"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, source, verified, source, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "chromoany/readme-atlas",
-   "app": "repo-radar",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 21,
-   "shared_tokens": [
-    "catalogue",
-    "map",
-    "repo",
-    "reporadar",
-    "catalogue"
-   ],
-   "keyword_hits": [
-    "catalogue"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, map, repo, reporadar, catalogue; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "cathrynlavery/diagram-design",
-   "app": "hub",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 20,
-   "shared_tokens": [
-    "design",
-    "catalogue",
-    "design",
-    "catalogue"
-   ],
-   "keyword_hits": [
-    "design",
-    "catalogue"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "RichardLitt/standard-readme",
-   "app": "hub",
-   "verdict": "adapt",
-   "reason": "Concrete overlap with app goals and adapt ledger disposition.",
-   "score": 20,
-   "shared_tokens": [
-    "install",
-    "catalogue",
-    "catalogue",
-    "install"
-   ],
-   "keyword_hits": [
-    "catalogue",
-    "install"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, catalogue, catalogue, install; may improve hub features. Concrete overlap with app goals and adapt ledger disposition."
-  },
-  {
-   "resource": "headroomlabs-ai/headroom",
-   "app": "modeltab",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 18,
-   "shared_tokens": [
-    "library",
-    "json",
-    "rules",
-    "library"
-   ],
-   "keyword_hits": [
-    "library"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on library, json, rules, library; may improve modeltab data or export. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "Dodaios/ste80-humanizer",
-   "app": "builder",
-   "verdict": "adapt",
-   "reason": "Concrete overlap with app goals and adapt ledger disposition.",
-   "score": 16,
-   "shared_tokens": [
-    "pass",
-    "python",
-    "python"
-   ],
-   "keyword_hits": [
-    "python"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on pass, python, python; may improve builder features. Concrete overlap with app goals and adapt ledger disposition."
-  },
-  {
-   "resource": "actualbudget/actual",
-   "app": "hub",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 15,
-   "shared_tokens": [
-    "design",
-    "local-first",
-    "design"
-   ],
-   "keyword_hits": [
-    "design"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, local-first, design; may improve hub offline behavior. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "chromoany/readme-atlas",
-   "app": "hub",
-   "verdict": "adapt",
-   "reason": "Strong domain overlap; study row supports adapt for this app.",
-   "score": 14,
-   "shared_tokens": [
-    "every",
-    "catalogue",
-    "catalogue"
-   ],
-   "keyword_hits": [
-    "catalogue"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on every, catalogue, catalogue; may improve hub features. Strong domain overlap; study row supports adapt for this app."
-  },
-  {
-   "resource": "google-labs-code/design.md",
-   "app": "hub",
-   "verdict": "adapt",
-   "reason": "Concrete overlap with app goals and adapt ledger disposition.",
-   "score": 9,
-   "shared_tokens": [
-    "design",
-    "design"
-   ],
-   "keyword_hits": [
-    "design"
-   ],
-   "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, design; may improve hub features. Concrete overlap with app goals and adapt ledger disposition."
-  }
- ],
+ "top_actionable": [],
  "combinations": [
   {
    "resources": [
@@ -331902,12 +331540,12 @@
       "journal",
       "mood",
       "noodlenudge",
-      "mood",
-      "journal"
+      "journal",
+      "mood"
      ],
      "keyword_hits": [
-      "mood",
-      "journal"
+      "journal",
+      "mood"
      ],
      "ledger_disposition": "study"
     }
@@ -331923,12 +331561,12 @@
       "series",
       "own",
       "canvas",
-      "chart",
-      "data"
+      "data",
+      "chart"
      ],
      "keyword_hits": [
-      "chart",
       "data",
+      "chart",
       "series"
      ],
      "ledger_disposition": "study"
@@ -331941,12 +331579,12 @@
       "data",
       "charts",
       "svg",
-      "chart",
-      "data"
+      "data",
+      "chart"
      ],
      "keyword_hits": [
-      "chart",
-      "data"
+      "data",
+      "chart"
      ],
      "ledger_disposition": "study"
     },
@@ -331973,12 +331611,12 @@
      "shared_tokens": [
       "chart",
       "data",
-      "chart",
-      "data"
+      "data",
+      "chart"
      ],
      "keyword_hits": [
-      "chart",
-      "data"
+      "data",
+      "chart"
      ],
      "ledger_disposition": "reject"
     },
@@ -331988,12 +331626,12 @@
      "shared_tokens": [
       "data",
       "analytics",
-      "analytics",
-      "data"
+      "data",
+      "analytics"
      ],
      "keyword_hits": [
-      "analytics",
-      "data"
+      "data",
+      "analytics"
      ],
      "ledger_disposition": "reject"
     },
@@ -332004,12 +331642,12 @@
       "chart",
       "data",
       "charts",
-      "chart",
-      "data"
+      "data",
+      "chart"
      ],
      "keyword_hits": [
-      "chart",
-      "data"
+      "data",
+      "chart"
      ],
      "ledger_disposition": "reference"
     },
@@ -332065,16 +331703,16 @@
       "workout",
       "progress",
       "exercise",
-      "progress",
       "exercise",
-      "workout",
-      "fitness"
+      "fitness",
+      "progress",
+      "workout"
      ],
      "keyword_hits": [
-      "progress",
       "exercise",
-      "workout",
-      "fitness"
+      "fitness",
+      "progress",
+      "workout"
      ],
      "ledger_disposition": "reference"
     },
@@ -332087,13 +331725,13 @@
       "weight",
       "tracker",
       "weight",
-      "workout",
-      "fitness"
+      "fitness",
+      "workout"
      ],
      "keyword_hits": [
       "weight",
-      "workout",
-      "fitness"
+      "fitness",
+      "workout"
      ],
      "ledger_disposition": "reference"
     },
@@ -332105,13 +331743,13 @@
       "exercise",
       "fitness",
       "exercise",
-      "workout",
-      "fitness"
+      "fitness",
+      "workout"
      ],
      "keyword_hits": [
       "exercise",
-      "workout",
-      "fitness"
+      "fitness",
+      "workout"
      ],
      "ledger_disposition": "study"
     },
@@ -332208,16 +331846,16 @@
       "budget",
       "worth",
       "finance",
-      "budget",
       "finance",
-      "money",
-      "worth"
+      "worth",
+      "budget",
+      "money"
      ],
      "keyword_hits": [
-      "budget",
       "finance",
-      "money",
-      "worth"
+      "worth",
+      "budget",
+      "money"
      ],
      "ledger_disposition": "study"
     },
@@ -332229,13 +331867,13 @@
       "finance",
       "worth",
       "finance",
-      "money",
-      "worth"
+      "worth",
+      "money"
      ],
      "keyword_hits": [
       "finance",
-      "money",
-      "worth"
+      "worth",
+      "money"
      ],
      "ledger_disposition": "reference"
     },
@@ -332352,12 +331990,12 @@
       "prompt",
       "prompts",
       "rules",
-      "prompt",
-      "chat"
+      "chat",
+      "prompt"
      ],
      "keyword_hits": [
-      "prompt",
-      "chat"
+      "chat",
+      "prompt"
      ],
      "ledger_disposition": "reference"
     },
@@ -332398,12 +332036,12 @@
      "shared_tokens": [
       "library",
       "export",
-      "export",
-      "library"
+      "library",
+      "export"
      ],
      "keyword_hits": [
-      "export",
-      "library"
+      "library",
+      "export"
      ],
      "ledger_disposition": "study"
     },
@@ -332551,12 +332189,12 @@
       "game",
       "play",
       "references",
-      "game",
-      "play"
+      "play",
+      "game"
      ],
      "keyword_hits": [
-      "game",
-      "play"
+      "play",
+      "game"
      ],
      "ledger_disposition": "reject"
     },
@@ -332673,14 +332311,14 @@
       "tabletop",
       "rules",
       "game",
-      "board",
-      "tabletop"
+      "tabletop",
+      "board"
      ],
      "keyword_hits": [
       "rules",
       "game",
-      "board",
-      "tabletop"
+      "tabletop",
+      "board"
      ],
      "ledger_disposition": "reference"
     },
@@ -332712,16 +332350,16 @@
       "rules",
       "play",
       "tabletop",
+      "play",
       "rules",
       "game",
-      "tabletop",
-      "play"
+      "tabletop"
      ],
      "keyword_hits": [
+      "play",
       "rules",
       "game",
-      "tabletop",
-      "play"
+      "tabletop"
      ],
      "ledger_disposition": "reject"
     },
@@ -332806,12 +332444,12 @@
      "shared_tokens": [
       "guide",
       "video",
-      "video",
-      "guide"
+      "guide",
+      "video"
      ],
      "keyword_hits": [
-      "video",
-      "guide"
+      "guide",
+      "video"
      ],
      "ledger_disposition": "reference"
     },
@@ -332821,12 +332459,12 @@
      "shared_tokens": [
       "game",
       "guide",
-      "game",
-      "guide"
+      "guide",
+      "game"
      ],
      "keyword_hits": [
-      "game",
-      "guide"
+      "guide",
+      "game"
      ],
      "ledger_disposition": "reference"
     },
@@ -333137,12 +332775,12 @@
       "repo",
       "reporadar",
       "verified",
-      "github",
-      "catalogue"
+      "catalogue",
+      "github"
      ],
      "keyword_hits": [
-      "github",
-      "catalogue"
+      "catalogue",
+      "github"
      ],
      "ledger_disposition": "reference"
     },
@@ -333173,14 +332811,14 @@
       "catalogue",
       "source",
       "verified",
+      "catalogue",
       "source",
-      "github",
-      "catalogue"
+      "github"
      ],
      "keyword_hits": [
+      "catalogue",
       "source",
-      "github",
-      "catalogue"
+      "github"
      ],
      "ledger_disposition": "reference"
     },
@@ -333192,14 +332830,14 @@
       "catalogue",
       "source",
       "verified",
+      "catalogue",
       "source",
-      "github",
-      "catalogue"
+      "github"
      ],
      "keyword_hits": [
+      "catalogue",
       "source",
-      "github",
-      "catalogue"
+      "github"
      ],
      "ledger_disposition": "reference"
     },
@@ -333211,14 +332849,14 @@
       "catalogue",
       "source",
       "verified",
+      "catalogue",
       "source",
-      "github",
-      "catalogue"
+      "github"
      ],
      "keyword_hits": [
+      "catalogue",
       "source",
-      "github",
-      "catalogue"
+      "github"
      ],
      "ledger_disposition": "reference"
     },
@@ -333231,12 +332869,12 @@
       "repo",
       "verified",
       "data",
-      "github",
-      "agents"
+      "agents",
+      "github"
      ],
      "keyword_hits": [
-      "github",
-      "agents"
+      "agents",
+      "github"
      ],
      "ledger_disposition": "study"
     },
@@ -333249,14 +332887,14 @@
       "tools",
       "repo",
       "verified",
+      "tools",
       "source",
-      "github",
-      "tools"
+      "github"
      ],
      "keyword_hits": [
+      "tools",
       "source",
-      "github",
-      "tools"
+      "github"
      ],
      "ledger_disposition": "study"
     }
@@ -333341,12 +332979,12 @@
      "shared_tokens": [
       "install",
       "catalogue",
-      "catalogue",
-      "install"
+      "install",
+      "catalogue"
      ],
      "keyword_hits": [
-      "catalogue",
-      "install"
+      "install",
+      "catalogue"
      ],
      "ledger_disposition": "reference"
     },
@@ -333371,12 +333009,12 @@
      "shared_tokens": [
       "install",
       "catalogue",
-      "catalogue",
-      "install"
+      "install",
+      "catalogue"
      ],
      "keyword_hits": [
-      "catalogue",
-      "install"
+      "install",
+      "catalogue"
      ],
      "ledger_disposition": "reference"
     },
@@ -333401,12 +333039,12 @@
      "shared_tokens": [
       "install",
       "catalogue",
-      "catalogue",
-      "install"
+      "install",
+      "catalogue"
      ],
      "keyword_hits": [
-      "catalogue",
-      "install"
+      "install",
+      "catalogue"
      ],
      "ledger_disposition": "reference"
     },
@@ -333416,12 +333054,12 @@
      "shared_tokens": [
       "install",
       "catalogue",
-      "catalogue",
-      "install"
+      "install",
+      "catalogue"
      ],
      "keyword_hits": [
-      "catalogue",
-      "install"
+      "install",
+      "catalogue"
      ],
      "ledger_disposition": "adapt"
     }
@@ -333441,9 +333079,9 @@
       "vendored"
      ],
      "keyword_hits": [
-      "defend",
       "broker",
       "opt-out",
+      "defend",
       "privacy"
      ],
      "ledger_disposition": "study"
@@ -333499,12 +333137,12 @@
      "shared_tokens": [
       "evidence",
       "report",
-      "evidence",
-      "report"
+      "report",
+      "evidence"
      ],
      "keyword_hits": [
-      "evidence",
-      "report"
+      "report",
+      "evidence"
      ],
      "ledger_disposition": "reference"
     },
@@ -333514,12 +333152,12 @@
      "shared_tokens": [
       "evidence",
       "report",
-      "evidence",
-      "report"
+      "report",
+      "evidence"
      ],
      "keyword_hits": [
-      "evidence",
-      "report"
+      "report",
+      "evidence"
      ],
      "ledger_disposition": "study"
     },
@@ -333561,13 +333199,13 @@
       "size",
       "gate",
       "gate",
-      "accessibility",
-      "size"
+      "size",
+      "accessibility"
      ],
      "keyword_hits": [
       "gate",
-      "accessibility",
-      "size"
+      "size",
+      "accessibility"
      ],
      "ledger_disposition": "study"
     },
@@ -333640,12 +333278,12 @@
       "privacy",
       "python",
       "sources",
-      "privacy",
-      "python"
+      "python",
+      "privacy"
      ],
      "keyword_hits": [
-      "privacy",
-      "python"
+      "python",
+      "privacy"
      ],
      "ledger_disposition": "study"
     },
@@ -333793,6 +333431,13 @@
   "adopt_adapt_licence_flags": [],
   "licence_verification_demotions": [
    {
+    "resource": "wshobson/agents",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
     "resource": "donchitos/claude-code-game-studios",
     "app": "rog-game-finder",
     "from": "adapt",
@@ -333814,6 +333459,41 @@
     "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
+    "resource": "googlechrome/lighthouse",
+    "app": "ts-dash",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "googlechrome/lighthouse",
+    "app": "modeltab",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "googlechrome/lighthouse",
+    "app": "repo-radar",
+    "from": "adopt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "googlechrome/lighthouse",
+    "app": "hub",
+    "from": "adopt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "googlechrome/lighthouse",
+    "app": "builder",
+    "from": "adopt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
     "resource": "nutlope/hallmark",
     "app": "builder",
     "from": "adapt",
@@ -333828,11 +333508,18 @@
     "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
+    "resource": "cathrynlavery/diagram-design",
+    "app": "hub",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
     "resource": "cursor/plugins",
     "app": "repo-radar",
     "from": "adapt",
     "spdx_id": null,
-    "reason": "Demoted: GitHub API reports no SPDX licence (None) on 2026-12-02."
+    "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
     "resource": "millwright-labs/minto-pyramid-skill",
@@ -333849,8 +333536,22 @@
     "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
+    "resource": "shadcn/improve",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
     "resource": "microsoft/cuawright",
     "app": "builder",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "ossf/scorecard",
+    "app": "repo-radar",
     "from": "adapt",
     "spdx_id": null,
     "reason": "Demoted: GitHub API repo check failed (403)."
@@ -333866,8 +333567,43 @@
     "resource": "humanlayer/12-factor-agents",
     "app": "repo-radar",
     "from": "adapt",
-    "spdx_id": "NOASSERTION",
-    "reason": "Demoted: GitHub API reports no SPDX licence ('NOASSERTION') on 2026-12-02."
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "google-labs-code/design.md",
+    "app": "hub",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "headroomlabs-ai/headroom",
+    "app": "modeltab",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "jonimmswordpressdev/claude-dashboard",
+    "app": "ts-dash",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "jonimmswordpressdev/claude-dashboard",
+    "app": "modeltab",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "nolabs-ai/nono",
+    "app": "intelinsight",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
     "resource": "tester-army/e2e",
@@ -333905,8 +333641,64 @@
     "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
+    "resource": "chromoany/readme-atlas",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "chromoany/readme-atlas",
+    "app": "hub",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "othneildrew/Best-README-Template",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "othneildrew/Best-README-Template",
+    "app": "hub",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "RichardLitt/standard-readme",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "RichardLitt/standard-readme",
+    "app": "hub",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
     "resource": "amarnath3003/quickLiquid",
     "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "viettranx/3dviz-pro-max",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "Dodaios/ste80-humanizer",
+    "app": "builder",
     "from": "adapt",
     "spdx_id": null,
     "reason": "Demoted: GitHub API repo check failed (403)."
@@ -333975,6 +333767,34 @@
     "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
+    "resource": "actualbudget/actual",
+    "app": "frugal-ferret",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "actualbudget/actual",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "actualbudget/actual",
+    "app": "hub",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "microsoft/generative-ai-for-beginners",
+    "app": "modeltab",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
     "resource": "open-multi-agent/open-multi-agent",
     "app": "repo-radar",
     "from": "adapt",
@@ -334024,6 +333844,13 @@
     "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
+    "resource": "paragonie/csp-builder",
+    "app": "builder",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
     "resource": "bryllim/workout-guide",
     "app": "strength-tracker",
     "from": "adapt",
@@ -334031,8 +333858,29 @@
     "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
+    "resource": "rawgraphs/rawgraphs-app",
+    "app": "ts-dash",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "rawgraphs/rawgraphs-app",
+    "app": "modeltab",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
     "resource": "AgriciDaniel/claude-obsidian",
     "app": "builder",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
+    "resource": "intrepidkarthi/dailyvox",
+    "app": "noodle-nudge",
     "from": "adapt",
     "spdx_id": null,
     "reason": "Demoted: GitHub API repo check failed (403)."
@@ -334122,6 +333970,13 @@
     "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
+    "resource": "0xplaygrounds/rig",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
     "resource": "a35-777/treediff",
     "app": "repo-radar",
     "from": "adapt",
@@ -334150,11 +334005,18 @@
     "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
+    "resource": "arjun988/blender-skills",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
+   },
+   {
     "resource": "awslabs/cli-agent-orchestrator",
     "app": "repo-radar",
     "from": "adapt",
-    "spdx_id": "Apache-2.0",
-    "reason": "Demoted: ledger pin 94acb195f251\u2026 not verified on GitHub API."
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
     "resource": "computeruseagent/autocua",
@@ -334167,8 +334029,8 @@
     "resource": "datazip-inc/olake-go",
     "app": "repo-radar",
     "from": "adapt",
-    "spdx_id": "Apache-2.0",
-    "reason": "Demoted: ledger pin 5a9d90fc2534\u2026 not verified on GitHub API."
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
     "resource": "leigest519/opengame",
@@ -334188,8 +334050,8 @@
     "resource": "mikelgmh/bundeck",
     "app": "repo-radar",
     "from": "adapt",
-    "spdx_id": "MIT",
-    "reason": "Demoted: ledger pin 33d0228e3763\u2026 not verified on GitHub API."
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
     "resource": "nguyenphutrong/quotio",
@@ -334216,8 +334078,8 @@
     "resource": "simpsoka/zigzag",
     "app": "repo-radar",
     "from": "adapt",
-    "spdx_id": "Apache-2.0",
-    "reason": "Demoted: ledger pin b15cf718a383\u2026 not verified on GitHub API."
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (403)."
    },
    {
     "resource": "stopbanning/larynx",
@@ -334237,8 +334099,8 @@
   "licence_verification_checked": [
    {
     "resource": "0xplaygrounds/rig",
-    "spdx_id": "MIT",
-    "pin_verified": true,
+    "spdx_id": null,
+    "pin_verified": false,
     "pin": "67e5b073872411cd907c9d71f840e2b9588b1d2d"
    },
    {
@@ -334267,7 +334129,7 @@
    },
    {
     "resource": "Dodaios/ste80-humanizer",
-    "spdx_id": "MIT",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
@@ -334279,7 +334141,7 @@
    },
    {
     "resource": "RichardLitt/standard-readme",
-    "spdx_id": "MIT",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
@@ -334291,7 +334153,7 @@
    },
    {
     "resource": "actualbudget/actual",
-    "spdx_id": "MIT",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
@@ -334327,13 +334189,13 @@
    },
    {
     "resource": "arjun988/blender-skills",
-    "spdx_id": "MIT",
-    "pin_verified": true,
+    "spdx_id": null,
+    "pin_verified": false,
     "pin": "904f095d8f36a6e72adaebb08d07f884a074743d"
    },
    {
     "resource": "awslabs/cli-agent-orchestrator",
-    "spdx_id": "Apache-2.0",
+    "spdx_id": null,
     "pin_verified": false,
     "pin": "94acb195f251f010f925fedea95d6499aebbaa76"
    },
@@ -334351,20 +334213,20 @@
    },
    {
     "resource": "cathrynlavery/diagram-design",
-    "spdx_id": "MIT",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
    {
     "resource": "chromoany/readme-atlas",
-    "spdx_id": "MIT",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
    {
     "resource": "computeruseagent/autocua",
     "spdx_id": null,
-    "pin_verified": true,
+    "pin_verified": false,
     "pin": "a7807369c7624b7808b9075aeff553323ad1e7d1"
    },
    {
@@ -334375,7 +334237,7 @@
    },
    {
     "resource": "datazip-inc/olake-go",
-    "spdx_id": "Apache-2.0",
+    "spdx_id": null,
     "pin_verified": false,
     "pin": "5a9d90fc2534e9b74dfa329c89ed46ba48d76eba"
    },
@@ -334387,25 +334249,25 @@
    },
    {
     "resource": "google-labs-code/design.md",
-    "spdx_id": "Apache-2.0",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
    {
     "resource": "googlechrome/lighthouse",
-    "spdx_id": "Apache-2.0",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
    {
     "resource": "headroomlabs-ai/headroom",
-    "spdx_id": "Apache-2.0",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
    {
     "resource": "humanlayer/12-factor-agents",
-    "spdx_id": "NOASSERTION",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
@@ -334417,7 +334279,7 @@
    },
    {
     "resource": "intrepidkarthi/dailyvox",
-    "spdx_id": "MIT",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
@@ -334429,7 +334291,7 @@
    },
    {
     "resource": "jonimmswordpressdev/claude-dashboard",
-    "spdx_id": "MIT",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
@@ -334465,13 +334327,13 @@
    },
    {
     "resource": "microsoft/generative-ai-for-beginners",
-    "spdx_id": "MIT",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
    {
     "resource": "mikelgmh/bundeck",
-    "spdx_id": "MIT",
+    "spdx_id": null,
     "pin_verified": false,
     "pin": "33d0228e37639a9230c40c22c5341b2bfb14330c"
    },
@@ -334507,14 +334369,14 @@
    },
    {
     "resource": "nolabs-ai/nono",
-    "spdx_id": "Apache-2.0",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
    {
     "resource": "nutlope/hallmark",
     "spdx_id": null,
-    "pin_verified": true,
+    "pin_verified": false,
     "pin": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92"
    },
    {
@@ -334525,19 +334387,19 @@
    },
    {
     "resource": "ossf/scorecard",
-    "spdx_id": "Apache-2.0",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
    {
     "resource": "othneildrew/Best-README-Template",
-    "spdx_id": "Unlicense",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
    {
     "resource": "paragonie/csp-builder",
-    "spdx_id": "MIT",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
@@ -334555,7 +334417,7 @@
    },
    {
     "resource": "rawgraphs/rawgraphs-app",
-    "spdx_id": "Apache-2.0",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
@@ -334567,13 +334429,13 @@
    },
    {
     "resource": "shadcn/improve",
-    "spdx_id": "MIT",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
    {
     "resource": "simpsoka/zigzag",
-    "spdx_id": "Apache-2.0",
+    "spdx_id": null,
     "pin_verified": false,
     "pin": "b15cf718a3837f3214421915c2182068a20b5f9c"
    },
@@ -334597,7 +334459,7 @@
    },
    {
     "resource": "viettranx/3dviz-pro-max",
-    "spdx_id": "MIT",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    },
@@ -334609,7 +334471,7 @@
    },
    {
     "resource": "wshobson/agents",
-    "spdx_id": "MIT",
+    "spdx_id": null,
     "pin_verified": null,
     "pin": null
    }

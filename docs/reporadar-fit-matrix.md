@@ -7,19 +7,19 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 ## Verdict counts (all cells)
 
 - no_fit: 27838
-- study: 730
-- adapt: 29
-- adopt: 3
+- study: 762
+- adapt: 0
+- adopt: 0
 
 ## Per hub group (rollup)
 
 | Hub group | Apps | adopt | adapt | study |
 | --- | ---: | ---: | ---: | ---: |
-| Health and Habits | 6 | 0 | 1 | 13 |
-| Home and Gear | 9 | 0 | 1 | 113 |
-| AI and Tools | 4 | 1 | 19 | 337 |
+| Health and Habits | 6 | 0 | 0 | 14 |
+| Home and Gear | 9 | 0 | 0 | 114 |
+| AI and Tools | 4 | 0 | 0 | 357 |
 | Learning | 18 | 0 | 0 | 43 |
-| Not a hub app | 3 | 2 | 8 | 224 |
+| Not a hub app | 3 | 0 | 0 | 234 |
 
 ## Governance findings (registry topic not in hub GROUP_OF)
 
@@ -29,15 +29,14 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 
 | App | Hub group | adopt | adapt | study |
 | --- | --- | ---: | ---: | ---: |
-| `repo-radar` | AI and Tools | 1 | 10 | 206 |
-| `hub` | Not a hub app | 1 | 6 | 121 |
-| `modeltab` | AI and Tools | 0 | 5 | 44 |
-| `builder` | Not a hub app | 1 | 2 | 101 |
-| `ts-dash` | AI and Tools | 0 | 3 | 40 |
-| `intelinsight` | AI and Tools | 0 | 1 | 47 |
-| `frugal-ferret` | Home and Gear | 0 | 1 | 16 |
-| `noodle-nudge` | Health and Habits | 0 | 1 | 0 |
+| `repo-radar` | AI and Tools | 0 | 0 | 217 |
+| `hub` | Not a hub app | 0 | 0 | 128 |
+| `builder` | Not a hub app | 0 | 0 | 104 |
 | `codex-ludus` | Home and Gear | 0 | 0 | 57 |
+| `modeltab` | AI and Tools | 0 | 0 | 49 |
+| `intelinsight` | AI and Tools | 0 | 0 | 48 |
+| `ts-dash` | AI and Tools | 0 | 0 | 43 |
+| `frugal-ferret` | Home and Gear | 0 | 0 | 17 |
 | `hades-eris-protocol` | Home and Gear | 0 | 0 | 15 |
 | `rog-game-finder` | Home and Gear | 0 | 0 | 12 |
 | `gear-guardian` | Home and Gear | 0 | 0 | 8 |
@@ -65,6 +64,7 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 | `watt-watcher` | Learning | 0 | 0 | 2 |
 | `apex-egg-salad` | Health and Habits | 0 | 0 | 1 |
 | `ledgersuite` | Home and Gear | 0 | 0 | 1 |
+| `noodle-nudge` | Health and Habits | 0 | 0 | 1 |
 | `youtube-subscriptions` | Learning | 0 | 0 | 1 |
 | `done-depot` | Health and Habits | 0 | 0 | 0 |
 | `fifa-wc-sim` | Home and Gear | 0 | 0 | 0 |
@@ -78,26 +78,6 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 
 ## Top actionable (adopt or adapt, spread across groups)
 
-- `googlechrome/lighthouse` → `repo-radar` (adopt): Audits performance and accessibility against our gate budgets.
-- `googlechrome/lighthouse` → `hub` (adopt): Audits performance and accessibility against our gate budgets.
-- `googlechrome/lighthouse` → `builder` (adopt): Audits performance and accessibility against our gate budgets.
-- `actualbudget/actual` → `frugal-ferret` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `arjun988/blender-skills` → `repo-radar` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `rawgraphs/rawgraphs-app` → `ts-dash` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `paragonie/csp-builder` → `builder` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `intrepidkarthi/dailyvox` → `noodle-nudge` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `nolabs-ai/nono` → `intelinsight` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `jonimmswordpressdev/claude-dashboard` → `ts-dash` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `viettranx/3dviz-pro-max` → `repo-radar` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `0xplaygrounds/rig` → `repo-radar` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `chromoany/readme-atlas` → `repo-radar` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `cathrynlavery/diagram-design` → `hub` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `RichardLitt/standard-readme` → `hub` (adapt): Concrete overlap with app goals and adapt ledger disposition.
-- `headroomlabs-ai/headroom` → `modeltab` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `Dodaios/ste80-humanizer` → `builder` (adapt): Concrete overlap with app goals and adapt ledger disposition.
-- `actualbudget/actual` → `hub` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `chromoany/readme-atlas` → `hub` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `google-labs-code/design.md` → `hub` (adapt): Concrete overlap with app goals and adapt ledger disposition.
 
 ## App gaps (zero adopt, adapt, or study)
 
@@ -117,32 +97,32 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 
 ## Licence demotions (live GitHub check)
 
+- `wshobson/agents` → `repo-radar` (was adapt): Demoted: GitHub API repo check failed (403).
 - `donchitos/claude-code-game-studios` → `rog-game-finder` (was adapt): Demoted: GitHub API repo check failed (403).
 - `donchitos/claude-code-game-studios` → `codex-ludus` (was adapt): Demoted: GitHub API repo check failed (403).
 - `jakubkrehel/skills` → `builder` (was adapt): Demoted: GitHub API repo check failed (403).
+- `googlechrome/lighthouse` → `ts-dash` (was adapt): Demoted: GitHub API repo check failed (403).
+- `googlechrome/lighthouse` → `modeltab` (was adapt): Demoted: GitHub API repo check failed (403).
+- `googlechrome/lighthouse` → `repo-radar` (was adopt): Demoted: GitHub API repo check failed (403).
+- `googlechrome/lighthouse` → `hub` (was adopt): Demoted: GitHub API repo check failed (403).
+- `googlechrome/lighthouse` → `builder` (was adopt): Demoted: GitHub API repo check failed (403).
 - `nutlope/hallmark` → `builder` (was adapt): Demoted: GitHub API repo check failed (403).
 - `block/buzz` → `intelinsight` (was adapt): Demoted: GitHub API repo check failed (403).
-- `cursor/plugins` → `repo-radar` (was adapt): Demoted: GitHub API reports no SPDX licence (None) on 2026-12-02.
+- `cathrynlavery/diagram-design` → `hub` (was adapt): Demoted: GitHub API repo check failed (403).
+- `cursor/plugins` → `repo-radar` (was adapt): Demoted: GitHub API repo check failed (403).
 - `millwright-labs/minto-pyramid-skill` → `intelinsight` (was adapt): Demoted: GitHub API repo check failed (403).
 - `kaankiziltug/logo-design-skill` → `modeltab` (was adapt): Demoted: GitHub API repo check failed (403).
+- `shadcn/improve` → `repo-radar` (was adapt): Demoted: GitHub API repo check failed (403).
 - `microsoft/cuawright` → `builder` (was adapt): Demoted: GitHub API repo check failed (403).
+- `ossf/scorecard` → `repo-radar` (was adapt): Demoted: GitHub API repo check failed (403).
 - `voltagent/awesome-design-md` → `hub` (was adapt): Demoted: GitHub API repo check failed (403).
-- `humanlayer/12-factor-agents` → `repo-radar` (was adapt): Demoted: GitHub API reports no SPDX licence ('NOASSERTION') on 2026-12-02.
-- `tester-army/e2e` → `builder` (was adapt): Demoted: GitHub API repo check failed (403).
-- `nateherkai/scroll-craft` → `repo-radar` (was adapt): Demoted: GitHub API repo check failed (403).
-- `nateherkai/scroll-craft` → `hub` (was adapt): Demoted: GitHub API repo check failed (403).
-- `JustVugg/colibri` → `repo-radar` (was adapt): Demoted: GitHub API repo check failed (403).
-- `JustVugg/colibri` → `hub` (was adapt): Demoted: GitHub API repo check failed (403).
-- `amarnath3003/quickLiquid` → `repo-radar` (was adapt): Demoted: GitHub API repo check failed (403).
-- `nexu-io/open-design` → `repo-radar` (was adapt): Demoted: GitHub API repo check failed (403).
-- `nexu-io/open-design` → `hub` (was adapt): Demoted: GitHub API repo check failed (403).
-- `plugin87/ux-ui-agent-skills` → `builder` (was adapt): Demoted: GitHub API repo check failed (403).
-- `nagisanzenin/engram` → `modeltab` (was adapt): Demoted: GitHub API repo check failed (403).
-- `leeoniya/uPlot` → `ts-dash` (was adapt): Demoted: GitHub API repo check failed (403).
-- `leeoniya/uPlot` → `modeltab` (was adapt): Demoted: GitHub API repo check failed (403).
-- `leeoniya/uPlot` → `repo-radar` (was adapt): Demoted: GitHub API repo check failed (403).
-- `leeoniya/uPlot` → `builder` (was adapt): Demoted: GitHub API repo check failed (403).
-- … and 38 more
+- `humanlayer/12-factor-agents` → `repo-radar` (was adapt): Demoted: GitHub API repo check failed (403).
+- `google-labs-code/design.md` → `hub` (was adapt): Demoted: GitHub API repo check failed (403).
+- `headroomlabs-ai/headroom` → `modeltab` (was adapt): Demoted: GitHub API repo check failed (403).
+- `jonimmswordpressdev/claude-dashboard` → `ts-dash` (was adapt): Demoted: GitHub API repo check failed (403).
+- `jonimmswordpressdev/claude-dashboard` → `modeltab` (was adapt): Demoted: GitHub API repo check failed (403).
+- `nolabs-ai/nono` → `intelinsight` (was adapt): Demoted: GitHub API repo check failed (403).
+- … and 70 more
 
 ## Duplicate repo basenames
 
