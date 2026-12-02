@@ -1,0 +1,53 @@
+name: CodeQL
+# Replaces the default GitHub Advanced Security dynamic workflow so each ref
+# gets its own concurrency group (the dynamic workflow serializes the whole repo).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.py"
+      - "**.js"
+      - "**.ts"
+      - "sources/**"
+      - "builder/**"
+      - "site/scripts/**"
+      - ".github/workflows/**"
+  pull_request:
+    paths:
+      - "**.py"
+      - "**.js"
+      - "**.ts"
+      - "sources/**"
+      - "builder/**"
+      - "site/scripts/**"
+      - ".github/workflows/**"
+  schedule:
+    - cron: "27 4 * * 1"
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, python]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@84dc0d070213f38b337394b0bbe245e49aa159c5 # v4.31.6
+        with:
+          languages: ${{ matrix.language }}
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@84dc0d070213f38b337394b0bbe245e49aa159c5 # v4.31.6
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@84dc0d070213f38b337394b0bbe245e49aa159c5 # v4.31.6
+        with:
+          category: /language:${{ matrix.language }}
