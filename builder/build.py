@@ -451,33 +451,97 @@ def app_ship_cache_id(version, folder, page_bytes):
     return ver + "-" + d.hexdigest()[:8]
 
 
-APP_FRAME_HEAD = b'<link rel="stylesheet" href="../../scripts/rebuild/app-frame.css">\n'
-APP_FRAME_SCRIPTS = b'<script src="../../scripts/rebuild/app-frame.js"></script>\n'
-RESET_SCRIPTS = (
-    b'<script src="../../scripts/rebuild/vault.js"></script>\n'
-    b'<script src="../../scripts/rebuild/reset.js"></script>\n'
-    b'<script src="../../scripts/rebuild/reset-ui.js"></script>\n'
+APP_FRAME_HEAD = (b'<link rel="stylesheet" href="../../scripts/rebuild/app-frame.css">\n')
+DEMO_MODE_SCRIPT = (b'<script src="../../scripts/rebuild/demo-mode.js"></script>\n')
+APP_FRAME_SCRIPTS = (b'<script src="../../scripts/rebuild/app-frame.js"></script>\n')
+RESET_SCRIPTS = (b'<script src="../../scripts/rebuild/vault.js"></script>\n'
+                 b'<script src="../../scripts/rebuild/reset.js"></script>\n'
+                 b'<script src="../../scripts/rebuild/reset-ui.js"></script>\n')
+FRAME_SCRIPTS = RESET_SCRIPTS + DEMO_MODE_SCRIPT + APP_FRAME_HEAD + APP_FRAME_SCRIPTS
+FRAME_BOOT = b'<script src="../../scripts/rebuild/app-frame-boot.js" defer></script>\n'
+HUB_RESET_SCRIPTS = RESET_SCRIPTS + b'<script src="./scripts/rebuild/reset-ui.js"></script>\n'
+FRAME_FACTORY_RESET = (
+    b'<button type="button" id="factory-reset" class="omn-frame-reset">Reset app data</button>'
+    b'<button type="button" data-omnevum-about class="omn-frame-about">About</button>'
 )
-FRAME_SCRIPTS = RESET_SCRIPTS + APP_FRAME_HEAD + APP_FRAME_SCRIPTS
+FRAME_FOOTER = (
+    b'<footer class="omn-frame-kit" data-omnevum-injected="1">'
+    b'<a id="back-to-hub" class="omn-frame-home" href="../../">Back to hub</a>'
+    + FRAME_FACTORY_RESET
+    + b'</footer>\n'
+)
+FRAME_FOOTER_RESET_ONLY = (
+    b'<footer class="omn-frame-kit" data-omnevum-injected="1">'
+    + FRAME_FACTORY_RESET
+    + b'</footer>\n'
+)
 
 
-def personalize(raw, blurb="", app_id=None):
-    """Load the shared personalization script at the end of the head of a page (before the body paints) and let the page's policy load scripts from its own site.
-    Pages without a head or without a script-src (nothing could run there anyway) are left as they are."""
+def _has_back_to_hub(raw):
+    return b'id="back-to-hub"' in raw or b"id='back-to-hub'" in raw
+
+
+def inject_frame_chrome(raw):
+    """Inject minimal frame footer when the app source has no factory-reset control. Rebuilds replace this with themed chrome."""
+    if b'id="factory-reset"' in raw or b"id='factory-reset'" in raw:
+        return raw
+    if b'data-action="factory-reset"' in raw:
+        return re.sub(
+            rb'(<button\b[^>]*)\bdata-action="factory-reset"',
+            rb'\1id="factory-reset" data-action="factory-reset"',
+            raw,
+            count=1,
+            flags=re.I,
+        )
+    if b"</body>" not in raw:
+        return raw
+    footer = FRAME_FOOTER_RESET_ONLY if _has_back_to_hub(raw) else FRAME_FOOTER
+    idx = raw.rfind(b"</body>")
+    if idx < 0:
+        return raw
+    return raw[:idx] + footer + raw[idx:]
+
+
+def inject_frame_scripts(raw, big=False):
+    """Strict CSP: big pages get one external boot script; others get the full frame head bundle."""
+    if b"app-frame-boot.js" in raw:
+        return raw
+    if not big and b"app-frame.js" in raw and b"reset-ui.js" in raw:
+        return raw
+    tag = FRAME_BOOT if big else FRAME_SCRIPTS
+    idx = raw.find(b"</head>")
+    if idx < 0:
+        return raw
+    return raw[:idx] + tag + raw[idx:]
+
+
+def personalize(raw, blurb="", app_id=None, frame=True, worker_self=False):
+    """Load personalize.js at end of head. frame=True adds the full frame script bundle and widens CSP for same-origin frame assets.
+    worker_self=True (big or hash-only CSP pages) adds worker-src 'self' only so app-frame can register the hub worker."""
     if b"personalize.js" in raw or b"</head>" not in raw:
         return raw
-    out = raw.replace(b"</head>", FRAME_SCRIPTS + b'<script src="../../scripts/personalize.js"></script>\n</head>', 1)
+    head = (FRAME_SCRIPTS if frame else b"") + b'<script src="../../scripts/personalize.js"></script>\n'
+    out = raw.replace(b"</head>", head + b"</head>", 1)
     if app_id and b"data-omnevum-app" not in out:
         out = re.sub(rb"<html(\s[^>]*)?>", lambda m: b"<html" + (m.group(1) or b"") + b' data-omnevum-app="' + app_id.encode() + b'">', out, count=1, flags=re.I)
-    # Lighthouse: the charset must sit in the first 1024 bytes and a page needs a description; meta tags need no CSP hash
     if not re.search(rb"<meta[^>]+charset", out[:1024], re.I):
-        # right after the doctype (the head start tag may be omitted), because a long licence comment pushes <head> past the first 1024 bytes
         out = re.sub(rb"(<!doctype html>)", lambda m: m.group(1) + b'<meta charset="utf-8">', out, count=1, flags=re.I)
     if blurb and not re.search(rb'<meta[^>]+name=["\']description', out, re.I):
         out = out.replace(b"</head>", b'<meta name="description" content="' + html.escape(blurb, quote=True).encode("utf-8") + b'">\n</head>', 1)
-    m = re.search(rb"script-src ", out)
-    if m and b"'self'" not in out[m.end():m.end() + 400].split(b";")[0]:
-        out = out[:m.end()] + b"'self' " + out[m.end():]
+    if frame:
+        m = re.search(rb"script-src ", out)
+        if m and b"'self'" not in out[m.end():m.end() + 400].split(b";")[0]:
+            out = out[:m.end()] + b"'self' " + out[m.end():]
+        m = re.search(rb"worker-src ([^;\"]*)", out)
+        if m and b"'self'" not in m.group(1):
+            out = out[:m.start(1)] + (b"'self'" if m.group(1).strip() == b"'none'" else b"'self' " + m.group(1)) + out[m.end(1):]
+        m = re.search(rb"style-src ", out)
+        if m and b"'self'" not in out[m.end():m.end() + 200].split(b";")[0]:
+            out = out[:m.end()] + b"'self' " + out[m.end():]
+    elif worker_self:
+        m = re.search(rb"worker-src ([^;\"]*)", out)
+        if m and b"'self'" not in m.group(1):
+            out = out[:m.start(1)] + (b"'self'" if m.group(1).strip() == b"'none'" else b"'self' " + m.group(1)) + out[m.end(1):]
     return out
 assert set(KIND) == set(ids), set(KIND) ^ set(ids)
 KINDS = [("apps", "Apps", P("squares-four")), ("tools", "Tools", P("wrench")), ("games", "Games", TOPIC_IC["games"]), ("guides", "Guides", P("book-open")),
@@ -488,7 +552,19 @@ for a in apps:
         # the apps link home with href="../"; one folder deeper in the site, home is "../../". Sources stay untouched (flat use in the sources).
         raw = read_source(a["path"])
         assert raw.count(b'href="../"') == 1, ("expected exactly one home link", a["id"])
-        a["bytes"] = personalize(raw.replace(b'href="../"', b'href="../../"'), a["blurb"], a["id"])
+        _big = bool(a.get("big"))
+        _archived = bool(a.get("archived"))
+        body = personalize(
+            raw.replace(b'href="../"', b'href="../../"'),
+            a["blurb"],
+            a["id"],
+            frame=not _archived and not _big,
+            worker_self=not _archived and _big,
+        )
+        if not _archived:
+            body = inject_frame_scripts(body, big=_big)
+            body = inject_frame_chrome(body)
+        a["bytes"] = body
         a["sha256"] = hashlib.sha256(a["bytes"]).hexdigest(); a["size"] = len(a["bytes"])
         a["cache"] = app_ship_cache_id(a["version"], a["folder"], a["bytes"])
         if a["path"] in SIDE_CARS:
@@ -505,7 +581,8 @@ try:
 except (ValueError, TypeError, KeyError) as _e:
     fail(["content page: %s" % _e])
 for d in _content:
-    raw = personalize(d["html"], d["blurb"]); sha = hashlib.sha256(raw).hexdigest(); pid = d["kind"] + "-" + d["slug"]
+    pid = d["kind"] + "-" + d["slug"]
+    raw = inject_frame_chrome(personalize(d["html"], d["blurb"], pid)); sha = hashlib.sha256(raw).hexdigest()
     assert pid not in KIND, ("duplicate id", pid)
     apps.append(dict(id=pid, title=d["title"], folder=d["slug"], version=d["version"], path=None, cache=d["version"] + "-" + sha[:8], lazy=True, sensitive=False,
                      archived=d["archived"], topic=d["topic"], blurb=d["blurb"], keywords=d["keywords"], sha256=sha, size=len(raw), kind=d["kind"], form="single", license=d.get("license", "MIT"), own_pwa=False, url=None, aliases=[], hue=d.get("hue"), former_names=[], tagline=d.get("tagline", ""),
@@ -869,7 +946,7 @@ TODAY = ('<section class="today" id="today" aria-label="Today" aria-roledescript
          '<p class="vh" id="tl" aria-live="polite"></p></section>') % (
     UI("today"), SNAP_DATE, UI("pause", "pa"), UI("play", "pl"), UI("prev"), UI("next"), UI("today-return"), NUDGES,
     UI("prev"), DOTS, UI("next"), UI("all", "al"), UI("one", "one"))
-page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta charset="utf-8">\n'
+page = ('<!doctype html>\n<html lang="en" data-look="auto" data-omnevum-app="hub">\n<head>\n<meta charset="utf-8">\n'
  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
  '<meta http-equiv="Content-Security-Policy" content="%s">\n<meta name="referrer" content="no-referrer">\n<script src="./scripts/personalize.js"></script>\n'
  '<meta name="description" content="' + BN + ' (' + BRAND["say"] + '): ' + BRAND["description"] + '">\n'
@@ -897,14 +974,17 @@ page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta chars
  '@@REBUILD@@\n'
  '<div class="groups">%s</div>\n'
  '\n%s\n</main>\n'
- '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span></footer>\n'
- '<div id="upd" hidden><button class="ib" id="updBtn" type="button" aria-label="Update" title="Update">%s</button></div>\n'
+ '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span>'
+ '<button type="button" class="ib" data-omnevum-about aria-label="Export or reset everything">Data</button></footer>\n'
+ '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready on next launch</span><button class="ib" id="updBtn" type="button" title="Reload now to finish the update" hidden>Reload</button></div>\n'
  '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n'
- '<script src="./scripts/rebuild/shell.js"></script>\n<script>%s</script>\n</body>\n</html>\n'
+ '<script src="./scripts/rebuild/shell.js"></script>\n'
+ '<script src="./scripts/rebuild/vault.js"></script>\n<script src="./scripts/rebuild/reset.js"></script>\n<script src="./scripts/rebuild/reset-ui.js"></script>\n'
+ '<script>%s</script>\n</body>\n</html>\n'
 ) % (csp, VERSION, CSS,
      UI("say"), UI("look"),
      "\n".join(main), archive, VERSION,
-     UI("update"), cj, JS)
+     cj, JS)
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
 page = page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@REBUILD@@", REBUILD_PREV).replace("@@FRESH@@", fj)
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
@@ -925,7 +1005,7 @@ _pzd = ('<dialog id="pzd" aria-labelledby="pzt"><h2 id="pzt">Personalize</h2>'
         '<label class="pzr"><input type="radio" name="sz" value="130">Larger</label></fieldset>'
         '<p id="pzm" role="status" aria-live="polite"></p>'
         '<div class="pzb"><button type="button" id="pzr">Reset</button><button type="button" id="pzx" class="pzp">Done</button></div></dialog>\n')
-page = page.replace('<div id="upd" hidden>', _pzd + '<div id="upd" hidden>', 1)
+page = page.replace('<footer class="wrap">', _pzd + '<footer class="wrap">', 1)
 assert "life" + "os" not in page.lower()  # a retired product word that must never reappear (written in two pieces so the guard itself does not contain it)
 os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, "today.json"), "w", encoding="utf-8", newline="\n").write(tj)
@@ -963,9 +1043,11 @@ for a in ship:
     else:
         open(os.path.join(d, "index.html"), "wb").write(a["bytes"])
         for name, body in a.get("sidecars") or ():
+            body = body.replace(b'href="../"', b'href="../../"') if name.endswith(".html") else body
+            out = personalize(body, a["blurb"], a["id"])
             if name.endswith(".html"):
-                body = personalize(body.replace(b'href="../"', b'href="../../"'))
-            open(os.path.join(d, name), "wb").write(body)
+                out = inject_frame_chrome(out)
+            open(os.path.join(d, name), "wb").write(out)
     for rel, full in app_data_files(a["folder"]):
         dest = os.path.join(d, "data", *rel.split("/"))
         os.makedirs(os.path.dirname(dest), exist_ok=True)
@@ -1002,15 +1084,22 @@ for a in ship:
     elif a["size"] > BIG or a.get("big"):
         ent["big"] = True  # or the registry says so (big: true), for a large page that should wait for a tap
     PAGES[a["dir"]] = ent
-REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/reset.js",
-                 "./scripts/rebuild/reset-ui.js", "./scripts/rebuild/app-frame.js", "./scripts/rebuild/app-frame.css",
-                 "./scripts/rebuild/shell.js", "./scripts/rebuild/sync.js", "./scripts/rebuild/tokens.css",
-                 "./scripts/rebuild/components.css", "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
+REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/shell.js",
+                 "./scripts/rebuild/sync.js", "./scripts/rebuild/reset.js", "./scripts/rebuild/reset-ui.js",
+                 "./scripts/rebuild/demo-mode.js", "./scripts/rebuild/app-frame-boot.js",
+                 "./scripts/rebuild/app-frame.js", "./scripts/rebuild/app-frame.css",
+                 "./scripts/rebuild/tokens.css", "./scripts/rebuild/components.css",
+                 "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
 SHELL = (["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html",
           "./scripts/personalize.js", "./icons/icon-192.png", "./icons/icon-512.png"]
          + ["./%s/" % k for k, t, ic in present] + REBUILD_SHELL)
 import rebuild_assets
 rebuild_assets.emit(apps, VERSION)
+_r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_demo_mode_sync.py")], capture_output=True, text=True, cwd=OM)
+_out = (_r.stdout + _r.stderr).strip() or "no output"
+print(_hide("test_demo_mode_sync.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
+if _r.returncode:
+    fail(["test_demo_mode_sync.py failed: " + _out[-1500:].replace("\n", " | ")])
 # install icons: rendered once by make_icons.py, copied here byte for byte
 os.makedirs(os.path.join(OUT, "icons"), exist_ok=True)
 for _f in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"):
@@ -1115,7 +1204,7 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 gate(OUT, "output")
 sanitization_gate(OUT, "built site")
 import subprocess
-for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_sw_release.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
+for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_storage_map.py", "test_reset.py", "check_sw_release.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py", "check_demo.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
@@ -1132,4 +1221,12 @@ _r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_sw_upgrade.py"
 _out = (_r.stdout + _r.stderr).strip()
 print(_hide("test_sw_upgrade.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
 if _r.returncode: fail(["test_sw_upgrade.py failed: " + _out[-1500:].replace("\n", " | ")])
+_r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_app_frame_factory_reset.py")], capture_output=True, text=True, cwd=OM)
+_out = (_r.stdout + _r.stderr).strip()
+print(_hide("test_app_frame_factory_reset.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
+if _r.returncode: fail(["test_app_frame_factory_reset.py failed: " + _out[-1500:].replace("\n", " | ")])
+_r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_app_frame_csp.py")], capture_output=True, text=True, cwd=OM)
+_out = (_r.stdout + _r.stderr).strip() or "no output"
+print(_hide("test_app_frame_csp.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
+if _r.returncode: fail(["test_app_frame_csp.py failed: " + _out[-1500:].replace("\n", " | ")])
 _DONE = True  # every gate passed: keep the rewritten FRAMEWORK.md

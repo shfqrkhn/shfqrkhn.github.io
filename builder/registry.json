@@ -216,7 +216,7 @@
    "slug": "promptplayground-ai-chat",
    "source": "apps/APPS-TOOL-PromptPlayground-v*.html",
    "topic": "ai",
-   "blurb": "Browse a built-in prompt library, save your own locally, optional AI chat on your key, and tidy AI Studio transcripts.",
+   "blurb": "Built-in prompt library offline with no key; save your own; optional online chat on your key; tidy AI Studio exports.",
    "keywords": "ai chat llm api key prompt assistant conversation model endpoint cost bring your own key prompt library templates transcript ai studio export markdown cleaner",
    "icon": "modeltab",
    "lazy": true,
@@ -241,7 +241,8 @@
     "tools/transcripttidy"
    ],
    "hue": 158,
-   "tagline": "AI chat, prompts and transcripts"
+   "tagline": "AI chat, prompts and transcripts",
+   "big": true
   },
   {
    "id": "stepsleuth-steps",

@@ -4,12 +4,29 @@
   var APP = document.documentElement.getAttribute("data-omnevum-app") || "hub";
   var reset = window.OmnevumReset;
   if (!reset) return;
+  var PHRASE = "DELETE";
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
     if (text) n.textContent = text;
     return n;
+  }
+
+  function wipeApp() {
+    if (window.OmnevumDemo && typeof window.OmnevumDemo.factoryReset === "function") {
+      window.OmnevumDemo.factoryReset(APP, []);
+    }
+    return reset.resetApp(APP).then(function () {
+      location.reload();
+    });
+  }
+
+  function hubResetFlow() {
+    var dlg = ensureAbout();
+    dlg.querySelector(".omn-about-body").textContent =
+      "Export first if you want a copy. Hub reset removes all app data, demo data, vault records, and service workers on this device.";
+    dlg.showModal();
   }
 
   function ensureAbout() {
@@ -37,32 +54,91 @@
       var job = APP === "hub" ? reset.exportAllData() : reset.exportAppData(APP);
       job.then(function (json) {
         if (JSON.parse(json).secretWarning) alert(reset.SECRET_WARN);
-        reset.downloadText(APP + "-export.json", json);
+        reset.downloadText((APP === "hub" ? "omnevum" : APP) + "-export.json", json);
       }).catch(function () { alert("Could not export."); });
     });
     btnReset.addEventListener("click", function () {
-      var msg = APP === "hub"
-        ? "Remove all Omnevum data and service workers on this device?"
-        : "Remove all saved data for this app on this device?";
-      if (!confirm(msg)) return;
-      if (APP === "hub") reset.resetOmnevum();
-      else reset.resetApp(APP).then(function () { location.reload(); });
+      if (APP === "hub") {
+        if (!confirm("Remove all Omnevum data, demo data, and workers on this device?")) return;
+        reset.resetOmnevum();
+        return;
+      }
+      dlg.close();
+      openFactoryResetDialog();
     });
     return dlg;
   }
 
-  function confirmResetApp() {
-    if (APP === "hub") return;
-    var msg = "Remove all saved data for this app on this device? Built-in library files stay cached for offline use.";
-    if (!confirm(msg)) return;
-    reset.resetApp(APP).then(function () { location.reload(); });
+  function ensureFactoryResetDialog() {
+    var dlg = document.getElementById("omnFactoryReset");
+    if (dlg) return dlg;
+    dlg = el("dialog", "omn-factory-reset");
+    dlg.id = "omnFactoryReset";
+    dlg.setAttribute("aria-labelledby", "omnFactoryResetTitle");
+    var h = el("h2");
+    h.id = "omnFactoryResetTitle";
+    h.textContent = "Reset app data";
+    var body = el("p", "omn-factory-body",
+      "Export first if you want a copy. Reset clears only this app's saved keys and demo data. Built-in offline files stay cached.");
+    var exportRow = el("div", "omn-about-actions");
+    var btnExport = el("button", "", "Export first");
+    btnExport.type = "button";
+    exportRow.appendChild(btnExport);
+    var label = el("label", "", "Type " + PHRASE + " to confirm");
+    var input = el("input");
+    input.id = "omnFactoryResetPhrase";
+    input.type = "text";
+    input.autocomplete = "off";
+    input.setAttribute("spellcheck", "false");
+    var err = el("p", "omn-factory-err");
+    err.setAttribute("role", "alert");
+    var actions = el("div", "omn-about-actions");
+    var btnGo = el("button", "danger", "Reset now");
+    btnGo.type = "button";
+    btnGo.disabled = true;
+    var btnCancel = el("button", "", "Cancel");
+    btnCancel.type = "button";
+    actions.append(btnCancel, btnGo);
+    dlg.append(h, body, exportRow, label, input, err, actions);
+    document.body.appendChild(dlg);
+    btnExport.addEventListener("click", function () {
+      reset.exportAppData(APP).then(function (json) {
+        if (JSON.parse(json).secretWarning) alert(reset.SECRET_WARN);
+        reset.downloadText(APP + "-export.json", json);
+      }).catch(function () { err.textContent = "Could not export."; });
+    });
+    input.addEventListener("input", function () {
+      btnGo.disabled = input.value.trim() !== PHRASE;
+      err.textContent = "";
+    });
+    btnCancel.addEventListener("click", function () { dlg.close(); input.value = ""; btnGo.disabled = true; });
+    btnGo.addEventListener("click", function () {
+      if (input.value.trim() !== PHRASE) {
+        err.textContent = "Type " + PHRASE + " exactly.";
+        return;
+      }
+      dlg.close();
+      wipeApp();
+    });
+    return dlg;
+  }
+
+  function openFactoryResetDialog() {
+    var dlg = ensureFactoryResetDialog();
+    var input = document.getElementById("omnFactoryResetPhrase");
+    if (input) { input.value = ""; }
+    var go = dlg.querySelector(".danger");
+    if (go) go.disabled = true;
+    dlg.showModal();
+    if (input) input.focus();
   }
 
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-omnevum-about]");
     if (!t) return;
     e.preventDefault();
-    ensureAbout().showModal();
+    if (APP === "hub") hubResetFlow();
+    else ensureAbout().showModal();
   });
 
   function wireFactory() {
@@ -71,7 +147,8 @@
     factory.dataset.omnReset = "1";
     factory.addEventListener("click", function (e) {
       e.preventDefault();
-      confirmResetApp();
+      if (APP === "hub") return;
+      openFactoryResetDialog();
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireFactory);

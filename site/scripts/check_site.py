@@ -44,6 +44,7 @@ def _allowed_extras(rel):
             allowed.add(tail.split("/")[0])
     return allowed
 
+
 expected = {}  # kind -> set of page folders
 WARN_FILE = 50_000_000       # P-11: warn at 50 MB per file
 FAIL_FILE = 100_000_000      # P-11: fail at 100 MB (GitHub push limit)
@@ -139,19 +140,20 @@ for name in sorted(os.listdir(ROOT)):
 REBUILD_SCRIPTS = (
     "scripts/rebuild/vault.js",
     "scripts/rebuild/migrate.js",
-    "scripts/rebuild/reset.js",
-    "scripts/rebuild/reset-ui.js",
-    "scripts/rebuild/app-frame.js",
-    "scripts/rebuild/app-frame.css",
     "scripts/rebuild/shell.js",
     "scripts/rebuild/sync.js",
-    "scripts/rebuild/hub-vault.js",
+    "scripts/rebuild/reset.js",
+    "scripts/rebuild/reset-ui.js",
+    "scripts/rebuild/demo-mode.js",
+    "scripts/rebuild/app-frame-boot.js",
+    "scripts/rebuild/app-frame.js",
+    "scripts/rebuild/app-frame.css",
     "scripts/rebuild/tokens.css",
     "scripts/rebuild/components.css",
     "scripts/rebuild/app-manifests.json",
     "scripts/rebuild/storage-map.json",
 )
-WEB_OK = {os.path.join("scripts", "personalize.js")} | set(REBUILD_SCRIPTS)
+WEB_OK = {os.path.join("scripts", "personalize.js"), "scripts/check_storage_map.py", "scripts/test_reset.py"} | set(REBUILD_SCRIPTS)
 for _d in ("docs", "scripts", "content", "templates", "icons", ".github"):
     for dp, dn, fn in os.walk(os.path.join(ROOT, _d)):
         for f in fn:

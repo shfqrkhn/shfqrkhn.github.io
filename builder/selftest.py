@@ -196,7 +196,7 @@ except ValueError:
 ok("generator refuses bad data", bad)
 
 # 5. every gate on the real site
-for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py"):
+for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py", "check_demo.py"):
     r = run([os.path.join(OUT, "scripts", chk)], cwd=OUT)
     ok(chk + " passes on the site", r.returncode == 0, r.stdout[-300:])
 # 5b. the gates must fail on planted defects: a script from another site, a stray page, a missing published page, broken JSON, an oversize document
@@ -298,6 +298,13 @@ if not _args.no_playwright:
         print("SKIP browser tests (Playwright is not installed)")
 else:
     print("SKIP playwright block (--no-playwright)")
+
+r = run([os.path.join(OM, "test_app_frame_factory_reset.py")])
+ok("every shipped app has factory-reset chrome", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_app_frame_csp.py")])
+ok("frame scripts are strict-CSP safe", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_demo_mode_sync.py")])
+ok("demo-mode.js matches engine source", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 bad = [n for c, n in results if not c]
 print("\nself-test: %d passed, %d failed" % (len(results) - len(bad), len(bad)))

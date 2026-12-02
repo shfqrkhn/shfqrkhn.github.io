@@ -1,13 +1,13 @@
 "use strict";
 /* Omnevum worker. One scope (/) for the hub and every page. Generated from sw.template.js by build.py: edit the template, not sw.js.
    Offline first, fresh when it can be:
-   - install caches only the hub shell (fast; never blocked by a big file) then calls skipWaiting so a complete shell can take over
+   - install caches only the hub shell (fast; never blocked by a big file) and does not call skipWaiting (new worker takes over on next cold launch when all clients are closed)
    - the hub then asks for every page in the background ("precache"), one page at a time, so one failure never blocks the rest; failures are reported, and a tap retries them
    - pages over 5 MB wait for the owner's tap (mobile data), everything else downloads by itself
    - every page has its own cache (app-<slug>-v<version>-<hash>), so an update replaces only that page; the shell cache is named by a release hash of its content
    - a cache is filled all or nothing, and a page counts as saved only when all of its files are stored
    - requests try the network first, but fall back to the saved copy after 3.5 s (slow networks), and straight away when offline
-   - the hub may still post "skip-waiting" when an update is ready and the session is safe; that path reloads after controllerchange */
+   - the hub "Update ready" control may still post skip-waiting when the owner taps apply mid-session; app pages show a toast only and never skip mid-task */
 const HUB = "hub-shell-v@@VERSION@@";
 const SHELL = @@SHELL@@;
 const PAGES = @@PAGES@@;
@@ -30,8 +30,6 @@ function fill(name, urls) {
 self.addEventListener("install", function (e) {
   e.waitUntil(fill(HUB, SHELL).then(function () {
     return shellComplete();
-  }).then(function (ok) {
-    if (ok) return self.skipWaiting();
   }));
 });
 

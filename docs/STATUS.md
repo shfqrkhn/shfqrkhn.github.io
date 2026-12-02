@@ -30,6 +30,7 @@ Operating constraints: no GitHub Issues (O-08); required checks `secrets` and `b
 - `docs/PRIVACY.md` over byte budget (warn-only); trim or adjust budget in `check_docs.py`.
 - FOSS audit and assure pass: [BACKLOG.md](BACKLOG.md).
 - Live smoke auto-rollback (D-03) and Dependabot auto-merge workflow not yet on `main`.
+- Embedded demo mode (P-24): `check_demo.py` warn-only until `site/scripts/omn-demo.js` lands (pilot RiffReady, bc-3dcb6de7). RiffReady catalog topic is `home` (Home and Gear), owner 2026-12-02.
 
 ## Follow-up after this consolidation PR
 

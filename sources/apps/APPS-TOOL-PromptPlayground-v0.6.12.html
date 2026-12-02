@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf8f4" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-Tf6uPmj2oX10hFNi7qS/Wjizx52Jo5EDYlO/joXYYe8=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-luTOhbR0Ic9+yO1ge7i/QhKxXhuYLmxF/MvRM18ZoBg=' 'sha256-joooXx1NsRBDf3GZb2ogdxppGrEnwmgIveoW83RCWEQ=' 'sha256-gjY9h9npDp9FoJ6L99BBYdfSMCzrxELAdh9Yo9kXGHQ=' 'sha256-GguVeL8gS/6x7HXujE+PhQEkRTCPFpzd2O3tbYMAWHY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src 'self' https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
-    <meta name="description" content="PromptPlayground: browse a built-in prompt library, fill variables, copy, and save your own prompts locally. Optional AI chat on your key and AI Studio transcript tidy." />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-Tf6uPmj2oX10hFNi7qS/Wjizx52Jo5EDYlO/joXYYe8=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-sPVWFdkL1baWal7mL/yLcIxlkZIfhlHda4HeiHASpnM=' 'sha256-joooXx1NsRBDf3GZb2ogdxppGrEnwmgIveoW83RCWEQ=' 'sha256-gjY9h9npDp9FoJ6L99BBYdfSMCzrxELAdh9Yo9kXGHQ=' 'sha256-GguVeL8gS/6x7HXujE+PhQEkRTCPFpzd2O3tbYMAWHY='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src 'self' https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
+    <meta name="description" content="PromptPlayground: browse a built-in prompt library offline with no key, fill variables, copy, and save your own prompts locally. Optional online chat on your key and AI Studio transcript tidy." />
     <meta name="application-name" content="PromptPlayground AI Chat" />
     <meta name="version" content="0.6.12-single" />
     <meta name="apple-mobile-web-app-title" content="PromptPlayground AI Chat" />
@@ -1068,7 +1068,7 @@ body[data-pg-view]:not([data-pg-view=chat]) #newChatTop{display:none}
         <div class="settings-header">
           <div>
             <h2>Settings</h2>
-            <p>Pick, add key, save.</p>
+            <p>Optional online chat: pick a provider; add a key only for cloud services.</p>
           </div>
           <button id="closeSettingsBtn" class="small-btn ic i-x" type="button">Close</button>
         </div>
@@ -1824,8 +1824,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="dlg-head"><h2 id="helpTitle">Help</h2><button class="small-btn ic i-x" type="button" data-close-dialog>Close</button></div>
       <div class="dlg-body">
         <ol>
-          <li>Settings: pick a provider, paste a key, Save.</li>
-          <li>Type a message, press Send.</li>
+          <li>Prompts: browse the built-in library, fill variables, copy. No key or internet needed.</li>
+          <li>Optional chat: open Settings, pick a provider, paste a key only if that service needs one, then Save.</li>
+          <li>To send a chat message, type and press Send.</li>
         </ol>
         <h3>Data</h3>
         <p>Chats and settings stay in this browser. Keys stay in memory unless saved to the encrypted vault.</p>
@@ -1949,8 +1950,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
     <template id="emptyStateTemplate">
       <div class="empty-state">
         <h2>Type a message</h2>
-        <p>Then press Send.</p>
-        <p id="emptyNeedsSetup" hidden>Finish setup first.</p>
+        <p>Then press Send. The Prompts tab works with no key and no internet.</p>
+        <p id="emptyNeedsSetup" hidden>Optional: finish provider setup before online chat. The prompt library needs no key.</p>
       </div>
     </template>
 
@@ -5614,7 +5615,7 @@ function initSetupCard() {
   const cloud = PROVIDER_PRESETS.filter((preset) => preset.category !== "Local");
   select.replaceChildren(...[
     local.length ? group("On this computer (no key needed)", local) : null,
-    cloud.length ? group("Online services (need an API key)", cloud) : null
+    cloud.length ? group("Online services (optional API key)", cloud) : null
   ].filter(Boolean));
   const current = presetForProvider(activeProvider());
   if (current) select.value = current.id;

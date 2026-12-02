@@ -112,6 +112,7 @@
     "omn.apps.promptpantry-library.v1": "modeltab",
     "omn.apps.promptpantry-builtin-favs.v1": "modeltab",
     "modeltab-view": "modeltab",
+    "omn.apps.riffready-music-practice.v1": "riffready-music-practice",
     "codex_save_v7": "codex-ludus",
     "codex_save_v7_recovery": "codex-ludus",
     "codex.look": "codex-ludus",
