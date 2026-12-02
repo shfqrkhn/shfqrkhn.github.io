@@ -1,0 +1,5 @@
+{
+  "strict": false,
+  "pilots": ["riffready-music-practice"],
+  "notes": "Shared omn-demo module lands in bc-3dcb6de7; RiffReady is the pilot."
+}
