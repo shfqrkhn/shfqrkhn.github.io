@@ -179,7 +179,7 @@ except ValueError:
 ok("generator refuses bad data", bad)
 
 # 5. every gate on the real site
-for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_design_slop.py"):
+for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_design_slop.py", "check_demo.py"):
     r = run([os.path.join(OUT, "scripts", chk)], cwd=OUT)
     ok(chk + " passes on the site", r.returncode == 0, r.stdout[-300:])
 # 5b. the gates must fail on planted defects: a script from another site, a stray page, a missing published page, broken JSON, an oversize document
