@@ -7,7 +7,7 @@ Last updated: 2026-12-02. Source for each app rebuild PR until the hub and live 
 - Apply title, slug, id, source stem, in-app chrome, storage keys, and registry **aliases** together in one rebuild PR per page.
 - No roster-only hub change: that would show new names while HTML still shows old ones.
 - URL or storage changes need **aliases** plus `storage-map.json` migration; see `builder/rename.py`.
-- PR #20 is superseded; this file is the name ledger. bc-f6358e37 owns legacy app renames in place.
+- This file is the name ledger for rebuild work.
 
 ## Unchanged on main (keep until rebuild)
 
@@ -16,7 +16,10 @@ Last updated: 2026-12-02. Source for each app rebuild PR until the hub and live 
 - TickleTodo Tasks
 - StepSleuth Step Counter
 - DebtDial Capital Structure
-- TrimTuck Tools
+
+## Planned (not on main yet)
+
+- TrimTuck Tools (rebuild not started; do not list as unchanged on main)
 
 ## Renames (main → approved)
 
@@ -44,7 +47,7 @@ Last updated: 2026-12-02. Source for each app rebuild PR until the hub and live 
 | youtube-subscriptions | StreamScholar YouTube Channels | playlistprof-youtube-channels | PlaylistProf YouTube Channels | references/youtubesubscriptions, references/bingebrain, references/streamscholar, references/streamscholar-youtube-channels |
 | cash-crunch | CashCrunch Accounting Calculators | ratiorodeo-accounting-calculators | RatioRodeo Accounting Calculators | courses/cashcrunch-accounting |
 | canadian-eco-garden | SproutScheduler Planting Calendar | rootroutine-planting-calendar | RootRoutine Planting Calendar | guides/canadianecogarden, guides/sproutscheduler, guides/sproutscheduler-planting-calendar |
-| moral-map | MoralMap Ethics Guide | scruplescope-ethics-guide | ScrupleScale Ethics Guide | courses/moralmap-ethics |
+| moral-map | MoralMap Ethics Guide | scruple-scale-ethics-guide | ScrupleScale Ethics Guide | courses/moralmap-ethics |
 | repo-radar | RepoRadar GitHub Catalogue | sourcesifter-github-catalogue | SourceSifter GitHub Catalogue | references/reporadar-github |
 | scope-scribe | ScopeScribe Requirements Guide | specspinner-requirements-guide | SpecSpinner Requirements Guide | courses/scopescribe-requirements |
 | apex-egg-salad | RecipeRolodex Recipes | spoonspool-recipes | SpoonSpool Recipes | recipes/apexeggsalad, recipes/eggspresseats, recipes/eggspress-egg-salad, recipes/reciperolodex-recipes |
@@ -58,12 +61,7 @@ Last updated: 2026-12-02. Source for each app rebuild PR until the hub and live 
 
 Only apps with **no row** in **Renames** above are new hub pages.
 
-1. **SlySolve Puzzle Parlour** (Home and Gear, `topic: home`; planned PuzzleParlour folded into #53)
+1. **SlySolve** (`id: slysolve`, Home and Gear, `topic: home`)
 2. **IntelInsight Workbench** (new; no main id maps here)
-
-**Not new apps (use one rebuild PR each from the table):**
-
-- **SourceSifter GitHub Catalogue** = rename of `repo-radar` / RepoRadar (`sourcesifter-github-catalogue`). Owner: bc-7b014dc4; pure rename after #10 and #54, with aliases and storage migration; content (e.g. Reddit refresh) is separate.
-- **PlaylistProf YouTube Channels** = rename of `youtube-subscriptions` / StreamScholar (`playlistprof-youtube-channels`). Rebuild PR: full bar, aliases, storage migration, user-started network with terms warning.
 
 Each new or rebuild app ships look, #49 frame when landed, and `sources/engine/demo-mode.js` where applicable.
