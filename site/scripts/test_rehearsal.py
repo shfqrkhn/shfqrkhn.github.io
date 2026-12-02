@@ -13,9 +13,20 @@ except ImportError:
     print("SKIP: Playwright is not installed")
     sys.exit(0)
 
+
 def check(out, name, ok, info=""):
     out.append(bool(ok))
     print(("PASS " if ok else "FAIL ") + name + ("" if ok or not info else "  " + str(info)))
+
+
+def poll_eval(pg, expr, timeout_s=10.0, step_s=0.15):
+    """Poll via page.evaluate (hub CSP blocks Playwright wait_for_function / eval)."""
+    deadline = time.time() + timeout_s
+    while time.time() < deadline:
+        if pg.evaluate(expr):
+            return True
+        time.sleep(step_s)
+    return False
 
 
 def run_suite():
@@ -41,9 +52,10 @@ def run_suite():
             pg.evaluate(
                 "localStorage.setItem('hub.prefs.v1', JSON.stringify({schemaVersion:1, look:'paper', hue:42, size:115}))"
             )
-            pg2.wait_for_function(
-                '() => { const p = JSON.parse(localStorage.getItem("hub.prefs.v1")||"{}"); return p.hue===42; }',
-                timeout=5000,
+            poll_eval(
+                pg2,
+                '(() => { const p = JSON.parse(localStorage.getItem("hub.prefs.v1")||"{}"); return p.hue===42; })()',
+                timeout_s=5,
             )
             pg2.reload(wait_until="load")
             p2 = json.loads(pg2.evaluate('localStorage.getItem("hub.prefs.v1")') or "{}")
@@ -62,8 +74,8 @@ def run_suite():
             check(out, "offline round trip keeps hub prefs", prefs_before == prefs_after)
             pg.goto(base, wait_until="load")
             pg.evaluate("navigator.serviceWorker.ready.then(function(r){r.active&&r.active.postMessage({type:'skip-waiting'})})")
-            pg.wait_for_function("!!navigator.serviceWorker.controller", timeout=10000)
-            check(out, "skip-waiting message is accepted", pg.evaluate("!!navigator.serviceWorker.controller"))
+            sw_ok = poll_eval(pg, "!!navigator.serviceWorker.controller", timeout_s=10)
+            check(out, "skip-waiting message is accepted", sw_ok and pg.evaluate("!!navigator.serviceWorker.controller"))
             pg.evaluate(
                 """(() => {
           const raw = localStorage.getItem('hub.prefs.v1');

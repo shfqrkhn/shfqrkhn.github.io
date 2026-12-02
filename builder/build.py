@@ -306,17 +306,18 @@ def resolve(src):
     return sorted(found, key=vkey)[-1]
 
 
-def sanitization_gate():
+def sanitization_gate(root=None, label="repository root"):
     import subprocess
     from paths import HOME as _HOME
+    root = root or _HOME
     r = subprocess.run(
-        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_secrets.py"), "--root", _HOME],
+        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_secrets.py"), "--root", root],
         capture_output=True,
         text=True,
     )
-    print(_hide("sanitization gate (secrets): %s" % ((r.stdout.strip().splitlines() or ["no output"])[-1])))
+    print(_hide("sanitization gate (%s): %s" % (label, (r.stdout.strip().splitlines() or ["no output"])[-1])))
     if r.returncode:
-        fail(["sanitization gate failed:\n" + (r.stdout + r.stderr)[-1500:]])
+        fail(["sanitization gate failed in %s:\n" % label + (r.stdout + r.stderr)[-1500:]])
 
 
 sanitization_gate()
@@ -531,6 +532,9 @@ if sorted(_hub_ids) != _need_hub:
     fail(["hub display groups: missing %s; extra %s" % (sorted(set(_need_hub) - _hub_seen), sorted(_hub_seen - set(_need_hub)))])
 YOURS = ('<details class="sec yours" id="yours" data-s="yours" hidden open><summary><span class="sic" style="--h:240">%s</span><h2>Yours</h2>%s</summary>'
          '<ul class="rows" id="yoursRows" role="list"></ul></details>' % (tsvg(TMAP["ui"]["yours"]), CHEV))
+REBUILD_PREV = ('<section class="sec rebuild-prev" id="rebuildPrev" hidden><details open><summary><span class="sic" style="--h:200">%s</span>'
+                '<h2>Vault</h2>%s</summary><div class="omn-shell" data-omn-design="1" id="rebuildVaultMount"></div></details></section>'
+                % (tsvg(TMAP["ui"]["lock"]), CHEV))
 
 today = json.load(open(os.path.join(OM, "today_data.json"), encoding="utf-8"))
 TYPES = ("quotes", "reflections", "meditations", "biases")
@@ -775,7 +779,7 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
 
 GJS = """(function(){try{var s=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null");if(s&&["auto","paper","charcoal","black"].indexOf(s.look)>=0)document.documentElement.setAttribute("data-look",s.look)}catch(e){}})();"""
 def sri(s): return "sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
-csp = "default-src 'none'; script-src 'self' '%s'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" % sri(JS)
+csp = "default-src 'none'; script-src 'self' '%s'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" % sri(JS)
 I = lambda n: svg(n)
 # Today: a dated snapshot of the source date's four pieces is in the page, so it reads in full with no script, in print and if today.json fails.
 # The script then follows the reader's date (same year-day index as here) and turns the four into a controlled carousel.
@@ -823,7 +827,8 @@ page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta chars
  '<meta name="twitter:description" content="' + BN + ': ' + BRAND["description"] + '">\n'
  '<meta name="twitter:image" content="' + BRAND["site_url"] + '/icons/icon-512.png">\n'
  '<meta name="color-scheme" content="light dark">\n<meta name="theme-color" content="#faf8f4">\n<meta name="omnevum-hub-version" content="%s">\n'
- '<title>' + BN + '</title>\n<link rel="icon" href="./icon.svg" type="image/svg+xml">\n<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">\n<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">\n<link rel="manifest" href="./manifest.webmanifest">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Omnevum">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<style>%s</style>\n</head>\n<body>\n'
+ '<title>' + BN + '</title>\n<link rel="stylesheet" href="./scripts/rebuild/tokens.css">\n<link rel="stylesheet" href="./scripts/rebuild/components.css">\n'
+ '<link rel="icon" href="./icon.svg" type="image/svg+xml">\n<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">\n<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">\n<link rel="manifest" href="./manifest.webmanifest">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Omnevum">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<style>%s</style>\n</head>\n<body>\n'
  '<a class="skip" href="#main">Skip</a>\n<header class="bar"><div class="wrap"><div class="top"><div class="brand"><b>' + BN + '</b>'
  '<span class="say"><span lang="en" title="/ˌɒmniˈviːəm/">om·nee·VEE·um</span>'
  '<button class="ib sm" id="say" type="button" aria-label="Hear it" title="Hear it" hidden>%s</button></span></div>'
@@ -832,17 +837,19 @@ page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta chars
  '<main class="wrap" id="main" tabindex="-1">\n<h1 class="vh">' + BN + '</h1>\n'
  '@@TODAY@@\n'
  '@@YOURS@@\n'
+ '@@REBUILD@@\n'
  '<div class="groups">%s</div>\n'
  '\n%s\n</main>\n'
  '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span></footer>\n'
  '<div id="upd" hidden><button class="ib" id="updBtn" type="button" aria-label="Update" title="Update">%s</button></div>\n'
- '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n<script>%s</script>\n</body>\n</html>\n'
+ '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n'
+ '<script src="./scripts/rebuild/shell.js"></script>\n<script>%s</script>\n</body>\n</html>\n'
 ) % (csp, VERSION, CSS,
      UI("say"), UI("look"),
      "\n".join(main), archive, VERSION,
      UI("update"), cj, JS)
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
-page = page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@FRESH@@", fj)
+page = page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@REBUILD@@", REBUILD_PREV).replace("@@FRESH@@", fj)
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
 _btns = ('<button class="ib" id="install" type="button" aria-label="Install" title="Install" hidden>%s</button>'
          '<button class="ib off" id="off" type="button" data-s="busy" aria-label="Offline status" title="Offline status" hidden>%s%s%s%s<span class="cnt"></span><span class="vh" id="offTxt" role="status" aria-live="polite"></span></button>'
@@ -932,8 +939,8 @@ for a in ship:
         ent["big"] = True  # or the registry says so (big: true), for a large page that should wait for a tap
     PAGES[a["dir"]] = ent
 REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/shell.js",
-                 "./scripts/rebuild/sync.js", "./scripts/rebuild/tokens.css", "./scripts/rebuild/components.css",
-                 "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
+                 "./scripts/rebuild/sync.js", "./scripts/rebuild/tokens.css",
+                 "./scripts/rebuild/components.css", "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
 SHELL = (["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html",
           "./scripts/personalize.js", "./icons/icon-192.png", "./icons/icon-512.png"]
          + ["./%s/" % k for k, t, ic in present] + REBUILD_SHELL)
@@ -1045,6 +1052,7 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 
 # ---- output gate and quality gates (the sources were gated before anything was written)
 gate(OUT, "output")
+sanitization_gate(OUT, "built site")
 import subprocess
 for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
