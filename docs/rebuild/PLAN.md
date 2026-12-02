@@ -25,7 +25,7 @@ Loose targets for design and phone performance. **Enforced gates** only warn fro
 | --- | --- | --- |
 | Shell | Manifest per app, shared services, optional sandboxed frame | None until Phase 6 |
 | Vault | One IndexedDB database, namespaces per app, OPFS for large blobs later | Export and import on the hub first (preview flag) |
-| Worker | Versioned caches per app, shell hash, stale shell drop when complete | **Update ready** toast (D-05); applies on next cold launch; no standing Reload control mid-session (#36) |
+| Worker | Versioned caches per app, shell hash, stale shell drop when complete | **Update ready** toast (D-05); applies on next cold launch; no standing Reload control mid-session |
 | Design | `ui.css`, rebuild tokens, anti-slop gate | Gradual, app by app |
 | Courses | Knowledge Distiller engine plus data packages | No meaning changes to lessons |
 
