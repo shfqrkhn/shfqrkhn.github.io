@@ -1,6 +1,7 @@
 name: CodeQL
-# Replaces the default GitHub Advanced Security dynamic workflow so each ref
-# gets its own concurrency group (the dynamic workflow serializes the whole repo).
+# Requires Code scanning "Default setup" OFF (repo setting; owner only).
+# While Default setup is on, GAS still queues CodeQL and may reject advanced SARIF uploads.
+# Replaces the dynamic workflow once Default setup is off; per-ref concurrency unblocks PRs.
 on:
   push:
     branches: [main]
