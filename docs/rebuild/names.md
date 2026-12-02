@@ -56,7 +56,7 @@ Last updated: 2026-12-02. Source for each app rebuild PR until the hub and live 
 
 ## New apps (survey order #39)
 
-1. SlySolve / PuzzleParlour (games batch)
+1. SlySolve Puzzle Parlour (Home and Gear, `topic: home`; was planned as PuzzleParlour, single app #53)
 2. SourceSifter (method hub; RepoRadar refresh)
 3. IntelInsight
 4. PlaylistProf
