@@ -428,11 +428,12 @@ ids = [a["id"] for a in apps]
 KIND = {p["id"]: p["kind"] for p in REG}
 
 APP_FRAME_HEAD = (b'<link rel="stylesheet" href="../../scripts/rebuild/app-frame.css">\n')
+DEMO_MODE_SCRIPT = (b'<script src="../../scripts/rebuild/demo-mode.js"></script>\n')
 APP_FRAME_SCRIPTS = (b'<script src="../../scripts/rebuild/app-frame.js"></script>\n')
 RESET_SCRIPTS = (b'<script src="../../scripts/rebuild/vault.js"></script>\n'
                  b'<script src="../../scripts/rebuild/reset.js"></script>\n'
                  b'<script src="../../scripts/rebuild/reset-ui.js"></script>\n')
-FRAME_SCRIPTS = RESET_SCRIPTS + APP_FRAME_HEAD + APP_FRAME_SCRIPTS
+FRAME_SCRIPTS = RESET_SCRIPTS + DEMO_MODE_SCRIPT + APP_FRAME_HEAD + APP_FRAME_SCRIPTS
 
 
 def personalize(raw, blurb="", app_id=None):
@@ -451,6 +452,12 @@ def personalize(raw, blurb="", app_id=None):
         out = out.replace(b"</head>", b'<meta name="description" content="' + html.escape(blurb, quote=True).encode("utf-8") + b'">\n</head>', 1)
     m = re.search(rb"script-src ", out)
     if m and b"'self'" not in out[m.end():m.end() + 400].split(b";")[0]:
+        out = out[:m.end()] + b"'self' " + out[m.end():]
+    m = re.search(rb"worker-src ([^;\"]*)", out)  # the frame registers the hub worker from the same site; 'none' cannot sit beside other sources
+    if m and b"'self'" not in m.group(1):
+        out = out[:m.start(1)] + (b"'self'" if m.group(1).strip() == b"'none'" else b"'self' " + m.group(1)) + out[m.end(1):]
+    m = re.search(rb"style-src ", out)  # the frame stylesheet is a file on the same site
+    if m and b"'self'" not in out[m.end():m.end() + 200].split(b";")[0]:
         out = out[:m.end()] + b"'self' " + out[m.end():]
     return out
 assert set(KIND) == set(ids), set(KIND) ^ set(ids)

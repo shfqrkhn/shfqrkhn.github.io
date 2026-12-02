@@ -12,6 +12,15 @@
     return n;
   }
 
+  function wipeApp() {
+    if (window.OmnevumDemo && typeof window.OmnevumDemo.factoryReset === "function") {
+      window.OmnevumDemo.factoryReset(APP, []);
+    }
+    return reset.resetApp(APP).then(function () {
+      location.reload();
+    });
+  }
+
   function ensureAbout() {
     var existing = document.getElementById("omnAbout");
     if (existing) return existing;
@@ -46,9 +55,16 @@
         : "Remove all saved data for this app on this device?";
       if (!confirm(msg)) return;
       if (APP === "hub") reset.resetOmnevum();
-      else reset.resetApp(APP).then(function () { location.reload(); });
+      else wipeApp();
     });
     return dlg;
+  }
+
+  function confirmResetApp() {
+    if (APP === "hub") return;
+    var msg = "Remove all saved data for this app on this device? Built-in library files stay cached for offline use.";
+    if (!confirm(msg)) return;
+    wipeApp();
   }
 
   document.addEventListener("click", function (e) {
@@ -57,4 +73,16 @@
     e.preventDefault();
     ensureAbout().showModal();
   });
+
+  function wireFactory() {
+    var factory = document.getElementById("factory-reset");
+    if (!factory || factory.dataset.omnReset) return;
+    factory.dataset.omnReset = "1";
+    factory.addEventListener("click", function (e) {
+      e.preventDefault();
+      confirmResetApp();
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireFactory);
+  else wireFactory();
 })();

@@ -1,8 +1,9 @@
-/* Omnevum app frame: back-to-hub, update toast (#36), factory reset (reset-ui), demo slot (OmnevumDemo from bc-3dcb6de7), a11y baseline. */
+/* Omnevum app frame: hub link, update toast (#36), reset (#35 slice), demo entry (sources/engine/demo-mode.js / #46), WCAG 2.2 AA baseline. */
 (function () {
   "use strict";
   var APP = document.documentElement.getAttribute("data-omnevum-app");
   if (!APP || APP === "hub") return;
+  var demo = window.OmnevumDemo;
 
   function $(id) {
     return document.getElementById(id);
@@ -21,7 +22,8 @@
     u.setAttribute("role", "status");
     u.setAttribute("aria-live", "polite");
     u.hidden = true;
-    u.appendChild(document.createElement("span"));
+    var span = document.createElement("span");
+    u.appendChild(span);
     document.body.appendChild(u);
     return u;
   }
@@ -107,23 +109,146 @@
     if (ph) ph.appendChild(about);
   }
 
+  var banner = null;
+  function ensureBanner() {
+    if (banner) return banner;
+    banner = document.createElement("div");
+    banner.id = "omnDemoBanner";
+    banner.className = "omn-demo-banner";
+    banner.setAttribute("role", "status");
+    banner.hidden = true;
+    var msg = document.createElement("p");
+    msg.id = "omnDemoBannerMsg";
+    banner.appendChild(msg);
+    var exit = document.createElement("button");
+    exit.type = "button";
+    exit.id = "omnExitDemo";
+    exit.className = "omn-frame-demo";
+    exit.textContent = "Exit demo";
+    exit.setAttribute("aria-label", "Exit demo mode");
+    banner.appendChild(exit);
+    document.body.appendChild(banner);
+    return banner;
+  }
+
+  var tour = null;
+  var tourTitle = null;
+  var tourBody = null;
+  var tourSkip = null;
+  var tourNext = null;
+  function ensureTour() {
+    if (tour) return tour;
+    tour = document.createElement("dialog");
+    tour.id = "omnDemoTour";
+    tour.className = "omn-demo-tour";
+    tour.setAttribute("aria-labelledby", "omnDemoTourTitle");
+    tourTitle = document.createElement("h2");
+    tourTitle.id = "omnDemoTourTitle";
+    tourBody = document.createElement("p");
+    var actions = document.createElement("div");
+    actions.className = "omn-demo-tour-actions";
+    tourSkip = document.createElement("button");
+    tourSkip.type = "button";
+    tourNext = document.createElement("button");
+    tourNext.type = "button";
+    actions.append(tourSkip, tourNext);
+    tour.append(tourTitle, tourBody, actions);
+    document.body.appendChild(tour);
+    return tour;
+  }
+
+  var onExitDemo = null;
+  if (demo && typeof demo.attachFrame === "function") {
+    demo.attachFrame({
+      getAppId: function () {
+        return APP;
+      },
+      bindExitDemo: function (fn) {
+        onExitDemo = fn;
+        var b = ensureBanner();
+        var btn = $("omnExitDemo");
+        if (btn) {
+          btn.onclick = function () {
+            if (typeof onExitDemo === "function") onExitDemo();
+          };
+        }
+      },
+      setDemoActive: function (active, meta) {
+        var b = ensureBanner();
+        b.hidden = !active;
+        document.documentElement.toggleAttribute("data-omn-demo-active", !!active);
+        var m = $("omnDemoBannerMsg");
+        if (m && meta) {
+          m.textContent = meta.title || meta.body || (active ? "Demo mode" : "");
+        }
+        var entry = $("omnDemoEntry");
+        if (entry) entry.hidden = !!active;
+      },
+      openTourStep: function (step, controls) {
+        var d = ensureTour();
+        tourTitle.textContent = (step && step.title) || "";
+        tourBody.textContent = (step && step.body) || "";
+        var labels = (controls && controls.labels) || {};
+        tourSkip.textContent = labels.skip || "Skip";
+        tourNext.textContent = controls && controls.isLast ? labels.done || "Done" : labels.next || "Next";
+        tourSkip.onclick = function () {
+          d.close();
+          if (controls && controls.onSkip) controls.onSkip();
+        };
+        tourNext.onclick = function () {
+          d.close();
+          if (controls && controls.onNext) controls.onNext();
+        };
+        if (typeof d.showModal === "function") d.showModal();
+        else d.setAttribute("open", "");
+      },
+      closeTour: function () {
+        if (tour) {
+          tour.close();
+          tour.removeAttribute("open");
+        }
+        if (demo && typeof demo.clearHighlights === "function") demo.clearHighlights();
+      },
+      focusTarget: function (selector, opts) {
+        if (!selector) return null;
+        var node = document.querySelector(selector);
+        if (!node) return null;
+        if (opts && opts.panel) {
+          var tab = document.querySelector('.tab[data-panel="' + opts.panel + '"]');
+          if (tab) tab.click();
+        }
+        node.classList.add("omn-demo-focus");
+        try {
+          node.focus({ preventScroll: false });
+        } catch (e) {
+          node.focus();
+        }
+        return node;
+      }
+    });
+  }
+
   if (!$("omnDemoEntry")) {
-    var demo = document.createElement("button");
-    demo.type = "button";
-    demo.id = "omnDemoEntry";
-    demo.className = "omn-frame-demo";
-    demo.hidden = true;
-    demo.textContent = "Demo";
-    demo.setAttribute("aria-label", "Try demo");
-    demo.addEventListener("click", function () {
-      if (window.OmnevumDemo && typeof window.OmnevumDemo.open === "function") window.OmnevumDemo.open();
+    var entry = document.createElement("button");
+    entry.type = "button";
+    entry.id = "omnDemoEntry";
+    entry.className = "omn-frame-demo";
+    entry.hidden = true;
+    entry.textContent = "Demo";
+    entry.setAttribute("aria-label", "Try demo");
+    entry.addEventListener("click", function () {
+      if (!demo) return;
+      if (typeof demo.open === "function") demo.open();
+      else if (typeof demo.beginSession === "function") demo.beginSession(APP, {});
     });
     var host = back && back.parentElement;
-    if (host) host.appendChild(demo);
+    if (host) host.appendChild(entry);
     function showDemo() {
-      demo.hidden = false;
+      if (document.documentElement.getAttribute("data-omn-demo") === "ready") entry.hidden = false;
     }
     document.addEventListener("OmnevumDemoReady", showDemo);
-    if (window.OmnevumDemo) showDemo();
+    if (document.documentElement.getAttribute("data-omn-demo") === "ready") showDemo();
   }
+
+  document.dispatchEvent(new CustomEvent("OmnevumFrameReady", { detail: { appId: APP } }));
 })();

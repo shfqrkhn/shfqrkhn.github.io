@@ -14,6 +14,7 @@ GROUPS = [
 ]
 GROUP_OF = {t: g[0] for g in GROUPS for t in g[2]}
 SRC = os.path.join(OM, "..", "sources", "rebuild")
+ENGINE = os.path.join(OM, "..", "sources", "engine")
 REBUILD_SCRIPTS = os.path.join(OUT, "scripts", "rebuild")
 
 
@@ -68,3 +69,6 @@ def emit(apps, version):
     smap = os.path.join(SRC, "storage-map.json")
     if os.path.isfile(smap):
         shutil.copyfile(smap, os.path.join(REBUILD_SCRIPTS, "storage-map.json"))
+    demo = os.path.join(ENGINE, "demo-mode.js")
+    if os.path.isfile(demo):
+        shutil.copyfile(demo, os.path.join(REBUILD_SCRIPTS, "demo-mode.js"))
