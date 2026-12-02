@@ -124,13 +124,14 @@ REBUILD_SCRIPTS = (
     "scripts/rebuild/migrate.js",
     "scripts/rebuild/shell.js",
     "scripts/rebuild/sync.js",
-    "scripts/rebuild/hub-vault.js",
+    "scripts/rebuild/reset.js",
+    "scripts/rebuild/reset-ui.js",
     "scripts/rebuild/tokens.css",
     "scripts/rebuild/components.css",
     "scripts/rebuild/app-manifests.json",
     "scripts/rebuild/storage-map.json",
 )
-WEB_OK = {os.path.join("scripts", "personalize.js")} | set(REBUILD_SCRIPTS)
+WEB_OK = {os.path.join("scripts", "personalize.js"), "scripts/check_storage_map.py", "scripts/test_reset.py"} | set(REBUILD_SCRIPTS)
 for _d in ("docs", "scripts", "content", "templates", "icons", ".github"):
     for dp, dn, fn in os.walk(os.path.join(ROOT, _d)):
         for f in fn:

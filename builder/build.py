@@ -427,12 +427,19 @@ ids = [a["id"] for a in apps]
 # the archive is a display flag, not a folder, so retiring a page never changes its address.
 KIND = {p["id"]: p["kind"] for p in REG}
 
-def personalize(raw, blurb=""):
+RESET_SCRIPTS = (b'<script src="../../scripts/rebuild/vault.js"></script>\n'
+                 b'<script src="../../scripts/rebuild/reset.js"></script>\n'
+                 b'<script src="../../scripts/rebuild/reset-ui.js"></script>\n')
+
+
+def personalize(raw, blurb="", app_id=None):
     """Load the shared personalization script at the end of the head of a page (before the body paints) and let the page's policy load scripts from its own site.
     Pages without a head or without a script-src (nothing could run there anyway) are left as they are."""
     if b"personalize.js" in raw or b"</head>" not in raw:
         return raw
-    out = raw.replace(b"</head>", b'<script src="../../scripts/personalize.js"></script>\n</head>', 1)
+    out = raw.replace(b"</head>", RESET_SCRIPTS + b'<script src="../../scripts/personalize.js"></script>\n</head>', 1)
+    if app_id and b"data-omnevum-app" not in out:
+        out = re.sub(rb"<html(\s[^>]*)?>", lambda m: b"<html" + (m.group(1) or b"") + b' data-omnevum-app="' + app_id.encode() + b'">', out, count=1, flags=re.I)
     # Lighthouse: the charset must sit in the first 1024 bytes and a page needs a description; meta tags need no CSP hash
     if not re.search(rb"<meta[^>]+charset", out[:1024], re.I):
         # right after the doctype (the head start tag may be omitted), because a long licence comment pushes <head> past the first 1024 bytes
@@ -452,7 +459,7 @@ for a in apps:
         # the apps link home with href="../"; one folder deeper in the site, home is "../../". Sources stay untouched (flat use in the sources).
         raw = read_source(a["path"])
         assert raw.count(b'href="../"') == 1, ("expected exactly one home link", a["id"])
-        a["bytes"] = personalize(raw.replace(b'href="../"', b'href="../../"'), a["blurb"])
+        a["bytes"] = personalize(raw.replace(b'href="../"', b'href="../../"'), a["blurb"], a["id"])
         a["sha256"] = hashlib.sha256(a["bytes"]).hexdigest(); a["size"] = len(a["bytes"])
         a["cache"] = (a["version"] if a["version"] != "unversioned" else "20261030") + "-" + a["sha256"][:8]
         if a["path"] in SIDE_CARS:
@@ -469,7 +476,8 @@ try:
 except (ValueError, TypeError, KeyError) as _e:
     fail(["content page: %s" % _e])
 for d in _content:
-    raw = personalize(d["html"], d["blurb"]); sha = hashlib.sha256(raw).hexdigest(); pid = d["kind"] + "-" + d["slug"]
+    pid = d["kind"] + "-" + d["slug"]
+    raw = personalize(d["html"], d["blurb"], pid); sha = hashlib.sha256(raw).hexdigest()
     assert pid not in KIND, ("duplicate id", pid)
     apps.append(dict(id=pid, title=d["title"], folder=d["slug"], version=d["version"], path=None, cache=d["version"] + "-" + sha[:8], lazy=True, sensitive=False,
                      archived=d["archived"], topic=d["topic"], blurb=d["blurb"], keywords=d["keywords"], sha256=sha, size=len(raw), kind=d["kind"], form="single", license=d.get("license", "MIT"), own_pwa=False, url=None, aliases=[], hue=d.get("hue"), former_names=[], tagline=d.get("tagline", ""),
@@ -833,7 +841,7 @@ TODAY = ('<section class="today" id="today" aria-label="Today" aria-roledescript
          '<p class="vh" id="tl" aria-live="polite"></p></section>') % (
     UI("today"), SNAP_DATE, UI("pause", "pa"), UI("play", "pl"), UI("prev"), UI("next"), UI("today-return"), NUDGES,
     UI("prev"), DOTS, UI("next"), UI("all", "al"), UI("one", "one"))
-page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta charset="utf-8">\n'
+page = ('<!doctype html>\n<html lang="en" data-look="auto" data-omnevum-app="hub">\n<head>\n<meta charset="utf-8">\n'
  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
  '<meta http-equiv="Content-Security-Policy" content="%s">\n<meta name="referrer" content="no-referrer">\n<script src="./scripts/personalize.js"></script>\n'
  '<meta name="description" content="' + BN + ' (' + BRAND["say"] + '): ' + BRAND["description"] + '">\n'
@@ -927,9 +935,8 @@ for a in ship:
     else:
         open(os.path.join(d, "index.html"), "wb").write(a["bytes"])
         for name, body in a.get("sidecars") or ():
-            if name.endswith(".html"):
-                body = personalize(body.replace(b'href="../"', b'href="../../"'))
-            open(os.path.join(d, name), "wb").write(body)
+            body = body.replace(b'href="../"', b'href="../../"') if name.endswith(".html") else body
+            open(os.path.join(d, name), "wb").write(personalize(body, a["blurb"], a["id"]))
 for k, t, ic in present:
     items = [a for a in apps if a["kind"] == k and not a["sensitive"]]
     key = lambda x: x["title"].lower()
@@ -960,8 +967,9 @@ for a in ship:
         ent["big"] = True  # or the registry says so (big: true), for a large page that should wait for a tap
     PAGES[a["dir"]] = ent
 REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/shell.js",
-                 "./scripts/rebuild/sync.js", "./scripts/rebuild/tokens.css",
-                 "./scripts/rebuild/components.css", "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
+                 "./scripts/rebuild/sync.js", "./scripts/rebuild/reset.js", "./scripts/rebuild/reset-ui.js",
+                 "./scripts/rebuild/tokens.css", "./scripts/rebuild/components.css",
+                 "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
 SHELL = (["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html",
           "./scripts/personalize.js", "./icons/icon-192.png", "./icons/icon-512.png"]
          + ["./%s/" % k for k, t, ic in present] + REBUILD_SHELL)
@@ -1070,7 +1078,7 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 # ---- output gate and quality gates (the sources were gated before anything was written)
 gate(OUT, "output")
 import subprocess
-for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_sw_release.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
+for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_storage_map.py", "test_reset.py", "check_sw_release.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
