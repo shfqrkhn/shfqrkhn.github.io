@@ -11,7 +11,11 @@ def bash(cmd):
 
 
 def main():
+<<<<<<< HEAD
     # Without pipefail, tee swallows a failing review script (HIGH 1).
+=======
+    # Without pipefail, tee can hide a failing upstream command.
+>>>>>>> origin/main
     r = bash("false | tee /dev/null; exit 0")
     if r.returncode != 0:
         print("unexpected: default shell without pipefail should exit 0 here")
