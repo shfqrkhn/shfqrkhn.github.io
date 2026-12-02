@@ -86,7 +86,13 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 
 ## Reverse search
 
-- Misses fixed: 0
+- Misses fixed (forward pass had already scored most): 0
+
+### Sample rows (ai-path and hub)
+
+- Hub in targets: `hub` (39 apps).
+- `emrealtindag/ai-path` → `process-pilot`: **study** — Syllabus roadmap for future Learning-group math and robotics courses; not adoptable scanned content; improves course planning only.
+- `emrealtindag/ai-path` → `hub`: **no_fit** — Reviewed: roadmap is for course apps, not navigation or PWA.
 
 ## Duplicate repo basenames
 

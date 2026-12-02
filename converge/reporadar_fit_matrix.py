@@ -377,8 +377,14 @@ def verdict_from_score(
     if not is_meta and meta_resource(entry, resource_tokens(entry)) and not prim:
         score = max(0, score - 5)
 
+    kw_anchor = [h for h in hits if h in app.get("keyword_set", ())]
+
     def ok_adapt() -> bool:
-        return len(prim) >= 1 if not is_meta else len(hits) >= MIN_KEYWORD_HITS
+        if is_meta:
+            return len(hits) >= MIN_KEYWORD_HITS
+        if len(prim) < 1:
+            return False
+        return len(kw_anchor) >= 2
 
     if disp in ("reject", "unavailable"):
         if score >= MIN_ADAPT:
@@ -421,8 +427,8 @@ def verdict_from_score(
 
     if score >= MIN_ADAPT and ok_adapt():
         return "adapt", "Strong domain overlap for reference or study candidate."
-    if score >= MIN_STUDY and len(prim) >= MIN_KEYWORD_HITS:
-        return "study", "Topic overlap supports study for this app."
+        if score >= MIN_STUDY and len(prim) >= MIN_KEYWORD_HITS and len(kw_anchor) >= 1:
+            return "study", "Topic overlap supports study for this app."
 
     return "no_fit", "No concrete overlap with this app's features, content, data, UX, or offline needs."
 
