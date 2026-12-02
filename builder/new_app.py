@@ -2,8 +2,7 @@
   python builder/new_app.py <kind> <slug> "<Title>" --topic <topic> --blurb "<up to 20 words>"
 Kinds: apps, tools, games, guides, recipes, courses, references.  Topics: see topics.json.
 Creates sources/apps/<APPS|TOOL|GAME|GUID|RECI|COUR|REFE>-<first word of Title>-v0.1.0.html (the design system and the CSP hash are filled in), adds a registry entry
-(published by the next build; set "archived" or "private" first if it should not be). New pages also need new_app_justification in the registry,
-an entry in sprawl-baseline.json page_ids, and a PR that passes the sprawl gate."""
+(published by the next build; set "archived" or "private" first if it should not be), and tells you the next step."""
 import base64, hashlib, json, os, re, sys
 sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
@@ -35,9 +34,13 @@ tpl = open(os.path.join(OM, "app-starter.html"), encoding="utf-8").read()
 css = re.sub(r"\n\s*", "\n", re.sub(r"/\*.*?\*/", "", open(os.path.join(OUT, "scripts", "ui.css"), encoding="utf-8").read(), flags=re.S).strip())
 m = re.search(r"<script>(.*?)</script>", tpl, re.S)
 script_hash = "sha256-" + base64.b64encode(hashlib.sha256(m.group(1).replace("@@STORAGE_KEY@@", "omn.%s.%s.v1" % (kind, slug)).encode()).digest()).decode()
+_STARTER = {"house": "home", "export": "share", "sun": "sun", "plus-square": "square-plus"}
+
+
 def _icon(m):
-    f = os.path.join(OM, "icons", "phosphor", "regular", m.group(1) + ".svg")
-    return re.search(r"<svg[^>]*>(.*)</svg>", open(f, encoding="utf-8").read(), re.S).group(1)
+    import fetch_tabler
+    slug = _STARTER[m.group(1)]
+    return fetch_tabler.inner(open(os.path.join(OM, "icons", "tabler", "outline", slug + ".svg"), "rb").read())
 
 
 tpl = re.sub(r"@@ICON:([a-z-]+)@@", _icon, tpl)
