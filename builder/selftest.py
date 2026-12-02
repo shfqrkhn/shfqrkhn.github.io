@@ -155,12 +155,12 @@ finally:
 _tmp_sec = tempfile.mkdtemp()
 try:
     open(os.path.join(_tmp_sec, "leak.html"), "w", encoding="utf-8").write(
-        '<a href="https://example.org/x?api_key=PLANTED_FIXTURE_NOT_A_REAL_KEY">x</a>')
+        '<a href="https://example.org/x?api_key=omnevum_selftest_bad_query">x</a>')
     open(os.path.join(_tmp_sec, "handover-notes.md"), "w", encoding="utf-8").write("# handover")
     r = run([os.path.join(OUT, "scripts", "check_secrets.py"), "--root", _tmp_sec])
     ok("secrets gate catches planted URL query and forbidden path", r.returncode != 0 and "query" in r.stdout and "forbidden" in r.stdout, r.stdout[-300:])
     open(os.path.join(_tmp_sec, "leak.html"), "w", encoding="utf-8").write(
-        "postgres://PLANTED_USER:PLANTED_FIXTURE_PASSWORD@example.invalid/db")
+        "postgres://omnevum_user:omnevum_selftest_bad_conn@example.invalid/db")
     r = run([os.path.join(OUT, "scripts", "check_secrets.py"), "--root", _tmp_sec])
     ok("secrets gate catches planted connection URI", r.returncode != 0 and "connection URI" in r.stdout, r.stdout[-300:])
 finally:

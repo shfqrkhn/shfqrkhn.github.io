@@ -91,11 +91,11 @@ def body_problems(text, rel):
     ext = os.path.splitext(rel)[1].lower()
     if ext and ext not in TEXT_EXT and ext not in ("",):
         return out
-    if CONN_STRING.search(text) and "PLANTED_FIXTURE" not in text and "example.invalid" not in text:
+    for m in CONN_STRING.finditer(text):
         out.append("%s: body carries a credential-bearing connection URI" % rel)
     for m in DOTENV_ASSIGN.finditer(text):
         line = m.group(0).strip()
-        if "PLANTED_FIXTURE" in line or "example.invalid" in line.lower():
+        if "omnevum_selftest_" in line.lower():
             continue
         out.append("%s: body looks like a secret env assignment %r" % (rel, line[:48]))
     return out
@@ -108,15 +108,19 @@ def main():
         if FORBIDDEN_TRACKED.search(rel):
             problems.append("forbidden tracked file: %s (local-only or private material must not be committed)" % rel)
     for path in walk_text_files():
+        rel = os.path.relpath(path, ROOT).replace("\\", "/")
+        if skip_body_scan(rel):
+            continue
+        if FORBIDDEN_TRACKED.search(rel):
+            problems.append(
+                "forbidden path or file name: %s (local-only or private material must not be committed)" % rel
+            )
         try:
             text = open(path, encoding="utf-8", errors="replace").read()
         except OSError:
             continue
-        rel = os.path.relpath(path, ROOT).replace("\\", "/")
         for um in URL.finditer(text):
             u = um.group(0)
-            if "PLANTED_FIXTURE" in u:
-                continue
             if SENSITIVE_QUERY.search(u):
                 problems.append("%s: URL carries a private query field %r" % (rel, u[:80]))
         problems.extend(body_problems(text, rel))
