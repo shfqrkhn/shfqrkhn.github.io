@@ -6,7 +6,7 @@ Instructions for AI coding agents (and people) working in this repository. Read 
 
 A static, offline-first site of small apps, built from sources by `builder/build.py` and deployed by GitHub Actions. Sources live in `sources/`, the builder in `builder/`, the published tree in `site/`. Generated files in `site/` are git-ignored: never edit them, never commit them.
 
-## Commands (Python 3.12+, any OS; CI builds on Ubuntu)
+## Commands (Python 3.12+; CI on Ubuntu)
 
 ```bash
 python builder/build.py        # validate, build site/, run every gate; must pass
@@ -46,7 +46,7 @@ Mechanical checks: pattern privacy gate, `check_secrets.py`, and CI gitleaks (`.
 
 1. **Pull requests.** Squash only; merge and rebase merges are rejected.
 2. **Actions token.** Default `GITHUB_TOKEN` is read-only; declare `permissions` in every workflow (`deploy.yml` is the model).
-3. **Required checks.** `secrets` and `build`. Deploy workflow: `secrets` parallels `site` (gates + `selftest.py --no-playwright`, site artifact); four Playwright shards by page kind; `build` aggregates. Main deploy never uses cancel-in-progress; PR runs cancel superseded pushes.
+3. **Required checks.** `secrets` and `build`. Deploy: `secrets` parallels `site` (build + `selftest.py --no-playwright`, artifact); four Playwright shards; `build` aggregates. Main queues deploy; PR runs cancel superseded pushes.
 4. **Branches and tabs.** Merged head branches are deleted; Wiki and Projects are off.
 
 ## Doing the work cheaply
@@ -59,7 +59,7 @@ Run scripts first (they are free). Use the cheapest model that is sufficient for
 - `docs/PRIVACY.md`: sanitization and privacy gates.
 - `sources/method/`: Prompt Clipboard, Knowledge Distiller, Resource Catalogue (hub page RepoRadar). Rebrand: `builder/brand.json`. Suspected PII anywhere: stop and report; remediation is the owner's act.
 - `README.md`, `CONTRIBUTING.md`, `SECURITY.md`.
-- `converge/RADAR.md`: scouting and sprawl; Omnevum update: `python converge/omnevum_update.py` or `.github/workflows/update.yml` (always refreshes RepoRadar).
+- `converge/RADAR.md`: scouting and sprawl; Omnevum update: `python converge/omnevum_update.py` or `.github/workflows/update.yml`.
 - `builder/sprawl-baseline.json`, `site/scripts/check_sprawl.py`: anti-sprawl gate.
 - `docs/BACKLOG.md`, `sources/humhaven/`.
 - `.github/workflows/`: deploy, health, radar, preview, secret scan.
