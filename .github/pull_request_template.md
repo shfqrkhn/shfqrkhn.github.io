@@ -1,5 +1,9 @@
 <!-- Every section is required (rule R-03 in docs/FRAMEWORK.md). Write "none" only with a reason. -->
 
+**Stream:** (role name, e.g. GOV, REBUILD, CI; no cloud agent ids in public text)
+
+**Depends on:** (open PR numbers this PR needs merged first, or `none`)
+
 ## What changed and why
 
 ## Repo-wide sweep (required)
