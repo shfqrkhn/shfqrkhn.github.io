@@ -328,7 +328,7 @@
    "icon": "codex-ludus",
    "lazy": true,
    "private": false,
-   "archived": true,
+   "archived": false,
    "former_names": [
     "Codex Ludus",
     "MeepleMentor",
@@ -399,6 +399,32 @@
    "tagline": "Game guides and checklists"
   },
   {
+   "id": "youtube-subscriptions",
+   "title": "StreamScholar YouTube Channels",
+   "kind": "references",
+   "slug": "streamscholar-youtube-channels",
+   "source": "apps/APPS-GUID-StreamScholar-v*.html",
+   "topic": "learning",
+   "blurb": "A list of YouTube channels grouped by what they teach, with each channel's description.",
+   "keywords": "youtube channels videos learn watch subscriptions list reading teach education",
+   "icon": "youtube-subscriptions",
+   "lazy": true,
+   "private": false,
+   "archived": false,
+   "former_names": [
+    "YouTube Subscriptions",
+    "BingeBrain",
+    "StreamScholar"
+   ],
+   "aliases": [
+    "references/youtubesubscriptions",
+    "references/bingebrain",
+    "references/streamscholar"
+   ],
+   "hue": 315,
+   "tagline": "Learning video channels"
+  },
+  {
    "id": "playlistprof-youtube-channels",
    "title": "PlaylistProf YouTube Channels",
    "kind": "references",
@@ -417,13 +443,11 @@
     "StreamScholar"
    ],
    "aliases": [
-    "references/youtubesubscriptions",
-    "references/bingebrain",
-    "references/streamscholar",
-    "references/streamscholar-youtube-channels"
+    "references/playlistprof"
    ],
    "hue": 315,
-   "tagline": "Study teaching videos"
+   "tagline": "Study teaching videos",
+   "new_app_justification": "StreamScholar lists channels only. PlaylistProf adds offline study data, user-started playback via allowlisted Piped hosts, notes, and demo mode on one lazy page within soft size budgets. Checked overlap with StreamScholar and learning quizzes; neither combines a player with local study storage."
   },
   {
    "id": "canadian-eco-garden",

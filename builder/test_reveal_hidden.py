@@ -48,6 +48,7 @@ REVEAL = (
         "registry_id": "playlistprof-youtube-channels",
         "source_glob": "APPS-GUID-PlaylistProf*.html",
         "hidden_ids": ("demo-banner", "exit-demo", "study-player-wrap", "network-terms"),
+        "demo_hide_id": "try-demo",
     },
     {
         "registry_id": "riffready-music-practice",
@@ -88,6 +89,17 @@ def _slug_for(reg_id, pages):
     return None
 
 
+def _built_page(reg_id, pages):
+    p = pages.get(reg_id)
+    if not p:
+        return None
+    kind = p.get("kind") or "apps"
+    slug = p.get("slug")
+    if not slug:
+        return None
+    return os.path.join(OUT, kind, slug, "index.html")
+
+
 def _tag_has_hidden(tag):
     return re.search(r"(?<![\w:-])hidden(?=[\s=>/])", tag) is not None
 
@@ -96,6 +108,8 @@ def check_markup(html, hidden_ids, label):
     fails = []
     if not _HIDDEN_RULE.search(html):
         fails.append("%s: missing [hidden]{display:none} rule" % label)
+    if label == "playlistprof-youtube-channels" and "button[hidden]" not in html and "!important" not in html.split("[hidden]", 1)[-1][:60]:
+        fails.append("%s: buttons need [hidden]{display:none!important}" % label)
     tags = {}
     for m in _ID_TAG.finditer(html):
         tags[m.group("id")] = m.group(0)
@@ -106,6 +120,58 @@ def check_markup(html, hidden_ids, label):
             continue
         if not _tag_has_hidden(tag):
             fails.append("%s: #%s must start with the hidden attribute" % (label, eid))
+    return fails
+
+
+def check_demo_hides_try_demo(url, demo_id, label):
+    from playwright.sync_api import sync_playwright
+
+    fails = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        errs = []
+        page.on("pageerror", lambda e: errs.append(str(e)))
+        page.goto(url, wait_until="domcontentloaded", timeout=120000)
+        page.evaluate("localStorage.removeItem('omn.demo.active.v1')")
+        page.reload(wait_until="domcontentloaded")
+        page.wait_for_timeout(400)
+        before = page.evaluate(
+            """(id) => {
+                const el = document.getElementById(id);
+                if (!el) return { ok: false, why: 'missing' };
+                const r = el.getBoundingClientRect();
+                return { hidden: !!el.hidden, painted: r.width > 0.5 && r.height > 0.5 };
+            }""",
+            demo_id,
+        )
+        if before.get("hidden"):
+            fails.append("%s: #%s must be visible before demo" % (label, demo_id))
+        try_btn = page.locator("#try-demo")
+        if try_btn.count():
+            try_btn.click()
+            page.wait_for_timeout(500)
+        row = page.evaluate(
+            """(id) => {
+                const el = document.getElementById(id);
+                if (!el) return { ok: false, why: 'missing' };
+                const r = el.getBoundingClientRect();
+                const hidden = !!el.hidden;
+                const painted = r.width > 0.5 && r.height > 0.5;
+                return { ok: hidden && !painted, hidden, painted, w: r.width, h: r.height };
+            }""",
+            demo_id,
+        )
+        browser.close()
+    sw_noise = ("ServiceWorker", "Content Security Policy")
+    errs = [e for e in errs if not any(n in e for n in sw_noise)]
+    if errs:
+        fails.append("%s: page errors: %s" % (label, "; ".join(errs[:3])))
+    if not row.get("ok"):
+        fails.append(
+            "%s: #%s during demo hidden=%s painted=%sx%s"
+            % (label, demo_id, row.get("hidden"), row.get("w"), row.get("h"))
+        )
     return fails
 
 
@@ -148,6 +214,7 @@ def check_paint(url, hidden_ids, label):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--paint", action="store_true", help="Playwright first-paint check (built page)")
+    ap.add_argument("--demo", action="store_true", help="Playwright demo session hide check (requires --paint)")
     args = ap.parse_args()
     pages = _reg_ids()
     all_fails = []
@@ -174,14 +241,15 @@ def main():
         label = rid
         all_fails.extend(check_markup(html, spec["hidden_ids"], label))
         if args.paint:
-            slug = _slug_for(rid, pages)
-            built = os.path.join(OUT, "apps", slug, "index.html") if slug else None
+            built = _built_page(rid, pages)
             if not built or not os.path.isfile(built):
                 all_fails.append("%s: built page missing at %s" % (label, built))
             else:
                 port = 8840 + len(tested)
                 with _serve_page(built, port) as url:
                     all_fails.extend(check_paint(url, spec["hidden_ids"], label))
+                    if args.demo and spec.get("demo_hide_id"):
+                        all_fails.extend(check_demo_hides_try_demo(url, spec["demo_hide_id"], label))
     if skipped:
         print("skip (not in registry): " + ", ".join(skipped))
     if all_fails:
@@ -189,7 +257,12 @@ def main():
         for line in all_fails:
             print(" ", line)
         return 1
-    print("reveal-hidden ok (%s)%s" % (", ".join(tested), " + paint" if args.paint else ""))
+    extra = []
+    if args.paint:
+        extra.append("paint")
+    if args.demo:
+        extra.append("demo")
+    print("reveal-hidden ok (%s)%s" % (", ".join(tested), (" + " + ",".join(extra)) if extra else ""))
     return 0
 
 

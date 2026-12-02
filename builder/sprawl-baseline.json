@@ -1,99 +1,100 @@
 {
-  "note": "Frozen hub shape for the sprawl gate. Raise page_ids only when a PR adds a page and carries new_app_justification in the registry.",
-  "hub_groups": [
-    {
-      "id": "health-habits",
-      "title": "Health and Habits",
-      "topics": [
-        "health",
-        "food"
-      ]
-    },
-    {
-      "id": "home-gear",
-      "title": "Home and Gear",
-      "topics": [
-        "home",
-        "money",
-        "games"
-      ]
-    },
-    {
-      "id": "ai-tools",
-      "title": "AI and Tools",
-      "topics": [
-        "ai"
-      ]
-    },
-    {
-      "id": "learning",
-      "title": "Learning",
-      "topics": [
-        "learning"
-      ]
-    }
-  ],
-  "topics_frozen": [
-    "money",
+ "note": "Frozen hub shape for the sprawl gate. Raise page_ids only when a PR adds a page and carries new_app_justification in the registry.",
+ "hub_groups": [
+  {
+   "id": "health-habits",
+   "title": "Health and Habits",
+   "topics": [
     "health",
+    "food"
+   ]
+  },
+  {
+   "id": "home-gear",
+   "title": "Home and Gear",
+   "topics": [
     "home",
-    "food",
-    "games",
-    "learning",
-    "work",
-    "travel",
-    "local",
-    "music",
+    "money",
+    "games"
+   ]
+  },
+  {
+   "id": "ai-tools",
+   "title": "AI and Tools",
+   "topics": [
     "ai"
-  ],
-  "kinds_frozen": [
-    "apps",
-    "tools",
-    "games",
-    "guides",
-    "recipes",
-    "courses",
-    "references"
-  ],
-  "page_ids": [
-    "apex-egg-salad",
-    "balance-buddy",
-    "blueprint-buddy",
-    "build-boss",
-    "canadian-eco-garden",
-    "cash-crunch",
-    "codex-ludus",
-    "commonground",
-    "config-compass",
-    "deal-dojo",
-    "debt-dial",
-    "done-depot",
-    "fifa-wc-sim",
-    "frugal-ferret",
-    "gear-guardian",
-    "global-gambit",
-    "hades-eris-protocol",
-    "humhaven-radio",
-    "lead-lantern",
-    "ledgersuite",
-    "modeltab",
-    "moral-map",
-    "noodle-nudge",
-    "pmquiz",
-    "process-pilot",
-    "repo-radar",
-    "rog-game-finder",
-    "scope-scribe",
-    "stat-safari",
-    "stepsleuth-steps",
-    "strength-tracker",
-    "support-scout",
-    "system-sage",
-    "ts-dash",
-    "watt-watcher",
-    "playlistprof-youtube-channels",
-    "riffready-music-practice"
-  ],
-  "near_duplicate_jaccard": 0.62,
-  "pun_word_pattern": "^[A-Z][a-z]+([A-Z][a-z0-9]+)*$"
+   ]
+  },
+  {
+   "id": "learning",
+   "title": "Learning",
+   "topics": [
+    "learning"
+   ]
+  }
+ ],
+ "topics_frozen": [
+  "money",
+  "health",
+  "home",
+  "food",
+  "games",
+  "learning",
+  "work",
+  "travel",
+  "local",
+  "music",
+  "ai"
+ ],
+ "kinds_frozen": [
+  "apps",
+  "tools",
+  "games",
+  "guides",
+  "recipes",
+  "courses",
+  "references"
+ ],
+ "page_ids": [
+  "apex-egg-salad",
+  "balance-buddy",
+  "blueprint-buddy",
+  "build-boss",
+  "canadian-eco-garden",
+  "cash-crunch",
+  "codex-ludus",
+  "commonground",
+  "config-compass",
+  "deal-dojo",
+  "debt-dial",
+  "done-depot",
+  "fifa-wc-sim",
+  "frugal-ferret",
+  "gear-guardian",
+  "global-gambit",
+  "hades-eris-protocol",
+  "humhaven-radio",
+  "lead-lantern",
+  "ledgersuite",
+  "modeltab",
+  "moral-map",
+  "noodle-nudge",
+  "playlistprof-youtube-channels",
+  "pmquiz",
+  "process-pilot",
+  "repo-radar",
+  "riffready-music-practice",
+  "rog-game-finder",
+  "scope-scribe",
+  "stat-safari",
+  "stepsleuth-steps",
+  "strength-tracker",
+  "support-scout",
+  "system-sage",
+  "ts-dash",
+  "watt-watcher",
+  "youtube-subscriptions"
+ ],
+ "near_duplicate_jaccard": 0.62,
+ "pun_word_pattern": "^[A-Z][a-z]+([A-Z][a-z0-9]+)*$"
 }

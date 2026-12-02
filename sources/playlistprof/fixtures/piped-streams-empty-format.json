@@ -1,0 +1,18 @@
+{
+  "title": "Fixture: empty formatStreams, video in videoStreams",
+  "formatStreams": [],
+  "videoStreams": [
+    {
+      "url": "https://pipedproxy.kavin.rocks/videoplayback?demo=1",
+      "mimeType": "video/mp4",
+      "quality": "720p",
+      "type": "video/mp4"
+    }
+  ],
+  "audioStreams": [
+    {
+      "url": "https://pipedproxy.kavin.rocks/videoplayback?audio=1",
+      "mimeType": "audio/mp4"
+    }
+  ]
+}
