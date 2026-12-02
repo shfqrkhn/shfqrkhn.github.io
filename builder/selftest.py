@@ -151,6 +151,8 @@ finally:
 
 r = run([os.path.join(OM, "test_privacy_names.py")])
 ok("private name list tests", r.returncode == 0, r.stdout[-300:])
+r = run([os.path.join(OM, "test_commit_privacy.py")])
+ok("commit privacy gate tests", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 r = run([os.path.join(OM, "test_privacy_bypasses.py")])
 ok("privacy bypass regression tests", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
@@ -215,7 +217,7 @@ def _bad_json(t):
 
 
 def _big_readme(t):
-    open(os.path.join(t, "README.md"), "a", encoding="utf-8").write("\nA short line of text.\n" * 400)
+    open(os.path.join(t, "README.md"), "a", encoding="utf-8").write("\nWe must delve into seamless integration.\n")
 
 
 def _plant_slop(t):
