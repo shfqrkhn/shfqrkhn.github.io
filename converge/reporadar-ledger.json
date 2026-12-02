@@ -1,12 +1,12 @@
 {
  "generated": "2026-12-02",
- "scope": "all 507 RepoRadar repositories plus 16 owner-added, plus 9 added 2026-11-10 from bookmarks and GitHub Trending, plus 2 owner leads, 6 earlier radar-report leads and 75 radar-report leads added 2026-11-20, plus 3 owner leads added 2026-12-01, plus 2 owner leads added 2026-12-02 on held intake (620 entries)",
+ "scope": "all 507 RepoRadar repositories plus 16 owner-added, plus 9 added 2026-11-10 from bookmarks and GitHub Trending, plus 2 owner leads, 6 earlier radar-report leads and 75 radar-report leads added 2026-11-20, plus 3 owner leads added 2026-12-01, plus 3 owner leads added 2026-12-02 on held intake (621 entries)",
  "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository",
  "counts": {
   "reject": 313,
   "reference": 191,
   "study": 101,
-  "adapt": 12,
+  "adapt": 13,
   "adopt": 1,
   "unavailable": 2
  },
@@ -8114,7 +8114,7 @@
    "applies_to": [
     "omnevum"
    ],
-   "reason": "Build-time Node and TypeScript renderer: Skia on the GPU and ffmpeg to MP4 explainer video; no browser runtime for offline single-file course pages; no GitHub releases for the pin rule; video output would exceed per-app budget and is less accessible than text plus inline SVG. Ideas for the course engine: scenes as code, deterministic time-driven motion, palette-driven automatic lighting, recreated as small inline SVG or CSS animation with prefers-reduced-motion.",
+   "reason": "Build-time Node and TypeScript renderer: Skia on the GPU and ffmpeg to MP4 explainer video; no browser runtime for offline single-file course pages; no GitHub releases for the pin rule; video output would exceed per-app budget and is less accessible than text plus inline SVG. Ideas for the course engine: scenes as code, deterministic time-driven motion, palette-driven automatic lighting, recreated as small inline SVG or CSS animation with prefers-reduced-motion. Course explainers: Aaryan1524/Visualize is the chosen adapt path, not vendoring this engine.",
    "limits": "MIT from upstream LICENSE at pin; README excerpt only; nothing cloned or run. Example Copernicus DEM data is all rights reserved and must never be copied. No releases; default-branch pin from GitHub API 2026-12-02."
   },
   {
@@ -8132,6 +8132,22 @@
    ],
    "reason": "Python multi-agent orchestration harness that needs an AI provider key for real runs and auto-publishes a project daily; conflicts with PR-only shipping through one merger, no workflows that open PRs on their own, the WIP cap, and no required keys; nothing runs inside an offline single-file app. Study ideas only (no code): failures tied to the role that caused them; lessons from a fixed table not model text; hard gate on tests, secrets and design review before publish; WCAG contrast formula for themes.",
    "limits": "MIT from upstream LICENSE at pin; README excerpt only; nothing cloned or run. README scale claims are self-reported and not repeated here. Default-branch pin from GitHub API 2026-12-02."
+  },
+  {
+   "id": "Aaryan1524/Visualize",
+   "status": "researched_addition",
+   "category": "Owner lead",
+   "disposition": "adapt",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "4d04e0f976496e0272e3a07557ba179815957b9e",
+   "applies_to": [
+    "omnevum"
+   ],
+   "reason": "Build-time authoring for course diagrams: step-through explainers checked against a tested model, with predict and practise steps; output embedded offline in learning apps. Frame stream pilots after the app frame lands.",
+   "limits": "MIT from upstream LICENSE at release v3.1.0; README excerpt only; nothing cloned or run. Pin is tag v3.1.0 commit from GitHub API 2026-12-02. Needs agent harness, Node 24+ and Chrome at build time only; local TTS model about 90 MB never committed; no cloud TTS or keys.",
+   "applied": "deferred"
   }
  ]
 }
