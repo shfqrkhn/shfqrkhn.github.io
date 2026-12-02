@@ -1,14 +1,1 @@
-{
-  "contains": [
-    "@my_group",
-    "@home",
-    "@supported_split_squat",
-    "@squat",
-    "@rdl",
-    "@plank",
-    "@pallof",
-    "@leg_press",
-    "@hip_extension",
-    "daniel kuschny"
-  ]
-}
+{"contains": ["@my_group", "@home", "@supported_split_squat", "@squat", "@rdl", "@plank", "@pallof", "@leg_press", "@hip_extension", "daniel kuschny"]}

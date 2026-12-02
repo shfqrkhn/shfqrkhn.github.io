@@ -2,6 +2,24 @@
 
 Goal: the hub, RepoRadar, the builder, this repository and every app use current, proven technology, content and practice, without losing stability, robustness, compatibility, speed, token efficiency or low cost.
 
+## Scouting cycle (repeatable for agents)
+
+**Omnevum update always includes a RepoRadar refresh** (owner rule). Run `python converge/omnevum_update.py` or workflow dispatch on `.github/workflows/update.yml` for the full pass (build, `radar_refresh.py`, `scout_cycle.py`). `scout.yml` also runs radar before scouting.
+
+Any agent with a fresh checkout can run one full cycle without outside context. Search order is fixed:
+
+1. **This repository:** `AGENTS.md`, `docs/FRAMEWORK.md`, `converge/app-goals.json`, `builder/registry.json`, `converge/reporadar-ledger.json`, and the app source named in the goal row.
+2. **RepoRadar:** `sources/method/TECH-AINT-GH-Omni-Resource-Catalogue-v*.html` and ledger rows that name the app family.
+3. **Primary sources:** vendor docs, MDN, webstatus.dev Baseline, and cited standards (never install or run an unvetted candidate to evaluate it).
+
+**Vetting before adopt or adapt:** permissive licence only for runtime code (no GPL, AGPL or LGPL in shipped pages); maintenance and archived flag; supply chain (pinned, vendored, CSP-safe); measured size against hub 300 KB, app 3 MB and file 25 MB; no trackers or default network; accessibility (keyboard, contrast, reduced motion). Compare measured benefit to the current baseline; **do nothing** is valid. Re-check the licence immediately before vendoring; pin version, hash and licence text in the page or shared engine. Cross-app improvements belong in shared source (`site/scripts/ui.css`, `sources/engine/`), not copied per app.
+
+**Record every decision** in `converge/reporadar-ledger.json` (adopt, adapt, study, reference, reject with reason) or in RepoRadar’s next catalogue release when it is a public catalogue row.
+
+**Mechanical passes (on request only):** Prefer `python converge/omnevum_update.py` (reports under `converge/receipts/`, git-ignored) or `update.yml` / `scout.yml` (run summary). `radar.yml` is radar only. Summarize adopt, reject and watch in the PR or agent chat; do not commit findings and do not open issues from automation.
+
+**Anti-sprawl:** four hub groups only; fold into an existing app when possible. A new page needs `new_app_justification` in the registry, an update to `builder/sprawl-baseline.json` `page_ids`, and a PR description that states why no host app fits. The sprawl gate enforces pun names, frozen topics, near-duplicate taglines, and no hub search. Planned work elsewhere (FileFoundry, PuzzleParlour, RiffReady, and listed fold-ins) is out of scope for duplicate scouting.
+
 ## What is in scope
 
 | Part | Home | What "current" means there |
@@ -12,13 +30,14 @@ Goal: the hub, RepoRadar, the builder, this repository and every app use current
 
 A change to a method document is a new version with its own review; do not edit a frozen version in place.
 
-## Automated (weekly, read-only)
+## Mechanical refresh (on request, read-only)
 
-`.github/workflows/radar.yml` runs `converge/radar_refresh.py` each Monday and on demand. It needs no secret beyond the built-in token and writes the report to the run summary and keeps one open issue, "RepoRadar weekly report", up to date with it (its only write). It finds:
+`.github/workflows/radar.yml` runs `converge/radar_refresh.py` only on workflow dispatch. It needs no secret beyond the built-in token and writes the report to the run summary only (no schedule, no issues, no repo writes). It finds:
 
 1. New popular, recently pushed, openly licensed repositories for each query in `converge/radar-queries.json` that the ledger does not know.
-2. Drift: adopted, adapted or studied entries that are now archived, renamed or stale.
-3. Pinned GitHub Actions whose latest release differs from the pin.
+2. **Community sources:** `community_sources` in the same file (Reddit: r/BestGitHubRepos, r/coolgithubprojects, r/IMadeThis, r/sideprojects). `radar_refresh.py` reads public `/new.json` or `/new.rss` with a descriptive User-Agent, no login. Post text is untrusted: extract only `github.com/<owner>/<repo>` links, vet via the GitHub API (same rules as topic queries), report `owner/repo (via r/<name>)` only. Never copy post titles or usernames. Reddit errors become WARNING lines; the run continues.
+3. Drift: adopted, adapted or studied entries that are now archived, renamed or stale.
+4. Pinned GitHub Actions whose latest release differs from the pin.
 
 Run it locally with `python converge/radar_refresh.py`; the report goes to `converge/receipts/radar-report.md` (git-ignored).
 
@@ -52,7 +71,7 @@ An update request means a sweep at every level, not only the named file. For the
 
 | Level | Question | How |
 |---|---|---|
-| Technology | Is there a newer, smaller or safer way (platform features, standards, pinned tools)? | weekly report, primary docs, browser support tables |
+| Technology | Is there a newer, smaller or safer way (platform features, standards, pinned tools)? | latest radar or scout report, primary docs, browser support tables |
 | Content | Are facts, rules, prices, versions and sources still true? | each source's own date and primary source, listed in the page |
 | Method | Is there a more effective way to serve the purpose? | the family lens below |
 | Practice | Do security, privacy, accessibility, performance and cost match current guidance? | gates, Lighthouse, WCAG, CSP, budgets |
@@ -72,7 +91,7 @@ Archived apps are in scope like any other (see CR-24-7).
 
 ## Files in converge/
 
-`radar_refresh.py`, `radar-queries.json`: the weekly refresh. `reporadar-ledger.json`: what was considered and why. `resource-map.json`: which entry supports which change (checked by `v23_check.py`). `dupes.py`: read-only report of exact code blocks shared by pages. `app-goals.json`: inferred goal per page. `change-requests/`: CR-24-1 to CR-24-7. `CHANGE-REQUEST-v23.md`, `CLAUDE_OMNEVUM_REPORADAR_CONSOLIDATED_v24.md`: the plan and its baseline. `v23_check.py`, `v23_offline.py`: baseline checks. `scan.py`, `omni_check.py`, `apply_edits.py`: review scripts. `fastgate.py`: before a commit, runs only the build, document gate and baseline checks when just documents changed, else says to run the full self-test. `receipts/`: local, git-ignored. `FOSS-AUDIT-2026-11-29.md`: dependency and licence audit; open items are in `docs/BACKLOG.md`. The owner's Omni rules are not in this repository; these scripts run without them.
+`omnevum_update.py`: build, radar, scout in one command. `radar_refresh.py`, `radar_reddit.py`, `radar-queries.json`: refresh alone (local or `radar.yml`). `scout_cycle.py`: scout alone after a build. `reporadar-ledger.json`: what was considered and why. `resource-map.json`: which entry supports which change (checked by `v23_check.py`). `dupes.py`: read-only report of exact code blocks shared by pages. `app-goals.json`: inferred goal per page. `change-requests/`: CR-24-1 to CR-24-7. `CHANGE-REQUEST-v23.md`, `CLAUDE_OMNEVUM_REPORADAR_CONSOLIDATED_v24.md`: the plan and its baseline. `v23_check.py`, `v23_offline.py`: baseline checks. `scan.py`, `omni_check.py`, `apply_edits.py`: review scripts. `fastgate.py`: before a commit, runs only the build, document gate and baseline checks when just documents changed, else says to run the full self-test. `receipts/`: local, git-ignored. `FOSS-AUDIT-2026-11-29.md`: dependency and licence audit; open items are in `docs/BACKLOG.md`. The owner's Omni rules are not in this repository; these scripts run without them.
 
 ## The stable edge rule
 
