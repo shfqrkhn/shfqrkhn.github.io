@@ -47,6 +47,10 @@ def test_red_team_fixtures():
     css = ".hidden{display:block}"
     if not re.search(r"\.hidden\s*\{[^}]*\bdisplay\s*:", css, re.I):
         bad.append("fixture broken")
+    if not mod.media_only_hidden_override("@media all {[hidden]{display:none!important}}"):
+        bad.append("must detect @media-trapped [hidden] override")
+    if mod.media_only_hidden_override("[hidden]{display:none!important}"):
+        bad.append("plain global override must not count as media-only")
     return bad
 
 
