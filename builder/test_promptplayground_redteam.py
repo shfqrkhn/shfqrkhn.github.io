@@ -45,10 +45,21 @@ def main():
     if not m:
         fail("sw.js missing promptplayground cache id")
 
-    page_glob = glob.glob(os.path.join(APPS_DIR, "APPS-TOOL-PromptPlayground-v*.html"))
-    if not page_glob:
+    page = open(PP, "rb").read()
+    src_glob = glob.glob(os.path.join(APPS_DIR, "APPS-TOOL-PromptPlayground-v*.html"))
+    if not src_glob:
         fail("missing PromptPlayground source HTML")
-    page = open(page_glob[0], "rb").read()
+    src = open(src_glob[0], encoding="utf-8").read()
+    if "local-network-openai-default" not in src:
+        fail("source default provider is not keyless local-network")
+    if "function firstTimeSetupNeeded()" not in src or "return false" not in src.split("function firstTimeSetupNeeded()")[1][:120]:
+        fail("firstTimeSetupNeeded must return false for keyless core")
+    if 'set(fromHash() || stored() || "prompts", false)' not in src:
+        fail("default view must be Prompts")
+    if 'connect-src' in html and "'self'" not in html:
+        fail("built page CSP must allow fetch of prompts.json via connect-src self")
+    if "reset-ui.js" not in html:
+        fail("built page missing shared reset-ui.js for factory reset wiring")
 
     def digest(page_bytes, alt_data=None):
         d = hashlib.sha256(page_bytes)

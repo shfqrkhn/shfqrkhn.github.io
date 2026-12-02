@@ -306,17 +306,18 @@ def resolve(src):
     return sorted(found, key=vkey)[-1]
 
 
-def sanitization_gate():
+def sanitization_gate(root=None, label="repository root"):
     import subprocess
     from paths import HOME as _HOME
+    root = root or _HOME
     r = subprocess.run(
-        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_secrets.py"), "--root", _HOME],
+        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_secrets.py"), "--root", root],
         capture_output=True,
         text=True,
     )
-    print(_hide("sanitization gate (secrets): %s" % ((r.stdout.strip().splitlines() or ["no output"])[-1])))
+    print(_hide("sanitization gate (%s): %s" % (label, (r.stdout.strip().splitlines() or ["no output"])[-1])))
     if r.returncode:
-        fail(["sanitization gate failed:\n" + (r.stdout + r.stderr)[-1500:]])
+        fail(["sanitization gate failed in %s:\n" % label + (r.stdout + r.stderr)[-1500:]])
 
 
 sanitization_gate()
@@ -897,13 +898,13 @@ page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta chars
  '<div class="groups">%s</div>\n'
  '\n%s\n</main>\n'
  '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span></footer>\n'
- '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready on next launch</span><button class="ib" id="updBtn" type="button" title="Reload now to finish the update" hidden>Reload</button></div>\n'
+ '<div id="upd" hidden><button class="ib" id="updBtn" type="button" aria-label="Update" title="Update">%s</button></div>\n'
  '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n'
  '<script src="./scripts/rebuild/shell.js"></script>\n<script>%s</script>\n</body>\n</html>\n'
 ) % (csp, VERSION, CSS,
      UI("say"), UI("look"),
      "\n".join(main), archive, VERSION,
-     cj, JS)
+     UI("update"), cj, JS)
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
 page = page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@REBUILD@@", REBUILD_PREV).replace("@@FRESH@@", fj)
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
@@ -1112,6 +1113,7 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 
 # ---- output gate and quality gates (the sources were gated before anything was written)
 gate(OUT, "output")
+sanitization_gate(OUT, "built site")
 import subprocess
 for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_sw_release.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)

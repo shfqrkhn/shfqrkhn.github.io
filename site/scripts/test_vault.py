@@ -60,8 +60,7 @@ with sync_playwright() as p:
     page.evaluate("localStorage.setItem('omnevum.shell.preview','1')")
     page.reload()
     preview_visible = False
-    deadline = time.time() + 8.0
-    while time.time() < deadline:
+    for _ in range(80):
         preview_visible = page.evaluate(
             "() => { var s = document.getElementById('rebuildPrev'); return !!(s && !s.hidden); }"
         )
