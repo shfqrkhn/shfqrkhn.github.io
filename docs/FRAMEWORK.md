@@ -123,6 +123,10 @@ Spec-driven: decide what "done" means before code exists.
 - Knowledge Distiller changes need a cold re-run with fresh reviewers; never claim convergence from the author's own pass.
 - Data apps: block deletes of items other rows use; compute a value one way on every screen; a converted total names what it omits; compare dates by calendar day; validate cross-field input in the form; keyword rules match whole words; saved import templates win over auto-mapping; a Dexie `where()` needs an index.
 
+### 6.2 Agent branches
+
+Never rebase or force-push a PR branch (M-07); an agent pushes only to pull requests in its own stream. After a dependency PR merges, update with `git merge origin/main` and a normal push, not a history rewrite.
+
 ## 7. Stage 4: Gates
 
 | ID | Rule | Enforced by |

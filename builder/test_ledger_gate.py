@@ -1,4 +1,5 @@
 """Planted-defect tests for site/scripts/check_ledger.py (G-05)."""
+import collections
 import json
 import os
 import subprocess
@@ -23,9 +24,12 @@ def main():
     data = json.load(open(BASE, encoding="utf-8"))
     with tempfile.TemporaryDirectory() as t:
         good = os.path.join(t, "good.json")
-        json.dump(data, open(good, "w", encoding="utf-8"), indent=1)
+        synced = json.loads(json.dumps(data))
+        for k, v in dict(collections.Counter(e["disposition"] for e in synced["entries"])).items():
+            synced["counts"][k] = v
+        json.dump(synced, open(good, "w", encoding="utf-8"), indent=1)
         if run_led(good).returncode != 0:
-            bad.append("live ledger must pass")
+            bad.append("synthetic synced ledger must pass")
 
         dup = json.loads(json.dumps(data))
         dup["entries"] = dup["entries"] + [dup["entries"][0]]
