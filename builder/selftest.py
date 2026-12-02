@@ -22,6 +22,7 @@ _ap.add_argument(
 )
 _args = _ap.parse_args()
 _t0 = time.time()
+_last_t = _t0
 results = []
 _CI_ARTIFACT = os.environ.get("OMNEVUM_CI_SITE_ARTIFACT") == "1"
 _BUDGET = int(os.environ.get("OMNEVUM_SELFTEST_MAX_SEC", "0") or "0")
@@ -32,8 +33,12 @@ def shard_on(n):
 
 
 def ok(name, cond, detail=""):
+    global _last_t
+    elapsed = time.time() - _last_t
+    _last_t = time.time()
     results.append((cond, name))
-    print(("PASS " if cond else "FAIL ") + name + (("  " + detail) if detail and not cond else ""))
+    suffix = (("  " + detail) if detail and not cond else "") + " (%.1fs)" % elapsed
+    print(("PASS " if cond else "FAIL ") + name + suffix)
     _check_budget(name)
 
 
@@ -272,6 +277,8 @@ if shard_on(2):
     ok("privacy bypass regression tests", r.returncode == 0, (r.stdout + r.stderr)[-400:])
     r = run([os.path.join(OM, "test_dependabot_automerge.py")])
     ok("dependabot automerge helper", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+    r = run([os.path.join(OM, "test_publish_no_main.py")])
+    ok("publish.py refuses --yes main push (M-01)", r.returncode == 0, (r.stdout + r.stderr)[-300:])
     r = run([os.path.join(OM, "test_ci_shell_pipefail.py")])
     ok("ci shell pipefail", r.returncode == 0, (r.stdout + r.stderr)[-400:])
     r = run([os.path.join(OM, "test_review_protected_paths.py")])
