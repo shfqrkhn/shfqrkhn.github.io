@@ -590,6 +590,9 @@ CSS += """
 #toast{position:fixed;left:50%;bottom:calc(var(--s4) + env(safe-area-inset-bottom));transform:translate(-50%,8px);max-width:calc(100vw - 2*var(--s4));padding:var(--s2) var(--s4);border-radius:var(--r);background:var(--fg);color:var(--bg);font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+.upd-toast{position:fixed;left:50%;bottom:calc(var(--s4) + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:var(--s3);align-items:center;padding:var(--s2) var(--s3);border-radius:var(--r);background:var(--fg);color:var(--bg);font-size:.9rem;z-index:50;box-shadow:0 4px 16px color-mix(in srgb,var(--fg) 25%,transparent)}
+.upd-toast[hidden]{display:none}
+.sw-fail{margin:0 0 var(--s3);font-size:.85rem;color:var(--mut)}
 /* Zen look (hub only): quiet space, hairlines, no shadow, an open enso ring by the name, slow fades. Kit tokens only. */
 header.bar{padding-top:var(--s6)}
 .brand b{font-weight:400;letter-spacing:.14em;text-transform:lowercase;white-space:nowrap}
@@ -737,12 +740,26 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  syncPins();paint();window.addEventListener("storage",function(e){if(e.key===YK){syncPins();paint()}})})();
 /* offline and updates */
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
- var sw=navigator.serviceWorker,had=!!sw.controller,ok=false,wt=null;
- function offer(w){wt=w;$("upd").hidden=false}
- sw.addEventListener("controllerchange",function(){if(!had){had=true;start();return}if(ok)location.reload();else offer(null)});
- $("updBtn").addEventListener("click",function(){if(wt){ok=true;wt.postMessage({type:"skip-waiting"})}else location.reload()});
- sw.register("./sw.js",{scope:"./"}).then(function(r){if(r.waiting&&sw.controller)offer(r.waiting);
-  r.addEventListener("updatefound",function(){var w=r.installing;if(w)w.addEventListener("statechange",function(){if(w.state==="installed"&&sw.controller)offer(w)})})}).catch(function(){});
+ var sw=navigator.serviceWorker,had=!!sw.controller,ok=false,reloaded=false,wt=null,reg=null,tick=null;
+ function unsaved(){try{return window.omnevumUnsaved===true}catch(e){return false}}
+ function newSession(){try{return!sessionStorage.getItem("hub.sess")}catch(e){return true}}
+ try{sessionStorage.setItem("hub.sess","1")}catch(e){}
+ function offer(w){wt=w||wt;if(!wt)return;
+  if(newSession()&&!unsaved()){ok=true;wt.postMessage({type:"skip-waiting"});return}
+  var u=$("upd");if(!u)return;u.hidden=false;var b=$("updBtn");if(b){b.textContent="Reload";b.setAttribute("aria-label","Update ready. Reload to finish.")}}
+ function bump(){if(!reg)return;reg.update().catch(function(){});}
+ function sched(){clearInterval(tick);tick=setInterval(bump,36e5);}
+ sw.addEventListener("controllerchange",function(){if(!had){had=true;start();return}
+  if(ok&&!reloaded&&!unsaved()){reloaded=true;location.reload()}});
+ if($("updBtn"))$("updBtn").addEventListener("click",function(){if(unsaved())return;if(wt){ok=true;wt.postMessage({type:"skip-waiting"})}else location.reload()});
+ sw.register("./sw.js",{scope:"./",updateViaCache:"none"}).then(function(r){reg=r;bump();sched();
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)bump()});
+  addEventListener("focus",bump);
+  if(r.waiting&&sw.controller)offer(r.waiting);
+  r.addEventListener("updatefound",function(){var w=r.installing;if(!w)return;
+   w.addEventListener("statechange",function(){if(w.state==="installed"&&sw.controller)offer(w)})})}).catch(function(){
+  var n=$("swFail");if(!n){n=document.createElement("p");n.id="swFail";n.className="sw-fail";n.setAttribute("role","status");var f=document.querySelector("footer.wrap");if(f)f.prepend(n)}
+  if(n)n.textContent="Offline install could not start. Try again when you are online."});
  /* offline readiness: the worker saves every page in the background; large pages wait for a tap */
  var off=$("off"),ins=$("install"),dip=null,done=0,total=0,big=0,bad=0,run=null,err=false,persisted=false,waited=false;
  function sd(){return !!(navigator.connection&&navigator.connection.saveData)}
@@ -840,13 +857,13 @@ page = ('<!doctype html>\n<html lang="en" data-look="auto">\n<head>\n<meta chars
  '<div class="groups">%s</div>\n'
  '\n%s\n</main>\n'
  '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span></footer>\n'
- '<div id="upd" hidden><button class="ib" id="updBtn" type="button" aria-label="Update" title="Update">%s</button></div>\n'
+ '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready</span><button class="ib" id="updBtn" type="button" title="Update ready">Reload</button></div>\n'
  '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n'
  '<script src="./scripts/rebuild/shell.js"></script>\n<script src="./scripts/rebuild/hub-vault.js"></script>\n<script>%s</script>\n</body>\n</html>\n'
 ) % (csp, VERSION, CSS,
      UI("say"), UI("look"),
      "\n".join(main), archive, VERSION,
-     UI("update"), cj, JS)
+     cj, JS)
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
 page = page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@REBUILD@@", REBUILD_PREV).replace("@@FRESH@@", fj)
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
@@ -983,13 +1000,9 @@ _prev_path = os.path.join(OM, "sw-release.json")
 sw = (_swt.replace("@@VERSION@@", VERSION + "-" + _rel.hexdigest()[:12])
       .replace("@@SHELL@@", json.dumps(SHELL)).replace("@@PAGES@@", json.dumps(PAGES, indent=1)))
 open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8", newline="\n").write(sw)
-_rel_payload = dict(hub=_hub_name, updated=__import__("datetime").date.today().isoformat())
-try:
-    _rel_old = json.load(open(_prev_path, encoding="utf-8")) if os.path.isfile(_prev_path) else {}
-except (json.JSONDecodeError, OSError):
-    _rel_old = {}
-if _rel_old.get("hub") != _hub_name:
-    open(_prev_path, "w", encoding="utf-8", newline="\n").write(json.dumps(_rel_payload, indent=1) + "\n")
+_fp = _rel.hexdigest()
+_rel_payload = dict(hub=_hub_name, shellFingerprint=_fp, updated=__import__("datetime").date.today().isoformat())
+open(_prev_path, "w", encoding="utf-8", newline="\n").write(json.dumps(_rel_payload, indent=1) + "\n")
 print("hub bytes", len(page.encode()), "tiles", len(apps), "shipped", len(ship), "archive", len(arch_items))
 
 # ---- keep the framework note current: regenerate its two generated blocks, copy a path-free version to the site docs
@@ -1049,7 +1062,7 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 # ---- output gate and quality gates (the sources were gated before anything was written)
 gate(OUT, "output")
 import subprocess
-for _chk in ("check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
+for _chk in ("check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_sw_release.py", "test_sw_upgrade.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))

@@ -117,6 +117,7 @@ REBUILD_SCRIPTS = (
     "scripts/rebuild/migrate.js",
     "scripts/rebuild/shell.js",
     "scripts/rebuild/sync.js",
+    "scripts/rebuild/hub-vault.js",
     "scripts/rebuild/tokens.css",
     "scripts/rebuild/components.css",
     "scripts/rebuild/app-manifests.json",
