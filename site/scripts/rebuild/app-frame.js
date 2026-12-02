@@ -9,6 +9,19 @@
     return document.getElementById(id);
   }
 
+  function appendToBody(node) {
+    if (!node) return;
+    if (document.body) document.body.appendChild(node);
+    else document.addEventListener("DOMContentLoaded", function () {
+      if (node.parentNode !== document.body) document.body.appendChild(node);
+    }, { once: true });
+  }
+
+  function whenDomReady(fn) {
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", fn, { once: true });
+    else fn();
+  }
+
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     document.documentElement.setAttribute("data-omn-reduce-motion", "");
   }
@@ -24,7 +37,7 @@
     u.hidden = true;
     var span = document.createElement("span");
     u.appendChild(span);
-    document.body.appendChild(u);
+    appendToBody(u);
     return u;
   }
 
@@ -98,17 +111,6 @@
       .catch(function () {});
   }
 
-  if (!document.querySelector("[data-omnevum-about]")) {
-    var about = document.createElement("button");
-    about.type = "button";
-    about.className = "omn-frame-about";
-    about.setAttribute("data-omnevum-about", "");
-    about.setAttribute("aria-label", "About and reset");
-    about.textContent = "About";
-    var ph = document.querySelector(".ph");
-    if (ph) ph.appendChild(about);
-  }
-
   var banner = null;
   function ensureBanner() {
     if (banner) return banner;
@@ -127,7 +129,7 @@
     exit.textContent = "Exit demo";
     exit.setAttribute("aria-label", "Exit demo mode");
     banner.appendChild(exit);
-    document.body.appendChild(banner);
+    appendToBody(banner);
     return banner;
   }
 
@@ -153,11 +155,25 @@
     tourNext.type = "button";
     actions.append(tourSkip, tourNext);
     tour.append(tourTitle, tourBody, actions);
-    document.body.appendChild(tour);
+    appendToBody(tour);
     return tour;
   }
 
   var onExitDemo = null;
+
+  whenDomReady(function () {
+    if (!document.querySelector("[data-omnevum-about]")) {
+      var about = document.createElement("button");
+      about.type = "button";
+      about.className = "omn-frame-about";
+      about.setAttribute("data-omnevum-about", "");
+      about.setAttribute("aria-label", "About and reset");
+      about.textContent = "About";
+      var ph = document.querySelector(".ph");
+      if (ph) ph.appendChild(about);
+    }
+  });
+
   if (demo && typeof demo.attachFrame === "function") {
     demo.attachFrame({
       getAppId: function () {
@@ -165,13 +181,15 @@
       },
       bindExitDemo: function (fn) {
         onExitDemo = fn;
-        var b = ensureBanner();
-        var btn = $("omnExitDemo");
-        if (btn) {
-          btn.onclick = function () {
-            if (typeof onExitDemo === "function") onExitDemo();
-          };
-        }
+        whenDomReady(function () {
+          ensureBanner();
+          var btn = $("omnExitDemo");
+          if (btn) {
+            btn.onclick = function () {
+              if (typeof onExitDemo === "function") onExitDemo();
+            };
+          }
+        });
       },
       setDemoActive: function (active, meta) {
         var b = ensureBanner();
@@ -228,27 +246,29 @@
     });
   }
 
-  if (!$("omnDemoEntry")) {
-    var entry = document.createElement("button");
-    entry.type = "button";
-    entry.id = "omnDemoEntry";
-    entry.className = "omn-frame-demo";
-    entry.hidden = true;
-    entry.textContent = "Demo";
-    entry.setAttribute("aria-label", "Try demo");
-    entry.addEventListener("click", function () {
-      if (!demo) return;
-      if (typeof demo.open === "function") demo.open();
-      else if (typeof demo.beginSession === "function") demo.beginSession(APP, {});
-    });
-    var host = back && back.parentElement;
-    if (host) host.appendChild(entry);
-    function showDemo() {
-      if (document.documentElement.getAttribute("data-omn-demo") === "ready") entry.hidden = false;
+  whenDomReady(function () {
+    if (!$("omnDemoEntry")) {
+      var entry = document.createElement("button");
+      entry.type = "button";
+      entry.id = "omnDemoEntry";
+      entry.className = "omn-frame-demo";
+      entry.hidden = true;
+      entry.textContent = "Demo";
+      entry.setAttribute("aria-label", "Try demo");
+      entry.addEventListener("click", function () {
+        if (!demo) return;
+        if (typeof demo.open === "function") demo.open();
+        else if (typeof demo.beginSession === "function") demo.beginSession(APP, {});
+      });
+      var backBtn = $("back-to-hub") || document.querySelector('a.ib[href="../"], a[href="../../"]');
+      var host = backBtn && backBtn.parentElement;
+      if (host) host.appendChild(entry);
+      function showDemo() {
+        if (document.documentElement.getAttribute("data-omn-demo") === "ready") entry.hidden = false;
+      }
+      document.addEventListener("OmnevumDemoReady", showDemo);
+      if (document.documentElement.getAttribute("data-omn-demo") === "ready") showDemo();
     }
-    document.addEventListener("OmnevumDemoReady", showDemo);
-    if (document.documentElement.getAttribute("data-omn-demo") === "ready") showDemo();
-  }
-
-  document.dispatchEvent(new CustomEvent("OmnevumFrameReady", { detail: { appId: APP } }));
+    document.dispatchEvent(new CustomEvent("OmnevumFrameReady", { detail: { appId: APP } }));
+  });
 })();
