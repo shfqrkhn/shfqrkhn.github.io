@@ -24,7 +24,14 @@
     var card = document.createElement("div");
     card.className = "omn-suggest";
     card.setAttribute("role", "status");
-    card.innerHTML = "<p><strong>Suggested next</strong></p><p>" + titleForId(s.id) + "</p>";
+    var head = document.createElement("p");
+    var strong = document.createElement("strong");
+    strong.textContent = "Suggested next";
+    head.appendChild(strong);
+    var body = document.createElement("p");
+    body.textContent = titleForId(s.id);
+    card.appendChild(head);
+    card.appendChild(body);
     mount.appendChild(card);
   }
 
