@@ -13,7 +13,7 @@ Nothing published from this repository may identify a person, carry credentials,
 | V-05 | No private records, prompts, scores, keys or budgets in URLs or previews. Never cache private data in a shared cache. | `check_secrets.py` (URL fields); manual |
 | V-06 | Sanitize to the maximum: scan every ref, the published site, file metadata and CI logs for secrets and personal data. Never print a found secret; report only its type and location. | gitleaks, `check_secrets.py`; full-history and TruffleHog scans (#21) |
 | V-07 | If a leak is suspected, even only in history, the site or logs: stop, merge nothing that would publish it, and report through the repository Security tab and to the owner. The owner chooses the remediation (rotate or revoke first). | manual; W-01 |
-| V-08 | Commit and pull-request metadata stay neutral: no private names in commit authors, emails, messages, trailers, or in the PR title or body. Squash merges use an explicit message with no `Co-authored-by` naming private people. Older commits are grandfathered; do not rewrite history. | `site/scripts/check_commit_privacy.py` on pull requests (matches are never echoed) |
+| V-08 | Commit and pull-request metadata stay neutral: no private names in commit authors, emails, messages, or trailers (including `Co-authored-by` some cloud agents add automatically), or in the PR title or body. Squash merges: type an explicit neutral title and body at merge time; no private `Co-authored-by`. Fix bad branch commits forward only; never force-push or rewrite history. Older commits on `main` are grandfathered. | `site/scripts/check_commit_privacy.py` on pull requests (matches are never echoed) |
 
 ## Allowed in public material
 

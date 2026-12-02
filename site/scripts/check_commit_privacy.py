@@ -1,6 +1,9 @@
 """Gate: PR commit metadata and squash fields must not carry private names (V-08, M-11).
 
-Uses PRIVACY_NAMES in CI (never echoed). Pull-request events only; other contexts no-op OK.
+Fails on matching commit author, email, message body (including Co-authored-by trailers
+some cloud agents append), and PR title/body. Matches are never echoed.
+Uses PRIVACY_NAMES in CI. Pull-request events only; other contexts no-op OK.
+Squash merges must use an explicit neutral title and body only so trailers never land on main.
 """
 import json
 import os
@@ -31,13 +34,23 @@ def git_range(base_ref, head):
     return "%s..%s" % (mb, head)
 
 
+_CO_AUTHOR_RE = re.compile(r"^\s*co-authored-by\s*:", re.I)
+
+
 def scan_text(label, text, compiled, problems):
     if not text:
         return
     for i, line in enumerate(text.splitlines(), 1):
         for pat in compiled:
             if pat.search(line):
-                problems.append("%s:%d: private name match" % (label, i))
+                kind = label
+                if _CO_AUTHOR_RE.match(line):
+                    kind = "commit-trailer:Co-authored-by"
+                elif label == "author":
+                    kind = "commit-author"
+                elif label == "email":
+                    kind = "commit-email"
+                problems.append("%s:%d: private name match" % (kind, i))
                 return
 
 
