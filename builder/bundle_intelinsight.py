@@ -57,10 +57,12 @@ def build_vendors():
 
 
 def inline_scripts():
+    demo = read(os.path.join(SRC, "demo-mode.js"))
     vault = read(os.path.join(OUT, "scripts", "rebuild", "vault.js"))
     main = read(os.path.join(SRC, "app-main.js"))
+    demo_ui = read(os.path.join(SRC, "demo-ui.js"))
     vendors = build_vendors()
-    return [("vendors", vendors), ("vault", vault), ("main", main)]
+    return [("demo", demo), ("vendors", vendors), ("vault", vault), ("main", main), ("demo-ui", demo_ui)]
 
 
 def build_page():

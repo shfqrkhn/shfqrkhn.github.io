@@ -56,9 +56,14 @@
     "hades-eris-protocol.spoilers": "hades-eris-protocol",
     "commonground.resume": "commonground",
     "ghOmniTheme": "reporadar",
-    "ff_gen": "strength-tracker"
+    "ff_gen": "strength-tracker",
+    "omn.apps.intelinsight-workbench.v1": "intelinsight"
   },
   "patternKeys": [
+    {
+      "pattern": "^omn\\.demo\\.data\\.intelinsight\\.",
+      "namespace": "intelinsight"
+    },
     {
       "pattern": "^nfire_",
       "namespace": "frugal-ferret"

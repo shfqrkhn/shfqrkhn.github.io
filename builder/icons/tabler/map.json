@@ -42,7 +42,8 @@
   "fifa-wc-sim": "ball-football",
   "rog-game-finder": "device-gamepad",
   "build-boss": "device-desktop",
-  "riffready-music-practice": "volume"
+  "riffready-music-practice": "volume",
+  "intelinsight": "topology-star-3"
  },
  "groups": {
   "health": "heartbeat",
