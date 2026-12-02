@@ -315,6 +315,7 @@ jobs:
       - secrets
       - protected-path
       - site
+      - scope
       - selftest
       - browser
       - personalize
@@ -341,14 +342,24 @@ jobs:
           if event == "push":
               pass
           else:
+              skip.discard("scope")
               skip.discard("selftest")
               skip.discard("browser")
               if os.environ.get("PW_EXTRAS") == "true":
                   skip.discard("personalize")
                   skip.discard("rehearsal")
-          bad = [k for k, v in needs.items() if k not in skip and v.get("result") not in ("success", "skipped")]
+          bad = []
+          for k, v in needs.items():
+              res = v.get("result")
+              if k in skip:
+                  continue
+              if res == "success":
+                  continue
+              if res == "skipped" and k in ("scope",) and event == "push":
+                  continue
+              bad.append(f"{k}={res}")
           if bad:
-              print("Required jobs not successful:", ", ".join(f"{k}={needs[k]['result']}" for k in bad))
+              print("Required jobs not successful:", ", ".join(bad))
               sys.exit(1)
           print("All required jobs succeeded")
           PY

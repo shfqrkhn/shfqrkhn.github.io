@@ -12,6 +12,7 @@ def run_title(title, created=None):
     env = os.environ.copy()
     env["PR_TITLE"] = title
     env["PR_CREATED"] = created or (datetime.now(timezone.utc) - timedelta(days=8)).isoformat().replace("+00:00", "Z")
+    env["DEPENDABOT_NAME"] = "dependabot/pip/test"
     return subprocess.run([sys.executable, os.path.join(OM, "dependabot_automerge.py")], env=env).returncode
 
 
@@ -21,13 +22,13 @@ def main():
     assert not parse_bump("chore: unrelated")
     assert parse_parts("1.2.3") == [1, 2, 3]
     if run_title("Bump pkg from 1.0.0 to 1.0.1") != 0:
-        print("FAIL patch Bump title should allow auto-merge"); return 1
+        print("FAIL patch Bump title should classify with exit 0"); return 1
     if run_title("Update pkg requirement from 2.1.0 to 2.1.1") != 0:
-        print("FAIL patch Update requirement title should allow auto-merge"); return 1
+        print("FAIL patch Update requirement title should classify with exit 0"); return 1
     if run_title("Bump pkg from 1.0.0 to 1.1.0") != 0:
-        print("FAIL minor bump should skip with exit 0 (M-06)"); return 1
+        print("FAIL minor bump should skip with exit 0"); return 1
     if run_title("Bump pkg from 1.0.0 to 1.0.1", created=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")) != 0:
-        print("FAIL young PR should skip with exit 0 (cooldown)"); return 1
+        print("FAIL young PR should skip cooldown with exit 0"); return 1
     print("OK dependabot automerge titles and cooldown")
     return 0
 

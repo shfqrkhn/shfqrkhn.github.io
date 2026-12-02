@@ -2,6 +2,9 @@ name: CodeQL
 # Requires Code scanning Default setup OFF (repo setting; owner turned off 2026-12-02).
 # While Default setup is on, GAS still queues CodeQL and may reject advanced SARIF uploads.
 # Replaces the dynamic workflow once Default setup is off; per-ref concurrency unblocks PRs.
+# Path filters below are the single source of truth for when Analyze runs (push, pull_request).
+# Merge routine M-03 holds on failing CodeQL only when this workflow runs on the PR diff.
+# Docs-only PRs that touch nothing under these paths do not queue Analyze.
 on:
   push:
     branches: [main]
