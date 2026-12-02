@@ -68,7 +68,8 @@ Register keys in `sources/rebuild/storage-map.json`.
 
 RiffReady: full rebuild on branch `cursor/riffready-home-demo-2643`. Spec: `specs/riffready-music-practice.md`. Temporary RiffReady tour/strip UI lives in `sources/riffready/` until frame replaces it.
 
-## Not in scope for this agent
+## Not in scope for this agent (bc-3dcb6de7)
 
-- **#20 re-cut:** names and hub group metadata only.
-- **New apps** (SlySolve, PuzzleParlour, SourceSifter, IntelInsight, PlaylistProf): rebuild standard + own look + frame; order from #39 survey.
+- **Renames:** #20 superseded. Apply `docs/rebuild/names.md` atomically in each rebuild PR; bc-f6358e37 owns legacy in-place app work.
+- **App frame:** bc-f6358e37 only. This module is the **demo data engine** (`attachFrame` contract above).
+- **New apps:** survey order in `docs/rebuild/names.md` (SlySolve, SourceSifter, IntelInsight, PlaylistProf, and others).
