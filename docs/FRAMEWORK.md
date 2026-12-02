@@ -124,6 +124,52 @@ Spec-driven: decide what "done" means before code exists.
 - Knowledge Distiller changes need a cold re-run with fresh reviewers; never claim convergence from the author's own pass.
 - Data apps: block deletes of items other rows use; compute a value one way on every screen; a converted total names what it omits; compare dates by calendar day; validate cross-field input in the form; keyword rules match whole words; saved import templates win over auto-mapping; a Dexie `where()` needs an index.
 
+### 6.2 Omnevum cycle lessons (agents)
+
+Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here by `agent-lesson-N` anchors.
+
+<a id="agent-lesson-1"></a>
+1. **Stream ownership (M-10).** Only the stream that owns a pull request merges `origin/main` into that branch; every other stream asks the coordinator before updating that PR.
+
+<a id="agent-lesson-2"></a>
+2. **Base on `main` (M-01).** No stacked PRs; if a base merges, retarget at once.
+
+<a id="agent-lesson-3"></a>
+3. **No rebase (M-07).** The owning stream merges `origin/main` to update its PR. Never rebase, force-push, or rewrite history; push only to pull requests in your own stream. Never `git stash` for handoffs; commit on the branch.
+
+<a id="agent-lesson-4"></a>
+4. **Small PRs (N-01 to N-05).** Split wide diffs. Renames stay out of content PRs. Exception: a clean-room rebuild may ship the final name alone via `builder/rename.py`, with redirect and storage migration.
+
+<a id="agent-lesson-5"></a>
+5. **Config moves (B-02).** When a list, path, or key moves, grep every reader in the same PR. `storage-map.json` lists explicit keys and prefixes only; no catch-all namespace bucket.
+
+<a id="agent-lesson-6"></a>
+6. **Skip is not fail.** Policy scripts exit 0 when they skip on purpose. Dependabot **queue labels** (`m06-pip-patch-ready`, `m06-needs-agent-review`) classify only; the merge routine merges, never `gh pr merge --auto`.
+
+<a id="agent-lesson-7"></a>
+7. **CI budgets (G-01).** Each shard budget comes from a measured run with headroom.
+
+<a id="agent-lesson-8"></a>
+8. **Frame and demo.** Back-to-hub, update toast, factory reset, demo entry, WCAG 2.2 AA. Embedded demo contract: `sources/engine/demo-mode.js` (rule row in §3.2 lands with PR A demo mode). Legacy apps stay warn-only until rebuild. Service worker: no ungated `skipWaiting()`; D-05 toast and cold-launch apply.
+
+<a id="agent-lesson-9"></a>
+9. **One change per app.** One rebuild PR per app; no legacy drive-by patches.
+
+<a id="agent-lesson-10"></a>
+10. **Renames (N-01 to N-05).** Registry, visible title, slug, and storage stay aligned; redirects and migration when keys move.
+
+<a id="agent-lesson-11"></a>
+11. **Rule sweeps (P-10).** New product rules trigger a spec, plan, backlog, and open-PR sweep in the same pass.
+
+<a id="agent-lesson-12"></a>
+12. **Own events.** React to CI on your branch only.
+
+<a id="agent-lesson-13"></a>
+13. **Real values (G-06).** SHAs and check results from git or the API only. No cloud agent `bc-*` ids in PR titles, tracked additions, or authored PR body above `<!-- CURSOR_AGENT_PR_BODY_END -->` (V-01). The automatic Open in Cursor footer below that marker is fine.
+
+<a id="agent-lesson-14"></a>
+14. **Thin docs (O-09).** Per-app detail in per-app files; keep `PLAN.md` and `BACKLOG.md` thin.
+
 ## 7. Stage 4: Gates
 
 | ID | Rule | Enforced by |
