@@ -36,6 +36,8 @@ The frame package calls `OmnevumDemo.attachFrame(api)` once per page load. The e
 
 Until the frame lands, an app may set `OmnevumDemo._uiSetDemoActive` and pass `hooks.adapter` for tour UI (RiffReady only). Remove adapters when frame is wired.
 
+**Temporary reset UI (RiffReady):** mark with `data-omn-frame-placeholder="reset"`; export-first + two-step confirm; calls `factoryReset`. Remove when frame reset lands. Self-test fails if reset entry is missing from the built page.
+
 ## Storage contract
 
 | Piece | Value |

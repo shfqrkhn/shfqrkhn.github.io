@@ -625,5 +625,37 @@
     });
   }
 
+  function exportAppData() {
+    var payload = {
+      app: APP_ID,
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      prefs: loadPrefs()
+    };
+    try {
+      if (atApi && atApi.score && typeof atApi.score.toAlphaTex === "function") {
+        payload.currentScoreAlphaTex = atApi.score.toAlphaTex();
+      }
+    } catch (e) {}
+    var a = document.createElement("a");
+    a.download = "riffready-backup.json";
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus("Exported");
+  }
+
+  document.getElementById("export-app-data").addEventListener("click", exportAppData);
+
+  document.getElementById("factory-reset").addEventListener("click", function () {
+    var exported = window.confirm(
+      "Export first if you need a backup (use Export data). Delete all RiffReady data on this device?"
+    );
+    if (!exported) return;
+    if (window.prompt("Type DELETE") !== "DELETE") return;
+    OmnevumDemo.factoryReset(APP_ID, [KEY]);
+    window.location.reload();
+  });
+
   setStatus("Pick a sample, import a file, or try demo");
 })();

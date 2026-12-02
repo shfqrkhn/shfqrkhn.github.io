@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lQCFVxC7n/bvRFlvClAe3tfEIZUccssfh9ePlNDhTYw=' 'sha256-kHlZGd9hagcnr5hPm33hpGgyES7+wU2glGgPY9TyxTs='; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src blob: data:; worker-src blob:; child-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lQCFVxC7n/bvRFlvClAe3tfEIZUccssfh9ePlNDhTYw=' 'sha256-Lw9BJ82eQzzKGjsnGz1QC8HGvqVVH8gCjhWa6sot+JI='; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src blob: data:; worker-src blob:; child-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Play, practise and master songs offline.">
 <meta name="application-version" content="0.1.0">
@@ -259,6 +259,12 @@ h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,seri
         <button type="button" class="btn" id="metro-tap">Tap tempo</button>
         <button type="button" class="btn primary" id="metro-start">Start</button>
         <button type="button" class="btn" id="metro-stop" disabled>Stop</button>
+      </div>
+      <div class="card" id="rr-data-card" data-omn-frame-placeholder="reset">
+        <h3>Your data</h3>
+        <p class="hint">Temporary until the shared app frame ships. Export before reset.</p>
+        <button type="button" class="btn" id="export-app-data">Export data</button>
+        <button type="button" class="btn" id="factory-reset" data-testid="factory-reset">Reset app</button>
       </div>
       <div class="card">
         <h3>Chromatic tuner</h3>
@@ -39661,6 +39667,38 @@ ${ge.generateSignatures(e2)}`, severity: 2, start: i2.start, end: i2.end }), n2 
       body: "Demo scores only. Your imports stay separate."
     });
   }
+
+  function exportAppData() {
+    var payload = {
+      app: APP_ID,
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      prefs: loadPrefs()
+    };
+    try {
+      if (atApi && atApi.score && typeof atApi.score.toAlphaTex === "function") {
+        payload.currentScoreAlphaTex = atApi.score.toAlphaTex();
+      }
+    } catch (e) {}
+    var a = document.createElement("a");
+    a.download = "riffready-backup.json";
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus("Exported");
+  }
+
+  document.getElementById("export-app-data").addEventListener("click", exportAppData);
+
+  document.getElementById("factory-reset").addEventListener("click", function () {
+    var exported = window.confirm(
+      "Export first if you need a backup (use Export data). Delete all RiffReady data on this device?"
+    );
+    if (!exported) return;
+    if (window.prompt("Type DELETE") !== "DELETE") return;
+    OmnevumDemo.factoryReset(APP_ID, [KEY]);
+    window.location.reload();
+  });
 
   setStatus("Pick a sample, import a file, or try demo");
 })();

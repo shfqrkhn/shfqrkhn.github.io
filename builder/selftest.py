@@ -260,6 +260,16 @@ try:
     ok("RiffReady hub topic is home", _rr.get("topic") == "home")
 except StopIteration:
     ok("RiffReady hub topic is home", False, "registry entry missing")
+_rr_src = os.path.join(os.path.dirname(OM), "..", "sources", "apps")
+_rr_files = [f for f in os.listdir(_rr_src) if f.startswith("APPS-EDUC-RiffReady-") and f.endswith(".html")]
+if _rr_files:
+    _rr_html = open(os.path.join(_rr_src, sorted(_rr_files)[-1]), encoding="utf-8").read()
+    ok(
+        "RiffReady factory reset entry present (AC-4)",
+        'id="factory-reset"' in _rr_html and "data-omn-frame-placeholder=\"reset\"" in _rr_html,
+    )
+else:
+    ok("RiffReady factory reset entry present (AC-4)", False, "no riffready app html")
 
 bad = [n for c, n in results if not c]
 print("\nself-test: %d passed, %d failed" % (len(results) - len(bad), len(bad)))

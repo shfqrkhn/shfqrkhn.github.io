@@ -244,6 +244,12 @@ def main() -> int:
         <button type="button" class="btn primary" id="metro-start">Start</button>
         <button type="button" class="btn" id="metro-stop" disabled>Stop</button>
       </div>
+      <div class="card" id="rr-data-card" data-omn-frame-placeholder="reset">
+        <h3>Your data</h3>
+        <p class="hint">Temporary until the shared app frame ships. Export before reset.</p>
+        <button type="button" class="btn" id="export-app-data">Export data</button>
+        <button type="button" class="btn" id="factory-reset" data-testid="factory-reset">Reset app</button>
+      </div>
       <div class="card">
         <h3>Chromatic tuner</h3>
         <p class="hint">Microphone is optional. Nothing is recorded.</p>
