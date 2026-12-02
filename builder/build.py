@@ -1067,6 +1067,7 @@ for _chk in (
     "check_icons.py",
     "check_app_copy.py",
     "check_design_slop.py",
+    "check_hidden_display.py",
     "check_guardrails.py",
     "check_config_paths.py",
     "check_app_frame.py",
