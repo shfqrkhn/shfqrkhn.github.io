@@ -4,7 +4,9 @@ import re
 import sys
 
 OM = os.path.dirname(os.path.abspath(__file__))
-SW = os.path.join(os.path.dirname(OM), "site", "sw.js")
+sys.path.insert(0, OM)
+from paths import OUT
+SW = os.path.join(OUT, "sw.js")
 
 
 def main():
