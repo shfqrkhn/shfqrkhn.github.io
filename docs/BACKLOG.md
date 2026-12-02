@@ -16,27 +16,27 @@ Tracked in `docs/rebuild/PLAN.md`: SlySolve, L-055 through L-071 fold-ins, Aucti
 
 ETA is whatever the routine merge cadence produces once each PR is green (no separate calendar gate). Order:
 
-| # | App (slug) | Group |
-| --- | --- | --- |
-| P0 | Shared modules (#30, #36, demo-mode, factory reset, Tabler hub) | platform |
-| 1 | TickleTodo (`done-depot`) | health-habits |
-| 2 | HumHaven Radio (`humhaven-radio`) | health-habits |
-| 3 | NoodleNudge (`noodle-nudge`) | health-habits |
-| 4 | FlexxFiles (`strength-tracker`) | health-habits |
-| 5 | PennyPlanner (`frugal-ferret`) | home-gear |
-| 6 | GearGuardian (`gear-guardian`) | home-gear |
-| 7 | SproutScheduler (`canadian-eco-garden`) | home-gear |
-| 8 | MeepleMentor (`codex-ludus`) | home-gear |
-| 9 | SlySolve (slug TBD) | home-gear |
-| 10 | TrendTracker (`ts-dash`) | ai-tools |
-| 11 | PromptPlayground (`modeltab`) | ai-tools |
-| 12 | RiffReady (`riffready-music-practice`) | learning |
-| 13 | ProjectPopQuiz (`pmquiz`) | learning |
-| 14+ | KD course readers (per FOSS survey) | learning |
-| 15 | ScopeScribe (`scope-scribe`) | learning |
-| 16 | AuctionAcademy (BlueprintBuddy) | learning |
+| # | Final title (post-#20) | Slug | Registry id | Group |
+| --- | --- | --- | --- | --- |
+| P0 | Shared modules (#30, #36, demo-mode, factory reset, Tabler hub) | — | — | platform |
+| 1 | TickleTodo Tasks | `tickletodo-tasks` | `done-depot` | health-habits |
+| 2 | MellowMuffle Radio | `mellowmuffle-radio` | `mellowmuffle-radio` | health-habits |
+| 3 | MusingMug Journal | `musingmug-journal` | `musingmug-journal` | health-habits |
+| 4 | FlexxFiles Workout Log | `flexxfiles-workout-log` | `strength-tracker` | health-habits |
+| 5 | StashSensei Budget | `stashsensei-budget` | `stashsensei-budget` | home-gear |
+| 6 | WidgetWhisperer Care Guides | `widgetwhisperer-care-guides` | `widgetwhisperer-care-guides` | home-gear |
+| 7 | RootRoutine Planting Calendar | `rootroutine-planting-calendar` | `rootroutine-planting-calendar` | home-gear |
+| 8 | DiceDigest Board Game Guides | `dicedigest-board-game-guides` | `dicedigest-board-game-guides` | home-gear |
+| 9 | SlySolve (working name) | TBD | TBD | home-gear |
+| 10 | RiffReady Music Practice | `riffready-music-practice` | `riffready-music-practice` | home-gear |
+| 11 | ChartChomp Charts | `chartchomp-charts` | `chartchomp-charts` | ai-tools |
+| 12 | YapYard AI Chat | `yapyard-ai-chat` | `yapyard-ai-chat` | ai-tools |
+| 13 | ProjectPopQuiz Exams | `projectpopquiz-exams` | `pmquiz` | learning |
+| 14+ | KD readers (TrialTrek, RatioRodeo, DiagramDuel, … per #20) | per registry | per registry | learning |
+| 15 | SpecSpinner Requirements Guide | `specspinner-requirements-guide` | `specspinner-requirements-guide` | learning |
+| 16 | AuctionAcademy (DiagramDuel embed) | — | `diagramduel-systems-design` | learning |
 
-Phase 6 hub switch does not block rows 1 through 16. **Next app PR after blockers:** TickleTodo (#1); RiffReady is the demo-mode pilot reference (#12) but not the first ship.
+Phase 6 hub switch does not block rows 1 through 16. **Next app PR:** TickleTodo (#1). **Demo-mode pilot:** RiffReady (#10, Home and Gear).
 
 ## Open defects (all MINOR)
 

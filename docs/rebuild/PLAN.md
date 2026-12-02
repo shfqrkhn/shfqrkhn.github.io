@@ -131,15 +131,15 @@ One PR each in backlog order: TickleTodo, HumHaven, NoodleNudge, FlexxFiles. Spo
 
 ### Phase 3: Home and Gear (per-app PRs)
 
-PennyPlanner, GearGuardian, SproutScheduler, MeepleMentor; **SlySolve** (new app). Guides on hold stay structure-only.
+StashSensei, WidgetWhisperer, RootRoutine, DiceDigest; **SlySolve** (new app); **RiffReady** (demo-mode pilot, owner group Home and Gear 2 Dec). SpoonSpool structure only.
 
 ### Phase 4: AI and Tools (per-app PRs)
 
-TrendTracker, PromptPlayground. TrimTuck batches B through E per approved expansion.
+ChartChomp, YapYard. TrimTuck batches B through E per approved expansion.
 
 ### Phase 5: Learning (per-app PRs)
 
-RiffReady (demo-mode pilot), ProjectPopQuiz, KD readers, AuctionAcademy lazy load and QR lobby, ScopeScribe checks. AST-RIX LAN sync without third-party signalling. LevelLore structure only.
+ProjectPopQuiz, KD readers (post-#20 names), AuctionAcademy lazy load and QR lobby, SpecSpinner checks. AST-RIX LAN sync without third-party signalling. LevelLore structure only.
 
 ### Phase 6: hub switch (verification-gated; automatic cutover)
 
