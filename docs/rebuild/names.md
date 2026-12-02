@@ -56,9 +56,14 @@ Last updated: 2026-12-02. Source for each app rebuild PR until the hub and live 
 
 ## New apps (survey order #39)
 
-1. SlySolve Puzzle Parlour (Home and Gear, `topic: home`; was planned as PuzzleParlour, single app #53)
-2. SourceSifter (method hub; RepoRadar refresh)
-3. IntelInsight
-4. PlaylistProf
+Only apps with **no row** in **Renames** above are new hub pages.
 
-Each ships rebuild bar, own look, bc-f6358e37 frame, and `sources/engine/demo-mode.js` data engine.
+1. **SlySolve Puzzle Parlour** (Home and Gear, `topic: home`; planned PuzzleParlour folded into #53)
+2. **IntelInsight Workbench** (new; no main id maps here)
+
+**Not new apps (use one rebuild PR each from the table):**
+
+- **SourceSifter GitHub Catalogue** = rename of `repo-radar` / RepoRadar (`sourcesifter-github-catalogue`). Owner: bc-7b014dc4; pure rename after #10 and #54, with aliases and storage migration; content (e.g. Reddit refresh) is separate.
+- **PlaylistProf YouTube Channels** = rename of `youtube-subscriptions` / StreamScholar (`playlistprof-youtube-channels`). Rebuild PR: full bar, aliases, storage migration, user-started network with terms warning.
+
+Each new or rebuild app ships look, #49 frame when landed, and `sources/engine/demo-mode.js` where applicable.
