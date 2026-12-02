@@ -14,7 +14,8 @@ def _noreply_email():
 
 
 def run_review(root, rev, base, head, body=""):
-    env = {**os.environ, "PROTECTED_PATH_PR_BODY": body}
+    env = {k: v for k, v in os.environ.items() if k != "GITHUB_EVENT_PATH"}
+    env["PROTECTED_PATH_PR_BODY"] = body
     return subprocess.run(
         [sys.executable, rev, "--base", base, "--head", head, "--root", root],
         cwd=root,
