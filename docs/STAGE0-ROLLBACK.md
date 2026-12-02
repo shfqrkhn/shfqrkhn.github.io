@@ -29,7 +29,7 @@ The PR merges like any other (M-03). The deploy workflow then rebuilds and publi
 
 ## Option B: Redeploy a known-good commit (site is wrong, source is fine)
 
-Redeploy by ref (D-03): run the deploy workflow on demand with the last good commit as its input, once that input exists. Until then, use Option A. Never use `git reset --hard`, a direct push to `main` or a force-push (D-04).
+Redeploy by ref (D-03): run the deploy workflow on demand with the last good commit as its input, once that input exists. Until then, use Option A. Roll forward only (M-07, D-04); fix source with a revert PR, not a history rewrite.
 
 ## Verify live
 
@@ -41,12 +41,12 @@ python3 site/scripts/check_live.py --version 1.4.3
 Open https://shfqrkhn.github.io/ in a clean profile or after one reload:
 
 - Hub title and version match the catalog.
-- Offline status reaches ready after precache (or tap for large pages).
+- Offline status reaches ready after precache (large pages download in the background per P-11).
 - One archived and one live app open offline.
 
 ## Worker and cache behavior
 
-- A new worker does not take control until the user taps update on the hub.
+- Installed copies follow D-05: after a deploy, the worker precaches the new release, may show an **Update ready** toast, and applies on the **next cold launch** without a tap.
 - Roll back does not require users to clear Cache Storage; the new deploy ships new cache names and the worker drops old `hub-shell-*` and `app-*` caches on activate.
 - Do not instruct users to clear all storage; that deletes app data.
 
