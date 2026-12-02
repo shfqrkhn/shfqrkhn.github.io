@@ -1,4 +1,4 @@
-"""Prove CI shell steps must use pipefail when the left side of a pipe can fail (bug hunt 2 Dec)."""
+"""Prove CI shell steps use pipefail when a pipeline must surface the left command exit code."""
 import os
 import subprocess
 import sys
@@ -11,7 +11,7 @@ def bash(cmd):
 
 
 def main():
-    # Without pipefail, tee swallows a failing review script (HIGH 1).
+    # Without pipefail, tee can hide a failing upstream command.
     r = bash("false | tee /dev/null; exit 0")
     if r.returncode != 0:
         print("unexpected: default shell without pipefail should exit 0 here")
@@ -20,7 +20,7 @@ def main():
     if r.returncode == 0:
         print("FAIL: pipefail must propagate exit code through tee")
         return 1
-  # Simulate protected-path step shape.
+    # Simulate protected-path step shape.
     r = bash(
         "set -euo pipefail; "
         "python3 -c 'import sys; sys.exit(1)' | tee /tmp/t_ci_pipefail_test.log; "
