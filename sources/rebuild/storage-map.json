@@ -39,6 +39,11 @@
       "dbName": "commonground-suite",
       "namespace": "commonground",
       "legacyAppId": "commonground"
+    },
+    {
+      "dbName": "humhaven",
+      "namespace": "humhaven-radio",
+      "legacyAppId": "humhaven-radio"
     }
   ],
   "prefixRules": [

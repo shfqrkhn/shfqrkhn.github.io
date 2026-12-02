@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5lcY67E+hAhvjF5tZkQRlJIba3zjVARkJyzX3erpx1Q='; style-src 'sha256-uUq5OIjybKw4mwT/sX0gZzF2u+d85e4l3rqZ0BafGko='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https: data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xLWnN5qKbnaF+PQfByyPziF32rHZPUijvk8xnuR2rXc='; style-src 'sha256-uUq5OIjybKw4mwT/sX0gZzF2u+d85e4l3rqZ0BafGko='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https: data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="application-version" content="0.1.0">
@@ -199,7 +199,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   <header class="ph">
     <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
     <h1>HumHaven Radio</h1>
-    <button type="button" class="ib" id="open-about" aria-label="About and privacy" title="About and privacy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/></svg></button>
+    <button type="button" class="ib" id="open-about" data-omnevum-about aria-label="About and privacy" title="About and privacy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/></svg></button>
     <button type="button" class="ib" id="look" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
   </header>
   <div id="banner" class="banner" role="alert" hidden></div>
@@ -300,6 +300,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
       <div class="card">
         <p class="note">Removes favorites, your streams, mixes, settings, recently played and timers from this browser. Export a backup first if you may want them back.</p>
         <button type="button" class="danger" id="clear-all">Delete all saved data</button>
+        <p class="note">Typed factory reset (export first, type DELETE) clears this app namespace and demo data on this device.</p>
+        <button type="button" class="danger" id="factory-reset" title="Export first, then wipe all HumHaven data on this device.">Factory reset</button>
       </div>
     </section>
 
@@ -2072,8 +2074,13 @@ function wire() {
   $("import-replace").addEventListener("click", function () { applyImport("replace"); });
   $("rename-form").addEventListener("submit", saveRename);
   $("confirm-ok").addEventListener("click", async function () { const r = confirmRun; confirmRun = null; $("dlg-confirm").close(); if (r) await r(); });
-  $("open-about").addEventListener("click", function () { $("dlg-about").showModal(); });
   $("open-about-2").addEventListener("click", function () { $("dlg-about").showModal(); });
+  if (typeof window.OmnevumDemo !== "undefined" && typeof window.OmnevumDemo.registerBeginHooks === "function") {
+    window.OmnevumDemo.registerBeginHooks("humhaven-radio", {
+      onEnter: function () {},
+      tourSteps: []
+    });
+  }
   document.querySelectorAll("dialog [data-close]").forEach(function (b) { b.addEventListener("click", function () { b.closest("dialog").close(); }); });
   document.addEventListener("keydown", function (ev) {
     if ((ev.code === "Space" || ev.key === " ") && (document.activeElement === document.body || document.activeElement === document.documentElement || document.activeElement === $("main")) && !document.querySelector("dialog[open]")) {
