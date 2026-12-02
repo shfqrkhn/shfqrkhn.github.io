@@ -5,7 +5,7 @@ Every published page must be a sound, small, self-contained document:
   - every page but 404 carries a Content-Security-Policy (minimum policy, meta first in the head); the hub, group pages and generated pages also name every button and link
   - no page loads anything from another website (scripts, styles, images, fonts, frames, forms)
   - internal links on the hub, group pages and 404 point at files that exist
-  - size budgets, so the site stays fast on a slow phone
+  - size guidelines (hub, group, generated, app); overages warn, they do not fail
 Errors fail the check. Warnings are printed and do not.
 """
 import html, json, os, re, sys
@@ -17,7 +17,7 @@ BUDGET = {"hub": 300_000, "group": 60_000, "generated": 120_000, "app": 3_000_00
 
 
 def _big_pages():
-    """Pages the worker marks as large (over 5 MB) are the only ones allowed past the normal size budget. Read from sw.js, never hard-coded."""
+    """Pages the worker marks large (over 5 MB) skip the app-page guideline. Read from sw.js, never hard-coded."""
     try:
         sw = open(os.path.join(ROOT, "sw.js"), encoding="utf-8").read()
         start = sw.index("const PAGES = ") + len("const PAGES = ")

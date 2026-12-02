@@ -2,6 +2,7 @@
 
 Layout: /<kind>/<page>/index.html, one folder per page, grouped by kind (apps, tools, games, guides, recipes, courses, references).
 The catalog inside index.html is the single list of pages; this check makes the files, the worker and the catalog agree.
+Per-file size: warn from 50 MB, fail at 100 MB. Whole site: fail over 900 MB.
 """
 import hashlib, json, os, re, subprocess, sys
 
