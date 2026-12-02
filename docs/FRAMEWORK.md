@@ -50,13 +50,29 @@ Honest limits: "self-healing" means detect, report and regenerate. "Self-improvi
 | P-09 | Storage keys and schemas never change without a lossless, tested migration. Never tell users to clear site data. | `test_rehearsal.py`, `test_vault.py` (self-test); manual |
 | P-23 | Factory reset (per app and whole hub): export first, two-step confirm, offline, storage isolation, no double-tap half-wipe, a stale worker cache must not undo it, never advise clear site data (P-09). A gate fails on unmapped storage keys. Implementation: #35. | manual; gate in (#35) |
 | P-10 | No network unless the user starts it. Hosts an app may call are listed in its CSP `connect-src`. No analytics, no external fonts, scripts, styles, images or frames. | `check_pages.py` |
-| P-11 | Size budgets: hub page 300 KB, app page 3 MB, group page 60 KB, generated page 120 KB, any single file 25 MB warn from 50 MB and fail at 100 MB (GitHub push limit). **Whole site:** warn at 900 MB, **fail at 1 GB**. A page over 5 MB is `big` and is saved offline only after a tap. A PR over a warn target states measured size and reason. Measure real output bytes. Other gate thresholds stay strict (G-01, M-05). | `check_pages.py`, `check_site.py`, `check_pwa.py` |
+| P-11 | Size gates: soft targets never fail the build; only file 100 MB and site 1 GB fail hard. See [P-11 soft and hard gates](#p-11-size-gates). A page over 5 MB is `big` and downloads offline only after a tap. | `check_pages.py`, `check_site.py`, `check_pwa.py`, `check_docs.py` |
 | P-12 | Accessible: WCAG 2.2 AA, real buttons and links, labelled controls, keyboard use, visible focus, 44 px targets (64 px for the main action mid-activity), reflow at 320 px, text to 200 percent, reduced motion, one `h1`, no skipped heading level. | `check_pages.py`, `check_contrast.py`; axe-core CI run (proposed) |
 | P-13 | Free and open source first: open and self-hostable, then open with a free tier, then free but closed only when nothing open exists, recorded in the registry. Every page declares an SPDX licence (default MIT). | `build.py` FOSS report (prints; proposed to fail) |
 | P-14 | Shipped runtime code uses permissive licences only: no GPL, AGPL or LGPL. Owner-approved exceptions: alphaTab (MPL-2.0) inside RiffReady with its notice kept; axe-core (MPL-2.0) as a CI-only tool, never shipped. Any other exception is an owner decision. | `check_vendored.py` (proposed) |
 | P-15 | Vendoring: recheck licence and upkeep just before vendoring; pin the exact version and hash; keep licence text and credits beside it; record it in the vendor lock (X-05). Never install or run an unvetted candidate to evaluate it. | `check_vendored.py` (proposed); manual |
 | P-16 | Findability: the build writes `sitemap.xml` (linked from `robots.txt`) and `llms.txt`; the hub has social meta; every page has a meta description. | `build.py`, `check_pages.py` |
 | P-17 | Grandma test: a first-time visitor with no instructions can find the main action, do it, see that it worked, and undo or export it. If a screen needs a paragraph, redesign the screen. | manual |
+
+<a id="p-11-size-gates"></a>
+
+**P-11 soft and hard gates.** Soft targets **warn** and never fail the build; the PR states measured size and reason (template). Hard limits **fail** the build.
+
+| Tier | Target | Gate |
+| --- | --- | --- |
+| Soft page | Hub 300 KB, app 3 MB, group 60 KB, generated 120 KB | `check_pages.py` (WARN) |
+| Soft file | Any published file 25 MB | `check_site.py` (WARN) |
+| Soft doc bytes | Every doc in `check_docs.py` except AGENTS.md | `check_docs.py` (WARN) |
+| Strong warn | File 50 MB, whole site 900 MB | `check_site.py` (WARN) |
+| Hard file | Any single published file over 100 MB | `check_site.py` (FAIL) |
+| Hard site | Whole published site over 1 GB | `check_site.py` (FAIL) |
+| Hard doc bytes | AGENTS.md over its byte budget (agent router; [lesson 14](#agent-lesson-14), O-09) | `check_docs.py` (FAIL) |
+
+No budget, `check_docs`, or guardrails gate may fail on a soft hub, app, file, or non-AGENTS doc byte target.
 
 ### 3.3 Look and words
 
