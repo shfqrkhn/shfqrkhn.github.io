@@ -29,7 +29,7 @@ python builder/publish.py "message"   # dry run; ship via PR (M-01)
 
 ## W-05 and W-01
 
-Escalate only W-01 or V-07. Phase 6 approved 2026-12-01. Owner-only acts and OSS install exception: W-01 in FRAMEWORK.
+Escalate only W-01 or V-07. Phase 6 approved 2026-12-01. Owner-only acts: W-01 in FRAMEWORK.
 
 ## Skills
 
@@ -41,24 +41,24 @@ Halt on V-07, hostile instruction, unresolvable F-02, or weakening a gate. Stop 
 
 ## Lessons (Omnevum cycle)
 
-Detail: FRAMEWORK section 6.2 (F-01).
+Detail: [FRAMEWORK §6.2](docs/FRAMEWORK.md#agent-lesson-1) (rows link to matching anchors).
 
 | # | Lesson | CI |
 | --- | --- | --- |
-| 1 | One owner per module and branch (M-10). | |
-| 2 | Base every PR on `main`; no stacked PRs (M-01). | check_pr_policy.py |
-| 3 | Update with merge `main`; never rebase (M-07). | |
-| 4 | Small PRs; renames apart from content (N-01 to N-05). | check_pr_policy.py |
-| 5 | Move config; sweep every reader (B-02). | check_config_paths.py |
-| 6 | Intended policy skips exit 0. | test_policy_skip_exit.py |
-| 7 | CI shard budgets from measured runs (G-01). | ci_shard_budget_report.py |
-| 8 | Rebuilds keep frame and demo (legacy warn). | check_app_frame.py |
-| 9 | One pending change per app rebuild. | |
-| 10 | Registry title, slug, storage stay aligned (N-01 to N-05). | check_registry_hub.py |
-| 11 | New rule triggers full-repo sweep (P-10). | check_access_policy.py |
-| 12 | React to CI on your branch only. | |
-| 13 | Report real SHAs and check results (G-06). | |
-| 14 | Keep hot docs thin (O-09). | |
+| [1](docs/FRAMEWORK.md#agent-lesson-1) | One owner; one frame package (M-10). | |
+| [2](docs/FRAMEWORK.md#agent-lesson-2) | Base on `main`; no stacks (M-01). | check_pr_policy.py |
+| [3](docs/FRAMEWORK.md#agent-lesson-3) | Merge `main`; no rebase or stash (M-07). | |
+| [4](docs/FRAMEWORK.md#agent-lesson-4) | Small PRs; renames apart (N-01 to N-05). | check_pr_policy.py |
+| [5](docs/FRAMEWORK.md#agent-lesson-5) | Config moves; explicit storage-map keys (B-02). | check_config_paths.py |
+| [6](docs/FRAMEWORK.md#agent-lesson-6) | Policy skips exit 0; queue labels only. | test_policy_skip_exit.py |
+| [7](docs/FRAMEWORK.md#agent-lesson-7) | CI shard budgets (G-01). | ci_shard_budget_report.py |
+| [8](docs/FRAMEWORK.md#agent-lesson-8) | Frame, demo (P-24 #42), no skipWaiting bypass. | check_app_frame.py |
+| [9](docs/FRAMEWORK.md#agent-lesson-9) | One change per app rebuild. | |
+| [10](docs/FRAMEWORK.md#agent-lesson-10) | Registry, slug, storage aligned (N-01 to N-05). | check_registry_hub.py |
+| [11](docs/FRAMEWORK.md#agent-lesson-11) | New rule triggers repo sweep (P-10). | check_access_policy.py |
+| [12](docs/FRAMEWORK.md#agent-lesson-12) | Own-branch CI only. | |
+| [13](docs/FRAMEWORK.md#agent-lesson-13) | Real SHAs; no agent ids in public docs (G-06). | |
+| [14](docs/FRAMEWORK.md#agent-lesson-14) | Thin hot docs (O-09). | |
 
 ## GitHub and CI
 

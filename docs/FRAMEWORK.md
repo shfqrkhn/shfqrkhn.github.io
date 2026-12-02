@@ -125,22 +125,49 @@ Spec-driven: decide what "done" means before code exists.
 
 ### 6.2 Omnevum cycle lessons (agents)
 
-Cross-stream operations rules. AGENTS.md holds a one-line table; this subsection is the detail.
+Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here by `agent-lesson-N` anchors.
 
-1. **One owner (M-10).** Shared modules (app frame, demo engine) have one owner and a README contract; others plug in, never fork. Other agents may only merge `main` into a PR they do not own, with no content changes.
+<a id="agent-lesson-1"></a>
+1. **One owner (M-10).** One shared app frame package (#49); shared demo engine contract. Other agents merge `main` into foreign PRs only, with no content edits.
+
+<a id="agent-lesson-2"></a>
 2. **Base on `main` (M-01).** No stacked PRs; if a base merges, retarget at once.
-3. **No rebase (M-07).** Bring branches up to date by merging `main`. Never rebase, force-push, or rewrite history.
-4. **Small PRs (N-01 to N-05).** Split anything whose file list cannot be fetched in one call. Renames never ship with content changes. Exception: a clean-room rebuild PR may ship the app's final name in its own commit via `builder/rename.py`, with redirect and storage migration.
-5. **Config moves (B-02).** When a list, path, or key moves, grep every script and test that reads it in the same PR.
-6. **Skip is not fail.** Policy or bot scripts exit 0 with a log line when they skip on purpose; only real failures go red.
-7. **CI budgets (G-01).** Each shard's budget comes from a measured run with headroom; no step re-runs the full build unless it must.
-8. **Frame and demo.** Every app PR keeps back-to-hub, update toast, factory reset, demo entry, and WCAG 2.2 AA, with a selftest; frame and demo checks stay warn-only for legacy apps until their rebuild lands.
-9. **One change per app.** Pending per-app changes go into that app's single rebuild PR, not legacy patches.
-10. **Renames (N-01 to N-05).** No hub versus app name mismatch; no URL or storage-key change without redirect and data migration.
-11. **Rule sweeps (P-10).** When a product rule is added (for example no required login or key), check every spec, plan, backlog item, and open PR against it in the same pass.
-12. **Own events.** Agents act on CI events for their own branches only.
-13. **Real values (G-06).** SHAs, check results, and timings come from git or the CI API, never inferred by hand.
-14. **Thin docs (O-09).** Per-app detail lives in per-app files so `docs/rebuild/PLAN.md` and `docs/BACKLOG.md` do not conflict on every merge.
+
+<a id="agent-lesson-3"></a>
+3. **No rebase (M-07).** Merge `origin/main` to update. Never rebase, force-push, or rewrite history. Never `git stash` for handoffs; commit on the branch.
+
+<a id="agent-lesson-4"></a>
+4. **Small PRs (N-01 to N-05).** Split wide diffs. Renames stay out of content PRs. Exception: a clean-room rebuild may ship the final name alone via `builder/rename.py`, with redirect and storage migration.
+
+<a id="agent-lesson-5"></a>
+5. **Config moves (B-02).** When a list, path, or key moves, grep every reader in the same PR. `storage-map.json` lists explicit keys and prefixes only; no catch-all namespace bucket.
+
+<a id="agent-lesson-6"></a>
+6. **Skip is not fail.** Policy scripts exit 0 when they skip on purpose. Dependabot **queue labels** (`m06-pip-patch-ready`, `m06-needs-agent-review`) classify only; the merge routine merges, never `gh pr merge --auto`.
+
+<a id="agent-lesson-7"></a>
+7. **CI budgets (G-01).** Each shard budget comes from a measured run with headroom.
+
+<a id="agent-lesson-8"></a>
+8. **Frame and demo.** Back-to-hub, update toast, factory reset, demo entry, WCAG 2.2 AA. Demo contract is **P-24** in §3.2 (`sources/engine/demo-mode.js`, #42). Legacy apps stay warn-only until rebuild. Service worker: no ungated `skipWaiting()`; D-05 toast and cold-launch apply.
+
+<a id="agent-lesson-9"></a>
+9. **One change per app.** One rebuild PR per app; no legacy drive-by patches.
+
+<a id="agent-lesson-10"></a>
+10. **Renames (N-01 to N-05).** Registry, visible title, slug, and storage stay aligned; redirects and migration when keys move.
+
+<a id="agent-lesson-11"></a>
+11. **Rule sweeps (P-10).** New product rules trigger a spec, plan, backlog, and open-PR sweep in the same pass.
+
+<a id="agent-lesson-12"></a>
+12. **Own events.** React to CI on your branch only.
+
+<a id="agent-lesson-13"></a>
+13. **Real values (G-06).** SHAs and check results from git or the API only. No cloud agent `bc-*` ids in public docs, comments, or commit bodies (V-01).
+
+<a id="agent-lesson-14"></a>
+14. **Thin docs (O-09).** Per-app detail in per-app files; keep `PLAN.md` and `BACKLOG.md` thin.
 
 ## 7. Stage 4: Gates
 
@@ -193,7 +220,7 @@ Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core 
 | M-03 | Merge autonomously once every required check is green and no hold applies. Holds: M-04, M-05, P-06 (rename-only pages), R-02 (an open hole), V-07 (any privacy hit), and any failing **CodeQL** or **code-scanning** check on the PR. Merge one PR at a time; wait for the `main` deploy and its live check (D-02) to pass before the next. | manual (merge routine); `ship.py --auto` (#26) |
 | M-04 | Merge only trusted PRs: the head branch is in this repository and the author is the owner account or `dependabot[bot]`. Never merge a fork PR, even when green; it waits for the owner. | `ship.py` trust check (#26); fork-approval setting (X-04) |
 | M-05 | Protected paths are the paths in `.github/CODEOWNERS`: workflows, builder, gate scripts and configs, agent rules and this note. A PR that touches one merges only after the gates from `main` (not the PR's copy) pass on it, and the owner gets a one-line notice in the chat naming the PR and the paths (never a GitHub issue). Allowance files such as `privacy-allow.json` are protected too. | `guardrails` job from `main` (proposed); manual notice |
-| M-06 | Dependabot: pip **patch** PRs are classified after a 7-day cooldown; the merge routine squashes when green (no `gh pr merge --auto`). Pip minor and major updates, and every GitHub Actions update, need **agent** review; squash with a neutral subject when green, or close with a neutral note when not. | `dependabot.yml` cooldown; `dependabot-automerge.yml`; `builder/dependabot_automerge.py` |
+| M-06 | Dependabot: pip **patch** updates auto-merge when green, after a 7-day cooldown from release. Pip minor and major updates, and every GitHub Actions update, need **agent** review (upstream release notes, breaking changes, full CI including browser shards); squash with a neutral subject when green, or close with a neutral note when not. | `dependabot.yml` cooldown; `dependabot-automerge.yml`; `builder/dependabot_automerge.py` |
 | M-07 | Never rewrite history, force-push (including `--force-with-lease`), rebase a pushed branch, or create, move or delete tags. Update a branch by merging `origin/main` and pushing normally. | ruleset (no force-push on `main`); tag ruleset |
 | M-08 | Delete a branch only after its PR has merged (auto-delete is on). Never delete a branch with an open PR or with commits not in `main`. | repo setting; manual |
 | M-09 | Every PR keeps production working and states its rollback path. Strict on safety and rollback, light on paperwork. | PR template |
@@ -270,7 +297,7 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 | Extra groups, one Courses tile, filters or filter chips | P-02, P-03, P-05 |
 | Weekly SourceSifter issue; monthly "Scouting cycle due" issue; "close all issues" | O-02, O-08 |
 | `publish.py --yes` pushes to `main` | M-01 |
-| Monthly Dependabot PRs merged by hand; then "classify pip patch and let merge routine squash" | M-06 |
+| Monthly Dependabot PRs merged by hand; then "auto-merge patch and minor" | M-06 |
 | Phosphor icons inside apps | P-18 (Tabler only) |
 | Doc byte overages: raise budget in check_docs.py | trim text or adjust budget in `check_docs.py` |
 | `scout.yml` scheduled scouting workflow | deleted; `update.yml` and `radar.yml` on demand (O-02) |
