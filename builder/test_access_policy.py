@@ -17,6 +17,10 @@ def main():
         bad.append("BYOK line treated as required")
     if cap.line_requires_auth("No login required for offline use."):
         bad.append("no login required line treated as required")
+    if cap.line_requires_auth(
+        "This file includes no required course files, remote services or login."
+    ):
+        bad.append("negated login list treated as required")
     if bad:
         print("\n".join("FAIL " + b for b in bad))
         return 1

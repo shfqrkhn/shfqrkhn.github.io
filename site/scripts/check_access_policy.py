@@ -9,7 +9,9 @@ HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 REG = os.path.join(HOME, "builder", "registry.json")
 OPT_PAT = re.compile(
     r"(?i)(optional|noAuth|not required|not require|does not require|without login|no login|"
-    r"no sign[- ]?in|user[- ]?provided|BYOK|bring your own(?:\s+key)?|works fully without)"
+    r"no sign[- ]?in|user[- ]?provided|BYOK|bring your own(?:\s+key)?|works fully without|"
+    r"account\s+is\s+not\s+required|no\s+network\s+account|"
+    r"\bno\b[^.\n]{0,120}\b(?:or\s+)?(?:log\s*in|login|sign[- ]?in)\b)"
 )
 REQ_PAT = re.compile(
     r"(?i)\b(?:must|require[ds]?|mandatory|needs?)\b[^.\n]{0,60}\b(?:log\s*in|login|sign[- ]?in|account|api\s+key)\b"
