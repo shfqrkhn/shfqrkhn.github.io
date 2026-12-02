@@ -170,6 +170,30 @@ def governance_hub_mapping_findings(apps: list[dict]) -> list[dict]:
     return findings
 
 
+def planned_app_manifests() -> list[dict]:
+    """Planned hub apps from docs/plans (not yet in registry)."""
+    return [
+        {
+            "id": "intelinsight",
+            "title": "IntelInsight Workbench",
+            "topic": "ai",
+            "kind": "apps",
+            "archived": False,
+            "keywords": "osint research evidence verify graph timeline map hash report investigation privacy broker opt-out exposure defend audit",
+            "blurb": "Research, verify and connect open evidence on this device.",
+            "tagline": "Private open-source research",
+            "goal": "Local-first workbench for open evidence, verification, analysis and reporting with user-started online steps only.",
+            "success": "Target to test: Defend self-exposure audit and data-broker opt-out letters run offline except user-started broker actions.",
+            "stable_edge_checks": [
+                "purpose log on person-related steps",
+                "clean-room ports not vendored CLI",
+                "broker registry provenance separate from code licence",
+            ],
+            "planned": True,
+        }
+    ]
+
+
 def app_manifests() -> list[dict]:
     reg = load_json(REGISTRY)
     goals = {g["id"]: g for g in load_json(GOALS).get("apps", [])}
@@ -208,6 +232,7 @@ def app_manifests() -> list[dict]:
             "stable_edge_checks": ["PWA install", "keyboard navigation", "shared design system"],
         }
     )
+    apps.extend(planned_app_manifests())
     apps.append(
         {
             "id": "builder",
@@ -343,6 +368,18 @@ def applies_to_app(entry: dict, app_id: str) -> bool:
 
 def manual_cell(entry: dict, app: dict) -> tuple[str, str, str] | None:
     rid = entry.get("id")
+    if rid == "gary23w/f-ck_data_brokers":
+        if app["id"] == "intelinsight":
+            note = (
+                "Defend module: clean-room browser port of broker opt-out workflow and self-exposure audit; "
+                "broker list provenance kept separate from MIT code."
+            )
+            return "adapt", note, f"Reviewer: {note}"
+        return (
+            "no_fit",
+            "Data-broker CLI adaptation is scoped to planned IntelInsight Defend module only.",
+            "Reviewer: ledger applies_to intelinsight only.",
+        )
     if rid == "Aaryan1524/Visualize":
         if app["id"] in VISUALIZE_ADAPT_APPS:
             note = (

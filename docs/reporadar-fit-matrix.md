@@ -1,14 +1,14 @@
 # RepoRadar fit matrix
 
-Generated: 2026-12-02. Resources: 622. Apps: 39.
+Generated: 2026-12-02. Resources: 623. Apps: 40.
 
 Re-run: `python3 converge/reporadar_fit_matrix.py`.
 
 ## Verdict counts (all cells)
 
-- no_fit: 23665
-- study: 522
-- adapt: 68
+- no_fit: 24280
+- study: 565
+- adapt: 72
 - adopt: 3
 
 ## Per hub group (rollup)
@@ -17,7 +17,7 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 | --- | ---: | ---: | ---: | ---: |
 | Health and Habits | 6 | 0 | 1 | 13 |
 | Home and Gear | 9 | 0 | 3 | 107 |
-| AI and Tools | 3 | 1 | 32 | 187 |
+| AI and Tools | 4 | 1 | 36 | 230 |
 | Learning | 18 | 0 | 7 | 35 |
 | Not a hub app | 3 | 2 | 25 | 180 |
 
@@ -34,6 +34,7 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 | `builder` | Not a hub app | 1 | 12 | 88 |
 | `modeltab` | AI and Tools | 0 | 9 | 39 |
 | `ts-dash` | AI and Tools | 0 | 6 | 37 |
+| `intelinsight` | AI and Tools | 0 | 4 | 43 |
 | `codex-ludus` | Home and Gear | 0 | 1 | 52 |
 | `frugal-ferret` | Home and Gear | 0 | 1 | 16 |
 | `rog-game-finder` | Home and Gear | 0 | 1 | 11 |
@@ -80,9 +81,9 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `rawgraphs/rawgraphs-app` → `ts-dash` (adapt): Strong domain overlap; study row supports adapt for this app.
 - `paragonie/csp-builder` → `builder` (adapt): Strong domain overlap; study row supports adapt for this app.
 - `intrepidkarthi/dailyvox` → `noodle-nudge` (adapt): Strong domain overlap; study row supports adapt for this app.
+- `nolabs-ai/nono` → `intelinsight` (adapt): Strong domain overlap; study row supports adapt for this app.
 - `jonimmswordpressdev/claude-dashboard` → `ts-dash` (adapt): Strong domain overlap; study row supports adapt for this app.
 - `JustVugg/colibri` → `repo-radar` (adapt): Strong domain overlap; study row supports adapt for this app.
-- `viettranx/3dviz-pro-max` → `repo-radar` (adapt): Strong domain overlap; study row supports adapt for this app.
 - `jakubkrehel/skills` → `builder` (adapt): Strong domain overlap; study row supports adapt for this app.
 - `donchitos/claude-code-game-studios` → `rog-game-finder` (adapt): Strong domain overlap; study row supports adapt for this app.
 - `donchitos/claude-code-game-studios` → `codex-ludus` (adapt): Strong domain overlap; study row supports adapt for this app.
@@ -104,7 +105,7 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 
 ### Sample rows (ai-path and hub)
 
-- Hub in targets: `hub` (39 apps).
+- Hub in targets: `hub` (40 apps).
 - `emrealtindag/ai-path` → `process-pilot`: **study** — Syllabus roadmap for future Learning-group math and robotics courses; not adoptable scanned content; improves course planning only.
 - `emrealtindag/ai-path` → `hub`: **no_fit** — Reviewed: roadmap is for course apps, not navigation or PWA.
 

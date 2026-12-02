@@ -1,12 +1,12 @@
 {
  "generated": "2026-12-02",
- "scope": "618 ledger rows on main plus held intake owner leads through 2026-12-02 (622 entries after ai-path); header counts match row dispositions.",
+ "scope": "618 ledger rows on main plus held intake owner leads through 2026-12-02 (623 entries after data-brokers row); header counts match row dispositions.",
  "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository",
  "counts": {
   "reject": 313,
   "reference": 191,
   "study": 102,
-  "adapt": 13,
+  "adapt": 14,
   "adopt": 1,
   "unavailable": 2
  },
@@ -8163,6 +8163,22 @@
    ],
    "reason": "Personal first-principles curriculum roadmap (math, C++, perception, SLAM, control, UAV). Verified tree: nine PDFs, fifty-five PNG page scans, ten small Python scripts under math chapters only; other modules are README outlines without implementations. Not accessible text and not adoptable as course content; syllabus reference for future Learning-group math and robotics courses.",
    "limits": "MIT from upstream LICENSE at pin; README and public tree listing only; nothing cloned or run. Default-branch pin from GitHub API 2026-12-02."
+  },
+  {
+   "id": "gary23w/f-ck_data_brokers",
+   "status": "researched_addition",
+   "category": "Privacy and data brokers",
+   "disposition": "adapt",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "9a270694c33ce4c8c95406b5f9927c9dd422aabe",
+   "applies_to": [
+    "intelinsight"
+   ],
+   "reason": "MIT Python CLI (default-branch pin verified 2026-12-02): opt-out and deletion letter workflow against a broker list near nine hundred entries, local-only PII. Fits IntelInsight planned Defend module: self-exposure audit plus data-broker opt-out letters in the browser. Upstream is CLI-only; adaptation is a clean-room offline port, not vendored Python.",
+   "limits": "MIT for f-ck_data_brokers.py and supporting code at pin from GitHub API 2026-12-02; README excerpt only; nothing cloned or run. brokers.json is the State of California data broker public registry (CPPA); that registry data is not under MIT and must be cited to the agency source and terms separately. Oregon and Texas registry extracts are hand-downloaded per upstream README, not live API fetches in our port. User sends all letters; no service keys.",
+   "applied": "deferred"
   }
  ],
  "sibling_name_audit": [
