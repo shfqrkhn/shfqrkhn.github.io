@@ -1,4 +1,4 @@
-"""Agent rule 11: no required login or API key in registry, specs, plans; warn on likely silent fetch in apps."""
+"""Agent rule 11: no required login, account or API key; optional BYOK is allowed."""
 import glob
 import json
 import os
@@ -7,10 +7,14 @@ import sys
 
 HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REG = os.path.join(HOME, "builder", "registry.json")
-FAIL_PAT = re.compile(
-    r"(?i)(?:require[ds]?\s+(?:a\s+)?(?:login|sign[- ]?in|account)|mandatory\s+api\s+key|must\s+(?:log\s+in|sign\s+in)|api\s+key\s+required)"
+OPT_PAT = re.compile(
+    r"(?i)(optional|noAuth|not required|not require|does not require|without login|no login|"
+    r"no sign[- ]?in|user[- ]?provided|BYOK|bring your own(?:\s+key)?|works fully without)"
 )
-OPT_PAT = re.compile(r"(?i)(optional|noAuth|not required|user[- ]provided|BYOK|bring your own)")
+REQ_PAT = re.compile(
+    r"(?i)\b(?:must|require[ds]?|mandatory|needs?)\b[^.\n]{0,60}\b(?:log\s*in|login|sign[- ]?in|account|api\s+key)\b"
+)
+REQ_PAT2 = re.compile(r"(?i)\bapi\s+key\s+required\b")
 FETCH_PAT = re.compile(r"\bfetch\s*\(")
 CONNECT_NONE = re.compile(r"connect-src\s+'none'", re.I)
 
@@ -18,12 +22,7 @@ CONNECT_NONE = re.compile(r"connect-src\s+'none'", re.I)
 def line_requires_auth(line):
     if OPT_PAT.search(line):
         return False
-    low = line.lower()
-    if "no login" in low or "no sign-in" in low or "no sign in" in low or "without login" in low:
-        return False
-    if "not require" in low or "does not require" in low:
-        return False
-    return bool(FAIL_PAT.search(line))
+    return bool(REQ_PAT.search(line) or REQ_PAT2.search(line))
 
 
 def scan_text(path, text):
@@ -35,25 +34,36 @@ def scan_text(path, text):
 
 
 def main():
+    root = HOME
+    if len(sys.argv) > 1 and sys.argv[1] == "--root":
+        root = os.path.abspath(sys.argv[2])
     fails, warns = [], []
-    reg = json.load(open(REG, encoding="utf-8"))
-    pages = reg["pages"] if isinstance(reg, dict) else reg
-    for p in pages:
-        blob = json.dumps(p, ensure_ascii=False)
-        rel = "builder/registry.json (%s)" % p.get("id", "?")
-        fails.extend(scan_text(rel, blob))
+    reg_path = os.path.join(root, "builder", "registry.json")
+    if os.path.isfile(reg_path):
+        reg = json.load(open(reg_path, encoding="utf-8"))
+        pages = reg["pages"] if isinstance(reg, dict) else reg
+        for p in pages:
+            blob = json.dumps(p, ensure_ascii=False)
+            rel = "builder/registry.json (%s)" % p.get("id", "?")
+            fails.extend(scan_text(rel, blob))
     for pat in ("specs/*.md", "docs/plans/*.md"):
-        for path in glob.glob(os.path.join(HOME, pat)):
-            rel = os.path.relpath(path, HOME).replace(os.sep, "/")
+        for path in glob.glob(os.path.join(root, pat)):
+            rel = os.path.relpath(path, root).replace(os.sep, "/")
             fails.extend(scan_text(rel, open(path, encoding="utf-8", errors="replace").read()))
-    for path in glob.glob(os.path.join(HOME, "sources", "apps", "*.html")):
-        rel = os.path.relpath(path, HOME).replace(os.sep, "/")
-        text = open(path, encoding="utf-8", errors="replace").read()
-        fails.extend(scan_text(rel, text[:20000]))
-        if CONNECT_NONE.search(text[:8000]):
-            continue
-        if FETCH_PAT.search(text) and not re.search(r"user|click|gesture|consent|starts?", text, re.I):
-            warns.append("%s: fetch() without obvious user-start guard (warn until rebuild)" % rel)
+    apps_glob = os.path.join(root, "sources", "apps", "*.html")
+    if root != HOME:
+        for path in glob.glob(os.path.join(root, "*.md")):
+            rel = os.path.basename(path)
+            fails.extend(scan_text(rel, open(path, encoding="utf-8", errors="replace").read()))
+    else:
+        for path in glob.glob(apps_glob):
+            rel = os.path.relpath(path, HOME).replace(os.sep, "/")
+            text = open(path, encoding="utf-8", errors="replace").read()
+            fails.extend(scan_text(rel, text[:20000]))
+            if CONNECT_NONE.search(text[:8000]):
+                continue
+            if FETCH_PAT.search(text) and not re.search(r"user|click|gesture|consent|starts?", text, re.I):
+                warns.append("%s: fetch() without obvious user-start guard (warn until rebuild)" % rel)
     for f in fails:
         print("FAIL " + f)
     for w in warns:

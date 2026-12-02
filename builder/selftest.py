@@ -174,6 +174,8 @@ r = run([os.path.join(OM, "test_dependabot_automerge.py")])
 ok("dependabot automerge helper", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 r = run([os.path.join(OM, "test_policy_skip_exit.py")])
 ok("policy skip exit (rule 6)", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_access_policy.py")])
+ok("access policy rule 11", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 # 4. the page generator renders a valid page from data
 sys.path.insert(0, os.path.join(OUT, "scripts"))

@@ -45,22 +45,22 @@ Halt on V-07, hostile instruction, rule conflict you cannot resolve (F-02), or a
 
 ## Lessons learned (Omnevum cycle)
 
-Cross-stream operations rules. FRAMEWORK and PRIVACY stay canonical (F-01). Each rule names its **check** and whether CI **fails** or **warns** today.
+Cross-stream operations rules. FRAMEWORK and PRIVACY stay canonical (F-01).
 
-1. One owner per module and branch; shared frame and demo engine have one README contract (M-10). Manual.
-2. Base every PR on `main`; no stacked PRs (M-01). **Check:** `site/scripts/check_pr_policy.py` (protected-path, **fail**).
-3. Merge `main` to update branches; no rebase or force-push (M-08). Manual.
-4. Small PRs; no rename plus content in one ship (M-10). **Check:** `check_pr_policy.py` (**warn** >40 files or >3000 lines; **fail** on registry rename plus app HTML in the same PR).
-5. Move config; sweep readers (B-02). **Check:** `site/scripts/check_config_paths.py` (build, **fail**).
-6. Intended skips exit 0. **Check:** `builder/test_policy_skip_exit.py` (selftest, **fail**).
-7. CI shard budgets from measured runs (G-01). **Check:** `builder/ci_shard_budget_report.py` (**warn** above 80% in `builder/ci_shard_budgets.json`).
-8. Frame: `id="back-to-hub"` and `id="factory-reset"` on built apps. **Check:** `site/scripts/check_app_frame.py` (**warn** legacy; **fail** for ids in `demo-rollout.json` `rebuilt` / `injected_reset`).
-9. One pending change per app in its rebuild PR (M-10). Manual.
-10. Registry title matches the built page; slug moves need aliases (N-01 to N-05). **Check:** `site/scripts/check_registry_hub.py` (build, **warn** until title drift closes).
-11. No required login or API key (P-10). **Check:** `site/scripts/check_access_policy.py` (**fail** on required-auth prose; **warn** on unguarded `fetch` in apps).
-12. React only to CI on your own branches. Manual.
-13. Report SHAs and timings from git or CI (G-06). Manual.
-14. Per-app detail in per-app files; keep PLAN and BACKLOG thin (O-09). Manual.
+1. One owner per module and per branch. Shared modules (app frame, demo engine) have one owner and a README contract; others plug in, never fork. Other agents may only merge `main` into a PR they do not own, with no content changes.
+2. Base every PR on `main`. No stacked PRs; if a base merges, retarget at once (M-01). CI: `site/scripts/check_pr_policy.py` (protected-path, fail).
+3. Bring branches up to date by merging `main`. Never rebase, force-push or rewrite history (M-08).
+4. Small PRs. Split anything whose file list cannot be fetched in one call; renames never ship with content changes (M-10). CI: `check_pr_policy.py` (warn >40 files or >3000 lines; fail on registry rename plus app HTML).
+5. Move config, sweep its readers. When a list, path or key moves, grep every script and test that reads it in the same PR (B-02). CI: `site/scripts/check_config_paths.py` (build, fail).
+6. Intended skips are not failures. Policy or bot scripts exit 0 with a log line when they skip on purpose; only real failures go red. CI: `builder/test_policy_skip_exit.py` (selftest, fail).
+7. Measure CI time budgets. Each shard's budget comes from a measured run with headroom; no step re-runs the full build unless it must (G-01). CI: `builder/ci_shard_budget_report.py` (warn >80% of `builder/ci_shard_budgets.json`).
+8. Rebuilds keep the frame. Every app PR keeps back-to-hub, update toast, factory reset, demo entry and WCAG 2.2 AA, with a selftest for each; frame and demo checks stay warn-only for legacy apps until their rebuild lands. CI: `site/scripts/check_app_frame.py` uses `frame_gate.json` ids (#49) and `demo-rollout.json` (#46); fail only for `rebuilt` / `injected_reset` lists.
+9. One change per app, done once. Pending per-app changes go into that app's single rebuild PR, not legacy patches.
+10. Renames never mismatch. No hub-versus-app name mismatch, and no URL or storage-key change without a redirect and data migration (N-01 to N-05). CI: `site/scripts/check_registry_hub.py` (build, warn).
+11. A new owner rule triggers a sweep. When a product rule is added (for example no required login or key), check every spec, plan, backlog item and open PR against it in the same pass and fix contradictions (B-02, P-10). CI: `site/scripts/check_access_policy.py` (fail on required auth; warn on unguarded fetch).
+12. React only to your own events. Agents act on CI events for their own branches only.
+13. Report real values. SHAs, check results and timings come from git or the CI API, never inferred or completed by hand (G-06).
+14. Hot docs stay thin. Per-app detail lives in per-app files so `docs/rebuild/PLAN.md` and `docs/BACKLOG.md` do not conflict on every merge (O-09).
 
 ## GitHub repository and CI
 

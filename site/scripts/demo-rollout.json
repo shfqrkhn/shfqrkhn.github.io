@@ -1,7 +1,7 @@
 {
   "strict": false,
+  "pilots": ["riffready-music-practice"],
   "rebuilt": [],
   "injected_reset": [],
-  "pilots": [],
-  "notes": "injected_reset and rebuilt lists flip rule 8 from warn to hard-fail when frame ids land"
+  "notes": "One rollout file for demo (#46) and frame ids (#49). Fill injected_reset when reset injection lands."
 }
