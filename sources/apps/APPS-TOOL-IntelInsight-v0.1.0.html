@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UvyXTvHwpUNcazypXUlmqP+0YSXCN4hUL605k5nLiFI=' 'sha256-XxPP3Gr2EoVOmUaDXVM3ZSqynI8MHGaRJYzB+oh1v4o=' 'sha256-FUOKB5IOCL3Wu5NlwZrtvjqXFxKo02EUgPBCYNfpjeE=' 'sha256-VRVXoPKhr2yFKGc3jtcOSEmjxy6CkVQl+b0bDLUDvX8=' 'sha256-PGLHpggAw2pZhVWiOLzKvtikG/EQIg2Q0PoLx6sx+GY='; style-src 'sha256-ex25t1lZYLcaiEiyepv10bozW5nc/oAdFXYV/XQP3Ys='; img-src data: blob:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ne2v4mWAUvlnKhsaHh+wvt+UymvzVFOUETdpiR/hVIE=' 'sha256-XxPP3Gr2EoVOmUaDXVM3ZSqynI8MHGaRJYzB+oh1v4o=' 'sha256-FUOKB5IOCL3Wu5NlwZrtvjqXFxKo02EUgPBCYNfpjeE=' 'sha256-5Oz6G2neInSmFskYAtYACtc2SFQ025QbrNl9klkGa7w=' 'sha256-TyxgSEIw1Qtf16I2Zk8mfH17rJd+V0L9timW55fEbbI='; style-src 'sha256-ex25t1lZYLcaiEiyepv10bozW5nc/oAdFXYV/XQP3Ys='; img-src data: blob:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Research, verify and connect open evidence on this device.">
 <meta name="application-version" content="0.1.0">
@@ -147,16 +147,29 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 </head>
 <body>
 <a class="skip" href="#main">Skip</a>
-<div class=wrap wide><div class=ph><a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a><h1>IntelInsight Workbench</h1><button class="ib" id="factory-reset" type="button" aria-label="Factory reset" title="Factory reset"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg></button><button class=ib id=act-export aria-label="Export"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></svg></button><button class=ib id=act-import aria-label="Import"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 9l5 -5l5 5"/><path d="M12 4l0 12"/></svg></button><button class=ib id=look aria-label="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button></div><p id=demo-banner class=msg hidden role=status>Demo mode</p><div class=demo-cta><button type=button id=try-demo>Try demo</button><button type=button id=exit-demo hidden>Exit demo</button></div><div class=layout><nav class=nav><button id=mode-tools aria-current=page><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21h4l13 -13a1.5 1.5 0 0 0 -4 -4l-13 13v4"/><path d="M14.5 5.5l4 4"/><path d="M12 8l-5 -5l-4 4l5 5"/><path d="M7 8l-1.5 1.5"/><path d="M16 12l5 5l-4 4l-5 -5"/><path d="M16 17l-1.5 1.5"/></svg> Tools</button><button id=mode-case><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9"/><path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2"/><path d="M12 12l0 .01"/><path d="M3 13a20 20 0 0 0 18 0"/></svg> Case</button><button id=mode-academy><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/></svg> Academy</button></nav><main id=main class=stack><section id=panel-tools class=card stack><h2>Tools</h2><select id=tool-pick><option value=hash>SHA-256</option><option value=domain>Domain</option><option value=data>CSV</option></select><div id=tool-fields></div><button class=btn pri id=tool-run>Run</button><p id=tool-msg class=msg></p><pre id=tool-out class=res hidden></pre></section><section id=panel-case hidden class=card stack><h2>Case</h2><textarea id=case-question rows=2></textarea><textarea id=case-scope rows=2></textarea><label class=f><input id=case-session type=checkbox> Session only</label><input id=case-search placeholder=Search><select id=case-kind><option value=note>Note</option><option value=entity>Entity</option></select><input id=case-title><textarea id=case-body></textarea><label id=wrap-person hidden><input id=case-person type=checkbox> About a person</label><textarea id=case-purpose hidden></textarea><input id=case-file type=file><button class=btn pri id=case-add>Add</button><button class=btn id=case-new>New case</button><button class=btn id=case-reset>Factory reset</button><p id=case-msg class=msg></p><ul id=case-list class=sr-list></ul><pre id=custody-out class=res></pre></section><section id=panel-academy hidden class=card stack><h2>Academy</h2><p>Readers stay offline until you open an external site. No login or API keys.</p><button type=button class=btn id=academy-open>Open Verification Handbook (network)</button></section></main><aside><div id=inspect-body class=card></aside></div><input id=file-import class=vh type=file accept=.json,.zip><div id=upd hidden><button id=upd-go type=button aria-label="Apply update"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 19a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M18 5a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M10 5a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M6 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M18 19a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M14 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M22 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M6 12h4"/><path d="M14 12h4"/><path d="M15 7l-2 3"/><path d="M9 7l2 3"/><path d="M11 14l-2 3"/><path d="M13 14l2 3"/></svg></button></div></div>
+<div class=wrap wide><div class=ph><a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a><h1>IntelInsight Workbench</h1><button class="ib" id="factory-reset" type="button" aria-label="Factory reset" title="Factory reset"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg></button><button class=ib id=act-export aria-label="Export"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></svg></button><button class=ib id=act-import aria-label="Import"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 9l5 -5l5 5"/><path d="M12 4l0 12"/></svg></button><button class=ib id=look aria-label="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button></div><p id=demo-banner class=msg hidden role=status>Demo mode</p><div class=demo-cta><button type=button id=try-demo>Try demo</button><button type=button id=exit-demo hidden>Exit demo</button></div><div class=layout><nav class=nav><button id=mode-tools aria-current=page><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21h4l13 -13a1.5 1.5 0 0 0 -4 -4l-13 13v4"/><path d="M14.5 5.5l4 4"/><path d="M12 8l-5 -5l-4 4l5 5"/><path d="M7 8l-1.5 1.5"/><path d="M16 12l5 5l-4 4l-5 -5"/><path d="M16 17l-1.5 1.5"/></svg> Tools</button><button id=mode-case><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2l0 -9"/><path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2"/><path d="M12 12l0 .01"/><path d="M3 13a20 20 0 0 0 18 0"/></svg> Case</button><button id=mode-academy><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/></svg> Academy</button></nav><main id=main class=stack><section id=panel-tools class=card stack><h2>Tools</h2><select id=tool-pick><option value=hash>SHA-256</option><option value=domain>Domain</option><option value=data>CSV</option></select><div id=tool-fields></div><button class=btn pri id=tool-run>Run</button><p id=tool-msg class=msg></p><pre id=tool-out class=res hidden></pre></section><section id=panel-case hidden class=card stack><h2>Case</h2><textarea id=case-question rows=2></textarea><textarea id=case-scope rows=2></textarea><label class=f><input id=case-session type=checkbox> Session only</label><input id=case-search placeholder=Search><select id=case-kind><option value=note>Note</option><option value=entity>Entity</option></select><input id=case-title><textarea id=case-body></textarea><label id=wrap-person hidden><input id=case-person type=checkbox> About a person</label><textarea id=case-purpose hidden></textarea><input id=case-file type=file><button class=btn pri id=case-add>Add</button><button class=btn id=case-new>New case</button><button class=btn id=case-reset>Factory reset</button><p id=case-msg class=msg></p><ul id=case-list class=sr-list></ul><pre id=custody-out class=res></pre></section><section id=panel-academy hidden class=card stack><h2>Academy</h2><p>Readers stay offline until you open an external site. No login or API keys.</p><button type=button class=btn id=academy-open>Open Verification Handbook (network)</button></section></main><aside><div id=inspect-body class=card></aside></div><input id=file-import class=vh type=file accept=.json,.zip aria-label="Import case package"><div id=upd hidden role=status><button id=upd-go type=button aria-label="Update ready on next launch" disabled aria-disabled=true title="Update ready on next launch"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 19a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M18 5a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M10 5a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M6 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M18 19a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M14 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M22 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M6 12h4"/><path d="M14 12h4"/><path d="M15 7l-2 3"/><path d="M9 7l2 3"/><path d="M11 14l-2 3"/><path d="M13 14l2 3"/></svg></button></div></div>
 <details class=card><summary>Licences</summary></details>
 <script>
-/* Omnevum demo data engine. Isolated demo store; real keys untouched until exit. */
+/* Omnevum demo data engine (P-24). Bundled in IntelInsight; keep aligned with sources/engine/demo-mode.js. */
 (function (global) {
   "use strict";
   var ACTIVE_KEY = "omn.demo.active.v1";
   var DATA_PREFIX = "omn.demo.data.";
   var frame = null;
+  var beginHooks = {};
   var tourStrings = { tourSkip: "Skip", tourNext: "Next", tourDone: "Done" };
+
+  function registerBeginHooks(appId, hooks) {
+    if (!appId) return;
+    beginHooks[appId] = hooks || {};
+    try {
+      document.dispatchEvent(new CustomEvent("OmnevumDemoReady", { detail: { appId: appId } }));
+    } catch (e) {}
+  }
+
+  function resolveBeginHooks(appId) {
+    return beginHooks[appId] || null;
+  }
 
   function read(k) {
     try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; }
@@ -193,6 +206,29 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     return DATA_PREFIX + appId + ".";
   }
 
+
+  function vaultNamespace(appId, realNs) {
+    if (!isActive(appId)) return realNs;
+    return realNs + "-demo";
+  }
+
+  function purgeDemoVault(realNs) {
+    var demoNs = realNs + "-demo";
+    var V = global.OmnevumVault;
+    if (!V || typeof V.remove !== "function") return;
+    try {
+      indexedDB.open("OmnevumVault", 1).onsuccess = function (ev) {
+        var db = ev.target.result;
+        var g = db.transaction("records", "readonly").objectStore("records").getAll();
+        g.onsuccess = function () {
+          (g.result || []).forEach(function (row) {
+            if (row && row.ns === demoNs) V.remove(demoNs, row.key);
+          });
+        };
+      };
+    } catch (e) {}
+  }
+
   function storageKey(appId, realKey) {
     if (!isActive(appId)) return realKey;
     return dataPrefix(appId) + realKey;
@@ -227,6 +263,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   }
 
   function exit(appId) {
+    purgeDemoVault(appId);
     listDataKeys(appId).forEach(function (k) { localStorage.removeItem(k); });
     var a = read(ACTIVE_KEY);
     if (!a || !a[appId]) return;
@@ -346,13 +383,21 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     show(0);
   }
 
+  function demoEntry(appId) {
+    if (!appId) return false;
+    var hooks = resolveBeginHooks(appId) || {};
+    return beginSession(appId, hooks);
+  }
+
   global.OmnevumDemo = {
     configure: configure,
     attachFrame: attachFrame,
+    registerBeginHooks: registerBeginHooks,
     ACTIVE_KEY: ACTIVE_KEY,
     DATA_PREFIX: DATA_PREFIX,
     isActive: isActive,
     storageKey: storageKey,
+    vaultNamespace: vaultNamespace,
     enter: enter,
     exit: exit,
     beginSession: beginSession,
@@ -361,7 +406,12 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     factoryReset: factoryReset,
     clearAllDemo: clearAllDemo,
     highlightTarget: highlightTarget,
-    clearHighlights: clearHighlights
+    clearHighlights: clearHighlights,
+    open: function () {
+      var id = frame && typeof frame.getAppId === "function" ? frame.getAppId() : null;
+      if (!id) return false;
+      return demoEntry(id);
+    }
   };
 })(typeof window !== "undefined" ? window : globalThis);
 </script>
@@ -573,10 +623,10 @@ window.Diff=Diff;
 })(typeof globalThis !== "undefined" ? globalThis : window);
 </script>
 <script>
-(function(){"use strict";var KEY="omn.apps.intelinsight-workbench.v1",HUB="hub.prefs.v1",NS="intelinsight",S=1,L=["auto","paper","charcoal","black"];var caseDoc=null,searchIndex=null,lastOut="";function uid(){return "r"+Math.random().toString(36).slice(2,9);}function r(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}}function w(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}function empty(){return{id:uid(),schema:S,question:"",scope:"",revision:0,records:[],custody:[],purpose:[]};}
-async function sha(b){var d=await crypto.subtle.digest("SHA-256",b);return Array.from(new Uint8Array(d)).map(function(x){return x.toString(16).padStart(2,"0");}).join("");}function vget(k){return OmnevumVault.get(NS,k);}function vset(k,v){return OmnevumVault.set(NS,k,v);}
-function vkeys(){return new Promise(function(res){indexedDB.open("OmnevumVault",1).onsuccess=function(ev){var db=ev.target.result,g=db.transaction("records","readonly").objectStore("records").getAll();g.onsuccess=function(){var o=[];(g.result||[]).forEach(function(row){if(row.ns===NS)o.push(row.key);});res(o);};g.onerror=function(){res([]);};};});}
-function factoryReset(){return vkeys().then(function(keys){return Promise.all(keys.map(function(k){return OmnevumVault.remove(NS,k);}));}).then(function(){localStorage.removeItem(KEY);caseDoc=empty();paint();document.getElementById("case-msg").textContent="App data cleared.";});}
+(function(){"use strict";var APP_ID="intelinsight",KEY="omn.apps.intelinsight-workbench.v1",HUB="hub.prefs.v1",NS="intelinsight",S=1,L=["auto","paper","charcoal","black"];var caseDoc=null,searchIndex=null,lastOut="";function sk(k){var D=globalThis.OmnevumDemo;return D&&typeof D.storageKey==="function"?D.storageKey(APP_ID,k):k;}function vns(){var D=globalThis.OmnevumDemo;return D&&typeof D.vaultNamespace==="function"?D.vaultNamespace(APP_ID,NS):NS;}function uid(){return "r"+Math.random().toString(36).slice(2,9);}function r(k){try{return JSON.parse(localStorage.getItem(sk(k))||"null");}catch(e){return null;}}function w(k,v){try{localStorage.setItem(sk(k),JSON.stringify(v));}catch(e){}}function empty(){return{id:uid(),schema:S,question:"",scope:"",revision:0,records:[],custody:[],purpose:[]};}
+async function sha(b){var d=await crypto.subtle.digest("SHA-256",b);return Array.from(new Uint8Array(d)).map(function(x){return x.toString(16).padStart(2,"0");}).join("");}function vget(k){return OmnevumVault.get(vns(),k);}function vset(k,v){return OmnevumVault.set(vns(),k,v);}
+function vkeys(){var ns=vns();return new Promise(function(res){indexedDB.open("OmnevumVault",1).onsuccess=function(ev){var db=ev.target.result,g=db.transaction("records","readonly").objectStore("records").getAll();g.onsuccess=function(){var o=[];(g.result||[]).forEach(function(row){if(row.ns===ns)o.push(row.key);});res(o);};g.onerror=function(){res([]);};};});}
+function factoryReset(){return vkeys().then(function(keys){return Promise.all(keys.map(function(k){return OmnevumVault.remove(vns(),k);}));}).then(function(){localStorage.removeItem(sk(KEY));caseDoc=empty();paint();document.getElementById("case-msg").textContent="App data cleared.";});}
 function custody(a,ids,h){var prev=caseDoc.custody.length?caseDoc.custody[caseDoc.custody.length-1].entryHash:"";var row={at:new Date().toISOString(),action:a,recordIds:ids,byteHash:h||"",prevHash:prev};return sha(new TextEncoder().encode(JSON.stringify(row))).then(function(eh){row.entryHash=eh;caseDoc.custody.push(row);});}
 function rebuild(){if(!window.MiniSearch)return;searchIndex=new MiniSearch({fields:["title","body","kind"],storeFields:["id","title","body","kind"]});searchIndex.addAll(caseDoc.records.map(function(rec){return{id:rec.id,title:rec.title||"",body:rec.body||"",kind:rec.kind||""};}));}
 function paint(){document.getElementById("case-question").value=caseDoc.question||"";document.getElementById("case-scope").value=caseDoc.scope||"";var Ls=document.getElementById("case-list");Ls.textContent="";caseDoc.records.forEach(function(rec){var li=document.createElement("li"),bt=document.createElement("button");bt.type="button";bt.textContent=(rec.kind||"rec")+": "+(rec.title||"");bt.onclick=function(){document.getElementById("case-body").value=rec.body||"";};li.appendChild(bt);Ls.appendChild(li);});document.getElementById("custody-out").textContent=JSON.stringify(caseDoc.custody,null,2);}
@@ -586,8 +636,9 @@ function fields(k){var h=document.getElementById("tool-fields");h.textContent=""
 async function runTool(){var k=document.getElementById("tool-pick").value,out="";try{if(k==="hash")out="sha256: "+await sha(new TextEncoder().encode(document.getElementById("tool-in").value||""));else if(k==="domain"&&window.tldts)out=JSON.stringify(tldts.parse(document.getElementById("tool-in").value),null,2);else if(k==="data"&&window.Papa)out=JSON.stringify(Papa.parse(document.getElementById("tool-in").value,{header:true}).data,null,2);}catch(e){document.getElementById("tool-msg").textContent=e.message;return;}lastOut=out;document.getElementById("tool-out").hidden=false;document.getElementById("tool-out").textContent=out;}
 function addRec(){var t=document.getElementById("case-title").value.trim(),b=document.getElementById("case-body").value.trim();if(document.getElementById("case-person").checked&&!document.getElementById("case-purpose").value.trim()){document.getElementById("case-msg").textContent="Purpose log required.";return;}var rec={id:uid(),kind:document.getElementById("case-kind").value,title:t||"note",body:b,created:new Date().toISOString()};caseDoc.records.push(rec);caseDoc.question=document.getElementById("case-question").value;caseDoc.scope=document.getElementById("case-scope").value;custody("add",[rec.id],"").then(function(){rebuild();paint();return persist();});}
 function exportPkg(){var pack={format:"intelinsight-package",schemaVersion:S,exportedAt:new Date().toISOString(),case:caseDoc};var js=JSON.stringify(pack,null,2);if(window.fflate&&fflate.zipSync){var z=fflate.zipSync({"case.json":new TextEncoder().encode(js)});var a=document.createElement("a");a.download="intelinsight-case.zip";a.href=URL.createObjectURL(new Blob([z]));a.click();}else{var a2=document.createElement("a");a2.download="intelinsight-case.json";a2.href=URL.createObjectURL(new Blob([js]));a2.click();}}
-document.getElementById("mode-tools").onclick=function(){mode("tools");};document.getElementById("mode-case").onclick=function(){mode("case");};document.getElementById("mode-academy").onclick=function(){mode("academy");};document.getElementById("tool-pick").onchange=function(e){fields(e.target.value);};document.getElementById("tool-run").onclick=runTool;document.getElementById("case-add").onclick=addRec;document.getElementById("case-reset").onclick=function(){if(confirm("Clear IntelInsight data?"))factoryReset();};document.getElementById("case-new").onclick=function(){caseDoc=empty();rebuild();paint();persist();};document.getElementById("case-kind").onchange=function(e){document.getElementById("wrap-person").hidden=e.target.value!=="entity";};document.getElementById("case-person").onchange=function(e){document.getElementById("case-purpose").hidden=!e.target.checked;};document.getElementById("case-session").onchange=function(e){w(KEY,{schema:S,lastCaseId:caseDoc.id,sessionOnly:e.target.checked});};document.getElementById("act-export").onclick=exportPkg;document.getElementById("act-import").onclick=function(){document.getElementById("file-import").click();};document.getElementById("file-import").onchange=function(e){var f=e.target.files[0];if(!f)return;(f.name.endsWith(".zip")?f.arrayBuffer().then(function(b){var u=fflate.unzipSync(new Uint8Array(b));return new TextDecoder().decode(u["case.json"]);}):f.text()).then(function(txt){caseDoc=JSON.parse(txt).case;rebuild();paint();persist();});e.target.value="";};document.getElementById("look").onclick=function(){var c=document.documentElement.getAttribute("data-look")||"auto",n=L[(L.indexOf(c)+1)%L.length],p=r(HUB)||{schemaVersion:1};p.look=n;w(HUB,p);document.documentElement.setAttribute("data-look",n);};if("serviceWorker"in navigator){navigator.serviceWorker.register("../../sw.js",{scope:"../../"}).then(function(reg){if(reg.waiting)document.getElementById("upd").hidden=false;});}document.getElementById("upd-go").onclick=function(){location.reload();};var boot=r(KEY);caseDoc=empty();if(boot&&boot.lastCaseId){vget("case:"+boot.lastCaseId).then(function(d){if(d)caseDoc=d;rebuild();paint();});}else{vset("case:"+caseDoc.id,caseDoc);w(KEY,{schema:S,lastCaseId:caseDoc.id});}fields("hash");mode("tools");paint();})();
-
+function reloadFromStore(){var boot=r(KEY);caseDoc=empty();if(boot&&boot.lastCaseId){return vget("case:"+boot.lastCaseId).then(function(d){if(d)caseDoc=d;rebuild();paint();mode("case");});}rebuild();paint();return Promise.resolve();}
+globalThis.IntelInsight={reloadFromStore:reloadFromStore,storageKey:sk,vaultNs:vns,KEY:KEY,APP_ID:APP_ID,REAL_NS:NS};
+document.getElementById("mode-tools").onclick=function(){mode("tools");};document.getElementById("mode-case").onclick=function(){mode("case");};document.getElementById("mode-academy").onclick=function(){mode("academy");};document.getElementById("tool-pick").onchange=function(e){fields(e.target.value);};document.getElementById("tool-run").onclick=runTool;document.getElementById("case-add").onclick=addRec;document.getElementById("case-reset").onclick=function(){if(confirm("Clear IntelInsight data?"))factoryReset();};document.getElementById("case-new").onclick=function(){caseDoc=empty();rebuild();paint();persist();};document.getElementById("case-kind").onchange=function(e){document.getElementById("wrap-person").hidden=e.target.value!=="entity";};document.getElementById("case-person").onchange=function(e){document.getElementById("case-purpose").hidden=!e.target.checked;};document.getElementById("case-session").onchange=function(e){w(KEY,{schema:S,lastCaseId:caseDoc.id,sessionOnly:e.target.checked});};document.getElementById("act-export").onclick=exportPkg;document.getElementById("act-import").onclick=function(){document.getElementById("file-import").click();};document.getElementById("file-import").onchange=function(e){var f=e.target.files[0];if(!f)return;(f.name.endsWith(".zip")?f.arrayBuffer().then(function(b){var u=fflate.unzipSync(new Uint8Array(b));return new TextDecoder().decode(u["case.json"]);}):f.text()).then(function(txt){caseDoc=JSON.parse(txt).case;rebuild();paint();persist();});e.target.value="";};document.getElementById("look").onclick=function(){var c=document.documentElement.getAttribute("data-look")||"auto",n=L[(L.indexOf(c)+1)%L.length],p=r(HUB)||{schemaVersion:1};p.look=n;w(HUB,p);document.documentElement.setAttribute("data-look",n);};if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){var sw=navigator.serviceWorker;function offerUpd(){var u=document.getElementById("upd"),b=document.getElementById("upd-go");if(!u||!b)return;u.hidden=false;b.disabled=true;b.setAttribute("aria-disabled","true");b.title="Update ready on next launch";}sw.register("../../sw.js",{scope:"../../",updateViaCache:"none"}).then(function(reg){if(reg.waiting&&sw.controller)offerUpd();reg.addEventListener("updatefound",function(){var w=reg.installing;if(!w)return;w.addEventListener("statechange",function(){if(w.state==="installed"&&sw.controller)offerUpd();});});}).catch(function(){});}var updGo=document.getElementById("upd-go");if(updGo)updGo.addEventListener("click",function(){});var boot=r(KEY);caseDoc=empty();if(boot&&boot.lastCaseId){vget("case:"+boot.lastCaseId).then(function(d){if(d)caseDoc=d;rebuild();paint();});}else{vset("case:"+caseDoc.id,caseDoc);w(KEY,{schema:S,lastCaseId:caseDoc.id});}fields("hash");mode("tools");paint();})();
 </script>
 <script>
 (function () {
@@ -614,7 +665,9 @@ document.getElementById("mode-tools").onclick=function(){mode("tools");};documen
   };
 
   Demo.onAfterExit = function () {
-    location.reload();
+    if (globalThis.IntelInsight && typeof IntelInsight.reloadFromStore === "function") {
+      IntelInsight.reloadFromStore();
+    }
   };
 
   function tourAdapter() {
@@ -665,13 +718,19 @@ document.getElementById("mode-tools").onclick=function(){mode("tools");};documen
       custody: [],
       purpose: []
     };
-    try {
-      localStorage.setItem(sk(KEY), JSON.stringify({ schema: 1, lastCaseId: sample.id, sessionOnly: false }));
-      if (globalThis.OmnevumVault && OmnevumVault.set) {
-        OmnevumVault.set("intelinsight", "case:" + sample.id, sample);
+    var vaultNs = Demo.vaultNamespace(APP_ID, "intelinsight");
+    var chain = Promise.resolve();
+    if (globalThis.OmnevumVault && OmnevumVault.set) {
+      chain = OmnevumVault.set(vaultNs, "case:" + sample.id, sample);
+    }
+    chain.then(function () {
+      try {
+        localStorage.setItem(sk(KEY), JSON.stringify({ schema: 1, lastCaseId: sample.id, sessionOnly: false }));
+      } catch (e) {}
+      if (globalThis.IntelInsight && typeof IntelInsight.reloadFromStore === "function") {
+        IntelInsight.reloadFromStore();
       }
-    } catch (e) {}
-    location.reload();
+    });
   }
 
   function startDemo() {

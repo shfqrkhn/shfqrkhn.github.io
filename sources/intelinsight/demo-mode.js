@@ -1,10 +1,23 @@
-/* Omnevum demo data engine. Isolated demo store; real keys untouched until exit. */
+/* Omnevum demo data engine (P-24). Bundled in IntelInsight; keep aligned with sources/engine/demo-mode.js. */
 (function (global) {
   "use strict";
   var ACTIVE_KEY = "omn.demo.active.v1";
   var DATA_PREFIX = "omn.demo.data.";
   var frame = null;
+  var beginHooks = {};
   var tourStrings = { tourSkip: "Skip", tourNext: "Next", tourDone: "Done" };
+
+  function registerBeginHooks(appId, hooks) {
+    if (!appId) return;
+    beginHooks[appId] = hooks || {};
+    try {
+      document.dispatchEvent(new CustomEvent("OmnevumDemoReady", { detail: { appId: appId } }));
+    } catch (e) {}
+  }
+
+  function resolveBeginHooks(appId) {
+    return beginHooks[appId] || null;
+  }
 
   function read(k) {
     try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; }
@@ -41,6 +54,29 @@
     return DATA_PREFIX + appId + ".";
   }
 
+
+  function vaultNamespace(appId, realNs) {
+    if (!isActive(appId)) return realNs;
+    return realNs + "-demo";
+  }
+
+  function purgeDemoVault(realNs) {
+    var demoNs = realNs + "-demo";
+    var V = global.OmnevumVault;
+    if (!V || typeof V.remove !== "function") return;
+    try {
+      indexedDB.open("OmnevumVault", 1).onsuccess = function (ev) {
+        var db = ev.target.result;
+        var g = db.transaction("records", "readonly").objectStore("records").getAll();
+        g.onsuccess = function () {
+          (g.result || []).forEach(function (row) {
+            if (row && row.ns === demoNs) V.remove(demoNs, row.key);
+          });
+        };
+      };
+    } catch (e) {}
+  }
+
   function storageKey(appId, realKey) {
     if (!isActive(appId)) return realKey;
     return dataPrefix(appId) + realKey;
@@ -75,6 +111,7 @@
   }
 
   function exit(appId) {
+    purgeDemoVault(appId);
     listDataKeys(appId).forEach(function (k) { localStorage.removeItem(k); });
     var a = read(ACTIVE_KEY);
     if (!a || !a[appId]) return;
@@ -194,13 +231,21 @@
     show(0);
   }
 
+  function demoEntry(appId) {
+    if (!appId) return false;
+    var hooks = resolveBeginHooks(appId) || {};
+    return beginSession(appId, hooks);
+  }
+
   global.OmnevumDemo = {
     configure: configure,
     attachFrame: attachFrame,
+    registerBeginHooks: registerBeginHooks,
     ACTIVE_KEY: ACTIVE_KEY,
     DATA_PREFIX: DATA_PREFIX,
     isActive: isActive,
     storageKey: storageKey,
+    vaultNamespace: vaultNamespace,
     enter: enter,
     exit: exit,
     beginSession: beginSession,
@@ -209,6 +254,11 @@
     factoryReset: factoryReset,
     clearAllDemo: clearAllDemo,
     highlightTarget: highlightTarget,
-    clearHighlights: clearHighlights
+    clearHighlights: clearHighlights,
+    open: function () {
+      var id = frame && typeof frame.getAppId === "function" ? frame.getAppId() : null;
+      if (!id) return false;
+      return demoEntry(id);
+    }
   };
 })(typeof window !== "undefined" ? window : globalThis);

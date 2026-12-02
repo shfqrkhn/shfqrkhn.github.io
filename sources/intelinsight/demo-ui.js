@@ -22,7 +22,9 @@
   };
 
   Demo.onAfterExit = function () {
-    location.reload();
+    if (globalThis.IntelInsight && typeof IntelInsight.reloadFromStore === "function") {
+      IntelInsight.reloadFromStore();
+    }
   };
 
   function tourAdapter() {
@@ -73,13 +75,19 @@
       custody: [],
       purpose: []
     };
-    try {
-      localStorage.setItem(sk(KEY), JSON.stringify({ schema: 1, lastCaseId: sample.id, sessionOnly: false }));
-      if (globalThis.OmnevumVault && OmnevumVault.set) {
-        OmnevumVault.set("intelinsight", "case:" + sample.id, sample);
+    var vaultNs = Demo.vaultNamespace(APP_ID, "intelinsight");
+    var chain = Promise.resolve();
+    if (globalThis.OmnevumVault && OmnevumVault.set) {
+      chain = OmnevumVault.set(vaultNs, "case:" + sample.id, sample);
+    }
+    chain.then(function () {
+      try {
+        localStorage.setItem(sk(KEY), JSON.stringify({ schema: 1, lastCaseId: sample.id, sessionOnly: false }));
+      } catch (e) {}
+      if (globalThis.IntelInsight && typeof IntelInsight.reloadFromStore === "function") {
+        IntelInsight.reloadFromStore();
       }
-    } catch (e) {}
-    location.reload();
+    });
   }
 
   function startDemo() {
