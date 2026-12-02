@@ -59,7 +59,12 @@ def inner(raw):
 
 def slugs():
     m = json.load(open(os.path.join(PACK, "map.json"), encoding="utf-8"))
-    return m, sorted(set(m["apps"].values()) | set(m["groups"].values()) | set(m["ui"].values()))
+    need = set(m["apps"].values()) | set(m["groups"].values()) | set(m["ui"].values())
+    chrome_path = os.path.join(PACK, "map_phosphor_chrome.json")
+    if os.path.isfile(chrome_path):
+        chrome = json.load(open(chrome_path, encoding="utf-8"))
+        need |= set(chrome.get("phosphor", {}).values())
+    return m, sorted(need)
 
 
 def check():

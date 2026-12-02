@@ -1,6 +1,6 @@
 # FOSS shopping log
 
-Per-app and shell library decisions for the rebuild. Full survey with best-in-class bars: **`docs/rebuild/foss/index.md`** and batch files. Qualification matches RepoRadar: MIT-compatible licence for vendored runtime (P-14 exceptions documented), maintenance, size, no telemetry, strict CSP, offline use. Libraries vendored in-tree; no runtime CDN.
+Per-app and shell library decisions for the rebuild. Full survey with best-in-class bars: **`docs/rebuild/foss/index.md`** and batch files. Qualification matches SourceSifter (method catalogue): MIT-compatible licence for vendored runtime (P-14 exceptions documented), maintenance, size, no telemetry, strict Content-Security-Policy, offline use. Libraries vendored in-tree; no runtime CDN.
 
 Recorded: 2026-12-02. Status **adopt** means ship in rebuild; **keep** means retain current inline code; **decline** means do not add; **reference-only** means gates or docs only.
 
@@ -65,9 +65,17 @@ Recorded: 2026-12-02. Status **adopt** means ship in rebuild; **keep** means ret
 | RiffReady | alphaTab MPL exception | size cuts |
 | LevelLore hold | structure only | n/a |
 
-## RepoRadar coordination
+## SourceSifter coordination
 
-Baseline: **v4.5.1** on PR #10. After merge, open follow-up PR for catalogue rows listed in `docs/rebuild/foss/index.md` if still missing. Do not duplicate bookmarks.
+Baseline: **v4.5.1** on PR #10. After merge, open follow-up PR for catalogue rows listed in `docs/rebuild/foss/index.md` if still missing. When an `adopt` row ships, add the repository through SourceSifter qualification (licence, maintenance, size, CSP, offline). Do not duplicate bookmark entries. Rebase on main before editing `sources/method/TECH-AINT-GH-Omni-Resource-Catalogue-v*.html`.
+
+## HumHaven casting (Phase 2)
+
+| Project | Decision | Why |
+| --- | --- | --- |
+| Google Cast Web Receiver | adopt when wired | User-initiated stream URL; no Google account in app |
+| AirPlay (Safari) | adopt when supported | `webkitShowPlaybackTargetPicker` or audio element AirPlay; feature-detect only |
+| No always-on discovery | keep | Avoid background network when radio is idle |
 
 ## Data sources (summary)
 
