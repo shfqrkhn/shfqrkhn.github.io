@@ -10,7 +10,7 @@ Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-0
 
 ## Rebuild approved expansion (plan only)
 
-Tracked in `docs/rebuild/PLAN.md`: fold-ins L-055 through L-071, AuctionAcademy QR lobby, TrimTuck B to E, resilience, SpecSpinner, passphrase vault. New apps (SlySolve, SourceSifter, IntelInsight, PlaylistProf, and demo pilot RiffReady): **bc-3dcb6de7**, not this queue. Phase 6 cutover is automatic when PLAN gates pass.
+Tracked in `docs/rebuild/PLAN.md`: fold-ins L-055 through L-071, AuctionAcademy QR lobby, TrimTuck B to E, resilience, SpecSpinner, passphrase vault. **Greenfield** (not on `main` today): SlySolve, PuzzleParlour (Home and Gear, bc-3dcb6de7, `cursor/slysolve-puzzleparlour-2643`), IntelInsight, PlaylistProf. **SourceSifter** is a method-page rename of live `repo-radar`, not greenfield. Phase 6 cutover is automatic when PLAN gates pass.
 
 ## Rebuild ship order (after P0)
 
@@ -26,14 +26,14 @@ Tracked in `docs/rebuild/PLAN.md`: fold-ins L-055 through L-071, AuctionAcademy 
 | 7 | WidgetWhisperer Care Guides | `widgetwhisperer-care-guides` | `widgetwhisperer-care-guides` | home-gear |
 | 8 | RootRoutine Planting Calendar | `rootroutine-planting-calendar` | `rootroutine-planting-calendar` | home-gear |
 | 9 | DiceDigest Board Game Guides | `dicedigest-board-game-guides` | `dicedigest-board-game-guides` | home-gear |
-| | RiffReady Music Practice | `riffready-music-practice` | `riffready-music-practice` | home-gear |
-| 10 | ChartChomp Charts | `chartchomp-charts` | `chartchomp-charts` | ai-tools |
-| 11 | ProjectPopQuiz Exams | `projectpopquiz-exams` | `pmquiz` | learning |
-| 12+ | KD readers (post-#20 names) | per registry | per registry | learning |
+| 10 | RiffReady Music Practice | `riffready-music-practice` | `riffready-music-practice` | home-gear |
+| 11 | ChartChomp Charts | `chartchomp-charts` | `chartchomp-charts` | ai-tools |
+| 12 | ProjectPopQuiz Exams | `projectpopquiz-exams` | `pmquiz` | learning |
+| 13+ | KD readers (post-#20 names) | per registry | per registry | learning |
 | | SpecSpinner Requirements Guide | `specspinner-requirements-guide` | `specspinner-requirements-guide` | learning |
 | | AuctionAcademy (DiagramDuel embed) | | `diagramduel-systems-design` | learning |
 
-**Next app PR:** #1 TickleTodo. **#2:** YapYard (no-key prompt library; owner `prompts.json` pending). **RiffReady:** full rebuild only in bc-3dcb6de7 pilot PR (not queued here). **#32** spread hub Tabler chrome; each rebuild swaps in themeable `app-frame` (`docs/rebuild/APP-FRAME.md`).
+**Next app PR:** #1 TickleTodo. **#2:** YapYard (rebuild of live `modeltab`; no-key prompt library; owner `prompts.json` pending). Rows use post-#20 slug and id where the registry still holds the legacy id on `main`. **#32** spread hub Tabler chrome; each rebuild swaps in themeable `app-frame` (`docs/rebuild/APP-FRAME.md`).
 
 ## Open defects (all MINOR)
 

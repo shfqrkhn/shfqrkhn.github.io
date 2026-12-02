@@ -96,7 +96,9 @@ Record every approved item so parallel agents do not drop work. **Phases 2 to 6 
 
 | Track | Item | Phase (initial) |
 | --- | --- | --- |
-| New apps | SlySolve, SourceSifter, IntelInsight, PlaylistProf, RiffReady pilot | **bc-3dcb6de7** (not sequential rebuild queue) |
+| New apps (Home and Gear) | **SlySolve**, **PuzzleParlour** (`cursor/slysolve-puzzleparlour-2643`, bc-3dcb6de7) | not sequential rebuild queue |
+| New apps (other) | IntelInsight, PlaylistProf | **bc-3dcb6de7** (not sequential rebuild queue) |
+| Method catalogue | SourceSifter (rename of live `repo-radar`) | separate from greenfield new apps |
 | Fold-ins | Ledger **L-055 through L-071** (14 rows) into existing host apps | Phases 2 to 5 by host group |
 | Multiplayer lobby | **AuctionAcademy QR lobby** (LAN QR plus WebRTC data, no cloud signalling) | Phase 5 (with BlueprintBuddy) |
 | TrimTuck / FileFoundry | Batch **B**: PDF; **C**: image codecs; **D**: diagrams; **E**: later OCR | Phase 4 (AI and Tools) and follow-on |
@@ -133,7 +135,7 @@ One PR each per `docs/BACKLOG.md` (TickleTodo #1, then **YapYard #2**, then Mell
 
 ### Phase 3: Home and Gear (per-app PRs)
 
-StashSensei, WidgetWhisperer, RootRoutine, DiceDigest. **RiffReady** rebuild: bc-3dcb6de7 pilot only (Home and Gear). SpoonSpool structure only.
+StashSensei, WidgetWhisperer, RootRoutine, DiceDigest, RiffReady (`riffready-music-practice`, live on main). **SlySolve** and **PuzzleParlour** are bc-3dcb6de7 only (not here). SpoonSpool structure only.
 
 ### Phase 4: AI and Tools (per-app PRs)
 
