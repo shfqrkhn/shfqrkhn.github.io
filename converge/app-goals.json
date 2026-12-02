@@ -180,6 +180,22 @@
    "status": "inferred, owner to confirm"
   },
   {
+   "id": "humhaven-radio",
+   "title": "HumHaven Radio",
+   "kind": "apps",
+   "archived": false,
+   "goal": "Play ambient sound, focus mixes and offline-friendly radio without sending listening data away.",
+   "success": "Target to test: audio starts quickly; timers and mix levels persist locally; radio search fails gracefully offline.",
+   "stable_edge_checks": [
+    "Web Audio offline playback",
+    "local persistence",
+    "accessible controls",
+    "no required network after first load"
+   ],
+   "basis": "inferred from registry tagline and blurb: Ambient sound and radio",
+   "status": "inferred, owner to confirm"
+  },
+  {
    "id": "rog-game-finder",
    "title": "HandheldHunter PC Games",
    "kind": "references",

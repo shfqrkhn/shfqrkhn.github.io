@@ -1,11 +1,11 @@
 {
  "generated": "2026-12-02",
- "scope": "618 ledger rows on main plus held intake owner leads through 2026-12-02 (625 entries after SkillEvaluator); header counts match row dispositions.",
+ "scope": "618 ledger rows on main plus held intake through 2026-12-02 (628 entries after reference intake rows and agent-beacon); header counts match row dispositions.",
  "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository",
  "counts": {
   "reject": 313,
-  "reference": 191,
-  "study": 104,
+  "reference": 193,
+  "study": 105,
   "adapt": 14,
   "adopt": 1,
   "unavailable": 2
@@ -8211,6 +8211,54 @@
    ],
    "reason": "Apache-2.0 Agent Skills evaluator (pin verified GitHub API 2026-12-02): offline Tier 1 static checks on SKILL.md folders (quality, schema, PII, licence, Unicode, Gitleaks, Bandit). Tiers 2-3 need an NVIDIA Build key and live agent runs. Omnevum ships no Agent Skills today (framework docs are markdown; Omni prompts live in YapYard modeltab). Privacy gate and GitHub secret scanning already cover PII and secret checks. Trigger to upgrade to adopt: if framework or YapYard prompts are ever packaged as Agent Skills, wire Tier 1 only into CI; never require the NVIDIA key.",
    "limits": "Apache-2.0 from upstream LICENSE at pin; README excerpt only; nothing installed or run. Tier 2-3 and Build API key out of scope."
+  },
+  {
+   "id": "non-ai-licenses/non-ai-licenses",
+   "status": "researched_addition",
+   "category": "Conditional store-rules reference",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-02",
+   "pin": "cd9380ffdb12c1749c10c47b8297ae2b18f065cd",
+   "applies_to": [
+    "governance",
+    "omni"
+   ],
+   "reason": "Link-only reference to the MIT NON-AI License text and derivative license templates that forbid use in AI training datasets. Informs RepoRadar and catalogue licence review when a marketplace or skill row needs a conditional no-training policy; not vendored and not copied into the repo.",
+   "limits": "Custom MIT NON-AI terms from upstream LICENSE at pin (verified GitHub API 2026-12-02); catalogue link and licence excerpt only; no install, copy, or run of upstream files."
+  },
+  {
+   "id": "dottxt-ai/provider-routing",
+   "status": "researched_addition",
+   "category": "OpenRouter provider routing",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "7501efdf50227e55b840aee03d12dfaf3e155be3",
+   "applies_to": [
+    "omni",
+    "radar"
+   ],
+   "reason": "Agent Skill and standing rules for live OpenRouter provider reliability lookups via providers.dottxt.ai (tool-call and structured-output error rates, ignore lists). Reference for Omni cheap-model routing discipline; not installed (npx skills add and external index conflict with offline-first and no registry dependency).",
+   "limits": "MIT from upstream LICENSE at pin; README excerpt only; nothing installed or run; live fetches stay manual outside site gates."
+  },
+  {
+   "id": "Asymptote-Labs/agent-beacon",
+   "status": "researched_addition",
+   "category": "Agent session memory",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "292791692ce15b79d7172dc877a7443c72e13519",
+   "applies_to": [
+    "framework",
+    "builder"
+   ],
+   "reason": "MIT Go CLI (pin verified GitHub API 2026-12-02): captures cross-harness coding-agent session history and distills corrections into reusable Agent Skills knowledge, analogous to the framework AGENTS.md lessons table. Do not install in CI or this repo and never forward Omnevum agent sessions to Beacon Cloud; session logs can hold private data. Pattern borrow only for documentation.",
+   "limits": "MIT from upstream LICENSE at pin; README excerpt only; nothing installed, run, or connected; no app fit."
   }
  ],
  "sibling_name_audit": [

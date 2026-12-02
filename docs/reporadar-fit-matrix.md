@@ -1,13 +1,13 @@
 # RepoRadar fit matrix
 
-Generated: 2026-12-02. Resources: 625. Apps: 40.
+Generated: 2026-12-02. Resources: 628. Apps: 40.
 
 Re-run: `python3 converge/reporadar_fit_matrix.py`.
 
 ## Verdict counts (all cells)
 
-- no_fit: 24356
-- study: 569
+- no_fit: 24470
+- study: 575
 - adapt: 72
 - adopt: 3
 
@@ -16,26 +16,26 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 | Hub group | Apps | adopt | adapt | study |
 | --- | ---: | ---: | ---: | ---: |
 | Health and Habits | 6 | 0 | 1 | 13 |
-| Home and Gear | 9 | 0 | 3 | 107 |
-| AI and Tools | 4 | 1 | 36 | 230 |
+| Home and Gear | 9 | 0 | 3 | 108 |
+| AI and Tools | 4 | 1 | 36 | 232 |
 | Learning | 18 | 0 | 7 | 35 |
-| Not a hub app | 3 | 2 | 25 | 184 |
+| Not a hub app | 3 | 2 | 25 | 187 |
 
 ## Governance findings (registry topic not in hub GROUP_OF)
 
-- `commonground` topic `work`: Registry topic is not in builder/build.py GROUP_OF; no hub display group.
+- `commonground` topic `work`: Hub app is archived; registry topic is outside GROUP_OF and needs no hub group fix.
 
 ## Per-app counts
 
 | App | Hub group | adopt | adapt | study |
 | --- | --- | ---: | ---: | ---: |
-| `repo-radar` | AI and Tools | 1 | 17 | 111 |
-| `hub` | Not a hub app | 1 | 13 | 92 |
-| `builder` | Not a hub app | 1 | 12 | 90 |
-| `modeltab` | AI and Tools | 0 | 9 | 39 |
+| `repo-radar` | AI and Tools | 1 | 17 | 112 |
+| `hub` | Not a hub app | 1 | 13 | 94 |
+| `builder` | Not a hub app | 1 | 12 | 91 |
+| `modeltab` | AI and Tools | 0 | 9 | 40 |
 | `ts-dash` | AI and Tools | 0 | 6 | 37 |
 | `intelinsight` | AI and Tools | 0 | 4 | 43 |
-| `codex-ludus` | Home and Gear | 0 | 1 | 52 |
+| `codex-ludus` | Home and Gear | 0 | 1 | 53 |
 | `frugal-ferret` | Home and Gear | 0 | 1 | 16 |
 | `rog-game-finder` | Home and Gear | 0 | 1 | 11 |
 | `blueprint-buddy` | Learning | 0 | 1 | 3 |

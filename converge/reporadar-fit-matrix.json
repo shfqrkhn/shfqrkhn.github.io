@@ -1,12 +1,12 @@
 {
  "generated": "2026-12-02",
  "method": "Per-app purpose scoring from registry, app-goals, and names; applies_to is not a verdict driver; non-no_fit cells reviewed; per-app reverse search upgrades missed rows.",
- "resource_count": 625,
+ "resource_count": 628,
  "app_count": 40,
- "cell_count": 25000,
+ "cell_count": 25120,
  "verdict_counts": {
-  "no_fit": 24356,
-  "study": 569,
+  "no_fit": 24470,
+  "study": 575,
   "adapt": 72,
   "adopt": 3
  },
@@ -18,7 +18,7 @@
    "adopt": 0,
    "adapt": 1,
    "study": 0,
-   "no_fit": 624
+   "no_fit": 627
   },
   {
    "app": "ts-dash",
@@ -27,7 +27,7 @@
    "adopt": 0,
    "adapt": 6,
    "study": 37,
-   "no_fit": 582
+   "no_fit": 585
   },
   {
    "app": "pmquiz",
@@ -36,7 +36,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 3,
-   "no_fit": 622
+   "no_fit": 625
   },
   {
    "app": "strength-tracker",
@@ -45,7 +45,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 6,
-   "no_fit": 619
+   "no_fit": 622
   },
   {
    "app": "ledgersuite",
@@ -54,7 +54,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 1,
-   "no_fit": 624
+   "no_fit": 627
   },
   {
    "app": "commonground",
@@ -63,7 +63,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "done-depot",
@@ -72,7 +72,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 0,
-   "no_fit": 625
+   "no_fit": 628
   },
   {
    "app": "frugal-ferret",
@@ -81,7 +81,7 @@
    "adopt": 0,
    "adapt": 1,
    "study": 16,
-   "no_fit": 608
+   "no_fit": 611
   },
   {
    "app": "modeltab",
@@ -89,8 +89,8 @@
    "hub_group": "AI and Tools",
    "adopt": 0,
    "adapt": 9,
-   "study": 39,
-   "no_fit": 577
+   "study": 40,
+   "no_fit": 579
   },
   {
    "app": "stepsleuth-steps",
@@ -99,7 +99,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 6,
-   "no_fit": 619
+   "no_fit": 622
   },
   {
    "app": "fifa-wc-sim",
@@ -108,7 +108,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 0,
-   "no_fit": 625
+   "no_fit": 628
   },
   {
    "app": "rog-game-finder",
@@ -117,7 +117,7 @@
    "adopt": 0,
    "adapt": 1,
    "study": 11,
-   "no_fit": 613
+   "no_fit": 616
   },
   {
    "app": "codex-ludus",
@@ -125,8 +125,8 @@
    "hub_group": "Home and Gear",
    "adopt": 0,
    "adapt": 1,
-   "study": 52,
-   "no_fit": 572
+   "study": 53,
+   "no_fit": 574
   },
   {
    "app": "apex-egg-salad",
@@ -135,7 +135,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 1,
-   "no_fit": 624
+   "no_fit": 627
   },
   {
    "app": "hades-eris-protocol",
@@ -144,7 +144,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 15,
-   "no_fit": 610
+   "no_fit": 613
   },
   {
    "app": "youtube-subscriptions",
@@ -153,7 +153,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 1,
-   "no_fit": 624
+   "no_fit": 627
   },
   {
    "app": "canadian-eco-garden",
@@ -162,7 +162,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "cash-crunch",
@@ -171,7 +171,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "balance-buddy",
@@ -180,7 +180,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 3,
-   "no_fit": 622
+   "no_fit": 625
   },
   {
    "app": "debt-dial",
@@ -189,7 +189,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "stat-safari",
@@ -198,7 +198,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "moral-map",
@@ -207,7 +207,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "system-sage",
@@ -216,7 +216,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "deal-dojo",
@@ -225,7 +225,7 @@
    "adopt": 0,
    "adapt": 1,
    "study": 1,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "process-pilot",
@@ -234,7 +234,7 @@
    "adopt": 0,
    "adapt": 1,
    "study": 1,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "lead-lantern",
@@ -243,7 +243,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "global-gambit",
@@ -252,7 +252,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "scope-scribe",
@@ -261,7 +261,7 @@
    "adopt": 0,
    "adapt": 1,
    "study": 3,
-   "no_fit": 621
+   "no_fit": 624
   },
   {
    "app": "gear-guardian",
@@ -270,7 +270,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 8,
-   "no_fit": 617
+   "no_fit": 620
   },
   {
    "app": "config-compass",
@@ -279,7 +279,7 @@
    "adopt": 0,
    "adapt": 1,
    "study": 1,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "watt-watcher",
@@ -288,7 +288,7 @@
    "adopt": 0,
    "adapt": 1,
    "study": 1,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "support-scout",
@@ -297,7 +297,7 @@
    "adopt": 0,
    "adapt": 1,
    "study": 1,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "blueprint-buddy",
@@ -306,7 +306,7 @@
    "adopt": 0,
    "adapt": 1,
    "study": 3,
-   "no_fit": 621
+   "no_fit": 624
   },
   {
    "app": "build-boss",
@@ -315,7 +315,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 623
+   "no_fit": 626
   },
   {
    "app": "repo-radar",
@@ -323,8 +323,8 @@
    "hub_group": "AI and Tools",
    "adopt": 1,
    "adapt": 17,
-   "study": 111,
-   "no_fit": 496
+   "study": 112,
+   "no_fit": 498
   },
   {
    "app": "humhaven-radio",
@@ -333,7 +333,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 0,
-   "no_fit": 625
+   "no_fit": 628
   },
   {
    "app": "riffready-music-practice",
@@ -342,7 +342,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 3,
-   "no_fit": 622
+   "no_fit": 625
   },
   {
    "app": "hub",
@@ -350,8 +350,8 @@
    "hub_group": "Not a hub app",
    "adopt": 1,
    "adapt": 13,
-   "study": 92,
-   "no_fit": 519
+   "study": 94,
+   "no_fit": 520
   },
   {
    "app": "intelinsight",
@@ -360,7 +360,7 @@
    "adopt": 0,
    "adapt": 4,
    "study": 43,
-   "no_fit": 578
+   "no_fit": 581
   },
   {
    "app": "builder",
@@ -368,8 +368,8 @@
    "hub_group": "Not a hub app",
    "adopt": 1,
    "adapt": 12,
-   "study": 90,
-   "no_fit": 522
+   "study": 91,
+   "no_fit": 524
   }
  ],
  "per_hub_group_counts": [
@@ -384,14 +384,14 @@
    "hub_group": "Home and Gear",
    "adopt": 0,
    "adapt": 3,
-   "study": 107,
+   "study": 108,
    "app_count": 9
   },
   {
    "hub_group": "AI and Tools",
    "adopt": 1,
    "adapt": 36,
-   "study": 230,
+   "study": 232,
    "app_count": 4
   },
   {
@@ -405,7 +405,7 @@
    "hub_group": "Not a hub app",
    "adopt": 2,
    "adapt": 25,
-   "study": 184,
+   "study": 187,
    "app_count": 3
   }
  ],
@@ -414,7 +414,7 @@
    "app": "commonground",
    "title": "MeetingMediator Sessions",
    "registry_topic": "work",
-   "finding": "Registry topic is not in builder/build.py GROUP_OF; no hub display group."
+   "finding": "Hub app is archived; registry topic is outside GROUP_OF and needs no hub group fix."
   }
  ],
  "cells": [
@@ -5923,12 +5923,12 @@
    "shared_tokens": [
     "simulation",
     "world",
-    "simulation",
-    "world"
+    "world",
+    "simulation"
    ],
    "keyword_hits": [
-    "simulation",
-    "world"
+    "world",
+    "simulation"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -11624,8 +11624,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -15704,8 +15706,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -18163,15 +18167,15 @@
    "shared_tokens": [
     "games",
     "game",
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "keyword_hits": [
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on games, game, games, game; may improve rog-game-finder features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on games, game, game, games; may improve rog-game-finder features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "0xheycat/isometric-game-skills",
@@ -18182,15 +18186,15 @@
    "shared_tokens": [
     "game",
     "games",
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "keyword_hits": [
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, games, games, game; may improve codex-ludus features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on game, games, game, games; may improve codex-ludus features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "0xheycat/isometric-game-skills",
@@ -19821,7 +19825,7 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 4,
+   "score": 7,
    "shared_tokens": [
     "search"
    ],
@@ -24351,8 +24355,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "network"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -25787,8 +25793,9 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 3,
+   "score": 5,
    "shared_tokens": [
+    "data",
     "health"
    ],
    "keyword_hits": [],
@@ -26264,15 +26271,15 @@
    "shared_tokens": [
     "install",
     "design",
-    "install",
-    "design"
+    "design",
+    "install"
    ],
    "keyword_hits": [
-    "install",
-    "design"
+    "design",
+    "install"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, design, install, design; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on install, design, design, install; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "justrach/codegraff",
@@ -27146,8 +27153,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -27629,8 +27638,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -32272,8 +32283,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -33668,17 +33681,18 @@
    "resource": "steipete/codexbar",
    "app": "humhaven-radio",
    "verdict": "no_fit",
-   "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 8,
+   "reason": "Demoted: overlap score or keyword hit below threshold after review.",
+   "score": 10,
    "shared_tokens": [
     "focus",
+    "data",
     "focus"
    ],
    "keyword_hits": [
     "focus"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+   "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
   },
   {
    "resource": "steipete/codexbar",
@@ -36851,9 +36865,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 4,
+   "score": 9,
    "shared_tokens": [
-    "search"
+    "search",
+    "data"
    ],
    "keyword_hits": [],
    "reviewed": true,
@@ -38453,15 +38468,15 @@
    "shared_tokens": [
     "guide",
     "video",
-    "guide",
-    "video"
+    "video",
+    "guide"
    ],
    "keyword_hits": [
-    "guide",
-    "video"
+    "video",
+    "guide"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on guide, video, guide, video; may improve hades-eris-protocol content or pedagogy. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on guide, video, video, guide; may improve hades-eris-protocol content or pedagogy. Reference material with app-specific topic overlap."
   },
   {
    "resource": "calesthio/openmontage",
@@ -40273,15 +40288,15 @@
    "shared_tokens": [
     "games",
     "game",
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "keyword_hits": [
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on games, game, games, game; may improve rog-game-finder features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on games, game, game, games; may improve rog-game-finder features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "donchitos/claude-code-game-studios",
@@ -40292,15 +40307,15 @@
    "shared_tokens": [
     "game",
     "games",
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "keyword_hits": [
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, games, games, game; may improve codex-ludus features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on game, games, game, games; may improve codex-ludus features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "donchitos/claude-code-game-studios",
@@ -41968,8 +41983,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -45195,8 +45212,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -52472,8 +52491,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -53391,8 +53412,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 5,
+   "shared_tokens": [
+    "audio"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -55750,8 +55773,11 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 10,
+   "shared_tokens": [
+    "audio",
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -59447,8 +59473,11 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 8,
+   "shared_tokens": [
+    "web",
+    "network"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -61696,8 +61725,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -71310,8 +71341,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -74080,15 +74113,15 @@
    "shared_tokens": [
     "evidence",
     "audit",
-    "audit",
-    "evidence"
+    "evidence",
+    "audit"
    ],
    "keyword_hits": [
-    "audit",
-    "evidence"
+    "evidence",
+    "audit"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, audit, audit, evidence; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on evidence, audit, evidence, audit; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "block/buzz",
@@ -74570,15 +74603,15 @@
    "shared_tokens": [
     "design",
     "catalogue",
-    "catalogue",
-    "design"
+    "design",
+    "catalogue"
    ],
    "keyword_hits": [
-    "catalogue",
-    "design"
+    "design",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, catalogue, catalogue, design; may improve hub features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "cathrynlavery/diagram-design",
@@ -77286,8 +77319,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -77393,12 +77428,12 @@
    "shared_tokens": [
     "review",
     "compare",
-    "compare",
-    "review"
+    "review",
+    "compare"
    ],
    "keyword_hits": [
-    "compare",
-    "review"
+    "review",
+    "compare"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -78232,8 +78267,11 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 9,
+   "shared_tokens": [
+    "network",
+    "required"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -78714,15 +78752,15 @@
    "shared_tokens": [
     "install",
     "catalogue",
-    "install",
-    "catalogue"
+    "catalogue",
+    "install"
    ],
    "keyword_hits": [
-    "install",
-    "catalogue"
+    "catalogue",
+    "install"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, catalogue, install, catalogue; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on install, catalogue, catalogue, install; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "heyputer/everything",
@@ -81894,15 +81932,15 @@
    "shared_tokens": [
     "evidence",
     "report",
-    "evidence",
-    "report"
+    "report",
+    "evidence"
    ],
    "keyword_hits": [
-    "evidence",
-    "report"
+    "report",
+    "evidence"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, report, evidence, report; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on evidence, report, report, evidence; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "millwright-labs/minto-pyramid-skill",
@@ -82781,8 +82819,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 5,
+   "shared_tokens": [
+    "network"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -84167,8 +84207,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "required"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -90571,8 +90613,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 5,
+   "shared_tokens": [
+    "network"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -94234,8 +94278,9 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 3,
+   "score": 7,
    "shared_tokens": [
+    "data",
     "health"
    ],
    "keyword_hits": [],
@@ -96028,8 +96073,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "load"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -98785,8 +98832,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 5,
+   "shared_tokens": [
+    "audio"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -100575,8 +100624,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "required"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -106357,12 +106408,12 @@
    "shared_tokens": [
     "verification",
     "validation",
-    "verification",
-    "validation"
+    "validation",
+    "verification"
    ],
    "keyword_hits": [
-    "verification",
-    "validation"
+    "validation",
+    "verification"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -108759,8 +108810,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -109233,8 +109286,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -117854,12 +117909,12 @@
    "shared_tokens": [
     "verification",
     "change",
-    "verification",
-    "change"
+    "change",
+    "verification"
    ],
    "keyword_hits": [
-    "verification",
-    "change"
+    "change",
+    "verification"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -118431,8 +118486,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -119374,8 +119431,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -119846,8 +119905,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -123510,8 +123571,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "fails"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -124424,8 +124487,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "required"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -125351,8 +125416,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "quickly"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -126281,8 +126348,12 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 12,
+   "shared_tokens": [
+    "data",
+    "network",
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -127370,15 +127441,15 @@
    "shared_tokens": [
     "games",
     "game",
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "keyword_hits": [
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on games, game, games, game; may improve rog-game-finder features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on games, game, game, games; may improve rog-game-finder features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "bobeff/open-source-games",
@@ -127389,15 +127460,15 @@
    "shared_tokens": [
     "games",
     "game",
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "keyword_hits": [
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on games, game, games, game; may improve codex-ludus features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on games, game, game, games; may improve codex-ludus features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "bobeff/open-source-games",
@@ -129979,8 +130050,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -134524,8 +134597,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 6,
+   "shared_tokens": [
+    "sending"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -149149,8 +149224,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -152398,9 +152475,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: overlap score or keyword hit below threshold after review.",
-   "score": 9,
+   "score": 14,
    "shared_tokens": [
     "radio",
+    "audio",
     "radio"
    ],
    "keyword_hits": [
@@ -152904,15 +152982,15 @@
    "shared_tokens": [
     "gate",
     "python",
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "keyword_hits": [
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gate, python, gate, python; may improve builder features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on gate, python, python, gate; may improve builder features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "modelcontextprotocol/servers",
@@ -154789,12 +154867,12 @@
    "shared_tokens": [
     "review",
     "evidence",
-    "evidence",
-    "review"
+    "review",
+    "evidence"
    ],
    "keyword_hits": [
-    "evidence",
-    "review"
+    "review",
+    "evidence"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -158334,8 +158412,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -158776,8 +158856,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "required"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -161041,8 +161123,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 7,
+   "shared_tokens": [
+    "audio"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -163336,8 +163420,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -167021,8 +167107,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -169325,8 +169413,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -169803,8 +169893,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 7,
+   "shared_tokens": [
+    "audio"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -169859,15 +169951,15 @@
    "shared_tokens": [
     "gate",
     "python",
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "keyword_hits": [
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gate, python, gate, python; may improve builder features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on gate, python, python, gate; may improve builder features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "mattpocock/skills",
@@ -172074,8 +172166,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 5,
+   "shared_tokens": [
+    "locally"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -173032,15 +173126,15 @@
    "shared_tokens": [
     "evidence",
     "report",
-    "evidence",
-    "report"
+    "report",
+    "evidence"
    ],
    "keyword_hits": [
-    "evidence",
-    "report"
+    "report",
+    "evidence"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, report, evidence, report; may improve intelinsight features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on evidence, report, report, evidence; may improve intelinsight features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "openbin-ai/binny",
@@ -176188,8 +176282,11 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 9,
+   "shared_tokens": [
+    "data",
+    "network"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -178475,8 +178572,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -182144,8 +182243,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "first"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -185366,8 +185467,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 1,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -191262,8 +191365,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -195359,8 +195464,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -204472,8 +204579,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -206623,12 +206732,12 @@
     "work",
     "engineering",
     "scope",
-    "engineering",
-    "work"
+    "work",
+    "engineering"
    ],
    "keyword_hits": [
-    "engineering",
-    "work"
+    "work",
+    "engineering"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -212198,8 +212307,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -214049,8 +214160,9 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 3,
+   "score": 7,
    "shared_tokens": [
+    "data",
     "health"
    ],
    "keyword_hits": [],
@@ -219039,8 +219151,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "required"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -219201,15 +219315,15 @@
     "prompt",
     "prompts",
     "rules",
-    "chat",
-    "prompt"
+    "prompt",
+    "chat"
    ],
    "keyword_hits": [
-    "chat",
-    "prompt"
+    "prompt",
+    "chat"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chat, prompt, prompts, rules, chat, prompt; may improve modeltab features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on chat, prompt, prompts, rules, prompt, chat; may improve modeltab features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "f/prompts.chat",
@@ -222748,8 +222862,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -225544,15 +225660,15 @@
     "evidence",
     "audit",
     "map",
-    "audit",
-    "evidence"
+    "evidence",
+    "audit"
    ],
    "keyword_hits": [
-    "audit",
-    "evidence"
+    "evidence",
+    "audit"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, audit, map, audit, evidence; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on evidence, audit, map, evidence, audit; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "nolabs-ai/nono",
@@ -226466,15 +226582,15 @@
    "shared_tokens": [
     "design",
     "catalogue",
-    "catalogue",
-    "design"
+    "design",
+    "catalogue"
    ],
    "keyword_hits": [
-    "catalogue",
-    "design"
+    "design",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, catalogue, catalogue, design; may improve hub features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "opencut-app/opencut",
@@ -228857,15 +228973,15 @@
    "shared_tokens": [
     "chat",
     "library",
-    "chat",
-    "library"
+    "library",
+    "chat"
    ],
    "keyword_hits": [
-    "chat",
-    "library"
+    "library",
+    "chat"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chat, library, chat, library; may improve modeltab features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on chat, library, library, chat; may improve modeltab features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "simplex-chat/simplex-chat",
@@ -229619,7 +229735,7 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 4,
+   "score": 5,
    "shared_tokens": [
     "search"
    ],
@@ -232342,8 +232458,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -233382,12 +233500,12 @@
     "data",
     "search",
     "reporadar",
-    "catalogue",
-    "tools"
+    "tools",
+    "catalogue"
    ],
    "keyword_hits": [
-    "catalogue",
-    "tools"
+    "tools",
+    "catalogue"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on catalogue, tools, map, data, search, reporadar; may improve repo-radar features. Reference material with app-specific topic overlap."
@@ -233397,9 +233515,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 4,
+   "score": 9,
    "shared_tokens": [
-    "search"
+    "search",
+    "data"
    ],
    "keyword_hits": [],
    "reviewed": true,
@@ -234412,15 +234531,15 @@
    "shared_tokens": [
     "install",
     "catalogue",
-    "install",
-    "catalogue"
+    "catalogue",
+    "install"
    ],
    "keyword_hits": [
-    "install",
-    "catalogue"
+    "catalogue",
+    "install"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, catalogue, install, catalogue; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on install, catalogue, catalogue, install; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "matiassingers/awesome-readme",
@@ -235345,8 +235464,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -235373,15 +235494,15 @@
    "shared_tokens": [
     "design",
     "catalogue",
-    "catalogue",
-    "design"
+    "design",
+    "catalogue"
    ],
    "keyword_hits": [
-    "catalogue",
-    "design"
+    "design",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, catalogue, catalogue, design; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "Mayur-Pagote/README_Design_Kit",
@@ -235805,8 +235926,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -236770,15 +236893,15 @@
    "shared_tokens": [
     "install",
     "catalogue",
-    "install",
-    "catalogue"
+    "catalogue",
+    "install"
    ],
    "keyword_hits": [
-    "install",
-    "catalogue"
+    "catalogue",
+    "install"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, catalogue, install, catalogue; may improve hub features. Concrete overlap with app goals and adapt ledger disposition."
+   "reviewer_note": "Reviewer: overlap on install, catalogue, catalogue, install; may improve hub features. Concrete overlap with app goals and adapt ledger disposition."
   },
   {
    "resource": "RichardLitt/standard-readme",
@@ -237217,8 +237340,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 5,
+   "shared_tokens": [
+    "locally"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -237741,17 +237866,17 @@
     "design",
     "system",
     "catalogue",
-    "catalogue",
     "design",
+    "catalogue",
     "system"
    ],
    "keyword_hits": [
-    "catalogue",
     "design",
+    "catalogue",
     "system"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, system, catalogue, catalogue, design, system; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, system, catalogue, design, catalogue, system; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "builtbyai/documentation-kit",
@@ -239140,15 +239265,15 @@
     "library",
     "licence",
     "reporadar",
-    "catalogue",
-    "library"
+    "library",
+    "catalogue"
    ],
    "keyword_hits": [
-    "catalogue",
-    "library"
+    "library",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, library, licence, reporadar, catalogue, library; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on catalogue, library, licence, reporadar, library, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "greensock/gsap",
@@ -239643,8 +239768,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -239671,15 +239798,15 @@
    "shared_tokens": [
     "design",
     "catalogue",
-    "catalogue",
-    "design"
+    "design",
+    "catalogue"
    ],
    "keyword_hits": [
-    "catalogue",
-    "design"
+    "design",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, catalogue, catalogue, design; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, catalogue, design, catalogue; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "juliangarnier/anime",
@@ -241482,12 +241609,12 @@
    "shared_tokens": [
     "work",
     "engineering",
-    "engineering",
-    "work"
+    "work",
+    "engineering"
    ],
    "keyword_hits": [
-    "engineering",
-    "work"
+    "work",
+    "engineering"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -243887,15 +244014,15 @@
    "shared_tokens": [
     "bookmarks",
     "library",
-    "library",
-    "bookmarks"
+    "bookmarks",
+    "library"
    ],
    "keyword_hits": [
-    "library",
-    "bookmarks"
+    "bookmarks",
+    "library"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on bookmarks, library, library, bookmarks; may improve repo-radar features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on bookmarks, library, bookmarks, library; may improve repo-radar features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "0xs4n4tg/papercut-explainer",
@@ -244348,8 +244475,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -245301,9 +245430,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 10,
+   "score": 14,
    "shared_tokens": [
     "study",
+    "away",
     "study"
    ],
    "keyword_hits": [
@@ -246725,15 +246855,15 @@
    "shared_tokens": [
     "agents",
     "open",
-    "agents",
-    "open"
+    "open",
+    "agents"
    ],
    "keyword_hits": [
-    "agents",
-    "open"
+    "open",
+    "agents"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on agents, open, agents, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on agents, open, open, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "nexu-io/open-design",
@@ -248612,9 +248742,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 3,
+   "score": 5,
    "shared_tokens": [
-    "plus"
+    "plus",
+    "web"
    ],
    "keyword_hits": [],
    "reviewed": true,
@@ -248670,17 +248801,17 @@
     "accessibility",
     "size",
     "gate",
-    "accessibility",
     "size",
-    "gate"
+    "gate",
+    "accessibility"
    ],
    "keyword_hits": [
-    "accessibility",
     "size",
-    "gate"
+    "gate",
+    "accessibility"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, accessibility, size; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, size, gate; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "ng-primitives/ng-primitives",
@@ -249086,8 +249217,11 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 7,
+   "shared_tokens": [
+    "accessible",
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -249542,8 +249676,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -249999,8 +250135,11 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 7,
+   "shared_tokens": [
+    "network",
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -250453,8 +250592,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -250932,8 +251073,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -251660,12 +251803,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "study",
-    "notes"
+    "notes",
+    "study"
    ],
    "keyword_hits": [
-    "study",
-    "notes"
+    "notes",
+    "study"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -253000,17 +253143,17 @@
     "money",
     "finance",
     "worth",
-    "worth",
+    "finance",
     "money",
-    "finance"
+    "worth"
    ],
    "keyword_hits": [
-    "worth",
+    "finance",
     "money",
-    "finance"
+    "worth"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, finance, worth, worth, money, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on money, finance, worth, finance, money, worth; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "ananthakumaran/paisa",
@@ -253323,8 +253466,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -253421,17 +253566,17 @@
     "fitness",
     "weight",
     "tracker",
-    "workout",
     "fitness",
+    "workout",
     "weight"
    ],
    "keyword_hits": [
-    "workout",
     "fitness",
+    "workout",
     "weight"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on workout, fitness, weight, tracker, workout, fitness; may improve strength-tracker features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on workout, fitness, weight, tracker, fitness, workout; may improve strength-tracker features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "wger-project/wger",
@@ -254447,17 +254592,17 @@
     "guides",
     "tabletop",
     "reference",
-    "game",
     "rules",
+    "game",
     "tabletop"
    ],
    "keyword_hits": [
-    "game",
     "rules",
+    "game",
     "tabletop"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on rules, game, guides, tabletop, reference, game; may improve codex-ludus features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on rules, game, guides, tabletop, reference, rules; may improve codex-ludus features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "fairy-stockfish/Fairy-Stockfish",
@@ -255233,8 +255378,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -255719,8 +255866,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -258031,7 +258180,7 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 4,
+   "score": 5,
    "shared_tokens": [
     "search"
    ],
@@ -260403,8 +260552,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -260888,8 +261039,11 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 7,
+   "shared_tokens": [
+    "accessible",
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -261347,8 +261501,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -261428,15 +261584,15 @@
    "shared_tokens": [
     "data",
     "analytics",
-    "analytics",
-    "data"
+    "data",
+    "analytics"
    ],
    "keyword_hits": [
-    "analytics",
-    "data"
+    "data",
+    "analytics"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on data, analytics, analytics, data; may improve ts-dash features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on data, analytics, data, analytics; may improve ts-dash features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "guess-js/guess",
@@ -261826,8 +261982,11 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 6,
+   "shared_tokens": [
+    "data",
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -262337,15 +262496,15 @@
     "csp",
     "gate",
     "python",
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "keyword_hits": [
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on csp, gate, python, gate, python; may improve builder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on csp, gate, python, python, gate; may improve builder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "bepsvpt/secure-headers",
@@ -262854,12 +263013,12 @@
     "study",
     "flashcards",
     "spaced",
-    "study",
-    "flashcards"
+    "flashcards",
+    "study"
    ],
    "keyword_hits": [
-    "study",
-    "flashcards"
+    "flashcards",
+    "study"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -263334,12 +263493,12 @@
     "spaced",
     "fit",
     "review",
-    "study",
-    "flashcards"
+    "flashcards",
+    "study"
    ],
    "keyword_hits": [
-    "study",
-    "flashcards"
+    "flashcards",
+    "study"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -263532,12 +263691,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "study",
-    "notes"
+    "notes",
+    "study"
    ],
    "keyword_hits": [
-    "study",
-    "notes"
+    "notes",
+    "study"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -263896,19 +264055,19 @@
     "budget",
     "worth",
     "finance",
-    "worth",
+    "finance",
     "money",
-    "budget",
-    "finance"
+    "worth",
+    "budget"
    ],
    "keyword_hits": [
-    "worth",
+    "finance",
     "money",
-    "budget",
-    "finance"
+    "worth",
+    "budget"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, worth, money; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, finance, money; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "actualbudget/actual",
@@ -264255,8 +264414,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 4,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -264856,15 +265017,15 @@
    "shared_tokens": [
     "money",
     "finance",
-    "money",
-    "finance"
+    "finance",
+    "money"
    ],
    "keyword_hits": [
-    "money",
-    "finance"
+    "finance",
+    "money"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, finance, money, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on money, finance, finance, money; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "moneymanagerex/moneymanagerex",
@@ -265864,19 +266025,19 @@
     "rules",
     "game",
     "tabletop",
-    "game",
-    "board",
     "rules",
-    "tabletop"
+    "game",
+    "tabletop",
+    "board"
    ],
    "keyword_hits": [
-    "game",
-    "board",
     "rules",
-    "tabletop"
+    "game",
+    "tabletop",
+    "board"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on board, rules, game, tabletop, game, board; may improve codex-ludus features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on board, rules, game, tabletop, rules, game; may improve codex-ludus features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "SabakiHQ/Sabaki",
@@ -266341,15 +266502,15 @@
     "game",
     "play",
     "references",
-    "game",
-    "play"
+    "play",
+    "game"
    ],
    "keyword_hits": [
-    "game",
-    "play"
+    "play",
+    "game"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, play, references, game, play; may improve rog-game-finder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on game, play, references, play, game; may improve rog-game-finder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "pokerth/pokerth",
@@ -266362,19 +266523,19 @@
     "rules",
     "play",
     "tabletop",
-    "game",
     "play",
     "rules",
+    "game",
     "tabletop"
    ],
    "keyword_hits": [
-    "game",
     "play",
     "rules",
+    "game",
     "tabletop"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, rules, play, tabletop, game, play; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on game, rules, play, tabletop, play, rules; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "pokerth/pokerth",
@@ -266641,8 +266802,11 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 9,
+   "shared_tokens": [
+    "play",
+    "network"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -267126,8 +267290,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -267402,12 +267568,12 @@
    "shared_tokens": [
     "reader",
     "study",
-    "study",
-    "reader"
+    "reader",
+    "study"
    ],
    "keyword_hits": [
-    "study",
-    "reader"
+    "reader",
+    "study"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -268100,8 +268266,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 5,
+   "shared_tokens": [
+    "audio"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -269546,15 +269714,15 @@
    "shared_tokens": [
     "size",
     "python",
-    "size",
-    "python"
+    "python",
+    "size"
    ],
    "keyword_hits": [
-    "size",
-    "python"
+    "python",
+    "size"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on size, python, size, python; may improve builder features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on size, python, python, size; may improve builder features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "open-multi-agent/open-multi-agent",
@@ -269615,12 +269783,12 @@
    "shared_tokens": [
     "review",
     "evidence",
-    "evidence",
-    "review"
+    "review",
+    "evidence"
    ],
    "keyword_hits": [
-    "evidence",
-    "review"
+    "review",
+    "evidence"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -269970,15 +270138,15 @@
    "shared_tokens": [
     "open",
     "agents",
-    "agents",
-    "open"
+    "open",
+    "agents"
    ],
    "keyword_hits": [
-    "agents",
-    "open"
+    "open",
+    "agents"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on open, agents, agents, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on open, agents, open, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "open-multi-agent/open-multi-agent",
@@ -272328,9 +272496,11 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 14,
+   "score": 21,
    "shared_tokens": [
     "focus",
+    "accessible",
+    "web",
     "focus"
    ],
    "keyword_hits": [
@@ -272786,8 +272956,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -273235,8 +273407,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -275093,9 +275267,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 10,
+   "score": 16,
    "shared_tokens": [
     "study",
+    "listening",
     "study"
    ],
    "keyword_hits": [
@@ -275714,15 +275889,15 @@
    "shared_tokens": [
     "money",
     "finance",
-    "money",
-    "finance"
+    "finance",
+    "money"
    ],
    "keyword_hits": [
-    "money",
-    "finance"
+    "finance",
+    "money"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, finance, money, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on money, finance, finance, money; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "firefly-iii/firefly-iii",
@@ -276551,8 +276726,11 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 7,
+   "shared_tokens": [
+    "data",
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -276654,19 +276832,19 @@
     "workout",
     "progress",
     "exercise",
-    "workout",
     "fitness",
-    "exercise",
-    "progress"
+    "progress",
+    "workout",
+    "exercise"
    ],
    "keyword_hits": [
-    "workout",
     "fitness",
-    "exercise",
-    "progress"
+    "progress",
+    "workout",
+    "exercise"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on fitness, workout, progress, exercise, workout, fitness; may improve strength-tracker features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on fitness, workout, progress, exercise, fitness, progress; may improve strength-tracker features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "Snouzy/workout-cool",
@@ -277028,8 +277206,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 3,
+   "shared_tokens": [
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -277126,17 +277306,17 @@
     "workout",
     "exercise",
     "fitness",
-    "workout",
     "fitness",
+    "workout",
     "exercise"
    ],
    "keyword_hits": [
-    "workout",
     "fitness",
+    "workout",
     "exercise"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on workout, exercise, fitness, workout, fitness, exercise; may improve strength-tracker features. Strong domain overlap; study row supports adapt for this app. Demoted: ledger limits cite CC BY-SA or share-alike bundled assets."
+   "reviewer_note": "Reviewer: overlap on workout, exercise, fitness, fitness, workout, exercise; may improve strength-tracker features. Strong domain overlap; study row supports adapt for this app. Demoted: ledger limits cite CC BY-SA or share-alike bundled assets."
   },
   {
    "resource": "bryllim/workout-guide",
@@ -277768,17 +277948,17 @@
     "guides",
     "tabletop",
     "reference",
-    "game",
     "rules",
+    "game",
     "tabletop"
    ],
    "keyword_hits": [
-    "game",
     "rules",
+    "game",
     "tabletop"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, rules, guides, tabletop, reference, game; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on game, rules, guides, tabletop, reference, rules; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "opendilab/LightZero",
@@ -278052,7 +278232,7 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger reject or unavailable; resource does not concretely improve this app.",
-   "score": 4,
+   "score": 5,
    "shared_tokens": [
     "search"
    ],
@@ -278565,8 +278745,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 2,
+   "shared_tokens": [
+    "data"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
@@ -279063,8 +279245,11 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 7,
+   "shared_tokens": [
+    "data",
+    "web"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -282769,7 +282954,7 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Reference row without concrete overlap for this app's features or content.",
-   "score": 4,
+   "score": 5,
    "shared_tokens": [
     "search"
    ],
@@ -284203,9 +284388,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Ledger adapt without concrete feature overlap for this app.",
-   "score": 3,
+   "score": 6,
    "shared_tokens": [
-    "plus"
+    "plus",
+    "web"
    ],
    "keyword_hits": [],
    "reviewed": true,
@@ -285686,9 +285872,11 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 3,
+   "score": 10,
    "shared_tokens": [
-    "plus"
+    "plus",
+    "accessible",
+    "data"
    ],
    "keyword_hits": [],
    "reviewed": true,
@@ -286187,24 +286375,25 @@
     "github",
     "open",
     "role",
-    "github",
-    "open"
+    "open",
+    "github"
    ],
    "keyword_hits": [
-    "github",
-    "open"
+    "open",
+    "github"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, open, role, github, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on github, open, role, open, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "ArjunKheni/autonomous-software-agency",
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 10,
+   "score": 15,
    "shared_tokens": [
     "study",
+    "required",
     "study"
    ],
    "keyword_hits": [
@@ -286267,15 +286456,15 @@
    "shared_tokens": [
     "gate",
     "python",
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "keyword_hits": [
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gate, python, gate, python; may improve builder features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on gate, python, python, gate; may improve builder features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "Aaryan1524/Visualize",
@@ -287055,8 +287244,10 @@
    "app": "humhaven-radio",
    "verdict": "no_fit",
    "reason": "Demoted: keyword hit without concrete improvement to this app.",
-   "score": 0,
-   "shared_tokens": [],
+   "score": 5,
+   "shared_tokens": [
+    "accessible"
+   ],
    "keyword_hits": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -288301,6 +288492,1385 @@
    "shared_tokens": [],
    "reviewed": true,
    "reviewer_note": "Reviewer: Study for framework and governance: Tier 1 Agent Skill static checks if skills are packaged later; never adopt tiers that need an NVIDIA Build key."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "noodle-nudge",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "ts-dash",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 3,
+   "shared_tokens": [
+    "files"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "pmquiz",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 4,
+   "shared_tokens": [
+    "review"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "strength-tracker",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 11,
+   "shared_tokens": [
+    "training",
+    "training"
+   ],
+   "keyword_hits": [
+    "training"
+   ],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "ledgersuite",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 10,
+   "shared_tokens": [
+    "review",
+    "review"
+   ],
+   "keyword_hits": [
+    "review"
+   ],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "commonground",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "done-depot",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 11,
+   "shared_tokens": [
+    "templates",
+    "templates"
+   ],
+   "keyword_hits": [
+    "templates"
+   ],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "frugal-ferret",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "modeltab",
+   "verdict": "study",
+   "reason": "Reference material with app-specific topic overlap.",
+   "score": 19,
+   "shared_tokens": [
+    "templates",
+    "text",
+    "copy",
+    "files",
+    "templates"
+   ],
+   "keyword_hits": [
+    "templates"
+   ],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on templates, text, copy, files, templates; may improve modeltab features. Reference material with app-specific topic overlap."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "stepsleuth-steps",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "fifa-wc-sim",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "rog-game-finder",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "codex-ludus",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 12,
+   "shared_tokens": [
+    "reference",
+    "text",
+    "verified"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "apex-egg-salad",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "hades-eris-protocol",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "youtube-subscriptions",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 2,
+   "shared_tokens": [
+    "link"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "canadian-eco-garden",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "cash-crunch",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "balance-buddy",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "debt-dial",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 3,
+   "shared_tokens": [
+    "text"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "stat-safari",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "moral-map",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "system-sage",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "deal-dojo",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "process-pilot",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "lead-lantern",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "global-gambit",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "scope-scribe",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "gear-guardian",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 4,
+   "shared_tokens": [
+    "verified"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "config-compass",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 5,
+   "shared_tokens": [
+    "templates"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "watt-watcher",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "support-scout",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "blueprint-buddy",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 11,
+   "shared_tokens": [
+    "templates",
+    "templates"
+   ],
+   "keyword_hits": [
+    "templates"
+   ],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "build-boss",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "repo-radar",
+   "verdict": "study",
+   "reason": "Reference material with app-specific topic overlap.",
+   "score": 39,
+   "shared_tokens": [
+    "catalogue",
+    "github",
+    "licence",
+    "repo",
+    "reporadar",
+    "verified",
+    "catalogue",
+    "github"
+   ],
+   "keyword_hits": [
+    "catalogue",
+    "github"
+   ],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on catalogue, github, licence, repo, reporadar, verified; may improve repo-radar features. Reference material with app-specific topic overlap."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "humhaven-radio",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "riffready-music-practice",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 4,
+   "shared_tokens": [
+    "verified"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "hub",
+   "verdict": "study",
+   "reason": "Reference material with app-specific topic overlap.",
+   "score": 21,
+   "shared_tokens": [
+    "install",
+    "catalogue",
+    "catalogue",
+    "install"
+   ],
+   "keyword_hits": [
+    "catalogue",
+    "install"
+   ],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on install, catalogue, catalogue, install; may improve hub features. Reference material with app-specific topic overlap."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "intelinsight",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 10,
+   "shared_tokens": [
+    "licence",
+    "vendored"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "non-ai-licenses/non-ai-licenses",
+   "app": "builder",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "noodle-nudge",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "ts-dash",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "pmquiz",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "strength-tracker",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "ledgersuite",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "commonground",
+   "verdict": "no_fit",
+   "reason": "Demoted: overlap score or keyword hit below threshold after review.",
+   "score": 14,
+   "shared_tokens": [
+    "conflict",
+    "live",
+    "conflict"
+   ],
+   "keyword_hits": [
+    "conflict"
+   ],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "done-depot",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "frugal-ferret",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 3,
+   "shared_tokens": [
+    "add"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "modeltab",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 4,
+   "shared_tokens": [
+    "rules"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "stepsleuth-steps",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 4,
+   "shared_tokens": [
+    "error"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "fifa-wc-sim",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "rog-game-finder",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "codex-ludus",
+   "verdict": "study",
+   "reason": "Reference material with app-specific topic overlap.",
+   "score": 15,
+   "shared_tokens": [
+    "rules",
+    "reference",
+    "rules"
+   ],
+   "keyword_hits": [
+    "rules"
+   ],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on rules, reference, rules; may improve codex-ludus features. Reference material with app-specific topic overlap."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "apex-egg-salad",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "hades-eris-protocol",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "youtube-subscriptions",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "canadian-eco-garden",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "cash-crunch",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "balance-buddy",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "debt-dial",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "stat-safari",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "moral-map",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "system-sage",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "deal-dojo",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "process-pilot",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "lead-lantern",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 5,
+   "shared_tokens": [
+    "skills"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "global-gambit",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "scope-scribe",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "gear-guardian",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 4,
+   "shared_tokens": [
+    "outside"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "config-compass",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "watt-watcher",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 4,
+   "shared_tokens": [
+    "lists"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "support-scout",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "blueprint-buddy",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "build-boss",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 4,
+   "shared_tokens": [
+    "rules"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "repo-radar",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "humhaven-radio",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "riffready-music-practice",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "hub",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 0,
+   "shared_tokens": [],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "intelinsight",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 5,
+   "shared_tokens": [
+    "registry"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "dottxt-ai/provider-routing",
+   "app": "builder",
+   "verdict": "no_fit",
+   "reason": "Reference row without concrete overlap for this app's features or content.",
+   "score": 3,
+   "shared_tokens": [
+    "gates"
+   ],
+   "keyword_hits": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Reference row without concrete overlap for this app's features or content."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "noodle-nudge",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "ts-dash",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "pmquiz",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "strength-tracker",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "ledgersuite",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "commonground",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "done-depot",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "frugal-ferret",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "modeltab",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "stepsleuth-steps",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "fifa-wc-sim",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "rog-game-finder",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "codex-ludus",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "apex-egg-salad",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "hades-eris-protocol",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "youtube-subscriptions",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "canadian-eco-garden",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "cash-crunch",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "balance-buddy",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "debt-dial",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "stat-safari",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "moral-map",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "system-sage",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "deal-dojo",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "process-pilot",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "lead-lantern",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "global-gambit",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "scope-scribe",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "gear-guardian",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "config-compass",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "watt-watcher",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "support-scout",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "blueprint-buddy",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "build-boss",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "repo-radar",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "humhaven-radio",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "riffready-music-practice",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "hub",
+   "verdict": "study",
+   "reason": "Study for framework and builder docs only: session memory distilled into reusable agent knowledge; never install or feed this repo's sessions.",
+   "score": 6,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Study for framework and builder docs only: session memory distilled into reusable agent knowledge; never install or feed this repo's sessions."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "intelinsight",
+   "verdict": "no_fit",
+   "reason": "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+   "score": 0,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: ledger applies_to framework and builder via hub and builder targets."
+  },
+  {
+   "resource": "Asymptote-Labs/agent-beacon",
+   "app": "builder",
+   "verdict": "study",
+   "reason": "Study for framework and builder docs only: session memory distilled into reusable agent knowledge; never install or feed this repo's sessions.",
+   "score": 6,
+   "shared_tokens": [],
+   "reviewed": true,
+   "reviewer_note": "Reviewer: Study for framework and builder docs only: session memory distilled into reusable agent knowledge; never install or feed this repo's sessions."
   }
  ],
  "top_actionable": [
@@ -288370,17 +289940,17 @@
     "accessibility",
     "size",
     "gate",
-    "accessibility",
     "size",
-    "gate"
+    "gate",
+    "accessibility"
    ],
    "keyword_hits": [
-    "accessibility",
     "size",
-    "gate"
+    "gate",
+    "accessibility"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, accessibility, size; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, size, gate; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "actualbudget/actual",
@@ -288393,19 +289963,19 @@
     "budget",
     "worth",
     "finance",
-    "worth",
+    "finance",
     "money",
-    "budget",
-    "finance"
+    "worth",
+    "budget"
    ],
    "keyword_hits": [
-    "worth",
+    "finance",
     "money",
-    "budget",
-    "finance"
+    "worth",
+    "budget"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, worth, money; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, finance, money; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "rawgraphs/rawgraphs-app",
@@ -288476,15 +290046,15 @@
     "evidence",
     "audit",
     "map",
-    "audit",
-    "evidence"
+    "evidence",
+    "audit"
    ],
    "keyword_hits": [
-    "audit",
-    "evidence"
+    "evidence",
+    "audit"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, audit, map, audit, evidence; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on evidence, audit, map, evidence, audit; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "jonimmswordpressdev/claude-dashboard",
@@ -288554,15 +290124,15 @@
    "shared_tokens": [
     "games",
     "game",
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "keyword_hits": [
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on games, game, games, game; may improve rog-game-finder features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on games, game, game, games; may improve rog-game-finder features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "donchitos/claude-code-game-studios",
@@ -288573,15 +290143,15 @@
    "shared_tokens": [
     "game",
     "games",
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "keyword_hits": [
-    "games",
-    "game"
+    "game",
+    "games"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, games, games, game; may improve codex-ludus features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on game, games, game, games; may improve codex-ludus features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "Aaryan1524/Visualize",
@@ -288821,12 +290391,12 @@
      "shared_tokens": [
       "data",
       "analytics",
-      "analytics",
-      "data"
+      "data",
+      "analytics"
      ],
      "keyword_hits": [
-      "analytics",
-      "data"
+      "data",
+      "analytics"
      ],
      "ledger_disposition": "reject"
     },
@@ -288898,16 +290468,16 @@
       "workout",
       "progress",
       "exercise",
-      "workout",
       "fitness",
-      "exercise",
-      "progress"
+      "progress",
+      "workout",
+      "exercise"
      ],
      "keyword_hits": [
-      "workout",
       "fitness",
-      "exercise",
-      "progress"
+      "progress",
+      "workout",
+      "exercise"
      ],
      "ledger_disposition": "reference"
     },
@@ -288919,13 +290489,13 @@
       "fitness",
       "weight",
       "tracker",
-      "workout",
       "fitness",
+      "workout",
       "weight"
      ],
      "keyword_hits": [
-      "workout",
       "fitness",
+      "workout",
       "weight"
      ],
      "ledger_disposition": "reference"
@@ -288937,13 +290507,13 @@
       "workout",
       "exercise",
       "fitness",
-      "workout",
       "fitness",
+      "workout",
       "exercise"
      ],
      "keyword_hits": [
-      "workout",
       "fitness",
+      "workout",
       "exercise"
      ],
      "ledger_disposition": "study"
@@ -289041,16 +290611,16 @@
       "budget",
       "worth",
       "finance",
-      "worth",
+      "finance",
       "money",
-      "budget",
-      "finance"
+      "worth",
+      "budget"
      ],
      "keyword_hits": [
-      "worth",
+      "finance",
       "money",
-      "budget",
-      "finance"
+      "worth",
+      "budget"
      ],
      "ledger_disposition": "study"
     },
@@ -289061,14 +290631,14 @@
       "money",
       "finance",
       "worth",
-      "worth",
+      "finance",
       "money",
-      "finance"
+      "worth"
      ],
      "keyword_hits": [
-      "worth",
+      "finance",
       "money",
-      "finance"
+      "worth"
      ],
      "ledger_disposition": "reference"
     },
@@ -289094,12 +290664,12 @@
      "shared_tokens": [
       "money",
       "finance",
-      "money",
-      "finance"
+      "finance",
+      "money"
      ],
      "keyword_hits": [
-      "money",
-      "finance"
+      "finance",
+      "money"
      ],
      "ledger_disposition": "reference"
     },
@@ -289109,12 +290679,12 @@
      "shared_tokens": [
       "money",
       "finance",
-      "money",
-      "finance"
+      "finance",
+      "money"
      ],
      "keyword_hits": [
-      "money",
-      "finance"
+      "finance",
+      "money"
      ],
      "ledger_disposition": "reference"
     },
@@ -289185,12 +290755,12 @@
       "prompt",
       "prompts",
       "rules",
-      "chat",
-      "prompt"
+      "prompt",
+      "chat"
      ],
      "keyword_hits": [
-      "chat",
-      "prompt"
+      "prompt",
+      "chat"
      ],
      "ledger_disposition": "reference"
     },
@@ -289368,12 +290938,12 @@
      "shared_tokens": [
       "games",
       "game",
-      "games",
-      "game"
+      "game",
+      "games"
      ],
      "keyword_hits": [
-      "games",
-      "game"
+      "game",
+      "games"
      ],
      "ledger_disposition": "reference"
     },
@@ -289384,12 +290954,12 @@
       "game",
       "play",
       "references",
-      "game",
-      "play"
+      "play",
+      "game"
      ],
      "keyword_hits": [
-      "game",
-      "play"
+      "play",
+      "game"
      ],
      "ledger_disposition": "reject"
     },
@@ -289399,12 +290969,12 @@
      "shared_tokens": [
       "games",
       "game",
-      "games",
-      "game"
+      "game",
+      "games"
      ],
      "keyword_hits": [
-      "games",
-      "game"
+      "game",
+      "games"
      ],
      "ledger_disposition": "reference"
     },
@@ -289414,12 +290984,12 @@
      "shared_tokens": [
       "games",
       "game",
-      "games",
-      "game"
+      "game",
+      "games"
      ],
      "keyword_hits": [
-      "games",
-      "game"
+      "game",
+      "games"
      ],
      "ledger_disposition": "study"
     },
@@ -289485,13 +291055,13 @@
       "guides",
       "tabletop",
       "reference",
-      "game",
       "rules",
+      "game",
       "tabletop"
      ],
      "keyword_hits": [
-      "game",
       "rules",
+      "game",
       "tabletop"
      ],
      "ledger_disposition": "reference"
@@ -289504,16 +291074,16 @@
       "rules",
       "game",
       "tabletop",
-      "game",
-      "board",
       "rules",
-      "tabletop"
+      "game",
+      "tabletop",
+      "board"
      ],
      "keyword_hits": [
-      "game",
-      "board",
       "rules",
-      "tabletop"
+      "game",
+      "tabletop",
+      "board"
      ],
      "ledger_disposition": "reference"
     },
@@ -289526,13 +291096,13 @@
       "guides",
       "tabletop",
       "reference",
-      "game",
       "rules",
+      "game",
       "tabletop"
      ],
      "keyword_hits": [
-      "game",
       "rules",
+      "game",
       "tabletop"
      ],
      "ledger_disposition": "reject"
@@ -289545,15 +291115,15 @@
       "rules",
       "play",
       "tabletop",
-      "game",
       "play",
       "rules",
+      "game",
       "tabletop"
      ],
      "keyword_hits": [
-      "game",
       "play",
       "rules",
+      "game",
       "tabletop"
      ],
      "ledger_disposition": "reject"
@@ -289564,12 +291134,12 @@
      "shared_tokens": [
       "games",
       "game",
-      "games",
-      "game"
+      "game",
+      "games"
      ],
      "keyword_hits": [
-      "games",
-      "game"
+      "game",
+      "games"
      ],
      "ledger_disposition": "reference"
     },
@@ -289579,12 +291149,12 @@
      "shared_tokens": [
       "game",
       "games",
-      "games",
-      "game"
+      "game",
+      "games"
      ],
      "keyword_hits": [
-      "games",
-      "game"
+      "game",
+      "games"
      ],
      "ledger_disposition": "reference"
     },
@@ -289594,12 +291164,12 @@
      "shared_tokens": [
       "game",
       "games",
-      "games",
-      "game"
+      "game",
+      "games"
      ],
      "keyword_hits": [
-      "games",
-      "game"
+      "game",
+      "games"
      ],
      "ledger_disposition": "study"
     },
@@ -289639,12 +291209,12 @@
      "shared_tokens": [
       "guide",
       "video",
-      "guide",
-      "video"
+      "video",
+      "guide"
      ],
      "keyword_hits": [
-      "guide",
-      "video"
+      "video",
+      "guide"
      ],
      "ledger_disposition": "reference"
     },
@@ -289941,6 +291511,25 @@
    ],
    "repo-radar": [
     {
+     "resource": "non-ai-licenses/non-ai-licenses",
+     "score": 39,
+     "shared_tokens": [
+      "catalogue",
+      "github",
+      "licence",
+      "repo",
+      "reporadar",
+      "verified",
+      "catalogue",
+      "github"
+     ],
+     "keyword_hits": [
+      "catalogue",
+      "github"
+     ],
+     "ledger_disposition": "reference"
+    },
+    {
      "resource": "antocorr/TravelMore",
      "score": 34,
      "shared_tokens": [
@@ -289950,14 +291539,32 @@
       "data",
       "search",
       "reporadar",
-      "catalogue",
-      "tools"
+      "tools",
+      "catalogue"
      ],
      "keyword_hits": [
-      "catalogue",
-      "tools"
+      "tools",
+      "catalogue"
      ],
      "ledger_disposition": "reference"
+    },
+    {
+     "resource": "Asymptote-Labs/agent-beacon",
+     "score": 32,
+     "shared_tokens": [
+      "github",
+      "agents",
+      "repo",
+      "verified",
+      "data",
+      "agents",
+      "github"
+     ],
+     "keyword_hits": [
+      "agents",
+      "github"
+     ],
+     "ledger_disposition": "study"
     },
     {
      "resource": "matiassingers/awesome-readme",
@@ -289984,12 +291591,12 @@
       "library",
       "licence",
       "reporadar",
-      "catalogue",
-      "library"
+      "library",
+      "catalogue"
      ],
      "keyword_hits": [
-      "catalogue",
-      "library"
+      "library",
+      "catalogue"
      ],
      "ledger_disposition": "reference"
     },
@@ -290039,37 +291646,6 @@
       "source"
      ],
      "ledger_disposition": "reference"
-    },
-    {
-     "resource": "gary23w/f-ck_data_brokers",
-     "score": 24,
-     "shared_tokens": [
-      "github",
-      "data",
-      "source",
-      "verified",
-      "github",
-      "source"
-     ],
-     "keyword_hits": [
-      "github",
-      "source"
-     ],
-     "ledger_disposition": "adapt"
-    },
-    {
-     "resource": "NVIDIA/SkillEvaluator",
-     "score": 24,
-     "shared_tokens": [
-      "github",
-      "verified",
-      "licence",
-      "github"
-     ],
-     "keyword_hits": [
-      "github"
-     ],
-     "ledger_disposition": "study"
     }
    ],
    "humhaven-radio": [],
@@ -290107,13 +291683,13 @@
       "design",
       "system",
       "catalogue",
-      "catalogue",
       "design",
+      "catalogue",
       "system"
      ],
      "keyword_hits": [
-      "catalogue",
       "design",
+      "catalogue",
       "system"
      ],
      "ledger_disposition": "reference"
@@ -290139,12 +291715,12 @@
      "shared_tokens": [
       "install",
       "catalogue",
-      "install",
-      "catalogue"
+      "catalogue",
+      "install"
      ],
      "keyword_hits": [
-      "install",
-      "catalogue"
+      "catalogue",
+      "install"
      ],
      "ledger_disposition": "reference"
     },
@@ -290154,14 +291730,29 @@
      "shared_tokens": [
       "design",
       "catalogue",
+      "design",
+      "catalogue"
+     ],
+     "keyword_hits": [
+      "design",
+      "catalogue"
+     ],
+     "ledger_disposition": "reject"
+    },
+    {
+     "resource": "non-ai-licenses/non-ai-licenses",
+     "score": 21,
+     "shared_tokens": [
+      "install",
       "catalogue",
-      "design"
+      "catalogue",
+      "install"
      ],
      "keyword_hits": [
       "catalogue",
-      "design"
+      "install"
      ],
-     "ledger_disposition": "reject"
+     "ledger_disposition": "reference"
     },
     {
      "resource": "cathrynlavery/diagram-design",
@@ -290169,12 +291760,12 @@
      "shared_tokens": [
       "design",
       "catalogue",
-      "catalogue",
-      "design"
+      "design",
+      "catalogue"
      ],
      "keyword_hits": [
-      "catalogue",
-      "design"
+      "design",
+      "catalogue"
      ],
      "ledger_disposition": "study"
     },
@@ -290184,12 +291775,12 @@
      "shared_tokens": [
       "install",
       "catalogue",
-      "install",
-      "catalogue"
+      "catalogue",
+      "install"
      ],
      "keyword_hits": [
-      "install",
-      "catalogue"
+      "catalogue",
+      "install"
      ],
      "ledger_disposition": "reference"
     },
@@ -290199,29 +291790,14 @@
      "shared_tokens": [
       "install",
       "catalogue",
-      "install",
-      "catalogue"
+      "catalogue",
+      "install"
      ],
      "keyword_hits": [
-      "install",
-      "catalogue"
+      "catalogue",
+      "install"
      ],
      "ledger_disposition": "adapt"
-    },
-    {
-     "resource": "justrach/codegraff",
-     "score": 19,
-     "shared_tokens": [
-      "install",
-      "design",
-      "install",
-      "design"
-     ],
-     "keyword_hits": [
-      "install",
-      "design"
-     ],
-     "ledger_disposition": "reference"
     }
    ],
    "intelinsight": [
@@ -290239,11 +291815,11 @@
       "privacy"
      ],
      "keyword_hits": [
-      "audit",
-      "broker",
       "privacy",
-      "defend",
-      "opt-out"
+      "opt-out",
+      "broker",
+      "audit",
+      "defend"
      ],
      "ledger_disposition": "adapt"
     },
@@ -290254,12 +291830,12 @@
       "evidence",
       "audit",
       "map",
-      "audit",
-      "evidence"
+      "evidence",
+      "audit"
      ],
      "keyword_hits": [
-      "audit",
-      "evidence"
+      "evidence",
+      "audit"
      ],
      "ledger_disposition": "study"
     },
@@ -290269,12 +291845,12 @@
      "shared_tokens": [
       "evidence",
       "audit",
-      "audit",
-      "evidence"
+      "evidence",
+      "audit"
      ],
      "keyword_hits": [
-      "audit",
-      "evidence"
+      "evidence",
+      "audit"
      ],
      "ledger_disposition": "study"
     },
@@ -290298,12 +291874,12 @@
      "shared_tokens": [
       "evidence",
       "report",
-      "evidence",
-      "report"
+      "report",
+      "evidence"
      ],
      "keyword_hits": [
-      "evidence",
-      "report"
+      "report",
+      "evidence"
      ],
      "ledger_disposition": "reference"
     },
@@ -290313,12 +291889,12 @@
      "shared_tokens": [
       "evidence",
       "report",
-      "evidence",
-      "report"
+      "report",
+      "evidence"
      ],
      "keyword_hits": [
-      "evidence",
-      "report"
+      "report",
+      "evidence"
      ],
      "ledger_disposition": "study"
     },
@@ -290359,14 +291935,14 @@
       "accessibility",
       "size",
       "gate",
-      "accessibility",
       "size",
-      "gate"
+      "gate",
+      "accessibility"
      ],
      "keyword_hits": [
-      "accessibility",
       "size",
-      "gate"
+      "gate",
+      "accessibility"
      ],
      "ledger_disposition": "study"
     },
@@ -290391,12 +291967,12 @@
       "selftest",
       "gate",
       "lighthouse",
-      "selftest",
-      "gate"
+      "gate",
+      "selftest"
      ],
      "keyword_hits": [
-      "selftest",
-      "gate"
+      "gate",
+      "selftest"
      ],
      "ledger_disposition": "adopt"
     },
@@ -290407,12 +291983,12 @@
       "csp",
       "gate",
       "python",
-      "gate",
-      "python"
+      "python",
+      "gate"
      ],
      "keyword_hits": [
-      "gate",
-      "python"
+      "python",
+      "gate"
      ],
      "ledger_disposition": "reject"
     },
@@ -290452,12 +292028,12 @@
      "shared_tokens": [
       "gate",
       "python",
-      "gate",
-      "python"
+      "python",
+      "gate"
      ],
      "keyword_hits": [
-      "gate",
-      "python"
+      "python",
+      "gate"
      ],
      "ledger_disposition": "study"
     },

@@ -159,12 +159,18 @@ def governance_hub_mapping_findings(apps: list[dict]) -> list[dict]:
             continue
         topic = app.get("topic", "")
         if topic and topic not in TOPIC_TO_HUB_GROUP:
+            if app.get("archived"):
+                finding = (
+                    "Hub app is archived; registry topic is outside GROUP_OF and needs no hub group fix."
+                )
+            else:
+                finding = "Registry topic is not in builder/build.py GROUP_OF; no hub display group."
             findings.append(
                 {
                     "app": app["id"],
                     "title": app.get("title", app["id"]),
                     "registry_topic": topic,
-                    "finding": "Registry topic is not in builder/build.py GROUP_OF; no hub display group.",
+                    "finding": finding,
                 }
             )
     return findings
@@ -379,6 +385,18 @@ def manual_cell(entry: dict, app: dict) -> tuple[str, str, str] | None:
             "no_fit",
             "SkillEvaluator applies to framework governance and CI policy, not product app surfaces.",
             "Reviewer: ledger applies_to framework and governance via hub and builder targets.",
+        )
+    if rid == "Asymptote-Labs/agent-beacon":
+        if app["id"] in ("hub", "builder"):
+            note = (
+                "Study for framework and builder docs only: session memory distilled into reusable "
+                "agent knowledge; never install or feed this repo's sessions."
+            )
+            return "study", note, f"Reviewer: {note}"
+        return (
+            "no_fit",
+            "Agent-beacon session capture applies to framework and builder documentation, not product apps.",
+            "Reviewer: ledger applies_to framework and builder via hub and builder targets.",
         )
     if rid == "orwa-mahmoud/nightshift":
         if app["id"] in ("hub", "builder"):
