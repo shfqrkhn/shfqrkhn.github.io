@@ -11,11 +11,7 @@ def bash(cmd):
 
 
 def main():
-<<<<<<< HEAD
-    # Without pipefail, tee swallows a failing review script (HIGH 1).
-=======
     # Without pipefail, tee can hide a failing upstream command.
->>>>>>> origin/main
     r = bash("false | tee /dev/null; exit 0")
     if r.returncode != 0:
         print("unexpected: default shell without pipefail should exit 0 here")
@@ -24,7 +20,7 @@ def main():
     if r.returncode == 0:
         print("FAIL: pipefail must propagate exit code through tee")
         return 1
-  # Simulate protected-path step shape.
+    # Simulate protected-path step shape.
     r = bash(
         "set -euo pipefail; "
         "python3 -c 'import sys; sys.exit(1)' | tee /tmp/t_ci_pipefail_test.log; "
