@@ -149,6 +149,21 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
+# 3b. the secrets gate catches planted defects (obvious fakes; safe for scanners)
+_tmp_sec = tempfile.mkdtemp()
+try:
+    open(os.path.join(_tmp_sec, "leak.html"), "w", encoding="utf-8").write(
+        '<a href="https://example.org/x?api_key=omnevum_selftest_bad_query">x</a>')
+    open(os.path.join(_tmp_sec, "handover-notes.md"), "w", encoding="utf-8").write("# handover")
+    r = run([os.path.join(OUT, "scripts", "check_secrets.py"), "--root", _tmp_sec])
+    ok("secrets gate catches planted URL query and forbidden path", r.returncode != 0 and "query" in r.stdout and "forbidden" in r.stdout, r.stdout[-300:])
+    open(os.path.join(_tmp_sec, "leak.html"), "w", encoding="utf-8").write(
+        "postgres://omnevum_user:omnevum_selftest_bad_conn@example.invalid/db")
+    r = run([os.path.join(OUT, "scripts", "check_secrets.py"), "--root", _tmp_sec])
+    ok("secrets gate catches planted connection URI", r.returncode != 0 and "connection URI" in r.stdout, r.stdout[-300:])
+finally:
+    shutil.rmtree(_tmp_sec, ignore_errors=True)
+
 r = run([os.path.join(OM, "test_privacy_names.py")])
 ok("private name list tests", r.returncode == 0, r.stdout[-300:])
 r = run([os.path.join(OM, "test_commit_privacy.py")])
