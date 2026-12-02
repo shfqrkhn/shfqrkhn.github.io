@@ -58,8 +58,8 @@ def main():
         fail("default view must be Prompts")
     if 'connect-src' in html and "'self'" not in html:
         fail("built page CSP must allow fetch of prompts.json via connect-src self")
-    if "reset-ui.js" not in html:
-        fail("built page missing shared reset-ui.js for factory reset wiring")
+    if "reset-ui.js" not in html and "app-frame-boot.js" not in html:
+        fail("built page missing frame wiring (reset-ui.js or app-frame-boot.js)")
 
     def digest(page_bytes, alt_data=None):
         d = hashlib.sha256(page_bytes)

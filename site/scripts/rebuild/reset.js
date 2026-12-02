@@ -196,8 +196,9 @@
       if (global.OmnevumVault && global.OmnevumVault.clearNamespace) {
         jobs.push(global.OmnevumVault.clearNamespace(appId).catch(function () { return 0; }));
       }
+      var row = (manifest.apps || []).find(function (a) { return a.id === appId || a.storageNamespace === appId; });
       var prefix = appId === "hub" ? null : cachePrefixForApp(manifest, appId);
-      if (prefix) jobs.push(clearCachesForPrefix(prefix));
+      if (prefix && !(row && row.retainOfflineShell)) jobs.push(clearCachesForPrefix(prefix));
       return Promise.all(jobs);
     });
   }
