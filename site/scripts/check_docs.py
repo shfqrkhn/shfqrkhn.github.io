@@ -5,7 +5,7 @@ The repository documents must be high signal and low noise, cheap to read and ch
   - DRY: no sentence of 10 or more words appears twice (one rule, one home)
   - readable: Flesch-Kincaid grade and average sentence length stay under a limit per document
   - structure: one H1 first, no skipped heading levels, every code fence names its language
-  - token budget: each document stays under its size budget (raise a budget on purpose, in this file); overages WARN only
+  - token budget: each document stays under its size budget (trim text, or adjust the budget in this file on purpose); overages WARN only
 Other problems fail the check.
 """
 import os, re, sys
