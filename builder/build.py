@@ -897,7 +897,7 @@ _pzd = ('<dialog id="pzd" aria-labelledby="pzt"><h2 id="pzt">Personalize</h2>'
         '<label class="pzr"><input type="radio" name="sz" value="130">Larger</label></fieldset>'
         '<p id="pzm" role="status" aria-live="polite"></p>'
         '<div class="pzb"><button type="button" id="pzr">Reset</button><button type="button" id="pzx" class="pzp">Done</button></div></dialog>\n')
-page = page.replace('<div id="upd" hidden>', _pzd + '<div id="upd" hidden>', 1)
+page = page.replace('<footer class="wrap">', _pzd + '<footer class="wrap">', 1)
 assert "life" + "os" not in page.lower()  # a retired product word that must never reappear (written in two pieces so the guard itself does not contain it)
 os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, "today.json"), "w", encoding="utf-8", newline="\n").write(tj)
