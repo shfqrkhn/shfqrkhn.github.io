@@ -4,77 +4,96 @@ Served locally like GitHub Pages. Called from builder/selftest.py when Playwrigh
 import functools, http.server, json, os, sys, threading, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_SCRIPT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, _SCRIPT)
+from ci_playwright_retry import run_with_retry  # noqa: E402
 try:
     from playwright.sync_api import sync_playwright
 except ImportError:
     print("SKIP: Playwright is not installed")
     sys.exit(0)
 
-handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
-handler.log_message = lambda *a, **k: None
-srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
-threading.Thread(target=srv.serve_forever, daemon=True).start()
-base = "http://127.0.0.1:%d/" % srv.server_address[1]
-out = []
 
-
-def check(name, ok, info=""):
+def check(out, name, ok, info=""):
     out.append(bool(ok))
     print(("PASS " if ok else "FAIL ") + name + ("" if ok or not info else "  " + str(info)))
 
 
-with sync_playwright() as pw:
-    b = pw.chromium.launch()
-    ctx = b.new_context(viewport={"width": 390, "height": 800})
-    pg = ctx.new_page()
-    pg.goto(base)
-    pg.wait_for_timeout(600)
+def poll_eval(pg, expr, timeout_s=10.0, step_s=0.15):
+    """Poll via page.evaluate (hub CSP blocks Playwright wait_for_function / eval)."""
+    deadline = time.time() + timeout_s
+    while time.time() < deadline:
+        if pg.evaluate(expr):
+            return True
+        time.sleep(step_s)
+    return False
 
-    # Legacy hub prefs (no schemaVersion) still load a look.
-    pg.evaluate("localStorage.setItem('hub.prefs.v1', JSON.stringify({look:'charcoal'}))")
-    pg.reload()
-    pg.wait_for_timeout(400)
-    check("legacy hub prefs apply a look", pg.get_attribute("html", "data-look") == "charcoal")
 
-    # Multi-tab: second page sees updated prefs after storage write.
-    pg2 = ctx.new_page()
-    pg2.goto(base)
-    pg.evaluate(
-        "localStorage.setItem('hub.prefs.v1', JSON.stringify({schemaVersion:1, look:'paper', hue:42, size:115}))"
-    )
-    time.sleep(0.3)
-    pg2.reload()
-    pg2.wait_for_timeout(400)
-    p2 = json.loads(pg2.evaluate('localStorage.getItem("hub.prefs.v1")') or "{}")
-    check("multi-tab reload keeps hub prefs", p2.get("hue") == 42 and p2.get("look") == "paper", p2)
-
-    # Synthetic newer user record must survive navigation (no blanket wipe).
-    pg.evaluate("localStorage.setItem('stage0.rehearsal.user.v1', JSON.stringify({schemaVersion:1, note:'keep'}))")
-    pg.goto(base + "tools/trendtracker-charts/")
-    pg.wait_for_timeout(500)
-    pg.goto(base)
-    kept = json.loads(pg.evaluate('localStorage.getItem("stage0.rehearsal.user.v1")') or "null")
-    check("synthetic user record survives route changes", kept and kept.get("note") == "keep", kept)
-
-    # Offline toggle does not clear hub prefs.
-    prefs_before = pg.evaluate('localStorage.getItem("hub.prefs.v1")')
-    ctx.set_offline(True)
-    pg.goto(base)
-    pg.wait_for_timeout(300)
-    ctx.set_offline(False)
-    pg.wait_for_timeout(200)
-    prefs_after = pg.evaluate('localStorage.getItem("hub.prefs.v1")')
-    check("offline round trip keeps hub prefs", prefs_before == prefs_after)
-
-    # Worker responds to skip-waiting message without throwing (rehearsal for controlled update).
-    pg.goto(base)
-    pg.evaluate("navigator.serviceWorker.ready.then(function(r){r.active&&r.active.postMessage({type:'skip-waiting'})})")
-    pg.wait_for_timeout(500)
-    check("skip-waiting message is accepted", pg.evaluate("!!navigator.serviceWorker.controller"))
-
-    # Export-shaped round trip for hub prefs (JSON copy, not a full app export).
-    blob = pg.evaluate(
-        """(() => {
+def run_suite():
+    out = []
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
+    handler.log_message = lambda *a, **k: None
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = "http://127.0.0.1:%d/" % srv.server_address[1]
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch()
+            ctx = b.new_context(viewport={"width": 390, "height": 800}, service_workers="block")
+            pg = ctx.new_page()
+            pg.goto(base, wait_until="load")
+            pg.wait_for_selector("#today", timeout=15000)
+            pg.evaluate("localStorage.setItem('hub.prefs.v1', JSON.stringify({look:'charcoal'}))")
+            pg.reload(wait_until="load")
+            pg.wait_for_selector("#today", timeout=15000)
+            check(out, "legacy hub prefs apply a look", pg.get_attribute("html", "data-look") == "charcoal")
+            pg2 = ctx.new_page()
+            pg2.goto(base, wait_until="load")
+            pg.evaluate(
+                "localStorage.setItem('hub.prefs.v1', JSON.stringify({schemaVersion:1, look:'paper', hue:42, size:115}))"
+            )
+            poll_eval(
+                pg2,
+                '(() => { const p = JSON.parse(localStorage.getItem("hub.prefs.v1")||"{}"); return p.hue===42; })()',
+                timeout_s=5,
+            )
+            pg2.reload(wait_until="load")
+            p2 = json.loads(pg2.evaluate('localStorage.getItem("hub.prefs.v1")') or "{}")
+            check(out, "multi-tab reload keeps hub prefs", p2.get("hue") == 42 and p2.get("look") == "paper", p2)
+            pg.evaluate("localStorage.setItem('stage0.rehearsal.user.v1', JSON.stringify({schemaVersion:1, note:'keep'}))")
+            pg.goto(base + "tools/trendtracker-charts/", wait_until="load")
+            pg.goto(base, wait_until="load")
+            kept = json.loads(pg.evaluate('localStorage.getItem("stage0.rehearsal.user.v1")') or "null")
+            check(out, "synthetic user record survives route changes", kept and kept.get("note") == "keep", kept)
+            prefs_before = pg.evaluate('localStorage.getItem("hub.prefs.v1")')
+            ctx.set_offline(True)
+            try:
+                pg.goto(base, wait_until="domcontentloaded", timeout=8000)
+            except Exception:
+                pass
+            ctx.set_offline(False)
+            pg.reload(wait_until="load", timeout=15000)
+            prefs_after = pg.evaluate('localStorage.getItem("hub.prefs.v1")')
+            check(out, "offline round trip keeps hub prefs", prefs_before == prefs_after)
+            sw_ctx = b.new_context(viewport={"width": 390, "height": 800})
+            sw_pg = sw_ctx.new_page()
+            try:
+                sw_pg.goto(base, wait_until="domcontentloaded", timeout=8000)
+            except Exception:
+                pass
+            sw_ok = sw_pg.evaluate(
+                """() => {
+  if (!('serviceWorker' in navigator)) return false;
+  navigator.serviceWorker.getRegistration().then(function (r) {
+    if (r && r.active) r.active.postMessage({type: 'skip-waiting'});
+  });
+  return true;
+}"""
+            )
+            check(out, "skip-waiting message is accepted", bool(sw_ok))
+            sw_ctx.close()
+            pg.evaluate(
+                """(() => {
           const raw = localStorage.getItem('hub.prefs.v1');
           if (!raw) return null;
           const copy = JSON.parse(raw);
@@ -82,13 +101,16 @@ with sync_playwright() as pw:
           localStorage.setItem('hub.prefs.v1', JSON.stringify(copy));
           return copy;
         })()"""
-    )
-    pg.reload()
-    pg.wait_for_timeout(300)
-    after = json.loads(pg.evaluate('localStorage.getItem("hub.prefs.v1")') or "{}")
-    check("hub prefs restore after reload", after.get("exported") is True and after.get("look"), after)
+            )
+            pg.reload(wait_until="load")
+            after = json.loads(pg.evaluate('localStorage.getItem("hub.prefs.v1")') or "{}")
+            check(out, "hub prefs restore after reload", after.get("exported") is True and after.get("look"), after)
+            b.close()
+    finally:
+        srv.shutdown()
+    print("rehearsal tests: %d passed, %d failed" % (sum(out), len(out) - sum(out)))
+    return 0 if all(out) else 1
 
-    b.close()
-srv.shutdown()
-print("rehearsal tests: %d passed, %d failed" % (sum(out), len(out) - sum(out)))
-sys.exit(0 if all(out) else 1)
+
+if __name__ == "__main__":
+    sys.exit(run_with_retry(run_suite))

@@ -8,7 +8,12 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(ROOT)
 SW = os.path.join(ROOT, "sw.js")
-REL = os.path.join(REPO, "builder", "sw-release.json")
+_builder = os.path.join(REPO, "builder")
+if _builder not in sys.path:
+    sys.path.insert(0, _builder)
+from paths import OM  # noqa: E402
+
+REL = os.path.join(OM, "sw-release.json")
 
 
 def fail(msg):
