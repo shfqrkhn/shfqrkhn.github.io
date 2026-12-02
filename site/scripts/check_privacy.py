@@ -1,9 +1,14 @@
-"""Privacy gate for Omnevum. Standard library only. No private name list: pattern rules only.
+"""Privacy gate for Omnevum. Standard library only.
 Run from anywhere: python site/scripts/check_privacy.py   (optional: --root <folder>)
 
 Catches emails, phones, addresses, government ids, keys, local paths, credit lines, handles,
 workplace leaks, handover references, and related shapes. Allowed: quotes, licence credits,
 public org and product names (privacy-allow.json).
+
+Private names: set PRIVACY_NAMES (newline-separated) in CI from the repository secret of the same name.
+Local runs may use builder/privacy_names.txt (git-ignored) when not in CI. The list is read in memory only;
+never log a matched name (file, line, and 'private name match' only). When no list is available, the check
+is skipped with a warning (fork pull requests without secrets; runs on main use the secret).
 """
 import json, os, re, sys
 
@@ -14,7 +19,7 @@ if "--root" in sys.argv:
         print("usage: check_privacy.py [--root <folder>]"); sys.exit(2)
     ROOT = os.path.abspath(sys.argv[i])
 elif "--names" in sys.argv:
-    print("usage: check_privacy.py [--root <folder>]  (--names is removed; use pattern rules only)"); sys.exit(2)
+    print("usage: check_privacy.py [--root <folder>]  (--names is removed; use PRIVACY_NAMES or privacy_names.txt)"); sys.exit(2)
 for _a in sys.argv[1:]:
     if _a.startswith("--") and _a != "--root":
         print("usage: check_privacy.py [--root <folder>]  (unknown option %s)" % _a); sys.exit(2)
@@ -41,9 +46,11 @@ RULES = [
     ("handle", re.compile(
         r"(?<![\w./@])@(?!(?:media|keyframes|import|supports|charset|layer|font-face|page|container"
         r"|case|pytest|parametrize|click|fixture|app|route|staticmethod|classmethod)\b)"
-        r"([A-Za-z][A-Za-z0-9_]{2,30})(?![\w.@])"
+        r"([A-Za-z][A-Za-z0-9_]{2,30})(?![\w@]|\.\w)"
     )),
-    ("social-url", re.compile(r"https?://(?:www\.)?(?:twitter|x|instagram|facebook|linkedin)\.com/(?:in/)?[A-Za-z0-9._%-]+", re.I)),
+    ("social-url", re.compile(r"https?://(?:www\.)?(?:twitter|x|instagram|facebook|linkedin)\.com/(?:in/)?[A-Za-z0-9._%-]+|https?://(?:www\.)?(?:tiktok\.com|threads\.net)/@[A-Za-z0-9._-]+|https?://bsky\.app/profile/[A-Za-z0-9._:-]+|https?://(?:www\.|old\.)?reddit\.com/u(?:ser)?/[A-Za-z0-9_-]+|https?://(?!(?:www\.|m\.)?(?:youtube\.com|medium\.com|registry\.npmjs\.org|npmjs\.com|unpkg\.com|cdn\.jsdelivr\.net|esm\.sh)/)[a-z0-9.-]+\.[a-z]{2,}/@[A-Za-z0-9_]{2,30}(?![\w/.-])", re.I)),
+    ("name-mark", re.compile(r"(?:\u00a9|\([cC]\)|\b[Cc]opyright\b|\bCOPYRIGHT\b)\s*(?:\([cC]\)\s*)?(?:\d{4}(?:\s*[-\u2013]\s*\d{4})?\s*,?\s*)?(?:(?:[A-Z]\.\s*){1,3}[A-Z][a-z]+|[A-Z][a-z]+\s+(?:[A-Z]\.\s*){0,2}[A-Z][a-z]+)\b")),
+    ("geo", re.compile(r"(?<![\d.])-?(?:[1-8]?\d)\.\d{4,}\s*,\s*-?(?:1[0-7]\d|\d{1,2})\.\d{4,}(?![\d.])")),
     ("workplace", re.compile(r"(?i)\b(?:my employer|performance review|employee number|payroll stub|payslip|hr portal|workday login)\b")),
     ("handover", re.compile(r"(?i)\b(?:private handover|implementation handover|handover pdf|handover document|scopescribe handover)\b")),
     ("backup-leak", re.compile(r"(?i)\b(?:personal backup|private backup)\b")),
@@ -54,12 +61,14 @@ from urllib.parse import unquote as _unquote
 _ZW = re.compile("[\u200b-\u200f\u2060\ufeff\u00ad]")
 _HOMO = str.maketrans({"\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p", "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u0456": "i", "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041a": "K", "\u041c": "M", "\u041d": "H", "\u041e": "O", "\u0420": "P", "\u0421": "C", "\u0422": "T", "\u0425": "X", "\u0406": "I", "\u2018": "'", "\u2019": "'", "\u02bc": "'", "\u201b": "'", "\u2032": "'", "\u00b4": "'", "`": "'", "\u02b9": "'", "\u02c8": "'", "\u0455": "s", "\u0458": "j", "\u03bf": "o", "\u03b1": "a"})
 _ESC = re.compile(r"\\x([0-9a-fA-F]{2})|\\u([0-9a-fA-F]{4})|\\u\{([0-9a-fA-F]{1,6})\}|\\([0-9a-fA-F]{1,6}) ?")
+_WB = r"(?<![A-Za-z0-9_])"
+_WB_END = r"(?![A-Za-z0-9_])"
 
 
 def load_allow():
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "privacy-allow.json")
     d = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"contains": []}
-    d["contains"] = [x for x in d.get("contains", []) if isinstance(x, str) and len(x.strip()) >= 3]
+    d["contains"] = [x for x in d.get("contains", []) if isinstance(x, str) and len(x.strip()) >= 3 and re.search("[A-Za-z]", x)]
     return d
 
 
@@ -90,6 +99,79 @@ def norm(t):
         t = t + chr(10) + _d
     t = t + (chr(10) + _strip_comments(t) if "<!--" in t else "")
     return _fold(re.sub("[\u2010-\u2015\u2212]", "-", re.sub("[\u3002\uff61]", ".", _ZW.sub("", unicodedata.normalize("NFKC", _unquote(_html.unescape(t)).translate(_HOMO))).translate(_HOMO))))
+
+
+def parse_private_names(raw):
+    out = []
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if len(line) >= 2:
+            out.append(line)
+    return out
+
+
+def load_private_names():
+    """Read the private name list in memory only (env or local git-ignored file)."""
+    if "PRIVACY_NAMES" in os.environ:
+        raw = os.environ.get("PRIVACY_NAMES") or ""
+        if not raw.strip():
+            return [], "empty"
+        return parse_private_names(raw), "env"
+    if os.environ.get("CI") == "true" or os.environ.get("GITHUB_ACTIONS") == "true":
+        return None, "missing"
+    local = os.path.join(ROOT, "builder", "privacy_names.txt")
+    if os.path.isfile(local):
+        return parse_private_names(open(local, encoding="utf-8").read()), "local"
+    return None, "missing"
+
+
+def _name_patterns(name):
+    """Word-boundary patterns plus common initial forms (case-insensitive)."""
+    folded = _fold(name)
+    parts = [p for p in re.split(r"\s+", folded.strip()) if len(p) >= 2]
+    if not parts:
+        return []
+    pats = []
+    if len(parts) == 1:
+        pats.append(re.compile(_WB + re.escape(parts[0]) + _WB_END, re.I))
+        return pats
+    full = _WB + r"\s+".join(re.escape(p) for p in parts) + _WB_END
+    pats.append(re.compile(full, re.I))
+    first, last = parts[0], parts[-1]
+    fi, li = re.escape(first[0]), re.escape(last[0])
+    pats.append(re.compile(_WB + fi + r"\.?\s+" + re.escape(last) + _WB_END, re.I))
+    pats.append(re.compile(_WB + re.escape(first) + r"\s+" + li + r"\.?" + _WB_END, re.I))
+    if len(parts) == 2:
+        pats.append(re.compile(_WB + fi + r"\.?\s*" + li + r"\.?" + _WB_END, re.I))
+    elif len(parts) > 2:
+        mids = r"(?:\s+" + re.escape(p[0]) + r"\.?)?" * (len(parts) - 2)
+        pats.append(re.compile(_WB + fi + r"\.?" + mids + r"\s+" + re.escape(last) + _WB_END, re.I))
+    return pats
+
+
+def scan_private_names(names, problems):
+    compiled = []
+    for n in names:
+        compiled.extend(_name_patterns(n))
+    if not compiled:
+        return
+    skip_tail = ("check_privacy.py", "privacy_names.txt", "test_privacy_names.py", "test_privacy_bypasses.py")
+    for p in files():
+        rel = os.path.relpath(p, ROOT).replace("\\", "/")
+        if rel.endswith(skip_tail) or rel == "builder/privacy_names.txt":
+            continue
+        try:
+            text = read_text(p)
+        except OSError:
+            continue
+        body = norm(text)
+        for i, line in enumerate(body.splitlines(), 1):
+            for pat in compiled:
+                if pat.search(line):
+                    problems.append("%s:%d: private name match" % (rel, i))
+                    break
 
 
 def files():
@@ -156,21 +238,26 @@ def skip_hit(kind, hit, text, mstart, rel):
         "@annually", "@daily", "@hourly", "@monthly", "@reboot", "@weekly", "@yearly",
     )
     if kind == "handle" and (
-        mstart > 0 and text[mstart - 1] == '"' and re.fullmatch(r"@[a-z0-9_]+", hit)
-        or text[max(0, mstart - 7):mstart].endswith(("code>", "<code>"))
+        hit.lower() in ("@context", "@type", "@id", "@graph", "@value", "@language", "@list", "@set", "@vocab", "@base", "@reverse", "@index", "@container", "@nest", "@version", "@protected", "@direction", "@included", "@json", "@none", "@prefix", "@propagate", "@import")
         or r.startswith("builder/") and r.endswith(".py")
         or r.startswith("site/scripts/")
         or rel.replace("\\", "/").endswith((".toml", ".css"))
-        or _rel.endswith(".html") and _rel.split("/", 1)[0] in ("apps", "games", "tools", "courses")
+        or re.match(r"(?:sources/nesteggninja/src/bundle/|sources/engine/)", _rel)
         or hit.lower() in _HANDLE_VENDOR
-        or "github.com" in window
+        or re.search(r"github\.com/[\w.-]*$", text[max(0, mstart - 40):mstart], re.I)
         or "users.noreply" in window
         or "noreply.github.com" in window
         or hit.startswith(("@@", "@media", "@keyframes", "@container"))
-        or (mstart + len(hit) < len(text) and text[mstart + len(hit)] in "/.-")
+        or (mstart + len(hit) + 1 < len(text) and text[mstart + len(hit)] in "/.-" and text[mstart + len(hit) + 1].isalnum())
     ):
         return True
-    if kind == "social-url" and "github.com" in window:
+    if kind == "name-mark" and (ROLE.search(hit) or "omnevum" in low or re.search(r"\d{4}\s*,?\s*the\s|\bthe\s+[a-z]+$|platforms|licen[cs]e|\bmit\b|\bofl\b|apache|\bsil\b|\(c\)", low + " " + window)
+                               or re.search(r"\bcontributors\b", window)
+                               or r.endswith(("LICENSE", "LICENSES.md", "THIRD-PARTY-NOTICES.md", "LICENSE.txt")) or "/bundle/" in r):
+        return True
+    if kind == "geo" and (r.endswith((".html", ".js", ".css", ".svg")) or not re.search(r"\b(?:lat|lng|lon|gps|coord|location|geo|home|address)", window)):
+        return True
+    if kind == "social-url" and re.match(r"https?://(?:www\.)?github\.com/", hit, re.I):
         return True
     return False
 
@@ -178,13 +265,24 @@ def skip_hit(kind, hit, text, mstart, rel):
 def main():
     allow = [a.lower() for a in load_allow().get("contains", [])]
     problems = []
+    names, name_src = load_private_names()
+    if names is None:
+        print("WARN private name list skipped (PRIVACY_NAMES not set)")
+    elif not names and name_src == "empty":
+        print("WARN private name list skipped (PRIVACY_NAMES empty)")
     if not os.path.isdir(ROOT):
         print("FAIL the folder to scan does not exist: " + ROOT)
         return 1
     scanned = 0
+    _test_fixtures = frozenset({
+        "builder/test_privacy_bypasses.py",
+        "builder/test_privacy_names.py",
+    })
     for p in files():
         scanned += 1
         rel = os.path.relpath(p, ROOT)
+        if rel.replace("\\", "/") in _test_fixtures:
+            continue
         try:
             text = read_text(p)
         except OSError:
@@ -201,24 +299,23 @@ def main():
                 problems.append("%s: %s: the file name carries personal data" % (shown, kind))
             if binary and kind not in ("email", "key", "local-path"):
                 continue
-            body = text
             if kind == "key":
                 scan_text = EMBED.sub(r"\1", raw)
             else:
                 scan_text = text
             for m in rx.finditer(scan_text):
                 hit = m.group(0)
-                if binary and kind == "owner-name" and len(hit) < 5:
-                    continue
                 if skip_hit(kind, hit, scan_text, m.start(), rel):
                     continue
                 low = hit.lower()
-                if any(a in low for a in allow):
+                if low.strip() in allow or any(a in low for a in allow):
                     continue
                 ctx = scan_text[max(0, m.start() - 40):m.end() + 40].replace("\n", " ")
                 if os.environ.get("CI"):
                     hit, ctx = "[hidden in CI]", "[context hidden in CI]"
                 problems.append("%s: %s: %r ... %s" % (shown, kind, hit[:60], ctx[:100]))
+    if names:
+        scan_private_names(names, problems)
     if scanned == 0:
         print("FAIL no file was scanned in " + ROOT + ": a moved or renamed folder must not shrink the gate")
         return 1
@@ -226,7 +323,14 @@ def main():
         print("\n".join("FAIL " + x for x in problems[:60]))
         print("privacy gate: %d problem(s)" % len(problems))
         return 1
-    print("privacy gate: OK (pattern rules)")
+    tail = "privacy gate: OK (pattern rules"
+    if names:
+        tail += " and private name list)"
+    elif names is None or (not names and name_src in ("missing", "empty")):
+        tail += "; private name list skipped)"
+    else:
+        tail += ")"
+    print(tail)
     return 0
 
 
