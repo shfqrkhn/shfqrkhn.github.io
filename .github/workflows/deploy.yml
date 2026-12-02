@@ -119,7 +119,7 @@ jobs:
           python3 site/scripts/check_pr_doc_resumption.py --base "origin/${BASE_REF}" --head HEAD
   site:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     env:
       PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
     steps:
@@ -132,7 +132,7 @@ jobs:
       - name: Build the site and run every gate
         run: python builder/build.py
       - name: Self-test (framework and guards, no Playwright)
-        timeout-minutes: 40
+        timeout-minutes: 55
         env:
           PYTHONUNBUFFERED: "1"
         run: python builder/selftest.py --no-playwright

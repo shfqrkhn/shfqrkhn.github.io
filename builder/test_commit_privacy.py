@@ -180,6 +180,34 @@ def test_main_push_profile_display_name_ok():
         assert author_name.split()[0] not in r.stdout
 
 
+def test_main_push_co_author_without_name_list():
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run(["git", "init", "-b", "main"], cwd=d, capture_output=True, check=True)
+        _git_identity(d)
+        open(os.path.join(d, "README.md"), "w").write("t\n")
+        subprocess.run(["git", "add", "README.md"], cwd=d, check=True)
+        subprocess.run(["git", "commit", "-m", "init"], cwd=d, check=True)
+        before = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=d, text=True).strip()
+        subprocess.run(
+            ["git", "commit", "--allow-empty", "-m", "squash" + _co_authored_trailer()],
+            cwd=d,
+            check=True,
+        )
+        after = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=d, text=True).strip()
+        ev_path = os.path.join(d, "push.json")
+        json.dump({"before": before, "after": after}, open(ev_path, "w"))
+        env = {
+            **os.environ,
+            "CI": "true",
+            "GITHUB_EVENT_NAME": "push",
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_SHA": after,
+            "GITHUB_EVENT_PATH": ev_path,
+        }
+        r = run_pr(d, env)
+        assert r.returncode != 0 and "Co-authored-by" in r.stdout
+
+
 def test_main_push_bad_trailer():
     with tempfile.TemporaryDirectory() as d:
         subprocess.run(["git", "init", "-b", "main"], cwd=d, capture_output=True, check=True)
@@ -212,6 +240,7 @@ def main():
     test_co_authored_trailer_warn_only()
     test_bad_pr_title()
     test_main_push_profile_display_name_ok()
+    test_main_push_co_author_without_name_list()
     test_main_push_bad_trailer()
     print("test_commit_privacy: OK")
 
