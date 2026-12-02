@@ -6,7 +6,7 @@ Last updated: 2026-12-02. Source of truth for the installable shell, shared vaul
 
 Turn the static hub into one installable shell plus packaged apps. Each app keeps its public address. Offline use, strict Content-Security-Policy, and WCAG 2.2 AA stay mandatory. Size budgets stay: hub 300 KB, app page 3 MB soft, single file 25 MB hard warn, whole site 900 MB soft.
 
-**Whole greater than sum:** one vault export, one design system, one FSRS engine, one chart vendor, one factory-reset contract, and explicit local-only hand-offs between apps (never silent cross-read). Each app still pursues **best-in-class** within its category and budgets (surveyed in batch FOSS files).
+**Whole greater than sum:** one vault export, shared FSRS and chart vendors where they fit, one factory-reset contract, and explicit local-only hand-offs. Apps **do not share one visual skin**: each has a topic-fitting UI per `docs/rebuild/foss/ux-emulate-index.md`, plus a minimal common frame only.
 
 ## Architecture summary
 

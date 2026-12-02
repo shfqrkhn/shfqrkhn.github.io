@@ -24,6 +24,7 @@ Every app section in the batch files includes:
 3. **Gaps today** — measurable distance from the bar on features, UX polish, WCAG 2.2 AA, performance, offline robustness, export portability.
 4. **Candidates** — licence, last activity (GitHub `pushed_at` or release when checked), maintenance, size note, telemetry, CSP/offline fit, **adopt / reference-only / reject**.
 5. **Synergy** — vault outputs another app may consume locally (opt-in, same device).
+6. **UX emulate** — one line UX reference; full list in [`ux-emulate-index.md`](ux-emulate-index.md) (per-app look stays distinct).
 
 Sizes: **min+gzip** when measured in-repo or from npm `dist` on 2026-12-02; otherwise **unverified** with reason. Stars cited only when read from GitHub API same day.
 
@@ -86,6 +87,7 @@ Libraries already vendored in pages (Chart.js, Dexie, uPlot, etc.) get ledger **
 | [batch-learning.md](batch-learning.md) | 15 KD courses, ProjectPopQuiz, StreamScholar / PlaylistProf, RiffReady, WalkthroughWizard / LevelLore hold |
 | [platform-and-planned.md](platform-and-planned.md) | Hub shell, SW, vault, factory reset, method pages |
 | [expansion-survey.md](expansion-survey.md) | SlySolve, fold-ins L-055..L-071, AuctionAcademy lobby, TrimTuck B to E |
+| [ux-emulate-index.md](ux-emulate-index.md) | one UX emulate line per hub surface (37 pages plus planned) |
 
 ## Architecture alignment
 

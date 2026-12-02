@@ -4,7 +4,7 @@ Recorded: 2026-12-02. Covers the expansion surface beyond the 37 registry pages:
 
 **Ledger ids:** The canonical host map for L-055..L-071 is owned by the parallel expansion roadmap pass on `docs/rebuild/PLAN.md` and `docs/BACKLOG.md` (do not duplicate that table here). Rows below survey FOSS and best-in-class bars by **working name** from BACKLOG and SECURITY until ids link on `main`.
 
-**Architecture (accepted):** serverless device sync (P-07): `RTCPeerConnection` plus QR or pasted SDP codes, or `BroadcastChannel` for same-origin tabs. No third-party signalling servers. Passphrase encryption via Web Crypto (PBKDF2 plus AES-GCM, same pattern as NoodleNudge vault). New UI: plain **web components** and shared kit tokens, no React or Vue on new surfaces unless an existing UMD page is frozen until rebuild.
+**Architecture (accepted):** serverless device sync (P-07): `RTCPeerConnection` plus QR or pasted SDP codes, or `BroadcastChannel` for same-origin tabs. No third-party signalling servers. Passphrase encryption via Web Crypto (PBKDF2 plus AES-GCM, same pattern as NoodleNudge vault). New UI: plain **web components** plus minimal shared frame; each app keeps its own hue and layout (P-19). No React or Vue on new surfaces unless an existing UMD page is frozen until rebuild.
 
 **Hub vs app chrome:** P-03 forbids search and filters on the **hub** landing only. In-app search, sort and filter remain allowed (StreamScholar catalogue, TrimTuck file lists, IntelInsight case search, SlySolve puzzle index).
 
@@ -27,6 +27,8 @@ Recorded: 2026-12-02. Covers the expansion surface beyond the 37 registry pages:
 ## SlySolve (games host, working name)
 
 **Goal:** One **home and gear** games tile hosting local logic puzzles and party games (fold target for PuzzleParlour and related mini-games), offline, seed-replayable (S-03).
+
+**UX emulate:** NYT Games daily plus Simon Tatham puzzle collection.
 
 **Best-in-class bar:** FOSS refs: Simon Tatham Portable Puzzle Collection (MIT ports), Lichess puzzles (server ref); commercial: NYT Games, Baba Is You.
 

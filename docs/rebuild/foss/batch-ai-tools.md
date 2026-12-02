@@ -8,6 +8,8 @@ Recorded: 2026-12-02. Group: AI and Tools (`ai`).
 
 **Goal:** User CSV time-series charts offline.
 
+**UX emulate:** Observable Plot plus Desmos interaction.
+
 **Best-in-class bar:** FOSS — Grafana (server ref), Observable Plot; Commercial — Tableau, Desmos.
 
 **Gaps:** uPlot version unrecorded (GHSA prototype pollution risk); React 19.2.5 behind 19.3.1; below Grafana dashboard polish but fits static budget.
@@ -27,6 +29,8 @@ Recorded: 2026-12-02. Group: AI and Tools (`ai`).
 
 **Goal:** BYOK multi-provider chat offline vault.
 
+**UX emulate:** ChatGPT thread picker plus local vault row.
+
 **Best-in-class bar:** FOSS — Open WebUI (Docker ref), LiteLLM; Commercial — ChatGPT.
 
 **Gaps:** Wide `connect-src`; escape-first markdown good; below Open WebUI feature depth by design.
@@ -44,6 +48,8 @@ Recorded: 2026-12-02. Group: AI and Tools (`ai`).
 
 **Goal:** Offline FOSS catalogue with verify digest.
 
+**UX emulate:** Libraries.io list density.
+
 **Best-in-class bar:** FOSS — awesome lists, libraries.io; Commercial — Snyk advisor (network).
 
 **Gaps:** Size ~2.3 MB; metadata refresh on #10; no telemetry.
@@ -55,6 +61,8 @@ Recorded: 2026-12-02. Group: AI and Tools (`ai`).
 ## IntelInsight Workbench (planned)
 
 See `docs/plans/IntelInsight-PLAN.md`. Survey aligns with that dependency table.
+
+**UX emulate:** Hunchly case board minus cloud sync.
 
 **Best-in-class bar:** FOSS — Maltego (commercial), Hunchly (commercial), OSINT Framework (links); FOSS tools — CyberChef patterns (reference), Obsidian (AGPL ref).
 

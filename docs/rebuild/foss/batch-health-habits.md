@@ -8,6 +8,8 @@ Recorded: 2026-12-02. Group: Health and Habits (`health`, `food`).
 
 **Goal:** Private daily reflection, mood tracking, encrypted journal offline.
 
+**UX emulate:** Day One journal plus Moodnotes calm chart.
+
 **Best-in-class bar:** FOSS — Day One–class privacy (local encryption), moodChart in Apple Health style; FOSS refs: Standard Notes (MIT, E2E optional), Logseq (AGPL, reference-only for graph). Commercial — Day One, Reflect.
 
 **Gaps today:** Bootstrap chrome; mood charts below Day One polish; innerHTML without DOMPurify on all paths; no Trusted Types report-only; export strong but no cross-app mood feed (intentional).
@@ -31,6 +33,8 @@ Recorded: 2026-12-02. Group: Health and Habits (`health`, `food`).
 
 **Goal:** Ambient and radio listening offline-capable.
 
+**UX emulate:** Endel ambient player calm mode.
+
 **Best-in-class bar:** FOSS — Softvelum Radio Browser clients, Moodist (MIT sounds, mixed audio licences); Commercial — Spotify offline (not comparable; no account path).
 
 **Gaps today:** v0.1.0 minimal; Media Session optional; no bundled CC0 pack yet; HLS stations unsupported without huge hls.js.
@@ -50,6 +54,8 @@ Recorded: 2026-12-02. Group: Health and Habits (`health`, `food`).
 
 **Goal:** Checklists and habits offline.
 
+**UX emulate:** Things checklist density.
+
 **Best-in-class bar:** FOSS — Etar-less task: Org mode mobile (complexity ref), Quire offline (commercial); FOSS — Any.do clone patterns in `tasks.md` ecosystems.
 
 **Gaps today:** Strong CSV guard; export naming minor; no FSRS (not needed).
@@ -66,6 +72,8 @@ Recorded: 2026-12-02. Group: Health and Habits (`health`, `food`).
 ## FlexxFiles Workout Log (`strength-tracker`)
 
 **Goal:** Strength training log with conflict review.
+
+**UX emulate:** Hevy set logger.
 
 **Best-in-class bar:** FOSS — wger (AGPL, server; reference-only), Hevy (commercial), FitNotes simplicity.
 
@@ -86,6 +94,8 @@ Recorded: 2026-12-02. Group: Health and Habits (`health`, `food`).
 
 **Goal:** Archived step tool.
 
+**UX emulate:** Apple Health steps widget.
+
 **Best-in-class bar:** FOSS pedometer libs mostly native sensors (not static). **Gaps:** frozen. **Decision:** keep archived; no new FOSS.
 
 ---
@@ -93,6 +103,8 @@ Recorded: 2026-12-02. Group: Health and Habits (`health`, `food`).
 ## RecipeRolodex (`apex-egg-salad`) / SpoonSpool hold (P-06)
 
 **Goal:** Recipe scaling and food planning offline.
+
+**UX emulate:** Paprika recipe sheet and scale slider.
 
 **Best-in-class bar:** FOSS — Tandoor, Mealie (AGPL, reference-only); Paprika (commercial) for UX polish.
 

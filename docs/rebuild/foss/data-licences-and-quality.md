@@ -109,7 +109,7 @@ Recorded: 2026-12-02. Public sources only; dates are read dates.
 
 **P-peak (proposed ID; gate: manual then `check_specs.py` per app)**
 
-Each live and planned hub page must meet a written **best-in-class bar** in `docs/rebuild/foss/` (or successor spec) against the strongest FOSS and commercial apps in its everyday category. The bar lists:
+Each live and planned hub page must meet a written **best-in-class bar** in `docs/rebuild/foss/` (or successor spec) against the strongest FOSS and commercial apps in its everyday category, with a distinct **topic-fitting** UI and UX (not a single shared skin). The bar lists:
 
 1. **Features:** parity with the reference set, or a **justified trim** recorded in the app spec (one sentence, tied to budget or scope).
 2. **Accessibility:** WCAG 2.2 AA with measurable checks (keyboard path, focus visible, text alternatives for non-text visuals, 320 px reflow).
@@ -121,12 +121,12 @@ Each live and planned hub page must meet a written **best-in-class bar** in `doc
 
 **P-hub-coherence (proposed)**
 
-The hub must score as **greater than the sum of tiles**:
+The hub must score as **greater than the sum of tiles**, without making every app look the same. Coherence is **data and frame**, not a uniform skin.
 
-- Shared **components and tokens** (`ui.css`, kit, Tabler icons, web components on new work).
-- Shared **formats** (`omnevum-vault` export, engine FSRS cards, CSV hygiene guards).
-- **Cross-app hand-offs** only via user-started file pick or export import; **no** third-party signalling servers (P-07); no silent namespace reads across apps.
+- **Shared minimal frame only:** same-origin home link, offline and update affordances, factory reset entry, look control that can follow `hub.prefs.v1`; Tabler icons in chrome only. Each page keeps its own **hue, type rhythm, density and layout** to fit its topic (P-19, P-20).
+- **Shared formats and data:** `omnevum-vault` export, engine FSRS cards, CSV import guards, versioned schemas.
+- **Cross-app hand-offs:** user-started file pick or export import only; **no** third-party signalling servers (P-07); no silent namespace reads.
 
-**Acceptance:** Vault round-trip test; factory reset isolation; documented hand-off matrix in rebuild plan; hub UI has no search or filters (P-03). In-app search and filter remain allowed.
+**Acceptance:** Vault round-trip test; factory reset isolation; hand-off matrix in rebuild plan; hub UI has no search or filters (P-03). Per-app `ux-emulate` line in `docs/rebuild/foss/ux-emulate-index.md`. In-app search and filter remain allowed.
 
 <!-- FRAMEWORK-DRAFT-END -->

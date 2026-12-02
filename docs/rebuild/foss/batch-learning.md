@@ -8,6 +8,8 @@ Recorded: 2026-12-02. Group: Learning (`learning`).
 
 **Goal:** Offline course reading with spaced repetition.
 
+**UX emulate:** Brilliant chapter flow; per-course lines in `ux-emulate-index.md` (15 readers).
+
 **Best-in-class bar:** FOSS — Anki (AGPL ref), Mnemosyne; Commercial — Brilliant.
 
 **Gaps:** Fixed ladder until FSRS promoted; 15 tiles correct per P-05; three.js only in BlueprintBuddy lazy embed.
@@ -29,6 +31,8 @@ Recorded: 2026-12-02. Group: Learning (`learning`).
 
 **Goal:** Exam prep with FSRS.
 
+**UX emulate:** Anki mobile review session.
+
 **Best-in-class bar:** Anki; PM exam prep apps.
 
 **Gaps:** Engine source for FSRS — best on site; promote to engine in Phase 5.
@@ -40,6 +44,8 @@ Recorded: 2026-12-02. Group: Learning (`learning`).
 ## StreamScholar (`youtube-subscriptions`) → PlaylistProf upgrade
 
 **Goal:** Learning channels offline; upgrade adds in-app study playback.
+
+**UX emulate:** FreeTube grid plus Notability timestamp notes.
 
 **Best-in-class bar:** FOSS — FreeTube (AGPL, no vendor), NewPipe (GPL ref); Commercial — Notion Web Clipper style notes.
 
@@ -61,6 +67,8 @@ See `docs/plans/PlaylistProf-PLAN.md` for CSP allowlist and SponsorBlock CC BY-N
 
 **Goal:** Tab practice with offline playback.
 
+**UX emulate:** Songsterr play-along focus.
+
 **Best-in-class bar:** FOSS — alphaTab (MPL exception P-14), TuxGuitar; Commercial — Songsterr.
 
 **Gaps:** 3.49 MB measured (SIZE.md); below Songsterr play-along polish; trademark note documented.
@@ -77,6 +85,8 @@ See `docs/plans/PlaylistProf-PLAN.md` for CSP allowlist and SponsorBlock CC BY-N
 ## WalkthroughWizard (`hades-eris-protocol`) / LevelLore hold (P-06)
 
 **Goal:** Game walkthrough guides.
+
+**UX emulate:** IGN skill tree navigation.
 
 **Best-in-class bar:** IGN wikis (commercial content depth).
 

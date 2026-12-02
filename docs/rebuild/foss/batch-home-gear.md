@@ -8,6 +8,8 @@ Recorded: 2026-12-02. Group: Home and Gear (`home`, `money`, `games`).
 
 **Goal:** Household budget and envelopes offline.
 
+**UX emulate:** YNAB envelope flow.
+
 **Best-in-class bar:** FOSS — Actual Budget (MIT, sync server; reference for UX), Firefly III (AGPL ref); Commercial — YNAB.
 
 **Gaps today:** 2 MB minified monolith; Faker and Gemini SDK dead weight; lodash via Recharts unversioned; below YNAB reconciliation polish.
@@ -29,6 +31,8 @@ Recorded: 2026-12-02. Group: Home and Gear (`home`, `money`, `games`).
 
 **Goal:** Device care guides.
 
+**UX emulate:** iFixit repair guide steps.
+
 **Best-in-class bar:** iFixit (commercial content depth); manufacturer PDFs.
 
 **Gaps:** Unverified against manuals (stated on page); needs `asOf` citations data pass.
@@ -40,6 +44,8 @@ Recorded: 2026-12-02. Group: Home and Gear (`home`, `money`, `games`).
 ## SproutScheduler (`canadian-eco-garden`)
 
 **Goal:** Frost and planting calendar.
+
+**UX emulate:** Old Farmer planting calendar clarity.
 
 **Best-in-class bar:** Agriculture Canada tools; Epic Gardening apps (commercial).
 
@@ -58,6 +64,8 @@ Recorded: 2026-12-02. Group: Home and Gear (`home`, `money`, `games`).
 
 **Goal:** Board game rules aids offline.
 
+**UX emulate:** BG Stats rules quick reference.
+
 **Best-in-class bar:** BG Stats, Board Game Arena (online ref).
 
 **Gaps:** React 18 UMD bundle; rules text provenance.
@@ -71,6 +79,8 @@ Recorded: 2026-12-02. Group: Home and Gear (`home`, `money`, `games`).
 
 ## Archived: WorldCupWizard, HandheldHunter, BuildBoss, DecisionDesk, MeetingMediator
 
+**UX emulate:** WorldCupWizard: FiveThirtyEight odds cards; HandheldHunter: ProtonDB list; BuildBoss: Logical Increments; DecisionDesk: Bear memo outline; MeetingMediator: Linear triage without cloud.
+
 Frozen code. WorldCupWizard: adopt **openfootball/worldcup.json** (CC0, pushed 2026-12-01) for static snapshot per FOSS audit. Others: **keep**.
 
 ---
@@ -78,6 +88,8 @@ Frozen code. WorldCupWizard: adopt **openfootball/worldcup.json** (CC0, pushed 2
 ## TrimTuck Tools (`trimtuck-tools`, PR #20)
 
 **Goal:** Local image trim and file utilities (FileFoundry batch).
+
+**UX emulate:** Squoosh tool rail.
 
 **Best-in-class bar:** FOSS — Squoosh (Apache, reference), Photopea (commercial), macOS Preview.
 
