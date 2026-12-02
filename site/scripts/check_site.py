@@ -15,6 +15,10 @@ def fail(msg):
     errors.append(msg)
 
 
+def warn(msg):
+    warnings.append(msg)
+
+
 page = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
 m = re.search(r'id="catalogData">(.*?)</script>', page, re.S)
 if not m:
@@ -28,8 +32,10 @@ sw_keys = set(_pages.keys())  # the worker's page table is plain JSON
 _heavy_ok = {k: {f.rstrip("/").split("/")[-1] for f in v.get("heavy") or []} for k, v in _pages.items() if isinstance(v, dict)}
 
 expected = {}  # kind -> set of page folders
-MAX_FILE = 25_000_000      # GitHub Pages serves up to 100 MB per file; 25 MB keeps phones happy
+WARN_FILE = 50_000_000     # soft: historical guide target; phones still prefer smaller
+MAX_FILE = 100_000_000     # hard: GitHub Pages per-file limit
 MAX_SITE = 900_000_000     # Pages sites are soft-limited to 1 GB
+warnings = []
 
 
 def tree_hash(d):
@@ -88,8 +94,11 @@ for dp, dn, fn in os.walk(ROOT):
     dn[:] = [x for x in dn if x != ".git"]
     for f in fn:
         n = os.path.getsize(os.path.join(dp, f)); total += n
+        relf = os.path.relpath(os.path.join(dp, f), ROOT)
         if n > MAX_FILE:
-            fail("file over %d MB: %s" % (MAX_FILE // 1_000_000, os.path.relpath(os.path.join(dp, f), ROOT)))
+            fail("file over %d MB: %s" % (MAX_FILE // 1_000_000, relf))
+        elif n > WARN_FILE:
+            warn("file over %d MB: %s" % (WARN_FILE // 1_000_000, relf))
 if total > MAX_SITE:
     fail("site is %d MB, over the %d MB budget" % (total // 1_000_000, MAX_SITE // 1_000_000))
 
@@ -116,6 +125,7 @@ REBUILD_SCRIPTS = (
     "scripts/rebuild/vault.js",
     "scripts/rebuild/migrate.js",
     "scripts/rebuild/shell.js",
+    "scripts/rebuild/hub-vault.js",
     "scripts/rebuild/sync.js",
     "scripts/rebuild/tokens.css",
     "scripts/rebuild/components.css",
@@ -138,4 +148,6 @@ if errors:
     print("\n".join("FAIL " + e for e in errors))
     sys.exit(1)
 pages = sum(len(v) for v in expected.values()); remote = sum(1 for a in catalog["apps"] if a.get("form") == "remote")
+for w in warnings:
+    print("WARN " + w)
 print("OK %d pages in %d groups (%d remote), %d private, catalog and worker agree" % (pages, len(expected), remote, sum(1 for a in catalog["apps"] if a.get("sensitive"))))

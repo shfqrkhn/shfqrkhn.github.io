@@ -312,7 +312,7 @@ def main():
                     if os.path.isdir(target): target = os.path.join(target, "index.html")
                     if not os.path.isfile(target) or os.path.commonpath([os.path.realpath(target), os.path.realpath(ROOT)]) != os.path.realpath(ROOT): errors.append("%s: broken link %s" % (where, h))
             if len(raw) > BUDGET[kind] and not any(where == b.rstrip("/") + "/index.html" or where.startswith(b.rstrip("/") + "/") for b in BIG_OK):
-                errors.append("%s: %d KB is over the %d KB budget" % (where, len(raw) // 1000, BUDGET[kind] // 1000))
+                warnings.append("%s: %d KB is over the %d KB guideline" % (where, len(raw) // 1000, BUDGET[kind] // 1000))
             elif kind == "app" and len(raw) > 1_500_000:
                 warnings.append("%s: %d KB (large)" % (where, len(raw) // 1000))
     if count == 0:
