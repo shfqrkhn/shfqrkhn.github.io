@@ -45,7 +45,7 @@ REVEAL = (
         "hidden_ids": ("demo-banner", "exit-demo", "clues", "pencil"),
     },
     {
-        "registry_id": "playlistprof-youtube-channels",
+        "registry_id": "youtube-subscriptions",
         "source_glob": "APPS-GUID-PlaylistProf*.html",
         "hidden_ids": ("demo-banner", "exit-demo", "study-player-wrap", "network-terms"),
         "demo_hide_id": "try-demo",
@@ -108,7 +108,7 @@ def check_markup(html, hidden_ids, label):
     fails = []
     if not _HIDDEN_RULE.search(html):
         fails.append("%s: missing [hidden]{display:none} rule" % label)
-    if label == "playlistprof-youtube-channels" and "button[hidden]" not in html and "!important" not in html.split("[hidden]", 1)[-1][:60]:
+    if label == "youtube-subscriptions" and "button[hidden]" not in html and "!important" not in html.split("[hidden]", 1)[-1][:60]:
         fails.append("%s: buttons need [hidden]{display:none!important}" % label)
     tags = {}
     for m in _ID_TAG.finditer(html):

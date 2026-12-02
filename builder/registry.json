@@ -400,13 +400,13 @@
   },
   {
    "id": "youtube-subscriptions",
-   "title": "StreamScholar YouTube Channels",
+   "title": "PlaylistProf YouTube Channels",
    "kind": "references",
-   "slug": "streamscholar-youtube-channels",
-   "source": "apps/APPS-GUID-StreamScholar-v*.html",
+   "slug": "playlistprof-youtube-channels",
+   "source": "apps/APPS-GUID-PlaylistProf-v*.html",
    "topic": "learning",
-   "blurb": "A list of YouTube channels grouped by what they teach, with each channel's description.",
-   "keywords": "youtube channels videos learn watch subscriptions list reading teach education",
+   "blurb": "Watch and study teaching channels, with notes, transcripts and review, on this device.",
+   "keywords": "youtube channels learn watch teach education player playlist transcript notes review course captions",
    "icon": "youtube-subscriptions",
    "lazy": true,
    "private": false,
@@ -419,35 +419,12 @@
    "aliases": [
     "references/youtubesubscriptions",
     "references/bingebrain",
-    "references/streamscholar"
-   ],
-   "hue": 315,
-   "tagline": "Learning video channels"
-  },
-  {
-   "id": "playlistprof-youtube-channels",
-   "title": "PlaylistProf YouTube Channels",
-   "kind": "references",
-   "slug": "playlistprof-youtube-channels",
-   "source": "apps/APPS-GUID-PlaylistProf-v*.html",
-   "topic": "learning",
-   "blurb": "Watch and study teaching channels, with notes, transcripts and review, on this device.",
-   "keywords": "youtube channels learn watch teach education player playlist transcript notes review course captions",
-   "icon": "playlistprof-youtube-channels",
-   "lazy": true,
-   "private": false,
-   "archived": false,
-   "former_names": [
-    "YouTube Subscriptions",
-    "BingeBrain",
-    "StreamScholar"
-   ],
-   "aliases": [
+    "references/streamscholar",
+    "references/streamscholar-youtube-channels",
     "references/playlistprof"
    ],
    "hue": 315,
-   "tagline": "Study teaching videos",
-   "new_app_justification": "StreamScholar lists channels only. PlaylistProf adds offline study data, user-started playback via allowlisted Piped hosts, notes, and demo mode on one lazy page within soft size budgets. Checked overlap with StreamScholar and learning quizzes; neither combines a player with local study storage."
+   "tagline": "Study teaching videos"
   },
   {
    "id": "canadian-eco-garden",
