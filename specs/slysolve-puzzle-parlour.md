@@ -4,7 +4,7 @@
 
 **Group:** Home and Gear (`topic: home`).
 
-**Owner:** bc-3dcb6de7 (new app; not on `main` before this PR). PuzzleParlour folds here (L-058).
+**Owner:** bc-3dcb6de7 (new app; not on `main` before this PR). Planned name PuzzleParlour is merged here (L-058); no second puzzle app.
 
 **Non-goals:** Accounts, API keys, network, cloud signalling, third-party puzzle servers.
 
@@ -18,7 +18,8 @@ PR **#39** / `docs/rebuild/foss/expansion-survey.md` and **Simon Tatham Portable
 | Latin square | Curated + seeded levels + **daily** from **local** calendar date | mulberry32; unique-solution peel |
 | Light up (Akari family) | Curated + seeded bank; solver uniqueness on boards <= 12 white cells, else hand-verified clued boards | Tatham Light Up; bank rotated by seed |
 | Net (rotate pipes) | Curated intro + seeded 3x3 trees | Tatham Net; rotation solver uniqueness |
-| Loopy, Bridges | Deferred | Loopy needs loop-drawing UX and clue parity; Bridges needs island-degree generator QA. Target v0.2 after frame lands. |
+| Loopy | Curated box plus seeded rectangle loops with uniqueness check | Simon Tatham Loopy |
+| Bridges | Curated chain plus seeded layouts with solver check | Simon Tatham Bridges |
 
 **Daily puzzles:** `localDateSeed()` uses `getFullYear`, `getMonth`, and `getDate` (not UTC) so the daily pack flips at local midnight.
 
@@ -33,7 +34,7 @@ After **#46** and **#49** on `main`: merge `main`, wire `OmnevumDemo.beginSessio
 ## Acceptance criteria
 
 - **AC-1:** Hub lists SlySolve under **Home and Gear** (`topic: home`).
-- **AC-2:** Four types; **easy, medium, hard** generated packs; daily per type (local date).
+- **AC-2:** Six types; **easy, medium, hard** generated packs; daily per type (local date).
 - **AC-3:** Undo and redo (48-deep); latin **pencil marks**.
 - **AC-4:** Keyboard arrows, Space, digits 1 to 4 on latin; `aria-live` status; board `role=application`.
 - **AC-5:** In-app type and difficulty filters.

@@ -578,11 +578,15 @@
     return p;
   }
 
+  /*__LOOPY_BRIDGES__*/
+
   function generateByType(type, seed, difficulty) {
     if (type === "latin") return buildLatinPuzzle(seed, difficulty);
     if (type === "match") return buildMatchPuzzle(seed, difficulty);
     if (type === "lights") return buildLightsPuzzle(seed, difficulty);
     if (type === "net") return buildNetPuzzle(seed, difficulty);
+    if (type === "loopy") return buildLoopyPuzzle(seed, difficulty, mulberry32);
+    if (type === "bridges") return buildBridgesPuzzle(seed, difficulty, mulberry32);
     return null;
   }
 
@@ -605,6 +609,14 @@
       return Object.keys(p.numbers || {}).length > 0;
     }
     if (p.type === "net") return netCountSolutions(p, 2) === 1;
+    if (p.type === "loopy") {
+      if (p.verifiedUnique) return true;
+      return p.rows * p.cols <= 9 && loopyCountSolutions(p, 2) === 1;
+    }
+    if (p.type === "bridges") {
+      if (p.verifiedUnique) return true;
+      return bridgesCountSolutions(p, 2) === 1;
+    }
     return false;
   }
 
@@ -629,12 +641,25 @@
       rows: 3, cols: 3,
       tiles: [[E | S, E | W, S | W], [N | E, N | E | S | W, N | W], [N | E, E | W, N | W]],
       solutionRot: { "0-0": 0, "0-1": 0, "0-2": 0, "1-0": 0, "1-1": 0, "1-2": 0, "2-0": 0, "2-1": 0, "2-2": 0 },
-      startRot: { "0-0": 1, "0-1": 2, "0-2": 1, "1-0": 3, "1-1": 1, "1-2": 2, "2-0": 2, "2-1": 3, "2-2": 1 } }
+      startRot: { "0-0": 1, "0-1": 2, "0-2": 1, "1-0": 3, "1-1": 1, "1-2": 2, "2-0": 2, "2-1": 3, "2-2": 1 } },
+    { id: "loopy-box", type: "loopy", title: "Loopy box", difficulty: "easy", rows: 3, cols: 3, verifiedUnique: true,
+      clues: [[2, 1, 2], [1, 0, 1], [2, 1, 2]],
+      solution: { "h-0-0": true, "h-0-1": true, "h-0-2": true, "h-3-0": true, "h-3-1": true, "h-3-2": true,
+        "v-0-0": true, "v-1-0": true, "v-2-0": true, "v-0-3": true, "v-1-3": true, "v-2-3": true },
+      edgeList: null },
+    { id: "bridges-chain", type: "bridges", title: "Bridges chain", difficulty: "easy", rows: 5, cols: 5, verifiedUnique: true,
+      islands: [{ r: 2, c: 0, n: 1 }, { r: 2, c: 2, n: 2 }, { r: 2, c: 4, n: 1 }],
+      pairs: [{ key: "2,0_2,2", a: 0, b: 1 }, { key: "2,2_2,4", a: 1, b: 2 }],
+      solution: { "2,0_2,2": 1, "2,2_2,4": 1 } }
   ];
 
   function catalog(opts) {
     opts = opts || {};
-    var list = CURATED.slice(), types = ["match", "latin", "lights", "net"], diffs = ["easy", "medium", "hard"], t, d, attempt, p, baseSeed;
+    var list = CURATED.slice(), i;
+    for (i = 0; i < list.length; i++) {
+      if (list[i].type === "loopy" && !list[i].edgeList) list[i].edgeList = loopyEdgeList(list[i].rows, list[i].cols);
+    }
+    var types = ["match", "latin", "lights", "net", "loopy", "bridges"], diffs = ["easy", "medium", "hard"], t, d, attempt, p, baseSeed;
     for (t = 0; t < types.length; t++) {
       for (d = 0; d < diffs.length; d++) {
         baseSeed = packSeed(types[t], diffs[d], 0);
@@ -673,6 +698,11 @@
     whiteCellCount: whiteCellCount,
     rotMask: rotMask,
     litFromBulbs: litFromBulbs,
+    loopySolved: loopySolved,
+    loopyCountSolutions: loopyCountSolutions,
+    bridgesSolved: bridgesSolved,
+    bridgesCountSolutions: bridgesCountSolutions,
+    loopyEdgeList: loopyEdgeList,
     CURATED: CURATED
   };
 });

@@ -26,7 +26,7 @@
   }
   function persist() { write(storageKey(KEY), data); }
   function stateFor(id) {
-    if (!data.states[id]) data.states[id] = { marks: {}, latin: {}, pencils: {}, bulbs: {}, rots: {} };
+    if (!data.states[id]) data.states[id] = { marks: {}, latin: {}, pencils: {}, bulbs: {}, rots: {}, edges: {}, brg: {} };
     return data.states[id];
   }
   function snap() {
@@ -203,6 +203,82 @@
     }
   }
 
+  function toggleLoopyEdge(id, ek) {
+    snap();
+    var st = stateFor(id);
+    if (st.edges[ek]) delete st.edges[ek]; else st.edges[ek] = true;
+    persist(); paintBoard();
+  }
+  function renderLoopy(p) {
+    var st = stateFor(p.id);
+    var board = document.getElementById("board");
+    board.className = "ss-loopy";
+    board.style.gridTemplateColumns = "repeat(" + p.cols + ", minmax(44px, 1fr))";
+    board.textContent = "";
+    document.getElementById("clues").hidden = true;
+    var r, c, cell, clue, top, left, ek;
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+      cell = document.createElement("div");
+      cell.className = "ss-loopy-cell";
+      cell.tabIndex = r === focusRC.r && c === focusRC.c ? 0 : -1;
+      clue = p.clues[r][c];
+      cell.textContent = clue == null ? "" : String(clue);
+      top = document.createElement("button");
+      top.type = "button"; top.className = "ss-edge ss-edge-top";
+      ek = "h-" + r + "-" + c;
+      if (st.edges[ek]) top.setAttribute("data-on", "true");
+      (function (ekey) { top.addEventListener("click", function (e) { e.stopPropagation(); toggleLoopyEdge(p.id, ekey); }); })(ek);
+      left = document.createElement("button");
+      left.type = "button"; left.className = "ss-edge ss-edge-left";
+      ek = "v-" + r + "-" + c;
+      if (st.edges[ek]) left.setAttribute("data-on", "true");
+      (function (ekey) { left.addEventListener("click", function (e) { e.stopPropagation(); toggleLoopyEdge(p.id, ekey); }); })(ek);
+      cell.appendChild(top); cell.appendChild(left);
+      (function (rr, cc) { cell.addEventListener("click", function () { focusRC = { r: rr, c: cc }; paintBoard(); }); })(r, c);
+      board.appendChild(cell);
+    }
+  }
+  function bridgeCount(st, key) { var v = st.brg[key]; return v == null ? 0 : v; }
+  function cycleBridge(id, key) {
+    snap(); var st = stateFor(id); var v = (bridgeCount(st, key) + 1) % 3;
+    if (v) st.brg[key] = v; else delete st.brg[key];
+    persist(); paintBoard();
+  }
+  function renderBridges(p) {
+    var st = stateFor(p.id);
+    var board = document.getElementById("board");
+    board.className = "ss-bridges-wrap";
+    board.textContent = "";
+    document.getElementById("clues").hidden = true;
+    var grid = document.createElement("div");
+    grid.className = "ss-bridges";
+    grid.style.gridTemplateColumns = "repeat(" + p.cols + ", minmax(36px, 1fr))";
+    var map = {}, i;
+    for (i = 0; i < p.islands.length; i++) map[p.islands[i].r + "-" + p.islands[i].c] = p.islands[i].n;
+    var r, c, btn, id;
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+      id = r + "-" + c;
+      btn = document.createElement("button");
+      btn.type = "button";
+      if (map[id] != null) { btn.className = "ss-island"; btn.textContent = String(map[id]); }
+      else { btn.className = "ss-water"; btn.textContent = ""; }
+      (function (rr, cc) { btn.addEventListener("click", function () { focusRC = { r: rr, c: cc }; paintBoard(); }); })(r, c);
+      grid.appendChild(btn);
+    }
+    board.appendChild(grid);
+    var links = document.createElement("div");
+    links.className = "ss-bridge-links";
+    p.pairs.forEach(function (pr, idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ss-bridge-link";
+      b.textContent = "Link " + (idx + 1) + ": " + bridgeCount(st, pr.key) + " bridges";
+      (function (pk) { b.addEventListener("click", function () { cycleBridge(p.id, pk); }); })(pr.key);
+      links.appendChild(b);
+    });
+    board.appendChild(links);
+  }
+
   function renderLights(p) {
     var st = stateFor(p.id);
     var board = document.getElementById("board");
@@ -238,6 +314,8 @@
     if (p.type === "match") renderMatch(p);
     else if (p.type === "latin") renderLatin(p);
     else if (p.type === "net") renderNet(p);
+    else if (p.type === "loopy") renderLoopy(p);
+    else if (p.type === "bridges") renderBridges(p);
     else renderLights(p);
   }
   function paintAll() { paintLook(); renderPicker(); paintBoard(); refreshUndoButtons(); }
@@ -319,6 +397,12 @@
       ensureNetState(st, p);
       ok = Eng.netSolved(st.rots, p);
       setStatus(ok ? "Net is connected." : "Rotate tiles until the network links up.", ok);
+    } else if (p.type === "loopy") {
+      ok = Eng.loopySolved(st.edges, p);
+      setStatus(ok ? "Loop matches every clue." : "Not solved yet.", ok);
+    } else if (p.type === "bridges") {
+      ok = Eng.bridgesSolved(st, p);
+      setStatus(ok ? "All islands are linked." : "Not solved yet.", ok);
     } else {
       ok = Eng.lightsSolvedState(st.bulbs, p);
       setStatus(ok ? "Room fully lit with no clashing bulbs." : "Not solved yet.", ok);
@@ -351,6 +435,16 @@
           persist(); paintBoard(); setStatus("Hint placed.", true); return;
         }
       }
+    } else if (p.type === "loopy" && p.solution) {
+      var ek2;
+      for (ek2 in p.solution) if (p.solution[ek2] && !st.edges[ek2]) {
+        st.edges[ek2] = true; persist(); paintBoard(); setStatus("Hint placed.", true); return;
+      }
+    } else if (p.type === "bridges" && p.solution) {
+      var pk2;
+      for (pk2 in p.solution) if ((st.brg[pk2] || 0) !== p.solution[pk2]) {
+        st.brg[pk2] = p.solution[pk2]; persist(); paintBoard(); setStatus("Hint placed.", true); return;
+      }
     } else {
       var j, bid;
       for (j = 0; j < p.bulbs.length; j++) {
@@ -363,7 +457,7 @@
 
   function clearPuzzle() {
     snap();
-    data.states[data.puzzleId] = { marks: {}, latin: {}, pencils: {}, bulbs: {}, rots: {} };
+    data.states[data.puzzleId] = { marks: {}, latin: {}, pencils: {}, bulbs: {}, rots: {}, edges: {}, brg: {} };
     persist(); paintBoard(); setStatus("Cleared.", false);
   }
   function seedDemoPack() {
@@ -390,6 +484,8 @@
       if (p.type === "match") cycleMatch(p.id, focusRC.r + "-" + focusRC.c);
       else if (p.type === "latin") cycleLatin(p.id, focusRC.r, focusRC.c);
       else if (p.type === "net") rotateNet(p.id, focusRC.r, focusRC.c);
+      else if (p.type === "loopy") toggleLoopyEdge(p.id, "h-" + focusRC.r + "-" + focusRC.c);
+      else if (p.type === "bridges" && p.pairs[0]) cycleBridge(p.id, p.pairs[0].key);
       else toggleBulb(p.id, focusRC.r, focusRC.c);
     } else if (p.type === "latin" && !data.pencil && e.key >= "1" && e.key <= "4") {
       var idc = focusRC.r + "-" + focusRC.c;

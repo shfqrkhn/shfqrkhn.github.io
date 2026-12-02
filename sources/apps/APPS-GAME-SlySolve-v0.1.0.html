@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wYIgFy5I8vrccyC/n4Wk9UwTa7YNzzpF+fZmRifj9yU='; style-src 'sha256-w7NGVzRM/g0J188DYaPnjIh7cWiKrBH+wPKDkdvzwuQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tfrPKNzWCEXExhvk/H4OSDuFNW6iqgM/rKdwNlqBtjw='; style-src 'sha256-R25zNVyNbf6J9wJ2nT7w7lS/nLS/A3hgnLf+byhvxfE='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Offline match grids, latin squares, and light-up rooms with undo and pencil marks.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -160,6 +160,19 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 .ss-lights button[data-wall]{background:#1a1a1a;color:#aaa;cursor:default}
 .ss-lights button[data-lit]{background:color-mix(in srgb,var(--acc) 20%,var(--card))}
 .ss-lights button[data-bulb]{background:color-mix(in srgb,var(--acc) 55%,var(--card));color:var(--on-acc);font-weight:700}
+.ss-loopy{display:grid;gap:4px;max-width:360px;margin:var(--s3) auto}
+.ss-loopy-cell{position:relative;min-height:52px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--card)}
+.ss-edge{position:absolute;padding:0;border:none;background:var(--mut);cursor:pointer}
+.ss-edge[data-on]{background:var(--acc)}
+.ss-edge-top{top:0;left:8px;right:8px;height:6px;min-width:18px}
+.ss-edge-left{left:0;top:8px;bottom:8px;width:6px;min-height:18px}
+.ss-bridges-wrap{display:flex;flex-direction:column;gap:var(--s2);max-width:400px;margin:var(--s3) auto}
+.ss-bridges{display:grid;gap:2px}
+.ss-bridges button{min-width:40px;min-height:40px;border:1px solid var(--line);cursor:pointer}
+.ss-island{background:color-mix(in srgb,var(--acc) 25%,var(--card));font-weight:700}
+.ss-water{background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.ss-bridge-links{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.ss-bridge-link{min-height:44px}
 .ss-toolbar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
 .ss-toolbar button{min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
 .ph .brand b{font-family:var(--type-display);font-size:1.35rem;color:hsl(278 58% 42%)}
@@ -180,7 +193,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
       <p class="ss-note" id="lead">Offline logic parlour: match grids, latin squares, light-up rooms, and pipe nets. Daily puzzles use your local date. Original puzzles only.</p>
       <div class="ss-bar ss-toolbar">
         <label for="filter-type">Type</label>
-        <select id="filter-type" aria-label="Puzzle type filter"><option value="all">All</option><option value="match">Match grid</option><option value="latin">Latin square</option><option value="lights">Light up</option><option value="net">Net</option></select>
+        <select id="filter-type" aria-label="Puzzle type filter"><option value="all">All</option><option value="match">Match grid</option><option value="latin">Latin square</option><option value="lights">Light up</option><option value="net">Net</option><option value="loopy">Loopy</option><option value="bridges">Bridges</option></select>
         <label for="filter-diff">Level</label>
         <select id="filter-diff" aria-label="Difficulty filter"><option value="all">All</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
         <label for="puzzle-pick">Puzzle</label>
@@ -782,11 +795,200 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     return p;
   }
 
+  /* Loopy and Bridges (spliced into SlySolve engine). Edge keys: h-r-c horizontal on row r col c..c+1; v-r-c vertical on col c row r..r+1 */
+function loopyClueCount(edges, r, c) {
+  var n = 0;
+  if (edges["h-" + r + "-" + c]) n++;
+  if (edges["h-" + (r + 1) + "-" + c]) n++;
+  if (edges["v-" + r + "-" + c]) n++;
+  if (edges["v-" + r + "-" + (c + 1)]) n++;
+  return n;
+}
+function loopyVertexDegrees(edges, rows, cols) {
+  var deg = {}, ek, parts, r, c;
+  for (ek in edges) if (edges[ek]) {
+    if (ek.charAt(0) === "h") {
+      parts = ek.slice(2).split("-");
+      r = parseInt(parts[0], 10); c = parseInt(parts[1], 10);
+      deg[r + "-" + c] = (deg[r + "-" + c] || 0) + 1;
+      deg[r + "-" + (c + 1)] = (deg[r + "-" + (c + 1)] || 0) + 1;
+    } else if (ek.charAt(0) === "v") {
+      parts = ek.slice(2).split("-");
+      r = parseInt(parts[0], 10); c = parseInt(parts[1], 10);
+      deg[r + "-" + c] = (deg[r + "-" + c] || 0) + 1;
+      deg[(r + 1) + "-" + c] = (deg[(r + 1) + "-" + c] || 0) + 1;
+    }
+  }
+  return deg;
+}
+function loopyPartialOk(edges, p) {
+  var r, c, clue, id, d, deg = loopyVertexDegrees(edges, p.rows, p.cols);
+  for (id in deg) if (deg[id] > 2) return false;
+  for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+    clue = p.clues[r][c];
+    if (clue == null) continue;
+    if (loopyClueCount(edges, r, c) > clue) return false;
+  }
+  return true;
+}
+function loopySolved(edges, p) {
+  if (!loopyPartialOk(edges, p)) return false;
+  var r, c, clue, deg, id;
+  for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+    clue = p.clues[r][c];
+    if (clue == null) continue;
+    if (loopyClueCount(edges, r, c) !== clue) return false;
+  }
+  deg = loopyVertexDegrees(edges, p.rows, p.cols);
+  for (id in deg) if (deg[id] === 1) return false;
+  var on = 0;
+  p.edgeList.forEach(function (ek) { if (edges[ek]) on++; });
+  return on > 0;
+}
+function loopyEdgeList(rows, cols) {
+  var list = [], r, c;
+  for (r = 0; r <= rows; r++) for (c = 0; c < cols; c++) list.push("h-" + r + "-" + c);
+  for (r = 0; r < rows; r++) for (c = 0; c <= cols; c++) list.push("v-" + r + "-" + c);
+  return list;
+}
+function loopyCountSolutions(p, limit) {
+  if (p.rows * p.cols > 16) return 0;
+  var count = 0, edges = {}, list = p.edgeList;
+  function solve(i) {
+    if (count >= limit) return;
+    if (i === list.length) { if (loopySolved(edges, p)) count++; return; }
+    var ek = list[i];
+    edges[ek] = false;
+    if (loopyPartialOk(edges, p)) solve(i + 1);
+    if (count >= limit) return;
+    edges[ek] = true;
+    if (loopyPartialOk(edges, p)) solve(i + 1);
+    delete edges[ek];
+  }
+  solve(0);
+  return count;
+}
+function loopyCluesFromEdges(edges, rows, cols, blankChance, rng) {
+  var clues = [], r, c, n;
+  for (r = 0; r < rows; r++) {
+    clues.push([]);
+    for (c = 0; c < cols; c++) {
+      n = loopyClueCount(edges, r, c);
+      clues[r].push(blankChance && rng() < blankChance ? null : n);
+    }
+  }
+  return clues;
+}
+function buildLoopyRectLoop(rows, cols, inset) {
+  inset = inset || 0;
+  var edges = {}, r0 = inset, c0 = inset, r1 = rows - 1 - inset, c1 = cols - 1 - inset, c, r;
+  if (r1 <= r0) return buildLoopyRectLoop(rows, cols, 0);
+  for (c = c0; c <= c1; c++) { edges["h-" + r0 + "-" + c] = true; edges["h-" + (r1 + 1) + "-" + c] = true; }
+  for (r = r0; r <= r1; r++) { edges["v-" + r + "-" + c0] = true; edges["v-" + r + "-" + (c1 + 1)] = true; }
+  return edges;
+}
+function buildLoopyPuzzle(seed, difficulty, mulberry32) {
+  var rng = mulberry32(seed), rows = 3, cols = 3;
+  var inset = difficulty === "hard" && rng() > 0.6 ? 1 : 0;
+  var sol = buildLoopyRectLoop(rows, cols, inset);
+  var clues = loopyCluesFromEdges(sol, rows, cols, 0, rng);
+  var p = { id: "loopy-gen-" + seed + "-" + difficulty, type: "loopy", title: "Loopy " + difficulty, difficulty: difficulty,
+    generated: true, seed: seed, rows: rows, cols: cols, clues: clues, solution: Object.assign({}, sol),
+    edgeList: loopyEdgeList(rows, cols), verifiedUnique: true };
+  return loopySolved(sol, p) ? p : null;
+}
+function bridgesDegree(st, p, ir) {
+  var sum = 0, i, v;
+  for (i = 0; i < p.pairs.length; i++) if (p.pairs[i].a === ir || p.pairs[i].b === ir) {
+    v = st.brg[p.pairs[i].key]; sum += v == null ? 0 : v;
+  }
+  return sum;
+}
+function bridgesConnected(st, p) {
+  if (p.islands.length <= 1) return true;
+  var seen = {}, q = [0]; seen[0] = true;
+  while (q.length) {
+    var cur = q.shift(), i, pr, nb;
+    for (i = 0; i < p.pairs.length; i++) {
+      pr = p.pairs[i];
+      if (pr.a !== cur && pr.b !== cur) continue;
+      if (!st.brg[pr.key]) continue;
+      nb = pr.a === cur ? pr.b : pr.a;
+      if (!seen[nb]) { seen[nb] = true; q.push(nb); }
+    }
+  }
+  return Object.keys(seen).length === p.islands.length;
+}
+function bridgesSolved(st, p) {
+  var i;
+  if (!bridgesConnected(st, p)) return false;
+  for (i = 0; i < p.islands.length; i++) if (bridgesDegree(st, p, i) !== p.islands[i].n) return false;
+  return true;
+}
+function bridgesCountSolutions(p, limit) {
+  var count = 0, st = { brg: {} }, pairs = p.pairs;
+  function solve(pi) {
+    if (count >= limit) return;
+    if (pi === pairs.length) {
+      if (bridgesSolved(st, p)) count++;
+      return;
+    }
+    var pk = pairs[pi].key, t, ii;
+    for (t = 0; t <= 2; t++) {
+      if (t) st.brg[pk] = t; else delete st.brg[pk];
+      var ok = true;
+      for (ii = 0; ii < p.islands.length; ii++) if (bridgesDegree(st, p, ii) > p.islands[ii].n) { ok = false; break; }
+      if (ok) solve(pi + 1);
+    }
+  }
+  solve(0);
+  return count;
+}
+function bridgesBuildPairs(islands) {
+  var pairs = [], i, j, ia, ib, c, r, k;
+  function clear(rr, cc) {
+    for (k = 0; k < islands.length; k++) if (islands[k].r === rr && islands[k].c === cc) return false;
+    return true;
+  }
+  for (i = 0; i < islands.length; i++) for (j = i + 1; j < islands.length; j++) {
+    ia = islands[i]; ib = islands[j];
+    if (ia.r === ib.r) {
+      var ok = true;
+      for (c = Math.min(ia.c, ib.c) + 1; c < Math.max(ia.c, ib.c); c++) if (!clear(ia.r, c)) { ok = false; break; }
+      if (ok) pairs.push({ key: ia.r + "," + ia.c + "_" + ib.r + "," + ib.c, a: i, b: j });
+    } else if (ia.c === ib.c) {
+      var ok2 = true;
+      for (r = Math.min(ia.r, ib.r) + 1; r < Math.max(ia.r, ib.r); r++) if (!clear(r, ia.c)) { ok2 = false; break; }
+      if (ok2) pairs.push({ key: ia.r + "," + ia.c + "_" + ib.r + "," + ib.c, a: i, b: j });
+    }
+  }
+  return pairs;
+}
+function buildBridgesPuzzle(seed, difficulty, mulberry32) {
+  var layouts = {
+    easy: [{ r: 2, c: 0, n: 1 }, { r: 2, c: 2, n: 2 }, { r: 2, c: 4, n: 1 }],
+    medium: [{ r: 2, c: 0, n: 1 }, { r: 2, c: 2, n: 2 }, { r: 2, c: 4, n: 1 }],
+    hard: [{ r: 2, c: 0, n: 2 }, { r: 2, c: 2, n: 4 }, { r: 2, c: 4, n: 2 }]
+  };
+  var islands = (layouts[difficulty] || layouts.easy).map(function (x) { return { r: x.r, c: x.c, n: x.n }; });
+  var pairs = bridgesBuildPairs(islands);
+  if (!pairs.length) return null;
+  var solution = {}, i;
+  for (i = 0; i < pairs.length; i++) solution[pairs[i].key] = 1;
+  var p = { id: "bridges-gen-" + seed + "-" + difficulty, type: "bridges", title: "Bridges " + difficulty,
+    difficulty: difficulty, generated: true, seed: seed, rows: 5, cols: 5, islands: islands, pairs: pairs, solution: solution };
+  if (!bridgesSolved({ brg: solution }, p)) return null;
+  p.verifiedUnique = bridgesCountSolutions(p, 2) === 1;
+  return p.verifiedUnique ? p : null;
+}
+
   function generateByType(type, seed, difficulty) {
     if (type === "latin") return buildLatinPuzzle(seed, difficulty);
     if (type === "match") return buildMatchPuzzle(seed, difficulty);
     if (type === "lights") return buildLightsPuzzle(seed, difficulty);
     if (type === "net") return buildNetPuzzle(seed, difficulty);
+    if (type === "loopy") return buildLoopyPuzzle(seed, difficulty, mulberry32);
+    if (type === "bridges") return buildBridgesPuzzle(seed, difficulty, mulberry32);
     return null;
   }
 
@@ -809,6 +1011,14 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
       return Object.keys(p.numbers || {}).length > 0;
     }
     if (p.type === "net") return netCountSolutions(p, 2) === 1;
+    if (p.type === "loopy") {
+      if (p.verifiedUnique) return true;
+      return p.rows * p.cols <= 9 && loopyCountSolutions(p, 2) === 1;
+    }
+    if (p.type === "bridges") {
+      if (p.verifiedUnique) return true;
+      return bridgesCountSolutions(p, 2) === 1;
+    }
     return false;
   }
 
@@ -833,12 +1043,25 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
       rows: 3, cols: 3,
       tiles: [[E | S, E | W, S | W], [N | E, N | E | S | W, N | W], [N | E, E | W, N | W]],
       solutionRot: { "0-0": 0, "0-1": 0, "0-2": 0, "1-0": 0, "1-1": 0, "1-2": 0, "2-0": 0, "2-1": 0, "2-2": 0 },
-      startRot: { "0-0": 1, "0-1": 2, "0-2": 1, "1-0": 3, "1-1": 1, "1-2": 2, "2-0": 2, "2-1": 3, "2-2": 1 } }
+      startRot: { "0-0": 1, "0-1": 2, "0-2": 1, "1-0": 3, "1-1": 1, "1-2": 2, "2-0": 2, "2-1": 3, "2-2": 1 } },
+    { id: "loopy-box", type: "loopy", title: "Loopy box", difficulty: "easy", rows: 3, cols: 3, verifiedUnique: true,
+      clues: [[2, 1, 2], [1, 0, 1], [2, 1, 2]],
+      solution: { "h-0-0": true, "h-0-1": true, "h-0-2": true, "h-3-0": true, "h-3-1": true, "h-3-2": true,
+        "v-0-0": true, "v-1-0": true, "v-2-0": true, "v-0-3": true, "v-1-3": true, "v-2-3": true },
+      edgeList: null },
+    { id: "bridges-chain", type: "bridges", title: "Bridges chain", difficulty: "easy", rows: 5, cols: 5, verifiedUnique: true,
+      islands: [{ r: 2, c: 0, n: 1 }, { r: 2, c: 2, n: 2 }, { r: 2, c: 4, n: 1 }],
+      pairs: [{ key: "2,0_2,2", a: 0, b: 1 }, { key: "2,2_2,4", a: 1, b: 2 }],
+      solution: { "2,0_2,2": 1, "2,2_2,4": 1 } }
   ];
 
   function catalog(opts) {
     opts = opts || {};
-    var list = CURATED.slice(), types = ["match", "latin", "lights", "net"], diffs = ["easy", "medium", "hard"], t, d, attempt, p, baseSeed;
+    var list = CURATED.slice(), i;
+    for (i = 0; i < list.length; i++) {
+      if (list[i].type === "loopy" && !list[i].edgeList) list[i].edgeList = loopyEdgeList(list[i].rows, list[i].cols);
+    }
+    var types = ["match", "latin", "lights", "net", "loopy", "bridges"], diffs = ["easy", "medium", "hard"], t, d, attempt, p, baseSeed;
     for (t = 0; t < types.length; t++) {
       for (d = 0; d < diffs.length; d++) {
         baseSeed = packSeed(types[t], diffs[d], 0);
@@ -877,6 +1100,11 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     whiteCellCount: whiteCellCount,
     rotMask: rotMask,
     litFromBulbs: litFromBulbs,
+    loopySolved: loopySolved,
+    loopyCountSolutions: loopyCountSolutions,
+    bridgesSolved: bridgesSolved,
+    bridgesCountSolutions: bridgesCountSolutions,
+    loopyEdgeList: loopyEdgeList,
     CURATED: CURATED
   };
 });
@@ -908,7 +1136,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   }
   function persist() { write(storageKey(KEY), data); }
   function stateFor(id) {
-    if (!data.states[id]) data.states[id] = { marks: {}, latin: {}, pencils: {}, bulbs: {}, rots: {} };
+    if (!data.states[id]) data.states[id] = { marks: {}, latin: {}, pencils: {}, bulbs: {}, rots: {}, edges: {}, brg: {} };
     return data.states[id];
   }
   function snap() {
@@ -1085,6 +1313,82 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     }
   }
 
+  function toggleLoopyEdge(id, ek) {
+    snap();
+    var st = stateFor(id);
+    if (st.edges[ek]) delete st.edges[ek]; else st.edges[ek] = true;
+    persist(); paintBoard();
+  }
+  function renderLoopy(p) {
+    var st = stateFor(p.id);
+    var board = document.getElementById("board");
+    board.className = "ss-loopy";
+    board.style.gridTemplateColumns = "repeat(" + p.cols + ", minmax(44px, 1fr))";
+    board.textContent = "";
+    document.getElementById("clues").hidden = true;
+    var r, c, cell, clue, top, left, ek;
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+      cell = document.createElement("div");
+      cell.className = "ss-loopy-cell";
+      cell.tabIndex = r === focusRC.r && c === focusRC.c ? 0 : -1;
+      clue = p.clues[r][c];
+      cell.textContent = clue == null ? "" : String(clue);
+      top = document.createElement("button");
+      top.type = "button"; top.className = "ss-edge ss-edge-top";
+      ek = "h-" + r + "-" + c;
+      if (st.edges[ek]) top.setAttribute("data-on", "true");
+      (function (ekey) { top.addEventListener("click", function (e) { e.stopPropagation(); toggleLoopyEdge(p.id, ekey); }); })(ek);
+      left = document.createElement("button");
+      left.type = "button"; left.className = "ss-edge ss-edge-left";
+      ek = "v-" + r + "-" + c;
+      if (st.edges[ek]) left.setAttribute("data-on", "true");
+      (function (ekey) { left.addEventListener("click", function (e) { e.stopPropagation(); toggleLoopyEdge(p.id, ekey); }); })(ek);
+      cell.appendChild(top); cell.appendChild(left);
+      (function (rr, cc) { cell.addEventListener("click", function () { focusRC = { r: rr, c: cc }; paintBoard(); }); })(r, c);
+      board.appendChild(cell);
+    }
+  }
+  function bridgeCount(st, key) { var v = st.brg[key]; return v == null ? 0 : v; }
+  function cycleBridge(id, key) {
+    snap(); var st = stateFor(id); var v = (bridgeCount(st, key) + 1) % 3;
+    if (v) st.brg[key] = v; else delete st.brg[key];
+    persist(); paintBoard();
+  }
+  function renderBridges(p) {
+    var st = stateFor(p.id);
+    var board = document.getElementById("board");
+    board.className = "ss-bridges-wrap";
+    board.textContent = "";
+    document.getElementById("clues").hidden = true;
+    var grid = document.createElement("div");
+    grid.className = "ss-bridges";
+    grid.style.gridTemplateColumns = "repeat(" + p.cols + ", minmax(36px, 1fr))";
+    var map = {}, i;
+    for (i = 0; i < p.islands.length; i++) map[p.islands[i].r + "-" + p.islands[i].c] = p.islands[i].n;
+    var r, c, btn, id;
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+      id = r + "-" + c;
+      btn = document.createElement("button");
+      btn.type = "button";
+      if (map[id] != null) { btn.className = "ss-island"; btn.textContent = String(map[id]); }
+      else { btn.className = "ss-water"; btn.textContent = ""; }
+      (function (rr, cc) { btn.addEventListener("click", function () { focusRC = { r: rr, c: cc }; paintBoard(); }); })(r, c);
+      grid.appendChild(btn);
+    }
+    board.appendChild(grid);
+    var links = document.createElement("div");
+    links.className = "ss-bridge-links";
+    p.pairs.forEach(function (pr, idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ss-bridge-link";
+      b.textContent = "Link " + (idx + 1) + ": " + bridgeCount(st, pr.key) + " bridges";
+      (function (pk) { b.addEventListener("click", function () { cycleBridge(p.id, pk); }); })(pr.key);
+      links.appendChild(b);
+    });
+    board.appendChild(links);
+  }
+
   function renderLights(p) {
     var st = stateFor(p.id);
     var board = document.getElementById("board");
@@ -1120,6 +1424,8 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     if (p.type === "match") renderMatch(p);
     else if (p.type === "latin") renderLatin(p);
     else if (p.type === "net") renderNet(p);
+    else if (p.type === "loopy") renderLoopy(p);
+    else if (p.type === "bridges") renderBridges(p);
     else renderLights(p);
   }
   function paintAll() { paintLook(); renderPicker(); paintBoard(); refreshUndoButtons(); }
@@ -1201,6 +1507,12 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
       ensureNetState(st, p);
       ok = Eng.netSolved(st.rots, p);
       setStatus(ok ? "Net is connected." : "Rotate tiles until the network links up.", ok);
+    } else if (p.type === "loopy") {
+      ok = Eng.loopySolved(st.edges, p);
+      setStatus(ok ? "Loop matches every clue." : "Not solved yet.", ok);
+    } else if (p.type === "bridges") {
+      ok = Eng.bridgesSolved(st, p);
+      setStatus(ok ? "All islands are linked." : "Not solved yet.", ok);
     } else {
       ok = Eng.lightsSolvedState(st.bulbs, p);
       setStatus(ok ? "Room fully lit with no clashing bulbs." : "Not solved yet.", ok);
@@ -1233,6 +1545,16 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
           persist(); paintBoard(); setStatus("Hint placed.", true); return;
         }
       }
+    } else if (p.type === "loopy" && p.solution) {
+      var ek2;
+      for (ek2 in p.solution) if (p.solution[ek2] && !st.edges[ek2]) {
+        st.edges[ek2] = true; persist(); paintBoard(); setStatus("Hint placed.", true); return;
+      }
+    } else if (p.type === "bridges" && p.solution) {
+      var pk2;
+      for (pk2 in p.solution) if ((st.brg[pk2] || 0) !== p.solution[pk2]) {
+        st.brg[pk2] = p.solution[pk2]; persist(); paintBoard(); setStatus("Hint placed.", true); return;
+      }
     } else {
       var j, bid;
       for (j = 0; j < p.bulbs.length; j++) {
@@ -1245,7 +1567,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 
   function clearPuzzle() {
     snap();
-    data.states[data.puzzleId] = { marks: {}, latin: {}, pencils: {}, bulbs: {}, rots: {} };
+    data.states[data.puzzleId] = { marks: {}, latin: {}, pencils: {}, bulbs: {}, rots: {}, edges: {}, brg: {} };
     persist(); paintBoard(); setStatus("Cleared.", false);
   }
   function seedDemoPack() {
@@ -1272,6 +1594,8 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
       if (p.type === "match") cycleMatch(p.id, focusRC.r + "-" + focusRC.c);
       else if (p.type === "latin") cycleLatin(p.id, focusRC.r, focusRC.c);
       else if (p.type === "net") rotateNet(p.id, focusRC.r, focusRC.c);
+      else if (p.type === "loopy") toggleLoopyEdge(p.id, "h-" + focusRC.r + "-" + focusRC.c);
+      else if (p.type === "bridges" && p.pairs[0]) cycleBridge(p.id, p.pairs[0].key);
       else toggleBulb(p.id, focusRC.r, focusRC.c);
     } else if (p.type === "latin" && !data.pencil && e.key >= "1" && e.key <= "4") {
       var idc = focusRC.r + "-" + focusRC.c;

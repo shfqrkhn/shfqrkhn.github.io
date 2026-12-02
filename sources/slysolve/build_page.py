@@ -10,6 +10,8 @@ DEST = os.path.join(ROOT, "sources", "apps", "APPS-GAME-SlySolve-v0.1.0.html")
 def main():
     html = open(DEST, encoding="utf-8").read()
     engine = open(os.path.join(SLY, "engine.js"), encoding="utf-8").read()
+    loopy = open(os.path.join(SLY, "loopy-bridges.js"), encoding="utf-8").read()
+    engine = engine.replace("/*__LOOPY_BRIDGES__*/", loopy)
     ui = open(os.path.join(SLY, "app-ui.js"), encoding="utf-8").read()
     block = "<script>\n" + engine.rstrip() + "\n" + ui.rstrip() + "\n</script>"
     def _repl(_match):
