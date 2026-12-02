@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "description": "Maps localStorage, sessionStorage and IndexedDB to vault namespaces for migration and per-app factory reset.",
+  "description": "Maps localStorage, sessionStorage and IndexedDB to vault namespaces for migration and per-app factory reset. PennyPlanner (frugal-ferret): FrugalFerretDB, legacy nFireDB, pennyplanner.tz, frugalferret.look, pattern ^nfire_.",
   "hubKeys": [
     "hub.prefs.v1",
     "hub.yours.v1",

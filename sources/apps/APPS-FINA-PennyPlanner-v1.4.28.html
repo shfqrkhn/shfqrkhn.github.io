@@ -88,6 +88,8 @@ html :focus-visible{outline:3px solid var(--acc)!important;outline-offset:2px!im
 .ff-foot-in{max-width:68rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
 .ff-foot p{margin:0;flex:1 1 22rem;max-width:60ch}
 .ff-foot button,.ff-foot a{min-height:44px;min-width:44px;padding:0 4px;background:transparent;border:0;color:var(--ink);font:inherit;text-decoration:underline;cursor:pointer;display:inline-flex;align-items:center}
+.ff-foot .ff-foot-danger{color:#b42318;text-decoration-color:currentColor;font-weight:600}
+.ff-foot .ff-foot-danger:hover{text-decoration-thickness:2px}
 @media (min-width:768px){.ff-foot{padding-bottom:32px;padding-left:272px}}
 dialog.ff-dlg{width:min(44rem,calc(100vw - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--ink);overflow:auto}
 dialog.ff-dlg::backdrop{background:rgba(0,0,0,.6)}
@@ -1291,6 +1293,8 @@ For more information, see https://radix-ui.com/primitives/docs/components/alert-
   <div class="ff-foot-in">
     <p><strong>PennyPlanner Budget 1.4.28.</strong> Prototype. Your data stays in this browser unless you use the optional Gemini features. Content <span id="ff-content-ver">1.4.0</span>, <span id="ff-content-date">2026-10-31</span>.</p>
     <button type="button" id="ff-help-open2" aria-haspopup="dialog">Help</button>
+    <button type="button" id="factory-reset" class="ff-foot-danger" title="Erase this app's local data on this device after confirmation">Reset app data</button>
+    <button type="button" data-omnevum-about title="Export, version, and reset options">About</button>
     <button type="button" id="ff-lic-open" aria-haspopup="dialog">Licences</button>
     <a href="https://shfqrkhn.github.io/" rel="noopener noreferrer" target="_blank" aria-label="Source (external site)">Source</a>
   </div>

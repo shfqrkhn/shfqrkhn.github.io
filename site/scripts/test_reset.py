@@ -21,6 +21,9 @@ DONE_DEPOT = [
     "Done-Depot_sortOrder_v1", "Done-Depot_v1_base", "Done-Depot_v1_base_pre_v2", "Done-Depot_v1_safety_copy",
     "Done-Depot_view_v1",
 ]
+FRUGAL_FERRET_LS = ["pennyplanner.tz", "frugalferret.look"]
+FRUGAL_FERRET_IDB = ["FrugalFerretDB", "nFireDB"]
+FRUGAL_FERRET_PATTERN = r"^nfire_"
 
 def ns_for_key(m, key):
     if key in m.get("exactKeys", {}):
@@ -37,9 +40,13 @@ def main():
     m = json.load(open(MAP, encoding="utf-8"))
     bad = [k for k in REQUIRED_LS if ns_for_key(m, k) is None]
     bad += [k for k in DONE_DEPOT if ns_for_key(m, k) is None]
+    bad += [k for k in FRUGAL_FERRET_LS if ns_for_key(m, k) != "frugal-ferret"]
     sess = m.get("sessionKeys") or {}
     bad += ["session:" + k for k in REQUIRED_SESSION if k not in sess]
     idb = {r["dbName"] for r in m.get("indexedDB", [])}
+    bad += ["idb:" + k for k in FRUGAL_FERRET_IDB if k not in idb]
+    if not any(p.get("pattern") == FRUGAL_FERRET_PATTERN for p in m.get("patternKeys", [])):
+        bad.append("pattern:nfire_")
     bad += ["idb:" + k for k in REQUIRED_IDB if k not in idb]
     if not any(p.get("pattern") == REQUIRED_PATTERN for p in m.get("patternKeys", [])):
         bad.append("pattern:wc26_data_backup_")
