@@ -1085,4 +1085,6 @@ _r = subprocess.run(
 )
 _iout = (_r.stdout + _r.stderr).strip()
 print(_hide("check_innerhtml_sink.py -> %s" % ((_iout.splitlines() or ["ok"])[-1])))
+if _r.returncode:
+    fail(["check_innerhtml_sink.py failed: " + _iout[-1500:].replace("\n", " | ")])
 _DONE = True  # every gate passed: keep the rewritten FRAMEWORK.md

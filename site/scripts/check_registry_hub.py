@@ -79,6 +79,24 @@ def load_base_registry(ref):
         return None
 
 
+def old_slug_alias_message(bp, p):
+    """When slug changes, the old kind/slug address must appear in aliases (not skipped when aliases exist)."""
+    old_slug = bp.get("slug")
+    new_slug = p.get("slug")
+    if not old_slug or old_slug == new_slug:
+        return None
+    kind = bp.get("kind") or p.get("kind") or "apps"
+    old_addr = "%s/%s" % (kind, old_slug)
+    if old_addr in (p.get("aliases") or []):
+        return None
+    return "%s: slug changed %r -> %r without alias %s (add old address to aliases)" % (
+        p.get("id", "?"),
+        old_slug,
+        new_slug,
+        old_addr,
+    )
+
+
 def main():
     cli_ref = None
     argv = sys.argv[1:]
@@ -130,12 +148,12 @@ def main():
                 warns.append(msg)
         bp = base_pages.get(pid)
         if bp:
-            if bp.get("slug") != slug and not (p.get("aliases") or p.get("former_names")):
-                msg = "%s: slug changed %r -> %r without aliases/former_names" % (pid, bp.get("slug"), slug)
+            slug_msg = old_slug_alias_message(bp, p)
+            if slug_msg:
                 if strict:
-                    fails.append(msg)
+                    fails.append(slug_msg)
                 else:
-                    warns.append(msg)
+                    warns.append(slug_msg)
             if (bp.get("title") or "").strip() != title and not p.get("former_names"):
                 warns.append("%s: title changed without former_names (add migration)" % pid)
         fn = p.get("former_names") or []
