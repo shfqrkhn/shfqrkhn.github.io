@@ -172,6 +172,8 @@ r = run([os.path.join(OM, "test_privacy_bypasses.py")])
 ok("privacy bypass regression tests", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 r = run([os.path.join(OM, "test_dependabot_automerge.py")])
 ok("dependabot automerge helper", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_reveal_hidden.py")])
+ok("reveal UI starts hidden (markup)", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 # 4. the page generator renders a valid page from data
 sys.path.insert(0, os.path.join(OUT, "scripts"))
@@ -284,6 +286,8 @@ if not _args.no_playwright:
         ok("personalization tests pass", r.returncode == 0, r.stdout[-600:])
         r = run([os.path.join(OUT, "scripts", "test_rehearsal.py")], cwd=OUT, timeout=600)
         ok("stage 0 rehearsal tests pass", r.returncode == 0, r.stdout[-600:])
+        r = run([os.path.join(OM, "test_reveal_hidden.py"), "--paint"], timeout=600)
+        ok("reveal UI starts hidden (paint)", r.returncode == 0, (r.stdout + r.stderr)[-400:])
     except ImportError:
         print("SKIP browser tests (Playwright is not installed)")
 else:
