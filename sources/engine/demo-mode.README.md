@@ -45,6 +45,7 @@ Until the frame lands, an app may set `OmnevumDemo._uiSetDemoActive` and pass `h
 | Active map | `omn.demo.active.v1` → `{ "<appId>": true }` |
 | Demo data | `omn.demo.data.<appId>.<logicalKey>` |
 | User data | Normal keys only when demo inactive; route reads/writes with `storageKey(appId, realKey)` |
+| Shared look | `hub.prefs.v1` is snapshotted at `beginSession` and restored at `endSession` (demo Look changes must not stick after exit) |
 
 Register keys in `sources/rebuild/storage-map.json` (`exactKeys` for reset id).
 

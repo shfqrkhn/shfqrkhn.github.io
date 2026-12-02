@@ -290,7 +290,12 @@ else:
     print("SKIP playwright block (--no-playwright)")
 
 _demo = os.path.join(os.path.dirname(OM), "sources", "engine", "demo-mode.js")
-ok("demo-mode module present", os.path.isfile(_demo) and "OmnevumDemo" in open(_demo, encoding="utf-8").read())
+if os.path.isfile(_demo):
+    _demo_src = open(_demo, encoding="utf-8").read()
+    ok("demo-mode module present", "OmnevumDemo" in _demo_src)
+    ok("demo-mode restores hub.prefs on exit", "restoreHubPrefs" in _demo_src and "snapshotHubPrefs" in _demo_src)
+else:
+    ok("demo-mode module present", False, "sources/engine/demo-mode.js missing")
 try:
     _rr = next(p for p in json.load(open(regp, encoding="utf-8"))["pages"] if p.get("id") == "riffready-music-practice")
     ok("RiffReady hub topic is home", _rr.get("topic") == "home")
@@ -303,6 +308,10 @@ if _rr_files:
     ok(
         "RiffReady factory reset entry present (AC-4)",
         'id="factory-reset"' in _rr_html and "data-omn-frame-placeholder=\"reset\"" in _rr_html,
+    )
+    ok(
+        "RiffReady score without aria-live",
+        bool(re.search(r'id="score"\s+class="score"', _rr_html)) and 'id="score" aria-live' not in _rr_html,
     )
 else:
     ok("RiffReady factory reset entry present (AC-4)", False, "no riffready app html")
