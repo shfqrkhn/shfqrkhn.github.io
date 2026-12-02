@@ -61,10 +61,10 @@ ok("build is idempotent (identical output)", t1 == t2)
 regp = os.path.join(OM, "registry.json"); reg_before = open(regp, "rb").read()
 _notep = os.path.join(os.path.dirname(OM), "docs", "FRAMEWORK.md"); _note_before = open(_notep, "rb").read() if os.path.isfile(_notep) else None  # archive and restore re-date the framework note
 try:
-    r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
+    r = run([os.path.join(OM, "archive.py"), "archive", "dicedigest-board-game-guides"])
     page = open(os.path.join(OUT, "index.html"), encoding="utf-8").read(); arch = page[page.index('data-s="archive"'):]
-    ok("archive moves a page into the Archive section", r.returncode == 0 and 'data-id="codex-ludus"' in arch[:arch.index("</details>")], r.stdout[-200:])
-    r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
+    ok("archive moves a page into the Archive section", r.returncode == 0 and 'data-id="dicedigest-board-game-guides"' in arch[:arch.index("</details>")], r.stdout[-200:])
+    r = run([os.path.join(OM, "archive.py"), "archive", "dicedigest-board-game-guides"])
     ok("archiving twice changes nothing", "nothing to do" in r.stdout)
     r = run([os.path.join(OM, "archive.py"), "restore", "Codex Ludus"])  # an earlier name still finds the page (former_names)
     ok("restore returns it, output identical to before", r.returncode == 0 and tree_hash(OUT) == t2 and open(regp, "rb").read() == reg_before, r.stdout[-200:])
@@ -121,7 +121,7 @@ try:
     for d in ("icons", "pwa-icons"):
         shutil.copytree(os.path.join(OM, d), os.path.join(tmp, d))
     reg = json.load(open(os.path.join(OM, "registry.json"), encoding="utf-8"))
-    base = dict(topic="ai", blurb="Test page.", tagline="Test page", keywords="test", icon="ts-dash", lazy=True)
+    base = dict(topic="ai", blurb="Test page.", tagline="Test page", keywords="test", icon="chartchomp", lazy=True)
     reg["pages"].append(dict(base, id="zz-wasm", title="Wasm test", kind="tools", slug="zzwasm", form="bundle", source=bund, version="1.0.0", wasm=True, pwa=True))
     reg["pages"].append(dict(base, id="zz-remote", title="Remote test", kind="apps", slug="zzremote", form="remote", url="https://example.org/app/", host="example.org", license="AGPL-3.0-only"))
     json.dump(reg, open(os.path.join(tmp, "registry.json"), "w", encoding="utf-8"))
