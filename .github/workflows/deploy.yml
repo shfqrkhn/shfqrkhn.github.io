@@ -49,6 +49,25 @@ jobs:
           curl -sSfL https://raw.githubusercontent.com/trufflesecurity/trufflehog/main/scripts/install.sh | sh -s -- -b /usr/local/bin v3.100.1
       - name: TruffleHog (verified secrets only)
         run: trufflehog git file://"$GITHUB_WORKSPACE" --only-verified --fail --no-update
+      - name: Secrets scan scope (job summary)
+        if: always()
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          {
+            echo "## Secrets job: scan scope"
+            echo "- \`check_secrets.py\`: repository working tree (tracked paths, walked text files)"
+            echo "- Gitleaks working tree: files under checkout (\`--no-git\`)"
+            if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+              echo "- Gitleaks git: full reachable history on this ref (not other refs)"
+            elif [ "${{ github.event_name }}" = "pull_request" ]; then
+              echo "- Gitleaks git: PR commits only (\`${BASE_SHA:0:12}..${HEAD_SHA:0:12}\`); base branch history outside that range was not scanned here"
+            else
+              echo "- Gitleaks git: no extra git-range step on this event"
+            fi
+            echo "- TruffleHog: verified detectors on git objects in this checkout (\`fetch-depth: 0\`); unverified hits are not gated"
+          } >> "$GITHUB_STEP_SUMMARY"
   site:
     runs-on: ubuntu-latest
     timeout-minutes: 45
