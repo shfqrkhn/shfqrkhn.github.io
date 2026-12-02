@@ -1,4 +1,4 @@
-"""Dependabot auto-merge helper: allow patch and minor only (exit 0); block major (exit 1)."""
+"""Dependabot auto-merge helper: allow pip patch only (exit 0); block minor/major (exit 1) per M-06."""
 import os
 import re
 import sys
@@ -22,10 +22,10 @@ def main():
         print("unknown Dependabot title shape; skipping auto-merge")
         return 1
     old, new = parse_parts(m.group(1)), parse_parts(m.group(2))
-    if new[0] > old[0]:
-        print("major version bump; needs owner review")
+    if new[0] > old[0] or (new[0] == old[0] and new[1] > old[1]):
+        print("minor or major version bump; needs agent review (M-06)")
         return 1
-    print("patch or minor bump; auto-merge allowed")
+    print("patch bump; auto-merge allowed (M-06)")
     return 0
 
 

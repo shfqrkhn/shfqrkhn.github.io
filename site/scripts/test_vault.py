@@ -59,9 +59,13 @@ with sync_playwright() as p:
     ok("manifests match apps", man.get("schemaVersion") == 1 and len(man.get("apps", [])) >= 30)
     page.evaluate("localStorage.setItem('omnevum.shell.preview','1')")
     page.reload()
+    preview_visible = False
     deadline = time.time() + 8.0
     while time.time() < deadline:
-        if page.evaluate("() => { var s = document.getElementById('rebuildPrev'); return s && !s.hidden; }"):
+        preview_visible = page.evaluate(
+            "() => { var s = document.getElementById('rebuildPrev'); return !!(s && !s.hidden); }"
+        )
+        if preview_visible:
             break
         page.wait_for_timeout(100)
     ok("preview vault panel visible", page.evaluate("() => !document.getElementById('rebuildPrev').hidden"))
