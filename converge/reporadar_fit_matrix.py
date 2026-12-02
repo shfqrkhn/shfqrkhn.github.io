@@ -368,6 +368,18 @@ def applies_to_app(entry: dict, app_id: str) -> bool:
 
 def manual_cell(entry: dict, app: dict) -> tuple[str, str, str] | None:
     rid = entry.get("id")
+    if rid == "orwa-mahmoud/nightshift":
+        if app["id"] in ("hub", "builder"):
+            note = (
+                "Study for framework and governance docs only: per-item receipts, plan-time definition of done, "
+                "parking lot defaults, clock-out gate; not installed."
+            )
+            return "study", note, f"Reviewer: {note}"
+        return (
+            "no_fit",
+            "Nightshift orchestration patterns apply to framework and governance docs, not product app surfaces.",
+            "Reviewer: ledger applies_to framework and governance via hub and builder targets.",
+        )
     if rid == "gary23w/f-ck_data_brokers":
         if app["id"] == "intelinsight":
             note = (

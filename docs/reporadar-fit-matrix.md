@@ -1,13 +1,13 @@
 # RepoRadar fit matrix
 
-Generated: 2026-12-02. Resources: 623. Apps: 40.
+Generated: 2026-12-02. Resources: 624. Apps: 40.
 
 Re-run: `python3 converge/reporadar_fit_matrix.py`.
 
 ## Verdict counts (all cells)
 
-- no_fit: 24280
-- study: 565
+- no_fit: 24318
+- study: 567
 - adapt: 72
 - adopt: 3
 
@@ -19,7 +19,7 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 | Home and Gear | 9 | 0 | 3 | 107 |
 | AI and Tools | 4 | 1 | 36 | 230 |
 | Learning | 18 | 0 | 7 | 35 |
-| Not a hub app | 3 | 2 | 25 | 180 |
+| Not a hub app | 3 | 2 | 25 | 182 |
 
 ## Governance findings (registry topic not in hub GROUP_OF)
 
@@ -30,8 +30,8 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 | App | Hub group | adopt | adapt | study |
 | --- | --- | ---: | ---: | ---: |
 | `repo-radar` | AI and Tools | 1 | 17 | 111 |
-| `hub` | Not a hub app | 1 | 13 | 90 |
-| `builder` | Not a hub app | 1 | 12 | 88 |
+| `hub` | Not a hub app | 1 | 13 | 91 |
+| `builder` | Not a hub app | 1 | 12 | 89 |
 | `modeltab` | AI and Tools | 0 | 9 | 39 |
 | `ts-dash` | AI and Tools | 0 | 6 | 37 |
 | `intelinsight` | AI and Tools | 0 | 4 | 43 |

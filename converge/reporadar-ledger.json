@@ -1,11 +1,11 @@
 {
  "generated": "2026-12-02",
- "scope": "618 ledger rows on main plus held intake owner leads through 2026-12-02 (623 entries after data-brokers row); header counts match row dispositions.",
+ "scope": "618 ledger rows on main plus held intake owner leads through 2026-12-02 (624 entries after nightshift); header counts match row dispositions.",
  "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository",
  "counts": {
   "reject": 313,
   "reference": 191,
-  "study": 102,
+  "study": 103,
   "adapt": 14,
   "adopt": 1,
   "unavailable": 2
@@ -8179,6 +8179,22 @@
    "reason": "MIT Python CLI (default-branch pin verified 2026-12-02): opt-out and deletion letter workflow against a broker list near nine hundred entries, local-only PII. Fits IntelInsight planned Defend module: self-exposure audit plus data-broker opt-out letters in the browser. Upstream is CLI-only; adaptation is a clean-room offline port, not vendored Python.",
    "limits": "MIT for f-ck_data_brokers.py and supporting code at pin from GitHub API 2026-12-02; README excerpt only; nothing cloned or run. brokers.json is the State of California data broker public registry (CPPA); that registry data is not under MIT and must be cited to the agency source and terms separately. Oregon and Texas registry extracts are hand-downloaded per upstream README, not live API fetches in our port. User sends all letters; no service keys.",
    "applied": "deferred"
+  },
+  {
+   "id": "orwa-mahmoud/nightshift",
+   "status": "researched_addition",
+   "category": "Agent coordination",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-02",
+   "pin": "9f0b70e5359d2d8cb9f736d31e872be1bf89e128",
+   "applies_to": [
+    "framework",
+    "governance"
+   ],
+   "reason": "MIT Claude Code, Codex, Cursor and Antigravity plugin (pin verified GitHub API 2026-12-02): planning plus autonomous shifts with per-item receipts (delivered, tried and rejected, checks run, evidence, defaults chosen), definition of done with evidence chosen per item at plan time, parking lot for blocked decisions with recorded default, clock-out gate. Do not install: Omnevum agents are coordinated cloud agents with their own routines; a second orchestration layer and hook install would conflict. Patterns only into framework docs and governance practice.",
+   "limits": "MIT from upstream LICENSE at pin; README excerpt only; nothing installed or run. Plugin marketplace target; no vendoring."
   }
  ],
  "sibling_name_audit": [
