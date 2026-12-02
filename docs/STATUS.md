@@ -8,7 +8,7 @@ Public snapshot only. No private names, handover text, or chat context (O-09, V-
 
 ## Rebuild and Phase 6
 
-Hub plan: [docs/rebuild/PLAN.md](rebuild/PLAN.md). **Phase 6** (today-first default hub) is **approved** (2025-12-01, W-05). Ship only after phases 1 to 5 are verified in CI, rollout is staged, and rollback is rehearsed (D-04, `docs/STAGE0-ROLLBACK.md`).
+Hub plan: [docs/rebuild/PLAN.md](rebuild/PLAN.md). **Phase 6** (today-first default hub) is **approved** (2026-12-01, W-05). Ship only after phases 1 to 5 are verified in CI, rollout is staged, and rollback is rehearsed (D-04, `docs/STAGE0-ROLLBACK.md`).
 
 **Rename-only holds (P-06):** SpoonSpool, LevelLore only.
 

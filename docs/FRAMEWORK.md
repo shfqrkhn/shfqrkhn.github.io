@@ -223,7 +223,7 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 | --- | --- | --- |
 | W-01 | Owner-only acts: deleting the repository or an unmerged branch, changing repository settings or rulesets, spending money, choosing leak remediation (V-07), licence exceptions (P-14), adding a group, topic or kind (P-02), merging fork PRs (M-04), and creating or rotating repository secrets agents cannot write. Optional secret-backed gates (V-03) work without the secret. Routine app names and renames follow N-01 to N-05; agents decide (N-03, W-05). | M-04, M-07, X-04 |
 | W-02 | Ask questions any time as multiple choice with the recommended option marked. Never block on reversible work; do it and report. | manual |
-| W-05 | Owner involvement is minimal. Agents decide using best judgement and current industry best practice, and escalate only for W-01 acts or suspected privacy harm (V-07). **Phase 6** hub switch is **approved** (2025-12-01); ship after phases 1 to 5 are verified in CI, rollout is staged, and rollback is rehearsed (`docs/rebuild/PLAN.md`). Never list optional owner enhancements as pending work in STATUS or BACKLOG. | manual; M-03, M-06, O-09 |
+| W-05 | Owner involvement is minimal. Agents decide using best judgement and current industry best practice, and escalate only for W-01 acts or suspected privacy harm (V-07). **Phase 6** hub switch is **approved** (2026-12-01); ship after phases 1 to 5 are verified in CI, rollout is staged, and rollback is rehearsed (`docs/rebuild/PLAN.md`). Never list optional owner enhancements as pending work in STATUS or BACKLOG. | manual; M-03, M-06, O-09 |
 | W-03 | Report each result as it lands, even small ones: PR opened, CI fix, merge with its commit, deploy status, branches deleted, what is still open and why. | manual |
 | W-04 | The owner keeps no notes. Rules live in `docs/FRAMEWORK.md` and `docs/PRIVACY.md`; resumption state in `docs/STATUS.md` and open work in `docs/BACKLOG.md` (O-09). Nothing from a conversation is dropped unless it is superseded (section 14). | `check_rules.py`; O-09 |
 
@@ -236,7 +236,7 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 | Private name list, `privacy_names.txt`, a name-list repository secret | V-03 |
 | Recreate the repository or rewrite history on suspicion of a leak | V-07, M-07, W-01 (roll forward only) |
 | Owner picks app names (N-03); owner lifts content holds | N-03, P-06, W-05 |
-| STAGE0-OWNER blocks general work until owner approves Phase 6 | W-05; Phase 6 approved 2025-12-01 with phased rollout gates |
+| STAGE0-OWNER blocks general work until owner approves Phase 6 | W-05; Phase 6 approved 2026-12-01 with phased rollout gates |
 | Installed copies update only when the person taps Update | D-05 |
 | Whole site soft cap 900 MB with no hard fail | P-11 (`check_site.py` warns 900 MB, fails 1 GB) |
 | Dependabot minor/major waits for owner review | M-06, W-05 |
