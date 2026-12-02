@@ -22,4 +22,4 @@
 
 **Risk:** builder change touches every reader. Mitigation: baseline compare before commit; do it in one commit.
 
-**Resources (RepoRadar):** none to install. Method note only: shadcn/improve (plan strong, execute cheap).
+**Resources (SourceSifter):** none to install. Method note only: shadcn/improve (plan strong, execute cheap).
