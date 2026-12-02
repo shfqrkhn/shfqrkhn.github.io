@@ -313,36 +313,6 @@ if shard_on(2):
         bad = True
     ok("generator refuses bad data", bad)
 
-if shard_on(3):
-    # 1b. archive and restore (shard 3: each archive.py run rebuilds site; too heavy for shard 0 CI budget)
-    reg_before = open(regp, "rb").read()
-    site_before = tree_hash(OUT)
-    try:
-        r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
-        page = open(os.path.join(OUT, "index.html"), encoding="utf-8").read()
-        arch = page[page.index('data-s="archive"'):]
-        ok(
-            "archive moves a page into the Archive section",
-            r.returncode == 0 and 'data-id="codex-ludus"' in arch[: arch.index("</details>")],
-            r.stdout[-200:],
-        )
-        r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
-        ok("archiving twice changes nothing", "nothing to do" in r.stdout)
-        r = run([os.path.join(OM, "archive.py"), "restore", "Codex Ludus"])
-        ok(
-            "restore returns it, output identical to before",
-            r.returncode == 0 and tree_hash(OUT) == site_before and open(regp, "rb").read() == reg_before,
-            r.stdout[-200:],
-        )
-        r = run([os.path.join(OM, "archive.py"), "restore", "no-such-page"])
-        ok("an unknown name is refused and changes nothing", r.returncode != 0 and open(regp, "rb").read() == reg_before)
-    finally:
-        if open(regp, "rb").read() != reg_before:
-            open(regp, "wb").write(reg_before)
-            run([os.path.join(OM, "build.py")])
-        if _note_before is not None and open(_notep, "rb").read() != _note_before:
-            open(_notep, "wb").write(_note_before)
-
     # 5. every gate on the real site (CI build.py already ran them when --ci-skip-gate-pass)
     if not _args.ci_skip_gate_pass:
         for chk in (
@@ -362,7 +332,7 @@ if shard_on(3):
     else:
         print("SKIP section 5 gate re-pass (--ci-skip-gate-pass)")
 
-    # 5b. the gates must fail on planted defects
+    # 5b. the gates must fail on planted defects (shard 2: heavy copytree; kept off shard 3 archive budget)
     def _planted(chk, plant, docs=False):
         with tempfile.TemporaryDirectory() as t:
             shutil.copytree(OUT, os.path.join(t, "site"), ignore=shutil.ignore_patterns("__pycache__"))
@@ -458,6 +428,36 @@ if shard_on(3):
             cwd=os.path.dirname(_conv),
         )
         ok("radar Reddit fixture tests", _rt.returncode == 0, (_rt.stdout + _rt.stderr)[-300:])
+
+if shard_on(3):
+    # 1b. archive and restore (shard 3: each archive.py run rebuilds site; too heavy for shard 0 CI budget)
+    reg_before = open(regp, "rb").read()
+    site_before = tree_hash(OUT)
+    try:
+        r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
+        page = open(os.path.join(OUT, "index.html"), encoding="utf-8").read()
+        arch = page[page.index('data-s="archive"'):]
+        ok(
+            "archive moves a page into the Archive section",
+            r.returncode == 0 and 'data-id="codex-ludus"' in arch[: arch.index("</details>")],
+            r.stdout[-200:],
+        )
+        r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
+        ok("archiving twice changes nothing", "nothing to do" in r.stdout)
+        r = run([os.path.join(OM, "archive.py"), "restore", "Codex Ludus"])
+        ok(
+            "restore returns it, output identical to before",
+            r.returncode == 0 and tree_hash(OUT) == site_before and open(regp, "rb").read() == reg_before,
+            r.stdout[-200:],
+        )
+        r = run([os.path.join(OM, "archive.py"), "restore", "no-such-page"])
+        ok("an unknown name is refused and changes nothing", r.returncode != 0 and open(regp, "rb").read() == reg_before)
+    finally:
+        if open(regp, "rb").read() != reg_before:
+            open(regp, "wb").write(reg_before)
+            run([os.path.join(OM, "build.py")])
+        if _note_before is not None and open(_notep, "rb").read() != _note_before:
+            open(_notep, "wb").write(_note_before)
 
 # 6. browser tests (optional; CI runs them in parallel matrix jobs)
 if not _args.no_playwright:
