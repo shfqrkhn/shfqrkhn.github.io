@@ -29,7 +29,8 @@ _heavy_ok = {k: {f.rstrip("/").split("/")[-1] for f in v.get("heavy") or []} for
 
 expected = {}  # kind -> set of page folders
 MAX_FILE = 25_000_000      # GitHub Pages serves up to 100 MB per file; 25 MB keeps phones happy
-MAX_SITE = 900_000_000     # Pages sites are soft-limited to 1 GB
+WARN_SITE = 900_000_000   # P-11: warn at 900 MB
+FAIL_SITE = 1_000_000_000  # P-11: fail at 1 GB
 
 
 def tree_hash(d):
@@ -90,8 +91,10 @@ for dp, dn, fn in os.walk(ROOT):
         n = os.path.getsize(os.path.join(dp, f)); total += n
         if n > MAX_FILE:
             fail("file over %d MB: %s" % (MAX_FILE // 1_000_000, os.path.relpath(os.path.join(dp, f), ROOT)))
-if total > MAX_SITE:
-    fail("site is %d MB, over the %d MB budget" % (total // 1_000_000, MAX_SITE // 1_000_000))
+if total > FAIL_SITE:
+    fail("site is %d MB, over the %d MB hard limit" % (total // 1_000_000, FAIL_SITE // 1_000_000))
+elif total > WARN_SITE:
+    print("WARN site is %d MB, over the %d MB target" % (total // 1_000_000, WARN_SITE // 1_000_000))
 
 for stale in sw_keys - {k + "/" + f for k, v in expected.items() for f in v}:
     fail("sw.js lists a page that does not exist: " + stale)

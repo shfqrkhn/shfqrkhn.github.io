@@ -17,7 +17,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python converge/radar_refresh.py --out "$RUNNER_TEMP/radar-report.md" || echo "::warning::RepoRadar refresh ended with an error; see the report"
+          set +e
+          python converge/radar_refresh.py --out "$RUNNER_TEMP/radar-report.md"
+          fail=$?
+          set -e
           [ -f "$RUNNER_TEMP/radar-report.md" ] || echo "RepoRadar refresh failed before it wrote a report. Rerun later." > "$RUNNER_TEMP/radar-report.md"
-      - name: Show the report in the run summary
-        run: cat "$RUNNER_TEMP/radar-report.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "## RepoRadar refresh" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/radar-report.md" >> "$GITHUB_STEP_SUMMARY"
+          exit $fail

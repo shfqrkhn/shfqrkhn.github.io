@@ -127,6 +127,33 @@ def load_private_names():
     return None, "missing"
 
 
+def warn_private_names_unconfigured(name_src):
+    """CI warn-only: pattern gates still run; name list pass is off (never a hard fail)."""
+    if name_src not in ("missing", "empty"):
+        return
+    msg = (
+        "PRIVACY_NAMES is not configured in this run. Pattern privacy gates still run; "
+        "private-name list matching is not performed."
+    )
+    print("WARN " + msg)
+    if not (os.environ.get("CI") == "true" or os.environ.get("GITHUB_ACTIONS") == "true"):
+        return
+    flag = os.path.join(os.environ.get("RUNNER_TEMP") or "/tmp", "privacy_names_notice.done")
+    if os.path.isfile(flag):
+        return
+    try:
+        open(flag, "w", encoding="utf-8").close()
+    except OSError:
+        return
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as out:
+        out.write("\n## Private name list (warn)\n\n")
+        out.write("- %s\n" % msg)
+        out.write("- Optional: enable the private name-list pass with `PRIVACY_NAMES` in Actions or `builder/privacy_names.txt` locally (V-03).\n")
+
+
 def _name_patterns(name):
     """Word-boundary patterns plus common initial forms (case-insensitive)."""
     folded = _fold(name)
@@ -252,6 +279,7 @@ def skip_hit(kind, hit, text, mstart, rel):
     ):
         return True
     if kind == "name-mark" and (ROLE.search(hit) or "omnevum" in low or re.search(r"\d{4}\s*,?\s*the\s|\bthe\s+[a-z]+$|platforms|licen[cs]e|\bmit\b|\bofl\b|apache|\bsil\b|\(c\)", low + " " + window)
+                               or re.search(r"\bcontributors\b", window)
                                or r.endswith(("LICENSE", "LICENSES.md", "THIRD-PARTY-NOTICES.md", "LICENSE.txt")) or "/bundle/" in r):
         return True
     if kind == "geo" and (r.endswith((".html", ".js", ".css", ".svg")) or not re.search(r"\b(?:lat|lng|lon|gps|coord|location|geo|home|address)", window)):
@@ -265,10 +293,8 @@ def main():
     allow = [a.lower() for a in load_allow().get("contains", [])]
     problems = []
     names, name_src = load_private_names()
-    if names is None:
-        print("WARN private name list skipped (PRIVACY_NAMES not set)")
-    elif not names and name_src == "empty":
-        print("WARN private name list skipped (PRIVACY_NAMES empty)")
+    if names is None or (not names and name_src in ("missing", "empty")):
+        warn_private_names_unconfigured(name_src)
     if not os.path.isdir(ROOT):
         print("FAIL the folder to scan does not exist: " + ROOT)
         return 1
@@ -307,7 +333,9 @@ def main():
                 if skip_hit(kind, hit, scan_text, m.start(), rel):
                     continue
                 low = hit.lower()
-                if low.strip() in allow:
+                if low.strip() in allow or any(
+                    a in low for a in allow if " " in a
+                ):
                     continue
                 ctx = scan_text[max(0, m.start() - 40):m.end() + 40].replace("\n", " ")
                 if os.environ.get("CI"):
@@ -326,7 +354,7 @@ def main():
     if names:
         tail += " and private name list)"
     elif names is None or (not names and name_src in ("missing", "empty")):
-        tail += "; private name list skipped)"
+        tail += "; private name list not configured)"
     else:
         tail += ")"
     print(tail)

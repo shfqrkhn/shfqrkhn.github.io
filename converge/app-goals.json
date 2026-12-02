@@ -534,6 +534,23 @@
    "status": "inferred, owner to confirm"
   },
   {
+   "id": "riffready-music-practice",
+   "title": "RiffReady Music Practice",
+   "kind": "apps",
+   "archived": false,
+   "goal": "Let a musician practise offline with tab playback, a metronome, a tuner and local score import.",
+   "success": "Target to test: demo alphaTex plays with sound and cursor; GP or MusicXML import works locally; metronome and tuner run without network; exported alphaTex round-trips; phone audio is verified by the owner.",
+   "stable_edge_checks": [
+    "alphaTab 1.9.0 (MPL-2.0) with worker blob URLs",
+    "Web Audio and AudioWorklet playback",
+    "SONiVOX sf3 soundfont size versus quality",
+    "single-file offline open from disk",
+    "documented big and lazy hub exception"
+   ],
+   "basis": "inferred from registry tagline and blurb: Play, practise and master songs offline",
+   "status": "inferred, owner to confirm"
+  },
+  {
    "id": "repo-radar",
    "title": "RepoRadar GitHub Catalogue",
    "kind": "references",

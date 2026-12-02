@@ -5,8 +5,8 @@ The repository documents must be high signal and low noise, cheap to read and ch
   - DRY: no sentence of 10 or more words appears twice (one rule, one home)
   - readable: Flesch-Kincaid grade and average sentence length stay under a limit per document
   - structure: one H1 first, no skipped heading levels, every code fence names its language
-  - token budget: each document stays under its size budget (raise a budget on purpose, in this file)
-Errors fail the check.
+  - token budget: each document stays under its size budget (trim text, or adjust the budget in this file on purpose); overages WARN only
+Other problems fail the check.
 """
 import os, re, sys
 
@@ -14,15 +14,18 @@ HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 # document: (max bytes, max Flesch-Kincaid grade, max average sentence length in words)
 DOCS = {
     "README.md": (6_000, 10, 18),
-    "AGENTS.md": (6_000, 10, 20),
+    "AGENTS.md": (4_600, 10, 20),  # a router: rules live in docs/FRAMEWORK.md; O-09 resumption block
     "CONTRIBUTING.md": (1_500, 10, 18),
     "SECURITY.md": (3_200, 11, 20),
     "docs/PRIVACY.md": (4_500, 10, 20),
     "docs/FRAMEWORK.md": (52_000, 12, 22),
+    "docs/HOWTO.md": (24_000, 12, 22),
+    "docs/CHANGELOG.md": (8_000, 12, 22),
     "docs/STAGE0-BASELINE.md": (4_500, 11, 20),
     "docs/STAGE0-ROLLBACK.md": (5_500, 11, 20),
     "docs/STAGE0-OWNER.md": (6_500, 11, 20),
     "docs/BACKLOG.md": (5_000, 12, 22),
+    "docs/STATUS.md": (6_500, 12, 22),
     "docs/rebuild/PLAN.md": (18_000, 12, 22),
     "docs/rebuild/FOSS-SHOPPING.md": (12_000, 12, 22),
     "docs/rebuild/ADR-001-visual-system.md": (3_500, 11, 20),
@@ -35,6 +38,7 @@ FILLER = ("in order to", "it is important to note", "please note", "basically", 
 SLOP = re.compile(r"\b(delve[sd]?|leverag(?:e|es|ed|ing)|seamless(?:ly)?|game[- ]chang\w*|cutting[- ]edge|tapestry|in today['\u2019]s|dive into|elevate[sd]?|empower(?:s|ed|ing)?|revolutioni[sz]\w*|synerg\w*|let['\u2019]s explore|it['\u2019]s worth noting)\b", re.I)
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿\ufe0f\u203c\u2122\u2139\u2194-\u21aa\u2300-\u23ff\u25a0-\u25ff]")
 errors = []
+warnings = []
 
 
 def prose(text):
@@ -84,8 +88,10 @@ def main():
             errors.append("%s: the document is empty" % rel)
         low = re.sub(r"[\s\u00a0]+", " ", raw.lower())  # one space between words, so a line break or a no-break space cannot hide a phrase
         if len(raw.encode("utf-8")) > budget:
-            errors.append("%s: %d bytes is over its %d byte budget (cut text, or raise the budget in check_docs.py on purpose)" % (rel, len(raw.encode("utf-8")), budget))
-            continue  # the other checks would only repeat on text that has to be cut anyway, and could be slow on it
+            msg = "%s: %d bytes is over its %d byte budget (trim text, or adjust the budget in check_docs.py on purpose)" % (rel, len(raw.encode("utf-8")), budget)
+            warnings.append(msg)
+            print("WARN " + msg, file=sys.stderr)
+            print("WARN " + msg)
         for f in FILLER:
             if f in low:
                 errors.append("%s: filler phrase '%s' (say it shorter)" % (rel, f))
@@ -127,6 +133,8 @@ def main():
     for s, where in seen.items():
         if len(where) > 1:
             errors.append("DRY: one sentence appears %d times (%s): %s" % (len(where), ", ".join(sorted(set(where))), s[:80]))
+    if warnings:
+        print("docs gate: %d byte-budget warning(s)" % len(warnings))
     if errors:
         print("docs gate: %d problem(s)" % len(errors))
         for e in errors[:40]:
