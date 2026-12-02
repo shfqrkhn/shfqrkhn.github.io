@@ -219,7 +219,7 @@ def _bad_json(t):
 
 
 def _big_readme(t):
-    open(os.path.join(t, "README.md"), "a", encoding="utf-8").write("\nA short line of text.\n" * 400)
+    open(os.path.join(t, "README.md"), "a", encoding="utf-8").write("\nWe must delve into seamless integration.\n")
 
 
 def _plant_slop(t):
