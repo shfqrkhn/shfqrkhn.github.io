@@ -8,7 +8,7 @@ sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OM)
 os.environ["OMNEVUM_BUILDER"] = OM
-from paths import OUT
+from paths import OUT, HOME as REPO_HOME
 PY = [sys.executable, "-B"]
 _ap = argparse.ArgumentParser()
 _ap.add_argument("--no-playwright", action="store_true", help="skip browser jobs (CI runs them in parallel)")
@@ -22,10 +22,10 @@ def ok(name, cond, detail=""):
     print(("PASS " if cond else "FAIL ") + name + (("  " + detail) if detail and not cond else ""))
 
 
-def run(args, cwd=None, timeout=600):
+def run(args, cwd=None, timeout=600, env=None):
     """Run a checker; default timeout 10 minutes so CI cannot hang forever."""
     try:
-        return subprocess.run(PY + args, capture_output=True, text=True, cwd=cwd, timeout=timeout)
+        return subprocess.run(PY + args, capture_output=True, text=True, cwd=cwd, timeout=timeout, env=env)
     except subprocess.TimeoutExpired as e:
         class _R:
             returncode = 124
@@ -97,7 +97,10 @@ try:
     reg["pages"][0]["blurb"] = "word " * 30; reg["pages"][1]["kind"] = "nonsense"; reg["pages"][2]["slug"] = reg["pages"][3]["slug"]; reg["pages"][2]["kind"] = reg["pages"][3]["kind"]
     json.dump(reg, open(os.path.join(tmp, "registry.json"), "w", encoding="utf-8"))
     before = tree_hash(OUT)
-    r = run([os.path.join(tmp, "build.py")])
+    _tmp_env = os.environ.copy()
+    _tmp_env["OMNEVUM_BUILDER"] = tmp
+    _tmp_env["OMNEVUM_HOME"] = REPO_HOME
+    r = run([os.path.join(tmp, "build.py")], env=_tmp_env)
     ok("broken registry is refused with plain messages", r.returncode != 0 and "blurb is 30 words" in r.stdout and "kind must be one of" in r.stdout and "used twice" in r.stdout, r.stdout[-300:])
     ok("a refused build changes nothing", tree_hash(OUT) == before)
 finally:
@@ -121,7 +124,10 @@ try:
     reg["pages"].append(dict(base, id="zz-wasm", title="Wasm test", kind="tools", slug="zzwasm", form="bundle", source=bund, version="1.0.0", wasm=True, pwa=True))
     reg["pages"].append(dict(base, id="zz-remote", title="Remote test", kind="apps", slug="zzremote", form="remote", url="https://example.org/app/", host="example.org", license="AGPL-3.0-only"))
     json.dump(reg, open(os.path.join(tmp, "registry.json"), "w", encoding="utf-8"))
-    r = run([os.path.join(tmp, "build.py")])
+    _wasm_env = os.environ.copy()
+    _wasm_env["OMNEVUM_BUILDER"] = tmp
+    _wasm_env["OMNEVUM_HOME"] = REPO_HOME
+    r = run([os.path.join(tmp, "build.py")], env=_wasm_env)
     wasm_ok = os.path.isfile(os.path.join(OUT, "tools", "zzwasm", "pkg", "m.wasm"))
     ok("bundle with WebAssembly builds and verifies", r.returncode == 0 and wasm_ok and re.search(r"(?<!\d)1 remote", r.stdout) is not None, (r.stdout + r.stderr)[-400:])
     ok("remote page is listed, not copied", not os.path.exists(os.path.join(OUT, "apps", "zzremote")) and 'href="https://example.org/app/"' in open(os.path.join(OUT, "index.html"), encoding="utf-8").read())
@@ -173,7 +179,7 @@ except ValueError:
 ok("generator refuses bad data", bad)
 
 # 5. every gate on the real site
-for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py"):
+for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py", "check_demo.py"):
     r = run([os.path.join(OUT, "scripts", chk)], cwd=OUT)
     ok(chk + " passes on the site", r.returncode == 0, r.stdout[-300:])
 # 5b. the gates must fail on planted defects: a script from another site, a stray page, a missing published page, broken JSON, an oversize document

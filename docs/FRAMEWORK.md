@@ -49,6 +49,7 @@ Honest limits: "self-healing" means detect, report and regenerate. "Self-improvi
 | P-08 | Local-first data: everything a user enters stays on the device. Every page that stores data offers export and restore. Schemas carry a version and are validated on read. | manual; per-app tests |
 | P-09 | Storage keys and schemas never change without a lossless, tested migration. Never tell users to clear site data. | `test_rehearsal.py`, `test_vault.py` (self-test); manual |
 | P-23 | Factory reset (per app and whole hub): export first, two-step confirm, offline, storage isolation, no double-tap half-wipe, a stale worker cache must not undo it, never advise clear site data (P-09). A gate fails on unmapped storage keys. Implementation: #35. | manual; gate in (#35) |
+| P-24 | Every app ships embedded demo mode: sample data in an isolated namespace that never reads or writes live storage; a guided tour that reaches every feature; **Exit demo** wipes demo data only; demo works offline with no network; factory reset clears demo data too (P-23); sample content is original or public domain only. Shared module: `site/scripts/omn-demo.js` (pilot RiffReady, bc-3dcb6de7). | `check_demo.py` (warn-only until rollout; then fail) |
 | P-10 | No network unless the user starts it. Hosts an app may call are listed in its CSP `connect-src`. No analytics, no external fonts, scripts, styles, images or frames. | `check_pages.py` |
 | P-11 | Size budgets: hub page 300 KB, app page 3 MB, group page 60 KB, generated page 120 KB, any single file 25 MB warn from 50 MB and fail at 100 MB (GitHub push limit). **Whole site:** warn at 900 MB, **fail at 1 GB**. A page over 5 MB is `big` and is saved offline only after a tap. A PR over a warn target states measured size and reason. Measure real output bytes. Other gate thresholds stay strict (G-01, M-05). | `check_pages.py`, `check_site.py`, `check_pwa.py` |
 | P-12 | Accessible: WCAG 2.2 AA, real buttons and links, labelled controls, keyboard use, visible focus, 44 px targets (64 px for the main action mid-activity), reflow at 320 px, text to 200 percent, reduced motion, one `h1`, no skipped heading level. | `check_pages.py`, `check_contrast.py`; axe-core CI run (proposed) |
@@ -84,7 +85,7 @@ Spec-driven: decide what "done" means before code exists.
 
 | ID | Rule | Enforced by |
 | --- | --- | --- |
-| S-01 | A new page, a new feature or a behaviour change starts with a spec in `specs/<slug>.md`: the job in one sentence, non-goals, numbered acceptance criteria (`AC-1`, `AC-2`), storage and offline notes, accessibility path, group (one of the four) and budget. | `check_specs.py` (proposed, with a shrink-only baseline for today's pages) |
+| S-01 | A new page, a new feature or a behaviour change starts with a spec in `specs/<slug>.md` (`specs/TEMPLATE.md`): the job in one sentence, non-goals, numbered acceptance criteria (`AC-1`, `AC-2`), storage and offline notes, **demo dataset and feature tour** (P-24), accessibility path, group (one of the four) and budget. | `check_specs.py` (proposed, with a shrink-only baseline for today's pages) |
 | S-02 | A new page's spec carries the P-04 case and its proposed name follows N-01 to N-03 before any code. | `check_sprawl.py`, `check_naming.py` |
 | S-03 | A game spec also states its seeded random source, its frame budget and the inputs it supports (keys, pointer, touch). Game logic stays pure and replayable from a seed. | `check_specs.py` (proposed), `check_game.py` (proposed) |
 | S-04 | App goals in `converge/app-goals.json` stay "inferred" until the owner confirms them; a spec may cite a goal, never invent one. | manual |
@@ -150,6 +151,7 @@ Spec-driven: decide what "done" means before code exists.
 | Live (`check_live.py`) | the published site matches the catalog | D-02 | weekly, after deploy |
 | Sprawl (`check_sprawl.py`) | hub groups, frozen topics, `new_app_justification`, pun titles, duplicate taglines, no hub search | P-02 to P-04 | build, CI |
 | Naming (`check_naming.py`) | alliterative CamelCase pun titles on the roster | N-01 | build, CI |
+| Demo (`check_demo.py`) | each live app declares embedded demo (`data-omn-demo=ready`) | P-24 | build, CI (warn-only) |
 | Design slop, icons, app copy, guardrails | listed with their rules | P-18 to P-21, X-01 | land with #8, #6, #26 |
 
 Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core in CI only (P-14).
@@ -269,6 +271,8 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 | Committing private framework or handover files | V-01 |
 | ASSURED status as a merge bar | G-06 (reporting vocabulary only) |
 | DECISIONS.md as a rule ledger | FRAMEWORK IDs and section 14 |
+| RiffReady under Learning (`learning` topic) | Home and Gear (`home` topic), owner 2026-12-02 |
+| Optional demo or tour per app | P-24 embedded demo mode (warn-only rollout, then `check_demo.py` strict) |
 
 ## 15. Known limits
 
@@ -280,7 +284,7 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 ## 16. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `c514210a`, last changed 2026-12-01.
+Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `c514210a`, last changed 2026-12-02.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->
