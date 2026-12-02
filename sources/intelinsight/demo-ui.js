@@ -2,6 +2,7 @@
   "use strict";
   var APP_ID = "intelinsight";
   var KEY = "omn.apps.intelinsight-workbench.v1";
+  var DEFEND_KEY = "omn.apps.intelinsight-workbench.defend.v1";
   var Demo = globalThis.OmnevumDemo;
   if (!Demo) return;
 
@@ -83,6 +84,16 @@
     chain.then(function () {
       try {
         localStorage.setItem(sk(KEY), JSON.stringify({ schema: 1, lastCaseId: sample.id, sessionOnly: false }));
+        localStorage.setItem(
+          sk(DEFEND_KEY),
+          JSON.stringify({
+            schema: 1,
+            checklist: "Demo only: fictional progress notes.",
+            entries: {
+              "ca-drop": { status: "waiting", note: "Fictional persona. No real data." }
+            }
+          })
+        );
       } catch (e) {}
       if (globalThis.IntelInsight && typeof IntelInsight.reloadFromStore === "function") {
         IntelInsight.reloadFromStore();
@@ -97,6 +108,7 @@
       tourSteps: [
         { target: "#mode-tools", title: "Tools", body: "Hash, domain and CSV helpers run offline." },
         { target: "#mode-case", title: "Case", body: "Records and custody log stay on this device." },
+        { target: "#mode-defend", title: "Defend", body: "Link-only removal directory. Copy URLs yourself. Notes stay in demo storage." },
         { target: "#tool-run", title: "Run", body: "Try a tool on your own input." }
       ],
       adapter: tourAdapter()
@@ -111,7 +123,7 @@
   if (resetBtn) {
     resetBtn.addEventListener("click", function () {
       if (!confirm("Delete all IntelInsight data on this device?")) return;
-      Demo.factoryReset(APP_ID, [KEY]);
+      Demo.factoryReset(APP_ID, [KEY, DEFEND_KEY]);
       var btn = document.getElementById("case-reset");
       if (btn) btn.click();
     });

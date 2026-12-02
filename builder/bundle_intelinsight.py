@@ -59,10 +59,18 @@ def build_vendors():
 def inline_scripts():
     demo = read(os.path.join(SRC, "demo-mode.js"))
     vault = read(os.path.join(OUT, "scripts", "rebuild", "vault.js"))
+    defend_catalog = read(os.path.join(SRC, "defend-catalog.js"))
     main = read(os.path.join(SRC, "app-main.js"))
     demo_ui = read(os.path.join(SRC, "demo-ui.js"))
     vendors = build_vendors()
-    return [("demo", demo), ("vendors", vendors), ("vault", vault), ("main", main), ("demo-ui", demo_ui)]
+    return [
+        ("demo", demo),
+        ("vendors", vendors),
+        ("vault", vault),
+        ("defend-catalog", defend_catalog),
+        ("main", main),
+        ("demo-ui", demo_ui),
+    ]
 
 
 def build_page():
@@ -81,7 +89,7 @@ def build_page():
     for tok, slug in (
         ("house", "home"), ("sun", "sun"), ("download", "download"), ("upload", "upload"),
         ("trash", "trash"), ("tool", "tools"), ("briefcase", "briefcase"), ("book", "book"),
-        ("search", "search"), ("topology", "topology-star-3"),
+        ("lock", "lock"), ("search", "search"), ("topology", "topology-star-3"),
     ):
         body = body.replace("@@ICON:%s@@" % tok, icon(slug))
     script_tags = "".join('<script>\n%s\n</script>\n' % s[1].replace("\r\n", "\n") for s in scripts)

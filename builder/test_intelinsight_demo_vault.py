@@ -20,6 +20,7 @@ def main():
     demo_ui = read("demo-ui.js")
     app_main = read("app-main.js")
     demo_mode = read("demo-mode.js")
+    pb = read("page-body.html")
 
     if re.search(r'OmnevumVault\.set\s*\(\s*["\']intelinsight["\']', demo_ui):
         fail.append("demo-ui must not write vault namespace intelinsight")
@@ -27,6 +28,12 @@ def main():
         fail.append("demo-mode missing vaultNamespace")
     if "reloadFromStore" not in app_main:
         fail.append("app-main missing reloadFromStore")
+    if "DEFEND_KEY" not in app_main:
+        fail.append("app-main missing DEFEND_KEY")
+    if "IntelInsightDefendCatalog" not in read("defend-catalog.js"):
+        fail.append("defend-catalog missing static directory")
+    if 'id=mode-defend' not in pb:
+        fail.append("page-body missing Defend mode nav")
     if "location.reload" in demo_ui:
         fail.append("demo-ui must not reload on demo enter/exit")
     if ".catch(function" not in app_main and ".catch(function(){})" not in app_main:
@@ -36,7 +43,6 @@ def main():
     if re.search(r'upd-go[^\\n]*location\\.reload', app_main):
         fail.append("upd-go must not call location.reload (cold launch)")
 
-    pb = read("page-body.html")
     if 'id=file-import' in pb and 'aria-label="Import case package"' not in pb:
         fail.append("file-import missing accessible label")
 

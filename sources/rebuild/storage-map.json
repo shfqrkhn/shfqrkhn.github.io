@@ -57,7 +57,8 @@
     "commonground.resume": "commonground",
     "ghOmniTheme": "reporadar",
     "ff_gen": "strength-tracker",
-    "omn.apps.intelinsight-workbench.v1": "intelinsight"
+    "omn.apps.intelinsight-workbench.v1": "intelinsight",
+    "omn.apps.intelinsight-workbench.defend.v1": "intelinsight"
   },
   "patternKeys": [
     {

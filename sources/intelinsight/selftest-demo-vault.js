@@ -55,7 +55,9 @@ function snapRealVault() {
 }
 
 var KEY = "omn.apps.intelinsight-workbench.v1";
+var DEFEND_KEY = "omn.apps.intelinsight-workbench.defend.v1";
 store[KEY] = JSON.stringify({ schema: 1, lastCaseId: "real-case", sessionOnly: false });
+store[DEFEND_KEY] = JSON.stringify({ schema: 1, entries: { live: { status: "done", note: "Real user note." } } });
 vault["intelinsight\0case:real-case"] = JSON.stringify({ id: "real-case", question: "Real", records: [] });
 
 var ctx = {

@@ -100,39 +100,29 @@ Do not add: credential collection, exploit tooling, active network scanning, cov
 
 ## Defend (defensive OSINT)
 
-Defend protects the **user's own** footprint. It does not search third parties, scrape brokers or profile other people. It adapts the **workflow ideas** from [gary23w/f-ck_data_brokers](https://github.com/gary23w/f-ck_data_brokers) (MIT licence; credit in `THIRD-PARTY-NOTICES` and the in-app About panel). Implementation is **clean-room**: no Python from that repo ships in the page; only patterns (checklists, letters, triage rules) and a **vendored, dated JSON snapshot** of broker metadata. The California broker roster in that project is a **California public record**; cite the state's source and terms separately from the MIT code credit.
+Defend helps the user see what is public about them and work it down. It protects **the user's own** footprint. It does not search third parties, scrape brokers, profile other people, or bundle third-party broker lists or code.
 
-### 1. Self-exposure audit
+### 1. Offline link directory
 
-Guided checklist: each step tells the user what to search for **about themselves**, opens nothing automatically, and offers an explicit control to open a search in a **new tab** (top-level navigation only, never `fetch`). The user records what they saw (found / not found / skipped) locally. No automation, no scraping, no background polling.
+A static, hand-written catalog in `sources/intelinsight/defend-catalog.js` covers data-broker and people-search opt-outs, search-engine removal forms, account hygiene, and official routes (including California DROP). Each entry has steps in Omnevum's own words, an optional URL shown as text, and a **last checked** date updated on release review. The app never `fetch`es, scrapes, or downloads lists at runtime. The user copies a link and opens it outside the app if they choose.
 
-### 2. Opt-out letters
+### 2. Local notes only
 
-Pick a jurisdiction (PIPEDA for Canada outside Quebec, Quebec Law 25, CCPA/CPRA, GDPR/UK GDPR, plus others named in the snapshot). Generate deletion and opt-out letter text **offline** from the vendored broker snapshot. Update the snapshot on the app's release cycle (pin hash in `sources/intelinsight/defend/brokers.vendor.json`); **no** runtime download of broker lists. Send via `mailto:` or copy-to-clipboard only; the app never sends mail or posts forms.
+Status and free-text notes per entry plus an optional checklist field live under `omn.apps.intelinsight-workbench.defend.v1` in the `intelinsight` namespace. No private data in URLs. Factory reset and per-app reset clear defend keys. Demo mode seeds a **fictional** persona in the demo storage prefix and demo vault namespace; a test fails if demo touches live keys.
 
-California residents: surface the state's **Delete Request and Opt-out Platform (DROP)** as the official route, with a plain link the user opens in a new tab ([California Attorney General DROP](https://privacy.ca.gov/drop)).
+### 3. Guided tour
 
-### 3. Reply triage
-
-User pastes a broker reply. Offline rule tables classify common excuses and draft a suggested follow-up the user may edit. Chase list with due dates and a static list of where to complain (regulator links open in a new tab).
-
-### 4. Minimum data
-
-Collect only **name, email, city, jurisdiction** for letter generation. Never street address, birthday, government ID, or photos. Store only under the `intelinsight` vault namespace and listed `exactKeys` (for example `omn.apps.intelinsight-workbench.defend.v1`). Never put defend fields in URLs, query strings, `mailto` bodies beyond what the user copies, or the service worker cache. Factory reset clears defend keys. Demo mode uses a **synthetic persona** only; demo never reads or writes live defend data (same isolation pattern as Case demo vault).
-
-### 5. Vendored broker snapshot and size
-
-Pin a trimmed snapshot derived from upstream `brokers.json`, `more_brokers.json` and `platforms.json` (upstream total about **512 KB** raw JSON on 2026-12-01; target **under 600 KB** minified embedded data before letters). Re-measure at each pin; if Defend pushes the published page over the **3 MB soft budget**, split the snapshot to a lazy sibling JSON loaded only when the user opens Defend (bundle `form` only if CSP allows). Do **not** vendor the upstream Python tool (142 KB+); it is a reference implementation only.
+The shared demo tour includes a Defend step that explains copy-only links and local notes.
 
 ### Defend red-team (plan gates)
 
 | Check | Expectation |
 | --- | --- |
-| Safety limits ("do not add") | Manual, user-started steps about **self** only; not covert profiling, scraping or third-party dossiers. Consistent with the purpose log for Case when the user links an audit step to a case. |
-| Network on first open | Defend UI and letter drafts work offline; zero `connect-src` in MVP, unchanged for first paint. |
-| CORS / proxy | No bypass helpers; broker sites and DROP open in a new tab only. |
-| Worker cache | SW caches the app shell, not defend persona, replies, or chase notes. |
-| PII in URLs | mailto uses user-edited body text; no encoded private fields in the app address bar. |
+| Safety limits ("do not add") | Manual, self-directed steps only; no covert profiling, scraping or dossiers. |
+| Network from Defend | Zero `connect-src`; no automatic navigation from Defend controls (copy button only). |
+| Third-party lists | No vendored broker JSON or upstream code; hand-maintained entries only. |
+| Worker cache | SW caches the app shell, not defend notes. |
+| PII in URLs | App route never encodes user notes. |
 
 ## Architecture
 
@@ -157,7 +147,7 @@ No runtime CDN. Pin a version, digest and SPDX notice at implementation. Sizes a
 | tldts | MIT, [github.com/remusao/tldts](https://github.com/remusao/tldts), 7.6.x in 2026 | Public suffix | MVP | Small |
 | ipaddr.js | MIT, [github.com/whitequark/ipaddr.js](https://github.com/whitequark/ipaddr.js) | IP and CIDR | MVP | Small |
 | jsdiff | BSD-3-Clause, [github.com/kpdecker/jsdiff](https://github.com/kpdecker/jsdiff) | Text compare | MVP | Small |
-| Defend broker snapshot | MIT data hygiene from [gary23w/f-ck_data_brokers](https://github.com/gary23w/f-ck_data_brokers); **CA roster is a public record** (cite state terms, not only MIT) | Opt-out letters, jurisdiction lists | 1.0 | About **512 KB** upstream JSON; budget **under 600 KB** pinned; lazy-load if needed |
+| Defend catalog (inline JS) | Omnevum-authored text | Link directory, last-checked dates | 1.0 | Small; no third-party lists |
 | Cytoscape.js | MIT, [github.com/cytoscape/cytoscape.js](https://github.com/cytoscape/cytoscape.js), 3.35.0 (2026-11-10) | Graph | 1.0 | About 400 KB min, no runtime deps |
 | vis-timeline | Apache-2.0 OR MIT, [github.com/visjs/vis-timeline](https://github.com/visjs/vis-timeline) | Timeline | 1.0 | Measure; drop if a native table plus simple SVG covers the need |
 | Leaflet | BSD-2-Clause, [github.com/Leaflet/Leaflet](https://github.com/Leaflet/Leaflet) | Map | 1.0 | About 150 KB plus CSS |
@@ -181,7 +171,7 @@ Declare every key in `sources/rebuild/storage-map.json` before first ship.
 | Key or store | Map | Notes |
 | --- | --- | --- |
 | `omn.apps.intelinsight-workbench.v1` | `exactKeys` to `intelinsight` | Preferences, last case id, schema version |
-| `omn.apps.intelinsight-workbench.defend.v1` | `exactKeys` to `intelinsight` | Defend persona (name, email, city, jurisdiction only), audit log, chase list |
+| `omn.apps.intelinsight-workbench.defend.v1` | `exactKeys` to `intelinsight` | Defend status and notes per directory entry, checklist text |
 | IndexedDB `OmnevumVault` ns `intelinsight` | already namespaced | Cases, indexes, logs |
 | `IntelInsightDB` (only if a dedicated IDB is required) | `indexedDB` to `intelinsight` | Avoid if the vault suffices |
 
@@ -210,7 +200,7 @@ WCAG 2.2 AA. Keyboard and visible focus for every action. Semantic names on icon
 - Unit: operation vectors (encode, URL, domain, IP, time, CSV, hash), recipe replay, custody log chain, schema validation, redaction, package round trip, migration, purpose log.
 - Adversarial fixtures: oversized and malformed ZIP, PDF, HTML, SVG, CSV formula injection, prototype pollution, path traversal, stale-tab writes.
 - Playwright: offline case from question to report, export and restore, factory reset of this namespace only, look preference, Update-ready hook does not drop data, no network on first open.
-- Defend: offline letter generation from pinned snapshot; self-audit logging without network; demo persona isolation; pasted-reply triage without `connect-src`.
+- Defend: offline directory render; copy-link only; demo storage isolation; guided tour step.
 - axe-core on the main views in CI, plus a manual keyboard and screen-reader pass before 1.0.
 - Network trace test: MVP starts with zero connect; 1.0 connects to archive.org only after a click.
 
@@ -226,7 +216,7 @@ WCAG 2.2 AA. Keyboard and visible focus for every action. Semantic names on icon
 - AC-8: CSP, privacy, icon, copy and docs gates pass. No private data in URLs.
 - AC-9: Academy uses isolated state and only synthetic fixtures.
 - AC-10: Optional network features are off until the user starts them and sees the destination.
-- AC-11: Defend stores at most name, email, city and jurisdiction; factory reset and demo isolation clear defend data; DROP and broker links are user-opened tabs only.
+- AC-11: Defend stores only local notes and status; factory reset and demo isolation clear defend data; links are copy-only from the app.
 
 ## Risks
 
@@ -236,8 +226,7 @@ WCAG 2.2 AA. Keyboard and visible focus for every action. Semantic names on icon
 - Users may over-trust hashes and graphs. Copy must state the limits.
 - Same-origin apps can read unencrypted storage. Document it. Offer session-only and encrypted export.
 - Catalogue links go stale. Show review dates. No background health pings.
-- Defend broker snapshot goes stale. Pin dates in the UI; refresh on release only, never background fetch.
-- Defend plus graph/PDF pins may exceed 3 MB. Measure after broker pin; lazy-load snapshot or defer Cytoscape if needed.
+- Defend directory links go stale. Show last-checked dates; refresh copy on release only, never background fetch.
 
 ## Plan alignment notes
 

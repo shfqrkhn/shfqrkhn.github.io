@@ -9,3 +9,8 @@
 .res{white-space:pre-wrap;font:85%/1.4 monospace;padding:var(--s3);border:1px solid var(--line);border-radius:12px}
 .demo-cta{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
 .msg{margin:var(--s2) 0;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.nav{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.nav button{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 var(--s3);cursor:pointer;background:var(--card);display:inline-flex;align-items:center;gap:6px}
+#defend-list details{border:1px solid var(--line);border-radius:12px;padding:var(--s2) var(--s3)}
+#defend-list summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}
+#defend-list summary::-webkit-details-marker{display:none}
