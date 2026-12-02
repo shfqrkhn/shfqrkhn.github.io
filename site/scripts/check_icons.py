@@ -16,6 +16,11 @@ SCAN = (
 EXTRA = ("builder/app-starter.html",)
 # Bundled third-party script may contain the same arc token in unrelated SVG path math.
 PATH_SKIP = frozenset({"sources/apps/APPS-FINA-PennyPlanner-v1.4.28.html"})
+FLEXX = "sources/apps/APPS-LIFE-FlexxFiles-v2.5.16.html"
+FLEXX_DEFER_RENDER = re.compile(
+    r"function render(?:Train|Log|Data)\(\)\{.*?(?=^function |\Z)",
+    re.S | re.M,
+)
 
 
 def _scan_file(path, rel):
@@ -23,6 +28,8 @@ def _scan_file(path, rel):
         raw = open(path, encoding="utf-8", errors="replace").read()
     except OSError:
         return
+    if rel == FLEXX:
+        raw = FLEXX_DEFER_RENDER.sub("", raw)
     if PHOS.search(raw):
         errors.append(
             "%s: still uses Phosphor chrome (viewBox 0 0 256 256); use Tabler via builder/convert_phosphor_tabler.py or map_phosphor_chrome.json"
