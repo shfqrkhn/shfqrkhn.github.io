@@ -29,6 +29,17 @@
 !/converge/receipts/.gitkeep
 /history/
 
+# Secrets and local env (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
 # Tool and OS noise
 __pycache__/
 *.pyc
@@ -42,4 +53,8 @@ node_modules/
 
 /sources/humhaven/tests/.out/
 /sources/humhaven/dist/
+/sources/riffready/.at-bundle.js
+/sources/riffready/.at-worker.js
+/sources/riffready/.at-worklet.js
+/sources/riffready/.npm/
 __pycache__/

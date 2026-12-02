@@ -28,8 +28,10 @@ sw_keys = set(_pages.keys())  # the worker's page table is plain JSON
 _heavy_ok = {k: {f.rstrip("/").split("/")[-1] for f in v.get("heavy") or []} for k, v in _pages.items() if isinstance(v, dict)}
 
 expected = {}  # kind -> set of page folders
-MAX_FILE = 25_000_000      # GitHub Pages serves up to 100 MB per file; 25 MB keeps phones happy
-MAX_SITE = 900_000_000     # Pages sites are soft-limited to 1 GB
+WARN_FILE = 50_000_000       # P-11: warn at 50 MB per file
+FAIL_FILE = 100_000_000      # P-11: fail at 100 MB (GitHub push limit)
+WARN_SITE = 900_000_000      # P-11: warn at 900 MB
+FAIL_SITE = 1_000_000_000    # P-11: fail at 1 GB
 
 
 def tree_hash(d):
@@ -88,10 +90,15 @@ for dp, dn, fn in os.walk(ROOT):
     dn[:] = [x for x in dn if x != ".git"]
     for f in fn:
         n = os.path.getsize(os.path.join(dp, f)); total += n
-        if n > MAX_FILE:
-            fail("file over %d MB: %s" % (MAX_FILE // 1_000_000, os.path.relpath(os.path.join(dp, f), ROOT)))
-if total > MAX_SITE:
-    fail("site is %d MB, over the %d MB budget" % (total // 1_000_000, MAX_SITE // 1_000_000))
+        rel = os.path.relpath(os.path.join(dp, f), ROOT)
+        if n > FAIL_FILE:
+            fail("file over %d MB: %s" % (FAIL_FILE // 1_000_000, rel))
+        elif n > WARN_FILE:
+            print("WARN file is %d MB, over the %d MB target: %s" % (n // 1_000_000, WARN_FILE // 1_000_000, rel))
+if total > FAIL_SITE:
+    fail("site is %d MB, over the %d MB hard limit" % (total // 1_000_000, FAIL_SITE // 1_000_000))
+elif total > WARN_SITE:
+    print("WARN site is %d MB, over the %d MB target" % (total // 1_000_000, WARN_SITE // 1_000_000))
 
 for stale in sw_keys - {k + "/" + f for k, v in expected.items() for f in v}:
     fail("sw.js lists a page that does not exist: " + stale)

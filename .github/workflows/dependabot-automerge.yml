@@ -1,5 +1,5 @@
 name: dependabot-automerge
-# Patch and minor Dependabot PRs only: enable squash auto-merge when CI passes. Majors need review.
+# Pip patch Dependabot PRs only (M-06): enable squash auto-merge when CI passes. Minor/major need agent review.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -16,11 +16,16 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Block major version bumps
+      - name: Patch and cooldown check (M-06)
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_CREATED: ${{ github.event.pull_request.created_at }}
+          COOLDOWN_DAYS: "7"
         run: python3 builder/dependabot_automerge.py
       - name: Enable squash auto-merge
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh pr merge --auto --squash "${{ github.event.pull_request.number }}"
+        run: |
+          n="${{ github.event.pull_request.number }}"
+          title="$(gh pr view "$n" --json title -q .title)"
+          gh pr merge --auto --squash "$n" --subject "${title} (#${n})" --body ""

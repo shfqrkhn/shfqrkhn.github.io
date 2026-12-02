@@ -1,5 +1,5 @@
 name: update
-# Omnevum update: build, SourceSifter refresh, scouting. On demand only; run summary; no issues or repo writes.
+# Omnevum update: build, RepoRadar refresh, scouting. On demand only; run summary; no issues or repo writes.
 on:
   workflow_dispatch:
 permissions:
@@ -15,19 +15,28 @@ jobs:
           python-version: "3.12"
       - name: Build the site and run gates
         run: python builder/build.py
-      - name: SourceSifter refresh (summary)
+      - name: RepoRadar refresh (summary)
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python converge/sourcesifter_refresh.py --out "$RUNNER_TEMP/sourcesifter-report.md" || echo "::warning::SourceSifter refresh ended with an error; see the report"
-          [ -f "$RUNNER_TEMP/sourcesifter-report.md" ] || echo "SourceSifter refresh failed before it wrote a report." > "$RUNNER_TEMP/sourcesifter-report.md"
-          echo "## SourceSifter refresh" >> "$GITHUB_STEP_SUMMARY"
-          cat "$RUNNER_TEMP/sourcesifter-report.md" >> "$GITHUB_STEP_SUMMARY"
+          set +e
+          python converge/radar_refresh.py --out "$RUNNER_TEMP/radar-report.md"
+          fail=$?
+          set -e
+          [ -f "$RUNNER_TEMP/radar-report.md" ] || echo "RepoRadar refresh failed before it wrote a report." > "$RUNNER_TEMP/radar-report.md"
+          echo "## RepoRadar refresh" >> "$GITHUB_STEP_SUMMARY"
+          cat "$RUNNER_TEMP/radar-report.md" >> "$GITHUB_STEP_SUMMARY"
+          exit $fail
       - name: Scouting cycle (summary)
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
+          set +e
           python converge/scout_cycle.py --out "$RUNNER_TEMP/scout-report.md" --max-repo-lookups 80
+          fail=$?
+          set -e
+          [ -f "$RUNNER_TEMP/scout-report.md" ] || echo "Scouting cycle failed before it wrote a report." > "$RUNNER_TEMP/scout-report.md"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "## Scouting cycle" >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/scout-report.md" >> "$GITHUB_STEP_SUMMARY"
+          exit $fail

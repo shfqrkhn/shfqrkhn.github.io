@@ -14,11 +14,13 @@ concurrency:
 jobs:
   secrets:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -31,11 +33,93 @@ jobs:
           mkdir -p "$RUNNER_TEMP/gitleaks"
           curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar -xz -C "$RUNNER_TEMP/gitleaks"
           sudo install -m 755 "$RUNNER_TEMP/gitleaks/gitleaks" /usr/local/bin/gitleaks
-      - name: Gitleaks (working tree; full history review is an owner act)
+      - name: Gitleaks (working tree)
         run: gitleaks detect --source . --config .gitleaks.toml --no-git --redact
+      - name: Gitleaks (full history on main)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: gitleaks detect --source . --config .gitleaks.toml --redact
+      - name: Gitleaks (pull request commits)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: gitleaks detect --source . --config .gitleaks.toml --log-opts="${BASE_SHA}..${HEAD_SHA}" --redact
+      - name: Install TruffleHog
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/trufflesecurity/trufflehog/main/scripts/install.sh | sh -s -- -b /usr/local/bin v3.100.1
+      - name: TruffleHog (verified secrets only)
+        run: trufflehog git file://"$GITHUB_WORKSPACE" --only-verified --fail --no-update
+      - name: Secrets scan scope (job summary)
+        if: always()
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          {
+            echo "## Secrets job: scan scope"
+            echo "- \`check_secrets.py\`: repository working tree (tracked paths, walked text files)"
+            echo "- Gitleaks working tree: files under checkout (\`--no-git\`)"
+            if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; then
+              echo "- Gitleaks git: full reachable history on this ref (not other refs)"
+            elif [ "${{ github.event_name }}" = "pull_request" ]; then
+              echo "- Gitleaks git: PR commits only (\`${BASE_SHA:0:12}..${HEAD_SHA:0:12}\`); base branch history outside that range was not scanned here"
+            else
+              echo "- Gitleaks git: no extra git-range step on this event"
+            fi
+            echo "- TruffleHog: verified detectors on git objects in this checkout (\`fetch-depth: 0\`); unverified hits are not gated"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Commit and PR metadata privacy (V-08)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: python site/scripts/check_commit_privacy.py
+      - name: Main squash commit privacy (V-08)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: python site/scripts/check_commit_privacy.py
+  protected-path:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Skip on non-PR
+        if: github.event_name != 'pull_request'
+        run: echo "Protected-path independent review runs on pull requests only."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: github.event_name == 'pull_request'
+        with:
+          python-version: "3.12"
+      - name: Independent protected-path review vs base
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "$BASE_REF"
+          python3 site/scripts/review_protected_paths.py --base "origin/${BASE_REF}" --head HEAD | tee /tmp/review.log
+          if grep -q OWNER_NOTICE /tmp/review.log; then
+            grep OWNER_NOTICE /tmp/review.log >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Doc resumption warn (O-09)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "$BASE_REF"
+          python3 site/scripts/check_pr_doc_resumption.py --base "origin/${BASE_REF}" --head HEAD
   site:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     env:
       PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
     steps:
@@ -48,7 +132,7 @@ jobs:
       - name: Build the site and run every gate
         run: python builder/build.py
       - name: Self-test (framework and guards, no Playwright)
-        timeout-minutes: 40
+        timeout-minutes: 55
         env:
           PYTHONUNBUFFERED: "1"
         run: python builder/selftest.py --no-playwright
@@ -152,6 +236,7 @@ jobs:
   build:
     needs:
       - secrets
+      - protected-path
       - site
       - browser
       - personalize

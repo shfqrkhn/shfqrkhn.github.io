@@ -45,7 +45,8 @@
     "trialtrek-accounting-reader",
     "trimtuck-tools",
     "widgetwhisperer-care-guides",
-    "yapyard-ai-chat"
+    "yapyard-ai-chat",
+    "riffready-music-practice"
   ],
   "near_duplicate_jaccard": 0.62,
   "pun_word_pattern": "^[A-Z][a-z]+([A-Z][a-z0-9]+)*$"

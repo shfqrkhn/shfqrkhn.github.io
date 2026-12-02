@@ -119,6 +119,26 @@ def check_workflow(path, rel, baseline_entry, problems):
             problems.append("%s job %s permissions: %s" % (rel, job, b))
 
 
+ISSUES_PERM = re.compile(r"(?m)^\s*issues\s*:", re.I)
+GH_ISSUE = re.compile(r"\bgh\s+issue\b", re.I)
+
+
+def check_no_issues_workflows(problems):
+    """O-08: Issues are off; workflows must not request issues scope or call gh issue."""
+    wdir = os.path.join(HOME, ".github", "workflows")
+    if not os.path.isdir(wdir):
+        return
+    for name in sorted(os.listdir(wdir)):
+        if not name.endswith((".yml", ".yaml")):
+            continue
+        rel = ".github/workflows/" + name
+        text = open(os.path.join(wdir, name), encoding="utf-8").read()
+        if ISSUES_PERM.search(text):
+            problems.append("%s: O-08 forbids issues permission (Issues is off)" % rel)
+        if GH_ISSUE.search(text):
+            problems.append("%s: O-08 forbids gh issue calls (use the run summary)" % rel)
+
+
 def check_deploy_commands(baseline, problems):
     deploy = os.path.join(WF_DIR, "deploy.yml")
     if not os.path.isfile(deploy):
@@ -137,6 +157,7 @@ def main():
         print("\n".join("FAIL " + p for p in problems))
         return 1
     check_build_gates(baseline, problems)
+    check_no_issues_workflows(problems)
     check_deploy_commands(baseline, problems)
     for rel, entry in baseline["workflow_permissions_ceiling"].items():
         path = os.path.join(HOME, rel.replace("/", os.sep))

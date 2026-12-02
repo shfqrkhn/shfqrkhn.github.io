@@ -3,12 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F1E7" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1E1E1E" />
-    <meta name="description" content="MullMatrix Briefs: a decision briefing kept on this device. Question, ranked options, evidence, review and export." />
+    <meta name="theme-color" content="#faf8f4" />
+    <meta name="description" content="DecisionDesk Briefs: a decision briefing kept on this device. Question, ranked options, evidence, review and export." />
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LZNcXVpvfuA+Nv77iot7TCcW7k3g4K0fe0A1EO2xR2w=' 'sha256-xx6kFGrWPR1Nmb3b0x7LQUJQAcOux4ZG5Jf9b1zeLdk='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <!-- Weight exception: this file is about 237 KB against a 100 KB tier. 41 KB is three embedded font subsets (headings and text, needed for the memo look), 7 KB is two icons, and the rest is the app and the two full licence texts. Recorded as an accepted exception; nothing was trimmed that would remove a licence text or a feature. -->
-    <title>MullMatrix Briefs</title>
+    <title>DecisionDesk Briefs</title>
     <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAACHElEQVRYCWNgGOmAEVsATC+N7/zPwFAGk3OTPcigzPeAgQrgHmMCgzKyOUzIHBgbaLkijE1lWgndPCZ0AXrzMRxw9epVNnVnH2dhLSOGtx++0tw9GA74/+/rdx4+QQFBaQWGDyycVHeAfrvdUZdFLnIwg1lgDBj948cPxrPrF68B8kOVeTDcBxSmDP39x2D17y+LOdCUR0DMwAQikPGXL5+/yJq7uCOL0ZKN4QBRMQURLh6OP7RKAzXKXxis+L8LwDyF4QBapwEtrt8Mperf4amb7mng67d/DAw//wEJSBhghMCXz7RNAz+6mRg+bPuvBrGeATMRiorTNg0wAP3+ZS/TC5gDMKIAmgYY/jKxAcuBMwzCMJVUpJl+/v0FMw7DAbQuB/4z/P/H95/5Fk4HwNLA45N7YGqoSjudv8KMbCBGIqR5GkC2HcjGiAJ6pAGgvXCE4QBapwG4zVAGRhTA0gBUnuYUhgNG08BoGnBw8uYDFkI7aZ76oBZgZEOQ+IPn75wE+RDtwfefWRn+szEcB8mRjf8zsP37jVm1YHXAvefvTpVm13vCLPvPyPj3HBOjCYxPDv3//z8mnjvbgMXwBBTtWB3w+++/ryIiKPUgUCMDCKNoJpXzQ90DqIUIB4jwcz7ev3v3W6BqMFLg+sgmwvX7I5gDJIA9JwYGEAGs24FcCBvEAImBMJQNY4LUMv77zSnycN9vkNQoRg4BAGKX15ME57AJAAAAAElFTkSuQmCC" />
     <link rel="apple-touch-icon" sizes="128x128" href="data:image/png;base64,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" />
     <!-- Single-file build of DecisionDesk v0.5.3 (weighted matrix, live ranking, sensitivity, do-nothing option, decision journal, templates; briefing layout and embedded Source Serif 4 and Source Sans 3 subsets from v0.4.1). styles.css inlined; suite-shell, manifest and service worker removed. -->
@@ -318,9 +317,9 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
 </style>
   </head>
   <body>
-    <div class="omni-bar"><a href="../" id="back-to-hub" class="ib" aria-label="Omnevum home"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M219.31,108.68l-80-80a16,16,0,0,0-22.62,0l-80,80A15.87,15.87,0,0,0,32,120v96a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V160h32v56a8,8,0,0,0,8,8h64a8,8,0,0,0,8-8V120A15.87,15.87,0,0,0,219.31,108.68ZM208,208H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48V120l80-80,80,80Z"/></svg></a><span class="appic"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M239.43,133l-32-80h0a8,8,0,0,0-9.16-4.84L136,62V40a8,8,0,0,0-16,0V65.58L54.26,80.19A8,8,0,0,0,48.57,85h0v.06L16.57,165a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32a7.92,7.92,0,0,0-.57-3L66.92,93.77,120,82V208H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16H136V78.42L187,67.1,160.57,133a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32A7.92,7.92,0,0,0,239.43,133ZM56,184c-7.53,0-22.76-3.61-23.93-14.64L56,109.54l23.93,59.82C78.76,180.39,63.53,184,56,184Zm144-32c-7.53,0-22.76-3.61-23.93-14.64L200,77.54l23.93,59.82C222.76,148.39,207.53,152,200,152Z"/></svg></span><h1 class="omni-title">MullMatrix Briefs</h1><a href="#help" class="ib" aria-label="Help"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M140,180a12,12,0,1,1-12-12A12,12,0,0,1,140,180ZM128,72c-22.06,0-40,16.15-40,36v4a8,8,0,0,0,16,0v-4c0-11,10.77-20,24-20s24,9,24,20-10.77,20-24,20a8,8,0,0,0-8,8v8a8,8,0,0,0,16,0v-.72c18.24-3.35,32-17.9,32-35.28C168,88.15,150.06,72,128,72Zm104,56A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88,88,0,1,0-88,88A88.1,88.1,0,0,0,216,128Z"/></svg></a><label class="ib look" title="Look"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm8,16.37a86.4,86.4,0,0,1,16,3V212.67a86.4,86.4,0,0,1-16,3Zm32,9.26a87.81,87.81,0,0,1,16,10.54V195.83a87.81,87.81,0,0,1-16,10.54ZM40,128a88.11,88.11,0,0,1,80-87.63V215.63A88.11,88.11,0,0,1,40,128Zm160,50.54V77.46a87.82,87.82,0,0,1,0,101.08Z"/></svg><select id="look" aria-label="Look"><option value="auto">Auto</option><option value="paper">Paper</option><option value="charcoal">Charcoal</option><option value="black">True Black</option></select></label><a href="#copies" class="ib" aria-label="Copies and export"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M216,112v96a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V112A16,16,0,0,1,56,96H80a8,8,0,0,1,0,16H56v96H200V112H176a8,8,0,0,1,0-16h24A16,16,0,0,1,216,112ZM93.66,69.66,120,43.31V136a8,8,0,0,0,16,0V43.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,69.66Z"/></svg></a></div>
+    <div class="omni-bar"><a href="../" id="back-to-hub" class="ib" aria-label="Omnevum home"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a><span class="appic"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 20l10 0"/><path d="M6 6l6 -1l6 1"/><path d="M12 3l0 17"/><path d="M9 12l-3 -6l-3 6a3 3 0 0 0 6 0"/><path d="M21 12l-3 -6l-3 6a3 3 0 0 0 6 0"/></svg></span><h1 class="omni-title">DecisionDesk Briefs</h1><a href="#help" class="ib" aria-label="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg></a><label class="ib look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 9a3 3 0 0 0 0 6v-6"/><path d="M6 6h3.5l2.5 -2.5l2.5 2.5h3.5v3.5l2.5 2.5l-2.5 2.5v3.5h-3.5l-2.5 2.5l-2.5 -2.5h-3.5v-3.5l-2.5 -2.5l2.5 -2.5l0 -3.5"/></svg><select id="look" aria-label="Look"><option value="auto">Auto</option><option value="paper">Paper</option><option value="charcoal">Charcoal</option><option value="black">True Black</option></select></label><a href="#copies" class="ib" aria-label="Copies and export"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></a></div>
     <a class="skip" href="#main-content">Skip to content</a>
-    <div class="decision-line" id="decision-line"><span class="dl-title" id="dl-title">MullMatrix Briefs</span><span class="dl-lead quiet" id="dl-lead">Loading</span></div>
+    <div class="decision-line" id="decision-line"><span class="dl-title" id="dl-title">DecisionDesk Briefs</span><span class="dl-lead quiet" id="dl-lead">Loading</span></div>
 
     <div class="shell">
       <header class="masthead">
@@ -352,9 +351,9 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
             <ul id="reminder-list" class="item-list" aria-label="Reviews due"></ul>
           </div>
           <div class="blank" id="blank-case" hidden>
-            <h2 id="blank-h"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,16V152h-28.7A15.86,15.86,0,0,0,168,156.69L148.69,176H107.31L88,156.69A15.86,15.86,0,0,0,76.69,152H48V48Zm0,160H48V168H76.69L96,187.31A15.86,15.86,0,0,0,107.31,192h41.38A15.86,15.86,0,0,0,160,187.31L179.31,168H208v40Z"/></svg> Empty case</h2>
+            <h2 id="blank-h"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"/><path d="M4 13h3l3 3h4l3 -3h3"/></svg> Empty case</h2>
             <p>Write a question. Add 2 or more options.</p>
-            <a class="btn" href="#question" id="blank-go"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg> Question</a>
+            <a class="btn" href="#question" id="blank-go"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg> Question</a>
           </div>
           <section class="part card" id="case" aria-labelledby="case-h">
             <h2 id="case-h">Case</h2>
@@ -363,14 +362,14 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
                 <label for="workspace-select">Workspace</label>
                 <div class="row">
                   <select id="workspace-select" aria-label="Workspace"></select>
-                  <button id="new-workspace-btn" type="button"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg> Workspace</button>
+                  <button id="new-workspace-btn" type="button"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg> Workspace</button>
                 </div>
               </div>
               <div>
                 <label for="case-select">Case</label>
                 <div class="row">
                   <select id="case-select" aria-label="Case file"></select>
-                  <button id="new-case-btn" type="button"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg> Case</button>
+                  <button id="new-case-btn" type="button"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg> Case</button>
                 </div>
               </div>
             </div>
@@ -408,7 +407,7 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
               <textarea id="memo-assumption-summary" name="assumptionSummary" rows="3" maxlength="1200" placeholder="e.g. Switching costs stay under the budget set for engineering hours."></textarea>
 
               <div class="actions" role="group" aria-label="Question and choice actions">
-                <button type="submit" class="primary"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM168,208H88V152h80Zm40,0H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z"/></svg> Save</button>
+                <button type="submit" class="primary"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2"/><path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M14 4l0 4l-6 0l0 -4"/></svg> Save</button>
               </div>
             </form>
           </section>
@@ -434,7 +433,7 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
                 <label for="option-tradeoff">Tradeoff</label>
                 <textarea id="option-tradeoff" name="tradeoff" rows="3" maxlength="300" placeholder="e.g. Lowers execution risk but keeps the latency problem."></textarea>
                 <div class="actions">
-                  <button type="submit"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg> Add option</button>
+                  <button type="submit"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg> Add option</button>
                   <button type="button" id="add-nothing-btn">Add do nothing</button>
                 </div>
               </form>
@@ -490,7 +489,7 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
                   <input id="evidence-citation" name="citation" type="text" maxlength="140" required placeholder="e.g. Q3 uptime review" />
                   <label for="evidence-notes">Notes</label>
                   <textarea id="evidence-notes" name="notes" rows="3" maxlength="500" placeholder="e.g. Shows latency spikes in the current region."></textarea>
-                  <div class="actions"><button type="submit"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg> Add evidence</button></div>
+                  <div class="actions"><button type="submit"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg> Add evidence</button></div>
                 </form>
                 <ul id="evidence-list" class="item-list" aria-label="Evidence list"><li class="empty">Loading</li></ul>
               </div>
@@ -501,7 +500,7 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
                   <textarea id="assumption-statement" name="statement" rows="3" maxlength="300" placeholder="e.g. The vendor tools will translate most of the data without manual work." required></textarea>
                   <label for="assumption-confidence">Confidence (0-100)</label>
                   <input id="assumption-confidence" name="confidence" type="number" min="0" max="100" step="1" value="50" required />
-                  <div class="actions"><button type="submit"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></svg> Add assumption</button></div>
+                  <div class="actions"><button type="submit"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg> Add assumption</button></div>
                 </form>
                 <ul id="assumption-list" class="item-list" aria-label="Assumption list"><li class="empty">Loading</li></ul>
               </div>
@@ -519,7 +518,7 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
                   <input id="matrix-dimensions" name="dimensions" type="text" maxlength="300" aria-describedby="h-criteria" placeholder="e.g. Risk, cost, feasibility, time" />
                   <label for="matrix-notes">Notes</label>
                   <textarea id="matrix-notes" name="notes" rows="3" maxlength="600" placeholder="e.g. Ratings are 1 to 10. Feasibility counts double because backend staff are short."></textarea>
-                  <div class="actions"><button type="submit"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM168,208H88V152h80Zm40,0H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z"/></svg> Save</button></div>
+                  <div class="actions"><button type="submit"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2"/><path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M14 4l0 4l-6 0l0 -4"/></svg> Save</button></div>
                 </form>
               </div>
               <div>
@@ -537,7 +536,7 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
                   <textarea id="pack-hook-contract" name="contractNote" rows="3" maxlength="600" placeholder="e.g. Check latency 30 days after the move against the 20 percent target."></textarea>
                   <label for="pack-hook-status">Status</label>
                   <input id="pack-hook-status" name="status" type="text" maxlength="60" value="ready" placeholder="e.g. pending, ready, blocked" />
-                  <div class="actions"><button type="submit"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM168,208H88V152h80Zm40,0H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z"/></svg> Save</button></div>
+                  <div class="actions"><button type="submit"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2"/><path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M14 4l0 4l-6 0l0 -4"/></svg> Save</button></div>
                 </form>
                 <ul id="pack-hook-list" class="item-list" aria-label="Review hook list"><li class="empty">Loading</li></ul>
               </div>
@@ -550,7 +549,7 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
                   <textarea id="governance-compliance" name="compliance" rows="3" maxlength="700" placeholder="e.g. The transfer follows the current data storage policy."></textarea>
                   <label for="governance-risk">Risk</label>
                   <textarea id="governance-risk" name="riskNote" rows="3" maxlength="700" placeholder="e.g. Moderate operating risk; the rollback plan is in Runbook B."></textarea>
-                  <div class="actions"><button type="submit"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM168,208H88V152h80Zm40,0H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z"/></svg> Save</button></div>
+                  <div class="actions"><button type="submit"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2"/><path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M14 4l0 4l-6 0l0 -4"/></svg> Save</button></div>
                 </form>
               </div>
             </div>
@@ -582,7 +581,7 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
                 <label for="journal-date">Review date</label>
                 <input id="journal-date" name="reviewDate" type="date" aria-describedby="h-date" />
                 <p class="help tight" id="h-date">You get a reminder from this day.</p>
-                <div class="actions"><button type="submit" class="primary"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM168,208H88V152h80Zm40,0H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z"/></svg> Save</button></div>
+                <div class="actions"><button type="submit" class="primary"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2"/><path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M14 4l0 4l-6 0l0 -4"/></svg> Save</button></div>
               </form>
               <form id="journal-outcome-form" novalidate>
                 <h3>Result</h3>
@@ -596,7 +595,7 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
                 </select>
                 <label for="journal-actual">What happened</label>
                 <textarea id="journal-actual" name="actual" rows="4" maxlength="1200" placeholder="e.g. Latency fell 14 percent; one 15 minute outage from a DNS delay."></textarea>
-                <div class="actions"><button type="submit"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM168,208H88V152h80Zm40,0H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z"/></svg> Save</button></div>
+                <div class="actions"><button type="submit"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2"/><path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M14 4l0 4l-6 0l0 -4"/></svg> Save</button></div>
               </form>
             </div>
           </section>
@@ -609,7 +608,7 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
               <textarea id="outcome-expected" name="expectedVsActual" rows="3" maxlength="700" placeholder="e.g. Expected no downtime; actual was 15 minutes from a DNS delay."></textarea>
               <label for="outcome-lessons">Lessons</label>
               <textarea id="outcome-lessons" name="lessons" rows="3" maxlength="700" placeholder="e.g. Test the vendor tools on staging data first."></textarea>
-              <div class="actions"><button type="submit"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M219.31,72,184,36.69A15.86,15.86,0,0,0,172.69,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V83.31A15.86,15.86,0,0,0,219.31,72ZM168,208H88V152h80Zm40,0H184V152a16,16,0,0,0-16-16H88a16,16,0,0,0-16,16v56H48V48H172.69L208,83.31ZM160,72a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h56A8,8,0,0,1,160,72Z"/></svg> Save</button></div>
+              <div class="actions"><button type="submit"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h10l4 4v10a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2"/><path d="M10 14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M14 4l0 4l-6 0l0 -4"/></svg> Save</button></div>
             </form>
           </section>
 
@@ -617,10 +616,10 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
             <h2 id="copies-h">Backup</h2>
             <p class="warn"><strong>Files are not encrypted.</strong> Keep them private.</p>
             <div class="actions">
-              <button type="button" id="export-json-btn"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg> Export JSON</button>
-              <button type="button" id="export-zip-btn"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg> Export ZIP</button>
-              <button type="button" id="export-md-btn"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></svg> Export Markdown</button>
-              <button type="button" id="print-brief-btn"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M214.67,72H200V40a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8V72H41.33C27.36,72,16,82.77,16,96v80a8,8,0,0,0,8,8H56v32a8,8,0,0,0,8,8H192a8,8,0,0,0,8-8V184h32a8,8,0,0,0,8-8V96C240,82.77,228.64,72,214.67,72ZM72,48H184V72H72ZM184,208H72V160H184Zm40-40H200V152a8,8,0,0,0-8-8H64a8,8,0,0,0-8,8v16H32V96c0-4.41,4.19-8,9.33-8H214.67c5.14,0,9.33,3.59,9.33,8Zm-24-52a12,12,0,1,1-12-12A12,12,0,0,1,200,116Z"/></svg> Print</button>
+              <button type="button" id="export-json-btn"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></svg> Export JSON</button>
+              <button type="button" id="export-zip-btn"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></svg> Export ZIP</button>
+              <button type="button" id="export-md-btn"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></svg> Export Markdown</button>
+              <button type="button" id="print-brief-btn"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2"/><path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4"/><path d="M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2l0 -4"/></svg> Print</button>
             </div>
             <p id="opfs-status" class="status" aria-live="polite"></p>
             <label for="import-file">Import file (JSON or ZIP)</label>
@@ -628,7 +627,7 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
             <p class="help tight" id="h-import">Checked before use.</p>
             <p id="import-preview" class="status" aria-live="polite"></p>
             <div class="destructive" role="group" aria-labelledby="replace-h">
-              <h3 id="replace-h"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></svg> Replace data</h3>
+              <h3 id="replace-h"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 9l5 -5l5 5"/><path d="M12 4l0 12"/></svg> Replace data</h3>
               <p>Replaces everything here with the file. A backup downloads first. Press twice.</p>
               <div class="actions"><button id="commit-import-btn" class="danger" type="button" disabled>Replace with import</button></div>
             </div>
@@ -653,9 +652,9 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
                 <div class="actions"><button type="button" id="run-repair-btn" class="danger">Repair stored data</button></div>
               </div>
               <div class="destructive" role="group" aria-labelledby="erase-h">
-                <h3 id="erase-h"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></svg> Erase all</h3>
+                <h3 id="erase-h"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg> Erase all</h3>
                 <p>Downloads a backup, then deletes everything. Press twice.</p>
-                <div class="actions"><button type="button" id="reset-local-btn" class="danger"><svg class="ic" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M216,48H176V40a24,24,0,0,0-24-24H104A24,24,0,0,0,80,40v8H40a8,8,0,0,0,0,16h8V208a16,16,0,0,0,16,16H192a16,16,0,0,0,16-16V64h8a8,8,0,0,0,0-16ZM96,40a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96Zm96,168H64V64H192ZM112,104v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Zm48,0v64a8,8,0,0,1-16,0V104a8,8,0,0,1,16,0Z"/></svg> Reset local data</button></div>
+                <div class="actions"><button type="button" id="reset-local-btn" class="danger"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg> Reset local data</button></div>
               </div>
             </div>
           </details>
@@ -787,7 +786,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
 
       <footer>
         <div class="foot">
-          <span>MullMatrix Briefs <span id="app-version">v0.5.3</span></span>
+          <span>DecisionDesk Briefs <span id="app-version">v0.5.3</span></span>
           <span id="content-version">Content version 1, 2026-10-31</span>
           <a href="#help">Help</a>
           <a href="#licences" id="open-licences">Licences</a>

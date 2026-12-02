@@ -21,7 +21,7 @@ Open work, owner steps and standing disclosures, as of 2026-12-01. Fix an item, 
 ## Skipped on purpose
 
 - SourceSifter bookmark folder title stays as is: changing it fails its Verify check.
-- HumHaven "My streams" wording stays.
+- MellowMuffle "My streams" wording stays.
 
 ## Owner steps
 
@@ -31,7 +31,7 @@ Open work, owner steps and standing disclosures, as of 2026-12-01. Fix an item, 
 ## Standing disclosures
 
 - Reviews so far used same-model reviewers with partial page coverage each; Context7 was not available, so practice checks were web-checked.
-- Local Python and zlib differ from CI; CI on Windows is the reference.
-- SourceSifter history exposure, StreamScholar channel list, GearGuardian and BlueprintBuddy rights notes stand as recorded in FRAMEWORK.md.
+- Local Python and zlib differ from CI; CI on Ubuntu is the reference.
+- SourceSifter history exposure, PlaylistProf channel list, WidgetWhisperer and DiagramDuel rights notes stand as recorded in FRAMEWORK.md.
 - NestEggNinja source was recovered from the built page (`sources/nesteggninja/README.md`).
 - HumHaven was tested in Chromium only.

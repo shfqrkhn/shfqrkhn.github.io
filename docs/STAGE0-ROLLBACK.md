@@ -14,30 +14,22 @@ Use this when production is wrong but user data on devices must survive. Never c
 2. Note the last known-good commit (see `docs/STAGE0-BASELINE.md` or the merge commit before the failure).
 3. Confirm whether the problem is deploy-only or also in `main`.
 
-## Option A: Revert on main (history preserved)
+## Option A: Revert PR (source is wrong)
 
 ```bash
-git checkout main
-git pull origin main
-git revert <bad-commit-sha>   # one revert per bad commit, oldest first if several
+git fetch origin
+git switch -c revert-<short-sha> origin/main
+git revert <bad-commit-sha>   # one revert per bad commit, newest first if several
 python3 builder/build.py
 python3 builder/selftest.py
-git push origin main
+git push -u origin HEAD       # a normal push of the new branch; then open a PR
 ```
 
-The deploy workflow rebuilds and publishes. Wait until `check_live.py` reports OK.
+The PR merges like any other (M-03). The deploy workflow then rebuilds and publishes. Wait until `check_live.py` reports OK.
 
-## Option B: Redeploy a known-good commit
+## Option B: Redeploy a known-good commit (site is wrong, source is fine)
 
-If `main` already matches a good commit but Pages is stale or corrupted:
-
-```bash
-git checkout main
-git reset --hard <good-commit-sha>   # only with owner approval; prefer revert when possible
-git push origin main                 # must not be force-push if branch protection blocks it
-```
-
-If you cannot move `main`, cherry-pick fixes forward instead of resetting.
+Redeploy by ref (D-03): run the deploy workflow on demand with the last good commit as its input, once that input exists. Until then, use Option A. Roll forward only (M-07, D-04); fix source with a revert PR, not a history rewrite.
 
 ## Verify live
 
@@ -49,12 +41,12 @@ python3 site/scripts/check_live.py --version 1.4.3
 Open https://shfqrkhn.github.io/ in a clean profile or after one reload:
 
 - Hub title and version match the catalog.
-- Offline status reaches ready after precache (or tap for large pages).
+- Offline status reaches ready after precache (large pages download in the background per P-11).
 - One archived and one live app open offline.
 
 ## Worker and cache behavior
 
-- A new worker does not take control until the user taps update on the hub.
+- Installed copies follow D-05: after a deploy, the worker precaches the new release, may show an **Update ready** toast, and applies on the **next cold launch** without a tap.
 - Roll back does not require users to clear Cache Storage; the new deploy ships new cache names and the worker drops old `hub-shell-*` and `app-*` caches on activate.
 - Do not instruct users to clear all storage; that deletes app data.
 
@@ -82,4 +74,4 @@ python3 builder/selftest.py
 
 ## Escalation
 
-Repository settings changes, branch protection, force-push, or org secrets require the owner. See `docs/STAGE0-OWNER.md`.
+Repository settings and history are owner acts (W-01). See `docs/STAGE0-OWNER.md`.
