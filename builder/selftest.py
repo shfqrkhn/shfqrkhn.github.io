@@ -8,7 +8,7 @@ sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OM)
 os.environ["OMNEVUM_BUILDER"] = OM
-from paths import OUT
+from paths import OUT, HOME as REPO_HOME
 PY = [sys.executable, "-B"]
 _ap = argparse.ArgumentParser()
 _ap.add_argument("--no-playwright", action="store_true", help="skip browser jobs (CI runs them in parallel)")
@@ -22,10 +22,10 @@ def ok(name, cond, detail=""):
     print(("PASS " if cond else "FAIL ") + name + (("  " + detail) if detail and not cond else ""))
 
 
-def run(args, cwd=None, timeout=600):
+def run(args, cwd=None, timeout=600, env=None):
     """Run a checker; default timeout 10 minutes so CI cannot hang forever."""
     try:
-        return subprocess.run(PY + args, capture_output=True, text=True, cwd=cwd, timeout=timeout)
+        return subprocess.run(PY + args, capture_output=True, text=True, cwd=cwd, timeout=timeout, env=env)
     except subprocess.TimeoutExpired as e:
         class _R:
             returncode = 124
@@ -88,7 +88,7 @@ ok("rename is repeatable (a second run changes nothing)", again == out_html and 
 # 2. a broken registry is refused, before anything is written
 tmp = tempfile.mkdtemp()
 try:
-    for f in ("build.py", "paths.py", "rebuild_assets.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json"):
+    for f in ("build.py", "paths.py", "rebuild_assets.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json", "test_sw_upgrade.py"):
         if os.path.exists(os.path.join(OM, f)):  # privacy_names.txt is local, or written in CI from the PRIVACY_NAMES secret
             shutil.copy(os.path.join(OM, f), tmp)
     for d in ("icons", "pwa-icons"):
@@ -97,7 +97,10 @@ try:
     reg["pages"][0]["blurb"] = "word " * 30; reg["pages"][1]["kind"] = "nonsense"; reg["pages"][2]["slug"] = reg["pages"][3]["slug"]; reg["pages"][2]["kind"] = reg["pages"][3]["kind"]
     json.dump(reg, open(os.path.join(tmp, "registry.json"), "w", encoding="utf-8"))
     before = tree_hash(OUT)
-    r = run([os.path.join(tmp, "build.py")])
+    _tmp_env = os.environ.copy()
+    _tmp_env["OMNEVUM_BUILDER"] = tmp
+    _tmp_env["OMNEVUM_HOME"] = REPO_HOME
+    r = run([os.path.join(tmp, "build.py")], env=_tmp_env)
     ok("broken registry is refused with plain messages", r.returncode != 0 and "blurb is 30 words" in r.stdout and "kind must be one of" in r.stdout and "used twice" in r.stdout, r.stdout[-300:])
     ok("a refused build changes nothing", tree_hash(OUT) == before)
 finally:
@@ -111,7 +114,7 @@ try:
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'wasm-unsafe-eval\'"><meta name="description" content="A bundle test page."><title>Wasm test</title></head>'
         '<body><a href="../../" aria-label="Omnevum home">home</a><p>test</p></body></html>')
     open(os.path.join(bund, "pkg", "m.wasm"), "wb").write(bytes([0, 97, 115, 109, 1, 0, 0, 0]))
-    for f in ("build.py", "paths.py", "rebuild_assets.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json"):
+    for f in ("build.py", "paths.py", "rebuild_assets.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json", "test_sw_upgrade.py"):
         if os.path.exists(os.path.join(OM, f)):  # privacy_names.txt is local, or written in CI from the PRIVACY_NAMES secret
             shutil.copy(os.path.join(OM, f), tmp)
     for d in ("icons", "pwa-icons"):
@@ -121,7 +124,10 @@ try:
     reg["pages"].append(dict(base, id="zz-wasm", title="Wasm test", kind="tools", slug="zzwasm", form="bundle", source=bund, version="1.0.0", wasm=True, pwa=True))
     reg["pages"].append(dict(base, id="zz-remote", title="Remote test", kind="apps", slug="zzremote", form="remote", url="https://example.org/app/", host="example.org", license="AGPL-3.0-only"))
     json.dump(reg, open(os.path.join(tmp, "registry.json"), "w", encoding="utf-8"))
-    r = run([os.path.join(tmp, "build.py")])
+    _wasm_env = os.environ.copy()
+    _wasm_env["OMNEVUM_BUILDER"] = tmp
+    _wasm_env["OMNEVUM_HOME"] = REPO_HOME
+    r = run([os.path.join(tmp, "build.py")], env=_wasm_env)
     wasm_ok = os.path.isfile(os.path.join(OUT, "tools", "zzwasm", "pkg", "m.wasm"))
     ok("bundle with WebAssembly builds and verifies", r.returncode == 0 and wasm_ok and re.search(r"(?<!\d)1 remote", r.stdout) is not None, (r.stdout + r.stderr)[-400:])
     ok("remote page is listed, not copied", not os.path.exists(os.path.join(OUT, "apps", "zzremote")) and 'href="https://example.org/app/"' in open(os.path.join(OUT, "index.html"), encoding="utf-8").read())
@@ -188,7 +194,7 @@ except ValueError:
 ok("generator refuses bad data", bad)
 
 # 5. every gate on the real site
-for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py"):
+for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py", "check_demo.py"):
     r = run([os.path.join(OUT, "scripts", chk)], cwd=OUT)
     ok(chk + " passes on the site", r.returncode == 0, r.stdout[-300:])
 # 5b. the gates must fail on planted defects: a script from another site, a stray page, a missing published page, broken JSON, an oversize document
@@ -284,10 +290,17 @@ if not _args.no_playwright:
         ok("personalization tests pass", r.returncode == 0, r.stdout[-600:])
         r = run([os.path.join(OUT, "scripts", "test_rehearsal.py")], cwd=OUT, timeout=600)
         ok("stage 0 rehearsal tests pass", r.returncode == 0, r.stdout[-600:])
+        r = run([os.path.join(OUT, "scripts", "test_app_frame_csp.py")], cwd=OUT, timeout=120000)
+        ok("app-frame loads under script-src self", r.returncode == 0, r.stdout[-600:])
     except ImportError:
         print("SKIP browser tests (Playwright is not installed)")
 else:
     print("SKIP playwright block (--no-playwright)")
+
+r = run([os.path.join(OM, "test_app_frame_factory_reset.py")])
+ok("every shipped app has factory-reset chrome", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_app_frame_csp.py")])
+ok("frame scripts are strict-CSP safe", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 bad = [n for c, n in results if not c]
 print("\nself-test: %d passed, %d failed" % (len(results) - len(bad), len(bad)))
