@@ -76,8 +76,11 @@ def main():
         if not trusted_for_auto(head, author, fork):
             print("FAILED: --auto refused (untrusted author %s, fork=%s, head=%s)" % (author, fork, head))
             sys.exit(1)
-        run(["gh", "pr", "merge", "--auto", "--squash", str(data["number"])])
-        print("Auto-merge enabled (squash) for PR #%s" % data["number"])
+        n = str(data["number"])
+        title = run(["gh", "pr", "view", n, "--json", "title", "-q", ".title"]).stdout.strip()
+        subj = "%s (#%s)" % (title, n)
+        run(["gh", "pr", "merge", "--auto", "--squash", n, "--subject", subj, "--body", ""])
+        print("Auto-merge enabled (squash) for PR #%s with neutral squash subject" % n)
     else:
         print("PR #%s opened (no --auto)" % data["number"])
 

@@ -1,9 +1,12 @@
-"""Dependabot auto-merge helper: allow pip patch only (exit 0); block minor/major (exit 1) per M-06."""
+"""Dependabot auto-merge helper: pip patch only (M-06); 7-day PR cooldown."""
 import os
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 
 TITLE = os.environ.get("PR_TITLE", "")
+CREATED = os.environ.get("PR_CREATED", "")
+COOLDOWN_DAYS = int(os.environ.get("COOLDOWN_DAYS", "7") or "7")
 
 
 def parse_parts(v):
@@ -16,16 +19,33 @@ def parse_parts(v):
     return parts
 
 
+def cooldown_ok():
+    if not CREATED:
+        print("PR_CREATED not set; blocking auto-merge")
+        return False
+    try:
+        opened = datetime.fromisoformat(CREATED.replace("Z", "+00:00"))
+    except ValueError:
+        print("unparseable PR_CREATED; blocking auto-merge")
+        return False
+    if datetime.now(timezone.utc) - opened < timedelta(days=COOLDOWN_DAYS):
+        print("PR younger than %d days; auto-merge blocked (M-06 cooldown)" % COOLDOWN_DAYS)
+        return False
+    return True
+
+
 def main():
+    if not cooldown_ok():
+        return 1
     m = re.search(r"Bump .+ from (\S+) to (\S+)", TITLE)
     if not m:
-        print("unknown Dependabot title shape; skipping auto-merge")
+        print("Dependabot title not a semver bump; auto-merge skipped (M-06)")
         return 1
     old, new = parse_parts(m.group(1)), parse_parts(m.group(2))
     if new[0] > old[0] or (new[0] == old[0] and new[1] > old[1]):
         print("minor or major version bump; needs agent review (M-06)")
         return 1
-    print("patch bump; auto-merge allowed (M-06)")
+    print("patch bump past cooldown; auto-merge allowed (M-06)")
     return 0
 
 
