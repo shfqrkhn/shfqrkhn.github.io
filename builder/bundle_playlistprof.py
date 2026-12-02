@@ -29,14 +29,23 @@ def main():
     verify_hls()
     hls = open(HLS, encoding="utf-8").read().strip()
     html = open(DEST, encoding="utf-8").read()
+    html = re.sub(
+        r'<script>\n/\* vendored hls\.js light.*?</script>\n',
+        "",
+        html,
+        count=1,
+        flags=re.S,
+    )
     marker = '<script>\n(function studyPlayer()'
     if marker not in html:
         raise SystemExit("studyPlayer block not found")
+    meta = json.load(open(META, encoding="utf-8"))
     hls_block = (
-        '<script>\n/* vendored hls.js light (Apache-2.0) */\n' + hls + "\n</script>\n"
+        '<script>\n/* vendored hls.js light %s (Apache-2.0) */\n' % meta["version"]
+        + hls
+        + "\n</script>\n"
     )
-    if "/* vendored hls.js light" not in html:
-        html = html.replace(marker, hls_block + marker, 1)
+    html = html.replace(marker, hls_block + marker, 1)
     # HLS playback wiring
     old = """            if (payload.stream.kind === 'hls') {
                 setStatus('This video is HLS only here. Open on YouTube or try another backend.', 'err');

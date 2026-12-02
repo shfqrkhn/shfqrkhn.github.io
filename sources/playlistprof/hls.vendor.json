@@ -1,9 +1,10 @@
 {
   "name": "hls.js",
   "build": "dist/hls.light.min.js",
-  "version": "1.5.7",
+  "version": "1.7.4",
   "license": "Apache-2.0",
-  "source": "https://github.com/video-dev/hls.js",
-  "sha256": "1a455ae69452d928f210401cb4fe50a283cefabfd1fdb8f2449472f39ed4d450",
-  "bytes": 295978
+  "source": "https://github.com/video-dev/hls.js/releases/tag/v1.7.4",
+  "notice_shipped": false,
+  "sha256": "482cccb3a224554f64d8c2cf0d335dba4a3819bdb726afbfddfe15de4c277d82",
+  "bytes": 388933
 }
