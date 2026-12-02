@@ -8,6 +8,8 @@
   var audio = { ctx: null, unlocked: false };
   var metro = { on: false, next: 0, timer: null, bpm: 96, tap: [] };
   var tuner = { stream: null, node: null, anim: 0 };
+  var wake = { sentinel: null };
+  var scorePlaying = false;
 
   function read(k) {
     try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; }
@@ -69,8 +71,11 @@
     var api = new alphaTab.AlphaTabApi(scoreEl, settings);
     api.playerStateChanged.on(function (s) {
       var playing = s && (s.state === 1 || s.state === "playing");
+      scorePlaying = playing;
       document.getElementById("btn-play").disabled = playing;
       document.getElementById("btn-pause").disabled = !playing;
+      if (playing) requestWakeLock();
+      else if (!metro.on) releaseWakeLock();
     });
     api.renderFinished.on(function () {
       setStatus("Score ready");
@@ -146,10 +151,44 @@
     osc.stop(time + 0.06);
   }
 
+  function releaseWakeLock() {
+    var s = wake.sentinel;
+    wake.sentinel = null;
+    if (s) s.release().catch(function () {});
+  }
+
+  function requestWakeLock() {
+    if (wake.sentinel || document.visibilityState !== "visible" || !navigator.wakeLock) return;
+    navigator.wakeLock.request("screen").then(function (s) {
+      wake.sentinel = s;
+      s.addEventListener("release", function () {
+        if (wake.sentinel === s) wake.sentinel = null;
+      });
+    }).catch(function () {});
+  }
+
+  function pauseForBackground() {
+    if (atApi) {
+      try { atApi.pause(); } catch (e) {}
+    }
+    scorePlaying = false;
+    if (metro.on) {
+      metro.on = false;
+      if (metro.timer) cancelAnimationFrame(metro.timer);
+      metro.timer = null;
+      metro.next = 0;
+      document.getElementById("metro-start").disabled = false;
+      document.getElementById("metro-stop").disabled = true;
+    }
+    stopTuner();
+    if (audio.ctx && audio.ctx.state === "running") audio.ctx.suspend().catch(function () {});
+    releaseWakeLock();
+  }
+
   function scheduleMetro() {
     var ctx = ensureCtx();
     var beat = 60 / metro.bpm;
-    if (metro.next < ctx.currentTime) metro.next = ctx.currentTime + 0.05;
+    if (metro.next <= 0 || metro.next < ctx.currentTime) metro.next = ctx.currentTime + beat;
     while (metro.next < ctx.currentTime + 0.12) {
       var beatIndex = Math.round((metro.next - ctx.currentTime) / beat);
       playClick(metro.next, beatIndex % 4 === 0);
@@ -317,7 +356,10 @@
     }).catch(function () {});
   });
   document.getElementById("btn-pause").addEventListener("click", function () { if (atApi) atApi.pause(); });
-  document.getElementById("btn-stop").addEventListener("click", function () { if (atApi) atApi.stop(); });
+  document.getElementById("btn-stop").addEventListener("click", function () {
+    if (atApi) atApi.stop();
+    if (!metro.on) releaseWakeLock();
+  });
   document.getElementById("speed").addEventListener("input", function (e) {
     if (atApi) atApi.playbackSpeed = Number(e.target.value) / 100;
   });
@@ -329,14 +371,18 @@
       metro.next = audio.ctx.currentTime + 0.05;
       document.getElementById("metro-start").disabled = true;
       document.getElementById("metro-stop").disabled = false;
+      requestWakeLock();
       scheduleMetro();
     });
   });
   document.getElementById("metro-stop").addEventListener("click", function () {
     metro.on = false;
     if (metro.timer) cancelAnimationFrame(metro.timer);
+    metro.timer = null;
+    metro.next = 0;
     document.getElementById("metro-start").disabled = false;
     document.getElementById("metro-stop").disabled = true;
+    if (!scorePlaying) releaseWakeLock();
   });
   document.getElementById("metro-tap").addEventListener("click", function () {
     var now = Date.now();
@@ -357,13 +403,10 @@
   document.getElementById("tuner-stop").addEventListener("click", stopTuner);
 
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) {
-      if (atApi) atApi.pause();
-      metro.on = false;
-      if (metro.timer) cancelAnimationFrame(metro.timer);
-      stopTuner();
-    }
+    if (document.hidden) pauseForBackground();
+    else requestWakeLock();
   });
+  window.addEventListener("pagehide", pauseForBackground);
 
   buildTones();
   setStatus("Import a score or tap play for the demo");
