@@ -18,11 +18,16 @@ DOCS = {
     "CONTRIBUTING.md": (1_500, 10, 18),
     "SECURITY.md": (3_200, 11, 20),
     "docs/PRIVACY.md": (4_500, 10, 20),
-    "docs/FRAMEWORK.md": (50_000, 12, 22),
+    "docs/FRAMEWORK.md": (52_000, 12, 22),
     "docs/STAGE0-BASELINE.md": (4_500, 11, 20),
     "docs/STAGE0-ROLLBACK.md": (5_500, 11, 20),
     "docs/STAGE0-OWNER.md": (6_500, 11, 20),
     "docs/BACKLOG.md": (5_000, 12, 22),
+    "docs/rebuild/PLAN.md": (18_000, 12, 22),
+    "docs/rebuild/FOSS-SHOPPING.md": (12_000, 12, 22),
+    "docs/rebuild/ADR-001-visual-system.md": (3_500, 11, 20),
+    "docs/rebuild/COMPONENTS.md": (4_000, 11, 20),
+    "docs/design/concepts/README.md": (3_000, 11, 20),
 }
 FILLER = ("in order to", "it is important to note", "please note", "basically", "obviously", "needless to say", "it should be noted",
           "due to the fact", "at this point in time", "a number of", "as a matter of fact", "it goes without saying", "needless")

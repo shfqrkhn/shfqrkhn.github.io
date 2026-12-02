@@ -1,7 +1,7 @@
 """Mechanical sanitization gate: forbidden tracked files and sensitive URL query shapes.
 Standard library only. Run from anywhere: python site/scripts/check_secrets.py [--root <folder>]
 
-This gate does not load the private name list. A green result here is not proof that list ran;
+This gate does not load the private name list (that runs in check_privacy.py when PRIVACY_NAMES is set). A green result here is not proof the name list ran;
 see docs/PRIVACY.md. Personal-data patterns and credentials in file bodies are handled by
 check_privacy.py in the build (sources, generated output, and staged root files).
 """

@@ -75,7 +75,7 @@ Repository (github.com/shfqrkhn/shfqrkhn.github.io): everything needed to rebuil
     fetch_icons.py                     restore the full icon pack from the pinned npm package
   site/                                the published tree: authored scripts/, content/, robots.txt; build.py generates the rest (git-ignored)
   converge/                            review scripts, RADAR.md (file list); receipts/ and private-skip.txt stay local
-  .github/workflows/                   deploy (build, test, Pages on main), health (weekly live), radar (weekly)
+  .github/workflows/                   deploy (build, test, Pages on main), health (weekly live), radar and scout (on demand)
   history/                             local safety copies made by archive.py (git-ignored; git history is the real history)
 
 Published site (the site/ folder, served at the site root)
@@ -172,6 +172,8 @@ One rule places every page, archived or not: its topic picks the section, then i
 
 **Self-test everything:** `python builder/selftest.py`.
 
+**Omnevum update (on request):** `python converge/omnevum_update.py` (build, RepoRadar refresh, scout). Details: `converge/RADAR.md`.
+
 **Update, rebrand, expand, scale (one minute each):**
 
 | Goal | The one place |
@@ -202,6 +204,7 @@ One rule places every page, archived or not: its topic picks the section, then i
 | Kit | every hand-built page carries the current kit block and its own accent hue | build, CI |
 | Scripts | inline scripts, modules, `.js` files and JSON blocks parse (Node.js) | build, CI |
 | Self-test | idempotent build, refusals, planted-PII catch, forms, generator, archive, rename, converge controls, browser tests | CI, every push |
+| Sprawl | hub groups, frozen topics, `new_app_justification` for new ids, pun titles, duplicate taglines, no hub search (`check_sprawl.py`) | build, CI |
 | Live | the published site still matches the catalog | weekly, after publish |
 
 ### Review workflow (scripts first, cheap models, strong tier last)
@@ -220,7 +223,7 @@ One file: `site/scripts/ui.css`. Tokens (`--bg --fg --mut --card --line --acc --
 
 ### Personalization (visitor choices and owner rebrands)
 
-- Visitor choices: the hub's Personalize button opens a dialog with an accent colour (each page keeps its own, or one colour for all) and a text size (small, default, large, larger). They are saved in `hub.prefs.v1` as `{schemaVersion, look, hue, size}`. Every single-file page loads `site/scripts/personalize.js` at the end of its head, so the choice applies before paint, offline, and across tabs.
+- Visitor choices: the hub Personalize dialog sets accent (per page or one for all) and text size; saved in `hub.prefs.v1`. Every single-file page loads `site/scripts/personalize.js` before paint, offline and across tabs.
 - The build injects that script tag and adds `'self'` to the page's `script-src`; the sources stay untouched. Bundles are not touched.
 - The script merges writes to `hub.prefs.v1`, so a page that saves only its own look never erases the hue or size. A page with no hue of its own simply falls back to its own accent when the choice is reset.
 - Any hue is safe: the contrast gate proves every hue against all four looks.
@@ -229,12 +232,12 @@ One file: `site/scripts/ui.css`. Tokens (`--bg --fg --mut --card --line --acc --
 
 ### Applied practices
 
-Survey (`converge/reporadar-ledger.json`): anti-slop rubric (`check_docs.py`), pre-push gate (`publish.py`), plan strong, execute cheap (`AGENTS.md`). Tokens: `ui.css`.
+Survey (`converge/reporadar-ledger.json`): anti-slop rubric (`check_docs.py`), visual anti-slop (`ANTI-SLOP-DESIGN.md`, `check_design_slop.py`), pre-push gate (`publish.py`), plan strong, execute cheap (`AGENTS.md`). Tokens: `ui.css`.
 
 ## 11. Known limits and owner decisions
 
 - Pages share one origin, so any page on the site could read another page's stored data. Pages here are all the owner's, and no page ships third-party scripts. A page that must be isolated should live on its own origin as a `remote` page.
-- The live repo's history was rewritten on 2026-11-02 to a single commit with a noreply author, so earlier content is gone from `main`. GitHub may still hold old pull request refs; only deleting and recreating the repo clears them (needs the owner's delete permission). `shfqrkhn.github.io` is the only repo; the five archived ones are deleted. Branch protection on `main` is off at the owner's choice and blocks force-pushes when on.
+- The live repo's history was rewritten on 2026-11-02 to one noreply commit; earlier content is gone from `main`. Old pull refs may linger until the repo is recreated. Branch protection on `main` is off at the owner's choice and blocks force-pushes when on.
 - Some third-party licences name their authors in a copyright line that the licence requires; those lines are kept.
 - The self-test runs browser tests in headless Chromium; `test_mobile.py` (Chromium and Firefox) is run by hand. Real-device checks are manual.
 

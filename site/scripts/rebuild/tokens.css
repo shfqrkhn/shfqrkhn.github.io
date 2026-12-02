@@ -1,0 +1,52 @@
+/* Omnevum shell tokens v1. Extends ui.css. Bump data-omn-design on breaking visual changes. */
+:root {
+  --omn-design: 1;
+  --omn-paper: #faf8f4;
+  --omn-ink: #1f1c19;
+  --omn-teal: #5a8f8c;
+  --omn-teal-on: #fff;
+  --omn-amber: #c49a3c;
+  --omn-serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --shell-radius: var(--r);
+  --shell-pad: var(--s4);
+  --shell-gap: var(--s3);
+  --shell-max: 72rem;
+  --shell-frame: color-mix(in srgb, var(--line) 55%, transparent);
+  --shell-sandbox-bg: var(--bg);
+  --app-type-display: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --app-type-body: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --app-type-mono: ui-monospace, "Cascadia Code", "Segoe UI Mono", monospace;
+  --motion-fast: 0.15s ease;
+  --motion-slow: 0.35s ease;
+}
+:root[data-look=charcoal],
+:root[data-look=black] {
+  --omn-paper: #26241f;
+  --omn-ink: #efebe4;
+  --omn-teal: #7eb8b4;
+  --omn-teal-on: #14110d;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0.01ms;
+    --motion-slow: 0.01ms;
+  }
+}
+.omn-shell {
+  max-width: var(--shell-max);
+  margin: 0 auto;
+  padding: var(--shell-pad);
+}
+.omn-frame {
+  border: 1px solid var(--shell-frame);
+  border-radius: var(--shell-radius);
+  background: var(--shell-sandbox-bg);
+  overflow: hidden;
+}
+.omn-frame iframe {
+  display: block;
+  width: 100%;
+  min-height: min(70vh, 640px);
+  border: 0;
+  background: var(--shell-sandbox-bg);
+}
