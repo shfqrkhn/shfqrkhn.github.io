@@ -39,7 +39,7 @@ def run_suite():
     try:
         with sync_playwright() as pw:
             b = pw.chromium.launch()
-            ctx = b.new_context(viewport={"width": 390, "height": 800}, service_workers="block")
+            ctx = b.new_context(viewport={"width": 390, "height": 800})
             pg = ctx.new_page()
             pg.goto(base, wait_until="load")
             pg.wait_for_selector("#today", timeout=15000)
@@ -67,31 +67,15 @@ def run_suite():
             check(out, "synthetic user record survives route changes", kept and kept.get("note") == "keep", kept)
             prefs_before = pg.evaluate('localStorage.getItem("hub.prefs.v1")')
             ctx.set_offline(True)
-            try:
-                pg.goto(base, wait_until="domcontentloaded", timeout=8000)
-            except Exception:
-                pass
+            pg.goto(base, wait_until="domcontentloaded")
             ctx.set_offline(False)
-            pg.reload(wait_until="load", timeout=15000)
+            pg.wait_for_load_state("load")
             prefs_after = pg.evaluate('localStorage.getItem("hub.prefs.v1")')
             check(out, "offline round trip keeps hub prefs", prefs_before == prefs_after)
-            sw_ctx = b.new_context(viewport={"width": 390, "height": 800})
-            sw_pg = sw_ctx.new_page()
-            try:
-                sw_pg.goto(base, wait_until="domcontentloaded", timeout=8000)
-            except Exception:
-                pass
-            sw_ok = sw_pg.evaluate(
-                """() => {
-  if (!('serviceWorker' in navigator)) return false;
-  navigator.serviceWorker.getRegistration().then(function (r) {
-    if (r && r.active) r.active.postMessage({type: 'skip-waiting'});
-  });
-  return true;
-}"""
-            )
-            check(out, "skip-waiting message is accepted", bool(sw_ok))
-            sw_ctx.close()
+            pg.goto(base, wait_until="load")
+            pg.evaluate("navigator.serviceWorker.ready.then(function(r){r.active&&r.active.postMessage({type:'skip-waiting'})})")
+            sw_ok = poll_eval(pg, "!!navigator.serviceWorker.controller", timeout_s=10)
+            check(out, "skip-waiting message is accepted", sw_ok and pg.evaluate("!!navigator.serviceWorker.controller"))
             pg.evaluate(
                 """(() => {
           const raw = localStorage.getItem('hub.prefs.v1');

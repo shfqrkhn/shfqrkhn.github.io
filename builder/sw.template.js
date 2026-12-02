@@ -1,13 +1,13 @@
 "use strict";
 /* Omnevum worker. One scope (/) for the hub and every page. Generated from sw.template.js by build.py: edit the template, not sw.js.
    Offline first, fresh when it can be:
-   - install caches only the hub shell (fast; never blocked by a big file) then calls skipWaiting so a complete shell can take over
+   - install caches only the hub shell (fast; never blocked by a big file) and never skips waiting
    - the hub then asks for every page in the background ("precache"), one page at a time, so one failure never blocks the rest; failures are reported, and a tap retries them
    - pages over 5 MB wait for the owner's tap (mobile data), everything else downloads by itself
    - every page has its own cache (app-<slug>-v<version>-<hash>), so an update replaces only that page; the shell cache is named by a release hash of its content
    - a cache is filled all or nothing, and a page counts as saved only when all of its files are stored
    - requests try the network first, but fall back to the saved copy after 3.5 s (slow networks), and straight away when offline
-   - the hub may still post "skip-waiting" when an update is ready and the session is safe; that path reloads after controllerchange */
+   - a new worker waits until the page sends "skip-waiting": nothing swaps silently under someone mid-task */
 const HUB = "hub-shell-v@@VERSION@@";
 const SHELL = @@SHELL@@;
 const PAGES = @@PAGES@@;
@@ -28,11 +28,7 @@ function fill(name, urls) {
 }
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(fill(HUB, SHELL).then(function () {
-    return shellComplete();
-  }).then(function (ok) {
-    if (ok) return self.skipWaiting();
-  }));
+  e.waitUntil(fill(HUB, SHELL));
 });
 
 function shellComplete() {
@@ -41,54 +37,18 @@ function shellComplete() {
   }).then(function (rs) { return rs.every(Boolean); });
 }
 
-function slugFromAppCache(name) {
-  var m = /^app-([^-]+)-/.exec(name || "");
-  return m ? m[1] : null;
-}
-
-function currentAppCacheForSlug(slug) {
-  var cur = null;
-  Object.keys(PAGES).forEach(function (pk) {
-    var n = PAGES[pk].cache;
-    if (n.indexOf("app-" + slug + "-") === 0) cur = n;
-  });
-  return cur;
-}
-
-function dropSupersededAppCaches() {
-  return caches.keys().then(function (keys) {
-    var drops = [];
-    return Promise.all(keys.map(function (k) {
-      if (KEEP.has(k) || k === HUB || !/^app-/.test(k)) return null;
-      var slug = slugFromAppCache(k);
-      if (!slug) return null;
-      var cur = currentAppCacheForSlug(slug);
-      if (!cur || cur === k) return null;
-      var pk = null;
-      Object.keys(PAGES).forEach(function (key) {
-        if (PAGES[key].cache === cur) pk = key;
-      });
-      if (!pk) return null;
-      return have(pk, true).then(function (ready) {
-        if (ready) drops.push(k);
-      });
-    })).then(function () {
-      return Promise.all(drops.map(function (k) { return caches.delete(k); }));
-    });
-  });
-}
-
 self.addEventListener("activate", function (e) {
   e.waitUntil(
     shellComplete().then(function (shellOk) {
-      if (!shellOk) return null;
       return caches.keys().then(function (keys) {
         return Promise.all(keys.filter(function (k) {
-          return KEEP.has(k) || k === HUB ? false : /^hub-shell-/.test(k);
+          if (KEEP.has(k)) return false;
+          if (/^hub-shell-/.test(k)) return shellOk;
+          if (/^app-/.test(k)) return true;
+          return false;
         }).map(function (k) { return caches.delete(k); }));
       });
-    }).then(function () { return dropSupersededAppCaches(); })
-      .then(function () { return self.clients.claim(); })
+    }).then(function () { return self.clients.claim(); })
   );
 });
 
@@ -189,17 +149,7 @@ function precache(withBig) {
         return chain.then(function () {
           var p = PAGES[k];
           return fill(p.cache, cacheFiles(p, withBig))
-            .then(function () {
-              failed.delete(k);
-              var slug = slugFromAppCache(p.cache);
-              if (!slug) return;
-              return caches.keys().then(function (keys) {
-                var cur = p.cache;
-                return Promise.all(keys.filter(function (n) {
-                  return /^app-/.test(n) && n !== cur && slugFromAppCache(n) === slug;
-                }).map(function (n) { return caches.delete(n); }));
-              });
-            }, function () { failed.add(k); })  // one failure never blocks the rest, but it is recorded
+            .then(function () { failed.delete(k); }, function () { failed.add(k); })  // one failure never blocks the rest, but it is recorded
             .then(function () { left--; return report(); });
         });
       }, Promise.resolve());
