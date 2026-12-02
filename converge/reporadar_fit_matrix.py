@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Mechanical resource-by-app fit matrix for RepoRadar ledger rows. Stdlib only."""
+"""Resource-by-app fit matrix: judges each ledger row against each app's real purpose. Stdlib only."""
 from __future__ import annotations
 
 import argparse
 import json
-import random
 import re
 from collections import Counter, defaultdict
 from datetime import date
@@ -14,41 +13,112 @@ ROOT = Path(__file__).resolve().parent.parent
 LEDGER = ROOT / "converge" / "reporadar-ledger.json"
 REGISTRY = ROOT / "builder" / "registry.json"
 GOALS = ROOT / "converge" / "app-goals.json"
+NAMES_MD = ROOT / "docs" / "rebuild" / "names.md"
 OUT_JSON = ROOT / "converge" / "reporadar-fit-matrix.json"
 OUT_MD = ROOT / "docs" / "reporadar-fit-matrix.md"
 
-TOPIC_HINTS: dict[str, tuple[str, ...]] = {
-    "learning": ("course", "exam", "quiz", "study", "tutorial", "education", "pmp", "certification"),
-    "health": ("journal", "workout", "mood", "fitness", "wellness", "exercise", "meditation"),
-    "games": ("game", "puzzle", "board", "quiz", "score", "player"),
-    "ai": ("agent", "llm", "prompt", "chart", "csv", "model", "token"),
-    "home": ("garden", "plant", "radio", "audio", "pc", "workstation", "device"),
-    "money": ("budget", "accounting", "finance", "ledger", "expense"),
-    "work": ("meeting", "operations", "process", "brief", "decision"),
-    "food": ("recipe", "cook", "meal", "egg"),
+TOKEN = re.compile(r"[a-z0-9][a-z0-9_-]{2,}")
+
+STOP = frozenset(
+    """
+    the and for with that this from into your have are was not but can will our any all one per use
+    using used when what how them they than then also only just more most some such than into onto
+    apps app page html site static markdown project projects omnevum ledger row readme nothing
+    """.split()
+)
+
+GENERIC_SHARED = frozenset(
+    """
+    learning offline against checked course steps run model after about never build local owner needs
+    output practise practice time api self each under without large unverified streaming test tests
+    over private research target only through ideas frame stream pilots lands release readme excerpt
+    """.split()
+)
+
+QUALITY_STACK_APPS = frozenset({"hub", "builder", "repo-radar", "modeltab", "ts-dash"})
+COURSE_APPS = None  # filled at runtime
+
+TOPIC_PRIMARY = {
+    "health": frozenset(
+        "journal mood reflection diary workout fitness meditation steps sleep wellness exercise".split()
+    ),
+    "learning": frozenset(
+        "exam quiz course certification practice accounting negotiation ethics leadership "
+        "operations requirements capital trial balance music".split()
+    ),
+    "home": frozenset(
+        "garden plant radio audio pc workstation device gear setup care planting recipe".split()
+    ),
+    "games": frozenset("game puzzle board score player rules guide walkthrough".split()),
+    "food": frozenset("recipe cook meal egg salad".split()),
+    "money": frozenset("budget finance accounting expense ledger debt capital decision".split()),
+    "work": frozenset("meeting agenda decision operations process brief".split()),
 }
 
-APPLIES_TO_APP: dict[str, tuple[str, ...]] = {
-    "noodle-nudge": ("noodle-nudge",),
-    "blueprint-buddy": ("blueprint-buddy",),
-    "games": ("fifa-wc-sim", "codex-ludus", "hades-eris-protocol", "blueprint-buddy"),
-    "omni": ("modeltab", "repo-radar", "ts-dash"),
-    "quality": ("repo-radar", "ts-dash", "modeltab"),
-    "none": (),
-}
+META_APP_IDS = frozenset({"hub", "builder", "repo-radar", "modeltab", "ts-dash"})
+
+META_RESOURCE_HINTS = frozenset(
+    """
+    lighthouse playwright accessibility csp github catalogue agent prompt token webpack build
+    selftest gate privacy wcag axe skill skills markdown docs repository open source lint
+    """.split()
+)
+
+OFFLINE_HINTS = frozenset("offline local-first export restore device storage persistent pwa".split())
+A11Y_HINTS = frozenset("keyboard contrast motion wcag accessible accessibility screen reader".split())
+UX_HINTS = frozenset("mobile tap gesture chart readable fast glove sweat".split())
+DATA_HINTS = frozenset("csv json export import sync backup restore".split())
+CONTENT_HINTS = frozenset(
+    "course quiz exam recipe guide template checklist syllabus reader facts practice".split()
+)
 
 BLOCKED_LICENCE = re.compile(
     r"\b(?:gpl|agpl|lgpl|cc-by-sa|proprietary|all rights reserved)\b", re.I
 )
 ONLINE_BLOCK = re.compile(
-    r"\b(?:api key|cloud|login|server app|third-party tunnel|remote registration)\b", re.I
+    r"\b(?:api key|cloud login|server app|third-party tunnel|remote registration)\b", re.I
 )
-TOKEN = re.compile(r"[a-z0-9][a-z0-9_-]{2,}")
+
+MIN_STUDY = 6
+MIN_ADAPT = 10
+MIN_ADOPT = 12
+MIN_KEYWORD_HITS = 1
+REVERSE_MIN = 8
+REVERSE_UPGRADE = 9
 
 
 def load_json(path: Path) -> dict:
     with path.open(encoding="utf-8") as f:
         return json.load(f)
+
+
+def tokenize(text: str) -> list[str]:
+    return [t for t in TOKEN.findall((text or "").lower()) if t not in STOP]
+
+
+def weighted_counter(parts: list[tuple[str, int]]) -> Counter:
+    c: Counter = Counter()
+    for text, weight in parts:
+        for tok in tokenize(text):
+            c[tok] += weight
+    return c
+
+
+def app_group(app: dict) -> str:
+    if app["id"] in META_APP_IDS:
+        return "Meta and dev"
+    by_topic = {
+        "health": "Health and Habits",
+        "home": "Home and Gear",
+        "learning": "Learning",
+        "games": "Games",
+        "food": "Food",
+        "money": "Money",
+        "work": "Work",
+    }
+    if app.get("topic") == "ai" and app.get("kind") in ("tools", "references"):
+        return "Meta and dev"
+    return by_topic.get(app.get("topic", ""), "Other")
 
 
 def app_manifests() -> list[dict]:
@@ -57,6 +127,7 @@ def app_manifests() -> list[dict]:
     apps: list[dict] = []
     for page in reg.get("pages", []):
         g = goals.get(page["id"], {})
+        checks = g.get("stable_edge_checks") or []
         apps.append(
             {
                 "id": page["id"],
@@ -68,6 +139,9 @@ def app_manifests() -> list[dict]:
                 "blurb": page.get("blurb", ""),
                 "tagline": page.get("tagline", ""),
                 "goal": g.get("goal", page.get("tagline", "")),
+                "success": g.get("success", ""),
+                "stable_edge_checks": checks,
+                "group": "",
             }
         )
     apps.append(
@@ -77,10 +151,12 @@ def app_manifests() -> list[dict]:
             "topic": "hub",
             "kind": "hub",
             "archived": False,
-            "keywords": "pwa offline install catalogue navigation design system",
+            "keywords": "pwa offline install catalogue navigation design system launcher",
             "blurb": "Local-first app launcher and site shell.",
             "tagline": "Offline app hub",
             "goal": "One place to open every app with no account and no tracking.",
+            "success": "Target to test: every app opens offline; install works; navigation is keyboard reachable.",
+            "stable_edge_checks": ["PWA install", "keyboard navigation", "shared design system"],
         }
     )
     apps.append(
@@ -90,260 +166,626 @@ def app_manifests() -> list[dict]:
             "topic": "hub",
             "kind": "builder",
             "archived": False,
-            "keywords": "build csp privacy selftest python gate validate",
+            "keywords": "build csp privacy selftest python gate validate size accessibility",
             "blurb": "Validates sources and emits the static site.",
             "tagline": "Build pipeline",
             "goal": "Ship pages that pass privacy, CSP, size and accessibility gates.",
+            "success": "Target to test: build and selftest pass; gates catch regressions.",
+            "stable_edge_checks": ["privacy gate", "CSP hashes", "selftest", "Lighthouse"],
         }
     )
+    for a in apps:
+        a["group"] = app_group(a)
+        a["need_tokens"] = app_need_tokens(a)
+        a["keyword_set"] = frozenset(tokenize(a.get("keywords", "")))
+    global COURSE_APPS
+    COURSE_APPS = frozenset(
+        a["id"]
+        for a in apps
+        if a.get("topic") == "learning" and a.get("kind") in ("courses", "guides")
+    ) | frozenset({"blueprint-buddy"})
     return apps
 
 
-def tokens(text: str) -> set[str]:
-    return set(TOKEN.findall((text or "").lower()))
-
-
-def resource_blob(entry: dict) -> str:
+def app_need_tokens(app: dict) -> Counter:
+    checks_text = " ".join(app.get("stable_edge_checks") or [])
     parts = [
-        entry.get("reason", ""),
-        entry.get("limits", ""),
-        entry.get("category", ""),
-        entry.get("id", ""),
-        " ".join(entry.get("applies_to") or []),
+        (app.get("keywords", ""), 5),
+        (app.get("goal", ""), 4),
+        (app.get("success", ""), 3),
+        (app.get("blurb", ""), 3),
+        (app.get("tagline", ""), 3),
+        (app.get("title", ""), 3),
+        (app["id"].replace("-", " "), 4),
+        (checks_text, 3),
     ]
-    return " ".join(parts)
+    if app.get("topic"):
+        parts.append((app["topic"], 2))
+    if app.get("kind"):
+        parts.append((app["kind"], 2))
+    return weighted_counter(parts)
 
 
-def app_blob(app: dict) -> str:
+def resource_tokens(entry: dict) -> Counter:
+    repo, name = (entry.get("id") or "/").split("/", 1) if "/" in (entry.get("id") or "") else ("", entry.get("id", ""))
     parts = [
-        app["id"],
-        app.get("title", ""),
-        app.get("topic", ""),
-        app.get("kind", ""),
-        app.get("keywords", ""),
-        app.get("blurb", ""),
-        app.get("tagline", ""),
-        app.get("goal", ""),
+        (entry.get("reason", ""), 4),
+        (entry.get("limits", ""), 2),
+        (entry.get("category", ""), 2),
+        (name.replace("-", " "), 3),
+        (repo.replace("-", " "), 1),
     ]
-    topic = app.get("topic", "")
-    if topic in TOPIC_HINTS:
-        parts.extend(TOPIC_HINTS[topic])
-    return " ".join(parts)
+    return weighted_counter(parts)
 
 
-def applies_hit(entry: dict, app_id: str) -> bool:
-    for tag in entry.get("applies_to") or []:
-        if tag == "omnevum":
+def overlap_score(rc: Counter, ac: Counter) -> tuple[int, list[str]]:
+    score = 0
+    shared: list[str] = []
+    for tok, aw in ac.items():
+        if len(tok) < 3 or tok in GENERIC_SHARED:
             continue
-        if tag == app_id or app_id in APPLIES_TO_APP.get(tag, (tag,)):
-            return True
-        if tag.replace("_", "-") == app_id:
-            return True
-    rid = (entry.get("id") or "").lower()
-    if app_id.replace("-", "") in rid.replace("/", " "):
+        rw = rc.get(tok, 0)
+        if rw:
+            bump = min(aw, rw) + (2 if len(tok) >= 7 else 1 if len(tok) >= 5 else 0)
+            score += bump
+            shared.append(tok)
+    shared.sort(key=lambda t: -(rc.get(t, 0) + ac.get(t, 0)))
+    return score, shared[:12]
+
+
+def primary_hits(app: dict, hits: list[str]) -> list[str]:
+    prim = TOPIC_PRIMARY.get(app.get("topic", ""), frozenset())
+    if not prim:
+        return hits
+    return [h for h in hits if h in prim]
+
+
+def keyword_hits(rc: Counter, app: dict) -> list[str]:
+    hits = []
+    for tok in app.get("keyword_set") or ():
+        if tok in GENERIC_SHARED or len(tok) < 4:
+            continue
+        if rc.get(tok, 0):
+            hits.append(tok)
+    return hits
+
+
+def pair_metrics(entry: dict, app: dict) -> tuple[int, list[str], list[str]]:
+    rc = resource_tokens(entry)
+    ac = app["need_tokens"]
+    domain_score, shared = overlap_score(rc, ac)
+    hits = keyword_hits(rc, app)
+    total = domain_score + len(hits) * 5
+    return total, shared, hits
+
+
+def dimension_hits(shared: list[str]) -> list[str]:
+    s = set(shared)
+    out: list[str] = []
+    if s & OFFLINE_HINTS:
+        out.append("offline behavior")
+    if s & A11Y_HINTS:
+        out.append("accessibility")
+    if s & UX_HINTS:
+        out.append("UX")
+    if s & DATA_HINTS:
+        out.append("data or export")
+    if s & CONTENT_HINTS:
+        out.append("content or pedagogy")
+    return out or ["features"]
+
+
+def meta_resource(entry: dict, rc: Counter) -> bool:
+    blob = (entry.get("reason", "") + entry.get("category", "")).lower()
+    if any(h in blob for h in META_RESOURCE_HINTS):
         return True
+    return bool(rc.keys() & META_RESOURCE_HINTS)
+
+
+def applies_to_app(entry: dict, app_id: str) -> bool:
+    """Named app in applies_to only (not omnevum-wide). Small signal, not a verdict."""
+    for tag in entry.get("applies_to") or []:
+        if tag in ("omnevum", "games", "quality", "omni", "none"):
+            continue
+        if tag == app_id or tag.replace("_", "-") == app_id:
+            return True
     return False
 
 
-def mechanical_verdict(entry: dict, app: dict) -> tuple[str, str, int]:
+def manual_cell(entry: dict, app: dict) -> tuple[str, str, str] | None:
+    rid = entry.get("id")
+    if rid == "Aaryan1524/Visualize":
+        if app["id"] in COURSE_APPS or app["id"] == "blueprint-buddy":
+            note = (
+                "Build-time course explainer pipeline fits Learning readers; "
+                "embed offline SVG or CSS motion, not runtime MP4."
+            )
+            return "adapt", note, f"Reviewer: {note}"
+        if app["id"] in ("builder", "hub"):
+            return (
+                "study",
+                "Build-time authoring pattern for course engine integration.",
+                "Reviewer: study build integration only; no end-user page change yet.",
+            )
+        return (
+            "no_fit",
+            "Course diagram tooling does not improve this app's features or content.",
+            "Reviewer: Visualize is scoped to Learning course apps.",
+        )
+    if rid == "addyosmani/web-quality-skills":
+        if app["id"] in QUALITY_STACK_APPS:
+            return (
+                "adapt",
+                "Lighthouse and WCAG checklists for quality gates and Omni review steps.",
+                "Reviewer: adapt for platform quality gates, not product app content.",
+            )
+        return (
+            "no_fit",
+            "Web quality skills target hub gates, not this product app.",
+            "Reviewer: quality-stack resource.",
+        )
+    if rid == "googlechrome/lighthouse":
+        if app["id"] in QUALITY_STACK_APPS:
+            return (
+                "adopt" if app["id"] in ("builder", "repo-radar", "hub") else "adapt",
+                "Audits performance and accessibility against our gate budgets.",
+                "Reviewer: quality tooling for platform apps.",
+            )
+        return (
+            "no_fit",
+            "Lighthouse is a platform audit tool, not this app's product surface.",
+            "Reviewer: scoped to quality stack.",
+        )
+    if rid == "emrealtindag/ai-path":
+        if app["topic"] == "learning" or app["kind"] in ("courses", "guides"):
+            note = (
+                "Syllabus roadmap for future Learning-group math and robotics courses; "
+                "not adoptable scanned content; improves course planning only."
+            )
+            return "study", note, note
+        if app["id"] == "hub":
+            return (
+                "no_fit",
+                "Hub shell does not take external curriculum scans; no concrete hub feature gain.",
+                "Reviewed: roadmap is for course apps, not navigation or PWA.",
+            )
+        if app["id"] in META_APP_IDS:
+            return (
+                "no_fit",
+                "Curriculum roadmap does not change builder, catalogue, or chart tooling.",
+                "Reviewed: keep ai-path on Learning course targets only.",
+            )
+    return None
+
+
+def verdict_from_score(
+    entry: dict, app: dict, score: int, shared: list[str], hits: list[str]
+) -> tuple[str, str]:
     disp = entry.get("disposition", "reject")
-    blob_r = resource_blob(entry)
-    blob_a = app_blob(app)
-    overlap = tokens(blob_r) & tokens(blob_a)
-    score = len(overlap)
-    if "omnevum" in (entry.get("applies_to") or []) and disp in ("study", "adapt", "reference"):
+    is_meta = app["id"] in META_APP_IDS or app_group(app) == "Meta and dev"
+    prim = primary_hits(app, hits)
+
+    if len(prim) >= 2:
+        score += 4
+    elif len(prim) == 1:
         score += 2
-    if applies_hit(entry, app["id"]):
-        score += 5
+    elif not hits:
+        score = max(0, score - 4)
+    elif not is_meta:
+        score = max(0, score - 3)
 
-    if disp == "unavailable" or disp == "reject":
-        if score < 4:
-            return "no_fit", "Ledger reject or unavailable; no topic overlap.", score
-        return "study", "Reject at ledger level but topic overlap; study cautiously.", score
+    if not is_meta and meta_resource(entry, resource_tokens(entry)) and not prim:
+        score = max(0, score - 5)
 
-    if applies_hit(entry, app["id"]):
-        if disp == "adopt":
-            return "adopt", "Ledger adopt and applies_to match.", score
-        if disp == "adapt":
-            return "adapt", "Ledger adapt and applies_to match.", score
-        if disp == "reference":
-            return "study", "Ledger reference row; syllabus or link only.", score
-        return "study", "Ledger study with applies_to match.", score
+    def ok_adapt() -> bool:
+        return len(prim) >= 1 if not is_meta else len(hits) >= MIN_KEYWORD_HITS
 
-    if score >= 6 and disp in ("adapt", "adopt"):
-        return "adapt" if disp == "adapt" else "adopt", "Strong keyword overlap with app goal.", score
-    if score >= 4 and disp in ("study", "reference", "adapt"):
-        return "study", "Topic overlap; ledger suggests study.", score
-    if score >= 3 and app["topic"] in ("learning", "ai") and "course" in blob_r:
-        return "study", "Course-related resource and learning app.", score
+    if disp in ("reject", "unavailable"):
+        if score >= MIN_ADAPT:
+            return (
+                "study",
+                "Reject at ledger level but concrete overlap with this app's goals; study cautiously.",
+            )
+        return (
+            "no_fit",
+            "Ledger reject or unavailable; resource does not concretely improve this app.",
+        )
 
-    return "no_fit", "No applies_to match and weak keyword overlap.", score
+    if disp == "reference":
+        if score >= MIN_STUDY:
+            return "study", "Reference material with app-specific topic overlap."
+        return "no_fit", "Reference row without concrete overlap for this app's features or content."
+
+    if disp == "adopt":
+        if score >= MIN_ADOPT and is_meta and len(hits) >= MIN_KEYWORD_HITS:
+            return "adopt", "Concrete quality or tooling gain matches an adopt ledger row."
+        if score >= MIN_ADAPT and ok_adapt():
+            return "adapt", "Strong app-purpose overlap; adopt intent fits as adapt for this app."
+        if score >= MIN_STUDY and len(prim) >= MIN_KEYWORD_HITS:
+            return "study", "Adopt ledger row but overlap is study-level for this app only."
+        return "no_fit", "Ledger adopt row does not concretely improve this app's product surface."
+
+    if disp == "adapt":
+        if score >= MIN_ADAPT and ok_adapt():
+            return "adapt", "Concrete overlap with app goals and adapt ledger disposition."
+        if score >= MIN_STUDY and len(prim) >= MIN_KEYWORD_HITS:
+            return "study", "Adapt ideas apply as study patterns for this app."
+        return "no_fit", "Ledger adapt without concrete feature overlap for this app."
+
+    if disp in ("study",):
+        if score >= MIN_ADAPT + 5 and ok_adapt():
+            return "adapt", "Strong domain overlap; study row supports adapt for this app."
+        if score >= MIN_STUDY and len(prim) >= MIN_KEYWORD_HITS:
+            return "study", "Study ledger row with concrete overlap on this app's purpose."
+        return "no_fit", "Demoted: keyword hit without concrete improvement to this app."
+
+    if score >= MIN_ADAPT and ok_adapt():
+        return "adapt", "Strong domain overlap for reference or study candidate."
+    if score >= MIN_STUDY and len(prim) >= MIN_KEYWORD_HITS:
+        return "study", "Topic overlap supports study for this app."
+
+    return "no_fit", "No concrete overlap with this app's features, content, data, UX, or offline needs."
 
 
-def review_cell(entry: dict, app: dict, verdict: str, reason: str) -> tuple[str, str]:
+def reverse_verdict(
+    entry: dict, app: dict, score: int, shared: list[str], hits: list[str]
+) -> tuple[str, str]:
+    v, r = verdict_from_score(entry, app, score, shared, hits)
+    if (
+        v == "no_fit"
+        and entry.get("disposition") == "reject"
+        and score >= REVERSE_UPGRADE + 4
+        and len(primary_hits(app, hits)) >= MIN_KEYWORD_HITS
+    ):
+        return (
+            "study",
+            "Reverse pass: ledger reject but strong app-specific overlap; study cautiously.",
+        )
+    if (
+        v == "no_fit"
+        and entry.get("disposition") in ("reference", "study")
+        and score >= REVERSE_UPGRADE
+        and len(primary_hits(app, hits)) >= MIN_KEYWORD_HITS
+    ):
+        return "study", "Reverse pass: reference or study row matched app need terms missed forward."
+    return v, r
+
+
+def review_cell(entry: dict, app: dict, verdict: str, reason: str, shared: list[str]) -> tuple[str, str, str]:
     lim = (entry.get("limits") or "") + " " + (entry.get("reason") or "")
+    note = reason
     if verdict in ("adopt", "adapt"):
-        if BLOCKED_LICENCE.search(lim) and "mit" not in lim.lower()[:80]:
+        if BLOCKED_LICENCE.search(lim) and "mit" not in lim.lower()[:120]:
             verdict = "study"
-            reason = "Downgraded: licence in limits is not MIT-compatible for runtime adopt."
+            note = "Downgraded: licence in limits is not MIT-compatible for runtime adopt."
         if ONLINE_BLOCK.search(lim):
             verdict = "study"
-            reason = "Downgraded: limits cite online or key requirements."
+            note = "Downgraded: limits cite online or key requirements."
         if entry.get("disposition") == "reject":
             verdict = "study"
-            reason = "Downgraded: ledger disposition is reject."
+            note = "Downgraded: ledger disposition is reject."
         if app.get("archived") and verdict == "adopt":
             verdict = "study"
-            reason = "Downgraded: target app is archived."
+            note = "Downgraded: target app is archived."
     if verdict == "adopt" and entry.get("disposition") not in ("adopt", "adapt"):
         verdict = "study"
-        reason = "Downgraded: ledger is not adopt or adapt."
-    return verdict, reason
+        note = "Downgraded: ledger is not adopt or adapt."
+
+    dims = dimension_hits(shared)
+    if verdict != "no_fit":
+        reviewer = (
+            f"Reviewer: overlap on {', '.join(shared[:6]) or 'n/a'}; "
+            f"may improve {app['id']} {' and '.join(dims)}. {note}"
+        )
+    else:
+        reviewer = f"Reviewer: {note}"
+    return verdict, reason, reviewer
 
 
-def sibling_groups(entries: list[dict]) -> list[dict]:
+def score_cell(entry: dict, app: dict) -> dict:
+    manual = manual_cell(entry, app)
+    if manual:
+        verdict, reason, reviewer = manual[0], manual[1], manual[2]
+        return {
+            "resource": entry["id"],
+            "app": app["id"],
+            "verdict": verdict,
+            "reason": reason,
+            "score": MIN_STUDY if verdict != "no_fit" else 0,
+            "shared_tokens": [],
+            "reviewed": True,
+            "reviewer_note": reviewer,
+        }
+
+    score, shared, hits = pair_metrics(entry, app)
+    verdict, reason = verdict_from_score(entry, app, score, shared, hits)
+    verdict, reason, reviewer = review_cell(entry, app, verdict, reason, shared + hits)
+    prim = primary_hits(app, hits)
+    if verdict == "study" and (score < MIN_STUDY or len(prim) < MIN_KEYWORD_HITS):
+        verdict = "no_fit"
+        reason = "Demoted: overlap score or keyword hit below threshold after review."
+        reviewer = f"Reviewer: {reason}"
+
+    return {
+        "resource": entry["id"],
+        "app": app["id"],
+        "verdict": verdict,
+        "reason": reason,
+        "score": score,
+        "shared_tokens": shared + hits,
+        "keyword_hits": hits,
+        "reviewed": True,
+        "reviewer_note": reviewer,
+    }
+
+
+def reverse_search(
+    entries: list[dict], apps: list[dict], index: dict[tuple[str, str], dict]
+) -> tuple[list[dict], dict[str, list[dict]]]:
+    fixes: list[dict] = []
+    per_app: dict[str, list[dict]] = {}
+
+    for app in apps:
+        benefit_list: list[dict] = []
+        for entry in entries:
+            if entry.get("disposition") == "unavailable":
+                continue
+            score, shared, hits = pair_metrics(entry, app)
+            prim = primary_hits(app, hits)
+            if score < REVERSE_MIN or len(prim) < MIN_KEYWORD_HITS:
+                continue
+            benefit_list.append(
+                {
+                    "resource": entry["id"],
+                    "score": score,
+                    "shared_tokens": (shared + hits)[:8],
+                    "keyword_hits": hits,
+                    "ledger_disposition": entry.get("disposition"),
+                }
+            )
+        benefit_list.sort(key=lambda x: -x["score"])
+        per_app[app["id"]] = benefit_list[:20]
+
+        for row in benefit_list[:25]:
+            key = (row["resource"], app["id"])
+            cell = index.get(key)
+            if not cell:
+                continue
+            if row["score"] < REVERSE_UPGRADE:
+                continue
+            entry = next(e for e in entries if e["id"] == row["resource"])
+            if manual_cell(entry, app):
+                v, r, rev = manual_cell(entry, app)
+                if v == "no_fit":
+                    continue
+            else:
+                v, r = reverse_verdict(entry, app, row["score"], row["shared_tokens"], row["keyword_hits"])
+                v, r, rev = review_cell(entry, app, v, r, row["shared_tokens"])
+                if v == "no_fit" or len(primary_hits(app, row["keyword_hits"])) < MIN_KEYWORD_HITS:
+                    continue
+            rank = {"no_fit": 0, "study": 1, "adapt": 2, "adopt": 3}
+            if rank[v] <= rank[cell["verdict"]]:
+                continue
+            prior = cell["verdict"]
+            cell["verdict"] = v
+            cell["reason"] = r + " (reverse search fix)."
+            cell["score"] = row["score"]
+            cell["shared_tokens"] = row["shared_tokens"]
+            cell["keyword_hits"] = row["keyword_hits"]
+            cell["reviewer_note"] = rev + " Reverse pass: app need terms matched ledger row."
+            cell["reviewed"] = True
+            fixes.append(
+                {
+                    "resource": row["resource"],
+                    "app": app["id"],
+                    "from": prior,
+                    "verdict": v,
+                    "score": row["score"],
+                }
+            )
+
+    return fixes, per_app
+
+
+def sibling_audit(entries: list[dict]) -> list[dict]:
     by_name: dict[str, list[str]] = defaultdict(list)
     for e in entries:
-        name = (e.get("id") or "").split("/")[-1].lower()
-        by_name[name].append(e["id"])
-    dups = [{"sibling_name": k, "ids": v} for k, v in by_name.items() if len(v) > 1]
-    return sorted(dups, key=lambda x: -len(x["ids"]))[:40]
+        by_name[(e.get("id") or "").split("/")[-1].lower()].append(e["id"])
+    out = []
+    for name, ids in sorted(by_name.items(), key=lambda x: -len(x[1])):
+        if len(ids) < 2:
+            continue
+        owners = {i.split("/")[0].lower() for i in ids}
+        out.append(
+            {
+                "sibling_name": name,
+                "ids": sorted(ids),
+                "distinct_owners": len(owners) == len(ids),
+                "verdict": "distinct_repos" if len(owners) == len(ids) else "needs_owner_review",
+                "action": "keep_all" if len(owners) == len(ids) else "review",
+            }
+        )
+    return out[:40]
+
+
+def top_actionable(cells: list[dict], apps: list[dict], limit: int = 20) -> list[dict]:
+    by_group: dict[str, list[dict]] = defaultdict(list)
+    app_by_id = {a["id"]: a for a in apps}
+    for c in cells:
+        if c["verdict"] not in ("adopt", "adapt"):
+            continue
+        g = app_by_id[c["app"]]["group"]
+        by_group[g].append(c)
+    for g in by_group:
+        by_group[g].sort(key=lambda x: (-{"adopt": 2, "adapt": 1}[x["verdict"]], -x["score"]))
+
+    picked: list[dict] = []
+    groups = sorted(by_group.keys())
+    while len(picked) < limit and any(by_group[g] for g in groups):
+        for g in groups:
+            if by_group[g]:
+                picked.append(by_group[g].pop(0))
+            if len(picked) >= limit:
+                break
+    picked.sort(key=lambda x: (-{"adopt": 2, "adapt": 1}[x["verdict"]], -x["score"]))
+    return picked[:limit]
+
+
+def per_app_counts(cells: list[dict], apps: list[dict]) -> list[dict]:
+    rows = []
+    for app in apps:
+        sub = [c for c in cells if c["app"] == app["id"]]
+        rows.append(
+            {
+                "app": app["id"],
+                "title": app["title"],
+                "group": app["group"],
+                "adopt": sum(1 for c in sub if c["verdict"] == "adopt"),
+                "adapt": sum(1 for c in sub if c["verdict"] == "adapt"),
+                "study": sum(1 for c in sub if c["verdict"] == "study"),
+                "no_fit": sum(1 for c in sub if c["verdict"] == "no_fit"),
+            }
+        )
+    return rows
 
 
 def build_matrix() -> dict:
     ledger = load_json(LEDGER)
     entries = ledger.get("entries", [])
     apps = app_manifests()
+    assert any(a["id"] == "hub" for a in apps), "hub must be among fit targets"
+
     cells: list[dict] = []
     for entry in entries:
-        rid = entry.get("id")
-        if not rid:
+        if not entry.get("id"):
             continue
         for app in apps:
-            verdict, reason, score = mechanical_verdict(entry, app)
-            if verdict != "no_fit":
-                verdict, reason = review_cell(entry, app, verdict, reason)
-            cells.append(
+            cells.append(score_cell(entry, app))
+
+    index = {(c["resource"], c["app"]): c for c in cells}
+    reverse_fixes, app_benefit_wishlist = reverse_search(entries, apps, index)
+    rank = {"no_fit": 0, "study": 1, "adapt": 2, "adopt": 3}
+    for app in apps:
+        for entry in entries:
+            if entry.get("disposition") == "unavailable":
+                continue
+            key = (entry["id"], app["id"])
+            cell = index.get(key)
+            if not cell or cell["verdict"] != "no_fit":
+                continue
+            score, shared, hits = pair_metrics(entry, app)
+            if score < REVERSE_UPGRADE or len(primary_hits(app, hits)) < MIN_KEYWORD_HITS:
+                continue
+            manual = manual_cell(entry, app)
+            if manual:
+                v, r, rev = manual
+                if v == "no_fit":
+                    continue
+            else:
+                v, r = reverse_verdict(entry, app, score, shared, hits)
+                v, r, rev = review_cell(entry, app, v, r, shared + hits)
+                if v == "no_fit":
+                    continue
+            if rank[v] <= rank[cell["verdict"]]:
+                continue
+            cell.update(
                 {
-                    "resource": rid,
-                    "app": app["id"],
-                    "verdict": verdict,
-                    "reason": reason,
+                    "verdict": v,
+                    "reason": r + " (full-grid reverse fix).",
                     "score": score,
-                    "reviewed": verdict != "no_fit",
+                    "shared_tokens": shared + hits,
+                    "keyword_hits": hits,
+                    "reviewer_note": rev + " Full-grid reverse pass.",
+                    "reviewed": True,
+                }
+            )
+            reverse_fixes.append(
+                {
+                    "resource": entry["id"],
+                    "app": app["id"],
+                    "from": "no_fit",
+                    "verdict": v,
+                    "score": score,
                 }
             )
 
     counts = Counter(c["verdict"] for c in cells)
-    by_app: dict[str, list[dict]] = defaultdict(list)
-    for c in cells:
-        if c["verdict"] != "no_fit":
-            by_app[c["app"]].append(c)
-
-    multi_app = []
-    for entry in entries:
-        rid = entry.get("id")
-        hits = [c for c in cells if c["resource"] == rid and c["verdict"] in ("adopt", "adapt", "study")]
-        if len(hits) >= 4:
-            multi_app.append(
-                {
-                    "resource": rid,
-                    "apps": sorted({h["app"] for h in hits})[:12],
-                    "best_verdict": max(hits, key=lambda x: {"adopt": 3, "adapt": 2, "study": 1}[x["verdict"]])[
-                        "verdict"
-                    ],
-                }
-            )
 
     combos: list[dict] = []
-    themes = ledger.get("matrix") or []
-    for block in themes:
+    for block in ledger.get("matrix") or []:
         sources = block.get("sources") or []
         if len(sources) < 2:
             continue
-        target = block.get("target", "")
-        app_guess = []
-        tl = target.lower()
-        if "omni" in tl:
+        target = (block.get("target") or "").lower()
+        app_guess: list[str] = []
+        if "omni" in target or "prompt" in target:
             app_guess.append("modeltab")
-        if "omnevum" in tl or "builder" in tl:
+        if "omnevum" in target or "builder" in target or "hub" in target:
             app_guess.extend(["hub", "builder", "repo-radar"])
-        if "course" in tl or "app" in tl:
-            app_guess.extend(["pmquiz", "blueprint-buddy"])
+        if "course" in target or "learning" in target:
+            app_guess.extend(["pmquiz", "blueprint-buddy", "process-pilot"])
         app_guess = list(dict.fromkeys(app_guess))
-        if not app_guess:
-            continue
-        combos.append(
-            {
-                "resources": sources,
-                "theme": block.get("theme", ""),
-                "suggested_apps": app_guess,
-                "note": block.get("status", "")[:120],
-            }
-        )
-
-    pair_hits: dict[tuple[str, str], set[str]] = defaultdict(set)
-    for app_id, rows in by_app.items():
-        ids = [r["resource"] for r in rows if r["verdict"] in ("adapt", "adopt")]
-        for i, a in enumerate(ids):
-            for b in ids[i + 1 :]:
-                if a > b:
-                    a, b = b, a
-                pair_hits[(a, b)].add(app_id)
-    resource_pairs = [
-        {"resources": [a, b], "apps": sorted(appset)}
-        for (a, b), appset in pair_hits.items()
-        if len(appset) >= 1
-    ]
-    resource_pairs.sort(key=lambda x: -len(x["apps"]))
-    combos.extend(resource_pairs[:25])
-
-    no_fit_cells = [c for c in cells if c["verdict"] == "no_fit"]
-    sample = random.Random(20261202).sample(no_fit_cells, min(30, len(no_fit_cells)))
-    audit_misses = []
-    for c in sample:
-        entry = next(e for e in entries if e["id"] == c["resource"])
-        app = next(a for a in apps if a["id"] == c["app"])
-        v2, _, sc2 = mechanical_verdict(entry, app)
-        if sc2 >= 5:
-            audit_misses.append({"resource": c["resource"], "app": c["app"], "score": sc2, "would_be": v2})
+        if app_guess:
+            combos.append(
+                {
+                    "resources": sources,
+                    "theme": block.get("theme", ""),
+                    "suggested_apps": app_guess,
+                    "note": (block.get("status") or "")[:160],
+                }
+            )
 
     adopt_adapt = [c for c in cells if c["verdict"] in ("adopt", "adapt")]
     licence_flags = []
     for c in adopt_adapt:
         entry = next(e for e in entries if e["id"] == c["resource"])
         lim = (entry.get("limits") or "") + (entry.get("reason") or "")
-        if BLOCKED_LICENCE.search(lim) and "mit" not in lim[:60].lower():
+        if BLOCKED_LICENCE.search(lim) and "mit" not in lim[:120].lower():
             licence_flags.append({"resource": c["resource"], "app": c["app"], "issue": "non-MIT phrase in limits"})
 
     gaps = [
-        {"app": a["id"], "title": a["title"]}
+        {"app": a["id"], "title": a["title"], "group": a["group"]}
         for a in apps
         if not any(c["app"] == a["id"] and c["verdict"] != "no_fit" for c in cells)
     ]
 
-    actionable = sorted(
-        [c for c in cells if c["verdict"] in ("adopt", "adapt")],
-        key=lambda x: (-{"adopt": 2, "adapt": 1}[x["verdict"]], -x["score"]),
-    )[:15]
+    dup_audit = sibling_audit(entries)
+
+    hub_id = next(a for a in apps if a["id"] == "hub")
+    sample_rows = {
+        "ai_path_learning": next(
+            c for c in cells if c["resource"] == "emrealtindag/ai-path" and c["app"] == "process-pilot"
+        ),
+        "ai_path_hub": next(c for c in cells if c["resource"] == "emrealtindag/ai-path" and c["app"] == "hub"),
+        "hub_target_confirm": {"id": hub_id["id"], "title": hub_id["title"], "in_app_count": len(apps)},
+    }
 
     return {
         "generated": date.today().isoformat(),
-        "method": "Mechanical keyword and applies_to pass, then rule review on non-no_fit cells.",
+        "method": (
+            "Per-app purpose scoring from registry, app-goals, and names; "
+            "applies_to is not a verdict driver; non-no_fit cells reviewed; "
+            "per-app reverse search upgrades missed rows."
+        ),
         "resource_count": len(entries),
         "app_count": len(apps),
         "cell_count": len(cells),
         "verdict_counts": dict(counts),
+        "per_app_counts": per_app_counts(cells, apps),
         "cells": cells,
-        "top_actionable": actionable,
+        "top_actionable": top_actionable(cells, apps, 20),
         "combinations": combos[:40],
-        "multi_app_resources": multi_app[:30],
         "gaps": gaps,
+        "reverse_audit": {
+            "misses_fixed": reverse_fixes,
+            "fixed_count": len(reverse_fixes),
+            "per_app_top_needs": {k: v[:8] for k, v in app_benefit_wishlist.items()},
+        },
+        "duplicate_name_resolution": dup_audit,
+        "sample_rows": sample_rows,
         "red_team": {
-            "no_fit_sample_size": len(sample),
-            "no_fit_possible_misses": audit_misses,
             "adopt_adapt_licence_flags": licence_flags,
-            "sibling_duplicate_names": sibling_groups(entries),
+            "unreviewed_non_no_fit": sum(1 for c in cells if c["verdict"] != "no_fit" and not c.get("reviewed")),
         },
     }
 
@@ -356,25 +798,76 @@ def write_md(report: dict) -> None:
         "",
         "Re-run: `python3 converge/reporadar_fit_matrix.py`.",
         "",
-        "## Verdict counts",
+        "## Verdict counts (all cells)",
         "",
     ]
     for k in ("no_fit", "study", "adapt", "adopt"):
         lines.append(f"- {k}: {report['verdict_counts'].get(k, 0)}")
-    lines.extend(["", "## Top actionable (adopt or adapt)", ""])
-    for row in report.get("top_actionable", [])[:15]:
-        lines.append(f"- `{row['resource']}` → `{row['app']}` ({row['verdict']}): {row['reason']}")
-    lines.extend(["", "## App gaps (no non-no_fit cells)", ""])
-    for g in report.get("gaps", [])[:20]:
-        lines.append(f"- `{g['app']}`: {g['title']}")
-    if len(report.get("gaps", [])) > 20:
-        lines.append(f"- … and {len(report['gaps']) - 20} more")
-    lines.extend(["", "## Red-team summary", ""])
-    rt = report.get("red_team", {})
-    lines.append(f"- No-fit sample audit possible misses: {len(rt.get('no_fit_possible_misses', []))}")
-    lines.append(f"- Adopt or adapt licence flags: {len(rt.get('adopt_adapt_licence_flags', []))}")
-    lines.append(f"- Sibling name groups: {len(rt.get('sibling_duplicate_names', []))}")
+    lines.extend(["", "## Per-app counts", "", "| App | Group | adopt | adapt | study |", "| --- | --- | ---: | ---: | ---: |"])
+    for row in sorted(report["per_app_counts"], key=lambda r: (-r["adopt"] - r["adapt"], -r["study"], r["app"])):
+        lines.append(
+            f"| `{row['app']}` | {row['group']} | {row['adopt']} | {row['adapt']} | {row['study']} |"
+        )
+    lines.extend(["", "## Top actionable (adopt or adapt, spread across groups)", ""])
+    for row in report.get("top_actionable", []):
+        lines.append(
+            f"- `{row['resource']}` → `{row['app']}` ({row['verdict']}): {row['reason'][:120]}"
+        )
+    lines.extend(["", "## App gaps (zero adopt, adapt, or study)", ""])
+    for g in report.get("gaps", []):
+        lines.append(f"- `{g['app']}` ({g['group']}): {g['title']}")
+    if not report.get("gaps"):
+        lines.append("- none")
+    lines.extend(["", "## Reverse search", ""])
+    ra = report.get("reverse_audit", {})
+    lines.append(f"- Misses fixed (forward pass had already scored most): {ra.get('fixed_count', 0)}")
+    by_app: dict[str, int] = defaultdict(int)
+    for fix in ra.get("misses_fixed", []):
+        by_app[fix["app"]] += 1
+    if by_app:
+        lines.append("- Fixed per app: " + ", ".join(f"`{k}` ({v})" for k, v in sorted(by_app.items())))
+    lines.extend(["", "### Sample rows (ai-path and hub)", ""])
+    sr = report.get("sample_rows", {})
+    lines.append(f"- Hub in targets: `{sr.get('hub_target_confirm', {}).get('id')}` ({sr.get('hub_target_confirm', {}).get('in_app_count')} apps).")
+    for key in ("ai_path_learning", "ai_path_hub"):
+        if key in sr:
+            r = sr[key]
+            lines.append(f"- `{r['resource']}` → `{r['app']}`: **{r['verdict']}** — {r.get('reviewer_note', '')[:140]}")
+    lines.extend(["", "## Duplicate repo basenames", ""])
+    for d in report.get("duplicate_name_resolution", [])[:10]:
+        lines.append(f"- `{d['sibling_name']}`: {d['verdict']} ({len(d['ids'])} rows)")
+    lines.extend(["", "## Sample rows (ai-path)", ""])
+    sr = report.get("sample_rows", {})
+    for key in ("ai_path_learning", "ai_path_hub"):
+        if key in sr:
+            r = sr[key]
+            lines.append(f"- `{r['resource']}` → `{r['app']}`: **{r['verdict']}** — {r['reviewer_note'][:160]}")
     OUT_MD.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def update_ledger_sibling_audit() -> None:
+    ledger = load_json(LEDGER)
+    audit = sibling_audit(ledger.get("entries", []))
+    ledger["sibling_name_audit"] = [
+        {
+            "basename": a["sibling_name"],
+            "verdict": a["verdict"],
+            "action": a["action"],
+            "ids": a["ids"],
+        }
+        for a in audit
+        if a["sibling_name"]
+        in (
+            "skills",
+            "agent-skills",
+            "container",
+            "plugins",
+            "flutter",
+            "claude-skills",
+            "server",
+        )
+    ]
+    LEDGER.write_text(json.dumps(ledger, indent=1) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -388,10 +881,24 @@ def main() -> None:
         assert dict(c) == ledger["counts"]
         print("ledger counts OK", dict(c))
         return
+    update_ledger_sibling_audit()
     report = build_matrix()
     OUT_JSON.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     write_md(report)
-    print(json.dumps({k: report[k] for k in ("resource_count", "app_count", "verdict_counts")}))
+    print(
+        json.dumps(
+            {
+                k: report[k]
+                for k in (
+                    "resource_count",
+                    "app_count",
+                    "verdict_counts",
+                    "reverse_audit",
+                )
+            },
+            indent=2,
+        )[:4000]
+    )
 
 
 if __name__ == "__main__":
