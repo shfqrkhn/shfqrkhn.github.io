@@ -16,7 +16,7 @@ Turn the static hub into one installable shell plus packaged apps. Each app keep
 | Design | Shared tokens plus per-app accent rules | Gradual, app by app |
 | Courses | Knowledge Distiller engine plus data packages | No meaning changes to lessons |
 
-Shell scripts ship in the worker shell cache. Phase 6 removes the `omnevum.shell.preview` gate and makes the Today-first shell the default hub (owner approved 2026-12-01).
+Shell scripts ship in the worker shell cache. Phase 6 removes the `omnevum.shell.preview` gate and makes the Today-first shell the default hub only after explicit owner approval (W-01); see [docs/STATUS.md](../STATUS.md).
 
 ## Display groups (unchanged semantics)
 
