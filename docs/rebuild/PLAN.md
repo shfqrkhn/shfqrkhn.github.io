@@ -74,7 +74,7 @@ Each row is one shipped HTML app. Slug is the address folder name. Rebuild `grou
 | commonground | MeetingMediator Sessions | apps | ai-tools | Archived |
 | AuctionAcademy | Classroom game (inside BlueprintBuddy) | embedded | learning | 14.8 MB lazy extra; documented budget exception |
 
-RepoRadar and method pages are out of scope for the 36-app count but gain entries when libraries are adopted.
+SourceSifter and method pages are out of scope for the 36-app count but gain entries when libraries are adopted.
 
 ## Phases
 
@@ -143,7 +143,7 @@ Icons: Tabler on the hub; Phosphor inside legacy apps until each app migrates.
 
 ## Parallel work coordination
 
-RepoRadar, icon refresh, anti-slop copy, and BlueprintBuddy game links may land on main first. Rebase before each batch PR. Add adopted libraries to RepoRadar through its qualification protocol, not ad hoc links.
+SourceSifter, icon refresh, anti-slop copy, and BlueprintBuddy game links may land on main first. Rebase before each batch PR. Add adopted libraries to SourceSifter through its qualification protocol, not ad hoc links.
 
 ## Acceptance checklist (every PR)
 

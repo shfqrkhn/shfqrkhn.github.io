@@ -9,7 +9,7 @@ Why: each app must use the best stable technology to meet and exceed its own goa
 
 ## Part 2: research, then build, one app at a time
 For each app, in this order (pilot: the recipe app, `apex-egg-salad`):
-1. Read the goal row. List what a polished, helpful version of this app does (tools, platform features, method, content quality). Use primary sources: MDN and Baseline for platform features, the app's own domain sources for content, RepoRadar and `converge/RADAR.md` for projects.
+1. Read the goal row. List what a polished, helpful version of this app does (tools, platform features, method, content quality). Use primary sources: MDN and Baseline for platform features, the app's own domain sources for content, SourceSifter and `converge/SOURCESIFTER.md` for projects.
 2. Apply the stable edge rule: adopt only what is widely supported (Baseline) or progressively enhanced with a safe fallback. Unstable ideas go on a watch list in the receipt, not into the app.
 3. Pick changes that serve the success measure. Implement in the shared layer when more than one app benefits (style, study engine, templates), else locally. No new network requests, no new dependencies, no personal data.
 4. Prove it: build, self-test, gates, a 375px check, and the success measure where it can be measured. Make it reversible (one commit per app).

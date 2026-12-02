@@ -1,5 +1,5 @@
 name: radar
-# On-demand RepoRadar refresh (queries, drift, action pins). No schedule, no issues, no repo writes.
+# On-demand SourceSifter refresh (queries, drift, action pins). No schedule, no issues, no repo writes.
 on:
   workflow_dispatch:
 permissions:
@@ -17,7 +17,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python converge/radar_refresh.py --out "$RUNNER_TEMP/radar-report.md" || echo "::warning::RepoRadar refresh ended with an error; see the report"
-          [ -f "$RUNNER_TEMP/radar-report.md" ] || echo "RepoRadar refresh failed before it wrote a report. Rerun later." > "$RUNNER_TEMP/radar-report.md"
+          python converge/sourcesifter_refresh.py --out "$RUNNER_TEMP/sourcesifter-report.md" || echo "::warning::SourceSifter refresh ended with an error; see the report"
+          [ -f "$RUNNER_TEMP/sourcesifter-report.md" ] || echo "SourceSifter refresh failed before it wrote a report. Rerun later." > "$RUNNER_TEMP/sourcesifter-report.md"
       - name: Show the report in the run summary
-        run: cat "$RUNNER_TEMP/radar-report.md" >> "$GITHUB_STEP_SUMMARY"
+        run: cat "$RUNNER_TEMP/sourcesifter-report.md" >> "$GITHUB_STEP_SUMMARY"

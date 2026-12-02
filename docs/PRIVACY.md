@@ -8,7 +8,7 @@ Private source files, personal data, employment details, private filenames, logs
 
 ## Allowed in public material
 
-Historical quotes with attribution, copyright lines a licence requires, and public organisations, products, places, plus repository addresses (`owner/repo` and their links) in RepoRadar. Sample data uses neutral labels ("Person A"). Pages are for any visitor; no personal branding in chrome or docs.
+Historical quotes with attribution, copyright lines a licence requires, and public organisations, products, places, plus repository addresses (`owner/repo` and their links) in SourceSifter. Sample data uses neutral labels ("Person A"). Pages are for any visitor; no personal branding in chrome or docs.
 
 ## Pattern gate and private name list
 

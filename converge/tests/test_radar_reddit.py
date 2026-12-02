@@ -1,4 +1,4 @@
-"""Tests for Reddit-sourced RepoRadar leads (fixture only; no live Reddit)."""
+"""Tests for Reddit-sourced SourceSifter leads (fixture only; no live Reddit)."""
 import json
 import os
 import unittest

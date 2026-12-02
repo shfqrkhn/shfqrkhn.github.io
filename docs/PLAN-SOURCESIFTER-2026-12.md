@@ -1,6 +1,6 @@
-# RepoRadar owner leads, December 2026
+# SourceSifter owner leads, December 2026
 
-Plan only. No NoodleNudge or multiplayer feature work in this pass. RepoRadar ships as v4.4.8 with three new catalogue records and ledger rows. `docs/ANTI-SLOP-DESIGN.md` is owned elsewhere; this file points to it and does not repeat its rubric text.
+Plan only. No NoodleNudge or multiplayer feature work in this pass. SourceSifter ships as v4.4.8 with three new catalogue records and ledger rows. `docs/ANTI-SLOP-DESIGN.md` is owned elsewhere; this file points to it and does not repeat its rubric text.
 
 ## Scope and constraints
 
@@ -64,9 +64,9 @@ NoodleNudge today: private offline journal, questionnaires, daily content, Index
 
 - `python builder/build.py`
 - `python builder/selftest.py` (including Playwright when available)
-- RepoRadar Verify control in built page (digest pass)
+- SourceSifter Verify control in built page (digest pass)
 - Ledger 618 entries; catalogue 592 repositories, 611 distinct bookmark URLs
 
 ## Change log
 
-- 2026-12-01: Initial plan from RepoRadar v4.4.8 owner leads.
+- 2026-12-01: Initial plan from SourceSifter v4.4.8 owner leads.

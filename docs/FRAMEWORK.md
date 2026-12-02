@@ -74,7 +74,7 @@ Repository (github.com/shfqrkhn/shfqrkhn.github.io): everything needed to rebuil
     backup.py                          zip the tracked files plus the local-only files; --verify checks a zip
     fetch_icons.py                     restore the full icon pack from the pinned npm package
   site/                                the published tree: authored scripts/, content/, robots.txt; build.py generates the rest (git-ignored)
-  converge/                            review scripts, RADAR.md (file list); receipts/ and private-skip.txt stay local
+  converge/                            review scripts, SOURCESIFTER.md (file list; RADAR.md is a one-release alias); receipts/ and private-skip.txt stay local
   .github/workflows/                   deploy (build, test, Pages on main), health (weekly live), radar and scout (on demand)
   history/                             local safety copies made by archive.py (git-ignored; git history is the real history)
 
@@ -89,7 +89,7 @@ Published site (the site/ folder, served at the site root)
 
 ## 5. Hard rules
 
-1. **Privacy gate.** No page, doc or registry text may carry personal information in any form: names of real people (owner, household, authors, designers, developers, players, creators), emails, phone numbers, addresses, government or account numbers, usernames or handles (the owner's GitHub handle in site and repository addresses is the one allowed handle; RepoRadar may show public repository addresses, owner/repo), IP addresses, keys, tokens, local paths, credit lines naming a person (pattern-checked; names need the private list). Allowed: attributed historical quotes; copyright lines and credits a licence (including an open-data licence) requires; the public site address; names of organisations, products, places and fictional characters. Sample data uses neutral labels ("Person A"). Nothing published may reveal who the owner is or where they work: no detail of the owner's employment or workplace, and no handle beyond the owner's GitHub handle in the site and repository addresses. These terms go in the private list (`builder/privacy_names.txt`), so the public repository never spells them out. Content must come from public sources, never from work material, internal training or client data. If something identifying reaches the repository, a later delete is not enough (history keeps it). On suspicion alone, never waiting for proof: scrub the sources, recreate the repository (this also clears old pull request refs) and upload them as one commit.
+1. **Privacy gate.** No page, doc or registry text may carry personal information in any form: names of real people (owner, household, authors, designers, developers, players, creators), emails, phone numbers, addresses, government or account numbers, usernames or handles (the owner's GitHub handle in site and repository addresses is the one allowed handle; SourceSifter may show public repository addresses, owner/repo), IP addresses, keys, tokens, local paths, credit lines naming a person (pattern-checked; names need the private list). Allowed: attributed historical quotes; copyright lines and credits a licence (including an open-data licence) requires; the public site address; names of organisations, products, places and fictional characters. Sample data uses neutral labels ("Person A"). Nothing published may reveal who the owner is or where they work: no detail of the owner's employment or workplace, and no handle beyond the owner's GitHub handle in the site and repository addresses. These terms go in the private list (`builder/privacy_names.txt`), so the public repository never spells them out. Content must come from public sources, never from work material, internal training or client data. If something identifying reaches the repository, a later delete is not enough (history keeps it). On suspicion alone, never waiting for proof: scrub the sources, recreate the repository (this also clears old pull request refs) and upload them as one commit.
 2. **No network.** A page makes no request unless the user starts it. Apps using an AI or data service (PromptPlayground, PennyPlanner, HumHaven; archived MeetingMediator, WorldCupWizard) list its hosts in CSP `connect-src` (PromptPlayground also local model addresses); FlexxFiles allows its own origin only; HumHaven adds `media-src https:` for stations; nothing else, and `check_pages.py` inspects resource attributes (`src`, `srcset`, `imagesrcset`, `background`, `href`, `xlink:href`, `action`, `formaction`, `poster`, `data`, `ping`, the `to`, `from` and `values` of svg `set` and `animate`, an iframe's `srcdoc`, a meta refresh) and stylesheet `url()`, `image-set()` and `@import`, not `connect-src`. No analytics, no external fonts, scripts or styles. The hub and generated pages ship a strict Content-Security-Policy.
 3. **Local-first.** Everything the user enters stays on the device (localStorage or IndexedDB). Every page that stores data offers export and restore. Storage keys are never renamed. Schemas carry a version and are validated on read.
 4. **Offline.** Every page works with the network off. The hub saves all pages in the background after the first visit (large ones on a tap), tries the network first, falls back to the saved copy after 3.5 seconds, refreshes saved pages when the network answers in time, and installs a new worker only when the person taps update. A page with its own PWA (bundle with `pwa: true`) brings its own worker and scope.
@@ -172,7 +172,7 @@ One rule places every page, archived or not: its topic picks the section, then i
 
 **Self-test everything:** `python builder/selftest.py`.
 
-**Omnevum update (on request):** `python converge/omnevum_update.py` (build, RepoRadar refresh, scout). Details: `converge/RADAR.md`.
+**Omnevum update (on request):** `python converge/omnevum_update.py` (build, SourceSifter refresh, scout). Details: `converge/SOURCESIFTER.md`.
 
 **Update, rebrand, expand, scale (one minute each):**
 
@@ -186,7 +186,7 @@ One rule places every page, archived or not: its topic picks the section, then i
 | Add an app, page, kind, topic | Section 8 recipes above; `registry.json`, `icons.json`, `topics.json` |
 | Scale | Pages are grouped by kind; a page over 5 MB takes `"big": true` and downloads on a tap; the budgets in rule 9 stay |
 
-**Fold a method document into the hub** (the Resource Catalogue is the example; it appears as RepoRadar): put the file in `sources/method`, add a registry entry whose `source` is `method/<glob>` with `"big": true` when it is large, copy the kit block from any app (`OMNEVUM KIT:BEGIN` to `END`) to the start of its `<style>`, set `data-app` on `<html>` and `:root[data-app]{--hue:N}`, add the icon-only home link (`id="back-to-hub"`, `href="../"` once, `aria-label` and `title` only; no words, so it works in every language), read and write `hub.prefs.v1` for the look, add the CSP meta, then recompute its hashes with `python builder/rename.py --repair-csp <file>` and check the script hash by hand when the page has a JSON data block. Its blurb stays one plain sentence.
+**Fold a method document into the hub** (the Resource Catalogue is the example; it appears as SourceSifter): put the file in `sources/method`, add a registry entry whose `source` is `method/<glob>` with `"big": true` when it is large, copy the kit block from any app (`OMNEVUM KIT:BEGIN` to `END`) to the start of its `<style>`, set `data-app` on `<html>` and `:root[data-app]{--hue:N}`, add the icon-only home link (`id="back-to-hub"`, `href="../"` once, `aria-label` and `title` only; no words, so it works in every language), read and write `hub.prefs.v1` for the look, add the CSP meta, then recompute its hashes with `python builder/rename.py --repair-csp <file>` and check the script hash by hand when the page has a JSON data block. Its blurb stays one plain sentence.
 
 **Hub layout rules:** a tile takes the colour of its topic (the page keeps its own accent inside); the Today card comes first, then the groups and the Archive; the build also writes `llms.txt`, `sitemap.xml`, and Open Graph and Twitter meta on the hub (`robots.txt` is in `site/`). Topic labels live in `topics.json`.
 
@@ -232,7 +232,7 @@ One file: `site/scripts/ui.css`. Tokens (`--bg --fg --mut --card --line --acc --
 
 ### Applied practices
 
-Survey (`converge/reporadar-ledger.json`): anti-slop rubric (`check_docs.py`), visual anti-slop (`ANTI-SLOP-DESIGN.md`, `check_design_slop.py`), pre-push gate (`publish.py`), plan strong, execute cheap (`AGENTS.md`). Tokens: `ui.css`.
+Survey (`converge/sourcesifter-ledger.json`): anti-slop rubric (`check_docs.py`), visual anti-slop (`ANTI-SLOP-DESIGN.md`, `check_design_slop.py`), pre-push gate (`publish.py`), plan strong, execute cheap (`AGENTS.md`). Tokens: `ui.css`.
 
 ## 11. Known limits and owner decisions
 

@@ -1,6 +1,6 @@
 # FOSS shopping log
 
-Per-app and shell library decisions for the rebuild. Qualification matches RepoRadar: MIT-compatible licence, maintenance, size, no telemetry, strict Content-Security-Policy, offline use. Libraries vendored in-tree; no runtime CDN.
+Per-app and shell library decisions for the rebuild. Qualification matches SourceSifter: MIT-compatible licence, maintenance, size, no telemetry, strict Content-Security-Policy, offline use. Libraries vendored in-tree; no runtime CDN.
 
 Recorded: 2026-12-01. Status `adopt` means ship in rebuild; `keep` means retain current inline code; `decline` means do not add.
 
@@ -142,9 +142,9 @@ Archived. Keep code frozen; WorldCupWizard may adopt openfootball/worldcup.json 
 | axe-core 4.14.x | adopt dev-only | Playwright accessibility report |
 | Lighthouse CI | decline | Local Playwright plus size gates suffice |
 
-## RepoRadar coordination
+## SourceSifter coordination
 
-When an `adopt` row ships, add the repository through RepoRadar qualification (licence, maintenance, size, CSP, offline). Do not duplicate bookmark entries. Rebase on main before editing `sources/method/TECH-AINT-GH-Omni-Resource-Catalogue-v*.html`.
+When an `adopt` row ships, add the repository through SourceSifter qualification (licence, maintenance, size, CSP, offline). Do not duplicate bookmark entries. Rebase on main before editing `sources/method/TECH-AINT-GH-SourceSifter-v*.html`.
 
 ## Declined global patterns
 

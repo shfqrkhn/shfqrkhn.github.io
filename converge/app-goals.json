@@ -534,14 +534,14 @@
    "status": "inferred, owner to confirm"
   },
   {
-   "id": "repo-radar",
-   "title": "RepoRadar GitHub Catalogue",
+   "id": "sourcesifter-github-catalogue",
+   "title": "SourceSifter GitHub Catalogue",
    "kind": "references",
    "archived": false,
    "goal": "Give builders a trustworthy, searchable map of useful open projects.",
    "success": "Target to test: each entry has a verified role, licence and limits; the catalogue stays current.",
    "stable_edge_checks": [
-    "Weekly refresh report (radar.yml)",
+    "On-demand refresh report (radar.yml or sourcesifter_refresh.py)",
     "checksum-pinned data",
     "search relevance tests"
    ],

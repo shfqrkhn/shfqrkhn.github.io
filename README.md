@@ -49,19 +49,19 @@ https://shfqrkhn.github.io
 | `sources/engine/` | The shared study program that 15 readers inline at build |
 | `sources/nesteggninja/` | NestEggNinja planner source, recovered; the build embeds it in PennyPlanner |
 | `sources/humhaven/` | HumHaven spec, decisions and browser tests |
-| `sources/method/` | The AI method documents: the Prompt Clipboard, the Knowledge Distiller, the Resource Catalogue (also a page in the hub, RepoRadar) |
+| `sources/method/` | The AI method documents: the Prompt Clipboard, the Knowledge Distiller, the Resource Catalogue (also a page in the hub, SourceSifter) |
 | `builder/` | The builder and every tool: build, rename, archive, new app, publish, backup, self-test, icon restore; the registry, icon list, install icons |
 | `site/` | The published site. Authored: `scripts/` (design system, page generator, checks, tests; `ui-icons.json` there is generated), `content/` (generated pages' data), `robots.txt`. Generated and git-ignored: everything else |
 | `docs/` | `FRAMEWORK.md` (how everything works: start here), `PRIVACY.md`, `BACKLOG.md`, `STAGE0-*.md` (preview, rollback, owner steps) |
-| `converge/` | Review scripts, RepoRadar ledger, change requests, app goals; `RADAR.md` (keeping RepoRadar current, file list) |
-| `.github/workflows/` | `deploy.yml` (build, test, deploy on `main`; PR CI is the preview), `health.yml` (weekly live check), `update.yml` (on-demand build, RepoRadar, scout; no schedule, no issues) |
+| `converge/` | Review scripts, SourceSifter ledger, change requests, app goals; `SOURCESIFTER.md` (keeping SourceSifter current, file list) |
+| `.github/workflows/` | `deploy.yml` (build, test, deploy on `main`; PR CI is the preview), `health.yml` (weekly live check), `update.yml` (on-demand build, SourceSifter, scout; no schedule, no issues) |
 | `AGENTS.md` | Instructions for AI coding agents working on this repository |
 | `CONTRIBUTING.md` | How to propose a change: edit sources, run the build and self-test, no personal data |
 | `SECURITY.md` | How to report a vulnerability or a privacy leak, and how the repository is kept safe |
 
 ## Work on it
 
-Python 3.12 or newer, on Windows, macOS or Linux (CI builds on Ubuntu). The repository stands alone: a fresh clone builds with nothing else, and CI deploys and checks the live site on its own schedule. RepoRadar and scouting run on hand dispatch (`update.yml` runs both; `python converge/omnevum_update.py` locally). The browser tests need Playwright: `python -m pip install -r requirements.txt` then `python -m playwright install chromium`.
+Python 3.12 or newer, on Windows, macOS or Linux (CI builds on Ubuntu). The repository stands alone: a fresh clone builds with nothing else, and CI deploys and checks the live site on its own schedule. SourceSifter and scouting run on hand dispatch (`update.yml` runs both; `python converge/omnevum_update.py` locally). The browser tests need Playwright: `python -m pip install -r requirements.txt` then `python -m playwright install chromium`.
 
 ```bash
 python builder/build.py                              # build site/ and run every gate

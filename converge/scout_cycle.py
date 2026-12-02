@@ -2,7 +2,7 @@
 
 Usage (repository root): python converge/scout_cycle.py [--out PATH] [--max-repo-lookups N]
 Uses the public GitHub API with GITHUB_TOKEN when set (never printed). Never clones or runs candidates.
-Sections: vendored pins, RepoRadar ledger drift, size and budget hints, sprawl gate, RepoRadar search leads (sample)."""
+Sections: vendored pins, SourceSifter ledger drift, size and budget hints, sprawl gate, SourceSifter search leads (sample)."""
 import datetime
 import json
 import os
@@ -79,7 +79,7 @@ def vendored_tabler():
 
 
 def ledger_recheck(max_n):
-    led = json.load(open(os.path.join(ROOT, "converge", "reporadar-ledger.json"), encoding="utf-8"))
+    led = json.load(open(os.path.join(ROOT, "converge", "sourcesifter-ledger.json"), encoding="utf-8"))
     adopt, reject, watch = [], [], []
     n = 0
     for e in led.get("entries", []):
@@ -118,8 +118,8 @@ def sprawl_gate():
 
 
 def sample_leads():
-    cfg = json.load(open(os.path.join(ROOT, "converge", "radar-queries.json"), encoding="utf-8"))
-    led = {str(e.get("id", "")).lower() for e in json.load(open(os.path.join(ROOT, "converge", "reporadar-ledger.json"), encoding="utf-8"))["entries"]}
+    cfg = json.load(open(os.path.join(ROOT, "converge", "sourcesifter-queries.json"), encoding="utf-8"))
+    led = {str(e.get("id", "")).lower() for e in json.load(open(os.path.join(ROOT, "converge", "sourcesifter-ledger.json"), encoding="utf-8"))["entries"]}
     rows = []
     for q in cfg.get("queries", [])[:3]:
         if calls["ok"] + calls["fail"] >= cfg.get("max_calls", 80):
@@ -152,7 +152,7 @@ def main():
     lines = [
         "# Scouting cycle report",
         "",
-        "Generated %s. Mechanical pass only; an agent decides adopt, reject or watch using converge/RADAR.md."
+        "Generated %s. Mechanical pass only; an agent decides adopt, reject or watch using converge/SOURCESIFTER.md."
         % datetime.date.today().isoformat(),
         "",
         "## 1. Vendored dependencies",
@@ -177,7 +177,7 @@ def main():
         lines.append("Sprawl gate failed; fix before adding pages.")
     lines.append("")
 
-    lines += ["## 4. RepoRadar ledger recheck (adopt, adapt, study)", ""]
+    lines += ["## 4. SourceSifter ledger recheck (adopt, adapt, study)", ""]
     adopt, reject, watch, n = ledger_recheck(max_n)
     lines += (["### Reject (licence or policy)"] + (reject or ["- none"]) + [""] if reject else ["- none rejected this pass", ""])
     lines += (["### Watch (archived, unclear licence, or budget stop)"] + (watch[:40] or ["- none"]) + [""])
@@ -190,8 +190,8 @@ def main():
     lines += [
         "## Agent next steps",
         "",
-        "1. Search order: this repo, RepoRadar, then primary sources (MDN, Baseline, vendor docs).",
-        "2. Vet candidates without cloning untrusted code; record in converge/reporadar-ledger.json.",
+        "1. Search order: this repo, SourceSifter, then primary sources (MDN, Baseline, vendor docs).",
+        "2. Vet candidates without cloning untrusted code; record in converge/sourcesifter-ledger.json.",
         "3. Prefer fold-ins over new apps; new apps need registry new_app_justification and sprawl-baseline page_ids update.",
         "4. Skip work already in flight: FileFoundry, PuzzleParlour, RiffReady, and assigned fold-ins.",
         "",

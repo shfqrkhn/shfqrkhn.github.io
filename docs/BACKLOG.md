@@ -20,7 +20,7 @@ Open work, owner steps and standing disclosures, as of 2026-12-01. Fix an item, 
 
 ## Skipped on purpose
 
-- RepoRadar bookmark folder title stays as is: changing it fails its Verify check.
+- SourceSifter bookmark folder title stays as is: changing it fails its Verify check.
 - HumHaven "My streams" wording stays.
 
 ## Owner steps
@@ -32,6 +32,6 @@ Open work, owner steps and standing disclosures, as of 2026-12-01. Fix an item, 
 
 - Reviews so far used same-model reviewers with partial page coverage each; Context7 was not available, so practice checks were web-checked.
 - Local Python and zlib differ from CI; CI on Windows is the reference.
-- RepoRadar history exposure, StreamScholar channel list, GearGuardian and BlueprintBuddy rights notes stand as recorded in FRAMEWORK.md.
+- SourceSifter history exposure, StreamScholar channel list, GearGuardian and BlueprintBuddy rights notes stand as recorded in FRAMEWORK.md.
 - NestEggNinja source was recovered from the built page (`sources/nesteggninja/README.md`).
 - HumHaven was tested in Chromium only.

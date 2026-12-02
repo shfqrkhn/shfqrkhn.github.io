@@ -1,5 +1,5 @@
 {
- "about": "Which RepoRadar ledger entry supports which change. Checked by converge/v23_check.py against converge/reporadar-ledger.json.",
+ "about": "Which SourceSifter ledger entry supports which change. Checked by converge/v23_check.py against converge/sourcesifter-ledger.json.",
  "roles": [
   "IDEA",
   "REFERENCE",
