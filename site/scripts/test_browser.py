@@ -205,7 +205,7 @@ def run_suite():
                 ),
             )
             ok("hub: Yours stays hidden until something is saved", pg.evaluate("document.getElementById('yours').hidden") is True)
-            pg.evaluate("localStorage.setItem('hub.yours.v1',JSON.stringify({schemaVersion:1,pins:['gear-guardian'],recent:[]}))")
+            pg.evaluate("localStorage.setItem('hub.yours.v1',JSON.stringify({schemaVersion:1,pins:['widgetwhisperer-care-guides'],recent:[]}))")
             pg.reload(wait_until="load")
             ok(
                 "hub: Yours shows pinned apps",
