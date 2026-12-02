@@ -10,8 +10,9 @@
 | Open defects and follow-ups | `docs/BACKLOG.md` |
 | Resumption | `docs/STATUS.md` |
 | RepoRadar protocol | `converge/RADAR.md` |
-| Change workflow | `AGENTS.md` (stages 1 to 8), `docs/HOWTO.md` |
-| Spec shape | `specs/TEMPLATE.md` (demo dataset and feature tour when P-24 applies) |
+| Change workflow | `AGENTS.md` (cycle and lessons learned), `docs/HOWTO.md` |
+| Rebuild staging | `docs/rebuild/PLAN.md` (shell, vault, per-app packages post-#30) |
+| Spec shape | `specs/TEMPLATE.md`, or `docs/plans/<slug>-PLAN.md` for planned apps |
 | Deploy and rollback | `docs/STAGE0-ROLLBACK.md` (D-04, D-03), **D-05** (installed auto-update) |
 | Mechanical refresh | `python converge/omnevum_update.py` or workflow `update.yml` (reports only, O-02) |
 
@@ -59,12 +60,21 @@ Reports stay in run summaries, PRs or `converge/receipts/` (git-ignored). Do not
 
 ## 3. Gap analysis
 
-Against best-in-class for each in-scope app and the hub:
+Against best-in-class for each in-scope app and the hub, and against `docs/rebuild/PLAN.md` for in-flight rebuild work:
 
 - Missing or weak features versus the app goal row.
 - Stale content (dates, versions, sources on the page).
 - UX friction (P-17 grandma test, accessibility gaps).
 - Cross-app synergy: shared engine and `site/scripts/ui.css` (B-03), not duplicate logic.
+
+**Product bar (every live or rebuilt app):**
+
+- **Shared minimal frame, own look:** same shell affordances (back to hub, update toast, WCAG 2.2 AA baseline) with a topic-fitting visual and layout per app (`docs/rebuild/PLAN.md`, AGENTS lesson 8).
+- **Isolated demo:** demo entry, demo data namespace, and factory reset wired to `sources/engine/demo-mode.js` and its README; legacy pages may warn until their rebuild PR lands.
+- **No required login or key:** no account, API key, or background network (P-07, P-10). User-started network only, with a terms warning before the first outbound call when an app uses the public internet.
+- **One rebuild PR per app:** queue pending work into that app's single rebuild stream; no scattered legacy patches (AGENTS lesson 9).
+
+When a new product rule ships (for example the no-login bar), sweep specs, plans, `docs/BACKLOG.md`, and open PRs for contradictions in the same pass (AGENTS lesson 11).
 
 Respect **P-04** (no sprawl), **P-07** (offline, no accounts), **P-10** (no silent network).
 
@@ -80,9 +90,11 @@ Use `converge/` scripts for triage; do not commit raw scout output.
 
 ## 5. Spec each update
 
-Before code, add or update `specs/<slug>.md` (S-01): AC ids, storage, offline, accessibility, budget, and **demo dataset and feature tour** where the page is an app (`specs/TEMPLATE.md`).
+Before code, add or update `specs/<slug>.md` (S-01), or extend `docs/plans/<slug>-PLAN.md` when the app is not yet in sources: AC ids, storage, offline, accessibility, budget, demo dataset, feature tour, factory reset, and frame hooks per the demo engine README.
 
-Add failing-first tests per AC (T-01, T-02).
+Add failing-first tests per AC (T-01, T-02), including selftests for back-to-hub, update toast, factory reset, and demo entry when the rebuild stream touches an app (AGENTS lesson 8).
+
+Keep per-app narrative out of `docs/rebuild/PLAN.md` and `docs/BACKLOG.md`; record defects and cross-app gaps only (AGENTS lesson 14).
 
 ## 6. Ship in small PRs
 
@@ -121,7 +133,7 @@ Do not duplicate FRAMEWORK text in STATUS.
 
 - [ ] 1 Baseline: FRAMEWORK, registry, BACKLOG read; `build.py` run; hub and apps audited (quality, axe if run, perf/budgets, privacy, links/offline)
 - [ ] 2 RepoRadar: (a) re-mined existing catalogue for unused/stale rows; (b) fresh search outside RepoRadar; vetted adds and rejects in ledger with reasons
-- [ ] 3 Gaps: features, stale content, UX friction, synergy noted per app
+- [ ] 3 Gaps: features, stale content, UX friction, synergy; frame/demo/login/bar checked vs PLAN and AGENTS lessons 8 to 11
 - [ ] 4 Rank: value/effort/risk vs FRAMEWORK; deduped; sprawl/login/network rejects recorded
 - [ ] 5 Specs: `specs/<slug>.md` plus demo tour where applicable; failing tests planned (T-01)
 - [ ] 6 PRs: small branches opened; gates green; red-team in PR body; routine merge only
