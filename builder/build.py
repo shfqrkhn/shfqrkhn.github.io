@@ -7,7 +7,7 @@ import os, sys, re, json, hashlib, base64, html, glob, gzip
 sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OM)
-from paths import OUT, V, APPS_DIR, SUP, DOCS
+from paths import OUT, V, APPS_DIR, SUP, DOCS, HOME
 VERSION = "1.4.3"
 REG = json.load(open(os.path.join(OM, "registry.json"), encoding="utf-8"))["pages"]
 TOPICS = json.load(open(os.path.join(OM, "topics.json"), encoding="utf-8"))
@@ -330,7 +330,7 @@ if os.path.isdir(os.path.join(V, "humhaven")):
 # the registry, icon list and the root documents carry names and text too: gate a copy of them
 import tempfile, shutil
 _stage = tempfile.mkdtemp()
-_root = os.path.dirname(OM)
+_root = HOME
 _staged = ["builder/registry.json", "builder/icons.json", "builder/topics.json", "builder/today_data.json", "builder/app-starter.html", "README.md", "AGENTS.md", "CLAUDE.md", "LICENSE",
            "CONTRIBUTING.md", "SECURITY.md", "requirements.txt", ".gitignore", ".gitleaks.toml", "site/scripts/check_secrets.py", ".github/pull_request_template.md", ".github/dependabot.yml", ".gitattributes", "builder/brand.json", "builder/sw.template.js", "builder/freshness.json"]
 _staged += [".github/workflows/" + _f for _f in sorted(os.listdir(os.path.join(_root, ".github", "workflows")))] if os.path.isdir(os.path.join(_root, ".github", "workflows")) else []

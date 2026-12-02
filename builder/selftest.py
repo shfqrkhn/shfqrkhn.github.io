@@ -8,7 +8,7 @@ sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OM)
 os.environ["OMNEVUM_BUILDER"] = OM
-from paths import OUT
+from paths import OUT, HOME as REPO_HOME
 PY = [sys.executable, "-B"]
 _ap = argparse.ArgumentParser()
 _ap.add_argument("--no-playwright", action="store_true", help="skip browser jobs (CI runs them in parallel)")
@@ -99,6 +99,7 @@ try:
     before = tree_hash(OUT)
     _tmp_env = os.environ.copy()
     _tmp_env["OMNEVUM_BUILDER"] = tmp
+    _tmp_env["OMNEVUM_HOME"] = REPO_HOME
     r = run([os.path.join(tmp, "build.py")], env=_tmp_env)
     ok("broken registry is refused with plain messages", r.returncode != 0 and "blurb is 30 words" in r.stdout and "kind must be one of" in r.stdout and "used twice" in r.stdout, r.stdout[-300:])
     ok("a refused build changes nothing", tree_hash(OUT) == before)
@@ -125,6 +126,7 @@ try:
     json.dump(reg, open(os.path.join(tmp, "registry.json"), "w", encoding="utf-8"))
     _wasm_env = os.environ.copy()
     _wasm_env["OMNEVUM_BUILDER"] = tmp
+    _wasm_env["OMNEVUM_HOME"] = REPO_HOME
     r = run([os.path.join(tmp, "build.py")], env=_wasm_env)
     wasm_ok = os.path.isfile(os.path.join(OUT, "tools", "zzwasm", "pkg", "m.wasm"))
     ok("bundle with WebAssembly builds and verifies", r.returncode == 0 and wasm_ok and re.search(r"(?<!\d)1 remote", r.stdout) is not None, (r.stdout + r.stderr)[-400:])
