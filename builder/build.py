@@ -306,17 +306,18 @@ def resolve(src):
     return sorted(found, key=vkey)[-1]
 
 
-def sanitization_gate():
+def sanitization_gate(root=None, label="repository root"):
     import subprocess
     from paths import HOME as _HOME
+    root = root or _HOME
     r = subprocess.run(
-        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_secrets.py"), "--root", _HOME],
+        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_secrets.py"), "--root", root],
         capture_output=True,
         text=True,
     )
-    print(_hide("sanitization gate (secrets): %s" % ((r.stdout.strip().splitlines() or ["no output"])[-1])))
+    print(_hide("sanitization gate (%s): %s" % (label, (r.stdout.strip().splitlines() or ["no output"])[-1])))
     if r.returncode:
-        fail(["sanitization gate failed:\n" + (r.stdout + r.stderr)[-1500:]])
+        fail(["sanitization gate failed in %s:\n" % label + (r.stdout + r.stderr)[-1500:]])
 
 
 sanitization_gate()
@@ -1051,6 +1052,7 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 
 # ---- output gate and quality gates (the sources were gated before anything was written)
 gate(OUT, "output")
+sanitization_gate(OUT, "built site")
 import subprocess
 for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
