@@ -64,8 +64,8 @@
     var sample = {
       id: "demo-case",
       schema: 1,
-      question: "Who maintains this public repo?",
-      scope: "Demo sample only",
+      question: "Demo: what sources support this claim?",
+      scope: "Synthetic training case only",
       revision: 1,
       records: [
         { id: "demo-1", kind: "note", title: "Sample note", body: "Offline demo record.", created: new Date().toISOString() }
@@ -109,4 +109,12 @@
     });
   }
   if (Demo.isActive(APP_ID)) Demo._uiSetDemoActive(APP_ID, true, { label: "Demo mode. Sample case only." });
+
+  var academyBtn = document.getElementById("academy-open");
+  if (academyBtn) {
+    academyBtn.addEventListener("click", function () {
+      if (!window.confirm("Open verificationhandbook.com in a new tab? That site is not Omnevum and may see your IP.")) return;
+      window.open("https://verificationhandbook.com/", "_blank", "noopener");
+    });
+  }
 })();
