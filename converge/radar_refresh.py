@@ -24,6 +24,7 @@ _CONV = os.path.join(ROOT, "converge")
 if _CONV not in sys.path:
     sys.path.insert(0, _CONV)
 import radar_reddit
+import radar_report as rr
 API = "https://api.github.com"
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 STALE_DAYS = 548
@@ -115,7 +116,10 @@ def main():
     led = json.load(open(os.path.join(ROOT, "converge", "reporadar-ledger.json"), encoding="utf-8"))
     known = {str(e.get("id", "")).lower(): e for e in led["entries"]}
     cfg = json.load(open(os.path.join(ROOT, "converge", "radar-queries.json"), encoding="utf-8"))
-    lines = ["# RepoRadar refresh report", "", "Generated %s. Candidates only: nothing here is adopted until it has a ledger entry, a reason and a change request." % datetime.date.today().isoformat(), ""]
+    today = rr.today_iso()
+    lines = ["# RepoRadar refresh report", "", "Generated %s. Candidates only: nothing here is adopted until it has a ledger entry, a reason and a change request." % today, ""]
+    lead_registry = rr.lead_registry()
+    dup_lines = []
 
     lines += ["## 1. New candidates", ""]
     seen = set()
@@ -126,8 +130,13 @@ def main():
         if calls["ok"] + calls["fail"] >= cfg["max_calls"]:
             break
         qs = "%s pushed:>%s stars:>=%d archived:false" % (q["q"], (datetime.date.today() - datetime.timedelta(days=180)).isoformat(), cfg["min_stars"])
+        prov = "github-search:%s" % q["name"]
         res = get("/search/repositories?" + urllib.parse.urlencode({"q": qs, "sort": "stars", "order": "desc", "per_page": cfg["per_query"]}))
         rows = []
+        if res is None:
+            lines.append(rr.format_provider_error(prov, "repository search request failed", today))
+            lines.append("")
+            continue
         for r in ((res if isinstance(res, dict) else {}).get("items") or []):
             if not r.get("full_name"):
                 continue
@@ -136,8 +145,26 @@ def main():
             if fid in known or fid in seen or lic in ("NONE", "NOASSERTION"):
                 continue
             seen.add(fid)
-            rows.append("- %s (%s stars, %s, pushed %s): `%s`" % (r["full_name"], r.get("stargazers_count", "?"), lic, (r.get("pushed_at") or "unknown")[:10], re.sub(r"[`\s]+", " ", str(r.get("description") or ""))[:100]))
-        lines += ["### %s (serves: %s)" % (q["name"], q.get("serves", "")), ""] + (rows or ["- none new" if res is not None else "- UNCHECKED: the search call failed (rate limit or network); rerun later"]) + [""]
+            note = "%s stars, %s, pushed %s; %s" % (
+                r.get("stargazers_count", "?"),
+                lic,
+                (r.get("pushed_at") or "unknown")[:10],
+                rr.sanitize_text(str(r.get("description") or ""), 120),
+            )
+            lead = rr.RadarLead(
+                source_id=fid,
+                provider=prov,
+                retrieved=today,
+                limitation="Search metadata and SPDX licence field only; README not read; repo not vetted on disk.",
+                note=note,
+            )
+            reg = rr.register_lead(lead_registry, lead)
+            if reg.status == "duplicate":
+                dup_lines.append(rr.format_lead_line(reg))
+                rows.append(rr.format_lead_line(lead_registry[fid]))
+            else:
+                rows.append(rr.format_lead_line(reg))
+        lines += ["### %s (serves: %s)" % (q["name"], q.get("serves", "")), ""] + (rows or ["- none new after filters"]) + [""]
 
     lines += ["## 2. Reddit community sources", ""]
     community = cfg.get("community_sources") or []
@@ -145,19 +172,20 @@ def main():
     for src in community:
         slug = radar_reddit.subreddit_slug(src)
         label = slug or src.get("name") or "unknown"
+        prov = "reddit:r/%s" % label
         if not slug:
-            lines.append("- r/%s: WARNING invalid source config" % label)
+            lines.append(rr.format_provider_error(prov, "invalid subreddit config", today))
             lines.append("")
             continue
         ids, warn = radar_reddit.fetch_reddit_repo_ids(slug)
         if warn:
-            lines.append("- r/%s: WARNING %s (skipped or empty)" % (label, warn))
+            lines.append(rr.format_provider_error(prov, warn, today))
             lines.append("")
             continue
         rows = []
         for repo_id in ids:
             if budget_left(cfg) <= 0:
-                rows.append("- stopped at the GitHub call budget")
+                rows.append(rr.format_provider_error(prov, "stopped at GitHub call budget", today))
                 break
             if repo_id in known or repo_id in seen or repo_id in comm_seen:
                 continue
@@ -165,7 +193,28 @@ def main():
             if r:
                 comm_seen.add(repo_id)
                 seen.add(repo_id)
-                rows.append("- %s (via r/%s)" % (r["full_name"], label))
+                lead = rr.RadarLead(
+                    source_id=r["full_name"],
+                    provider=prov,
+                    retrieved=today,
+                    limitation="Link extracted from public subreddit feed text; post bodies not stored; GitHub metadata only after vet call.",
+                    note="vetted after Reddit mention",
+                )
+                reg = rr.register_lead(lead_registry, lead)
+                if reg and reg.status == "duplicate":
+                    dup_lines.append(rr.format_lead_line(reg))
+                    rows.append(rr.format_lead_line(lead_registry[rr.normalize_source_id(r["full_name"])]))
+                elif reg:
+                    rows.append(rr.format_lead_line(reg))
+            else:
+                rows.append(
+                    rr.format_unavailable(
+                        repo_id,
+                        prov,
+                        "GitHub vet call rejected licence, stars, push window, or API returned no repo.",
+                        today,
+                    )
+                )
         lines += ["### r/%s (serves: %s)" % (label, src.get("serves", "")), ""] + (rows or ["- none new after vetting"]) + [""]
 
     lines += ["## 3. Drift in adopted, adapted or studied entries", ""]
@@ -177,19 +226,58 @@ def main():
             break
         if e.get("disposition") not in ("adopt", "adapt", "study") or "/" not in str(e.get("id", "")):
             continue
+        prov = "drift:ledger"
         r = get("/repos/" + e["id"])
         if r is None:
+            drift.append(
+                rr.format_provider_error(prov + "/" + e["id"], "GitHub repo lookup failed; drift may be incomplete", today)
+            )
             continue
         if r.get("archived"):
-            drift.append("- %s: archived upstream" % e["id"])
+            drift.append(
+                rr.format_lead_line(
+                    rr.RadarLead(
+                        source_id=e["id"],
+                        provider=prov,
+                        retrieved=today,
+                        limitation="Ledger disposition unchanged; upstream archive flag set.",
+                        note="archived upstream",
+                        status="ok",
+                    )
+                )
+            )
         elif (r.get("full_name") or "").lower() != e["id"].lower():
-            drift.append("- %s: renamed to %s" % (e["id"], r.get("full_name")))
+            drift.append(
+                rr.format_lead_line(
+                    rr.RadarLead(
+                        source_id=e["id"],
+                        provider=prov,
+                        retrieved=today,
+                        limitation="Ledger id may need a manual rename review.",
+                        note="renamed to %s" % r.get("full_name"),
+                    )
+                )
+            )
         elif days_since(r.get("pushed_at")) > STALE_DAYS:
-            drift.append("- %s: no push since %s" % (e["id"], (r.get("pushed_at") or "unknown")[:10]))
+            drift.append(
+                rr.format_lead_line(
+                    rr.RadarLead(
+                        source_id=e["id"],
+                        provider=prov,
+                        retrieved=today,
+                        limitation="No push within %d days; pin and limits may be stale." % STALE_DAYS,
+                        note="last push %s" % (r.get("pushed_at") or "unknown")[:10],
+                    )
+                )
+            )
         if calls["ok"] + calls["fail"] >= cfg["max_calls"]:
             drift.append("- stopped at the call budget; rerun later")
             break
-    lines += (drift or ["- none"]) + (["- UNCHECKED: %d lookups failed; the list above may be incomplete" % (calls["fail"] - f2)] if calls["fail"] > f2 else []) + [""]
+    lines += (drift or ["- none"]) + (
+        [rr.format_provider_error("drift:ledger", "%d lookups failed; drift list may be incomplete" % (calls["fail"] - f2), today)]
+        if calls["fail"] > f2
+        else []
+    ) + [""]
 
     lines += ["## 4. Pinned actions", ""]
     pins = []
@@ -203,7 +291,17 @@ def main():
             r = get("/repos/%s/releases/latest" % repo)
             if r and r.get("tag_name") and r["tag_name"] != tag:
                 pins.append("- %s (%s): pinned `%s`, latest `%s`" % (repo, name, tag, re.sub(r"[`\s]+", " ", str(r["tag_name"]))[:60]))
-    lines += (pins or ["- all checked pins match the latest release"]) + (["- UNCHECKED: %d release lookups failed" % (calls["fail"] - f3)] if calls["fail"] > f3 else []) + [""]
+    lines += (pins or ["- all checked pins match the latest release"]) + (
+        [rr.format_provider_error("pinned-actions", "%d release lookups failed" % (calls["fail"] - f3), today)]
+        if calls["fail"] > f3
+        else []
+    ) + [""]
+
+    if dup_lines:
+        lines += ["## Deduplicated across providers", ""] + dup_lines + [""]
+    catalog = rr.section_lead_lines(lead_registry, only_new=True)
+    if catalog:
+        lines += ["## Lead index (deduped)", ""] + catalog + [""]
 
     lines += ["API calls: %d ok, %d failed." % (calls["ok"], calls["fail"])]
     os.makedirs(os.path.dirname(full), exist_ok=True)
