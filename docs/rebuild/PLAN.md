@@ -1,22 +1,36 @@
 # Rebuild plan
 
-Last updated: 2026-12-01. Source of truth for staging the installable shell, shared vault, and per-app packages while the public site keeps working.
+Last updated: 2026-12-02. Source of truth for staging the installable shell, shared vault, and per-app packages while the public site keeps working.
 
 ## Goal
 
-Turn the static hub into one installable shell plus packaged apps. Each app keeps its public address. Offline use, strict Content-Security-Policy, and WCAG 2.2 AA stay mandatory. Size budgets stay: hub 300 KB, app page 3 MB, single file 25 MB, whole site 900 MB.
+Turn the static hub into one installable shell plus packaged apps. Each app keeps its public address. Offline use, strict Content-Security-Policy, and WCAG 2.2 AA stay mandatory.
+
+## Size budgets
+
+Loose targets for design and phone performance. **Enforced gates** only warn from 50 MB per published file and fail hard at 100 MB (GitHub Pages). Hub, app, and 25 MB targets are guidelines: `check_pages.py` prints warnings when a page exceeds them but does not fail the build.
+
+| Target | Guideline | Enforced gate |
+| --- | --- | --- |
+| Hub HTML | 300 KB | warn only (`check_pages.py`) |
+| App or group page | 3 MB | warn only (worker `big` marks exceptions) |
+| Single shipped file | 25 MB | none (guideline in docs) |
+| Any file under `site/` | 50 MB | warn (`check_site.py`) |
+| Any file under `site/` | 100 MB | hard fail (`check_site.py`) |
+| Whole site | 900 MB | warn at 900 MB, hard fail at 1 GB (`check_site.py`) |
 
 ## Architecture summary
 
 | Layer | Deliverable | User-visible change |
 | --- | --- | --- |
-| Shell | Manifest per app, shared services, optional sandboxed frame | None until the final switch |
-| Vault | One IndexedDB database, namespaces per app, OPFS for large blobs later | Export and import on the hub first |
-| Worker | Versioned caches per app, shell hash, previous shell kept if the new shell is incomplete | Same update button |
-| Design | Shared tokens plus per-app accent rules | Gradual, app by app |
+| Shell | Manifest per app, shared services, **plain web components** (no SPA framework), optional sandboxed frame | None until Phase 6 |
+| Vault | One IndexedDB database, namespaces per app, OPFS for large blobs later; **passphrase encryption** is a dedicated phase (WebCrypto PBKDF2 plus AES-GCM) | Export and import on the hub first (preview flag) |
+| Worker | Versioned caches per app, shell hash, stale shell drop when complete | **Update ready** toast (D-05); release applies on the **next cold launch**; optional in-tab reload only when a session blocks auto-apply |
+| Device sync | Serverless **QR or WebRTC** data channels on LAN; **no third-party signalling** (no PeerJS cloud or paid relay) | AuctionAcademy QR lobby; AST-RIX-style rooms in Phase 5 |
+| Design | `ui.css`, rebuild tokens, anti-slop gate; **Tabler** icons on the hub, app by app elsewhere | Gradual, app by app |
 | Courses | Knowledge Distiller engine plus data packages | No meaning changes to lessons |
 
-Shell scripts ship in the worker shell cache. Phase 6 removes the `omnevum.shell.preview` gate and makes the Today-first shell the default hub (owner approved 2026-12-01).
+Shell scripts ship in the worker shell cache. Phase 6 is **owner-approved** (2026-12-01, W-05) but **not started** until Phases 1 through 5 are merged to `main` and verified.
 
 ## Display groups (unchanged semantics)
 
@@ -74,41 +88,62 @@ Each row is one shipped HTML app. Slug is the address folder name. Rebuild `grou
 | commonground | MeetingMediator Sessions | apps | ai-tools | Archived |
 | AuctionAcademy | Classroom game (inside BlueprintBuddy) | embedded | learning | 14.8 MB lazy extra; documented budget exception |
 
-RepoRadar and method pages are out of scope for the 36-app count but gain entries when libraries are adopted.
+SourceSifter (method catalogue page, formerly RepoRadar) and other method pages are out of scope for the 36-app count but gain entries when libraries are adopted.
+
+## Approved expansion (2026-12-01)
+
+Record every approved item so parallel agents do not drop work. **Phases 2 to 6 ordering will be refreshed** when the per-app FOSS survey lands (`bc-7674bb92`); rebase this plan onto that PR instead of duplicating a full phase rewrite here.
+
+| Track | Item | Phase (initial) |
+| --- | --- | --- |
+| New games app | **SlySolve** (working name; formerly PuzzleParlour) | Phase 3 (Home and Gear) |
+| Fold-ins | Ledger **L-055 through L-071** (14 rows) into existing host apps | Phases 2 to 5 by host group |
+| Multiplayer lobby | **AuctionAcademy QR lobby** (LAN QR plus WebRTC data, no cloud signalling) | Phase 5 (with BlueprintBuddy) |
+| TrimTuck / FileFoundry | Batch **B**: PDF; **C**: image codecs; **D**: diagrams; **E**: later OCR | Phase 4 (AI and Tools) and follow-on |
+| Resilience | Storage fault-tolerance wrappers, quota and eviction surfacing on the hub | Platform work through Phases 1 to 3 |
+| ScopeScribe | Levels 1 to 3 acceptance checks (requirements traceability, SOW builder smoke) | Phase 5 (Learning) |
 
 ## Phases
 
-### Phase 0 (this PR): foundation behind the live site
+### Phase 0: foundation (shipped)
 
-**Ships:** `docs/rebuild/PLAN.md`, `docs/rebuild/FOSS-SHOPPING.md`, `sources/rebuild/storage-map.json`, `site/scripts/rebuild/*`, `builder/rebuild_assets.py`, worker shell rollback guard, `builder/sw-release.json`, vault tests.
+**Ships:** `docs/rebuild/*`, `sources/rebuild/storage-map.json`, `site/scripts/rebuild/*`, `builder/rebuild_assets.py`, worker shell rollback guard, `builder/sw-release.json`, vault and visual capture tests, concept JPEGs under `docs/design/concepts/`.
 
-**Acceptance:** `python3 builder/build.py` passes; `python3 builder/selftest.py` passes; vault test migrates `hub.yours.v1` and round-trips backup; hub size under 300 KB; production URLs and 404 aliases unchanged; no hub UI change without preview flag.
+**Acceptance:** build and self-test green; vault migrates `hub.yours.v1` and round-trips backup; hub near 300 KB guideline; production URLs unchanged; hub layout unchanged without `omnevum.shell.preview=1` in `localStorage`.
 
-**Rollback:** Revert the branch. Remove `scripts/rebuild` from the worker shell list in `build.py`. Previous hub shell cache name stays in `sw-release.json` for one release only.
+### Phase 1: shell services on the hub (in progress)
 
-### Phase 1: shell services on the hub
-
-Wire theme tokens, export and import backup UI, vault namespace summary, and suggested next step from `hub.yours.v1` recents. Still no default layout change.
+Wire rebuild styles, vault backup UI, namespace summary, and suggested next step from `hub.yours.v1` recents. Visible only when the preview flag is set. No default layout change.
 
 ### Phase 2: Health and Habits batch
 
-Package apps: NoodleNudge, HumHaven, TickleTodo, FlexxFiles, RecipeRolodex (structure), StepSleuth if restored.
+Package and tokenize: **NoodleNudge** (DailyVox-style ideas from `docs/PLAN-REPORADAR-2026-12.md`), **HumHaven**, TickleTodo, FlexxFiles, RecipeRolodex structure only, StepSleuth if restored. Host **fold-ins** from ledger L-055 through L-071 where the map assigns them here.
 
 ### Phase 3: Home and Gear batch
 
-PennyPlanner, GearGuardian, SproutScheduler, MeepleMentor, guides on hold.
+PennyPlanner, GearGuardian, SproutScheduler, MeepleMentor, guides on hold. **SlySolve** (formerly PuzzleParlour) as the new games app. Remaining **fold-ins** from L-055 through L-071 by host.
 
 ### Phase 4: AI and Tools batch
 
-TrendTracker library pins, PromptPlayground connect-src review, archived tools unchanged.
+TrendTracker library pins, PromptPlayground connect-src review, archived tools unchanged. **TrimTuck** batches **B** (PDF), **C** (image codecs), and **D** (diagrams); batch **E** (OCR) follows when codecs land.
 
 ### Phase 5: Learning batch
 
-KD engine evolution, course data packages, ProjectPopQuiz FSRS share, AuctionAcademy lazy load and WebRTC classroom join pattern.
+KD engine evolution, course data packages, ProjectPopQuiz FSRS share, AuctionAcademy lazy load. **ScopeScribe:** Levels 1 to 3 acceptance checks. **AuctionAcademy QR lobby** and AST-RIX-style LAN sync (QR or WebRTC data, no third-party signalling). WalkthroughWizard structure only (guide content on hold).
 
-### Phase 6: hub switch (approved)
+### Phase 6: hub switch (approved 2026-12-01; verification-gated)
 
-Replace default index with today-first shell home: Yours row, one local suggestion, four groups, mobile tabs and desktop vault panel per `docs/design/concepts/`. Remove the preview flag. Worker purges stale caches on next load. Vault migration runs before paint. Document rollback in the PR.
+**Approval:** 2026-12-01 (W-05). **Gate:** Phases 1 to 5 merged and verified on `main`; staged rollout; **rehearsed rollback** and a **lossless vault migration test** before default layout changes (`docs/STAGE0-ROLLBACK.md`).
+
+Replace default index with the today-first shell home per `docs/design/concepts/`. Remove the preview flag. Worker purges stale caches. Vault migration runs before paint.
+
+| Gate | Requirement |
+| --- | --- |
+| Data | Migration tests pass; moves are additive and backward-compatible |
+| Rollback | **Rehearsed** kill-switch worker on a pinned ref **and** lossless vault migration replay in CI or self-test |
+| Staging | Feature flag or staged cohort before removing the preview-only path |
+| Live | Smoke check from current production worker upgrade; results in the PR |
+| Merge | Independent protected-path check against `main`; squash with neutral subject, empty body |
 
 ## Migration and vault
 
@@ -126,9 +161,7 @@ Per-app caches stay `app-<slug>-v<version>-<hash8>`. Shell cache stays content-a
 
 ## Design system
 
-Base tokens remain `site/scripts/ui.css`. Shell extensions live in `scripts/rebuild/tokens.css`. Per-app identity rules (type pairing, one accent, spacing rhythm) will be enforced by build checks against `docs/ANTI-SLOP-DESIGN.md` when that file lands from the visual gate work.
-
-Icons: Tabler on the hub; Phosphor inside legacy apps until each app migrates.
+Base tokens: `site/scripts/ui.css`. Shell extensions: `site/scripts/rebuild/tokens.css` and `components.css` (see `docs/rebuild/COMPONENTS.md` and ADR-001). Per-app rules: `docs/ANTI-SLOP-DESIGN.md` and `site/scripts/check_design_slop.py`. Icons: **Tabler** on the hub; legacy apps migrate app by app.
 
 ## Risks
 
@@ -139,11 +172,11 @@ Icons: Tabler on the hub; Phosphor inside legacy apps until each app migrates.
 | AuctionAcademy precache size | Never precache; lazy fetch; budget exception in FRAMEWORK |
 | Wide PromptPlayground connect-src | Shrink host list where models allow |
 | Course meaning drift | Structural migration only; no lesson text edits |
-| Installed user hub swap | Phase 6 gated on approval |
+| Installed user hub swap | Phase 6 after Phases 1 to 5 verified; staged rollout, rehearsed rollback, and lossless migration test |
 
 ## Parallel work coordination
 
-RepoRadar, icon refresh, anti-slop copy, and BlueprintBuddy game links may land on main first. Rebase before each batch PR. Add adopted libraries to RepoRadar through its qualification protocol, not ad hoc links.
+SourceSifter catalogue updates, Tabler refresh, anti-slop design (#8), scouting (#23), faster CI (#25), and framework fixes (#28) may land on main first. The **per-app FOSS survey** (`bc-7674bb92`) replans Phases 2 to 6: when its PR merges, rebase this file and defer duplicate phase edits. Rebase before each batch PR. Do not edit the same app HTML another open design PR owns.
 
 ## Acceptance checklist (every PR)
 
@@ -152,4 +185,5 @@ RepoRadar, icon refresh, anti-slop copy, and BlueprintBuddy game links may land 
 - CSP repaired for touched inline scripts
 - Privacy gate clean
 - Rollback steps in PR description
-- FOSS-SHOPPING section updated for touched apps
+- `FOSS-SHOPPING.md` updated for touched apps
+- No GitHub issues opened for reports (PR or run summary only)

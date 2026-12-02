@@ -8,6 +8,10 @@ Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-0
 2. Assure: freeze the pushed HEAD (key = full SHA), serve the frozen `site/` on a free local port, run independent read-only reviewers (`converge/apps-brief.md`), verify each BLOCKING finding adversarially, and repeat until three clean rounds in a row.
 3. Work through the FOSS audit (`converge/FOSS-AUDIT-2026-11-29.md`), smallest effort first.
 
+## Rebuild approved expansion (plan only)
+
+Tracked in `docs/rebuild/PLAN.md` (2026-12-02): **SlySolve** (formerly PuzzleParlour), ledger fold-ins **L-055 through L-071**, **AuctionAcademy QR lobby**, **TrimTuck** batches B to E, resilience and **ScopeScribe** acceptance gates, QR or WebRTC sync without third-party signalling, passphrase vault phase, Tabler-first icons. **Do not re-plan Phases 2 to 6 here:** the per-app FOSS survey agent (`bc-7674bb92`) owns that refresh; rebase PLAN when its PR merges.
+
 ## Open defects (all MINOR)
 
 - YapYard: the import preview still counts an exact duplicate message; restoring prompts silently trims extra sections, tags beyond 20 and invalid variable names from hand-edited files.
