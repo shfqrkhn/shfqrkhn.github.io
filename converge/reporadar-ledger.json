@@ -1,16 +1,16 @@
 {
  "generated": "2026-12-02",
- "scope": "618 ledger rows. Header counts match row dispositions: reject 313, reference 191, study 99, adapt 12, adopt 1, unavailable 2.",
+ "scope": "619 ledger rows. Header counts match row dispositions: reject 313, reference 192, study 99, adapt 12, adopt 1, unavailable 2.",
  "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository",
  "counts": {
   "reject": 313,
-  "reference": 191,
+  "reference": 192,
   "study": 99,
   "adapt": 12,
   "adopt": 1,
   "unavailable": 2
  },
- "depth_caveat": "602 readme-read (excerpt only), 2 metadata-only, 2 unavailable (HTTP 404). No repository was cloned or executed. Adopt/adapt entries are not yet verified against upstream code.",
+ "depth_caveat": "602 readme-read (excerpt only), 3 metadata-only, 2 unavailable (HTTP 404). No repository was cloned or executed. Adopt/adapt entries are not yet verified against upstream code.",
  "matrix": [
   {
    "theme": "Context economy and terse reports",
@@ -8101,6 +8101,34 @@
    ],
    "reason": "MIT, JavaScript, 1 star as of 2026-12-01, pushed 2026-12-01. Quiz host with LAN links, Socket.IO sync and optional Cloudflare or Tailscale tunnel. Reference only: needs a Node host, unlike static GitHub Pages games.",
    "limits": "README excerpt only; nothing cloned or run. Online mode uses third-party tunnels unless self-hosted. Stars counted 2026-12-01."
+  },
+  {
+   "id": "shfqrkhn/syllabus-outline",
+   "status": "researched_addition",
+   "category": "Owner lead",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "applies_to": [
+    "repo-radar",
+    "balance-buddy",
+    "blueprint-buddy",
+    "cash-crunch",
+    "config-compass",
+    "deal-dojo",
+    "debt-dial",
+    "global-gambit",
+    "lead-lantern",
+    "moral-map",
+    "process-pilot",
+    "scope-scribe",
+    "stat-safari",
+    "system-sage",
+    "support-scout",
+    "watt-watcher"
+   ],
+   "reason": "Public topic-order outline for the Learning group. RepoRadar holds the catalogue row only. The audit records which syllabus topics map to a shipped reader and which do not. Handwritten scans in that repo are reference scans only: never course content and never copied into Omnevum.",
+   "limits": "No README fetch on 2026-12-02 (HTTP 404 without access). Read only public topic labels when the repo is visible. No images, scans or prose from the outline may enter sources/apps or the KD engine."
   }
  ]
 }

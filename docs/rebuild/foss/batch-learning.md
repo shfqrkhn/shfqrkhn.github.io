@@ -6,6 +6,8 @@ Recorded: 2026-12-02. Group: Learning (`learning`).
 
 ## Knowledge Distiller engine + 15 course readers
 
+**Topic order reference:** `shfqrkhn/syllabus-outline` (RepoRadar ledger, reference only; see `docs/rebuild/course-engine-pedagogy-audit.md`). Outline scans are not course content.
+
 **Goal:** Offline course reading with spaced repetition.
 
 **UX emulate:** Brilliant chapter flow; per-course lines in `ux-emulate-index.md` (15 readers).
