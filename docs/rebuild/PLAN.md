@@ -106,9 +106,9 @@ TrendTracker library pins, PromptPlayground connect-src review, archived tools u
 
 KD engine evolution, course data packages, ProjectPopQuiz FSRS share, AuctionAcademy lazy load and WebRTC classroom join pattern.
 
-### Phase 6: hub switch (approved)
+### Phase 6: hub switch (planned; owner approval required to ship)
 
-Replace default index with today-first shell home: Yours row, one local suggestion, four groups, mobile tabs and desktop vault panel per `docs/design/concepts/`. Remove the preview flag. Worker purges stale caches on next load. Vault migration runs before paint. Document rollback in the PR.
+Replace default index with today-first shell home: Yours row, one local suggestion, four groups, mobile tabs and desktop vault panel per `docs/design/concepts/`. Remove the preview flag. Worker purges stale caches on next load. Vault migration runs before paint. Document rollback in the PR. **Do not merge the switch until the owner lifts the hold (W-01).** Track readiness in [docs/STATUS.md](../STATUS.md).
 
 ## Migration and vault
 
@@ -139,7 +139,7 @@ Icons: Tabler on the hub; Phosphor inside legacy apps until each app migrates.
 | AuctionAcademy precache size | Never precache; lazy fetch; budget exception in FRAMEWORK |
 | Wide PromptPlayground connect-src | Shrink host list where models allow |
 | Course meaning drift | Structural migration only; no lesson text edits |
-| Installed user hub swap | Phase 6 approved; track in [docs/STATUS.md](../STATUS.md) |
+| Installed user hub swap | Phase 6 blocked on explicit owner approval (W-01); see [docs/STATUS.md](../STATUS.md) |
 
 ## Parallel work coordination
 

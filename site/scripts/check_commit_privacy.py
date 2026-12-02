@@ -239,22 +239,17 @@ def main():
     ref = os.environ.get("GITHUB_REF", "")
     if event == "push" and ref == "refs/heads/main":
         names, src = cp.load_private_names()
-        if names is None:
-            print("WARN main commit privacy: private name list skipped (PRIVACY_NAMES not set)")
-            return 0
-        if not names:
-            print("WARN main commit privacy: private name list skipped (empty)")
+        if names is None or not names:
+            cp.warn_private_names_unconfigured(src if names is None else "empty")
             return 0
         return run_main_push(names, src, compile_names(names))
     if event != "pull_request":
         print("commit privacy gate: skip (%s)" % (event or "unknown"))
         return 0
     names, src = cp.load_private_names()
-    if names is None:
-        print("WARN commit privacy gate: private name list skipped (PRIVACY_NAMES not set)")
-        return 0
-    if not names:
-        print("WARN commit privacy gate: private name list skipped (empty)")
+    if names is None or not names:
+        cp.warn_private_names_unconfigured(src if names is None else "empty")
+        print("commit privacy gate: skip name-list pass (pattern gates use check_privacy.py)")
         return 0
     compiled = compile_names(names)
     if not compiled:

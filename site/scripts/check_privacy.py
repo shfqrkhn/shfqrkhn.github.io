@@ -127,6 +127,33 @@ def load_private_names():
     return None, "missing"
 
 
+def warn_private_names_unconfigured(name_src):
+    """CI warn-only: pattern gates still run; name list pass is off (never a hard fail)."""
+    if name_src not in ("missing", "empty"):
+        return
+    msg = (
+        "PRIVACY_NAMES is not configured in this run. Pattern privacy gates still run; "
+        "private-name list matching is not performed."
+    )
+    print("WARN " + msg)
+    if not (os.environ.get("CI") == "true" or os.environ.get("GITHUB_ACTIONS") == "true"):
+        return
+    flag = os.path.join(os.environ.get("RUNNER_TEMP") or "/tmp", "privacy_names_notice.done")
+    if os.path.isfile(flag):
+        return
+    try:
+        open(flag, "w", encoding="utf-8").close()
+    except OSError:
+        return
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as out:
+        out.write("\n## Private name list (warn)\n\n")
+        out.write("- %s\n" % msg)
+        out.write("- Add the repository secret `PRIVACY_NAMES` or use local `builder/privacy_names.txt` offline.\n")
+
+
 def _name_patterns(name):
     """Word-boundary patterns plus common initial forms (case-insensitive)."""
     folded = _fold(name)
@@ -265,10 +292,8 @@ def main():
     allow = [a.lower() for a in load_allow().get("contains", [])]
     problems = []
     names, name_src = load_private_names()
-    if names is None:
-        print("WARN private name list skipped (PRIVACY_NAMES not set)")
-    elif not names and name_src == "empty":
-        print("WARN private name list skipped (PRIVACY_NAMES empty)")
+    if names is None or (not names and name_src in ("missing", "empty")):
+        warn_private_names_unconfigured(name_src)
     if not os.path.isdir(ROOT):
         print("FAIL the folder to scan does not exist: " + ROOT)
         return 1
@@ -326,7 +351,7 @@ def main():
     if names:
         tail += " and private name list)"
     elif names is None or (not names and name_src in ("missing", "empty")):
-        tail += "; private name list skipped)"
+        tail += "; private name list not configured)"
     else:
         tail += ")"
     print(tail)

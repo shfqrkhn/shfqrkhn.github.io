@@ -9,7 +9,7 @@ Public snapshot only. No private names, handover text, or chat context (O-09, V-
 1. **PR #28** (`cursor/framework-consolidation-5a39`): framework docs, rules gate, naming/sprawl, protected-path job, V-08 commit privacy. Rebased onto sharded deploy (#25 on `main`).
 2. **PR #21** (`cursor/audit-gate-hardening-5650`): history gitleaks, TruffleHog, built `site/` secrets gate.
 3. Design batch **#31** and **#32** after framework lands (anti-slop groups, Tabler recut of #6).
-4. **#30** Phase 1 vault preview; **#29** SourceSifter rename batch B; **#22** RiffReady feasibility; **#10** RepoRadar refresh; **#19** Dependabot Playwright.
+4. **#30** Phase 1 vault preview (phase 6 hub switch still needs owner go, W-01); **#29** SourceSifter rename batch B; **#22** RiffReady; **#10** RepoRadar refresh; **#19** Dependabot Playwright (agent: rebase, release-note check, squash if green).
 5. **PR #20** held until explicit go (roster renames).
 
 Squash merges: explicit subject; do not inherit branch bodies with `Co-authored-by` trailers. Profile display name as squash author is allowed.
@@ -33,7 +33,7 @@ Closed recently on `main`: **#25** sharded CI; **#8** anti-slop gate and first f
 
 ## Rebuild phase
 
-Hub rebuild plan: [docs/rebuild/PLAN.md](rebuild/PLAN.md). Phases 0 to 5 are incremental batches; **phase 6** (today-first default hub) is approved in plan; execution tracks **#30** and follow-ups. Details stay in PLAN, not here.
+Hub rebuild plan: [docs/rebuild/PLAN.md](rebuild/PLAN.md). Phases 0 to 5 are incremental batches. **Phase 6** (today-first default hub) is documented in PLAN only; **no merge ships phase 6 until the owner explicitly approves** (W-01), regardless of earlier plan notes.
 
 ## Standing rules (read first)
 
@@ -49,6 +49,8 @@ Operating constraints: no GitHub Issues (O-08); required CI checks `secrets` and
 
 ## Known gaps
 
+- **`PRIVACY_NAMES` secret** is not set in Actions today. Pattern privacy gates still run. CI adds a **warn-only** step-summary notice; V-08 commit-name checks skip the name-list pass until the secret is added (no hard fail).
+- **Dependabot:** auto-merge only for **pip patch** updates after a 7-day cooldown (once enabled on `main`). Minor/major (e.g. **#19** Playwright 1.65.2) needs agent review, rebase, full browser CI, then squash or close.
 - Proposed gates still unwired: `check_gate_tests.py`, pin verify, settings audit, vendored lock (see FRAMEWORK X-* and G-05 rows).
 - `docs/PRIVACY.md` over byte budget (warn-only); trim or raise budget in `check_docs.py`.
 - FOSS audit and assure pass in [BACKLOG.md](BACKLOG.md) remain open.
