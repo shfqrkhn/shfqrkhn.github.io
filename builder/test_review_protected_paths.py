@@ -1,4 +1,4 @@
-"""Protected-path review: budget raises need PR justification, not an automatic fail (bug hunt MED 15)."""
+"""Protected-path review: budget raises need PR body justification; soft budget, not automatic fail."""
 import os
 import subprocess
 import sys

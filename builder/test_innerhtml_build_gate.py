@@ -1,4 +1,4 @@
-"""Build must honour check_innerhtml_sink.py exit code when strict (bug hunt LOW)."""
+"""Build must honour check_innerhtml_sink.py exit code when strict."""
 import os
 import subprocess
 import sys

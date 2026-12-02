@@ -1,4 +1,4 @@
-"""Slug changes must list the old kind/slug in aliases even when other aliases exist (bug hunt MED 16)."""
+"""Slug changes must list the old kind/slug in aliases even when other aliases exist."""
 import os
 import sys
 
