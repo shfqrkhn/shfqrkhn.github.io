@@ -114,9 +114,11 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
         run: |
           git fetch origin "$BASE_REF"
           python3 site/scripts/check_pr_doc_resumption.py --base "origin/${BASE_REF}" --head HEAD
+          python3 site/scripts/check_pr_public_text.py
   site:
     runs-on: ubuntu-latest
     timeout-minutes: 65

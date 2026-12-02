@@ -1,4 +1,4 @@
-"""Warn-first checks: no bc-* agent ids in public markdown (A05)."""
+"""Warn-first checks: no bc-* agent ids in public markdown."""
 import importlib.util
 import os
 import sys
