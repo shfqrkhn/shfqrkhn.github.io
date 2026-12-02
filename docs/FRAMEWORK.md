@@ -54,7 +54,7 @@ Honest limits: "self-healing" means detect, report and regenerate. "Self-improvi
 | P-12 | Accessible: WCAG 2.2 AA, real buttons and links, labelled controls, keyboard use, visible focus, 44 px targets (64 px for the main action mid-activity), reflow at 320 px, text to 200 percent, reduced motion, one `h1`, no skipped heading level. | `check_pages.py`, `check_contrast.py`; axe-core CI run (proposed) |
 | P-13 | Free and open source first: open and self-hostable, then open with a free tier, then free but closed only when nothing open exists, recorded in the registry. Every page declares an SPDX licence (default MIT). | `build.py` FOSS report (prints; proposed to fail) |
 | P-14 | Shipped runtime code uses permissive licences only: no GPL, AGPL or LGPL. Owner-approved exceptions: alphaTab (MPL-2.0) inside RiffReady with its notice kept; axe-core (MPL-2.0) as a CI-only tool, never shipped. Any other exception is an owner decision. | `check_vendored.py` (proposed) |
-| P-15 | Vendoring: recheck licence and upkeep just before vendoring; pin the exact version and hash; keep licence text and credits beside it; record it in the vendor lock (X-05). Never install or run an unvetted candidate to evaluate it. | `check_vendored.py` (proposed); manual |
+| P-15 | Vendoring: recheck licence and upkeep just before vendoring; pin the exact version and hash; keep licence text and credits beside it; record it in the vendor lock (X-05). Never install or run an unvetted candidate to evaluate it. **Pin rule:** every vendored or pinned dependency uses the latest stable release unless the PR cites a concrete incompatibility ([lesson 16](#agent-lesson-16)). | `check_vendored.py` (proposed); manual |
 | P-16 | Findability: the build writes `sitemap.xml` (linked from `robots.txt`) and `llms.txt`; the hub has social meta; every page has a meta description. | `build.py`, `check_pages.py` |
 | P-17 | Grandma test: a first-time visitor with no instructions can find the main action, do it, see that it worked, and undo or export it. If a screen needs a paragraph, redesign the screen. | manual |
 
@@ -80,7 +80,7 @@ No budget, `check_docs`, or guardrails gate may fail on a soft hub, app, file, o
 | --- | --- | --- |
 | P-18 | Tabler icons only, outline, on every surface: hub, generated pages, app chrome, toolbars, engine. Never hand-draw an icon. Buttons are icons with an accessible name. | `check_icons.py` (#6) |
 | P-19 | The look is the owner-approved concept: warm paper-white or deep charcoal, ink text, one muted teal accent with amber only as a small secondary, serif display headings, sans body, thin line icons, generous spacing. No gradients, glassmorphism, purple, emoji or stock illustration. Mobile uses bottom tabs (Today, Apps, Vault, Settings); desktop uses a sidebar. Reference mocks live in `docs/design/concepts/`, outside the site. | `check_design_slop.py` (#8); `test_visual_concepts.py` |
-| P-20 | Build the look only from shared, versioned, replaceable tokens and components (`site/scripts/ui.css`, the kit block, ADR-001). A page picks only its hue, icon, name, layout and one short line; it never hard-codes colours or banned styles. A token change reaches every page. | `check_kit.py`, `check_contrast.py`, `check_design_slop.py` (#8) |
+| P-20 | Build the look only from shared, versioned, replaceable tokens and components (`site/scripts/ui.css`, the kit block, ADR-001). A page picks only its hue, icon, name, layout and one short line; it never hard-codes colours or banned styles. A token change reaches every page. `[hidden]` must beat display rules ([lesson 15](#agent-lesson-15)). | `check_kit.py`, `check_contrast.py`, `check_design_slop.py`, `check_hidden_display.py` (#52) |
 | P-21 | Anti-slop covers words and visuals. No page may look or read like generic AI output. Visual checklist: `docs/ANTI-SLOP-DESIGN.md` (#8). | `check_docs.py`, `check_app_copy.py` (#6), `check_design_slop.py` (#8) |
 | P-22 | Words: plain, high signal, each fact once. Labels one to three words, help one short line, empty states an icon and three to six words, sentences under 20 words. No emoji. No em or en dashes in chrome or documents (quotes, imported data and flag glyphs are exempt). Dates and numbers use `Intl`. | `check_docs.py`, `check_app_copy.py` (#6) |
 
@@ -138,6 +138,16 @@ Spec-driven: decide what "done" means before code exists.
 - Stop every local test server you start when the test ends.
 - Knowledge Distiller changes need a cold re-run with fresh reviewers; never claim convergence from the author's own pass.
 - Data apps: block deletes of items other rows use; compute a value one way on every screen; a converted total names what it omits; compare dates by calendar day; validate cross-field input in the form; keyword rules match whole words; saved import templates win over auto-mapping; a Dexie `where()` needs an index.
+
+### 6.2 Omnevum cycle lessons (agents)
+
+Cross-stream operations rules. AGENTS.md holds the one-line table (lands with #51); rows link here by `agent-lesson-N` anchors. Merge `main` after #51 before this PR.
+
+<a id="agent-lesson-15"></a>
+15. **`[hidden]` wins (P-20).** Any app or engine stylesheet with `display` rules must ship `[hidden]{display:none!important}` so class selectors cannot override the HTML `hidden` attribute (`check_hidden_display.py`; warn until the engine hotfix is on main, then strict).
+
+<a id="agent-lesson-16"></a>
+16. **Latest stable pins (P-15).** Every vendored or pinned dependency uses the latest stable release unless the PR cites a concrete incompatibility.
 
 ## 7. Stage 4: Gates
 
