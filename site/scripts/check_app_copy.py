@@ -36,10 +36,10 @@ if os.path.isdir(APPS):
         path = os.path.join(APPS, fn)
         raw = open(path, encoding="utf-8", errors="replace").read()
         # Visible chrome only: title, description, aria-label, title= on controls, button/link text outside scripts.
-        body = re.sub(r"<script[\s\S]*?</script>", " ", raw, flags=re.I)
-        body = re.sub(r"<style[\s\S]*?</style>", " ", body, flags=re.I)
+        body = re.sub(r"<script\b[^>]*>[\s\S]*?</script\s*>", " ", raw, flags=re.I)
+        body = re.sub(r"<style\b[^>]*>[\s\S]*?</style\s*>", " ", body, flags=re.I)
         body = re.sub(r"<!--[\s\S]*?-->", " ", body)
-        body = re.sub(r"<script[\s\S]*", " ", body, flags=re.I)
+        body = re.sub(r"<script\b[^>]*>[\s\S]*", " ", body, flags=re.I)
         for m in re.finditer(r"<title[^>]*>([^<]+)</title>", body, re.I):
             check_text(fn + " title", m.group(1))
         for m in re.finditer(r'content="([^"]{1,200})"', body):

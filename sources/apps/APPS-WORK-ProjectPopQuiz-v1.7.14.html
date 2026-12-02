@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rwrnKYyI/UufV8VWZY0ILM4elaXIQgFr/9DB6itjfhw=' 'sha256-wJhVy3L8XZev2StryEtMM7UMjyJkfwaFb99GMIIoak0='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rwrnKYyI/UufV8VWZY0ILM4elaXIQgFr/9DB6itjfhw=' 'sha256-crSRV1hSn1iOYxS2YEw6Spo5SUn4IfNovOEw7ShB90U='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <title>ProjectPopQuiz Exams</title>
     <meta name="app-version" content="1.7.14">
     <script>
@@ -971,7 +971,13 @@ function svgIcon(kind, cls) {
     s.setAttribute('aria-hidden', 'true');
     s.setAttribute('focusable', 'false');
     s.setAttribute('class', 'ic tb' + (cls ? ' ' + cls : ''));
-    s.innerHTML = ICON_PATHS[kind] || '';
+    const paths = ICON_PATHS[kind];
+    if (paths) {
+        const parsed = new DOMParser().parseFromString('<svg xmlns="' + NS + '">' + paths + '</svg>', 'image/svg+xml');
+        while (parsed.documentElement.firstChild) {
+            s.appendChild(parsed.documentElement.firstChild);
+        }
+    }
     return s;
 }
 
