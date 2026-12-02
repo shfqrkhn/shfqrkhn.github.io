@@ -5,7 +5,7 @@ title = "Omnevum secret scan"
 
 [extend]
 useDefault = true
-disabledRules = ["generic-api-key"]
+disabledRules = []
 
 [allowlist]
 description = "Paths with known non-secret key-shaped metadata"
@@ -16,4 +16,26 @@ paths = [
 ]
 regexes = [
   '''(?i)@users\.noreply\.github\.com''',
+]
+
+# Rule-specific allowlist: alphaTab SONiVOX sf2 synth fields in the RiffReady app only.
+# Path AND (match regex OR secret stopword); rest of the 3.5 MB file still scans.
+[[rules]]
+id = "generic-api-key"
+
+[[rules.allowlists]]
+description = "RiffReady alphaTab soundfont envelope identifiers (not credentials)"
+condition = "AND"
+paths = ['''(?i)sources/apps/APPS-EDUC-RiffReady-.*\.html''']
+regexTarget = "match"
+regexes = [
+  '''modEnv\.keynumToHold''',
+  '''modEnv\.keynumToDecay''',
+  '''ampEnv\.keynumToHold''',
+  '''ampEnv\.keynumToDecay''',
+  '''pitchKeyTrack''',
+  '''pitchKeyCenter''',
+]
+stopwords = [
+  '''shortAmount''',
 ]

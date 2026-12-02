@@ -53,4 +53,8 @@ node_modules/
 
 /sources/humhaven/tests/.out/
 /sources/humhaven/dist/
+/sources/riffready/.at-bundle.js
+/sources/riffready/.at-worker.js
+/sources/riffready/.at-worklet.js
+/sources/riffready/.npm/
 __pycache__/
