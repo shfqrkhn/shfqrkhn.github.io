@@ -534,22 +534,6 @@
    "status": "inferred, owner to confirm"
   },
   {
-   "id": "humhaven-radio",
-   "title": "HumHaven Radio",
-   "kind": "apps",
-   "archived": false,
-   "goal": "Help someone focus or relax with offline ambient sound and optional internet radio search.",
-   "success": "Target to test: core sounds play offline; radio search only after an explicit user action; timers and mixer state restore after reload; no background network.",
-   "stable_edge_checks": [
-    "offline ambient loops",
-    "user-started radio fetch",
-    "Web Audio mixer",
-    "local preset storage"
-   ],
-   "basis": "inferred from registry tagline and blurb: Ambient sound and radio",
-   "status": "inferred, owner to confirm"
-  },
-  {
    "id": "riffready-music-practice",
    "title": "RiffReady Music Practice",
    "kind": "apps",
