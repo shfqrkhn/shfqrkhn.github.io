@@ -36,7 +36,7 @@ def main():
             [
                 "npx",
                 "--yes",
-                "@axe-core/cli@4.10.3",
+                "@axe-core/cli@4.10.2",
                 url,
                 "--exit",
                 "--timeout",
