@@ -30,7 +30,3 @@ Operating constraints: no GitHub Issues (O-08); required checks `secrets` and `b
 - `docs/PRIVACY.md` over byte budget (warn-only); trim or adjust budget in `check_docs.py`.
 - FOSS audit and assure pass: [BACKLOG.md](BACKLOG.md).
 - Live smoke auto-rollback (D-03) and Dependabot classify workflow land with CI tune-up PR (#45).
-
-## Follow-up
-
-S1 stream: release-age check, CodeQL hold on M-03, innerHTML-sink warn gate, refresh workflow hard-fail, `ship.py --auto` squash flags, converge doc privacy scan. Required checks after #45 merges: `secrets`, `build`, scoped Playwright on PR path changes. `ci_shard_budgets.json` timeouts: set from first measured post-#45 CI runs (lesson 7).
