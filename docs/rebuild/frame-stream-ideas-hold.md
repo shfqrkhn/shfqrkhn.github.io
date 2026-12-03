@@ -32,7 +32,7 @@ Recorded here so they are not lost. Implement only inside the named rebuild; cle
 | 4, 5 | PennyPlanner Budget | **StashSensei** Budget | StashSensei rebuild | Envelope or zero-based view with rollover and recurring-transaction detection; CSV or OFX import with saved column mappings, de-duplication and preview; no bank login. |
 | 6 | TrendTracker Charts | **ChartChomp** Charts | ChartChomp rebuild | Downsampling and canvas rendering so large series stay smooth on a phone. |
 | 7 | PromptPlayground AI Chat | **YapYard** AI Chat | **#47** YapYard rebuild (after frame) | Prompt templates with variables; saved sets; side-by-side compare on the user's own key. |
-| 8 | RecipeRolodex Recipes | **SpoonSpool** Recipes | SpoonSpool rename or structure PR (P-06) | Cook mode (large text, step highlight, wake lock, per-step timers); servings scaler. |
+| 8 | RecipeRolodex Recipes | **SpoonSpool** Recipes | SpoonSpool rename or structure PR (P-06) | Cook mode and servings scaler (**held:** see P-06 feature hold below). |
 | 10 | TickleTodo Tasks | **TickleTodo** Tasks | TickleTodo rebuild PR | Recurring rules; optional habit-style heatmap that never shames. |
 
 ## Community survey adoption (public)
@@ -201,7 +201,7 @@ Estimated total new page JavaScript from libraries: about 120 KB gzipped (sound 
 
 Candidate source rows are being added to the catalogue by RADAR as reference or study only.
 
-## Owner Pareto allocation (2026-12-03)
+## Owner Pareto allocation (2026-12-02, Toronto)
 
 Owner approved: **top existing-app ideas fold into that app's clean-room rebuild PR** (one app per PR, polished, demo and tour updated). No separate feature PRs. Merge order unchanged: **#49**, **#47**, then **one rebuild at a time** from the frame queue.
 
@@ -216,13 +216,25 @@ Owner approved: **top existing-app ideas fold into that app's clean-room rebuild
 | Queue | PennyPlanner → **StashSensei** Budget | Survey **4,5** + **C5:** envelope or zero-based view with rollover; recurring-transaction detection; one portable CSV import/export with column mapping and preview; subscription list. OFX import deferred to a later rebuild pass. |
 | Queue | NoodleNudge → **MusingMug** Journal | Survey **1** + **C4:** "On this day" resurfacing; mood tags; private check-in with a clear not-a-diagnosis frame. |
 | Queue | TrendTracker → **ChartChomp** Charts | Survey **6** + **C3** + hardware fold-in: canvas downsampling for large series; greyscale hatch patterns for print; stale badge on old logger imports; CSV or JSON sensor file import. |
-| Queue | RecipeRolodex → **SpoonSpool** Recipes | Survey **8:** cook mode (large type, step highlight, wake lock, per-step timers); servings scaler. |
+| Queue | RecipeRolodex → **SpoonSpool** Recipes | **P-06 / STATUS hold:** rename and **frame-only polish** only (merge routine blocks feature work here). |
+| Queue | WalkthroughWizard → **LevelLore** Game Guides | **P-06 / STATUS hold:** rename and **frame-only polish** only (same standing hold as SpoonSpool). |
 | Queue | GearGuardian → **WidgetWhisperer** Care Guides | **C7** + hardware fold-in: offline emergency checklists; recurring maintenance schedules; read-only infrared cheat sheet (CC0 subset, licence checked). |
 | Queue | DecisionDesk → **MullMatrix** Briefs | **C8:** canvas for connecting notes. |
 | Queue | StepSleuth Step Counter | Hardware fold-in: offline track log, GPX export, bearing arrow, breadcrumb trail (iOS gesture for sensors). |
 | Queue | ProjectPopQuiz Exams | **C6** deferred until governance ships vendored FSRS (**G3**); until then rebuild is polish and frame only. |
 
 **BlipBridge Device Companion:** remains **one new app** for the apps stream (this section only); no fold into nine hub tiles.
+
+### Held: needs hold lifted (P-06)
+
+Standing **no-feature-work** hold on SpoonSpool and LevelLore (`docs/STATUS.md`). Fold these into the matching rebuild **only after** the owner lifts the hold; until then they stay ranked here, not in the ship column above.
+
+| App (`current → approved`) | Ideas (source ids) | While hold stands |
+| --- | --- | --- |
+| RecipeRolodex → **SpoonSpool** Recipes | Survey **8:** cook mode (large type, step highlight, wake lock, per-step timers); servings scaler. | Rename + frame-only polish only. |
+| WalkthroughWizard → **LevelLore** Game Guides | No survey row yet; any guide UX features from future harvests. | Rename + frame-only polish only. |
+
+**New-app proposals** in the community table above stay with the **apps stream** for fit checks; they are not listed under dropped below.
 
 ### Dropped or deferred (one line)
 
@@ -234,8 +246,6 @@ Owner approved: **top existing-app ideas fold into that app's clean-room rebuild
 | MusingMug local trends | Nice-to-have; defer to v2 after core journal ships. |
 | StashSensei OFX import at first rebuild | High effort; **C5** CSV path covers most imports first. |
 | AmpAuditor Energy Audit battery-draw example | Explicitly low priority in hardware survey. |
-| Neutral paper-trading lessons (new-app proposal) | New tile; owner must approve outside an existing-app rebuild. |
-| Local cycle tracker, baby feeding log, offline passphrase tool, offline PDF reader (proposals) | New apps; not frame-stream rebuild PRs. |
 
 ### Forwarded to governance (hub and framework)
 
