@@ -354,7 +354,7 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 ## 16. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `a6dd5036`, last changed 2026-12-03.
+Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `94878cff`, last changed 2026-12-03.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->
@@ -392,7 +392,7 @@ Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 gene
 | WalkthroughWizard Game Guides | guides | single | games | 1.2.2 | live | MIT | /guides/walkthroughwizard-game-guides/ |
 | RecipeRolodex Recipes | recipes | single | food | 1.4.2 | live | MIT | /recipes/reciperolodex-recipes/ |
 | HandheldHunter PC Games | references | single | games | 16.10.3 | archived | MIT | /references/handheldhunter-pc-games/ |
-| RepoRadar GitHub Catalogue | references | single | ai | 4.5.1 | live | MIT | /references/reporadar-github/ |
+| SourceSifter GitHub Catalogue | references | single | ai | 4.5.1 | live | MIT | /references/sourcesifter-github-catalogue/ |
 | StreamScholar YouTube Channels | references | single | learning | 1.1.7 | live | MIT | /references/streamscholar-youtube-channels/ |
 | PromptPlayground AI Chat | tools | single | ai | 0.6.12 | live | MIT | /tools/promptplayground-ai-chat/ |
 | StepSleuth Step Counter | tools | single | health | 1.2.4 | archived | MIT | /tools/stepsleuth-step-counter/ |

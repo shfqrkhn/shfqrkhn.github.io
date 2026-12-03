@@ -1,4 +1,4 @@
-"""Quick axe smoke on the built hub (CI deploy-fast only). Uses Playwright plus @axe-core/cli (npx, not shipped).
+"""Quick axe smoke on the built hub (main deploy-fast and PR site job). Uses @axe-core/cli (npx, not shipped).
 
 Run from repo root after build: python site/scripts/check_axe_hub.py
 Exit 0 on pass, 1 on violations or tooling failure.
@@ -31,18 +31,22 @@ def main():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = "http://127.0.0.1:%d/" % srv.server_address[1]
     time.sleep(0.2)
+    cmd = [
+        "npx",
+        "--yes",
+        "@axe-core/cli@4.10.2",
+        url,
+        "--exit",
+        "--timeout",
+        "60000",
+        "--chrome-options=--headless=new --no-sandbox",
+    ]
+    cdp = os.environ.get("CHROMEDRIVER_TEST_PATH", "").strip()
+    if cdp and os.path.isfile(cdp):
+        cmd.extend(["--chromedriver-path", cdp])
     try:
         r = subprocess.run(
-            [
-                "npx",
-                "--yes",
-                "@axe-core/cli@4.10.3",
-                url,
-                "--exit",
-                "--timeout",
-                "60000",
-                "--chrome-options=--headless=new --no-sandbox",
-            ],
+            cmd,
             cwd=HOME,
             capture_output=True,
             text=True,

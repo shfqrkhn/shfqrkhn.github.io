@@ -810,7 +810,7 @@ SNAP_DATE = "%s %d %s %d" % (_src.strftime("%A"), _src.day, _src.strftime("%B"),
 TSLIDES = (("quote", "Quote", 215, "qt", "nb", "qa", "na"), ("reflection", "Reflection", 265, "rt", "nt", "rb", "nb"),
            ("meditation", "Meditation", 160, "mt", "nt", "mb", "nb"), ("bias", "Cognitive bias", 25, "bt", "nt", "bb", "nb"))
 NUDGES = "".join(
-    '<article class="nudge" id="sl%d" style="--h:%d" role="group" aria-roledescription="slide" aria-label="%s, %d of 4"><span class="nic">%s</span><div>'
+    '<article class="nudge" id="sl%d" style="--h:%d" aria-roledescription="slide" aria-label="%s, %d of 4"><span class="nic">%s</span><div>'
     '<p class="%s" id="%s">%s</p><p class="%s" id="%s"%s>%s</p></div></article>'
     % (i, h, nm, i + 1, UI(ik), c1, i1, E(today[TYPES[i]][_n][0]), c2, i2, "" if today[TYPES[i]][_n][1].strip() else " hidden", E(today[TYPES[i]][_n][1]))
     for i, (ik, nm, h, i1, c1, i2, c2) in enumerate(TSLIDES))
