@@ -1,7 +1,8 @@
 {
  "min_stars": 500,
  "per_query": 8,
- "max_calls": 120,
+ "max_calls": 200,
+ "max_vet_per_link_source": 12,
  "queries": [
   {
    "name": "Offline-first web apps",
@@ -15,7 +16,7 @@
   },
   {
    "name": "Web accessibility testing",
-   "serves": "all pages, accessibility gates",
+   "serves": "all apps, accessibility gates",
    "q": "topic:accessibility topic:wcag"
   },
   {
@@ -124,6 +125,78 @@
    "name": "sideprojects",
    "url": "https://www.reddit.com/r/sideprojects/",
    "serves": "side projects and demos"
+  },
+  {
+   "name": "CardPuter",
+   "url": "https://www.reddit.com/r/CardPuter/",
+   "harvest_ideas": true,
+   "serves": "M5Stack Cardputer: harvest feature ideas for GearGuardian and hub gear guides by default"
+  },
+  {
+   "name": "M5Stack",
+   "url": "https://www.reddit.com/r/M5Stack/",
+   "harvest_ideas": true,
+   "serves": "M5Stack hardware and firmware; harvest feature ideas for GearGuardian by default"
+  },
+  {
+   "name": "OSINT",
+   "url": "https://www.reddit.com/r/OSINT/",
+   "serves": "defensive OSINT tool links; reference and study only"
+  },
+  {
+   "name": "selfhosted",
+   "url": "https://www.reddit.com/r/selfhosted/",
+   "serves": "self-hosted FOSS alternatives (heavy GitHub links)"
+  },
+  {
+   "name": "LocalLLaMA",
+   "url": "https://www.reddit.com/r/LocalLLaMA/",
+   "serves": "local LLM runtimes, method documents"
+  },
+  {
+   "name": "commandline",
+   "url": "https://www.reddit.com/r/commandline/",
+   "serves": "CLI and TUI projects"
+  }
+ ],
+ "feed_sources": [
+  {
+   "name": "Hacker News Show HN",
+   "kind": "hn_show",
+   "serves": "new open-source launches (Algolia show_hn index)"
+  },
+  {
+   "name": "Lobste.rs",
+   "kind": "rss",
+   "url": "https://lobste.rs/rss",
+   "serves": "technical posts with frequent GitHub links"
+  }
+ ],
+ "github_index_sources": [
+  {
+   "id": "awesome-selfhosted/awesome-selfhosted",
+   "branch": "master",
+   "serves": "self-hosted web apps and services"
+  },
+  {
+   "id": "jivoi/awesome-osint",
+   "branch": "master",
+   "serves": "OSINT tools (reference only)"
+  },
+  {
+   "id": "punkpeye/awesome-mcp-servers",
+   "branch": "main",
+   "serves": "MCP servers, agent method"
+  },
+  {
+   "id": "brunopulis/awesome-a11y",
+   "branch": "main",
+   "serves": "accessibility gates and all pages"
+  },
+  {
+   "id": "sindresorhus/awesome",
+   "branch": "main",
+   "serves": "meta-index of awesome-lists"
   }
  ]
 }

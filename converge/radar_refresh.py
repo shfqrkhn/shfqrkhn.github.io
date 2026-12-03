@@ -4,9 +4,10 @@ Usage (repository root): python converge/radar_refresh.py [--out converge/receip
 Uses only the standard library and the public GitHub API (set GITHUB_TOKEN for a higher rate limit; it is never printed).
 Three checks:
   1. NEW: popular, recently pushed, openly licensed repositories for each query in converge/radar-queries.json that the ledger does not know.
-  2. REDDIT: GitHub repo links from configured subreddits (public JSON or RSS; no titles or usernames in the report).
-  3. DRIFT: ledger entries marked adopt, adapt or study that are now archived, renamed or stale (no push for 18 months).
-  4. PINS: GitHub Actions pinned in .github/workflows whose latest release tag differs from the pinned comment.
+  2. REDDIT and other public feeds: GitHub repo links only (no titles or usernames in the report).
+  3. GITHUB INDEXES: README link harvest from configured awesome-lists (raw README, capped vetting per source).
+  4. DRIFT: ledger entries marked adopt, adapt or study that are now archived, renamed or stale (no push for 18 months).
+  5. PINS: GitHub Actions pinned in .github/workflows whose latest release tag differs from the pinned comment.
 Every candidate still goes through the normal path: read the README, add a ledger entry with a disposition and a reason, then a change request.
 Exit 0 always unless the API is unreachable for every request (exit 2), so an on-demand run reports instead of failing on noise.
 """
@@ -23,6 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _CONV = os.path.join(ROOT, "converge")
 if _CONV not in sys.path:
     sys.path.insert(0, _CONV)
+import radar_feeds
 import radar_reddit
 API = "https://api.github.com"
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
@@ -97,6 +99,28 @@ def vet_repo_id(repo_id, cfg, known, seen):
     return None
 
 
+def vet_repo_link_batch(repo_ids, via_label, cfg, known, seen, link_seen):
+    cap = int(cfg.get("max_vet_per_link_source") or 12)
+    rows = []
+    n = 0
+    for repo_id in repo_ids:
+        if budget_left(cfg) <= 0:
+            rows.append("- stopped at the GitHub call budget")
+            break
+        if repo_id in known or repo_id in seen or repo_id in link_seen:
+            continue
+        if n >= cap:
+            rows.append("- stopped at per-source vet cap (%d)" % cap)
+            break
+        r = vet_repo_id(repo_id, cfg, known, seen)
+        if r:
+            link_seen.add(repo_id)
+            seen.add(repo_id)
+            n += 1
+            rows.append("- %s (via %s)" % (r["full_name"], via_label))
+    return rows
+
+
 def main():
     out = "converge/receipts/radar-report.md"
     maxq = 99
@@ -141,7 +165,7 @@ def main():
 
     lines += ["## 2. Reddit community sources", ""]
     community = cfg.get("community_sources") or []
-    comm_seen = set()
+    link_seen = set()
     for src in community:
         slug = radar_reddit.subreddit_slug(src)
         label = slug or src.get("name") or "unknown"
@@ -154,21 +178,45 @@ def main():
             lines.append("- r/%s: WARNING %s (skipped or empty)" % (label, warn))
             lines.append("")
             continue
-        rows = []
-        for repo_id in ids:
-            if budget_left(cfg) <= 0:
-                rows.append("- stopped at the GitHub call budget")
-                break
-            if repo_id in known or repo_id in seen or repo_id in comm_seen:
-                continue
-            r = vet_repo_id(repo_id, cfg, known, seen)
-            if r:
-                comm_seen.add(repo_id)
-                seen.add(repo_id)
-                rows.append("- %s (via r/%s)" % (r["full_name"], label))
+        rows = vet_repo_link_batch(ids, "r/%s" % label, cfg, known, seen, link_seen)
         lines += ["### r/%s (serves: %s)" % (label, src.get("serves", "")), ""] + (rows or ["- none new after vetting"]) + [""]
 
-    lines += ["## 3. Drift in adopted, adapted or studied entries", ""]
+    lines += ["## 3. Public feeds", ""]
+    for src in cfg.get("feed_sources") or []:
+        name = src.get("name") or "feed"
+        kind = (src.get("kind") or "rss").lower()
+        if kind == "hn_show":
+            ids, warn = radar_feeds.fetch_hn_show_repo_ids()
+        elif kind == "rss" and src.get("url"):
+            ids, warn = radar_feeds.fetch_feed_repo_ids(src["url"])
+        else:
+            lines.append("- %s: WARNING invalid feed config" % name)
+            lines.append("")
+            continue
+        if warn:
+            lines.append("- %s: WARNING %s (skipped or empty)" % (name, warn))
+            lines.append("")
+            continue
+        via = name if kind != "rss" else (src.get("url") or name)
+        rows = vet_repo_link_batch(ids, via, cfg, known, seen, link_seen)
+        lines += ["### %s (serves: %s)" % (name, src.get("serves", "")), ""] + (rows or ["- none new after vetting"]) + [""]
+
+    lines += ["## 4. GitHub README indexes", ""]
+    for src in cfg.get("github_index_sources") or []:
+        repo_id = str(src.get("id") or "").strip().lower()
+        if "/" not in repo_id:
+            lines.append("- %s: WARNING invalid index id" % (src.get("name") or repo_id))
+            lines.append("")
+            continue
+        ids, warn = radar_feeds.fetch_github_readme_repo_ids(repo_id, src.get("branch"))
+        if warn:
+            lines.append("- %s: WARNING %s" % (repo_id, warn))
+            lines.append("")
+            continue
+        rows = vet_repo_link_batch(ids, "readme:%s" % repo_id, cfg, known, seen, link_seen)
+        lines += ["### %s (serves: %s)" % (repo_id, src.get("serves", "")), ""] + (rows or ["- none new after vetting"]) + [""]
+
+    lines += ["## 5. Drift in adopted, adapted or studied entries", ""]
     drift = []
     f2 = calls["fail"]
     for e in led["entries"]:
@@ -191,7 +239,7 @@ def main():
             break
     lines += (drift or ["- none"]) + (["- UNCHECKED: %d lookups failed; the list above may be incomplete" % (calls["fail"] - f2)] if calls["fail"] > f2 else []) + [""]
 
-    lines += ["## 4. Pinned actions", ""]
+    lines += ["## 6. Pinned actions", ""]
     pins = []
     f3 = calls["fail"]
     wf = os.path.join(ROOT, ".github", "workflows")

@@ -43,7 +43,7 @@ Follow `converge/RADAR.md` and **O-03** to **O-06**, **O-10**, **O-11**. Step 2 
 
 - New FOSS projects, standards, public datasets, commercial product leaders (reference only, not runtime), and academic or expert primary resources that could serve the hub or an app.
 - **Public primary sources only** for claims (R-04, R-05); community feeds and scout output are leads, not proof.
-- Run `python converge/radar_refresh.py`, `scout_cycle.py`, or the radar/scout steps of `python converge/omnevum_update.py` to gather leads; vet by hand.
+- Run `python converge/radar_refresh.py`, `scout_cycle.py`, or the radar/scout steps of `python converge/omnevum_update.py` to gather leads; vet by hand. Link communities and indexes are configured in `converge/radar-queries.json` (`community_sources`, `feed_sources`, `github_index_sources`).
 
 ### Vetting, adopt and reject
 
