@@ -5,7 +5,9 @@ The repository documents must be high signal and low noise, cheap to read and ch
   - DRY: no sentence of 10 or more words appears twice (one rule, one home)
   - readable: Flesch-Kincaid grade and average sentence length stay under a limit per document
   - structure: one H1 first, no skipped heading levels, every code fence names its language
-  - token budget: each document stays under its size budget (trim text, or adjust the budget in this file on purpose); overages WARN only
+  - token budget: each document stays under its size budget (trim text, or adjust the budget in this file on purpose)
+  - AGENTS.md byte over budget fails the gate (agent router; FRAMEWORK lesson 14). Other listed documents WARN only.
+    Soft versus hard doc and site size gates: docs/FRAMEWORK.md#p-11-size-gates
 Other problems fail the check.
 """
 import os, re, sys
@@ -32,6 +34,9 @@ DOCS = {
     "docs/rebuild/COMPONENTS.md": (4_000, 11, 20),
     "docs/design/concepts/README.md": (3_000, 11, 20),
 }
+# AGENTS.md alone hard-fails on byte budget; other listed docs WARN (FRAMEWORK lesson 14, O-09).
+AGENTS_BYTE_HARD_FAIL = "AGENTS.md"
+JUSTIFY_SIZE = " (state measured size and reason in the PR; docs/FRAMEWORK.md#p-11-size-gates)"
 FILLER = ("in order to", "it is important to note", "please note", "basically", "obviously", "needless to say", "it should be noted",
           "due to the fact", "at this point in time", "a number of", "as a matter of fact", "it goes without saying", "needless")
 # anti-slop rubric (stop-slop, unslop): stock AI phrasing and hype words; checked in prose only (code and tables are skipped)
@@ -89,9 +94,13 @@ def main():
         low = re.sub(r"[\s\u00a0]+", " ", raw.lower())  # one space between words, so a line break or a no-break space cannot hide a phrase
         if len(raw.encode("utf-8")) > budget:
             msg = "%s: %d bytes is over its %d byte budget (trim text, or adjust the budget in check_docs.py on purpose)" % (rel, len(raw.encode("utf-8")), budget)
-            warnings.append(msg)
-            print("WARN " + msg, file=sys.stderr)
-            print("WARN " + msg)
+            if rel == AGENTS_BYTE_HARD_FAIL:
+                errors.append(msg)
+            else:
+                warn = msg + JUSTIFY_SIZE
+                warnings.append(warn)
+                print("WARN " + warn, file=sys.stderr)
+                print("WARN " + warn)
         for f in FILLER:
             if f in low:
                 errors.append("%s: filler phrase '%s' (say it shorter)" % (rel, f))

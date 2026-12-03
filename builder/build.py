@@ -321,6 +321,23 @@ def sanitization_gate(root=None, label="repository root"):
 
 
 sanitization_gate()
+
+
+def conflict_marker_gate(root=None):
+    import subprocess
+    from paths import HOME as _HOME
+    root = root or _HOME
+    r = subprocess.run(
+        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_merge_conflict_markers.py"), "--root", root],
+        capture_output=True,
+        text=True,
+    )
+    print(_hide("merge conflict marker gate: %s" % ((r.stdout.strip().splitlines() or ["no output"])[-1])))
+    if r.returncode:
+        fail(["merge conflict marker gate failed:\n" + (r.stdout + r.stderr)[-1500:]])
+
+
+conflict_marker_gate()
 check_registry()
 gate(APPS_DIR, "sources")
 gate(DOCS, "docs")
@@ -1068,7 +1085,12 @@ for _chk in (
     "check_icons.py",
     "check_app_copy.py",
     "check_design_slop.py",
+    "check_hidden_display.py",
     "check_guardrails.py",
+    "check_config_paths.py",
+    "check_app_frame.py",
+    "check_registry_hub.py",
+    "check_access_policy.py",
     "check_sprawl.py",
     "check_demo.py",
 ):
@@ -1082,4 +1104,6 @@ _r = subprocess.run(
 )
 _iout = (_r.stdout + _r.stderr).strip()
 print(_hide("check_innerhtml_sink.py -> %s" % ((_iout.splitlines() or ["ok"])[-1])))
+if _r.returncode:
+    fail(["check_innerhtml_sink.py failed: " + _iout[-1500:].replace("\n", " | ")])
 _DONE = True  # every gate passed: keep the rewritten FRAMEWORK.md
