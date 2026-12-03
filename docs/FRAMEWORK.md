@@ -327,12 +327,13 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 ## 16. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `c514210a`, last changed 2026-12-01.
+Hub 1.4.3. 38 pages in 4 groups, 8 topics: 38 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `862eed18`, last changed 2026-12-03.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->
 | Page | Kind | Form | Topic | Version | Status | Licence | Address |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| BlipBridge Device Companion | apps | single | home | 0.1.0 | live | MIT | /apps/blipbridge-device-companion/ |
 | DecisionDesk Briefs | apps | single | money | 0.5.3 | archived | MIT | /apps/decisiondesk-briefs/ |
 | FlexxFiles Workout Log | apps | single | health | 2.5.16 | live | MIT | /apps/flexxfiles-workout-log/ |
 | HumHaven Radio | apps | single | health | 0.1.0 | live | MIT | /apps/humhaven-radio/ |

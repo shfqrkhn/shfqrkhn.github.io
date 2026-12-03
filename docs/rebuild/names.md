@@ -63,5 +63,6 @@ Only apps with **no row** in **Renames** above are new hub pages.
 
 1. **SlySolve** (`id: slysolve`, Home and Gear, `topic: home`)
 2. **IntelInsight Workbench** (new; no main id maps here)
+3. **BlipBridge Device Companion** (`id: blipbridge-device-companion`, Home and Gear, `topic: home`)
 
 Each new or rebuild app ships look, #49 frame when landed, and `sources/engine/demo-mode.js` where applicable.

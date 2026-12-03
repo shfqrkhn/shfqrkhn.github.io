@@ -824,6 +824,24 @@
    "archived": false,
    "license": "MIT",
    "new_app_justification": "No existing app renders guitar tab or MusicXML offline with playback, metronome, and tuner together. Learning apps here are quizzes or guides, not interactive score practice. This slice uses a single lazy big page within soft size budgets. Checked overlap with HumHaven radio and PromptPlayground; neither hosts tab practice or sheet rendering."
+  },
+  {
+   "id": "blipbridge-device-companion",
+   "title": "BlipBridge Device Companion",
+   "kind": "apps",
+   "slug": "blipbridge-device-companion",
+   "source": "apps/APPS-APPS-BlipBridge-v*.html",
+   "topic": "home",
+   "blurb": "Pair once, then remote, mesh and status views offline on this device.",
+   "keywords": "device remote mesh infrared pairing companion home gear offline",
+   "icon": "blipbridge",
+   "tagline": "One companion for home gear",
+   "hue": 142,
+   "lazy": true,
+   "private": false,
+   "archived": false,
+   "license": "MIT",
+   "new_app_justification": "No Home and Gear app offers one offline client with remote, mesh and read-only device views behind a single pairing flow."
   }
  ]
 }

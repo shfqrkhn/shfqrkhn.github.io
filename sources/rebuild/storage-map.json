@@ -56,9 +56,15 @@
     "hades-eris-protocol.spoilers": "hades-eris-protocol",
     "commonground.resume": "commonground",
     "ghOmniTheme": "reporadar",
-    "ff_gen": "strength-tracker"
+    "ff_gen": "strength-tracker",
+    "omn.apps.blipbridge-device-companion.v1": "blipbridge-device-companion",
+    "omn.apps.blipbridge-device-companion.state.v1": "blipbridge-device-companion"
   },
   "patternKeys": [
+    {
+      "pattern": "^omn\\.demo\\.data\\.blipbridge-device-companion\\.",
+      "namespace": "blipbridge-device-companion"
+    },
     {
       "pattern": "^nfire_",
       "namespace": "frugal-ferret"
