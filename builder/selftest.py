@@ -51,10 +51,10 @@ def _check_budget(hint=""):
         sys.exit(124)
 
 
-def run(args, cwd=None, timeout=600):
+def run(args, cwd=None, timeout=600, env=None):
     """Run a checker; default timeout 10 minutes so CI cannot hang forever."""
     try:
-        return subprocess.run(PY + args, capture_output=True, text=True, cwd=cwd, timeout=timeout)
+        return subprocess.run(PY + args, capture_output=True, text=True, cwd=cwd, timeout=timeout, env=env)
     except subprocess.TimeoutExpired as e:
         class _R:
             returncode = 124
