@@ -657,5 +657,5 @@
     window.location.reload();
   });
 
-  setStatus("Pick a sample, import a file, or try demo");
+  setStatus("");
 })();
