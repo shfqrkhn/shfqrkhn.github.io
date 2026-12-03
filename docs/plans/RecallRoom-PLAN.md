@@ -11,3 +11,21 @@ RecallRoom is user-authored decks, FSRS scheduling, and local backup. **ProjectP
 ## Ship bar (when unblocked)
 
 Single-file app, MIT, Tabler, demo with tour, theme, factory reset, axe clean, FSRS via shared engine pin when #49 engine lands.
+
+## Harvested proposals (2026-12-03)
+
+### Learning group
+
+No new Learning harvest in this pass. RecallRoom verdict unchanged: **build** when the queue clears.
+
+### Cross-hub harvests (coordinator record)
+
+Recorded on both held plan branches; implementations follow verdicts below, not new PRs until #46, #53, and BlipBridge are in.
+
+| Proposal | Group | Verdict |
+| --- | --- | --- |
+| Passphrase generator | AI and Tools | **Fold** into ToolTote (Secrets tab) |
+| PDF reader | AI and Tools | **Fold** into ToolTote (Documents tab); share PDF.js pin with TrimTuck batch B |
+| Cycle tracker | Health and Habits | **Held new app** (with baby log); not-medical-advice; no export by default |
+| Baby log | Health and Habits | **Same held app** as cycle (two views) |
+| Paper trading | Money (StashSensei) | **Fold** into PennyPlanner StashSensei rebuild; simulated money only |
