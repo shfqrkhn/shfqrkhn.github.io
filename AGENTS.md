@@ -63,6 +63,7 @@ Detail: [FRAMEWORK §6.2](docs/FRAMEWORK.md#agent-lesson-1) (rows link to matchi
 | [16](docs/FRAMEWORK.md#agent-lesson-16) | Latest stable pins (P-15). | |
 | [17](docs/FRAMEWORK.md#agent-lesson-17) | Open PR cap (F-01). | |
 | [19](docs/FRAMEWORK.md#agent-lesson-19) | Platform truth: no required LAN, BT, NFC or serial (P-07). | |
+| [20](docs/FRAMEWORK.md#agent-lesson-20) | Reviewer rejections become DRY lessons, not logs (V-01). | |
 
 Dependabot pull requests: only the bot edits them.
 

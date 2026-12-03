@@ -139,6 +139,7 @@ Spec-driven: decide what "done" means before code exists.
 - Stop every local test server you start when the test ends.
 - Knowledge Distiller changes need a cold re-run with fresh reviewers; never claim convergence from the author's own pass.
 - Data apps: block deletes of items other rows use; compute a value one way on every screen; a converted total names what it omits; compare dates by calendar day; validate cross-field input in the form; keyword rules match whole words; saved import templates win over auto-mapping; a Dexie `where()` needs an index.
+- A reviewer rejection becomes one new DRY rule in section 6.2 in the same PR, never a session log or capture dump (V-01).
 
 ### 6.2 Omnevum cycle lessons (agents)
 
@@ -197,6 +198,9 @@ Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here 
 
 <a id="agent-lesson-19"></a>
 19. **Platform truth (P-07).** Verified 2026-12-02 against public browser docs: Safari and iOS browsers have no Local Network Access; an HTTPS page cannot fetch or open a WebSocket to HTTP on the local network (localhost mixed content is the WebKit exception only). Chrome 142+ prompts for local-network access and then lifts mixed content for those grants. Web Bluetooth, Web NFC and wired Web Serial are Chromium-on-Android options, not a Safari design base. Recheck on each major Safari or Chrome release. Designs may offer optional device paths; file import and QR must always work.
+
+<a id="agent-lesson-20"></a>
+20. **Reviewer corrections (V-01).** Land rejections as one numbered lesson or rule row: what failed and the reusable fix. Never commit session logs, transcripts, or session-capture exports. Credit public patterns only when the source is already in the repository.
 ## 7. Stage 4: Gates
 
 | ID | Rule | Enforced by |
