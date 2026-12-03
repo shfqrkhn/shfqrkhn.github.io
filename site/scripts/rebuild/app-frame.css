@@ -8,7 +8,7 @@
   gap: 8px;
   align-items: center;
   padding: 8px 12px;
-  border-radius: var(--omn-frame-radius, var(--r, var(--r-ctl, 8px)));
+  border-radius: 0;
   background: var(--omn-frame-toast-bg, var(--ink, var(--fg)));
   color: var(--omn-frame-toast-fg, var(--bg, var(--surface)));
   font-size: 0.9rem;
@@ -24,7 +24,7 @@
   min-width: 44px;
   padding: 0 10px;
   border: 1px solid var(--omn-frame-ctl, var(--line, var(--ctl)));
-  border-radius: var(--omn-frame-radius, var(--r-ctl, 8px));
+  border-radius: 0;
   background: var(--omn-frame-surface, var(--card, var(--surface)));
   color: inherit;
   font: inherit;
@@ -56,7 +56,7 @@ html[data-omn-reduce-motion] *::after {
   align-items: center;
   max-width: min(96vw, 480px);
   padding: 8px 12px;
-  border-radius: var(--omn-frame-radius, var(--r-ctl, 8px));
+  border-radius: 0;
   background: var(--omn-frame-surface, var(--card, var(--surface)));
   border: 1px solid var(--omn-frame-ctl, var(--line, var(--ctl)));
   z-index: 70;
@@ -74,7 +74,7 @@ html[data-omn-reduce-motion] *::after {
   max-width: min(92vw, 420px);
   padding: 16px;
   border: 1px solid var(--line, var(--ctl));
-  border-radius: var(--r-ctl, 8px);
+  border-radius: 0;
 }
 .omn-demo-tour-actions {
   display: flex;
@@ -105,7 +105,7 @@ html[data-omn-reduce-motion] *::after {
   min-height: 44px;
   padding: 0 12px;
   border: 1px solid var(--omn-frame-ctl, var(--line, var(--ctl)));
-  border-radius: var(--omn-frame-radius, var(--r-ctl, 8px));
+  border-radius: 0;
   background: var(--omn-frame-surface, var(--card, var(--surface)));
   color: inherit;
   cursor: pointer;
@@ -115,7 +115,7 @@ html[data-omn-reduce-motion] *::after {
   max-width: min(92vw, 420px);
   padding: 16px;
   border: 1px solid var(--line, var(--ctl));
-  border-radius: var(--r-ctl, 8px);
+  border-radius: 0;
 }
 .omn-about-actions {
   display: flex;
@@ -130,7 +130,7 @@ html[data-omn-reduce-motion] *::after {
   border: 0;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: var(--r-ctl, 8px);
+  border-radius: 0;
   cursor: pointer;
 }
 .omn-factory-err {
@@ -149,6 +149,6 @@ html[data-omn-reduce-motion] *::after {
   margin-top: 4px;
   padding: 8px 10px;
   border: 1px solid var(--line, var(--ctl));
-  border-radius: var(--r-ctl, 8px);
+  border-radius: 0;
   font: inherit;
 }

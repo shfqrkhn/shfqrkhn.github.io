@@ -673,7 +673,7 @@ CSS += """
 .pzr{display:flex;align-items:center;gap:var(--s2);min-height:44px;cursor:pointer}
 .pzr input{width:22px;height:22px;accent-color:var(--acc);flex:none}
 #pzh{width:100%;min-height:44px;accent-color:var(--acc)}
-.pzs{display:inline-block;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);flex:none}
+.pzs{display:inline-block;width:28px;height:28px;border-radius:50%;slop-radius-allow:spinner;border:1px solid var(--line);flex:none}
 .pzb{display:flex;gap:var(--s2);justify-content:flex-end;flex-wrap:wrap}
 .pzb button{min-height:44px;padding:0 var(--s4);border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:inherit;font:inherit;cursor:pointer}
 .pzb .pzp{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
@@ -689,7 +689,7 @@ header.bar{padding-top:var(--s6)}
 header.bar .top{flex-wrap:wrap}
 @media(max-width:420px){.brand b{font-size:1.3rem;letter-spacing:.08em}}
 @media(max-width:360px){header.bar .top{gap:var(--s1)}.brand b{font-size:1.05rem}header.bar .say{font-size:.8rem}}
-.brand b::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.6em;border:1.5px solid var(--acc);border-top-color:transparent;border-radius:50%;rotate:-30deg;vertical-align:-.05em}
+.brand b::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.6em;border:1.5px solid var(--acc);border-top-color:transparent;border-radius:50%;slop-radius-allow:spinner;rotate:-30deg;vertical-align:-.05em}
 main.wrap{padding-top:var(--s4)}
 .tile,.card,.today{box-shadow:none;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 a.tile:hover{border-color:var(--acc)}
@@ -1029,6 +1029,9 @@ for a in ship:
             if name.endswith(".html"):
                 out = inject_frame_chrome(out)
             open(os.path.join(d, name), "wb").write(out)
+    if a.get("form", "single") == "bundle":
+        a["sha256"] = tree_hash(d)
+        a["size"] = sum(os.path.getsize(f) for _, f in tree_files(d))
 for k, t, ic in present:
     items = [a for a in apps if a["kind"] == k and not a["sensitive"]]
     key = lambda x: x["title"].lower()
