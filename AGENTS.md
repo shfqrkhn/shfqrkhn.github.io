@@ -41,7 +41,7 @@ Dependabot pull requests: only the bot edits them.
 
 ## Resumption (O-09)
 
-[docs/STATE.md](docs/STATE.md) (streams, merge order, held branches, PR conventions). [docs/STATUS.md](docs/STATUS.md), [docs/BACKLOG.md](docs/BACKLOG.md). PR order: `gh pr list`. How-tos: [HOWTO](docs/HOWTO.md). Scouting: [`converge/RADAR.md`](converge/RADAR.md).
+[docs/STATE.md](docs/STATE.md) (streams, merge order, held branches, PR conventions). [docs/STATUS.md](docs/STATUS.md), [docs/BACKLOG.md](docs/BACKLOG.md). PR order: `gh pr list`. How-tos: [HOWTO](docs/HOWTO.md). Scouting: [`converge/RADAR.md`](converge/RADAR.md) (every survey harvests adoption and new-app ideas per O-03).
 
 ## Stop
 
