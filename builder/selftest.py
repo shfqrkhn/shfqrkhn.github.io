@@ -73,7 +73,7 @@ try:
     ok("archive moves a page into the Archive section", r.returncode == 0 and ('data-id="%s"' % _arch_id) in arch[:arch.index("</details>")], r.stdout[-200:])
     r = run([os.path.join(OM, "archive.py"), "archive", _arch_id])
     ok("archiving twice changes nothing", "nothing to do" in r.stdout)
-    r = run([os.path.join(OM, "archive.py"), "restore", "Noodle Nudge"])
+    r = run([os.path.join(OM, "archive.py"), "restore", _arch_id])
     ok("restore returns it, output identical to before", r.returncode == 0 and tree_hash(OUT) == t2 and open(regp, "rb").read() == reg_before, r.stdout[-200:])
     r = run([os.path.join(OM, "archive.py"), "restore", "no-such-page"])
     ok("an unknown name is refused and changes nothing", r.returncode != 0 and open(regp, "rb").read() == reg_before)
