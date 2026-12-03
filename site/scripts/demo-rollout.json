@@ -1,0 +1,7 @@
+{
+  "strict": false,
+  "pilots": ["riffready-music-practice"],
+  "rebuilt": [],
+  "injected_reset": [],
+  "notes": "One rollout file for demo (#46) and frame ids (#49). Fill injected_reset when reset injection lands."
+}

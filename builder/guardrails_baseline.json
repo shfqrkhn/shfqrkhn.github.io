@@ -14,12 +14,18 @@
     "check_icons.py",
     "check_app_copy.py",
     "check_design_slop.py",
+    "check_hidden_display.py",
     "check_guardrails.py",
+    "check_config_paths.py",
+    "check_app_frame.py",
+    "check_registry_hub.py",
+    "check_access_policy.py",
     "check_sprawl.py"
   ],
   "required_ci_commands": [
     "python builder/build.py",
     "python site/scripts/check_secrets.py",
+    "python site/scripts/check_merge_conflict_markers.py",
     "gitleaks detect"
   ],
   "workflow_permissions_ceiling": {
