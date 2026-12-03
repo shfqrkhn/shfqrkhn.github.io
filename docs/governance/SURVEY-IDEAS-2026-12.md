@@ -37,3 +37,36 @@ Target homes: one row in **AGENTS.md** (cycle or operate table) and **FRAMEWORK*
 3. F6, F8 (docs and converge wiring).
 
 No new open PR until governance stream clears its declared queue unless owner declares a hotfix.
+
+## Proposed lessons (unnumbered, from the hardware-companion survey)
+
+Candidates only: not entered into the AGENTS.md lessons table until reviewed.
+
+### P-A. Capability honesty
+
+Never present a control that the current browser, device or data cannot support. Hide it or show it disabled with the reason. No tap may lead to a dead end. Check: run each journey on the weakest supported browser and confirm every control is working or disabled-with-reason.
+
+### P-B. Versioned export/import contract
+
+Exports are versioned JSON with an export version and timestamp. Imports validate the version, merge by id with newest-wins per record, and report counts imported, skipped and conflicted. A corrupt or wrong-version import changes nothing. Secrets and tokens are excluded by schema. Action: compare with the existing vault export and fold only the gaps.
+
+### P-C. Stale-data marking
+
+Any live or imported value older than a stated window is visibly marked stale, and the window is stated. Applies to dashboards, charts and logs. Check: disconnect or age the data in demo mode and confirm the badge appears.
+
+### P-D. Hostile-import tests
+
+The gate includes malformed, oversized, wrong-version and script-bearing import files, plus a scan of exports for secrets. Expected: data unchanged, clear error shown. Action: check whether the current self-test already covers this; add the missing cases.
+
+### P-E. Platform-truth note: Safari and LAN access (verified 2 Dec 2026 against public docs)
+
+- Safari and every iOS browser have no Local Network Access and no `targetAddressSpace`. An HTTPS page cannot fetch or open a WebSocket to an HTTP address on the local network; mixed content is blocked. WebKit relaxed mixed-content blocking for localhost only.
+- Chrome 142 and later gate public-to-local requests behind a Local Network Access permission prompt, and the grant also lifts mixed-content blocking for those requests. The older Private Network Access preflight is not the mechanism.
+- Web Bluetooth, Web NFC and wired Web Serial are Chromium-on-Android enhancements. Safari on iOS supports none of them natively; third-party browsers exist but are not a basis for design.
+- Consequence: no Omnevum app may depend on an HTTPS page reaching an HTTP LAN or localhost endpoint, or on Bluetooth, NFC or serial. Optional enhancements only, with the file and QR paths always present.
+- Recheck when a new Safari or Chrome major release ships.
+
+### Review notes (hardware-companion proposals)
+
+- Proposed placement: P-A, P-B and P-D into the existing DRY rules; P-C and P-E into FRAMEWORK §6.2.
+- No numbering until reviewed. No PR from this recording step.
