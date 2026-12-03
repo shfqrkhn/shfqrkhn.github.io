@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rwrnKYyI/UufV8VWZY0ILM4elaXIQgFr/9DB6itjfhw=' 'sha256-crSRV1hSn1iOYxS2YEw6Spo5SUn4IfNovOEw7ShB90U='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rwrnKYyI/UufV8VWZY0ILM4elaXIQgFr/9DB6itjfhw=' 'sha256-5dJCrhXjTilNYaVsT8XjB5xUwwOBtZIDLmbK6wL+RJY='; worker-src blob:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <title>ProjectPopQuiz Exams</title>
     <meta name="app-version" content="1.7.14">
     <script>
@@ -1073,8 +1073,9 @@ function nowMs() { return Date.now(); }
  * (github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm): forgetting curve of FSRS-4.5
  * (DECAY -0.5, FACTOR 19/81), initial stability w[G-1], initial difficulty w4 - e^(w5 (G-1)) + 1,
  * linear-damped difficulty update with mean reversion to D0(4), stability after success and after
- * failure as in FSRS-4.5/v4, same-day stability as in FSRS-5. The 19 default parameters are those
- * listed on that page. Target retention 0.9. No fuzz: due dates depend only on the log.
+ * failure as in FSRS-4.5/v4, same-day stability as in FSRS-5. The 19 default weights match
+ * open-spaced-repetition/ts-fsrs FSRS5_DEFAULT_WEIGHTS (legacy path; package default is FSRS-6).
+ * Target retention 0.9. No fuzz: due dates depend only on the log.
  * No third-party code is included.
  */
 const PMQ_FSRS = (() => {
