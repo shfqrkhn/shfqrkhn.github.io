@@ -1,7 +1,9 @@
 """Uniform Tabler icon set per live app (hub tile, favicon, manifest). Rule: docs/rebuild/APP-ICONS.md."""
+import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 
 HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -28,7 +30,25 @@ def slug_for(pid, icon_key, tmap, ic):
     return (tmap.get("apps") or {}).get(pid) or ic.get(icon_key)
 
 
+def _sha256_file(path):
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+
+
+def _pack_dir(app_id, slug, hue):
+    key = "%s-%s-%s" % (app_id, slug, hue if hue is not None else "x")
+    return os.path.join(OM, "app-icon-packs", hashlib.sha256(key.encode()).hexdigest()[:16])
+
+
 def main():
+    _r = subprocess.run(
+        [sys.executable, "-B", os.path.join(OM, "app_icons.py"), "--check"],
+        cwd=HOME,
+        capture_output=True,
+        text=True,
+    )
+    if _r.returncode:
+        print((_r.stdout + _r.stderr).strip() or "app_icons --check failed")
+        return 1
     tmap = json.load(open(MAP, encoding="utf-8"))
     ic = json.load(open(ICONS, encoding="utf-8"))
     reg = json.load(open(REG, encoding="utf-8"))
@@ -62,6 +82,9 @@ def main():
             path = os.path.join(rel_dir, req)
             if not os.path.isfile(path):
                 fails.append("%s/%s: missing %s" % (kind, slug_name, req))
+        pack_root = _pack_dir(pid, slug, p.get("hue"))
+        pack_meta = os.path.join(pack_root, "pack.json")
+        meta = json.load(open(pack_meta, encoding="utf-8")) if os.path.isfile(pack_meta) else {}
         icon_svg = os.path.join(rel_dir, "icon.svg")
         if os.path.isfile(icon_svg):
             txt = open(icon_svg, encoding="utf-8", errors="replace").read()
@@ -70,6 +93,14 @@ def main():
                 fails.append("%s: icon.svg tabler slug mismatch (want %s)" % (pid, slug))
             if PHOS.search(txt):
                 fails.append("%s: icon.svg uses Phosphor grid" % pid)
+            want_svg = meta.get("favicon_svg_sha256")
+            got_svg = _sha256_file(icon_svg)
+            if want_svg and got_svg != want_svg:
+                fails.append("%s: built icon.svg hash differs from pack.json (re-run app_icons --all)" % pid)
+            for png_name, want_png in (meta.get("png_sha256") or {}).items():
+                built_png = os.path.join(rel_dir, "icons", png_name)
+                if os.path.isfile(built_png) and _sha256_file(built_png) != want_png:
+                    fails.append("%s: %s hash differs from committed pack" % (pid, png_name))
             inner_file = open(os.path.join(PACK, slug + ".svg"), encoding="utf-8", errors="replace").read()
             needle = re.search(r"<path\b", inner_file)
             if needle:

@@ -1,0 +1,12 @@
+{
+ "app_id": "lead-lantern",
+ "slug": "users",
+ "hue": 344,
+ "favicon_svg_sha256": "e86f26907036c5eaaf66854a1e0d948066b4f03347bce7a01d2bcdf40b950470",
+ "png_sha256": {
+  "icon-192.png": "8686bba02b5dea5122d2474e41e10d06666567e35768ea815855cc927b37f409",
+  "icon-512.png": "48fb9a037d4d363e500a6a130f130fe57e83fc500df90aedd4d4c1852467bec1",
+  "icon-maskable-512.png": "db735a89e0da7a8aaf1b19587c39a71f64a7a405c507198163a66c0a97514f96",
+  "apple-touch-icon.png": "4e7704f6a3b59c50958e1266ec61cfe00c97da63856750a586a085e4b7c25004"
+ }
+}

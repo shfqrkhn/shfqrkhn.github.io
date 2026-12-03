@@ -1,0 +1,12 @@
+{
+ "app_id": "watt-watcher",
+ "slug": "bolt",
+ "hue": 280,
+ "favicon_svg_sha256": "7a7ab528bd6aa353be52e81be4d8102c31a13afd4b7eb3572eae1e412b93c94b",
+ "png_sha256": {
+  "icon-192.png": "fe298903a31cef5850c7f813142fdcc70706629049b7ec8613b11accf4ad1cee",
+  "icon-512.png": "106540afa83d8130adf1b634bb840720927deddc13456f7042d50ba616234c2c",
+  "icon-maskable-512.png": "ee678d7a605847ebe74f0f1d3b63173939377bbc461af259d59d896301f4d3f0",
+  "apple-touch-icon.png": "1b2dcc1153c6ccc592feca5d2de7d9b38d1fe8ed2da96ce3994183b3ba722280"
+ }
+}

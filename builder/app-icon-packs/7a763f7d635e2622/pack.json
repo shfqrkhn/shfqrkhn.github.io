@@ -1,0 +1,12 @@
+{
+ "app_id": "codex-ludus",
+ "slug": "dice-5",
+ "hue": 263,
+ "favicon_svg_sha256": "dc6d8833bc85d0354918fd9f21f1b50992f0741d0bf6e57274fe7bffd67192c2",
+ "png_sha256": {
+  "icon-192.png": "1caf002f785dd8e437facbec857705462f6f6393b1dfec9cc71e15842f5b0b3b",
+  "icon-512.png": "069d33e3a0a61e36cb7abb9e957f06aa2e73b34235be8a8e2f37f1549a916911",
+  "icon-maskable-512.png": "2202007d9387040d5553d55943d0d31db947510c25be16adc5e3b046059a1619",
+  "apple-touch-icon.png": "b7f8666d4144e8bf7bed4498ba1a706aadd3dc5883e94c98eefca5c78f9bf2ce"
+ }
+}

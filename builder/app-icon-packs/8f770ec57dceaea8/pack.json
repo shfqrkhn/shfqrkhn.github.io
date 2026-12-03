@@ -1,0 +1,12 @@
+{
+ "app_id": "ts-dash",
+ "slug": "chart-line",
+ "hue": 138,
+ "favicon_svg_sha256": "9b9f05aec19aef4a456e5f8d7c6cac13515558b722f4169a2716bdcb0d3f2efa",
+ "png_sha256": {
+  "icon-192.png": "d54532b4d1336fc7d2071da0abde3f947a9de30457891f78972ad0acf32a8c32",
+  "icon-512.png": "0e3ea600bfd9daa2628cef2d91b797c021ab42ceb7657206623d75d9249f5a77",
+  "icon-maskable-512.png": "55c4bee69458d92ffee6971ca43c0f356aa685e483b261b473e793567f341ce1",
+  "apple-touch-icon.png": "230ba8f0a64c4a84794ad652e4d3948fa7ad894cc15ccb0f258923b35ebec9cb"
+ }
+}

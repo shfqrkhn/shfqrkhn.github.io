@@ -1,0 +1,2 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- tabler:database -->
+<style>:root{--plate:hsl(196 32% 93%);--stroke:#1a2330}@media (prefers-color-scheme:dark){:root{--plate:#141820;--stroke:#f5f2ea}}</style><rect class="plate" width="512" height="512" rx="112" fill="var(--plate)"/><g fill="none" stroke="var(--stroke)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(128 128) scale(10.6667)"><path d="M4 6a8 3 0 1 0 16 0a8 3 0 1 0 -16 0"/><path d="M4 6v6a8 3 0 0 0 16 0v-6"/><path d="M4 12v6a8 3 0 0 0 16 0v-6"/></g></svg>

@@ -1,0 +1,12 @@
+{
+ "app_id": "strength-tracker",
+ "slug": "barbell",
+ "hue": 53,
+ "favicon_svg_sha256": "32a1cc3b1633211c88c6dad39817ba6e28e416b456ae84d41778b872e2c86b55",
+ "png_sha256": {
+  "icon-192.png": "07aa68803665183ce86082e00de1ca1d8697f893898fe70cc4da7da90f4911ae",
+  "icon-512.png": "c3be6915b4f12c5277a1f3f192e576ff2aed240aa8910e01fc9c89407f079966",
+  "icon-maskable-512.png": "d9675c952c81d2d67f16858f1f93deacc66455f29259ebd0565d4d5d84d40c22",
+  "apple-touch-icon.png": "c52516a845dcde90156142941dba10d7c9e6a4787bd3636ed6bfeb5289d7ba93"
+ }
+}

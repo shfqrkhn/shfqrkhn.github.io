@@ -1,0 +1,12 @@
+{
+ "app_id": "debt-dial",
+ "slug": "coins",
+ "hue": 85,
+ "favicon_svg_sha256": "2d3625a4bbecfa8cc41da38e8ee8f889b0252ad8f3205988a7e11685671cb954",
+ "png_sha256": {
+  "icon-192.png": "d89368351b2c1470746c5652ee54534501e90d33e5ea7cedf4c525287324794f",
+  "icon-512.png": "4b5cae8fe7abba4d6004b6bc7811b4f012e5d49a02520f6b02bb5ef570317954",
+  "icon-maskable-512.png": "a90607cd045e074ce1b9c0076f2f2dd79ed8f1c0184bb56516c3a0249e7562ce",
+  "apple-touch-icon.png": "01b74af751cf1c16bc996244a4f29f506bbc6e6b8c4f50697702ed2fba7b3762"
+ }
+}

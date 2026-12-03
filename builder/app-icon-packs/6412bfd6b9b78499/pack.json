@@ -1,0 +1,12 @@
+{
+ "app_id": "deal-dojo",
+ "slug": "messages",
+ "hue": 270,
+ "favicon_svg_sha256": "312bfe9e3219960141fea545ac1f08d1319619099f85d6f241f30b1dfbde7263",
+ "png_sha256": {
+  "icon-192.png": "be83b1a47cf39785b1dd125be149d654df06e5cc78e22b3aab0314092da8881d",
+  "icon-512.png": "cc7ee76b99c45b7a2cc9c144a8d156530794110fa54c2d1a400d8a49c4d64929",
+  "icon-maskable-512.png": "d4ed2a8ce7a5ff160d72ed3196fbc99e466d1c2e05ec5a8176fc2b17e1002a0e",
+  "apple-touch-icon.png": "b38cc7ec878ba4d91352afe7c34a2e3cf974d38021fc6dea9d53b58f2ce4228d"
+ }
+}

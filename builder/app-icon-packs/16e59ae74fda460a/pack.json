@@ -1,0 +1,12 @@
+{
+ "app_id": "frugal-ferret",
+ "slug": "pig-money",
+ "hue": 243,
+ "favicon_svg_sha256": "5cbfb8d7695bd1f2d4ded4cded94612b58ca2d6d45b7bce8cfbf768ac2d6a29c",
+ "png_sha256": {
+  "icon-192.png": "9574aa61d24593cb1cc71d8cace28e657db803bd0d230108dd7dd6c00b827616",
+  "icon-512.png": "e9887462fc2734454f3b078933a54f6c671454e1ad4995ba45af6960fc5fa45e",
+  "icon-maskable-512.png": "2aed368e146249df79257defb7d48b50b19596b039ec855bad7f2977293d80f2",
+  "apple-touch-icon.png": "b0824f1ad0625fe7ac75171a77d6772fca58a61a2d16fceacdcf371f883d0c82"
+ }
+}

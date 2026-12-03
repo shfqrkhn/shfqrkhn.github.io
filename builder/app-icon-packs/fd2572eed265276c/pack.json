@@ -1,0 +1,12 @@
+{
+ "app_id": "balance-buddy",
+ "slug": "book-2",
+ "hue": 48,
+ "favicon_svg_sha256": "626f238300205c37b22cebf4244a17eb9ab87e3313f5c31e65eb503c5d9840bb",
+ "png_sha256": {
+  "icon-192.png": "62e3517f738b14c80baffd49bc8dc882d8f5f82103423b5cc77fdc49c1025218",
+  "icon-512.png": "b586083e7d74306c47a0b703b643814fbb3412d4df890571a91d2e2f9cdbacc4",
+  "icon-maskable-512.png": "fb24f92499ad04acbdedb1fcb73999287ff59c3e3a082caeeec247e01788c7a6",
+  "apple-touch-icon.png": "53b0de913da6686a64562db80256890cf43071d3919414d86777a9c68550dfd8"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "app_id": "pmquiz",
+ "slug": "clipboard-check",
+ "hue": 275,
+ "favicon_svg_sha256": "60f6b06d420e2faa0cb1c1a5ff99e37e03fe725df4f58967004c8014bde47375",
+ "png_sha256": {
+  "icon-192.png": "b90bd465459c30847129dd2fd220b8a3ba0600ba5ef6ba42939db1042c386174",
+  "icon-512.png": "69c1dea83bcf9d75d1288598f8901d6737d0748a7332ef673717455491f1889c",
+  "icon-maskable-512.png": "3bbe1f0b55f042949365d4bbb1f0b3b73089e54ce9f185c5b04cb0899f91b120",
+  "apple-touch-icon.png": "26c580e792b3a5ab748e2e3dc80b14dfd50dc28871d90cbfdb821e84599f25fc"
+ }
+}

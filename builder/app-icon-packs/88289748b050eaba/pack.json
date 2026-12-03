@@ -1,0 +1,12 @@
+{
+ "app_id": "done-depot",
+ "slug": "checklist",
+ "hue": 105,
+ "favicon_svg_sha256": "9c2c0e4a0ebe944ec09209cf4617a62f276ee4b502bccfd5ca5aed42d17a9aa6",
+ "png_sha256": {
+  "icon-192.png": "f021c1527fdbd078a43e2b28d78045a7fd2629e69233811d5a2cbd573d0bea98",
+  "icon-512.png": "2d00e38d9ea238051ac6d763735c07e08f2126d3a6c65d8a4ad90cc93490380c",
+  "icon-maskable-512.png": "7c81cd770143c7db7f932cda5feff240c096cb16c6ae92b7c01eac26a90faf94",
+  "apple-touch-icon.png": "d361292d03ba301ac24ea88fc7b84d7360473d46c2ee656c465f9d77b8cfe9ff"
+ }
+}

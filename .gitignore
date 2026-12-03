@@ -21,7 +21,6 @@
 /site/scripts/rebuild/storage-map.json
 /site/scripts/visual-baselines/
 /builder/kit.css
-/builder/app-icon-assets/
 
 # Local only: never public
 /builder/privacy_names.txt

@@ -1,0 +1,12 @@
+{
+ "app_id": "humhaven-radio",
+ "slug": "radio",
+ "hue": 168,
+ "favicon_svg_sha256": "6aa3304453936b7e8e655dc8c481b804d58ff1b527b8013c0f4e3ea22be359f0",
+ "png_sha256": {
+  "icon-192.png": "a88e1d2b8b4c8fc5c977b40ac3d3ec818e9f9182c4b0fd7f5fdf00c2676520d4",
+  "icon-512.png": "ae0f7b734ea8a9e7d2c4123ec51d328a9f7467eecefb7cc03ba0bbf0e9867cad",
+  "icon-maskable-512.png": "d1297faf8dc11fed6a3973d6c91561201a13e9a230a55067a209accc09748825",
+  "apple-touch-icon.png": "e6ae0391d907f0ddf0bd11f434f6f4bcf42da517b4110eba7ff5f7b634209dea"
+ }
+}

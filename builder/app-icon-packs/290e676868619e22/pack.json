@@ -1,0 +1,12 @@
+{
+ "app_id": "scope-scribe",
+ "slug": "file-description",
+ "hue": 58,
+ "favicon_svg_sha256": "99e6108129a390c738ea30835acd7b67cbba47a900c625e7068645ebbd0820ee",
+ "png_sha256": {
+  "icon-192.png": "7a62da5b8a1cc4a09facf31388a385d508989992cb6fa8a8c5bdfe847382b579",
+  "icon-512.png": "c20b103cab8a973432dbd890d82b4aaa67d4806e38ed9dbdfa902fa1a543d756",
+  "icon-maskable-512.png": "4b3d1d7ae4117192cd7bbb74f7b5ba5fc0b2a3e8365df07540b5dbc5f716238a",
+  "apple-touch-icon.png": "da0cf6ba0475878b08bf145be0141d898c5a8b507b41aa4504cc0177e5445ec6"
+ }
+}
