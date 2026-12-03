@@ -141,6 +141,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 
 .omn-demo-focus{outline:3px solid var(--acc);outline-offset:2px}
 /* OMNEVUM KIT:END */
+[hidden]{display:none!important}
 :root[data-app]{--acc:hsl(var(--hue,168) var(--app-s) var(--app-l));--on-acc:var(--app-on);--rr-board:color-mix(in srgb,var(--txt) 4%,var(--bg))}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,var(--rr-board) 0,var(--bg) 12rem)}
 h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif;font-weight:600}
@@ -181,7 +182,6 @@ h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,seri
 .transpose span:first-child{color:var(--mut);font-size:var(--fs-s,0.875rem);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 #transpose-val{min-width:2ch;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
 .rr-demo-strip{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;justify-content:space-between;margin:0 0 var(--s3);padding:var(--s3);border-left:6px solid var(--acc);border-radius:var(--r);background:color-mix(in srgb,var(--acc) 10%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 55%,var(--line))}
-.rr-demo-strip[hidden]{display:none}
 .rr-demo-strip p{margin:0;flex:1 1 12rem}
 .rr-tour{max-width:min(22rem,calc(100vw - 2rem));border:1px solid color-mix(in srgb,var(--acc) 55%,var(--line));border-radius:var(--r);padding:var(--s4);background:var(--card);color:var(--txt)}
 .rr-tour::backdrop{background:color-mix(in srgb,var(--txt) 22%,transparent)}
