@@ -50,9 +50,14 @@ def build_page():
     )
     extra = read(os.path.join(SRC, "app.css"))
     style = "/* OMNEVUM KIT:BEGIN */\n" + ui + "\n/* OMNEVUM KIT:END */\n/* BlipBridge */\n" + extra
-    style_hash = sha_csp(style)
+    style_block = "\n" + style + "\n"
+    style_hash = sha_csp(style_block)
     scripts = inline_scripts()
-    script_hashes = [sha_csp(s[1]) for s in scripts]
+
+    def inline_body(js):
+        return "\n" + js.replace("\r\n", "\n") + "\n"
+
+    script_hashes = [sha_csp(inline_body(s[1])) for s in scripts]
     csp = (
         "default-src 'none'; script-src %s; style-src '%s'; img-src data: blob:; connect-src 'none'; "
         "worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'"
@@ -68,7 +73,7 @@ def build_page():
         ("device", "device-mobile"),
     ):
         body = body.replace("@@ICON:%s@@" % tok, icon(slug))
-    script_tags = "".join('<script>\n%s\n</script>\n' % s[1].replace("\r\n", "\n") for s in scripts)
+    script_tags = "".join("<script>%s</script>\n" % inline_body(s[1]) for s in scripts)
     lic = read(os.path.join(SRC, "licences.html"))
     favicon = (
         "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E"
@@ -85,9 +90,7 @@ def build_page():
 <meta name="application-version" content="0.1.0">
 <title>BlipBridge Device Companion</title>
 <link rel="icon" href="{favicon}">
-<style>
-{style}
-</style>
+<style>{style_block}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip</a>
@@ -96,7 +99,7 @@ def build_page():
 {scripts}
 </body>
 </html>
-""".format(csp=csp, favicon=favicon, style=style, body=body, lic=lic, scripts=script_tags)
+""".format(csp=csp, favicon=favicon, style_block=style_block, body=body, lic=lic, scripts=script_tags)
     with open(DEST, "w", encoding="utf-8", newline="\n") as f:
         f.write(page)
     print("Wrote", DEST, "(%d bytes)" % len(page.encode("utf-8")))

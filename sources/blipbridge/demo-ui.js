@@ -83,6 +83,10 @@
     Demo.beginSession(APP_ID, {
       banner: { label: "Demo mode. Simulated device only." },
       onEnter: seedDemo,
+      onStep: function (step) {
+        var node = step && step.target ? document.querySelector(step.target) : null;
+        if (node && node.id && node.id.indexOf("view-") === 0) node.click();
+      },
       tourSteps: [
         { target: "#view-remote", title: "Remote", body: "Saved infrared profiles. Live send waits for owner transport test." },
         { target: "#view-mesh", title: "Mesh", body: "Queue messages offline. MeshCore path only in v1." },
