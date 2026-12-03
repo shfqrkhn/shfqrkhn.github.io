@@ -234,14 +234,7 @@ Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here 
 <a id="agent-lesson-14"></a>
 14. **Thin docs (O-09).** Per-app detail in per-app files; keep `PLAN.md` and `BACKLOG.md` thin.
 
-<a id="agent-lesson-15"></a>
-15. **`[hidden]` wins (P-20).** Any app or engine stylesheet with `display` rules must ship `[hidden]{display:none!important}` so class selectors cannot override the HTML `hidden` attribute (`check_hidden_display.py`; warn until the engine hotfix is on main, then strict).
-
-<a id="agent-lesson-16"></a>
-16. **Latest stable pins (P-15).** Every vendored or pinned dependency uses the latest stable release unless the PR cites a concrete incompatibility.
-
-<a id="agent-lesson-17"></a>
-17. **Open PR WIP cap.** Count open non-bot pull requests (drafts included; parked excluded). Enforce when a PR is opened or reopened. Below 20, agents open no new PR in their stream except a **hotfix**: a defect live on `main`, red CI on `main`, or a security fix, declared with a `Hotfix:` line, at most two hotfix PRs open. **Hold** means a pushed branch with no PR. Extending an open PR is allowed only for the same concern and only under 40 files and 3,000 lines changed. **Park** by closing the PR with one neutral comment naming what unblocks it; keep the branch; never delete it; reopen only below the cap with dependencies merged. A rule row names a gate script only after the script exists on `main`, or marks it `(proposed)` or `(#N)`.
+Lessons 15 to 17 stay in FRAMEWORK on `main` until the agent-rules sweep merges; Omnevum does not duplicate them in this tree.
 
 <a id="agent-lesson-18"></a>
 18. **Clean merges (CF-18).** After merging `main`, run `check_merge_conflict_markers.py` before every push.

@@ -28,10 +28,6 @@ Detail: [FRAMEWORK §6.2](RULES.md#agent-lesson-1) (rows link to matching anchor
 | [12](RULES.md#agent-lesson-12) | Own-branch CI only. |  | CF-06 |
 | [13](RULES.md#agent-lesson-13) | Real SHAs; no agent ids in public docs (G-06). |  | CF-19 |
 | [14](RULES.md#agent-lesson-14) | Thin hot docs (O-09). |  | CF-26 |
-
-| [15](RULES.md#agent-lesson-15) | `[hidden]` wins (P-20). | check_hidden_display.py (#52) |  |
-| [16](RULES.md#agent-lesson-16) | Latest stable pins (P-15). |  |  |
-| [17](RULES.md#agent-lesson-17) | Open PR cap (F-01). |  |  |
 | [18](RULES.md#agent-lesson-18) | After merging `main`, run the merge-marker gate before every push. | check_merge_conflict_markers.py | CF-18 |
 | [19](RULES.md#agent-lesson-19) | PR Receipt: delivered, rejects, checks, evidence, parked defaults (R-03). | check_pr_receipt.py | CF-13 |
 | [20](RULES.md#agent-lesson-20) | Plan each item: definition of done plus chosen evidence (T-01). |  | CF-14 |

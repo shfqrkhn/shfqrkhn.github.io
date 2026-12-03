@@ -2,7 +2,7 @@
 
 How multiple agents share one repository without private handovers. Rules and lessons live in [FRAMEWORK.md](FRAMEWORK.md) and [AGENTS.md](../AGENTS.md). Defects: [BACKLOG.md](BACKLOG.md). Phase gates and durable gaps: [STATUS.md](STATUS.md).
 
-**Updated:** 2026-12-03. **Refresh:** the stream that changes coordination rules updates this file in the same pull request (O-09).
+**Updated:** 2025-12-02 (Toronto). **Refresh:** the governance stream updates this file when coordination rules change (O-09). Do not duplicate live status rows from [STATUS.md](STATUS.md).
 
 ## Streams by role
 
@@ -29,6 +29,9 @@ The coordinator sets merge order from the live open pull request list (O-09), no
 
 Work in progress uses `cursor/<topic>-5a39` until a pull request opens. **Hold** means commits on a branch with no pull request.
 
+- Framework PR **#77** (draft): `cursor/omni-framework-phase-a` until **#52** and **#57** are on `main`; then merge `origin/main` only (no rebase). Lessons 15 to 17 stay in **#57**, not Phase A.
+- Layout target (no PR): `cursor/repo-layout-target-hold-5a39`, design in [decisions/REPO-LAYOUT-TARGET.md](decisions/REPO-LAYOUT-TARGET.md). One move PR when fewer than five non-bot PRs are open; until then drain the queue and freeze new PRs.
+- Survey tier (parked): branches for #78 to #85 stay pushed; one combined survey PR after **#77** lands on `main`.
 - Framework hold: `framework/` plus wiring (thin AGENTS, harness in CI), not governance survey files.
 - Survey outputs: adoption, tangential, and new-app ideas stay as study notes on the **owning stream's** held branch. They do not drive a new app pull request by themselves.
 - Do not force-push a held backlog branch (M-07).
