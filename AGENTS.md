@@ -72,3 +72,7 @@ Squash only (V-08, M-11). Declare workflow `permissions` (X-01). Required checks
 ## Resumption (O-09)
 
 `docs/STATUS.md`, `docs/BACKLOG.md`; PR order: `gh pr list`. More: FRAMEWORK, PRIVACY, HOWTO, `converge/RADAR.md`.
+
+## PC and device work
+
+Tasks that need a physical machine (hardware smoke, Blender, local LLM, phone checks, GitHub settings audit) are in `docs/runbooks/pc-agent-tasks.md`. Cloud agents park them there; any desktop coding agent can resume from that file alone.
