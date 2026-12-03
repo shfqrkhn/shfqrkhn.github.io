@@ -475,6 +475,13 @@ for a in apps:
         a["cache"] = (a["version"] if a["version"] != "unversioned" else "20261030") + "-" + a["sha256"][:8]
         if a["path"] in SIDE_CARS:
             a["sidecars"] = SIDE_CARS[a["path"]]
+        if a["id"] == "tooltote-utilities":
+            _stem = os.path.splitext(os.path.basename(a["path"]))[0]
+            _vdir = os.path.join(V, "tooltote", "vendor")
+            for _fn in ("pdf.min.mjs", "pdf.worker.min.mjs"):
+                _sc = os.path.join(_vdir, _fn)
+                if os.path.isfile(_sc):
+                    a.setdefault("sidecars", []).append((_stem + "." + _fn, open(_sc, "rb").read()))
 
 # ---- generated pages: content/<kind>/<slug>.json (one small data file per page)
 sys.path.insert(0, os.path.join(OUT, "scripts"))
@@ -544,7 +551,7 @@ for gid, gtitle, gtopics, gic in GROUPS:
         if a["id"] in _hub_seen:
             fail(["hub lists %s twice in display groups" % a["id"]])
         _hub_seen.add(a["id"]); _hub_ids.append(a["id"])
-_need_hub = sorted(a["id"] for a in apps if not a["archived"] and not a["sensitive"])
+_need_hub = sorted(a["id"] for a in apps if not a["archived"])
 if sorted(_hub_ids) != _need_hub:
     fail(["hub display groups: missing %s; extra %s" % (sorted(set(_need_hub) - _hub_seen), sorted(_hub_seen - set(_need_hub)))])
 YOURS = ('<details class="sec yours" id="yours" data-s="yours" hidden open><summary><span class="sic" style="--h:240">%s</span><h2>Yours</h2>%s</summary>'

@@ -1,0 +1,92 @@
+(function () {
+  "use strict";
+  var APP_ID = "tooltote-utilities";
+  var KEY = "omn.tools.tooltote-utilities.v1";
+  var Demo = globalThis.OmnevumDemo;
+  if (!Demo) return;
+
+  Demo._uiSetDemoActive = function (appId, on, meta) {
+    var banner = document.getElementById("demo-banner");
+    var exitBtn = document.getElementById("exit-demo");
+    var tryBtn = document.getElementById("try-demo");
+    if (banner) {
+      banner.hidden = !on;
+      banner.textContent = (meta && meta.label) || "Demo mode";
+    }
+    if (exitBtn) exitBtn.hidden = !on;
+    if (tryBtn) tryBtn.hidden = !!on;
+  };
+
+  Demo.onAfterExit = function () {
+    if (globalThis.ToolTote && ToolTote.clearApp) ToolTote.clearApp();
+  };
+
+  function tourAdapter() {
+    var host = null;
+    return {
+      close: function () {
+        var h = document.getElementById("demo-tour");
+        if (h) h.hidden = true;
+      },
+      showStep: function (step, i, total, ctl) {
+        if (!host) {
+          host = document.createElement("div");
+          host.id = "demo-tour";
+          host.className = "card";
+          document.body.appendChild(host);
+        }
+        host.hidden = false;
+        host.textContent = "";
+        var p = document.createElement("p");
+        p.textContent = (step.title ? step.title + ". " : "") + (step.body || "");
+        host.appendChild(p);
+        var bar = document.createElement("div");
+        var skip = document.createElement("button");
+        skip.type = "button";
+        skip.textContent = ctl.labels.skip;
+        skip.addEventListener("click", ctl.onSkip);
+        var next = document.createElement("button");
+        next.type = "button";
+        next.textContent = ctl.isLast ? ctl.labels.done : ctl.labels.next;
+        next.addEventListener("click", ctl.onNext);
+        bar.appendChild(skip);
+        bar.appendChild(next);
+        host.appendChild(bar);
+      }
+    };
+  }
+
+  function startDemo() {
+    Demo.beginSession(APP_ID, {
+      banner: { label: "Demo mode. Sample passphrase only." },
+      onEnter: function () {
+        document.getElementById("b64-in").value = "Hello";
+        if (globalThis.ToolToteSecrets && ToolToteSecrets.roll) ToolToteSecrets.roll();
+        document.getElementById("status-line").textContent = "Demo mode. No file uploads required.";
+      },
+      onStep: function (step) {
+        var node = step && step.target ? document.querySelector(step.target) : null;
+        if (node && node.id && node.id.indexOf("view-") === 0) node.click();
+      },
+      tourSteps: [
+        { target: "#view-secrets", title: "Secrets", body: "Generate diceware-style passphrases and copy them." },
+        { target: "#sec-roll", title: "Generate", body: "Tap Generate for a fresh random line." },
+        { target: "#view-documents", title: "Documents", body: "Open a local PDF; PDF.js loads lazily." },
+        { target: "#view-text", title: "Text", body: "Base64 encode or decode without leaving the page." }
+      ],
+      adapter: tourAdapter()
+    });
+  }
+
+  document.getElementById("try-demo").addEventListener("click", startDemo);
+  document.getElementById("exit-demo").addEventListener("click", function () {
+    Demo.endSession(APP_ID);
+  });
+  document.getElementById("factory-reset").addEventListener("click", function () {
+    if (!confirm("Delete all ToolTote data on this device?")) return;
+    Demo.factoryReset(APP_ID, [KEY]);
+    if (ToolTote.clearApp) ToolTote.clearApp();
+  });
+
+  if (Demo.isActive(APP_ID)) Demo._uiSetDemoActive(APP_ID, true, { label: "Demo mode. Sample passphrase only." });
+})();

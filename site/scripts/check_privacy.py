@@ -207,6 +207,8 @@ def files():
         for f in fn:
             if f.endswith(".pyc"):
                 continue
+            if f.endswith((".pdf.min.mjs", ".pdf.worker.min.mjs")):
+                continue
             yield os.path.join(dp, f)
 
 

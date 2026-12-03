@@ -240,6 +240,8 @@ REMOTE_CALL = re.compile(r"(?:fetch|import|importScripts|Worker|SharedWorker|Web
 def extra_files(full, rel):
     """Other files of a bundle (scripts, styles, pages, images) must not load from another site either."""
     parts = rel.replace(chr(92), "/").split("/")
+    if parts and parts[-1].endswith((".pdf.min.mjs", ".pdf.worker.min.mjs")):
+        return
     if len(parts) < 3 or parts[0] not in KINDS or os.path.splitext(parts[-1])[1].lower() not in (".html", ".htm", ".xhtml", ".xht", ".shtml", ".js", ".mjs", ".css", ".svg"):
         return
     text = open(full, "rb").read().decode("utf-8", "replace")

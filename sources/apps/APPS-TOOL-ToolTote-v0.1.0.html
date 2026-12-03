@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en" data-app data-look="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ne2v4mWAUvlnKhsaHh+wvt+UymvzVFOUETdpiR/hVIE=' 'sha256-fghvc4jbEkBrm/grW56oMnuDXpRwrMUanMxxDRgG9YQ=' 'sha256-I5T/pfY05ibDwkK7+9FR517K50XfOkWTozoEKPQbBDU=' 'sha256-Of0NYAQYYzybI/WVM7g5NLXsDvWhAGPyayxilt71XXs=' 'sha256-k0lCHdqUQwoNUb9O3cMHe4Vp2mdjjasmLVFdOZ3pAHQ=' 'sha256-PaHbGn9zEvsZfT5f5S+9i8GOIzmSTsgvdUNG3CTHa3A=' 'sha256-jTzpNnNVahsi1STFl4K1ekxiNh7v2q9yuX9pvueEVCQ='; style-src 'sha256-xThQij01GEeX3a6kc6oy7Ie+54+V1xLkaA23twKEBsk='; img-src data: blob:; connect-src 'none'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Offline passphrases, local PDF text extract, and base64 text tools. No network.">
+<meta name="application-version" content="0.1.0">
+<title>ToolTote Utilities</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%232a5584' stroke-width='2' d='M4 7h16v10H4zM9 7V4h6v3'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#faf8f4;--fg:#1f1c19;--mut:#5f5951;--card:#fff;--line:#d9d3c8;--acc:#2f6b5e;--on-acc:#fff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light}
+:root[data-look=charcoal]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;color-scheme:dark}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:36px;height:36px;border:0;background:none;box-shadow:none}
+.card,.today{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+.cz:not(.all) .slides{display:grid}
+.cz:not(.all) .slides>.nudge{grid-area:1/1}
+.slides>.nudge.off{visibility:hidden;opacity:0}
+@media(prefers-reduced-motion:no-preference){.cz.fx .slides>.nudge{transition:opacity .15s,visibility .15s}}
+.tc{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--s1);padding-top:var(--s1);border-top:1px solid var(--line)}
+.tc[hidden],.dots[hidden]{display:none}
+.dots{display:flex;gap:var(--s1)}
+.dot{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--mut);cursor:pointer}
+.dot svg{width:20px;height:20px}
+.dot[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+#pp .pl,#pp.paused .pa{display:none}#pp.paused .pl{display:inline}
+#pp[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+#va .one,.all #va .al{display:none}.all #va .one{display:inline}
+@media(forced-colors:active){.dot{border:1px solid CanvasText}.dot[aria-pressed=true]{outline:2px solid Highlight}}
+/* OMNEVUM KIT:END */
+/* ToolTote */
+[hidden]{display:none!important}
+:root[data-app]{--hue:218;--acc:hsl(var(--hue,218) var(--app-s) var(--app-l));--on-acc:var(--app-on);--r:0}
+.nav{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.nav button{min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 var(--s3);cursor:pointer;background:var(--card);display:inline-flex;align-items:center;gap:6px}
+.nav button[aria-current=page]{background:var(--acc);color:var(--on-acc)}
+.stack{display:grid;gap:var(--s3)}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.btn{min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 var(--s3);cursor:pointer;background:var(--card)}
+.btn.pri{background:var(--acc);color:var(--on-acc)}
+.msg{margin:var(--s2) 0;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.demo-cta{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.f{display:grid;gap:4px}
+.f select,.f input,.f textarea{font:inherit;padding:var(--s2);border:1px solid var(--line);border-radius:var(--r);background:var(--card);min-height:44px}
+.res{font:85%/1.4 monospace;white-space:pre-wrap;padding:var(--s2);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto;max-height:12rem}
+.mut{color:var(--mut);font-size:.9rem}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<div class="wrap wide"><div class="ph"><a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a><h1>ToolTote Utilities</h1><button class="ib" id="factory-reset" type="button" aria-label="Factory reset" title="Factory reset"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg></button><button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button></div><p id=demo-banner class=msg hidden role=status>Demo mode</p><div class=demo-cta><button type=button class=btn id=try-demo>Try demo</button><button type=button id=exit-demo class=btn hidden>Exit demo</button></div><p id=status-line class=msg role=status>Offline utility belt. No network from this app.</p><div class=layout><nav class=nav role=tablist aria-label="Tools"><button type=button id=view-secrets aria-current=page><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6"/><path d="M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/></svg> Secrets</button><button type=button id=view-documents><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M9 9l1 0"/><path d="M9 13l6 0"/><path d="M9 17l6 0"/></svg> Documents</button><button type=button id=view-text><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2"/><path d="M9 17h6"/><path d="M9 13h6"/></svg> Text</button></nav><main id=main class=stack><section id=panel-secrets class=card stack aria-labelledby=secrets-h><h2 id=secrets-h>Secrets</h2><p class=mut>Diceware-style words or random symbols. Copy only; nothing stored unless you paste elsewhere.</p><div class=row><label class=f>Words <select id=sec-words aria-label="Word count"><option value=4>4</option><option value=5 selected>5</option><option value=6>6</option><option value=7>7</option></select></label><label class=f>Style <select id=sec-style aria-label="Passphrase style"><option value=words selected>Words</option><option value=chars>Symbols</option></select></label><button type=button class="btn pri" id=sec-roll>Generate</button><button type=button class=btn id=sec-copy>Copy</button></div><p id=sec-strength class=mut role=status></p><pre id=sec-out class=res aria-live=polite></pre></section><section id=panel-documents hidden class=card stack aria-labelledby=docs-h><h2 id=docs-h>Documents</h2><p class=mut>Local PDF only. PDF.js loads on first open; text extract stays on this device.</p><div class=row><input id=pdf-pick class=vh type=file accept=application/pdf,.pdf aria-label="Choose PDF"><button type=button class="btn pri" id=pdf-open>Choose PDF</button><label class=f>Page <input id=pdf-page type=number min=1 value=1 aria-label="Page number"></label><button type=button class=btn id=pdf-prev aria-label="Previous page">Prev</button><button type=button class=btn id=pdf-next aria-label="Next page">Next</button></div><p id=pdf-meta class=mut role=status></p><pre id=pdf-text class=res aria-live=polite></pre></section><section id=panel-text hidden class=card stack aria-labelledby=text-h><h2 id=text-h>Text</h2><p class=mut>Encode or decode UTF-8 as base64. Optional tab for quick data transforms.</p><div class=row><button type=button class="btn pri" id=b64-enc>Encode</button><button type=button class=btn id=b64-dec>Decode</button><button type=button class=btn id=b64-swap>Swap</button></div><label class=f>Input <textarea id=b64-in rows=4 aria-label="Input text"></textarea></label><label class=f>Output <textarea id=b64-out rows=4 readonly aria-label="Output text"></textarea></label></section></main></div></div>
+<details class=card><summary>Licences</summary><p>MIT. Tabler icons. PDF.js 6.5.438 (Apache 2.0) lazy-loaded from this site. Word list derived from public diceware-style lists.</p></details>
+<script>
+/* Omnevum demo data engine (P-24). Bundled in IntelInsight; keep aligned with sources/engine/demo-mode.js. */
+(function (global) {
+  "use strict";
+  var ACTIVE_KEY = "omn.demo.active.v1";
+  var DATA_PREFIX = "omn.demo.data.";
+  var frame = null;
+  var beginHooks = {};
+  var tourStrings = { tourSkip: "Skip", tourNext: "Next", tourDone: "Done" };
+
+  function registerBeginHooks(appId, hooks) {
+    if (!appId) return;
+    beginHooks[appId] = hooks || {};
+    try {
+      document.dispatchEvent(new CustomEvent("OmnevumDemoReady", { detail: { appId: appId } }));
+    } catch (e) {}
+  }
+
+  function resolveBeginHooks(appId) {
+    return beginHooks[appId] || null;
+  }
+
+  function read(k) {
+    try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; }
+  }
+  function write(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+
+  function configure(patch) {
+    if (patch && patch.strings) {
+      Object.keys(patch.strings).forEach(function (k) {
+        tourStrings[k] = patch.strings[k];
+      });
+    }
+  }
+
+  function attachFrame(api) {
+    frame = api || null;
+    if (frame && typeof frame.bindExitDemo === "function") {
+      frame.bindExitDemo(function () {
+        var id = typeof frame.getAppId === "function" ? frame.getAppId() : null;
+        if (id) endSession(id);
+      });
+    }
+    return frame;
+  }
+
+  function isActive(appId) {
+    var a = read(ACTIVE_KEY);
+    return !!(a && a[appId]);
+  }
+
+  function dataPrefix(appId) {
+    return DATA_PREFIX + appId + ".";
+  }
+
+
+  function vaultNamespace(appId, realNs) {
+    if (!isActive(appId)) return realNs;
+    return realNs + "-demo";
+  }
+
+  function purgeDemoVault(realNs) {
+    var demoNs = realNs + "-demo";
+    var V = global.OmnevumVault;
+    if (!V || typeof V.remove !== "function") return;
+    try {
+      indexedDB.open("OmnevumVault", 1).onsuccess = function (ev) {
+        var db = ev.target.result;
+        var g = db.transaction("records", "readonly").objectStore("records").getAll();
+        g.onsuccess = function () {
+          (g.result || []).forEach(function (row) {
+            if (row && row.ns === demoNs) V.remove(demoNs, row.key);
+          });
+        };
+      };
+    } catch (e) {}
+  }
+
+  function storageKey(appId, realKey) {
+    if (!isActive(appId)) return realKey;
+    return dataPrefix(appId) + realKey;
+  }
+
+  function listDataKeys(appId) {
+    var p = dataPrefix(appId);
+    var keys = [];
+    var i;
+    for (i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(p) === 0) keys.push(k);
+    }
+    return keys;
+  }
+
+  function listAllDemoKeys() {
+    var keys = [];
+    var i;
+    for (i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && (k === ACTIVE_KEY || k.indexOf(DATA_PREFIX) === 0)) keys.push(k);
+    }
+    return keys;
+  }
+
+  function enter(appId) {
+    listDataKeys(appId).forEach(function (k) { localStorage.removeItem(k); });
+    var a = read(ACTIVE_KEY) || {};
+    a[appId] = true;
+    write(ACTIVE_KEY, a);
+  }
+
+  function exit(appId) {
+    purgeDemoVault(appId);
+    listDataKeys(appId).forEach(function (k) { localStorage.removeItem(k); });
+    var a = read(ACTIVE_KEY);
+    if (!a || !a[appId]) return;
+    delete a[appId];
+    if (Object.keys(a).length) write(ACTIVE_KEY, a);
+    else localStorage.removeItem(ACTIVE_KEY);
+  }
+
+  function setDemoUi(appId, on, meta) {
+    if (frame && typeof frame.setDemoActive === "function") {
+      frame.setDemoActive(!!on, meta || {});
+      return;
+    }
+    if (global.OmnevumDemo && typeof global.OmnevumDemo._uiSetDemoActive === "function") {
+      global.OmnevumDemo._uiSetDemoActive(appId, !!on, meta || {});
+    }
+  }
+
+  function endSession(appId) {
+    exit(appId);
+    setDemoUi(appId, false);
+    var hook = global.OmnevumDemo && global.OmnevumDemo.onAfterExit;
+    if (typeof hook === "function") hook(appId);
+  }
+
+  function beginSession(appId, hooks) {
+    hooks = hooks || {};
+    enter(appId);
+    setDemoUi(appId, true, hooks.banner);
+    if (hooks.onEnter) hooks.onEnter();
+    if (hooks.tourSteps) runTour(appId, hooks.tourSteps, hooks);
+    return true;
+  }
+
+  function factoryReset(appId, realKeys) {
+    exit(appId);
+    (realKeys || []).forEach(function (k) {
+      if (k) localStorage.removeItem(k);
+    });
+  }
+
+  function clearAllDemo() {
+    listAllDemoKeys().forEach(function (k) { localStorage.removeItem(k); });
+  }
+
+  function clearHighlights() {
+    document.querySelectorAll("[data-demo-tour]").forEach(function (n) {
+      n.classList.remove("omn-demo-focus");
+    });
+  }
+
+  function highlightTarget(step) {
+    clearHighlights();
+    if (!step || !step.target) return null;
+    var node = document.querySelector(step.target);
+    if (!node) return null;
+    if (frame && typeof frame.focusTarget === "function") {
+      frame.focusTarget(step.target, { panel: step.panel });
+    } else {
+      node.classList.add("omn-demo-focus");
+      if (step.panel) {
+        var tab = document.querySelector('.tab[data-panel="' + step.panel + '"]');
+        if (tab) tab.click();
+      }
+    }
+    return node;
+  }
+
+  function runTour(appId, steps, hooks) {
+    if (!steps || !steps.length) return;
+    hooks = hooks || {};
+    var idx = 0;
+
+    function finish() {
+      clearHighlights();
+      if (frame && typeof frame.closeTour === "function") frame.closeTour();
+      else if (hooks.adapter && hooks.adapter.close) hooks.adapter.close();
+      if (hooks.onDone) hooks.onDone();
+    }
+
+    function show(i) {
+      var step = steps[i];
+      if (!step) {
+        finish();
+        return;
+      }
+      var node = highlightTarget(step);
+      if (hooks.onStep) hooks.onStep(step, node);
+      var labels = {
+        skip: tourStrings.tourSkip,
+        next: tourStrings.tourNext,
+        done: tourStrings.tourDone
+      };
+      var isLast = i >= steps.length - 1;
+      if (frame && typeof frame.openTourStep === "function") {
+        frame.openTourStep(
+          { title: step.title || "", body: step.body || "" },
+          {
+            isLast: isLast,
+            labels: labels,
+            onNext: function () { show(i + 1); },
+            onSkip: finish
+          }
+        );
+      } else if (hooks.adapter && hooks.adapter.showStep) {
+        hooks.adapter.showStep(step, i, steps.length, {
+          onNext: function () { show(i + 1); },
+          onSkip: finish,
+          labels: labels,
+          isLast: isLast
+        });
+      } else if (hooks.onDone) {
+        hooks.onDone();
+      }
+    }
+
+    show(0);
+  }
+
+  function demoEntry(appId) {
+    if (!appId) return false;
+    var hooks = resolveBeginHooks(appId) || {};
+    return beginSession(appId, hooks);
+  }
+
+  global.OmnevumDemo = {
+    configure: configure,
+    attachFrame: attachFrame,
+    registerBeginHooks: registerBeginHooks,
+    ACTIVE_KEY: ACTIVE_KEY,
+    DATA_PREFIX: DATA_PREFIX,
+    isActive: isActive,
+    storageKey: storageKey,
+    vaultNamespace: vaultNamespace,
+    enter: enter,
+    exit: exit,
+    beginSession: beginSession,
+    endSession: endSession,
+    runTour: runTour,
+    factoryReset: factoryReset,
+    clearAllDemo: clearAllDemo,
+    highlightTarget: highlightTarget,
+    clearHighlights: clearHighlights,
+    open: function () {
+      var id = frame && typeof frame.getAppId === "function" ? frame.getAppId() : null;
+      if (!id) return false;
+      return demoEntry(id);
+    }
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+(function (global) {
+  "use strict";
+  /* Compact offline word list (1024 words, 10 bits each). */
+  global.ToolToteWords = (
+    "able acid aged also apex arch atom axis back barn base beam belt bend beta bird bite blue body bond book boot bore both bulb burn buzz cable calm camp card care case cave chip city clan clay clip coal code coil cold cook cool copy core corn cost crew crop cube curl dash data dawn deck dice dish dock door dose dove draw drop drum dual duel dusk dust duty each east echo edge emit epic even ever exam face fact fair fall fame fate feed feel file film find fine fire firm fish flap flag flat flux foil fold font fork form fort four free frog fuel fund gain game gate gear gift girl glow goal gold golf gone good gray grip grow gulf hack hail hair half hall halt hand hang hard harm hash hatch hawk head heal heap hear heat help herb herd hide hill hint hire hold hole home hood hook hope horn host hour hug huge hunt hurt icon idea idle inch into iron item jade jerk join joke jump jury keen keep kept kick kill kind king kite knee knot know lace lake lamp land lane last late lead leaf lean leap left lend lens less letter lift lime line link lint list live load loan lock logo long look loop lord loss loud love luck lump lung lure lush mail main make mall malt mare mark mars mask mass mast math maze meal mean meat melt memo menu mesh mild mile milk mill mind mine mint miss mist mode mold moon moss mute nail name navy near neck nest news next nice nick nine node none noon norm nose note noun noun null numb oats obey odds okay omit once only onto open oral oven over pace pack page paid pail pair pale palm pane park part pass past path pawn peak pear peel peer pest pick pier pile pine pink pipe plan play plot plug plum plus poet pole poll pond pool port pose post pour pray prep prey pull pump punk pure push quiz race rack raid rail rain rake ramp rank rare rash rate rave read real reap reed reef reel rein rest rice rich ride ring riot ripe rise risk road roam roar robe rock role roll room root rope rose ruin rule rush rust safe sage sail sake salt same sand save scan scar seal seam sear seat seed seek self sell send sent set ship shop shot show shut sick side sign silk sing sink site size skate skew skin skip slab slam slap slay sled slim slip slit slot slow slug smog snap snow soak soap sock soft soil sold sole solo some song soon soot sort soul soup sour span spar spin spit spot spur stab star stay stem step stir stop stub stud surf swan swap swim sync tabs tail take tale talk tall tame tank tape task taxi team tear tell tend tent term test text than that them then they thin this tide tidy tile till tilt time tint tiny tire toad toast toll tomb tone took tool tops tore torn toss tour town trap tray tree trek trim trio trip trot true tube tuck tuft tune turf turn twin type ugly undo unit upon urge used user vary vast verb very vest vice view vine visa void volt vote wage wait wake walk wall wand want warm warn warp wash wave ways weak wear weed week weld well west what when whip whisk wide wife wild will wind wing wipe wire wise wish wolf wood wool word work wrap yard yarn year zero zone"
+  ).split(" ");
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var WORDS = globalThis.ToolToteWords || [];
+  var CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*-_+=?";
+
+  function randInt(max) {
+    var buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    return buf[0] % max;
+  }
+
+  function pickWord() {
+    return WORDS[randInt(WORDS.length)] || "word";
+  }
+
+  function pickChar() {
+    return CHARS[randInt(CHARS.length)];
+  }
+
+  function generate() {
+    var style = document.getElementById("sec-style").value;
+    var count = parseInt(document.getElementById("sec-words").value, 10) || 5;
+    var out = [];
+    if (style === "chars") {
+      for (var i = 0; i < Math.max(12, count * 3); i++) out.push(pickChar());
+      return { text: out.join(""), bits: Math.max(12, count * 3) * 6 };
+    }
+    for (var j = 0; j < count; j++) out.push(pickWord());
+    return { text: out.join(" "), bits: count * 10 };
+  }
+
+  function strengthLabel(bits) {
+    if (bits >= 60) return "Strong for offline backup.";
+    if (bits >= 45) return "Moderate. Add a word for backups.";
+    return "Short sample only.";
+  }
+
+  function roll() {
+    var g = generate();
+    document.getElementById("sec-out").textContent = g.text;
+    document.getElementById("sec-strength").textContent = strengthLabel(g.bits);
+  }
+
+  function copyOut() {
+    var t = document.getElementById("sec-out").textContent;
+    if (!t) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () {
+        document.getElementById("status-line").textContent = "Passphrase copied.";
+      });
+    }
+  }
+
+  document.getElementById("sec-roll").addEventListener("click", roll);
+  document.getElementById("sec-copy").addEventListener("click", copyOut);
+  globalThis.ToolToteSecrets = { roll: roll };
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var APP_STEM = "APPS-TOOL-ToolTote-v0.1.0";
+  var pdfMod = null;
+  var doc = null;
+  var numPages = 0;
+
+  function pdfUrls() {
+    var base = new URL(".", document.baseURI);
+    return {
+      lib: new URL("./" + APP_STEM + ".pdf.min.mjs", base).href,
+      worker: new URL("./" + APP_STEM + ".pdf.worker.min.mjs", base).href
+    };
+  }
+
+  function ensurePdfJs() {
+    if (pdfMod) return Promise.resolve(pdfMod);
+    var urls = pdfUrls();
+    return import(urls.lib).then(function (mod) {
+      mod.GlobalWorkerOptions.workerSrc = urls.worker;
+      pdfMod = mod;
+      return mod;
+    });
+  }
+
+  function setMeta(msg) {
+    document.getElementById("pdf-meta").textContent = msg || "";
+  }
+
+  function showPageText(pageNum) {
+    if (!doc) return;
+    var n = Math.min(Math.max(1, pageNum), numPages);
+    document.getElementById("pdf-page").value = n;
+    doc.getPage(n).then(function (page) {
+      return page.getTextContent();
+    }).then(function (tc) {
+      var text = (tc.items || []).map(function (it) {
+        return it.str;
+      }).join(" ");
+      document.getElementById("pdf-text").textContent = text || "(no text on this page)";
+    }).catch(function () {
+      document.getElementById("pdf-text").textContent = "Could not read this page.";
+    });
+  }
+
+  function openFile(file) {
+    if (!file) return;
+    setMeta("Loading PDF.js…");
+    ensurePdfJs().then(function (mod) {
+      setMeta("Opening " + file.name + "…");
+      return file.arrayBuffer().then(function (buf) {
+        return mod.getDocument({ data: buf, isEvalSupported: false }).promise;
+      });
+    }).then(function (pdf) {
+      doc = pdf;
+      numPages = pdf.numPages;
+      setMeta(file.name + ": " + numPages + " page(s).");
+      showPageText(1);
+    }).catch(function () {
+      setMeta("Could not open PDF.");
+      document.getElementById("pdf-text").textContent = "";
+    });
+  }
+
+  document.getElementById("pdf-open").addEventListener("click", function () {
+    document.getElementById("pdf-pick").click();
+  });
+  document.getElementById("pdf-pick").addEventListener("change", function (e) {
+    openFile(e.target.files[0]);
+    e.target.value = "";
+  });
+  document.getElementById("pdf-prev").addEventListener("click", function () {
+    var n = parseInt(document.getElementById("pdf-page").value, 10) || 1;
+    showPageText(n - 1);
+  });
+  document.getElementById("pdf-next").addEventListener("click", function () {
+    var n = parseInt(document.getElementById("pdf-page").value, 10) || 1;
+    showPageText(n + 1);
+  });
+  document.getElementById("pdf-page").addEventListener("change", function (e) {
+    showPageText(parseInt(e.target.value, 10) || 1);
+  });
+
+  globalThis.ToolTotePdf = { prefetch: ensurePdfJs };
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var enc = new TextEncoder();
+  var dec = new TextDecoder();
+
+  function toB64(s) {
+    var bytes = enc.encode(s);
+    var bin = "";
+    bytes.forEach(function (b) {
+      bin += String.fromCharCode(b);
+    });
+    return btoa(bin);
+  }
+
+  function fromB64(s) {
+  try {
+    var bin = atob(s.replace(/\s+/g, ""));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return dec.decode(bytes);
+  } catch (e) {
+    return "Invalid base64 input.";
+  }
+  }
+
+  function runEnc() {
+    document.getElementById("b64-out").value = toB64(document.getElementById("b64-in").value || "");
+  }
+
+  function runDec() {
+    document.getElementById("b64-out").value = fromB64(document.getElementById("b64-in").value || "");
+  }
+
+  function swap() {
+    var a = document.getElementById("b64-in");
+    var b = document.getElementById("b64-out");
+    var t = a.value;
+    a.value = b.value;
+    b.value = t;
+  }
+
+  document.getElementById("b64-enc").addEventListener("click", runEnc);
+  document.getElementById("b64-dec").addEventListener("click", runDec);
+  document.getElementById("b64-swap").addEventListener("click", swap);
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var APP_ID = "tooltote-utilities";
+  var KEY = "omn.tools.tooltote-utilities.v1";
+  var HUB = "hub.prefs.v1";
+  var L = ["auto", "paper", "charcoal", "black"];
+
+  function sk(k) {
+    var D = globalThis.OmnevumDemo;
+    return D && D.storageKey ? D.storageKey(APP_ID, k) : k;
+  }
+
+  function r(k) {
+    try {
+      return JSON.parse(localStorage.getItem(sk(k)) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function w(k, v) {
+    try {
+      localStorage.setItem(sk(k), JSON.stringify(v));
+    } catch (e) {}
+  }
+
+  function view(id) {
+    ["secrets", "documents", "text"].forEach(function (v) {
+      document.getElementById("panel-" + v).hidden = v !== id;
+      document.getElementById("view-" + v).setAttribute("aria-current", v === id ? "page" : "false");
+    });
+    if (id === "documents" && globalThis.ToolTotePdf && ToolTotePdf.prefetch) {
+      ToolTotePdf.prefetch().catch(function () {});
+    }
+  }
+
+  document.getElementById("view-secrets").addEventListener("click", function () {
+    view("secrets");
+  });
+  document.getElementById("view-documents").addEventListener("click", function () {
+    view("documents");
+  });
+  document.getElementById("view-text").addEventListener("click", function () {
+    view("text");
+  });
+
+  document.getElementById("look").addEventListener("click", function () {
+    var c = document.documentElement.getAttribute("data-look") || "auto";
+    var n = L[(L.indexOf(c) + 1) % L.length];
+    var p = r(HUB) || { schemaVersion: 1 };
+    p.look = n;
+    w(HUB, p);
+    document.documentElement.setAttribute("data-look", n);
+  });
+
+  function clearApp() {
+    localStorage.removeItem(sk(KEY));
+    document.getElementById("b64-in").value = "";
+    document.getElementById("b64-out").value = "";
+    document.getElementById("sec-out").textContent = "";
+    document.getElementById("pdf-text").textContent = "";
+    document.getElementById("pdf-meta").textContent = "";
+    document.getElementById("status-line").textContent = "App data cleared.";
+  }
+
+  globalThis.ToolTote = { clearApp: clearApp, view: view };
+
+  w(KEY, { schema: 1 });
+  view("secrets");
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var APP_ID = "tooltote-utilities";
+  var KEY = "omn.tools.tooltote-utilities.v1";
+  var Demo = globalThis.OmnevumDemo;
+  if (!Demo) return;
+
+  Demo._uiSetDemoActive = function (appId, on, meta) {
+    var banner = document.getElementById("demo-banner");
+    var exitBtn = document.getElementById("exit-demo");
+    var tryBtn = document.getElementById("try-demo");
+    if (banner) {
+      banner.hidden = !on;
+      banner.textContent = (meta && meta.label) || "Demo mode";
+    }
+    if (exitBtn) exitBtn.hidden = !on;
+    if (tryBtn) tryBtn.hidden = !!on;
+  };
+
+  Demo.onAfterExit = function () {
+    if (globalThis.ToolTote && ToolTote.clearApp) ToolTote.clearApp();
+  };
+
+  function tourAdapter() {
+    var host = null;
+    return {
+      close: function () {
+        var h = document.getElementById("demo-tour");
+        if (h) h.hidden = true;
+      },
+      showStep: function (step, i, total, ctl) {
+        if (!host) {
+          host = document.createElement("div");
+          host.id = "demo-tour";
+          host.className = "card";
+          document.body.appendChild(host);
+        }
+        host.hidden = false;
+        host.textContent = "";
+        var p = document.createElement("p");
+        p.textContent = (step.title ? step.title + ". " : "") + (step.body || "");
+        host.appendChild(p);
+        var bar = document.createElement("div");
+        var skip = document.createElement("button");
+        skip.type = "button";
+        skip.textContent = ctl.labels.skip;
+        skip.addEventListener("click", ctl.onSkip);
+        var next = document.createElement("button");
+        next.type = "button";
+        next.textContent = ctl.isLast ? ctl.labels.done : ctl.labels.next;
+        next.addEventListener("click", ctl.onNext);
+        bar.appendChild(skip);
+        bar.appendChild(next);
+        host.appendChild(bar);
+      }
+    };
+  }
+
+  function startDemo() {
+    Demo.beginSession(APP_ID, {
+      banner: { label: "Demo mode. Sample passphrase only." },
+      onEnter: function () {
+        document.getElementById("b64-in").value = "Hello";
+        if (globalThis.ToolToteSecrets && ToolToteSecrets.roll) ToolToteSecrets.roll();
+        document.getElementById("status-line").textContent = "Demo mode. No file uploads required.";
+      },
+      onStep: function (step) {
+        var node = step && step.target ? document.querySelector(step.target) : null;
+        if (node && node.id && node.id.indexOf("view-") === 0) node.click();
+      },
+      tourSteps: [
+        { target: "#view-secrets", title: "Secrets", body: "Generate diceware-style passphrases and copy them." },
+        { target: "#sec-roll", title: "Generate", body: "Tap Generate for a fresh random line." },
+        { target: "#view-documents", title: "Documents", body: "Open a local PDF; PDF.js loads lazily." },
+        { target: "#view-text", title: "Text", body: "Base64 encode or decode without leaving the page." }
+      ],
+      adapter: tourAdapter()
+    });
+  }
+
+  document.getElementById("try-demo").addEventListener("click", startDemo);
+  document.getElementById("exit-demo").addEventListener("click", function () {
+    Demo.endSession(APP_ID);
+  });
+  document.getElementById("factory-reset").addEventListener("click", function () {
+    if (!confirm("Delete all ToolTote data on this device?")) return;
+    Demo.factoryReset(APP_ID, [KEY]);
+    if (ToolTote.clearApp) ToolTote.clearApp();
+  });
+
+  if (Demo.isActive(APP_ID)) Demo._uiSetDemoActive(APP_ID, true, { label: "Demo mode. Sample passphrase only." });
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,16 @@
+[hidden]{display:none!important}
+:root[data-app]{--hue:218;--acc:hsl(var(--hue,218) var(--app-s) var(--app-l));--on-acc:var(--app-on);--r:0}
+.nav{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.nav button{min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 var(--s3);cursor:pointer;background:var(--card);display:inline-flex;align-items:center;gap:6px}
+.nav button[aria-current=page]{background:var(--acc);color:var(--on-acc)}
+.stack{display:grid;gap:var(--s3)}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.btn{min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 var(--s3);cursor:pointer;background:var(--card)}
+.btn.pri{background:var(--acc);color:var(--on-acc)}
+.msg{margin:var(--s2) 0;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.demo-cta{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.f{display:grid;gap:4px}
+.f select,.f input,.f textarea{font:inherit;padding:var(--s2);border:1px solid var(--line);border-radius:var(--r);background:var(--card);min-height:44px}
+.res{font:85%/1.4 monospace;white-space:pre-wrap;padding:var(--s2);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto;max-height:12rem}
+.mut{color:var(--mut);font-size:.9rem}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
