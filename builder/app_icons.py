@@ -241,9 +241,28 @@ def slug_for_app(app_id, icon_key, tmap, ic):
     return tmap.get("apps", {}).get(app_id) or ic.get(icon_key)
 
 
+def _csp_allow_shipped_icons(raw):
+    """Per-app sources often pin img-src to data: only; shipped pages load ./icon.svg and PNGs."""
+    m = re.search(rb'http-equiv=["\']Content-Security-Policy["\'][^>]*content="([^"]*)"', raw, re.I)
+    if not m:
+        return raw
+    csp = m.group(1).decode("utf-8")
+    img = re.search(r"img-src\s+([^;]+)", csp)
+    if img and "'self'" not in img.group(1):
+        csp = csp[: img.start(1)] + "'self' " + img.group(1).strip() + csp[img.end(1) :]
+    elif not img:
+        csp = csp.rstrip("; ") + "; img-src 'self' data:"
+    if re.search(r"manifest-src\s+'none'", csp):
+        csp = re.sub(r"manifest-src\s+'none'", "manifest-src 'self'", csp, count=1)
+    elif "manifest-src" not in csp:
+        csp = csp.rstrip("; ") + "; manifest-src 'self'"
+    return raw[: m.start(1)] + csp.encode("utf-8") + raw[m.end(1) :]
+
+
 def inject_head_links(raw):
     if b"</head>" not in raw:
         return raw
+    raw = _csp_allow_shipped_icons(raw)
     raw = re.sub(rb'<link\s+rel=["\']icon["\'][^>]*>\s*', b"", raw, flags=re.I)
     raw = re.sub(rb'<link\s+rel=["\']apple-touch-icon["\'][^>]*>\s*', b"", raw, flags=re.I)
     raw = re.sub(rb'<link\s+rel=["\']manifest["\'][^>]*>\s*', b"", raw, flags=re.I)

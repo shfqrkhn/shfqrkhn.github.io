@@ -76,7 +76,7 @@ def _stage_builder_copy(dst):
         elif name.endswith(".json") or name in ("sw.template.js", "privacy_names.txt"):
             if os.path.isfile(src):
                 shutil.copy2(src, os.path.join(dst, name))
-    for d in ("icons", "pwa-icons", "fixtures"):
+    for d in ("icons", "pwa-icons", "fixtures", "app-icon-packs"):
         src_d = os.path.join(OM, d)
         if os.path.isdir(src_d):
             shutil.copytree(src_d, os.path.join(dst, d), ignore=shutil.ignore_patterns("__pycache__"))
