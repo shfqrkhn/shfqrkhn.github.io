@@ -509,6 +509,14 @@ def inject_frame_scripts(raw, big=False):
     return raw[:idx] + tag + raw[idx:]
 
 
+def _csp_allow_self_scripts(out):
+    """Hash-only policies still need script-src 'self' when the build injects same-origin scripts."""
+    m = re.search(rb"script-src ", out)
+    if m and b"'self'" not in out[m.end():m.end() + 400].split(b";")[0]:
+        out = out[:m.end()] + b"'self' " + out[m.end():]
+    return out
+
+
 def personalize(raw, blurb="", app_id=None, frame=True, worker_self=False):
     """Load personalize.js at end of head. frame=True adds the full frame script bundle and widens CSP for same-origin frame assets.
     worker_self=True (big or hash-only CSP pages) adds worker-src 'self' only so app-frame can register the hub worker."""
@@ -522,10 +530,8 @@ def personalize(raw, blurb="", app_id=None, frame=True, worker_self=False):
         out = re.sub(rb"(<!doctype html>)", lambda m: m.group(1) + b'<meta charset="utf-8">', out, count=1, flags=re.I)
     if blurb and not re.search(rb'<meta[^>]+name=["\']description', out, re.I):
         out = out.replace(b"</head>", b'<meta name="description" content="' + html.escape(blurb, quote=True).encode("utf-8") + b'">\n</head>', 1)
+    out = _csp_allow_self_scripts(out)
     if frame:
-        m = re.search(rb"script-src ", out)
-        if m and b"'self'" not in out[m.end():m.end() + 400].split(b";")[0]:
-            out = out[:m.end()] + b"'self' " + out[m.end():]
         m = re.search(rb"worker-src ([^;\"]*)", out)
         if m and b"'self'" not in m.group(1):
             out = out[:m.start(1)] + (b"'self'" if m.group(1).strip() == b"'none'" else b"'self' " + m.group(1)) + out[m.end(1):]
@@ -536,6 +542,9 @@ def personalize(raw, blurb="", app_id=None, frame=True, worker_self=False):
         m = re.search(rb"worker-src ([^;\"]*)", out)
         if m and b"'self'" not in m.group(1):
             out = out[:m.start(1)] + (b"'self'" if m.group(1).strip() == b"'none'" else b"'self' " + m.group(1)) + out[m.end(1):]
+        m = re.search(rb"style-src ", out)
+        if m and b"'self'" not in out[m.end():m.end() + 200].split(b";")[0]:
+            out = out[:m.end()] + b"'self' " + out[m.end():]
     return out
 assert set(KIND) == set(ids), set(KIND) ^ set(ids)
 KINDS = [("apps", "Apps", P("squares-four")), ("tools", "Tools", P("wrench")), ("games", "Games", TOPIC_IC["games"]), ("guides", "Guides", P("book-open")),
@@ -1267,6 +1276,12 @@ for _chk in (
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
     if _r.returncode: fail([_chk + " failed: " + _out[-1500:].replace("\n", " | ")])
+_gate_env = {**os.environ, "OMNEVUM_BUILDER": OM}
+for _t in ("test_reporadar_hidden.py", "test_reporadar_frame_csp.py"):
+    _r = subprocess.run([sys.executable, "-B", os.path.join(OM, _t)], capture_output=True, text=True, cwd=HOME, env=_gate_env)
+    _tout = (_r.stdout + _r.stderr).strip()
+    print(_hide("%s -> %s" % (_t, (_tout.splitlines() or ["no output"])[-1])))
+    if _r.returncode: fail([_t + " failed: " + _tout[-1500:].replace("\n", " | ")])
 _r = subprocess.run(
     [sys.executable, "-B", os.path.join(OUT, "scripts", "check_innerhtml_sink.py"), "--root", OUT],
     capture_output=True, text=True, cwd=OUT,
