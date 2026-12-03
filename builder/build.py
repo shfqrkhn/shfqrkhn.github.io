@@ -1013,7 +1013,14 @@ for a in ship:
     d = os.path.join(OUT, a["kind"], a["folder"]); os.makedirs(d, exist_ok=True)
     if a.get("form", "single") == "bundle":
         for rel, full in tree_files(a["path"]):
-            dest = os.path.join(d, *rel.split("/")); os.makedirs(os.path.dirname(dest), exist_ok=True); shutil.copyfile(full, dest)
+            dest = os.path.join(d, *rel.split("/")); os.makedirs(os.path.dirname(dest), exist_ok=True)
+            if rel == "index.html":
+                raw = open(full, "rb").read()
+                raw = inject_frame_scripts(personalize(raw, a["blurb"], a["id"], frame=True))
+                raw = inject_frame_chrome(raw)
+                open(dest, "wb").write(raw)
+            else:
+                shutil.copyfile(full, dest)
     else:
         open(os.path.join(d, "index.html"), "wb").write(a["bytes"])
         for name, body in a.get("sidecars") or ():

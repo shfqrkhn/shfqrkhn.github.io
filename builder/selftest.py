@@ -143,6 +143,9 @@ try:
     ok("own-PWA bundle stays out of the hub worker", "zzwasm" not in open(os.path.join(OUT, "sw.js"), encoding="utf-8").read())
 finally:
     shutil.rmtree(tmp, ignore_errors=True); shutil.rmtree(bund, ignore_errors=True)
+    _zz = os.path.join(OUT, "tools", "zzwasm")
+    if os.path.isdir(_zz):
+        shutil.rmtree(_zz, ignore_errors=True)
     run([os.path.join(OM, "build.py")])  # restore the real site
     if _note_before is not None and open(_notep, "rb").read() != _note_before:
         open(_notep, "wb").write(_note_before)  # keep the tracked note exactly as it was
