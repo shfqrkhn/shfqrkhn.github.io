@@ -17,18 +17,18 @@ Output is public-safe (no private box). PC-only tooling is separated at the end.
 - **debt-dial**: `openbq-org/OpenBB`, `QuantConnect/Lean`, `Valdecy/pyDecision`
 - **done-depot**: `tastejs/todomvc`, `HabitRPG/habitica`
 - **frugal-ferret**: `actualbudget/actual`, `paperclipai/paperclip`, `mayswind/ezbookkeeping`
-- **gear-guardian**: `gathin23/cleanyourtv`, `ClickHouse/ClickHouse`, `memvid/memvid`
+- **gear-guardian**: `ValveSoftware/SteamOS`, `FrameworkComputer/Framework-Laptop-13`, `gathin23/cleanyourtv`
 - **global-gambit**: `shashank88/system_design`, `gnurio/porter-strategy-skills`, `ethen8181/Business-Analytics`
 - **hades-eris-protocol**: `dair-ai/Prompt-Engineering-Guide`, `donchitos/claude-code-game-studios`, `bobeff/open-source-games`
 - **hub**: `GoogleChrome/lighthouse`, `GoogleChrome/workbox`, `vite-pwa/vite-plugin-pwa`
 - **humhaven-radio**: `offline-music-player/offline-music-player.github.io`, `juliomauro/zerotrola`
 - **lead-lantern**: `charlax/professional-programming`, `kubernetes/community`, `thoughtbot/guides`
-- **modeltab**: `f/prompts.chat`, `microsoft/generative-ai-for-beginners`, `leeoniya/uPlot`
+- **modeltab**: `Mintplex-Labs/anything-llm`, `f/prompts.chat`, `microsoft/generative-ai-for-beginners`
 - **moral-map**: `charlax/professional-programming`, `DovAmir/awesome-design-patterns`, `thoughtbot/guides`
 - **noodle-nudge**: `Eplisium/omega-journal`, `intrepidkarthi/dailyvox`
 - **pmquiz**: `open-spaced-repetition/fsrs4anki`, `microsoft/Web-Dev-For-Beginners`, `chadyi/StudyOnTV`
 - **process-pilot**: `kubernetes/community`, `bpmn-io/bpmn-js`, `bpmn-io/bpmn-moddle`
-- **riffready-music-practice**: `offline-music-player/offline-music-player.github.io`, `juliomauro/zerotrola`, `emrealtindag/ai-path`
+- **riffready-music-practice**: `coderline/alphatab`, `opensheetmusicdisplay/opensheetmusicdisplay`, `offline-music-player/offline-music-player.github.io`
 - **scope-scribe**: `tractorjuice/arc-kit`, `json-schema-org/json-schema-spec`, `doorstop-dev/doorstop`
 - **sourcesifter-github-catalogue**: `sindresorhus/awesome`, `jaywcjlove/awesome-mac`
 - **stat-safari**: `scikit-learn/scikit-learn`, `jupyter/nbviewer`, `williamtroup/Heat.js`
@@ -37,7 +37,7 @@ Output is public-safe (no private box). PC-only tooling is separated at the end.
 - **system-sage**: `scikit-learn/scikit-learn`, `kubernetes/community`, `jupyter/nbviewer`
 - **ts-dash**: `leeoniya/uPlot`, `mholt/PapaParse`, `rawgraphs/rawgraphs-app`
 - **watt-watcher**: `home-assistant/core`, `bpmn-io/bpmn-js`, `williamtroup/Heat.js`
-- **youtube-subscriptions**: `Ceyron/machine-learning-and-simulation`, `emrealtindag/ai-path`
+- **youtube-subscriptions**: `ytdl-org/youtube-dl`, `Ceyron/machine-learning-and-simulation`, `emrealtindag/ai-path`
 
 **PC:** `ahujasid/mcp-for-blender`, `ollama/ollama`, `ggerganov/llama.cpp`, `modelcontextprotocol/python-sdk`
 
@@ -72,7 +72,7 @@ Fold first: Measure: Wake lock; Measure: timers that survive screen off; Measure
      - `README.md` L11: CyberChef is a simple, intuitive web app for carrying out all manner of "cyber" operations within a web browser. These operations include si
    - Files read: `src/core/ChefWorker.js`, `package.json`
 
-2. **`viettranx/3dviz-pro-max`** (1614 stars, MIT, push 2026-09-11, relevance 2)
+2. **`viettranx/3dviz-pro-max`** (1617 stars, MIT, push 2026-09-11, relevance 2)
    - Layout roots: `.claude-plugin`, `.codex-plugin`, `.github`, `.gitignore`, `AGENTS.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `LICENSE`
    - README features / claims:
      - - **A workflow, not a lecture.** Ten steps in [`SKILL.md`](skills/3dviz-pro-max/SKILL.md): intent, object reasoning, grounding the representation, construction routing, quality tar
@@ -115,7 +115,7 @@ Fold first: Measure: Retrieval practice; Measure: worked-example fading; Measure
   - **Add**: Tighten worked-example layout using offline study surface patterns from https://github.com/openbq-org/OpenBB (see FOSS survey evidence paths).
 
 
-1. **`openbq-org/OpenBB`** (76015 stars, NOASSERTION, push 2026-11-29, relevance 1)
+1. **`openbq-org/OpenBB`** (76014 stars, NOASSERTION, push 2026-11-29, relevance 1)
    - Layout roots: `.codespell.ignore`, `.codespell.skip`, `.coveragerc`, `.gitattributes`, `.github`
    - README features / claims:
      - - You can learn more about adding data to the OpenBB workspace from the [docs](https://docs.openbb.co/workspace) or [this open source repository](https://github.com/OpenBB-finance/
@@ -169,7 +169,7 @@ Fold first: Measure: Worked examples; Measure: templates; Measure: critique chec
   - **Add**: Tighten worked-example layout using offline study surface patterns from https://github.com/donnemartin/system-design-primer (see FOSS survey evidence paths).
 
 
-1. **`donnemartin/system-design-primer`** (380173 stars, NOASSERTION, push 2026-09-15, relevance 2)
+1. **`donnemartin/system-design-primer`** (380182 stars, NOASSERTION, push 2026-09-15, relevance 2)
    - Layout roots: `.gitattributes`, `.github`, `.gitignore`, `CONTRIBUTING.md`, `LICENSE.txt`, `README-ja.md`, `README-zh-Hans.md`, `README-zh-TW.md`
    - README features / claims:
      - * [Study guide](#study-guide)
@@ -185,7 +185,7 @@ Fold first: Measure: Worked examples; Measure: templates; Measure: critique chec
      - `README.md` L53: The provided [Anki flashcard decks](https://apps.ankiweb.net/) use spaced repetition to help you retain key system design concepts.
    - Files read: `solutions/system_design/mint/README-zh-Hans.md`, `solutions/system_design/pastebin/README-zh-Hans.md`, `solutions/system_design/query_cache/README-zh-Hans.md`, `solutions/system_design/sales_rank/README-zh-Hans.md`, `solutions/system_design/scaling_aws/README-zh-Hans.md`
 
-2. **`DovAmir/awesome-design-patterns`** (49982 stars, ?, push 2024-10-25, relevance 1)
+2. **`DovAmir/awesome-design-patterns`** (49983 stars, ?, push 2024-10-25, relevance 1)
    - Layout roots: `README.md`, `_config.yml`, `contributing.md`
    - README features / claims:
      - - [Programming language design patterns](#programming-language-design-patterns)
@@ -225,7 +225,7 @@ Fold first: Measure: static; Measure: site; Measure: accessibility
   - **Add**: CSP regression fixtures patterned on https://github.com/paragonie/csp-builder (survey cites `addDirective()` in README).
 
 
-1. **`GoogleChrome/lighthouse`** (31285 stars, Apache-2.0, push 2026-12-02, relevance 0)
+1. **`GoogleChrome/lighthouse`** (31286 stars, Apache-2.0, push 2026-12-02, relevance 0)
    - Layout roots: `.codecov.yml`, `.cz-config.js`, `.editorconfig`, `.gitattributes`, `.github`, `.gitignore`, `.mailmap`, `.npmignore`
    - README features / claims:
      - - Using Lighthouse
@@ -242,7 +242,7 @@ Fold first: Measure: static; Measure: site; Measure: accessibility
      - `core/gather/driver/storage.js` L14: * @description A warning that previously-saved data may have affected the measured performance and instructions on how to avoid the problem.
    - Files read: `cli/test/fixtures/manifest.json`, `clients/extension/manifest.json`, `build/build-ard-schema.js`, `cli/test/fixtures/simple-worker.js`, `core/gather/driver/storage.js`
 
-2. **`pytest-dev/pytest`** (14860 stars, MIT, push 2026-12-02, relevance 1)
+2. **`pytest-dev/pytest`** (14861 stars, MIT, push 2026-12-02, relevance 1)
    - Layout roots: `.git-blame-ignore-revs`, `.git_archival.txt`, `.gitattributes`, `.github`, `.gitignore`, `.mailmap`, `.pre-commit-config.yaml`, `.readthedocs.yaml`
    - README features / claims:
      - - Detailed info on failing `assert statements <https://docs.pytest.org/en/stable/how-to/assert.html>`_ (no need to remember ``self.assert*`` names)
@@ -279,7 +279,7 @@ Fold first: Measure: Climate data refresh from public sources; Measure: print st
 - **Add / fix / cut**: No automated gap fired; use FOSS survey repos above before expanding bundled content.
 
 
-1. **`kubernetes/community`** (13083 stars, Apache-2.0, push 2026-12-02, relevance 1)
+1. **`kubernetes/community`** (13083 stars, Apache-2.0, push 2026-12-03, relevance 1)
    - Layout roots: `.generated_files`, `.github`, `.gitignore`, `CLA.md`, `CONTRIBUTING.md`, `LICENSE`, `Makefile`, `OWNERS`
    - README features / claims:
      - * **Committees** are named sets of people that are chartered to take on sensitive topics.
@@ -337,7 +337,7 @@ Fold first: Measure: Formula test suite; Measure: accessible math rendering
   - **Add**: Tighten worked-example layout using offline study surface patterns from https://github.com/openbq-org/OpenBB (see FOSS survey evidence paths).
 
 
-1. **`openbq-org/OpenBB`** (76015 stars, NOASSERTION, push 2026-11-29, relevance 1)
+1. **`openbq-org/OpenBB`** (76014 stars, NOASSERTION, push 2026-11-29, relevance 1)
    - Layout roots: `.codespell.ignore`, `.codespell.skip`, `.coveragerc`, `.gitattributes`, `.github`
    - README features / claims:
      - - You can learn more about adding data to the OpenBB workspace from the [docs](https://docs.openbb.co/workspace) or [this open source repository](https://github.com/OpenBB-finance/
@@ -388,13 +388,13 @@ Fold first: Measure: Progressive disclosure patterns; Measure: printable quick r
 - **Add / fix / cut**: No automated gap fired; use FOSS survey repos above before expanding bundled content.
 
 
-1. **`dietrichgebert/ponytail`** (204026 stars, MIT, push 2026-11-22, relevance 1)
+1. **`dietrichgebert/ponytail`** (204075 stars, MIT, push 2026-11-22, relevance 1)
    - Layout roots: `.agents`, `.claude-plugin`, `.clinerules`, `.codex-plugin`, `.cursor`, `.devin-plugin`, `.github`, `.gitignore`
    - Techniques (code evidence):
      - `README.md` L87: <img src="assets/v5/chart.png" width="880" alt="Share of the no-skill baseline. Lines of code: Ponytail v4.13 52%, Ponytail 5 47%. Output to
    - Files read: `package.json`, `pi-extension/package.json`, `docs/agent-portability.md`, `docs/cursor-hooks.md`, `i18n/README.es.md`
 
-2. **`thedotmack/claude-mem`** (121512 stars, Apache-2.0, push 2026-12-02, relevance 1)
+2. **`thedotmack/claude-mem`** (121522 stars, Apache-2.0, push 2026-12-02, relevance 1)
    - Layout roots: `.agents`, `.claude`, `.claude-plugin`, `.codex-plugin`, `.cursor-plugin`, `.dockerignore`, `.gitattributes`, `.github`
    - README features / claims:
      - - 🧠 **The next session starts where the last one left off.** Each session opens with a compact index of past observations, layered so the agent opens full details only when it need
@@ -408,7 +408,7 @@ Fold first: Measure: Progressive disclosure patterns; Measure: printable quick r
      - - **[Architecture Evolution](https://docs.claude-mem.ai/architecture-evolution)** - The journey from v3 to v5
    - Files read: `integrations/eve/template/apps/web/lib/chat/local-store.ts`, `docs/public/progressive-disclosure.mdx`, `dsh/transcript-schema.json`, `integrations/eve/template/apps/web/lib/db/schema.ts`, `dsh/package.json`
 
-3. **`donchitos/claude-code-game-studios`** (41863 stars, MIT, push 2026-11-09, relevance 1)
+3. **`donchitos/claude-code-game-studios`** (41868 stars, MIT, push 2026-11-09, relevance 1)
    - Layout roots: `.claude`
    - README features / claims:
      - - **The first build.** In a blind comparison on three game ideas, the brief
@@ -435,7 +435,7 @@ Fold first: Measure: Templates and checklists; Measure: retrieval practice for c
   - **Add**: Tighten worked-example layout using offline study surface patterns from https://github.com/hashicorp/terraform (see FOSS survey evidence paths).
 
 
-1. **`hashicorp/terraform`** (50470 stars, NOASSERTION, push 2026-12-02, relevance 2)
+1. **`hashicorp/terraform`** (50471 stars, NOASSERTION, push 2026-12-02, relevance 2)
    - Layout roots: `.changes`, `.changie.yaml`, `.copywrite.hcl`, `.git-blame-ignore-revs`, `.github`
    - README features / claims:
      - - Website: https://developer.hashicorp.com/terraform
@@ -449,7 +449,7 @@ Fold first: Measure: Templates and checklists; Measure: retrieval practice for c
      - - Forums: [HashiCorp Discuss](https://discuss.hashicorp.com/c/terraform-core)
    - Files read: `docs/resource-instance-change-lifecycle.md`, `docs/architecture.md`, `docs/debugging-configs/vscode/debug-automated-tests/launch.json`, `docs/debugging-configs/vscode/launch-from-vscode-debugger/launch.json`
 
-2. **`kubernetes/community`** (13083 stars, Apache-2.0, push 2026-12-02, relevance 1)
+2. **`kubernetes/community`** (13083 stars, Apache-2.0, push 2026-12-03, relevance 1)
    - Layout roots: `.generated_files`, `.github`, `.gitignore`, `CLA.md`, `CONTRIBUTING.md`, `LICENSE`, `Makefile`, `OWNERS`
    - README features / claims:
      - * **Committees** are named sets of people that are chartered to take on sensitive topics.
@@ -543,7 +543,7 @@ Fold first: Measure: Interactive visualization with accessible text equivalent
   - **Add**: Tighten worked-example layout using offline study surface patterns from https://github.com/openbq-org/OpenBB (see FOSS survey evidence paths).
 
 
-1. **`openbq-org/OpenBB`** (76015 stars, NOASSERTION, push 2026-11-29, relevance 1)
+1. **`openbq-org/OpenBB`** (76014 stars, NOASSERTION, push 2026-11-29, relevance 1)
    - Layout roots: `.codespell.ignore`, `.codespell.skip`, `.coveragerc`, `.gitattributes`, `.github`
    - README features / claims:
      - - You can learn more about adding data to the OpenBB workspace from the [docs](https://docs.openbb.co/workspace) or [this open source repository](https://github.com/OpenBB-finance/
@@ -648,7 +648,7 @@ Fold first: Measure: Integer money math; Measure: import of bank CSVs; Measure: 
      - `packages/api/browser-worker.ts` L9: // file system, or in IndexedDB where sync access handles are unavailable.
    - Files read: `packages/api/browser-worker.ts`, `packages/api/models.ts`, `packages/ci-actions/package.json`, `package.json`, `packages/api/package.json`
 
-2. **`paperclipai/paperclip`** (119118 stars, MIT, push 2026-12-03, relevance 5)
+2. **`paperclipai/paperclip`** (119140 stars, MIT, push 2026-12-03, relevance 5)
    - Layout roots: `.agents`
    - README features / claims:
      - - ✅ You want to build **autonomous AI organizations**
@@ -665,7 +665,7 @@ Fold first: Measure: Integer money math; Measure: import of bank CSVs; Measure: 
      - `README.md` L121: Any agent, any runtime, one org chart. If it can receive a heartbeat, it's hired.
    - Files read: `cli/src/commands/board/store.ts`, `cli/src/config/store.ts`, `cli/src/install-store.ts`, `cli/src/prompts/database.ts`, `cli/src/prompts/storage.ts`
 
-3. **`mayswind/ezbookkeeping`** (6202 stars, MIT, push 2026-12-01, relevance 2)
+3. **`mayswind/ezbookkeeping`** (6203 stars, MIT, push 2026-12-01, relevance 2)
    - Layout roots: `.editorconfig`, `.gitea`, `.github`, `.gitignore`, `Dockerfile`, `LICENSE`, `README.md`, `build.bat`
    - README features / claims:
      - - **Open Source & Self-Hosted**
@@ -691,10 +691,34 @@ Fold first: Measure: source citations; Measure: Step state saved offline; Measur
 - **Inventory**: `sources/apps/APPS-TECH-GearGuardian-v1.5.5.html` KD reader; `meta.updated` 2026-11-20, `meta.asOf` 2026-10-02, 10 levels, 22 activity bundles, 59 glossary entries, 14 cited sources (`template data-kd=base`).
 - **Accuracy flag (in app)**: No battery test, installation, camera, lens, drone flight or machine service was carried out. The exact LatteGo EP code and the RAV4 battery label are unknown. Prices are from 2026-10-02 for Ottawa. No procedure here was…
 - **Add / fix / cut (evidence-linked)**:
-  - **Add**: Tighten worked-example layout using offline study surface patterns from https://github.com/gathin23/cleanyourtv (see FOSS survey evidence paths).
+  - **Add**: Tighten worked-example layout using offline study surface patterns from https://github.com/ValveSoftware/SteamOS (see FOSS survey evidence paths).
 
 
-1. **`gathin23/cleanyourtv`** (62721 stars, NOASSERTION, push 2026-12-01, relevance 7)
+1. **`ValveSoftware/SteamOS`** (2709 stars, ?, push 2026-08-26, relevance 1)
+   - Layout roots: `.github`, `README.md`
+   - README features / claims:
+     - - [Steam for Linux](https://github.com/ValveSoftware/steam-for-linux/issues) for Steam Client issues
+     - - [Dota 2](https://github.com/ValveSoftware/Dota-2/issues) for issues regarding Dota 2 on Mac and Linux/SteamOS.
+   - UX / flow hints (README):
+     - - [Steam for Linux](https://github.com/ValveSoftware/steam-for-linux/issues) for Steam Client issues
+     - - [Dota 2](https://github.com/ValveSoftware/Dota-2/issues) for issues regarding Dota 2 on Mac and Linux/SteamOS.
+   - Data / architecture notes:
+     - - [Steam for Linux](https://github.com/ValveSoftware/steam-for-linux/issues) for Steam Client issues
+     - - [Dota 2](https://github.com/ValveSoftware/Dota-2/issues) for issues regarding Dota 2 on Mac and Linux/SteamOS.
+
+2. **`FrameworkComputer/Framework-Laptop-13`** (2026 stars, CC-BY-4.0, push 2026-07-14, relevance 1)
+   - Layout roots: `.github`, `.gitignore`, `Battery`, `Display`, `Fingerprint Reader`, `Framework Laptop 13 CAD.stp`, `Framework Laptop 13 Pro CAD.stp`, `FrameworkContributionLicenseAgreement.md`
+   - README features / claims:
+     - - [Framework Laptop 13 Classic](Framework Laptop 13 CAD.stp)
+     - - [Framework Laptop 13 Pro](Framework Laptop 13 Pro CAD.stp)
+   - UX / flow hints (README):
+     - - [Framework Laptop 13 Classic](Framework Laptop 13 CAD.stp)
+     - - [Framework Laptop 13 Pro](Framework Laptop 13 Pro CAD.stp)
+   - Data / architecture notes:
+     - - [Framework Laptop 13 Classic](Framework Laptop 13 CAD.stp)
+     - - [Framework Laptop 13 Pro](Framework Laptop 13 Pro CAD.stp)
+
+3. **`gathin23/cleanyourtv`** (62725 stars, NOASSERTION, push 2026-12-01, relevance 7)
    - Layout roots: `.editorconfig`, `.gitattributes`, `.github`, `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`
    - README features / claims:
      - - If the list contains the app that owns Home and no other app on the TV answers HOME, it skips that
@@ -711,41 +735,6 @@ Fold first: Measure: source citations; Measure: Step state saved offline; Measur
      - `README.md` L197: | [`tools/b64push.py`](tools/b64push.py) | Uploads large files such as APKs in base64 chunks and verifies the checksum. |
      - `README.md` L211: | [`tools/flamechart.py`](tools/flamechart.py) | Draws a before/after flame chart from those traces, for a pull request: one lane per thread
      - `README.md` L202: | [`tools/match.py`](tools/match.py) | Reads a saved `pm list packages` and prints, for each package, how many lists in `examples/` disable 
-
-2. **`ClickHouse/ClickHouse`** (51326 stars, Apache-2.0, push 2026-12-03, relevance 1)
-   - Layout roots: `.agents`, `.clang-format`, `.clang-tidy`, `.clangd`, `.claude`
-   - README features / claims:
-     - * [Official website](https://clickhouse.com/) has a quick high-level overview of ClickHouse on the main page.
-     - * [ClickHouse Cloud](https://clickhouse.com/cloud) ClickHouse as a service, built by the creators and maintainers.
-     - * [Observability with ClickStack Fundamentals (KubeCon Training)](https://luma.com/clickh-migc) – November 9th, 2026
-   - UX / flow hints (README):
-     - * [Official website](https://clickhouse.com/) has a quick high-level overview of ClickHouse on the main page.
-     - * [ClickHouse Cloud](https://clickhouse.com/cloud) ClickHouse as a service, built by the creators and maintainers.
-   - Data / architecture notes:
-     - * [Official website](https://clickhouse.com/) has a quick high-level overview of ClickHouse on the main page.
-     - * [ClickHouse Cloud](https://clickhouse.com/cloud) ClickHouse as a service, built by the creators and maintainers.
-   - Files read: `base/glibc-compatibility/musl/README`, `base/pcg-random/README`
-
-3. **`memvid/memvid`** (17449 stars, Apache-2.0, push 2026-07-14, relevance 3)
-   - Layout roots: `.dockerignore`, `.editorconfig`, `.gitattributes`, `.github`, `.gitignore`, `CHANGELOG.md`, `CLAUDE.md`, `CODE_OF_CONDUCT.md`
-   - README features / claims:
-     - -   Append-only writes without modifying or corrupting existing data
-     - -   Queries over past memory states
-     - -   Timeline-style inspection of how knowledge evolves
-   - UX / flow hints (README):
-     - -   Append-only writes without modifying or corrupting existing data
-     - -   Queries over past memory states
-   - Data / architecture notes:
-     - -   Append-only writes without modifying or corrupting existing data
-     - -   Queries over past memory states
-   - Techniques (code evidence):
-     - `docs/i18n/README.bn.md` L198: | `encryption`        | Password-based encryption capsules (.mv2e)     |
-     - `docs/i18n/README.cs.md` L164: | `encryption`        | Kapsle šifrované pomocí hesla (.mv2e)                 |
-     - `docs/i18n/README.cs.md` L111: Memvid je přenosná paměťová vrstva bez serveru, která poskytuje agentům AI trvalou paměť a rychlé vyvolání. Protože je modelově nezávislá, m
-     - `docs/i18n/README.es.md` L177: | `encryption`        | Cápsulas cifradas con contraseña (.mv2e)                           |
-     - `docs/i18n/README.es.md` L123: Memvid es una capa de memoria portable y serverless que da a los agentes de IA memoria persistente y recuerdo rápido. Como es agnóstica al m
-     - `README.md` L156: | `encryption`        | Password-based encryption capsules (.mv2e)                       |
-   - Files read: `docs/i18n/CONTRIBUTING_TRANSLATIONS.md`, `docs/i18n/README.ar.md`, `docs/i18n/README.bn.md`, `docs/i18n/README.cs.md`, `docs/i18n/README.es.md`
 
 ## GlobalGambit Strategy Reader (`global-gambit`)
 
@@ -812,7 +801,7 @@ Fold first: Measure: Version tagging of game patches; Measure: quick-glance layo
 - **Add / fix / cut**: No automated gap fired; use FOSS survey repos above before expanding bundled content.
 
 
-1. **`dair-ai/Prompt-Engineering-Guide`** (80536 stars, MIT, push 2026-03-11, relevance 3)
+1. **`dair-ai/Prompt-Engineering-Guide`** (80537 stars, MIT, push 2026-03-11, relevance 3)
    - Layout roots: `.github`, `.gitignore`, `CITATION.cff`, `CLAUDE.md`, `LICENSE.md`, `README.md`, `ar-pages`
    - README features / claims:
      - - 🎓 We now offer self-paced prompt engineering courses under our DAIR.AI Academy. [Join Now](https://academy.dair.ai/pricing)!
@@ -826,7 +815,7 @@ Fold first: Measure: Version tagging of game patches; Measure: quick-glance layo
      - - 🎓 New course on Prompt Engineering for LLMs announced! [Enroll here](https://academy.dair.ai/courses/introduction-prompt-engineering)!
    - Files read: `package.json`
 
-2. **`donchitos/claude-code-game-studios`** (41863 stars, MIT, push 2026-11-09, relevance 3)
+2. **`donchitos/claude-code-game-studios`** (41868 stars, MIT, push 2026-11-09, relevance 3)
    - Layout roots: `.claude`
    - README features / claims:
      - - **The first build.** In a blind comparison on three game ideas, the brief
@@ -840,7 +829,7 @@ Fold first: Measure: Version tagging of game patches; Measure: quick-glance layo
      - - **MDA Framework** — Mechanics, Dynamics, Aesthetics analysis for game design
    - Files read: `.claude/engines/web/scaffold/package.json`, `.claude/engines/web/starters/phaser/package.json`, `.claude/engines/web/starters/pixi/package.json`, `.claude/engines/web/starters/three/package.json`, `docs/CLAUDE.md`
 
-3. **`bobeff/open-source-games`** (18887 stars, CC0-1.0, push 2026-02-25, relevance 2)
+3. **`bobeff/open-source-games`** (18888 stars, CC0-1.0, push 2026-02-25, relevance 2)
    - Layout roots: `CONTRIBUTING.md`, `LICENSE`, `README.md`, `scripts`
    - README features / claims:
      - - [Action games](#action-games)
@@ -869,7 +858,7 @@ Fold first: Measure: pwa; Measure: offline; Measure: service
   - **Fix** (quality gate): Run Lighthouse PWA checks from https://github.com/GoogleChrome/lighthouse against built `site/` in CI.
 
 
-1. **`GoogleChrome/lighthouse`** (31285 stars, Apache-2.0, push 2026-12-02, relevance 6)
+1. **`GoogleChrome/lighthouse`** (31286 stars, Apache-2.0, push 2026-12-02, relevance 6)
    - Layout roots: `.codecov.yml`, `.cz-config.js`, `.editorconfig`, `.gitattributes`, `.github`, `.gitignore`, `.mailmap`, `.npmignore`
    - README features / claims:
      - - Using Lighthouse
@@ -996,7 +985,7 @@ Fold first: Measure: Scenario practice; Measure: spaced retrieval; Measure: refl
      - - Read the [CLRS](https://mitpress.mit.edu/books/introduction-algorithms). You can watch and download the course on [OCW](http://ocw.mit.edu/courses/electrical-engineering-and-comp
      - - Or [The Algorithm Design Manual](https://www.amazon.com/Algorithm-Design-Manual-Steven-Skiena/dp/1849967202?ie=UTF8&qid=1297127794&ref_=sr_1_1&sr=8-1) (Skiena)
 
-2. **`kubernetes/community`** (13083 stars, Apache-2.0, push 2026-12-02, relevance 1)
+2. **`kubernetes/community`** (13083 stars, Apache-2.0, push 2026-12-03, relevance 1)
    - Layout roots: `.generated_files`, `.github`, `.gitignore`, `CLA.md`, `CONTRIBUTING.md`, `LICENSE`, `Makefile`, `OWNERS`
    - README features / claims:
      - * **Committees** are named sets of people that are chartered to take on sensitive topics.
@@ -1034,7 +1023,21 @@ Fold first: Measure: Streaming responses; Measure: current model price data; Mea
 - **Add / fix / cut**: No automated gap fired; use FOSS survey repos above before expanding bundled content.
 
 
-1. **`f/prompts.chat`** (179172 stars, NOASSERTION, push 2026-12-03, relevance 2)
+1. **`Mintplex-Labs/anything-llm`** (68882 stars, MIT, push 2026-11-24, relevance 10)
+   - Layout roots: `.devcontainer`, `.dockerignore`, `.editorconfig`, `.gitattributes`, `.github`, `.gitignore`, `.gitmodules`, `.hadolint.yaml`
+   - README features / claims:
+     - - [Built-in local LLM engine](/docker/HOW_TO_USE_DOCKER.md#built-in-llm-engine-optional) - Run local models on your CPU or GPU (NVIDIA via CUDA, AMD and Intel via Vulkan) with no e
+     - - [Dynamic Model Routing](https://docs.anythingllm.com/model-router/overview) - Automatically route chats to the best provider & model for the conversation based on rules you defin
+     - - [Automatic & User Managed Memories](https://docs.anythingllm.com/features/memories) - Have your LLM remember important information about you or your workspace.
+   - UX / flow hints (README):
+     - - `yarn setup` To fill in the required `.env` files you'll need in each of the application sections (from root of repo).
+     - - Go fill those out before proceeding. Ensure `server/.env.development` is filled or else things won't work right.
+   - Data / architecture notes:
+     - - [Any open-source llama.cpp compatible model](/server/storage/models/README.md#text-generation-llm-selection)
+     - - [OpenAI](https://openai.com)
+   - Files read: `frontend/public/manifest.json`, `frontend/src/hooks/usePromptInputStorage.js`, `frontend/src/hooks/useGetProvidersModels.js`, `collector/package.json`, `frontend/package.json`
+
+2. **`f/prompts.chat`** (179171 stars, NOASSERTION, push 2026-12-03, relevance 2)
    - Layout roots: `.claude-plugin`, `.commandcode`, `.dockerignore`, `.env.example`, `.github`, `.gitignore`, `.vercelignore`, `AGENTS.md`
    - README features / claims:
      - - **[Bots](https://prompts.chat/bots)** — Share and discover bots (OpenClaw, Hermes Agent, Grok Bot, and more). Each bot page has install instructions per platform, the computer it
@@ -1050,7 +1053,7 @@ Fold first: Measure: Streaming responses; Measure: current model price data; Mea
      - `packages/raycast-extension/package.json` L42: "description": "Download and cache all prompts for offline use",
    - Files read: `packages/prompts.chat/package.json`, `package.json`, `packages/raycast-extension/package.json`, `packages/prompts.chat/src/index.ts`, `src/app/api/prompts/[id]/restore/route.ts`
 
-2. **`microsoft/generative-ai-for-beginners`** (124771 stars, MIT, push 2026-12-03, relevance 3)
+3. **`microsoft/generative-ai-for-beginners`** (124773 stars, MIT, push 2026-12-03, relevance 3)
    - Layout roots: `.devcontainer`, `.env.copy`, `.eslintrc.json`, `.github`, `.gitignore`, `.nojekyll`, `.prettierrc`, `.python-version`
    - README features / claims:
      - - [Azure OpenAI Service](https://aka.ms/genai-beginners/azure-open-ai?WT.mc_id=academic-105485-koreyst) - **Lessons:** "aoai-assignment"
@@ -1065,27 +1068,6 @@ Fold first: Measure: Streaming responses; Measure: current model price data; Mea
    - Techniques (code evidence):
      - `README.md` L64: - [Foundry Local](https://foundrylocal.ai?WT.mc_id=academic-105485-koreyst) - Run models fully offline on your own device, no cloud subscrip
    - Files read: `06-text-generation-apps/js-githubmodels/package.json`, `06-text-generation-apps/typescript/recipe-app/package.json`, `07-building-chat-applications/js-githubmodels/package.json`, `07-building-chat-applications/typescript/chat-completions-app/package.json`, `08-building-search-applications/js-githubmodels/package.json`
-
-3. **`leeoniya/uPlot`** (10693 stars, MIT, push 2026-12-03, relevance 5)
-   - Layout roots: `.editorconfig`, `.github`, `.gitignore`, `LICENSE`, `README.md`, `bench`
-   - README features / claims:
-     - - Multiple series w/toggle
-     - - Multiple y-axes, scales & grids
-     - - Temporal or numeric x-axis
-   - UX / flow hints (README):
-     - - Multiple series w/toggle
-     - - Multiple y-axes, scales & grids
-   - Data / architecture notes:
-     - - Multiple series w/toggle
-     - - Multiple y-axes, scales & grids
-   - Techniques (code evidence):
-     - `docs/data-modes.md` L3: uPlot supports two data modes. `mode: 1` is the default. `mode: 2` uses per-series facets.
-     - `docs/investigations/adaptive-asinh-scan-simplification.md` L12: The public `uPlot.scan()` API is unreleased.
-     - `docs/investigations/band-rendering-performance.md` L35: **Current work:** `fillStroke()` in `src/uPlot.js` constructs a bounds `Path2D` for each active pass.
-     - `docs/investigations/band-scale-plan.md` L53: - [Core scales](../../src/uPlot.js): `initValToPct()`, `valToPos()`, and `posToVal()`.
-     - `README.md` L35: - [Data streaming (live update)](https://leeoniya.github.io/uPlot/demos/stream-data.html)
-     - `README.md` L1: <h2><img src="uPlot.svg" alt="uPlot logo" height="36" align="top"> μPlot</h2>
-   - Files read: `docs/data-modes.md`, `docs/investigations/adaptive-asinh-scan-simplification.md`, `docs/investigations/axis-size-performance.md`, `docs/investigations/band-rendering-performance.md`, `docs/investigations/band-scale-plan.md`
 
 ## MoralMap Ethics Guide (`moral-map`)
 
@@ -1113,7 +1095,7 @@ Fold first: Measure: Case-based learning; Measure: reflection prompts; Measure: 
      - - Read the [CLRS](https://mitpress.mit.edu/books/introduction-algorithms). You can watch and download the course on [OCW](http://ocw.mit.edu/courses/electrical-engineering-and-comp
      - - Or [The Algorithm Design Manual](https://www.amazon.com/Algorithm-Design-Manual-Steven-Skiena/dp/1849967202?ie=UTF8&qid=1297127794&ref_=sr_1_1&sr=8-1) (Skiena)
 
-2. **`DovAmir/awesome-design-patterns`** (49982 stars, ?, push 2024-10-25, relevance 1)
+2. **`DovAmir/awesome-design-patterns`** (49983 stars, ?, push 2024-10-25, relevance 1)
    - Layout roots: `README.md`, `_config.yml`, `contributing.md`
    - README features / claims:
      - - [Programming language design patterns](#programming-language-design-patterns)
@@ -1271,7 +1253,7 @@ Fold first: Measure: Worked examples; Measure: practice scenarios; Measure: retr
   - **Add**: Tighten worked-example layout using offline study surface patterns from https://github.com/kubernetes/community (see FOSS survey evidence paths).
 
 
-1. **`kubernetes/community`** (13083 stars, Apache-2.0, push 2026-12-02, relevance 1)
+1. **`kubernetes/community`** (13083 stars, Apache-2.0, push 2026-12-03, relevance 1)
    - Layout roots: `.generated_files`, `.github`, `.gitignore`, `CLA.md`, `CONTRIBUTING.md`, `LICENSE`, `Makefile`, `OWNERS`
    - README features / claims:
      - * **Committees** are named sets of people that are chartered to take on sensitive topics.
@@ -1322,7 +1304,40 @@ Fold first: Measure: alphaTab 1.9.0 (MPL-2.0) with worker blob URLs; Measure: We
 - **Add / fix / cut**: No automated gap fired; use FOSS survey repos above before expanding bundled content.
 
 
-1. **`offline-music-player/offline-music-player.github.io`** (1 stars, MIT, push 2026-08-03, relevance 7)
+1. **`coderline/alphatab`** (1961 stars, NOASSERTION, push 2026-12-03, relevance 13)
+   - Layout roots: `.editorconfig`, `.github`, `.gitignore`, `.vscode`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `LICENSE`
+   - README features / claims:
+     - - **One score, every notation.** Standard notation, guitar and bass tablature, drum tabs, slash notation and numbered notation (jianpu), alone or side by side.
+     - - **Plays what it shows.** A built-in SoundFont2/SoundFont3 synthesizer, or playback synced to a backing track, an audio file or a video.
+     - - **Interactive by design.** Beat-accurate cursor, click to seek, range selection and looping, tempo control, count-in and metronome, all exposed as events you subscribe to.
+   - UX / flow hints (README):
+     - - **One score, every notation.** Standard notation, guitar and bass tablature, drum tabs, slash notation and numbered notation (jianpu), alone or side by side.
+     - - **Plays what it shows.** A built-in SoundFont2/SoundFont3 synthesizer, or playback synced to a backing track, an audio file or a video.
+   - Data / architecture notes:
+     - - **One score, every notation.** Standard notation, guitar and bass tablature, drum tabs, slash notation and numbered notation (jianpu), alone or side by side.
+     - - **Plays what it shows.** A built-in SoundFont2/SoundFont3 synthesizer, or playback synced to a backing track, an audio file or a video.
+   - Techniques (code evidence):
+     - `packages/alphatab/src/alphaTab.worker.ts` L3: alphaTab.Environment.initializeWorker();
+     - `packages/alphatab/src/platform/worker/AlphaSynthWebWorker.ts` L34: new AlphaSynthWebWorker(Environment.getGlobalWorkerScope<IAlphaSynthWorkerMessage>());
+     - `packages/alphatab/src/platform/worker/AlphaSynthWebWorker.ts` L186: const chunk = exporter.render(data.milliseconds);
+     - `packages/alphatab/src/platform/worker/AlphaTabWebWorker.ts` L37: new AlphaTabWebWorker(Environment.getGlobalWorkerScope<IAlphaTabWorkerMessage>());
+   - Files read: `packages/alphatab/src/alphaTab.worker.ts`, `packages/alphatab/src/platform/worker/AlphaSynthWebWorker.ts`, `packages/alphatab/src/platform/worker/AlphaTabWebWorker.ts`, `packages/alphatab/scripts/TypeSchema.ts`, `packages/alphatab/src/generated/SerializerSchema.ts`
+
+2. **`opensheetmusicdisplay/opensheetmusicdisplay`** (2042 stars, BSD-3-Clause, push 2026-12-02, relevance 6)
+   - Layout roots: `.czrc`, `.editorconfig`, `.gitattributes`, `.github`, `.gitignore`, `.husky`, `.nvmrc`, `.well-known`
+   - README features / claims:
+     - * Displays MusicXML sheet music in a browser(less) environment (Javascript, Typescript, server-side: headless/browserless NodeJS script)
+     - * Audio playback: the OSMD Audio Player is available in early access for [Github sponsors](https://github.com/sponsors/opensheetmusicdisplay), see [below](#sponsor-osmd-and-get-ear
+     - * Uses [Vexflow](https://www.vexflow.com/) for rendering and (partly) layout
+   - UX / flow hints (README):
+     - * Available as [NPM module](https://www.npmjs.com/package/opensheetmusicdisplay), can be used with plain javascript or module managers like webpack
+     - * [Getting Started: Detailed instructions in our Wiki](https://github.com/opensheetmusicdisplay/opensheetmusicdisplay/wiki/Getting-Started)
+   - Data / architecture notes:
+     - * Displays MusicXML sheet music in a browser(less) environment (Javascript, Typescript, server-side: headless/browserless NodeJS script)
+     - * Audio playback: the OSMD Audio Player is available in early access for [Github sponsors](https://github.com/sponsors/opensheetmusicdisplay), see [below](#sponsor-osmd-and-get-ear
+   - Files read: `package.json`, `src/VexFlowPatch/src/index.js`, `src/index.ts`, `src/Common/DataObjects/Fraction.ts`, `src/Common/DataObjects/Matrix2D.ts`
+
+3. **`offline-music-player/offline-music-player.github.io`** (1 stars, MIT, push 2026-08-03, relevance 7)
    - Layout roots: `LICENSE`, `README.md`, `assets`, `bar.html`, `changelog.html`, `contact.html`, `index.html`, `neon-music-player.apk`
    - README features / claims:
      - - 100% client-side: no servers, no accounts
@@ -1337,35 +1352,6 @@ Fold first: Measure: alphaTab 1.9.0 (MPL-2.0) with worker blob URLs; Measure: We
    - Techniques (code evidence):
      - `README.md` L64: - Playlist and settings are stored in your browser (IndexedDB/local storage).
      - `README.md` L1: # Offline Music Player
-   - Red team: Low star count; treat as niche reference.
-
-2. **`juliomauro/zerotrola`** (0 stars, MIT, push 2026-12-01, relevance 3)
-   - Layout roots: `.github`, `.gitignore`, `CMakeLists.txt`, `CMakePresets.json`, `LICENSE`, `README.md`, `app-builder.json`, `assets`
-   - README features / claims:
-     - - **Folder-based library** — one folder is one album; browse and play FLAC / MP3 / WAV.
-     - - **Original track order** preserved by natural filename sort.
-     - - **Screen-off playback** — the backlight blanks after an idle timeout (configurable)
-   - UX / flow hints (README):
-     - - **It plays with the screen fully off.** Press a key and the backlight comes back.
-     - - **It keeps albums in their original track order** — tracks play in the natural
-   - Data / architecture notes:
-     - - **Model** — folder library and the audio engine.
-     - - **ViewModel** (`BaseViewModel`) — owns playback and navigation state, exposes it
-   - Files read: `docs/STORE_SUBMISSION.md`
-   - Red team: Low star count; treat as niche reference.
-
-3. **`emrealtindag/ai-path`** (85 stars, MIT, push 2026-12-01, relevance 1)
-   - Layout roots: `.gitignore`, `3d-vision`, `LICENSE`, `README.md`, `autonomy-flight`, `cs`, `embedded`, `math`
-   - README features / claims:
-     - - **[math/linear-algebra/](./math/linear-algebra/)**: vector spaces, subspaces, linear independence, basis and dimension, inner product spaces, projections and orthogonalization (g
-     - - **multivariate calculus**: scalar and vector fields, partial derivatives, gradients, directional derivatives, jacobian and hessian matrices, taylor series expansions, chain rule 
-     - - **[cs/](./cs/)**: fundamental data structures (arrays, linked lists, trees, graphs, heaps, hash tables), algorithmic complexity and big-o analysis, sorting and searching algorith
-   - UX / flow hints (README):
-     - - **[math/linear-algebra/](./math/linear-algebra/)**: vector spaces, subspaces, linear independence, basis and dimension, inner product spaces, projections and orthogonalization (g
-     - - **multivariate calculus**: scalar and vector fields, partial derivatives, gradients, directional derivatives, jacobian and hessian matrices, taylor series expansions, chain rule 
-   - Data / architecture notes:
-     - - **[math/linear-algebra/](./math/linear-algebra/)**: vector spaces, subspaces, linear independence, basis and dimension, inner product spaces, projections and orthogonalization (g
-     - - **multivariate calculus**: scalar and vector fields, partial derivatives, gradients, directional derivatives, jacobian and hessian matrices, taylor series expansions, chain rule 
    - Red team: Low star count; treat as niche reference.
 
 ## ScopeScribe Requirements Guide (`scope-scribe`)
@@ -1411,7 +1397,7 @@ Fold first: Measure: plain-language checks
      - - [remark-validate-links](https://github.com/remarkjs/remark-validate-links) --
    - Files read: `specs/meta/meta.schema.json`, `specs/meta/test-suite/test-suite.schema.json`, `specs/meta/test-suite/tests/schema.json`, `specs/output/schema.json`, `specs/output/test-suite/test-suite.schema.json`
 
-3. **`doorstop-dev/doorstop`** (707 stars, NOASSERTION, push 2026-12-02, relevance 2)
+3. **`doorstop-dev/doorstop`** (708 stars, NOASSERTION, push 2026-12-02, relevance 2)
    - Layout roots: `.coveragerc`, `.editorconfig`, `.gitattributes`, `.github`, `.gitignore`, `.mypy.ini`, `.noserc`, `.pre-commit-hooks.yaml`
    - README features / claims:
      - - Publication: [JSEA Paper](http://www.scirp.org/journal/PaperInformation.aspx?PaperID=44268#.UzYtfWRdXEZ)
@@ -1432,14 +1418,14 @@ Fold first: Measure: Weekly refresh report (radar.yml); Measure: checksum-pinned
 
 ### Built-in content audit
 
-- **Inventory**: `sources/method/TECH-AINT-GH-SourceSifter-v4.5.1.html` omniData `artifact_version` 4.5.2, `generated_on` 2026-12-03, 616 embedded repositories (`script#omniData`).
+- **Inventory**: `sources/method/TECH-AINT-GH-SourceSifter-v4.5.1.html` omniData `artifact_version` 4.5.2, `generated_on` 2026-12-03, 615 embedded repositories (`script#omniData`).
 - **Ledger**: `converge/reporadar-ledger.json` has 1441 vetting rows (reject, reference, study, adopt, and others); the embedded catalogue is the curated bookmark shortlist, not the full ledger.
 - **Staleness**: catalogue `generated_on` 2026-12-03 vs survey 2026-12-03.
 - **Add / fix / cut (evidence-linked)**:
   - **Add**: Borrow list-curation patterns from https://github.com/sindresorhus/awesome for taxonomy only; do not embed their data wholesale.
 
 
-1. **`sindresorhus/awesome`** (546847 stars, CC0-1.0, push 2026-09-02, relevance 4)
+1. **`sindresorhus/awesome`** (546870 stars, CC0-1.0, push 2026-09-02, relevance 4)
    - Layout roots: `.editorconfig`, `.gitattributes`, `.github`, `awesome.md`, `code-of-conduct.md`, `contributing.md`, `create-list.md`, `license`
    - README features / claims:
      - - [Platforms](#platforms)
@@ -1455,7 +1441,7 @@ Fold first: Measure: Weekly refresh report (radar.yml); Measure: checksum-pinned
      - `README.md` L300: - [Service Workers](https://github.com/TalAter/awesome-service-workers#readme)
      - `README.md` L287: - [Offline-First](https://github.com/pazguille/offline-first#readme)
 
-2. **`jaywcjlove/awesome-mac`** (120132 stars, CC0-1.0, push 2026-12-03, relevance 6)
+2. **`jaywcjlove/awesome-mac`** (120142 stars, CC0-1.0, push 2026-12-03, relevance 6)
    - Layout roots: `.gitattributes`, `.github`, `.gitignore`, `.travis.yml`, `Dockerfile`, `LICENSE`, `README-ja.md`, `README-ko.md`
    - README features / claims:
      - - [Awesome Mac](#awesome-mac)
@@ -1681,7 +1667,7 @@ Fold first: Measure: Retrieval practice; Measure: case application; Measure: sha
      - `README.md` L44: .. |PlotlyMinVersion| replace:: 5.24.0
    - Files read: `doc/images/intel-small.png`, `doc/images/intel.png`, `doc/Makefile`, `doc/about.rst`, `doc/api/deprecated.rst.template`
 
-2. **`kubernetes/community`** (13083 stars, Apache-2.0, push 2026-12-02, relevance 1)
+2. **`kubernetes/community`** (13083 stars, Apache-2.0, push 2026-12-03, relevance 1)
    - Layout roots: `.generated_files`, `.github`, `.gitignore`, `CLA.md`, `CONTRIBUTING.md`, `LICENSE`, `Makefile`, `OWNERS`
    - README features / claims:
      - * **Committees** are named sets of people that are chartered to take on sensitive topics.
@@ -1834,7 +1820,25 @@ Fold first: Measure: Link health checks (offline list); Measure: dated entries
 - **Add / fix / cut**: No automated gap fired; use FOSS survey repos above before expanding bundled content.
 
 
-1. **`Ceyron/machine-learning-and-simulation`** (1213 stars, MIT, push 2026-05-22, relevance 6)
+1. **`ytdl-org/youtube-dl`** (141727 stars, Unlicense, push 2026-11-28, relevance 5)
+   - Layout roots: `.github`, `.gitignore`, `AUTHORS`, `CONTRIBUTING.md`, `ChangeLog`, `LICENSE`, `MANIFEST.in`, `Makefile`
+   - README features / claims:
+     - - [INSTALLATION](#installation)
+     - - [DESCRIPTION](#description)
+     - - `id` (string): Video identifier
+   - UX / flow hints (README):
+     - - [INSTALLATION](#installation)
+     - - [DESCRIPTION](#description)
+   - Data / architecture notes:
+     - - [INSTALLATION](#installation)
+     - - [DESCRIPTION](#description)
+   - Techniques (code evidence):
+     - `docs/module_guide.rst` L19: >>> info = ydl.extract_info('http://www.youtube.com/watch?v=BaW_jenozKc', download=False)
+     - `README.md` L343: --prefer-insecure                    Use an unencrypted connection to
+     - `README.md` L217: --http-chunk-size SIZE               Size of a chunk for chunk-based HTTP
+   - Files read: `docs/.gitignore`, `docs/Makefile`, `docs/conf.py`, `docs/index.rst`, `docs/module_guide.rst`
+
+2. **`Ceyron/machine-learning-and-simulation`** (1213 stars, MIT, push 2026-05-22, relevance 6)
    - Layout roots: `.gitignore`, `CITATION.cff`, `FUNDING.yml`, `LICENSE.txt`, `README.md`, `deutsch`, `english`
    - README features / claims:
      - * English:
@@ -1846,7 +1850,7 @@ Fold first: Measure: Link health checks (offline list); Measure: dated entries
      - * English:
      - * 🧑‍🏫 **Math Basics** ([Playlist](https://www.youtube.com/watch?v=bYnT4wmXw4k&list=PLISXH-iEM4JnK1D8fkWMR2N0Sdw9QHfLb)): Things that are usually not taught in (engineering) math co
 
-2. **`emrealtindag/ai-path`** (85 stars, MIT, push 2026-12-01, relevance 1)
+3. **`emrealtindag/ai-path`** (85 stars, MIT, push 2026-12-01, relevance 1)
    - Layout roots: `.gitignore`, `3d-vision`, `LICENSE`, `README.md`, `autonomy-flight`, `cs`, `embedded`, `math`
    - README features / claims:
      - - **[math/linear-algebra/](./math/linear-algebra/)**: vector spaces, subspaces, linear independence, basis and dimension, inner product spaces, projections and orthogonalization (g

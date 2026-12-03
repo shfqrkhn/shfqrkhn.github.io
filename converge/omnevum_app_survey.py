@@ -127,6 +127,14 @@ CURATED: dict[str, list[str]] = {
     "debt-dial": ["openbq-org/OpenBB", "QuantConnect/Lean", "Valdecy/pyDecision"],
     "canadian-eco-garden": ["bozp-pzob/digital-gardener", "kubernetes/community", "jupyter/nbviewer"],
     "scope-scribe": ["doorstop-dev/doorstop", "tractorjuice/arc-kit", "json-schema-org/json-schema-spec"],
+    "apex-egg-salad": ["JulietaUlanovsky/open-recipes", "andrewda/node-surfrider", "cooklang/Cooklang"],
+    "codex-ludus": ["codenicely/bga-notes", "tsss23/boardgame_recommender", "jakepruitt/boardgame"],
+    "gear-guardian": ["justjake/rog-ally-docs", "ValveSoftware/SteamOS", "FrameworkComputer/Framework-Laptop-13"],
+    "hades-eris-protocol": ["hades2mods/Hades2-Data", "weebl2000/HadesGuides", "Mini-ghost/Hades-II-Boon-Tracker"],
+    "modeltab": ["nutlope/llamacoder", "Mintplex-Labs/anything-llm", "google/generative-ai-docs"],
+    "riffready-music-practice": ["coderline/alphatab", "coderline/alphatex", "opensheetmusicdisplay/opensheetmusicdisplay"],
+    "strength-tracker": ["gzalo/gym-tracker", "wger-project/wger", "brettcannon/setuptools"],
+    "youtube-subscriptions": ["TeamNewPipe/NewPipe", "ytdl-org/youtube-dl", "zotify-org/zotify"],
 }
 SEARCH_OVERRIDES: dict[str, list[str]] = {
     "hub": [
