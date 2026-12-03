@@ -104,7 +104,10 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        shell: bash
         run: |
+          set -euo pipefail
           git fetch origin "$BASE_REF"
           python3 site/scripts/review_protected_paths.py --base "origin/${BASE_REF}" --head HEAD | tee /tmp/review.log
           if grep -q OWNER_NOTICE /tmp/review.log; then
