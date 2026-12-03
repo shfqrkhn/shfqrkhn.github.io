@@ -1029,6 +1029,49 @@ for a in ship:
             if name.endswith(".html"):
                 out = inject_frame_chrome(out)
             open(os.path.join(d, name), "wb").write(out)
+    if a.get("form", "single") == "bundle":
+        a["sha256"] = tree_hash(d)
+        a["size"] = sum(os.path.getsize(f) for _, f in tree_files(d))
+        a["cache"] = (a["version"] if a["version"] != "unversioned" else "20261030") + "-" + a["sha256"][:8]
+if any(a.get("form", "single") == "bundle" for a in ship):
+    _cj = json.dumps(
+        dict(
+            version=VERSION,
+            apps=[
+                dict(
+                    id=a["id"],
+                    title=a["title"],
+                    kind=a["kind"],
+                    form=a.get("form", "single"),
+                    license=a.get("license", "MIT"),
+                    own_pwa=bool(a.get("own_pwa")),
+                    address=(a["url"] if a.get("form") == "remote" else "./%s/" % a["dir"]),
+                    version=a["version"],
+                    sha256=a["sha256"],
+                    size=a["size"],
+                    topic=a["topic"],
+                    sensitive=a["sensitive"],
+                    archived=a["archived"],
+                    hue=a.get("hue"),
+                )
+                for a in apps
+            ],
+        ),
+        ensure_ascii=False,
+        indent=1,
+    ).replace("<", "\\u003c")
+    _hubp = os.path.join(OUT, "index.html")
+    _hub = open(_hubp, encoding="utf-8").read()
+    _hub2, _n = re.subn(
+        r'(<script type="application/json" id="catalogData">).*?(</script>)',
+        lambda m: m.group(1) + _cj + m.group(2),
+        _hub,
+        count=1,
+        flags=re.S,
+    )
+    if _n != 1:
+        fail(["catalogData block missing in hub index.html after bundle ship"])
+    open(_hubp, "w", encoding="utf-8", newline="\n").write(_hub2)
 for k, t, ic in present:
     items = [a for a in apps if a["kind"] == k and not a["sensitive"]]
     key = lambda x: x["title"].lower()

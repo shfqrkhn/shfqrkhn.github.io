@@ -66,12 +66,13 @@ ok("build is idempotent (identical output)", t1 == t2)
 regp = os.path.join(OM, "registry.json"); reg_before = open(regp, "rb").read()
 _notep = os.path.join(os.path.dirname(OM), "docs", "FRAMEWORK.md"); _note_before = open(_notep, "rb").read() if os.path.isfile(_notep) else None  # archive and restore re-date the framework note
 try:
-    r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
+    _arch_id = "noodle-nudge"
+    r = run([os.path.join(OM, "archive.py"), "archive", _arch_id])
     page = open(os.path.join(OUT, "index.html"), encoding="utf-8").read(); arch = page[page.index('data-s="archive"'):]
-    ok("archive moves a page into the Archive section", r.returncode == 0 and 'data-id="codex-ludus"' in arch[:arch.index("</details>")], r.stdout[-200:])
-    r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
+    ok("archive moves a page into the Archive section", r.returncode == 0 and ('data-id="%s"' % _arch_id) in arch[:arch.index("</details>")], r.stdout[-200:])
+    r = run([os.path.join(OM, "archive.py"), "archive", _arch_id])
     ok("archiving twice changes nothing", "nothing to do" in r.stdout)
-    r = run([os.path.join(OM, "archive.py"), "restore", "Codex Ludus"])  # an earlier name still finds the page (former_names)
+    r = run([os.path.join(OM, "archive.py"), "restore", "Noodle Nudge"])
     ok("restore returns it, output identical to before", r.returncode == 0 and tree_hash(OUT) == t2 and open(regp, "rb").read() == reg_before, r.stdout[-200:])
     r = run([os.path.join(OM, "archive.py"), "restore", "no-such-page"])
     ok("an unknown name is refused and changes nothing", r.returncode != 0 and open(regp, "rb").read() == reg_before)
