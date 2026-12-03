@@ -1,13 +1,13 @@
 # RepoRadar fit matrix
 
-Generated: 2026-12-03. Resources: 1412. Apps: 40.
+Generated: 2026-12-03. Resources: 1417. Apps: 40.
 
 Re-run: `python3 converge/reporadar_fit_matrix.py`.
 
 ## Verdict counts (all cells)
 
-- no_fit: 54231
-- study: 2249
+- no_fit: 54421
+- study: 2259
 - adapt: 0
 - adopt: 0
 
@@ -16,10 +16,10 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 | Hub group | Apps | adopt | adapt | study |
 | --- | ---: | ---: | ---: | ---: |
 | Health and Habits | 6 | 0 | 0 | 27 |
-| Home and Gear | 9 | 0 | 0 | 133 |
-| AI and Tools | 4 | 0 | 0 | 1203 |
+| Home and Gear | 9 | 0 | 0 | 136 |
+| AI and Tools | 4 | 0 | 0 | 1209 |
 | Learning | 18 | 0 | 0 | 45 |
-| Not a hub app | 3 | 0 | 0 | 841 |
+| Not a hub app | 3 | 0 | 0 | 842 |
 
 ## Governance findings (registry topic not in hub GROUP_OF)
 
@@ -29,17 +29,17 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 
 | App | Hub group | adopt | adapt | study |
 | --- | --- | ---: | ---: | ---: |
-| `repo-radar` | AI and Tools | 0 | 0 | 914 |
-| `hub` | Not a hub app | 0 | 0 | 715 |
+| `repo-radar` | AI and Tools | 0 | 0 | 919 |
+| `hub` | Not a hub app | 0 | 0 | 716 |
 | `modeltab` | AI and Tools | 0 | 0 | 150 |
 | `builder` | Not a hub app | 0 | 0 | 124 |
 | `intelinsight` | AI and Tools | 0 | 0 | 82 |
 | `codex-ludus` | Home and Gear | 0 | 0 | 62 |
-| `ts-dash` | AI and Tools | 0 | 0 | 57 |
+| `ts-dash` | AI and Tools | 0 | 0 | 58 |
 | `frugal-ferret` | Home and Gear | 0 | 0 | 22 |
 | `hades-eris-protocol` | Home and Gear | 0 | 0 | 20 |
+| `gear-guardian` | Home and Gear | 0 | 0 | 14 |
 | `rog-game-finder` | Home and Gear | 0 | 0 | 13 |
-| `gear-guardian` | Home and Gear | 0 | 0 | 11 |
 | `strength-tracker` | Health and Habits | 0 | 0 | 11 |
 | `apex-egg-salad` | Health and Habits | 0 | 0 | 7 |
 | `stepsleuth-steps` | Health and Habits | 0 | 0 | 7 |
@@ -130,6 +130,9 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `flipperdevices/Flipper-Android-App` (study): connection state machine
 - `flipperdevices/Flipper-Android-App` (study): remote library UX
 - `flipperdevices/Flipper-iOS-App` (study): pairing and error screens
+- `ClickHouse/ClickHouse` (study): Home and Gear signal: ClickHouse® is a real-time analytics database management system; clean-room study only unless adopt row.
+- `memvid/memvid` (study): Home and Gear signal: Memory layer for AI Agents. Replace complex RAG pipelines with a serverless, single-file memory layer. Give your agents instant retrieval and long-term memory.; clean-room study 
+- `zephyrproject-rtos/zephyr` (study): Home and Gear signal: Primary Git Repository for the Zephyr Project. Zephyr is a new generation, scalable, optimized, secure RTOS for multiple hardware architectures.; clean-room study only unless ado
 
 ### blueprint-buddy
 - `ByteByteGoHq/system-design-101` (reference): link-only
@@ -421,6 +424,8 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `tigerbeetle/tigerbeetle` (reference): link-only
 - `withmarbleapp/os-taxonomy` (reference): link-only
 - `Yoosseph/pc-anatomy` (reference): link-only
+- `Miaotofu01/Study-Mate` (study): Learning signal: 你的AI学习搭档：定路线、讲知识、做项目，边学边做，学透一门科目; clean-room study only unless adopt row.
+- `beltromatti/get-it` (study): Learning signal: Read it. See it. Get it. Built at GDG AI Hack Milan 2026 for "Learn Different" track.; clean-room study only unless adopt row.
 
 ### meeplementor
 - `jhlywa/chess.js` (study): Rules-correct move validation, board rendering and puzzle generators as pattern for guide boards (chess/Go); sgt-puzzles is a mirror of a C collection, MIT
@@ -1087,7 +1092,7 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `jonimmswordpressdev/claude-dashboard` → `ts-dash` (was adapt): Demoted: GitHub API repo check failed (401).
 - `jonimmswordpressdev/claude-dashboard` → `modeltab` (was adapt): Demoted: GitHub API repo check failed (401).
 - `nolabs-ai/nono` → `intelinsight` (was adapt): Demoted: GitHub API repo check failed (401).
-- … and 214 more
+- … and 219 more
 
 ## Duplicate repo basenames
 

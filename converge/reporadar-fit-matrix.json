@@ -1,9 +1,9 @@
 {
  "generated": "2026-12-03",
  "method": "Per-app purpose scoring from registry, app-goals, and names; applies_to is not a verdict driver; non-no_fit cells reviewed; per-app reverse search upgrades missed rows.",
- "resource_count": 1412,
+ "resource_count": 1417,
  "app_count": 40,
- "cell_count": 56480,
+ "cell_count": 56680,
  "per_resource_verdict_counts": [
   {
    "resource": "0x0806/image-forensics-tool",
@@ -337,6 +337,11 @@
    "resource": "CherryHQ/cherry-studio",
    "no_fit": 38,
    "study": 2
+  },
+  {
+   "resource": "ClickHouse/ClickHouse",
+   "no_fit": 36,
+   "study": 4
   },
   {
    "resource": "CodeInfinity1/Stram",
@@ -701,6 +706,11 @@
    "resource": "MechatMehdi/StockPilot",
    "no_fit": 38,
    "study": 2
+  },
+  {
+   "resource": "Miaotofu01/Study-Mate",
+   "no_fit": 39,
+   "study": 1
   },
   {
    "resource": "MinikLover67/Rascals",
@@ -1701,6 +1711,11 @@
    "resource": "bellingcat/toolkit",
    "no_fit": 37,
    "study": 3
+  },
+  {
+   "resource": "beltromatti/get-it",
+   "no_fit": 39,
+   "study": 1
   },
   {
    "resource": "bendlang/bend",
@@ -4062,6 +4077,11 @@
   },
   {
    "resource": "melandlabs/openloomi",
+   "no_fit": 38,
+   "study": 2
+  },
+  {
+   "resource": "memvid/memvid",
    "no_fit": 38,
    "study": 2
   },
@@ -6765,6 +6785,11 @@
    "study": 2
   },
   {
+   "resource": "zephyrproject-rtos/zephyr",
+   "no_fit": 38,
+   "study": 2
+  },
+  {
    "resource": "zhaoxuya520/reverse-skill",
    "no_fit": 39,
    "study": 1
@@ -6795,8 +6820,8 @@
   }
  ],
  "verdict_counts": {
-  "no_fit": 54231,
-  "study": 2249
+  "no_fit": 54421,
+  "study": 2259
  },
  "per_app_counts": [
   {
@@ -6806,7 +6831,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "ts-dash",
@@ -6814,8 +6839,8 @@
    "hub_group": "AI and Tools",
    "adopt": 0,
    "adapt": 0,
-   "study": 57,
-   "no_fit": 1355
+   "study": 58,
+   "no_fit": 1359
   },
   {
    "app": "pmquiz",
@@ -6824,7 +6849,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 3,
-   "no_fit": 1409
+   "no_fit": 1414
   },
   {
    "app": "strength-tracker",
@@ -6833,7 +6858,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 11,
-   "no_fit": 1401
+   "no_fit": 1406
   },
   {
    "app": "ledgersuite",
@@ -6842,7 +6867,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 1,
-   "no_fit": 1411
+   "no_fit": 1416
   },
   {
    "app": "commonground",
@@ -6851,7 +6876,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "done-depot",
@@ -6860,7 +6885,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 0,
-   "no_fit": 1412
+   "no_fit": 1417
   },
   {
    "app": "frugal-ferret",
@@ -6869,7 +6894,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 22,
-   "no_fit": 1390
+   "no_fit": 1395
   },
   {
    "app": "modeltab",
@@ -6878,7 +6903,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 150,
-   "no_fit": 1262
+   "no_fit": 1267
   },
   {
    "app": "stepsleuth-steps",
@@ -6887,7 +6912,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 7,
-   "no_fit": 1405
+   "no_fit": 1410
   },
   {
    "app": "fifa-wc-sim",
@@ -6896,7 +6921,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 0,
-   "no_fit": 1412
+   "no_fit": 1417
   },
   {
    "app": "rog-game-finder",
@@ -6905,7 +6930,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 13,
-   "no_fit": 1399
+   "no_fit": 1404
   },
   {
    "app": "codex-ludus",
@@ -6914,7 +6939,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 62,
-   "no_fit": 1350
+   "no_fit": 1355
   },
   {
    "app": "apex-egg-salad",
@@ -6923,7 +6948,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 7,
-   "no_fit": 1405
+   "no_fit": 1410
   },
   {
    "app": "hades-eris-protocol",
@@ -6932,7 +6957,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 20,
-   "no_fit": 1392
+   "no_fit": 1397
   },
   {
    "app": "youtube-subscriptions",
@@ -6941,7 +6966,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 1,
-   "no_fit": 1411
+   "no_fit": 1416
   },
   {
    "app": "canadian-eco-garden",
@@ -6950,7 +6975,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "cash-crunch",
@@ -6959,7 +6984,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "balance-buddy",
@@ -6968,7 +6993,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 3,
-   "no_fit": 1409
+   "no_fit": 1414
   },
   {
    "app": "debt-dial",
@@ -6977,7 +7002,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "stat-safari",
@@ -6986,7 +7011,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "moral-map",
@@ -6995,7 +7020,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "system-sage",
@@ -7004,7 +7029,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "deal-dojo",
@@ -7013,7 +7038,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "process-pilot",
@@ -7022,7 +7047,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "lead-lantern",
@@ -7031,7 +7056,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "global-gambit",
@@ -7040,7 +7065,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "scope-scribe",
@@ -7049,7 +7074,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 4,
-   "no_fit": 1408
+   "no_fit": 1413
   },
   {
    "app": "gear-guardian",
@@ -7057,8 +7082,8 @@
    "hub_group": "Home and Gear",
    "adopt": 0,
    "adapt": 0,
-   "study": 11,
-   "no_fit": 1401
+   "study": 14,
+   "no_fit": 1403
   },
   {
    "app": "config-compass",
@@ -7067,7 +7092,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "watt-watcher",
@@ -7076,7 +7101,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "support-scout",
@@ -7085,7 +7110,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "blueprint-buddy",
@@ -7094,7 +7119,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 4,
-   "no_fit": 1408
+   "no_fit": 1413
   },
   {
    "app": "build-boss",
@@ -7103,7 +7128,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 2,
-   "no_fit": 1410
+   "no_fit": 1415
   },
   {
    "app": "repo-radar",
@@ -7111,7 +7136,7 @@
    "hub_group": "AI and Tools",
    "adopt": 0,
    "adapt": 0,
-   "study": 914,
+   "study": 919,
    "no_fit": 498
   },
   {
@@ -7121,7 +7146,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 0,
-   "no_fit": 1412
+   "no_fit": 1417
   },
   {
    "app": "riffready-music-practice",
@@ -7130,7 +7155,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 6,
-   "no_fit": 1406
+   "no_fit": 1411
   },
   {
    "app": "hub",
@@ -7138,8 +7163,8 @@
    "hub_group": "Not a hub app",
    "adopt": 0,
    "adapt": 0,
-   "study": 715,
-   "no_fit": 697
+   "study": 716,
+   "no_fit": 701
   },
   {
    "app": "intelinsight",
@@ -7148,7 +7173,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 82,
-   "no_fit": 1330
+   "no_fit": 1335
   },
   {
    "app": "builder",
@@ -7157,7 +7182,7 @@
    "adopt": 0,
    "adapt": 0,
    "study": 124,
-   "no_fit": 1288
+   "no_fit": 1293
   }
  ],
  "per_hub_group_counts": [
@@ -7172,14 +7197,14 @@
    "hub_group": "Home and Gear",
    "adopt": 0,
    "adapt": 0,
-   "study": 133,
+   "study": 136,
    "app_count": 9
   },
   {
    "hub_group": "AI and Tools",
    "adopt": 0,
    "adapt": 0,
-   "study": 1203,
+   "study": 1209,
    "app_count": 4
   },
   {
@@ -7193,7 +7218,7 @@
    "hub_group": "Not a hub app",
    "adopt": 0,
    "adapt": 0,
-   "study": 841,
+   "study": 842,
    "app_count": 3
   }
  ],
@@ -7307,12 +7332,12 @@
       "journal",
       "mood",
       "noodlenudge",
-      "mood",
-      "journal"
+      "journal",
+      "mood"
      ],
      "keyword_hits": [
-      "mood",
-      "journal"
+      "journal",
+      "mood"
      ],
      "ledger_disposition": "study"
     },
@@ -7341,12 +7366,12 @@
       "own",
       "canvas",
       "series",
-      "data"
+      "chart"
      ],
      "keyword_hits": [
       "series",
-      "data",
-      "chart"
+      "chart",
+      "data"
      ],
      "ledger_disposition": "study"
     },
@@ -7358,12 +7383,12 @@
       "data",
       "charts",
       "svg",
-      "data",
-      "chart"
+      "chart",
+      "data"
      ],
      "keyword_hits": [
-      "data",
-      "chart"
+      "chart",
+      "data"
      ],
      "ledger_disposition": "study"
     },
@@ -7375,12 +7400,12 @@
       "dashboard",
       "files",
       "cost",
-      "dashboard",
-      "data"
+      "data",
+      "dashboard"
      ],
      "keyword_hits": [
-      "dashboard",
-      "data"
+      "data",
+      "dashboard"
      ],
      "ledger_disposition": "study"
     },
@@ -7390,12 +7415,12 @@
      "shared_tokens": [
       "chart",
       "data",
-      "data",
-      "chart"
+      "chart",
+      "data"
      ],
      "keyword_hits": [
-      "data",
-      "chart"
+      "chart",
+      "data"
      ],
      "ledger_disposition": "reject"
     },
@@ -7405,12 +7430,12 @@
      "shared_tokens": [
       "data",
       "analytics",
-      "analytics",
-      "data"
+      "data",
+      "analytics"
      ],
      "keyword_hits": [
-      "analytics",
-      "data"
+      "data",
+      "analytics"
      ],
      "ledger_disposition": "reject"
     },
@@ -7421,12 +7446,12 @@
       "chart",
       "data",
       "charts",
-      "data",
-      "chart"
+      "chart",
+      "data"
      ],
      "keyword_hits": [
-      "data",
-      "chart"
+      "chart",
+      "data"
      ],
      "ledger_disposition": "reference"
     },
@@ -7436,12 +7461,12 @@
      "shared_tokens": [
       "data",
       "spreadsheet",
-      "spreadsheet",
-      "data"
+      "data",
+      "spreadsheet"
      ],
      "keyword_hits": [
-      "spreadsheet",
-      "data"
+      "data",
+      "spreadsheet"
      ],
      "ledger_disposition": "reference"
     },
@@ -7483,15 +7508,15 @@
       "workout",
       "progress",
       "exercise",
-      "workout",
-      "progress",
       "exercise",
+      "progress",
+      "workout",
       "fitness"
      ],
      "keyword_hits": [
-      "workout",
-      "progress",
       "exercise",
+      "progress",
+      "workout",
       "fitness"
      ],
      "ledger_disposition": "reference"
@@ -7504,14 +7529,14 @@
       "fitness",
       "weight",
       "tracker",
+      "weight",
       "workout",
-      "fitness",
-      "weight"
+      "fitness"
      ],
      "keyword_hits": [
+      "weight",
       "workout",
-      "fitness",
-      "weight"
+      "fitness"
      ],
      "ledger_disposition": "reference"
     },
@@ -7522,13 +7547,13 @@
       "workout",
       "exercise",
       "fitness",
-      "workout",
       "exercise",
+      "workout",
       "fitness"
      ],
      "keyword_hits": [
-      "workout",
       "exercise",
+      "workout",
       "fitness"
      ],
      "ledger_disposition": "study"
@@ -7650,16 +7675,16 @@
       "budget",
       "worth",
       "finance",
-      "budget",
       "worth",
-      "finance",
-      "money"
+      "budget",
+      "money",
+      "finance"
      ],
      "keyword_hits": [
-      "budget",
       "worth",
-      "finance",
-      "money"
+      "budget",
+      "money",
+      "finance"
      ],
      "ledger_disposition": "study"
     },
@@ -7671,13 +7696,13 @@
       "finance",
       "worth",
       "worth",
-      "finance",
-      "money"
+      "money",
+      "finance"
      ],
      "keyword_hits": [
       "worth",
-      "finance",
-      "money"
+      "money",
+      "finance"
      ],
      "ledger_disposition": "reference"
     },
@@ -7688,12 +7713,12 @@
       "portfolio",
       "finance",
       "shows",
-      "portfolio",
-      "finance"
+      "finance",
+      "portfolio"
      ],
      "keyword_hits": [
-      "portfolio",
-      "finance"
+      "finance",
+      "portfolio"
      ],
      "ledger_disposition": "reference"
     },
@@ -7703,12 +7728,12 @@
      "shared_tokens": [
       "money",
       "finance",
-      "finance",
-      "money"
+      "money",
+      "finance"
      ],
      "keyword_hits": [
-      "finance",
-      "money"
+      "money",
+      "finance"
      ],
      "ledger_disposition": "reference"
     },
@@ -7718,12 +7743,12 @@
      "shared_tokens": [
       "money",
       "finance",
-      "finance",
-      "money"
+      "money",
+      "finance"
      ],
      "keyword_hits": [
-      "finance",
-      "money"
+      "money",
+      "finance"
      ],
      "ledger_disposition": "reference"
     },
@@ -7810,12 +7835,12 @@
       "prompt",
       "promptplayground",
       "templates",
-      "prompt",
-      "templates"
+      "templates",
+      "prompt"
      ],
      "keyword_hits": [
-      "prompt",
-      "templates"
+      "templates",
+      "prompt"
      ],
      "ledger_disposition": "reject"
     },
@@ -8110,14 +8135,14 @@
       "guides",
       "tabletop",
       "reference",
-      "tabletop",
+      "game",
       "rules",
-      "game"
+      "tabletop"
      ],
      "keyword_hits": [
-      "tabletop",
+      "game",
       "rules",
-      "game"
+      "tabletop"
      ],
      "ledger_disposition": "reference"
     },
@@ -8129,16 +8154,16 @@
       "rules",
       "game",
       "tabletop",
+      "game",
       "board",
-      "tabletop",
       "rules",
-      "game"
+      "tabletop"
      ],
      "keyword_hits": [
+      "game",
       "board",
-      "tabletop",
       "rules",
-      "game"
+      "tabletop"
      ],
      "ledger_disposition": "reference"
     },
@@ -8151,14 +8176,14 @@
       "guides",
       "tabletop",
       "reference",
-      "tabletop",
+      "game",
       "rules",
-      "game"
+      "tabletop"
      ],
      "keyword_hits": [
-      "tabletop",
+      "game",
       "rules",
-      "game"
+      "tabletop"
      ],
      "ledger_disposition": "reject"
     },
@@ -8170,16 +8195,16 @@
       "rules",
       "play",
       "tabletop",
-      "tabletop",
-      "rules",
       "game",
-      "play"
+      "play",
+      "rules",
+      "tabletop"
      ],
      "keyword_hits": [
-      "tabletop",
-      "rules",
       "game",
-      "play"
+      "play",
+      "rules",
+      "tabletop"
      ],
      "ledger_disposition": "reject"
     },
@@ -8351,12 +8376,12 @@
      "shared_tokens": [
       "game",
       "guide",
-      "guide",
-      "game"
+      "game",
+      "guide"
      ],
      "keyword_hits": [
-      "guide",
-      "game"
+      "game",
+      "guide"
      ],
      "ledger_disposition": "reference"
     },
@@ -8545,6 +8570,48 @@
      "ledger_disposition": "reject"
     },
     {
+     "resource": "ClickHouse/ClickHouse",
+     "score": 14,
+     "shared_tokens": [
+      "gear",
+      "home",
+      "search",
+      "gear"
+     ],
+     "keyword_hits": [
+      "gear"
+     ],
+     "ledger_disposition": "study"
+    },
+    {
+     "resource": "memvid/memvid",
+     "score": 14,
+     "shared_tokens": [
+      "gear",
+      "home",
+      "search",
+      "gear"
+     ],
+     "keyword_hits": [
+      "gear"
+     ],
+     "ledger_disposition": "study"
+    },
+    {
+     "resource": "zephyrproject-rtos/zephyr",
+     "score": 14,
+     "shared_tokens": [
+      "gear",
+      "home",
+      "search",
+      "gear"
+     ],
+     "keyword_hits": [
+      "gear"
+     ],
+     "ledger_disposition": "study"
+    },
+    {
      "resource": "tautulli/tautulli",
      "score": 13,
      "shared_tokens": [
@@ -8567,42 +8634,6 @@
      ],
      "keyword_hits": [
       "setup"
-     ],
-     "ledger_disposition": "reference"
-    },
-    {
-     "resource": "0x192/universal-android-debloater",
-     "score": 10,
-     "shared_tokens": [
-      "device",
-      "device"
-     ],
-     "keyword_hits": [
-      "device"
-     ],
-     "ledger_disposition": "reject"
-    },
-    {
-     "resource": "google/artemis",
-     "score": 10,
-     "shared_tokens": [
-      "device",
-      "device"
-     ],
-     "keyword_hits": [
-      "device"
-     ],
-     "ledger_disposition": "reject"
-    },
-    {
-     "resource": "SciSharp/LLamaSharp",
-     "score": 10,
-     "shared_tokens": [
-      "device",
-      "device"
-     ],
-     "keyword_hits": [
-      "device"
      ],
      "ledger_disposition": "reference"
     }
@@ -8666,8 +8697,8 @@
      ],
      "keyword_hits": [
       "github",
-      "source",
-      "curated"
+      "curated",
+      "source"
      ],
      "ledger_disposition": "study"
     },
@@ -8682,13 +8713,13 @@
       "verified",
       "licence",
       "github",
-      "source"
+      "curated"
      ],
      "keyword_hits": [
       "github",
-      "source",
+      "curated",
       "tools",
-      "curated"
+      "source"
      ],
      "ledger_disposition": "study"
     },
@@ -8720,13 +8751,13 @@
       "agents",
       "verified",
       "licence",
-      "github",
       "library",
+      "github",
       "agents"
      ],
      "keyword_hits": [
-      "github",
       "library",
+      "github",
       "agents"
      ],
      "ledger_disposition": "reference"
@@ -8760,12 +8791,12 @@
       "data",
       "search",
       "reporadar",
-      "tools",
-      "catalogue"
+      "catalogue",
+      "tools"
      ],
      "keyword_hits": [
-      "tools",
-      "catalogue"
+      "catalogue",
+      "tools"
      ],
      "ledger_disposition": "reference"
     },
@@ -8779,13 +8810,13 @@
       "verified",
       "licence",
       "github",
-      "source",
-      "open"
+      "open",
+      "source"
      ],
      "keyword_hits": [
       "github",
-      "source",
-      "open"
+      "open",
+      "source"
      ],
      "ledger_disposition": "study"
     },
@@ -8799,13 +8830,13 @@
       "verified",
       "licence",
       "github",
-      "tools",
-      "open"
+      "open",
+      "tools"
      ],
      "keyword_hits": [
       "github",
-      "tools",
-      "open"
+      "open",
+      "tools"
      ],
      "ledger_disposition": "reference"
     }
@@ -8885,14 +8916,14 @@
       "design",
       "system",
       "catalogue",
+      "system",
       "design",
-      "catalogue",
-      "system"
+      "catalogue"
      ],
      "keyword_hits": [
+      "system",
       "design",
-      "catalogue",
-      "system"
+      "catalogue"
      ],
      "ledger_disposition": "reference"
     },
@@ -8903,14 +8934,14 @@
       "install",
       "design",
       "system",
+      "system",
       "install",
-      "design",
-      "system"
+      "design"
      ],
      "keyword_hits": [
+      "system",
       "install",
-      "design",
-      "system"
+      "design"
      ],
      "ledger_disposition": "reference"
     },
@@ -8921,14 +8952,14 @@
       "install",
       "design",
       "system",
+      "system",
       "install",
-      "design",
-      "system"
+      "design"
      ],
      "keyword_hits": [
+      "system",
       "install",
-      "design",
-      "system"
+      "design"
      ],
      "ledger_disposition": "reference"
     },
@@ -8938,12 +8969,12 @@
      "shared_tokens": [
       "design",
       "system",
-      "design",
-      "system"
+      "system",
+      "design"
      ],
      "keyword_hits": [
-      "design",
-      "system"
+      "system",
+      "design"
      ],
      "ledger_disposition": "reference"
     },
@@ -9023,10 +9054,10 @@
       "vendored"
      ],
      "keyword_hits": [
-      "privacy",
-      "broker",
       "opt-out",
-      "defend"
+      "defend",
+      "broker",
+      "privacy"
      ],
      "ledger_disposition": "study"
     },
@@ -9151,13 +9182,13 @@
       "size",
       "gate",
       "gate",
-      "accessibility",
-      "size"
+      "size",
+      "accessibility"
      ],
      "keyword_hits": [
       "gate",
-      "accessibility",
-      "size"
+      "size",
+      "accessibility"
      ],
      "ledger_disposition": "study"
     },
@@ -11144,6 +11175,41 @@
     "from": "adapt",
     "spdx_id": null,
     "reason": "Demoted: GitHub API repo check failed (401)."
+   },
+   {
+    "resource": "ClickHouse/ClickHouse",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (401)."
+   },
+   {
+    "resource": "memvid/memvid",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (401)."
+   },
+   {
+    "resource": "zephyrproject-rtos/zephyr",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (401)."
+   },
+   {
+    "resource": "Miaotofu01/Study-Mate",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (401)."
+   },
+   {
+    "resource": "beltromatti/get-it",
+    "app": "repo-radar",
+    "from": "adapt",
+    "spdx_id": null,
+    "reason": "Demoted: GitHub API repo check failed (401)."
    }
   ],
   "licence_verification_checked": [
@@ -11151,7 +11217,7 @@
     "resource": "0xplaygrounds/rig",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "67e5b073872411cd907c9d71f840e2b9588b1d2d"
+    "pin": "681638ff4d5d9dc84b115568947da9396a055a5c"
    },
    {
     "resource": "101arrowz/fflate",
@@ -11163,7 +11229,7 @@
     "resource": "Aadish14/pdf-monoprint",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "8b85f12e06049d66ab38000739e454dfdebd46fe"
+    "pin": "cdc2051383e2f1773b536199f90fd58334251b3a"
    },
    {
     "resource": "Aaryan1524/Visualize",
@@ -11174,8 +11240,8 @@
    {
     "resource": "AgriciDaniel/claude-obsidian",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "6414e1a232a00515dc0b89f61b1d792b3dc93237"
    },
    {
     "resource": "AlexsJones/llmfit",
@@ -11193,13 +11259,13 @@
     "resource": "ArjunKheni/autonomous-software-agency",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "b107d2bac6aa0d5d972cff518eb2d9b69ecef1ac"
+    "pin": "ab9d66857c32452bcb1015497c32bdaf5e5e9755"
    },
    {
     "resource": "AtomSmasher-design/global-threat-desk",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "10d941ac5f9d7071dd5e3dd32da51094fb4cd0a6"
+    "pin": "7ee74dd820e858e2c158d64db70e5e89892f68a4"
    },
    {
     "resource": "Bear80140/charlie-app",
@@ -11214,6 +11280,12 @@
     "pin": "aa8247f35005312a0cf32dd53952cbaa8d7cb68e"
    },
    {
+    "resource": "ClickHouse/ClickHouse",
+    "spdx_id": null,
+    "pin_verified": false,
+    "pin": "ee877e95900abc558e0a61f2fba71ac01b39bdd0"
+   },
+   {
     "resource": "DanilZabolotskiy/skink3-engine",
     "spdx_id": null,
     "pin_verified": false,
@@ -11222,14 +11294,14 @@
    {
     "resource": "Dodaios/ste80-humanizer",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "dc94757522792c4af70371a81a01465a6079ec28"
    },
    {
     "resource": "JustVugg/colibri",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "e479104ae01bdc40ce81e675299b1d230891b321"
    },
    {
     "resource": "Lucaslhm/Flipper-IRDB",
@@ -11238,10 +11310,16 @@
     "pin": "d126fb1b6f1e114c52b4a8c19839ea65e3a9c24d"
    },
    {
+    "resource": "Miaotofu01/Study-Mate",
+    "spdx_id": null,
+    "pin_verified": false,
+    "pin": "3df78763c76b4c51de4158a154680b122204fbe3"
+   },
+   {
     "resource": "RichardLitt/standard-readme",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "ca58f5b28b84ba3569494390479a92bcae50a7b4"
    },
    {
     "resource": "TriptoAfsin/md-viewer-pwa",
@@ -11259,19 +11337,19 @@
     "resource": "a35-777/treediff",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "a666fd50be674f44120c4fb24bca8ab59877b1de"
+    "pin": "41d1c371e119812fa252c809a77452075ff32f69"
    },
    {
     "resource": "actualbudget/actual",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "50f3cd0c43cf728ea6d3902bc0b71db97b7cd237"
    },
    {
     "resource": "addyosmani/web-quality-skills",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "afa8da942115f2961fdbfa80807ea0b232ff6c00"
    },
    {
     "resource": "aio-libs/aiohttp",
@@ -11289,7 +11367,7 @@
     "resource": "ajv-validator/ajv",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "f177fe323420ccb23e1a79445fd470cbf80aee7c"
+    "pin": "0fba0b8e649909613cfce0999b149cd08f4a4987"
    },
    {
     "resource": "aks-666888/annual-report",
@@ -11301,19 +11379,19 @@
     "resource": "alephdata/followthemoney",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "c70a89ffa59ea785956f6095643310da3735b7fb"
+    "pin": "473a79063db6b2e853112a87b07da287d79a71b0"
    },
    {
     "resource": "altastor/abr-core",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "66413c083393cecd4e4338ea965c26e711045512"
+    "pin": "c43f89e6fde94eedfa8b6e4f214c4996a2411422"
    },
    {
     "resource": "amarnath3003/quickLiquid",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "fac91d2ade9a732e7846047bbc45240d76319c9d"
    },
    {
     "resource": "amitshekhariitbhu/forward-deployed-engineer-roadmap",
@@ -11325,7 +11403,7 @@
     "resource": "antflydb/antfly",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "f63c7242a2cb48f438c2d0f4b73557764a61e3a2"
+    "pin": "4f7d20a1b2c40dd64995c35c4ab1c08f94c1c3d4"
    },
    {
     "resource": "arjun988/blender-skills",
@@ -11337,7 +11415,7 @@
     "resource": "awslabs/cli-agent-orchestrator",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "94acb195f251f010f925fedea95d6499aebbaa76"
+    "pin": "d094b4baaf4900f59178e06134550cc5e16031ce"
    },
    {
     "resource": "bellingcat/open-source-research-notebooks",
@@ -11352,10 +11430,16 @@
     "pin": "87876caf5ec14795addeacca9255fea7700c16a2"
    },
    {
+    "resource": "beltromatti/get-it",
+    "spdx_id": null,
+    "pin_verified": false,
+    "pin": "ae0fa999f352b951ab8150fac5dcf9d7ab6fd9a4"
+   },
+   {
     "resource": "block/buzz",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "dece76e7e28875b0fd24875fcb802150ef1abec0"
    },
    {
     "resource": "brutella/dnssd",
@@ -11366,8 +11450,8 @@
    {
     "resource": "bryllim/workout-guide",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "acc2492b672f9eafc6ea4885da90ef4508c00cd2"
    },
    {
     "resource": "bufbuild/protobuf-es",
@@ -11384,8 +11468,8 @@
    {
     "resource": "cathrynlavery/diagram-design",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "8a6398c954b61fd98e0a7cfbd4f384ec10e1b7d6"
    },
    {
     "resource": "charmfrog/awesome-singlefile-tools",
@@ -11396,8 +11480,8 @@
    {
     "resource": "chromoany/readme-atlas",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "cae89731b23b6128f665821db6afd636b5606c8c"
    },
    {
     "resource": "coder/websocket",
@@ -11421,13 +11505,13 @@
     "resource": "contentauth/c2pa-js",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "2b4bba3a0e92dd6d17609867dbc86bbeba9982b8"
+    "pin": "287438f43091bed4c9177a3a5ce522cc1af3163e"
    },
    {
     "resource": "convert-units/convert-units",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "f2b0cb4fdf2d449a1bc8fc68c65ba866f72dc9e7"
+    "pin": "93883046e43b5b0825489de076b9698de013503c"
    },
    {
     "resource": "cozmo/jsqr",
@@ -11439,31 +11523,31 @@
     "resource": "cure53/dompurify",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "dcc3c0d57f224e4c0cca8ded3ab14c9b87eb61b0"
+    "pin": "64db587148c15e3c7be227f360e0c6d2f139e536"
    },
    {
     "resource": "cursor/plugins",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "2c2c4f1991c216e7e861971c072ce52c1fb5a8e0"
    },
    {
     "resource": "cytoscape/cytoscape-web",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "3eec642f4d826c13364766a3149998d72b00e514"
+    "pin": "c3118c510cd77789c143081cfdef30bce60c9a3a"
    },
    {
     "resource": "cytoscape/cytoscape.js",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "b768734100fa49d24f5652361e4f2f3bdbcbce86"
+    "pin": "72c580c2ba4b1b4e774bf36f5b9030e327b75e1c"
    },
    {
     "resource": "daninet/hash-wasm",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "867bb9764fbff6dc4808a54f40e3249f474678f9"
+    "pin": "34cde994626f0f6d788a1a419c5261f7037a4f5c"
    },
    {
     "resource": "datazip-inc/olake-go",
@@ -11487,7 +11571,7 @@
     "resource": "dexladder/dexladder",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "c04f170f270cae0085bfd3802647f7732314bbab"
+    "pin": "0176d0d9d0cefffc8b50a192b44b7563a5038864"
    },
    {
     "resource": "divan/txqr",
@@ -11498,14 +11582,14 @@
    {
     "resource": "donchitos/claude-code-game-studios",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "abc0de79d6ceb0b5d7aa693945849b3937afbe6a"
    },
    {
     "resource": "drkokorev/Planly",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "ffa05c88740bde16261cc61e50c665fcea0f6ab5"
+    "pin": "4b4565b3b36c94a1a8697b4616553b1981e06779"
    },
    {
     "resource": "esphome/esp-web-tools",
@@ -11547,19 +11631,19 @@
     "resource": "gitleaks/gitleaks",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "5f6ec56cfa6f8c67648d863582c7ae2f206d5c1c"
+    "pin": "83d9cd684c87d95d656c1458ef04895a7f1cbd8e"
    },
    {
     "resource": "google-labs-code/design.md",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "9bf8eae67128b6cc55ad9bf86665767deb4c11cd"
    },
    {
     "resource": "googlechrome/lighthouse",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "e6e1436848a9a135ebde531aca20e93a37c1d238"
    },
    {
     "resource": "googlechromelabs/squoosh",
@@ -11588,8 +11672,8 @@
    {
     "resource": "headroomlabs-ai/headroom",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "ce0460cfa8598dc939243dbc7aec4b2d35f4e44a"
    },
    {
     "resource": "home-assistant/frontend",
@@ -11600,38 +11684,38 @@
    {
     "resource": "humanlayer/12-factor-agents",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "d20c728368bf9c189d6d7aab704744decb6ec0cc"
    },
    {
     "resource": "ianprime0509/pitchy",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "d41851e038d05be4352245a4de414997b507cc53"
+    "pin": "d830636bdcd82b4a0648f65a5ebc182e231f8458"
    },
    {
     "resource": "iib0011/omni-tools",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "9244e02923d99cde143ddd5b8d761d9ed0997da4"
+    "pin": "5f8f4c7b92060f904b40fafb0649701921fe7746"
    },
    {
     "resource": "incluud/accessible-astro-components",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "cb5d4153598bfd8664d7b79328a3391b026a021a"
    },
    {
     "resource": "intrepidkarthi/dailyvox",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "229fa37b3b41ad8b3efe6a5d9d68733ba3365956"
    },
    {
     "resource": "jakubkrehel/skills",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "672ae44ace6aaed65b86cbb1e2fd6fbea0e79578"
    },
    {
     "resource": "jamsinclair/jsquash",
@@ -11643,13 +11727,13 @@
     "resource": "jhlywa/chess.js",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "d43e6683efeefbd07f8c53e8e7a47c62cf612439"
+    "pin": "ce1ff9e9fc342984ff75ca475ab39f37888cb28a"
    },
    {
     "resource": "jonimmswordpressdev/claude-dashboard",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "356b1970bdc14d624bcd4266c7fc26c9b38d63d7"
    },
    {
     "resource": "josdejong/mathjs",
@@ -11660,8 +11744,8 @@
    {
     "resource": "kaankiziltug/logo-design-skill",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "734090317a2155c5bf1ae8bd4cc85c6848a0128f"
    },
    {
     "resource": "kazuhikoarase/qrcode-generator",
@@ -11679,13 +11763,13 @@
     "resource": "krisk/fuse",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "b7590957d868fcd68634b3546b893ae1633a49b1"
+    "pin": "45bac9fe2e71fe8c680c861a35a8b226c4ae6d5a"
    },
    {
     "resource": "leeoniya/uPlot",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "e995b061e9fc5476a6d862cd2fb2ebc7452ca012"
    },
    {
     "resource": "leigest519/opengame",
@@ -11733,7 +11817,7 @@
     "resource": "mauriciopoppe/function-plot",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "c55c85114861c81821fb61e3df3db2ea801efe24"
+    "pin": "83a34f6ab765bc4fc4001c6c1b4ca2083ef1e417"
    },
    {
     "resource": "mcginty/snow",
@@ -11745,7 +11829,13 @@
     "resource": "mechplaysgames/storytime",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "d64b5a518c62bcceefbf973e7c89ea22d9e21806"
+    "pin": "a11cff5a4aa465607a83606196e9958eb9739ca2"
+   },
+   {
+    "resource": "memvid/memvid",
+    "spdx_id": null,
+    "pin_verified": false,
+    "pin": "e18fe55494379e2ab7397ce03655e8abbc5e0c31"
    },
    {
     "resource": "meshcore-dev/MeshCore",
@@ -11763,19 +11853,19 @@
     "resource": "mholt/papaparse",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "7fe53c8c46cf00f7b59db403af4f2a91eaa54dc4"
+    "pin": "555c1c1b6175e7a043adf8694983776a1e6fdeeb"
    },
    {
     "resource": "microsoft/cuawright",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "35dbcf389ce2d9a77eb22f539c79a1274ea53559"
    },
    {
     "resource": "microsoft/generative-ai-for-beginners",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "5718e4a732b2661efb233d4691130b700e83e493"
    },
    {
     "resource": "mikekovarik/exifr",
@@ -11787,13 +11877,13 @@
     "resource": "mikelgmh/bundeck",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "33d0228e37639a9230c40c22c5341b2bfb14330c"
+    "pin": "322a8f65bd3dcfdc9b8fcb4de26367a8645a653c"
    },
    {
     "resource": "millwright-labs/minto-pyramid-skill",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "49d1f584f5661f4dd47c834f5a7f9f0c4c4279d0"
    },
    {
     "resource": "moment/luxon",
@@ -11823,7 +11913,7 @@
     "resource": "mozilla/pdf.js",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "99b87c5d5def9240e31daa1b9c18a1e85b9f2bb9"
+    "pin": "0a4153349dc473ba950fc17941c5ca7eda43c1de"
    },
    {
     "resource": "mozilla/readability",
@@ -11834,14 +11924,14 @@
    {
     "resource": "nagisanzenin/engram",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "0590eb8f008680acbfb5aaa4dbc73bf63ca643dd"
    },
    {
     "resource": "nateherkai/scroll-craft",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "75d81f74e83692add18cd7a8a8e078b8a887a579"
    },
    {
     "resource": "nayuki/QR-Code-generator",
@@ -11853,13 +11943,13 @@
     "resource": "nextapps-de/flexsearch",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "f7ed963096a0792da7b2fd63bb7114b3fbac55ed"
+    "pin": "103f617ad5ce4a8c6d528454abcdb5ed2c77b4aa"
    },
    {
     "resource": "nexu-io/open-design",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "2fadcd53cdd628e4e5f771f31a7298c15a288658"
    },
    {
     "resource": "ngraveio/bc-ur",
@@ -11871,7 +11961,7 @@
     "resource": "nguyenphutrong/quotio",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "3b797f023744ea6bd77127be34c22e7ab00b36b6"
+    "pin": "72d0060024333009ed525ad88555940a5aa550c8"
    },
    {
     "resource": "nimiq/qr-scanner",
@@ -11888,8 +11978,8 @@
    {
     "resource": "nolabs-ai/nono",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "f1e0a7ac2cf44709a2982c07b5ca1273e0d5a9ba"
    },
    {
     "resource": "nuknightlab/timelinejs3",
@@ -11918,26 +12008,26 @@
    {
     "resource": "open-multi-agent/open-multi-agent",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "3dad104a8cc923a9d2442e942306fddf4ca6e84f"
    },
    {
     "resource": "open-spaced-repetition/ts-fsrs",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "40d46835e2b96d1e92c097d5f21342ff56605f26"
+    "pin": "c64b9617e61a9603737c1b97c6355ba2c3f6af16"
    },
    {
     "resource": "openrefine/openrefine",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "e285681e4d2ecfd82bc87aa5d1001b5adee36068"
+    "pin": "bde8a36dc188f7846aeafc2910969e7d0fbc8e7c"
    },
    {
     "resource": "opensheetmusicdisplay/opensheetmusicdisplay",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "3bfed9f002360c06ee036272fb412d4e2d2edb83"
+    "pin": "7194ae69ccaf2f333f6c1ea1940ac2ab21aefc06"
    },
    {
     "resource": "osintshifu/awesome-osint-repos",
@@ -11948,20 +12038,20 @@
    {
     "resource": "ossf/scorecard",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "d7552fb3cdc05e9f6426177d3328887304fce554"
    },
    {
     "resource": "othneildrew/Best-README-Template",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "02a515c515a678a570724435b958bb4b132cf17e"
    },
    {
     "resource": "paragonie/csp-builder",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "51e7002dcc520c6227cacea92a0627766b66ab98"
    },
    {
     "resource": "paulmillr/noble-ciphers",
@@ -12014,8 +12104,8 @@
    {
     "resource": "plugin87/ux-ui-agent-skills",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "d0ee2fa38edea5eba0b3d3a4a43f6b7e9ab923a6"
    },
    {
     "resource": "pxdritz1/BrainShake",
@@ -12038,38 +12128,38 @@
    {
     "resource": "rawgraphs/rawgraphs-app",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "3c5be44820a425816fd0c34ea368ddc1fdd3df8a"
    },
    {
     "resource": "recuon/threat-intel-osint-dashboard",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "f04078d4e07caaa78c897f642e24d70af23de2de"
+    "pin": "5323ddcd652941255c6797ae554c56bb94645d7c"
    },
    {
     "resource": "rusty4444/ares",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "07e08fa8f45e1778252cda55c6ac1b8dfd4e5a3a"
    },
    {
     "resource": "sabakihq/shudan",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "bf2be30c568338c77294a782742036c1b3167c72"
+    "pin": "e1533e74cad852e9bec763eece3808ca6ac829f4"
    },
    {
     "resource": "shadcn/improve",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "cac56e1ebd3c279aa9153616cfeac7b174ab90f9"
    },
    {
     "resource": "simple-statistics/simple-statistics",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "cc130a5adac67d13fe775d98739b6692aaee379a"
+    "pin": "a9ec6767820e3fc7c29ab5f179778308c75a2f47"
    },
    {
     "resource": "simpsoka/zigzag",
@@ -12081,19 +12171,19 @@
     "resource": "sindresorhus/file-type",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "9b7912ae4753442312d36aff810abc8c151388dd"
+    "pin": "deb45066a4c6aa7d956011c4b59aad53e426ddac"
    },
    {
     "resource": "spessasus/spessasynth",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "74cdd4f6083fdb1bc743d9cdad8c1432d88047b1"
+    "pin": "1f95f3a737592fb78db9504a0152465f3d60c5d3"
    },
    {
     "resource": "stopbanning/larynx",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "993e5b58ce26c1386cd529567de08c718365728d"
+    "pin": "ef832c2846edfabe0e6deffea367bdec1498210c"
    },
    {
     "resource": "stratoberry/go-gpsd",
@@ -12104,14 +12194,14 @@
    {
     "resource": "tester-army/e2e",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "26eb3231f29b0015bdc1725f648b30086868677d"
    },
    {
     "resource": "thesolyboy/gary",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "60ef29eefe0531033f4ed466f9bde17f0e0fd7bf"
+    "pin": "d58f066d808d7413756140513c7d9842f9f66d48"
    },
    {
     "resource": "tonejs/midi",
@@ -12123,37 +12213,37 @@
     "resource": "tonejs/tone.js",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "b48d2990b92e8c1068ea912a43dd5fd3ac6f64c3"
+    "pin": "d2d52ffa8803b35debd9f19f2da08ad1c3540de0"
    },
    {
     "resource": "tulu/no-sheet-kit",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "c3087de561205c6899f9deedfa3f3e65d96f06d5"
+    "pin": "72f33b052cc0c4298fbd73ca77b1b3757851df96"
    },
    {
     "resource": "vexflow/vexflow",
     "spdx_id": null,
     "pin_verified": false,
-    "pin": "d1c853010d073fe19c03913a27610bad15418086"
+    "pin": "cc51c02768c0b979808023827e88be277c6754d7"
    },
    {
     "resource": "viettranx/3dviz-pro-max",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "d077e0e68915c25be8e71d74684d3144fd1c2aca"
    },
    {
     "resource": "voltagent/awesome-design-md",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "dd50aa80080529ed23ef8e5a908e3fbd298ce625"
    },
    {
     "resource": "wshobson/agents",
     "spdx_id": null,
-    "pin_verified": null,
-    "pin": null
+    "pin_verified": false,
+    "pin": "e66c24f24d475dff3d34cc3042038b4003ced44e"
    },
    {
     "resource": "yash23082007/ai-depression-predictor",
@@ -12166,6 +12256,12 @@
     "spdx_id": null,
     "pin_verified": false,
     "pin": "d50aa2300c40ef983000719137e43f5b1517b74a"
+   },
+   {
+    "resource": "zephyrproject-rtos/zephyr",
+    "spdx_id": null,
+    "pin_verified": false,
+    "pin": "41d10b59730406bbab4ca9f1fbbe9e96aafb4966"
    }
   ],
   "unreviewed_non_no_fit": 0
@@ -12432,6 +12528,21 @@
     "resource": "flipperdevices/Flipper-iOS-App",
     "disposition": "study",
     "idea": "pairing and error screens"
+   },
+   {
+    "resource": "ClickHouse/ClickHouse",
+    "disposition": "study",
+    "idea": "Home and Gear signal: ClickHouse\u00ae is a real-time analytics database management system; clean-room study only unless adopt row."
+   },
+   {
+    "resource": "memvid/memvid",
+    "disposition": "study",
+    "idea": "Home and Gear signal: Memory layer for AI Agents. Replace complex RAG pipelines with a serverless, single-file memory layer. Give your agents instant retrieval and long-term memory.; clean-room study only unless adopt row."
+   },
+   {
+    "resource": "zephyrproject-rtos/zephyr",
+    "disposition": "study",
+    "idea": "Home and Gear signal: Primary Git Repository for the Zephyr Project. Zephyr is a new generation, scalable, optimized, secure RTOS for multiple hardware architectures.; clean-room study only unless adopt row."
    }
   ],
   "blueprint-buddy": [
@@ -13767,6 +13878,16 @@
     "resource": "Yoosseph/pc-anatomy",
     "disposition": "reference",
     "idea": "link-only"
+   },
+   {
+    "resource": "Miaotofu01/Study-Mate",
+    "disposition": "study",
+    "idea": "Learning signal: \u4f60\u7684AI\u5b66\u4e60\u642d\u6863\uff1a\u5b9a\u8def\u7ebf\u3001\u8bb2\u77e5\u8bc6\u3001\u505a\u9879\u76ee\uff0c\u8fb9\u5b66\u8fb9\u505a\uff0c\u5b66\u900f\u4e00\u95e8\u79d1\u76ee; clean-room study only unless adopt row."
+   },
+   {
+    "resource": "beltromatti/get-it",
+    "disposition": "study",
+    "idea": "Learning signal: Read it. See it. Get it. Built at GDG AI Hack Milan 2026 for \"Learn Different\" track.; clean-room study only unless adopt row."
    }
   ],
   "meeplementor": [
@@ -17002,7 +17123,7 @@
    "score": 21,
    "reason": "Reject at ledger level but concrete overlap with this app's goals; study cautiously.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chart, data, data, chart; may improve ts-dash UX. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on chart, data, chart, data; may improve ts-dash UX. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "mehal45/linkcharts",
@@ -17335,7 +17456,7 @@
    "score": 17,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on osint, privacy, privacy, osint; may improve intelinsight features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on osint, privacy, osint, privacy; may improve intelinsight features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "lissy93/web-check",
@@ -17551,7 +17672,7 @@
    "score": 26,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, system, design, system; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, system, system, design; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "elvisun/newsjack",
@@ -17992,7 +18113,7 @@
    "score": 19,
    "reason": "Reject at ledger level but concrete overlap with this app's goals; study cautiously.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on open, source, licence, source, open; may improve repo-radar features. Reject at ledger level but concrete overlap with this app's goals; st"
+   "reviewer_note": "Reviewer: overlap on open, source, licence, open, source; may improve repo-radar features. Reject at ledger level but concrete overlap with this app's goals; st"
   },
   {
    "resource": "cursor/plugins",
@@ -18658,7 +18779,7 @@
    "score": 17,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on osint, privacy, privacy, osint; may improve intelinsight features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on osint, privacy, osint, privacy; may improve intelinsight features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "osintmethat/azimut",
@@ -18775,7 +18896,7 @@
    "score": 17,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on open, source, source, open; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on open, source, open, source; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "commaai/openpilot",
@@ -19162,7 +19283,7 @@
    "score": 17,
    "reason": "Reject at ledger level but concrete overlap with this app's goals; study cautiously.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on osint, privacy, privacy, osint; may improve intelinsight features. Reject at ledger level but concrete overlap with this app's goals; study"
+   "reviewer_note": "Reviewer: overlap on osint, privacy, osint, privacy; may improve intelinsight features. Reject at ledger level but concrete overlap with this app's goals; study"
   },
   {
    "resource": "sherlock-project/sherlock",
@@ -19261,7 +19382,7 @@
    "score": 19,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, guide, guide, game; may improve hades-eris-protocol content or pedagogy. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on game, guide, game, guide; may improve hades-eris-protocol content or pedagogy. Reference material with app-specific topic overlap."
   },
   {
    "resource": "composiohq/awesome-claude-skills",
@@ -19270,7 +19391,7 @@
    "score": 25,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, source, licence, source, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on catalogue, source, licence, catalogue, source; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "composiohq/awesome-claude-skills",
@@ -19756,7 +19877,7 @@
    "score": 15,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on open, source, source, open; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on open, source, open, source; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "browser-use/browser-use",
@@ -19855,7 +19976,7 @@
    "score": 24,
    "reason": "Demoted: GitHub API repo check failed (401).",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on data, dashboard, files, cost, dashboard, data; may improve ts-dash features. Strong domain overlap; study row supports adapt for this app. "
+   "reviewer_note": "Reviewer: overlap on data, dashboard, files, cost, data, dashboard; may improve ts-dash features. Strong domain overlap; study row supports adapt for this app. "
   },
   {
    "resource": "jonimmswordpressdev/claude-dashboard",
@@ -19954,7 +20075,7 @@
    "score": 17,
    "reason": "Reject at ledger level but concrete overlap with this app's goals; study cautiously.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on osint, privacy, privacy, osint; may improve intelinsight features. Reject at ledger level but concrete overlap with this app's goals; study"
+   "reviewer_note": "Reviewer: overlap on osint, privacy, osint, privacy; may improve intelinsight features. Reject at ledger level but concrete overlap with this app's goals; study"
   },
   {
    "resource": "simoneavogadro/android-reverse-engineering-skill",
@@ -20269,7 +20390,7 @@
    "score": 18,
    "reason": "Reject at ledger level but concrete overlap with this app's goals; study cautiously.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chat, library, chat, library; may improve modeltab features. Reject at ledger level but concrete overlap with this app's goals; study cauti"
+   "reviewer_note": "Reviewer: overlap on chat, library, library, chat; may improve modeltab features. Reject at ledger level but concrete overlap with this app's goals; study cauti"
   },
   {
    "resource": "simplex-chat/simplex-chat",
@@ -20422,7 +20543,7 @@
    "score": 29,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, curated, licence, reporadar, catalogue, curated; may improve repo-radar features. Reference material with app-specific topic ove"
+   "reviewer_note": "Reviewer: overlap on catalogue, curated, licence, reporadar, curated, catalogue; may improve repo-radar features. Reference material with app-specific topic ove"
   },
   {
    "resource": "matiassingers/awesome-readme",
@@ -20584,7 +20705,7 @@
    "score": 29,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, system, catalogue, design, catalogue, system; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, system, catalogue, system, design, catalogue; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "jehna/readme-best-practices",
@@ -20809,7 +20930,7 @@
    "score": 22,
    "reason": "Reject at ledger level but concrete overlap with this app's goals; study cautiously.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on bookmarks, library, bookmarks, library; may improve repo-radar features. Reject at ledger level but concrete overlap with this app's goals;"
+   "reviewer_note": "Reviewer: overlap on bookmarks, library, library, bookmarks; may improve repo-radar features. Reject at ledger level but concrete overlap with this app's goals;"
   },
   {
    "resource": "pounat/absorb",
@@ -20872,7 +20993,7 @@
    "score": 18,
    "reason": "Demoted: GitHub API repo check failed (401).",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on agents, open, open, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub "
+   "reviewer_note": "Reviewer: overlap on agents, open, agents, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub "
   },
   {
    "resource": "nexu-io/open-design",
@@ -20890,7 +21011,7 @@
    "score": 40,
    "reason": "Demoted: GitHub API repo check failed (401).",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, gate, accessibility; may improve builder accessibility. Strong domain overlap; study row supports adapt f"
+   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, gate, size; may improve builder accessibility. Strong domain overlap; study row supports adapt for this a"
   },
   {
    "resource": "ng-primitives/ng-primitives",
@@ -20980,7 +21101,7 @@
    "score": 24,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on portfolio, finance, shows, portfolio, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on portfolio, finance, shows, finance, portfolio; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "ananthakumaran/paisa",
@@ -20989,7 +21110,7 @@
    "score": 32,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, finance, worth, worth, finance, money; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on money, finance, worth, worth, money, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "ananthakumaran/paisa",
@@ -21007,7 +21128,7 @@
    "score": 39,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on workout, fitness, weight, tracker, workout, fitness; may improve strength-tracker features. Reference material with app-specific topic over"
+   "reviewer_note": "Reviewer: overlap on workout, fitness, weight, tracker, weight, workout; may improve strength-tracker features. Reference material with app-specific topic overl"
   },
   {
    "resource": "wger-project/wger",
@@ -21061,7 +21182,7 @@
    "score": 38,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on rules, game, guides, tabletop, reference, tabletop; may improve codex-ludus features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on rules, game, guides, tabletop, reference, game; may improve codex-ludus features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "fairy-stockfish/Fairy-Stockfish",
@@ -21268,7 +21389,7 @@
    "score": 21,
    "reason": "Reject at ledger level but concrete overlap with this app's goals; study cautiously.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on data, analytics, analytics, data; may improve ts-dash features. Reject at ledger level but concrete overlap with this app's goals; study ca"
+   "reviewer_note": "Reviewer: overlap on data, analytics, data, analytics; may improve ts-dash features. Reject at ledger level but concrete overlap with this app's goals; study ca"
   },
   {
    "resource": "shmilylty/OneForAll",
@@ -21295,7 +21416,7 @@
    "score": 39,
    "reason": "Demoted: GitHub API repo check failed (401).",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, budget, worth; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this "
+   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, worth, budget; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this "
   },
   {
    "resource": "actualbudget/actual",
@@ -21331,7 +21452,7 @@
    "score": 19,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, finance, finance, money; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on money, finance, money, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "moneymanagerex/moneymanagerex",
@@ -21394,7 +21515,7 @@
    "score": 38,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on board, rules, game, tabletop, board, tabletop; may improve codex-ludus features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on board, rules, game, tabletop, game, board; may improve codex-ludus features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "SabakiHQ/Sabaki",
@@ -21430,7 +21551,7 @@
    "score": 37,
    "reason": "Reject at ledger level but concrete overlap with this app's goals; study cautiously.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, rules, play, tabletop, tabletop, rules; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's"
+   "reviewer_note": "Reviewer: overlap on game, rules, play, tabletop, game, play; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goal"
   },
   {
    "resource": "pokerth/pokerth",
@@ -21448,7 +21569,7 @@
    "score": 20,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chart, data, charts, data, chart; may improve ts-dash UX. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on chart, data, charts, chart, data; may improve ts-dash UX. Reference material with app-specific topic overlap."
   },
   {
    "resource": "c3js/c3",
@@ -21538,7 +21659,7 @@
    "score": 19,
    "reason": "Demoted: GitHub API repo check failed (401).",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on open, agents, open, agents; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub "
+   "reviewer_note": "Reviewer: overlap on open, agents, agents, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub "
   },
   {
    "resource": "open-multi-agent/open-multi-agent",
@@ -21700,7 +21821,7 @@
    "score": 22,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, finance, finance, money; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on money, finance, money, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "firefly-iii/firefly-iii",
@@ -21754,7 +21875,7 @@
    "score": 44,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on fitness, workout, progress, exercise, workout, progress; may improve strength-tracker features. Reference material with app-specific topic "
+   "reviewer_note": "Reviewer: overlap on fitness, workout, progress, exercise, exercise, progress; may improve strength-tracker features. Reference material with app-specific topic"
   },
   {
    "resource": "Snouzy/workout-cool",
@@ -21772,7 +21893,7 @@
    "score": 30,
    "reason": "Demoted: GitHub API repo check failed (401).",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on workout, exercise, fitness, workout, exercise, fitness; may improve strength-tracker features. Strong domain overlap; study row supports ad"
+   "reviewer_note": "Reviewer: overlap on workout, exercise, fitness, exercise, workout, fitness; may improve strength-tracker features. Strong domain overlap; study row supports ad"
   },
   {
    "resource": "bryllim/workout-guide",
@@ -21826,7 +21947,7 @@
    "score": 38,
    "reason": "Reject at ledger level but concrete overlap with this app's goals; study cautiously.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, rules, guides, tabletop, reference, tabletop; may improve codex-ludus features. Reject at ledger level but concrete overlap with this"
+   "reviewer_note": "Reviewer: overlap on game, rules, guides, tabletop, reference, game; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app"
   },
   {
    "resource": "opendilab/LightZero",
@@ -21889,7 +22010,7 @@
    "score": 31,
    "reason": "Demoted: GitHub API repo check failed (401).",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chart, data, charts, svg, data, chart; may improve ts-dash UX. Strong domain overlap; study row supports adapt for this app. Demoted: GitHu"
+   "reviewer_note": "Reviewer: overlap on chart, data, charts, svg, chart, data; may improve ts-dash UX. Strong domain overlap; study row supports adapt for this app. Demoted: GitHu"
   },
   {
    "resource": "rawgraphs/rawgraphs-app",
@@ -22042,7 +22163,7 @@
    "score": 25,
    "reason": "Demoted: GitHub API repo check failed (401).",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on journal, mood, noodlenudge, mood, journal; may improve noodle-nudge features. Strong domain overlap; study row supports adapt for this app."
+   "reviewer_note": "Reviewer: overlap on journal, mood, noodlenudge, journal, mood; may improve noodle-nudge features. Strong domain overlap; study row supports adapt for this app."
   },
   {
    "resource": "ATG1285/AST-RIX",
@@ -22672,7 +22793,7 @@
    "score": 33,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, github, source; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, github, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap"
   },
   {
    "resource": "agentscope-ai/agentscope",
@@ -22708,7 +22829,7 @@
    "score": 33,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, github, source; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, github, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap"
   },
   {
    "resource": "alesha-pro/llm.asm",
@@ -23023,7 +23144,7 @@
    "score": 33,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, github, source; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, github, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap"
   },
   {
    "resource": "esmuellert/codediff.nvim",
@@ -25345,7 +25466,7 @@
    "score": 32,
    "reason": "Demoted: GitHub API repo check failed (401).",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, library, verified, search, licence, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for th"
+   "reviewer_note": "Reviewer: overlap on github, library, verified, search, licence, library; may improve repo-radar features. Strong domain overlap; study row supports adapt for t"
   },
   {
    "resource": "nextapps-de/flexsearch",
@@ -25372,7 +25493,7 @@
    "score": 32,
    "reason": "Demoted: GitHub API repo check failed (401).",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, library, verified, search, licence, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for th"
+   "reviewer_note": "Reviewer: overlap on github, library, verified, search, licence, library; may improve repo-radar features. Strong domain overlap; study row supports adapt for t"
   },
   {
    "resource": "lucaong/minisearch",
@@ -25399,7 +25520,7 @@
    "score": 32,
    "reason": "Demoted: GitHub API repo check failed (401).",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, library, verified, search, licence, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for th"
+   "reviewer_note": "Reviewer: overlap on github, library, verified, search, licence, library; may improve repo-radar features. Strong domain overlap; study row supports adapt for t"
   },
   {
    "resource": "moment/luxon",
@@ -25894,7 +26015,7 @@
    "score": 26,
    "reason": "Reject at ledger level but concrete overlap with this app's goals; study cautiously.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on prompt, promptplayground, templates, prompt, templates; may improve modeltab features. Reject at ledger level but concrete overlap with thi"
+   "reviewer_note": "Reviewer: overlap on prompt, promptplayground, templates, templates, prompt; may improve modeltab features. Reject at ledger level but concrete overlap with thi"
   },
   {
    "resource": "xbotter/promptplayground",
@@ -29179,7 +29300,7 @@
    "score": 19,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on data, spreadsheet, spreadsheet, data; may improve ts-dash features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on data, spreadsheet, data, spreadsheet; may improve ts-dash features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "supunlakmal/spreadsheet",
@@ -29593,7 +29714,7 @@
    "score": 27,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, design, system, install, design, system; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on install, design, system, system, install, design; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "anomalyco/hex",
@@ -34066,7 +34187,7 @@
    "score": 27,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, design, system, install, design, system; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on install, design, system, system, install, design; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "cbrock84/headcount",
@@ -34624,7 +34745,7 @@
    "score": 37,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, library, agents, verified, licence, github; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on github, library, agents, verified, licence, library; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "msitarzewski/agency-agents",
@@ -35200,7 +35321,7 @@
    "score": 28,
    "reason": "Reject at ledger level but concrete overlap with this app's goals; study cautiously.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, library, verified, licence, github, library; may improve repo-radar features. Reject at ledger level but concrete overlap with this"
+   "reviewer_note": "Reviewer: overlap on github, library, verified, licence, library, github; may improve repo-radar features. Reject at ledger level but concrete overlap with this"
   },
   {
    "resource": "zxing-js/library",
@@ -35947,7 +36068,7 @@
    "score": 28,
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, library, verified, licence, github, library; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on github, library, verified, licence, library, github; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "jedisct1/libsodium",
@@ -36974,7 +37095,97 @@
    "reason": "Reference material with app-specific topic overlap.",
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on install, install; may improve hub features. Reference material with app-specific topic overlap."
+  },
+  {
+   "resource": "ClickHouse/ClickHouse",
+   "app": "ts-dash",
+   "verdict": "study",
+   "score": 11,
+   "reason": "Study ledger row with concrete overlap on this app's purpose.",
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on analytics, analytics; may improve ts-dash features. Study ledger row with concrete overlap on this app's purpose."
+  },
+  {
+   "resource": "ClickHouse/ClickHouse",
+   "app": "gear-guardian",
+   "verdict": "study",
+   "score": 14,
+   "reason": "Study ledger row with concrete overlap on this app's purpose.",
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on gear, home, search, gear; may improve gear-guardian features. Study ledger row with concrete overlap on this app's purpose."
+  },
+  {
+   "resource": "ClickHouse/ClickHouse",
+   "app": "repo-radar",
+   "verdict": "study",
+   "score": 15,
+   "reason": "Demoted: GitHub API repo check failed (401).",
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on github, licence, search, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: Gi"
+  },
+  {
+   "resource": "ClickHouse/ClickHouse",
+   "app": "hub",
+   "verdict": "study",
+   "score": 10,
+   "reason": "Study ledger row with concrete overlap on this app's purpose.",
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on system, system; may improve hub features. Study ledger row with concrete overlap on this app's purpose."
+  },
+  {
+   "resource": "memvid/memvid",
+   "app": "gear-guardian",
+   "verdict": "study",
+   "score": 14,
+   "reason": "Study ledger row with concrete overlap on this app's purpose.",
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on gear, home, search, gear; may improve gear-guardian features. Study ledger row with concrete overlap on this app's purpose."
+  },
+  {
+   "resource": "memvid/memvid",
+   "app": "repo-radar",
+   "verdict": "study",
+   "score": 33,
+   "reason": "Demoted: GitHub API repo check failed (401).",
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on github, agents, give, licence, search, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this ap"
+  },
+  {
+   "resource": "zephyrproject-rtos/zephyr",
+   "app": "gear-guardian",
+   "verdict": "study",
+   "score": 14,
+   "reason": "Study ledger row with concrete overlap on this app's purpose.",
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on gear, home, search, gear; may improve gear-guardian features. Study ledger row with concrete overlap on this app's purpose."
+  },
+  {
+   "resource": "zephyrproject-rtos/zephyr",
+   "app": "repo-radar",
+   "verdict": "study",
+   "score": 15,
+   "reason": "Demoted: GitHub API repo check failed (401).",
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on github, licence, search, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: Gi"
+  },
+  {
+   "resource": "Miaotofu01/Study-Mate",
+   "app": "repo-radar",
+   "verdict": "study",
+   "score": 15,
+   "reason": "Demoted: GitHub API repo check failed (401).",
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on github, licence, search, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: Gi"
+  },
+  {
+   "resource": "beltromatti/get-it",
+   "app": "repo-radar",
+   "verdict": "study",
+   "score": 15,
+   "reason": "Demoted: GitHub API repo check failed (401).",
+   "reviewed": true,
+   "reviewer_note": "Reviewer: overlap on github, licence, search, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: Gi"
   }
  ],
- "cells_stored": 2249
+ "cells_stored": 2259
 }
