@@ -2,6 +2,14 @@
 
 One package for every rebuilt app. It does **not** impose a uniform Omnevum look; each app keeps a topic-fitting theme. The frame only wires mandatory platform chrome.
 
+## Owner rule (floor, not layout)
+
+Each app **maximises its own requirement KPIs and objectives** over conformance to the shared frame. The frame is a **minimal floor**, not a rigid layout: apps may choose their own layout, navigation, and interaction model when that measurably beats the default frame on app KPIs (record the trade-off in `specs/<slug>.md`).
+
+**Non-negotiables (gates still fail):** obvious link back to the hub (`frame_gate.json` ids), factory reset, isolated demo plus tour (`demo-mode.js`), offline behaviour, square corners, `[hidden]` display rule, accessibility, privacy.
+
+**Layout conformance (warn only):** default frame slots (injected `omn-frame-kit` footer, `.ph` About placement, loading `app-frame.css` / boot, legacy kit block and `hub.prefs.v1` on rebuild pages) are reported as **WARN** in `check_app_frame.py` and `check_kit.py`, not build failures.
+
 ## Ships in
 
 - `site/scripts/rebuild/app-frame.css`

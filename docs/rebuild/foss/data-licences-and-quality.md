@@ -123,7 +123,7 @@ Each live and planned hub page must meet a written **best-in-class bar** in `doc
 
 The hub must score as **greater than the sum of tiles**, without making every app look the same. Coherence is **data and frame**, not a uniform skin.
 
-- **Shared minimal frame only:** same-origin home link, offline and update affordances, factory reset entry, look control that can follow `hub.prefs.v1`; Tabler icons in chrome only. Each page keeps its own **hue, type rhythm, density and layout** to fit its topic (P-19, P-20).
+- **Shared minimal frame only:** platform floor (home link, offline, update toast, factory reset, demo plus tour, privacy, a11y). Layout and nav are app-owned when KPIs beat default frame slots; CI **warns** on layout drift (`docs/rebuild/APP-FRAME.md`). Each page keeps its own **hue, type rhythm, density and layout** (P-19, P-20).
 - **Shared formats and data:** `omnevum-vault` export, engine FSRS cards, CSV import guards, versioned schemas.
 - **Cross-app hand-offs:** user-started file pick or export import only; **no** third-party signalling servers (P-07); no silent namespace reads.
 

@@ -69,7 +69,7 @@ Against best-in-class for each in-scope app and the hub, and against `docs/rebui
 
 **Product bar (every live or rebuilt app):**
 
-- **Shared minimal frame, own look:** same shell affordances (back to hub, update toast, WCAG 2.2 AA baseline) with a topic-fitting visual and layout per app (`docs/rebuild/PLAN.md`, AGENTS lesson 8).
+- **Shared minimal frame, own look:** platform floor only (obvious back to hub, update toast, factory reset, isolated demo plus tour, offline, square corners, `[hidden]`, WCAG 2.2 AA, privacy). Each app owns layout and navigation when KPIs beat the default frame; layout mismatches **warn** in `check_app_frame.py` / `check_kit.py` (`docs/rebuild/APP-FRAME.md`, AGENTS lesson 8).
 - **Isolated demo:** demo entry, demo data namespace, and factory reset wired to `sources/engine/demo-mode.js` and its README; legacy pages may warn until their rebuild PR lands.
 - **No required login or key:** no account, API key, or background network (P-07, P-10). User-started network only, with a terms warning before the first outbound call when an app uses the public internet.
 - **One rebuild PR per app:** queue pending work into that app's single rebuild stream; no scattered legacy patches (AGENTS lesson 9).
