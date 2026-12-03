@@ -55,6 +55,16 @@ Work in this order on every page. A clean gradient check does not excuse broken 
 
 Rules that stay **manual** here include `icon-tile`, `nested-cards`, `invented-stat`, `unverified-claim`, `sparkle-icon`, and most of sections 1 to 3 in tells.md.
 
+## Design reset (2026-12, owner)
+
+**Square corners everywhere.** Shared tokens set `--radius:0` and `--r:0` in `site/scripts/ui.css` and `site/scripts/rebuild/tokens.css`. No border-radius on buttons, cards, inputs, selects, dialogs, toasts, tiles, icon buttons, or focus rings. **Exception:** `border-radius:50%` only on chart data marks; mark the line with `radius-allow` or a chart class name. Frame CSS is strict; legacy app sources warn until rebuilt (`check_design_slop.py` and `site/scripts/design_radius_baseline.json`, shrink the list as apps go square).
+
+**Kill these tells:** pill buttons in equal-weight rows; a card wrapping the whole page; intro prose above the tool (help belongs in the tour); native unstyled `<select>`; mixed serif and sans without a scale; pastel header fills; circle-icon toolbars; hub tile hover lift.
+
+**Replace with:** one dominant primary action per screen; secondary actions as text or ghost buttons; tool-first layout in the first viewport; one UI type family plus mono for data; 4px and 8px grid; 1px hairline rules instead of nested boxes; one accent per app theme; square selects or segmented controls; dense and calm chrome.
+
+**Rollout:** frame and hub on PR #49; then YapYard #47, RiffReady #46, SlySolve #53, BlipBridge, then each rebuild branch. Set `OMNEVUM_RADIUS_STRICT=1` when an app PR squares its sources. Before and after main-screen screenshots belong in every design PR; grandma test and axe unchanged.
+
 ## Colour and surface
 
 - [ ] **No hue-to-hue gradients** on backgrounds, buttons, or borders (purple-to-blue is the classic tell; any multi-hue ramp counts). One-hue neutral steps and chart series colours are allowed.
@@ -68,7 +78,7 @@ Rules that stay **manual** here include `icon-tile`, `nested-cards`, `invented-s
 
 From unslop-anything tells section 6. Fixing purple slop but landing here only swaps templates.
 
-- [ ] **Uniform card chrome**: everything in rounded boxes with the same 1px border, soft shadow, and one radius.
+- [ ] **Uniform card chrome**: everything in square boxes with the same 1px border, soft shadow, and zero radius (2026 reset).
 - [ ] **One accent colour** carrying all meaning (often blue or black on white).
 - [ ] **Icon tile on every row** (`icon-tile`): tinted rounded square before each list or nav item without a product reason.
 - [ ] **Decorative status dots** beside labels that are not real unread or online state.

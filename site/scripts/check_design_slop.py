@@ -3,6 +3,7 @@
 Flags mechanically detectable AI-template tells. See docs/ANTI-SLOP-DESIGN.md.
 Run: python site/scripts/check_design_slop.py
 """
+import json
 import os
 import re
 import sys
@@ -80,6 +81,13 @@ EXEC_SCRIPT = re.compile(
     r"<script\b(?![^>]*\btype\s*=\s*['\"]application/(?:json|ld\+json))",
     re.I,
 )
+
+RADIUS_DECL = re.compile(r"border-radius\s*:\s*([^;}{]+)", re.I)
+RADIUS_CHART_OK = re.compile(
+    r"chart|scatter|plot-dot|data-mark|graph-dot|radius-allow",
+    re.I,
+)
+BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "design_radius_baseline.json")
 
 
 def _strip_scripts(text):
@@ -186,6 +194,64 @@ def scan_file(path, label):
     return errs
 
 
+def _radius_var_ok(raw):
+    v = raw.strip().lower()
+    if not v.startswith("var("):
+        return False
+    if re.search(r"999|50%|[1-9]\d*(?:px|rem|em|%)\b", v):
+        return False
+    return True
+
+
+def _radius_value_ok(raw):
+    v = raw.strip().lower()
+    if v in ("0", "0px"):
+        return True
+    if _radius_var_ok(raw):
+        return True
+    if re.fullmatch(r"50%", v) or re.fullmatch(r"50%\s*/\s*50%", v):
+        return None
+    return False
+
+
+def _scan_radius_text(text, label):
+    hits = []
+    for i, line in enumerate(text.splitlines(), 1):
+        for m in RADIUS_DECL.finditer(line):
+            raw = m.group(1).strip()
+            if _radius_value_ok(raw) is True:
+                continue
+            if raw.lower().startswith("50%") and RADIUS_CHART_OK.search(line):
+                continue
+            if "radius-allow" in line:
+                continue
+            hits.append("%s:%d: border-radius not square (%s) [rounded-slop]" % (label, i, raw))
+    return hits
+
+
+def _load_radius_baseline():
+    try:
+        data = json.load(open(BASELINE, encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return set()
+    apps = data.get("warn_apps") or data.get("allow_warn") or []
+    return set(apps)
+
+
+def collect_frame_radius_paths():
+    paths = []
+    ui = os.path.join(ROOT, "scripts", "ui.css")
+    if os.path.isfile(ui):
+        paths.append((ui, "site/scripts/ui.css"))
+    rb = os.path.join(ROOT, "scripts", "rebuild")
+    if os.path.isdir(rb):
+        for fn in sorted(os.listdir(rb)):
+            if fn.endswith(".css"):
+                p = os.path.join(rb, fn)
+                paths.append((p, "site/scripts/rebuild/" + fn))
+    return paths
+
+
 def collect_paths():
     paths = []
     if os.path.isdir(APP_SRC):
@@ -204,15 +270,58 @@ def collect_paths():
 
 def main():
     errors = []
+    warnings = []
     paths = collect_paths()
     for path, label in paths:
         errors.extend(scan_file(path, label))
+
+    baseline = _load_radius_baseline()
+    for path, label in collect_frame_radius_paths():
+        try:
+            text = open(path, encoding="utf-8", errors="replace").read()
+        except OSError as e:
+            errors.append("%s: unreadable (%s)" % (label, e))
+            continue
+        errors.extend(_scan_radius_text(text, label))
+
+    build_py = os.path.join(REPO, "builder", "build.py")
+    if os.path.isfile(build_py):
+        text = open(build_py, encoding="utf-8").read()
+        start = text.find("#pzd{border:")
+        if start >= 0:
+            errors.extend(
+                _scan_radius_text(text[start : start + 8000], "builder/build.py (hub chrome)")
+            )
+
+    if os.path.isdir(APP_SRC):
+        for fn in sorted(os.listdir(APP_SRC)):
+            if not fn.endswith(".html"):
+                continue
+            p = os.path.join(APP_SRC, fn)
+            label = "sources/apps/" + fn
+            raw = open(p, encoding="utf-8", errors="replace").read()
+            body = _authored_style(raw)
+            hits = _scan_radius_text(body, label)
+            if fn in baseline:
+                warnings.extend(hits)
+            else:
+                errors.extend(hits)
+
+    for w in warnings[:12]:
+        print("WARN " + w)
+    if len(warnings) > 12:
+        print("WARN ... %d more app radius (shrink design_radius_baseline.json)" % (len(warnings) - 12))
     for e in errors:
         print(e)
     if errors:
         print("\n design slop: %d finding(s)" % len(errors))
+        if warnings:
+            print(" design slop: %d app radius warning(s)" % len(warnings))
         sys.exit(1)
-    print("design slop: ok (%d files)" % len(paths))
+    if warnings:
+        print("design slop: ok (%d files, %d radius warning(s))" % (len(paths), len(warnings)))
+    else:
+        print("design slop: ok (%d files)" % len(paths))
 
 
 if __name__ == "__main__":

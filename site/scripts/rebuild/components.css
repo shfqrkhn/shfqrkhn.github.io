@@ -47,7 +47,7 @@
 }
 .omn-bar {
   height: 4px;
-  border-radius: 2px;
+  border-radius: 0;
   background: color-mix(in srgb, var(--line) 70%, transparent);
   overflow: hidden;
 }
@@ -90,4 +90,21 @@
     grid-template-columns: 14rem minmax(0, 1fr) 18rem;
     align-items: start;
   }
+}
+.omn-about {
+  border: 1px solid var(--line);
+  border-radius: var(--r2, 0);
+  padding: var(--s4);
+  max-width: 24rem;
+  background: var(--card);
+  color: var(--fg);
+}
+.omn-about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+.omn-about-actions button.danger {
+  color: var(--bad, #b00020);
 }

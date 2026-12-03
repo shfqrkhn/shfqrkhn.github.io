@@ -248,6 +248,13 @@ def _plant_slop(t):
         h.replace("</head>", '<style>.slop{background:linear-gradient(135deg,#6366f1,#3b82f6)}</style></head>', 1))
 
 
+def _plant_slop_radius(t):
+    _plant_slop(t)
+    ui = os.path.join(t, "site", "scripts", "ui.css")
+    h = open(ui, encoding="utf-8", newline="").read()
+    open(ui, "w", encoding="utf-8", newline="").write(h + "\n.rounded-slop{border-radius:12px}\n")
+
+
 def _phos_chrome(t):
     app = os.path.join(os.path.dirname(OM), "sources", "apps")
     one = sorted(x for x in os.listdir(app) if x.endswith(".html"))[0]
@@ -269,7 +276,16 @@ def _planted_icons(plant):
         return base and bad
 
 
-_pl = {"pages": _planted("check_pages.py", _evil_script), "site": _planted("check_site.py", _stray), "pwa": _planted("check_pwa.py", _drop_page), "js": _planted("check_js.py", _bad_json), "docs": _planted("check_docs.py", _big_readme, docs=True), "design_slop": _planted("check_design_slop.py", _plant_slop), "icons": _planted_icons(_phos_chrome)}
+_pl = {
+    "pages": _planted("check_pages.py", _evil_script),
+    "site": _planted("check_site.py", _stray),
+    "pwa": _planted("check_pwa.py", _drop_page),
+    "js": _planted("check_js.py", _bad_json),
+    "docs": _planted("check_docs.py", _big_readme, docs=True),
+    "design_slop": _planted("check_design_slop.py", _plant_slop),
+    "design_slop_radius": _planted("check_design_slop.py", _plant_slop_radius),
+    "icons": _planted_icons(_phos_chrome),
+}
 ok("gates fail on planted defects", all(_pl.values()), str(_pl))
 _conv = os.path.join(os.path.dirname(OM), "converge")
 if os.path.isdir(_conv):  # the converge scripts must flag their own planted defects (Omni 8.7 step 1)
