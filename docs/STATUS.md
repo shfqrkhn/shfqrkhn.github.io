@@ -17,6 +17,7 @@ Hub plan: [docs/rebuild/PLAN.md](rebuild/PLAN.md). **Phase 6** (today-first defa
 | Doc | Role |
 | --- | --- |
 | [AGENTS.md](../AGENTS.md) | Agent router |
+| [STATE.md](STATE.md) | Streams, merge order, held branches, PR conventions |
 | [FRAMEWORK.md](FRAMEWORK.md) | Rule IDs and gates (W-05 minimal owner role; W-01 reserved acts) |
 | [PRIVACY.md](PRIVACY.md) | V-01 to V-08 |
 | [BACKLOG.md](BACKLOG.md) | Defects and app follow-ups |
