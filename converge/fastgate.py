@@ -50,10 +50,10 @@ def main():
             print("FAIL", " ".join(cmd))
             print((r.stdout + r.stderr)[-1500:])
             return 2
-    r = run("python", "converge/v23_check.py")
-    if "FAIL" in r.stdout or r.returncode:
-        print("FAIL converge/v23_check.py")
-        print(r.stdout[-1500:])
+    r = run("python", "site/scripts/check_ledger.py")
+    if r.returncode:
+        print("FAIL site/scripts/check_ledger.py")
+        print((r.stdout + r.stderr)[-1500:])
         return 2
     print("DOCS-ONLY OK (%d files)" % len(names))
     return 0
