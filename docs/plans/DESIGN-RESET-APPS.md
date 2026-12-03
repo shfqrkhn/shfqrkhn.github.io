@@ -2,15 +2,28 @@
 
 Owner brief: square UI, kill slop tells, tool-first layouts. **Frame** lands shared `--radius:0` and the authored-CSS radius gate on **#49** first. Apps stream does **not** edit `builder/kit.css`, `site/scripts/ui.css`, or hub shell on app PRs.
 
-## Apply order (apps)
+## Open PRs (#46, #53)
+
+After **#49** merges: merge `origin/main` into each branch, keep both sides' registrations, re-run build and CI. Apply design reset **after** frame token PR is on `main` (square `--radius`, one primary, tool-first, styled square selects, 44 px targets). **Do not** open or own the SourceSifter rename (radar stream).
+
+## Held new apps (one PR at a time, after #49, #47 and repo move)
+
+| Order | App | Branch |
+| --- | --- | --- |
+| 1 | BlipBridge Device Companion | `cursor/blipbridge-device-companion-2643` |
+| 2 | RecallRoom Flashcards | `cursor/recallroom-flashcards-2643` |
+| 3 | ToolTote Utilities (Passphrase + PDF tabs) | `cursor/tooltote-utilities-2643` |
+| 4 | CradleChronicle Care Log (cycle + baby views) | `cursor/cradlechronicle-private-log-2643` |
+
+Paper trading: **frame** only (StashSensei on PennyPlanner). IntelInsight and PlaylistProf stay parked until cap allows.
+
+## Apply order (design reset on existing surfaces)
 
 | When | App | Branch / PR |
 | --- | --- | --- |
 | After #49 on `main` | RiffReady | #46 `cursor/riffready-home-demo-2643` |
 | After #49 | SlySolve | #53 `cursor/slysolve-puzzleparlour-2643` |
-| After #46 + #53 in | BlipBridge | held `cursor/blipbridge-device-companion-2643` |
-| After queue + cap | IntelInsight, PlaylistProf (parked), RecallRoom, ToolTote | held branches |
-| Sync on reopen | Parked #55, #58 | merge `main` then reset pass |
+| After held queue + cap | IntelInsight, PlaylistProf (#55, #58) | parked branches |
 
 ## Per-app checklist (each open or new PR)
 
