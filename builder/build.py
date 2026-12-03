@@ -7,7 +7,7 @@ import os, sys, re, json, hashlib, base64, html, glob, gzip
 sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OM)
-from paths import OUT, V, APPS_DIR, SUP, DOCS
+from paths import OUT, V, APPS_DIR, SUP, DOCS, HOME
 VERSION = "1.4.3"
 REG = json.load(open(os.path.join(OM, "registry.json"), encoding="utf-8"))["pages"]
 TOPICS = json.load(open(os.path.join(OM, "topics.json"), encoding="utf-8"))
@@ -321,6 +321,23 @@ def sanitization_gate(root=None, label="repository root"):
 
 
 sanitization_gate()
+
+
+def conflict_marker_gate(root=None):
+    import subprocess
+    from paths import HOME as _HOME
+    root = root or _HOME
+    r = subprocess.run(
+        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_merge_conflict_markers.py"), "--root", root],
+        capture_output=True,
+        text=True,
+    )
+    print(_hide("merge conflict marker gate: %s" % ((r.stdout.strip().splitlines() or ["no output"])[-1])))
+    if r.returncode:
+        fail(["merge conflict marker gate failed:\n" + (r.stdout + r.stderr)[-1500:]])
+
+
+conflict_marker_gate()
 check_registry()
 gate(APPS_DIR, "sources")
 gate(DOCS, "docs")
@@ -1054,15 +1071,54 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 gate(OUT, "output")
 sanitization_gate(OUT, "built site")
 import subprocess
-for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_ledger.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
+_GATE_PROFILE = os.environ.get("OMNEVUM_GATE_PROFILE", "full")
+_POST_BUILD_FULL = (
+    "check_rules.py",
+    "check_naming.py",
+    "check_docs.py",
+    "check_ledger.py",
+    "check_contrast.py",
+    "check_pages.py",
+    "check_pwa.py",
+    "check_kit.py",
+    "check_js.py",
+    "check_site.py",
+    "check_icons.py",
+    "check_app_copy.py",
+    "check_design_slop.py",
+    "check_hidden_display.py",
+    "check_guardrails.py",
+    "check_config_paths.py",
+    "check_app_frame.py",
+    "check_registry_hub.py",
+    "check_access_policy.py",
+    "check_sprawl.py",
+    "check_demo.py",
+)
+_POST_BUILD_FAST = ("check_site.py", "check_pages.py", "check_pwa.py")
+_POST_BUILD = _POST_BUILD_FAST if _GATE_PROFILE == "deploy-fast" else _POST_BUILD_FULL
+if _GATE_PROFILE == "deploy-fast":
+    print("post-build gates: deploy-fast profile (%d checks); full gates run on PR CI and nightly" % len(_POST_BUILD))
+for _chk in _POST_BUILD:
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
     if _r.returncode: fail([_chk + " failed: " + _out[-1500:].replace("\n", " | ")])
-_r = subprocess.run(
-    [sys.executable, "-B", os.path.join(OUT, "scripts", "check_innerhtml_sink.py"), "--root", OUT],
-    capture_output=True, text=True, cwd=OUT,
-)
-_iout = (_r.stdout + _r.stderr).strip()
-print(_hide("check_innerhtml_sink.py -> %s" % ((_iout.splitlines() or ["ok"])[-1])))
+_gate_env = {**os.environ, "OMNEVUM_BUILDER": OM}
+for _t in ("test_reporadar_hidden.py", "test_reporadar_frame_csp.py"):
+    _r = subprocess.run([sys.executable, "-B", os.path.join(OM, _t)], capture_output=True, text=True, cwd=HOME, env=_gate_env)
+    _tout = (_r.stdout + _r.stderr).strip()
+    print(_hide("%s -> %s" % (_t, (_tout.splitlines() or ["no output"])[-1])))
+    if _r.returncode: fail([_t + " failed: " + _tout[-1500:].replace("\n", " | ")])
+if _GATE_PROFILE != "deploy-fast":
+    _r = subprocess.run(
+        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_innerhtml_sink.py"), "--root", OUT],
+        capture_output=True, text=True, cwd=OUT,
+    )
+    _iout = (_r.stdout + _r.stderr).strip()
+    print(_hide("check_innerhtml_sink.py -> %s" % ((_iout.splitlines() or ["ok"])[-1])))
+    if _r.returncode:
+        fail(["check_innerhtml_sink.py failed: " + _iout[-1500:].replace("\n", " | ")])
+else:
+    print("check_innerhtml_sink.py -> skip (deploy-fast; full run on PR and nightly)")
 _DONE = True  # every gate passed: keep the rewritten FRAMEWORK.md
