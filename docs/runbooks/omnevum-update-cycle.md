@@ -54,7 +54,7 @@ Before a row is trusted or shipped:
 
 **Adopt or update:** add vetted finds to RepoRadar (next catalogue release in `sources/method/`) and the ledger with disposition, date, reason and apps served. Keep licence text and pins beside vendored code (P-15).
 
-**Reject:** record in `converge/reporadar-ledger.json` (or `converge/sourcesifter-ledger.json` per O-05) with a **reject** disposition, reason and date so a later update cycle does not re-evaluate the same candidate unless the owner asks.
+**Reject:** record in `converge/reporadar-ledger.json` (O-05) with a **reject** disposition, reason and date. Re-evaluate only when evidence changed or the owner asks.
 
 Reports stay in run summaries, PRs or `converge/receipts/` (git-ignored). Do not open issues (O-08).
 
