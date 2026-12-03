@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WKsu5tuzxybjunEa+qStPnG5HLxBZl/A5e8CIbhQNH0='; style-src 'sha256-I0Sh5j3RxoHOlYQTdvVkn4ZLjAynCRZOVPzL/ojLfdk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WKsu5tuzxybjunEa+qStPnG5HLxBZl/A5e8CIbhQNH0='; style-src 'sha256-NvRArs4ddQ4CjCSyaMpw55ezHTc/tW5K3klyot9eBBU='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Offline match grids, latin squares, and light-up rooms with undo and pencil marks.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -132,7 +132,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 @media(forced-colors:active){.dot{border:1px solid CanvasText}.dot[aria-pressed=true]{outline:2px solid Highlight}}
 .ss-bar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin-bottom:var(--s3)}
 .ss-bar label{font-size:.9rem;color:var(--mut)}
-.ss-bar select{min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.ss-bar select{min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
 .ss-clues{margin:var(--s2) 0;padding-left:1.15rem}
 .ss-clues li{margin:.4rem 0}
 .ss-grid{overflow-x:auto;margin:var(--s3) 0}
@@ -143,7 +143,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 .ss-cell[data-v=yes]{background:color-mix(in srgb,var(--acc) 40%,var(--card));font-weight:600}
 .ss-cell[data-v=no]{background:color-mix(in srgb,var(--line) 55%,var(--card));color:var(--mut)}
 .ss-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
-.ss-actions button{min-height:44px;padding:0 var(--s4);border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.ss-actions button{min-height:44px;padding:0 var(--s4);border:1px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer}
 .ss-actions button:hover{border-color:var(--acc)}
 .ss-note{color:var(--mut);font-size:.875rem;margin:0 0 var(--s2)}
 .ss-ok{color:var(--acc);font-weight:600}
@@ -152,7 +152,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 
 .ss-tabs{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
 .ss-latin{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:280px;margin:var(--s3) auto}
-.ss-latin button{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:1.1rem;cursor:pointer}
+.ss-latin button{min-height:52px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);font-size:1.1rem;cursor:pointer}
 .ss-latin button[data-given=true]{font-weight:700;background:color-mix(in srgb,var(--card) 70%,var(--acc))}
 .ss-latin button[data-pencil]{font-size:.75rem;color:var(--mut)}
 .ss-lights{display:grid;gap:2px;max-width:360px;margin:var(--s3) auto}
@@ -174,7 +174,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 .ss-bridge-links{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .ss-bridge-link{min-height:44px}
 .ss-toolbar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
-.ss-toolbar button{min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer}
+.ss-toolbar button{min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer}
 .ph .brand b{font-family:var(--type-display);font-size:1.35rem;color:var(--acc)}
 .omn-demo-focus{outline:3px solid var(--acc);outline-offset:4px}
 .ss-tour{position:fixed;left:max(var(--s4),env(safe-area-inset-left));right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom));padding:var(--s3);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);z-index:8;max-width:420px;margin:0 auto}
@@ -182,6 +182,25 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 /* OMNEVUM KIT:END */
 /* OMNEVUM APP:BEGIN */
 [hidden]{display:none!important}
+:root[data-app]{--acc:hsl(var(--hue,278) var(--app-s) var(--app-l));--on-acc:var(--app-on);--r:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ph .ib{border-radius:0;box-shadow:none}
+.ph .brand b{font-family:inherit;font-size:clamp(1.1rem,4vw,1.35rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--acc)}
+.ss-shell{border:0;border-top:1px solid var(--line);border-radius:0;padding:var(--s3) 0;box-shadow:none;background:transparent}
+.ss-hero{display:grid;gap:var(--s2);margin:0 0 var(--s3);padding-bottom:var(--s3);border-bottom:1px solid var(--line)}
+#lead{margin:0 0 var(--s2)}
+.ss-primary{min-height:44px;padding:0 var(--s4);border:1px solid var(--acc);border-radius:0;background:var(--acc);color:var(--on-acc);font-weight:600;cursor:pointer;width:100%;max-width:22rem}
+.ss-ghost{min-height:44px;padding:0 var(--s4);border:1px solid var(--line);border-radius:0;background:transparent;color:var(--acc);font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.ss-bar select,.ss-actions button,.ss-latin button,.ss-toolbar button,.ss-tour{border-radius:0}
+.ss-toolbar button:not(.ss-primary):not(.ss-ghost){border-radius:0}
+.ss-actions button{background:var(--card)}
+#try-demo{border-color:var(--acc)}
+#exit-demo{border-color:transparent}
+.ss-bar{margin-bottom:var(--s2);padding-bottom:var(--s2);border-bottom:1px solid var(--line)}
+.ss-actions{margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--line)}
+.ss-tour{border-radius:0;box-shadow:none}
+#demo-banner{margin:0;font-weight:600;color:var(--acc)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* OMNEVUM APP:END */
 </style>
 </head>
@@ -196,13 +215,13 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
   </div>
   <main id="main" tabindex="-1">
-    <section class="card" aria-live="polite">
-      <p class="ss-note" id="lead">Offline logic puzzles: match grids, latin squares, light-up rooms, pipe nets, loopy, and bridges. Daily puzzles use your local date. Original puzzles only.</p>
-      <p class="ss-note" id="demo-banner" role="status" hidden>Demo mode</p>
-      <div class="ss-toolbar" id="demo-cta">
-        <button type="button" id="try-demo">Try demo</button>
-        <button type="button" id="exit-demo" hidden>Exit demo</button>
+    <section class="ss-shell" aria-live="polite">
+      <div class="ss-hero">
+        <button type="button" class="ss-primary" id="try-demo">Try demo</button>
+        <button type="button" class="ss-ghost" id="exit-demo" hidden>Exit demo</button>
+        <p class="ss-note" id="demo-banner" role="status" hidden>Demo mode</p>
       </div>
+      <p class="ss-note" id="lead">Daily puzzles use your local date.</p>
       <div class="ss-bar ss-toolbar">
         <label for="filter-type">Type</label>
         <select id="filter-type" aria-label="Puzzle type filter"><option value="all">All</option><option value="match">Match grid</option><option value="latin">Latin square</option><option value="lights">Light up</option><option value="net">Net</option><option value="loopy">Loopy</option><option value="bridges">Bridges</option></select>

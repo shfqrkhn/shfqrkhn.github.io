@@ -1,1 +1,20 @@
 [hidden]{display:none!important}
+:root[data-app]{--acc:hsl(var(--hue,278) var(--app-s) var(--app-l));--on-acc:var(--app-on);--r:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ph .ib{border-radius:0;box-shadow:none}
+.ph .brand b{font-family:inherit;font-size:clamp(1.1rem,4vw,1.35rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--acc)}
+.ss-shell{border:0;border-top:1px solid var(--line);border-radius:0;padding:var(--s3) 0;box-shadow:none;background:transparent}
+.ss-hero{display:grid;gap:var(--s2);margin:0 0 var(--s3);padding-bottom:var(--s3);border-bottom:1px solid var(--line)}
+#lead{margin:0 0 var(--s2)}
+.ss-primary{min-height:44px;padding:0 var(--s4);border:1px solid var(--acc);border-radius:0;background:var(--acc);color:var(--on-acc);font-weight:600;cursor:pointer;width:100%;max-width:22rem}
+.ss-ghost{min-height:44px;padding:0 var(--s4);border:1px solid var(--line);border-radius:0;background:transparent;color:var(--acc);font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.ss-bar select,.ss-actions button,.ss-latin button,.ss-toolbar button,.ss-tour{border-radius:0}
+.ss-toolbar button:not(.ss-primary):not(.ss-ghost){border-radius:0}
+.ss-actions button{background:var(--card)}
+#try-demo{border-color:var(--acc)}
+#exit-demo{border-color:transparent}
+.ss-bar{margin-bottom:var(--s2);padding-bottom:var(--s2);border-bottom:1px solid var(--line)}
+.ss-actions{margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--line)}
+.ss-tour{border-radius:0;box-shadow:none}
+#demo-banner{margin:0;font-weight:600;color:var(--acc)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
