@@ -59,9 +59,13 @@ Detail: [FRAMEWORK §6.2](docs/FRAMEWORK.md#agent-lesson-1) (rows link to matchi
 | [12](docs/FRAMEWORK.md#agent-lesson-12) | Own-branch CI only. | |
 | [13](docs/FRAMEWORK.md#agent-lesson-13) | Real SHAs; no agent ids in public docs (G-06). | |
 | [14](docs/FRAMEWORK.md#agent-lesson-14) | Thin hot docs (O-09). | |
+| [15](docs/FRAMEWORK.md#agent-lesson-15) | `[hidden]` wins (P-20). | check_hidden_display.py (#52) |
+| [16](docs/FRAMEWORK.md#agent-lesson-16) | Latest stable pins (P-15). | |
+| [17](docs/FRAMEWORK.md#agent-lesson-17) | Open PR cap (F-01). | |
+
+Dependabot pull requests: only the bot edits them.
 
 ## GitHub and CI
-
 Squash only (V-08, M-11). Declare workflow `permissions` (X-01). Required checks: `secrets`, `build`; PRs add `protected-path` and Playwright shards.
 
 ## Resumption (O-09)
