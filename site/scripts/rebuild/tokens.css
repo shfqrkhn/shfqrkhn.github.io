@@ -7,9 +7,7 @@
   --omn-teal-on: #fff;
   --omn-amber: #c49a3c;
   --omn-serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
-  --radius: 0;
-  --shell-radius: var(--radius, 0);
-  --omn-frame-radius: var(--radius, 0);
+  --shell-radius: var(--r);
   --shell-pad: var(--s4);
   --shell-gap: var(--s3);
   --shell-max: 72rem;
