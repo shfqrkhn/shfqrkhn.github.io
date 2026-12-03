@@ -1,13 +1,13 @@
 # RepoRadar fit matrix
 
-Generated: 2026-12-03. Resources: 1312. Apps: 40.
+Generated: 2026-12-03. Resources: 1331. Apps: 40.
 
 Re-run: `python3 converge/reporadar_fit_matrix.py`.
 
 ## Verdict counts (all cells)
 
-- no_fit: 50487
-- study: 1993
+- no_fit: 51192
+- study: 2048
 - adapt: 0
 - adopt: 0
 
@@ -16,10 +16,10 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 | Hub group | Apps | adopt | adapt | study |
 | --- | ---: | ---: | ---: | ---: |
 | Health and Habits | 6 | 0 | 0 | 27 |
-| Home and Gear | 9 | 0 | 0 | 128 |
-| AI and Tools | 4 | 0 | 0 | 1025 |
-| Learning | 18 | 0 | 0 | 44 |
-| Not a hub app | 3 | 0 | 0 | 769 |
+| Home and Gear | 9 | 0 | 0 | 130 |
+| AI and Tools | 4 | 0 | 0 | 1060 |
+| Learning | 18 | 0 | 0 | 45 |
+| Not a hub app | 3 | 0 | 0 | 786 |
 
 ## Governance findings (registry topic not in hub GROUP_OF)
 
@@ -29,21 +29,21 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 
 | App | Hub group | adopt | adapt | study |
 | --- | --- | ---: | ---: | ---: |
-| `repo-radar` | AI and Tools | 0 | 0 | 814 |
-| `hub` | Not a hub app | 0 | 0 | 651 |
+| `repo-radar` | AI and Tools | 0 | 0 | 833 |
+| `hub` | Not a hub app | 0 | 0 | 668 |
 | `builder` | Not a hub app | 0 | 0 | 116 |
+| `modeltab` | AI and Tools | 0 | 0 | 88 |
 | `intelinsight` | AI and Tools | 0 | 0 | 81 |
-| `modeltab` | AI and Tools | 0 | 0 | 75 |
 | `codex-ludus` | Home and Gear | 0 | 0 | 62 |
-| `ts-dash` | AI and Tools | 0 | 0 | 55 |
+| `ts-dash` | AI and Tools | 0 | 0 | 58 |
 | `frugal-ferret` | Home and Gear | 0 | 0 | 20 |
 | `hades-eris-protocol` | Home and Gear | 0 | 0 | 20 |
 | `rog-game-finder` | Home and Gear | 0 | 0 | 13 |
 | `strength-tracker` | Health and Habits | 0 | 0 | 11 |
-| `gear-guardian` | Home and Gear | 0 | 0 | 8 |
+| `gear-guardian` | Home and Gear | 0 | 0 | 10 |
 | `apex-egg-salad` | Health and Habits | 0 | 0 | 7 |
 | `stepsleuth-steps` | Health and Habits | 0 | 0 | 7 |
-| `riffready-music-practice` | Learning | 0 | 0 | 5 |
+| `riffready-music-practice` | Learning | 0 | 0 | 6 |
 | `blueprint-buddy` | Learning | 0 | 0 | 4 |
 | `scope-scribe` | Learning | 0 | 0 | 4 |
 | `balance-buddy` | Learning | 0 | 0 | 3 |
@@ -284,6 +284,7 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `AhmiDarrow/RemedyAI` (reference): recurring maintenance and emergency checklist
 - `myfractionalcto/threelane` (reference): recurring maintenance and emergency checklist
 - `transparent-pegasus/qr-crypt` (reference): recurring maintenance and emergency checklist
+- `Lucaslhm/Flipper-IRDB` (study): read-only infrared code cheat sheet as static data
 
 ### governance
 - `gitleaks/gitleaks` (study): [Adopt candidate, clean-room only] Pre-push secret scan with allow-list; MIT; run as pinned binary in CI only, as one of the privacy gates
@@ -556,6 +557,22 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `simplifaisoul/osiris` (reference): none (no app fits)
 - `ashemag/human-atlas` (reference): none (no app fits)
 - `f/textream` (reference): none (no app fits)
+- `ggerganov/ggwave` (study): optional sound-based data transfer as a pairing aid beside QR
+- `7h30th3r0n3/Raspyjack` (reference): pattern only
+- `s0liton/MeshZero` (reference): pattern only
+- `maxhayim/CardMesh` (reference): pattern only
+- `mfiumara/meshscan-zero` (reference): pattern only
+- `valleytechsolutions/Quartermaster` (reference): pattern only
+- `hieuha/CardputerZero-Sondechase` (reference): pattern only
+- `BruceDevices/CardputerZero` (reference): pattern only
+- `andreahaku/zeroradio` (reference): pattern only
+- `juliomauro/zerotrola` (reference): pattern only
+- `unagisan69/Zerogotchi` (reference): pattern only
+- `ankurCES/Lapis-Zero` (reference): pattern only
+- `geo-tp/Retro-Zero` (reference): pattern only
+- `glupusti/cardputer-zero-tools` (reference): pattern only
+- `PocketAlert/CardputerZeroApp` (reference): pattern only
+- `on-my-machine-works/kali-on-cardputerzero` (reference): pattern only
 
 ### noodle-nudge
 - `TriptoAfsin/md-viewer-pwa` (study): private check-in framing
@@ -814,6 +831,7 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `WeSpeakEnglish/S3Feather` (reference): link-only
 - `YuehaiTeam/cocogoat` (reference): link-only
 - `Zulqarnain-cc34/NoterPiper` (reference): link-only
+- `vicliu624/trail-mate` (reference): pattern only
 
 ### strength-tracker
 - `ddebarr-gh/workout-app` (adapt): program templates
@@ -929,6 +947,7 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `The-Incredible-Gamma-Man/HomeLab_Dashboard_MCP_Integrated` (reference): year-in-review
 - `Vindettobkb/CodeGraphy-Desktop` (reference): print-safe chart patterns
 - `Vindettobkb/CodeGraphy-Desktop` (reference): year-in-review
+- `meshtastic/web` (reference): pattern only
 
 
 ## Top actionable (adopt or adapt, spread across groups)
@@ -977,7 +996,7 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `jonimmswordpressdev/claude-dashboard` → `ts-dash` (was adapt): Demoted: GitHub API repo check failed (401).
 - `jonimmswordpressdev/claude-dashboard` → `modeltab` (was adapt): Demoted: GitHub API repo check failed (401).
 - `nolabs-ai/nono` → `intelinsight` (was adapt): Demoted: GitHub API repo check failed (401).
-- … and 163 more
+- … and 168 more
 
 ## Duplicate repo basenames
 

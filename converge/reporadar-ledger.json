@@ -1,11 +1,11 @@
 {
  "generated": "2026-12-03",
- "scope": "Held intake through community survey bulk 2026-12-03 (1312 entries); 29499 low-fit community leads rejected without GitHub API read; 94 returned HTTP 404 during harvest (count lines only, not individual ledger rows). Header counts match row dispositions.",
+ "scope": "Held intake through community survey bulk 2026-12-03 (1312 entries); 29499 low-fit community leads rejected without GitHub API read; 94 returned HTTP 404 during harvest (count lines only, not individual ledger rows). Header counts match row dispositions; hardware companion survey 2026-12-03 (+19 rows). Header counts match row dispositions.",
  "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository",
  "counts": {
   "reject": 368,
-  "reference": 726,
-  "study": 193,
+  "reference": 743,
+  "study": 195,
   "adapt": 17,
   "adopt": 1,
   "unavailable": 7
@@ -114,6 +114,32 @@
    ],
    "target": "ts-dash, done-depot, frugal-ferret, strength-tracker, pmquiz",
    "status": "Community survey 2026-12-02; link-only reference rows; clean-room adopt_ideas only"
+  },
+  {
+   "theme": "Phone-to-hardware companion patterns (transport abstraction with a simulated backend, animated QR transfer, optional sound transfer, action-bound confirmation)",
+   "sources": [
+    "7h30th3r0n3/Raspyjack",
+    "BruceDevices/CardputerZero",
+    "Lucaslhm/Flipper-IRDB",
+    "PocketAlert/CardputerZeroApp",
+    "andreahaku/zeroradio",
+    "ankurCES/Lapis-Zero",
+    "geo-tp/Retro-Zero",
+    "ggerganov/ggwave",
+    "glupusti/cardputer-zero-tools",
+    "hieuha/CardputerZero-Sondechase",
+    "juliomauro/zerotrola",
+    "maxhayim/CardMesh",
+    "meshtastic/web",
+    "mfiumara/meshscan-zero",
+    "on-my-machine-works/kali-on-cardputerzero",
+    "s0liton/MeshZero",
+    "unagisan69/Zerogotchi",
+    "valleytechsolutions/Quartermaster",
+    "vicliu624/trail-mate"
+   ],
+   "target": "existing apps and the framework, never a new hub app",
+   "status": "held"
   }
  ],
  "entries": [
@@ -20273,6 +20299,348 @@
    "adopt_ideas": [
     "link-only"
    ]
+  },
+  {
+   "id": "ggerganov/ggwave",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "optional sound-based data transfer as a pairing aid beside QR"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): Data over sound, MIT. Study for an optional, never-required bootstrap in device sync. About 10 bytes per second, so tokens only. Stars 7957; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 7957, archived False, licence 'MIT' (API licence endpoint); pin from release ggwave-v0.4.3; survey note only; nothing cloned or run.",
+   "pin": "a38e38b7373f9adf45baf737a104206664b225a1"
+  },
+  {
+   "id": "Lucaslhm/Flipper-IRDB",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "gear-guardian"
+   ],
+   "adopt_ideas": [
+    "read-only infrared code cheat sheet as static data"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): CC0 infrared code data. Study only; data quality unverified. Static reference, nothing transmits. Stars 4528; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 4528, archived False, licence 'CC0-1.0' (API licence endpoint); pin from default branch main; survey note only; nothing cloned or run.",
+   "pin": "d126fb1b6f1e114c52b4a8c19839ea65e3a9c24d"
+  },
+  {
+   "id": "vicliu624/trail-mate",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "stepsleuth-steps"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): No licence declared at last check: reference only until re-read. Offline-first navigation patterns. Licence not resolved at 2026-12-03 API read. Stars 574; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 574, archived False, licence '-' (no SPDX at API read); pin from release v1.2.3; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "c14ae3bfbc359d07d458436043ce8ba2a6239014"
+  },
+  {
+   "id": "7h30th3r0n3/Raspyjack",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): Offensive-security platform. Reference only, no study, no adoption. Neutral wording in any public text. Stars 1400; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 1400, archived False, licence 'MIT' (API licence endpoint); pin from release v1.0.7; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code. Offensive-security tooling; reference only; no study or adoption.",
+   "pin": "b5c911876a27997c8ed1e8729a761fa86088f15e"
+  },
+  {
+   "id": "s0liton/MeshZero",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): Copyleft: reference only. Mesh client with a proxy over a local daemon. Stars 39; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 39, archived False, licence 'GPL-3.0' (API licence endpoint); pin from release v0.3.0; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "b0bddac3e8024ebbc859c37b7284c9342e8409f3"
+  },
+  {
+   "id": "maxhayim/CardMesh",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): No licence declared at last check: reference only. Stars 12; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 12, archived False, licence 'MIT' (LICENSE file LICENSE); pin from release v0.3.8; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "0fb3ac15dbd23ed207da2b537c0621139176d9f2"
+  },
+  {
+   "id": "mfiumara/meshscan-zero",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): Copyleft: reference only. Receive-only scanner with a small web dashboard. Stars 1; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 1, archived False, licence 'GPL-3.0' (API licence endpoint); pin from default branch main; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "96b630b9a4f61f66c6c42381f05185bb32e22258"
+  },
+  {
+   "id": "valleytechsolutions/Quartermaster",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): Copyleft and offensive-security leaning (wardriving, recon): reference only, no study. Stars 39; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 39, archived False, licence 'GPL-3.0' (API licence endpoint); pin from release v1.4.10; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code. Offensive-security tooling; reference only; no study or adoption.",
+   "pin": "98311e44366303613dfc196f973a1580d20e29b3"
+  },
+  {
+   "id": "hieuha/CardputerZero-Sondechase",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): Copyleft: reference only. Radiosonde chase tracker. Stars 11; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 11, archived False, licence 'GPL-3.0' (API licence endpoint); pin from release v0.8.0; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "ed25512ec348db5376186221314b4778d5b46afd"
+  },
+  {
+   "id": "BruceDevices/CardputerZero",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): AGPL and offensive-security toolkit: reference only, no study. Stars 34; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 34, archived False, licence 'AGPL-3.0' (API licence endpoint); pin from default branch main; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code. Offensive-security tooling; reference only; no study or adoption.",
+   "pin": "f447c65ab10e1b24c7c6c76018e45ecd725af1fb"
+  },
+  {
+   "id": "andreahaku/zeroradio",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): Software-defined radio scanner app for the device. Reference only. Stars 32; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 32, archived False, licence 'MIT' (API licence endpoint); pin from default branch main; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "c9c0eb09b158f7a299e3693fe95eb8edde9d2dc0"
+  },
+  {
+   "id": "juliomauro/zerotrola",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): Local music player. Reference only. Stars 0; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 0, archived False, licence 'MIT' (API licence endpoint); pin from release v0.4.3; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "2ad65d890a3393adea2a88794fc20d70171fe2f8"
+  },
+  {
+   "id": "unagisan69/Zerogotchi",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): Wi-Fi auditing and wardriving app: sensitive, reference only, no study. Stars 21; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 21, archived False, licence 'MIT' (API licence endpoint); pin from release v0.4.27; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code. Offensive-security tooling; reference only; no study or adoption.",
+   "pin": "28ff7e18c2d46575597594c09e23e7628704abc0"
+  },
+  {
+   "id": "ankurCES/Lapis-Zero",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): Agentic firmware with a phone companion. Reference only. Stars 8; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 8, archived False, licence 'Apache-2.0' (API licence endpoint); pin from release v0.5.0; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "20ee6153462de00224cd0459b8acb1f8ce9cccf4"
+  },
+  {
+   "id": "geo-tp/Retro-Zero",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): No licence declared at last check: all rights reserved, reference only. Licence not resolved at 2026-12-03 API read. Stars 75; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 75, archived False, licence '-' (no SPDX at API read); pin from release v.0.1; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "470f96d8ea1f4061b8f2fba8a01864d4a44f5bcc"
+  },
+  {
+   "id": "glupusti/cardputer-zero-tools",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): No licence declared at last check: reference only. Hotspot and battery readouts. Licence not resolved at 2026-12-03 API read. Stars 0; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 0, archived False, licence '-' (no SPDX at API read); pin from default branch main; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "1e8b36ab6bab1f4ca7695092d0da4e611ac7d745"
+  },
+  {
+   "id": "PocketAlert/CardputerZeroApp",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): Licence not asserted at last check: reference only. Push-notification service. Stars 8; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 8, archived False, licence 'MIT' (LICENSE file LICENSE); pin from release v1.0.2; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "f9a49621b01b0a610a3c99e2f463916ede88a9b8"
+  },
+  {
+   "id": "on-my-machine-works/kali-on-cardputerzero",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): Licence not asserted; offensive-security distribution: reference only, no study, neutral wording. Stars 71; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 71, archived False, licence 'MIT' (LICENSE file LICENSE); pin from release v0.7.0; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code. Offensive-security tooling; reference only; no study or adoption.",
+   "pin": "0d03300221879545c959fc3621cc0707fd1ebbeb"
+  },
+  {
+   "id": "meshtastic/web",
+   "status": "hardware-companion-survey",
+   "category": "Hardware companion survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "ts-dash"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "Hardware companion survey (2026-12-03): Copyleft: study patterns only, never copy code. Web client for a mesh radio network. Stars 886; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 886, archived False, licence 'GPL-3.0' (API licence endpoint); pin from release v2.8.1; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "b2989213b5cb3597ac1b500d2fde360d5fc1293c"
   }
  ],
  "sibling_name_audit": [
