@@ -279,6 +279,8 @@ if shard_on(2):
     ok("dependabot automerge helper", r.returncode == 0, (r.stdout + r.stderr)[-400:])
     r = run([os.path.join(OM, "test_publish_no_main.py")])
     ok("publish.py refuses --yes main push (M-01)", r.returncode == 0, (r.stdout + r.stderr)[-300:])
+    r = run([os.path.join(OM, "test_ledger_gate.py")])
+    ok("ledger gate planted defects", r.returncode == 0, (r.stdout + r.stderr)[-400:])
     r = run([os.path.join(OM, "test_ci_shell_pipefail.py")])
     ok("ci shell pipefail", r.returncode == 0, (r.stdout + r.stderr)[-400:])
     r = run([os.path.join(OM, "test_review_protected_paths.py")])

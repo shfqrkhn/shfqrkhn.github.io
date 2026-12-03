@@ -1,7 +1,8 @@
-"""CR-v23 checker: identity, registry, ledger and shared-engine consistency. Read-only; writes one receipt.
+"""CR-v23 checker: frozen historical baseline (2025-11 RepoRadar v23 receipt).
 
-Usage (from the repository root): python converge/v23_check.py [--save converge/receipts/v23-execution.json]
-Exit 0 when no check fails. Results are PASS, FAIL or NOT_RUN; this script never builds, installs or publishes.
+Live ledger invariants: site/scripts/check_ledger.py in build.py. This script keeps CR-1, CR-2, CR-4 and CR-24-* checks for receipts; CR-3 no longer hard-codes entry totals.
+
+Usage: python converge/v23_check.py [--save converge/receipts/v23-execution.json]
 """
 import collections
 import glob
@@ -73,8 +74,12 @@ led = json.load(open(led_p, encoding="utf-8"))
 ents = led["entries"]
 lid = [e["id"] for e in ents]
 cnt = collections.Counter(e["disposition"] for e in ents)
-rec("CR-3 ledger", len(ents) == 532 and len(lid) == len(set(lid)) and dict(cnt) == led["counts"],
-    "%d entries, ids unique=%s, counts match header=%s" % (len(ents), len(lid) == len(set(lid)), dict(cnt) == led["counts"]))
+rec(
+    "CR-3 ledger",
+    len(lid) == len(set(lid)),
+    "historical snapshot; live gate check_ledger.py (%d entries, counts match header=%s)"
+    % (len(ents), dict(cnt) == led.get("counts")),
+)
 
 # CR-4 shared study engine
 bad, n, engines, mids = [], 0, set(), []

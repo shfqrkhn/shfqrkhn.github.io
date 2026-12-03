@@ -1059,6 +1059,7 @@ _POST_BUILD_FULL = (
     "check_rules.py",
     "check_naming.py",
     "check_docs.py",
+    "check_ledger.py",
     "check_contrast.py",
     "check_pages.py",
     "check_pwa.py",
