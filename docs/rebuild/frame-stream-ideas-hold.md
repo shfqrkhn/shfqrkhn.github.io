@@ -4,7 +4,7 @@ Queued from (a) a repeat survey of catalogued resources and (b) a gap pass over 
 
 **No open PR** while twenty or more PRs are open (declared hotfixes excepted). Fold into a single-concern PR after the current frame queue (**#49**, **#47**, **#59**, pedagogy audit hold) unless the cap allows sooner.
 
-**App rebuild ownership:** the frame stream owns clean-room rebuild of every existing app (including approved renames in `docs/rebuild/names.md`). Survey ideas below fold into the matching **rebuild PR**, not a net-new app PR. Two possible **new** apps and three **absorbable** coordinator notes are out of scope here.
+**App rebuild ownership:** the frame stream owns clean-room rebuild of every existing app (including approved renames in `docs/rebuild/names.md`). Survey ideas below fold into the matching **rebuild PR**, not a net-new app PR unless the owner approves a proposal in the community table. Earlier coordinator-only new or absorbable items stay with the coordinator.
 
 **Product rules (unchanged):** no hub search or filters; no background network; Tabler icons only; factory reset and isolated demo with guided tour per app.
 
@@ -32,6 +32,40 @@ Recorded here so they are not lost. Implement only inside the named rebuild; cle
 | 7 | PromptPlayground AI Chat | **YapYard** AI Chat | **#47** YapYard rebuild (after frame) | Prompt templates with variables; saved sets; side-by-side compare on the user's own key. |
 | 8 | RecipeRolodex Recipes | **SpoonSpool** Recipes | SpoonSpool rename or structure PR (P-06) | Cook mode (large text, step highlight, wake lock, per-step timers); servings scaler. |
 | 10 | TickleTodo Tasks | **TickleTodo** Tasks | TickleTodo rebuild PR | Recurring rules; optional habit-style heatmap that never shames. |
+
+## Community survey adoption (public)
+
+Fold into **existing** apps first; same clean-room rules as above.
+
+| # | App (approved name) | Ideas | Fold into |
+| --- | --- | --- | --- |
+| C1 | **TickleTodo** Tasks | Time-block day view; timestamp-exact timers that stay correct after tab suspend. | TickleTodo rebuild PR |
+| C2 | **FlexxFiles** Workout Log | 5/3/1 program templates; 1RM-to-bar-loading (plate) calculator. | FlexxFiles rebuild |
+| C3 | **ChartChomp** Charts, hub print styles | Hatch patterns so charts stay readable in greyscale print. | ChartChomp rebuild; shared print CSS if needed |
+| C4 | **MusingMug** Journal | Private check-in with a clear not-a-diagnosis frame. | MusingMug rebuild |
+| C5 | **StashSensei** Budget | Single portable CSV ledger; offline money-maths calculators; subscription list. | StashSensei rebuild |
+| C6 | **ProjectPopQuiz** Exams, Learning readers | Markdown-authored courses with spaced review. | PopQuiz and course-engine work (after FSRS **G3**) |
+| C7 | **WidgetWhisperer** Care Guides | Offline emergency checklists; recurring maintenance schedules. | WidgetWhisperer rebuild (`gear-guardian` row in name map) |
+| C8 | **MullMatrix** Briefs | Canvas for connecting notes. | MullMatrix rebuild (`ledgersuite` / DecisionDesk legacy) |
+| C9 | Builder, framework | Single-file app conventions (**study only**; verify licence before any reuse). | Builder or FRAMEWORK note when cap allows |
+
+### New-app proposals (owner decides; held until open-PR cap clears)
+
+Record only; not built by the frame stream without owner act. Coordinator triage may supersede or merge with earlier coordinator-only notes.
+
+| Proposal | Hub group | Notes |
+| --- | --- | --- |
+| Local-only cycle tracker | Health and Habits | Private; no URL state for secrets. |
+| Baby feeding log | Health and Habits | Same red-team as health logs. |
+| Offline passphrase-strength tool (no breach lookup) | AI and Tools | No network; no credential upload. |
+| Offline PDF or Markdown reader | AI and Tools | Check overlap with existing readers before any spec. |
+| Neutral paper-trading lessons | Learning | Course-engine patterns only; no live markets. |
+
+### Red-team (keep with every row above)
+
+- Reject **URL-hash storage** or any design that puts private data in URLs or query strings.
+- **WASM** stays within the **3 MB** per-app soft budget (P-11).
+- **Private health logs** must never cache or preview private data in the worker, hub tiles, or demo mode.
 
 ## Gap pass (uncatalogued leads)
 
