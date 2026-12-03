@@ -131,7 +131,27 @@
         });
       });
     },
-    opfsThreshold: OPFS_THRESHOLD
+    opfsThreshold: OPFS_THRESHOLD,
+    clearNamespace: function (ns) {
+      if (!nsOk(ns)) return Promise.reject(new Error("bad namespace"));
+      return openDb().then(function (db) {
+        return req(db, "records").then(function (rows) {
+          var hit = rows.filter(function (r) { return r.ns === ns; });
+          if (!hit.length) return 0;
+          return tx(db, "records", "readwrite", function (st) {
+            hit.forEach(function (r) { st.delete([r.ns, r.key]); });
+          }).then(function () { return hit.length; });
+        });
+      });
+    },
+    wipeAll: function () {
+      return openDb().then(function (db) {
+        return Promise.all([
+          tx(db, "records", "readwrite", function (st) { st.clear(); }),
+          tx(db, "meta", "readwrite", function (st) { st.clear(); })
+        ]);
+      });
+    }
   };
 
   function snapshotLocal() {

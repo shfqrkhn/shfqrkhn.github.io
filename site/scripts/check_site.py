@@ -27,6 +27,24 @@ _pages = json.loads(sw[_start:_end])
 sw_keys = set(_pages.keys())  # the worker's page table is plain JSON
 _heavy_ok = {k: {f.rstrip("/").split("/")[-1] for f in v.get("heavy") or []} for k, v in _pages.items() if isinstance(v, dict)}
 
+
+def _allowed_extras(rel):
+    """Sidecar files and builder-shipped app data (for example data/prompts.json) stay beside index.html."""
+    allowed = set(_heavy_ok.get(rel, set()))
+    ent = _pages.get(rel)
+    if not isinstance(ent, dict):
+        return allowed
+    prefix = rel + "/"
+    for u in ent.get("files") or []:
+        u = u.removeprefix("./")
+        if not u.startswith(prefix):
+            continue
+        tail = u[len(prefix) :]
+        if tail and tail != "index.html":
+            allowed.add(tail.split("/")[0])
+    return allowed
+
+
 expected = {}  # kind -> set of page folders
 SOFT_FILE = 25_000_000       # P-11: soft target; never fail (docs/FRAMEWORK.md#p-11-size-gates)
 WARN_FILE = 50_000_000       # P-11: warn at 50 MB per file
@@ -76,7 +94,7 @@ for a in catalog["apps"]:
             fail("hash differs from catalog: " + rel)
         if len(data) != a["size"]:
             fail("size differs from catalog: " + rel)
-        extra = set(os.listdir(os.path.join(ROOT, rel))) - {"index.html"} - _heavy_ok.get(rel, set())
+        extra = set(os.listdir(os.path.join(ROOT, rel))) - {"index.html"} - _allowed_extras(rel)
         if extra:
             fail(rel + " has extra files: " + ", ".join(sorted(extra)))
     if not a.get("own_pwa") and rel not in sw_keys:
@@ -128,12 +146,18 @@ REBUILD_SCRIPTS = (
     "scripts/rebuild/migrate.js",
     "scripts/rebuild/shell.js",
     "scripts/rebuild/sync.js",
+    "scripts/rebuild/reset.js",
+    "scripts/rebuild/reset-ui.js",
+    "scripts/rebuild/demo-mode.js",
+    "scripts/rebuild/app-frame-boot.js",
+    "scripts/rebuild/app-frame.js",
+    "scripts/rebuild/app-frame.css",
     "scripts/rebuild/tokens.css",
     "scripts/rebuild/components.css",
     "scripts/rebuild/app-manifests.json",
     "scripts/rebuild/storage-map.json",
 )
-WEB_OK = {os.path.join("scripts", "personalize.js")} | set(REBUILD_SCRIPTS)
+WEB_OK = {os.path.join("scripts", "personalize.js"), "scripts/check_storage_map.py", "scripts/test_reset.py"} | set(REBUILD_SCRIPTS)
 for _d in ("docs", "scripts", "content", "templates", "icons", ".github"):
     for dp, dn, fn in os.walk(os.path.join(ROOT, _d)):
         for f in fn:
