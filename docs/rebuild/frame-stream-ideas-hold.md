@@ -201,6 +201,58 @@ Estimated total new page JavaScript from libraries: about 120 KB gzipped (sound 
 
 Candidate source rows are being added to the catalogue by RADAR as reference or study only.
 
+## Owner Pareto allocation (2026-12-03)
+
+Owner approved: **top existing-app ideas fold into that app's clean-room rebuild PR** (one app per PR, polished, demo and tour updated). No separate feature PRs. Merge order unchanged: **#49**, **#47**, then **one rebuild at a time** from the frame queue.
+
+### App fold-in map (ship in rebuild PR)
+
+| Rebuild PR order | App (`current → approved`) | Top ideas (source ids) |
+| --- | --- | --- |
+| **#47** (active) | PromptPlayground → **YapYard** AI Chat | Survey **7:** prompt templates with variables; saved prompt sets; side-by-side compare on the user's own key (optional online path). |
+| After #47 | HumHaven → **MellowMuffle** Radio (**#59**) | Survey **3:** sleep timer with fade-out; saved focus or sleep mix presets. |
+| Queue | TickleTodo Tasks (unchanged) | Survey **10** + **C1:** recurring rules; optional streak calendar (no shame copy); time-block day view; timers that stay correct after tab suspend. |
+| Queue | FlexxFiles Workout Log (unchanged) | Survey **2,9** + **C2:** rest timer through screen lock; personal-record badges; CSV export; 5/3/1 templates; plate-loading calculator. |
+| Queue | PennyPlanner → **StashSensei** Budget | Survey **4,5** + **C5:** envelope or zero-based view with rollover; recurring-transaction detection; one portable CSV import/export with column mapping and preview; subscription list. OFX import deferred to a later rebuild pass. |
+| Queue | NoodleNudge → **MusingMug** Journal | Survey **1** + **C4:** "On this day" resurfacing; mood tags; private check-in with a clear not-a-diagnosis frame. |
+| Queue | TrendTracker → **ChartChomp** Charts | Survey **6** + **C3** + hardware fold-in: canvas downsampling for large series; greyscale hatch patterns for print; stale badge on old logger imports; CSV or JSON sensor file import. |
+| Queue | RecipeRolodex → **SpoonSpool** Recipes | Survey **8:** cook mode (large type, step highlight, wake lock, per-step timers); servings scaler. |
+| Queue | GearGuardian → **WidgetWhisperer** Care Guides | **C7** + hardware fold-in: offline emergency checklists; recurring maintenance schedules; read-only infrared cheat sheet (CC0 subset, licence checked). |
+| Queue | DecisionDesk → **MullMatrix** Briefs | **C8:** canvas for connecting notes. |
+| Queue | StepSleuth Step Counter | Hardware fold-in: offline track log, GPX export, bearing arrow, breadcrumb trail (iOS gesture for sensors). |
+| Queue | ProjectPopQuiz Exams | **C6** deferred until governance ships vendored FSRS (**G3**); until then rebuild is polish and frame only. |
+
+**BlipBridge Device Companion:** remains **one new app** for the apps stream (this section only); no fold into nine hub tiles.
+
+### Dropped or deferred (one line)
+
+| Item | Reason |
+| --- | --- |
+| FlexxFiles next-set suggestions | Overlaps **C2** program templates; one training path is enough for v1. |
+| FlexxFiles per-exercise volume sparkline | Low daily value; charting belongs in **ChartChomp**. |
+| MusingMug optional prompts | Overlaps **C4** check-in and mood tags. |
+| MusingMug local trends | Nice-to-have; defer to v2 after core journal ships. |
+| StashSensei OFX import at first rebuild | High effort; **C5** CSV path covers most imports first. |
+| AmpAuditor Energy Audit battery-draw example | Explicitly low priority in hardware survey. |
+| Neutral paper-trading lessons (new-app proposal) | New tile; owner must approve outside an existing-app rebuild. |
+| Local cycle tracker, baby feeding log, offline passphrase tool, offline PDF reader (proposals) | New apps; not frame-stream rebuild PRs. |
+
+### Forwarded to governance (hub and framework)
+
+Governance stream owns the canonical list (rebuild plan row **#33**, hub or vault PRs after **#49**). Frame stream does not implement these inside app rebuilds:
+
+| Id | Item |
+| --- | --- |
+| #3 | Hub per-app ready-offline badge, storage-used line, factory-reset link. |
+| #5 | Builder inline-everything render check and asset-hash manifest. |
+| G1 | Export or import all data as zip plus per-app "save a copy" export. |
+| G2 | Sanitise user Markdown or HTML before render (innerHTML-scope companion). |
+| #1, #2, #4, #6, #7, G3 | Course-engine pedagogy, FSRS queue, glossary, progress export (pedagogy hold and **#59**+ learning wave). |
+| C9 | Single-file app conventions study (licence verify before reuse). |
+| Frame patterns 1 to 5 | Transport abstraction, animated QR, optional sound transfer, action-bound confirmation, capability honesty (shared kit). |
+| BlipBridge "Added ideas" framework bullets | Licence-boundary rule, vendor-lock size records, vault animated QR export, peer authenticated QR or sound exchange. |
+| Pairing payload limits (all apps with sync) | Shared contract when device sync lands; not per-app one-offs. |
+
 ## Branch
 
 Prepared on `cursor/frame-resource-survey-ideas-9808` (pushed, no PR).
