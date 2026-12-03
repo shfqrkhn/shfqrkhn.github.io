@@ -114,21 +114,47 @@ App survey rows ship only inside each app's rebuild branch when that rebuild is 
 4. **Action-bound confirmation.** A destructive action (factory reset, delete all) asks for a typed confirmation tied to the exact action, valid once for a short time, invalidated by any change to the action.
 5. **Capability honesty.** Hide or disable-with-reason any control the current browser cannot support, so no tap reaches a dead end.
 
-### Held idea: hardware companion suite (kept out of the hub)
+### BlipBridge Device Companion (proposal record, Home and Gear)
 
-Status: held idea only. No work in this repo.
+Status: proposal, held. It enters the build queue only when fewer than 20 PRs are open, after a transport test on real devices has passed. Implementation owner at that point: the apps stream (a new app).
 
-Proposal in one line: phone-first companion apps for a pocket Linux device (infrared remote, mesh radio client, system dashboard and more), talking to a small daemon on the device.
+**What:** ONE new app in Home and Gear, not a suite. Three views: Remote (infrared button profiles, learn, send saved codes), Mesh (channels, messages, offline outbox, node list), Deck (read-only device status and a rooted file list). Everything else is backlog.
 
-Reasons it stays out:
+**Name:** BlipBridge Device Companion (checked: no clash with the name map or the app list). Alternates: PocketPilot, TetherTinker. The name-map "New apps" row lands in the same PR as the app.
 
-- Needs particular hardware to be useful; a simulated demo would be a toy.
-- Many apps (3 now, 6 later) would be hub sprawl against the 4-group rule.
-- Live control needs a LAN daemon over plain HTTP. Safari has no Local Network Access, so an HTTPS static page cannot call it on iPhone; Chrome needs a permission prompt. This conflicts with the static, offline, no-key model.
-- A stored device token would share an origin with every hub app.
-- Not a single-file static app: it needs a daemon and packaging.
+**Host check:** no existing Home and Gear app hosts it (the care-guides reader is a content reader; mixing in a live device client would break its shape and size). A cross-link and a static, read-only infrared cheat sheet in the care-guides app stay as separate small ideas.
 
-Revisit only if the owner asks, in a separate repository on its own origin, and only after a transport test has run on a real iPhone and a real Android phone.
+**Hub rules:** single file, MIT, no login or key, Tabler icons, own theme, factory reset, soft 3 MB budget (target under 600 KB, heavy parts lazy), axe in CI, no third-party runtime requests.
+
+**Demo:** fully usable with no hardware through a Simulated device backend behind the transport abstraction (fictional appliances and nodes, draining battery, stale toggle), isolated storage, plus a guided tour.
+
+**Capability honesty:** only transports the current browser can use are shown; hidden ones are explained in one collapsed line.
+
+**Transports (feature-detected):**
+
+- Always: file export/import, QR (both directions), animated QR.
+- Optional: sound transfer (tokens and small payloads), WebRTC data channel signalled by QR or sound.
+- Android and desktop Chrome only: Wi-Fi LAN (after the Local Network permission prompt), Bluetooth, wired serial where the OS exposes ports, NFC read on Android.
+- iPhone: no LAN HTTP/WS (Safari blocks mixed content, no Local Network Access). Live link only if the WebRTC test passes; otherwise store-and-forward over QR, sound and file. A third-party iOS browser with Bluetooth exists; mention only as an optional note.
+
+**Security design (brief):**
+
+- Authenticated, encrypted channel over every transport; no reusable bearer token exists.
+- Pairing QR carries the device key fingerprint, a single-use short-lived secret and the exact app origin; the phone pins the device key.
+- Non-extractable phone keys; session keys in memory only; session-only pairing by default, "remember" is opt-in under a passphrase-derived key in app-scoped storage; factory reset wipes it.
+- Transmit and destructive actions need a single-use approval bound to the exact action, pressed on the device.
+- No terminal, file write or package install in the app. Deck is read-only within one rooted folder.
+- Device answers browsers only for the exact paired origin, checks the Host header (blocks DNS rebinding), and its only unauthenticated route changes nothing.
+- Pairing lockout is per QR secret, not global; pairing only while the device's Pair screen is open.
+- The service worker caches the shell only; device data is never cached; exports exclude keys; no map tiles in v1; position sharing off by default.
+
+**Device-side component:** a separate small MIT daemon with its own version and release, kept in a subfolder outside the Pages artifact and outside the hub and app budgets. Creating a new repository, publishing to a device store or buying hardware are owner-only and not part of this record.
+
+**Order:** (1) throwaway transport spike on a real iPhone, a real Android phone and a real device (held branch, no PR; needs the owner's devices); (2) wait for the PR cap to clear; (3) one clean-room app PR (transport interface and simulated backend, shell and three views, tour and reset, QR/file/sound, hardening); (4) daemon as its own release later.
+
+**Backlog:** infrared sweep (dual-use, device-confirmed), sensor lab with chart import, radio scanner view, NFC and sub-GHz lab, team map with offline tiles, notes sync, camera viewfinder, remote desktop view. **Excluded by default:** terminal, package install, recon and payload tooling.
+
+**Facts checked 2 Dec 2026 (public docs):** Safari has no Local Network Access; Chrome 142+ prompts and then lifts mixed-content blocking for local requests; Web Bluetooth, Web NFC and wired Web Serial are Chromium-on-Android enhancements. Unverified until the spike: WebRTC over LAN on iPhone, sound transfer on iPhone, X25519 support in target browsers.
 
 Candidate source rows are being added to the catalogue by RADAR as reference or study only.
 
