@@ -10,6 +10,7 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
+from urllib.parse import urlparse
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
@@ -23,6 +24,14 @@ AGENT_LEAK = re.compile(r"\bbc-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[
 PLAN_CODE = re.compile(r"\b(?:plan|stream)[-_ ]?(?:code|id)\s*[:=]\s*\S+", re.I)
 HREF = re.compile(r'''href=["'](https?://[^"'#]+)''', re.I)
 LINK_DEAD_CACHE: dict[str, int | str] = {}
+
+
+def _skip_link_host(url: str) -> bool:
+    try:
+        host = (urlparse(url).hostname or "").lower()
+    except ValueError:
+        return False
+    return host.endswith(("github.com", "w3.org", "mozilla.org"))
 
 
 def resolve_source(pattern: str) -> Path | None:
@@ -89,7 +98,7 @@ def scan_text(path: Path, app_id: str) -> list[dict]:
             }
         )
     for url in list(set(HREF.findall(text)))[:15]:
-        if "github.com" in url or "w3.org" in url or "mozilla.org" in url:
+        if _skip_link_host(url):
             continue
         st = link_status(url)
         if isinstance(st, int) and st >= 400:
