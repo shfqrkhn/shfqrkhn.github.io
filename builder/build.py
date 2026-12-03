@@ -509,6 +509,14 @@ def inject_frame_scripts(raw, big=False):
     return raw[:idx] + tag + raw[idx:]
 
 
+def _csp_allow_self_scripts(out):
+    """Hash-only policies still need script-src 'self' when the build injects same-origin scripts."""
+    m = re.search(rb"script-src ", out)
+    if m and b"'self'" not in out[m.end():m.end() + 400].split(b";")[0]:
+        out = out[:m.end()] + b"'self' " + out[m.end():]
+    return out
+
+
 def personalize(raw, blurb="", app_id=None, frame=True, worker_self=False):
     """Load personalize.js at end of head. frame=True adds the full frame script bundle and widens CSP for same-origin frame assets.
     worker_self=True (big or hash-only CSP pages) adds worker-src 'self' only so app-frame can register the hub worker."""
@@ -522,10 +530,8 @@ def personalize(raw, blurb="", app_id=None, frame=True, worker_self=False):
         out = re.sub(rb"(<!doctype html>)", lambda m: m.group(1) + b'<meta charset="utf-8">', out, count=1, flags=re.I)
     if blurb and not re.search(rb'<meta[^>]+name=["\']description', out, re.I):
         out = out.replace(b"</head>", b'<meta name="description" content="' + html.escape(blurb, quote=True).encode("utf-8") + b'">\n</head>', 1)
+    out = _csp_allow_self_scripts(out)
     if frame:
-        m = re.search(rb"script-src ", out)
-        if m and b"'self'" not in out[m.end():m.end() + 400].split(b";")[0]:
-            out = out[:m.end()] + b"'self' " + out[m.end():]
         m = re.search(rb"worker-src ([^;\"]*)", out)
         if m and b"'self'" not in m.group(1):
             out = out[:m.start(1)] + (b"'self'" if m.group(1).strip() == b"'none'" else b"'self' " + m.group(1)) + out[m.end(1):]

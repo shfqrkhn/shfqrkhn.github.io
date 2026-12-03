@@ -211,7 +211,7 @@
   },
   {
    "id": "modeltab",
-   "title": "YapYard AI Chat",
+   "title": "PromptPlayground AI Chat",
    "kind": "tools",
    "slug": "promptplayground-ai-chat",
    "source": "apps/APPS-TOOL-PromptPlayground-v*.html",
@@ -329,7 +329,7 @@
    "icon": "codex-ludus",
    "lazy": true,
    "private": false,
-   "archived": true,
+   "archived": false,
    "former_names": [
     "Codex Ludus",
     "MeepleMentor",
