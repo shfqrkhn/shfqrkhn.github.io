@@ -8,6 +8,8 @@ Queued from (a) a repeat survey of catalogued resources and (b) a gap pass over 
 
 **Product rules (unchanged):** no hub search or filters; no background network; Tabler icons only; factory reset and isolated demo with guided tour per app.
 
+**Names in tables:** approved names are canonical; at first mention you may show `current → approved` (for example NoodleNudge → MusingMug, PennyPlanner → StashSensei). No rewrite of finished rows required.
+
 | # | Target | Idea | Value | Effort | Notes |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Course engine | **Predict-then-reveal** and **worked-example fading** as standard step types; a **failure-inspection** step ("why did this fail") after each check. | H | M | New step kinds in `ENGN-KD-App`; CSP pins per app. |
@@ -116,9 +118,11 @@ App survey rows ship only inside each app's rebuild branch when that rebuild is 
 
 ### BlipBridge Device Companion (proposal record, Home and Gear)
 
-Status: proposal, held. It enters the build queue only when fewer than 20 PRs are open, after a transport test on real devices has passed. Implementation owner at that point: the apps stream (a new app).
+**Record:** this file is the **only** written spec for the device companion. The **apps stream** builds the app from this entry when the queue allows. The **frame stream** does not build it and must not duplicate it elsewhere.
 
-**What:** ONE new app in Home and Gear, not a suite. Three views: Remote (infrared button profiles, learn, send saved codes), Mesh (channels, messages, offline outbox, node list), Deck (read-only device status and a rooted file list). Everything else is backlog.
+Status: proposal, held. Enters the build queue only when fewer than 20 PRs are open, after a transport test on real devices has passed.
+
+**What:** **One app, not nine.** One tile in the existing **Home and Gear** hub group (no fifth group). **First wave** ships three in-app views only: **Remote** (infrared profiles, learn, send saved codes), **Mesh** (channels, messages, offline outbox, node list), **Deck** (read-only device status and a rooted file list). **Second wave** ideas are **backlog views** inside the same app, not new hub tiles. **One** pairing flow, **one** transport layer, **one** demo mode, **one** theme, **one** factory reset. The **device daemon** ships separately (own release, outside the Pages artifact and outside hub or app size budgets).
 
 **Name:** BlipBridge Device Companion (checked: no clash with the name map or the app list). Alternates: PocketPilot, TetherTinker. The name-map "New apps" row lands in the same PR as the app.
 
