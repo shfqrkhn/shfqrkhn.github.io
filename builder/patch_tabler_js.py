@@ -114,7 +114,7 @@ def patch_simple():
         ("sources/apps/APPS-TOOL-PromptPlayground-v0.6.12.html", 'viewBox="0 0 256 256" fill="currentColor"', 'class="tb" viewBox="0 0 24 24"'),
         ("sources/apps/APPS-LIFE-NoodleNudge-v1.7.10.html", 'viewBox="0 0 256 256" fill="currentColor"', 'class="tb ic" viewBox="0 0 24 24"'),
         ("sources/apps/APPS-WORK-ProjectPopQuiz-v1.7.14.html", "s.setAttribute('viewBox', '0 0 256 256')", "s.setAttribute('viewBox', '0 0 24 24'); s.classList.add('tb')"),
-        ("sources/method/TECH-AINT-GH-Omni-Resource-Catalogue-v4.4.7.html", 'viewBox="0 0 256 256" fill="currentColor"', 'class="tb" viewBox="0 0 24 24"'),
+        ("sources/method/TECH-AINT-GH-SourceSifter-v4.5.1.html", 'viewBox="0 0 256 256" fill="currentColor"', 'class="tb" viewBox="0 0 24 24"'),
         ("sources/nesteggninja/NEN-Planner-v10.4.5.html", 'viewBox="0 0 256 256" fill="currentColor"', 'class="tb" viewBox="0 0 24 24"'),
         ("sources/nesteggninja/src/lab.js", 'viewBox="0 0 256 256"', 'class="tb" viewBox="0 0 24 24"'),
     ]

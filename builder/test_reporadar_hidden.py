@@ -20,9 +20,12 @@ def main() -> int:
         print("test_reporadar_hidden: SKIP (no registry)")
         return 0
     reg = json.load(open(reg_path, encoding="utf-8"))
-    row = next((p for p in reg.get("pages", []) if p.get("id") == "repo-radar"), None)
+    row = next(
+        (p for p in reg.get("pages", []) if p.get("id") in ("repo-radar", "sourcesifter-github-catalogue")),
+        None,
+    )
     if not row:
-        print("test_reporadar_hidden: SKIP (repo-radar not in registry)")
+        print("test_reporadar_hidden: SKIP (catalogue app not in registry)")
         return 0
     source = row.get("source")
     if not source:

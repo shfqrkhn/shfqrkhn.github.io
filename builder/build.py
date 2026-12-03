@@ -810,7 +810,7 @@ SNAP_DATE = "%s %d %s %d" % (_src.strftime("%A"), _src.day, _src.strftime("%B"),
 TSLIDES = (("quote", "Quote", 215, "qt", "nb", "qa", "na"), ("reflection", "Reflection", 265, "rt", "nt", "rb", "nb"),
            ("meditation", "Meditation", 160, "mt", "nt", "mb", "nb"), ("bias", "Cognitive bias", 25, "bt", "nt", "bb", "nb"))
 NUDGES = "".join(
-    '<article class="nudge" id="sl%d" style="--h:%d" role="group" aria-roledescription="slide" aria-label="%s, %d of 4"><span class="nic">%s</span><div>'
+    '<article class="nudge" id="sl%d" style="--h:%d" aria-roledescription="slide" aria-label="%s, %d of 4"><span class="nic">%s</span><div>'
     '<p class="%s" id="%s">%s</p><p class="%s" id="%s"%s>%s</p></div></article>'
     % (i, h, nm, i + 1, UI(ik), c1, i1, E(today[TYPES[i]][_n][0]), c2, i2, "" if today[TYPES[i]][_n][1].strip() else " hidden", E(today[TYPES[i]][_n][1]))
     for i, (ik, nm, h, i1, c1, i2, c2) in enumerate(TSLIDES))
@@ -1071,7 +1071,8 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 gate(OUT, "output")
 sanitization_gate(OUT, "built site")
 import subprocess
-for _chk in (
+_GATE_PROFILE = os.environ.get("OMNEVUM_GATE_PROFILE", "full")
+_POST_BUILD_FULL = (
     "check_rules.py",
     "check_naming.py",
     "check_docs.py",
@@ -1092,7 +1093,13 @@ for _chk in (
     "check_registry_hub.py",
     "check_access_policy.py",
     "check_sprawl.py",
-):
+    "check_demo.py",
+)
+_POST_BUILD_FAST = ("check_site.py", "check_pages.py", "check_pwa.py")
+_POST_BUILD = _POST_BUILD_FAST if _GATE_PROFILE == "deploy-fast" else _POST_BUILD_FULL
+if _GATE_PROFILE == "deploy-fast":
+    print("post-build gates: deploy-fast profile (%d checks); full gates run on PR CI and nightly" % len(_POST_BUILD))
+for _chk in _POST_BUILD:
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
@@ -1103,12 +1110,15 @@ for _t in ("test_reporadar_hidden.py", "test_reporadar_frame_csp.py"):
     _tout = (_r.stdout + _r.stderr).strip()
     print(_hide("%s -> %s" % (_t, (_tout.splitlines() or ["no output"])[-1])))
     if _r.returncode: fail([_t + " failed: " + _tout[-1500:].replace("\n", " | ")])
-_r = subprocess.run(
-    [sys.executable, "-B", os.path.join(OUT, "scripts", "check_innerhtml_sink.py"), "--root", OUT],
-    capture_output=True, text=True, cwd=OUT,
-)
-_iout = (_r.stdout + _r.stderr).strip()
-print(_hide("check_innerhtml_sink.py -> %s" % ((_iout.splitlines() or ["ok"])[-1])))
-if _r.returncode:
-    fail(["check_innerhtml_sink.py failed: " + _iout[-1500:].replace("\n", " | ")])
+if _GATE_PROFILE != "deploy-fast":
+    _r = subprocess.run(
+        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_innerhtml_sink.py"), "--root", OUT],
+        capture_output=True, text=True, cwd=OUT,
+    )
+    _iout = (_r.stdout + _r.stderr).strip()
+    print(_hide("check_innerhtml_sink.py -> %s" % ((_iout.splitlines() or ["ok"])[-1])))
+    if _r.returncode:
+        fail(["check_innerhtml_sink.py failed: " + _iout[-1500:].replace("\n", " | ")])
+else:
+    print("check_innerhtml_sink.py -> skip (deploy-fast; full run on PR and nightly)")
 _DONE = True  # every gate passed: keep the rewritten FRAMEWORK.md

@@ -567,8 +567,8 @@
    "status": "inferred, owner to confirm"
   },
   {
-   "id": "repo-radar",
-   "title": "RepoRadar GitHub Catalogue",
+   "id": "sourcesifter-github-catalogue",
+   "title": "SourceSifter GitHub Catalogue",
    "kind": "references",
    "archived": false,
    "goal": "Give builders a trustworthy, searchable map of useful open projects.",
