@@ -824,6 +824,24 @@
    "archived": false,
    "license": "MIT",
    "new_app_justification": "No existing app renders guitar tab or MusicXML offline with playback, metronome, and tuner together. Learning apps here are quizzes or guides, not interactive score practice. This slice uses a single lazy big page within soft size budgets. Checked overlap with HumHaven radio and PromptPlayground; neither hosts tab practice or sheet rendering."
+  },
+  {
+   "id": "recallroom-flashcards",
+   "title": "RecallRoom Flashcards",
+   "kind": "apps",
+   "slug": "recallroom-flashcards",
+   "source": "apps/APPS-EDUC-RecallRoom-v*.html",
+   "topic": "learning",
+   "blurb": "Author decks, spaced review, and JSON backup offline.",
+   "keywords": "flashcards spaced repetition srs decks study recall offline backup learning",
+   "icon": "recallroom-flashcards",
+   "tagline": "Decks you author with spaced review",
+   "hue": 230,
+   "lazy": true,
+   "private": false,
+   "archived": false,
+   "license": "MIT",
+   "new_app_justification": "ProjectPopQuiz ships a fixed exam bank, not open deck editing. Course readers teach scripted lessons. No Learning app offers portable deck CRUD with local JSON backup and a simple review queue."
   }
  ]
 }

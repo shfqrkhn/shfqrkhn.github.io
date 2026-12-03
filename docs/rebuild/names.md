@@ -63,5 +63,6 @@ Only apps with **no row** in **Renames** above are new hub pages.
 
 1. **SlySolve** (`id: slysolve`, Home and Gear, `topic: home`)
 2. **IntelInsight Workbench** (new; no main id maps here)
+3. **RecallRoom Flashcards** (`id: recallroom-flashcards`, Learning, `topic: learning`)
 
 Each new or rebuild app ships look, #49 frame when landed, and `sources/engine/demo-mode.js` where applicable.

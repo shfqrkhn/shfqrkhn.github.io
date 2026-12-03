@@ -1,0 +1,978 @@
+<!doctype html>
+<html lang="en" data-app data-look="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ne2v4mWAUvlnKhsaHh+wvt+UymvzVFOUETdpiR/hVIE=' 'sha256-/UVErOemTRTI0ocCidBk0ETCHkahrQQcvtz1wqUEYmA=' 'sha256-7M9nJ5Vqa+O+F8r/8mzkvYr18nTDk0f12JehcgFuRZI='; style-src 'sha256-n8kNoiMujH2SVov0L3ROZniKBRhoJo6m+hh1mKnsYYA='; img-src data: blob:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Author decks, review with spaced recall, and back up offline on this device.">
+<meta name="application-version" content="0.1.0">
+<title>RecallRoom Flashcards</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%232a5584' stroke-width='2' d='M4 19V5h16v14H4z'/%3E%3Cpath fill='none' stroke='%232a5584' d='M8 9h8M8 13h5'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#faf8f4;--fg:#1f1c19;--mut:#5f5951;--card:#fff;--line:#d9d3c8;--acc:#2f6b5e;--on-acc:#fff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light}
+:root[data-look=charcoal]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;color-scheme:dark}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:36px;height:36px;border:0;background:none;box-shadow:none}
+.card,.today{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+.cz:not(.all) .slides{display:grid}
+.cz:not(.all) .slides>.nudge{grid-area:1/1}
+.slides>.nudge.off{visibility:hidden;opacity:0}
+@media(prefers-reduced-motion:no-preference){.cz.fx .slides>.nudge{transition:opacity .15s,visibility .15s}}
+.tc{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--s1);padding-top:var(--s1);border-top:1px solid var(--line)}
+.tc[hidden],.dots[hidden]{display:none}
+.dots{display:flex;gap:var(--s1)}
+.dot{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--mut);cursor:pointer}
+.dot svg{width:20px;height:20px}
+.dot[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+#pp .pl,#pp.paused .pa{display:none}#pp.paused .pl{display:inline}
+#pp[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+#va .one,.all #va .al{display:none}.all #va .one{display:inline}
+@media(forced-colors:active){.dot{border:1px solid CanvasText}.dot[aria-pressed=true]{outline:2px solid Highlight}}
+/* OMNEVUM KIT:END */
+/* RecallRoom */
+[hidden]{display:none!important}
+:root[data-app]{--hue:230;--acc:hsl(var(--hue,230) var(--app-s) var(--app-l));--on-acc:var(--app-on);--r:0}
+.nav{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.nav button{min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 var(--s3);cursor:pointer;background:var(--card);display:inline-flex;align-items:center;gap:6px}
+.nav button[aria-current=page]{background:var(--acc);color:var(--on-acc)}
+.stack{display:grid;gap:var(--s3)}
+.btn{min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:0 var(--s3);cursor:pointer;background:var(--card)}
+.btn.pri{background:var(--acc);color:var(--on-acc)}
+.btn.dan{border-color:var(--err,#b00020);color:var(--err,#b00020)}
+.msg{margin:var(--s2) 0;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.demo-cta{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.list li{border:1px solid var(--line);border-radius:var(--r);padding:var(--s2) var(--s3)}
+.f{display:grid;gap:6px}
+.f input,.f textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:var(--r);padding:var(--s2);background:var(--card);color:inherit;font:inherit}
+.f textarea{min-height:72px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.grow{flex:1 1 12rem}
+.card-face{font-size:1.1rem;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r);min-height:4rem}
+.mut{color:var(--mut);font-size:.9rem}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<div class="wrap wide"><div class="ph"><a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a><h1>RecallRoom Flashcards</h1><button class="ib" id="factory-reset" type="button" aria-label="Factory reset" title="Factory reset"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg></button><button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button></div><p id=demo-banner class=msg hidden role=status>Demo mode</p><div class=demo-cta><button type=button class=btn id=try-demo>Try demo</button><button type=button id=exit-demo class=btn hidden>Exit demo</button></div><p id=status-line class=msg role=status>Local decks only. Data stays on this device.</p><div class=layout><nav class=nav role=tablist aria-label="Views"><button type=button id=view-decks aria-current=page><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4"/></svg> Decks</button><button type=button id=view-review><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8"/><path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8"/><path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5"/><path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0"/><path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5"/><path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10"/></svg> Review</button><button type=button id=view-backup><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></svg> Backup</button></nav><main id=main class=stack><section id=panel-decks class=card stack><h2>Decks</h2><p class=mut id=deck-count>0 decks</p><ul id=deck-list class=list></ul><form id=deck-add class=row><label class="f grow">New deck <input id=deck-title name=title required maxlength=80 placeholder="Deck name" autocomplete=off></label><button type=submit class="btn pri">Add deck</button></form><section id=deck-editor hidden class=stack><h3 id=editor-deck-title>Cards</h3><ul id=card-list class=list></ul><form id=card-add class=stack><label class=f>Front <textarea id=card-front rows=2 required maxlength=2000 placeholder="Prompt"></textarea></label><label class=f>Back <textarea id=card-back rows=2 required maxlength=2000 placeholder="Answer"></textarea></label><button type=submit class="btn pri">Add card</button></form></section></section><section id=panel-review hidden class=card stack><h2>Review</h2><p id=review-queue class=msg>Nothing due.</p><p id=card-front-view class=card-face hidden></p><p id=card-back-view class=card-face hidden></p><div id=review-actions class=row hidden><button type=button class=btn id=reveal-card>Reveal</button><button type=button class=btn id=grade-again hidden>Again</button><button type=button class=btn pri id=grade-good hidden>Good</button></div></section><section id=panel-backup hidden class=card stack><h2>Backup</h2><p class=msg>Export or import JSON. No network.</p><div class=row><button type=button class=btn id=export-backup>Export backup</button><button type=button class=btn id=import-backup>Import backup</button></div><input id=file-import class=vh type=file accept=.json,application/json aria-label="Import RecallRoom backup"></section></main></div></div>
+<details class=card><summary>Licences</summary><p>MIT. Tabler icons. Local storage only.</p></details>
+<script>
+/* Omnevum demo data engine (P-24). Bundled in IntelInsight; keep aligned with sources/engine/demo-mode.js. */
+(function (global) {
+  "use strict";
+  var ACTIVE_KEY = "omn.demo.active.v1";
+  var DATA_PREFIX = "omn.demo.data.";
+  var frame = null;
+  var beginHooks = {};
+  var tourStrings = { tourSkip: "Skip", tourNext: "Next", tourDone: "Done" };
+
+  function registerBeginHooks(appId, hooks) {
+    if (!appId) return;
+    beginHooks[appId] = hooks || {};
+    try {
+      document.dispatchEvent(new CustomEvent("OmnevumDemoReady", { detail: { appId: appId } }));
+    } catch (e) {}
+  }
+
+  function resolveBeginHooks(appId) {
+    return beginHooks[appId] || null;
+  }
+
+  function read(k) {
+    try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; }
+  }
+  function write(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+
+  function configure(patch) {
+    if (patch && patch.strings) {
+      Object.keys(patch.strings).forEach(function (k) {
+        tourStrings[k] = patch.strings[k];
+      });
+    }
+  }
+
+  function attachFrame(api) {
+    frame = api || null;
+    if (frame && typeof frame.bindExitDemo === "function") {
+      frame.bindExitDemo(function () {
+        var id = typeof frame.getAppId === "function" ? frame.getAppId() : null;
+        if (id) endSession(id);
+      });
+    }
+    return frame;
+  }
+
+  function isActive(appId) {
+    var a = read(ACTIVE_KEY);
+    return !!(a && a[appId]);
+  }
+
+  function dataPrefix(appId) {
+    return DATA_PREFIX + appId + ".";
+  }
+
+
+  function vaultNamespace(appId, realNs) {
+    if (!isActive(appId)) return realNs;
+    return realNs + "-demo";
+  }
+
+  function purgeDemoVault(realNs) {
+    var demoNs = realNs + "-demo";
+    var V = global.OmnevumVault;
+    if (!V || typeof V.remove !== "function") return;
+    try {
+      indexedDB.open("OmnevumVault", 1).onsuccess = function (ev) {
+        var db = ev.target.result;
+        var g = db.transaction("records", "readonly").objectStore("records").getAll();
+        g.onsuccess = function () {
+          (g.result || []).forEach(function (row) {
+            if (row && row.ns === demoNs) V.remove(demoNs, row.key);
+          });
+        };
+      };
+    } catch (e) {}
+  }
+
+  function storageKey(appId, realKey) {
+    if (!isActive(appId)) return realKey;
+    return dataPrefix(appId) + realKey;
+  }
+
+  function listDataKeys(appId) {
+    var p = dataPrefix(appId);
+    var keys = [];
+    var i;
+    for (i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(p) === 0) keys.push(k);
+    }
+    return keys;
+  }
+
+  function listAllDemoKeys() {
+    var keys = [];
+    var i;
+    for (i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && (k === ACTIVE_KEY || k.indexOf(DATA_PREFIX) === 0)) keys.push(k);
+    }
+    return keys;
+  }
+
+  function enter(appId) {
+    listDataKeys(appId).forEach(function (k) { localStorage.removeItem(k); });
+    var a = read(ACTIVE_KEY) || {};
+    a[appId] = true;
+    write(ACTIVE_KEY, a);
+  }
+
+  function exit(appId) {
+    purgeDemoVault(appId);
+    listDataKeys(appId).forEach(function (k) { localStorage.removeItem(k); });
+    var a = read(ACTIVE_KEY);
+    if (!a || !a[appId]) return;
+    delete a[appId];
+    if (Object.keys(a).length) write(ACTIVE_KEY, a);
+    else localStorage.removeItem(ACTIVE_KEY);
+  }
+
+  function setDemoUi(appId, on, meta) {
+    if (frame && typeof frame.setDemoActive === "function") {
+      frame.setDemoActive(!!on, meta || {});
+      return;
+    }
+    if (global.OmnevumDemo && typeof global.OmnevumDemo._uiSetDemoActive === "function") {
+      global.OmnevumDemo._uiSetDemoActive(appId, !!on, meta || {});
+    }
+  }
+
+  function endSession(appId) {
+    exit(appId);
+    setDemoUi(appId, false);
+    var hook = global.OmnevumDemo && global.OmnevumDemo.onAfterExit;
+    if (typeof hook === "function") hook(appId);
+  }
+
+  function beginSession(appId, hooks) {
+    hooks = hooks || {};
+    enter(appId);
+    setDemoUi(appId, true, hooks.banner);
+    if (hooks.onEnter) hooks.onEnter();
+    if (hooks.tourSteps) runTour(appId, hooks.tourSteps, hooks);
+    return true;
+  }
+
+  function factoryReset(appId, realKeys) {
+    exit(appId);
+    (realKeys || []).forEach(function (k) {
+      if (k) localStorage.removeItem(k);
+    });
+  }
+
+  function clearAllDemo() {
+    listAllDemoKeys().forEach(function (k) { localStorage.removeItem(k); });
+  }
+
+  function clearHighlights() {
+    document.querySelectorAll("[data-demo-tour]").forEach(function (n) {
+      n.classList.remove("omn-demo-focus");
+    });
+  }
+
+  function highlightTarget(step) {
+    clearHighlights();
+    if (!step || !step.target) return null;
+    var node = document.querySelector(step.target);
+    if (!node) return null;
+    if (frame && typeof frame.focusTarget === "function") {
+      frame.focusTarget(step.target, { panel: step.panel });
+    } else {
+      node.classList.add("omn-demo-focus");
+      if (step.panel) {
+        var tab = document.querySelector('.tab[data-panel="' + step.panel + '"]');
+        if (tab) tab.click();
+      }
+    }
+    return node;
+  }
+
+  function runTour(appId, steps, hooks) {
+    if (!steps || !steps.length) return;
+    hooks = hooks || {};
+    var idx = 0;
+
+    function finish() {
+      clearHighlights();
+      if (frame && typeof frame.closeTour === "function") frame.closeTour();
+      else if (hooks.adapter && hooks.adapter.close) hooks.adapter.close();
+      if (hooks.onDone) hooks.onDone();
+    }
+
+    function show(i) {
+      var step = steps[i];
+      if (!step) {
+        finish();
+        return;
+      }
+      var node = highlightTarget(step);
+      if (hooks.onStep) hooks.onStep(step, node);
+      var labels = {
+        skip: tourStrings.tourSkip,
+        next: tourStrings.tourNext,
+        done: tourStrings.tourDone
+      };
+      var isLast = i >= steps.length - 1;
+      if (frame && typeof frame.openTourStep === "function") {
+        frame.openTourStep(
+          { title: step.title || "", body: step.body || "" },
+          {
+            isLast: isLast,
+            labels: labels,
+            onNext: function () { show(i + 1); },
+            onSkip: finish
+          }
+        );
+      } else if (hooks.adapter && hooks.adapter.showStep) {
+        hooks.adapter.showStep(step, i, steps.length, {
+          onNext: function () { show(i + 1); },
+          onSkip: finish,
+          labels: labels,
+          isLast: isLast
+        });
+      } else if (hooks.onDone) {
+        hooks.onDone();
+      }
+    }
+
+    show(0);
+  }
+
+  function demoEntry(appId) {
+    if (!appId) return false;
+    var hooks = resolveBeginHooks(appId) || {};
+    return beginSession(appId, hooks);
+  }
+
+  global.OmnevumDemo = {
+    configure: configure,
+    attachFrame: attachFrame,
+    registerBeginHooks: registerBeginHooks,
+    ACTIVE_KEY: ACTIVE_KEY,
+    DATA_PREFIX: DATA_PREFIX,
+    isActive: isActive,
+    storageKey: storageKey,
+    vaultNamespace: vaultNamespace,
+    enter: enter,
+    exit: exit,
+    beginSession: beginSession,
+    endSession: endSession,
+    runTour: runTour,
+    factoryReset: factoryReset,
+    clearAllDemo: clearAllDemo,
+    highlightTarget: highlightTarget,
+    clearHighlights: clearHighlights,
+    open: function () {
+      var id = frame && typeof frame.getAppId === "function" ? frame.getAppId() : null;
+      if (!id) return false;
+      return demoEntry(id);
+    }
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+(function () {
+  "use strict";
+  var APP_ID = "recallroom-flashcards";
+  var KEY = "omn.apps.recallroom-flashcards.v1";
+  var HUB = "hub.prefs.v1";
+  var L = ["auto", "paper", "charcoal", "black"];
+  var state = { schema: 1, decks: [] };
+  var selectedDeckId = null;
+  var reviewPointer = { deckId: null, cardId: null, revealed: false };
+
+  function sk(k) {
+    var D = globalThis.OmnevumDemo;
+    return D && D.storageKey ? D.storageKey(APP_ID, k) : k;
+  }
+
+  function r(k) {
+    try {
+      return JSON.parse(localStorage.getItem(sk(k)) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function w(k, v) {
+    try {
+      localStorage.setItem(sk(k), JSON.stringify(v));
+    } catch (e) {}
+  }
+
+  function uid() {
+    return "id-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+  }
+
+  function load() {
+    var d = r(KEY);
+    if (d && d.schema === 1 && Array.isArray(d.decks)) state = d;
+    else state = { schema: 1, decks: [] };
+  }
+
+  function save() {
+    w(KEY, state);
+  }
+
+  function emptyStore() {
+    state = { schema: 1, decks: [] };
+    selectedDeckId = null;
+    reviewPointer = { deckId: null, cardId: null, revealed: false };
+    save();
+  }
+
+  function dayStart(d) {
+    var x = new Date(d);
+    x.setHours(0, 0, 0, 0);
+    return x;
+  }
+
+  function isDue(card) {
+    if (!card.due) return true;
+    return dayStart(card.due) <= dayStart(new Date());
+  }
+
+  function dueCards() {
+    var out = [];
+    state.decks.forEach(function (deck) {
+      (deck.cards || []).forEach(function (card) {
+        if (isDue(card)) out.push({ deck: deck, card: card });
+      });
+    });
+    out.sort(function (a, b) {
+      return (a.card.due || "") < (b.card.due || "") ? -1 : 1;
+    });
+    return out;
+  }
+
+  function nextInterval(card, good) {
+    var interval = card.intervalDays || 0;
+    if (!good) return 1;
+    if (interval < 1) return 1;
+    if (interval === 1) return 3;
+    return Math.min(interval * 2, 365);
+  }
+
+  function schedule(card, good) {
+    var days = nextInterval(card, good);
+    card.intervalDays = days;
+    card.reps = (card.reps || 0) + 1;
+    var due = new Date();
+    due.setDate(due.getDate() + days);
+    card.due = due.toISOString();
+  }
+
+  function view(id) {
+    ["decks", "review", "backup"].forEach(function (v) {
+      document.getElementById("panel-" + v).hidden = v !== id;
+      var tab = document.getElementById("view-" + v);
+      if (tab) tab.setAttribute("aria-current", v === id ? "page" : "false");
+    });
+  }
+
+  function setStatus(msg) {
+    var el = document.getElementById("status-line");
+    if (el) el.textContent = msg;
+  }
+
+  function renderDecks() {
+    var list = document.getElementById("deck-list");
+    var count = document.getElementById("deck-count");
+    if (!list) return;
+    list.textContent = "";
+    count.textContent = state.decks.length + " deck" + (state.decks.length === 1 ? "" : "s");
+    state.decks.forEach(function (deck) {
+      var li = document.createElement("li");
+      var row = document.createElement("div");
+      row.className = "row";
+      var pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "btn" + (selectedDeckId === deck.id ? " pri" : "");
+      pick.textContent = deck.title + " (" + (deck.cards || []).length + " cards)";
+      pick.onclick = function () {
+        selectedDeckId = deck.id;
+        renderDecks();
+        renderCards();
+      };
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn dan";
+      del.textContent = "Delete deck";
+      del.onclick = function () {
+        if (!confirm("Delete deck and all cards?")) return;
+        state.decks = state.decks.filter(function (d) {
+          return d.id !== deck.id;
+        });
+        if (selectedDeckId === deck.id) selectedDeckId = null;
+        save();
+        renderDecks();
+        renderCards();
+        renderReview();
+      };
+      row.appendChild(pick);
+      row.appendChild(del);
+      li.appendChild(row);
+      list.appendChild(li);
+    });
+    var editor = document.getElementById("deck-editor");
+    if (editor) editor.hidden = !selectedDeckId;
+    var title = document.getElementById("editor-deck-title");
+    if (title && selectedDeckId) {
+      var d = state.decks.find(function (x) {
+        return x.id === selectedDeckId;
+      });
+      title.textContent = d ? "Cards in " + d.title : "Cards";
+    }
+  }
+
+  function deckById(id) {
+    return state.decks.find(function (d) {
+      return d.id === id;
+    });
+  }
+
+  function renderCards() {
+    var list = document.getElementById("card-list");
+    if (!list) return;
+    list.textContent = "";
+    var deck = selectedDeckId ? deckById(selectedDeckId) : null;
+    if (!deck) return;
+    (deck.cards || []).forEach(function (card) {
+      var li = document.createElement("li");
+      var front = document.createElement("p");
+      front.textContent = "Front: " + card.front;
+      var back = document.createElement("p");
+      back.className = "mut";
+      back.textContent = "Back: " + card.back;
+      var row = document.createElement("div");
+      row.className = "row";
+      var edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "btn";
+      edit.textContent = "Edit";
+      edit.onclick = function () {
+        var nf = prompt("Front", card.front);
+        if (nf === null) return;
+        var nb = prompt("Back", card.back);
+        if (nb === null) return;
+        card.front = nf.trim() || card.front;
+        card.back = nb.trim() || card.back;
+        save();
+        renderCards();
+      };
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn dan";
+      del.textContent = "Delete";
+      del.onclick = function () {
+        deck.cards = deck.cards.filter(function (c) {
+          return c.id !== card.id;
+        });
+        save();
+        renderCards();
+        renderReview();
+      };
+      row.appendChild(edit);
+      row.appendChild(del);
+      li.appendChild(front);
+      li.appendChild(back);
+      li.appendChild(row);
+      list.appendChild(li);
+    });
+  }
+
+  function clearReviewUi() {
+    reviewPointer = { deckId: null, cardId: null, revealed: false };
+    document.getElementById("card-front-view").hidden = true;
+    document.getElementById("card-back-view").hidden = true;
+    document.getElementById("review-actions").hidden = true;
+    document.getElementById("reveal-card").hidden = false;
+    document.getElementById("grade-again").hidden = true;
+    document.getElementById("grade-good").hidden = true;
+  }
+
+  function showCurrentReview() {
+    var queue = dueCards();
+    var line = document.getElementById("review-queue");
+    if (!queue.length) {
+      line.textContent = "Nothing due. Add cards or wait for the next due date.";
+      clearReviewUi();
+      return;
+    }
+    var item = queue[0];
+    if (!reviewPointer.cardId) {
+      reviewPointer = { deckId: item.deck.id, cardId: item.card.id, revealed: false };
+    }
+    var deck = deckById(reviewPointer.deckId);
+    var card = deck && (deck.cards || []).find(function (c) {
+      return c.id === reviewPointer.cardId;
+    });
+    if (!card || !isDue(card)) {
+      reviewPointer = { deckId: null, cardId: null, revealed: false };
+      showCurrentReview();
+      return;
+    }
+    line.textContent = queue.length + " card" + (queue.length === 1 ? "" : "s") + " due. Deck: " + deck.title + ".";
+    var frontEl = document.getElementById("card-front-view");
+    var backEl = document.getElementById("card-back-view");
+    frontEl.hidden = false;
+    backEl.hidden = !reviewPointer.revealed;
+    frontEl.textContent = card.front;
+    backEl.textContent = card.back;
+    document.getElementById("review-actions").hidden = false;
+    document.getElementById("reveal-card").hidden = reviewPointer.revealed;
+    document.getElementById("grade-again").hidden = !reviewPointer.revealed;
+    document.getElementById("grade-good").hidden = !reviewPointer.revealed;
+  }
+
+  function renderReview() {
+    showCurrentReview();
+  }
+
+  function grade(good) {
+    var deck = deckById(reviewPointer.deckId);
+    if (!deck) return;
+    var card = (deck.cards || []).find(function (c) {
+      return c.id === reviewPointer.cardId;
+    });
+    if (!card) return;
+    schedule(card, good);
+    save();
+    reviewPointer = { deckId: null, cardId: null, revealed: false };
+    renderReview();
+    renderDecks();
+    renderCards();
+    setStatus(good ? "Scheduled next review." : "Card returns tomorrow.");
+  }
+
+  function exportBackup() {
+    var pack = {
+      format: "recallroom-backup",
+      schema: 1,
+      exported: new Date().toISOString(),
+      data: state
+    };
+    var js = JSON.stringify(pack, null, 2);
+    var a = document.createElement("a");
+    a.download = "recallroom-backup.json";
+    a.href = URL.createObjectURL(new Blob([js], { type: "application/json" }));
+    a.click();
+    setStatus("Backup file saved.");
+  }
+
+  function importBackup(obj) {
+    if (!obj || obj.format !== "recallroom-backup" || !obj.data || obj.data.schema !== 1) {
+      setStatus("Invalid backup file.");
+      return;
+    }
+    state = obj.data;
+    selectedDeckId = null;
+    reviewPointer = { deckId: null, cardId: null, revealed: false };
+    save();
+    paint();
+    setStatus("Backup imported.");
+  }
+
+  function paint() {
+    renderDecks();
+    renderCards();
+    renderReview();
+  }
+
+  function reloadFromStore() {
+    load();
+    paint();
+    return Promise.resolve();
+  }
+
+  globalThis.RecallRoom = {
+    APP_ID: APP_ID,
+    KEY: KEY,
+    reloadFromStore: reloadFromStore,
+    paint: paint,
+    emptyStore: emptyStore
+  };
+
+  document.getElementById("view-decks").onclick = function () {
+    view("decks");
+  };
+  document.getElementById("view-review").onclick = function () {
+    view("review");
+    renderReview();
+  };
+  document.getElementById("view-backup").onclick = function () {
+    view("backup");
+  };
+  document.getElementById("deck-add").onsubmit = function (ev) {
+    ev.preventDefault();
+    var input = document.getElementById("deck-title");
+    var title = (input.value || "").trim();
+    if (!title) return;
+    state.decks.push({ id: uid(), title: title, cards: [] });
+    input.value = "";
+    save();
+    renderDecks();
+    setStatus("Deck added.");
+  };
+  document.getElementById("card-add").onsubmit = function (ev) {
+    ev.preventDefault();
+    var deck = selectedDeckId ? deckById(selectedDeckId) : null;
+    if (!deck) return;
+    var front = document.getElementById("card-front").value.trim();
+    var back = document.getElementById("card-back").value.trim();
+    if (!front || !back) return;
+    deck.cards.push({
+      id: uid(),
+      front: front,
+      back: back,
+      due: new Date().toISOString(),
+      intervalDays: 0,
+      reps: 0
+    });
+    document.getElementById("card-front").value = "";
+    document.getElementById("card-back").value = "";
+    save();
+    renderCards();
+    renderDecks();
+    renderReview();
+    setStatus("Card added.");
+  };
+  document.getElementById("reveal-card").onclick = function () {
+    reviewPointer.revealed = true;
+    showCurrentReview();
+  };
+  document.getElementById("grade-again").onclick = function () {
+    grade(false);
+  };
+  document.getElementById("grade-good").onclick = function () {
+    grade(true);
+  };
+  document.getElementById("export-backup").onclick = exportBackup;
+  document.getElementById("import-backup").onclick = function () {
+    document.getElementById("file-import").click();
+  };
+  document.getElementById("file-import").onchange = function (e) {
+    var f = e.target.files[0];
+    if (!f) return;
+    f.text()
+      .then(function (txt) {
+        importBackup(JSON.parse(txt));
+      })
+      .catch(function () {
+        setStatus("Could not read backup.");
+      });
+    e.target.value = "";
+  };
+  document.getElementById("look").onclick = function () {
+    var c = document.documentElement.getAttribute("data-look") || "auto";
+    var n = L[(L.indexOf(c) + 1) % L.length];
+    var p = r(HUB) || { schemaVersion: 1 };
+    p.look = n;
+    w(HUB, p);
+    document.documentElement.setAttribute("data-look", n);
+  };
+
+  load();
+  if (!r(KEY)) save();
+  view("decks");
+  paint();
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var APP_ID = "recallroom-flashcards";
+  var KEY = "omn.apps.recallroom-flashcards.v1";
+  var Demo = globalThis.OmnevumDemo;
+  if (!Demo) return;
+
+  function sk(k) {
+    return Demo.storageKey(APP_ID, k);
+  }
+
+  Demo._uiSetDemoActive = function (appId, on, meta) {
+    var banner = document.getElementById("demo-banner");
+    var exitBtn = document.getElementById("exit-demo");
+    var tryBtn = document.getElementById("try-demo");
+    if (banner) {
+      banner.hidden = !on;
+      banner.textContent = (meta && meta.label) || "Demo mode";
+    }
+    if (exitBtn) exitBtn.hidden = !on;
+    if (tryBtn) tryBtn.hidden = !!on;
+  };
+
+  Demo.onAfterExit = function () {
+    if (globalThis.RecallRoom && RecallRoom.reloadFromStore) RecallRoom.reloadFromStore();
+  };
+
+  function tourAdapter() {
+    var host = null;
+    return {
+      close: function () {
+        var h = document.getElementById("demo-tour");
+        if (h) h.hidden = true;
+      },
+      showStep: function (step, i, total, ctl) {
+        if (!host) {
+          host = document.createElement("div");
+          host.id = "demo-tour";
+          host.className = "card";
+          document.body.appendChild(host);
+        }
+        host.hidden = false;
+        host.textContent = "";
+        var p = document.createElement("p");
+        p.textContent = (step.title ? step.title + ". " : "") + (step.body || "");
+        host.appendChild(p);
+        var bar = document.createElement("div");
+        bar.className = "row";
+        var skip = document.createElement("button");
+        skip.type = "button";
+        skip.className = "btn";
+        skip.textContent = ctl.labels.skip;
+        skip.addEventListener("click", ctl.onSkip);
+        var next = document.createElement("button");
+        next.type = "button";
+        next.className = "btn pri";
+        next.textContent = ctl.isLast ? ctl.labels.done : ctl.labels.next;
+        next.addEventListener("click", ctl.onNext);
+        bar.appendChild(skip);
+        bar.appendChild(next);
+        host.appendChild(bar);
+      }
+    };
+  }
+
+  function seedDemo() {
+    var now = new Date().toISOString();
+    var demo = {
+      schema: 1,
+      decks: [
+        {
+          id: "demo-deck",
+          title: "Demo deck",
+          cards: [
+            {
+              id: "c1",
+              front: "What stays on device?",
+              back: "Your decks and review schedule.",
+              due: now,
+              intervalDays: 0,
+              reps: 0
+            },
+            {
+              id: "c2",
+              front: "How do backups travel?",
+              back: "JSON export and import only.",
+              due: now,
+              intervalDays: 1,
+              reps: 1
+            },
+            {
+              id: "c3",
+              front: "Good grade effect?",
+              back: "Interval doubles up to one year.",
+              due: now,
+              intervalDays: 0,
+              reps: 0
+            }
+          ]
+        }
+      ]
+    };
+    try {
+      localStorage.setItem(sk(KEY), JSON.stringify(demo));
+    } catch (e) {}
+    if (RecallRoom.reloadFromStore) RecallRoom.reloadFromStore();
+  }
+
+  function startDemo() {
+    Demo.beginSession(APP_ID, {
+      banner: { label: "Demo mode. Sample deck only." },
+      onEnter: seedDemo,
+      onStep: function (step) {
+        var node = step && step.target ? document.querySelector(step.target) : null;
+        if (node && node.id && node.id.indexOf("view-") === 0) node.click();
+      },
+      tourSteps: [
+        { target: "#view-decks", title: "Decks", body: "Create decks and edit card fronts and backs." },
+        { target: "#view-review", title: "Review", body: "Due cards queue here with simple spacing." },
+        { target: "#export-backup", title: "Backup", body: "Export or import a JSON file offline." }
+      ],
+      adapter: tourAdapter()
+    });
+  }
+
+  document.getElementById("try-demo").addEventListener("click", startDemo);
+  document.getElementById("exit-demo").addEventListener("click", function () {
+    Demo.endSession(APP_ID);
+  });
+  document.getElementById("factory-reset").addEventListener("click", function () {
+    if (!confirm("Delete all RecallRoom data on this device?")) return;
+    Demo.factoryReset(APP_ID, [KEY]);
+    if (RecallRoom.reloadFromStore) RecallRoom.reloadFromStore();
+  });
+
+  if (Demo.isActive(APP_ID)) Demo._uiSetDemoActive(APP_ID, true, { label: "Demo mode. Sample deck only." });
+})();
+</script>
+
+</body>
+</html>
