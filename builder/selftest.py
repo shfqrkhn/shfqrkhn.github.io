@@ -176,6 +176,10 @@ r = run([os.path.join(OM, "test_slysolve.py")])
 ok("slysolve engine and app tests", r.returncode == 0, (r.stdout + r.stderr)[-500:])
 r = run([os.path.join(OM, "test_reveal_hidden.py")])
 ok("reveal UI starts hidden (markup)", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_publish_no_main.py")])
+ok("publish.py refuses --yes main push (M-01)", r.returncode == 0, (r.stdout + r.stderr)[-300:])
+r = run([os.path.join(OM, "test_ledger_gate.py")])
+ok("ledger gate planted defects", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 # 4. the page generator renders a valid page from data
 sys.path.insert(0, os.path.join(OUT, "scripts"))
@@ -290,10 +294,15 @@ if not _args.no_playwright:
         ok("stage 0 rehearsal tests pass", r.returncode == 0, r.stdout[-600:])
         r = run([os.path.join(OM, "test_reveal_hidden.py"), "--paint"], timeout=600)
         ok("reveal UI starts hidden (paint)", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+        r = run([os.path.join(OUT, "scripts", "test_kd_hidden_reveal.py")], cwd=OUT, timeout=600)
+        ok("KD reveal content hidden until action", r.returncode == 0, r.stdout[-600:])
     except ImportError:
         print("SKIP browser tests (Playwright is not installed)")
 else:
     print("SKIP playwright block (--no-playwright)")
+
+r = run([os.path.join(OM, "test_kd_hidden_reveal.py")])
+ok("KD engine honours [hidden] in source", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 bad = [n for c, n in results if not c]
 print("\nself-test: %d passed, %d failed" % (len(results) - len(bad), len(bad)))
