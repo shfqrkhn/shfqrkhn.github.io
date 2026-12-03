@@ -176,6 +176,28 @@ r = run([os.path.join(OM, "test_publish_no_main.py")])
 ok("publish.py refuses --yes main push (M-01)", r.returncode == 0, (r.stdout + r.stderr)[-300:])
 r = run([os.path.join(OM, "test_ledger_gate.py")])
 ok("ledger gate planted defects", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_policy_skip_exit.py")])
+ok("policy skip exit", r.returncode == 0, r.stdout[-300:])
+r = run([os.path.join(OM, "test_docs_byte_budget.py")])
+ok("docs AGENTS byte budget", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_hidden_display.py")])
+ok("hidden display gate", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_registry_hub.py")])
+ok("registry hub no-base", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_ci_shell_pipefail.py")])
+ok("ci shell pipefail", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_merge_conflict_markers.py")])
+ok("merge conflict markers", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_pr_receipt.py")])
+ok("pr receipt warn gate", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_review_protected_paths.py")])
+ok("protected-path budget justification", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_registry_slug_alias.py")])
+ok("registry slug alias", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_innerhtml_build_gate.py")])
+ok("innerhtml strict exit", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_access_policy.py")])
+ok("access policy rule 11", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 # 4. the page generator renders a valid page from data
 sys.path.insert(0, os.path.join(OUT, "scripts"))
@@ -192,7 +214,22 @@ except ValueError:
 ok("generator refuses bad data", bad)
 
 # 5. every gate on the real site
-for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py"):
+for chk in (
+    "check_privacy.py",
+    "check_docs.py",
+    "check_pages.py",
+    "check_pwa.py",
+    "check_kit.py",
+    "check_js.py",
+    "check_site.py",
+    "check_icons.py",
+    "check_app_copy.py",
+    "check_design_slop.py",
+    "check_app_frame.py",
+    "check_registry_hub.py",
+    "check_access_policy.py",
+    "check_config_paths.py",
+):
     r = run([os.path.join(OUT, "scripts", chk)], cwd=OUT)
     ok(chk + " passes on the site", r.returncode == 0, r.stdout[-300:])
 # 5b. the gates must fail on planted defects: a script from another site, a stray page, a missing published page, broken JSON, an oversize document
