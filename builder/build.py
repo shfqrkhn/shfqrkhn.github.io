@@ -1059,8 +1059,9 @@ for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_contra
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
     if _r.returncode: fail([_chk + " failed: " + _out[-1500:].replace("\n", " | ")])
+_gate_env = {**os.environ, "OMNEVUM_BUILDER": OM}
 for _t in ("test_reporadar_hidden.py", "test_reporadar_frame_csp.py"):
-    _r = subprocess.run([sys.executable, "-B", os.path.join(OM, _t)], capture_output=True, text=True, cwd=HOME)
+    _r = subprocess.run([sys.executable, "-B", os.path.join(OM, _t)], capture_output=True, text=True, cwd=HOME, env=_gate_env)
     _tout = (_r.stdout + _r.stderr).strip()
     print(_hide("%s -> %s" % (_t, (_tout.splitlines() or ["no output"])[-1])))
     if _r.returncode: fail([_t + " failed: " + _tout[-1500:].replace("\n", " | ")])
