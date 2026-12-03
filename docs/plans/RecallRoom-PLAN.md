@@ -1,6 +1,6 @@
 # RecallRoom Flashcards (held)
 
-Status: owner approved; fit check complete; no roster row until #46, #53 and BlipBridge ship and WIP cap allows. Apps stream.
+Status: owner approved; fit check complete; **held branch only**. Open **one PR** after #49, #47, repo move, and **BlipBridge** (#2 in held queue). Apps stream.
 
 ## Fit check (Learning hub, `topic: learning`)
 
@@ -26,6 +26,6 @@ Recorded on both held plan branches; implementations follow verdicts below, not 
 | --- | --- | --- |
 | Passphrase generator | AI and Tools | **Fold** into ToolTote (Secrets tab) |
 | PDF reader | AI and Tools | **Fold** into ToolTote (Documents tab); share PDF.js pin with TrimTuck batch B |
-| Cycle tracker | Health and Habits | **Held new app** (with baby log); not-medical-advice; no export by default |
-| Baby log | Health and Habits | **Same held app** as cycle (two views) |
+| Cycle tracker | Health and Habits | **CradleChronicle Care Log** (`cursor/cradlechronicle-private-log-2643`) |
+| Baby log | Health and Habits | **Same** as cycle (CradleChronicle views) |
 | Paper trading | Money (StashSensei) | **Fold** into PennyPlanner StashSensei rebuild; simulated money only |
