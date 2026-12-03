@@ -73,13 +73,16 @@ def registry_row():
     if not os.path.isfile(reg_path):
         return None
     reg = json.load(open(reg_path, encoding="utf-8"))
-    return next((p for p in reg.get("pages", []) if p.get("id") == "repo-radar"), None)
+    return next(
+        (p for p in reg.get("pages", []) if p.get("id") in ("repo-radar", "sourcesifter-github-catalogue")),
+        None,
+    )
 
 
 def check_source_catalogue() -> int:
     row = registry_row()
     if not row:
-        print("test_reporadar_frame_csp: SKIP (no repo-radar)")
+        print("test_reporadar_frame_csp: SKIP (catalogue app not in registry)")
         return 0
     import glob as globmod
 
@@ -104,7 +107,7 @@ def check_source_catalogue() -> int:
 def check_built_page() -> int:
     row = registry_row()
     if not row:
-        print("test_reporadar_frame_csp: SKIP (no repo-radar)")
+        print("test_reporadar_frame_csp: SKIP (catalogue app not in registry)")
         return 0
     page_path = os.path.join(OUT, row["kind"], row["slug"], "index.html")
     if not os.path.isfile(page_path):
@@ -149,8 +152,9 @@ def check_built_page() -> int:
 
 
 def main() -> int:
-    if os.path.isdir(OUT) and os.path.isfile(
-        os.path.join(OUT, "references", "reporadar-github", "index.html")
+    row = registry_row()
+    if row and os.path.isdir(OUT) and os.path.isfile(
+        os.path.join(OUT, row["kind"], row["slug"], "index.html")
     ):
         return check_built_page()
     return check_source_catalogue()
