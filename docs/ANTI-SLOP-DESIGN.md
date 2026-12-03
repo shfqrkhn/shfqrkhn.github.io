@@ -33,6 +33,12 @@ Work in this order on every page. A clean gradient check does not excuse broken 
 
 **App vs site:** Omnevum **apps** are daily-use surfaces (quiet chrome, task-first). The hub and group indexes may persuade, but they still use the shared kit, not a landing-page hero inside an app shell.
 
+## Square corners (owner reset 2026-12-02, Toronto)
+
+Shared tokens set `--radius:0` (`--r` aliases it). No rounded chrome: buttons, cards, inputs, dialogs, tiles, and icon controls are square. The only allowed curve is `border-radius:50% /* chart-data-mark */` on genuine circular data marks (dots in a chart).
+
+`site/scripts/check_square_radius.py` runs in the build: shared `ui.css` and `rebuild/*.css` always enforced; each app leaves `builder/square_radius_pending.txt` when its rebuild square pass lands (order: **#49** frame, **#47** YapYard, **#46** RiffReady, **#53** SlySolve, then remaining rebuilds).
+
 ## Mechanical checks
 
 `site/scripts/check_design_slop.py` runs in the build (with `check_pages.py`). It implements a **subset** of [unslop-anything `detect.js`](https://github.com/erkamyaman/unslop-anything/blob/main/skills/unslop-anything/scripts/detect.js) rule ids below. A hit is a lead: confirm in context before you change. Fix or document waivers in the PR; do not weaken the gate without owner review.
