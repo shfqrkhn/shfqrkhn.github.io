@@ -45,8 +45,8 @@ Honest limits: "self-healing" means detect, report and regenerate. "Self-improvi
 
 | ID | Rule | Enforced by |
 | --- | --- | --- |
-| P-07 | Static, installable, mobile-first, offline-first PWA on GitHub Pages. No backend we run, no accounts, no tracking, no ads. A full stack app is listed as `remote` and never copied. Multiplayer and device sync are serverless: QR or pasted codes over WebRTC, with no third-party signalling server. No page may require an HTTPS origin to reach HTTP on the LAN or localhost, or require Web Bluetooth, Web NFC or Web Serial; file pick and QR stay the supported path (see agent-lesson-18). | `check_pwa.py`, `test_browser.py` (offline open of every page) |
-| P-08 | Local-first data: everything a user enters stays on the device. Every page that stores data offers export and restore. Schemas carry a version and are validated on read. | manual; per-app tests |
+| P-07 | Static, installable, mobile-first, offline-first PWA on GitHub Pages. No backend we run, no accounts, no tracking, no ads. A full stack app is listed as `remote` and never copied. Multiplayer and device sync are serverless: QR or pasted codes over WebRTC, with no third-party signalling server. No page may require an HTTPS origin to reach HTTP on the LAN or localhost, or require Web Bluetooth, Web NFC or Web Serial; file pick and QR stay the supported path (see [agent-lesson-19](#agent-lesson-19)). | `check_pwa.py`, `test_browser.py` (offline open of every page) |
+| P-08 | Local-first data: everything a user enters stays on the device. Every page that stores data offers export and restore. Schemas carry a version and are validated on read. Live or imported values past a stated freshness window show a visible stale badge and name that window in help or settings. | manual; per-app tests |
 | P-09 | Storage keys and schemas never change without a lossless, tested migration. Never tell users to clear site data. | `test_rehearsal.py`, `test_vault.py` (self-test); manual |
 | P-23 | Factory reset (per app and whole hub): export first, two-step confirm, offline, storage isolation, no double-tap half-wipe, a stale worker cache must not undo it, never advise clear site data (P-09). A gate fails on unmapped storage keys. Implementation: #35. | manual; gate in (#35) |
 | P-24 | Capability honesty: never show a control the current browser, device or data cannot support unless it is visibly disabled with the reason. No tap may lead to a dead end. Test each journey on the weakest supported browser. | manual; demo tour checks (proposed) |
@@ -201,6 +201,9 @@ Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here 
 
 <a id="agent-lesson-20"></a>
 20. **Reviewer corrections (V-01).** Land rejections as one numbered lesson or rule row: what failed and the reusable fix. Never commit session logs, transcripts, or session-capture exports. Credit public patterns only when the source is already in the repository.
+
+<a id="agent-lesson-21"></a>
+21. **Stale data (P-08).** Dashboards, charts and logs mark values past the app's stated window as stale. Demo mode must still show the badge when data is aged offline. The window appears in help or settings, not only in code.
 ## 7. Stage 4: Gates
 
 | ID | Rule | Enforced by |

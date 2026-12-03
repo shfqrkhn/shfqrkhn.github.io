@@ -64,6 +64,7 @@ Detail: [FRAMEWORK §6.2](docs/FRAMEWORK.md#agent-lesson-1) (rows link to matchi
 | [17](docs/FRAMEWORK.md#agent-lesson-17) | Open PR cap (F-01). | |
 | [19](docs/FRAMEWORK.md#agent-lesson-19) | Platform truth: no required LAN, BT, NFC or serial (P-07). | |
 | [20](docs/FRAMEWORK.md#agent-lesson-20) | Reviewer rejections become DRY lessons, not logs (V-01). | |
+| [21](docs/FRAMEWORK.md#agent-lesson-21) | Stale-data badge and stated window (P-08). | |
 
 Dependabot pull requests: only the bot edits them.
 
