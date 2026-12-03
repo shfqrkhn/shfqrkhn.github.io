@@ -2,7 +2,7 @@
 
 **Say it:** om-nee-VEE-um, like *continuum*. **Home:** https://shfqrkhn.github.io (GitHub Pages). **Repository:** https://github.com/shfqrkhn/shfqrkhn.github.io.
 
-This note is the one rulebook. Every rule has an ID, one home (here, or `docs/PRIVACY.md` for the V rules) and a named gate or "manual". Other files link to a rule by its ID and never restate it. How-tos live in `docs/HOWTO.md`, history in `docs/CHANGELOG.md`. The build copies this note to `site/docs/FRAMEWORK.md` and rewrites the two generated blocks at the end. Never edit those blocks by hand.
+This note is the one rulebook. Every rule has an ID, one home (here, or `docs/PRIVACY.md` for the V rules) and a named gate or "manual". Other files link to a rule by its ID and never restate it. How-tos live in `docs/HOWTO.md`, runbooks in `docs/runbooks/`, history in `docs/CHANGELOG.md`. The build copies this note to `site/docs/FRAMEWORK.md` and rewrites the two generated blocks at the end. Never edit those blocks by hand.
 
 ## 1. How to read and change the rules
 
@@ -124,6 +124,52 @@ Spec-driven: decide what "done" means before code exists.
 - Knowledge Distiller changes need a cold re-run with fresh reviewers; never claim convergence from the author's own pass.
 - Data apps: block deletes of items other rows use; compute a value one way on every screen; a converted total names what it omits; compare dates by calendar day; validate cross-field input in the form; keyword rules match whole words; saved import templates win over auto-mapping; a Dexie `where()` needs an index.
 
+### 6.2 Omnevum cycle lessons (agents)
+
+Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here by `agent-lesson-N` anchors.
+
+<a id="agent-lesson-1"></a>
+1. **Stream ownership (M-10).** Only the stream that owns a pull request merges `origin/main` into that branch; every other stream asks the coordinator before updating that PR.
+
+<a id="agent-lesson-2"></a>
+2. **Base on `main` (M-01).** No stacked PRs; if a base merges, retarget at once.
+
+<a id="agent-lesson-3"></a>
+3. **No rebase (M-07).** The owning stream merges `origin/main` to update its PR. Never rebase, force-push, or rewrite history; push only to pull requests in your own stream. Never `git stash` for handoffs; commit on the branch.
+
+<a id="agent-lesson-4"></a>
+4. **Small PRs (N-01 to N-05).** Split wide diffs. Renames stay out of content PRs. Exception: a clean-room rebuild may ship the final name alone via `builder/rename.py`, with redirect and storage migration.
+
+<a id="agent-lesson-5"></a>
+5. **Config moves (B-02).** When a list, path, or key moves, grep every reader in the same PR. `storage-map.json` lists explicit keys and prefixes only; no catch-all namespace bucket.
+
+<a id="agent-lesson-6"></a>
+6. **Skip is not fail.** Policy scripts exit 0 when they skip on purpose. Dependabot **queue labels** (`m06-pip-patch-ready`, `m06-needs-agent-review`) classify only; the merge routine merges, never `gh pr merge --auto`.
+
+<a id="agent-lesson-7"></a>
+7. **CI budgets (G-01).** Each shard budget comes from a measured run with headroom.
+
+<a id="agent-lesson-8"></a>
+8. **Frame and demo.** Back-to-hub, update toast, factory reset, demo entry, WCAG 2.2 AA. Embedded demo contract: `sources/engine/demo-mode.js` (rule row in §3.2 lands with PR A demo mode). Legacy apps stay warn-only until rebuild. Service worker: no ungated `skipWaiting()`; D-05 toast and cold-launch apply.
+
+<a id="agent-lesson-9"></a>
+9. **One change per app.** One rebuild PR per app; no legacy drive-by patches.
+
+<a id="agent-lesson-10"></a>
+10. **Renames (N-01 to N-05).** Registry, visible title, slug, and storage stay aligned; redirects and migration when keys move.
+
+<a id="agent-lesson-11"></a>
+11. **Rule sweeps (P-10).** New product rules trigger a spec, plan, backlog, and open-PR sweep in the same pass.
+
+<a id="agent-lesson-12"></a>
+12. **Own events.** React to CI on your branch only.
+
+<a id="agent-lesson-13"></a>
+13. **Real values (G-06).** SHAs and check results from git or the API only. No cloud agent `bc-*` ids in PR titles, tracked additions, or authored PR body above `<!-- CURSOR_AGENT_PR_BODY_END -->` (V-01). The automatic Open in Cursor footer below that marker is fine.
+
+<a id="agent-lesson-14"></a>
+14. **Thin docs (O-09).** Per-app detail in per-app files; keep `PLAN.md` and `BACKLOG.md` thin.
+
 ## 7. Stage 4: Gates
 
 | ID | Rule | Enforced by |
@@ -145,6 +191,7 @@ Spec-driven: decide what "done" means before code exists.
 | Site (`check_site.py`) | files, worker, catalog and hashes agree; nothing unlisted; size targets (warn), 100 MB file limit (fail) | B-01, P-11 | build, CI |
 | Contrast (`check_contrast.py`) | every colour pair in every look and hue meets WCAG 2.2 | P-12, P-20 | build, CI |
 | Docs (`check_docs.py`) | filler, slop words, repeated sentences, reading grade, headings, size budgets | P-21, P-22 | build, CI |
+| Ledger (`check_ledger.py`) | RepoRadar ledger unique ids, header counts match rows | O-05 | build, CI |
 | Kit (`check_kit.py`) | every hand-built page carries the current kit block and its hue | P-20, B-03 | build, CI |
 | Scripts (`check_js.py`) | inline scripts, modules and JSON blocks parse | B-01 | build, CI |
 | Self-test (`selftest.py`) | idempotent build, refusals, planted defects, forms, archive, rename, browser tests | B-05, T-03, T-04 | CI |
@@ -198,7 +245,7 @@ Not used, by owner decision: Lighthouse CI. Runtime accessibility uses axe-core 
 
 | ID | Rule | Enforced by |
 | --- | --- | --- |
-| O-01 | An "Omnevum update" request from the owner, for the whole site, one app or a family of apps, always runs three steps: build with every gate, the SourceSifter refresh by its own protocol, then the scouting cycle. | `update.yml` (#23), `converge/omnevum_update.py` (#23) |
+| O-01 | An **update Omnevum** request (whole site, one app or a family) follows `docs/runbooks/omnevum-update-cycle.md`: baseline audit, RepoRadar refresh, gap analysis, rank, spec, small PRs, live smoke, record. Mechanical entrypoint: `python converge/omnevum_update.py` or `update.yml` (build plus radar plus scout reports only). | `docs/runbooks/omnevum-update-cycle.md`; `update.yml`; `converge/omnevum_update.py` |
 | O-02 | SourceSifter refresh and scouting run on demand only: no schedules, no committed findings notes. Reports go to the run summary or the PR (O-08). Dependabot and D-06 are not scouting. | `radar.yml` with no schedule (#23); `check_guardrails.py` (#26): no `issues` permission (proposed) |
 | O-03 | Scouting order is fixed: this repository, then SourceSifter, then primary sources. Vet each candidate for licence (P-14), upkeep, supply chain, size (P-11), CSP, privacy and accessibility. "Do nothing" is a valid result. Community sources (the Reddit feeds in SourceSifter, from #23) give leads only: confirm every claim in a primary source (R-04, R-05). | manual; procedure in `converge/RADAR.md` |
 | O-04 | Adopt only for a measured gain against the app's goal, from a stable, primary-sourced technology, with a test and a rollback. No change for novelty. | manual |

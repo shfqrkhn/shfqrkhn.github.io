@@ -67,7 +67,7 @@ Edit `converge/radar-queries.json` (name, who it serves, GitHub search terms). R
 
 ## When the owner asks for an update
 
-An update request means a sweep at every level, not only the named file. For the thing asked about (the hub, the repo, one app, a family of apps) check:
+Full agent procedure: **`docs/runbooks/omnevum-update-cycle.md`** (O-01). An update request means a sweep at every level, not only the named file. For the thing asked about (the hub, the repo, one app, a family of apps) check:
 
 | Level | Question | How |
 |---|---|---|

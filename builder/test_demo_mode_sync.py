@@ -4,11 +4,11 @@ import os
 import sys
 
 OM = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.join(OM, "..")
-SYS, ENG = (
-    os.path.join(ROOT, "site", "scripts", "rebuild", "demo-mode.js"),
-    os.path.join(ROOT, "sources", "engine", "demo-mode.js"),
-)
+sys.path.insert(0, OM)
+import paths
+
+SYS = os.path.join(paths.OUT, "scripts", "rebuild", "demo-mode.js")
+ENG = os.path.join(paths.V, "engine", "demo-mode.js")
 
 
 def norm_sha(path):

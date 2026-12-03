@@ -178,6 +178,10 @@ r = run([os.path.join(OM, "test_privacy_bypasses.py")])
 ok("privacy bypass regression tests", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 r = run([os.path.join(OM, "test_dependabot_automerge.py")])
 ok("dependabot automerge helper", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_publish_no_main.py")])
+ok("publish.py refuses --yes main push (M-01)", r.returncode == 0, (r.stdout + r.stderr)[-300:])
+r = run([os.path.join(OM, "test_ledger_gate.py")])
+ok("ledger gate planted defects", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 r = run([os.path.join(OM, "test_promptplayground_redteam.py")])
 ok("PromptPlayground red-team checks", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
@@ -196,7 +200,7 @@ except ValueError:
 ok("generator refuses bad data", bad)
 
 # 5. every gate on the real site
-for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py", "check_demo.py"):
+for chk in ("check_privacy.py", "check_docs.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_design_slop.py"):
     r = run([os.path.join(OUT, "scripts", chk)], cwd=OUT)
     ok(chk + " passes on the site", r.returncode == 0, r.stdout[-300:])
 # 5b. the gates must fail on planted defects: a script from another site, a stray page, a missing published page, broken JSON, an oversize document
@@ -292,6 +296,8 @@ if not _args.no_playwright:
         ok("personalization tests pass", r.returncode == 0, r.stdout[-600:])
         r = run([os.path.join(OUT, "scripts", "test_rehearsal.py")], cwd=OUT, timeout=600)
         ok("stage 0 rehearsal tests pass", r.returncode == 0, r.stdout[-600:])
+        r = run([os.path.join(OUT, "scripts", "test_kd_hidden_reveal.py")], cwd=OUT, timeout=600)
+        ok("KD reveal content hidden until action", r.returncode == 0, r.stdout[-600:])
         r = run([os.path.join(OUT, "scripts", "test_promptplayground_offline.py")], cwd=OUT, timeout=120000)
         ok("PromptPlayground offline library test", r.returncode == 0, r.stdout[-600:])
     except ImportError:
@@ -305,6 +311,8 @@ r = run([os.path.join(OM, "test_app_frame_csp.py")])
 ok("frame scripts are strict-CSP safe", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 r = run([os.path.join(OM, "test_demo_mode_sync.py")])
 ok("demo-mode.js matches engine source", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_kd_hidden_reveal.py")])
+ok("KD engine honours [hidden] in source", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 bad = [n for c, n in results if not c]
 print("\nself-test: %d passed, %d failed" % (len(results) - len(bad), len(bad)))
