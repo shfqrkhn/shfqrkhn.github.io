@@ -1,0 +1,16 @@
+[
+  {
+    "app_id": "strength-tracker",
+    "item": "Help modal",
+    "issue": "The primary Help dialog opened from the header and footer does not include a general health or medical disclaimer. Training load guidance is described as not health advice only inside Progression program settings, not in Help.",
+    "source": "sources/apps/APPS-LIFE-FlexxFiles-v2.5.16.html — function showHelp() builds the modal without a health disclaimer; renderProgram() adds \"Loads are suggestions, not health advice.\" under progression settings only.",
+    "fix": "Add a concise health disclaimer to the main Help content (for example: not medical advice; get clearance from a qualified professional before starting or changing exercise)."
+  },
+  {
+    "app_id": "frugal-ferret",
+    "item": "Help and retirement entry",
+    "issue": "PennyPlanner Budget Help and the on-page retirement planner promo do not state that scenarios are illustrative and not financial, tax, or investment advice. The footer labels the app \"Prototype\" but does not carry a finance disclaimer. NestEggNinja Retirement includes \"Illustration, not advice\" in its own shell, but that text is only available after the embed loads at build time, not in PennyPlanner Help or the promo before opening the planner.",
+    "source": "sources/apps/APPS-FINA-PennyPlanner-v1.4.28.html — dialog #ff-help (Help), section .ff-embed-feat / Open retirement planner; compare sources/nesteggninja/NEN-Planner-v10.4.5.html (\"Illustration, not advice\" in footer and stress-test intro).",
+    "fix": "Add matching illustration-not-advice language to PennyPlanner Help and beside the retirement planner entry control."
+  }
+]
