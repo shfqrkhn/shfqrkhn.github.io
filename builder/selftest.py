@@ -140,6 +140,7 @@ if shard_on(1):
             "sw.template.js",
             "fetch_tabler.py",
             "freshness.json",
+            "test_demo_mode_sync.py",
             "test_reporadar_hidden.py",
             "test_reporadar_frame_csp.py",
         ):
@@ -154,7 +155,10 @@ if shard_on(1):
         reg["pages"][2]["kind"] = reg["pages"][3]["kind"]
         json.dump(reg, open(os.path.join(tmp, "registry.json"), "w", encoding="utf-8"))
         before = tree_hash(OUT)
-        r = run([os.path.join(tmp, "build.py")])
+        _tmp_env = os.environ.copy()
+        _tmp_env["OMNEVUM_BUILDER"] = tmp
+        _tmp_env["OMNEVUM_HOME"] = _REPO
+        r = run([os.path.join(tmp, "build.py")], env=_tmp_env)
         ok(
             "broken registry is refused with plain messages",
             r.returncode != 0
@@ -191,6 +195,7 @@ if shard_on(1):
             "sw.template.js",
             "fetch_tabler.py",
             "freshness.json",
+            "test_demo_mode_sync.py",
             "test_reporadar_hidden.py",
             "test_reporadar_frame_csp.py",
         ):
@@ -228,7 +233,10 @@ if shard_on(1):
             )
         )
         json.dump(reg, open(os.path.join(tmp, "registry.json"), "w", encoding="utf-8"))
-        r = run([os.path.join(tmp, "build.py")])
+        _wasm_env = os.environ.copy()
+        _wasm_env["OMNEVUM_BUILDER"] = tmp
+        _wasm_env["OMNEVUM_HOME"] = _REPO
+        r = run([os.path.join(tmp, "build.py")], env=_wasm_env)
         wasm_ok = os.path.isfile(os.path.join(OUT, "tools", "zzwasm", "pkg", "m.wasm"))
         ok(
             "bundle with WebAssembly builds and verifies",
