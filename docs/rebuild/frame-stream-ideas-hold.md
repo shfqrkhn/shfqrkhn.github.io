@@ -140,7 +140,7 @@ Status: proposal, held. It enters the build queue only when fewer than 20 PRs ar
 **Security design (brief):**
 
 - Authenticated, encrypted channel over every transport; no reusable bearer token exists.
-- Pairing QR carries the device key fingerprint, a single-use short-lived secret and the exact app origin; the phone pins the device key.
+- Pairing uses a **Noise handshake** with a pre-shared pairing secret (no libsodium wasm); QR carries device key fingerprint, single-use short-lived secret and exact app origin; phone pins the device key.
 - Non-extractable phone keys; session keys in memory only; session-only pairing by default, "remember" is opt-in under a passphrase-derived key in app-scoped storage; factory reset wipes it.
 - Transmit and destructive actions need a single-use approval bound to the exact action, pressed on the device.
 - No terminal, file write or package install in the app. Deck is read-only within one rooted folder.
@@ -148,13 +148,52 @@ Status: proposal, held. It enters the build queue only when fewer than 20 PRs ar
 - Pairing lockout is per QR secret, not global; pairing only while the device's Pair screen is open.
 - The service worker caches the shell only; device data is never cached; exports exclude keys; no map tiles in v1; position sharing off by default.
 
-**Device-side component:** a separate small MIT daemon with its own version and release, kept in a subfolder outside the Pages artifact and outside the hub and app budgets. Creating a new repository, publishing to a device store or buying hardware are owner-only and not part of this record.
+**Device-side component:** separate small MIT daemon (default **Go** static binary: pion/webrtc, coder/websocket, brutella/dnssd, flynn/noise; **Python** fallback until binary size and RAM are measured), own version and release, subfolder outside the Pages artifact and outside hub and app budgets. Creating a new repository, publishing to a device store or buying hardware are owner-only and not part of this record.
 
-**Order:** (1) throwaway transport spike on a real iPhone, a real Android phone and a real device (held branch, no PR; needs the owner's devices); (2) wait for the PR cap to clear; (3) one clean-room app PR (transport interface and simulated backend, shell and three views, tour and reset, QR/file/sound, hardening); (4) daemon as its own release later.
+**Library choices** (per-app survey of 90 repositories: adopt 12, adapt 2, study 29, reference 35, reject 12). Licences, last-push dates and sizes checked 2026-12-02 from the code host and package registry; sizes marked "measured" are minified test bundles. UNVERIFIED needs a real-device test. Full rows in RepoRadar.
 
-**Backlog:** infrared sweep (dual-use, device-confirmed), sensor lab with chart import, radio scanner view, NFC and sub-GHz lab, team map with offline tiles, notes sync, camera viewfinder, remote desktop view. **Excluded by default:** terminal, package install, recon and payload tooling.
+| Piece | Choice | Licence | Size | Note |
+| --- | --- | --- | --- | --- |
+| Scan QR | nimiq/qr-scanner, with jsQR as fallback | MIT; Apache-2.0 | 15.7 KB gz (measured) plus 44 KB worker; jsQR 46 KB gz | Last push 2024-03: pin and carry. Native detector on iPhone UNVERIFIED |
+| Generate QR | reuse hub vendored QR generator | MIT | 20 KB | No new dependency; confirm byte-mode capacity |
+| Animated QR | clean-room frame protocol (header: id, index, count, checksum; repeat-until-complete or fountain) informed by two open projects | n/a | est. 2 to 3 KB | Reference projects archived or unclear licence; do not vendor |
+| Sound | ggwave, lazy-loaded, optional | MIT | 61 KB gz (measured) | About 10 bytes per second; iPhone microphone UNVERIFIED |
+| WebRTC | native RTCPeerConnection, offer and answer by QR or sound | n/a | 0 | Wrappers and cloud-signalling libraries declined |
+| Pairing channel | Noise handshake with pairing secret and pinned device key; noble-curves, noble-ciphers, noble-hashes | MIT | about 18 KB gz (measured) | Run published Noise test vectors on both ends; review before live use. WebCrypto ECDH/HKDF/AES-GCM is zero-library fallback |
+| IR data | curated CC0 infrared database subset, compact JSON with per-row provenance | CC0-1.0 | cap 300 KB (est.) | Data quality UNVERIFIED; custom-condition database rejected |
+| Mesh (v1) | MeshCore first (MIT); read client library before adopt | MIT | not measured | API and transports UNVERIFIED |
+| Sparklines | existing vendored uPlot | MIT | existing | No new dependency |
+| Device component | Go static binary (see above) | MIT, MIT, ISC, MIT, BSD-style | binary and RAM UNVERIFIED | Python fallback until measured |
 
-**Facts checked 2 Dec 2026 (public docs):** Safari has no Local Network Access; Chrome 142+ prompts and then lifts mixed-content blocking for local requests; Web Bluetooth, Web NFC and wired Web Serial are Chromium-on-Android enhancements. Unverified until the spike: WebRTC over LAN on iPhone, sound transfer on iPhone, X25519 support in target browsers.
+Estimated total new page JavaScript from libraries: about 120 KB gzipped (sound lazy-loaded) plus own code; under the 3 MB soft budget. IR data cap is the largest item.
+
+**Plan changes (2026-12-02):**
+
+1. Device daemon default language: Go (permissive stack, one static binary); Python remains fallback.
+2. Pairing: Noise handshake with pre-shared pairing secret; no libsodium wasm.
+3. **Licence boundary for mesh:** Meshtastic client libraries and message schemas are GPL-3.0. No GPL code and no code generated from GPL schemas in the MIT page or MIT device core; neutral JSON contract only. MeshCore (MIT) is first-class. Meshtastic support, if any, is a separate optional GPL-3.0 device plugin or subprocess around an installed tool. Legal reading UNVERIFIED; review before shipping that plugin.
+4. QR scan: nimiq/qr-scanner plus jsQR fallback; wasm scanner rejected (946 KB wasm).
+5. First transport test also covers: QR scan on real iPhone, sound on real iPhone, WebRTC data channel on real LAN, Noise vectors in browser, bundle size check.
+6. Unchanged: one app, Home and Gear, name, simulated demo, capability honesty, no terminal or package install.
+
+**Order:** (1) throwaway transport spike on real iPhone, real Android and real device (held branch, no PR; owner devices); spike includes plan change 5; (2) wait for PR cap below 20; (3) one clean-room app PR (transport interface and simulated backend, three views, tour and reset, QR, file, sound, hardening); (4) daemon release later.
+
+**Backlog (BlipBridge):** infrared sweep (dual-use, device-confirmed), sensor lab with chart import, radio scanner view, NFC and sub-GHz lab, team map with offline tiles, notes sync, camera viewfinder, remote desktop view; plus connection state machine with plain-language errors; remote library by category and brand with search; unavailable versus stale cards with last-seen time; share remote profile as animated QR or file; typed word-code pairing as no-camera fallback (attack lockout or stronger key exchange); node freshness colours and hop display; airtime and duty-cycle meter. **Excluded by default:** terminal, package install, recon and payload tooling.
+
+**Added ideas (fold elsewhere):**
+
+- Care-guides app: read-only IR cheat sheet (CC0 subset); ChartChomp: stale-aware sparklines and logger CSV import (aligns fold-in table); AmpAuditor: airtime worked example; QR lobby and LAN-play: bind offer and answer to short shared code (review with owners).
+- Framework and hub patterns (governance candidates): licence-boundary rule (copyleft only as optional packages or subprocesses, never linked into MIT pages); vendor-lock records with measured raw and gzip size; authenticated QR or sound exchange for peer-to-peer features; animated QR for vault export between phones (fold into existing sync before any new app).
+- New-app tiles: none; appliance manual plus remote cheat sheet folds into care-guides; QR and sound sneakernet folds into hub sync.
+
+**Red-team (BlipBridge survey):**
+
+- Licence traps: Meshtastic GPL-3.0; one IR database custom conditions; one animated-QR project archived without licence; LGPL zeroconf notice duties.
+- Size traps: wasm scanner 411 KB gz, crypto wasm about 550 KB, UR library 67 KB gz, full IR database 42 MB.
+- iPhone: camera, microphone and LAN WebRTC untested; Bluetooth and NFC unavailable in Safari.
+- Upkeep: several small libraries quiet since 2024; pin, record SHA-256, be ready to carry.
+
+**Facts checked 2 Dec 2026 (public docs):** Safari has no Local Network Access; Chrome 142+ prompts and then lifts mixed-content blocking for local requests; Web Bluetooth, Web NFC and wired Web Serial are Chromium-on-Android enhancements. Unverified until spike: WebRTC over LAN on iPhone, sound transfer on iPhone, X25519 in target browsers.
 
 Candidate source rows are being added to the catalogue by RADAR as reference or study only.
 
