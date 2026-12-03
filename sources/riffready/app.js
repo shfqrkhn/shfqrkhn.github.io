@@ -1,21 +1,37 @@
 (function () {
   "use strict";
+  var APP_ID = "riffready-music-practice";
   var KEY = "omn.apps.riffready-music-practice.v1";
   var HUB = "hub.prefs.v1";
   var LOOKS = ["auto", "paper", "charcoal", "black"];
   var vendor = JSON.parse(document.getElementById("rr-vendor").textContent);
+  var samples = vendor.samples || [];
   var atApi = null;
   var audio = { ctx: null, unlocked: false };
   var metro = { on: false, next: 0, timer: null, bpm: 96, tap: [] };
   var tuner = { stream: null, node: null, anim: 0 };
   var wake = { sentinel: null };
   var scorePlaying = false;
+  var transposeSemi = 0;
+  var loopOn = false;
+  var activeSampleId = null;
 
   function read(k) {
     try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; }
   }
   function write(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+  function prefKey() {
+    return OmnevumDemo.storageKey(APP_ID, KEY);
+  }
+  function loadPrefs() {
+    return read(prefKey()) || {};
+  }
+  function savePrefs(patch) {
+    var p = loadPrefs();
+    Object.keys(patch).forEach(function (k) { p[k] = patch[k]; });
+    write(prefKey(), p);
   }
   var look = (read(HUB) || {}).look;
   if (LOOKS.indexOf(look) < 0) look = "auto";
@@ -38,6 +54,147 @@
     if (!el || !el.textContent) throw new Error("engine missing");
     return URL.createObjectURL(new Blob([el.textContent], { type: "text/javascript" }));
   }
+
+  function sampleById(id) {
+    for (var i = 0; i < samples.length; i++) {
+      if (samples[i].id === id) return samples[i];
+    }
+    return samples[0] || null;
+  }
+
+  function applyLoopState() {
+    if (!atApi) return;
+    var box = document.getElementById("loop-on");
+    loopOn = !!(box && box.checked);
+    if (loopOn && atApi.endTick > 0) {
+      var end = Math.max(480, Math.floor(atApi.endTick / 3));
+      atApi.playbackRange = { startTick: 0, endTick: end };
+      atApi.isLooping = true;
+    } else {
+      atApi.playbackRange = null;
+      atApi.isLooping = false;
+    }
+    savePrefs({ loopOn: loopOn });
+  }
+
+  function applyTranspose() {
+    if (!atApi) return;
+    try { atApi.setChannelTranspositionPitch(0, transposeSemi); } catch (e) {}
+    var el = document.getElementById("transpose-val");
+    if (el) el.textContent = String(transposeSemi);
+    savePrefs({ transposeSemi: transposeSemi });
+  }
+
+  function afterScoreReady() {
+    applyTranspose();
+    applyLoopState();
+    enableTransport(true);
+  }
+
+  function loadSampleTex(tex, sampleMeta) {
+    return ensureEngine().then(function () {
+      atApi.tex(tex);
+      if (sampleMeta) {
+        activeSampleId = sampleMeta.id;
+        var lic = document.getElementById("sample-license");
+        if (lic) lic.textContent = sampleMeta.license || "";
+        savePrefs({ sampleId: sampleMeta.id });
+      }
+      setStatus("Loaded sample");
+    });
+  }
+
+  function buildSampleList() {
+    var list = document.getElementById("sample-list");
+    if (!list || !samples.length) return;
+    list.textContent = "";
+    samples.forEach(function (s) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn sample-btn";
+      btn.textContent = s.title;
+      btn.setAttribute("aria-label", s.title + ". " + (s.hint || ""));
+      btn.setAttribute("data-demo-tour", "sample");
+      (function (meta) {
+        btn.addEventListener("click", function () {
+          loadSampleTex(meta.tex, meta).catch(function () {});
+        });
+      })(s);
+      list.appendChild(btn);
+    });
+  }
+
+  OmnevumDemo.configure({
+    strings: { tourSkip: "Skip tour", tourNext: "Next", tourDone: "Play" }
+  });
+
+  function riffreadyDemoUi() {
+    var strip = document.getElementById("rr-demo-strip");
+    var exitBtn = document.getElementById("rr-demo-exit");
+    var dlg = document.getElementById("rr-tour");
+    var titleEl = document.getElementById("rr-tour-title");
+    var bodyEl = document.getElementById("rr-tour-body");
+    var nextBtn = document.getElementById("rr-tour-next");
+    var skipBtn = document.getElementById("rr-tour-skip");
+    var tourCtl = null;
+
+    function closeTour() {
+      if (dlg && dlg.open) dlg.close();
+      OmnevumDemo.clearHighlights();
+    }
+
+    exitBtn.addEventListener("click", function () {
+      OmnevumDemo.endSession(APP_ID);
+    });
+
+    return {
+      showStep: function (step, i, total, ctl) {
+        tourCtl = ctl;
+        titleEl.textContent = step.title || "";
+        bodyEl.textContent = step.body || "";
+        skipBtn.textContent = ctl.labels.skip;
+        nextBtn.textContent = ctl.isLast ? ctl.labels.done : ctl.labels.next;
+        if (!dlg._rrWired) {
+          dlg._rrWired = true;
+          nextBtn.addEventListener("click", function () { if (tourCtl) tourCtl.onNext(); });
+          skipBtn.addEventListener("click", function () { if (tourCtl) tourCtl.onSkip(); });
+          dlg.addEventListener("cancel", function (e) {
+            e.preventDefault();
+            if (tourCtl) tourCtl.onSkip();
+          });
+          dlg.addEventListener("keydown", function (e) {
+            if (e.key === "Escape") { e.preventDefault(); if (tourCtl) tourCtl.onSkip(); }
+          });
+        }
+        if (typeof dlg.showModal === "function") dlg.showModal();
+        nextBtn.focus();
+      },
+      close: closeTour
+    };
+  }
+
+  var rrDemoAdapter = riffreadyDemoUi();
+
+  OmnevumDemo._uiSetDemoActive = function (appId, on, meta) {
+    if (appId !== APP_ID) return;
+    var strip = document.getElementById("rr-demo-strip");
+    if (!strip) return;
+    strip.hidden = !on;
+    if (on && meta) {
+      if (meta.title) document.getElementById("rr-demo-strip-title").textContent = meta.title;
+      if (meta.body) document.getElementById("rr-demo-strip-body").textContent = meta.body;
+    }
+  };
+
+  var TOUR = [
+    { title: "Setlist", body: "Pick a sample tab. Public domain or original only.", target: "#sample-list", panel: "practice" },
+    { title: "Playback", body: "Play the piece. Tap once to wake audio.", target: "#btn-play", panel: "practice" },
+    { title: "Slow down", body: "Drag speed while you learn a passage.", target: "#speed", panel: "practice" },
+    { title: "Loop a phrase", body: "Repeat the opening bars until it sticks.", target: "#loop-on", panel: "practice" },
+    { title: "Transpose", body: "Shift pitch in semitones without retuning.", target: "#transpose-up", panel: "practice" },
+    { title: "Metronome", body: "Lock tempo by number or tap.", target: "#metro-bpm", panel: "tools" },
+    { title: "Tune", body: "Use reference tones or an optional mic.", target: "#tone-grid", panel: "tools" }
+  ];
 
   async function loadAlphaTab() {
     var alphaTab = window.alphaTab;
@@ -79,17 +236,27 @@
     });
     api.renderFinished.on(function () {
       setStatus("Score ready");
-      enableTransport(true);
+      afterScoreReady();
     });
     api.scoreLoaded.on(function () {
       setStatus("Loaded");
-      enableTransport(true);
+      afterScoreReady();
     });
     api.error.on(function (e) {
       setStatus(e && e.message ? e.message : "Load failed");
     });
     atApi = api;
-    api.tex(vendor.demo);
+    var startTex = vendor.demo;
+    var prefs = loadPrefs();
+    if (prefs.sampleId) {
+      var sm = sampleById(prefs.sampleId);
+      if (sm) startTex = sm.tex;
+    }
+    transposeSemi = Number(prefs.transposeSemi) || 0;
+    loopOn = !!prefs.loopOn;
+    var loopBox = document.getElementById("loop-on");
+    if (loopBox) loopBox.checked = loopOn;
+    api.tex(startTex);
     return api;
   }
 
@@ -363,6 +530,19 @@
   document.getElementById("speed").addEventListener("input", function (e) {
     if (atApi) atApi.playbackSpeed = Number(e.target.value) / 100;
   });
+  document.getElementById("loop-on").addEventListener("change", applyLoopState);
+  document.getElementById("transpose-down").addEventListener("click", function () {
+    transposeSemi = Math.max(-12, transposeSemi - 1);
+    applyTranspose();
+  });
+  document.getElementById("transpose-up").addEventListener("click", function () {
+    transposeSemi = Math.min(12, transposeSemi + 1);
+    applyTranspose();
+  });
+  document.getElementById("transpose-reset").addEventListener("click", function () {
+    transposeSemi = 0;
+    applyTranspose();
+  });
 
   document.getElementById("metro-start").addEventListener("click", function () {
     unlockAudio().then(function () {
@@ -408,6 +588,74 @@
   });
   window.addEventListener("pagehide", pauseForBackground);
 
+  buildSampleList();
   buildTones();
-  setStatus("Import a score or tap play for the demo");
+  (function () {
+    var initPrefs = loadPrefs();
+    if (initPrefs.sampleId) {
+      var sm0 = sampleById(initPrefs.sampleId);
+      if (sm0) {
+        var lic = document.getElementById("sample-license");
+        if (lic) lic.textContent = sm0.license || "";
+      }
+    }
+  })();
+
+  OmnevumDemo.onAfterExit = function () { window.location.reload(); };
+
+  function startPracticeRoom() {
+    var first = samples[0];
+    OmnevumDemo.beginSession(APP_ID, {
+      banner: { title: "Practice room", body: "Demo scores only. Your imports stay separate." },
+      tourSteps: TOUR,
+      adapter: rrDemoAdapter,
+      onEnter: function () {
+        if (first) loadSampleTex(first.tex, first).catch(function () {});
+      },
+      onDone: function () { setStatus("Demo tour finished"); }
+    });
+  }
+
+  document.getElementById("btn-try-demo").addEventListener("click", startPracticeRoom);
+
+  if (OmnevumDemo.isActive(APP_ID)) {
+    OmnevumDemo._uiSetDemoActive(APP_ID, true, {
+      title: "Practice room",
+      body: "Demo scores only. Your imports stay separate."
+    });
+  }
+
+  function exportAppData() {
+    var payload = {
+      app: APP_ID,
+      schemaVersion: 1,
+      exportedAt: new Date().toISOString(),
+      prefs: loadPrefs()
+    };
+    try {
+      if (atApi && atApi.score && typeof atApi.score.toAlphaTex === "function") {
+        payload.currentScoreAlphaTex = atApi.score.toAlphaTex();
+      }
+    } catch (e) {}
+    var a = document.createElement("a");
+    a.download = "riffready-backup.json";
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    a.click();
+    URL.revokeObjectURL(a.href);
+    setStatus("Exported");
+  }
+
+  document.getElementById("export-app-data").addEventListener("click", exportAppData);
+
+  document.getElementById("factory-reset").addEventListener("click", function () {
+    var exported = window.confirm(
+      "Export first if you need a backup (use Export data). Delete all RiffReady data on this device?"
+    );
+    if (!exported) return;
+    if (window.prompt("Type DELETE") !== "DELETE") return;
+    OmnevumDemo.factoryReset(APP_ID, [KEY]);
+    window.location.reload();
+  });
+
+  setStatus("");
 })();

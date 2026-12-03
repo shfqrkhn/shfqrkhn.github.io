@@ -8,4 +8,4 @@
 | pitchy | 0BSD | Optional; feasibility tuner uses native autocorrelation instead. |
 | Tabler Icons outline | MIT | UI icons only. |
 
-Public demo scores are original alphaTex in `fixtures/`. Users import their own Guitar Pro, MusicXML or alphaTex locally.
+Embedded sample scores in `fixtures/` are original (public domain dedication) or traditional public-domain melodies. Licences are listed in `fixtures/samples.json` and in the app. Users import their own Guitar Pro, MusicXML or alphaTex locally.

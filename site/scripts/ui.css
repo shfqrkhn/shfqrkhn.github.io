@@ -129,3 +129,5 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 #pp[aria-disabled=true]{opacity:.55;cursor:not-allowed}
 #va .one,.all #va .al{display:none}.all #va .one{display:inline}
 @media(forced-colors:active){.dot{border:1px solid CanvasText}.dot[aria-pressed=true]{outline:2px solid Highlight}}
+/* Tour target highlight when app has no frame focusTarget yet (see demo-mode.README.md; frame owns chrome). */
+.omn-demo-focus{outline:3px solid var(--acc);outline-offset:2px}
