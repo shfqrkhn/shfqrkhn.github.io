@@ -30,7 +30,3 @@ Operating constraints: no GitHub Issues (O-08); required checks `secrets` and `b
 - `docs/PRIVACY.md` over byte budget (warn-only); trim or adjust budget in `check_docs.py`.
 - FOSS audit and assure pass: [BACKLOG.md](BACKLOG.md).
 - Live smoke auto-rollback (D-03) and Dependabot auto-merge workflow not yet on `main`.
-
-## Follow-up after this consolidation PR
-
-S1 follow-up branch: Dependabot 7-day cooldown, release-age check, CodeQL hold on M-03, innerHTML-sink warn gate, refresh workflow hard-fail, `ship.py --auto` squash flags, converge doc privacy scan.
