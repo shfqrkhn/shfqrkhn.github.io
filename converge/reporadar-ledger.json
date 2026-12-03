@@ -1,11 +1,11 @@
 {
  "generated": "2026-12-03",
- "scope": "Held intake through community survey bulk 2026-12-03 (1312 entries); 29499 low-fit community leads rejected without GitHub API read; 94 returned HTTP 404 during harvest (count lines only, not individual ledger rows). Header counts match row dispositions; hardware companion survey 2026-12-03 (+19 rows). Header counts match row dispositions; BlipBridge survey 2026-12-03 (+81 rows, 2 updated). Header counts match row dispositions; delta survey 2026-12-03 (+5 rows, 248 actionable rows re-checked).",
+ "scope": "Held intake through community survey bulk 2026-12-03 (1312 entries); 29499 low-fit community leads rejected without GitHub API read; 94 returned HTTP 404 during harvest (count lines only, not individual ledger rows). Header counts match row dispositions; hardware companion survey 2026-12-03 (+19 rows). Header counts match row dispositions; BlipBridge survey 2026-12-03 (+81 rows, 2 updated). Header counts match row dispositions; delta survey 2026-12-03 (+5 rows, 248 actionable rows re-checked); link sources 2026-12-03 (+24 rows).",
  "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository",
  "counts": {
   "reject": 378,
   "reference": 779,
-  "study": 224,
+  "study": 248,
   "adapt": 19,
   "adopt": 10,
   "unavailable": 7
@@ -22315,6 +22315,414 @@
    "reason": "Delta survey (2026-12-03): Pareto lead for Learning (study readers, pmquiz). Read it. See it. Get it. Built at GDG AI Hack Milan 2026 for \"Learn Different\" track. Stars 1180; archived=False.",
    "limits": "GitHub API 2026-12-03: licence 'Apache-2.0'; pin release v1.4.0; search vetting only; nothing cloned or run.",
    "pin": "ae0fa999f352b951ab8150fac5dcf9d7ab6fd9a4"
+  },
+  {
+   "id": "apache/druid",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): Apache Druid: a high performance real-time analytics database."
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 14101; licence Apache-2.0; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "allinurl/goaccess",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): GoAccess is a real-time web log analyzer and interactive viewer that runs in a terminal in *nix systems or through your browser."
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 21177; licence MIT; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "middlewarehq/middleware",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): \u2728 Open-source DORA metrics platform for engineering teams \u2728"
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 1635; licence Apache-2.0; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "lutzroeder/netron",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): Visualizer for neural network, deep learning and machine learning models"
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 33760; licence MIT; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "getredash/redash",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): Make Your Company Data Driven. Connect to any data source, easily visualize, dashboard and share your data."
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 28917; licence BSD-2-Clause; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "taleshape-com/shaper",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): Visualize and share your data. All in SQL. Powered by DuckDB."
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 1284; licence MPL-2.0; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "umami-software/umami",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): Umami is a privacy-first web and product analytics platform. Traffic, campaigns, behavior, conversions, and revenue in one place. No cookies, no surveillance, self-hosted or in the cloud."
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 40551; licence MIT; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "iipc/awesome-web-archiving",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): An Awesome List for getting started with web archiving"
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 2698; licence CC0-1.0; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "bitmagnet-io/bitmagnet",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): A self-hosted BitTorrent indexer, DHT crawler, content classifier and torrent search engine with web UI, GraphQL API and Servarr stack integration."
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 4488; licence MIT; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "wallabag/wallabag",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): wallabag is a self hostable application for saving web pages: Save and classify articles. Read them later. Freely."
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 13086; licence MIT; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "apache/airflow",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): Apache Airflow - A platform to programmatically author, schedule, and monitor workflows"
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 47824; licence Apache-2.0; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "dgtlmoon/changedetection.io",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): Best and simplest tool for website change detection, web page monitoring, and website change alerts. Perfect for tracking content changes, price drops, restock alerts, and website defacement monitoring\u2014 MCP included! all for free or enjoy o"
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 36208; licence Apache-2.0; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "dittofeed/dittofeed",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): Open-source customer engagement. Automate transactional and marketing messages across email, SMS, mobile push, WhatsApp, Slack, and more \ud83d\udce8"
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 3096; licence MIT; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "orangecoding/fredy",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): \u2764\ufe0f Fredy - [F]ind [R]eal [E]state [D]amn Eas[y] - Fredy keeps searching for new apartments, houses, and flats in Europe on platforms like ImmoScout24, Immowelt, eBay Kleinanzeigen and instantly delivers the results to you via Slack, Telegra"
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 1670; licence Apache-2.0; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "flohoss/gocron",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): A task scheduler built with Go and Vue.js that allows users to specify recurring jobs via a simple YAML configuration file. The scheduler reads job definitions, executes commands at specified times using cron expressions, and passes in envi"
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 630; licence MIT; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "healthchecks/healthchecks",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): Open-source cron job and background task monitoring service, written in Python & Django"
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 10579; licence BSD-3-Clause; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "huginn/huginn",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): Create agents that monitor and act on your behalf.  Your agents are standing by!"
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 50687; licence MIT; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "kestra-io/kestra",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): Orchestrate everything, everywhere. The open-source control plane for workflows across data, infrastructure, business processes and AI agents. Declarative YAML, event-driven, any language, Git-versioned, scalable to millions of executions."
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 30444; licence Apache-2.0; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "leon-ai/leon",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): \ud83e\udde0 Leon is your open-source personal assistant."
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 17752; licence MIT; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "StackStorm/st2",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): StackStorm (aka \"IFTTT for Ops\") is event-driven automation for auto-remediation, incident responses, troubleshooting, deployments, and more for DevOps and SREs. Includes rules engine, workflow, 160 integration packs with 6000+ actions (see"
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 6570; licence Apache-2.0; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "ovh/utask",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): \u00b5Task is an automation engine that models and executes business processes declared in yaml. \u270f\ufe0f\ud83d\udccb"
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 1414; licence BSD-3-Clause; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "xenocrat/chyrp-lite",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): An ultra-lightweight blogging engine, written in PHP."
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 501; licence BSD-3-Clause; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "TryGhost/Ghost",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): Independent technology for modern publishing, memberships, subscriptions and newsletters."
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 55972; licence MIT; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
+  },
+  {
+   "id": "havenweb/haven",
+   "status": "link_sources_survey_2026-12-03",
+   "category": "Link community survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "hub"
+   ],
+   "adopt_ideas": [
+    "Idea harvest (readme:awesome-selfhosted/awesome-selfhosted): Self-hostable private blogging"
+   ],
+   "reason": "Link-source survey 2026-12-03 via readme:awesome-selfhosted/awesome-selfhosted. Stars 822; licence MIT; public repo verified.",
+   "limits": "GitHub API metadata only at intake; not cloned or run."
   }
  ],
  "sibling_name_audit": [
