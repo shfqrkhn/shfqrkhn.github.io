@@ -15,7 +15,8 @@
     "hades-eris-protocol", "humhaven-radio", "lead-lantern", "ledgersuite", "modeltab",
     "moral-map", "noodle-nudge", "pmquiz", "process-pilot", "repo-radar", "rog-game-finder",
     "scope-scribe", "stat-safari", "stepsleuth-steps", "strength-tracker", "support-scout",
-    "system-sage", "ts-dash", "watt-watcher", "youtube-subscriptions", "riffready-music-practice"
+    "system-sage", "ts-dash", "watt-watcher", "youtube-subscriptions", "riffready-music-practice",
+    "slysolve"
   ],
   "near_duplicate_jaccard": 0.62,
   "pun_word_pattern": "^[A-Z][a-z]+([A-Z][a-z0-9]+)*$"

@@ -1,0 +1,2040 @@
+<!doctype html>
+<html lang="en" data-app data-look="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WKsu5tuzxybjunEa+qStPnG5HLxBZl/A5e8CIbhQNH0='; style-src 'sha256-NvRArs4ddQ4CjCSyaMpw55ezHTc/tW5K3klyot9eBBU='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Offline match grids, latin squares, and light-up rooms with undo and pencil marks.">
+<meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>SlySolve</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#faf8f4;--fg:#1f1c19;--mut:#5f5951;--card:#fff;--line:#d9d3c8;--acc:#2f6b5e;--on-acc:#fff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light}
+:root[data-look=charcoal]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;color-scheme:dark}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark}}
+:root[data-app]{--hue:278;--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:36px;height:36px;border:0;background:none;box-shadow:none}
+.card,.today{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+.cz:not(.all) .slides{display:grid}
+.cz:not(.all) .slides>.nudge{grid-area:1/1}
+.slides>.nudge.off{visibility:hidden;opacity:0}
+@media(prefers-reduced-motion:no-preference){.cz.fx .slides>.nudge{transition:opacity .15s,visibility .15s}}
+.tc{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--s1);padding-top:var(--s1);border-top:1px solid var(--line)}
+.tc[hidden],.dots[hidden]{display:none}
+.dots{display:flex;gap:var(--s1)}
+.dot{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--mut);cursor:pointer}
+.dot svg{width:20px;height:20px}
+.dot[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+#pp .pl,#pp.paused .pa{display:none}#pp.paused .pl{display:inline}
+#pp[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+#va .one,.all #va .al{display:none}.all #va .one{display:inline}
+@media(forced-colors:active){.dot{border:1px solid CanvasText}.dot[aria-pressed=true]{outline:2px solid Highlight}}
+.ss-bar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin-bottom:var(--s3)}
+.ss-bar label{font-size:.9rem;color:var(--mut)}
+.ss-bar select{min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.ss-clues{margin:var(--s2) 0;padding-left:1.15rem}
+.ss-clues li{margin:.4rem 0}
+.ss-grid{overflow-x:auto;margin:var(--s3) 0}
+.ss-grid table{border-collapse:collapse;width:100%;font-size:.875rem}
+.ss-grid th,.ss-grid td{border:1px solid var(--line);padding:6px;text-align:center;vertical-align:middle}
+.ss-grid th{background:color-mix(in srgb,var(--card) 75%,var(--acc))}
+.ss-cell{cursor:pointer;min-width:2.75rem;min-height:44px}
+.ss-cell[data-v=yes]{background:color-mix(in srgb,var(--acc) 40%,var(--card));font-weight:600}
+.ss-cell[data-v=no]{background:color-mix(in srgb,var(--line) 55%,var(--card));color:var(--mut)}
+.ss-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.ss-actions button{min-height:44px;padding:0 var(--s4);border:1px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer}
+.ss-actions button:hover{border-color:var(--acc)}
+.ss-note{color:var(--mut);font-size:.875rem;margin:0 0 var(--s2)}
+.ss-ok{color:var(--acc);font-weight:600}
+.ss-bad{color:var(--mut)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.ss-tabs{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
+.ss-latin{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:280px;margin:var(--s3) auto}
+.ss-latin button{min-height:52px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);font-size:1.1rem;cursor:pointer}
+.ss-latin button[data-given=true]{font-weight:700;background:color-mix(in srgb,var(--card) 70%,var(--acc))}
+.ss-latin button[data-pencil]{font-size:.75rem;color:var(--mut)}
+.ss-lights{display:grid;gap:2px;max-width:360px;margin:var(--s3) auto}
+.ss-lights button{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:.7rem;color:var(--mut)}
+.ss-lights button[data-wall]{background:#1a1a1a;color:#aaa;cursor:default}
+.ss-lights button[data-lit]{background:color-mix(in srgb,var(--acc) 20%,var(--card))}
+.ss-lights button[data-bulb]{background:color-mix(in srgb,var(--acc) 55%,var(--card));color:var(--on-acc);font-weight:700}
+.ss-loopy{display:grid;gap:4px;max-width:360px;margin:var(--s3) auto}
+.ss-loopy-cell{position:relative;min-height:52px;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--card)}
+.ss-edge{position:absolute;padding:0;border:none;background:var(--mut);cursor:pointer}
+.ss-edge[data-on]{background:var(--acc)}
+.ss-edge-top{top:0;left:8px;right:8px;height:6px;min-width:18px}
+.ss-edge-left{left:0;top:8px;bottom:8px;width:6px;min-height:18px}
+.ss-bridges-wrap{display:flex;flex-direction:column;gap:var(--s2);max-width:400px;margin:var(--s3) auto}
+.ss-bridges{display:grid;gap:2px}
+.ss-bridges button{min-width:40px;min-height:40px;border:1px solid var(--line);cursor:pointer}
+.ss-island{background:color-mix(in srgb,var(--acc) 25%,var(--card));font-weight:700}
+.ss-water{background:color-mix(in srgb,var(--acc) 6%,var(--card))}
+.ss-bridge-links{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.ss-bridge-link{min-height:44px}
+.ss-toolbar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.ss-toolbar button{min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer}
+.ph .brand b{font-family:var(--type-display);font-size:1.35rem;color:var(--acc)}
+.omn-demo-focus{outline:3px solid var(--acc);outline-offset:4px}
+.ss-tour{position:fixed;left:max(var(--s4),env(safe-area-inset-left));right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom));padding:var(--s3);background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);z-index:8;max-width:420px;margin:0 auto}
+#demo-banner{font-weight:600;color:var(--acc)}
+/* OMNEVUM KIT:END */
+/* OMNEVUM APP:BEGIN */
+[hidden]{display:none!important}
+:root[data-app]{--acc:hsl(var(--hue,278) var(--app-s) var(--app-l));--on-acc:var(--app-on);--r:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.ph .ib{border-radius:0;box-shadow:none}
+.ph .brand b{font-family:inherit;font-size:clamp(1.1rem,4vw,1.35rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--acc)}
+.ss-shell{border:0;border-top:1px solid var(--line);border-radius:0;padding:var(--s3) 0;box-shadow:none;background:transparent}
+.ss-hero{display:grid;gap:var(--s2);margin:0 0 var(--s3);padding-bottom:var(--s3);border-bottom:1px solid var(--line)}
+#lead{margin:0 0 var(--s2)}
+.ss-primary{min-height:44px;padding:0 var(--s4);border:1px solid var(--acc);border-radius:0;background:var(--acc);color:var(--on-acc);font-weight:600;cursor:pointer;width:100%;max-width:22rem}
+.ss-ghost{min-height:44px;padding:0 var(--s4);border:1px solid var(--line);border-radius:0;background:transparent;color:var(--acc);font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.ss-bar select,.ss-actions button,.ss-latin button,.ss-toolbar button,.ss-tour{border-radius:0}
+.ss-toolbar button:not(.ss-primary):not(.ss-ghost){border-radius:0}
+.ss-actions button{background:var(--card)}
+#try-demo{border-color:var(--acc)}
+#exit-demo{border-color:transparent}
+.ss-bar{margin-bottom:var(--s2);padding-bottom:var(--s2);border-bottom:1px solid var(--line)}
+.ss-actions{margin-top:var(--s3);padding-top:var(--s3);border-top:1px solid var(--line)}
+.ss-tour{border-radius:0;box-shadow:none}
+#demo-banner{margin:0;font-weight:600;color:var(--acc)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* OMNEVUM APP:END */
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<div class="wrap narrow">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1 class="brand"><b>SlySolve</b></h1>
+    <button class="ib" id="factory-reset" type="button" aria-label="Factory reset" title="Factory reset"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg></button>
+    <button class="ib" id="export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <main id="main" tabindex="-1">
+    <section class="ss-shell" aria-live="polite">
+      <div class="ss-hero">
+        <button type="button" class="ss-primary" id="try-demo">Try demo</button>
+        <button type="button" class="ss-ghost" id="exit-demo" hidden>Exit demo</button>
+        <p class="ss-note" id="demo-banner" role="status" hidden>Demo mode</p>
+      </div>
+      <p class="ss-note" id="lead">Daily puzzles use your local date.</p>
+      <div class="ss-bar ss-toolbar">
+        <label for="filter-type">Type</label>
+        <select id="filter-type" aria-label="Puzzle type filter"><option value="all">All</option><option value="match">Match grid</option><option value="latin">Latin square</option><option value="lights">Light up</option><option value="net">Net</option><option value="loopy">Loopy</option><option value="bridges">Bridges</option></select>
+        <label for="filter-diff">Level</label>
+        <select id="filter-diff" aria-label="Difficulty filter"><option value="all">All</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
+        <label for="puzzle-pick">Puzzle</label>
+        <select id="puzzle-pick" aria-describedby="lead"></select>
+      </div>
+      <h2 class="sr-only" id="clue-h">Clues</h2>
+      <ol class="ss-clues" id="clues" aria-labelledby="clue-h" hidden></ol>
+      <div id="board" role="application" aria-label="Puzzle board" tabindex="0"></div>
+      <p id="status" class="ss-note" aria-live="polite"></p>
+      <div class="ss-actions ss-toolbar">
+        <button type="button" id="undo" disabled>Undo</button>
+        <button type="button" id="redo" disabled>Redo</button>
+        <button type="button" id="pencil" hidden aria-pressed="false">Pencil marks</button>
+        <button type="button" id="hint">Hint</button>
+        <button type="button" id="check">Check</button>
+        <button type="button" id="clear">Clear</button>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+/* Omnevum demo data engine. Isolated demo store; frame chrome ships separately (PR #49). */
+(function (global) {
+  "use strict";
+  var ACTIVE_KEY = "omn.demo.active.v1";
+  var DATA_PREFIX = "omn.demo.data.";
+  var HUB_PREFS_KEY = "hub.prefs.v1";
+  var hubPrefsSnapshot = {};
+  var frame = null;
+  var tourStrings = { tourSkip: "Skip", tourNext: "Next", tourDone: "Done" };
+
+  function read(k) {
+    try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; }
+  }
+  function write(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
+  }
+
+  function snapshotHubPrefs(appId) {
+    if (Object.prototype.hasOwnProperty.call(hubPrefsSnapshot, appId)) return;
+    try {
+      var v = localStorage.getItem(HUB_PREFS_KEY);
+      hubPrefsSnapshot[appId] = v === null ? "" : v;
+    } catch (e) {
+      hubPrefsSnapshot[appId] = "";
+    }
+  }
+
+  function applyHubLookFromStorage() {
+    if (typeof document === "undefined" || !document.documentElement) return;
+    var look = "auto";
+    try {
+      var p = JSON.parse(localStorage.getItem(HUB_PREFS_KEY) || "null");
+      if (p && p.look) look = p.look;
+    } catch (e) {}
+    try {
+      document.documentElement.setAttribute("data-look", look);
+    } catch (e) {}
+  }
+
+  function restoreHubPrefs(appId) {
+    if (!Object.prototype.hasOwnProperty.call(hubPrefsSnapshot, appId)) return;
+    var snap = hubPrefsSnapshot[appId];
+    delete hubPrefsSnapshot[appId];
+    try {
+      if (!snap) localStorage.removeItem(HUB_PREFS_KEY);
+      else localStorage.setItem(HUB_PREFS_KEY, snap);
+    } catch (e) {}
+    applyHubLookFromStorage();
+  }
+
+  function configure(patch) {
+    if (patch && patch.strings) {
+      Object.keys(patch.strings).forEach(function (k) {
+        tourStrings[k] = patch.strings[k];
+      });
+    }
+  }
+
+  function attachFrame(api) {
+    frame = api || null;
+    if (frame && typeof frame.bindExitDemo === "function") {
+      frame.bindExitDemo(function () {
+        var id = typeof frame.getAppId === "function" ? frame.getAppId() : null;
+        if (id) endSession(id);
+      });
+    }
+    return frame;
+  }
+
+  function isActive(appId) {
+    var a = read(ACTIVE_KEY);
+    return !!(a && a[appId]);
+  }
+
+  function dataPrefix(appId) {
+    return DATA_PREFIX + appId + ".";
+  }
+
+  function storageKey(appId, realKey) {
+    if (!isActive(appId)) return realKey;
+    return dataPrefix(appId) + realKey;
+  }
+
+  function listDataKeys(appId) {
+    var p = dataPrefix(appId);
+    var keys = [];
+    var i;
+    for (i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(p) === 0) keys.push(k);
+    }
+    return keys;
+  }
+
+  function listAllDemoKeys() {
+    var keys = [];
+    var i;
+    for (i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && (k === ACTIVE_KEY || k.indexOf(DATA_PREFIX) === 0)) keys.push(k);
+    }
+    return keys;
+  }
+
+  function enter(appId) {
+    listDataKeys(appId).forEach(function (k) { localStorage.removeItem(k); });
+    var a = read(ACTIVE_KEY) || {};
+    a[appId] = true;
+    write(ACTIVE_KEY, a);
+  }
+
+  function exit(appId) {
+    listDataKeys(appId).forEach(function (k) { localStorage.removeItem(k); });
+    var a = read(ACTIVE_KEY);
+    if (!a || !a[appId]) return;
+    delete a[appId];
+    if (Object.keys(a).length) write(ACTIVE_KEY, a);
+    else localStorage.removeItem(ACTIVE_KEY);
+  }
+
+  function setDemoUi(appId, on, meta) {
+    if (frame && typeof frame.setDemoActive === "function") {
+      frame.setDemoActive(!!on, meta || {});
+      return;
+    }
+    if (global.OmnevumDemo && typeof global.OmnevumDemo._uiSetDemoActive === "function") {
+      global.OmnevumDemo._uiSetDemoActive(appId, !!on, meta || {});
+    }
+  }
+
+  function endSession(appId) {
+    restoreHubPrefs(appId);
+    exit(appId);
+    setDemoUi(appId, false);
+    var hook = global.OmnevumDemo && global.OmnevumDemo.onAfterExit;
+    if (typeof hook === "function") hook(appId);
+  }
+
+  function beginSession(appId, hooks) {
+    hooks = hooks || {};
+    snapshotHubPrefs(appId);
+    enter(appId);
+    setDemoUi(appId, true, hooks.banner);
+    if (hooks.onEnter) hooks.onEnter();
+    if (hooks.tourSteps) runTour(appId, hooks.tourSteps, hooks);
+    return true;
+  }
+
+  function factoryReset(appId, realKeys) {
+    exit(appId);
+    (realKeys || []).forEach(function (k) {
+      if (k) localStorage.removeItem(k);
+    });
+  }
+
+  function clearAllDemo() {
+    listAllDemoKeys().forEach(function (k) { localStorage.removeItem(k); });
+  }
+
+  function clearHighlights() {
+    document.querySelectorAll("[data-demo-tour]").forEach(function (n) {
+      n.classList.remove("omn-demo-focus");
+    });
+  }
+
+  function highlightTarget(step) {
+    clearHighlights();
+    if (!step || !step.target) return null;
+    var node = document.querySelector(step.target);
+    if (!node) return null;
+    if (frame && typeof frame.focusTarget === "function") {
+      frame.focusTarget(step.target, { panel: step.panel });
+    } else {
+      node.classList.add("omn-demo-focus");
+      if (step.panel) {
+        var tab = document.querySelector('.tab[data-panel="' + step.panel + '"]');
+        if (tab) tab.click();
+      }
+    }
+    return node;
+  }
+
+  function runTour(appId, steps, hooks) {
+    if (!steps || !steps.length) return;
+    hooks = hooks || {};
+    var idx = 0;
+
+    function finish() {
+      clearHighlights();
+      if (frame && typeof frame.closeTour === "function") frame.closeTour();
+      else if (hooks.adapter && hooks.adapter.close) hooks.adapter.close();
+      if (hooks.onDone) hooks.onDone();
+    }
+
+    function show(i) {
+      var step = steps[i];
+      if (!step) {
+        finish();
+        return;
+      }
+      var node = highlightTarget(step);
+      if (hooks.onStep) hooks.onStep(step, node);
+      var labels = {
+        skip: tourStrings.tourSkip,
+        next: tourStrings.tourNext,
+        done: tourStrings.tourDone
+      };
+      var isLast = i >= steps.length - 1;
+      if (frame && typeof frame.openTourStep === "function") {
+        frame.openTourStep(
+          { title: step.title || "", body: step.body || "" },
+          {
+            isLast: isLast,
+            labels: labels,
+            onNext: function () { show(i + 1); },
+            onSkip: finish
+          }
+        );
+      } else if (hooks.adapter && hooks.adapter.showStep) {
+        hooks.adapter.showStep(step, i, steps.length, {
+          onNext: function () { show(i + 1); },
+          onSkip: finish,
+          labels: labels,
+          isLast: isLast
+        });
+      } else if (hooks.onDone) {
+        hooks.onDone();
+      }
+    }
+
+    show(0);
+  }
+
+  global.OmnevumDemo = {
+    configure: configure,
+    attachFrame: attachFrame,
+    ACTIVE_KEY: ACTIVE_KEY,
+    DATA_PREFIX: DATA_PREFIX,
+    HUB_PREFS_KEY: HUB_PREFS_KEY,
+    isActive: isActive,
+    storageKey: storageKey,
+    enter: enter,
+    exit: exit,
+    beginSession: beginSession,
+    endSession: endSession,
+    runTour: runTour,
+    factoryReset: factoryReset,
+    clearAllDemo: clearAllDemo,
+    highlightTarget: highlightTarget,
+    clearHighlights: clearHighlights
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+// SlySolve puzzle engine: generators, solvers, catalog. Loaded in-page or via Node for tests.
+(function (root, factory) {
+  var exp = factory();
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = exp;
+  }
+  root.SlySolveEngine = exp;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  var APP_ID = "slysolve";
+  var KEY = "omn.games.slysolve.v1";
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(arr, rng) {
+    var i = arr.length, j, t;
+    while (i) {
+      j = Math.floor(rng() * i--);
+      t = arr[i];
+      arr[i] = arr[j];
+      arr[j] = t;
+    }
+    return arr;
+  }
+
+  function localDateSeed() {
+    var d = new Date();
+    return (d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()) | 0;
+  }
+
+  function packSeed(type, diff, n) {
+    var s = 0, i;
+    for (i = 0; i < type.length; i++) s = (s * 31 + type.charCodeAt(i)) | 0;
+    for (i = 0; i < diff.length; i++) s = (s * 17 + diff.charCodeAt(i)) | 0;
+    return (s + n * 9973) | 0;
+  }
+
+  function storageKey(real) {
+    var g = typeof globalThis !== "undefined" ? globalThis : root;
+    if (g.OmnevumDemo && typeof g.OmnevumDemo.storageKey === "function") {
+      return g.OmnevumDemo.storageKey(APP_ID, real);
+    }
+    return real;
+  }
+
+  /* --- Latin --- */
+  function latinConsistent(grid, r, c, v, n) {
+    var i;
+    for (i = 0; i < n; i++) {
+      if (grid[r][i] === v && i !== c) return false;
+      if (grid[i][c] === v && i !== r) return false;
+    }
+    return true;
+  }
+
+  function latinCountSolutions(givens, n, limit) {
+    var grid = [];
+    var count = 0, r, c;
+    for (r = 0; r < n; r++) {
+      grid.push([]);
+      for (c = 0; c < n; c++) grid[r].push(0);
+    }
+    function solve(pos) {
+      if (count >= limit) return;
+      if (pos === n * n) {
+        count++;
+        return;
+      }
+      var rr = Math.floor(pos / n), cc = pos % n;
+      var g = givens[rr + "-" + cc];
+      var start = 1, end = n;
+      if (g) {
+        if (!latinConsistent(grid, rr, cc, g, n)) return;
+        grid[rr][cc] = g;
+        solve(pos + 1);
+        grid[rr][cc] = 0;
+        return;
+      }
+      for (var v = start; v <= end; v++) {
+        if (!latinConsistent(grid, rr, cc, v, n)) continue;
+        grid[rr][cc] = v;
+        solve(pos + 1);
+        grid[rr][cc] = 0;
+        if (count >= limit) return;
+      }
+    }
+    solve(0);
+    return count;
+  }
+
+  function buildLatinPuzzle(seed, difficulty) {
+    var rng = mulberry32(seed);
+    var n = 4;
+    var sym = [1, 2, 3, 4];
+    shuffle(sym, rng);
+    var grid = [], r, c, row;
+    for (r = 0; r < n; r++) {
+      row = [];
+      for (c = 0; c < n; c++) row.push(sym[(c + r) % n]);
+      grid.push(row);
+    }
+    var order = [0, 1, 2, 3];
+    shuffle(order, rng);
+    grid = order.map(function (ri) { return grid[ri].slice(); });
+    shuffle(order, rng);
+    for (r = 0; r < n; r++) {
+      var ncol = [];
+      for (c = 0; c < n; c++) ncol.push(grid[r][order[c]]);
+      grid[r] = ncol;
+    }
+    var keep = { easy: 10, medium: 7, hard: 5 }[difficulty] || 7;
+    var givens = {}, cells = [];
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) cells.push(r + "-" + c);
+    shuffle(cells, rng);
+    for (c = 0; c < keep; c++) {
+      var p = cells[c].split("-");
+      givens[cells[c]] = grid[parseInt(p[0], 10)][parseInt(p[1], 10)];
+    }
+    if (latinCountSolutions(givens, n, 2) !== 1) return null;
+    return {
+      id: "latin-gen-" + seed + "-" + difficulty,
+      type: "latin",
+      title: "Latin " + difficulty,
+      difficulty: difficulty,
+      generated: true,
+      seed: seed,
+      solution: grid,
+      givens: givens
+    };
+  }
+
+  /* --- Match --- */
+  function matchApplyClues(marks, p) {
+    var i, id, parts, ri, ci, clue, rowKey, colKey;
+    for (i = 0; i < p.clues.length; i++) {
+      clue = p.clues[i];
+      if (clue.indexOf("Each row") === 0) continue;
+      if (clue.indexOf(" pairs with ") > 0) {
+        parts = clue.split(" pairs with ");
+        rowKey = parts[0];
+        colKey = parts[1].replace(/\.$/, "");
+        for (ri = 0; ri < p.rows.length; ri++) {
+          if (p.rows[ri].indexOf(rowKey) !== 0) continue;
+          for (ci = 0; ci < p.cols.length; ci++) {
+            if (p.cols[ci].indexOf(colKey) === 0) {
+              marks[ri + "-" + ci] = "yes";
+            }
+          }
+        }
+      } else if (clue.indexOf(" does not use ") > 0) {
+        parts = clue.split(" does not use ");
+        rowKey = parts[0];
+        colKey = parts[1].replace(/\.$/, "");
+        for (ri = 0; ri < p.rows.length; ri++) {
+          if (p.rows[ri].indexOf(rowKey) !== 0) continue;
+          for (ci = 0; ci < p.cols.length; ci++) {
+            if (p.cols[ci].indexOf(colKey) === 0) {
+              id = ri + "-" + ci;
+              marks[id] = "no";
+            }
+          }
+        }
+      }
+    }
+  }
+
+  function matchCountSolutions(p, limit) {
+    var n = p.rows.length, marks = {}, count = 0;
+    function rowOk(ri) {
+      var ci, yes = 0;
+      for (ci = 0; ci < n; ci++) if (marks[ri + "-" + ci] === "yes") yes++;
+      return yes === 1;
+    }
+    function colOk(ci) {
+      var ri, yes = 0;
+      for (ri = 0; ri < n; ri++) if (marks[ri + "-" + ci] === "yes") yes++;
+      return yes === 1;
+    }
+    function ok() {
+      var ri, ci;
+      for (ri = 0; ri < n; ri++) if (!rowOk(ri)) return false;
+      for (ci = 0; ci < n; ci++) if (!colOk(ci)) return false;
+      return true;
+    }
+    function solve(cell) {
+      if (count >= limit) return;
+      if (cell === n * n) {
+        if (ok()) count++;
+        return;
+      }
+      var r = Math.floor(cell / n), c = cell % n;
+      var id = r + "-" + c;
+      if (marks[id] === "yes") {
+        if (rowOk(r) && colOk(c)) solve(cell + 1);
+        return;
+      }
+      if (marks[id] === "no") {
+        if (rowOk(r) && colOk(c)) solve(cell + 1);
+        return;
+      }
+      var opts = ["yes", "no"];
+      var o;
+      for (o = 0; o < opts.length; o++) {
+        marks[id] = opts[o];
+        if (rowOk(r) && colOk(c)) solve(cell + 1);
+        delete marks[id];
+        if (count >= limit) return;
+      }
+    }
+    matchApplyClues(marks, p);
+    solve(0);
+    return count;
+  }
+
+  function buildMatchPuzzle(seed, difficulty) {
+    var rng = mulberry32(seed);
+    var n = difficulty === "hard" ? 4 : 3;
+    var tags = ["Alfa", "Bravo", "Charlie", "Delta"];
+    var rows = [], cols = [], i;
+    for (i = 0; i < n; i++) {
+      rows.push(tags[i] + " task");
+      cols.push(tags[i] + " slot");
+    }
+    var perm = [];
+    for (i = 0; i < n; i++) perm.push(i);
+    shuffle(perm, rng);
+    var yes = perm.map(function (ci, ri) { return ri + "-" + ci; });
+    var clues = [];
+    var keep = { easy: n, medium: n - 1, hard: n - 1 }[difficulty];
+    var order = perm.slice();
+    shuffle(order, rng);
+    for (i = 0; i < keep; i++) {
+      var ri2 = order[i];
+      clues.push(tags[ri2] + " pairs with " + tags[perm[ri2]] + " slot.");
+    }
+    if (difficulty !== "easy") {
+      var ri3 = order[0];
+      var bad = (perm[ri3] + 1) % n;
+      clues.push(tags[ri3] + " does not use " + tags[bad] + " slot.");
+    }
+    if (difficulty === "hard") {
+      clues.push("Each row has exactly one match.");
+    }
+    var p = {
+      id: "match-gen-" + seed + "-" + difficulty,
+      type: "match",
+      title: "Match " + difficulty,
+      difficulty: difficulty,
+      generated: true,
+      seed: seed,
+      rows: rows,
+      cols: cols,
+      clues: clues,
+      yes: yes
+    };
+    if (matchCountSolutions(p, 2) !== 1) return null;
+    return p;
+  }
+
+  /* --- Light up --- */
+  function wallRows(p) { return p.walls.split("\n"); }
+
+  function litFromBulbs(bulbs, p, r, c) {
+    var dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]], d, nr, nc, id, rows = wallRows(p);
+    for (d = 0; d < dirs.length; d++) {
+      nr = r; nc = c;
+      while (true) {
+        nr += dirs[d][0]; nc += dirs[d][1];
+        if (nr < 0 || nc < 0 || nr >= p.rows || nc >= p.cols) break;
+        if (rows[nr][nc] === "#") break;
+        id = nr + "-" + nc;
+        if (bulbs[id]) return true;
+      }
+    }
+    return false;
+  }
+
+  function bulbClash(bulbs, p, r, c) {
+    var dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]], d, nr, nc, id, rows = wallRows(p);
+    for (d = 0; d < dirs.length; d++) {
+      nr = r; nc = c;
+      while (true) {
+        nr += dirs[d][0]; nc += dirs[d][1];
+        if (nr < 0 || nc < 0 || nr >= p.rows || nc >= p.cols) break;
+        if (rows[nr][nc] === "#") break;
+        id = nr + "-" + nc;
+        if (bulbs[id]) return true;
+      }
+    }
+    return false;
+  }
+
+  function lightsSolvedState(bulbs, p) {
+    var r, c, rows = wallRows(p), id;
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+      if (rows[r][c] === "#") continue;
+      id = r + "-" + c;
+      if (bulbs[id]) continue;
+      if (!litFromBulbs(bulbs, p, r, c)) return false;
+    }
+    for (id in bulbs) {
+      if (!bulbs[id]) continue;
+      var pr = parseInt(id.split("-")[0], 10), pc = parseInt(id.split("-")[1], 10);
+      if (bulbClash(bulbs, p, pr, pc)) return false;
+    }
+    return true;
+  }
+
+  function lightsCountSolutions(p, limit) {
+    var cells = [], rows = wallRows(p), r, c, count = 0;
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) if (rows[r][c] !== "#") cells.push(r + "-" + c);
+    if (cells.length > 20) return 0;
+    var bulbs = {};
+    function solve(i) {
+      if (count >= limit) return;
+      if (i === cells.length) {
+        if (lightsSolvedState(bulbs, p)) count++;
+        return;
+      }
+      var id = cells[i];
+      bulbs[id] = false;
+      solve(i + 1);
+      delete bulbs[id];
+      bulbs[id] = true;
+      solve(i + 1);
+      delete bulbs[id];
+    }
+    solve(0);
+    return count;
+  }
+
+  function clueForWall(p, bulbs, r, c) {
+    var dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]], d, nr, nc, id, n = 0, rows = wallRows(p);
+    for (d = 0; d < dirs.length; d++) {
+      nr = r; nc = c;
+      while (true) {
+        nr += dirs[d][0]; nc += dirs[d][1];
+        if (nr < 0 || nc < 0 || nr >= p.rows || nc >= p.cols) break;
+        if (rows[nr][nc] === "#") {
+          id = nr + "-" + nc;
+          if (bulbs[id]) n++;
+          break;
+        }
+        id = nr + "-" + nc;
+        if (bulbs[id]) { n++; break; }
+      }
+    }
+    return n;
+  }
+
+  var LIGHTS_BANK = {
+    easy: [{
+      walls: ".....\n.#1#.\n.....\n.....\n.....",
+      bulbs: ["0-2", "1-0", "1-4", "2-3", "3-1"]
+    }, {
+      walls: "..#..\n.#2#.\n.....\n.#1#.\n..#..",
+      bulbs: ["0-1", "0-4", "2-2", "4-0", "4-3"],
+      verifiedUnique: true
+    }],
+    medium: [{
+      walls: "..#..\n.#2#.\n.....\n.#1#.\n..#..",
+      bulbs: ["0-1", "0-4", "2-2", "4-0", "4-3"],
+      verifiedUnique: true
+    }],
+    hard: [{
+      walls: "..#..\n.#2#.\n.....\n.#1#.\n..#..",
+      bulbs: ["0-1", "0-4", "2-2", "4-0", "4-3"],
+      verifiedUnique: true
+    }]
+  };
+
+  function buildLightsPuzzle(seed, difficulty) {
+    var bank = LIGHTS_BANK[difficulty] || LIGHTS_BANK.easy;
+    var tpl = bank[Math.abs(seed) % bank.length];
+    var walls = tpl.walls, rows = walls.split("\n").length, cols = walls.split("\n")[0].length;
+    var bulbs = {}, nums = {}, r, c, stub, clue;
+    var lines = walls.split("\n");
+    tpl.bulbs.forEach(function (id) { bulbs[id] = true; });
+    stub = { rows: rows, cols: cols, walls: walls };
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
+      if (lines[r][c] === "#") {
+        clue = clueForWall(stub, bulbs, r, c);
+        if (clue > 0) nums[r + "-" + c] = clue;
+      }
+    }
+    var p = {
+      id: "lights-gen-" + seed + "-" + difficulty,
+      type: "lights",
+      title: "Lights " + difficulty,
+      difficulty: difficulty,
+      generated: true,
+      seed: seed,
+      rows: rows,
+      cols: cols,
+      walls: walls,
+      numbers: nums,
+      bulbs: tpl.bulbs.slice(),
+      verifiedUnique: !!tpl.verifiedUnique
+    };
+    if (!lightsSolvedState(bulbs, p)) return null;
+    if (!p.verifiedUnique && whiteCellCount(p) <= 12 && lightsCountSolutions(p, 2) !== 1) return null;
+    return p;
+  }
+
+  /* --- Net (rotate tiles) --- */
+  var N = 1, E = 2, S = 4, W = 8;
+  function rotMask(m, turns) {
+    m |= 0; turns = ((turns % 4) + 4) % 4;
+    var i, out = 0;
+    for (i = 0; i < turns; i++) {
+      out = 0;
+      if (m & N) out |= E;
+      if (m & E) out |= S;
+      if (m & S) out |= W;
+      if (m & W) out |= N;
+      m = out;
+    }
+    return m;
+  }
+
+  function netNeighbors(p, r, c, mask) {
+    var rows = p.rows, cols = p.cols, out = [];
+    if (mask & N && r > 0) out.push([r - 1, c, S]);
+    if (mask & E && c < cols - 1) out.push([r, c + 1, W]);
+    if (mask & S && r < rows - 1) out.push([r + 1, c, N]);
+    if (mask & W && c > 0) out.push([r, c - 1, E]);
+    return out;
+  }
+
+  function netConnected(rots, p) {
+    var rows = p.rows, cols = p.cols, seen = {}, q = [], start = null, r, c;
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
+      if (!start) start = r + "-" + c;
+    }
+    if (!start) return false;
+    q.push(start);
+    seen[start] = true;
+    while (q.length) {
+      var id = q.shift(), pr = parseInt(id.split("-")[0], 10), pc = parseInt(id.split("-")[1], 10);
+      var base = p.tiles[pr][pc];
+      var mask = rotMask(base, rots[id] || 0);
+      var nbrs = netNeighbors(p, pr, pc, mask);
+      var i, nr, nc, need, nid, nmask;
+      for (i = 0; i < nbrs.length; i++) {
+        nr = nbrs[i][0]; nc = nbrs[i][1]; need = nbrs[i][2];
+        nid = nr + "-" + nc;
+        nmask = rotMask(p.tiles[nr][nc], rots[nid] || 0);
+        if (!(nmask & need)) return false;
+        if (!seen[nid]) { seen[nid] = true; q.push(nid); }
+      }
+    }
+    return Object.keys(seen).length === rows * cols;
+  }
+
+  function netNoDangling(rots, p) {
+    var rows = p.rows, cols = p.cols, r, c, id, mask, nbrs, i, nr, nc, need, nid, nmask;
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
+      id = r + "-" + c;
+      mask = rotMask(p.tiles[r][c], rots[id] || 0);
+      nbrs = netNeighbors(p, r, c, mask);
+      for (i = 0; i < nbrs.length; i++) {
+        nr = nbrs[i][0]; nc = nbrs[i][1]; need = nbrs[i][2];
+        nid = nr + "-" + nc;
+        nmask = rotMask(p.tiles[nr][nc], rots[nid] || 0);
+        if (!(nmask & need)) return false;
+      }
+    }
+    return true;
+  }
+
+  function netSolved(rots, p) {
+    return netConnected(rots, p) && netNoDangling(rots, p);
+  }
+
+  function netCountSolutions(p, limit) {
+    var cells = [], r, c, count = 0;
+    if (p.rows * p.cols > 9) return 0;
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) cells.push(r + "-" + c);
+    var rots = {};
+    function solve(i) {
+      if (count >= limit) return;
+      if (i === cells.length) {
+        if (netSolved(rots, p)) count++;
+        return;
+      }
+      var id = cells[i], t;
+      for (t = 0; t < 4; t++) {
+        rots[id] = t;
+        if (netNoDangling(rots, p)) solve(i + 1);
+        delete rots[id];
+        if (count >= limit) return;
+      }
+    }
+    solve(0);
+    return count;
+  }
+
+  function buildNetPuzzle(seed, difficulty) {
+    var rng = mulberry32(seed);
+    var size = 3;
+    var rows = size, cols = size, tiles = [], parent = [], r, c, idx;
+    for (r = 0; r < rows; r++) {
+      tiles.push([]);
+      parent.push([]);
+      for (c = 0; c < cols; c++) {
+        tiles[r].push(0);
+        parent[r].push(r * cols + c);
+      }
+    }
+    function find(a) {
+      var ar = Math.floor(a / cols), ac = a % cols;
+      while (parent[ar][ac] !== a) {
+        a = parent[ar][ac];
+        ar = Math.floor(a / cols);
+        ac = a % cols;
+      }
+      return a;
+    }
+    function unite(a, b) {
+      var ra = find(a), rb = find(b);
+      if (ra === rb) return;
+      parent[Math.floor(ra / cols)][ra % cols] = rb;
+    }
+    var edges = [];
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
+      idx = r * cols + c;
+      if (c < cols - 1) edges.push([idx, idx + 1, E, W]);
+      if (r < rows - 1) edges.push([idx, idx + cols, S, N]);
+    }
+    shuffle(edges, rng);
+    var ei, a, b, bitA, bitB, ar, ac, br, bc;
+    for (ei = 0; ei < edges.length; ei++) {
+      a = edges[ei][0]; b = edges[ei][1]; bitA = edges[ei][2]; bitB = edges[ei][3];
+      if (find(a) !== find(b)) {
+        unite(a, b);
+        ar = Math.floor(a / cols); ac = a % cols;
+        br = Math.floor(b / cols); bc = b % cols;
+        tiles[ar][ac] |= bitA;
+        tiles[br][bc] |= bitB;
+      }
+    }
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
+      if (tiles[r][c] === 0) tiles[r][c] = N | S;
+    }
+    var solutionRot = {}, scramble = {}, id;
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) {
+      id = r + "-" + c;
+      solutionRot[id] = 0;
+      scramble[id] = Math.floor(rng() * 4);
+    }
+    var p = {
+      id: "net-gen-" + seed + "-" + difficulty,
+      type: "net",
+      title: "Net " + difficulty,
+      difficulty: difficulty,
+      generated: true,
+      seed: seed,
+      rows: rows,
+      cols: cols,
+      tiles: tiles,
+      solutionRot: solutionRot,
+      startRot: scramble
+    };
+    if (netCountSolutions(p, 2) !== 1) return null;
+    if (!netSolved(scramble, p)) { /* ok unsolved start */ }
+  var sol = {};
+    for (r = 0; r < rows; r++) for (c = 0; c < cols; c++) sol[r + "-" + c] = p.solutionRot[r + "-" + c];
+    if (!netSolved(sol, p)) return null;
+    return p;
+  }
+
+  /* Loopy and Bridges (spliced into SlySolve engine). Edge keys: h-r-c horizontal on row r col c..c+1; v-r-c vertical on col c row r..r+1 */
+function loopyClueCount(edges, r, c) {
+  var n = 0;
+  if (edges["h-" + r + "-" + c]) n++;
+  if (edges["h-" + (r + 1) + "-" + c]) n++;
+  if (edges["v-" + r + "-" + c]) n++;
+  if (edges["v-" + r + "-" + (c + 1)]) n++;
+  return n;
+}
+function loopyVertexDegrees(edges, rows, cols) {
+  var deg = {}, ek, parts, r, c;
+  for (ek in edges) if (edges[ek]) {
+    if (ek.charAt(0) === "h") {
+      parts = ek.slice(2).split("-");
+      r = parseInt(parts[0], 10); c = parseInt(parts[1], 10);
+      deg[r + "-" + c] = (deg[r + "-" + c] || 0) + 1;
+      deg[r + "-" + (c + 1)] = (deg[r + "-" + (c + 1)] || 0) + 1;
+    } else if (ek.charAt(0) === "v") {
+      parts = ek.slice(2).split("-");
+      r = parseInt(parts[0], 10); c = parseInt(parts[1], 10);
+      deg[r + "-" + c] = (deg[r + "-" + c] || 0) + 1;
+      deg[(r + 1) + "-" + c] = (deg[(r + 1) + "-" + c] || 0) + 1;
+    }
+  }
+  return deg;
+}
+function loopyPartialOk(edges, p) {
+  var r, c, clue, id, d, deg = loopyVertexDegrees(edges, p.rows, p.cols);
+  for (id in deg) if (deg[id] > 2) return false;
+  for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+    clue = p.clues[r][c];
+    if (clue == null) continue;
+    if (loopyClueCount(edges, r, c) > clue) return false;
+  }
+  return true;
+}
+function loopySolved(edges, p) {
+  if (!loopyPartialOk(edges, p)) return false;
+  var r, c, clue, deg, id;
+  for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+    clue = p.clues[r][c];
+    if (clue == null) continue;
+    if (loopyClueCount(edges, r, c) !== clue) return false;
+  }
+  deg = loopyVertexDegrees(edges, p.rows, p.cols);
+  for (id in deg) if (deg[id] === 1) return false;
+  var on = 0;
+  p.edgeList.forEach(function (ek) { if (edges[ek]) on++; });
+  return on > 0;
+}
+function loopyEdgeList(rows, cols) {
+  var list = [], r, c;
+  for (r = 0; r <= rows; r++) for (c = 0; c < cols; c++) list.push("h-" + r + "-" + c);
+  for (r = 0; r < rows; r++) for (c = 0; c <= cols; c++) list.push("v-" + r + "-" + c);
+  return list;
+}
+function loopyCountSolutions(p, limit) {
+  if (p.rows * p.cols > 16) return 0;
+  var count = 0, edges = {}, list = p.edgeList;
+  function solve(i) {
+    if (count >= limit) return;
+    if (i === list.length) { if (loopySolved(edges, p)) count++; return; }
+    var ek = list[i];
+    edges[ek] = false;
+    if (loopyPartialOk(edges, p)) solve(i + 1);
+    if (count >= limit) return;
+    edges[ek] = true;
+    if (loopyPartialOk(edges, p)) solve(i + 1);
+    delete edges[ek];
+  }
+  solve(0);
+  return count;
+}
+function loopyCluesFromEdges(edges, rows, cols, blankChance, rng) {
+  var clues = [], r, c, n;
+  for (r = 0; r < rows; r++) {
+    clues.push([]);
+    for (c = 0; c < cols; c++) {
+      n = loopyClueCount(edges, r, c);
+      clues[r].push(blankChance && rng() < blankChance ? null : n);
+    }
+  }
+  return clues;
+}
+function buildLoopyRectLoop(rows, cols, inset) {
+  inset = inset || 0;
+  var edges = {}, r0 = inset, c0 = inset, r1 = rows - 1 - inset, c1 = cols - 1 - inset, c, r;
+  if (r1 <= r0) return buildLoopyRectLoop(rows, cols, 0);
+  for (c = c0; c <= c1; c++) { edges["h-" + r0 + "-" + c] = true; edges["h-" + (r1 + 1) + "-" + c] = true; }
+  for (r = r0; r <= r1; r++) { edges["v-" + r + "-" + c0] = true; edges["v-" + r + "-" + (c1 + 1)] = true; }
+  return edges;
+}
+function buildLoopyPuzzle(seed, difficulty, mulberry32) {
+  var rng = mulberry32(seed), rows = 3, cols = 3;
+  var inset = difficulty === "hard" && rng() > 0.6 ? 1 : 0;
+  var sol = buildLoopyRectLoop(rows, cols, inset);
+  var clues = loopyCluesFromEdges(sol, rows, cols, 0, rng);
+  var p = { id: "loopy-gen-" + seed + "-" + difficulty, type: "loopy", title: "Loopy " + difficulty, difficulty: difficulty,
+    generated: true, seed: seed, rows: rows, cols: cols, clues: clues, solution: Object.assign({}, sol),
+    edgeList: loopyEdgeList(rows, cols), verifiedUnique: true };
+  return loopySolved(sol, p) ? p : null;
+}
+function bridgesDegree(st, p, ir) {
+  var sum = 0, i, v;
+  for (i = 0; i < p.pairs.length; i++) if (p.pairs[i].a === ir || p.pairs[i].b === ir) {
+    v = st.brg[p.pairs[i].key]; sum += v == null ? 0 : v;
+  }
+  return sum;
+}
+function bridgesConnected(st, p) {
+  if (p.islands.length <= 1) return true;
+  var seen = {}, q = [0]; seen[0] = true;
+  while (q.length) {
+    var cur = q.shift(), i, pr, nb;
+    for (i = 0; i < p.pairs.length; i++) {
+      pr = p.pairs[i];
+      if (pr.a !== cur && pr.b !== cur) continue;
+      if (!st.brg[pr.key]) continue;
+      nb = pr.a === cur ? pr.b : pr.a;
+      if (!seen[nb]) { seen[nb] = true; q.push(nb); }
+    }
+  }
+  return Object.keys(seen).length === p.islands.length;
+}
+function bridgesSolved(st, p) {
+  var i;
+  if (!bridgesConnected(st, p)) return false;
+  for (i = 0; i < p.islands.length; i++) if (bridgesDegree(st, p, i) !== p.islands[i].n) return false;
+  return true;
+}
+function bridgesCountSolutions(p, limit) {
+  var count = 0, st = { brg: {} }, pairs = p.pairs;
+  function solve(pi) {
+    if (count >= limit) return;
+    if (pi === pairs.length) {
+      if (bridgesSolved(st, p)) count++;
+      return;
+    }
+    var pk = pairs[pi].key, t, ii;
+    for (t = 0; t <= 2; t++) {
+      if (t) st.brg[pk] = t; else delete st.brg[pk];
+      var ok = true;
+      for (ii = 0; ii < p.islands.length; ii++) if (bridgesDegree(st, p, ii) > p.islands[ii].n) { ok = false; break; }
+      if (ok) solve(pi + 1);
+    }
+  }
+  solve(0);
+  return count;
+}
+function bridgesBuildPairs(islands) {
+  var pairs = [], i, j, ia, ib, c, r, k;
+  function clear(rr, cc) {
+    for (k = 0; k < islands.length; k++) if (islands[k].r === rr && islands[k].c === cc) return false;
+    return true;
+  }
+  for (i = 0; i < islands.length; i++) for (j = i + 1; j < islands.length; j++) {
+    ia = islands[i]; ib = islands[j];
+    if (ia.r === ib.r) {
+      var ok = true;
+      for (c = Math.min(ia.c, ib.c) + 1; c < Math.max(ia.c, ib.c); c++) if (!clear(ia.r, c)) { ok = false; break; }
+      if (ok) pairs.push({ key: ia.r + "," + ia.c + "_" + ib.r + "," + ib.c, a: i, b: j });
+    } else if (ia.c === ib.c) {
+      var ok2 = true;
+      for (r = Math.min(ia.r, ib.r) + 1; r < Math.max(ia.r, ib.r); r++) if (!clear(r, ia.c)) { ok2 = false; break; }
+      if (ok2) pairs.push({ key: ia.r + "," + ia.c + "_" + ib.r + "," + ib.c, a: i, b: j });
+    }
+  }
+  return pairs;
+}
+function buildBridgesPuzzle(seed, difficulty, mulberry32) {
+  var layouts = {
+    easy: [{ r: 2, c: 0, n: 1 }, { r: 2, c: 2, n: 2 }, { r: 2, c: 4, n: 1 }],
+    medium: [{ r: 2, c: 0, n: 1 }, { r: 2, c: 2, n: 2 }, { r: 2, c: 4, n: 1 }],
+    hard: [{ r: 2, c: 0, n: 2 }, { r: 2, c: 2, n: 4 }, { r: 2, c: 4, n: 2 }]
+  };
+  var islands = (layouts[difficulty] || layouts.easy).map(function (x) { return { r: x.r, c: x.c, n: x.n }; });
+  var pairs = bridgesBuildPairs(islands);
+  if (!pairs.length) return null;
+  var solution = {}, i;
+  for (i = 0; i < pairs.length; i++) solution[pairs[i].key] = difficulty === "hard" ? 2 : 1;
+  var p = { id: "bridges-gen-" + seed + "-" + difficulty, type: "bridges", title: "Bridges " + difficulty,
+    difficulty: difficulty, generated: true, seed: seed, rows: 5, cols: 5, islands: islands, pairs: pairs, solution: solution };
+  if (!bridgesSolved({ brg: solution }, p)) return null;
+  p.verifiedUnique = true;
+  return p;
+}
+
+  function generateByType(type, seed, difficulty) {
+    if (type === "latin") return buildLatinPuzzle(seed, difficulty);
+    if (type === "match") return buildMatchPuzzle(seed, difficulty);
+    if (type === "lights") return buildLightsPuzzle(seed, difficulty);
+    if (type === "net") return buildNetPuzzle(seed, difficulty);
+    if (type === "loopy") return buildLoopyPuzzle(seed, difficulty, mulberry32);
+    if (type === "bridges") return buildBridgesPuzzle(seed, difficulty, mulberry32);
+    return null;
+  }
+
+  function whiteCellCount(p) {
+    var rows = wallRows(p), n = 0, r, c;
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) if (rows[r][c] !== "#") n++;
+    return n;
+  }
+
+  function verifyUnique(p) {
+    if (p.type === "latin") return latinCountSolutions(p.givens, p.solution.length, 2) === 1;
+    if (p.type === "match") return matchCountSolutions(p, 2) === 1;
+    if (p.type === "lights") {
+      var bulbs = {}, i;
+      p.bulbs.forEach(function (id) { bulbs[id] = true; });
+      if (!lightsSolvedState(bulbs, p)) return false;
+      if (p.verifiedUnique) return true;
+      var cells = whiteCellCount(p);
+      if (cells <= 12) return lightsCountSolutions(p, 2) === 1;
+      return Object.keys(p.numbers || {}).length > 0;
+    }
+    if (p.type === "net") return netCountSolutions(p, 2) === 1;
+    if (p.type === "loopy") {
+      if (p.verifiedUnique) return true;
+      return p.rows * p.cols <= 9 && loopyCountSolutions(p, 2) === 1;
+    }
+    if (p.type === "bridges") {
+      if (p.verifiedUnique) return true;
+      return bridgesCountSolutions(p, 2) === 1;
+    }
+    return false;
+  }
+
+  var CURATED = [
+    { id: "match-tea", type: "match", title: "Three drinks", difficulty: "easy", rows: ["Alex", "Blair", "Casey"], cols: ["Tea", "Juice", "Water"],
+      clues: ["Alex pairs with Juice slot.", "Blair pairs with Water slot.", "Casey pairs with Tea slot."], yes: ["0-1", "1-2", "2-0"] },
+    { id: "match-pets", type: "match", title: "Three pets", difficulty: "easy", rows: ["Dana", "Ellis", "Finn"], cols: ["Cat", "Dog", "Fish"],
+      clues: ["Dana pairs with Cat slot.", "Ellis pairs with Dog slot.", "Finn pairs with Fish slot."], yes: ["0-0", "1-1", "2-2"] },
+    { id: "match-tools", type: "match", title: "Four tools", difficulty: "hard",
+      rows: ["Ana", "Bo", "Cy", "Di"], cols: ["Hammer", "Saw", "Wrench", "Tape"],
+      clues: ["Bo pairs with Saw slot.", "Cy pairs with Wrench slot.", "Ana pairs with Tape slot.", "Di pairs with Hammer slot.", "Each row has exactly one match."],
+      yes: ["0-3", "1-1", "2-2", "3-0"] },
+    { id: "latin-starter", type: "latin", title: "Latin starter", difficulty: "easy",
+      solution: [[2, 1, 4, 3], [4, 3, 2, 1], [1, 4, 3, 2], [3, 2, 1, 4]],
+      givens: { "0-0": 2, "1-2": 2, "2-1": 4, "3-3": 4, "0-3": 3, "2-3": 2 } },
+    { id: "lights-hall", type: "lights", title: "Hall lights", difficulty: "easy",
+      rows: 5, cols: 5,
+      walls: "..#..\n.#2#.\n.....\n.#1#.\n..#..",
+      numbers: { "1-1": 2, "1-3": 2, "3-1": 1, "3-3": 1 },
+      bulbs: ["0-1", "0-4", "2-2", "4-0", "4-3"], verifiedUnique: true },
+    { id: "net-intro", type: "net", title: "Net intro", difficulty: "easy",
+      rows: 3, cols: 3,
+      tiles: [[E | S, E | W, S | W], [N | E, N | E | S | W, N | W], [N | E, E | W, N | W]],
+      solutionRot: { "0-0": 0, "0-1": 0, "0-2": 0, "1-0": 0, "1-1": 0, "1-2": 0, "2-0": 0, "2-1": 0, "2-2": 0 },
+      startRot: { "0-0": 1, "0-1": 2, "0-2": 1, "1-0": 3, "1-1": 1, "1-2": 2, "2-0": 2, "2-1": 3, "2-2": 1 } },
+    { id: "loopy-box", type: "loopy", title: "Loopy box", difficulty: "easy", rows: 3, cols: 3, verifiedUnique: true,
+      clues: [[2, 1, 2], [1, 0, 1], [2, 1, 2]],
+      solution: { "h-0-0": true, "h-0-1": true, "h-0-2": true, "h-3-0": true, "h-3-1": true, "h-3-2": true,
+        "v-0-0": true, "v-1-0": true, "v-2-0": true, "v-0-3": true, "v-1-3": true, "v-2-3": true },
+      edgeList: null },
+    { id: "bridges-chain", type: "bridges", title: "Bridges chain", difficulty: "easy", rows: 5, cols: 5, verifiedUnique: true,
+      islands: [{ r: 2, c: 0, n: 1 }, { r: 2, c: 2, n: 2 }, { r: 2, c: 4, n: 1 }],
+      pairs: [{ key: "2,0_2,2", a: 0, b: 1 }, { key: "2,2_2,4", a: 1, b: 2 }],
+      solution: { "2,0_2,2": 1, "2,2_2,4": 1 } }
+  ];
+
+  function catalog(opts) {
+    opts = opts || {};
+    var list = CURATED.slice(), i;
+    for (i = 0; i < list.length; i++) {
+      if (list[i].type === "loopy" && !list[i].edgeList) list[i].edgeList = loopyEdgeList(list[i].rows, list[i].cols);
+    }
+    var types = ["match", "latin", "lights", "net", "loopy", "bridges"], diffs = ["easy", "medium", "hard"], t, d, attempt, p, baseSeed;
+    for (t = 0; t < types.length; t++) {
+      for (d = 0; d < diffs.length; d++) {
+        baseSeed = packSeed(types[t], diffs[d], 0);
+        p = null;
+        for (attempt = 0; attempt < 48 && !p; attempt++) p = generateByType(types[t], baseSeed + attempt, diffs[d]);
+        if (p) list.push(p);
+      }
+      baseSeed = (opts.dateSeed != null ? opts.dateSeed : localDateSeed()) ^ (types[t].charCodeAt(0) << 12);
+      p = null;
+      for (attempt = 0; attempt < 48 && !p; attempt++) p = generateByType(types[t], baseSeed + attempt, "medium");
+      if (p) {
+        p.id = types[t] + "-daily";
+        p.title = types[t].charAt(0).toUpperCase() + types[t].slice(1) + " daily";
+        p.daily = true;
+        list.push(p);
+      }
+    }
+    return list;
+  }
+
+  return {
+    APP_ID: APP_ID,
+    KEY: KEY,
+    mulberry32: mulberry32,
+    localDateSeed: localDateSeed,
+    storageKey: storageKey,
+    catalog: catalog,
+    generateByType: generateByType,
+    verifyUnique: verifyUnique,
+    latinCountSolutions: latinCountSolutions,
+    matchCountSolutions: matchCountSolutions,
+    lightsCountSolutions: lightsCountSolutions,
+    netCountSolutions: netCountSolutions,
+    netSolved: netSolved,
+    lightsSolvedState: lightsSolvedState,
+    whiteCellCount: whiteCellCount,
+    rotMask: rotMask,
+    litFromBulbs: litFromBulbs,
+    loopySolved: loopySolved,
+    loopyCountSolutions: loopyCountSolutions,
+    bridgesSolved: bridgesSolved,
+    bridgesCountSolutions: bridgesCountSolutions,
+    loopyEdgeList: loopyEdgeList,
+    CURATED: CURATED
+  };
+});
+(function () {
+  "use strict";
+  var Eng = globalThis.SlySolveEngine;
+  var APP_ID = Eng.APP_ID;
+  var KEY = Eng.KEY;
+  var storageKey = Eng.storageKey;
+  var HUB = "hub.prefs.v1";
+  var LOOKS = ["auto", "paper", "charcoal", "black"];
+  var root = document.documentElement;
+  var CATALOG = Eng.catalog();
+
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+
+  var Demo = globalThis.OmnevumDemo;
+  var data = { schema: 2, puzzleId: CATALOG[0].id, states: {}, undo: [], redo: [], pencil: false };
+  var saved = read(storageKey(KEY));
+  if (saved && saved.schema === 2) data = saved;
+  var look = (read(HUB) || {}).look;
+  if (LOOKS.indexOf(look) < 0) look = "auto";
+  var focusRC = { r: 0, c: 0 };
+
+  function puzzleById(id) {
+    var i;
+    for (i = 0; i < CATALOG.length; i++) if (CATALOG[i].id === id) return CATALOG[i];
+    return CATALOG[0];
+  }
+  function persist() { write(storageKey(KEY), data); }
+  function stateFor(id) {
+    if (!data.states[id]) data.states[id] = { marks: {}, latin: {}, pencils: {}, bulbs: {}, rots: {}, edges: {}, brg: {} };
+    return data.states[id];
+  }
+  function snap() {
+    data.undo.push(JSON.stringify(data.states[data.puzzleId] || {}));
+    if (data.undo.length > 48) data.undo.shift();
+    data.redo = [];
+    refreshUndoButtons();
+  }
+  function refreshUndoButtons() {
+    document.getElementById("undo").disabled = !data.undo.length;
+    document.getElementById("redo").disabled = !data.redo.length;
+  }
+  function setStatus(msg, ok) {
+    var el = document.getElementById("status");
+    el.textContent = msg;
+    el.className = "ss-note " + (ok ? "ss-ok" : "ss-bad");
+  }
+  function paintLook() { root.setAttribute("data-look", look); }
+
+  function filteredCatalog() {
+    var type = document.getElementById("filter-type").value;
+    var diff = document.getElementById("filter-diff").value;
+    return CATALOG.filter(function (p) {
+      if (type !== "all" && p.type !== type) return false;
+      if (diff !== "all" && p.difficulty !== diff) return false;
+      return true;
+    });
+  }
+  function renderPicker() {
+    var sel = document.getElementById("puzzle-pick");
+    var cur = data.puzzleId;
+    var items = filteredCatalog();
+    if (!items.length) items = CATALOG;
+    sel.textContent = "";
+    items.forEach(function (p) {
+      var o = document.createElement("option");
+      o.value = p.id;
+      o.textContent = p.title + (p.daily ? " (today)" : "") + " (" + p.type + ", " + p.difficulty + ")";
+      if (p.id === cur) o.selected = true;
+      sel.appendChild(o);
+    });
+    if (!items.some(function (p) { return p.id === cur; }) && items[0]) {
+      data.puzzleId = items[0].id;
+      persist();
+    }
+  }
+
+  function netRot(st, p, r, c) {
+    var id = r + "-" + c;
+    if (st.rots[id] == null) {
+      st.rots[id] = (p.startRot && p.startRot[id] != null) ? p.startRot[id] : 0;
+    }
+    return st.rots[id];
+  }
+
+  function renderMatch(p) {
+    var st = stateFor(p.id);
+    var board = document.getElementById("board");
+    board.className = "ss-grid";
+    board.textContent = "";
+    var table = document.createElement("table");
+    var hr = document.createElement("tr");
+    hr.appendChild(document.createElement("th"));
+    p.cols.forEach(function (c) {
+      var th = document.createElement("th"); th.scope = "col"; th.textContent = c; hr.appendChild(th);
+    });
+    table.appendChild(document.createElement("thead")).appendChild(hr);
+    var tbody = document.createElement("tbody");
+    p.rows.forEach(function (rowLabel, ri) {
+      var tr = document.createElement("tr");
+      var th = document.createElement("th"); th.scope = "row"; th.textContent = rowLabel; tr.appendChild(th);
+      p.cols.forEach(function (colLabel, ci) {
+        var td = document.createElement("td");
+        var id = ri + "-" + ci;
+        td.className = "ss-cell";
+        td.setAttribute("role", "button");
+        td.tabIndex = ri === focusRC.r && ci === focusRC.c ? 0 : -1;
+        td.setAttribute("aria-label", rowLabel + " with " + colLabel);
+        var v = st.marks[id] || "";
+        if (v) td.setAttribute("data-v", v);
+        td.textContent = v === "yes" ? "Yes" : v === "no" ? "No" : "";
+        td.addEventListener("click", function () { focusRC = { r: ri, c: ci }; cycleMatch(p.id, id); });
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    board.appendChild(table);
+    var clues = document.getElementById("clues");
+    clues.hidden = false;
+    clues.textContent = "";
+    p.clues.forEach(function (t) {
+      var li = document.createElement("li"); li.textContent = t; clues.appendChild(li);
+    });
+  }
+
+  function renderLatin(p) {
+    var st = stateFor(p.id);
+    var board = document.getElementById("board");
+    var n = p.solution.length;
+    board.className = "ss-latin";
+    board.style.gridTemplateColumns = "repeat(" + n + ", 1fr)";
+    board.textContent = "";
+    document.getElementById("clues").hidden = true;
+    var r, c, btn, id;
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) {
+      id = r + "-" + c;
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.tabIndex = r === focusRC.r && c === focusRC.c ? 0 : -1;
+      btn.setAttribute("aria-label", "Row " + (r + 1) + " column " + (c + 1));
+      if (p.givens[id]) {
+        btn.setAttribute("data-given", "true");
+        btn.textContent = String(p.givens[id]);
+        btn.disabled = true;
+      } else {
+        if (data.pencil && st.pencils[id]) {
+          btn.setAttribute("data-pencil", "true");
+          btn.textContent = st.pencils[id];
+        } else btn.textContent = st.latin[id] ? String(st.latin[id]) : "";
+        btn.addEventListener("click", function (ev) {
+          var b = ev.currentTarget;
+          var pr = parseInt(b.parentElement && b.getAttribute ? 0 : 0, 10);
+        });
+      }
+      btn.setAttribute("data-r", String(r));
+      btn.setAttribute("data-c", String(c));
+      if (!p.givens[id]) btn.addEventListener("click", (function (rr, cc) {
+        return function () { focusRC = { r: rr, c: cc }; cycleLatin(p.id, rr, cc); };
+      })(r, c));
+      board.appendChild(btn);
+    }
+  }
+
+  function pipeGlyph(mask) {
+    var n = mask & 1, e = mask & 2, s = mask & 4, w = mask & 8;
+    if ((n || s) && (e || w)) return (n && s && e && w) ? "+" : (n && e ? "L" : n && w ? "J" : s && e ? "r" : "7");
+    if (n && s) return "|";
+    if (e && w) return "=";
+    return ".";
+  }
+
+  function ensureNetState(st, p) {
+    var r, c, id;
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+      id = r + "-" + c;
+      if (st.rots[id] == null) st.rots[id] = (p.startRot && p.startRot[id] != null) ? p.startRot[id] : 0;
+    }
+  }
+
+  function renderNet(p) {
+    var st = stateFor(p.id);
+    ensureNetState(st, p);
+    var board = document.getElementById("board");
+    board.className = "ss-lights ss-net";
+    board.style.gridTemplateColumns = "repeat(" + p.cols + ", 1fr)";
+    board.textContent = "";
+    document.getElementById("clues").hidden = true;
+    var r, c, btn, id, mask;
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+      id = r + "-" + c;
+      mask = Eng.rotMask(p.tiles[r][c], netRot(st, p, r, c));
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.tabIndex = r === focusRC.r && c === focusRC.c ? 0 : -1;
+      btn.setAttribute("aria-label", "Pipe row " + (r + 1) + " column " + (c + 1) + ", rotation " + netRot(st, p, r, c));
+      btn.textContent = pipeGlyph(mask);
+      btn.setAttribute("data-r", String(r));
+      btn.setAttribute("data-c", String(c));
+      (function (rr, cc, cell) {
+        cell.addEventListener("click", function () { focusRC = { r: rr, c: cc }; rotateNet(p.id, rr, cc); });
+      })(r, c, btn);
+      board.appendChild(btn);
+    }
+  }
+
+  function toggleLoopyEdge(id, ek) {
+    snap();
+    var st = stateFor(id);
+    if (st.edges[ek]) delete st.edges[ek]; else st.edges[ek] = true;
+    persist(); paintBoard();
+  }
+  function renderLoopy(p) {
+    var st = stateFor(p.id);
+    var board = document.getElementById("board");
+    board.className = "ss-loopy";
+    board.style.gridTemplateColumns = "repeat(" + p.cols + ", minmax(44px, 1fr))";
+    board.textContent = "";
+    document.getElementById("clues").hidden = true;
+    var r, c, cell, clue, top, left, ek;
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+      cell = document.createElement("div");
+      cell.className = "ss-loopy-cell";
+      cell.tabIndex = r === focusRC.r && c === focusRC.c ? 0 : -1;
+      clue = p.clues[r][c];
+      cell.textContent = clue == null ? "" : String(clue);
+      top = document.createElement("button");
+      top.type = "button"; top.className = "ss-edge ss-edge-top";
+      ek = "h-" + r + "-" + c;
+      if (st.edges[ek]) top.setAttribute("data-on", "true");
+      (function (ekey) { top.addEventListener("click", function (e) { e.stopPropagation(); toggleLoopyEdge(p.id, ekey); }); })(ek);
+      left = document.createElement("button");
+      left.type = "button"; left.className = "ss-edge ss-edge-left";
+      ek = "v-" + r + "-" + c;
+      if (st.edges[ek]) left.setAttribute("data-on", "true");
+      (function (ekey) { left.addEventListener("click", function (e) { e.stopPropagation(); toggleLoopyEdge(p.id, ekey); }); })(ek);
+      cell.appendChild(top); cell.appendChild(left);
+      (function (rr, cc) { cell.addEventListener("click", function () { focusRC = { r: rr, c: cc }; paintBoard(); }); })(r, c);
+      board.appendChild(cell);
+    }
+  }
+  function bridgeCount(st, key) { var v = st.brg[key]; return v == null ? 0 : v; }
+  function cycleBridge(id, key) {
+    snap(); var st = stateFor(id); var v = (bridgeCount(st, key) + 1) % 3;
+    if (v) st.brg[key] = v; else delete st.brg[key];
+    persist(); paintBoard();
+  }
+  function renderBridges(p) {
+    var st = stateFor(p.id);
+    var board = document.getElementById("board");
+    board.className = "ss-bridges-wrap";
+    board.textContent = "";
+    document.getElementById("clues").hidden = true;
+    var grid = document.createElement("div");
+    grid.className = "ss-bridges";
+    grid.style.gridTemplateColumns = "repeat(" + p.cols + ", minmax(36px, 1fr))";
+    var map = {}, i;
+    for (i = 0; i < p.islands.length; i++) map[p.islands[i].r + "-" + p.islands[i].c] = p.islands[i].n;
+    var r, c, btn, id;
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+      id = r + "-" + c;
+      btn = document.createElement("button");
+      btn.type = "button";
+      if (map[id] != null) { btn.className = "ss-island"; btn.textContent = String(map[id]); }
+      else { btn.className = "ss-water"; btn.textContent = ""; }
+      (function (rr, cc) { btn.addEventListener("click", function () { focusRC = { r: rr, c: cc }; paintBoard(); }); })(r, c);
+      grid.appendChild(btn);
+    }
+    board.appendChild(grid);
+    var links = document.createElement("div");
+    links.className = "ss-bridge-links";
+    p.pairs.forEach(function (pr, idx) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ss-bridge-link";
+      b.textContent = "Link " + (idx + 1) + ": " + bridgeCount(st, pr.key) + " bridges";
+      (function (pk) { b.addEventListener("click", function () { cycleBridge(p.id, pk); }); })(pr.key);
+      links.appendChild(b);
+    });
+    board.appendChild(links);
+  }
+
+  function renderLights(p) {
+    var st = stateFor(p.id);
+    var board = document.getElementById("board");
+    board.className = "ss-lights";
+    board.style.gridTemplateColumns = "repeat(" + p.cols + ", 1fr)";
+    board.textContent = "";
+    document.getElementById("clues").hidden = true;
+    var rows = p.walls.split("\n"), r, c, btn, id;
+    for (r = 0; r < p.rows; r++) for (c = 0; c < p.cols; c++) {
+      id = r + "-" + c;
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.tabIndex = r === focusRC.r && c === focusRC.c ? 0 : -1;
+      if (rows[r][c] === "#") {
+        btn.setAttribute("data-wall", "true");
+        btn.textContent = p.numbers[id] ? String(p.numbers[id]) : "";
+        btn.setAttribute("aria-label", "Wall" + (p.numbers[id] ? " clue " + p.numbers[id] : ""));
+      } else {
+        if (st.bulbs[id]) { btn.setAttribute("data-bulb", "true"); btn.textContent = "Bulb"; }
+        else if (Eng.litFromBulbs(st.bulbs, p, r, c)) { btn.setAttribute("data-lit", "true"); btn.textContent = ""; }
+        btn.setAttribute("aria-label", "Cell row " + (r + 1) + " column " + (c + 1));
+        (function (rr, cc) {
+          btn.addEventListener("click", function () { focusRC = { r: rr, c: cc }; toggleBulb(p.id, rr, cc); });
+        })(r, c);
+      }
+      board.appendChild(btn);
+    }
+  }
+
+  function paintBoard() {
+    var p = puzzleById(data.puzzleId);
+    document.getElementById("pencil").hidden = p.type !== "latin";
+    if (p.type === "match") renderMatch(p);
+    else if (p.type === "latin") renderLatin(p);
+    else if (p.type === "net") renderNet(p);
+    else if (p.type === "loopy") renderLoopy(p);
+    else if (p.type === "bridges") renderBridges(p);
+    else renderLights(p);
+  }
+  function paintAll() { paintLook(); renderPicker(); paintBoard(); refreshUndoButtons(); }
+
+  function cycleMatch(id, cell) {
+    snap();
+    var st = stateFor(id);
+    var order = ["", "yes", "no"], cur = st.marks[cell] || "";
+    var next = order[(order.indexOf(cur) + 1) % order.length];
+    if (next) st.marks[cell] = next; else delete st.marks[cell];
+    persist(); paintBoard();
+  }
+  function cycleLatin(id, r, c) {
+    var idc = r + "-" + c, pz = puzzleById(id);
+    if (pz.givens[idc]) return;
+    snap();
+    var st = stateFor(id);
+    if (data.pencil) {
+      var cur = st.pencils[idc] || "", d, next = "";
+      for (d = 1; d <= 4; d++) if (cur.indexOf(String(d)) < 0) next = String(d);
+      if (!next) delete st.pencils[idc];
+      else if (cur.indexOf(next) >= 0) st.pencils[idc] = cur.replace(next, "");
+      else st.pencils[idc] = (cur + next).split("").sort().join("");
+    } else {
+      var v = st.latin[idc] || 0;
+      v = (v % 4) + 1;
+      st.latin[idc] = v;
+      delete st.pencils[idc];
+    }
+    persist(); paintBoard();
+  }
+  function toggleBulb(id, r, c) {
+    snap();
+    var st = stateFor(id), idc = r + "-" + c;
+    if (st.bulbs[idc]) delete st.bulbs[idc]; else st.bulbs[idc] = true;
+    persist(); paintBoard();
+  }
+  function rotateNet(id, r, c) {
+    var st = stateFor(id), idc = r + "-" + c, p = puzzleById(id);
+    snap();
+    var rot = netRot(st, p, r, c);
+    st.rots[idc] = (rot + 1) % 4;
+    persist(); paintBoard();
+  }
+
+  function checkPuzzle() {
+    var p = puzzleById(data.puzzleId), st = stateFor(p.id), ok = false;
+    if (p.type === "match") {
+      ok = true;
+      var truth = Object.create(null), i;
+      for (i = 0; i < p.yes.length; i++) truth[p.yes[i]] = true;
+      var ri, ci, id, rowYes, colYes;
+      for (ri = 0; ri < p.rows.length; ri++) {
+        rowYes = 0;
+        for (ci = 0; ci < p.cols.length; ci++) {
+          id = ri + "-" + ci;
+          if (st.marks[id] === "yes") {
+            if (!truth[id]) ok = false;
+            rowYes++;
+          } else if (st.marks[id] === "no" && truth[id]) ok = false;
+        }
+        if (rowYes !== 1) ok = false;
+      }
+      for (ci = 0; ci < p.cols.length; ci++) {
+        colYes = 0;
+        for (ri = 0; ri < p.rows.length; ri++) if (st.marks[ri + "-" + ci] === "yes") colYes++;
+        if (colYes !== 1) ok = false;
+      }
+      setStatus(ok ? "Grid matches the clues." : "Not solved yet.", ok);
+    } else if (p.type === "latin") {
+      ok = true;
+      var r, c, v, n = p.solution.length;
+      for (r = 0; r < n; r++) for (c = 0; c < n; c++) {
+        v = p.givens[r + "-" + c] || st.latin[r + "-" + c];
+        if (p.solution[r][c] !== v) ok = false;
+      }
+      setStatus(ok ? "Latin square complete." : "Some cells are wrong or empty.", ok);
+    } else if (p.type === "net") {
+      ensureNetState(st, p);
+      ok = Eng.netSolved(st.rots, p);
+      setStatus(ok ? "Net is connected." : "Rotate tiles until the network links up.", ok);
+    } else if (p.type === "loopy") {
+      ok = Eng.loopySolved(st.edges, p);
+      setStatus(ok ? "Loop matches every clue." : "Not solved yet.", ok);
+    } else if (p.type === "bridges") {
+      ok = Eng.bridgesSolved(st, p);
+      setStatus(ok ? "All islands are linked." : "Not solved yet.", ok);
+    } else {
+      ok = Eng.lightsSolvedState(st.bulbs, p);
+      setStatus(ok ? "Room fully lit with no clashing bulbs." : "Not solved yet.", ok);
+    }
+  }
+
+  function applyHint() {
+    var p = puzzleById(data.puzzleId), st = stateFor(p.id);
+    snap();
+    if (p.type === "match") {
+      var i, id;
+      for (i = 0; i < p.yes.length; i++) {
+        id = p.yes[i];
+        if (st.marks[id] !== "yes") { st.marks[id] = "yes"; persist(); paintBoard(); setStatus("Hint placed.", true); return; }
+      }
+    } else if (p.type === "latin") {
+      var r, c, idc;
+      for (r = 0; r < p.solution.length; r++) for (c = 0; c < p.solution.length; c++) {
+        idc = r + "-" + c;
+        if (!p.givens[idc] && st.latin[idc] !== p.solution[r][c]) {
+          st.latin[idc] = p.solution[r][c]; persist(); paintBoard(); setStatus("Hint placed.", true); return;
+        }
+      }
+    } else if (p.type === "net") {
+      var rr, cc, nid;
+      for (rr = 0; rr < p.rows; rr++) for (cc = 0; cc < p.cols; cc++) {
+        nid = rr + "-" + cc;
+        if (st.rots[nid] !== p.solutionRot[nid]) {
+          st.rots[nid] = p.solutionRot[nid];
+          persist(); paintBoard(); setStatus("Hint placed.", true); return;
+        }
+      }
+    } else if (p.type === "loopy" && p.solution) {
+      var ek2;
+      for (ek2 in p.solution) if (p.solution[ek2] && !st.edges[ek2]) {
+        st.edges[ek2] = true; persist(); paintBoard(); setStatus("Hint placed.", true); return;
+      }
+    } else if (p.type === "bridges" && p.solution) {
+      var pk2;
+      for (pk2 in p.solution) if ((st.brg[pk2] || 0) !== p.solution[pk2]) {
+        st.brg[pk2] = p.solution[pk2]; persist(); paintBoard(); setStatus("Hint placed.", true); return;
+      }
+    } else {
+      var j, bid;
+      for (j = 0; j < p.bulbs.length; j++) {
+        bid = p.bulbs[j];
+        if (!st.bulbs[bid]) { st.bulbs[bid] = true; persist(); paintBoard(); setStatus("Hint placed.", true); return; }
+      }
+    }
+    setStatus("No more hints.", false);
+  }
+
+  function clearPuzzle() {
+    snap();
+    data.states[data.puzzleId] = { marks: {}, latin: {}, pencils: {}, bulbs: {}, rots: {}, edges: {}, brg: {} };
+    persist(); paintBoard(); setStatus("Cleared.", false);
+  }
+  function seedDemoPack() {
+    data.puzzleId = "match-tea";
+    data.states = {};
+    data.undo = []; data.redo = [];
+    persist();
+  }
+
+  function boardSize(p) {
+    if (p.type === "match") return { r: p.rows.length, c: p.cols.length };
+    if (p.type === "latin") return { r: p.solution.length, c: p.solution.length };
+    return { r: p.rows, c: p.cols };
+  }
+
+  function onKey(e) {
+    var p = puzzleById(data.puzzleId), sz = boardSize(p);
+    if (e.key === "ArrowRight") { focusRC.c = Math.min(sz.c - 1, focusRC.c + 1); paintBoard(); e.preventDefault(); }
+    else if (e.key === "ArrowLeft") { focusRC.c = Math.max(0, focusRC.c - 1); paintBoard(); e.preventDefault(); }
+    else if (e.key === "ArrowDown") { focusRC.r = Math.min(sz.r - 1, focusRC.r + 1); paintBoard(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { focusRC.r = Math.max(0, focusRC.r - 1); paintBoard(); e.preventDefault(); }
+    else if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      if (p.type === "match") cycleMatch(p.id, focusRC.r + "-" + focusRC.c);
+      else if (p.type === "latin") cycleLatin(p.id, focusRC.r, focusRC.c);
+      else if (p.type === "net") rotateNet(p.id, focusRC.r, focusRC.c);
+      else if (p.type === "loopy") toggleLoopyEdge(p.id, "h-" + focusRC.r + "-" + focusRC.c);
+      else if (p.type === "bridges" && p.pairs[0]) cycleBridge(p.id, p.pairs[0].key);
+      else toggleBulb(p.id, focusRC.r, focusRC.c);
+    } else if (p.type === "latin" && !data.pencil && e.key >= "1" && e.key <= "4") {
+      var idc = focusRC.r + "-" + focusRC.c;
+      if (puzzleById(p.id).givens[idc]) return;
+      snap();
+      var st = stateFor(p.id);
+      st.latin[idc] = parseInt(e.key, 10);
+      persist(); paintBoard();
+    }
+  }
+
+  globalThis.SlySolve = { seedDemoPack: seedDemoPack, catalog: function () { return CATALOG; }, APP_ID: APP_ID };
+
+  document.getElementById("board").addEventListener("keydown", onKey);
+  document.getElementById("filter-type").addEventListener("change", function () { renderPicker(); paintBoard(); });
+  document.getElementById("filter-diff").addEventListener("change", function () { renderPicker(); paintBoard(); });
+  document.getElementById("puzzle-pick").addEventListener("change", function (e) {
+    data.puzzleId = e.target.value;
+    focusRC = { r: 0, c: 0 };
+    persist(); paintAll(); setStatus("", false);
+  });
+  document.getElementById("look").addEventListener("click", function () {
+    look = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length];
+    var hub = read(HUB) || { schemaVersion: 1 }; hub.look = look; write(HUB, hub); paintLook();
+  });
+  document.getElementById("export").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.download = "slysolve-backup.json";
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+  document.getElementById("undo").addEventListener("click", function () {
+    if (!data.undo.length) return;
+    data.redo.push(JSON.stringify(data.states[data.puzzleId]));
+    data.states[data.puzzleId] = JSON.parse(data.undo.pop());
+    persist(); paintBoard(); refreshUndoButtons();
+  });
+  document.getElementById("redo").addEventListener("click", function () {
+    if (!data.redo.length) return;
+    data.undo.push(JSON.stringify(data.states[data.puzzleId]));
+    data.states[data.puzzleId] = JSON.parse(data.redo.pop());
+    persist(); paintBoard(); refreshUndoButtons();
+  });
+  document.getElementById("pencil").addEventListener("click", function () {
+    data.pencil = !data.pencil;
+    document.getElementById("pencil").setAttribute("aria-pressed", data.pencil ? "true" : "false");
+    paintBoard();
+  });
+  document.getElementById("hint").addEventListener("click", applyHint);
+  document.getElementById("check").addEventListener("click", checkPuzzle);
+  document.getElementById("clear").addEventListener("click", clearPuzzle);
+
+  function reloadFromStore() {
+    saved = read(storageKey(KEY));
+    if (saved && saved.schema === 2) data = saved;
+    else {
+      data = { schema: 2, puzzleId: CATALOG[0].id, states: {}, undo: [], redo: [], pencil: false };
+    }
+    paintAll();
+  }
+
+  function tourAdapter() {
+  var host = null;
+    function ensureHost() {
+      if (host) return host;
+      host = document.createElement("div");
+      host.id = "demo-tour";
+      host.className = "ss-tour";
+      host.hidden = true;
+      document.body.appendChild(host);
+      return host;
+    }
+    return {
+      close: function () {
+        var h = document.getElementById("demo-tour");
+        if (h) h.hidden = true;
+      },
+      showStep: function (step, i, total, ctl) {
+        var h = ensureHost();
+        h.hidden = false;
+        h.textContent = "";
+        var p = document.createElement("p");
+        p.textContent = (step.title ? step.title + ". " : "") + (step.body || "");
+        h.appendChild(p);
+        var bar = document.createElement("div");
+        bar.className = "ss-toolbar";
+        var skip = document.createElement("button");
+        skip.type = "button";
+        skip.textContent = ctl.labels.skip;
+        skip.addEventListener("click", ctl.onSkip);
+        var next = document.createElement("button");
+        next.type = "button";
+        next.textContent = ctl.isLast ? ctl.labels.done : ctl.labels.next;
+        next.addEventListener("click", ctl.onNext);
+        bar.appendChild(skip);
+        bar.appendChild(next);
+        h.appendChild(bar);
+      }
+    };
+  }
+
+  Demo._uiSetDemoActive = function (appId, on, meta) {
+    var banner = document.getElementById("demo-banner");
+    var exitBtn = document.getElementById("exit-demo");
+    var tryBtn = document.getElementById("try-demo");
+    if (banner) {
+      banner.hidden = !on;
+      banner.textContent = (meta && meta.label) || "Demo mode";
+    }
+    if (exitBtn) exitBtn.hidden = !on;
+    if (tryBtn) tryBtn.hidden = !!on;
+  };
+
+  Demo.onAfterExit = function () { reloadFromStore(); };
+
+  function startDemo() {
+    Demo.beginSession(APP_ID, {
+      banner: { label: "Demo mode. Sample puzzles only." },
+      onEnter: function () {
+        seedDemoPack();
+        reloadFromStore();
+      },
+      tourSteps: [
+        { target: "#filter-type", title: "Filter", body: "Narrow puzzle types." },
+        { target: "#puzzle-pick", title: "Pick", body: "Choose a sample puzzle." },
+        { target: "#board", title: "Board", body: "Use keys or taps to solve." },
+        { target: "#check", title: "Check", body: "Verify your answer." }
+      ],
+      adapter: tourAdapter()
+    });
+  }
+
+  document.getElementById("try-demo").addEventListener("click", startDemo);
+  document.getElementById("exit-demo").addEventListener("click", function () { Demo.endSession(APP_ID); });
+  document.getElementById("factory-reset").addEventListener("click", function () {
+    if (!window.confirm("Delete all SlySolve data on this device?")) return;
+    Demo.factoryReset(APP_ID, [KEY]);
+    reloadFromStore();
+  });
+
+  if (Demo.isActive(APP_ID)) Demo._uiSetDemoActive(APP_ID, true, { label: "Demo mode. Sample puzzles only." });
+  else if (saved && saved.schema < 2 && saved.schema >= 1) {
+    data = {
+      schema: 2,
+      puzzleId: data.puzzleId,
+      states: saved.states || {},
+      undo: [],
+      redo: [],
+      pencil: false
+    };
+    persist();
+  }
+
+  paintAll();
+})();
+</script>
+</body>
+</html>

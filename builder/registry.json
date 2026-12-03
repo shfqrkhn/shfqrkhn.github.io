@@ -824,6 +824,23 @@
    "archived": false,
    "license": "MIT",
    "new_app_justification": "No existing app renders guitar tab or MusicXML offline with playback, metronome, and tuner together. Learning apps here are quizzes or guides, not interactive score practice. This slice uses a single lazy big page within soft size budgets. Checked overlap with HumHaven radio and PromptPlayground; neither hosts tab practice or sheet rendering."
+  },
+  {
+   "id": "slysolve",
+   "title": "SlySolve",
+   "kind": "games",
+   "slug": "slysolve",
+   "source": "apps/APPS-GAME-SlySolve-v*.html",
+   "topic": "home",
+   "blurb": "Offline logic puzzles: match grids, latin squares, and light-up rooms.",
+   "keywords": "slysolve offline logic grids loopy bridges with clues hints and demo tour",
+   "icon": "slysolve",
+   "tagline": "Clues on a grid, offline",
+   "lazy": true,
+   "private": false,
+   "archived": false,
+   "license": "MIT",
+   "new_app_justification": "No live page is an offline logic-puzzle parlour with multiple types, undo, and demo packs. Home and Gear batch C name SlySolve; games kind, home topic for hub tile; original puzzle data only."
   }
  ]
 }
