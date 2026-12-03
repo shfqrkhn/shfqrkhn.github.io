@@ -1,0 +1,12 @@
+{
+ "app_id": "noodle-nudge",
+ "slug": "book",
+ "hue": 16,
+ "favicon_svg_sha256": "62995bc855e377bab0893ad8f784c09d72daf65ec731112bada70ceae3ca7fca",
+ "png_sha256": {
+  "icon-192.png": "2630d14cf00bfd43474a851ab5e5307909cb8b47f75a503ef9cad55b1096cec1",
+  "icon-512.png": "2ae143707910204711a7d6f6cf8b964816c188d6c712f0932dcb07a68ea13cd9",
+  "icon-maskable-512.png": "a712091007db37915398231582c459550eed1742bebb8942b898552b74b7e70b",
+  "apple-touch-icon.png": "58e747f3f85a2992bbf5158f787ce6eb5bdcbe9f9499a4dac960ec5ad177b953"
+ }
+}

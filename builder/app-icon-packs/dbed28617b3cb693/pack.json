@@ -1,0 +1,12 @@
+{
+ "app_id": "riffready-music-practice",
+ "slug": "volume",
+ "hue": 168,
+ "favicon_svg_sha256": "27221645643cf80be197b660997c32edec9bdd6f9b363681c9da45224cbb70f9",
+ "png_sha256": {
+  "icon-192.png": "8614de170a6b460563fd6d86473db23174b1c5d714da9d1e4e47c71de84fbf77",
+  "icon-512.png": "262c6ab18f504a28cb26b4447203372a7ace6d6bbca1b4b32be3754f0891f3c2",
+  "icon-maskable-512.png": "34f53fe3db92d5fb10d19680e5bf6fa3fa6e4c88e8f234e4bf3c6354319f82a3",
+  "apple-touch-icon.png": "d71ba54dc055d6faa9d9b5a317cab725acf8ac105311e24c44faee324b5af425"
+ }
+}

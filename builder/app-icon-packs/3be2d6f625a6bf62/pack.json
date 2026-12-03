@@ -1,0 +1,12 @@
+{
+ "app_id": "hades-eris-protocol",
+ "slug": "device-gamepad-2",
+ "hue": 178,
+ "favicon_svg_sha256": "0fa24f9da53407b0355d7a93bb4f2518acbcab96c8db12630ba7a62b4cfe4bca",
+ "png_sha256": {
+  "icon-192.png": "0f760d1f8c00814e1d9c2bb8c5bc398a937fa6051863d9530b2b9f2674570c69",
+  "icon-512.png": "a9b61425cd43f1e74a0a249d03ebcd98f2c52ed1802bddac9f48c8dd0f64bf48",
+  "icon-maskable-512.png": "62bc020ddcca9b48604e78b0d497b40284e565ec30a705fd4383024754e78ef5",
+  "apple-touch-icon.png": "7e40de617793872b356438407669ab6604ef8dd0531e1eee56bb5c11705fd0d3"
+ }
+}

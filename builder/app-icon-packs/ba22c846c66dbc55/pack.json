@@ -1,0 +1,12 @@
+{
+ "app_id": "apex-egg-salad",
+ "slug": "soup",
+ "hue": 40,
+ "favicon_svg_sha256": "a490e046dc5aa8ad5df58baada90d9d664e5ae79b0e35341b8d47cca9180290f",
+ "png_sha256": {
+  "icon-192.png": "ae2e9512ff3976b1ea6745659991d5a5bef446819fb81cd4c0bdb7401a2ec715",
+  "icon-512.png": "c17c030d885317c01f31535d4b69cad98077fbb5fb225bcf7181ce6be5133e4a",
+  "icon-maskable-512.png": "9a9c65c8e0f5cb40dfe6760560d4d917fa69cfdbf6b56c8d6cd66d1a8006108e",
+  "apple-touch-icon.png": "6bfd93aac82cb19dd2a8f3e36816947105f50dd403248e45c708ade17da2a1cd"
+ }
+}

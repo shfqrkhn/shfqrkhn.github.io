@@ -1,0 +1,12 @@
+{
+ "app_id": "gear-guardian",
+ "slug": "tools",
+ "hue": 132,
+ "favicon_svg_sha256": "913ad2327b4a562c3b50bd924398b01adf8fee21024385ce6dca682d78123169",
+ "png_sha256": {
+  "icon-192.png": "c24c438acb0f3dbd8230929585560bee7cf550e5de9f40ec6614bd690a16edfd",
+  "icon-512.png": "9f09a2d920952d595056c467aeb8baa00abc45ac50d0dde8708a302627a9d8a7",
+  "icon-maskable-512.png": "019c52e709583104c0e7b81e47a7ef2d2198958f13357fd54f4e476741e50c7d",
+  "apple-touch-icon.png": "cc13c4114434dd71c43b0932f59405a074374101fd6fc157404a294599e1c253"
+ }
+}

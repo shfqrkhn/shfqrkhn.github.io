@@ -1,0 +1,12 @@
+{
+ "app_id": "process-pilot",
+ "slug": "route",
+ "hue": 307,
+ "favicon_svg_sha256": "12c0e872e8da753ef38a205e29325dc792846659488e9a6453e6718e8d29223d",
+ "png_sha256": {
+  "icon-192.png": "335dd9deaae4945bd383597bea67f2823d0d2cb4b7ca8dd2bf628c2a0a6d4978",
+  "icon-512.png": "3d292221d6d12a6ebae14b865df1ae6999e1b3a9aade15222a7e8edb3c195794",
+  "icon-maskable-512.png": "150c2961d3b342f54a0a0d7264c44e066a780d63569f23f81b508e93b4e72c5d",
+  "apple-touch-icon.png": "828efd9135a4acbf5fceae9d97b39efda4d7daa41887221180f6b04553a49b93"
+ }
+}

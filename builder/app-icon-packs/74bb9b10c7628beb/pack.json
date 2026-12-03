@@ -1,0 +1,12 @@
+{
+ "app_id": "modeltab",
+ "slug": "robot",
+ "hue": 158,
+ "favicon_svg_sha256": "76f1d2070d3749db46aca3158a6e374bf123e5c105c66175bcf37ceb78297fa4",
+ "png_sha256": {
+  "icon-192.png": "c9488d621ca6b473478563078af14e965a6c336e497dbfe047e57c9ac1412f56",
+  "icon-512.png": "828de626f7f2ada87edbe111e11212f35bb41ce35961dc824fef707b531b7bd5",
+  "icon-maskable-512.png": "42b0eb3c68b60b6ea1a3ff5f1b9abc71acf71fef76c9804ec937ef1d39daea59",
+  "apple-touch-icon.png": "0bd3c28b759f78e276e59797caf54960c11e0a6ea9ccd1bdf5a859d073e18d76"
+ }
+}

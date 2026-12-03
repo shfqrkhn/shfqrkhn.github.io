@@ -1,0 +1,12 @@
+{
+ "app_id": "cash-crunch",
+ "slug": "calculator",
+ "hue": 11,
+ "favicon_svg_sha256": "c16653699cfc6cf68a98c9df98aaa504ba4a4ee2373440671fa2e6d92b61940e",
+ "png_sha256": {
+  "icon-192.png": "746144fcda9638cff06d5b52f658a5fb2a086023a1aeda1a2015c7b150d44665",
+  "icon-512.png": "eb89607a3ce6e11fb5760a788041a5b573d40cddc137071b4f7001b9b3dbc248",
+  "icon-maskable-512.png": "4b4936f2e977cdaaa50fae0e893e4c9d58b7fcbb52e93c2f1baee11bd34403e3",
+  "apple-touch-icon.png": "f9227e82a5f85cc3665e70704371ea307cbba5b39f104c626b24d7b50c97111e"
+ }
+}

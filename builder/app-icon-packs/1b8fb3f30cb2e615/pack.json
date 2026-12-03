@@ -1,0 +1,12 @@
+{
+ "app_id": "canadian-eco-garden",
+ "slug": "plant",
+ "hue": 93,
+ "favicon_svg_sha256": "735d74510e57d0cdc2cdfc992b02cbb81f486d4328dcd2c840d92cc5a6f3e369",
+ "png_sha256": {
+  "icon-192.png": "974684ab9775fd8e0e7d5c472676a6d3a3acb1388f26f82105b7bbe59fbd9060",
+  "icon-512.png": "63309cca94fcc441c9c413db54babe45e38e8c790121543eabc8458b5e1eb30c",
+  "icon-maskable-512.png": "b9a52cf824b591394bd5afc155722b6f3b43cecddb4c741b0a3ae2b64d131e6a",
+  "apple-touch-icon.png": "fddc0b0f9a74a54aa93053ce1b45efc8c4060dbcacc74cbea361dbc507b1f3a7"
+ }
+}

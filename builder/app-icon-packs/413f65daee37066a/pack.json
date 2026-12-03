@@ -1,0 +1,12 @@
+{
+ "app_id": "support-scout",
+ "slug": "briefcase",
+ "hue": 317,
+ "favicon_svg_sha256": "0336cd30eded6ad7c610b982befd8b4421ed5e870b753165480ec217950320c5",
+ "png_sha256": {
+  "icon-192.png": "b05fe8c9f5728744344cd00fbac3ea4f7a13a7fc24b06bd6d59487fa22b90b45",
+  "icon-512.png": "e455a8a465e265040af92c23b0b1d7546d05e3031c299d966441cb4cde8116a0",
+  "icon-maskable-512.png": "299390febe3abb84cd1798f0a06e7b2501e0b33b0a2bb60de587971f1a4483da",
+  "apple-touch-icon.png": "75e96a442aee0253a90bdc0faa55f6ecfa9a3e268affb45467954ad73fcb264b"
+ }
+}

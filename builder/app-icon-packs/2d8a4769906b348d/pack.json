@@ -1,0 +1,12 @@
+{
+ "app_id": "moral-map",
+ "slug": "scale",
+ "hue": 159,
+ "favicon_svg_sha256": "18e44673c1f40e60015fc89400e0261ee9cc90985d9b1bf18044a36a2a8b4416",
+ "png_sha256": {
+  "icon-192.png": "33270da98845f1111ba6290ee1c034ce8d765b24fff8dbbe8c14f417c8cb82eb",
+  "icon-512.png": "d097fc876e7bf60aa359946b4e2f796daae2e4cef3120ccccdb5af4c65d00da5",
+  "icon-maskable-512.png": "aba142b1e8aac6f13a0a76a0e53c658382abfc9f56ab146be9e46217733f58fd",
+  "apple-touch-icon.png": "8f44da301d78c5f5e0ba4190da548e19fcd5217d7709ff108547f4a6eb63de52"
+ }
+}

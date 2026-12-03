@@ -1,0 +1,12 @@
+{
+ "app_id": "global-gambit",
+ "slug": "world",
+ "hue": 21,
+ "favicon_svg_sha256": "a89f1793b36c43f8c2296bc557d9f372b2cddb60f99c41e1c0f15c01118b074f",
+ "png_sha256": {
+  "icon-192.png": "7b9b2314410363b93860790f286d71ed04a00cd86e5ca03bf2abbb2d2dbd4f8d",
+  "icon-512.png": "94de8f3ee27f538eb43aa2e0425300c7722806e00cad37ca01ef05414bb615e8",
+  "icon-maskable-512.png": "05283dc9274a5e74fbcec1a5f3f37773f6d6d6b694180f44a9e78d0e63688be2",
+  "apple-touch-icon.png": "5efbef97b56e3c2bf47fc27d999e9546587f0b882e5a93053d6c5def11022629"
+ }
+}

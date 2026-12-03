@@ -1,0 +1,12 @@
+{
+ "app_id": "blueprint-buddy",
+ "slug": "topology-star-3",
+ "hue": 354,
+ "favicon_svg_sha256": "b5bb72260da6fdf208decc5c8c5926eb6a8e4f5cc932f06e90a4bd8219cac258",
+ "png_sha256": {
+  "icon-192.png": "d75ebf7b494217518dea4aee96d6233444820b02c612c439d638f5cc8b99214d",
+  "icon-512.png": "8b2aafa5ec88e9251ae7a3deeac949b6afd5e9f2640565eba1af802ce359822a",
+  "icon-maskable-512.png": "119eb9cc2ef3e6cf73637b4edd1bccd0cfa7e98bc169c011de77e1ee15c2dcbb",
+  "apple-touch-icon.png": "c47d998f913cf33946b92176136c5667c9dec98857b8d0b1749464b778c04c5c"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "app_id": "youtube-subscriptions",
+ "slug": "brand-youtube",
+ "hue": 315,
+ "favicon_svg_sha256": "d26e9242af74a4d0ec653477fe33c18e5c1254f3cf3a5ba8eb5ece3aec2483bb",
+ "png_sha256": {
+  "icon-192.png": "0ef4d15f146c54625c6f84513505ba230e04d97c3be48467730bd15415174732",
+  "icon-512.png": "7ad66cde613373eac15efea4c23e66b43371c661e60d46ae3ab2d5cdb0ad30ca",
+  "icon-maskable-512.png": "3c20fed4ed18d9542ceaf8f9cafe6171bdd700e6df4274d4a7a52e7db6be3654",
+  "apple-touch-icon.png": "ecb353158bcf86039b40b7336952b54f1e5b1e5a484c0982ec684f2ed25f168e"
+ }
+}

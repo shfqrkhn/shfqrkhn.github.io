@@ -1,0 +1,12 @@
+{
+ "app_id": "stat-safari",
+ "slug": "chart-bar",
+ "hue": 122,
+ "favicon_svg_sha256": "38998531774e93dafbcb606060de8e220435e0f1aabb991a4a340e2965303382",
+ "png_sha256": {
+  "icon-192.png": "83066c19ae374c50f2ce92255b9ac14757037b08a89cf65766f570473c931f66",
+  "icon-512.png": "cd39527f12628f2ab81020f50e2964cab3091005e597591aaf10946df94d846c",
+  "icon-maskable-512.png": "8ede5ca9955cd176581098cb5a82b2d68475753666ade2502b37606956038301",
+  "apple-touch-icon.png": "41fefe5fd304664b3b1b2eba03099bf37d64c6f39668932b409505a0118f63e3"
+ }
+}

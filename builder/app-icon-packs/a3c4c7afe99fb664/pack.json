@@ -1,0 +1,12 @@
+{
+ "app_id": "sourcesifter-github-catalogue",
+ "slug": "brand-github",
+ "hue": 200,
+ "favicon_svg_sha256": "653d5514257308854e730bd2b3fbcb67e545797f911e0fcef25caa84421e7a05",
+ "png_sha256": {
+  "icon-192.png": "f032a474bcceaaf995dbe05d652834251a7ab0e50ef59c26497fbe117be43ee8",
+  "icon-512.png": "e48d01d570f76871c85f32c0f8b966cbb248a695fd696db68943b811ba4b48b9",
+  "icon-maskable-512.png": "b0ff923e11af11f3510ff3e0b5b376a2c9460c340ed0709639ee7e9eb6da48af",
+  "apple-touch-icon.png": "e0620ad389ffe0af44b32a6fab006ec03b45e2a3e984fa8a8b4ad77232e5f049"
+ }
+}

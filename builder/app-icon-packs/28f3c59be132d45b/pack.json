@@ -1,0 +1,12 @@
+{
+ "app_id": "config-compass",
+ "slug": "settings",
+ "hue": 243,
+ "favicon_svg_sha256": "2a5e926b52e5618ed1bf4fee8482684d856502d11ce3750b8e9f6fc61d03ab3d",
+ "png_sha256": {
+  "icon-192.png": "7543dd4f9f51660760030900a6e77074c492fe078b89a52c806184e23f2a7ea5",
+  "icon-512.png": "3f9e19f55c4b5f249ea06cdab50c0a4a517ab0d2787c69a1ed69c8695b761160",
+  "icon-maskable-512.png": "b52f20bf4a76e29c9d07afd02c29a6f038c7faf451edf5a682f6e9dc1cc606ba",
+  "apple-touch-icon.png": "3c54dbe1404a94c39e110abbaae645df0f000492d3f790ae6a2ce7e2a5f70a3b"
+ }
+}

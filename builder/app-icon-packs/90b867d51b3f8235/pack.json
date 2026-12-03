@@ -1,0 +1,12 @@
+{
+ "app_id": "system-sage",
+ "slug": "database",
+ "hue": 196,
+ "favicon_svg_sha256": "f8d6820246637512700b496eca2a063cd8948e70e933e09e7c3748e34a612073",
+ "png_sha256": {
+  "icon-192.png": "802283b537f9a301c80f08d6786ce66339f6a6fa0a200768c006b792c4e0017d",
+  "icon-512.png": "b7980850880a20c3f84f09e998a41141b5d75b74ca5c10267c95300ad0a46093",
+  "icon-maskable-512.png": "dfabc3ad1bcf659c224cf5f35f52af69ab40ad77e8814ffb034e52b973856ff3",
+  "apple-touch-icon.png": "3a66ed86aafe1ddd90a9caffb743985c54a41ca7031c25d7a8e3004cd696d7c5"
+ }
+}
