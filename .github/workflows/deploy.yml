@@ -199,8 +199,8 @@ jobs:
           python site/scripts/check_site.py
           python site/scripts/check_pages.py
           python site/scripts/check_pwa.py
-      - name: Axe hub smoke (main deploy-fast only)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Axe hub smoke
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         timeout-minutes: 4
         run: python site/scripts/check_axe_hub.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
