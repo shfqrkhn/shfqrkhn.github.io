@@ -1,10 +1,14 @@
 # Target repository layout (design only)
 
-**Status:** hold branch `cursor/repo-layout-target-hold-5a39`. **No file moves in this step.** One atomic migration PR later, only when fewer than five non-bot pull requests are open; until then every other branch updates with `git merge origin/main` only (M-07).
+**Status:** hold branch `cursor/repo-layout-target-hold-5a39`. **No file moves in this step.** No pre-created target folders on hold branches. One atomic migration PR later, only when fewer than five non-bot pull requests are open; until then drain the queue, freeze new PRs, and update with `git merge origin/main` only (M-07).
 
-**Goals:** one folder per app (source, demo data, tests, app assets together); one shared frame; one builder area; docs in how-to, reference and decisions; converge and survey data colocated; generated site output never committed (B-01).
+**Goals:** one folder per app (source, demo data, tests, app assets together), keyed by registry **`id`**; stable public **addresses**; approved display titles from `docs/rebuild/names.md` applied at move time; one shared frame; one builder area; docs in how-to, reference and decisions; converge and survey data colocated; generated site output never committed (B-01).
 
-## Current tree on `main` (2026-12-03)
+**Prerequisite rename:** SourceSifter (RepoRadar catalogue / radar) lands on `main` before the layout move.
+
+**Until the move:** shared styles stay in `site/scripts/ui.css` (and `site/scripts/rebuild/`); do not split frame assets early.
+
+## Current tree on `main` (2025-12-02, Toronto)
 
 | Area | Path | Role |
 | --- | --- | --- |
@@ -25,8 +29,8 @@ Authority for addresses and storage remains `builder/registry.json` and `site/sc
 
 ```text
 /
-  apps/                          # one directory per registry slug (live or archived)
-    <slug>/
+  apps/                          # one directory per registry id (live or archived); address unchanged
+    <id>/
       app.html                   # built page source (from sources/apps/APPS-*.html)
       demo/                      # demo fixtures, seeded JSON, tour copy
       tests/                     # from converge/tests/<Name>/
@@ -60,15 +64,15 @@ Authority for addresses and storage remains `builder/registry.json` and `site/sc
 
 | Old | New | Notes |
 | --- | --- | --- |
-| `sources/apps/APPS-*-<slug>-vX.html` | `apps/<slug>/app.html` | Registry `source` field; version stays in filename metadata or registry |
-| `converge/tests/<PascalCase>/` | `apps/<slug>/tests/` | Map via registry `id` / slug, not display title |
+| `sources/apps/APPS-*-<slug>-vX.html` | `apps/<id>/app.html` | Folder name is registry `id`; visible title from `names.md` at move; version in registry |
+| `converge/tests/<PascalCase>/` | `apps/<id>/tests/` | Map via registry `id`, not display title |
 | `sources/reporadar/vendor/` | `apps/reporadar-github/assets/vendor/` | Example slug from registry address |
 | `sources/nesteggninja/` | `apps/stashsensei/` (or hold slug) | Align with registry when rename lands |
 | `sources/humhaven/` | `apps/humhaven-radio/` | Spec and tests beside source |
 | `sources/riffready/` | `apps/riffready-music-practice/assets/` | Build artefacts stay git-ignored |
 | `sources/method/TECH-*.html` | `apps/<method-slug>/app.html` | Three method sources become three app folders |
 | `sources/engine/*.js` | `frame/engine/*.js` | Build inlines as today |
-| `site/scripts/ui.css`, `demo-mode.js`, `rebuild/` | `frame/scripts/…` | Propagate to every built page (B-03) |
+| `site/scripts/ui.css`, `demo-mode.js`, `rebuild/` | `frame/scripts/…` | **In the move PR only**; until then stay under `site/scripts/` (B-03) |
 | `site/scripts/check_*.py`, `test_*.py` | `frame/scripts/` or `builder/gates/` | Pick one home; update `paths.py` once |
 | `site/content/` | `publish/content/` | Generated pages unchanged in output |
 | `site/templates/` | `publish/templates/` | |
@@ -111,7 +115,7 @@ Authority for addresses and storage remains `builder/registry.json` and `site/sc
 
 **Preconditions**
 
-1. Open non-bot pull requests &lt; 5 (drafts count toward cap unless parked).
+1. Open non-bot pull requests &lt; 5 (drafts count toward cap unless parked); no new PRs opened while draining unless hotfix (lesson 17 on `main`).
 2. `#52` and `#57` on `main` (policy gates and rules sweep) before layout if they touch the same path files.
 3. `#77` Framework Phase A landed or explicitly out of scope for path renames in `framework/`.
 4. Owner sign-off on this decision doc on the hold branch (merge to `main` as docs-only first if needed).
@@ -144,7 +148,7 @@ Authority for addresses and storage remains `builder/registry.json` and `site/sc
 
 ## Open questions (owner)
 
-1. Slug directory name: registry `slug` vs folder name (prefer `slug` for URLs).
+1. ~~Slug directory name~~ **Resolved:** folder name is registry `id`; URL `address` and `slug` unchanged in registry.
 2. Whether `specs/` is created at repo root or only `apps/<slug>/spec.md`.
 3. Keep `history/` local-only beside `builder/archive.py` or under `data/` git-ignored.
 
