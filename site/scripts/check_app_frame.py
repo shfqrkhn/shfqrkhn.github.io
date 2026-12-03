@@ -1,10 +1,10 @@
-"""App frame and demo gate (rule 8): demo-rollout.json, frame_gate.json ids (#49), demo-mode contract (#46)."""
+"""App frame and demo gate (rule 8): platform floor fails; layout conformance warns (APP-FRAME.md)."""
 import glob
 import os
 import re
 import sys
 
-from demo_rollout_common import frame_ids, live_apps, load_rollout
+from demo_rollout_common import frame_floor_app_ids, frame_ids, live_apps, load_rollout
 
 DEMO_ATTR_RE = re.compile(r'<html[^>]*\bdata-omn-demo\s*=\s*["\']([^"\']+)["\']', re.I)
 CONTRACT_MARKERS = (
@@ -44,6 +44,33 @@ def contract_hits(text):
 
 def tour_ok(text):
     return any(m in text for m in TOUR_MARKERS)
+
+
+def layout_conformance_warnings(rel, html):
+    """Warn when chrome placement diverges from the default frame slot; never fail the build."""
+    ws = []
+    if 'data-omnevum-injected="1"' in html:
+        ws.append(
+            "%s: builder-injected omn-frame-kit footer (replace with themed chrome when the app layout is ready)"
+            % rel
+        )
+    if "app-frame.css" not in html and "app-frame-boot.js" not in html and "app-frame.js" not in html:
+        ws.append(
+            "%s: no shared app-frame assets loaded (allowed when KPIs need custom nav; record rationale in specs/)"
+            % rel
+        )
+    if "data-omnevum-about" in html and re.search(r'\bclass\s*=\s*["\'][^"\']*\bph\b', html):
+        ph_m = re.search(
+            r'(<[^>]*\bclass\s*=\s*["\'][^"\']*\bph\b[^"\']*["\'][^>]*>)([\s\S]*?)(?=</(?:header|div|main)\b)',
+            html,
+            re.I,
+        )
+        if ph_m and "data-omnevum-about" not in ph_m.group(2):
+            ws.append(
+                "%s: About/reset control outside default .ph header (OK when KPIs dictate another nav model)"
+                % rel
+            )
+    return ws
 
 
 def main():
@@ -101,6 +128,9 @@ def main():
                 "%s: no data-omn-demo=ready (contract sources/engine/demo-mode.README.md; engine #46)"
                 % rel
             )
+        if hard or pid in frame_floor_app_ids():
+            for lw in layout_conformance_warnings(rel, html):
+                warns.append(lw)
     for w in warns:
         print("WARN " + w)
     if fails:
