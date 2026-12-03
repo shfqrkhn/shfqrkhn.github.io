@@ -36,6 +36,7 @@ Detail: [FRAMEWORK §6.2](docs/FRAMEWORK.md#agent-lesson-1). Rows are append onl
 | [15](docs/FRAMEWORK.md#agent-lesson-15) | `[hidden]` wins (P-20). | check_hidden_display.py (#52) |
 | [16](docs/FRAMEWORK.md#agent-lesson-16) | Latest stable pins (P-15). | |
 | [17](docs/FRAMEWORK.md#agent-lesson-17) | Open PR cap (F-01). | |
+| [18](docs/FRAMEWORK.md#agent-lesson-18) | Platform truth: no required LAN, BT, NFC or serial (P-07). | |
 
 Dependabot pull requests: only the bot edits them.
 
