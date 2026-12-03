@@ -1026,6 +1026,13 @@ def build_matrix() -> dict:
                 }
             )
 
+    per_resource_counts = []
+    by_resource: dict[str, Counter] = defaultdict(Counter)
+    for c in cells:
+        by_resource[c["resource"]][c["verdict"]] += 1
+    for rid in sorted(by_resource):
+        per_resource_counts.append({"resource": rid, **dict(by_resource[rid])})
+
     return {
         "generated": date.today().isoformat(),
         "method": (
@@ -1036,6 +1043,7 @@ def build_matrix() -> dict:
         "resource_count": len(entries),
         "app_count": len(apps),
         "cell_count": len(cells),
+        "per_resource_verdict_counts": per_resource_counts,
         "verdict_counts": dict(counts),
         "per_app_counts": per_app,
         "per_hub_group_counts": per_hub_group_counts(per_app),
@@ -1176,6 +1184,38 @@ def update_ledger_sibling_audit() -> None:
     LEDGER.write_text(json.dumps(ledger, indent=1) + "\n", encoding="utf-8")
 
 
+def slim_cells_for_storage(cells: list[dict]) -> list[dict]:
+    """Persist actionable cells only; full grid is reproduced by build_matrix()."""
+    out = []
+    for c in cells:
+        if c.get("verdict") == "no_fit":
+            continue
+        out.append(
+            {
+                "resource": c["resource"],
+                "app": c["app"],
+                "verdict": c["verdict"],
+                "score": c.get("score"),
+                "reason": (c.get("reason") or "")[:280],
+                "reviewed": c.get("reviewed"),
+                "reviewer_note": (c.get("reviewer_note") or "")[:160],
+            }
+        )
+    return out
+
+
+def verify_stored_json() -> None:
+    if not OUT_JSON.is_file():
+        return
+    stored = load_json(OUT_JSON)
+    if stored.get("storage") != "slim_v1":
+        return
+    slim = stored.get("cells") or []
+    assert all(c.get("verdict") != "no_fit" for c in slim), "stored cells must omit no_fit"
+    assert "per_resource_verdict_counts" in stored
+    assert stored.get("cells_stored") == len(slim)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true", help="Verify ledger counts only")
@@ -1185,12 +1225,17 @@ def main() -> None:
         c = Counter(e["disposition"] for e in ledger["entries"])
         assert len(ledger["entries"]) == sum(c.values())
         assert dict(c) == ledger["counts"]
+        verify_stored_json()
         print("ledger counts OK", dict(c))
         return
     update_ledger_sibling_audit()
     report = build_matrix()
-    OUT_JSON.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
-    write_md(report)
+    export = {k: v for k, v in report.items() if k != "cells"}
+    export["storage"] = "slim_v1"
+    export["cells"] = slim_cells_for_storage(report["cells"])
+    export["cells_stored"] = len(export["cells"])
+    OUT_JSON.write_text(json.dumps(export, indent=1) + "\n", encoding="utf-8")
+    write_md(report)  # markdown from full in-memory matrix
     print(
         json.dumps(
             {

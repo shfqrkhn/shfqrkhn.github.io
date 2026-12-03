@@ -1,13 +1,13 @@
 {
  "generated": "2026-12-03",
- "scope": "Held intake through community survey bulk 2026-12-03 (1312 entries); 29499 low-fit community leads rejected without GitHub API read; 94 returned HTTP 404 during harvest (count lines only, not individual ledger rows). Header counts match row dispositions; hardware companion survey 2026-12-03 (+19 rows). Header counts match row dispositions.",
+ "scope": "Held intake through community survey bulk 2026-12-03 (1312 entries); 29499 low-fit community leads rejected without GitHub API read; 94 returned HTTP 404 during harvest (count lines only, not individual ledger rows). Header counts match row dispositions; hardware companion survey 2026-12-03 (+19 rows). Header counts match row dispositions; BlipBridge survey 2026-12-03 (+81 rows, 2 updated). Header counts match row dispositions.",
  "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository",
  "counts": {
-  "reject": 368,
-  "reference": 743,
-  "study": 195,
-  "adapt": 17,
-  "adopt": 1,
+  "reject": 378,
+  "reference": 779,
+  "study": 219,
+  "adapt": 19,
+  "adopt": 10,
   "unavailable": 7
  },
  "depth_caveat": "602 readme-read (excerpt only), 2 metadata-only, 2 unavailable (HTTP 404). No repository was cloned or executed. Adopt/adapt entries are not yet verified against upstream code.",
@@ -139,6 +139,15 @@
     "vicliu624/trail-mate"
    ],
    "target": "one Home and Gear hardware companion app (name pending), plus existing apps and the framework",
+   "status": "held"
+  },
+  {
+   "theme": "Phone-to-device companion libraries (QR and animated QR, sound transfer, authenticated channel, IR data, mesh clients)",
+   "sources": [
+    "Lucaslhm/Flipper-IRDB",
+    "ggerganov/ggwave"
+   ],
+   "target": "BlipBridge Device Companion and existing apps",
    "status": "held"
   }
  ],
@@ -20302,38 +20311,41 @@
   },
   {
    "id": "ggerganov/ggwave",
-   "status": "hardware-companion-survey",
-   "category": "Hardware companion survey",
-   "disposition": "study",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "adopt",
    "evidence": "metadata-only",
    "readme_bytes": 0,
    "date": "2026-12-03",
    "applies_to": [
-    "none"
+    "blipbridge-device-companion"
    ],
    "adopt_ideas": [
-    "optional sound-based data transfer as a pairing aid beside QR"
+    "chirp pairing",
+    "tiny data bursts"
    ],
-   "reason": "Hardware companion survey (2026-12-03): Data over sound, MIT. Study for an optional, never-required bootstrap in device sync. About 10 bytes per second, so tokens only. Stars 7957; archived=False.",
-   "limits": "GitHub API 2026-12-03: stars 7957, archived False, licence 'MIT' (API licence endpoint); pin from release ggwave-v0.4.3; survey note only; nothing cloned or run.",
+   "reason": "BlipBridge survey (2026-12-03): Lazy-load only when the user picks sound. About 10 bytes per second per the project; iOS microphone behaviour is UNVERIFIED until the first transport test. Last push 2026-04. Upstream verified 2026-12-03; 7957 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 7957, archived False, licence 'MIT' (API licence endpoint); pin from release ggwave-v0.4.3; survey note; nothing cloned or run.",
    "pin": "a38e38b7373f9adf45baf737a104206664b225a1"
   },
   {
    "id": "Lucaslhm/Flipper-IRDB",
-   "status": "hardware-companion-survey",
-   "category": "Hardware companion survey",
-   "disposition": "study",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "adapt",
    "evidence": "metadata-only",
    "readme_bytes": 0,
    "date": "2026-12-03",
    "applies_to": [
+    "blipbridge-device-companion",
     "gear-guardian"
    ],
    "adopt_ideas": [
-    "read-only infrared code cheat sheet as static data"
+    "brand and model picker",
+    "search"
    ],
-   "reason": "Hardware companion survey (2026-12-03): CC0 infrared code data. Study only; data quality unverified. Static reference, nothing transmits. Stars 4528; archived=False.",
-   "limits": "GitHub API 2026-12-03: stars 4528, archived False, licence 'CC0-1.0' (API licence endpoint); pin from default branch main; survey note only; nothing cloned or run.",
+   "reason": "BlipBridge survey (2026-12-03): Convert a small curated subset to compact JSON with per-row provenance. Data quality UNVERIFIED. Repo last push 2026-04. Upstream verified 2026-12-03; 4528 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 4528, archived False, licence 'CC0-1.0' (API licence endpoint); pin from default branch main; survey note; nothing cloned or run.",
    "pin": "d126fb1b6f1e114c52b4a8c19839ea65e3a9c24d"
   },
   {
@@ -20641,6 +20653,1468 @@
    "reason": "Hardware companion survey (2026-12-03): Copyleft: study patterns only, never copy code. Web client for a mesh radio network. Stars 886; archived=False.",
    "limits": "GitHub API 2026-12-03: stars 886, archived False, licence 'GPL-3.0' (API licence endpoint); pin from release v2.8.1; survey note only; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
    "pin": "b2989213b5cb3597ac1b500d2fde360d5fc1293c"
+  },
+  {
+   "id": "Sec-ant/zxing-wasm",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reject",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Too large for a default path; revisit only if scanning dense animated frames proves unreliable. Upstream verified 2026-12-03; 304 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 304, archived False, licence 'MIT' (API licence endpoint); pin from release v3.1.8; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "dda443157c31f7bac615a7087250924b715b6f06"
+  },
+  {
+   "id": "zxing-js/library",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reject",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Far over budget; maintenance-mode project. Upstream verified 2026-12-03; 2949 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 2949, archived False, licence 'Apache-2.0' (API licence endpoint); pin from release v0.23.0; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "1722d0744fb5e8b47aebfbeb2b648e17c95e8595"
+  },
+  {
+   "id": "mebjas/html5-qrcode",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reject",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Heavy UI wrapper; qr-scanner is smaller. Upstream verified 2026-12-03; 6256 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 6256, archived False, licence 'Apache-2.0' (API licence endpoint); pin from release v2.3.8; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "bd41bf14f401bb6d18fef5dc5c2de3e5e060fcc7"
+  },
+  {
+   "id": "zxing-cpp/zxing-cpp",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Upstream of the wasm builds; reference only. Upstream verified 2026-12-03; 2125 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 2125, archived False, licence 'Apache-2.0' (API licence endpoint); pin from release v3.2.0; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "f66b8ab4909e2ce33a1dc68add372e8d2ef99007"
+  },
+  {
+   "id": "nayuki/QR-Code-generator",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 5000,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "error-correction choice per frame"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): GitHub shows no SPDX; project page states MIT (README read). Best readable reference for QR internals. Upstream verified 2026-12-03; 6851 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 6851, archived False, licence '-' (no SPDX at API read); pin from release v1.8.0; survey note; nothing cloned or run.",
+   "pin": "720f62bddb7226106071d4728c292cb1df519ceb"
+  },
+  {
+   "id": "soldair/node-qrcode",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Node-first; no need. Upstream verified 2026-12-03; 8195 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 8195, archived False, licence 'MIT' (API licence endpoint); pin from default branch master; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "3848ed2c17de5bcdead487417dbf14c5dd017f8d"
+  },
+  {
+   "id": "davidshimjs/qrcodejs",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "adopt",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "animated-frame encoder on top"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Reuse the existing vendored copy, no new dependency. Last push 2024-05; verify byte-mode capacity during the daemon skeleton work. Upstream verified 2026-12-03; 14313 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 14313, archived False, licence 'MIT' (API licence endpoint); pin from default branch master; survey note; nothing cloned or run.",
+   "pin": "04f46c6a0708418cb7b96fc563eacae0fbf77674"
+  },
+  {
+   "id": "gre/qrloop",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "frame header",
+    "loop-until-complete receiver"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Repository archived (2023) and GitHub shows no licence file; npm metadata says MIT. Do not vendor: write a clean-room version of the idea. Upstream verified 2026-12-03; 171 stars; archived=True.",
+   "limits": "GitHub API 2026-12-03: stars 171, archived True, licence '-' (no SPDX at API read); pin from default branch master; survey note; nothing cloned or run.",
+   "pin": "06eaa7fd23bd27e0c638b1c66666cada1bbd0d30"
+  },
+  {
+   "id": "divan/txqr",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "fountain-coded frames",
+    "progress ring"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Fountain-code approach tolerates dropped frames; last push 2024-04. Upstream verified 2026-12-03; 3273 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 3273, archived False, licence 'MIT' (API licence endpoint); pin from default branch master; survey note; nothing cloned or run.",
+   "pin": "d92929c20d825f735dc9b9184176483e6ca419cc"
+  },
+  {
+   "id": "ngraveio/bc-ur",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "UR-style type tags"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Standardised format with fountain parts; too heavy for the benefit. Hardware-wallet world, fits the idea only. Upstream verified 2026-12-03; 17 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 17, archived False, licence 'MIT' (API licence endpoint); pin from release v1.1.9; survey note; nothing cloned or run.",
+   "pin": "d9bd8dba3eb4e84062a125960666c4bdb01fe379"
+  },
+  {
+   "id": "BlockchainCommons/bc-ur",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Last push 2023-09; custom-looking licence text, reference only. Upstream verified 2026-12-03; 18 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 18, archived False, licence 'CUSTOM' (custom or unclear text in LICENSE); pin from default branch master; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "4479fb81b2350ae8bafa042a5572b9c64c2c32ca"
+  },
+  {
+   "id": "BlockchainCommons/URKit",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Native iOS; no use in a web page. Upstream verified 2026-12-03; 10 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 10, archived False, licence 'CUSTOM' (custom or unclear text in LICENSE.md); pin from default branch master; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "ebba59b2e1538cb368d98147dd58c452e6d1dc47"
+  },
+  {
+   "id": "sz3/libcimbar",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "colour-matrix transfer for large files (backlog)"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Interesting throughput; MPL file-level copyleft and wasm cost. Reference only. Upstream verified 2026-12-03; 6560 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 6560, archived False, licence 'MPL-2.0' (API licence endpoint); pin from release v0.6.9; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "0eee8920f9c35188b29e81ec995bb7cac2216de1"
+  },
+  {
+   "id": "quiet/quiet-js",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Stale since 2021. Upstream verified 2026-12-03; 2274 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 2274, archived False, licence 'BSD-3-Clause' (API licence endpoint); pin from default branch master; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "72782542a41f1b615a02c2ab43a0edb56edb6ce4"
+  },
+  {
+   "id": "quiet/quiet",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Stale since 2021. Upstream verified 2026-12-03; 1694 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 1694, archived False, licence 'BSD-3-Clause' (API licence endpoint); pin from default branch master; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "b64a058ed40a49a8ff777bfb526f2989480eb1ec"
+  },
+  {
+   "id": "feross/simple-peer",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "single-peer data channel patterns"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Use the native RTCPeerConnection with manual offer/answer exchange instead. Last push 2024-06. Upstream verified 2026-12-03; 7794 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 7794, archived False, licence 'MIT' (API licence endpoint); pin from default branch master; survey note; nothing cloned or run.",
+   "pin": "f1a492d1999ce727fa87193ebdea20ac89c1fc6d"
+  },
+  {
+   "id": "pion/webrtc",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "adopt",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Active (push 2026-12-02). Pure Go, no cgo: fits a single static arm64 binary. LAN behaviour with iPhone to be proven in the first transport test. Upstream verified 2026-12-03; 16936 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 16936, archived False, licence 'MIT' (API licence endpoint); pin from release v5.0.0-rc.5; survey note; nothing cloned or run.",
+   "pin": "e1acbaf38003a42cb123a7e5ef5040e6daafc569"
+  },
+  {
+   "id": "aiortc/aiortc",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Fallback if the daemon stays in Python; RAM cost on a 512 MB device UNVERIFIED. Upstream verified 2026-12-03; 5135 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 5135, archived False, licence 'BSD-3-Clause' (API licence endpoint); pin from default branch main; survey note; nothing cloned or run.",
+   "pin": "ae0d8b05547782652889743cafb985370bf711a5"
+  },
+  {
+   "id": "paullouisageneau/libdatachannel",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): File-level copyleft; heavier toolchain than Go. Upstream verified 2026-12-03; 2801 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 2801, archived False, licence 'MPL-2.0' (API licence endpoint); pin from release v0.25.0; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "af4d275e6a61ba3da7ed83dec8d2edb63f51a2bc"
+  },
+  {
+   "id": "paullouisageneau/datachannel-wasm",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Not needed in a browser that already has WebRTC. Upstream verified 2026-12-03; 200 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 200, archived False, licence 'MIT' (API licence endpoint); pin from release v0.4.0; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "3d88eb88fb7d6729e498079477dd3ae46d30ac38"
+  },
+  {
+   "id": "webtorrent/webtorrent",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reject",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Out of scope, over budget. Upstream verified 2026-12-03; 31487 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 31487, archived False, licence 'MIT' (API licence endpoint); pin from release v3.0.21; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "e75f75c7ac6b755c2eb36842c51806da8ff560ff"
+  },
+  {
+   "id": "daphtdazz/WebBLE",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Needs an iOS app; origin and upkeep UNVERIFIED. Treated as an optional note only. Upstream verified 2026-12-03; 130 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 130, archived False, licence 'Apache-2.0' (LICENSE file LICENSE); pin from default branch master; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "196ce9cfc005b37ecf709409cddffdc785330729"
+  },
+  {
+   "id": "thegecko/webbluetooth",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Server-side; no browser use. Upstream verified 2026-12-03; 202 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 202, archived False, licence 'MIT' (API licence endpoint); pin from release v3.7.0; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "5fffa860153d0c17f879a2eca78dabba80245959"
+  },
+  {
+   "id": "google/web-serial-polyfill",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Archived (2023). Android native serial now exists in Chrome; keep as reference. Upstream verified 2026-12-03; 145 stars; archived=True.",
+   "limits": "GitHub API 2026-12-03: stars 145, archived True, licence 'Apache-2.0' (API licence endpoint); pin from default branch main; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "a209091a2776aee2e0d5370e07cea8e521d16565"
+  },
+  {
+   "id": "espressif/esptool-js",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "serial connect state machine"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Connect, retry and progress UX. Upstream verified 2026-12-03; 571 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 571, archived False, licence 'Apache-2.0' (API licence endpoint); pin from release v0.7.1; survey note; nothing cloned or run.",
+   "pin": "d5b779b0314bdec367125f4c7e3c6d2206b14311"
+  },
+  {
+   "id": "esphome/esp-web-tools",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "guided connect steps"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Flow for pick, connect, confirm; device flashing is out of scope. Upstream verified 2026-12-03; 708 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 708, archived False, licence 'Apache-2.0' (API licence endpoint); pin from release 10.5.2; survey note; nothing cloned or run.",
+   "pin": "5925f9e20ed1d9a2c3f40760b5cb7879854d1736"
+  },
+  {
+   "id": "paulmillr/noble-curves",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "adopt",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pairing key exchange"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Audited, dependency-free, tree-shakeable. Last push 2026-09. Upstream verified 2026-12-03; 978 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 978, archived False, licence 'MIT' (API licence endpoint); pin from release 2.4.0; survey note; nothing cloned or run.",
+   "pin": "656c4364dffa44c64aa0c49914b8000b278b67a9"
+  },
+  {
+   "id": "paulmillr/noble-ciphers",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "adopt",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "authenticated encryption"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Pairs with noble-curves. Upstream verified 2026-12-03; 443 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 443, archived False, licence 'MIT' (API licence endpoint); pin from release 2.4.0; survey note; nothing cloned or run.",
+   "pin": "d9e8a6a599e7ed729d9be03854c46a3c73bd9a79"
+  },
+  {
+   "id": "paulmillr/noble-hashes",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "adopt",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "key derivation"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Same maintainer. Upstream verified 2026-12-03; 953 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 953, archived False, licence 'MIT' (API licence endpoint); pin from release 2.4.0; survey note; nothing cloned or run.",
+   "pin": "663c2aeeffc308ac0cded59bd32f7c212adacfc2"
+  },
+  {
+   "id": "flynn/noise",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "handshake patterns with a pre-shared secret"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Last push 2024-02; stable spec, but check for maintenance and test vectors during the daemon skeleton work. Upstream verified 2026-12-03; 586 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 586, archived False, licence 'CUSTOM' (custom or unclear text in LICENSE); pin from default branch main; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code. Verdict set to reference because custom licence terms.",
+   "pin": "4d9f71cd4ba1fe81415efac312664ccc4bc79b46"
+  },
+  {
+   "id": "mcginty/snow",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Active; only relevant if the daemon were Rust. Upstream verified 2026-12-03; 1125 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 1125, archived False, licence 'Apache-2.0' (API licence endpoint); pin from release v0.10.3; survey note; nothing cloned or run.",
+   "pin": "5916408bb44b1039dcaeb40cea08fd56fc0265b7"
+  },
+  {
+   "id": "plizonczyk/noiseprotocol",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Python fallback; last push 2023-05, so unmaintained. Upstream verified 2026-12-03; 226 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 226, archived False, licence 'MIT' (API licence endpoint); pin from default branch master; survey note; nothing cloned or run.",
+   "pin": "73375448c55af85df0230841af868b7f31942f0a"
+  },
+  {
+   "id": "noiseprotocol/noise_spec",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "handshake test vectors"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Spec is public; check the stated licence in the document itself. Use the published vectors to test both ends. Upstream verified 2026-12-03; 467 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 467, archived False, licence '-' (no SPDX at API read); pin from release v34; survey note; nothing cloned or run.",
+   "pin": "ecdf084ece2bf92b16b1201b6ae5c99d23fb4151"
+  },
+  {
+   "id": "ChainSafe/js-libp2p-noise",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Pulls the libp2p stack; use only as a correctness reference. Upstream verified 2026-12-03; 43 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 43, archived False, licence 'Apache-2.0' (API licence endpoint); pin from release v17.0.0; survey note; nothing cloned or run.",
+   "pin": "aa8247f35005312a0cf32dd53952cbaa8d7cb68e"
+  },
+  {
+   "id": "jedisct1/libsodium.js",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reject",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Larger than the noble set for no gain here; supply chain is wasm blob. Upstream verified 2026-12-03; 1168 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 1168, archived False, licence 'CUSTOM' (custom or unclear text in LICENSE); pin from release 0.8.4; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "2830fcf2ce8cefd3fdc7e1efc9fc1cee1d2d95b7"
+  },
+  {
+   "id": "jedisct1/libsodium",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Daemon option only if cgo is accepted; Go standard library covers it. Upstream verified 2026-12-03; 14097 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 14097, archived False, licence 'CUSTOM' (custom or unclear text in LICENSE); pin from release 1.0.22-RELEASE; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "77e1ce5d6dee871c49ef211222ba18ef0c486bda"
+  },
+  {
+   "id": "cloudflare/circl",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Not needed. Upstream verified 2026-12-03; 1756 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 1756, archived False, licence 'CUSTOM' (custom or unclear text in LICENSE); pin from release v1.6.5; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "cfa7c70defd831ffb0792ab2af560bfef43d60ca"
+  },
+  {
+   "id": "magic-wormhole/magic-wormhole",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "typed word-code fallback when no camera"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Word-code pairing UX; needs a relay in its design, so the idea only. Upstream verified 2026-12-03; 23135 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 23135, archived False, licence 'MIT' (API licence endpoint); pin from default branch master; survey note; nothing cloned or run.",
+   "pin": "e2c3f35fa4f351e2f499ad5a378784e309ae4adc"
+  },
+  {
+   "id": "flipperdevices/flipperzero-firmware",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "raw-timing file format"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Copyleft: read the format only, write a clean-room parser. Never copy code. Upstream verified 2026-12-03; 17089 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 17089, archived False, licence 'GPL-3.0' (API licence endpoint); pin from release 1.5.1; survey note; nothing cloned or run.",
+   "pin": "9e810dc399e027e48ce07751df72168abbb19065"
+  },
+  {
+   "id": "Arduino-IRremote/Arduino-IRremote",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "protocol decode vectors"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Protocol timing tables for NEC, Sony, RC5 and more; use for test vectors. Upstream verified 2026-12-03; 5080 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 5080, archived False, licence 'MIT' (LICENSE file LICENSE); pin from release v4.7.1; survey note; nothing cloned or run.",
+   "pin": "498dc591b255d8ba2e239c875804bdab2ab0fe91"
+  },
+  {
+   "id": "crankyoldgit/IRremoteESP8266",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "AC state-based remote model (backlog)"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): LGPL: reference only. Upstream verified 2026-12-03; 3685 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 3685, archived False, licence 'LGPL-2.1' (API licence endpoint); pin from release v2.9.0; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "a0c988c9af5130baae9a0c38dde895e1184b859c"
+  },
+  {
+   "id": "IRMP-org/IRMP",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Copyleft: reference only. Upstream verified 2026-12-03; 322 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 322, archived False, licence 'GPL-3.0' (API licence endpoint); pin from release v3.6.4; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "d0ca553439f5bbe098491a045ae07c193b0a4905"
+  },
+  {
+   "id": "probonopd/irdb",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reject",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Licence requires telling the project about your product and attribution conditions: not compatible with a simple MIT bundle. Upstream verified 2026-12-03; 1382 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 1382, archived False, licence 'CUSTOM' (custom or unclear text in LICENSE.md); pin from default branch master; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "a3e34000f952795aa86a7a26fac7d463cc0eeccd"
+  },
+  {
+   "id": "meshcore-dev/MeshCore",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "adopt",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "channel and contact model"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Permissive and active (push 2026-12-01). Use docs and packet formats for the daemon plugin and for tests. Upstream verified 2026-12-03; 4197 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 4197, archived False, licence 'MIT' (API licence endpoint); pin from release companion-v1.18.0; survey note; nothing cloned or run.",
+   "pin": "81dbae592ffad40b4212bc0b37e82b38da08f4bc"
+  },
+  {
+   "id": "meshcore-dev/meshcore.js",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "adapt",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "contact list",
+    "message state machine"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Small, MIT. Transport support (BLE, serial, TCP) and API stability UNVERIFIED: read before relying on it. Upstream verified 2026-12-03; 54 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 54, archived False, licence 'MIT' (API licence endpoint); pin from default branch master; survey note; nothing cloned or run.",
+   "pin": "af77cb02e7e089ec0ac9258a069a8fa2457b2255"
+  },
+  {
+   "id": "liamcottle/meshcore-web",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "web client layout"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Archived (2025-05). UI flow reference. Upstream verified 2026-12-03; 23 stars; archived=True.",
+   "limits": "GitHub API 2026-12-03: stars 23, archived True, licence 'MIT' (API licence endpoint); pin from default branch master; survey note; nothing cloned or run.",
+   "pin": "ea624cf7b0977cb1120ba506ea182c01ca76a928"
+  },
+  {
+   "id": "liamcottle/meshtastic-map",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "node freshness and hop display"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Server app; reuse only ideas (node freshness colours). Upstream verified 2026-12-03; 325 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 325, archived False, licence 'MIT' (API licence endpoint); pin from default branch master; survey note; nothing cloned or run.",
+   "pin": "de056aeb9b7e6b238b2c719331b7dee0c63499b9"
+  },
+  {
+   "id": "meshtastic/protobufs",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Licence trap: generated code from these schemas is likely GPL-3.0. Do not ship in the MIT page. Daemon plugin must be a separate GPL component or call an installed tool as a subprocess. Upstream verified 2026-12-03; 184 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 184, archived False, licence 'GPL-3.0' (API licence endpoint); pin from release v2.8.3; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "62b09edf40711fd7bd17804b2fa62ba327fcea60"
+  },
+  {
+   "id": "meshtastic/python",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Same trap for a Python daemon that imports it. Upstream verified 2026-12-03; 864 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 864, archived False, licence 'GPL-3.0' (API licence endpoint); pin from release 2.7.11; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "19d066970e652a5a72a18718149b638e3473a6eb"
+  },
+  {
+   "id": "meshtastic/js",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Archived (2025-07) and GPL-3.0. Upstream verified 2026-12-03; 102 stars; archived=True.",
+   "limits": "GitHub API 2026-12-03: stars 102, archived True, licence 'GPL-3.0' (API licence endpoint); pin from default branch master; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "38ebaad3e2ab390801bc62ce859ef0ea0eba1b9b"
+  },
+  {
+   "id": "meshtastic/Meshtastic-Apple",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Copyleft; reference only. Upstream verified 2026-12-03; 985 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 985, archived False, licence 'GPL-3.0' (API licence endpoint); pin from release v2.7.30; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "306c0d31b018593594004637308f214a82ad98b8"
+  },
+  {
+   "id": "meshtastic/Meshtastic-Android",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Copyleft; reference only. Upstream verified 2026-12-03; 1962 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 1962, archived False, licence 'GPL-3.0' (API licence endpoint); pin from release v2.8.5; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "a292793a2c5c86707f14a010923e3182b90fb001"
+  },
+  {
+   "id": "meshtastic/firmware",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Copyleft; reference only. Upstream verified 2026-12-03; 8670 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 8670, archived False, licence 'GPL-3.0' (API licence endpoint); pin from release v2.7.26.54e0d8d; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "54e0d8d0ab2ff56b3a9ce967e53f79e49af560fb"
+  },
+  {
+   "id": "bufbuild/protobuf-es",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Only if a protobuf link is unavoidable in the page (it should not be). Upstream verified 2026-12-03; 1691 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 1691, archived False, licence 'Apache-2.0' (API licence endpoint); pin from release v2.17.0; survey note; nothing cloned or run.",
+   "pin": "01a8c3b7c95d17758c641b2b9e8ee2f14a3ee9d7"
+  },
+  {
+   "id": "protobufjs/protobuf.js",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reject",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Over the size we want; page uses a neutral JSON contract. Upstream verified 2026-12-03; 10614 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 10614, archived False, licence 'CUSTOM' (custom or unclear text in LICENSE); pin from release protobufjs-v8.8.1; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "798b4c942cca81a7ae0a2694f28ecd2985d386c9"
+  },
+  {
+   "id": "home-assistant/frontend",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "unavailable vs stale state wording"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Pattern source for entity cards. Upstream verified 2026-12-03; 5844 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 5844, archived False, licence 'Apache-2.0' (API licence endpoint); pin from release 20261125.4; survey note; nothing cloned or run.",
+   "pin": "088640642c8c27ea762641867c4ce07c1d01d5bd"
+  },
+  {
+   "id": "filebrowser/filebrowser",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "rooted-folder listing rules"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Marked archived in repository metadata (2026-07); Go server, not a page. Upstream verified 2026-12-03; 35818 stars; archived=True.",
+   "limits": "GitHub API 2026-12-03: stars 35818, archived True, licence 'Apache-2.0' (API licence endpoint); pin from release v2.63.23; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "e8a388f840173580116f2743813d03b22286e44e"
+  },
+  {
+   "id": "gethomepage/homepage",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Copyleft; reference only. Upstream verified 2026-12-03; 33921 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 33921, archived False, licence 'GPL-3.0' (API licence endpoint); pin from release v2.9.1; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "ba7db55cb5ce0d5999d1a0d85b8b153dfd927d54"
+  },
+  {
+   "id": "nicolargo/glances",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "metric list"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Reference for which metrics matter. Upstream verified 2026-12-03; 34041 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 34041, archived False, licence 'GPL-3.0' (LICENSE file COPYING); pin from release v4.5.9; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "95c2247865e829acfdddb62bc3fbc53449f5c23d"
+  },
+  {
+   "id": "cockpit-project/cockpit",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Licence not confirmed by me; reference only. Upstream verified 2026-12-03; 15451 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 15451, archived False, licence '-' (no SPDX at API read); pin from release 373; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "3bef733ea1b173245fca59654ffc2671f5bf458c"
+  },
+  {
+   "id": "xtermjs/xterm.js",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reject",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Terminal is excluded by default; keep out of v1 and the backlog unless reviewed. Upstream verified 2026-12-03; 21401 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 21401, archived False, licence 'MIT' (API licence endpoint); pin from release 6.0.0; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "f447274f430fd22513f6adbf9862d19524471c04"
+  },
+  {
+   "id": "tinyfilemanager/tinyfilemanager",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reject",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Stale (2018) and copyleft. Upstream verified 2026-12-03; 5 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 5, archived False, licence 'GPL-3.0' (API licence endpoint); pin from default branch master; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "24af65b0169064a0c1385285208e032cc9c786bf"
+  },
+  {
+   "id": "jhuckaby/webcamjs",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reject",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Stale since 2020. Upstream verified 2026-12-03; 2508 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 2508, archived False, licence 'MIT' (API licence endpoint); pin from release v1.0.6; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "1f164b822507977bf746838c66b9e4332764c062"
+  },
+  {
+   "id": "coder/websocket",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "adopt",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Active (push 2026-11-25). Upstream verified 2026-12-03; 5602 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 5602, archived False, licence 'ISC' (API licence endpoint); pin from release v1.8.15; survey note; nothing cloned or run.",
+   "pin": "9c8faadccd1b679e811a79ce506f8a10237251ad"
+  },
+  {
+   "id": "gorilla/websocket",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Last push 2025-03; coder/websocket preferred. Upstream verified 2026-12-03; 24887 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 24887, archived False, licence 'BSD-2-Clause' (API licence endpoint); pin from release v1.5.3; survey note; nothing cloned or run.",
+   "pin": "ce903f6d1d961af3a8602f2842c8b1c3fca58c4d"
+  },
+  {
+   "id": "brutella/dnssd",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "adopt",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Pure Go; last push 2026-02. Upstream verified 2026-12-03; 238 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 238, archived False, licence 'MIT' (API licence endpoint); pin from release v1.2.14; survey note; nothing cloned or run.",
+   "pin": "104764c8741a966506b715af42f0bc19fcc7c193"
+  },
+  {
+   "id": "hashicorp/mdns",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Active; alternative to the above. Upstream verified 2026-12-03; 1406 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 1406, archived False, licence 'MIT' (API licence endpoint); pin from release v1.0.7; survey note; nothing cloned or run.",
+   "pin": "52e9e65020fb5d702656a502d08b7cfa7ee99790"
+  },
+  {
+   "id": "grandcat/zeroconf",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Stale since 2023-12. Upstream verified 2026-12-03; 907 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 907, archived False, licence 'MIT' (LICENSE file LICENSE); pin from default branch master; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "e4f60f8407b11e9ba16f4c4c5ad24226dd4e8519"
+  },
+  {
+   "id": "stratoberry/go-gpsd",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "position source for team map (backlog)"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Stale (2024-08); the gpsd project itself is not on GitHub and was not checked. Upstream verified 2026-12-03; 49 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 49, archived False, licence 'MIT' (API licence endpoint); pin from release v1.3.0; survey note; nothing cloned or run.",
+   "pin": "db1005357669994f46ad362a497a7f11e5f31469"
+  },
+  {
+   "id": "aio-libs/aiohttp",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Python fallback only. Upstream verified 2026-12-03; 16631 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 16631, archived False, licence 'Apache-2.0' (API licence endpoint); pin from release v3.14.5; survey note; nothing cloned or run.",
+   "pin": "f17c631bddcfd4ec712342db28f1d3381a3fec71"
+  },
+  {
+   "id": "python-websockets/websockets",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Python fallback only. Upstream verified 2026-12-03; 5747 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 5747, archived False, licence 'BSD-3-Clause' (API licence endpoint); pin from release 17.4; survey note; nothing cloned or run.",
+   "pin": "625a59ed613ac60e60d577dd64b8641d59ecb2b1"
+  },
+  {
+   "id": "Kludex/starlette",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Heavier than needed. Upstream verified 2026-12-03; 12822 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 12822, archived False, licence 'BSD-3-Clause' (API licence endpoint); pin from release 1.10.0; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "8aa828ceaff764a2e57932fb42fdf105a47c4c83"
+  },
+  {
+   "id": "python-zeroconf/python-zeroconf",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): LGPL: avoid in an MIT daemon by default. Upstream verified 2026-12-03; 744 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 744, archived False, licence 'LGPL-2.1' (LICENSE file COPYING); pin from release 0.154.0; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "a8ed0a8b6fac3d0acd7aa037985a74e7a2d816ef"
+  },
+  {
+   "id": "pyserial/pyserial",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Only if the daemon is Python. Upstream verified 2026-12-03; 3604 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 3604, archived False, licence 'CUSTOM' (custom or unclear text in LICENSE.txt); pin from release v3.5; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code. Verdict set to reference because custom licence terms.",
+   "pin": "0e7634747568547b8a7f9fd0c48ed74f16af4b23"
+  },
+  {
+   "id": "flipperdevices/Flipper-Android-App",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "connection state machine",
+    "remote library UX"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Permissive but native; copy the flow, not the code. Active (push 2026-10). Upstream verified 2026-12-03; 2377 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 2377, archived False, licence 'MIT' (API licence endpoint); pin from release 1.8.1.1878-release; survey note; nothing cloned or run.",
+   "pin": "8677e2e48249e93101f29533afc0319b80d13b3c"
+  },
+  {
+   "id": "flipperdevices/Flipper-iOS-App",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "study",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "blipbridge-device-companion"
+   ],
+   "adopt_ideas": [
+    "pairing and error screens"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Same; confirms a native route is how iPhone gets Bluetooth. Upstream verified 2026-12-03; 985 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 985, archived False, licence 'MIT' (API licence endpoint); pin from default branch dev; survey note; nothing cloned or run.",
+   "pin": "2c1c8531953110631ca471251280a1602d118011"
+  },
+  {
+   "id": "flipperdevices/qFlipper",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Copyleft; last push 2024-06. Upstream verified 2026-12-03; 1701 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 1701, archived False, licence 'GPL-3.0' (API licence endpoint); pin from release 1.3.3; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "bfce851d4da5a01f24189ba79eac9385b7ce8533"
+  },
+  {
+   "id": "bmorcelli/Launcher",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Firmware, not a page. Upstream verified 2026-12-03; 2458 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 2458, archived False, licence 'MIT' (API licence endpoint); pin from release 3.0.0; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "4b06de691df15b0fe6a9f09f56d1d107bbf32b12"
+  },
+  {
+   "id": "m5stack/M5Unified",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Not needed. Upstream verified 2026-12-03; 736 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 736, archived False, licence 'MIT' (API licence endpoint); pin from release 0.3.1; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "fb20bf98cf73416bf15e004cd4b2237972900f7d"
+  },
+  {
+   "id": "m5stack/M5Cardputer",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): No licence declared: reference only. Upstream verified 2026-12-03; 418 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 418, archived False, licence '-' (no SPDX at API read); pin from release 1.2.0; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code.",
+   "pin": "2d4fa6646e4e5b47e0af96214b003aa7b15b8d81"
+  },
+  {
+   "id": "justcallmekoko/ESP32Marauder",
+   "status": "blipbridge-survey",
+   "category": "BlipBridge survey",
+   "disposition": "reference",
+   "evidence": "metadata-only",
+   "readme_bytes": 0,
+   "date": "2026-12-03",
+   "applies_to": [
+    "none"
+   ],
+   "adopt_ideas": [
+    "pattern only"
+   ],
+   "reason": "BlipBridge survey (2026-12-03): Offensive tooling: reference only, no study. Upstream verified 2026-12-03; 13316 stars; archived=False.",
+   "limits": "GitHub API 2026-12-03: stars 13316, archived False, licence 'MIT' (LICENSE file LICENSE); pin from release v1.21.0; survey note; nothing cloned or run. Link-only; no install, copy or run of upstream code. Offensive-security tooling; reference only; neutral wording. Verdict set to reference because offensive-security tooling.",
+   "pin": "d9197cf063cede379104ca8673c2d952d66575a3"
   }
  ],
  "sibling_name_audit": [

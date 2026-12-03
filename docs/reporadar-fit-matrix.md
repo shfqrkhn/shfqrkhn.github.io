@@ -1,13 +1,13 @@
 # RepoRadar fit matrix
 
-Generated: 2026-12-03. Resources: 1331. Apps: 40.
+Generated: 2026-12-03. Resources: 1412. Apps: 40.
 
 Re-run: `python3 converge/reporadar_fit_matrix.py`.
 
 ## Verdict counts (all cells)
 
-- no_fit: 51192
-- study: 2048
+- no_fit: 54231
+- study: 2249
 - adapt: 0
 - adopt: 0
 
@@ -16,10 +16,10 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 | Hub group | Apps | adopt | adapt | study |
 | --- | ---: | ---: | ---: | ---: |
 | Health and Habits | 6 | 0 | 0 | 27 |
-| Home and Gear | 9 | 0 | 0 | 130 |
-| AI and Tools | 4 | 0 | 0 | 1060 |
+| Home and Gear | 9 | 0 | 0 | 133 |
+| AI and Tools | 4 | 0 | 0 | 1203 |
 | Learning | 18 | 0 | 0 | 45 |
-| Not a hub app | 3 | 0 | 0 | 786 |
+| Not a hub app | 3 | 0 | 0 | 841 |
 
 ## Governance findings (registry topic not in hub GROUP_OF)
 
@@ -29,18 +29,18 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 
 | App | Hub group | adopt | adapt | study |
 | --- | --- | ---: | ---: | ---: |
-| `repo-radar` | AI and Tools | 0 | 0 | 833 |
-| `hub` | Not a hub app | 0 | 0 | 668 |
-| `builder` | Not a hub app | 0 | 0 | 116 |
-| `modeltab` | AI and Tools | 0 | 0 | 88 |
-| `intelinsight` | AI and Tools | 0 | 0 | 81 |
+| `repo-radar` | AI and Tools | 0 | 0 | 914 |
+| `hub` | Not a hub app | 0 | 0 | 715 |
+| `modeltab` | AI and Tools | 0 | 0 | 150 |
+| `builder` | Not a hub app | 0 | 0 | 124 |
+| `intelinsight` | AI and Tools | 0 | 0 | 82 |
 | `codex-ludus` | Home and Gear | 0 | 0 | 62 |
-| `ts-dash` | AI and Tools | 0 | 0 | 58 |
-| `frugal-ferret` | Home and Gear | 0 | 0 | 20 |
+| `ts-dash` | AI and Tools | 0 | 0 | 57 |
+| `frugal-ferret` | Home and Gear | 0 | 0 | 22 |
 | `hades-eris-protocol` | Home and Gear | 0 | 0 | 20 |
 | `rog-game-finder` | Home and Gear | 0 | 0 | 13 |
+| `gear-guardian` | Home and Gear | 0 | 0 | 11 |
 | `strength-tracker` | Health and Habits | 0 | 0 | 11 |
-| `gear-guardian` | Home and Gear | 0 | 0 | 10 |
 | `apex-egg-salad` | Health and Habits | 0 | 0 | 7 |
 | `stepsleuth-steps` | Health and Habits | 0 | 0 | 7 |
 | `riffready-music-practice` | Learning | 0 | 0 | 6 |
@@ -83,6 +83,53 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `krisk/fuse` (study): In-app (not hub) fuzzy search for large lists such as recipes, exercise library, glossary; minisearch smallest
 - `nextapps-de/flexsearch` (study): In-app (not hub) fuzzy search for large lists such as recipes, exercise library, glossary; minisearch smallest
 - `lucaong/minisearch` (study): In-app (not hub) fuzzy search for large lists such as recipes, exercise library, glossary; minisearch smallest
+
+### blipbridge-device-companion
+- `ggerganov/ggwave` (adopt): chirp pairing
+- `ggerganov/ggwave` (adopt): tiny data bursts
+- `Lucaslhm/Flipper-IRDB` (adapt): brand and model picker
+- `Lucaslhm/Flipper-IRDB` (adapt): search
+- `nayuki/QR-Code-generator` (study): error-correction choice per frame
+- `davidshimjs/qrcodejs` (adopt): animated-frame encoder on top
+- `gre/qrloop` (study): frame header
+- `gre/qrloop` (study): loop-until-complete receiver
+- `divan/txqr` (study): fountain-coded frames
+- `divan/txqr` (study): progress ring
+- `ngraveio/bc-ur` (study): UR-style type tags
+- `feross/simple-peer` (study): single-peer data channel patterns
+- `pion/webrtc` (adopt): pattern only
+- `aiortc/aiortc` (study): pattern only
+- `espressif/esptool-js` (study): serial connect state machine
+- `esphome/esp-web-tools` (study): guided connect steps
+- `paulmillr/noble-curves` (adopt): pairing key exchange
+- `paulmillr/noble-ciphers` (adopt): authenticated encryption
+- `paulmillr/noble-hashes` (adopt): key derivation
+- `flynn/noise` (reference): handshake patterns with a pre-shared secret
+- `mcginty/snow` (study): pattern only
+- `plizonczyk/noiseprotocol` (study): pattern only
+- `noiseprotocol/noise_spec` (study): handshake test vectors
+- `ChainSafe/js-libp2p-noise` (study): pattern only
+- `magic-wormhole/magic-wormhole` (study): typed word-code fallback when no camera
+- `flipperdevices/flipperzero-firmware` (study): raw-timing file format
+- `Arduino-IRremote/Arduino-IRremote` (study): protocol decode vectors
+- `meshcore-dev/MeshCore` (adopt): channel and contact model
+- `meshcore-dev/meshcore.js` (adapt): contact list
+- `meshcore-dev/meshcore.js` (adapt): message state machine
+- `liamcottle/meshcore-web` (study): web client layout
+- `liamcottle/meshtastic-map` (study): node freshness and hop display
+- `bufbuild/protobuf-es` (study): pattern only
+- `home-assistant/frontend` (study): unavailable vs stale state wording
+- `coder/websocket` (adopt): pattern only
+- `gorilla/websocket` (study): pattern only
+- `brutella/dnssd` (adopt): pattern only
+- `hashicorp/mdns` (study): pattern only
+- `stratoberry/go-gpsd` (study): position source for team map (backlog)
+- `aio-libs/aiohttp` (study): pattern only
+- `python-websockets/websockets` (study): pattern only
+- `pyserial/pyserial` (reference): pattern only
+- `flipperdevices/Flipper-Android-App` (study): connection state machine
+- `flipperdevices/Flipper-Android-App` (study): remote library UX
+- `flipperdevices/Flipper-iOS-App` (study): pairing and error screens
 
 ### blueprint-buddy
 - `ByteByteGoHq/system-design-101` (reference): link-only
@@ -284,7 +331,8 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `AhmiDarrow/RemedyAI` (reference): recurring maintenance and emergency checklist
 - `myfractionalcto/threelane` (reference): recurring maintenance and emergency checklist
 - `transparent-pegasus/qr-crypt` (reference): recurring maintenance and emergency checklist
-- `Lucaslhm/Flipper-IRDB` (study): read-only infrared code cheat sheet as static data
+- `Lucaslhm/Flipper-IRDB` (adapt): brand and model picker
+- `Lucaslhm/Flipper-IRDB` (adapt): search
 
 ### governance
 - `gitleaks/gitleaks` (study): [Adopt candidate, clean-room only] Pre-push secret scan with allow-list; MIT; run as pinned binary in CI only, as one of the privacy gates
@@ -557,7 +605,6 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `simplifaisoul/osiris` (reference): none (no app fits)
 - `ashemag/human-atlas` (reference): none (no app fits)
 - `f/textream` (reference): none (no app fits)
-- `ggerganov/ggwave` (study): optional sound-based data transfer as a pairing aid beside QR
 - `7h30th3r0n3/Raspyjack` (reference): pattern only
 - `s0liton/MeshZero` (reference): pattern only
 - `maxhayim/CardMesh` (reference): pattern only
@@ -573,6 +620,50 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `glupusti/cardputer-zero-tools` (reference): pattern only
 - `PocketAlert/CardputerZeroApp` (reference): pattern only
 - `on-my-machine-works/kali-on-cardputerzero` (reference): pattern only
+- `Sec-ant/zxing-wasm` (reject): pattern only
+- `zxing-js/library` (reject): pattern only
+- `mebjas/html5-qrcode` (reject): pattern only
+- `zxing-cpp/zxing-cpp` (reference): pattern only
+- `soldair/node-qrcode` (reference): pattern only
+- `BlockchainCommons/bc-ur` (reference): pattern only
+- `BlockchainCommons/URKit` (reference): pattern only
+- `sz3/libcimbar` (reference): colour-matrix transfer for large files (backlog)
+- `quiet/quiet-js` (reference): pattern only
+- `quiet/quiet` (reference): pattern only
+- `paullouisageneau/libdatachannel` (reference): pattern only
+- `paullouisageneau/datachannel-wasm` (reference): pattern only
+- `webtorrent/webtorrent` (reject): pattern only
+- `daphtdazz/WebBLE` (reference): pattern only
+- `thegecko/webbluetooth` (reference): pattern only
+- `google/web-serial-polyfill` (reference): pattern only
+- `jedisct1/libsodium.js` (reject): pattern only
+- `jedisct1/libsodium` (reference): pattern only
+- `cloudflare/circl` (reference): pattern only
+- `crankyoldgit/IRremoteESP8266` (reference): AC state-based remote model (backlog)
+- `IRMP-org/IRMP` (reference): pattern only
+- `probonopd/irdb` (reject): pattern only
+- `meshtastic/protobufs` (reference): pattern only
+- `meshtastic/python` (reference): pattern only
+- `meshtastic/js` (reference): pattern only
+- `meshtastic/Meshtastic-Apple` (reference): pattern only
+- `meshtastic/Meshtastic-Android` (reference): pattern only
+- `meshtastic/firmware` (reference): pattern only
+- `protobufjs/protobuf.js` (reject): pattern only
+- `filebrowser/filebrowser` (reference): rooted-folder listing rules
+- `gethomepage/homepage` (reference): pattern only
+- `nicolargo/glances` (reference): metric list
+- `cockpit-project/cockpit` (reference): pattern only
+- `xtermjs/xterm.js` (reject): pattern only
+- `tinyfilemanager/tinyfilemanager` (reject): pattern only
+- `jhuckaby/webcamjs` (reject): pattern only
+- `grandcat/zeroconf` (reference): pattern only
+- `Kludex/starlette` (reference): pattern only
+- `python-zeroconf/python-zeroconf` (reference): pattern only
+- `flipperdevices/qFlipper` (reference): pattern only
+- `bmorcelli/Launcher` (reference): pattern only
+- `m5stack/M5Unified` (reference): pattern only
+- `m5stack/M5Cardputer` (reference): pattern only
+- `justcallmekoko/ESP32Marauder` (reference): pattern only
 
 ### noodle-nudge
 - `TriptoAfsin/md-viewer-pwa` (study): private check-in framing
@@ -996,7 +1087,7 @@ Re-run: `python3 converge/reporadar_fit_matrix.py`.
 - `jonimmswordpressdev/claude-dashboard` → `ts-dash` (was adapt): Demoted: GitHub API repo check failed (401).
 - `jonimmswordpressdev/claude-dashboard` → `modeltab` (was adapt): Demoted: GitHub API repo check failed (401).
 - `nolabs-ai/nono` → `intelinsight` (was adapt): Demoted: GitHub API repo check failed (401).
-- … and 168 more
+- … and 214 more
 
 ## Duplicate repo basenames
 

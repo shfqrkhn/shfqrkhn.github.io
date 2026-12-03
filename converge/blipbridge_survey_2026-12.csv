@@ -1,0 +1,90 @@
+repo,subs,pin,licence,verdict,target,adopt_ideas,new_app_idea,note
+nimiq/qr-scanner,blipbridge-survey,-,-,adopt,BlipBridge Device Companion,scan-from-camera with torch and region cropping,none,"Last push 2024-03: small maintenance risk; code is small enough to carry. Uses the native barcode detector where present (iOS support UNVERIFIED), otherwise its worker."
+cozmo/jsQR,blipbridge-survey,-,-,study,BlipBridge Device Companion,fallback scanner,none,Pure-JS fallback if qr-scanner fails on iOS in the first transport test; Apache-2.0 needs notice file.
+Sec-ant/zxing-wasm,blipbridge-survey,-,-,reject,none,pattern only,none,Too large for a default path; revisit only if scanning dense animated frames proves unreliable.
+zxing-js/library,blipbridge-survey,-,-,reject,none,pattern only,none,Far over budget; maintenance-mode project.
+mebjas/html5-qrcode,blipbridge-survey,-,-,reject,none,pattern only,none,Heavy UI wrapper; qr-scanner is smaller.
+zxing-cpp/zxing-cpp,blipbridge-survey,-,-,reference,none,pattern only,none,Upstream of the wasm builds; reference only.
+kazuhikoarase/qrcode-generator,blipbridge-survey,-,-,study,BlipBridge Device Companion,byte-mode frames,none,Not needed: the hub already vendors a QR generator. Keep as the swap-in if the vendored one cannot do binary-safe animated frames.
+nayuki/QR-Code-generator,blipbridge-survey,-,-,study,BlipBridge Device Companion,error-correction choice per frame,none,GitHub shows no SPDX; project page states MIT (README read). Best readable reference for QR internals.
+soldair/node-qrcode,blipbridge-survey,-,-,reference,none,pattern only,none,Node-first; no need.
+davidshimjs/qrcodejs,blipbridge-survey,-,-,adopt,BlipBridge Device Companion,animated-frame encoder on top,none,"Reuse the existing vendored copy, no new dependency. Last push 2024-05; verify byte-mode capacity during the daemon skeleton work."
+gre/qrloop,blipbridge-survey,-,-,study,BlipBridge Device Companion,"frame header, loop-until-complete receiver",none,Repository archived (2023) and GitHub shows no licence file; npm metadata says MIT. Do not vendor: write a clean-room version of the idea.
+divan/txqr,blipbridge-survey,-,-,study,BlipBridge Device Companion,"fountain-coded frames, progress ring",none,Fountain-code approach tolerates dropped frames; last push 2024-04.
+ngraveio/bc-ur,blipbridge-survey,-,-,study,BlipBridge Device Companion,UR-style type tags,none,"Standardised format with fountain parts; too heavy for the benefit. Hardware-wallet world, fits the idea only."
+BlockchainCommons/bc-ur,blipbridge-survey,-,-,reference,none,pattern only,none,"Last push 2023-09; custom-looking licence text, reference only."
+BlockchainCommons/URKit,blipbridge-survey,-,-,reference,none,pattern only,none,Native iOS; no use in a web page.
+sz3/libcimbar,blipbridge-survey,-,-,reference,none,colour-matrix transfer for large files (backlog),none,Interesting throughput; MPL file-level copyleft and wasm cost. Reference only.
+ggerganov/ggwave,blipbridge-survey,-,-,adopt,BlipBridge Device Companion,"chirp pairing, tiny data bursts",none,Lazy-load only when the user picks sound. About 10 bytes per second per the project; iOS microphone behaviour is UNVERIFIED until the first transport test. Last push 2026-04.
+quiet/quiet-js,blipbridge-survey,-,-,reference,none,pattern only,none,Stale since 2021.
+quiet/quiet,blipbridge-survey,-,-,reference,none,pattern only,none,Stale since 2021.
+feross/simple-peer,blipbridge-survey,-,-,study,BlipBridge Device Companion,single-peer data channel patterns,none,Use the native RTCPeerConnection with manual offer/answer exchange instead. Last push 2024-06.
+peers/peerjs,blipbridge-survey,-,-,reject,none,pattern only,none,Defaults to a third-party signalling server; conflicts with the no-third-party rule.
+pion/webrtc,blipbridge-survey,-,-,adopt,BlipBridge Device Companion,pattern only,none,"Active (push 2026-12-02). Pure Go, no cgo: fits a single static arm64 binary. LAN behaviour with iPhone to be proven in the first transport test."
+aiortc/aiortc,blipbridge-survey,-,-,study,BlipBridge Device Companion,pattern only,none,Fallback if the daemon stays in Python; RAM cost on a 512 MB device UNVERIFIED.
+paullouisageneau/libdatachannel,blipbridge-survey,-,-,reference,none,pattern only,none,File-level copyleft; heavier toolchain than Go.
+paullouisageneau/datachannel-wasm,blipbridge-survey,-,-,reference,none,pattern only,none,Not needed in a browser that already has WebRTC.
+webtorrent/webtorrent,blipbridge-survey,-,-,reject,none,pattern only,none,"Out of scope, over budget."
+daphtdazz/WebBLE,blipbridge-survey,-,-,reference,none,pattern only,none,Needs an iOS app; origin and upkeep UNVERIFIED. Treated as an optional note only.
+thegecko/webbluetooth,blipbridge-survey,-,-,reference,none,pattern only,none,Server-side; no browser use.
+google/web-serial-polyfill,blipbridge-survey,-,-,reference,none,pattern only,none,Archived (2023). Android native serial now exists in Chrome; keep as reference.
+espressif/esptool-js,blipbridge-survey,-,-,study,BlipBridge Device Companion,serial connect state machine,none,"Connect, retry and progress UX."
+esphome/esp-web-tools,blipbridge-survey,-,-,study,BlipBridge Device Companion,guided connect steps,none,"Flow for pick, connect, confirm; device flashing is out of scope."
+paulmillr/noble-curves,blipbridge-survey,-,-,adopt,BlipBridge Device Companion,pairing key exchange,none,"Audited, dependency-free, tree-shakeable. Last push 2026-09."
+paulmillr/noble-ciphers,blipbridge-survey,-,-,adopt,BlipBridge Device Companion,authenticated encryption,none,Pairs with noble-curves.
+paulmillr/noble-hashes,blipbridge-survey,-,-,adopt,BlipBridge Device Companion,key derivation,none,Same maintainer.
+flynn/noise,blipbridge-survey,-,-,adopt,BlipBridge Device Companion,handshake patterns with a pre-shared secret,none,"Last push 2024-02; stable spec, but check for maintenance and test vectors during the daemon skeleton work."
+mcginty/snow,blipbridge-survey,-,-,study,BlipBridge Device Companion,pattern only,none,Active; only relevant if the daemon were Rust.
+plizonczyk/noiseprotocol,blipbridge-survey,-,-,study,BlipBridge Device Companion,pattern only,none,"Python fallback; last push 2023-05, so unmaintained."
+noiseprotocol/noise_spec,blipbridge-survey,-,-,study,BlipBridge Device Companion,handshake test vectors,none,Spec is public; check the stated licence in the document itself. Use the published vectors to test both ends.
+ChainSafe/js-libp2p-noise,blipbridge-survey,-,-,study,BlipBridge Device Companion,pattern only,none,Pulls the libp2p stack; use only as a correctness reference.
+jedisct1/libsodium.js,blipbridge-survey,-,-,reject,none,pattern only,none,Larger than the noble set for no gain here; supply chain is wasm blob.
+jedisct1/libsodium,blipbridge-survey,-,-,reference,none,pattern only,none,Daemon option only if cgo is accepted; Go standard library covers it.
+cloudflare/circl,blipbridge-survey,-,-,reference,none,pattern only,none,Not needed.
+magic-wormhole/magic-wormhole,blipbridge-survey,-,-,study,BlipBridge Device Companion,typed word-code fallback when no camera,none,"Word-code pairing UX; needs a relay in its design, so the idea only."
+Lucaslhm/Flipper-IRDB,blipbridge-survey,-,-,adapt,BlipBridge Device Companion; WidgetWhisperer Care Guides,"brand and model picker, search",none,Convert a small curated subset to compact JSON with per-row provenance. Data quality UNVERIFIED. Repo last push 2026-04.
+flipperdevices/flipperzero-firmware,blipbridge-survey,-,-,study,BlipBridge Device Companion,raw-timing file format,none,"Copyleft: read the format only, write a clean-room parser. Never copy code."
+Arduino-IRremote/Arduino-IRremote,blipbridge-survey,-,-,study,BlipBridge Device Companion,protocol decode vectors,none,"Protocol timing tables for NEC, Sony, RC5 and more; use for test vectors."
+crankyoldgit/IRremoteESP8266,blipbridge-survey,-,-,reference,none,AC state-based remote model (backlog),none,LGPL: reference only.
+IRMP-org/IRMP,blipbridge-survey,-,-,reference,none,pattern only,none,Copyleft: reference only.
+probonopd/irdb,blipbridge-survey,-,-,reject,none,pattern only,none,Licence requires telling the project about your product and attribution conditions: not compatible with a simple MIT bundle.
+meshcore-dev/MeshCore,blipbridge-survey,-,-,adopt,BlipBridge Device Companion,channel and contact model,none,Permissive and active (push 2026-12-01). Use docs and packet formats for the daemon plugin and for tests.
+meshcore-dev/meshcore.js,blipbridge-survey,-,-,adapt,BlipBridge Device Companion,"contact list, message state machine",none,"Small, MIT. Transport support (BLE, serial, TCP) and API stability UNVERIFIED: read before relying on it."
+liamcottle/meshcore-web,blipbridge-survey,-,-,study,BlipBridge Device Companion,web client layout,none,Archived (2025-05). UI flow reference.
+liamcottle/meshtastic-map,blipbridge-survey,-,-,study,BlipBridge Device Companion,node freshness and hop display,none,Server app; reuse only ideas (node freshness colours).
+meshtastic/protobufs,blipbridge-survey,-,-,reference,none,pattern only,none,Licence trap: generated code from these schemas is likely GPL-3.0. Do not ship in the MIT page. Daemon plugin must be a separate GPL component or call an installed tool as a subprocess.
+meshtastic/python,blipbridge-survey,-,-,reference,none,pattern only,none,Same trap for a Python daemon that imports it.
+meshtastic/js,blipbridge-survey,-,-,reference,none,pattern only,none,Archived (2025-07) and GPL-3.0.
+meshtastic/Meshtastic-Apple,blipbridge-survey,-,-,reference,none,pattern only,none,Copyleft; reference only.
+meshtastic/Meshtastic-Android,blipbridge-survey,-,-,reference,none,pattern only,none,Copyleft; reference only.
+meshtastic/firmware,blipbridge-survey,-,-,reference,none,pattern only,none,Copyleft; reference only.
+bufbuild/protobuf-es,blipbridge-survey,-,-,study,BlipBridge Device Companion,pattern only,none,Only if a protobuf link is unavoidable in the page (it should not be).
+protobufjs/protobuf.js,blipbridge-survey,-,-,reject,none,pattern only,none,Over the size we want; page uses a neutral JSON contract.
+leeoniya/uPlot,blipbridge-survey,-,-,adopt,BlipBridge Device Companion; ChartChomp Charts,stale-aware sparkline,none,Reuse; no new dependency.
+home-assistant/frontend,blipbridge-survey,-,-,study,BlipBridge Device Companion,unavailable vs stale state wording,none,Pattern source for entity cards.
+filebrowser/filebrowser,blipbridge-survey,-,-,reference,none,rooted-folder listing rules,none,"Marked archived in repository metadata (2026-07); Go server, not a page."
+gethomepage/homepage,blipbridge-survey,-,-,reference,none,pattern only,none,Copyleft; reference only.
+nicolargo/glances,blipbridge-survey,-,-,reference,none,metric list,none,Reference for which metrics matter.
+cockpit-project/cockpit,blipbridge-survey,-,-,reference,none,pattern only,none,Licence not confirmed by me; reference only.
+xtermjs/xterm.js,blipbridge-survey,-,-,reject,none,pattern only,none,Terminal is excluded by default; keep out of v1 and the backlog unless reviewed.
+tinyfilemanager/tinyfilemanager,blipbridge-survey,-,-,reject,none,pattern only,none,Stale (2018) and copyleft.
+jhuckaby/webcamjs,blipbridge-survey,-,-,reject,none,pattern only,none,Stale since 2020.
+coder/websocket,blipbridge-survey,-,-,adopt,BlipBridge Device Companion,pattern only,none,Active (push 2026-11-25).
+gorilla/websocket,blipbridge-survey,-,-,study,BlipBridge Device Companion,pattern only,none,Last push 2025-03; coder/websocket preferred.
+brutella/dnssd,blipbridge-survey,-,-,adopt,BlipBridge Device Companion,pattern only,none,Pure Go; last push 2026-02.
+hashicorp/mdns,blipbridge-survey,-,-,study,BlipBridge Device Companion,pattern only,none,Active; alternative to the above.
+grandcat/zeroconf,blipbridge-survey,-,-,reference,none,pattern only,none,Stale since 2023-12.
+stratoberry/go-gpsd,blipbridge-survey,-,-,study,BlipBridge Device Companion,position source for team map (backlog),none,Stale (2024-08); the gpsd project itself is not on GitHub and was not checked.
+aio-libs/aiohttp,blipbridge-survey,-,-,study,BlipBridge Device Companion,pattern only,none,Python fallback only.
+python-websockets/websockets,blipbridge-survey,-,-,study,BlipBridge Device Companion,pattern only,none,Python fallback only.
+Kludex/starlette,blipbridge-survey,-,-,reference,none,pattern only,none,Heavier than needed.
+python-zeroconf/python-zeroconf,blipbridge-survey,-,-,reference,none,pattern only,none,LGPL: avoid in an MIT daemon by default.
+pyserial/pyserial,blipbridge-survey,-,-,study,BlipBridge Device Companion,pattern only,none,Only if the daemon is Python.
+flipperdevices/Flipper-Android-App,blipbridge-survey,-,-,study,BlipBridge Device Companion,"connection state machine, remote library UX",none,"Permissive but native; copy the flow, not the code. Active (push 2026-10)."
+flipperdevices/Flipper-iOS-App,blipbridge-survey,-,-,study,BlipBridge Device Companion,pairing and error screens,none,Same; confirms a native route is how iPhone gets Bluetooth.
+flipperdevices/qFlipper,blipbridge-survey,-,-,reference,none,pattern only,none,Copyleft; last push 2024-06.
+bmorcelli/Launcher,blipbridge-survey,-,-,reference,none,pattern only,none,"Firmware, not a page."
+m5stack/M5Unified,blipbridge-survey,-,-,reference,none,pattern only,none,Not needed.
+m5stack/M5Cardputer,blipbridge-survey,-,-,reference,none,pattern only,none,No licence declared: reference only.
+justcallmekoko/ESP32Marauder,blipbridge-survey,-,-,reference,none,pattern only,none,"Offensive tooling: reference only, no study."
+7h30th3r0n3/Evil-M5Project,blipbridge-survey,-,-,reference,none,pattern only,none,"Offensive tooling: reference only, no study."
