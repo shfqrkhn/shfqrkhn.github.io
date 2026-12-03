@@ -1093,6 +1093,7 @@ _POST_BUILD_FULL = (
     "check_registry_hub.py",
     "check_access_policy.py",
     "check_sprawl.py",
+    "check_demo.py",
 )
 _POST_BUILD_FAST = ("check_site.py", "check_pages.py", "check_pwa.py")
 _POST_BUILD = _POST_BUILD_FAST if _GATE_PROFILE == "deploy-fast" else _POST_BUILD_FULL
