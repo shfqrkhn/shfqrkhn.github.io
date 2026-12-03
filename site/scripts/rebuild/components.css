@@ -47,7 +47,7 @@
 }
 .omn-bar {
   height: 4px;
-  border-radius: 0;
+  border-radius: 2px;
   background: color-mix(in srgb, var(--line) 70%, transparent);
   overflow: hidden;
 }
@@ -93,7 +93,7 @@
 }
 .omn-about {
   border: 1px solid var(--line);
-  border-radius: 0;
+  border-radius: var(--r2, 8px);
   padding: var(--s4);
   max-width: 24rem;
   background: var(--card);
