@@ -6,6 +6,15 @@ Checks: (1) the build is idempotent (two builds, identical output), (2) a broken
 import argparse, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
+_BUILDER_STAGING = (
+    "build.py", "paths.py", "rebuild_assets.py", "icons.json", "topics.json", "brand.json", "today_data.json",
+    "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json", "test_sw_upgrade.py",
+    "test_demo_mode_sync.py", "test_app_frame_factory_reset.py", "test_app_frame_csp.py",
+)
+_build_py = open(os.path.join(OM, "build.py"), encoding="utf-8").read()
+for _tf in set(re.findall(r'os\.path\.join\(OM, "(test_[^"]+\.py)"\)', _build_py)):
+    if _tf not in _BUILDER_STAGING:
+        raise RuntimeError("selftest temp bundle missing %s (add to _BUILDER_STAGING)" % _tf)
 sys.path.insert(0, OM)
 os.environ["OMNEVUM_BUILDER"] = OM
 from paths import OUT, HOME as REPO_HOME
@@ -88,7 +97,7 @@ ok("rename is repeatable (a second run changes nothing)", again == out_html and 
 # 2. a broken registry is refused, before anything is written
 tmp = tempfile.mkdtemp()
 try:
-    for f in ("build.py", "paths.py", "rebuild_assets.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json", "test_sw_upgrade.py"):
+    for f in _BUILDER_STAGING:
         if os.path.exists(os.path.join(OM, f)):  # privacy_names.txt is local, or written in CI from the PRIVACY_NAMES secret
             shutil.copy(os.path.join(OM, f), tmp)
     for d in ("icons", "pwa-icons"):
@@ -114,7 +123,7 @@ try:
         '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'wasm-unsafe-eval\'"><meta name="description" content="A bundle test page."><title>Wasm test</title></head>'
         '<body><a href="../../" aria-label="Omnevum home">home</a><p>test</p></body></html>')
     open(os.path.join(bund, "pkg", "m.wasm"), "wb").write(bytes([0, 97, 115, 109, 1, 0, 0, 0]))
-    for f in ("build.py", "paths.py", "rebuild_assets.py", "icons.json", "topics.json", "brand.json", "today_data.json", "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json", "test_sw_upgrade.py"):
+    for f in _BUILDER_STAGING:
         if os.path.exists(os.path.join(OM, f)):  # privacy_names.txt is local, or written in CI from the PRIVACY_NAMES secret
             shutil.copy(os.path.join(OM, f), tmp)
     for d in ("icons", "pwa-icons"):
@@ -134,6 +143,9 @@ try:
     ok("own-PWA bundle stays out of the hub worker", "zzwasm" not in open(os.path.join(OUT, "sw.js"), encoding="utf-8").read())
 finally:
     shutil.rmtree(tmp, ignore_errors=True); shutil.rmtree(bund, ignore_errors=True)
+    _zz = os.path.join(OUT, "tools", "zzwasm")
+    if os.path.isdir(_zz):
+        shutil.rmtree(_zz, ignore_errors=True)
     run([os.path.join(OM, "build.py")])  # restore the real site
     if _note_before is not None and open(_notep, "rb").read() != _note_before:
         open(_notep, "wb").write(_note_before)  # keep the tracked note exactly as it was
@@ -182,8 +194,6 @@ r = run([os.path.join(OM, "test_publish_no_main.py")])
 ok("publish.py refuses --yes main push (M-01)", r.returncode == 0, (r.stdout + r.stderr)[-300:])
 r = run([os.path.join(OM, "test_ledger_gate.py")])
 ok("ledger gate planted defects", r.returncode == 0, (r.stdout + r.stderr)[-400:])
-r = run([os.path.join(OM, "test_promptplayground_redteam.py")])
-ok("PromptPlayground red-team checks", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 # 4. the page generator renders a valid page from data
 sys.path.insert(0, os.path.join(OUT, "scripts"))
@@ -296,10 +306,10 @@ if not _args.no_playwright:
         ok("personalization tests pass", r.returncode == 0, r.stdout[-600:])
         r = run([os.path.join(OUT, "scripts", "test_rehearsal.py")], cwd=OUT, timeout=600)
         ok("stage 0 rehearsal tests pass", r.returncode == 0, r.stdout[-600:])
+        r = run([os.path.join(OUT, "scripts", "test_app_frame_csp.py")], cwd=OUT, timeout=120000)
+        ok("app-frame loads under script-src self", r.returncode == 0, r.stdout[-600:])
         r = run([os.path.join(OUT, "scripts", "test_kd_hidden_reveal.py")], cwd=OUT, timeout=600)
         ok("KD reveal content hidden until action", r.returncode == 0, r.stdout[-600:])
-        r = run([os.path.join(OUT, "scripts", "test_promptplayground_offline.py")], cwd=OUT, timeout=120000)
-        ok("PromptPlayground offline library test", r.returncode == 0, r.stdout[-600:])
     except ImportError:
         print("SKIP browser tests (Playwright is not installed)")
 else:

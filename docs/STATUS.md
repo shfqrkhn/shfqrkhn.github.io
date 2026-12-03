@@ -25,13 +25,12 @@ Operating constraints: no GitHub Issues (O-08); required checks `secrets` and `b
 
 ## Known gaps (durable)
 
-- Dependabot policy: **M-06** (pip patch auto-merge after cooldown on `main`; minors and Actions bumps need agent review).
+- Dependabot policy: **M-06** (pip patch classified after cooldown; merge routine squashes when green, no GitHub auto-merge; minors and Actions bumps need agent review).
 - Proposed gates still unwired: `check_gate_tests.py`, pin verify, settings audit, vendored lock (FRAMEWORK G-05, X-*).
 - `docs/PRIVACY.md` over byte budget (warn-only); trim or adjust budget in `check_docs.py`.
 - FOSS audit and assure pass: [BACKLOG.md](BACKLOG.md).
-- Live smoke auto-rollback (D-03) and Dependabot auto-merge workflow not yet on `main`.
-- Embedded demo mode (P-24): `check_demo.py` warn-only until `site/scripts/omn-demo.js` lands (pilot RiffReady, bc-3dcb6de7). RiffReady catalog topic is `home` (Home and Gear), owner 2026-12-02.
+- Live smoke auto-rollback (D-03) and Dependabot classify workflow land with CI tune-up PR (#45).
 
-## Follow-up after this consolidation PR
+## Follow-up
 
-S1 follow-up branch: Dependabot 7-day cooldown, release-age check, CodeQL hold on M-03, innerHTML-sink warn gate, refresh workflow hard-fail, `ship.py --auto` squash flags, converge doc privacy scan.
+S1 stream: release-age check, CodeQL hold on M-03, innerHTML-sink warn gate, refresh workflow hard-fail, `ship.py --auto` squash flags, converge doc privacy scan. Required checks after #45 merges: `secrets`, `build`, scoped Playwright on PR path changes. `ci_shard_budgets.json` timeouts: set from first measured post-#45 CI runs (lesson 7).

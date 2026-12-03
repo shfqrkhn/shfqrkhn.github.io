@@ -428,29 +428,6 @@ ids = [a["id"] for a in apps]
 # the archive is a display flag, not a folder, so retiring a page never changes its address.
 KIND = {p["id"]: p["kind"] for p in REG}
 
-
-def app_data_files(folder):
-    """Shipped JSON and other static data for one app slug (sources/apps/data/<slug>/)."""
-    root = os.path.join(APPS_DIR, "data", folder)
-    if not os.path.isdir(root):
-        return []
-    out = []
-    for dirpath, _, names in os.walk(root):
-        for name in names:
-            full = os.path.join(dirpath, name)
-            rel = os.path.relpath(full, root).replace("\\", "/")
-            out.append((rel, full))
-    return sorted(out)
-
-
-def app_ship_cache_id(version, folder, page_bytes):
-    d = hashlib.sha256(page_bytes)
-    for rel, full in app_data_files(folder):
-        d.update(b"\0" + rel.encode() + b"\0" + open(full, "rb").read())
-    ver = version if version != "unversioned" else "20261030"
-    return ver + "-" + d.hexdigest()[:8]
-
-
 APP_FRAME_HEAD = (b'<link rel="stylesheet" href="../../scripts/rebuild/app-frame.css">\n')
 DEMO_MODE_SCRIPT = (b'<script src="../../scripts/rebuild/demo-mode.js"></script>\n')
 APP_FRAME_SCRIPTS = (b'<script src="../../scripts/rebuild/app-frame.js"></script>\n')
@@ -566,7 +543,7 @@ for a in apps:
             body = inject_frame_chrome(body)
         a["bytes"] = body
         a["sha256"] = hashlib.sha256(a["bytes"]).hexdigest(); a["size"] = len(a["bytes"])
-        a["cache"] = app_ship_cache_id(a["version"], a["folder"], a["bytes"])
+        a["cache"] = (a["version"] if a["version"] != "unversioned" else "20261030") + "-" + a["sha256"][:8]
         if a["path"] in SIDE_CARS:
             a["sidecars"] = SIDE_CARS[a["path"]]
 
@@ -858,10 +835,8 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
  var sw=navigator.serviceWorker,had=!!sw.controller,ok=false,reloaded=false,wt=null,reg=null,tick=null;
  function unsaved(){try{return window.omnevumUnsaved===true}catch(e){return false}}
- function newSession(){try{return!sessionStorage.getItem("hub.sess")}catch(e){return true}}
  try{sessionStorage.setItem("hub.sess","1")}catch(e){}
  function offer(w){wt=w||wt;if(!wt)return;
-  if(newSession()&&!unsaved()){ok=true;wt.postMessage({type:"skip-waiting"});return}
   var u=$("upd");if(!u)return;u.hidden=false;var m=u.querySelector("span");
   if(m)m.textContent=unsaved()?"Update ready. Finish your edit, then reopen the app.":"Update ready on next launch.";
   var b=$("updBtn");if(b)b.hidden=true}
@@ -869,7 +844,6 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
  function sched(){clearInterval(tick);tick=setInterval(bump,36e5);}
  sw.addEventListener("controllerchange",function(){if(!had){had=true;start();return}
   if(ok&&!reloaded&&!unsaved()){reloaded=true;location.reload()}});
- if($("updBtn"))$("updBtn").addEventListener("click",function(){if(unsaved())return;if(wt){ok=true;wt.postMessage({type:"skip-waiting"})}else location.reload()});
  sw.register("./sw.js",{scope:"./",updateViaCache:"none"}).then(function(r){reg=r;bump();sched();
   document.addEventListener("visibilitychange",function(){if(!document.hidden)bump()});
   addEventListener("focus",bump);
@@ -1039,7 +1013,14 @@ for a in ship:
     d = os.path.join(OUT, a["kind"], a["folder"]); os.makedirs(d, exist_ok=True)
     if a.get("form", "single") == "bundle":
         for rel, full in tree_files(a["path"]):
-            dest = os.path.join(d, *rel.split("/")); os.makedirs(os.path.dirname(dest), exist_ok=True); shutil.copyfile(full, dest)
+            dest = os.path.join(d, *rel.split("/")); os.makedirs(os.path.dirname(dest), exist_ok=True)
+            if rel == "index.html":
+                raw = open(full, "rb").read()
+                raw = inject_frame_scripts(personalize(raw, a["blurb"], a["id"], frame=True))
+                raw = inject_frame_chrome(raw)
+                open(dest, "wb").write(raw)
+            else:
+                shutil.copyfile(full, dest)
     else:
         open(os.path.join(d, "index.html"), "wb").write(a["bytes"])
         for name, body in a.get("sidecars") or ():
@@ -1048,10 +1029,6 @@ for a in ship:
             if name.endswith(".html"):
                 out = inject_frame_chrome(out)
             open(os.path.join(d, name), "wb").write(out)
-    for rel, full in app_data_files(a["folder"]):
-        dest = os.path.join(d, "data", *rel.split("/"))
-        os.makedirs(os.path.dirname(dest), exist_ok=True)
-        shutil.copyfile(full, dest)
 for k, t, ic in present:
     items = [a for a in apps if a["kind"] == k and not a["sensitive"]]
     key = lambda x: x["title"].lower()
@@ -1076,9 +1053,6 @@ for a in ship:
     ent = dict(cache="app-%s-v%s" % (a["folder"], a["cache"]), start="./%s/" % a["dir"])
     if a.get("form", "single") == "bundle":
         ent["files"] = ["./%s/" % a["dir"]] + ["./%s/%s" % (a["dir"], rel) for rel, _ in tree_files(a["path"]) if rel != "index.html"]
-    _adata = app_data_files(a["folder"])
-    if _adata and a.get("form", "single") != "bundle":
-        ent["files"] = ["./%s/" % a["dir"]] + ["./%s/data/%s" % (a["dir"], rel) for rel, _ in _adata]
     if a.get("sidecars"):
         ent["heavy"] = ["./%s/%s" % (a["dir"], n) for n, _ in a["sidecars"]]
     elif a["size"] > BIG or a.get("big"):
