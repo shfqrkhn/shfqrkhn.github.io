@@ -470,7 +470,11 @@ for a in apps:
         # the apps link home with href="../"; one folder deeper in the site, home is "../../". Sources stay untouched (flat use in the sources).
         raw = read_source(a["path"])
         assert raw.count(b'href="../"') == 1, ("expected exactly one home link", a["id"])
-        a["bytes"] = personalize(raw.replace(b'href="../"', b'href="../../"'), a["blurb"])
+        import app_icons as _app_icons
+
+        a["bytes"] = _app_icons.inject_head_links(
+            personalize(raw.replace(b'href="../"', b'href="../../"'), a["blurb"])
+        )
         a["sha256"] = hashlib.sha256(a["bytes"]).hexdigest(); a["size"] = len(a["bytes"])
         a["cache"] = (a["version"] if a["version"] != "unversioned" else "20261030") + "-" + a["sha256"][:8]
         if a["path"] in SIDE_CARS:
@@ -926,6 +930,13 @@ for a in ship:
             if name.endswith(".html"):
                 body = personalize(body.replace(b'href="../"', b'href="../../"'))
             open(os.path.join(d, name), "wb").write(body)
+    if not a.get("archived"):
+        import app_icons as _ai
+
+        _slug = _ai.slug_for_app(a["id"], a.get("icon"), TMAP, IC)
+        if not _slug:
+            fail(["%s: no Tabler slug (icons.json or map.json apps)" % a["id"]])
+        _ai.install(a["id"], _slug, a.get("hue") or HUE.get(a["topic"], 200), d, a["title"])
 for k, t, ic in present:
     items = [a for a in apps if a["kind"] == k and not a["sensitive"]]
     key = lambda x: x["title"].lower()
@@ -948,8 +959,19 @@ PAGES = {}
 for a in ship:
     if a.get("own_pwa"): continue  # a page with its own PWA brings its own worker
     ent = dict(cache="app-%s-v%s" % (a["folder"], a["cache"]), start="./%s/" % a["dir"])
+    _ico = [
+        "./%s/icon.svg" % a["dir"],
+        "./%s/manifest.webmanifest" % a["dir"],
+        "./%s/icons/icon-192.png" % a["dir"],
+        "./%s/icons/icon-512.png" % a["dir"],
+        "./%s/icons/icon-maskable-512.png" % a["dir"],
+        "./%s/icons/apple-touch-icon.png" % a["dir"],
+    ]
     if a.get("form", "single") == "bundle":
         ent["files"] = ["./%s/" % a["dir"]] + ["./%s/%s" % (a["dir"], rel) for rel, _ in tree_files(a["path"]) if rel != "index.html"]
+        ent["files"].extend(_ico)
+    elif not a.get("archived"):
+        ent["files"] = list(_ico)
     if a.get("sidecars"):
         ent["heavy"] = ["./%s/%s" % (a["dir"], n) for n, _ in a["sidecars"]]
     elif a["size"] > BIG or a.get("big"):
@@ -1084,6 +1106,7 @@ _POST_BUILD_FULL = (
     "check_js.py",
     "check_site.py",
     "check_icons.py",
+    "check_app_icons.py",
     "check_app_copy.py",
     "check_design_slop.py",
     "check_hidden_display.py",

@@ -76,7 +76,8 @@ for a in catalog["apps"]:
             fail("hash differs from catalog: " + rel)
         if len(data) != a["size"]:
             fail("size differs from catalog: " + rel)
-        extra = set(os.listdir(os.path.join(ROOT, rel))) - {"index.html"} - _heavy_ok.get(rel, set())
+        allow = {"index.html", "icon.svg", "manifest.webmanifest", "icons"} | _heavy_ok.get(rel, set())
+        extra = set(os.listdir(os.path.join(ROOT, rel))) - allow
         if extra:
             fail(rel + " has extra files: " + ", ".join(sorted(extra)))
     if not a.get("own_pwa") and rel not in sw_keys:
