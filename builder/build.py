@@ -352,7 +352,7 @@ _root = os.path.dirname(OM)
 _staged = ["builder/registry.json", "builder/icons.json", "builder/topics.json", "builder/today_data.json", "builder/app-starter.html", "README.md", "AGENTS.md", "CLAUDE.md", "LICENSE",
            "CONTRIBUTING.md", "SECURITY.md", "requirements.txt", ".gitignore", ".gitleaks.toml", "site/scripts/check_secrets.py", ".github/pull_request_template.md", ".github/dependabot.yml", ".gitattributes", "builder/brand.json", "builder/sw.template.js", "builder/freshness.json"]
 _staged += [".github/workflows/" + _f for _f in sorted(os.listdir(os.path.join(_root, ".github", "workflows")))] if os.path.isdir(os.path.join(_root, ".github", "workflows")) else []
-_staged += ["converge/" + _f for _f in sorted(os.listdir(os.path.join(_root, "converge"))) if _f.endswith((".py", ".json", ".md"))] if os.path.isdir(os.path.join(_root, "converge")) else []
+_staged += ["converge/" + _f for _f in sorted(os.listdir(os.path.join(_root, "converge"))) if _f.endswith((".py", ".json")) and not _f.startswith(".")] if os.path.isdir(os.path.join(_root, "converge")) else []
 _staged += ["converge/change-requests/" + _f for _f in sorted(os.listdir(os.path.join(_root, "converge", "change-requests"))) if _f.endswith(".md")] if os.path.isdir(os.path.join(_root, "converge", "change-requests")) else []
 _staged += ["builder/" + _f for _f in sorted(os.listdir(OM)) if _f.endswith(".py") and _f != "selftest.py"]  # builder code is scanned too (selftest.py plants fake data on purpose)
 _missing = [_r for _r in _staged if not os.path.exists(os.path.join(_root, *_r.split("/")))]

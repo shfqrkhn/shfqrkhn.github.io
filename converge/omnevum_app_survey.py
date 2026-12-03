@@ -68,8 +68,9 @@ PC_CANDIDATES = [
     "ggerganov/llama.cpp",
     "modelcontextprotocol/python-sdk",
 ]
-CACHE_VERSION = 3
-MIN_RELEVANCE = 2
+CACHE_VERSION = 4
+MIN_RELEVANCE = 1
+FILL_RELEVANCE = 0
 SIGNAL_WANT: dict[str, frozenset[str]] = {
     "hub": frozenset({"pwa", "offline", "worker", "storage"}),
     "ts-dash": frozenset({"chart", "worker", "stream"}),
@@ -83,6 +84,22 @@ SIGNAL_WANT: dict[str, frozenset[str]] = {
     "riffready-music-practice": frozenset({"worker", "offline", "stream"}),
     "sourcesifter-github-catalogue": frozenset({"export", "offline", "storage"}),
     "builder": frozenset({"a11y", "export"}),
+    "balance-buddy": frozenset({"export", "storage"}),
+    "blueprint-buddy": frozenset({"offline"}),
+    "cash-crunch": frozenset({"chart", "export"}),
+    "deal-dojo": frozenset({"offline"}),
+    "global-gambit": frozenset({"chart"}),
+    "lead-lantern": frozenset({"offline"}),
+    "moral-map": frozenset({"offline"}),
+    "process-pilot": frozenset({"export"}),
+    "stat-safari": frozenset({"chart", "stream"}),
+    "support-scout": frozenset({"export"}),
+    "system-sage": frozenset({"storage", "export"}),
+    "watt-watcher": frozenset({"offline", "export"}),
+    "config-compass": frozenset({"export"}),
+    "debt-dial": frozenset({"chart", "export"}),
+    "canadian-eco-garden": frozenset({"offline"}),
+    "scope-scribe": frozenset({"export", "offline"}),
 }
 CURATED: dict[str, list[str]] = {
     "hub": ["GoogleChrome/workbox", "vite-pwa/vite-plugin-pwa", "GoogleChrome/lighthouse"],
@@ -94,6 +111,22 @@ CURATED: dict[str, list[str]] = {
     "sourcesifter-github-catalogue": ["sindresorhus/awesome", "jaywcjlove/awesome-mac"],
     "builder": ["paragonie/csp-builder", "GoogleChrome/lighthouse", "pytest-dev/pytest"],
     "done-depot": ["tastejs/todomvc", "HabitRPG/habitica"],
+    "balance-buddy": ["openbq-org/OpenBB", "ledger/ledger", "QuantConnect/Lean"],
+    "blueprint-buddy": ["donnemartin/system-design-primer", "shashank88/system_design", "DovAmir/awesome-design-patterns"],
+    "cash-crunch": ["openbq-org/OpenBB", "Valdecy/pyDecision", "QuantConnect/Lean"],
+    "deal-dojo": ["willdurand/Negotiation", "vinid/NegotiationArena", "charlax/professional-programming"],
+    "global-gambit": ["gnurio/porter-strategy-skills", "ethen8181/Business-Analytics", "shashank88/system_design"],
+    "lead-lantern": ["charlax/professional-programming", "thoughtbot/guides", "kubernetes/community"],
+    "moral-map": ["charlax/professional-programming", "thoughtbot/guides", "DovAmir/awesome-design-patterns"],
+    "process-pilot": ["bpmn-io/bpmn-js", "bpmn-io/bpmn-moddle", "kubernetes/community"],
+    "stat-safari": ["scikit-learn/scikit-learn", "williamtroup/Heat.js", "jupyter/nbviewer"],
+    "support-scout": ["Valdecy/pyDecision", "charlax/professional-programming", "bpmn-io/bpmn-js"],
+    "system-sage": ["jupyter/nbviewer", "scikit-learn/scikit-learn", "kubernetes/community"],
+    "watt-watcher": ["home-assistant/core", "williamtroup/Heat.js", "bpmn-io/bpmn-js"],
+    "config-compass": ["kubernetes/community", "hashicorp/terraform", "bpmn-io/bpmn-js"],
+    "debt-dial": ["openbq-org/OpenBB", "QuantConnect/Lean", "Valdecy/pyDecision"],
+    "canadian-eco-garden": ["bozp-pzob/digital-gardener", "kubernetes/community", "jupyter/nbviewer"],
+    "scope-scribe": ["doorstop-dev/doorstop", "tractorjuice/arc-kit", "json-schema-org/json-schema-spec"],
 }
 SEARCH_OVERRIDES: dict[str, list[str]] = {
     "hub": [
@@ -128,7 +161,11 @@ SEARCH_OVERRIDES: dict[str, list[str]] = {
     "system-sage": ["information systems case study stars:>300"],
     "moral-map": ["ethics case study learning stars:>300"],
     "lead-lantern": ["leadership scenario practice stars:>200"],
-    "balance-buddy": ["accounting tutorial interactive stars:>300"],
+    "balance-buddy": [
+        "double entry accounting stars:>500",
+        "financial accounting education stars:>200",
+    ],
+    "debt-dial": ["capital structure finance visualization stars:>200"],
 }
 
 
@@ -314,6 +351,23 @@ def red_team_repo(rid: str, readme: str, repo: dict) -> list[str]:
     return notes
 
 
+def domain_tokens(app: dict) -> set[str]:
+    bits = [app.get("topic") or "", app.get("keywords") or "", app.get("blurb") or ""]
+    return {w for w in re.findall(r"[a-z]{5,}", " ".join(bits).lower()) if w not in NOISE}
+
+
+def domain_overlap(app: dict, profile: dict) -> bool:
+    blob = " ".join(
+        [
+            profile.get("description") or "",
+            profile.get("rid") or "",
+            " ".join(profile.get("features") or []),
+            " ".join(profile.get("usage") or []),
+        ]
+    ).lower()
+    return any(w in blob for w in domain_tokens(app))
+
+
 def relevance(profile: dict, app_id: str, goal_text: str) -> int:
     if not profile.get("ok"):
         return 0
@@ -322,7 +376,8 @@ def relevance(profile: dict, app_id: str, goal_text: str) -> int:
         return 0
     words = set(re.findall(r"[a-z]{5,}", goal_text.lower()))
     blob = " ".join(
-        profile.get("features", [])
+        [profile.get("description") or ""]
+        + profile.get("features", [])
         + profile.get("usage", [])
         + profile.get("arch", [])
         + [ev for _, ev in profile.get("signals", [])]
@@ -377,6 +432,7 @@ def deep_profile(rid: str, goal_text: str, cache: dict, *, pc_ok_copyleft: bool 
         "relevance": 0,
         "stars": repo.get("stargazers_count"),
         "spdx": (repo.get("license") or {}).get("spdx_id") or "?",
+        "description": (repo.get("description") or "")[:500],
         "pushed": (repo.get("pushed_at") or "")[:10],
         "features": features,
         "usage": usage,
@@ -404,7 +460,7 @@ def load_matrix_picks() -> dict[str, list[dict]]:
             continue
         led = ledger.get(rid, {})
         ld = led.get("disposition", "reference")
-        if ld == "reject" and cell.get("score", 0) < 16:
+        if ld == "reject" and cell.get("score", 0) < 12:
             continue
         by_app[app].append(
             {
@@ -428,25 +484,62 @@ def search_queries(app: dict) -> list[str]:
     bits = [w for w in kw if len(w) > 3 and w.lower() not in NOISE][:4]
     if topic and topic not in bits:
         bits.insert(0, topic)
-    q = " ".join(bits) + " stars:>=400 archived:false"
+    min_stars = 150 if app.get("kind") == "courses" else 300
+    q = " ".join(bits) + f" stars:>={min_stars} archived:false"
     if app.get("kind") in ("tools", "apps") and app.get("id") not in ("pmquiz",):
         q += " language:JavaScript"
     out.append(q)
+    if app.get("kind") == "courses" and topic:
+        out.append(f"topic:{topic} education stars:>={min_stars} archived:false")
     return out
 
 
 def search_fallback(app: dict, seen: set[str]) -> list[str]:
     found: list[str] = []
     for q in search_queries(app):
-        res = api("/search/repositories?" + urllib.parse.urlencode({"q": q, "sort": "stars", "per_page": 12}))
+        res = api("/search/repositories?" + urllib.parse.urlencode({"q": q, "sort": "stars", "per_page": 20}))
         for r in (res or {}).get("items") or []:
             rid = r.get("full_name")
             if not rid or rid.lower() in seen or rid.lower() in {x.lower() for x in found}:
                 continue
             found.append(rid)
-        if len(found) >= 12:
+    return found[:24]
+
+
+def collect_profiles(
+    app: dict,
+    goal_text: str,
+    candidates: list[str],
+    curated: list[str],
+    cache: dict,
+    *,
+    min_rel: int,
+) -> list[dict]:
+    scored: list[tuple[int, dict]] = []
+    for rid in candidates[:45]:
+        profile = deep_profile(rid, goal_text, cache)
+        if not profile.get("ok"):
+            continue
+        rel = relevance(profile, app["id"], goal_text)
+        if rid in curated:
+            rel = max(rel, MIN_RELEVANCE)
+        profile["relevance"] = rel
+        if rel < min_rel and not (min_rel == FILL_RELEVANCE and domain_overlap(app, profile)):
+            continue
+        boost = 50 if rid in curated else 0
+        scored.append((rel + boost + (profile.get("stars") or 0) // 2000, profile))
+    scored.sort(key=lambda x: -x[0])
+    profiles: list[dict] = []
+    picked_ids: set[str] = set()
+    for _, profile in scored:
+        rid_lower = profile["rid"].lower()
+        if rid_lower in picked_ids:
+            continue
+        picked_ids.add(rid_lower)
+        profiles.append(profile)
+        if len(profiles) >= 3:
             break
-    return found
+    return profiles
 
 
 def fold_for_app(app_id: str, goals: dict) -> list[str]:
@@ -560,33 +653,20 @@ def main() -> None:
             if rid not in candidates:
                 candidates.append(rid)
 
-        profiles: list[dict] = []
-        scored: list[tuple[int, dict]] = []
-        for rid in candidates:
-            if len(scored) >= 12:
-                break
-            profile = deep_profile(rid, goal_text, cache)
-            if not profile.get("ok"):
-                continue
-            rel = relevance(profile, app["id"], goal_text)
-            if rid in curated:
-                rel = max(rel, MIN_RELEVANCE)
-            profile["relevance"] = rel
-            if rel < MIN_RELEVANCE:
-                continue
-            boost = 50 if rid in curated else 0
-            scored.append((rel + boost + (profile.get("stars") or 0) // 2000, profile))
-        scored.sort(key=lambda x: -x[0])
-        picked_ids: set[str] = set()
-        for _, profile in scored:
-            rid_lower = profile["rid"].lower()
-            if rid_lower in picked_ids:
-                continue
-            picked_ids.add(rid_lower)
-            seen_global.add(rid_lower)
-            profiles.append(profile)
-            if len(profiles) >= 3:
-                break
+        profiles = collect_profiles(app, goal_text, candidates, curated, cache, min_rel=MIN_RELEVANCE)
+        if len(profiles) < 3:
+            extra = search_fallback(app, seen_global | {p["rid"].lower() for p in profiles})
+            merged = candidates + [r for r in extra if r not in candidates]
+            more = collect_profiles(app, goal_text, merged, curated, cache, min_rel=FILL_RELEVANCE)
+            seen_ids = {p["rid"].lower() for p in profiles}
+            for p in more:
+                if p["rid"].lower() not in seen_ids:
+                    profiles.append(p)
+                    seen_ids.add(p["rid"].lower())
+                if len(profiles) >= 3:
+                    break
+        for p in profiles:
+            seen_global.add(p["rid"].lower())
 
         body.append(f"## {app.get('title', app['id'])} (`{app['id']}`)")
         body.append("")

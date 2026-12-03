@@ -261,11 +261,18 @@ def audit_page(app: dict, foss: list[str]) -> list[str]:
                     latest = gh_latest_tag(upstream)
                     if latest and latest != ver:
                         actions.append(
-                            f"**Fix**: Bundled {name} {ver} in `{rel}`; latest GitHub release tag {latest} "
-                            f"(https://github.com/{upstream}/releases/latest). Re-pin only after build + chart QA."
+                            f"**Fix**: Bundled {name} {ver} in `{rel}`; GitHub API `releases/latest` for "
+                            f"`{upstream}` returned tag **v{latest}** on {TODAY} "
+                            f"(https://github.com/{upstream}/releases/tag/v{latest}). Re-pin only after build + chart QA."
                         )
                     elif latest:
-                        lines.append(f"- **Pin check**: {name} {ver} matches latest tag `{latest}` (https://github.com/{upstream}).")
+                        lines.append(
+                            f"- **Pin check**: {name} {ver} matches API latest **v{latest}** for `{upstream}` ({TODAY})."
+                        )
+                    elif name == "React":
+                        lines.append(
+                            "- **Pin check**: Could not re-fetch React `releases/latest` at audit time; skip version bump claims."
+                        )
                 if foss:
                     raw = next((f for f in foss if "rawgraphs" in f), None)
                     if raw:
