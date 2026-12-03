@@ -116,6 +116,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Record job start (rule 7)
+        run: echo "CI_JOB_START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
       - name: Skip on non-PR
         if: github.event_name != 'pull_request'
         run: echo "Protected-path independent review runs on pull requests only."
@@ -147,6 +149,22 @@ jobs:
         run: |
           git fetch origin "$BASE_REF"
           python3 site/scripts/check_pr_doc_resumption.py --base "origin/${BASE_REF}" --head HEAD
+      - name: PR Receipt warn (R-03)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: python site/scripts/check_pr_receipt.py
+      - name: PR policy (agent rules 2, 4)
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: python3 site/scripts/check_pr_policy.py
+      - name: Merge conflict markers
+        if: github.event_name == 'pull_request'
+        run: python site/scripts/check_merge_conflict_markers.py --root .
+      - name: CI shard budget (rule 7)
+        if: always()
+        run: python3 builder/ci_shard_budget_report.py --job protected-path --start-epoch "${{ env.CI_JOB_START_EPOCH }}"
   site:
     runs-on: ubuntu-latest
     timeout-minutes: ${{ github.event_name == 'push' && 12 || 22 }}
