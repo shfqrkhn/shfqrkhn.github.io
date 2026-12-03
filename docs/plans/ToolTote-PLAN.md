@@ -1,6 +1,6 @@
 # ToolTote Utilities (held)
 
-Status: owner approved; fit check complete; no roster row until #46, #53 and BlipBridge ship and WIP cap allows. Apps stream.
+Status: owner approved; fit check complete; **held branch only**. Open **one PR** after #49, #47, repo move, BlipBridge, and RecallRoom (#3 in held queue). Ship **Secrets** (passphrase) and **Documents** (PDF) tabs here. Apps stream.
 
 ## Fit check (AI and Tools hub, `topic: ai`)
 
@@ -30,13 +30,13 @@ Local file open, page browse, text extract; no remote render. **IntelInsight** (
 
 Private cycle dates and notes; not medical advice. Against **NoodleNudge Journal** (~50%): dated reflection and mood charts, not cycle-specific fields or predictions. **TickleTodo Tasks** (~35%): generic habits. **FlexxFiles Workout Log**, **HumHaven Radio**, **StepSleuth Step Counter** (~0 to 5%). **RecipeRolodex Recipes** (~5%): meals only.
 
-**Verdict: no tile at 70%**; value clear but sensitive. **Held new private health app** (apps stream after queue clears): prominent not-medical-advice frame, **no export by default** (opt-in only), factory reset only path off device; frame owns NoodleNudge rebuild.
+**Verdict: no tile at 70%**. **CradleChronicle Care Log** (`cursor/cradlechronicle-private-log-2643`); see `docs/plans/CradleChronicle-PLAN.md`.
 
 ### Baby log (Health and Habits)
 
 Feeds, sleep, diapers as local dated events. **NoodleNudge** (~45%): freeform journal could hold notes but no structured baby timelines. **TickleTodo** (~30%): checklists, not a care log. Other Health and Habits tiles (~0 to 10%).
 
-**Verdict: no tile at 70%**. **Fold with cycle tracker** into one held private health app (two views, one hub tile) with the same not-medical-advice and no-default-export rules; do not open two new pages.
+**Verdict: no tile at 70%**. **CradleChronicle** baby view (same tile).
 
 ### Paper trading (Money; StashSensei host)
 
