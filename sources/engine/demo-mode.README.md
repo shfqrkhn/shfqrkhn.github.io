@@ -6,7 +6,7 @@ Offline **data and tour logic** for Try demo (FRAMEWORK P-24). This file does **
 
 | Piece | Owner | Notes |
 | --- | --- | --- |
-| App frame: back-to-hub, update toast, reset, demo entry control, exit demo control, frame a11y | **bc-f6358e37** (app-frame package) | Do not duplicate in this module or in apps long term |
+| App frame: back-to-hub, update toast, reset, demo entry control, exit demo control, frame a11y | app-frame package (#49) | Do not duplicate in this module or in apps long term |
 | Demo **data** engine (this file) | Rebuild apps + RiffReady pilot | Isolated storage, session lifecycle, tour steps, wipe on exit |
 | Sample datasets | Each app | e.g. RiffReady `fixtures/` |
 | App look and chrome | Each app | Guitar theme for RiffReady; frame provides shared chrome only |

@@ -16,8 +16,6 @@ Recorded: 2026-12-02. Status **adopt** means ship in rebuild; **keep** means ret
 | Comlink | decline | postMessage first |
 | erkamyaman/unslop-anything | reference-only | MIT; build-time rules; in v4.5.1 catalogue |
 | axe-core 4.14.x | adopt dev-only | MPL CI tool |
-| PDF.js | adopt RepoRadar phase 5 | Apache-2.0; legacy worker for offline readme extract; vendored pin |
-| dictionary-en (wooorm/dictionaries) | adopt RepoRadar phase 5 | MIT Hunspell en; npm pin from registry |
 
 ## Cross-app shared vendors (pin once in builder)
 

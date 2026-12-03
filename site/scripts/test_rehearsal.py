@@ -83,14 +83,11 @@ def run_suite():
                 pass
             sw_ok = sw_pg.evaluate(
                 """() => {
-  if (!('serviceWorker' in navigator)) return false;
-  navigator.serviceWorker.getRegistration().then(function (r) {
-    if (r && r.active) r.active.postMessage({type: 'skip-waiting'});
-  });
-  return true;
+  var html = document.documentElement.innerHTML;
+  return !html.includes('skip-waiting');
 }"""
             )
-            check(out, "skip-waiting message is accepted", bool(sw_ok))
+            check(out, "hub does not wire skip-waiting apply", bool(sw_ok))
             sw_ctx.close()
             pg.evaluate(
                 """(() => {

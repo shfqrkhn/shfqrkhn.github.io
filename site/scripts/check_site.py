@@ -46,10 +46,12 @@ def _allowed_extras(rel):
 
 
 expected = {}  # kind -> set of page folders
+SOFT_FILE = 25_000_000       # P-11: soft target; never fail (docs/FRAMEWORK.md#p-11-size-gates)
 WARN_FILE = 50_000_000       # P-11: warn at 50 MB per file
 FAIL_FILE = 100_000_000      # P-11: fail at 100 MB (GitHub push limit)
 WARN_SITE = 900_000_000      # P-11: warn at 900 MB
 FAIL_SITE = 1_000_000_000    # P-11: fail at 1 GB
+JUSTIFY_SIZE = " (state measured size and reason in the PR; docs/FRAMEWORK.md#p-11-size-gates)"
 
 
 def tree_hash(d):
@@ -112,11 +114,13 @@ for dp, dn, fn in os.walk(ROOT):
         if n > FAIL_FILE:
             fail("file over %d MB: %s" % (FAIL_FILE // 1_000_000, rel))
         elif n > WARN_FILE:
-            print("WARN file is %d MB, over the %d MB target: %s" % (n // 1_000_000, WARN_FILE // 1_000_000, rel))
+            print("WARN file is %d MB, over the %d MB target: %s%s" % (n // 1_000_000, WARN_FILE // 1_000_000, rel, JUSTIFY_SIZE))
+        elif n > SOFT_FILE:
+            print("WARN file is %d MB, over the %d MB soft target: %s%s" % (n // 1_000_000, SOFT_FILE // 1_000_000, rel, JUSTIFY_SIZE))
 if total > FAIL_SITE:
     fail("site is %d MB, over the %d MB hard limit" % (total // 1_000_000, FAIL_SITE // 1_000_000))
 elif total > WARN_SITE:
-    print("WARN site is %d MB, over the %d MB target" % (total // 1_000_000, WARN_SITE // 1_000_000))
+    print("WARN site is %d MB, over the %d MB target%s" % (total // 1_000_000, WARN_SITE // 1_000_000, JUSTIFY_SIZE))
 
 for stale in sw_keys - {k + "/" + f for k, v in expected.items() for f in v}:
     fail("sw.js lists a page that does not exist: " + stale)

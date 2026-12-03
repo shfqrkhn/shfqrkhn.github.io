@@ -321,6 +321,23 @@ def sanitization_gate(root=None, label="repository root"):
 
 
 sanitization_gate()
+
+
+def conflict_marker_gate(root=None):
+    import subprocess
+    from paths import HOME as _HOME
+    root = root or _HOME
+    r = subprocess.run(
+        [sys.executable, "-B", os.path.join(OUT, "scripts", "check_merge_conflict_markers.py"), "--root", root],
+        capture_output=True,
+        text=True,
+    )
+    print(_hide("merge conflict marker gate: %s" % ((r.stdout.strip().splitlines() or ["no output"])[-1])))
+    if r.returncode:
+        fail(["merge conflict marker gate failed:\n" + (r.stdout + r.stderr)[-1500:]])
+
+
+conflict_marker_gate()
 check_registry()
 gate(APPS_DIR, "sources")
 gate(DOCS, "docs")
@@ -1032,6 +1049,46 @@ for a in ship:
     if a.get("form", "single") == "bundle":
         a["sha256"] = tree_hash(d)
         a["size"] = sum(os.path.getsize(f) for _, f in tree_files(d))
+        a["cache"] = (a["version"] if a["version"] != "unversioned" else "20261030") + "-" + a["sha256"][:8]
+if any(a.get("form", "single") == "bundle" for a in ship):
+    _cj = json.dumps(
+        dict(
+            version=VERSION,
+            apps=[
+                dict(
+                    id=a["id"],
+                    title=a["title"],
+                    kind=a["kind"],
+                    form=a.get("form", "single"),
+                    license=a.get("license", "MIT"),
+                    own_pwa=bool(a.get("own_pwa")),
+                    address=(a["url"] if a.get("form") == "remote" else "./%s/" % a["dir"]),
+                    version=a["version"],
+                    sha256=a["sha256"],
+                    size=a["size"],
+                    topic=a["topic"],
+                    sensitive=a["sensitive"],
+                    archived=a["archived"],
+                    hue=a.get("hue"),
+                )
+                for a in apps
+            ],
+        ),
+        ensure_ascii=False,
+        indent=1,
+    ).replace("<", "\\u003c")
+    _hubp = os.path.join(OUT, "index.html")
+    _hub = open(_hubp, encoding="utf-8").read()
+    _hub2, _n = re.subn(
+        r'(<script type="application/json" id="catalogData">).*?(</script>)',
+        lambda m: m.group(1) + _cj + m.group(2),
+        _hub,
+        count=1,
+        flags=re.S,
+    )
+    if _n != 1:
+        fail(["catalogData block missing in hub index.html after bundle ship"])
+    open(_hubp, "w", encoding="utf-8", newline="\n").write(_hub2)
 for k, t, ic in present:
     items = [a for a in apps if a["kind"] == k and not a["sensitive"]]
     key = lambda x: x["title"].lower()
@@ -1181,7 +1238,31 @@ print("FOSS: %d of %d pages use an open licence%s" % (len(apps) - len(_non), len
 gate(OUT, "output")
 sanitization_gate(OUT, "built site")
 import subprocess
-for _chk in ("check_rules.py", "check_naming.py", "check_docs.py", "check_ledger.py", "check_contrast.py", "check_pages.py", "check_pwa.py", "check_kit.py", "check_js.py", "check_site.py", "check_icons.py", "check_app_copy.py", "check_storage_map.py", "test_reset.py", "check_sw_release.py", "check_design_slop.py", "check_guardrails.py", "check_sprawl.py"):
+for _chk in (
+    "check_rules.py",
+    "check_naming.py",
+    "check_docs.py",
+    "check_ledger.py",
+    "check_contrast.py",
+    "check_pages.py",
+    "check_pwa.py",
+    "check_kit.py",
+    "check_js.py",
+    "check_site.py",
+    "check_icons.py",
+    "check_app_copy.py",
+    "check_storage_map.py",
+    "test_reset.py",
+    "check_sw_release.py",
+    "check_design_slop.py",
+    "check_hidden_display.py",
+    "check_guardrails.py",
+    "check_config_paths.py",
+    "check_app_frame.py",
+    "check_registry_hub.py",
+    "check_access_policy.py",
+    "check_sprawl.py",
+):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OUT, "scripts", _chk)], capture_output=True, text=True, cwd=OUT)
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))

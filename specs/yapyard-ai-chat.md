@@ -6,7 +6,7 @@ Browse and edit a prompt library offline: search, fill `{{variables}}`, copy to 
 
 ## Non-goals
 
-No account, no required API key (P-10). No bundled cloud SDK as the default path.
+Account is not required; API key is optional only (P-10). No bundled cloud SDK as the default path.
 
 ## Group and budget
 

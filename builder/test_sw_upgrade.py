@@ -29,8 +29,8 @@ def main():
     if "dropSupersededAppCaches" not in sw:
         print("FAIL worker must drop superseded app caches only after new cache is ready")
         sys.exit(1)
-    if "skip-waiting" not in sw:
-        print("FAIL sw.js missing skip-waiting message handler (hub apply button)")
+    if re.search(r"skip-waiting", sw):
+        print("FAIL sw.js must not handle skip-waiting (cold launch only)")
         sys.exit(1)
     if os.path.isfile(APP_FRAME) and re.search(r"skip-waiting", open(APP_FRAME, encoding="utf-8").read()):
         print("FAIL app-frame.js must not post skip-waiting")

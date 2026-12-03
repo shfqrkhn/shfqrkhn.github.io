@@ -20,7 +20,7 @@ def main():
     if r.returncode == 0:
         print("FAIL: pipefail must propagate exit code through tee")
         return 1
-  # Simulate protected-path step shape.
+    # Simulate protected-path step shape.
     r = bash(
         "set -euo pipefail; "
         "python3 -c 'import sys; sys.exit(1)' | tee /tmp/t_ci_pipefail_test.log; "
