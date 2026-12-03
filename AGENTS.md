@@ -33,10 +33,15 @@ Detail: [FRAMEWORK §6.2](docs/FRAMEWORK.md#agent-lesson-1). Rows are append onl
 | [12](docs/FRAMEWORK.md#agent-lesson-12) | Own-branch CI only. | |
 | [13](docs/FRAMEWORK.md#agent-lesson-13) | Real SHAs; no agent ids in public docs (G-06). | |
 | [14](docs/FRAMEWORK.md#agent-lesson-14) | Thin hot docs (O-09). | |
-
-Lessons 15 to 17 land with the agent-rules sweep (#57), not in the framework tree PR.
+| [15](docs/FRAMEWORK.md#agent-lesson-15) | `[hidden]` wins (P-20). | check_hidden_display.py |
+| [16](docs/FRAMEWORK.md#agent-lesson-16) | Latest stable pins (P-15). | |
+| [17](docs/FRAMEWORK.md#agent-lesson-17) | Open PR cap (F-01). | |
+| [18](docs/FRAMEWORK.md#agent-lesson-18) | After merging `main`, run the merge-marker gate before every push. | check_merge_conflict_markers.py |
 
 Dependabot pull requests: only the bot edits them.
+
+## GitHub and CI
+Squash only (V-08, M-11). Declare workflow `permissions` (X-01). Required checks: `secrets`, `build`; PRs add `protected-path` and Playwright shards.
 
 ## Resumption (O-09)
 

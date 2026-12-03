@@ -14,6 +14,7 @@ from html.parser import HTMLParser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KINDS = ("apps", "tools", "games", "guides", "recipes", "courses", "references")
 BUDGET = {"hub": 300_000, "group": 60_000, "generated": 120_000, "app": 3_000_000}  # bytes; pages the worker marks large are the only exception
+JUSTIFY_SIZE = " (state measured size and reason in the PR; docs/FRAMEWORK.md#p-11-size-gates)"
 
 
 def _big_pages():
@@ -312,7 +313,7 @@ def main():
                     if os.path.isdir(target): target = os.path.join(target, "index.html")
                     if not os.path.isfile(target) or os.path.commonpath([os.path.realpath(target), os.path.realpath(ROOT)]) != os.path.realpath(ROOT): errors.append("%s: broken link %s" % (where, h))
             if len(raw) > BUDGET[kind] and not any(where == b.rstrip("/") + "/index.html" or where.startswith(b.rstrip("/") + "/") for b in BIG_OK):
-                warnings.append("%s: %d KB is over the %d KB guideline" % (where, len(raw) // 1000, BUDGET[kind] // 1000))
+                warnings.append("%s: %d KB is over the %d KB soft target%s" % (where, len(raw) // 1000, BUDGET[kind] // 1000, JUSTIFY_SIZE))
             elif kind == "app" and len(raw) > 1_500_000:
                 warnings.append("%s: %d KB (large)" % (where, len(raw) // 1000))
     if count == 0:
