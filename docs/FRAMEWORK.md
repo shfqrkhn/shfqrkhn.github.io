@@ -46,7 +46,7 @@ Honest limits: "self-healing" means detect, report and regenerate. "Self-improvi
 | ID | Rule | Enforced by |
 | --- | --- | --- |
 | P-07 | Static, installable, mobile-first, offline-first PWA on GitHub Pages. No backend we run, no accounts, no tracking, no ads. A full stack app is listed as `remote` and never copied. Multiplayer and device sync are serverless: QR or pasted codes over WebRTC, with no third-party signalling server. | `check_pwa.py`, `test_browser.py` (offline open of every page) |
-| P-08 | Local-first data: everything a user enters stays on the device. Every page that stores data offers export and restore. Schemas carry a version and are validated on read. | manual; per-app tests |
+| P-08 | Local-first data: everything a user enters stays on the device. Every page that stores data offers export and restore. Schemas carry a version and are validated on read. Live or imported values past a stated freshness window show a visible stale badge and name that window in help or settings. | manual; per-app tests |
 | P-09 | Storage keys and schemas never change without a lossless, tested migration. Never tell users to clear site data. | `test_rehearsal.py`, `test_vault.py` (self-test); manual |
 | P-23 | Factory reset (per app and whole hub): export first, two-step confirm, offline, storage isolation, no double-tap half-wipe, a stale worker cache must not undo it, never advise clear site data (P-09). A gate fails on unmapped storage keys. Implementation: #35. | manual; gate in (#35) |
 | P-10 | No network unless the user starts it. Hosts an app may call are listed in its CSP `connect-src`. No analytics, no external fonts, scripts, styles, images or frames. | `check_pages.py` |
@@ -177,6 +177,9 @@ Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here 
 
 <a id="agent-lesson-17"></a>
 17. **Open PR WIP cap.** Count open non-bot pull requests (drafts included; parked excluded). Enforce when a PR is opened or reopened. Below 20, agents open no new PR in their stream except a **hotfix**: a defect live on `main`, red CI on `main`, or a security fix, declared with a `Hotfix:` line, at most two hotfix PRs open. **Hold** means a pushed branch with no PR. Extending an open PR is allowed only for the same concern and only under 40 files and 3,000 lines changed. **Park** by closing the PR with one neutral comment naming what unblocks it; keep the branch; never delete it; reopen only below the cap with dependencies merged. A rule row names a gate script only after the script exists on `main`, or marks it `(proposed)` or `(#N)`.
+
+<a id="agent-lesson-20"></a>
+20. **Stale data (P-08).** Dashboards, charts and logs mark values past the app's stated window as stale. Demo mode must still show the badge when data is aged offline. The window appears in help or settings, not only in code.
 
 ## 7. Stage 4: Gates
 
