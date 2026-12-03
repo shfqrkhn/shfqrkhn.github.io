@@ -39,7 +39,7 @@ def main():
         "--exit",
         "--timeout",
         "60000",
-        "--chrome-options=--headless=new --no-sandbox",
+        "--chrome-options=--headless=new --no-sandbox --force-prefers-color-scheme=light",
     ]
     cdp = os.environ.get("CHROMEDRIVER_TEST_PATH", "").strip()
     if cdp and os.path.isfile(cdp):
