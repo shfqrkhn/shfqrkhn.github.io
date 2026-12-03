@@ -140,6 +140,8 @@ if shard_on(1):
             "sw.template.js",
             "fetch_tabler.py",
             "freshness.json",
+            "test_reporadar_hidden.py",
+            "test_reporadar_frame_csp.py",
         ):
             if os.path.exists(os.path.join(OM, f)):
                 shutil.copy(os.path.join(OM, f), tmp)
@@ -189,6 +191,8 @@ if shard_on(1):
             "sw.template.js",
             "fetch_tabler.py",
             "freshness.json",
+            "test_reporadar_hidden.py",
+            "test_reporadar_frame_csp.py",
         ):
             if os.path.exists(os.path.join(OM, f)):
                 shutil.copy(os.path.join(OM, f), tmp)

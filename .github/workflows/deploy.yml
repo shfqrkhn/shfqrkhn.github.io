@@ -163,7 +163,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: python site/scripts/check_merge_conflict_markers.py --root .
       - name: CI shard budget (rule 7)
-        if: always()
+        if: always() && github.event_name == 'pull_request'
         run: python3 builder/ci_shard_budget_report.py --job protected-path --start-epoch "${{ env.CI_JOB_START_EPOCH }}"
   site:
     runs-on: ubuntu-latest

@@ -7,7 +7,7 @@ import os, sys, re, json, hashlib, base64, html, glob, gzip
 sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OM)
-from paths import OUT, V, APPS_DIR, SUP, DOCS
+from paths import OUT, V, APPS_DIR, SUP, DOCS, HOME
 VERSION = "1.4.3"
 REG = json.load(open(os.path.join(OM, "registry.json"), encoding="utf-8"))["pages"]
 TOPICS = json.load(open(os.path.join(OM, "topics.json"), encoding="utf-8"))
@@ -1103,6 +1103,12 @@ for _chk in _POST_BUILD:
     _out = (_r.stdout + _r.stderr).strip()  # a gate may report through SystemExit, which writes to stderr
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
     if _r.returncode: fail([_chk + " failed: " + _out[-1500:].replace("\n", " | ")])
+_gate_env = {**os.environ, "OMNEVUM_BUILDER": OM}
+for _t in ("test_reporadar_hidden.py", "test_reporadar_frame_csp.py"):
+    _r = subprocess.run([sys.executable, "-B", os.path.join(OM, _t)], capture_output=True, text=True, cwd=HOME, env=_gate_env)
+    _tout = (_r.stdout + _r.stderr).strip()
+    print(_hide("%s -> %s" % (_t, (_tout.splitlines() or ["no output"])[-1])))
+    if _r.returncode: fail([_t + " failed: " + _tout[-1500:].replace("\n", " | ")])
 if _GATE_PROFILE != "deploy-fast":
     _r = subprocess.run(
         [sys.executable, "-B", os.path.join(OUT, "scripts", "check_innerhtml_sink.py"), "--root", OUT],
