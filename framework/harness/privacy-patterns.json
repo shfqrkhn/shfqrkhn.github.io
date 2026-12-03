@@ -1,0 +1,50 @@
+{
+ "note": "Generic shapes only. Private names never go in this file: keep them in a local, uncommitted list and pass it with --names <file>.",
+ "patterns": [
+  [
+   "email",
+   "(?<![\\w.%+-])[\\w.%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}"
+  ],
+  [
+   "phone",
+   "(?<![\\d.])(?:\\+?\\d{1,2}[ .-])?(?:\\(\\d{3}\\)[ .-]?|\\d{3}[ .-])\\d{3}[ .-]\\d{4}(?!\\d)"
+  ],
+  [
+   "local-path",
+   "(?:[A-Za-z]:\\\\{1,2}Users\\\\|/Users/[A-Za-z0-9._-]+|/home/(?!user\\b)[A-Za-z0-9._-]+|AppData)"
+  ],
+  [
+   "secret-key",
+   "(?:\\bsk-[A-Za-z0-9_-]{20,}|\\bgh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)"
+  ],
+  [
+   "hex-key",
+   "\\b[0-9a-f]{64}\\b"
+  ],
+  [
+   "agent-id",
+   "\\bbc-[0-9a-f]{8}-[0-9a-f]{4}"
+  ],
+  [
+   "handle",
+   "(?<![\\w./@`\"'])@(?!(?:media|keyframes|import|supports|charset|layer|font-face|page|container|param|returns|type|example|see|since|deprecated|license|author)\\b)[A-Za-z][A-Za-z0-9_]{2,30}(?![\\w@/]|\\.\\w)"
+  ],
+  [
+   "handover-ref",
+   "(?:private|implementation) handover|handover (?:pdf|document)"
+  ],
+  [
+   "social-url",
+   "https?://(?:www\\.)?(?:twitter|x|instagram|facebook|linkedin)\\.com/(?:in/)?[A-Za-z0-9._%-]+"
+  ]
+ ],
+ "allow_lines": [
+  "support@example",
+  "user@example",
+  "name@example",
+  "Policy docs may mention",
+  "Never commit private source files",
+  "$expected",
+  "sha256 of the download"
+ ]
+}

@@ -2,9 +2,9 @@
 
 Public snapshot only. No private names, handover text, or chat context (O-09, V-01). Refresh when substantive app, builder, or workflow land, or when durable gaps change.
 
-**Updated:** 2026-12-02. **Default branch:** `main`. **Ship path:** squash PR with neutral title and empty or neutral body (V-08, M-11).
+**Updated:** 2025-12-02. **Default branch:** `main`. **Ship path:** squash PR with neutral title and empty or neutral body (V-08, M-11).
 
-**Open PRs:** use `gh pr list` (O-09). This file does not mirror the queue.
+**Open PRs:** use `gh pr list` (O-09). Merge order, streams, and held branches live in [STATE.md](STATE.md) only; this file does not mirror the queue.
 
 ## Rebuild and Phase 6
 
@@ -17,6 +17,7 @@ Hub plan: [docs/rebuild/PLAN.md](rebuild/PLAN.md). **Phase 6** (today-first defa
 | Doc | Role |
 | --- | --- |
 | [AGENTS.md](../AGENTS.md) | Agent router |
+| [STATE.md](STATE.md) | Streams, merge order, held branches, PR conventions |
 | [FRAMEWORK.md](FRAMEWORK.md) | Rule IDs and gates (W-05 minimal owner role; W-01 reserved acts) |
 | [PRIVACY.md](PRIVACY.md) | V-01 to V-08 |
 | [BACKLOG.md](BACKLOG.md) | Defects and app follow-ups |

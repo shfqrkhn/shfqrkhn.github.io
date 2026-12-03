@@ -1,0 +1,10 @@
+{
+ "note": "Words that must not appear in core/ or companions/. A project that uses Omni may add its own name here. Case-insensitive.",
+ "terms": [
+  "omnevum",
+  "github.io",
+  "health and habits",
+  "home and gear",
+  "hub group"
+ ]
+}
