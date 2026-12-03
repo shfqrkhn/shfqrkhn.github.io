@@ -1,0 +1,12 @@
+/* PennyPlanner clean-room layer (ledger, square chrome). */
+:root{--r:0}
+[hidden]{display:none!important}
+h1.ttl{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;font-weight:700;min-width:0}
+.ff-demo-bar{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;padding:var(--s2) var(--s4);border-bottom:1px solid var(--line);background:var(--card)}
+.ff-demo-bar .btn{font:inherit;padding:var(--s2) var(--s4);border:1px solid var(--line);background:var(--card);cursor:pointer}
+.ff-demo-bar .btn.primary{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+#demo-banner[hidden]{display:none!important}
+.ib,#root button,#root [role=button],#root input,#root select{border-radius:0!important}
+#root .rounded-full,#root .rounded-lg,#root .rounded-md,#root .rounded-sm{border-radius:0!important}
+.ff-bar .ib{border-radius:0!important}
+.amount,#root .tabular-nums,.ff-ledger-num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}

@@ -15,7 +15,7 @@ SCAN = (
 )
 EXTRA = ("builder/app-starter.html",)
 # Bundled third-party script may contain the same arc token in unrelated SVG path math.
-PATH_SKIP = frozenset({"sources/apps/APPS-FINA-PennyPlanner-v1.4.28.html"})
+PATH_SKIP = frozenset({"sources/apps/APPS-FINA-PennyPlanner-v1.5.0.html"})
 FLEXX = "sources/apps/APPS-LIFE-FlexxFiles-v2.5.16.html"
 FLEXX_DEFER_RENDER = re.compile(
     r"function render(?:Train|Log|Data)\(\)\{.*?(?=^function |\Z)",

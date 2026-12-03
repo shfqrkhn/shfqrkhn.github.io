@@ -1,0 +1,292 @@
+<p class="vh">PennyPlanner Budget</p>
+<a class="skip ff-skip" href="#pp-env-panel">Skip to content</a>
+<header class="ff-bar"><div class="top"><a class="ib" href="../" id="back-to-hub" aria-label="Omnevum home"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a><svg class="tb appic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 11v.01"/><path d="M5.173 8.378a3 3 0 1 1 4.656 -1.377"/><path d="M16 4v3.803a6.019 6.019 0 0 1 2.658 3.197h1.341a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-1.342c-.336 .95 -.907 1.8 -1.658 2.473v2.027a1.5 1.5 0 0 1 -3 0v-.583a6.04 6.04 0 0 1 -1 .083h-4a6.04 6.04 0 0 1 -1 -.083v.583a1.5 1.5 0 0 1 -3 0v-2l0 -.027a6 6 0 0 1 4 -10.473h2.5l4.5 -3"/></svg><p class="ttl">PennyPlanner Budget</p><button type="button" class="ib" id="ff-retire-open" aria-haspopup="dialog" aria-label="Retirement planner"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19l16 0"/><path d="M4 15l4 -6l4 2l4 -5l4 4"/></svg></button><button type="button" class="ib" id="ff-help-open" aria-haspopup="dialog" aria-label="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg></button><label class="ib lk" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 9a3 3 0 0 0 0 6v-6"/><path d="M6 6h3.5l2.5 -2.5l2.5 2.5h3.5v3.5l2.5 2.5l-2.5 2.5v3.5h-3.5l-2.5 2.5l-2.5 -2.5h-3.5v-3.5l-2.5 -2.5l2.5 -2.5l0 -3.5"/></svg><select id="look" aria-label="Look"><option value="auto">Auto</option><option value="paper">Paper</option><option value="charcoal">Charcoal</option><option value="black">Black</option></select></label><button type="button" class="ib" id="ff-add" aria-label="Add transaction"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg></button></div></header>
+    <section class="pp-env-panel" id="pp-env-panel" aria-labelledby="pp-env-h" hidden>
+      <div class="pp-env-head">
+        <h2 id="pp-env-h">Envelopes</h2>
+        <p>Month-to-date fill toward each budget</p>
+      </div>
+      <div class="pp-env-grid" id="pp-env-grid" role="list"></div>
+    </section>
+    <dialog class="pp-till" id="pp-till" aria-labelledby="pp-till-h">
+      <div class="pp-till-in">
+        <h2 id="pp-till-h">Till</h2>
+        <p class="vh">Type an amount, tap an envelope, done.</p>
+        <p class="pp-till-disp" id="pp-till-disp" aria-live="polite">0.00</p>
+        <div class="pp-till-keys" id="pp-till-keys" role="group" aria-label="Amount keypad">
+          <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+          <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+          <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+          <button type="button" data-k="clr" class="pp-wide">Clear</button><button type="button" data-k="0">0</button><button type="button" data-k="bk">Back</button>
+        </div>
+        <p class="mut" style="margin:0;font-size:.85rem">Tap an envelope</p>
+        <div class="pp-till-cats" id="pp-till-cats" role="group" aria-label="Envelopes"></div>
+        <div class="pp-till-bar">
+          <button type="button" id="pp-till-close">Cancel</button>
+        </div>
+      </div>
+    </dialog>
+    <section class="ff-embed-feat" aria-labelledby="ff-embed-feat-h">
+      <div class="ff-embed-feat-head">
+        <svg class="tb ff-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 19l16 0"/><path d="M4 15l4 -6l4 2l4 -5l4 4"/></svg>
+        <div>
+          <h2 id="ff-embed-feat-h">Retirement planner</h2>
+          <p class="ff-note">NestEggNinja runs full screen in this tab. Close returns to your budget.</p>
+        </div>
+      </div>
+      <div class="ff-go-row"><button type="button" class="ff-go" id="ff-retire-promo">Open retirement planner</button></div>
+    </section>
+
+    <div id="root"></div>
+    
+
+
+<footer class="ff-foot" id="ff-footer">
+  <div class="ff-foot-in">
+    <p><strong>PennyPlanner Budget 1.5.0.</strong> Offline ledger on this device. Content <span id="ff-content-ver">1.5.0</span>, <span id="ff-content-date">2026-12-03</span>.</p>
+    <button type="button" id="ff-help-open2" aria-haspopup="dialog">Help</button>
+    <button type="button" id="ff-lic-open" aria-haspopup="dialog">Licences</button>
+    <a href="https://shfqrkhn.github.io/" rel="noopener noreferrer" target="_blank" aria-label="Source (external site)">Source</a>
+  </div>
+</footer>
+
+<dialog class="ff-rt" id="ff-retire" aria-labelledby="ff-retire-h">
+<div class="ff-rt-bar"><button type="button" class="ib" id="ff-retire-close" aria-label="Back to budget"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg></button><h2 id="ff-retire-h">Retirement planner</h2></div>
+<p class="ff-rt-msg" id="ff-retire-msg" role="status" hidden></p>
+<iframe class="ff-rt-frame" id="ff-retire-frame" title="NestEggNinja retirement planner" hidden></iframe>
+</dialog>
+<template data-kd="embed" id="ff-nen" data-src="nesteggninja/NEN-Planner-v*.html"></template>
+
+<dialog class="ff-dlg" id="ff-help" aria-labelledby="ff-help-h">
+  <div class="ff-dlg-in">
+    <h2 id="ff-help-h" tabindex="-1" autofocus>Help</h2>
+    <h3>Start</h3>
+    <ol>
+      <li>Accounts: add one.</li>
+      <li>Transactions: type in Quick entry, or import a CSV file.</li>
+      <li>Expense: use a minus, like -25.50.</li>
+    </ol>
+    <h3>Back up</h3>
+    <p>Settings, Backup and tools, Data, Export backup. Keep the file safe. Import backup loads it and replaces everything.</p>
+    <h3>Your data</h3>
+    <p>Stays in this browser, on this device. No account, no cloud. Clearing site data or switching browser shows an empty app. Only the AI buttons send anything (descriptions and category names to Google, with your own key). The key is not encrypted and is never exported.</p>
+    <h3>Erase</h3>
+    <p>Settings, Backup and tools, Data, Erase all data. Cannot be undone. Export first.</p>
+    <h3>Update</h3>
+    <p>Replace the file. Keep the same name and address so your data stays. Export first.</p>
+    <h3>Words</h3>
+    <dl class="ff-gl">
+      <dt>TFSA, RRSP, FHSA</dt><dd>Canadian registered accounts.</dd>
+      <dt>Non Reg</dt><dd>Taxable investment account.</dd>
+      <dt>CSV</dt><dd>A spreadsheet saved as text.</dd>
+      <dt>Apply Rules</dt><dd>Fills empty categories from your Rules.</dd>
+      <dt>Tag</dt><dd>A label that links spending to a budget.</dd>
+    </dl>
+    <button type="button" class="ff-dlg-close" data-close aria-label="Close help"><svg class="tb ff-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg> Close</button>
+  </div>
+</dialog>
+<dialog class="ff-dlg" id="ff-lic" aria-labelledby="ff-lic-h">
+  <div class="ff-dlg-in">
+    <h2 id="ff-lic-h">Licences</h2>
+    <p>Single-file build of PennyPlanner Budget 1.4.28, with the retirement planner built in. Each component is listed once. Inside:</p>
+    <dl>
+      <dt>Bitter 3.021 (font)</dt><dd>SIL Open Font License 1.1 (OFL-1.1). Copyright 2011 The Bitter Project Authors (https://github.com/solmatas/BitterPro). The original carries the Reserved Font Name "Bitter Pro", so the embedded subset is renamed "Subset Slab" inside the font file. Embedded as a Latin subset in two weights (600 to 700).</dd>
+      <dt>Atkinson Hyperlegible Next 2.001 (font)</dt><dd>SIL Open Font License 1.1 (OFL-1.1). Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next). Embedded as a Latin subset (weights 400 to 700).</dd>
+      <dt>Newsreader 1.003, Work Sans 2.012 (fonts, retirement planner)</dt><dd>SIL Open Font License 1.1 (OFL-1.1). Holders: The Newsreader Project Authors, The Work Sans Project Authors. Latin subsets. Their licence texts are in the retirement planner's own Licences section.</dd>
+      <dt>React 18.3.1, React Router 6.30.0, Recharts, Radix UI, zod, date-fns, PapaParse 5.x, @faker-js/faker</dt><dd>MIT.</dd>
+      <dt>Mantine, Floating UI, react-number-format, zustand, use-sync-external-store, decimal.js, FileSaver.js, Motion (framer-motion 11.18.2), Tailwind CSS utilities, and their small helper packages (retirement planner)</dt><dd>MIT. Versions other than those shown are not recorded in the bundle.</dd>
+      <dt>Dexie 4.0.11 (budget), Dexie 3.2.7 (retirement planner), @google/generative-ai 0.24.1</dt><dd>Apache-2.0.</dd>
+      <dt>lucide-react 0.525.0, d3 modules used by Recharts</dt><dd>ISC.</dd>
+      <dt>tslib (retirement planner)</dt><dd>0BSD.</dd>
+    </dl>
+    <details><summary>SIL Open Font License 1.1 (text)</summary><pre>Copyright 2011 The Bitter Project Authors (https://github.com/solmatas/BitterPro)
+with Reserved Font Name "Bitter Pro".
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
+    <button type="button" class="ff-dlg-close" data-close aria-label="Close licences"><svg class="tb ff-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg> Close</button>
+  </div>
+</dialog>

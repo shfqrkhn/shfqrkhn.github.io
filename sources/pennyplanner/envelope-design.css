@@ -1,0 +1,210 @@
+/* C Envelopes + A Till: hybrid paper shell (hub tokens, square chrome). */
+:root {
+  --pp-paper: #faf8f4;
+  --pp-ink: #1f1c19;
+  --pp-line: #d9d3c8;
+  --pp-teal: #2f6b5e;
+  --pp-amber: hsl(32 58% 40%);
+  --pp-display: Georgia, "Times New Roman", serif;
+}
+html[data-look="charcoal"],
+html[data-look="black"],
+html[data-theme="charcoal"] {
+  --pp-paper: #322f29;
+  --pp-ink: #efebe4;
+  --pp-line: #4d4940;
+  --pp-teal: #7ab8a8;
+}
+.pp-env-panel {
+  padding: var(--s4);
+  padding-bottom: calc(var(--s5) + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, var(--pp-paper) 0%, var(--bg) 120px);
+  border-bottom: 1px solid var(--pp-line);
+}
+.pp-env-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin: 0 0 var(--s4);
+}
+.pp-env-head h2 {
+  margin: 0;
+  font-family: var(--pp-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--pp-ink);
+}
+.pp-env-head p {
+  margin: 0;
+  color: var(--mut);
+  font-size: 0.85rem;
+}
+.pp-env-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.5rem), 1fr));
+  gap: var(--s3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pp-env {
+  position: relative;
+  min-height: 7.5rem;
+  padding: var(--s3);
+  border: 1px solid var(--pp-line);
+  background: var(--card);
+  box-shadow: 0 1px 0 var(--pp-line), 0 2px 6px rgb(0 0 0 / 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+.pp-env::before {
+  content: "";
+  position: absolute;
+  left: var(--s3);
+  right: var(--s3);
+  top: 0;
+  height: 3px;
+  background: var(--pp-teal);
+  opacity: 0.85;
+}
+.pp-env-name {
+  margin: var(--s2) 0 0;
+  font-family: var(--pp-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--pp-ink);
+}
+.pp-env-amt {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  color: var(--mut);
+}
+.pp-env-fill {
+  margin-top: auto;
+  height: 0.65rem;
+  border: 1px solid var(--pp-line);
+  background: var(--pp-paper);
+  overflow: hidden;
+}
+.pp-env-fill > span {
+  display: block;
+  height: 100%;
+  width: var(--pp-pct, 0%);
+  max-width: 100%;
+  background: var(--pp-teal);
+  transition: width 0.25s ease;
+}
+.pp-env-fill.warn > span {
+  background: var(--pp-amber);
+}
+.pp-env-left {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--pp-ink);
+  font-variant-numeric: tabular-nums;
+}
+.pp-env-empty {
+  grid-column: 1 / -1;
+  padding: var(--s5);
+  text-align: center;
+  border: 1px dashed var(--pp-line);
+  color: var(--mut);
+  font-size: 0.9rem;
+}
+/* Till keypad */
+.pp-till {
+  padding: 0;
+  border: none;
+  max-width: 26rem;
+  width: min(26rem, 100vw - var(--s5));
+  background: var(--card);
+  color: var(--fg);
+}
+.pp-till::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+.pp-till-in {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  padding: var(--s4);
+}
+.pp-till-in h2 {
+  margin: 0;
+  font-family: var(--pp-display);
+  font-size: 1.15rem;
+}
+.pp-till-disp {
+  margin: 0;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--pp-line);
+  background: var(--pp-paper);
+  font-size: 1.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  letter-spacing: 0.02em;
+}
+.pp-till-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.pp-till-keys button {
+  min-height: 3rem;
+  border: 1px solid var(--pp-line);
+  background: var(--card);
+  font-size: 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.pp-till-keys button:active {
+  background: var(--pp-paper);
+}
+.pp-till-keys .pp-wide {
+  grid-column: span 2;
+}
+.pp-till-cats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  max-height: 9rem;
+  overflow: auto;
+}
+.pp-till-cats button {
+  min-height: 2.75rem;
+  padding: var(--s2);
+  border: 1px solid var(--pp-line);
+  background: var(--pp-paper);
+  text-align: left;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.pp-till-cats button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.pp-till-bar {
+  display: flex;
+  gap: var(--s2);
+  justify-content: flex-end;
+}
+.pp-till-bar button {
+  min-height: 44px;
+  padding: 0 var(--s4);
+  border: 1px solid var(--pp-line);
+  background: var(--card);
+  cursor: pointer;
+}
+body.pp-envelope-home #root > div {
+  padding-top: 0;
+}

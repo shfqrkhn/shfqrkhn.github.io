@@ -87,8 +87,17 @@ def patch_meeple():
     open(path, "w", encoding="utf-8", newline="\n").write(h)
 
 
+def _penny_path():
+    import glob
+
+    paths = sorted(glob.glob(os.path.join(ROOT, "sources/apps/APPS-FINA-PennyPlanner-v*.html")))
+    return paths[-1] if paths else None
+
+
 def patch_penny():
-    path = os.path.join(ROOT, "sources/apps/APPS-FINA-PennyPlanner-v1.4.28.html")
+    path = _penny_path()
+    if not path:
+        return
     h = open(path, encoding="utf-8").read()
     h = h.replace(
         'ffSvg=d=>p.jsx("svg",{viewBox:"0 0 256 256",width:16,height:16,fill:"currentColor","aria-hidden":"true",focusable:"false",children:p.jsx("path",{d})})',
