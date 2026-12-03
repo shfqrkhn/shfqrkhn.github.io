@@ -9,7 +9,8 @@ OM = os.path.dirname(os.path.abspath(__file__))
 _BUILDER_STAGING = (
     "build.py", "paths.py", "rebuild_assets.py", "icons.json", "topics.json", "brand.json", "today_data.json",
     "privacy_names.txt", "sw.template.js", "fetch_tabler.py", "freshness.json", "test_sw_upgrade.py",
-    "test_demo_mode_sync.py", "test_app_frame_factory_reset.py", "test_app_frame_csp.py",
+    "test_demo_mode_sync.py",     "test_app_frame_factory_reset.py", "test_app_frame_csp.py",
+    "test_promptplayground_redteam.py",
 )
 _build_py = open(os.path.join(OM, "build.py"), encoding="utf-8").read()
 for _tf in set(re.findall(r'os\.path\.join\(OM, "(test_[^"]+\.py)"\)', _build_py)):

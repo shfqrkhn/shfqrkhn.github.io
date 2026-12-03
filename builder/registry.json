@@ -211,7 +211,7 @@
   },
   {
    "id": "modeltab",
-   "title": "PromptPlayground AI Chat",
+   "title": "YapYard AI Chat",
    "kind": "tools",
    "slug": "promptplayground-ai-chat",
    "source": "apps/APPS-TOOL-PromptPlayground-v*.html",

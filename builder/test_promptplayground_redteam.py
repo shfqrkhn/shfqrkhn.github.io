@@ -12,6 +12,7 @@ from paths import OUT, APPS_DIR, HOME
 
 PP = os.path.join(OUT, "tools", "promptplayground-ai-chat", "index.html")
 DATA = os.path.join(APPS_DIR, "data", "promptplayground-ai-chat", "prompts.json")
+BUILT_DATA = os.path.join(OUT, "tools", "promptplayground-ai-chat", "data", "prompts.json")
 SW = os.path.join(OUT, "sw.js")
 STORAGE = os.path.join(HOME, "sources", "rebuild", "storage-map.json")
 RESET = os.path.join(OUT, "scripts", "rebuild", "reset.js")
@@ -31,6 +32,8 @@ def main():
         fail("built page missing id=factory-reset control")
     if not os.path.isfile(DATA):
         fail("missing sources/apps/data/promptplayground-ai-chat/prompts.json")
+    if not os.path.isfile(BUILT_DATA):
+        fail("built data/prompts.json missing beside index.html")
     prompts = json.load(open(DATA, encoding="utf-8"))
     if len(prompts) != 39:
         fail("expected 39 built-in prompts, got %d" % len(prompts))

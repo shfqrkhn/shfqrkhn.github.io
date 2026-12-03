@@ -43,6 +43,35 @@ app = base + "tools/promptplayground-ai-chat/"
 results = []
 with sync_playwright() as p:
     browser = p.chromium.launch()
+    fresh = browser.new_context()
+    fresh_page = fresh.new_page()
+    fresh_page.goto(app + "#prompts", wait_until="load", timeout=60000)
+    wait_sw(fresh_page)
+    fresh_page.wait_for_function(
+        """() => {
+    const m = document.getElementById('pp-msg');
+  const s = document.getElementById('pp-save');
+  if (!m || !s) return false;
+  if ((s.textContent || '').trim() === 'Loading') return false;
+  return true;
+  }""",
+        timeout=30000,
+    )
+    load_err = fresh_page.evaluate(
+        """() => (document.getElementById('pp-msg') || {}).textContent || ''"""
+    )
+    results.append(
+        check(
+            "fresh profile shows no built-in load error",
+            "could not be loaded" not in load_err.lower(),
+        )
+    )
+    builtin_n = fresh_page.evaluate(
+        """() => document.querySelectorAll('#pp-list .pi').length"""
+    )
+    results.append(check("fresh profile lists built-in prompts", builtin_n >= 39))
+    fresh.close()
+
     ctx = browser.new_context()
     page = ctx.new_page()
     page.goto(app, wait_until="load", timeout=60000)
@@ -71,6 +100,10 @@ with sync_playwright() as p:
     results.append(check("offline fetch returns 39 built-in prompts", count == 39))
 
     ctx.set_offline(False)
+    page.wait_for_function(
+        "() => !!(window.OmnevumReset && window.OmnevumReset.resetApp)",
+        timeout=30000,
+    )
     page.evaluate("async () => { await window.OmnevumReset.resetApp('modeltab'); }")
     personal = page.evaluate("() => localStorage.getItem('omn.apps.promptpantry-library.v1')")
     favs = page.evaluate("() => localStorage.getItem('omn.apps.promptpantry-builtin-favs.v1')")

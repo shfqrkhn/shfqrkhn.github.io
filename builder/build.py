@@ -1046,6 +1046,12 @@ for a in ship:
             if name.endswith(".html"):
                 out = inject_frame_chrome(out)
             open(os.path.join(d, name), "wb").write(out)
+        _data_src = os.path.join(APPS_DIR, "data", a.get("folder") or "")
+        if os.path.isdir(_data_src):
+            _data_dest = os.path.join(d, "data")
+            if os.path.isdir(_data_dest):
+                shutil.rmtree(_data_dest)
+            shutil.copytree(_data_src, _data_dest)
     if a.get("form", "single") == "bundle":
         a["sha256"] = tree_hash(d)
         a["size"] = sum(os.path.getsize(f) for _, f in tree_files(d))
@@ -1117,6 +1123,16 @@ for a in ship:
         ent["heavy"] = ["./%s/%s" % (a["dir"], n) for n, _ in a["sidecars"]]
     elif a["size"] > BIG or a.get("big"):
         ent["big"] = True  # or the registry says so (big: true), for a large page that should wait for a tap
+    _data_root = os.path.join(APPS_DIR, "data", a.get("folder") or "")
+    if os.path.isdir(_data_root):
+        _data_files = []
+        for _dp, _dn, _fn in os.walk(_data_root):
+            for _f in _fn:
+                _rel = os.path.relpath(os.path.join(_dp, _f), _data_root).replace("\\", "/")
+                _data_files.append("./%s/data/%s" % (a["dir"], _rel))
+        if _data_files:
+            ent.setdefault("files", ["./%s/" % a["dir"]])
+            ent["files"].extend(_data_files)
     PAGES[a["dir"]] = ent
 REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/shell.js",
                  "./scripts/rebuild/sync.js", "./scripts/rebuild/reset.js", "./scripts/rebuild/reset-ui.js",
@@ -1287,4 +1303,8 @@ _r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_app_frame_csp.
 _out = (_r.stdout + _r.stderr).strip() or "no output"
 print(_hide("test_app_frame_csp.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
 if _r.returncode: fail(["test_app_frame_csp.py failed: " + _out[-1500:].replace("\n", " | ")])
+_r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_promptplayground_redteam.py")], capture_output=True, text=True, cwd=OM)
+_out = (_r.stdout + _r.stderr).strip() or "no output"
+print(_hide("test_promptplayground_redteam.py -> %s" % ((_out.splitlines() or ["no output"])[-1])))
+if _r.returncode: fail(["test_promptplayground_redteam.py failed: " + _out[-1500:].replace("\n", " | ")])
 _DONE = True  # every gate passed: keep the rewritten FRAMEWORK.md

@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#faf8f4" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-Tf6uPmj2oX10hFNi7qS/Wjizx52Jo5EDYlO/joXYYe8=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-sPVWFdkL1baWal7mL/yLcIxlkZIfhlHda4HeiHASpnM=' 'sha256-joooXx1NsRBDf3GZb2ogdxppGrEnwmgIveoW83RCWEQ=' 'sha256-gjY9h9npDp9FoJ6L99BBYdfSMCzrxELAdh9Yo9kXGHQ=' 'sha256-6azGLzasdok03VlaSM1iX4aBHCGawuG2RXsRFhaWMkU='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src 'self' https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
     <meta name="description" content="PromptPlayground: browse a built-in prompt library offline with no key, fill variables, copy, and save your own prompts locally. Optional online chat on your key and AI Studio transcript tidy." />
-    <meta name="application-name" content="PromptPlayground AI Chat" />
+    <meta name="application-name" content="YapYard AI Chat" />
     <meta name="version" content="0.6.12-single" />
-    <meta name="apple-mobile-web-app-title" content="PromptPlayground AI Chat" />
+    <meta name="apple-mobile-web-app-title" content="YapYard" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>PromptPlayground AI Chat</title>
+    <title>YapYard AI Chat</title>
     <script>(function(){try{var r=document.documentElement,p=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null"),l=p&&p.look,o=null;if(["auto","paper","charcoal","black"].indexOf(l)<0){l=null;try{o=localStorage.getItem("modeltab-look")}catch(e){}if(["auto","paper","charcoal","black"].indexOf(o)>=0)l=o}if(l)r.setAttribute("data-look",l)}catch(e){}})()</script>
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlByb21wdFBsYXlncm91bmQgaWNvbiI+CiAgPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSI4NCIgZmlsbD0iIzFFMUUxRSIvPgogIDxwYXRoIGQ9Ik0xNTAgMTE2aDIzNmMyNSAwIDQ2IDIxIDQ2IDQ2djIxNEgxNTBjLTI1IDAtNDYtMjEtNDYtNDZWMTYyYzAtMjUgMjEtNDYgNDYtNDZ6IiBmaWxsPSIjMkIyQjJCIi8+CiAgPHBhdGggZD0iTTExOCAxNTRoMjM2YzI1IDAgNDYgMjEgNDYgNDZ2MjE0SDExOGMtMjUgMC00Ni0yMS00Ni00NlYyMDBjMC0yNSAyMS00NiA0Ni00NnoiIGZpbGw9IiNBOUFFRUEiLz4KICA8cGF0aCBkPSJNMTU0IDIxM2g0Nmw1NiA5MiA1Ni05Mmg0NnYxNDNoLTM5di04MmwtNDMgNzBoLTMybC00My03MHY4MmgtNDNWMjEzeiIgZmlsbD0iIzE0MTYyRSIvPgogIDxwYXRoIGQ9Ik0zMTcgMTU0aDM3YzI1IDAgNDYgMjEgNDYgNDZ2MzFoLTgzdi03N3oiIGZpbGw9IiNFQ0U4REYiLz4KPC9zdmc+Cg==" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAKPUlEQVR4nOzdeWwU1x0H8N+e3l17fQAOBAdi4ToUCIfNaQIx4BJTQaGhEFIEghilSYlEk6hNq0qRUFX+qHpQKtEUtUlKE6mI0lLUJqKINhwJR2gAE9MEmnCEK8EmXvAe3mumP8o/BHjsrHdmx/ve9yOD7OHNjIS/+2bmvTfvuRtnriaAO3ESgADCAUIIBwghHCCEcIAQwgFCCAcIIRwghHCAEMIBQggHCCEcIIRwgBDCAUIIBwghHCCEcIAQwgFCCAcIIRwghHCAEMIBQggHCCEcIIRwgBDCAUIIBwghHCCEcIAQwgFCCAcIIRwghHCAEMIBQggHCCEcIIRwgBDCAUIIBwi5qVfStLSuaZqeJp3U5HA6nfzHZecvqBeFQ9P1ZDyaiEeSyRgpG4rbOF1erzdQVFTscnsov3pFOHRd745d645e1Ukj+CItneiO8VfI4wn4iyvceYyIzeHQdUrEw7FISNNTBHeVTEaToWhRUdBXXO5yush6NocjFg3xl8NBYFA83pVOJ0qClXm4HbHtaYUvJeGudq4tkYxspVLxq1cv8d9kMdvCwTcZfO9J0CO6lg53dei6tbdo9oQjmeyORTsJcqClk5HwFbKSDeHgC0qkq50gZ1z1xq2sfW0IB19QuI2LwAyxSCd/2Mga+Q4HN3vGYiECk2haqru7i6yR73BcvwnV0fpppnhMmnAkogSm0rRkOpUkC+Q1HHxNSV3vNwGTJeKWfOTy2kLK2RhbN2RsXU2f8uLyspJg0MddjySRcHdZd6IkYzG+hUynEvw8H41GWluPvbV7P+Umnbak5nDkYelQh8MxasS9UxtqGiZU96kIkLzaTjpPn8u6xdfr1iLhSwcPHti15yD1iNvjLy3rT2azvOYoKS5avLB+TvMIjycffUWFKJFyenxVjdPn19XXv/r710OhrG8wLWoacFXXTCPL1FT3/fmaefWjB7lcSgw5u3zFEbrWw74iXXd4iyqmTJlypf38Z5eza/p0kMMXKCWzWfg7mzT+/p+tmde3TzGBYYmk69EFK5ofaaRewKpwjKsb9OL3mn1F+R68JIF0miZMmj1j2mSymyXhqBpY9oNnm5xOdMb3EDcTNs6YWzNkENnK/HAEAt7V359VXFxEkINk0rn8iac8HjurXvPD8cj0ofdVlRPkLJ7wfvOxuWQfk8MR8HsWza8jMEnt0HH+gI9sYnI4Zs0cVl7mJ1U5zH6jIp50LVrwNbKJyY1g3AxKCtPJ/HvwIUOGk03MrDkGDigd+qVKAlOltOKycvMbuIwwMxwjRwx0qD2W3GHBi3qaTk3T7WnzMPOy0q9v5g5JuVlxWWGV/e4hO5gZjv6VQQILBIP2/MeaGo57EA5L+Pz29E+Zec8RDneT2hwOa4bH2jToFpO3gBDCAUIIBwj10mmfbrFlW+vLrx0wWJh7/p57Zhrl19r1u3a8dWJyw+QxY8aQLCSsOfiX9J8Tn1Ie8en4pCQdOS8rv1i/K53O0wxSfCI+HclIznBcuHh12xttlBd8Ij4dyUjaG9KNm979vNPyVy/5FHwikpS04Ugk0i+98g5ZjE/BJyJJFcbTSs+8vf9Ua9uF0Q9WkTX44HyKm7e0HW87c/askX379gm88J0mMubAgYtkB5nDwX75690b1i3yWvCyXSKZ5oPfsvHa/xnZXU+X9qsw3ipuT7+E5I1gn17u2vyXI2QBPiwfnKQmfwvp5q1HLn1m6NNsHB+QD0uykz8cyZR2e/2fIz4gH5Zkp0TfyrHjF/fuO0Um4UPxAUkBqnS8vfTK2/G4CdOr80H4UKQGVcLRGYpt3HSIcsYH4UORGhTqst/2xvunz+Y05S/vzgchZSgUDk3T1+bWQ8a780FIGWoN9vnvqY5//PND6hHekXcnlSg3Euy3G/eHI1kvRsG78I6kGOXCEYkmXn4t60n7eBfekRSj4hjS7Ts/OPlxFss2cGHehdSj6ADjtYaHinGxtZIO9MpIwnDcP6giY5kzn3z+t+3HyQAuxoXJmLKgr0KiWXgLIxxZvbw/+L4+c7/6YMZif/jjoYxDxbgAFyPDnlgy0e+TZwJFOS8ryxaPLw1mmC0p1p3c8Oq+u5fhAlyMjBn2QP/mpi+TRAojHFkuRqQH/N6nWzLPabFn38etbRdE/8r/xAXIGKfT8XzeX5axmrQ3pNOn1o4aMTBjMe58T6XuMAiUN2bV0T9v9kj55lCU+Wnl2ZWNGedcvz5UbGvr7dt5o/GBXhXl/mWPjyfpyByOe/uXLpg3OmOxTX9+r70jfPMW/pE3kmHfbplSVCThaFzJ2zkWLxzbr2+GmU+SKe1XG/bcvIV/ND7Qiy9eUycPIRlJHg6vx7XqqYczFvv3kXPvHDh943v+hn8kYzxuJ1+8SFLyt5COrx88aXx1xmLrf7c3Hk/xF39Dhi36Rj1fvEhSkr+3csPKFQ8dbj2fSNxtmGBnKPb6n97jh2bjA70G3BNc+HV5Jly4nZQ1x63NqZX9SpY8Njbjblv+enTLtlYybNXTjbe/LuUgeWZilTIcd2gxe3TOyKqBZWSeqQ01daOq7nRueYaKqdIr63a7TGzB5A4UIy2whU6hLvvhQwc0PVxLZlj6+Di510C9Qa3xHE8ub8i917R6sKFeXwmoFY6yUn/LkomUm+eemabISqjKjQSb3TycP/rUU7O+MuyBGlWWDVEuHA6Ho8cTURYHvCuW5lrxFBAVx5DyR3928wjK3pPLGkpUWvVS0QHGLUsmZBwqdovePNBLt6bhTdFwBPzeby3PoqFCyoFeGak793lTYy1XBgYLSznQKyOlJ8Z/3thDae8f6GXRMi9Kh4Mrg/lzRmUs1vsHell0z6FEl/1dtCyd2KLS02lWVA+HHCy6rCAcMsCjLORbYdQcjQ/V1Bru0Sgv85N9Xlg1o9vAtIUF8SpDYYSjsl8Jf1EhGFprz+rRVsBlBYQQDhDC04oMCuBRNnRN9eXKrZJp7poCaCHNw5pqcEcFUHO0t0u+OI1d3G5fsHTAXQpY9CaVmeE4dOScrutZzd8FRrhcbo83u6FJpjDzaaUzFD3xURbze0IvZ/Kj7N79RifRAuPsesXS5HBs3/kh1x8EprLr5WyTwxGNJjZvPUogBfNbSN/c8cHZc50Ehc/8cCSSqR//dEck+2UroLexpG/l/MXQT9b9S6lFjaRkVcfbocOfvLjmza4w6o8CZmGv7OHW8yu/u+XIsQsEuZHkUfYWHR3hH/7o7+t+syccUW6ZIxPZ9Sjrqq6ZRhb76FTHzt0ndY18Pk9FufwT4pju1Jkr+w+dobxzNM5cTXlUHPDW1lSWl/lLg76SkiJ0xBhxPRzvnqa8y/dgn0g0cfR93IUUBgwTBCGEA4QQDhBCOEAI4QAhhAOEEA4QQjhACOEAIYQDhBAOEEI4QAjhACGEA4QQDhBCOEAI4QAhhAOEEA4QQjhACOEAIYQDhBAOEEI4QAjhACGEA4QQDhBCOEAI4QAhhAOEEA4QQjhACOEAof8BAAD//24kLsUAAAAGSURBVAMAFOczpg5qDm4AAAAASUVORK5CYII=" />
@@ -746,9 +746,16 @@ dialog::backdrop { background: var(--scrim); }
 [data-view="prompts"] .vars{margin:var(--s3) 0;padding:var(--s3) 0 0;border:0;border-top:1px solid var(--line);min-width:0}
 [data-view="prompts"] .vars legend{padding:0 var(--s2);font-weight:700}
 [data-view="prompts"] .vars .two{margin:var(--s2) 0}
-[data-view="prompts"] #pp-help{padding:var(--s1) var(--s4)}
-[data-view="prompts"] #pp-help p,[data-view="prompts"] #pp-help li{margin:var(--s1) 0}
+[data-view="prompts"] #pp-empty{display:flex;flex-direction:column;align-items:center;gap:var(--s2);margin:var(--s4) 0;padding:var(--s4) var(--s2);text-align:center;border:1px dashed var(--line);background:color-mix(in srgb,var(--card) 94%,transparent)}
+[data-view="prompts"] #pp-empty svg{width:2.5rem;height:2.5rem;opacity:.9;flex:none}
+[data-view="prompts"] #pp-empty-t{display:block;max-width:26rem;line-height:1.45}
+[data-view="prompts"] #pp-help{border:1px solid var(--line);background:var(--card);padding:0;margin-top:var(--s4)}
+[data-view="prompts"] #pp-help>summary{cursor:pointer;min-height:44px;padding:var(--s3) var(--s4)}
+[data-view="prompts"] #pp-help>summary h2{font-size:1.05rem;margin:0}
+[data-view="prompts"] #pp-help[open]>summary{border-bottom:1px solid var(--line)}
+[data-view="prompts"] #pp-help p,[data-view="prompts"] #pp-help li{margin:var(--s1) var(--s4)}
 [data-view="prompts"] #pp-help code{background:var(--bg);padding:0 4px;border-radius:0}
+[data-view="prompts"] #pp-help .row{padding:0 var(--s4) var(--s3)}
 [data-view="prompts"] .dock{position:sticky;bottom:0;z-index:2;margin:var(--s3) 0 0;padding:var(--s3) 0 max(var(--s3),env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-view="prompts"] .dock{background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1)}}
 [data-view="prompts"] .lnk{all:unset;cursor:pointer;color:var(--fg);font-weight:600;border-radius:0}
@@ -925,9 +932,12 @@ dialog::backdrop { background: var(--scrim); }
 .vtabs [role=tab]:hover{background:var(--surface)}
 .vtabs [role=tab][aria-selected=true]{background:var(--ink);color:var(--bg)}
 .vtabs [role=tab]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-@media (max-width:760px){.ph{flex-wrap:wrap}.vtabs{order:10;flex:1 1 100%}.vtabs [role=tab]{flex:1 1 0;padding:0 var(--s2)}}
+@media (max-width:760px){.ph{flex-wrap:nowrap;align-items:center;gap:var(--s1)}.ph h1{font-size:clamp(.95rem,4.2vw,1.15rem);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ph .appic{display:none}.vtabs{order:0;flex:1 1 auto;min-width:0}.vtabs [role=tab]{flex:1 1 0;min-width:0;padding:0 var(--s1);font-size:.78rem}}
+.ib.has-txt{width:auto;min-width:44px;padding:0 var(--s2);display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.ib-txt{font-size:.72rem;font-weight:600;line-height:1}
 @media (forced-colors:active){.vtabs [role=tab][aria-selected=true]{outline:2px solid Highlight}}
 body[data-pg-view]:not([data-pg-view=chat]) #newChatTop{display:none}
+body[data-pg-view="prompts"] #helpBtn{display:none}
 .vpanel{min-width:0;min-height:0;padding:var(--s4) var(--pad) var(--s6)}
 .vpanel[hidden]{display:none}
 .vpanel,.vpanel *,.vpanel *::before,.vpanel *::after{box-sizing:border-box}
@@ -965,11 +975,11 @@ body[data-pg-view]:not([data-pg-view=chat]) #newChatTop{display:none}
     <header class="ph">
       <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum home"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
       <svg class="tb appic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -4"/><path d="M12 2v2"/><path d="M9 12v9"/><path d="M15 12v9"/><path d="M5 16l4 -2"/><path d="M15 14l4 2"/><path d="M9 18h6"/><path d="M10 8v.01"/><path d="M14 8v.01"/></svg>
-      <h1>PromptPlayground AI Chat</h1>
+      <h1>YapYard</h1>
       <div class="vtabs" role="tablist" aria-label="Views"><button type="button" role="tab" id="tab-chat" aria-selected="true" aria-controls="panel-chat" tabindex="0">Chat</button><button type="button" role="tab" id="tab-prompts" aria-selected="false" aria-controls="panel-prompts" tabindex="-1">Prompts</button><button type="button" role="tab" id="tab-transcripts" aria-selected="false" aria-controls="panel-transcripts" tabindex="-1">Transcripts</button></div>
-      <button id="newChatTop" class="ib" type="button" aria-label="New chat" title="New chat"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg></button>
-      <button id="helpBtn" class="ib" type="button" aria-label="Help" title="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg></button>
-      <label class="ib lookib" title="Look" aria-label="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg><select id="look" aria-label="Look"><option value="auto">Auto</option><option value="paper">Paper</option><option value="charcoal">Charcoal</option><option value="black">True Black</option></select></label>
+      <button id="newChatTop" class="ib has-txt" type="button" aria-label="New chat" title="New chat"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg><span class="ib-txt">Chat</span></button>
+      <button id="helpBtn" class="ib has-txt" type="button" aria-label="Help" title="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg><span class="ib-txt">Help</span></button>
+      <label class="ib lookib has-txt" title="Look" aria-label="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg><span class="ib-txt">Look</span><select id="look" aria-label="Look theme"><option value="auto">Auto</option><option value="paper">Paper</option><option value="charcoal">Charcoal</option><option value="black">True Black</option></select></label>
     </header>
     <div class="app-shell" id="panel-chat" data-view="chat" role="tabpanel" aria-labelledby="tab-chat">
       <aside class="sidebar" aria-label="Conversations">
@@ -1426,7 +1436,7 @@ body[data-pg-view]:not([data-pg-view=chat]) #newChatTop{display:none}
     <section id="panel-prompts" class="vpanel" data-view="prompts" role="tabpanel" aria-labelledby="tab-prompts" hidden>
 <div class="pp-wrap">
 <div class="pp-bar"><h2 class="pp-ttl">Prompt library</h2>
-<button class="ib" id="pp-export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button></div>
+<button class="b sm" id="pp-export" type="button" aria-label="Save a copy of your prompts" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 4h10l4 4v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-16a2 2 0 0 1 2 -2"/><path d="M12 14v-8"/><path d="M9 11l3 -3l3 3"/></svg><span>Save copy</span></button></div>
 <p class="state" role="status"><b id="pp-save">Loading</b><span id="pp-msg"></span></p>
 <div id="pp-main" tabindex="-1">
     <section id="pp-v-list" class="view">
@@ -1785,7 +1795,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="false"></div>
 
     <footer class="kit-footer">
-      <span><span class="wide">PromptPlayground AI Chat </span>0.6.12</span>
+      <span><span class="wide">YapYard AI Chat </span>0.6.12</span>
       <span class="wide">Keys stay on this device.</span>
       <span id="contentStamp" class="wide">Provider list version 8, checked 2026-07-04</span>
       <span class="push"><button id="helpFootBtn" class="link-btn" type="button">Help</button><button id="licenceBtn" class="link-btn" type="button">Licences</button><button id="factory-reset" class="link-btn" type="button">Reset app data</button><a class="link-btn" href="https://shfqrkhn.github.io/" rel="noopener noreferrer">Source</a></span>
