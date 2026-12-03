@@ -26269,15 +26269,15 @@
    "shared_tokens": [
     "install",
     "design",
-    "install",
-    "design"
+    "design",
+    "install"
    ],
    "keyword_hits": [
-    "install",
-    "design"
+    "design",
+    "install"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, design, install, design; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on install, design, design, install; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "justrach/codegraff",
@@ -40546,12 +40546,12 @@
    "shared_tokens": [
     "design",
     "game",
-    "game",
-    "design"
+    "design",
+    "game"
    ],
    "keyword_hits": [
-    "game",
-    "design"
+    "design",
+    "game"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -58517,12 +58517,12 @@
    "shared_tokens": [
     "design",
     "systems",
-    "systems",
-    "design"
+    "design",
+    "systems"
    ],
    "keyword_hits": [
-    "systems",
-    "design"
+    "design",
+    "systems"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -58582,15 +58582,15 @@
    "shared_tokens": [
     "design",
     "system",
-    "design",
-    "system"
+    "system",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "system"
+    "system",
+    "design"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, system, design, system; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, system, system, design; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "donnemartin/system-design-primer",
@@ -74111,15 +74111,15 @@
    "shared_tokens": [
     "evidence",
     "audit",
-    "audit",
-    "evidence"
+    "evidence",
+    "audit"
    ],
    "keyword_hits": [
-    "audit",
-    "evidence"
+    "evidence",
+    "audit"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, audit, audit, evidence; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
+   "reviewer_note": "Reviewer: overlap on evidence, audit, evidence, audit; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
   },
   {
    "resource": "block/buzz",
@@ -75041,15 +75041,15 @@
     "open",
     "source",
     "licence",
-    "open",
-    "source"
+    "source",
+    "open"
    ],
    "keyword_hits": [
-    "open",
-    "source"
+    "source",
+    "open"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on open, source, licence, open, source; may improve repo-radar features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on open, source, licence, source, open; may improve repo-radar features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "codpal-limited/deckgauge",
@@ -81930,15 +81930,15 @@
    "shared_tokens": [
     "evidence",
     "report",
-    "report",
-    "evidence"
+    "evidence",
+    "report"
    ],
    "keyword_hits": [
-    "report",
-    "evidence"
+    "evidence",
+    "report"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, report, report, evidence; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
+   "reviewer_note": "Reviewer: overlap on evidence, report, evidence, report; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
   },
   {
    "resource": "millwright-labs/minto-pyramid-skill",
@@ -127738,15 +127738,15 @@
    "shared_tokens": [
     "open",
     "source",
-    "open",
-    "source"
+    "source",
+    "open"
    ],
    "keyword_hits": [
-    "open",
-    "source"
+    "source",
+    "open"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on open, source, open, source; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on open, source, source, open; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "bobeff/open-source-games",
@@ -152980,15 +152980,15 @@
    "shared_tokens": [
     "gate",
     "python",
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "keyword_hits": [
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gate, python, gate, python; may improve builder features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
+   "reviewer_note": "Reviewer: overlap on gate, python, python, gate; may improve builder features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
   },
   {
    "resource": "modelcontextprotocol/servers",
@@ -154865,12 +154865,12 @@
    "shared_tokens": [
     "review",
     "evidence",
-    "review",
-    "evidence"
+    "evidence",
+    "review"
    ],
    "keyword_hits": [
-    "review",
-    "evidence"
+    "evidence",
+    "review"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -163645,15 +163645,15 @@
    "shared_tokens": [
     "game",
     "guide",
-    "game",
-    "guide"
+    "guide",
+    "game"
    ],
    "keyword_hits": [
-    "game",
-    "guide"
+    "guide",
+    "game"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, guide, game, guide; may improve hades-eris-protocol content or pedagogy. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on game, guide, guide, game; may improve hades-eris-protocol content or pedagogy. Reference material with app-specific topic overlap."
   },
   {
    "resource": "chenglou/handwired",
@@ -164355,15 +164355,15 @@
     "catalogue",
     "source",
     "licence",
-    "catalogue",
-    "source"
+    "source",
+    "catalogue"
    ],
    "keyword_hits": [
-    "catalogue",
-    "source"
+    "source",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, source, licence, catalogue, source; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on catalogue, source, licence, source, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "composiohq/awesome-claude-skills",
@@ -169949,15 +169949,15 @@
    "shared_tokens": [
     "gate",
     "python",
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "keyword_hits": [
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gate, python, gate, python; may improve builder features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on gate, python, python, gate; may improve builder features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "mattpocock/skills",
@@ -173124,15 +173124,15 @@
    "shared_tokens": [
     "evidence",
     "report",
-    "report",
-    "evidence"
+    "evidence",
+    "report"
    ],
    "keyword_hits": [
-    "report",
-    "evidence"
+    "evidence",
+    "report"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, report, report, evidence; may improve intelinsight features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on evidence, report, evidence, report; may improve intelinsight features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "openbin-ai/binny",
@@ -195274,12 +195274,12 @@
    "shared_tokens": [
     "business",
     "data",
-    "business",
-    "data"
+    "data",
+    "business"
    ],
    "keyword_hits": [
-    "business",
-    "data"
+    "data",
+    "business"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -195353,12 +195353,12 @@
    "shared_tokens": [
     "marketing",
     "business",
-    "business",
-    "marketing"
+    "marketing",
+    "business"
    ],
    "keyword_hits": [
-    "business",
-    "marketing"
+    "marketing",
+    "business"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -196801,15 +196801,15 @@
    "shared_tokens": [
     "open",
     "source",
-    "open",
-    "source"
+    "source",
+    "open"
    ],
    "keyword_hits": [
-    "open",
-    "source"
+    "source",
+    "open"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on open, source, open, source; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on open, source, source, open; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "zapier/connectors",
@@ -206731,12 +206731,12 @@
     "work",
     "engineering",
     "scope",
-    "work",
-    "engineering"
+    "engineering",
+    "work"
    ],
    "keyword_hits": [
-    "work",
-    "engineering"
+    "engineering",
+    "work"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -219314,15 +219314,15 @@
     "prompt",
     "prompts",
     "rules",
-    "chat",
-    "prompt"
+    "prompt",
+    "chat"
    ],
    "keyword_hits": [
-    "chat",
-    "prompt"
+    "prompt",
+    "chat"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chat, prompt, prompts, rules, chat, prompt; may improve modeltab features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on chat, prompt, prompts, rules, prompt, chat; may improve modeltab features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "f/prompts.chat",
@@ -225659,15 +225659,15 @@
     "evidence",
     "audit",
     "map",
-    "audit",
-    "evidence"
+    "evidence",
+    "audit"
    ],
    "keyword_hits": [
-    "audit",
-    "evidence"
+    "evidence",
+    "audit"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on evidence, audit, map, audit, evidence; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
+   "reviewer_note": "Reviewer: overlap on evidence, audit, map, evidence, audit; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
   },
   {
    "resource": "nolabs-ai/nono",
@@ -228972,15 +228972,15 @@
    "shared_tokens": [
     "chat",
     "library",
-    "chat",
-    "library"
+    "library",
+    "chat"
    ],
    "keyword_hits": [
-    "chat",
-    "library"
+    "library",
+    "chat"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on chat, library, chat, library; may improve modeltab features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on chat, library, library, chat; may improve modeltab features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "simplex-chat/simplex-chat",
@@ -237794,12 +237794,12 @@
    "shared_tokens": [
     "design",
     "templates",
-    "design",
-    "templates"
+    "templates",
+    "design"
    ],
    "keyword_hits": [
-    "design",
-    "templates"
+    "templates",
+    "design"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -237865,17 +237865,17 @@
     "design",
     "system",
     "catalogue",
+    "system",
     "design",
-    "catalogue",
-    "system"
+    "catalogue"
    ],
    "keyword_hits": [
+    "system",
     "design",
-    "catalogue",
-    "system"
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on design, system, catalogue, design, catalogue, system; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on design, system, catalogue, system, design, catalogue; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "builtbyai/documentation-kit",
@@ -239264,15 +239264,15 @@
     "library",
     "licence",
     "reporadar",
-    "catalogue",
-    "library"
+    "library",
+    "catalogue"
    ],
    "keyword_hits": [
-    "catalogue",
-    "library"
+    "library",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on catalogue, library, licence, reporadar, catalogue, library; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on catalogue, library, licence, reporadar, library, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "greensock/gsap",
@@ -241608,12 +241608,12 @@
    "shared_tokens": [
     "work",
     "engineering",
-    "work",
-    "engineering"
+    "engineering",
+    "work"
    ],
    "keyword_hits": [
-    "work",
-    "engineering"
+    "engineering",
+    "work"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -244013,15 +244013,15 @@
    "shared_tokens": [
     "bookmarks",
     "library",
-    "bookmarks",
-    "library"
+    "library",
+    "bookmarks"
    ],
    "keyword_hits": [
-    "bookmarks",
-    "library"
+    "library",
+    "bookmarks"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on bookmarks, library, bookmarks, library; may improve repo-radar features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on bookmarks, library, library, bookmarks; may improve repo-radar features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "0xs4n4tg/papercut-explainer",
@@ -248800,17 +248800,17 @@
     "accessibility",
     "size",
     "gate",
-    "size",
     "accessibility",
-    "gate"
+    "gate",
+    "size"
    ],
    "keyword_hits": [
-    "size",
     "accessibility",
-    "gate"
+    "gate",
+    "size"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, size, accessibility; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
+   "reviewer_note": "Reviewer: overlap on gates, accessibility, size, gate, accessibility, gate; may improve builder accessibility. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
   },
   {
    "resource": "ng-primitives/ng-primitives",
@@ -251802,12 +251802,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -252673,15 +252673,15 @@
     "portfolio",
     "finance",
     "shows",
-    "finance",
-    "portfolio"
+    "portfolio",
+    "finance"
    ],
    "keyword_hits": [
-    "finance",
-    "portfolio"
+    "portfolio",
+    "finance"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on portfolio, finance, shows, finance, portfolio; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on portfolio, finance, shows, portfolio, finance; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "ghostfolio/ghostfolio",
@@ -253142,17 +253142,17 @@
     "money",
     "finance",
     "worth",
-    "finance",
     "worth",
+    "finance",
     "money"
    ],
    "keyword_hits": [
-    "finance",
     "worth",
+    "finance",
     "money"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, finance, worth, finance, worth, money; may improve frugal-ferret features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on money, finance, worth, worth, finance, money; may improve frugal-ferret features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "ananthakumaran/paisa",
@@ -253566,16 +253566,16 @@
     "weight",
     "tracker",
     "workout",
-    "weight",
-    "fitness"
+    "fitness",
+    "weight"
    ],
    "keyword_hits": [
     "workout",
-    "weight",
-    "fitness"
+    "fitness",
+    "weight"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on workout, fitness, weight, tracker, workout, weight; may improve strength-tracker features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on workout, fitness, weight, tracker, workout, fitness; may improve strength-tracker features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "wger-project/wger",
@@ -254591,17 +254591,17 @@
     "guides",
     "tabletop",
     "reference",
-    "game",
     "rules",
-    "tabletop"
+    "tabletop",
+    "game"
    ],
    "keyword_hits": [
-    "game",
     "rules",
-    "tabletop"
+    "tabletop",
+    "game"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on rules, game, guides, tabletop, reference, game; may improve codex-ludus features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on rules, game, guides, tabletop, reference, rules; may improve codex-ludus features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "fairy-stockfish/Fairy-Stockfish",
@@ -254955,14 +254955,14 @@
     "series",
     "own",
     "canvas",
-    "series",
     "chart",
-    "data"
+    "data",
+    "series"
    ],
    "keyword_hits": [
-    "series",
     "chart",
-    "data"
+    "data",
+    "series"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on chart, charts, data, series, own, canvas; may improve ts-dash UX. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
@@ -261583,15 +261583,15 @@
    "shared_tokens": [
     "data",
     "analytics",
-    "analytics",
-    "data"
+    "data",
+    "analytics"
    ],
    "keyword_hits": [
-    "analytics",
-    "data"
+    "data",
+    "analytics"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on data, analytics, analytics, data; may improve ts-dash features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on data, analytics, data, analytics; may improve ts-dash features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "guess-js/guess",
@@ -262495,15 +262495,15 @@
     "csp",
     "gate",
     "python",
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "keyword_hits": [
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on csp, gate, python, gate, python; may improve builder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on csp, gate, python, python, gate; may improve builder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "bepsvpt/secure-headers",
@@ -263012,12 +263012,12 @@
     "study",
     "flashcards",
     "spaced",
-    "study",
-    "flashcards"
+    "flashcards",
+    "study"
    ],
    "keyword_hits": [
-    "study",
-    "flashcards"
+    "flashcards",
+    "study"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -263492,12 +263492,12 @@
     "spaced",
     "fit",
     "review",
-    "study",
-    "flashcards"
+    "flashcards",
+    "study"
    ],
    "keyword_hits": [
-    "study",
-    "flashcards"
+    "flashcards",
+    "study"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -263690,12 +263690,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -264054,19 +264054,19 @@
     "budget",
     "worth",
     "finance",
-    "budget",
-    "finance",
     "worth",
-    "money"
+    "finance",
+    "money",
+    "budget"
    ],
    "keyword_hits": [
-    "budget",
-    "finance",
     "worth",
-    "money"
+    "finance",
+    "money",
+    "budget"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, budget, finance; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
+   "reviewer_note": "Reviewer: overlap on money, budget, worth, finance, worth, finance; may improve frugal-ferret features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
   },
   {
    "resource": "actualbudget/actual",
@@ -266024,19 +266024,19 @@
     "rules",
     "game",
     "tabletop",
-    "game",
-    "board",
     "rules",
-    "tabletop"
+    "board",
+    "tabletop",
+    "game"
    ],
    "keyword_hits": [
-    "game",
-    "board",
     "rules",
-    "tabletop"
+    "board",
+    "tabletop",
+    "game"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on board, rules, game, tabletop, game, board; may improve codex-ludus features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on board, rules, game, tabletop, rules, board; may improve codex-ludus features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "SabakiHQ/Sabaki",
@@ -266501,15 +266501,15 @@
     "game",
     "play",
     "references",
-    "game",
-    "play"
+    "play",
+    "game"
    ],
    "keyword_hits": [
-    "game",
-    "play"
+    "play",
+    "game"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, play, references, game, play; may improve rog-game-finder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on game, play, references, play, game; may improve rog-game-finder features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "pokerth/pokerth",
@@ -266522,19 +266522,19 @@
     "rules",
     "play",
     "tabletop",
-    "game",
+    "play",
     "rules",
     "tabletop",
-    "play"
+    "game"
    ],
    "keyword_hits": [
-    "game",
+    "play",
     "rules",
     "tabletop",
-    "play"
+    "game"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, rules, play, tabletop, game, rules; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on game, rules, play, tabletop, play, rules; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "pokerth/pokerth",
@@ -267350,12 +267350,12 @@
    "shared_tokens": [
     "prompt",
     "notebook",
-    "notebook",
-    "prompt"
+    "prompt",
+    "notebook"
    ],
    "keyword_hits": [
-    "notebook",
-    "prompt"
+    "prompt",
+    "notebook"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -267567,12 +267567,12 @@
    "shared_tokens": [
     "reader",
     "study",
-    "reader",
-    "study"
+    "study",
+    "reader"
    ],
    "keyword_hits": [
-    "reader",
-    "study"
+    "study",
+    "reader"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -269713,15 +269713,15 @@
    "shared_tokens": [
     "size",
     "python",
-    "size",
-    "python"
+    "python",
+    "size"
    ],
    "keyword_hits": [
-    "size",
-    "python"
+    "python",
+    "size"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on size, python, size, python; may improve builder features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on size, python, python, size; may improve builder features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "open-multi-agent/open-multi-agent",
@@ -269782,12 +269782,12 @@
    "shared_tokens": [
     "review",
     "evidence",
-    "review",
-    "evidence"
+    "evidence",
+    "review"
    ],
    "keyword_hits": [
-    "review",
-    "evidence"
+    "evidence",
+    "review"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -276831,19 +276831,19 @@
     "workout",
     "progress",
     "exercise",
-    "progress",
+    "exercise",
     "workout",
-    "fitness",
-    "exercise"
+    "progress",
+    "fitness"
    ],
    "keyword_hits": [
-    "progress",
+    "exercise",
     "workout",
-    "fitness",
-    "exercise"
+    "progress",
+    "fitness"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on fitness, workout, progress, exercise, progress, workout; may improve strength-tracker features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on fitness, workout, progress, exercise, exercise, workout; may improve strength-tracker features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "Snouzy/workout-cool",
@@ -277305,17 +277305,17 @@
     "workout",
     "exercise",
     "fitness",
+    "exercise",
     "workout",
-    "fitness",
-    "exercise"
+    "fitness"
    ],
    "keyword_hits": [
+    "exercise",
     "workout",
-    "fitness",
-    "exercise"
+    "fitness"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on workout, exercise, fitness, workout, fitness, exercise; may improve strength-tracker features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
+   "reviewer_note": "Reviewer: overlap on workout, exercise, fitness, exercise, workout, fitness; may improve strength-tracker features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
   },
   {
    "resource": "bryllim/workout-guide",
@@ -277947,17 +277947,17 @@
     "guides",
     "tabletop",
     "reference",
-    "game",
     "rules",
-    "tabletop"
+    "tabletop",
+    "game"
    ],
    "keyword_hits": [
-    "game",
     "rules",
-    "tabletop"
+    "tabletop",
+    "game"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on game, rules, guides, tabletop, reference, game; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on game, rules, guides, tabletop, reference, rules; may improve codex-ludus features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "opendilab/LightZero",
@@ -285275,12 +285275,12 @@
    "shared_tokens": [
     "games",
     "sync",
-    "sync",
-    "games"
+    "games",
+    "sync"
    ],
    "keyword_hits": [
-    "sync",
-    "games"
+    "games",
+    "sync"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -286374,15 +286374,15 @@
     "github",
     "open",
     "role",
-    "open",
-    "github"
+    "github",
+    "open"
    ],
    "keyword_hits": [
-    "open",
-    "github"
+    "github",
+    "open"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, open, role, open, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
+   "reviewer_note": "Reviewer: overlap on github, open, role, github, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
   },
   {
    "resource": "ArjunKheni/autonomous-software-agency",
@@ -286455,15 +286455,15 @@
    "shared_tokens": [
     "gate",
     "python",
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "keyword_hits": [
-    "gate",
-    "python"
+    "python",
+    "gate"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on gate, python, gate, python; may improve builder features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
+   "reviewer_note": "Reviewer: overlap on gate, python, python, gate; may improve builder features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
   },
   {
    "resource": "Aaryan1524/Visualize",
@@ -290087,12 +290087,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -293610,16 +293610,16 @@
     "source",
     "verified",
     "github",
-    "catalogue",
-    "source"
+    "source",
+    "catalogue"
    ],
    "keyword_hits": [
     "github",
-    "catalogue",
-    "source"
+    "source",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, github, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, github, source; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "agentscope-ai/agentscope",
@@ -293899,12 +293899,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -294391,12 +294391,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -295064,16 +295064,16 @@
     "source",
     "verified",
     "github",
-    "catalogue",
-    "source"
+    "source",
+    "catalogue"
    ],
    "keyword_hits": [
     "github",
-    "catalogue",
-    "source"
+    "source",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, github, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, github, source; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "alesha-pro/llm.asm",
@@ -295545,13 +295545,13 @@
     "repo",
     "verified",
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "keyword_hits": [
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
@@ -296493,13 +296493,13 @@
     "repo",
     "verified",
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "keyword_hits": [
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
@@ -297736,12 +297736,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -298420,13 +298420,13 @@
     "repo",
     "verified",
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "keyword_hits": [
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
@@ -298714,12 +298714,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -299396,13 +299396,13 @@
     "repo",
     "verified",
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "keyword_hits": [
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
@@ -299691,12 +299691,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -302043,12 +302043,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -305357,12 +305357,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -305849,12 +305849,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -306341,12 +306341,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -306563,12 +306563,12 @@
    "shared_tokens": [
     "music",
     "study",
-    "study",
-    "music"
+    "music",
+    "study"
    ],
    "keyword_hits": [
-    "study",
-    "music"
+    "music",
+    "study"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -307961,16 +307961,16 @@
     "source",
     "verified",
     "github",
-    "catalogue",
-    "source"
+    "source",
+    "catalogue"
    ],
    "keyword_hits": [
     "github",
-    "catalogue",
-    "source"
+    "source",
+    "catalogue"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, github, catalogue; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on github, catalogue, source, verified, github, source; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "esmuellert/codediff.nvim",
@@ -309657,12 +309657,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -312512,12 +312512,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -313194,13 +313194,13 @@
     "repo",
     "verified",
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "keyword_hits": [
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
@@ -313488,12 +313488,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -314489,12 +314489,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -317363,12 +317363,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -319297,12 +319297,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -321846,13 +321846,13 @@
     "repo",
     "verified",
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "keyword_hits": [
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
@@ -324482,12 +324482,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -325164,13 +325164,13 @@
     "repo",
     "verified",
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "keyword_hits": [
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
@@ -328353,12 +328353,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Ledger reject or unavailable; resource does not concretely improve this app."
@@ -329035,13 +329035,13 @@
     "repo",
     "verified",
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "keyword_hits": [
     "github",
-    "tools",
-    "source"
+    "source",
+    "tools"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on github, source, tools, repo, verified, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
@@ -343972,15 +343972,15 @@
     "map",
     "verified",
     "licence",
-    "open",
-    "github"
+    "github",
+    "open"
    ],
    "keyword_hits": [
-    "open",
-    "github"
+    "github",
+    "open"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, open, map, verified, licence, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
+   "reviewer_note": "Reviewer: overlap on github, open, map, verified, licence, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
   },
   {
    "resource": "pjdoland/openvoicing",
@@ -352320,17 +352320,17 @@
     "source",
     "verified",
     "licence",
-    "open",
     "github",
-    "source"
+    "source",
+    "open"
    ],
    "keyword_hits": [
-    "open",
     "github",
-    "source"
+    "source",
+    "open"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, open, source, verified, licence, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
+   "reviewer_note": "Reviewer: overlap on github, open, source, verified, licence, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
   },
   {
    "resource": "bellingcat/open-source-research-notebooks",
@@ -369932,15 +369932,15 @@
     "letters",
     "except",
     "licence",
-    "opt-out",
-    "report"
+    "report",
+    "opt-out"
    ],
    "keyword_hits": [
-    "opt-out",
-    "report"
+    "report",
+    "opt-out"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on opt-out, report, letters, except, licence, opt-out; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
+   "reviewer_note": "Reviewer: overlap on opt-out, report, letters, except, licence, report; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
   },
   {
    "resource": "cantoo-scribe/pdf-lib",
@@ -370428,15 +370428,15 @@
     "letters",
     "except",
     "licence",
-    "opt-out",
-    "report"
+    "report",
+    "opt-out"
    ],
    "keyword_hits": [
-    "opt-out",
-    "report"
+    "report",
+    "opt-out"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on opt-out, report, letters, except, licence, opt-out; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
+   "reviewer_note": "Reviewer: overlap on opt-out, report, letters, except, licence, report; may improve intelinsight features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
   },
   {
    "resource": "mozilla/pdf.js",
@@ -382844,12 +382844,12 @@
    "shared_tokens": [
     "guide",
     "validation",
-    "validation",
-    "guide"
+    "guide",
+    "validation"
    ],
    "keyword_hits": [
-    "validation",
-    "guide"
+    "guide",
+    "validation"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -383354,12 +383354,12 @@
    "shared_tokens": [
     "guide",
     "validation",
-    "validation",
-    "guide"
+    "guide",
+    "validation"
    ],
    "keyword_hits": [
-    "validation",
-    "guide"
+    "guide",
+    "validation"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -383866,12 +383866,12 @@
    "shared_tokens": [
     "guide",
     "validation",
-    "validation",
-    "guide"
+    "guide",
+    "validation"
    ],
    "keyword_hits": [
-    "validation",
-    "guide"
+    "guide",
+    "validation"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -387388,15 +387388,15 @@
     "open",
     "verified",
     "licence",
-    "open",
-    "github"
+    "github",
+    "open"
    ],
    "keyword_hits": [
-    "open",
-    "github"
+    "github",
+    "open"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, open, verified, licence, open, github; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
+   "reviewer_note": "Reviewer: overlap on github, open, verified, licence, github, open; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
   },
   {
    "resource": "open-spaced-repetition/ts-fsrs",
@@ -388646,12 +388646,12 @@
     "study",
     "notes",
     "pass",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -389042,15 +389042,15 @@
     "prompt",
     "promptplayground",
     "templates",
-    "prompt",
-    "templates"
+    "templates",
+    "prompt"
    ],
    "keyword_hits": [
-    "prompt",
-    "templates"
+    "templates",
+    "prompt"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on prompt, promptplayground, templates, prompt, templates; may improve modeltab features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
+   "reviewer_note": "Reviewer: overlap on prompt, promptplayground, templates, templates, prompt; may improve modeltab features. Reject at ledger level but concrete overlap with this app's goals; study cautiously."
   },
   {
    "resource": "xbotter/promptplayground",
@@ -392486,12 +392486,12 @@
    "shared_tokens": [
     "study",
     "notes",
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "keyword_hits": [
-    "notes",
-    "study"
+    "study",
+    "notes"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -394636,15 +394636,15 @@
     "verified",
     "licence",
     "github",
-    "tools",
     "curated",
-    "source"
+    "source",
+    "tools"
    ],
    "keyword_hits": [
     "github",
-    "tools",
     "curated",
-    "source"
+    "source",
+    "tools"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on github, curated, source, tools, verified, licence; may improve repo-radar features. Strong domain overlap; study row supports adapt for this app. Demoted: GitHub API repo check failed (401)."
@@ -397267,12 +397267,12 @@
    "shared_tokens": [
     "money",
     "accounts",
-    "money",
-    "accounts"
+    "accounts",
+    "money"
    ],
    "keyword_hits": [
-    "money",
-    "accounts"
+    "accounts",
+    "money"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -397399,12 +397399,12 @@
    "shared_tokens": [
     "study",
     "sheet",
-    "sheet",
-    "study"
+    "study",
+    "sheet"
    ],
    "keyword_hits": [
-    "sheet",
-    "study"
+    "study",
+    "sheet"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -399059,12 +399059,12 @@
     "audio",
     "study",
     "playback",
-    "study",
-    "music"
+    "music",
+    "study"
    ],
    "keyword_hits": [
-    "study",
-    "music"
+    "music",
+    "study"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: keyword hit without concrete improvement to this app."
@@ -475519,15 +475519,15 @@
    "shared_tokens": [
     "data",
     "spreadsheet",
-    "spreadsheet",
-    "data"
+    "data",
+    "spreadsheet"
    ],
    "keyword_hits": [
-    "spreadsheet",
-    "data"
+    "data",
+    "spreadsheet"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on data, spreadsheet, spreadsheet, data; may improve ts-dash features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on data, spreadsheet, data, spreadsheet; may improve ts-dash features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "supunlakmal/spreadsheet",
@@ -484411,17 +484411,17 @@
     "tools",
     "verified",
     "licence",
-    "open",
     "github",
+    "open",
     "tools"
    ],
    "keyword_hits": [
-    "open",
     "github",
+    "open",
     "tools"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, open, tools, verified, licence, open; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on github, open, tools, verified, licence, github; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "akshit-bansal11/open-tools",
@@ -485891,17 +485891,17 @@
     "install",
     "design",
     "system",
-    "install",
+    "system",
     "design",
-    "system"
+    "install"
    ],
    "keyword_hits": [
-    "install",
+    "system",
     "design",
-    "system"
+    "install"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, design, system, install, design, system; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on install, design, system, system, design, install; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "alph-a07/system-design-studio",
@@ -501916,15 +501916,15 @@
     "open",
     "verified",
     "licence",
-    "open",
-    "github"
+    "github",
+    "open"
    ],
    "keyword_hits": [
-    "open",
-    "github"
+    "github",
+    "open"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on github, open, verified, licence, open, github; may improve repo-radar features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on github, open, verified, licence, github, open; may improve repo-radar features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "gentil93/open-reel",
@@ -600723,17 +600723,17 @@
     "install",
     "design",
     "system",
-    "install",
+    "system",
     "design",
-    "system"
+    "install"
    ],
    "keyword_hits": [
-    "install",
+    "system",
     "design",
-    "system"
+    "install"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, design, system, install, design, system; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on install, design, system, system, design, install; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "ByteByteGoHq/system-design-101",
@@ -602509,12 +602509,12 @@
    "shared_tokens": [
     "engineering",
     "guide",
-    "guide",
-    "engineering"
+    "engineering",
+    "guide"
    ],
    "keyword_hits": [
-    "guide",
-    "engineering"
+    "engineering",
+    "guide"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -607398,15 +607398,15 @@
    "shared_tokens": [
     "install",
     "design",
-    "install",
-    "design"
+    "design",
+    "install"
    ],
    "keyword_hits": [
-    "install",
-    "design"
+    "design",
+    "install"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on install, design, install, design; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on install, design, design, install; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "tigerbeetle/tigerbeetle",
@@ -614409,13 +614409,13 @@
     "verified",
     "licence",
     "github",
-    "agents",
-    "library"
+    "library",
+    "agents"
    ],
    "keyword_hits": [
     "github",
-    "agents",
-    "library"
+    "library",
+    "agents"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: overlap on github, library, agents, verified, licence, github; may improve repo-radar features. Reference material with app-specific topic overlap."
@@ -616878,15 +616878,15 @@
    "shared_tokens": [
     "navigation",
     "install",
-    "navigation",
-    "install"
+    "install",
+    "navigation"
    ],
    "keyword_hits": [
-    "navigation",
-    "install"
+    "install",
+    "navigation"
    ],
    "reviewed": true,
-   "reviewer_note": "Reviewer: overlap on navigation, install, navigation, install; may improve hub features. Reference material with app-specific topic overlap."
+   "reviewer_note": "Reviewer: overlap on navigation, install, install, navigation; may improve hub features. Reference material with app-specific topic overlap."
   },
   {
    "resource": "vicliu624/trail-mate",
@@ -624474,12 +624474,12 @@
     "web",
     "study",
     "network",
-    "study",
-    "radio"
+    "radio",
+    "study"
    ],
    "keyword_hits": [
-    "study",
-    "radio"
+    "radio",
+    "study"
    ],
    "reviewed": true,
    "reviewer_note": "Reviewer: Demoted: overlap score or keyword hit below threshold after review."
@@ -624705,13 +624705,13 @@
       "series",
       "own",
       "canvas",
-      "series",
-      "chart"
-     ],
-     "keyword_hits": [
-      "series",
       "chart",
       "data"
+     ],
+     "keyword_hits": [
+      "chart",
+      "data",
+      "series"
      ],
      "ledger_disposition": "study"
     },
@@ -624770,12 +624770,12 @@
      "shared_tokens": [
       "data",
       "analytics",
-      "analytics",
-      "data"
+      "data",
+      "analytics"
      ],
      "keyword_hits": [
-      "analytics",
-      "data"
+      "data",
+      "analytics"
      ],
      "ledger_disposition": "reject"
     },
@@ -624801,12 +624801,12 @@
      "shared_tokens": [
       "data",
       "spreadsheet",
-      "spreadsheet",
-      "data"
+      "data",
+      "spreadsheet"
      ],
      "keyword_hits": [
-      "spreadsheet",
-      "data"
+      "data",
+      "spreadsheet"
      ],
      "ledger_disposition": "reference"
     },
@@ -624848,16 +624848,16 @@
       "workout",
       "progress",
       "exercise",
-      "progress",
+      "exercise",
       "workout",
-      "fitness",
-      "exercise"
+      "progress",
+      "fitness"
      ],
      "keyword_hits": [
-      "progress",
+      "exercise",
       "workout",
-      "fitness",
-      "exercise"
+      "progress",
+      "fitness"
      ],
      "ledger_disposition": "reference"
     },
@@ -624870,13 +624870,13 @@
       "weight",
       "tracker",
       "workout",
-      "weight",
-      "fitness"
+      "fitness",
+      "weight"
      ],
      "keyword_hits": [
       "workout",
-      "weight",
-      "fitness"
+      "fitness",
+      "weight"
      ],
      "ledger_disposition": "reference"
     },
@@ -624887,14 +624887,14 @@
       "workout",
       "exercise",
       "fitness",
+      "exercise",
       "workout",
-      "fitness",
-      "exercise"
+      "fitness"
      ],
      "keyword_hits": [
+      "exercise",
       "workout",
-      "fitness",
-      "exercise"
+      "fitness"
      ],
      "ledger_disposition": "study"
     },
@@ -625015,16 +625015,16 @@
       "budget",
       "worth",
       "finance",
-      "budget",
-      "finance",
       "worth",
-      "money"
+      "finance",
+      "money",
+      "budget"
      ],
      "keyword_hits": [
-      "budget",
-      "finance",
       "worth",
-      "money"
+      "finance",
+      "money",
+      "budget"
      ],
      "ledger_disposition": "study"
     },
@@ -625035,13 +625035,13 @@
       "money",
       "finance",
       "worth",
-      "finance",
       "worth",
+      "finance",
       "money"
      ],
      "keyword_hits": [
-      "finance",
       "worth",
+      "finance",
       "money"
      ],
      "ledger_disposition": "reference"
@@ -625053,12 +625053,12 @@
       "portfolio",
       "finance",
       "shows",
-      "finance",
-      "portfolio"
+      "portfolio",
+      "finance"
      ],
      "keyword_hits": [
-      "finance",
-      "portfolio"
+      "portfolio",
+      "finance"
      ],
      "ledger_disposition": "reference"
     },
@@ -625159,12 +625159,12 @@
       "prompt",
       "prompts",
       "rules",
-      "chat",
-      "prompt"
+      "prompt",
+      "chat"
      ],
      "keyword_hits": [
-      "chat",
-      "prompt"
+      "prompt",
+      "chat"
      ],
      "ledger_disposition": "reference"
     },
@@ -625175,12 +625175,12 @@
       "prompt",
       "promptplayground",
       "templates",
-      "prompt",
-      "templates"
+      "templates",
+      "prompt"
      ],
      "keyword_hits": [
-      "prompt",
-      "templates"
+      "templates",
+      "prompt"
      ],
      "ledger_disposition": "reject"
     },
@@ -625373,12 +625373,12 @@
       "game",
       "play",
       "references",
-      "game",
-      "play"
+      "play",
+      "game"
      ],
      "keyword_hits": [
-      "game",
-      "play"
+      "play",
+      "game"
      ],
      "ledger_disposition": "reject"
     },
@@ -625474,14 +625474,14 @@
       "guides",
       "tabletop",
       "reference",
-      "game",
       "rules",
-      "tabletop"
+      "tabletop",
+      "game"
      ],
      "keyword_hits": [
-      "game",
       "rules",
-      "tabletop"
+      "tabletop",
+      "game"
      ],
      "ledger_disposition": "reference"
     },
@@ -625493,16 +625493,16 @@
       "rules",
       "game",
       "tabletop",
-      "game",
-      "board",
       "rules",
-      "tabletop"
+      "board",
+      "tabletop",
+      "game"
      ],
      "keyword_hits": [
-      "game",
-      "board",
       "rules",
-      "tabletop"
+      "board",
+      "tabletop",
+      "game"
      ],
      "ledger_disposition": "reference"
     },
@@ -625515,14 +625515,14 @@
       "guides",
       "tabletop",
       "reference",
-      "game",
       "rules",
-      "tabletop"
+      "tabletop",
+      "game"
      ],
      "keyword_hits": [
-      "game",
       "rules",
-      "tabletop"
+      "tabletop",
+      "game"
      ],
      "ledger_disposition": "reject"
     },
@@ -625534,16 +625534,16 @@
       "rules",
       "play",
       "tabletop",
-      "game",
+      "play",
       "rules",
       "tabletop",
-      "play"
+      "game"
      ],
      "keyword_hits": [
-      "game",
+      "play",
       "rules",
       "tabletop",
-      "play"
+      "game"
      ],
      "ledger_disposition": "reject"
     },
@@ -625715,12 +625715,12 @@
      "shared_tokens": [
       "game",
       "guide",
-      "game",
-      "guide"
+      "guide",
+      "game"
      ],
      "keyword_hits": [
-      "game",
-      "guide"
+      "guide",
+      "game"
      ],
      "ledger_disposition": "reference"
     },
@@ -626047,13 +626047,13 @@
       "verified",
       "licence",
       "github",
-      "tools"
+      "curated"
      ],
      "keyword_hits": [
       "github",
-      "tools",
       "curated",
-      "source"
+      "source",
+      "tools"
      ],
      "ledger_disposition": "study"
     },
@@ -626086,13 +626086,13 @@
       "verified",
       "licence",
       "github",
-      "agents",
-      "library"
+      "library",
+      "agents"
      ],
      "keyword_hits": [
       "github",
-      "agents",
-      "library"
+      "library",
+      "agents"
      ],
      "ledger_disposition": "reference"
     },
@@ -626124,14 +626124,14 @@
       "source",
       "verified",
       "licence",
-      "open",
       "github",
-      "source"
+      "source",
+      "open"
      ],
      "keyword_hits": [
-      "open",
       "github",
-      "source"
+      "source",
+      "open"
      ],
      "ledger_disposition": "study"
     },
@@ -626144,13 +626144,13 @@
       "tools",
       "verified",
       "licence",
-      "open",
       "github",
+      "open",
       "tools"
      ],
      "keyword_hits": [
-      "open",
       "github",
+      "open",
       "tools"
      ],
      "ledger_disposition": "reference"
@@ -626164,13 +626164,13 @@
       "source",
       "verified",
       "github",
-      "catalogue",
-      "source"
+      "source",
+      "catalogue"
      ],
      "keyword_hits": [
       "github",
-      "catalogue",
-      "source"
+      "source",
+      "catalogue"
      ],
      "ledger_disposition": "reference"
     }
@@ -626250,14 +626250,14 @@
       "design",
       "system",
       "catalogue",
+      "system",
       "design",
-      "catalogue",
-      "system"
+      "catalogue"
      ],
      "keyword_hits": [
+      "system",
       "design",
-      "catalogue",
-      "system"
+      "catalogue"
      ],
      "ledger_disposition": "reference"
     },
@@ -626268,14 +626268,14 @@
       "install",
       "design",
       "system",
-      "install",
+      "system",
       "design",
-      "system"
+      "install"
      ],
      "keyword_hits": [
-      "install",
+      "system",
       "design",
-      "system"
+      "install"
      ],
      "ledger_disposition": "reference"
     },
@@ -626286,14 +626286,14 @@
       "install",
       "design",
       "system",
-      "install",
+      "system",
       "design",
-      "system"
+      "install"
      ],
      "keyword_hits": [
-      "install",
+      "system",
       "design",
-      "system"
+      "install"
      ],
      "ledger_disposition": "reference"
     },
@@ -626303,12 +626303,12 @@
      "shared_tokens": [
       "design",
       "system",
-      "design",
-      "system"
+      "system",
+      "design"
      ],
      "keyword_hits": [
-      "design",
-      "system"
+      "system",
+      "design"
      ],
      "ledger_disposition": "reference"
     },
@@ -626389,9 +626389,9 @@
      ],
      "keyword_hits": [
       "broker",
+      "privacy",
       "opt-out",
-      "defend",
-      "privacy"
+      "defend"
      ],
      "ledger_disposition": "study"
     },
@@ -626404,12 +626404,12 @@
       "letters",
       "except",
       "licence",
-      "opt-out",
-      "report"
+      "report",
+      "opt-out"
      ],
      "keyword_hits": [
-      "opt-out",
-      "report"
+      "report",
+      "opt-out"
      ],
      "ledger_disposition": "study"
     },
@@ -626422,12 +626422,12 @@
       "letters",
       "except",
       "licence",
-      "opt-out",
-      "report"
+      "report",
+      "opt-out"
      ],
      "keyword_hits": [
-      "opt-out",
-      "report"
+      "report",
+      "opt-out"
      ],
      "ledger_disposition": "study"
     },
@@ -626438,12 +626438,12 @@
       "evidence",
       "audit",
       "map",
-      "audit",
-      "evidence"
+      "evidence",
+      "audit"
      ],
      "keyword_hits": [
-      "audit",
-      "evidence"
+      "evidence",
+      "audit"
      ],
      "ledger_disposition": "study"
     },
@@ -626482,12 +626482,12 @@
      "shared_tokens": [
       "evidence",
       "audit",
-      "audit",
-      "evidence"
+      "evidence",
+      "audit"
      ],
      "keyword_hits": [
-      "audit",
-      "evidence"
+      "evidence",
+      "audit"
      ],
      "ledger_disposition": "study"
     },
@@ -626515,14 +626515,14 @@
       "accessibility",
       "size",
       "gate",
-      "size",
       "accessibility",
-      "gate"
+      "gate",
+      "size"
      ],
      "keyword_hits": [
-      "size",
       "accessibility",
-      "gate"
+      "gate",
+      "size"
      ],
      "ledger_disposition": "study"
     },
@@ -626563,12 +626563,12 @@
       "csp",
       "gate",
       "python",
-      "gate",
-      "python"
+      "python",
+      "gate"
      ],
      "keyword_hits": [
-      "gate",
-      "python"
+      "python",
+      "gate"
      ],
      "ledger_disposition": "reject"
     },
@@ -626579,12 +626579,12 @@
       "size",
       "gate",
       "lighthouse",
-      "size",
-      "gate"
+      "gate",
+      "size"
      ],
      "keyword_hits": [
-      "size",
-      "gate"
+      "gate",
+      "size"
      ],
      "ledger_disposition": "adapt"
     },
@@ -626624,12 +626624,12 @@
      "shared_tokens": [
       "gate",
       "python",
-      "gate",
-      "python"
+      "python",
+      "gate"
      ],
      "keyword_hits": [
-      "gate",
-      "python"
+      "python",
+      "gate"
      ],
      "ledger_disposition": "study"
     }
