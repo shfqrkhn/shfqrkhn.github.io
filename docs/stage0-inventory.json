@@ -691,9 +691,9 @@
       "id": "build-boss"
     },
     {
-      "address": "/references/reporadar-github/",
+      "address": "/references/sourcesifter-github-catalogue/",
       "form": "single",
-      "id": "repo-radar"
+      "id": "sourcesifter-github-catalogue"
     },
     {
       "address": "/apps/humhaven-radio/",
