@@ -33,18 +33,29 @@ Work in this order on every page. A clean gradient check does not excuse broken 
 
 **App vs site:** Omnevum **apps** are daily-use surfaces (quiet chrome, task-first). The hub and group indexes may persuade, but they still use the shared kit, not a landing-page hero inside an app shell.
 
-## Square corners (owner reset 2026-12-02, Toronto)
+## Square corners and type (owner reset 2026-12-02, Toronto)
 
-Shared tokens set `--radius:0` (`--r` aliases it). No rounded chrome: buttons, cards, inputs, dialogs, tiles, and icon controls are square. The only allowed curve is `border-radius:50% /* chart-data-mark */` on genuine circular data marks (dots in a chart).
+**Radius:** shared `--radius:0`; `--r` aliases it. Course and reader **radius fields stop varying** on rebuild (distinctness uses hue, type, and density only). Buttons, cards, inputs, selects, dialogs, toasts, tiles, icon controls, and focus rings stay square.
 
-`site/scripts/check_square_radius.py` runs in the build: shared `ui.css` and `rebuild/*.css` always enforced; each app leaves `builder/square_radius_pending.txt` when its rebuild square pass lands (order: **#49** frame, **#47** YapYard, **#46** RiffReady, **#53** SlySolve, then remaining rebuilds).
+**Allowed circles only:** radio inputs, spinners, progress rings, chart dots, avatars. Mark intentional curves with a comment `slop-radius-allow: radio|spinner|progress-ring|chart-dot|avatar` on the same line.
+
+**Type:** one family plus mono for data **per app**; different families across apps are fine. Body text at least 16px.
+
+**Chrome copy:** keep required notices (terms before network use, not-advice, capability honesty) as **one compact line** each. Remove explainer or marketing prose above the tool; help lives in the tour.
+
+**Controls:** style native `select` (no raw system chrome in the main task). Ghost buttons keep a visible affordance, 44px target, and text contrast. Input hairlines at least 3:1 against the field. Focus ring visible and square.
+
+**Screenshots:** before and after main-screen evidence comes from the CI headless run with fictional data; do not commit images.
+
+**Rollout:** small PR with shared tokens and gates lands **right after #49**; **#47**, **#46**, **#53** and the rest merge `main` then apply the reset inside each app's rebuild PR (no standalone restyle PRs).
 
 ## Mechanical checks
 
-`site/scripts/check_design_slop.py` runs in the build (with `check_pages.py`). It implements a **subset** of [unslop-anything `detect.js`](https://github.com/erkamyaman/unslop-anything/blob/main/skills/unslop-anything/scripts/detect.js) rule ids below. A hit is a lead: confirm in context before you change. Fix or document waivers in the PR; do not weaken the gate without owner review.
+`site/scripts/check_design_slop.py` runs in the build (with `check_pages.py`). It implements a **subset** of [unslop-anything `detect.js`](https://github.com/erkamyaman/unslop-anything/blob/main/skills/unslop-anything/scripts/detect.js) rule ids below, plus **radius** (`slop-radius`). Shared `ui.css` and `rebuild/*.css` are strict. Apps use **warn mode** against `builder/radius_slop_baseline.txt` (baseline only shrinks); **new or changed** app files must pass with zero new radius violations.
 
 | Rule id (unslop-anything) | Gate |
 | --- | --- |
+| `slop-radius` | Non-zero `border-radius` outside allowlist (see above) |
 | `slop-gradient` | Purple or indigo multi-hue gradients |
 | `gradient-text` | `background-clip: text` heading treatment |
 | `glass-everywhere` | `backdrop-filter` (not `none`) |
