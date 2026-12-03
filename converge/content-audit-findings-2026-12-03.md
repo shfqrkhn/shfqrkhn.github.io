@@ -7,7 +7,7 @@ No secret values are recorded below (V-06).
 
 | item | issue | source | fix |
 | --- | --- | --- | --- |
-| `sources/riffready/embed_vendor.py` | sanitization: `@coderline` npm scope flagged as handle | privacy gate on `sources/riffready` | Added `@coderline` to `site/scripts/privacy-allow.json` |
+| `sources/riffready/embed_vendor.py` | sanitization: alphatab npm scope flagged as handle | privacy gate on `sources/riffready` | Narrow file and string skip in `check_privacy.py` |
 | `converge/.omnevum-survey-cache.json` | sanitization: agent cache pollutes registry gate | `builder/build.py` staging | Gitignore cache; exclude dotfiles from converge staging |
 | `site/scripts/check_privacy.py` | sanitization: surrogate crash hid real failures | CI/local root scan | Safe UTF-8 print for FAIL lines |
 

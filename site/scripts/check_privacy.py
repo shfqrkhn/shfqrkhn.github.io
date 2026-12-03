@@ -260,7 +260,13 @@ def skip_hit(kind, hit, text, mstart, rel):
     ):
         return True
     _rel = rel.replace("\\", "/")
-    if kind == "handle" and _rel == ".github/CODEOWNERS":
+    if kind == "handle" and _rel == ".github/CODEOWNERS" and hit == "@shfqrkhn":
+        return True
+    if (
+        kind == "handle"
+        and _rel.startswith("sources/riffready/")
+        and hit in ("@coderline", "@coderline/alphatab")
+    ):
         return True
     _HANDLE_VENDOR = (
         "@license", "@preserve", "@param", "@returns", "@throws", "@type", "@typedef", "@unknown",
