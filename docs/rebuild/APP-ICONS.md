@@ -10,7 +10,7 @@ One **Tabler outline** icon per app, same stroke weight and 24×24 grid everywhe
 | Install PNGs | `icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` |
 | Manifest | `manifest.webmanifest` per app folder |
 
-`builder/app_icons.py` renders assets (Playwright PNG cache under `builder/app-icon-assets/`). The site build copies them into each shipped app and injects head links.
+`builder/app_icons.py` renders assets (Playwright PNG cache under `builder/app-icon-assets/`, gitignored). The site build copies them into each shipped app and injects head links. CI installs Playwright on the site job and caches `app-icon-assets/`.
 
 **Gate:** `site/scripts/check_app_icons.py` **fails** on a missing file set, Phosphor chrome, or `icons.json` / `map.json` slug mismatch. `check_icons.py` still scans sources for legacy Phosphor viewBox.
 
