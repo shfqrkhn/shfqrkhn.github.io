@@ -1,6 +1,6 @@
 # BlipBridge Device Companion (held)
 
-Status: apps stream, held branch, no PR until #46 and #53 merge and open PR count is under 20.
+Status: apps stream, **held branch only**. **First** held new-app PR: after **#49**, **#47**, repo move, then one PR at a time (#46 and #53 stay separate open PRs; merge `main` after #49, design reset when frame tokens land). WIP cap applies.
 
 Authoritative case, security design, library table and work order: **`docs/rebuild/frame-stream-ideas-hold.md`** on branch `cursor/frame-resource-survey-ideas-9808` (single record; do not duplicate here). RepoRadar holds survey rows.
 
