@@ -183,6 +183,18 @@ jobs:
         with:
           path: site
           key: omnevum-site-${{ env.OMNEVUM_GATE_PROFILE }}-${{ hashFiles('builder/**', 'sources/**', 'requirements.txt', 'site/scripts/**', 'docs/**', '*.md', '.github/**', '.gitleaks.toml') }}
+      - uses: actions/cache@0c907a75c2c80ebcb7f088228285e798b750cf8f # v4.2.1
+        if: steps.site-tree.outputs.cache-hit != 'true'
+        with:
+          path: |
+            builder/app-icon-assets
+            ~/.cache/ms-playwright
+          key: app-icon-assets-${{ hashFiles('builder/app_icons.py', 'builder/icons/tabler/map.json', 'requirements.txt') }}
+      - name: Install Playwright for app icon raster
+        if: steps.site-tree.outputs.cache-hit != 'true'
+        run: |
+          python -m pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
       - name: Build the site (full or deploy-fast gates)
         if: steps.site-tree.outputs.cache-hit != 'true'
         timeout-minutes: ${{ github.event_name == 'push' && 10 || 18 }}

@@ -126,14 +126,20 @@ def ensure_cache(app_id, slug, hue):
     }
     missing = [n for n in need if not os.path.isfile(os.path.join(cache, n))]
     if missing:
-        with sync_playwright_ctx(need) as it:
-            for name, size, transparent, page in it:
-                page.screenshot(
-                    path=os.path.join(cache, name),
-                    omit_background=transparent,
-                    clip={"x": 0, "y": 0, "width": size, "height": size},
-                )
-                page.close()
+        try:
+            with sync_playwright_ctx(need) as it:
+                for name, size, transparent, page in it:
+                    page.screenshot(
+                        path=os.path.join(cache, name),
+                        omit_background=transparent,
+                        clip={"x": 0, "y": 0, "width": size, "height": size},
+                    )
+                    page.close()
+        except ImportError as exc:
+            raise SystemExit(
+                "app_icons: Playwright required to raster PNG icons (pip install -r requirements.txt && "
+                "playwright install chromium). CI installs this before build.py."
+            ) from exc
     manifest = dict(
         id="./",
         name=app_id,
