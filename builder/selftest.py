@@ -297,6 +297,8 @@ else:
 
 r = run([os.path.join(OM, "test_kd_hidden_reveal.py")])
 ok("KD engine honours [hidden] in source", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+r = run([os.path.join(OM, "test_import_guard_patterns.py")])
+ok("import guard patterns on apps", r.returncode == 0, (r.stdout + r.stderr)[-400:])
 
 bad = [n for c, n in results if not c]
 print("\nself-test: %d passed, %d failed" % (len(results) - len(bad), len(bad)))
