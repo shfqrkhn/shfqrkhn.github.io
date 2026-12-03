@@ -2,7 +2,7 @@
 
 Public snapshot only. No private names, handover text, or chat context (O-09, V-01). Refresh when substantive app, builder, or workflow land, or when durable gaps change.
 
-**Updated:** 2026-12-02. **Default branch:** `main`. **Ship path:** squash PR with neutral title and empty or neutral body (V-08, M-11).
+**Updated:** 2026-12-03. **Default branch:** `main`. **Ship path:** squash PR with neutral title and empty or neutral body (V-08, M-11).
 
 **Open PRs:** use `gh pr list` (O-09). This file does not mirror the queue.
 
@@ -20,6 +20,7 @@ Hub plan: [docs/rebuild/PLAN.md](rebuild/PLAN.md). **Phase 6** (today-first defa
 | [FRAMEWORK.md](FRAMEWORK.md) | Rule IDs and gates (W-05 minimal owner role; W-01 reserved acts) |
 | [PRIVACY.md](PRIVACY.md) | V-01 to V-08 |
 | [BACKLOG.md](BACKLOG.md) | Defects and app follow-ups |
+| [runbooks/pc-agent-tasks.md](runbooks/pc-agent-tasks.md) | PC and real-device tasks (parked; not cloud CI) |
 
 Operating constraints: no GitHub Issues (O-08); required checks `secrets` and `build`; no force-push on `main` (M-07). Optional owner enhancements are not gaps (W-05).
 

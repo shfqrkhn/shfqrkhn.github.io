@@ -15,6 +15,7 @@
 | Spec shape | `specs/TEMPLATE.md`, or `docs/plans/<slug>-PLAN.md` for planned apps |
 | Deploy and rollback | `docs/STAGE0-ROLLBACK.md` (D-04, D-03), **D-05** (installed auto-update) |
 | Mechanical refresh | `python converge/omnevum_update.py` or workflow `update.yml` (reports only, O-02) |
+| PC and device tasks (parked) | `docs/runbooks/pc-agent-tasks.md` |
 
 ## 1. Baseline
 
