@@ -64,6 +64,31 @@ def run(args, cwd=None, timeout=600, env=None):
         return _R()
 
 
+def _stage_builder_copy(dst):
+    """Shard 1 temp builds: copy a runnable builder tree (no hand-kept test_*.py lists)."""
+    os.makedirs(dst, exist_ok=True)
+    for name in sorted(os.listdir(OM)):
+        if name in ("selftest.py", "__pycache__"):
+            continue
+        src = os.path.join(OM, name)
+        if name.endswith(".py"):
+            shutil.copy2(src, os.path.join(dst, name))
+        elif name.endswith(".json") or name in ("sw.template.js", "privacy_names.txt"):
+            if os.path.isfile(src):
+                shutil.copy2(src, os.path.join(dst, name))
+    for d in ("icons", "pwa-icons", "fixtures"):
+        src_d = os.path.join(OM, d)
+        if os.path.isdir(src_d):
+            shutil.copytree(src_d, os.path.join(dst, d), ignore=shutil.ignore_patterns("__pycache__"))
+
+
+def _tmp_builder_env(tmp):
+    env = os.environ.copy()
+    env["OMNEVUM_BUILDER"] = tmp
+    env["OMNEVUM_HOME"] = _REPO
+    return env
+
+
 def tree_hash(root):
     h = hashlib.sha256()
     for dp, dn, fn in os.walk(root):
@@ -128,26 +153,7 @@ if shard_on(1):
     # 2. a broken registry is refused, before anything is written
     tmp = tempfile.mkdtemp(dir=_REPO)
     try:
-        for f in (
-            "build.py",
-            "paths.py",
-            "rebuild_assets.py",
-            "icons.json",
-            "topics.json",
-            "brand.json",
-            "today_data.json",
-            "privacy_names.txt",
-            "sw.template.js",
-            "fetch_tabler.py",
-            "freshness.json",
-            "test_demo_mode_sync.py",
-            "test_reporadar_hidden.py",
-            "test_reporadar_frame_csp.py",
-        ):
-            if os.path.exists(os.path.join(OM, f)):
-                shutil.copy(os.path.join(OM, f), tmp)
-        for d in ("icons", "pwa-icons"):
-            shutil.copytree(os.path.join(OM, d), os.path.join(tmp, d))
+        _stage_builder_copy(tmp)
         reg = json.load(open(os.path.join(OM, "registry.json"), encoding="utf-8"))
         reg["pages"][0]["blurb"] = "word " * 30
         reg["pages"][1]["kind"] = "nonsense"
@@ -155,10 +161,7 @@ if shard_on(1):
         reg["pages"][2]["kind"] = reg["pages"][3]["kind"]
         json.dump(reg, open(os.path.join(tmp, "registry.json"), "w", encoding="utf-8"))
         before = tree_hash(OUT)
-        _tmp_env = os.environ.copy()
-        _tmp_env["OMNEVUM_BUILDER"] = tmp
-        _tmp_env["OMNEVUM_HOME"] = _REPO
-        r = run([os.path.join(tmp, "build.py")], env=_tmp_env)
+        r = run([os.path.join(tmp, "build.py")], env=_tmp_builder_env(tmp))
         ok(
             "broken registry is refused with plain messages",
             r.returncode != 0
@@ -183,26 +186,7 @@ if shard_on(1):
             '<body><a href="../../" aria-label="Omnevum home">home</a><p>test</p></body></html>'
         )
         open(os.path.join(bund, "pkg", "m.wasm"), "wb").write(bytes([0, 97, 115, 109, 1, 0, 0, 0]))
-        for f in (
-            "build.py",
-            "paths.py",
-            "rebuild_assets.py",
-            "icons.json",
-            "topics.json",
-            "brand.json",
-            "today_data.json",
-            "privacy_names.txt",
-            "sw.template.js",
-            "fetch_tabler.py",
-            "freshness.json",
-            "test_demo_mode_sync.py",
-            "test_reporadar_hidden.py",
-            "test_reporadar_frame_csp.py",
-        ):
-            if os.path.exists(os.path.join(OM, f)):
-                shutil.copy(os.path.join(OM, f), tmp)
-        for d in ("icons", "pwa-icons"):
-            shutil.copytree(os.path.join(OM, d), os.path.join(tmp, d))
+        _stage_builder_copy(tmp)
         reg = json.load(open(os.path.join(OM, "registry.json"), encoding="utf-8"))
         base = dict(topic="ai", blurb="Test page.", tagline="Test page", keywords="test", icon="ts-dash", lazy=True)
         reg["pages"].append(
@@ -233,10 +217,7 @@ if shard_on(1):
             )
         )
         json.dump(reg, open(os.path.join(tmp, "registry.json"), "w", encoding="utf-8"))
-        _wasm_env = os.environ.copy()
-        _wasm_env["OMNEVUM_BUILDER"] = tmp
-        _wasm_env["OMNEVUM_HOME"] = _REPO
-        r = run([os.path.join(tmp, "build.py")], env=_wasm_env)
+        r = run([os.path.join(tmp, "build.py")], env=_tmp_builder_env(tmp))
         wasm_ok = os.path.isfile(os.path.join(OUT, "tools", "zzwasm", "pkg", "m.wasm"))
         ok(
             "bundle with WebAssembly builds and verifies",
