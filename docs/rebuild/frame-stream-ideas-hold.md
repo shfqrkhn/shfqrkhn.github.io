@@ -61,7 +61,7 @@ Record only; not built by the frame stream without owner act. Coordinator triage
 | Baby feeding log | Health and Habits | Same red-team as health logs. |
 | Offline passphrase-strength tool (no breach lookup) | AI and Tools | No network; no credential upload. |
 | Offline PDF or Markdown reader | AI and Tools | Check overlap with existing readers before any spec. |
-| Neutral paper-trading lessons | Learning | Course-engine patterns only; no live markets. |
+| Neutral paper-trading lessons | Fold into **StashSensei** rebuild | Fictional money, not advice; not a new tile (apps stream fit check complete). |
 
 ### Red-team (keep with every row above)
 
@@ -213,7 +213,7 @@ Owner approved: **top existing-app ideas fold into that app's clean-room rebuild
 | After #47 | HumHaven → **MellowMuffle** Radio (**#59**) | Survey **3:** sleep timer with fade-out; saved focus or sleep mix presets. |
 | Queue | TickleTodo Tasks (unchanged) | Survey **10** + **C1:** recurring rules; optional streak calendar (no shame copy); time-block day view; timers that stay correct after tab suspend. |
 | Queue | FlexxFiles Workout Log (unchanged) | Survey **2,9** + **C2:** rest timer through screen lock; personal-record badges; CSV export; 5/3/1 templates; plate-loading calculator. |
-| Queue | PennyPlanner → **StashSensei** Budget | Survey **4,5** + **C5:** envelope or zero-based view with rollover; recurring-transaction detection; one portable CSV import/export with column mapping and preview; subscription list. OFX import deferred to a later rebuild pass. |
+| Queue | PennyPlanner → **StashSensei** Budget | Survey **4,5** + **C5:** envelope or zero-based view with rollover; recurring-transaction detection; one portable CSV import/export with column mapping and preview; subscription list; **neutral paper-trading lessons** (fictional money, not advice). OFX import deferred to a later rebuild pass. |
 | Queue | NoodleNudge → **MusingMug** Journal | Survey **1** + **C4:** "On this day" resurfacing; mood tags; private check-in with a clear not-a-diagnosis frame. |
 | Queue | TrendTracker → **ChartChomp** Charts | Survey **6** + **C3** + hardware fold-in: canvas downsampling for large series; greyscale hatch patterns for print; stale badge on old logger imports; CSV or JSON sensor file import. |
 | Queue | RecipeRolodex → **SpoonSpool** Recipes | **P-06 / STATUS hold:** rename and **frame-only polish** only (merge routine blocks feature work here). |
