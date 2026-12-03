@@ -93,6 +93,45 @@ App survey rows ship only inside each app's rebuild branch when that rebuild is 
 2. **#59** and other rebuild PRs: follow coordinator order (merge main, keep main's frame files).
 3. Pedagogy hold (`cursor/course-engine-pedagogy-audit-9808`): `shfqrkhn/syllabus-outline` stays reference-only; no scans as course content.
 
+## Hardware companion survey (held)
+
+### Ideas to fold into existing apps (proposals, not commitments)
+
+| Existing app | Idea | Notes |
+| --- | --- | --- |
+| ChartChomp Charts | Import sensor and logger files (CSV or JSON), small fast charts, a visible "stale" badge when data is older than a stated window | Pure static; no device link |
+| StepSleuth Step Counter | Offline track log with GPX export, bearing arrow, breadcrumb trail | Sensor permissions need a user gesture on iOS; test there |
+| WidgetWhisperer Care Guides | Read-only infrared code cheat sheet for common device brands, static data with per-dataset source and licence | Nothing transmits; data licence to be checked before use |
+| MusingMug Journal | Plain Markdown and checklist export that other tools can read as files | Check existing export first; fold gaps only |
+| AmpAuditor Energy Audit | Battery-draw and runtime worked example | Low priority |
+| All apps with device sync | Pairing payload with a short lifetime, 128-bit token and a failed-attempt limit | Copy the numbers into the existing QR-and-WebRTC sync |
+
+### Frame patterns (shared kit candidates)
+
+1. **Transport abstraction.** One small interface (`send`, `receive`, `state`) with backends: Simulated (used by demo mode), QR, File, and WebRTC. Demo mode and real mode share code, so "works fully without hardware" is automatic.
+2. **Animated multi-frame QR** for moving larger payloads between devices with no server. Library choice needs a licence and size check.
+3. **Optional sound transfer** (data over audio) as a pairing aid when no camera is available. Never required, slow (about 10 bytes per second), tokens only, an MIT library exists; verify in browsers before any use.
+4. **Action-bound confirmation.** A destructive action (factory reset, delete all) asks for a typed confirmation tied to the exact action, valid once for a short time, invalidated by any change to the action.
+5. **Capability honesty.** Hide or disable-with-reason any control the current browser cannot support, so no tap reaches a dead end.
+
+### Held idea: hardware companion suite (kept out of the hub)
+
+Status: held idea only. No work in this repo.
+
+Proposal in one line: phone-first companion apps for a pocket Linux device (infrared remote, mesh radio client, system dashboard and more), talking to a small daemon on the device.
+
+Reasons it stays out:
+
+- Needs particular hardware to be useful; a simulated demo would be a toy.
+- Many apps (3 now, 6 later) would be hub sprawl against the 4-group rule.
+- Live control needs a LAN daemon over plain HTTP. Safari has no Local Network Access, so an HTTPS static page cannot call it on iPhone; Chrome needs a permission prompt. This conflicts with the static, offline, no-key model.
+- A stored device token would share an origin with every hub app.
+- Not a single-file static app: it needs a daemon and packaging.
+
+Revisit only if the owner asks, in a separate repository on its own origin, and only after a transport test has run on a real iPhone and a real Android phone.
+
+Candidate source rows are being added to the catalogue by RADAR as reference or study only.
+
 ## Branch
 
 Prepared on `cursor/frame-resource-survey-ideas-9808` (pushed, no PR).
