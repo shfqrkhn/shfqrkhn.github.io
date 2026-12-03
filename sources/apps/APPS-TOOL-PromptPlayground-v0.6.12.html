@@ -932,7 +932,7 @@ dialog::backdrop { background: var(--scrim); }
 .vtabs [role=tab]:hover{background:var(--surface)}
 .vtabs [role=tab][aria-selected=true]{background:var(--ink);color:var(--bg)}
 .vtabs [role=tab]:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
-@media (max-width:760px){.ph{flex-wrap:nowrap;align-items:center;gap:var(--s1)}.ph h1{font-size:clamp(.95rem,4.2vw,1.15rem);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ph .appic{display:none}.vtabs{order:0;flex:1 1 auto;min-width:0}.vtabs [role=tab]{flex:1 1 0;min-width:0;padding:0 var(--s1);font-size:.78rem}}
+@media (max-width:760px){.ph{flex-wrap:wrap;align-items:center;row-gap:var(--s2);column-gap:var(--s1)}.ph h1{font-size:clamp(1rem,4.5vw,1.15rem);flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}.ph .appic{display:none}.ph>.ib,.ph>.lookib{flex-shrink:0}.vtabs{order:10;flex:1 1 100%;width:100%;box-sizing:border-box;min-width:0}.vtabs [role=tab]{flex:1 1 0;min-width:0;min-height:44px;padding:0 var(--s2);font-size:1rem;line-height:1.25;white-space:nowrap}}
 .ib.has-txt{width:auto;min-width:44px;padding:0 var(--s2);display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .ib-txt{font-size:.72rem;font-weight:600;line-height:1}
 @media (forced-colors:active){.vtabs [role=tab][aria-selected=true]{outline:2px solid Highlight}}
