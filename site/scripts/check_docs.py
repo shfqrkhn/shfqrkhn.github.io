@@ -37,8 +37,51 @@ FILLER = ("in order to", "it is important to note", "please note", "basically", 
 # anti-slop rubric (stop-slop, unslop): stock AI phrasing and hype words; checked in prose only (code and tables are skipped)
 SLOP = re.compile(r"\b(delve[sd]?|leverag(?:e|es|ed|ing)|seamless(?:ly)?|game[- ]chang\w*|cutting[- ]edge|tapestry|in today['\u2019]s|dive into|elevate[sd]?|empower(?:s|ed|ing)?|revolutioni[sz]\w*|synerg\w*|let['\u2019]s explore|it['\u2019]s worth noting)\b", re.I)
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-➿⬀-⯿\ufe0f\u203c\u2122\u2139\u2194-\u21aa\u2300-\u23ff\u25a0-\u25ff]")
+AGENT_BC = re.compile(r"\bbc-[0-9a-f]{8}\b", re.I)
+BACKTICK = re.compile(r"`([^`\n]+)`")
 errors = []
 warnings = []
+
+
+def _tracked_markdown_extra():
+    """Markdown outside the DOCS budget table still gets hygiene warnings."""
+    out = []
+    for name in (".github/pull_request_template.md",):
+        p = os.path.join(HOME, name)
+        if os.path.isfile(p):
+            out.append(name)
+    for d in ("docs", "converge"):
+        root = os.path.join(HOME, d)
+        if not os.path.isdir(root):
+            continue
+        for dirpath, dirnames, filenames in os.walk(root):
+            dirnames[:] = [x for x in dirnames if x not in (".git", "__pycache__")]
+            for fn in filenames:
+                if not fn.endswith(".md"):
+                    continue
+                rel = os.path.relpath(os.path.join(dirpath, fn), HOME).replace("\\", "/")
+                if rel not in DOCS:
+                    out.append(rel)
+    return sorted(set(out))
+
+
+def _warn_public_hygiene(rel, raw):
+    for m in AGENT_BC.finditer(raw):
+        msg = "%s: cloud agent id %s (remove from public docs)" % (rel, m.group(0))
+        warnings.append(msg)
+        print("WARN " + msg, file=sys.stderr)
+    for m in BACKTICK.finditer(raw):
+        token = m.group(1).strip()
+        if "://" in token or " " in token or len(token) < 4:
+            continue
+        if "/" not in token and not token.endswith(".py") and not token.endswith(".json"):
+            continue
+        candidate = os.path.normpath(os.path.join(HOME, token.replace("\\", "/")))
+        if token.startswith("docs/") or token.startswith("builder/") or token.startswith("converge/") or token.startswith("sources/"):
+            if not os.path.exists(candidate):
+                msg = "%s: backtick path missing `%s`" % (rel, token)
+                warnings.append(msg)
+                print("WARN " + msg, file=sys.stderr)
 
 
 def prose(text):
@@ -101,6 +144,7 @@ def main():
             errors.append("%s: em or en dash (house style)" % rel)
         if EMOJI.search(raw):
             errors.append("%s: emoji (house style)" % rel)
+        _warn_public_hygiene(rel, raw)
         g, avg = grade(prose(raw))
         if g > max_grade:
             errors.append("%s: reading grade %.1f is over %d (shorter sentences, plainer words)" % (rel, g, max_grade))
@@ -133,6 +177,15 @@ def main():
     for s, where in seen.items():
         if len(where) > 1:
             errors.append("DRY: one sentence appears %d times (%s): %s" % (len(where), ", ".join(sorted(set(where))), s[:80]))
+    for rel in _tracked_markdown_extra():
+        path = os.path.join(HOME, *rel.split("/"))
+        if not os.path.isfile(path):
+            continue
+        try:
+            raw = open(path, encoding="utf-8-sig").read()
+        except UnicodeDecodeError:
+            continue
+        _warn_public_hygiene(rel, raw)
     if warnings:
         print("docs gate: %d byte-budget warning(s)" % len(warnings))
     if errors:

@@ -1,5 +1,9 @@
 <!-- Every section is required (rule R-03 in docs/FRAMEWORK.md). Write "none" only with a reason. -->
 
+**Stream:** `governance`, `frame`, `apps`, `radar`, or `Hotfix:` plus one line stating why (defect on `main`, red CI on `main`, or security)
+
+**Depends on:** open pull request numbers this change needs merged first, or `none`
+
 ## What changed and why
 
 ## Repo-wide sweep (required)
