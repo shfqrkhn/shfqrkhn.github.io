@@ -122,6 +122,7 @@ Spec-driven: decide what "done" means before code exists.
 - Stop every local test server you start when the test ends.
 - Knowledge Distiller changes need a cold re-run with fresh reviewers; never claim convergence from the author's own pass.
 - Data apps: block deletes of items other rows use; compute a value one way on every screen; a converted total names what it omits; compare dates by calendar day; validate cross-field input in the form; keyword rules match whole words; saved import templates win over auto-mapping; a Dexie `where()` needs an index.
+- A reviewer rejection becomes one new DRY rule in section 6.2 in the same PR, never a session log or capture dump (V-01).
 
 ### 6.2 Omnevum cycle lessons (agents)
 
@@ -177,6 +178,9 @@ Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here 
 
 <a id="agent-lesson-17"></a>
 17. **Open PR WIP cap.** Count open non-bot pull requests (drafts included; parked excluded). Enforce when a PR is opened or reopened. Below 20, agents open no new PR in their stream except a **hotfix**: a defect live on `main`, red CI on `main`, or a security fix, declared with a `Hotfix:` line, at most two hotfix PRs open. **Hold** means a pushed branch with no PR. Extending an open PR is allowed only for the same concern and only under 40 files and 3,000 lines changed. **Park** by closing the PR with one neutral comment naming what unblocks it; keep the branch; never delete it; reopen only below the cap with dependencies merged. A rule row names a gate script only after the script exists on `main`, or marks it `(proposed)` or `(#N)`.
+
+<a id="agent-lesson-19"></a>
+19. **Reviewer corrections (V-01).** Land rejections as one numbered lesson or rule row: what failed and the reusable fix. Never commit session logs, transcripts, or session-capture exports. Credit public patterns only when the source is already in the repository.
 
 ## 7. Stage 4: Gates
 
