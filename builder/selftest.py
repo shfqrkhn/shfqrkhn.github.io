@@ -441,10 +441,10 @@ if shard_on(2):
             " | ".join(x.stdout[-120:] for x in _c),
         )
         _rt = run(
-            ["-m", "unittest", "discover", "-s", os.path.join(_conv, "tests"), "-p", "test_radar_reddit.py"],
+            ["-m", "unittest", "discover", "-s", os.path.join(_conv, "tests"), "-p", "test_radar*.py"],
             cwd=os.path.dirname(_conv),
         )
-        ok("radar Reddit fixture tests", _rt.returncode == 0, (_rt.stdout + _rt.stderr)[-300:])
+        ok("radar link-source fixture tests", _rt.returncode == 0, (_rt.stdout + _rt.stderr)[-300:])
 
 if shard_on(3):
     # 1b. archive and restore (shard 3: each archive.py run rebuilds site; too heavy for shard 0 CI budget)

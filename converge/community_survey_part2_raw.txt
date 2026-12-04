@@ -1,0 +1,215 @@
+| koel/koel | b5a0069bcc20 | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| lincketheo/Numstore | 6e4a0f361113 | Apache-2.0 | reference | ProjectPopQuiz Exams / Learning apps | spaced review rules | none | Browser-side signal but weak fit; link-only. |
+| linxiv-dev/linXiv | b4669a32185b | Apache-2.0 | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| MagicBeansAI/MagicianAI | 6c395447eaf6 | Apache-2.0 | reference | TickleTodo Tasks | time-block day view, timestamp-exact timers | none | Browser-side signal but weak fit; link-only. |
+| MarsAtHome/MaH-chrome | 599448ecda15 | Apache-2.0 | reference | GearGuardian Care Guides | recurring maintenance and emergency checklist | none | Browser-side signal but weak fit; link-only. |
+| MechatMehdi/StockPilot | 2c8159577c66 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| mirasimali5005/agent-mash | 5a424628d1fb | MIT | reference | framework (Omni) | link-only | none | Agent/skills tooling; ideas for the framework. |
+| mohsinjameelqureshi/dictateflow-ai | c3e615cdbb83 | MIT | reference | TickleTodo Tasks | time-block day view, timestamp-exact timers | none | Browser-side signal but weak fit; link-only. |
+| moshiur-hridoy/OdoDash | ba65034b8adb | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| Naeha-S/ctxcap | 9b5ed8074d13 | MIT | reference | PennyPlanner Budget | portable CSV ledger, recurring items | none | Browser-side signal but weak fit; link-only. |
+| nikosklms/FareBot | 406f348d3481 | MIT | reference | PennyPlanner Budget | portable CSV ledger, recurring items | none | Browser-side signal but weak fit; link-only. |
+| njf520/airtime | 72f5bc779723 | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| OmarH-creator/ShareClean | 1624be99d93b | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| OpenRootdev/tierlist-studio | 8cc0cdfd173f | MIT | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| orbitalremnant/picoblog | d645d7fabec3 | MIT | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| pompelmi/pompelmi | 849ce1461157 | ISC | reference | framework (Omni) | link-only | none | Agent/skills tooling; ideas for the framework. |
+| pouyashahrdami/github-pulse | 4129968f5b29 | MIT | reference | hub / builder (pattern only) | link-only | none | Browser-side signal but weak fit; link-only. |
+| prox0959/KeyDNA | ee286d6b330e | MIT | reference | AI and Tools: defensive-privacy idea (fold into an exis | link-only | none | Browser-side signal but weak fit; link-only. |
+| prox0959/MemGuard | 8d895c440947 | MIT | reference | framework (Omni) | link-only | none | Agent/skills tooling; ideas for the framework. |
+| redtied/Silas | 49fe23004f30 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| rheme18/Hearth | 10156ebd6334 | MIT | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| rohiitgit/ony | e0ac2f53c78f | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| rysolv/markdown_ssg | 0d3ab98d12cf | MIT | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| Salehin-07/rconsole-ark | 5931c811c4ab | MIT | reference | ProjectPopQuiz Exams / Learning apps | spaced review rules | none | Browser-side signal but weak fit; link-only. |
+| sbmagar13/recipe-jar | 20090062f7ab | MIT | reference | RecipeRolodex Recipes | link-only | none | Browser-side signal but weak fit; link-only. |
+| script-it/json-views | 34b06662d328 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| shadowbipnode/sysai-assistant | a1196f06a013 | MIT | reference | AI and Tools: defensive-privacy idea (fold into an exis | link-only | none | Browser-side signal but weak fit; link-only. |
+| shubham-pathak1/orca | 7e311a52140d | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| super-productivity/plainspace | 16d124145c66 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| super-productivity/super-productivity | d4cb580702a9 | MIT | reference | TickleTodo Tasks | time-block day view, timestamp-exact timers | none | Browser-side signal but weak fit; link-only. |
+| SYSTRAN/faster-whisper | 6cb639e70786 | MIT | reference | GearGuardian Care Guides | recurring maintenance and emergency checklist | none | Browser-side signal but weak fit; link-only. |
+| tesserato/Scatters | 9a83a5d3ef15 | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| tkusal/ClipCloak | 700b3c9736ac | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| tunabirgun/arf | 5a311a44f284 | MIT | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| usmank06/flights.cx | 710d3ea008d4 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| utsapoddar/engram | 0846b89605e9 | MIT | reference | NoodleNudge Journal | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| vaibhavos/OpenGOAT | 7389f79afa85 | MIT | reference | TickleTodo Tasks | time-block day view, timestamp-exact timers | none | Browser-side signal but weak fit; link-only. |
+| victory-c/fitpet | 2ff3eb8427f7 | MIT | reference | FlexxFiles Workout Log | program templates, 1RM-to-plates | none | Browser-side signal but weak fit; link-only. |
+| Vishwajit1610/Resonance | 932c651a1558 | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| VladimirWrites/nextly.tv | d798d6d7f45e | Apache-2.0 | reference | framework (Omni) | link-only | none | Agent/skills tooling; ideas for the framework. |
+| VoidenHQ/voiden | 5226a35a91dc | Apache-2.0 | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| vutruong1998/may | 0f911763d74d | MIT | reference | ProjectPopQuiz Exams / Learning apps | spaced review rules | none | Browser-side signal but weak fit; link-only. |
+| waddington/job-application-tracker | a667b1814b64 | Apache-2.0 | reference | TickleTodo Tasks | time-block day view, timestamp-exact timers | none | Browser-side signal but weak fit; link-only. |
+| wasi-master/wmkeyboard | 86250409ab25 | MIT | reference | AI and Tools: defensive-privacy idea (fold into an exis | link-only | none | Browser-side signal but weak fit; link-only. |
+| WellWells/yobi | 2768a5bd609b | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| winstonkoh87/Athena-Public | dc643b8806cf | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| wtigero/d2md | cbfb8d6fc80c | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| Wvdstoep/ghost-browser | c0477638259c | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| yasir-fayrooz/GitYas-GUI | 3a285930157a | MIT | reference | TickleTodo Tasks | time-block day view, timestamp-exact timers | none | Browser-side signal but weak fit; link-only. |
+| 5nYqnHvk/RelayCode | e8f8eeaf7842 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| Abdo30004/LeafForge | ed0463600923 | MIT | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| abidiahmedcom/glovo-ui-practice | 80db4bddb93e | MIT | reference | GearGuardian Care Guides | recurring maintenance and emergency checklist | none | Browser-side signal but weak fit; link-only. |
+| aeonfun/aeon | 3eb2afe9dcc8 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| AhmiDarrow/GuitarRemedy | 7c8435077caf | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| AhmiDarrow/RemedyAI | 90921b77e989 | Apache-2.0 | reference | GearGuardian Care Guides | recurring maintenance and emergency checklist | none | Browser-side signal but weak fit; link-only. |
+| AhmiDarrow/RemedyPDF | e144d49f0caf | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| AhmiDarrow/SecretFolder | c5a6dc07c741 | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| AhmiDarrow/SecretSticky | 6455564526e6 | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| Akshayaggarwal99/jarvis-ai-assistant | bec50ef6e615 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| akshaynikhare/RealtimeClipboard | 3bcbf6d8e4ec | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| alcastelo/github-tail | 5c2daccecf85 | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| alii13/Uno-no-mercy | 8fa58fbd060b | MIT | reference | MeepleMentor Board Game Guides | link-only | none | Browser-side signal but weak fit; link-only. |
+| alphaXiv/OpenResearch | c4b1f592b9c2 | MIT | reference | framework | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| apoorvdarshan/github-readme-contribution-merger | c02897f0d9e1 | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| balyakin/ssh-apphub | 6fc84ee8e1d2 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| Berbadov/kriko | 6bc84d1f2080 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| BitLooter/htmlark | 0ada5bcc8276 | MIT | reference | hub / builder (pattern only) | link-only | none | Browser-side signal but weak fit; link-only. |
+| Blue-B/memnest | 2c6a62fdcb83 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| CapitanaIcoachai/physics-experiments-lab | 7a8534aca248 | MIT | reference | hub / builder (pattern only) | link-only | none | Browser-side signal but weak fit; link-only. |
+| CaviraOSS/LongMemory | 6fc4dc991bcc | Apache-2.0 | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| CemAkan/pastaay | 77050bc3e457 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| Centrista/modelbake | cf5c58319574 | Apache-2.0 | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| CharanMunur/stargazer | d648b89eb577 | MIT | reference | hub / builder (pattern only) | link-only | none | Browser-side signal but weak fit; link-only. |
+| CodeInfinity1/Stram | 72d56b8965bd | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| codician-team/growmos | 510deb2dfee1 | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| D4RKGEEK/blare | 9441734ffa25 | Apache-2.0 | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| Daniele-rolli/Beaver-Notes | b935319cd345 | MIT | reference | AI and Tools: defensive-privacy idea (fold into an exis | link-only | none | Browser-side signal but weak fit; link-only. |
+| danyblitz-bit/site-auditor | 9c561d5456f0 | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| Dol0resH8ze/Den-v0.1.0 | 752a496674ed | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| doonoo/polyglot-game-master | 87f09e40bb6e | MIT | reference | ProjectPopQuiz Exams / Learning apps | spaced review rules | none | Browser-side signal but weak fit; link-only. |
+| DuckByte1337/duckcraft | a3348b2ee060 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| ehsan-mohammadi/GAPITA | 154a864a5015 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| EnigmaDevelop/resume-signal-sifter | 16fb55f2208a | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| Entelligentsia/grove | da8a9043f43f | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| estebanrfp/dVoting | d2feeecf3b68 | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| felixrothhaupt/YOW | 97027eb5779b | MIT | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| Fluid-CAD/FluidCAD | a0dadaaa520d | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| FrigadeHQ/hob | 74a09d6a69b8 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| FunAudioLLM/SenseVoice | ed858cb6e211 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| Future-Picnic/choro | 60818fe67def | Apache-2.0 | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| GantMan/timewarp | 5240a89cd9c0 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| gazzycodes/knot | 2bb03ae4b50d | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| GeRiY/callgraph | 9cc7122f197d | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| ggml-org/whisper.cpp | 197887742188 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| hemanth/sysd | 5b607ddd3d28 | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| hitslop/hitslop | 0c91783244df | MIT | reference | PennyPlanner Budget | portable CSV ledger, recurring items | none | Browser-side signal but weak fit; link-only. |
+| hsr88/envtunnel | 9ecea2dc0344 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| hsr88/mouzi | 5fd814a2e26d | MIT | reference | AI and Tools: defensive-privacy idea (fold into an exis | link-only | none | Browser-side signal but weak fit; link-only. |
+| idorozin/AgentPages | 43dae45bd4d8 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| InkDOSHub/InkSoC | 976a57f760bb | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| jaycho1214/lingoflix | f2e1c6e87234 | MIT | reference | ProjectPopQuiz Exams / Learning apps | spaced review rules | none | Browser-side signal but weak fit; link-only. |
+| JayRGadekar/Vison | aa2b6d943b7b | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| Jaysmito101/cgl | bca6e65157a7 | MIT | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| JaySpiffy/IndexTTS-Workflow-Studio | 7b7ff526b59b | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| jazzenchen/VibeAround | 1654259bbb0e | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| jiusi1-cpu/QingLu | e89a762af46a | MIT | reference | TickleTodo Tasks | time-block day view, timestamp-exact timers | none | Browser-side signal but weak fit; link-only. |
+| JKc66/whats_recall | 8771ec4da15c | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| kamlekar/slim-scroll | f0f74c1d6a70 | MIT | reference | hub / builder (pattern only) | link-only | none | Browser-side signal but weak fit; link-only. |
+| kekePower/cognito-ai-search | 47587030ccd0 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| Keutonim/Synapse | e94e392286c9 | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| klipitkas/tunnl.gg | 5e4907a2bad1 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| kotoxie/Gatwy | 375b0d87edbc | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| kumard3/fluidcut-local | d49737da085d | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| LetsLearntocodeforfun/Apollo-Running | ef472f7ed97a | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| light-cms/lightcms | fe8fad713115 | Apache-2.0 | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| LuigiMurru/morph | a5ff326598be | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| Majkey25/selia-lists | bb0fdbf5934a | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| MatiwosKebede/OpenTrainDNN | ab016441ee33 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| maxence-charriere/app | 6c366ee8a8c6 | MIT | reference | hub / builder (pattern only) | link-only | none | Browser-side signal but weak fit; link-only. |
+| mayrang/formdraft | 88b9fd040410 | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| mbarlow/gdf | 62f78b267082 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| MinikLover67/Rascals | 2dcfd5568df1 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| miuuyy/codex-chatgpt-web | 7e18e5217b46 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| mjanthony819/scanmend | 7ffa97ec20a1 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| mofe-stack/continuum | fd332d5271ac | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| mozilla-ai/llamafile | 3c6f7c53133f | NOASSERTION | reference | PromptPlayground AI Chat | local model-fit sizing | none | Single-file local LLM; licence unclear to the scraper; link-only. |
+| mrktsm/codecafe | 877f542643cd | MIT | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| mtn/cocoa-eh-hugo-theme | 038d6623a0c6 | MIT | reference | hub / builder (pattern only) | link-only | none | Browser-side signal but weak fit; link-only. |
+| mudler/LocalAI | f87d1f628da6 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| myfractionalcto/threelane | ce9df5e6859a | MIT | reference | GearGuardian Care Guides | recurring maintenance and emergency checklist | none | Browser-side signal but weak fit; link-only. |
+| naimurhamim/h-todo-ai | 47e2dd34c050 | MIT | reference | TickleTodo Tasks | time-block day view, timestamp-exact timers | none | Browser-side signal but weak fit; link-only. |
+| nihannihu/Omni-IDE | dcf6388b2571 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| nikunjsingh93/Mochu-Local-AI-Assistant | da6285101427 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| niyankhadka/yantra | 73bca5a4024e | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| nmdra/notebrain-cli | 77894dd4be90 | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| nwaoga/loft | 82b867d23d61 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| osdodo/lumireel | 94f40335f017 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| p32929/link_in_bio | cb0ad809c4ca | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| PinkR1ver/vibe-roast | c4161b1330ed | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| PO-VINCENT/ai-shopping-audit | 6909a9a1d252 | Apache-2.0 | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| Pr0xS/PixelDeck | 8cd11b5db763 | MIT | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| PVRLabs/aibadger | 292277a5e9b6 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| QwErTy-2117/Qube | f0ccedef0931 | Apache-2.0 | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| raiyanyahya/recall | e65cb1e406fe | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| regisx001/Worklog | 36806a5864da | MIT | reference | TickleTodo Tasks | time-block day view, timestamp-exact timers | none | Browser-side signal but weak fit; link-only. |
+| relaydeck/relaydeck | cf95a0ba6acb | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| ritampaine75-debug/Shortlink | 7b945dc30f75 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| rowboatlabs/rowboat | 2889c7bed228 | Apache-2.0 | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| runkids/PackageFlow | 6bc79b3fd4a6 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| rupeshpoojary9/OpenHarnX | 3115d8b2bb5f | Apache-2.0 | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| Rvlndd/Origami | e5ba39597ba1 | MIT | reference | AI and Tools: defensive-privacy idea (fold into an exis | link-only | none | Browser-side signal but weak fit; link-only. |
+| samalstudios/jsglobe | 9cf1f3ddbda5 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| samyfodil/wazy | e412e87791e1 | Apache-2.0 | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| SantidioEsanti/MiniCodex | fa63c0036668 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| SarthakPattnaik1/throughline-os | 9f0294cc69af | Apache-2.0 | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| Sav22999/savcomponents | 0800ccab3f75 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| sreevarshan-xenoz/xencode | bd7e6754edc2 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| subwaycookiecrunch/ketodisk | dd6b6fa8809c | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| swole/stackboard | f94c863b94c4 | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| T-Crypt/replicator | ae6ceb013c31 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| taladb/taladb | f28b8abaf97f | Apache-2.0 | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| The-Incredible-Gamma-Man/HomeLab_Dashboard_MCP_Integrated | b40c9aba920a | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| tomwolfe/LivingTextbook | ad19c46b8fe2 | MIT | reference | RiffReady Music Practice | local audio file playback | none | Browser-side signal but weak fit; link-only. |
+| tra-sco/mermify | 61326406acd8 | MIT | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| transparent-pegasus/qr-crypt | fe6f526690d9 | Apache-2.0 | reference | GearGuardian Care Guides | recurring maintenance and emergency checklist | none | Browser-side signal but weak fit; link-only. |
+| typst/typst | 4c81d157b91e | Apache-2.0 | reference | ProjectPopQuiz Exams / Learning apps | spaced review rules | none | Browser-side signal but weak fit; link-only. |
+| ujaandas/oojsite | b7a6b632ae73 | MIT | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| unixlamadev-spec/langchain-lightningprox | 30d7fee2a94b | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| vengateshk18/TinyModels | 694356fca426 | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| Vindettobkb/CodeGraphy-Desktop | 45d5f359ed6f | MIT | reference | TrendTracker Charts | print-safe chart patterns, year-in-review | none | Browser-side signal but weak fit; link-only. |
+| vr-patel/editmypdf | 8bc3b6de2a27 | MIT | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| WeSpeakEnglish/S3Feather | 20367ba69fc3 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| williamfzc/chat-gpt-ppt | 7161c27285ba | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Browser-side signal but weak fit; link-only. |
+| YuehaiTeam/cocogoat | 8a000fd45415 | BSD-3-Clause | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| zimobyte/ZimoRecorder | d91212e2103c | MIT | reference | NoodleNudge Journal (notes pattern) | private check-in framing, export | none | Browser-side signal but weak fit; link-only. |
+| Zulqarnain-cc34/NoterPiper | 16fa189aa532 | MIT | reference | StepSleuth Step Counter | link-only | none | Browser-side signal but weak fit; link-only. |
+| eljulians/skillfile | 69c69ba65296 | Apache-2.0 | reference | framework | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| felixrieseberg/language-model-builder | d4f2d1d9b21f | none | reference | Learning | link-only | none | Mac app that teaches training a language model; no licence; idea only. |
+| karpathy/autoresearch | 228791fb499a | none | reference | framework | link-only | none | Agent research loop; no licence stated; link-only. |
+| reconurge/flowsint | 64ac40d3f696 | Apache-2.0 | reference | new app idea: AI and Tools (defensive OSINT) | none (no app fits) | AI and Tools (defensive OSINT) | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| ai-boost/awesome-harness-engineering | fcd66340c200 | NOASSERTION | reference | framework | link-only | none | Curated harness list; link-only. |
+| alchaincyf/nuwa-skill | 8944932e3559 | MIT | reference | framework | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| breferrari/obsidian-mind | fae7be467fc5 | MIT | reference | framework | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| ByteByteGoHq/system-design-101 | b28380a4710c | NOASSERTION | reference | Learning (SystemSage / BlueprintBuddy) | link-only | none | Custom licence; link-only. |
+| cbrock84/headcount | c2566d47fdf7 | MIT | reference | framework | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| cjpais/Handy | e95d488805ed | MIT | reference | PromptPlayground AI Chat | local model-fit sizing | none | Offline speech-to-text desktop app; reference for a possible in-browser dictation idea. |
+| codecrafters-io/build-your-own-x | 94e4be410245 | none | reference | Learning | link-only | none | No licence stated; link-only. |
+| dair-ai/Prompt-Engineering-Guide | 57673726396d | MIT | reference | framework / Learning | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| HandsOnLLM/Hands-On-Large-Language-Models | ea3390819997 | Apache-2.0 | reference | Learning | link-only | none | Book companion notebooks; link-only. |
+| instituto-ia-lncc/manaca-1b-base | 408cba1fb765 | NOASSERTION | reference | Learning | link-only | none | Model weights/licence unclear; link-only. |
+| karpathy/llm.c | f1e2ace65149 | MIT | reference | Learning | link-only | none | Teaching reference for LLM training in plain C. |
+| karpathy/nanoGPT | 3adf61e154c3 | MIT | reference | Learning | link-only | none | Teaching reference for how a GPT trains. |
+| mnfst/awesome-free-llm-apis | 00db3fa67863 | CC0-1.0 | reference | PromptPlayground AI Chat | local model-fit sizing | none | CC0 list of free-tier LLM APIs; link-only, keys stay optional. |
+| openai/openai-cookbook | dfd760b4de0b | MIT | reference | framework | link-only | none | Prompt and API recipes; reference. |
+| pingcap/awesome-database-learning | cb2ae2433995 | none | reference | Learning | link-only | none | Curated list; link-only. |
+| Sahil98677/Contextual-Threat-Modeler | 89352a2cf613 | MIT | reference | new app idea: AI and Tools (threat-model worksheet) | none (no app fits) | AI and Tools (threat-model worksheet) | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| simplifaisoul/osiris | 03ad22accb19 | MIT | reference | new app idea: AI and Tools (defensive OSINT) | none (no app fits) | AI and Tools (defensive OSINT) | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| tigerbeetle/tigerbeetle | 306f5822d329 | Apache-2.0 | reference | Learning | link-only | none | Database design reference. |
+| VectifyAI/PageIndex | 01e1ef370cc7 | MIT | reference | framework | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| vshulcz/deja-vu | 77c59160ac82 | MIT | reference | framework | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| withmarbleapp/os-taxonomy | d0e68328407b | ODbL-1.0 | reference | Learning | link-only | none | ODbL share-alike data; link-only, no copy. |
+| xingkongliang/skills-manager | 4c9a182cf1d5 | MIT | reference | framework | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| Yoosseph/pc-anatomy | 485a649b697a | MIT | reference | BuildBoss PC Workstation Guide / Learning | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| AltanS/collie | 6caf93516994 | MIT | reference | builder | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| anthropics/claude-code-action | 9f8ede8e419e | MIT | reference | framework | link-only | none | CI agent action; reference. |
+| ashemag/human-atlas | 1c38bf35c254 | MIT | reference | new app idea: Learning (anatomy explorer) | none (no app fits) | Learning (anatomy explorer) | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| f/textream | 46d4c9fd2042 | MIT | reference | new app idea: AI and Tools (teleprompter) | none (no app fits) | AI and Tools (teleprompter) | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| google-ai-edge/gallery | e5e2d886a584 | Apache-2.0 | reference | PromptPlayground AI Chat | local model-fit sizing | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| hugohe3/ppt-master | 9211269e4028 | MIT | reference | builder | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| kingbootoshi/cartographer | a62d16981b6a | none | reference | framework | link-only | none | Repo-index idea; no licence stated; link-only. |
+| meysamhadeli/codemap | 7d29d34d6ce3 | MIT | reference | framework / builder | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| microsoft/autogen | 8390985108cb | CC-BY-4.0 | reference | framework | link-only | none | Multi-agent framework; CC-BY-4.0 docs licence, code differs; link-only. |
+| msitarzewski/agency-agents | 8ae6164602c9 | MIT | reference | framework | link-only | none | Large agent persona library; reference only. |
+| xevrion/breakscale | 199c53ae4942 | MIT | reference | BlueprintBuddy Systems Design | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |
+| zvec-ai/zvec-grep | 2e4f9e4799fa | Apache-2.0 | reference | framework | link-only | none | Permissive licence, browser or offline signals; README not read, link-only for now. |

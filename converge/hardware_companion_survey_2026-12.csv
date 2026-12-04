@@ -1,0 +1,20 @@
+repo,subs,pin,licence,verdict,target,adopt_ideas,new_app_idea,note
+ggerganov/ggwave,hardware-companion-survey,-,MIT,study,none,optional sound-based data transfer as a pairing aid beside QR,none,"Data over sound, MIT. Study for an optional, never-required bootstrap in device sync. About 10 bytes per second, so tokens only."
+Lucaslhm/Flipper-IRDB,hardware-companion-survey,-,CC0-1.0,study,WidgetWhisperer Care Guides,read-only infrared code cheat sheet as static data,none,"CC0 infrared code data. Study only; data quality unverified. Static reference, nothing transmits."
+vicliu624/trail-mate,hardware-companion-survey,-,-,reference,StepSleuth Step Counter,offline track log with GPX export and bearing arrow,none,No licence declared at last check: reference only until re-read. Offline-first navigation patterns.
+7h30th3r0n3/Raspyjack,hardware-companion-survey,-,MIT,reference,none,pattern only,none,"Offensive-security platform. Reference only, no study, no adoption. Neutral wording in any public text."
+s0liton/MeshZero,hardware-companion-survey,-,GPL-3.0,reference,none,pattern only,none,Copyleft: reference only. Mesh client with a proxy over a local daemon.
+maxhayim/CardMesh,hardware-companion-survey,-,-,reference,none,pattern only,none,No licence declared at last check: reference only.
+mfiumara/meshscan-zero,hardware-companion-survey,-,GPL-3.0,reference,none,pattern only,none,Copyleft: reference only. Receive-only scanner with a small web dashboard.
+valleytechsolutions/Quartermaster,hardware-companion-survey,-,GPL-3.0,reference,none,pattern only,none,"Copyleft and offensive-security leaning (wardriving, recon): reference only, no study."
+hieuha/CardputerZero-Sondechase,hardware-companion-survey,-,GPL-3.0,reference,none,pattern only,none,Copyleft: reference only. Radiosonde chase tracker.
+BruceDevices/CardputerZero,hardware-companion-survey,-,AGPL-3.0,reference,none,pattern only,none,"AGPL and offensive-security toolkit: reference only, no study."
+andreahaku/zeroradio,hardware-companion-survey,-,MIT,reference,none,pattern only,none,Software-defined radio scanner app for the device. Reference only.
+juliomauro/zerotrola,hardware-companion-survey,-,MIT,reference,none,pattern only,none,Local music player. Reference only.
+unagisan69/Zerogotchi,hardware-companion-survey,-,MIT,reference,none,pattern only,none,"Wi-Fi auditing and wardriving app: sensitive, reference only, no study."
+ankurCES/Lapis-Zero,hardware-companion-survey,-,Apache-2.0,reference,none,pattern only,none,Agentic firmware with a phone companion. Reference only.
+geo-tp/Retro-Zero,hardware-companion-survey,-,-,reference,none,pattern only,none,"No licence declared at last check: all rights reserved, reference only."
+glupusti/cardputer-zero-tools,hardware-companion-survey,-,-,reference,none,pattern only,none,No licence declared at last check: reference only. Hotspot and battery readouts.
+PocketAlert/CardputerZeroApp,hardware-companion-survey,-,-,reference,none,pattern only,none,Licence not asserted at last check: reference only. Push-notification service.
+on-my-machine-works/kali-on-cardputerzero,hardware-companion-survey,-,-,reference,none,pattern only,none,"Licence not asserted; offensive-security distribution: reference only, no study, neutral wording."
+meshtastic/web,hardware-companion-survey,-,GPL-3.0,study,ChartChomp Charts,stale-data badges and node-health chart patterns,none,"Copyleft: study patterns only, never copy code. Web client for a mesh radio network."

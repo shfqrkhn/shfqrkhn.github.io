@@ -27,6 +27,7 @@
 /converge/private-skip.txt
 /converge/receipts/*
 !/converge/receipts/.gitkeep
+/converge/.omnevum-survey-cache.json
 /history/
 
 # Secrets and local env (never commit)

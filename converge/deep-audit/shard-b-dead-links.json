@@ -1,0 +1,16 @@
+{
+  "sourcesifter-github-catalogue": [
+    {
+      "item": "https://github.com/cheahjs/free-llm-api-resources",
+      "issue": "HTTP 404",
+      "source": "sources/method/TECH-AINT-GH-SourceSifter-v4.5.1.html",
+      "fix": "Update URL, remove link, or point to a stable archive"
+    },
+    {
+      "item": "https://r-roms.github.io/megathread/nintendo/",
+      "issue": "HTTP 404",
+      "source": "sources/method/TECH-AINT-GH-SourceSifter-v4.5.1.html",
+      "fix": "Update URL, remove link, or point to a stable archive"
+    }
+  ]
+}

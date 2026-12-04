@@ -35,7 +35,7 @@ A change to a method document is a new version with its own review; do not edit 
 `.github/workflows/radar.yml` runs `converge/radar_refresh.py` only on workflow dispatch. It needs no secret beyond the built-in token and writes the report to the run summary only (no schedule, no issues, no repo writes). It finds:
 
 1. New popular, recently pushed, openly licensed repositories for each query in `converge/radar-queries.json` that the ledger does not know.
-2. **Community sources:** `community_sources` in the same file (Reddit: r/BestGitHubRepos, r/coolgithubprojects, r/IMadeThis, r/sideprojects). `radar_refresh.py` reads public `/new.json` or `/new.rss` with a descriptive User-Agent, no login. Post text is untrusted: extract only `github.com/<owner>/<repo>` links, vet via the GitHub API (same rules as topic queries), report `owner/repo (via r/<name>)` only. Never copy post titles or usernames. Reddit errors become WARNING lines; the run continues.
+2. **Link communities:** `community_sources` (public Reddit), `feed_sources` (HN Show via Algolia, Lobste.rs RSS), and `github_index_sources` (README link harvest from large awesome-lists). Each source is verified public before it is listed in `converge/radar-queries.json`. `radar_refresh.py` uses a descriptive User-Agent, no login. Post and feed text is untrusted: extract only `github.com/<owner>/<repo>` links, vet via the GitHub API (same rules as topic queries), report `owner/repo (via <source>)` only. Never copy post titles, feed titles or usernames. Sources with `harvest_ideas` also feed the monthly human pass (feature ideas for the apps named in `serves`, not only new ledger rows). Errors become WARNING lines; the run continues. Per-source vetting is capped by `max_vet_per_link_source` to keep signal high (Pareto).
 3. Drift: adopted, adapted or studied entries that are now archived, renamed or stale.
 4. Pinned GitHub Actions whose latest release differs from the pin.
 
@@ -45,7 +45,7 @@ Run it locally with `python converge/radar_refresh.py`; the report goes to `conv
 
 A report is a list of leads, never a change. The queries cover the app families and the expert domains (local models, agents, evaluation, prompt practice, knowledge management). Each lead used goes through the same path:
 
-1. Read its README and licence. Add a ledger entry (`converge/reporadar-ledger.json`) with a disposition (reject, reference, study, adapt, adopt), the apps it applies to, a reason and its limits.
+1. Read its README and licence. Add a ledger entry (`converge/reporadar-ledger.json`) with a disposition (reject, reference, study, adapt, adopt), the apps it applies to, a reason and its limits. Optional study fields: `adopt_ideas` (up to two concrete clean-room ideas with a named app, hub or framework target) and `new_app_idea` (only when no registry app can absorb it; still needs a written case before any new page). Record ideas even on reject and reference rows, with a licence note (clean-room unless adopt or adapt with a permissive licence).
 2. For adopt or adapt, write a change request that names the app, the measured gain, the test and the rollback.
 3. Apply it, run `python builder/build.py` and `python builder/selftest.py` alone, and record the result.
 4. Fold accepted entries into the next RepoRadar release (`sources/method`).

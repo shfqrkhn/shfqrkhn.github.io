@@ -347,7 +347,11 @@ def main():
         print("FAIL no file was scanned in " + ROOT + ": a moved or renamed folder must not shrink the gate")
         return 1
     if problems:
-        print("\n".join("FAIL " + x for x in problems[:60]))
+
+        def _safe_line(s):
+            return s.encode("utf-8", errors="surrogatepass").decode("utf-8", errors="replace")
+
+        print("\n".join("FAIL " + _safe_line(x) for x in problems[:60]))
         print("privacy gate: %d problem(s)" % len(problems))
         return 1
     tail = "privacy gate: OK (pattern rules"
