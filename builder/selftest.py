@@ -274,6 +274,8 @@ if shard_on(2):
     ok("publish.py refuses --yes main push (M-01)", r.returncode == 0, (r.stdout + r.stderr)[-300:])
     r = run([os.path.join(OM, "test_ledger_gate.py")])
     ok("ledger gate planted defects", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+    r = run([os.path.join(OM, "test_pmquiz_fsrs5_defaults.py")])
+    ok("ProjectPopQuiz FSRS-5 defaults match ts-fsrs", r.returncode == 0, (r.stdout + r.stderr)[-400:])
     r = run([os.path.join(OM, "test_policy_skip_exit.py")])
     ok("policy skip exit", r.returncode == 0, r.stdout[-300:])
     r = run([os.path.join(OM, "test_docs_byte_budget.py")])
