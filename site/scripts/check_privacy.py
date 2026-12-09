@@ -264,7 +264,10 @@ def skip_hit(kind, hit, text, mstart, rel):
         return True
     if (
         kind == "handle"
-        and _rel.startswith("sources/riffready/")
+        and _rel in (
+            "sources/riffready/LICENSES.md", "sources/riffready/build_page.py",
+            "sources/riffready/embed_vendor.py", "sources/riffready/entry.mjs",
+        )
         and hit in ("@coderline", "@coderline/alphatab")
     ):
         return True

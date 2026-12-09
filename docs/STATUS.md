@@ -29,4 +29,5 @@ Operating constraints: no GitHub Issues (O-08); required checks `secrets` and `b
 - Proposed gates still unwired: `check_gate_tests.py`, pin verify, settings audit, vendored lock (FRAMEWORK G-05, X-*).
 - `docs/PRIVACY.md` over byte budget (warn-only); trim or adjust budget in `check_docs.py`.
 - FOSS audit and assure pass: [BACKLOG.md](BACKLOG.md).
+- Run `python converge/content_audit_run.py` to scan the built hub and active apps. Reports stay in the ignored `converge/receipts/` directory. Use `--check-links` to sample external links from a trusted build.
 - Live smoke auto-rollback (D-03) and Dependabot classify workflow land with CI tune-up PR (#45).

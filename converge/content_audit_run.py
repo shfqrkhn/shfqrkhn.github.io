@@ -2,6 +2,7 @@
 """Accuracy + sanitization scan for hub and every live page (sources + built site)."""
 from __future__ import annotations
 
+import argparse
 import glob
 import json
 import os
@@ -18,8 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REG = ROOT / "builder" / "registry.json"
 SITE = ROOT / "site"
-OUT_MD = ROOT / "converge" / "content-audit-findings-2026-12-03.md"
 TODAY = date.today().isoformat()
+OUT_MD = ROOT / "converge" / "receipts" / f"content-audit-{TODAY}.md"
 AGENT_LEAK = re.compile(r"\bbc-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.I)
 PLAN_CODE = re.compile(r"\b(?:plan|stream)[-_ ]?(?:code|id)\s*[:=]\s*\S+", re.I)
 HREF = re.compile(r'''href=["'](https?://[^"'#]+)''', re.I)
@@ -31,7 +32,7 @@ def _skip_link_host(url: str) -> bool:
         host = (urlparse(url).hostname or "").lower()
     except ValueError:
         return False
-    return host.endswith(("github.com", "w3.org", "mozilla.org"))
+    return any(host == domain or host.endswith("." + domain) for domain in ("github.com", "w3.org", "mozilla.org"))
 
 
 def resolve_source(pattern: str) -> Path | None:
@@ -67,11 +68,12 @@ def privacy_subtree(rel_root: Path) -> list[str]:
         capture_output=True,
         text=True,
         errors="replace",
+        env={**os.environ, "CI": "1"},
     )
-    return [ln[5:] for ln in r.stdout.splitlines() if ln.startswith("FAIL ")]
+    return [ln[5:].partition(": ")[0] for ln in r.stdout.splitlines() if ln.startswith("FAIL ")]
 
 
-def scan_text(path: Path, app_id: str) -> list[dict]:
+def scan_text(path: Path, app_id: str, check_links: bool) -> list[dict]:
     rows: list[dict] = []
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
@@ -93,11 +95,13 @@ def scan_text(path: Path, app_id: str) -> list[dict]:
                 "app": app_id,
                 "item": rel_path(path),
                 "issue": "sanitization: possible plan/stream code",
-                "source": m.group(0)[:80],
+                "source": f"match at offset {m.start()}",
                 "fix": "Cut or move to private notes only.",
             }
         )
-    for url in list(set(HREF.findall(text)))[:15]:
+    if not check_links:
+        return rows
+    for url in sorted(set(HREF.findall(text)))[:15]:
         if _skip_link_host(url):
             continue
         st = link_status(url)
@@ -105,7 +109,7 @@ def scan_text(path: Path, app_id: str) -> list[dict]:
             rows.append(
                 {
                     "app": app_id,
-                    "item": url[:120],
+                    "item": urlparse(url).hostname or "external link",
                     "issue": f"accuracy: dead or blocked link (HTTP {st})",
                     "source": rel_path(path),
                     "fix": "Update URL or soften claim with archive link.",
@@ -138,14 +142,16 @@ def collect_app_paths(page: dict) -> list[Path]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check-links", action="store_true", help="Send HEAD requests to links in trusted site files.")
+    args = parser.parse_args()
     pages = [p for p in json.load(open(REG, encoding="utf-8"))["pages"] if not p.get("archived")]
-    extra_hub = {"id": "hub", "slug": "", "kind": "", "source": None}
     all_findings: list[dict] = []
 
     hub_paths = [SITE / "index.html", SITE / "404.html", ROOT / "builder" / "registry.json"]
     hub_paths = [p for p in hub_paths if p.is_file()]
     for p in hub_paths:
-        all_findings.extend(scan_text(p, "hub"))
+        all_findings.extend(scan_text(p, "hub", args.check_links))
 
     # Build already runs privacy on sources; one tree pass avoids 30+ subprocesses.
     src_apps = ROOT / "sources" / "apps"
@@ -164,7 +170,7 @@ def main() -> None:
     for page in pages:
         app_id = page["id"]
         for p in collect_app_paths(page):
-            all_findings.extend(scan_text(p, app_id))
+            all_findings.extend(scan_text(p, app_id, args.check_links))
 
     by_app: dict[str, list[dict]] = defaultdict(list)
     for row in all_findings:
@@ -177,6 +183,7 @@ def main() -> None:
         f"# Content accuracy and sanitization findings ({TODAY})",
         "",
         f"Scanned **{len(pages)}** live pages plus hub. **Accuracy findings:** {acc}. **Sanitization findings:** {san}.",
+        "External links sampled, up to 15 per file." if args.check_links else "External links were not checked.",
         "No secret values are recorded below (V-06).",
         "",
     ]
@@ -194,6 +201,7 @@ def main() -> None:
             lines.append("| (none) | — | scan clean | — |")
         lines.append("")
 
+    OUT_MD.parent.mkdir(parents=True, exist_ok=True)
     OUT_MD.write_text("\n".join(lines), encoding="utf-8")
     print("wrote", OUT_MD, "accuracy", acc, "sanitization", san)
 
