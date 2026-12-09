@@ -2,8 +2,8 @@
 
 Usage (repository root): python converge/radar_refresh.py [--out converge/receipts/radar-report.md] [--max-queries N]
 Uses only the standard library and the public GitHub API (set GITHUB_TOKEN for a higher rate limit; it is never printed).
-Three checks:
-  1. NEW: popular, recently pushed, openly licensed repositories for each query in converge/radar-queries.json that the ledger does not know.
+Four checks:
+  1. NEW: recently pushed public repository leads with explicit metadata roles for each query in converge/radar-queries.json that the ledger does not know.
   2. REDDIT: GitHub repo links from configured subreddits (public JSON or RSS; no titles or usernames in the report).
   3. DRIFT: ledger entries marked adopt, adapt or study that are now archived, renamed or stale (no push for 18 months).
   4. PINS: GitHub Actions pinned in .github/workflows whose latest release tag differs from the pinned comment.
@@ -24,23 +24,10 @@ _CONV = os.path.join(ROOT, "converge")
 if _CONV not in sys.path:
     sys.path.insert(0, _CONV)
 import radar_reddit
+from radar_policy import days_since, license_label, query_policy, repo_passes_filters, search_query
 API = "https://api.github.com"
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 STALE_DAYS = 548
-PUSH_WINDOW_DAYS = 180
-RUNTIME_COPYLEFT = re.compile(r"^(GPL|AGPL|LGPL)", re.I)
-PERMISSIVE = {
-    "MIT",
-    "Apache-2.0",
-    "BSD-2-Clause",
-    "BSD-3-Clause",
-    "ISC",
-    "MPL-2.0",
-    "Unlicense",
-    "CC0-1.0",
-    "OFL-1.1",
-    "Zlib",
-}
 calls = {"ok": 0, "fail": 0}
 
 
@@ -58,34 +45,8 @@ def get(path):
         return None
 
 
-def days_since(iso):
-    try:
-        t = datetime.datetime.fromisoformat(iso.replace("Z", "+00:00"))
-    except (ValueError, AttributeError):
-        return 99999
-    return (datetime.datetime.now(datetime.timezone.utc) - t).days
-
-
 def budget_left(cfg):
     return cfg["max_calls"] - calls["ok"] - calls["fail"]
-
-
-def repo_passes_filters(repo, cfg, known, seen):
-    if not repo or not isinstance(repo, dict):
-        return False
-    fid = (repo.get("full_name") or "").lower()
-    if not fid or fid in known or fid in seen:
-        return False
-    if repo.get("archived"):
-        return False
-    if (repo.get("stargazers_count") or 0) < cfg.get("min_stars", 0):
-        return False
-    if days_since(repo.get("pushed_at")) > PUSH_WINDOW_DAYS:
-        return False
-    lic = (repo.get("license") or {}).get("spdx_id") or "NONE"
-    if lic in ("NONE", "NOASSERTION") or RUNTIME_COPYLEFT.match(lic or ""):
-        return False
-    return lic in PERMISSIVE
 
 
 def vet_repo_id(repo_id, cfg, known, seen):
@@ -125,18 +86,18 @@ def main():
             continue
         if calls["ok"] + calls["fail"] >= cfg["max_calls"]:
             break
-        qs = "%s pushed:>%s stars:>=%d archived:false" % (q["q"], (datetime.date.today() - datetime.timedelta(days=180)).isoformat(), cfg["min_stars"])
+        policy = query_policy(cfg, q)
+        qs = search_query(q, policy)
         res = get("/search/repositories?" + urllib.parse.urlencode({"q": qs, "sort": "stars", "order": "desc", "per_page": cfg["per_query"]}))
         rows = []
         for r in ((res if isinstance(res, dict) else {}).get("items") or []):
-            if not r.get("full_name"):
+            if not repo_passes_filters(r, policy, known, seen):
                 continue
             fid = r["full_name"].lower()
-            lic = (r.get("license") or {}).get("spdx_id") or "NONE"
-            if fid in known or fid in seen or lic in ("NONE", "NOASSERTION"):
-                continue
             seen.add(fid)
-            rows.append("- %s (%s stars, %s, pushed %s): `%s`" % (r["full_name"], r.get("stargazers_count", "?"), lic, (r.get("pushed_at") or "unknown")[:10], re.sub(r"[`\s]+", " ", str(r.get("description") or ""))[:100]))
+            lic = license_label(r)
+            rows.append("- %s (%s stars, %s, pushed %s; %s)" % (
+                r["full_name"], r["stargazers_count"], lic, r["pushed_at"][:10], policy["lead_role"]))
         lines += ["### %s (serves: %s)" % (q["name"], q.get("serves", "")), ""] + (rows or ["- none new" if res is not None else "- UNCHECKED: the search call failed (rate limit or network); rerun later"]) + [""]
 
     lines += ["## 2. Reddit community sources", ""]
@@ -164,8 +125,8 @@ def main():
             r = vet_repo_id(repo_id, cfg, known, seen)
             if r:
                 comm_seen.add(repo_id)
-                seen.add(repo_id)
-                rows.append("- %s (via r/%s)" % (r["full_name"], label))
+                seen.add(r["full_name"].lower())
+                rows.append("- %s (runtime-candidate via r/%s)" % (r["full_name"], label))
         lines += ["### r/%s (serves: %s)" % (label, src.get("serves", "")), ""] + (rows or ["- none new after vetting"]) + [""]
 
     lines += ["## 3. Drift in adopted, adapted or studied entries", ""]
@@ -178,7 +139,7 @@ def main():
         if e.get("disposition") not in ("adopt", "adapt", "study") or "/" not in str(e.get("id", "")):
             continue
         r = get("/repos/" + e["id"])
-        if r is None:
+        if not isinstance(r, dict) or r.get("private") is not False:
             continue
         if r.get("archived"):
             drift.append("- %s: archived upstream" % e["id"])
