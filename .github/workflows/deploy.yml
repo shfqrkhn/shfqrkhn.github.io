@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'pages' || format('pages-{0}', github.ref) }}
+  group: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && 'pages' || format('pages-{0}', github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
 jobs:
   scope:
@@ -170,7 +170,7 @@ jobs:
     timeout-minutes: ${{ github.event_name == 'push' && 12 || 22 }}
     env:
       PRIVACY_NAMES: ${{ secrets.PRIVACY_NAMES }}
-      OMNEVUM_GATE_PROFILE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'deploy-fast' || 'full' }}
+      OMNEVUM_GATE_PROFILE: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && 'deploy-fast' || 'full' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -200,7 +200,7 @@ jobs:
           python site/scripts/check_pages.py
           python site/scripts/check_pwa.py
       - uses: actions/cache@0c907a75c2c80ebcb7f088228285e798b750cf8f # v4.2.1
-        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        if: github.event_name == 'pull_request' || ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main')
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-shell-${{ hashFiles('requirements.txt') }}
@@ -378,14 +378,17 @@ jobs:
         env:
           NEEDS_JSON: ${{ toJSON(needs) }}
           EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
           PW_EXTRAS: ${{ github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras || 'false' }}
         run: |
           python3 <<'PY'
           import json, os, sys
           needs = json.loads(os.environ["NEEDS_JSON"])
           event = os.environ["EVENT"]
+          ref = os.environ["REF"]
+          main_deploy = event == "push" or (event == "workflow_dispatch" and ref == "refs/heads/main")
           skip = {"selftest", "browser", "personalize", "rehearsal", "scope"}
-          if event == "push":
+          if main_deploy:
               pass
           else:
               skip.discard("scope")
@@ -401,7 +404,7 @@ jobs:
                   continue
               if res == "success":
                   continue
-              if res == "skipped" and k in ("scope",) and event == "push":
+              if res == "skipped" and k == "scope" and main_deploy:
                   continue
               bad.append(f"{k}={res}")
           if bad:
@@ -423,7 +426,7 @@ jobs:
         with:
           path: site
   deploy:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.result == 'success'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 6
@@ -437,7 +440,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
   live-smoke:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.deploy.result == 'success'
     needs: deploy
     runs-on: ubuntu-latest
     timeout-minutes: 8
