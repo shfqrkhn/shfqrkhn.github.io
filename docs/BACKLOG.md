@@ -15,7 +15,7 @@ Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-0
 - MusingMug: raw "boomidb" error text; an `__proto__` id is accepted (no pollution); two h1 elements per page; tags split on spaces.
 - MellowMuffle: rename reports success after another tab removed the item; a malformed schema-1 file gets a generic refusal; saving a mix under an existing name overwrites without a confirm; 4 tests expect the standalone design (`sources/humhaven/README.md`).
 - ChartChomp, SpoonSpool, RootRoutine, FixtureFortune: small wording and layout items; re-find them in the next review round.
-- Study engine: the "Finish lesson" label. TickleTodo, FlexxFiles, MullMatrix: export file names. 404 page: no CSP. FlexxFiles: legacy imports keep the old stored time.
+- Study engine: the "Finish lesson" label. TickleTodo, FlexxFiles, MullMatrix: export file names. FlexxFiles: legacy imports keep the old stored time.
 - `sources/engine/ENGN-KD-App-1.5.5.js`, `1.5.8.js`, `1.5.10.js`: no page uses them (1.6.0 is current); old change requests still cite them. Remove them with a note in those documents.
 
 ## Skipped on purpose

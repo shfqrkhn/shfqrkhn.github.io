@@ -263,6 +263,10 @@ def run_suite():
             ok("%d renamed addresses forward to the new ones" % len(olds), True)
             pg.goto(B + "no-such-page-xyz/", wait_until="load", timeout=TEST_TIMEOUT_MS)
             ok("unknown address shows the 404 page", pg.locator('a[href="/"]').count() == 1)
+            ok("404 restricts scripts to its redirect script", pg.evaluate("""() => {
+                const policy = document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+                return !!policy && /(?:^|; )script-src 'sha256-[A-Za-z0-9+/=]+';/.test(policy.content);
+            }"""))
             for k, rel, slug in all_pages:
                 if rel.endswith("sourcesifter-github-catalogue"):
                     pg.goto(B + rel + "/", wait_until="load", timeout=TEST_TIMEOUT_MS)
