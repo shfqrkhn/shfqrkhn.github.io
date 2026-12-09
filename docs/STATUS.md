@@ -30,3 +30,5 @@ Operating constraints: no GitHub Issues (O-08); required checks `secrets` and `b
 - `docs/PRIVACY.md` over byte budget (warn-only); trim or adjust budget in `check_docs.py`.
 - FOSS audit and assure pass: [BACKLOG.md](BACKLOG.md).
 - Live smoke auto-rollback (D-03) and Dependabot classify workflow land with CI tune-up PR (#45).
+
+The deploy cache key covers `converge/` so ledger and privacy input changes rerun the build gates.
