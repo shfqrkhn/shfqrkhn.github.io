@@ -200,7 +200,11 @@ size = {_rel(a["address"]): a.get("size") or 0 for a in catalog["apps"]}
 auto = sum(max(size.get(k, 0), os.path.getsize(os.path.join(ROOT, _rel(v["start"]).replace("/", os.sep), "index.html")) if os.path.isfile(os.path.join(ROOT, _rel(v["start"]).replace("/", os.sep), "index.html")) else 0) for k, v in pages.items() if isinstance(v, dict) and isinstance(v.get("start"), str) and not v.get("big"))  # a bundle counts in full
 auto += sum(os.path.getsize(_bundle(f)) for v in pages.values() if isinstance(v, dict) and not v.get("big") and isinstance(v.get("files"), list) for f in v["files"] if _bundle(f) and os.path.isfile(_bundle(f)))
 if auto > 15_000_000:
-    errors.append("pages that download by themselves total %d MB; keep it under 15 MB (mark the largest as big)" % (auto // 1_000_000))
+    print(
+        "WARN precache auto-download is %d MB, over 15 MB (mark the largest as big; "
+        "state measured size and reason in the PR; docs/FRAMEWORK.md#p-11-size-gates)"
+        % (auto // 1_000_000)
+    )
 
 if errors:
     print("\n".join("FAIL " + e for e in errors)); sys.exit(1)

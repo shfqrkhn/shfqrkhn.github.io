@@ -19,7 +19,7 @@ def main():
     mod = _load_chk()
     mod.warnings.clear()
     mod._warn_public_hygiene("probe.md", "cloud agent `bc-deadbeef` in text")
-    if not any("bc-deadbeef" in w for w in mod.warnings):
+    if not any("cloud agent id" in w for w in mod.warnings) or any("bc-deadbeef" in w for w in mod.warnings):
         print("FAIL expected WARN for agent id")
         return 1
     carry = os.path.join(ROOT, "docs", "rebuild", "carryover.md")

@@ -45,12 +45,13 @@ def _authored_body(body):
 
 def _added_lines(base, head):
     r = subprocess.run(
-        ["git", "diff", "%s...%s" % (base, head), "--unified=0"],
+        ["git", "diff", "--unified=0", "%s...%s" % (base, head), "--", "*.md"],
         capture_output=True,
         text=True,
         cwd=ROOT,
     )
     if r.returncode != 0:
+        print("WARN pr public text: diff unavailable")
         return []
     lines = []
     for ln in r.stdout.splitlines():
@@ -67,18 +68,17 @@ def main():
     _scan_text("PR title", title, warns)
     authored = _authored_body(body)
     _scan_text("PR body (above agent footer)", authored, warns)
-    base = os.environ.get("GITHUB_BASE_REF", "origin/main")
+    base = os.environ.get("BASE_REF", "origin/main")
     if not base.startswith("origin/"):
         base = "origin/" + base
-    head = os.environ.get("GITHUB_HEAD_REF", "HEAD")
-    for ln in _added_lines(base, head):
-        bit = ln.strip()[:120]
+    for ln in _added_lines(base, "HEAD"):
         if AGENT_BC.search(ln):
-            warns.append("added line: cloud agent id (%s)" % bit)
+            warns.append("added Markdown line: cloud agent id")
         elif PLAN_CODE.search(ln):
-            warns.append("added line: plan code (%s)" % bit)
+            warns.append("added Markdown line: plan code")
         elif PRIVATE_SRC.search(ln):
-            warns.append("added line: private source (%s)" % bit)
+            warns.append("added Markdown line: private source")
+    warns = list(dict.fromkeys(warns))
     if warns:
         for w in warns:
             print("WARN pr public text:", w)

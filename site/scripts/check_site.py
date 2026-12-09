@@ -28,10 +28,12 @@ sw_keys = set(_pages.keys())  # the worker's page table is plain JSON
 _heavy_ok = {k: {f.rstrip("/").split("/")[-1] for f in v.get("heavy") or []} for k, v in _pages.items() if isinstance(v, dict)}
 
 expected = {}  # kind -> set of page folders
+SOFT_FILE = 25_000_000       # P-11: soft target; never fail (docs/FRAMEWORK.md#p-11-size-gates)
 WARN_FILE = 50_000_000       # P-11: warn at 50 MB per file
 FAIL_FILE = 100_000_000      # P-11: fail at 100 MB (GitHub push limit)
 WARN_SITE = 900_000_000      # P-11: warn at 900 MB
 FAIL_SITE = 1_000_000_000    # P-11: fail at 1 GB
+JUSTIFY_SIZE = " (state measured size and reason in the PR; docs/FRAMEWORK.md#p-11-size-gates)"
 
 
 def tree_hash(d):
@@ -94,11 +96,13 @@ for dp, dn, fn in os.walk(ROOT):
         if n > FAIL_FILE:
             fail("file over %d MB: %s" % (FAIL_FILE // 1_000_000, rel))
         elif n > WARN_FILE:
-            print("WARN file is %d MB, over the %d MB target: %s" % (n // 1_000_000, WARN_FILE // 1_000_000, rel))
+            print("WARN file is %d MB, over the %d MB target: %s%s" % (n // 1_000_000, WARN_FILE // 1_000_000, rel, JUSTIFY_SIZE))
+        elif n > SOFT_FILE:
+            print("WARN file is %d MB, over the %d MB soft target: %s%s" % (n // 1_000_000, SOFT_FILE // 1_000_000, rel, JUSTIFY_SIZE))
 if total > FAIL_SITE:
     fail("site is %d MB, over the %d MB hard limit" % (total // 1_000_000, FAIL_SITE // 1_000_000))
 elif total > WARN_SITE:
-    print("WARN site is %d MB, over the %d MB target" % (total // 1_000_000, WARN_SITE // 1_000_000))
+    print("WARN site is %d MB, over the %d MB target%s" % (total // 1_000_000, WARN_SITE // 1_000_000, JUSTIFY_SIZE))
 
 for stale in sw_keys - {k + "/" + f for k, v in expected.items() for f in v}:
     fail("sw.js lists a page that does not exist: " + stale)
@@ -124,12 +128,18 @@ REBUILD_SCRIPTS = (
     "scripts/rebuild/migrate.js",
     "scripts/rebuild/shell.js",
     "scripts/rebuild/sync.js",
+    "scripts/rebuild/reset.js",
+    "scripts/rebuild/reset-ui.js",
+    "scripts/rebuild/demo-mode.js",
+    "scripts/rebuild/app-frame-boot.js",
+    "scripts/rebuild/app-frame.js",
+    "scripts/rebuild/app-frame.css",
     "scripts/rebuild/tokens.css",
     "scripts/rebuild/components.css",
     "scripts/rebuild/app-manifests.json",
     "scripts/rebuild/storage-map.json",
 )
-WEB_OK = {os.path.join("scripts", "personalize.js")} | set(REBUILD_SCRIPTS)
+WEB_OK = {os.path.join("scripts", "personalize.js"), "scripts/check_storage_map.py", "scripts/test_reset.py"} | set(REBUILD_SCRIPTS)
 for _d in ("docs", "scripts", "content", "templates", "icons", ".github"):
     for dp, dn, fn in os.walk(os.path.join(ROOT, _d)):
         for f in fn:

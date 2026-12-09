@@ -5,7 +5,9 @@ The repository documents must be high signal and low noise, cheap to read and ch
   - DRY: no sentence of 10 or more words appears twice (one rule, one home)
   - readable: Flesch-Kincaid grade and average sentence length stay under a limit per document
   - structure: one H1 first, no skipped heading levels, every code fence names its language
-  - token budget: each document stays under its size budget (trim text, or adjust the budget in this file on purpose); overages WARN only
+  - token budget: each document stays under its size budget (trim text, or adjust the budget in this file on purpose)
+  - AGENTS.md byte over budget fails the gate (agent router; FRAMEWORK lesson 14). Other listed documents WARN only.
+    Soft versus hard doc and site size gates: docs/FRAMEWORK.md#p-11-size-gates
 Other problems fail the check.
 """
 import os, re, sys
@@ -32,6 +34,9 @@ DOCS = {
     "docs/rebuild/COMPONENTS.md": (4_000, 11, 20),
     "docs/design/concepts/README.md": (3_000, 11, 20),
 }
+# AGENTS.md alone hard-fails on byte budget; other listed docs WARN (FRAMEWORK lesson 14, O-09).
+AGENTS_BYTE_HARD_FAIL = "AGENTS.md"
+JUSTIFY_SIZE = " (state measured size and reason in the PR; docs/FRAMEWORK.md#p-11-size-gates)"
 FILLER = ("in order to", "it is important to note", "please note", "basically", "obviously", "needless to say", "it should be noted",
           "due to the fact", "at this point in time", "a number of", "as a matter of fact", "it goes without saying", "needless")
 # anti-slop rubric (stop-slop, unslop): stock AI phrasing and hype words; checked in prose only (code and tables are skipped)
@@ -55,7 +60,7 @@ def _tracked_markdown_extra():
         if not os.path.isdir(root):
             continue
         for dirpath, dirnames, filenames in os.walk(root):
-            dirnames[:] = [x for x in dirnames if x not in (".git", "__pycache__")]
+            dirnames[:] = [x for x in dirnames if not x.startswith(".") and x not in ("__pycache__", "receipts")]
             for fn in filenames:
                 if not fn.endswith(".md"):
                     continue
@@ -66,8 +71,8 @@ def _tracked_markdown_extra():
 
 
 def _warn_public_hygiene(rel, raw):
-    for m in AGENT_BC.finditer(raw):
-        msg = "%s: cloud agent id %s (remove from public docs)" % (rel, m.group(0))
+    if AGENT_BC.search(raw):
+        msg = "%s: cloud agent id (remove from public docs)" % rel
         warnings.append(msg)
         print("WARN " + msg, file=sys.stderr)
     for m in BACKTICK.finditer(raw):
@@ -79,7 +84,7 @@ def _warn_public_hygiene(rel, raw):
         candidate = os.path.normpath(os.path.join(HOME, token.replace("\\", "/")))
         if token.startswith("docs/") or token.startswith("builder/") or token.startswith("converge/") or token.startswith("sources/"):
             if not os.path.exists(candidate):
-                msg = "%s: backtick path missing `%s`" % (rel, token)
+                msg = "%s: backtick path missing near line %d" % (rel, raw.count("\n", 0, m.start()) + 1)
                 warnings.append(msg)
                 print("WARN " + msg, file=sys.stderr)
 
@@ -132,9 +137,13 @@ def main():
         low = re.sub(r"[\s\u00a0]+", " ", raw.lower())  # one space between words, so a line break or a no-break space cannot hide a phrase
         if len(raw.encode("utf-8")) > budget:
             msg = "%s: %d bytes is over its %d byte budget (trim text, or adjust the budget in check_docs.py on purpose)" % (rel, len(raw.encode("utf-8")), budget)
-            warnings.append(msg)
-            print("WARN " + msg, file=sys.stderr)
-            print("WARN " + msg)
+            if rel == AGENTS_BYTE_HARD_FAIL:
+                errors.append(msg)
+            else:
+                warn = msg + JUSTIFY_SIZE
+                warnings.append(warn)
+                print("WARN " + warn, file=sys.stderr)
+                print("WARN " + warn)
         for f in FILLER:
             if f in low:
                 errors.append("%s: filler phrase '%s' (say it shorter)" % (rel, f))
@@ -187,7 +196,7 @@ def main():
             continue
         _warn_public_hygiene(rel, raw)
     if warnings:
-        print("docs gate: %d byte-budget warning(s)" % len(warnings))
+        print("docs gate: %d warning(s)" % len(warnings))
     if errors:
         print("docs gate: %d problem(s)" % len(errors))
         for e in errors[:40]:

@@ -6,7 +6,7 @@ Last updated: 2026-12-02. Source of truth for staging the installable shell, sha
 
 Turn the static hub into one installable shell plus packaged apps. Each app keeps its public address. Offline use, strict Content-Security-Policy, and WCAG 2.2 AA stay mandatory.
 
-**Whole greater than sum:** one vault export, shared FSRS and chart vendors where they fit, one factory-reset contract, and explicit local-only hand-offs. Apps **do not share one visual skin**: each has a topic-fitting UI per `docs/rebuild/foss/ux-emulate-index.md`, plus a minimal common frame only.
+**Whole greater than sum:** one vault export, shared FSRS and chart vendors where they fit, one factory-reset contract, and explicit local-only hand-offs. Apps **do not share one visual skin**: each has a topic-fitting UI per `docs/rebuild/foss/ux-emulate-index.md`, plus a minimal common frame only. **KPI-first frame:** apps maximise their own requirement KPIs over default frame layout; see `docs/rebuild/APP-FRAME.md` (layout conformance warns, platform floor still fails).
 
 ## Size budgets
 

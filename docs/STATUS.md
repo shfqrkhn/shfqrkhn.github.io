@@ -25,12 +25,9 @@ Operating constraints: no GitHub Issues (O-08); required checks `secrets` and `b
 
 ## Known gaps (durable)
 
-- Dependabot policy: **M-06** (pip patch auto-merge after cooldown on `main`; minors and Actions bumps need agent review).
+- Dependabot policy: **M-06** (pip patch classified after cooldown; merge routine squashes when green, no GitHub auto-merge; minors and Actions bumps need agent review).
 - Proposed gates still unwired: `check_gate_tests.py`, pin verify, settings audit, vendored lock (FRAMEWORK G-05, X-*).
 - `docs/PRIVACY.md` over byte budget (warn-only); trim or adjust budget in `check_docs.py`.
 - FOSS audit and assure pass: [BACKLOG.md](BACKLOG.md).
-- Live smoke auto-rollback (D-03) and Dependabot auto-merge workflow not yet on `main`.
-
-## Follow-up after this consolidation PR
-
-S1 follow-up branch: Dependabot 7-day cooldown, release-age check, CodeQL hold on M-03, innerHTML-sink warn gate, refresh workflow hard-fail, `ship.py --auto` squash flags, converge doc privacy scan.
+- Public text checks warn about private source references and agent identifiers without echoing the matching text.
+- Live smoke auto-rollback (D-03) and Dependabot classify workflow land with CI tune-up PR (#45).

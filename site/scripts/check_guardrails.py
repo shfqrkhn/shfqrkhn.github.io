@@ -34,7 +34,9 @@ def load_baseline():
 
 def build_gates_from_source():
     text = open(BUILD, encoding="utf-8").read()
-    m = re.search(r"for _chk in \(([^)]+)\)", text)
+    m = re.search(r"_POST_BUILD_FULL\s*=\s*\((.*?)\)", text, re.S)
+    if not m:
+        m = re.search(r"for _chk in \(([^)]+)\)", text)
     if not m:
         return None, "cannot find gate list in builder/build.py"
     inner = m.group(1)

@@ -29,6 +29,16 @@
 
 <!-- The failing-first test per AC or bug, and what ran: build, self-test, Playwright (T-01, T-02, G-03). -->
 
+## Receipt
+
+<!-- Short shift receipt (lesson 16; patterns from nightshift, study only). List "none" with reason when empty. -->
+
+- **Delivered:**
+- **Tried and rejected:**
+- **Checks run (with results):**
+- **Evidence attached:**
+- **Parked decisions (default chosen and why):**
+
 ## Budget and rollback
 
 <!-- Size change in KB; past a size target, the measured size and why (P-11). Rollback path (M-09, D-04). -->

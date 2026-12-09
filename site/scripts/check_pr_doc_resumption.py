@@ -1,7 +1,6 @@
-"""O-09: warn when a PR changes app/builder/workflow code without durable doc touch (warn only)."""
+"""O-09: warn when a PR changes app/builder/workflow code without STATUS or BACKLOG."""
 import argparse
 import os
-import re
 import subprocess
 import sys
 
@@ -12,16 +11,6 @@ _CODE_PREFIXES = (
     ".github/workflows/",
 )
 _TRACKED = frozenset({"docs/STATUS.md", "docs/BACKLOG.md"})
-_APP_DOC = re.compile(r"^sources/[^/]+/(README\.md|docs/.+\.md)$")
-
-
-def _resumption_touch(files):
-    for f in files:
-        if f in _TRACKED:
-            return True
-        if _APP_DOC.match(f):
-            return True
-    return False
 
 
 def main():
@@ -42,13 +31,13 @@ def main():
     if not code:
         print("doc resumption check: OK (no app/builder/workflow paths in diff)")
         return 0
-    if _resumption_touch(files):
-        touched = [f for f in files if f in _TRACKED or _APP_DOC.match(f)]
-        print("doc resumption check: OK (updated %s)" % ", ".join(sorted(touched)[:8]))
+    touched = [f for f in files if f in _TRACKED]
+    if touched:
+        print("doc resumption check: OK (updated %s)" % ", ".join(sorted(touched)))
         return 0
     msg = (
         "WARN doc resumption (O-09): %d app/builder/workflow file(s) changed "
-        "without docs/BACKLOG.md or a per-app README in this PR"
+        "without docs/STATUS.md or docs/BACKLOG.md in this PR"
     ) % len(code)
     print(msg)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -56,7 +45,7 @@ def main():
         with open(summary, "a", encoding="utf-8") as out:
             out.write("\n## Doc resumption (warn only)\n\n")
             out.write("- %s\n" % msg)
-            out.write("- Add a line to [docs/BACKLOG.md](docs/BACKLOG.md) or the app README under `sources/<app>/`.\n")
+            out.write("- Update [docs/STATUS.md](docs/STATUS.md) (queue, gaps, next steps) or [docs/BACKLOG.md](docs/BACKLOG.md).\n")
     return 0
 
 

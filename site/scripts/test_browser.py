@@ -264,7 +264,7 @@ def run_suite():
             pg.goto(B + "no-such-page-xyz/", wait_until="load", timeout=TEST_TIMEOUT_MS)
             ok("unknown address shows the 404 page", pg.locator('a[href="/"]').count() == 1)
             for k, rel, slug in all_pages:
-                if rel.endswith("reporadar-github"):
+                if rel.endswith("sourcesifter-github-catalogue"):
                     pg.goto(B + rel + "/", wait_until="load", timeout=TEST_TIMEOUT_MS)
                     pg.evaluate("document.getElementById('verify').click()")
                     pg.wait_for_function("document.getElementById('verifyStatus').textContent.length > 0", timeout=TEST_TIMEOUT_MS)
