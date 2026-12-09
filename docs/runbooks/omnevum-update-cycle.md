@@ -27,7 +27,11 @@
    - Privacy: privacy and secrets gates (V-*).
    - Links and offline: hub catalog, worker table, sample offline open (`test_browser.py` / T-04).
 
-Fix nothing yet; capture FAIL, WARN and UNVERIFIED (G-06).
+4. **Content accuracy and sanitization (hub and every app in scope):** deep read of user-visible copy, embedded data and registry chrome. Check facts, dates, units and claims against public primary sources (R-04, R-05). Re-run sanitization rules (V-*, secrets gate, no personal data in pages or docs). Record findings in a **per-run table** (scope, file path, issue, severity, planned fix PR). Ship fixes in **per-app PRs** (M-03), not one mega branch.
+
+5. **Content-level source survey (hub and every app in scope):** for each page, document vetted RepoRadar or upstream picks with **file-path evidence** (for example `sources/apps/<file>`, `builder/registry.json` id, or a method catalogue row). **No shipped app without at least one recorded pick** for the cycle; the hub gets the same treatment.
+
+Fix nothing yet in this step beyond capture; capture FAIL, WARN and UNVERIFIED (G-06).
 
 ## 2. Refresh RepoRadar (inside and outside the catalogue)
 
@@ -42,6 +46,7 @@ Follow `converge/RADAR.md` and **O-03** to **O-06**, **O-10**, **O-11**. Step 2 
 ### (b) Search fresh, outside RepoRadar
 
 - New FOSS projects, standards, public datasets, commercial product leaders (reference only, not runtime), and academic or expert primary resources that could serve the hub or an app.
+- **Standing link collections (revisit every cycle):** large public GitHub-oriented feeds and lists, including Reddit communities such as r/CardPuter, r/M5Stack, r/OSINT, r/selfhosted, r/LocalLLaMA, and r/commandline; Show HN; Lobsters; and major awesome-lists. These are **seeds only**: each cycle also hunts for **additional high-signal sources** not already in RepoRadar, the ledger, or `converge/radar-queries.json`.
 - **Public primary sources only** for claims (R-04, R-05); community feeds and scout output are leads, not proof.
 - Run `python converge/radar_refresh.py`, `scout_cycle.py`, or the radar/scout steps of `python converge/omnevum_update.py` to gather leads; vet by hand.
 
@@ -69,7 +74,7 @@ Against best-in-class for each in-scope app and the hub, and against `docs/rebui
 
 **Product bar (every live or rebuilt app):**
 
-- **Shared minimal frame, own look:** same shell affordances (back to hub, update toast, WCAG 2.2 AA baseline) with a topic-fitting visual and layout per app (`docs/rebuild/PLAN.md`, AGENTS lesson 8).
+- **Shared minimal frame, own look:** platform floor only (obvious back to hub, update toast, factory reset, isolated demo plus tour, offline, square corners, `[hidden]`, WCAG 2.2 AA, privacy). Each app owns layout and navigation when KPIs beat the default frame; layout mismatches **warn** in `check_app_frame.py` / `check_kit.py` (`docs/rebuild/APP-FRAME.md`, AGENTS lesson 8).
 - **Isolated demo:** demo entry, demo data namespace, and factory reset wired to `sources/engine/demo-mode.js` and its README; legacy pages may warn until their rebuild PR lands.
 - **No required login or key:** no account, API key, or background network (P-07, P-10). User-started network only, with a terms warning before the first outbound call when an app uses the public internet.
 - **One rebuild PR per app:** queue pending work into that app's single rebuild stream; no scattered legacy patches (AGENTS lesson 9).
@@ -77,6 +82,10 @@ Against best-in-class for each in-scope app and the hub, and against `docs/rebui
 When a new product rule ships (for example the no-login bar), sweep specs, plans, `docs/BACKLOG.md`, and open PRs for contradictions in the same pass (AGENTS lesson 11).
 
 Respect **P-04** (no sprawl), **P-07** (offline, no accounts), **P-10** (no silent network).
+
+### PC-only opportunities (optional)
+
+Track desktop-only ideas **separately** from hub and app work: examples include agentic Blender workflows via MCP or local LLM stacks on a workstation. List them in the run summary or `docs/BACKLOG.md` under a **PC-only** heading. **Never** a requirement for shipped pages; do not vend into runtime or imply users need a PC-only toolchain to use an app.
 
 ## 4. Rank and converge
 
@@ -131,9 +140,9 @@ Do not duplicate FRAMEWORK text in STATUS.
 ```markdown
 ### Omnevum update: <scope> — <date>
 
-- [ ] 1 Baseline: FRAMEWORK, registry, BACKLOG read; `build.py` run; hub and apps audited (quality, axe if run, perf/budgets, privacy, links/offline)
-- [ ] 2 RepoRadar: (a) re-mined existing catalogue for unused/stale rows; (b) fresh search outside RepoRadar; vetted adds and rejects in ledger with reasons
-- [ ] 3 Gaps: features, stale content, UX friction, synergy; frame/demo/login/bar checked vs PLAN and AGENTS lessons 8 to 11
+- [ ] 1 Baseline: FRAMEWORK, registry, BACKLOG read; `build.py` run; hub and apps audited (quality, axe if run, perf/budgets, privacy, links/offline); content accuracy and sanitization table; per-app source survey with paths (no app without picks)
+- [ ] 2 RepoRadar: (a) re-mined existing catalogue for unused/stale rows; (b) fresh search outside RepoRadar (standing Reddit, Show HN, Lobsters, awesome-lists plus new high-signal sources); vetted adds and rejects in ledger with reasons
+- [ ] 3 Gaps: features, stale content, UX friction, synergy; frame/demo/login/bar checked vs PLAN and AGENTS lessons 8 to 11; PC-only ideas noted separately if any (not in app scope)
 - [ ] 4 Rank: value/effort/risk vs FRAMEWORK; deduped; sprawl/login/network rejects recorded
 - [ ] 5 Specs: `specs/<slug>.md` plus demo tour where applicable; failing tests planned (T-01)
 - [ ] 6 PRs: small branches opened; gates green; red-team in PR body; routine merge only

@@ -33,3 +33,8 @@ Embedded demo mode (P-24): isolated storage namespace (never reads or writes liv
 that reaches every feature, **Exit demo** wipes demo data only, works offline with no network, factory
 reset clears demo data (P-23), sample content original or public domain only. Note the shared
 `site/scripts/omn-demo.js` hooks when used.
+
+## Frame and layout (rebuild apps)
+
+State how this app meets the platform floor (`docs/rebuild/APP-FRAME.md`). If custom layout or navigation
+beats the default frame slots on app KPIs, say so here; CI layout conformance is warn-only.

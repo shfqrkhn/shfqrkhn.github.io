@@ -19,18 +19,7 @@ OUT = os.path.join(ROOT, "site")
 API = "https://api.github.com"
 TOKEN = os.environ.get("GITHUB_TOKEN", "")
 RUNTIME_COPYLEFT = re.compile(r"^(GPL|AGPL|LGPL)", re.I)
-PERMISSIVE = {
-    "MIT",
-    "Apache-2.0",
-    "BSD-2-Clause",
-    "BSD-3-Clause",
-    "ISC",
-    "MPL-2.0",
-    "Unlicense",
-    "CC0-1.0",
-    "OFL-1.1",
-    "Zlib",
-}
+from radar_policy import license_label, query_policy, repo_passes_filters, search_query
 calls = {"ok": 0, "fail": 0}
 
 
@@ -92,10 +81,10 @@ def ledger_recheck(max_n):
             continue
         n += 1
         r = get("/repos/" + eid)
-        if r is None:
-            watch.append("- %s: unchecked (API error)" % eid)
+        if not isinstance(r, dict) or r.get("private") is not False:
+            watch.append("- %s: unchecked (API error or non-public metadata)" % eid)
             continue
-        lic = (r.get("license") or {}).get("spdx_id") or "NONE"
+        lic = license_label(r)
         if RUNTIME_COPYLEFT.match(lic or "") and disp in ("adopt", "adapt"):
             reject.append("- %s: %s licence blocks runtime vendoring (%s)" % (eid, lic, disp))
         elif r.get("archived"):
@@ -121,22 +110,19 @@ def sample_leads():
     cfg = json.load(open(os.path.join(ROOT, "converge", "radar-queries.json"), encoding="utf-8"))
     led = {str(e.get("id", "")).lower() for e in json.load(open(os.path.join(ROOT, "converge", "reporadar-ledger.json"), encoding="utf-8"))["entries"]}
     rows = []
+    seen = set()
     for q in cfg.get("queries", [])[:3]:
         if calls["ok"] + calls["fail"] >= cfg.get("max_calls", 80):
             break
-        qs = "%s pushed:>%s stars:>=%d archived:false" % (
-            q["q"],
-            (datetime.date.today() - datetime.timedelta(days=180)).isoformat(),
-            cfg.get("min_stars", 50),
-        )
+        policy = query_policy(cfg, q)
+        qs = search_query(q, policy)
         res = get("/search/repositories?" + urllib.parse.urlencode({"q": qs, "sort": "stars", "per_page": 3}))
-        for r in (res or {}).get("items") or []:
-            fid = (r.get("full_name") or "").lower()
-            lic = (r.get("license") or {}).get("spdx_id") or "NONE"
-            if fid in led or lic in ("NONE", "NOASSERTION") or RUNTIME_COPYLEFT.match(lic or ""):
+        for r in ((res if isinstance(res, dict) else {}).get("items") or []):
+            if not repo_passes_filters(r, policy, led, seen):
                 continue
-            if lic in PERMISSIVE:
-                rows.append("- WATCH %s (%s, %s stars): sample lead for %s" % (r["full_name"], lic, r.get("stargazers_count"), q.get("name")))
+            seen.add(r["full_name"].lower())
+            rows.append("- WATCH %s (%s, %s stars, %s): sample lead for %s" % (
+                r["full_name"], license_label(r), r["stargazers_count"], policy["lead_role"], q.get("name")))
     return rows or ["- none (or API budget exhausted)"]
 
 
@@ -184,7 +170,7 @@ def main():
     lines.append("Looked up %d ledger repos (%d API ok, %d failed)." % (n, calls["ok"], calls["fail"]))
     lines.append("")
 
-    lines += ["## 5. Sample search leads (permissive licence)", ""]
+    lines += ["## 5. Sample search leads (metadata only)", ""]
     lines += sample_leads() + [""]
 
     lines += [

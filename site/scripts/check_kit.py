@@ -7,9 +7,11 @@ Every hand-built page must stay on the shared Omnevum core design language while
   - <html> has data-app, and --hue (on the tag, or in the stylesheet for pages whose policy forbids inline styles) equals the page's hue in the catalog
   - the page reads and writes the shared look choice (hub.prefs.v1)
   - it has the shared round home button (id back-to-hub)
-Generated pages use scripts/ui.css directly and are exempt. Failures name the page and what is stale.
+Generated pages use scripts/ui.css directly and are exempt. Rebuild frame apps (demo-rollout rebuilt/new_apps or app-frame assets) get **WARN** on kit block and hub.prefs layout drift, not FAIL. Failures name the page and what is stale.
 """
 import json, os, re, sys
+
+from demo_rollout_common import frame_floor_app_ids, uses_rebuild_frame
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 css = open(os.path.join(ROOT, "scripts", "ui.css"), encoding="utf-8").read()
@@ -19,6 +21,19 @@ if not _cm:
 catalog = json.loads(_cm.group(1).replace("<" + chr(92) + "/", "</"))
 TOKENS = ("--bg", "--fg", "--mut", "--card", "--line")
 errors = []
+warnings = []
+FLOOR_IDS = frame_floor_app_ids()
+
+
+def kit_layout_relaxed(app_id, html):
+    return app_id in FLOOR_IDS or uses_rebuild_frame(html)
+
+
+def record_kit_issue(msg, relax):
+    if relax:
+        warnings.append(msg)
+    else:
+        errors.append(msg)
 
 
 def look_tokens():
@@ -46,21 +61,30 @@ for a in catalog["apps"]:
     if not os.path.isfile(path):
         continue
     html = open(path, encoding="utf-8", errors="replace").read()
+    pid = a.get("id", rel.split("/")[-2])
+    relax = kit_layout_relaxed(pid, html)
     b0 = re.search(r"/\*\s*OMNEVUM KIT:BEGIN\s*\*/", html)
     e0 = re.compile(r"/\*\s*OMNEVUM KIT:END\s*\*/").search(html, b0.end()) if b0 else None  # the first end after the first begin; one search, never one per begin
     m = type("M", (), {"group": lambda self, n: html[b0.end():e0.start()]})() if e0 else None
     if not m:
-        errors.append("%s: no kit block (the page is not on the core design language)" % rel); continue
+        record_kit_issue("%s: no kit block (the page is not on the core design language)" % rel, relax)
+        continue
     block = re.sub(r"\s+", "", m.group(1))
     if not AUTO_WRAP.search(m.group(1)):
-        errors.append("%s: kit block: the auto look must sit inside @media (prefers-color-scheme: dark)" % rel)
+        record_kit_issue(
+            "%s: kit block: the auto look must sit inside @media (prefers-color-scheme: dark)" % rel, relax
+        )
     sels = {"paper": ":root", "charcoal": ":root[data-look=charcoal]", "black": ":root[data-look=black]", "auto": ":root[data-look=auto]"}
     for look, toks in LOOKS.items():
         rule = re.search(re.escape(sels[look]) + r"\{([^}]*)\}", block)  # the look's own rule, so a value repeated elsewhere cannot stand in
         have = dict(re.findall(r"(--[\w-]+):([^;]+)(?:;|$)", rule.group(1))) if rule else {}
         for t in TOKENS:
             if t in toks and have.get(t) != re.sub(r"\s+", "", toks[t]):
-                errors.append("%s: kit block is out of date: %s in the %s look should be %s" % (rel, t, look, toks[t].strip())); break
+                record_kit_issue(
+                    "%s: kit block is out of date: %s in the %s look should be %s" % (rel, t, look, toks[t].strip()),
+                    relax,
+                )
+                break
     h = re.search(r"<html\b[^>]*>", html)
     tag = h.group(0) if h else ""
     if not re.search(r"\sdata-app[\s=>]", tag):
@@ -69,11 +93,14 @@ for a in catalog["apps"]:
     if a.get("hue") is not None and (not mh or int(mh.group(1)) != a["hue"]):
         errors.append("%s: accent hue is %s on the page but %s in the registry" % (rel, mh.group(1) if mh else "missing", a["hue"]))
     if "hub.prefs.v1" not in html:
-        errors.append("%s: does not read or write the shared look (hub.prefs.v1)" % rel)
+        record_kit_issue("%s: does not read or write the shared look (hub.prefs.v1)" % rel, relax)
     if 'id="back-to-hub"' not in html:
         errors.append("%s: no shared home button (id back-to-hub)" % rel)
 
+for w in warnings:
+    print("WARN " + w)
 if errors:
     print("\n".join("FAIL " + e for e in errors))
     print("design-language gate: %d problem(s)" % len(errors)); sys.exit(1)
-print("design-language gate: OK (every hand-built page is on the kit with its own accent hue)")
+warn_note = ("; %d layout warn(s) on rebuild frame apps" % len(warnings)) if warnings else ""
+print("design-language gate: OK (every hand-built page is on the kit with its own accent hue)" + warn_note)
