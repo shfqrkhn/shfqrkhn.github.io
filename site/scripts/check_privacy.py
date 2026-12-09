@@ -89,8 +89,18 @@ def _chr(h):
     return chr(n) if n < 0x110000 else ""
 
 
+_NON_ASCII_RUN = re.compile(r"[^\x00-\x7f]+")
+_FOLD_MAP = str.maketrans({c: "'" for c in "’‘ʼ‛′´ʹˈ"} | {"ß": "ss", "ẞ": "SS"})
+
+
+def _fold_non_ascii(match):
+    decomposed = unicodedata.normalize("NFD", match.group(0).translate(_FOLD_MAP))
+    return "".join(c for c in decomposed if not unicodedata.combining(c))
+
+
 def _fold(s):
-    return "".join(c for c in unicodedata.normalize("NFD", s.replace("\u2019", "'").replace("\u2018", "'").replace("\u02bc", "'").replace("\u201b", "'").replace("\u2032", "'").replace("\u00b4", "'").replace("`", "'").replace("\u02b9", "'").replace("\u02c8", "'").replace("\u00df", "ss").replace("\u1e9e", "SS")) if not unicodedata.combining(c))
+    # ASCII characters have combining class zero and separate normalization runs.
+    return _NON_ASCII_RUN.sub(_fold_non_ascii, s.replace("`", "'"))
 
 
 def norm(t):
@@ -98,7 +108,10 @@ def norm(t):
     if _d != t:
         t = t + chr(10) + _d
     t = t + (chr(10) + _strip_comments(t) if "<!--" in t else "")
-    return _fold(re.sub("[\u2010-\u2015\u2212]", "-", re.sub("[\u3002\uff61]", ".", _ZW.sub("", unicodedata.normalize("NFKC", _unquote(_html.unescape(t)).translate(_HOMO))).translate(_HOMO))))
+    t = _unquote(_html.unescape(t))
+    if t.isascii():
+        return t.replace("`", "'")
+    return _fold(re.sub("[\u2010-\u2015\u2212]", "-", re.sub("[\u3002\uff61]", ".", _ZW.sub("", unicodedata.normalize("NFKC", t.translate(_HOMO))).translate(_HOMO))))
 
 
 def parse_private_names(raw):
