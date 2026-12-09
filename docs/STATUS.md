@@ -2,7 +2,7 @@
 
 Public snapshot only. No private names, handover text, or chat context (O-09, V-01). Refresh when substantive app, builder, or workflow land, or when durable gaps change.
 
-**Updated:** 2026-12-02. **Default branch:** `main`. **Ship path:** squash PR with neutral title and empty or neutral body (V-08, M-11).
+**Updated:** 2026-12-09. **Default branch:** `main`. **Ship path:** squash PR with neutral title and empty or neutral body (V-08, M-11).
 
 **Open PRs:** use `gh pr list` (O-09). This file does not mirror the queue.
 
@@ -22,6 +22,8 @@ Hub plan: [docs/rebuild/PLAN.md](rebuild/PLAN.md). **Phase 6** (today-first defa
 | [BACKLOG.md](BACKLOG.md) | Defects and app follow-ups |
 
 Operating constraints: no GitHub Issues (O-08); required checks `secrets` and `build`; no force-push on `main` (M-07). Optional owner enhancements are not gaps (W-05).
+
+Main Pages path: pushes and manual recovery runs on `main` use the deploy-fast gate, upload only after the aggregate checks succeed, then run live smoke against the served site.
 
 ## Known gaps (durable)
 
