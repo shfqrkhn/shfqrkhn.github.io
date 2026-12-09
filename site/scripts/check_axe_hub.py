@@ -1,28 +1,23 @@
-"""Quick axe smoke on the built hub (main deploy-fast and PR site job). Uses @axe-core/cli (npx, not shipped).
+"""Quick axe smoke on the built hub using Playwright Chromium and pinned axe-core.
 
 Run from repo root after build: python site/scripts/check_axe_hub.py
-Waits for hub vault prefetch (load-delay) then audits paper (light) and charcoal (dark) first paint.
-Exit 0 on pass, 1 on violations or tooling failure.
+The paper and charcoal checks run with isolated browser storage.
 """
+import base64
+import hashlib
 import http.server
+import io
 import os
-import subprocess
 import sys
+import tarfile
 import threading
-import time
+from urllib.request import urlopen
+
+from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HOME = os.path.dirname(ROOT)
-LOAD_DELAY_MS = "500"
-AXE_PKG = "@axe-core/cli@4.10.2"
-CHROME_LIGHT = (
-    "--headless=new --no-sandbox --force-prefers-color-scheme=light "
-    "--blink-settings=preferredColorScheme=0"
-)
-CHROME_DARK = (
-    "--headless=new --no-sandbox --force-prefers-color-scheme=dark "
-    "--blink-settings=preferredColorScheme=1"
-)
+AXE_URL = "https://registry.npmjs.org/axe-core/-/axe-core-4.10.3.tgz"
+AXE_SHA512 = "Xm7bpRXnDSX2YE2YFfBk2FnF0ep6tmG7xPh8iHee8MIcrgq762Nkce856dYtJYLkuIoYZvGfTs/PbZhideTcEg=="
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -32,53 +27,36 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
-    def do_GET(self):
-        path = self.path.split("?", 1)[0]
-        if path in ("/axe-charcoal", "/axe-charcoal/"):
-            idx = os.path.join(ROOT, "index.html")
-            try:
-                body = open(idx, encoding="utf-8").read()
-            except OSError:
-                self.send_error(404)
-                return
-            body = body.replace('data-look="paper"', 'data-look="charcoal"', 1)
-            body = body.replace('<meta name="color-scheme" content="light">', '<meta name="color-scheme" content="dark">', 1)
-            data = body.encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(data)))
-            self.end_headers()
-            self.wfile.write(data)
-            return
-        super().do_GET()
+
+def load_axe():
+    with urlopen(AXE_URL, timeout=30) as response:
+        data = response.read(4 * 1024 * 1024)
+    digest = base64.b64encode(hashlib.sha512(data).digest()).decode("ascii")
+    if digest != AXE_SHA512:
+        raise ValueError("axe-core package integrity check failed")
+    with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
+        with archive.extractfile("package/axe.min.js") as script:
+            return script.read().decode("utf-8")
 
 
-def run_axe(url, chrome_options, label):
-    cmd = [
-        "npx",
-        "--yes",
-        AXE_PKG,
-        url,
-        "--exit",
-        "--timeout",
-        "60000",
-        "--load-delay",
-        LOAD_DELAY_MS,
-        "--chrome-options=" + chrome_options,
-    ]
-    cdp = os.environ.get("CHROMEDRIVER_TEST_PATH", "").strip()
-    if cdp and os.path.isfile(cdp):
-        cmd.extend(["--chromedriver-path", cdp])
-    try:
-        r = subprocess.run(cmd, cwd=HOME, capture_output=True, text=True, timeout=120)
-    except (subprocess.TimeoutExpired, FileNotFoundError) as e:
-        print("FAIL axe hub smoke (%s): %s" % (label, e))
+def run_axe(browser, url, source, look, color_scheme):
+    with browser.new_context(color_scheme=color_scheme, viewport={"width": 800, "height": 600}) as context:
+        context.add_init_script(
+            "localStorage.setItem('hub.prefs.v1', JSON.stringify({schemaVersion: 1, look: %r}));" % look
+        )
+        page = context.new_page()
+        page.goto(url, wait_until="networkidle")
+        page.wait_for_function("(look) => document.documentElement.dataset.look === look", arg=look)
+        page.evaluate(source)
+        violations = page.evaluate("""async () => {
+            const { violations } = await axe.run();
+            return violations.map(({ id, nodes }) => ({ id, count: nodes.length }));
+        }""")
+    if violations:
+        for violation in violations:
+            print("FAIL axe hub smoke (%s): %s on %d elements" % (look, violation["id"], violation["count"]))
         return False
-    if r.returncode != 0:
-        out = (r.stdout + r.stderr)[-2500:]
-        print("FAIL axe hub smoke (%s):\n" % label + out)
-        return False
-    print("axe hub smoke (%s): OK" % label)
+    print("axe hub smoke (%s): OK" % look)
     return True
 
 
@@ -87,13 +65,18 @@ def main():
     if not os.path.isfile(idx):
         print("FAIL no built hub index.html")
         sys.exit(1)
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    threading.Thread(target=srv.serve_forever, daemon=True).start()
-    base = "http://127.0.0.1:%d" % srv.server_address[1]
-    time.sleep(0.2)
-    ok = run_axe(base + "/", CHROME_LIGHT, "paper-light")
-    ok = run_axe(base + "/axe-charcoal/", CHROME_DARK, "charcoal-dark") and ok
-    sys.exit(0 if ok else 1)
+    source = load_axe()
+    with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            url = "http://127.0.0.1:%d/" % server.server_address[1]
+            with sync_playwright() as playwright:
+                with playwright.chromium.launch() as browser:
+                    paper_ok = run_axe(browser, url, source, "paper", "light")
+                    charcoal_ok = run_axe(browser, url, source, "charcoal", "dark")
+        finally:
+            server.shutdown()
+    sys.exit(0 if paper_ok and charcoal_ok else 1)
 
 
 if __name__ == "__main__":
