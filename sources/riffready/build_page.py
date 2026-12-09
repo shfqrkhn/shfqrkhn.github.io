@@ -163,7 +163,7 @@ def main() -> int:
         {"sf3": sf3_b64, "woff2": woff2_b64, "demo": demo, "samples": sample_list, "engine": "alphatab-1.9.0"}
     )
     html = f"""<!doctype html>
-<html lang="en" data-app data-look="auto" style="--hue:168">
+<html lang="en" data-app data-omn-demo="ready" data-look="auto" style="--hue:168">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -197,7 +197,7 @@ def main() -> int:
     <section class="panel on" id="panel-practice" aria-labelledby="practice-h">
       <h2 id="practice-h" class="vh">Practice</h2>
       <div class="rr-hero">
-        <button type="button" class="btn primary rr-primary" id="btn-try-demo" data-demo-tour="try">Try practice room</button>
+        <button type="button" class="btn primary rr-primary" id="omnDemoEntry" data-demo-tour="try">Try practice room</button>
         <div class="rr-secondary">
           <label class="file-btn rr-ghost"><span>Import file</span><input type="file" id="import-file" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mxl,.tex,.atx,.txt,application/octet-stream" hidden></label>
           <button type="button" class="btn rr-ghost" id="export-tex" disabled title="Export alphaTex">Export alphaTex</button>

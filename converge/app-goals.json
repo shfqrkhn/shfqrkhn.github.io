@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-21",
+ "generated": "2026-12-09",
  "method": "Goals are inferred from each page's registry tagline, blurb and kind. They are working statements for review; success measures are targets to test, not measured results. stable_edge_checks list what to evaluate against primary sources (browser Baseline data, MDN, research) before adopting; nothing is adopted until measured, tested and reversible. Every success measure begins with 'Target to test' because none has been measured.",
  "apps": [
   {
@@ -15,7 +15,8 @@
     "structured prompts from reflection research"
    ],
    "basis": "inferred from registry tagline and blurb: Daily reflection journal",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P3_adapted"
   },
   {
    "id": "ts-dash",
@@ -31,7 +32,8 @@
     "accessible chart summaries"
    ],
    "basis": "inferred from registry tagline and blurb: Chart your own CSV data",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P4_web_primary"
   },
   {
    "id": "pmquiz",
@@ -47,7 +49,8 @@
     "question-bank integrity checks"
    ],
    "basis": "inferred from registry tagline and blurb: Project management practice exams",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P1_native"
   },
   {
    "id": "strength-tracker",
@@ -63,7 +66,8 @@
     "export"
    ],
    "basis": "inferred from registry tagline and blurb: Workout and plate log",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P1_native"
   },
   {
    "id": "ledgersuite",
@@ -78,7 +82,8 @@
     "reminders without a server"
    ],
    "basis": "inferred from registry tagline and blurb: Write up a decision",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P5_archived"
   },
   {
    "id": "commonground",
@@ -93,7 +98,8 @@
     "accessible live timers"
    ],
    "basis": "inferred from registry tagline and blurb: Run fair group sessions",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P5_archived"
   },
   {
    "id": "done-depot",
@@ -108,13 +114,14 @@
     "recurring-task models"
    ],
    "basis": "inferred from registry tagline and blurb: Tasks with a focus timer",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P1_native"
   },
   {
    "id": "frugal-ferret",
    "title": "PennyPlanner Budget",
    "kind": "apps",
-   "archived": false,
+   "archived": true,
    "goal": "Show where money goes, keep spending within budgets, and explore when a person can stop working, all on the device.",
    "success": "Target to test: balances reconcile exactly (integer cents); a budget shows Over budget once exceeded (an early warning before overspend is a target to add); backup and restore exist; every retirement result states its assumptions and its math is checked against known cases; side-by-side scenario comparison is a candidate.",
    "stable_edge_checks": [
@@ -125,7 +132,8 @@
     "inflation and tax assumptions with dated sources"
    ],
    "basis": "inferred from registry tagline and blurb: Budgets and retirement plans; merged nfire goal rows on 2026-11-21",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P5_archived"
   },
   {
    "id": "modeltab",
@@ -147,7 +155,8 @@
     "Markdown standards"
    ],
    "basis": "inferred from registry tagline and blurb: AI chat, prompts and transcripts; merged promptpantry-library, ai-studio-cleaner goal rows on 2026-11-21",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P4_web_primary"
   },
   {
    "id": "stepsleuth-steps",
@@ -162,7 +171,8 @@
     "unit handling"
    ],
    "basis": "inferred from registry tagline and blurb: Steps from distance and time",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P5_archived"
   },
   {
    "id": "fifa-wc-sim",
@@ -177,7 +187,8 @@
     "rating models"
    ],
    "basis": "inferred from registry tagline and blurb: World Cup predictions",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P5_archived"
   },
   {
    "id": "rog-game-finder",
@@ -192,7 +203,8 @@
     "data freshness checks"
    ],
    "basis": "inferred from registry tagline and blurb: PC games for handhelds",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P5_archived"
   },
   {
    "id": "codex-ludus",
@@ -207,7 +219,8 @@
     "rules verified against publisher text"
    ],
    "basis": "inferred from registry tagline and blurb: Board game rules",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "apex-egg-salad",
@@ -222,7 +235,8 @@
     "food-safety timing from primary sources"
    ],
    "basis": "inferred from registry tagline and blurb: Instant Pot egg salad",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P1_native"
   },
   {
    "id": "hades-eris-protocol",
@@ -236,7 +250,8 @@
     "quick-glance layout"
    ],
    "basis": "inferred from registry tagline and blurb: Hades build guide",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "youtube-subscriptions",
@@ -250,13 +265,14 @@
     "dated entries"
    ],
    "basis": "inferred from registry tagline and blurb: Learning video channels",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P4_web_primary"
   },
   {
    "id": "canadian-eco-garden",
    "title": "SproutScheduler Planting Calendar",
    "kind": "guides",
-   "archived": false,
+   "archived": true,
    "goal": "Tell a Canadian gardener what to plant when, and lay out beds.",
    "success": "Target to test: dates match local frost data for each of 56 places; printable layout works.",
    "stable_edge_checks": [
@@ -264,7 +280,8 @@
     "print stylesheets"
    ],
    "basis": "inferred from registry tagline and blurb: Canadian planting calendar",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P5_archived"
   },
   {
    "id": "cash-crunch",
@@ -278,7 +295,8 @@
     "accessible math rendering"
    ],
    "basis": "inferred from registry tagline and blurb: Accounting ratio calculators",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P3_adapted"
   },
   {
    "id": "balance-buddy",
@@ -293,7 +311,8 @@
     "shared engine inheritance"
    ],
    "basis": "inferred from registry tagline and blurb: Accounting study reader",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P1_native"
   },
   {
    "id": "debt-dial",
@@ -306,7 +325,8 @@
     "Interactive visualization with accessible text equivalent"
    ],
    "basis": "inferred from registry tagline and blurb: Debt and equity mix calculator",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P3_adapted"
   },
   {
    "id": "stat-safari",
@@ -321,7 +341,8 @@
     "error-aware explanations"
    ],
    "basis": "inferred from registry tagline and blurb: Statistics and BI reader",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "moral-map",
@@ -336,7 +357,8 @@
     "retrieval practice"
    ],
    "basis": "inferred from registry tagline and blurb: Business ethics and career guide",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "system-sage",
@@ -351,7 +373,8 @@
     "shared engine inheritance"
    ],
    "basis": "inferred from registry tagline and blurb: Information systems reader",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "deal-dojo",
@@ -366,7 +389,8 @@
     "deliberate practice loops"
    ],
    "basis": "inferred from registry tagline and blurb: Plan and practise negotiations",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "process-pilot",
@@ -381,7 +405,8 @@
     "retrieval practice"
    ],
    "basis": "inferred from registry tagline and blurb: Operations and projects reader",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "lead-lantern",
@@ -396,7 +421,8 @@
     "reflection"
    ],
    "basis": "inferred from registry tagline and blurb: Leadership and communication reader",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "global-gambit",
@@ -411,7 +437,8 @@
     "retrieval"
    ],
    "basis": "inferred from registry tagline and blurb: Strategy and marketing reader",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "scope-scribe",
@@ -424,11 +451,18 @@
     "plain-language checks"
    ],
    "not_in_scope": [
-    {"item": "Template validation", "reason": "Reader app: it has no template or form to validate; the page only teaches how to write requirements."},
-    {"item": "export to document", "reason": "Reader app: the only export is the progress file; there is no export to a document."}
+    {
+     "item": "Template validation",
+     "reason": "Reader app: it has no template or form to validate; the page only teaches how to write requirements."
+    },
+    {
+     "item": "export to document",
+     "reason": "Reader app: the only export is the progress file; there is no export to a document."
+    }
    ],
    "basis": "inferred from registry tagline and blurb: Write clear requirements",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "gear-guardian",
@@ -449,10 +483,14 @@
     "verified against the maker's documentation"
    ],
    "not_in_scope": [
-    {"item": "Maintenance reminders without a server", "reason": "Reader app with no server and no scheduler or notification code; the page cannot send reminders."}
+    {
+     "item": "Maintenance reminders without a server",
+     "reason": "Reader app with no server and no scheduler or notification code; the page cannot send reminders."
+    }
    ],
    "basis": "inferred from registry tagline and blurb: Device setup, care and handheld games; merged setup-sherpa, ally-ace, drum-deck goal rows on 2026-11-21",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "config-compass",
@@ -466,7 +504,8 @@
     "retrieval practice for concepts"
    ],
    "basis": "inferred from registry tagline and blurb: Configuration management toolkit",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "watt-watcher",
@@ -480,10 +519,14 @@
     "printable checklists"
    ],
    "not_in_scope": [
-    {"item": "tariffs with dates", "reason": "Reader app: tariff rules are excluded by design and the page holds no dated tariff data."}
+    {
+     "item": "tariffs with dates",
+     "reason": "Reader app: tariff rules are excluded by design and the page holds no dated tariff data."
+    }
    ],
    "basis": "inferred from registry tagline and blurb: Energy audit field guide",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "support-scout",
@@ -496,10 +539,14 @@
     "Decision analysis methods"
    ],
    "not_in_scope": [
-    {"item": "sensitivity display", "reason": "Reader app: no sensitivity chart or table exists; sensitivity appears only as a change-log note."}
+    {
+     "item": "sensitivity display",
+     "reason": "Reader app: no sensitivity chart or table exists; sensitivity appears only as a change-log note."
+    }
    ],
    "basis": "inferred from registry tagline and blurb: Decide how to support equipment",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "blueprint-buddy",
@@ -516,7 +563,8 @@
     "debrief prompts"
    ],
    "basis": "inferred from registry tagline and blurb: Systems design lab and class game; merged auction-academy goal rows on 2026-11-21",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
   },
   {
    "id": "build-boss",
@@ -531,7 +579,8 @@
     "power and thermal checks"
    ],
    "basis": "inferred from registry tagline and blurb: Plan a workstation build",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P5_archived"
   },
   {
    "id": "riffready-music-practice",
@@ -548,7 +597,8 @@
     "documented big and lazy hub exception"
    ],
    "basis": "inferred from registry tagline and blurb: Play, practise and master songs offline",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P4_web_primary"
   },
   {
    "id": "sourcesifter-github-catalogue",
@@ -563,7 +613,24 @@
     "search relevance tests"
    ],
    "basis": "inferred from registry tagline and blurb: GitHub projects for AI builders",
-   "status": "inferred, owner to confirm"
+   "status": "inferred, owner to confirm",
+   "device_priority": "P0_helper"
+  },
+  {
+   "id": "humhaven-radio",
+   "title": "HumHaven Radio",
+   "kind": "apps",
+   "archived": false,
+   "goal": "Provide offline ambient sound, focus music and timers, with optional user-started internet radio.",
+   "success": "Target to test: Local ambient audio, mixer and timers work offline; internet radio starts only by choice; playback state and saved mixes remain recoverable.",
+   "stable_edge_checks": [
+    "Web Audio and background playback on physical phones",
+    "Offline audio and opt-in streaming",
+    "Local persistence and export"
+   ],
+   "basis": "inferred from registry tagline and blurb: Ambient sound and radio",
+   "status": "inferred, owner to confirm",
+   "device_priority": "P4_web_primary"
   }
  ]
 }

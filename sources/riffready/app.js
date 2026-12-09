@@ -450,9 +450,11 @@
 
   document.getElementById("look").addEventListener("click", function () {
     look = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length];
-    var p = read(HUB) || { schemaVersion: 1 };
-    p.look = look;
-    write(HUB, p);
+    if (!OmnevumDemo.isActive(APP_ID)) {
+      var p = read(HUB) || { schemaVersion: 1 };
+      p.look = look;
+      write(HUB, p);
+    }
     document.documentElement.setAttribute("data-look", look);
   });
 
@@ -603,20 +605,20 @@
 
   OmnevumDemo.onAfterExit = function () { window.location.reload(); };
 
-  function startPracticeRoom() {
-    var first = samples[0];
-    OmnevumDemo.beginSession(APP_ID, {
-      banner: { title: "Practice room", body: "Demo scores only. Your imports stay separate." },
-      tourSteps: TOUR,
-      adapter: rrDemoAdapter,
-      onEnter: function () {
-        if (first) loadSampleTex(first.tex, first).catch(function () {});
-      },
-      onDone: function () { setStatus("Demo tour finished"); }
-    });
-  }
-
-  document.getElementById("btn-try-demo").addEventListener("click", startPracticeRoom);
+  var practiceRoom = {
+    banner: { title: "Practice room", body: "Demo scores only. Your imports stay separate." },
+    tourSteps: TOUR,
+    adapter: rrDemoAdapter,
+    onEnter: function () {
+      var first = samples[0];
+      if (first) loadSampleTex(first.tex, first).catch(function () {});
+    },
+    onDone: function () { setStatus("Demo tour finished"); }
+  };
+  OmnevumDemo.registerBeginHooks(APP_ID, practiceRoom);
+  document.getElementById("omnDemoEntry").addEventListener("click", function () {
+    OmnevumDemo.beginSession(APP_ID, practiceRoom);
+  });
 
   if (OmnevumDemo.isActive(APP_ID)) {
     OmnevumDemo._uiSetDemoActive(APP_ID, true, {
@@ -648,6 +650,7 @@
   document.getElementById("export-app-data").addEventListener("click", exportAppData);
 
   document.getElementById("factory-reset").addEventListener("click", function () {
+    if (this.dataset.omnReset) return;
     var exported = window.confirm(
       "Export first if you need a backup (use Export data). Delete all RiffReady data on this device?"
     );

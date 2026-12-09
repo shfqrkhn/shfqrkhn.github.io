@@ -1,10 +1,12 @@
 {
-  "schemaVersion": 1,
-  "description": "Maps localStorage and IndexedDB origins to vault namespaces for lossless migration.",
+  "schemaVersion": 2,
+  "description": "Maps localStorage, sessionStorage and IndexedDB to vault namespaces for migration and per-app factory reset.",
   "hubKeys": [
     "hub.prefs.v1",
     "hub.yours.v1",
-    "hub.today.v1"
+    "hub.today.v1",
+    "omnevum.shell.preview",
+    "omnevum.vault.migrated.v1"
   ],
   "indexedDB": [
     {
@@ -27,21 +29,58 @@
       "dbName": "strength_tracker_v2",
       "namespace": "strength-tracker",
       "legacyAppId": "strength-tracker"
+    },
+    {
+      "dbName": "ledger-suite",
+      "namespace": "ledgersuite",
+      "legacyAppId": "ledgersuite"
+    },
+    {
+      "dbName": "commonground-suite",
+      "namespace": "commonground",
+      "legacyAppId": "commonground"
     }
   ],
   "prefixRules": [
     {
       "prefix": "humhaven:",
       "namespace": "humhaven-radio"
+    },
+    {
+      "prefix": "Done-Depot_",
+      "namespace": "done-depot"
+    },
+    {
+      "prefix": "strength_tracker_",
+      "namespace": "strength-tracker"
+    },
+    {
+      "prefix": "cg.",
+      "namespace": "commonground"
+    },
+    {
+      "prefix": "byoai_",
+      "namespace": "commonground"
+    },
+    {
+      "prefix": "rog.",
+      "namespace": "rog-game-finder"
+    },
+    {
+      "prefix": "garden.",
+      "namespace": "canadian-eco-garden"
     }
   ],
   "exactKeys": {
     "hub.prefs.v1": "hub",
     "hub.yours.v1": "hub",
     "hub.today.v1": "hub",
+    "omnevum.shell.preview": "hub",
+    "omnevum.vault.migrated.v1": "hub",
     "pmquiz.save": "pmquiz",
     "pmquiz.look": "pmquiz",
     "pm-cert-quiz-theme": "pmquiz",
+    "pmquiz.reviewlog": "pmquiz",
     "tsdash.look": "ts-dash",
     "tsdash.lastDataset": "ts-dash",
     "modeltab-look": "modeltab",
@@ -55,10 +94,42 @@
     "hades-eris-protocol.look": "hades-eris-protocol",
     "hades-eris-protocol.spoilers": "hades-eris-protocol",
     "commonground.resume": "commonground",
+    "commonground.look": "commonground",
+    "cg.notice.postReload": "commonground",
+    "byoai_config": "commonground",
+    "byoai_draft": "commonground",
     "ghOmniTheme": "sourcesifter-github-catalogue",
     "ff_gen": "strength-tracker",
+    "strength_tracker_v1": "strength-tracker",
+    "strength_tracker_v2_fallback": "strength-tracker",
+    "strength_tracker_rescue_v1": "strength-tracker",
+    "byok-chat-key-vault-v1": "modeltab",
+    "byok-chat-state-v1": "modeltab",
+    "modeltab-key-vault-v1": "modeltab",
+    "modeltab-state-v1": "modeltab",
+    "modeltab-state-premigration-v1": "modeltab",
+    "modeltab-state-recovery-v1": "modeltab",
+    "omn.apps.promptpantry-library.v1": "modeltab",
     "omn.apps.riffready-music-practice.v1": "riffready-music-practice",
-    "omn.demo.active.v1": "riffready-music-practice"
+    "codex_save_v7": "codex-ludus",
+    "codex_save_v7_recovery": "codex-ludus",
+    "codex.look": "codex-ludus",
+    "rog.shortlist.v1": "rog-game-finder",
+    "rog.views": "rog-game-finder",
+    "rog.look": "rog-game-finder",
+    "garden.look": "canadian-eco-garden",
+    "garden.zone": "canadian-eco-garden",
+    "donedepot.look": "done-depot",
+    "eggsalad.look": "apex-egg-salad",
+    "ledgersuite.look": "ledgersuite",
+    "stepsleuth.look": "stepsleuth-steps",
+    "strengthtracker.look": "strength-tracker",
+    "ytsubs.look": "youtube-subscriptions",
+    "frugalferret.look": "frugal-ferret",
+    "sealearning.look": "blueprint-buddy",
+    "__st_probe": "strength-tracker",
+    "hades-eris-protocol.probe": "hades-eris-protocol",
+    "wc26_probe": "fifa-wc-sim"
   },
   "patternKeys": [
     {
@@ -70,9 +141,27 @@
       "namespace": "study-engine"
     },
     {
-      "pattern": "^omn\\.demo\\.data\\.riffready-music-practice\\.",
-      "namespace": "riffready-music-practice"
+      "pattern": "^wc26_data_backup_",
+      "namespace": "fifa-wc-sim"
+    },
+    {
+      "pattern": "^pmquiz\\.reviewlog_backup_",
+      "namespace": "pmquiz"
+    },
+    {
+      "pattern": "^aa\\.embed\\.",
+      "namespace": "blueprint-buddy"
     }
+  ],
+  "sessionKeys": {
+    "nn.flash": "noodle-nudge",
+    "tsdash.range": "ts-dash",
+    "tsdash.sel": "ts-dash",
+    "aa.embed.query": "blueprint-buddy"
+  },
+  "secretKeys": [
+    "byok-chat-key-vault-v1",
+    "modeltab-key-vault-v1"
   ],
   "courseLocalPrefixes": [
     "balance-buddy",

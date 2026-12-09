@@ -3,5 +3,5 @@
   "pilots": ["riffready-music-practice"],
   "rebuilt": [],
   "injected_reset": [],
-  "notes": "One rollout file for check_demo (#42) and frame ids (#49). Engine: sources/engine/demo-mode.js. Pilot: RiffReady."
+  "notes": "One rollout file for check_demo (#42) and frame ids (#49). Engine: sources/engine/demo-mode.js. Pilot: RiffReady. Rebuilt/new_apps: hard on platform floor; layout chrome warns only (APP-FRAME.md owner rule)."
 }

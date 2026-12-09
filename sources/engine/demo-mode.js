@@ -1,51 +1,30 @@
-/* Omnevum demo data engine. Isolated demo store; frame chrome ships separately (PR #49). */
+/* Omnevum demo data engine (P-24). Shared app chrome lives in site/scripts/rebuild/app-frame.js. */
 (function (global) {
   "use strict";
+  if (global.OmnevumDemo) return;
   var ACTIVE_KEY = "omn.demo.active.v1";
   var DATA_PREFIX = "omn.demo.data.";
-  var HUB_PREFS_KEY = "hub.prefs.v1";
-  var hubPrefsSnapshot = {};
   var frame = null;
+  var beginHooks = {};
   var tourStrings = { tourSkip: "Skip", tourNext: "Next", tourDone: "Done" };
+
+  function registerBeginHooks(appId, hooks) {
+    if (!appId) return;
+    beginHooks[appId] = hooks || {};
+    try {
+      document.dispatchEvent(new CustomEvent("OmnevumDemoReady", { detail: { appId: appId } }));
+    } catch (e) {}
+  }
+
+  function resolveBeginHooks(appId) {
+    return beginHooks[appId] || null;
+  }
 
   function read(k) {
     try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; }
   }
   function write(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
-  }
-
-  function snapshotHubPrefs(appId) {
-    if (Object.prototype.hasOwnProperty.call(hubPrefsSnapshot, appId)) return;
-    try {
-      var v = localStorage.getItem(HUB_PREFS_KEY);
-      hubPrefsSnapshot[appId] = v === null ? "" : v;
-    } catch (e) {
-      hubPrefsSnapshot[appId] = "";
-    }
-  }
-
-  function applyHubLookFromStorage() {
-    if (typeof document === "undefined" || !document.documentElement) return;
-    var look = "auto";
-    try {
-      var p = JSON.parse(localStorage.getItem(HUB_PREFS_KEY) || "null");
-      if (p && p.look) look = p.look;
-    } catch (e) {}
-    try {
-      document.documentElement.setAttribute("data-look", look);
-    } catch (e) {}
-  }
-
-  function restoreHubPrefs(appId) {
-    if (!Object.prototype.hasOwnProperty.call(hubPrefsSnapshot, appId)) return;
-    var snap = hubPrefsSnapshot[appId];
-    delete hubPrefsSnapshot[appId];
-    try {
-      if (!snap) localStorage.removeItem(HUB_PREFS_KEY);
-      else localStorage.setItem(HUB_PREFS_KEY, snap);
-    } catch (e) {}
-    applyHubLookFromStorage();
   }
 
   function configure(patch) {
@@ -129,7 +108,6 @@
   }
 
   function endSession(appId) {
-    restoreHubPrefs(appId);
     exit(appId);
     setDemoUi(appId, false);
     var hook = global.OmnevumDemo && global.OmnevumDemo.onAfterExit;
@@ -138,7 +116,6 @@
 
   function beginSession(appId, hooks) {
     hooks = hooks || {};
-    snapshotHubPrefs(appId);
     enter(appId);
     setDemoUi(appId, true, hooks.banner);
     if (hooks.onEnter) hooks.onEnter();
@@ -231,12 +208,18 @@
     show(0);
   }
 
+  function demoEntry(appId) {
+    if (!appId) return false;
+    var hooks = resolveBeginHooks(appId) || {};
+    return beginSession(appId, hooks);
+  }
+
   global.OmnevumDemo = {
     configure: configure,
     attachFrame: attachFrame,
+    registerBeginHooks: registerBeginHooks,
     ACTIVE_KEY: ACTIVE_KEY,
     DATA_PREFIX: DATA_PREFIX,
-    HUB_PREFS_KEY: HUB_PREFS_KEY,
     isActive: isActive,
     storageKey: storageKey,
     enter: enter,
@@ -247,6 +230,11 @@
     factoryReset: factoryReset,
     clearAllDemo: clearAllDemo,
     highlightTarget: highlightTarget,
-    clearHighlights: clearHighlights
+    clearHighlights: clearHighlights,
+    open: function () {
+      var id = frame && typeof frame.getAppId === "function" ? frame.getAppId() : null;
+      if (!id) return false;
+      return demoEntry(id);
+    }
   };
 })(typeof window !== "undefined" ? window : globalThis);

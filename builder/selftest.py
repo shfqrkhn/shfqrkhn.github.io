@@ -497,7 +497,6 @@ _demo = os.path.join(os.path.dirname(OM), "sources", "engine", "demo-mode.js")
 if os.path.isfile(_demo):
     _demo_src = open(_demo, encoding="utf-8").read()
     ok("demo-mode module present", "OmnevumDemo" in _demo_src)
-    ok("demo-mode restores hub.prefs on exit", "restoreHubPrefs" in _demo_src and "snapshotHubPrefs" in _demo_src)
 else:
     ok("demo-mode module present", False, "sources/engine/demo-mode.js missing")
 try:
@@ -509,6 +508,7 @@ _rr_src = os.path.join(os.path.dirname(OM), "sources", "apps")
 _rr_files = [f for f in os.listdir(_rr_src) if f.startswith("APPS-EDUC-RiffReady-") and f.endswith(".html")]
 if _rr_files:
     _rr_html = open(os.path.join(_rr_src, sorted(_rr_files)[-1]), encoding="utf-8").read()
+    ok("RiffReady uses the current demo engine", _demo_src in _rr_html if os.path.isfile(_demo) else False)
     ok(
         "RiffReady factory reset entry present (AC-4)",
         'id="factory-reset"' in _rr_html and "data-omn-frame-placeholder=\"reset\"" in _rr_html,

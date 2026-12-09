@@ -165,7 +165,7 @@ Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here 
 7. **CI budgets (G-01).** Each shard budget comes from a measured run with headroom.
 
 <a id="agent-lesson-8"></a>
-8. **Frame and demo.** Back-to-hub, update toast, factory reset, demo entry, WCAG 2.2 AA. Embedded demo contract: `sources/engine/demo-mode.js` (rule row in §3.2 lands with PR A demo mode). Legacy apps stay warn-only until rebuild. Service worker: no ungated `skipWaiting()`; D-05 toast and cold-launch apply.
+8. **Frame and demo.** Minimal platform floor only: obvious back-to-hub, update toast, factory reset, isolated demo plus tour, offline, square corners, `[hidden]`, WCAG 2.2 AA, privacy. Each rebuild app may beat the default frame on its own KPIs with custom layout and navigation (`docs/rebuild/APP-FRAME.md`); layout chrome mismatches **warn**, they do not fail the build. Embedded demo contract: `sources/engine/demo-mode.js`. Legacy apps stay warn-only until rebuild. Service worker: no ungated `skipWaiting()`; D-05 toast and cold-launch apply.
 
 <a id="agent-lesson-9"></a>
 9. **One change per app.** One rebuild PR per app; no legacy drive-by patches.
@@ -354,7 +354,7 @@ Data and sanitization rules V-01 to V-08 live in `docs/PRIVACY.md`. Reporting li
 ## 16. Generated blocks (do not edit)
 
 <!-- BUILD:BEGIN -->
-Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 generated; 6 archived, 0 private. Inventory fingerprint `72ede6b5`, last changed 2026-12-03.
+Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 generated; 8 archived, 0 private. Inventory fingerprint `b1f9cc1d`, last changed 2026-12-09.
 <!-- BUILD:END -->
 
 <!-- INV:BEGIN -->
@@ -365,7 +365,7 @@ Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 gene
 | HumHaven Radio | apps | single | health | 0.1.0 | live | MIT | /apps/humhaven-radio/ |
 | MeetingMediator Sessions | apps | single | work | 0.5.3 | archived | MIT | /apps/meetingmediator-sessions/ |
 | NoodleNudge Journal | apps | single | health | 1.7.10 | live | MIT | /apps/noodlenudge-journal/ |
-| PennyPlanner Budget | apps | single | money | 1.4.28 | live | MIT | /apps/pennyplanner-budget/ |
+| PennyPlanner Budget | apps | single | money | 1.4.28 | archived | MIT | /apps/pennyplanner-budget/ |
 | RiffReady Music Practice | apps | single | home | 0.1.0 | live | MIT | /apps/riffready-music-practice/ |
 | TickleTodo Tasks | apps | single | health | 1.3.12 | live | MIT | /apps/tickletodo-tasks/ |
 | BalanceBuddy Accounting Reader | courses | single | learning | 1.6.0 | live | MIT | /courses/balancebuddy-accounting/ |
@@ -388,7 +388,7 @@ Hub 1.4.3. 37 pages in 4 groups, 8 topics: 37 single, 0 bundle, 0 remote, 0 gene
 | WorldCupWizard Predictions | games | single | games | 1.5.4 | archived | MIT | /games/worldcupwizard-predictions/ |
 | BuildBoss PC Workstation Guide | guides | single | home | 1.0.1 | archived | MIT | /guides/buildboss-workstation/ |
 | GearGuardian Care Guides | guides | single | home | 1.5.5 | live | MIT | /guides/gearguardian-care/ |
-| SproutScheduler Planting Calendar | guides | single | home | 1.4.9 | live | MIT | /guides/sproutscheduler-planting-calendar/ |
+| SproutScheduler Planting Calendar | guides | single | home | 1.4.9 | archived | MIT | /guides/sproutscheduler-planting-calendar/ |
 | WalkthroughWizard Game Guides | guides | single | games | 1.2.2 | live | MIT | /guides/walkthroughwizard-game-guides/ |
 | RecipeRolodex Recipes | recipes | single | food | 1.4.2 | live | MIT | /recipes/reciperolodex-recipes/ |
 | HandheldHunter PC Games | references | single | games | 16.10.3 | archived | MIT | /references/handheldhunter-pc-games/ |

@@ -1,15 +1,15 @@
 # Demo data engine (`demo-mode.js`)
 
-Offline **data and tour logic** for Try demo. This file does **not** ship the shared app frame.
+Offline **data and tour logic** for Try demo (FRAMEWORK P-24). This file does **not** ship the shared app frame.
 
 ## Ownership (deconfliction)
 
 | Piece | Owner | Notes |
 | --- | --- | --- |
-| App frame: back-to-hub, update toast, reset, demo entry control, exit demo control, frame a11y | Shared app-frame package (PR #49) | Do not duplicate in this module or in apps long term |
+| App frame: back-to-hub, update toast, reset, demo entry control, exit demo control, frame a11y | app-frame package (#49) | Do not duplicate in this module or in apps long term |
 | Demo **data** engine (this file) | Rebuild apps + RiffReady pilot | Isolated storage, session lifecycle, tour steps, wipe on exit |
 | Sample datasets | Each app | e.g. RiffReady `fixtures/` |
-| App look and chrome | Each app | Guitar theme for RiffReady; frame provides shared chrome only |
+| App look and chrome | Each app | Topic-fitting UI; frame is a minimal floor. Custom layout/nav when KPIs beat default slots (`docs/rebuild/APP-FRAME.md`; layout warns in CI) |
 
 ## Frame plug-in contract (`attachFrame`)
 
@@ -28,11 +28,11 @@ The frame package calls `OmnevumDemo.attachFrame(api)` once per page load. The e
 }
 ```
 
-**Demo entry (frame):** user taps frame demo entry → frame calls `OmnevumDemo.beginSession(appId, { onEnter, tourSteps, banner, onDone, onStep, adapter })`.
+**Demo entry (frame):** user taps frame demo entry → frame calls `OmnevumDemo.beginSession(appId, hooks)`. Apps may register hooks once with `OmnevumDemo.registerBeginHooks(appId, hooks)` (backward compatible with #46; frame also dispatches `OmnevumDemoReady`).
 
 **Exit (frame):** frame exit control → engine `endSession(appId)` (wipes `omn.demo.data.<appId>.*`, clears active bit, `setDemoActive(false)`, then `onAfterExit`).
 
-**Factory reset (frame):** frame reset flow must call `OmnevumDemo.factoryReset(appId, realKeys)` before clearing app keys.
+**Factory reset (frame):** frame reset flow must call `OmnevumDemo.factoryReset(appId, realKeys)` before clearing app keys (#35).
 
 Until the frame lands, an app may set `OmnevumDemo._uiSetDemoActive` and pass `hooks.adapter` for tour UI (RiffReady only). Remove adapters when frame is wired.
 
@@ -45,9 +45,8 @@ Until the frame lands, an app may set `OmnevumDemo._uiSetDemoActive` and pass `h
 | Active map | `omn.demo.active.v1` → `{ "<appId>": true }` |
 | Demo data | `omn.demo.data.<appId>.<logicalKey>` |
 | User data | Normal keys only when demo inactive; route reads/writes with `storageKey(appId, realKey)` |
-| Shared look | `hub.prefs.v1` is snapshotted at `beginSession` and restored at `endSession` (demo Look changes must not stick after exit) |
 
-Register keys in `sources/rebuild/storage-map.json` (`exactKeys` for reset id).
+Register keys in `sources/rebuild/storage-map.json`.
 
 ## App integration
 
@@ -68,3 +67,8 @@ Register keys in `sources/rebuild/storage-map.json` (`exactKeys` for reset id).
 ## Pilot
 
 RiffReady: full rebuild on branch `cursor/riffready-home-demo-2643`. Spec: `specs/riffready-music-practice.md`. Temporary RiffReady tour/strip UI lives in `sources/riffready/` until frame replaces it.
+
+## Not in scope for this agent
+
+- **#20 re-cut:** names and hub group metadata only.
+- **New apps** (SlySolve, PuzzleParlour, SourceSifter, IntelInsight, PlaylistProf): rebuild standard + own look + frame; order from #39 survey.

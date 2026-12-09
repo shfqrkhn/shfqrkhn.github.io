@@ -44,6 +44,20 @@ def live_apps():
     return out
 
 
+def frame_floor_app_ids():
+    """Apps on the rebuild stream: hard on platform floor, warn-only on frame layout chrome."""
+    cfg = load_rollout()
+    return (
+        set(cfg.get("rebuilt") or [])
+        | set(cfg.get("injected_reset") or [])
+        | set(cfg.get("new_apps") or [])
+    )
+
+
+def uses_rebuild_frame(html):
+    return "scripts/rebuild/app-frame" in html or "scripts/rebuild/tokens.css" in html
+
+
 def frame_ids():
     cfg_path = os.path.join(SCRIPTS, "frame_gate.json")
     if not os.path.isfile(cfg_path):
