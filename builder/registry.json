@@ -189,7 +189,7 @@
    "icon": "frugal-ferret",
    "lazy": true,
    "private": false,
-   "archived": false,
+   "archived": true,
    "former_names": [
     "Frugal Ferret",
     "PennyPounce",
@@ -436,7 +436,7 @@
    "icon": "canadian-eco-garden",
    "lazy": true,
    "private": false,
-   "archived": false,
+   "archived": true,
    "former_names": [
     "Canadian Eco Garden",
     "SproutScheduler"

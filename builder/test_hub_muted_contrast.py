@@ -16,7 +16,7 @@ def main():
     bad = []
     src = open(BUILD, encoding="utf-8").read()
     if not re.search(
-        r'page = \(\s*\'<!doctype html>\\n<html lang="en" data-look="paper">',
+        r'page = \(\s*\'<!doctype html>\\n<html lang="en" data-look="paper"[^>]*>',
         src,
     ):
         bad.append('hub page template must set data-look="paper" on first paint')

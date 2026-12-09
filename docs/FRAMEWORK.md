@@ -165,7 +165,7 @@ Cross-stream operations rules. AGENTS.md holds a one-line table; rows link here 
 7. **CI budgets (G-01).** Each shard budget comes from a measured run with headroom.
 
 <a id="agent-lesson-8"></a>
-8. **Frame and demo.** Back-to-hub, update toast, factory reset, demo entry, WCAG 2.2 AA. Embedded demo contract: `sources/engine/demo-mode.js` (rule row in §3.2 lands with PR A demo mode). Legacy apps stay warn-only until rebuild. Service worker: no ungated `skipWaiting()`; D-05 toast and cold-launch apply.
+8. **Frame and demo.** Minimal platform floor only: obvious back-to-hub, update toast, factory reset, isolated demo plus tour, offline, square corners, `[hidden]`, WCAG 2.2 AA, privacy. Each rebuild app may beat the default frame on its own KPIs with custom layout and navigation (`docs/rebuild/APP-FRAME.md`); layout chrome mismatches **warn**, they do not fail the build. Embedded demo contract: `sources/engine/demo-mode.js`. Legacy apps stay warn-only until rebuild. Service worker: no ungated `skipWaiting()`; D-05 toast and cold-launch apply.
 
 <a id="agent-lesson-9"></a>
 9. **One change per app.** One rebuild PR per app; no legacy drive-by patches.

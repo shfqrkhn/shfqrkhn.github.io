@@ -327,6 +327,7 @@ python builder/selftest.py
 
 **Status:** NOT_RUN on physical devices. Run after web CI and live deployment pass.
 
+- Web baseline from PR #105: the generated launcher passed Chromium geometry checks at 320, 390, 480, 528, 768, 1024, 1280 and 1900 CSS px. A separate Chromium check found no horizontal overflow with 200 percent text at 320, 390, 528 and 1280 CSS px. Both archive tiles opened their existing routes.
 - On supported phones/tablets/desktops, install or open the PWA, test cold start and offline reopen. Test 320, 390, 480 and 528 CSS px or closest available profiles, larger tablet/desktop widths and 200 percent text. Verify keyboard focus, touch targets, no clipping or horizontal scrolling, and readable paper/charcoal themes.
 - Confirm active group membership, the collapsed Archive, and direct access to the archived PennyPlanner and SproutScheduler routes; existing data stays recoverable. Do not clear real user data for tests.
 - Verify actual update activation and recovery on next cold launch. Use a clean test profile for reset/restore tests.
