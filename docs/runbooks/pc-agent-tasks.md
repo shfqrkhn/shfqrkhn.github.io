@@ -4,6 +4,8 @@ Work listed here needs the owner's physical PC, phones, or microcontrollers. Clo
 
 **Authority:** procedure only. Rule IDs stay in `docs/FRAMEWORK.md` and `docs/PRIVACY.md`.
 
+**Sequence:** finish repository work that can run without the physical device first. Local Codex or another authorized coding agent can then resume from the current `main`, the open PR queue and the native-device plan. Record actual measurements; do not treat a planned task as completed. Optional workstation experiments are last and are not release blockers.
+
 | Read first | Path |
 | --- | --- |
 | Repo rules and cycle | `AGENTS.md`, `docs/FRAMEWORK.md` |
@@ -67,7 +69,7 @@ python site/scripts/check_axe_hub.py
 
 ### How to record results (all tasks)
 
-1. Open a **small, single-purpose** pull request. Do not merge unless the owner asks (W-01, M-01).
+1. Reuse the existing owning stream where possible. Open a small PR only when needed. Merge through the repository rules and required checks (M-01, M-03); verify deploy and live smoke before the next merge. Keep the last verified release for rollback.
 2. Use a **neutral title**; squash merge only on the repo (V-08, M-11).
 3. In the PR body include:
    - `**Stream:**` the workstream name (for example `device-smoke`, `reporadar`, `rebuild`).
@@ -96,7 +98,7 @@ python site/scripts/check_axe_hub.py
 
 **Steps**
 
-1. On the device browser, open `https://shfqrkhn.github.io/`.
+1. First verify the target has a supported browser and install mechanism. If it does, open `https://shfqrkhn.github.io/`; otherwise record UNSUPPORTED instead of assuming PWA support.
 2. If the browser offers install or add to home screen, accept and launch from the icon.
 3. Open one **Learning** tile and one **Health habits** tile from the hub catalog.
 4. Load each page once online, then enable airplane mode (or disconnect Wi-Fi).
@@ -134,8 +136,8 @@ python site/scripts/check_axe_hub.py
 
 **Steps**
 
-1. Flash firmware only when a task requires it; otherwise use the device browser.
-2. Join Wi-Fi; open `https://shfqrkhn.github.io/`.
+1. Confirm the firmware, available browser and recovery route. Do not flash without explicit scope and verified recovery.
+2. If a supported browser is present, join Wi-Fi and open `https://shfqrkhn.github.io/`; otherwise record the unsupported capability and evaluate a native path separately.
 3. Open the hub and one short guide tile.
 4. Exercise **Look** and navigation home if controls are visible.
 5. After one successful load, test offline hub open.
@@ -220,7 +222,7 @@ python site/scripts/check_axe_hub.py
 
 | Tool | Windows | macOS | Linux |
 | --- | --- | --- | --- |
-| Ollama | https://ollama.com/download | `brew install ollama` | `curl -fsSL https://ollama.com/install.sh \| sh` |
+| Ollama | https://ollama.com/download | `brew install ollama` | Download and verify a pinned official release |
 | llama.cpp | Build per https://github.com/ggml-org/llama.cpp | same | same |
 
 **Steps**
@@ -306,8 +308,34 @@ python builder/selftest.py
 
 ---
 
+## T10. Native Xteink install, recovery and qualification
+
+**Status:** NOT_RUN on physical devices. This is required before claiming native compatibility, not a gate for the existing web PWA.
+
+**Inputs:** current repository `docs/plans/embedded-device-PLAN.md` if merged, official firmware and SDK docs, actual X3 or X4 (ESP32-C3), and a separate X4 Pro profile. Use the current branch and verified source, not a stale firmware binary.
+
+1. Check firmware version, bootloader restrictions, board support, actual flash and available RAM. Read actual upstream and transitive licences and compare the smallest viable native install path with existing firmware. Do not assume arbitrary SD plugins or PWA browsers are supported.
+2. Establish a verified backup and restoration procedure; preserve reader data and SD contents. Do not flash locked or unsupported hardware, remove working firmware or change device security settings without the required authority. Stop on an uncertain recovery path.
+3. Use a pinned, audited toolchain in an isolated workspace. Build only the approved minimal launcher/reader target. Verify installation, launch without a phone, offline restart, removal and recovery before expanding scope.
+4. Record firmware hash, available/peak heap, largest free allocation, stack high-water mark, flash and package size, refresh latency, ghosting, idle/sleep behavior and battery observations. Use one monochrome buffer where possible; no browser engine or arbitrary scripting.
+5. Validate physical-button focus, page boundaries, readable text and interruption recovery on each actual target. Verify safe persistence, schema compatibility, and power-loss recovery. Test ProjectPopQuiz only after the platform is qualified, using common web/native behavior fixtures.
+6. Record PASS, FAIL, NOT_RUN or UNSUPPORTED for each model and exact build. Keep serial numbers, credentials and user data out of repo, logs and test fixtures.
+
+**Acceptance:** recoverable native installation and independent offline launch, bounded measured resources, valid licence and rollback evidence. Simulator or web tests do not establish native device support.
+
+## T11. Physical PWA and ink-layout smoke
+
+**Status:** NOT_RUN on physical devices. Run after web CI and live deployment pass.
+
+- On supported phones/tablets/desktops, install or open the PWA, test cold start and offline reopen. Test 320, 390, 480 and 528 CSS px or closest available profiles, larger tablet/desktop widths and 200 percent text. Verify keyboard focus, touch targets, no clipping or horizontal scrolling, and readable paper/charcoal themes.
+- Confirm active group membership, the collapsed Archive, and direct access to the archived PennyPlanner and SproutScheduler routes; existing data stays recoverable. Do not clear real user data for tests.
+- Verify actual update activation and recovery on next cold launch. Use a clean test profile for reset/restore tests.
+- Test real device audio separately under T7. Report the exact tested device/browser family and failures, not identifiers.
+
+**Acceptance:** supported physical browser checks pass or a scoped defect is recorded. A browser viewport is not an Xteink native test.
+
 ## Out of scope
 
-- Merging draft survey or layout PRs without owner approval.
+- Merging unready or held PRs, bypassing required checks, or rewriting history.
 - Installing paid or non-OSS tools without O-11 approval.
 - Vendoring LLM weights or Blender binaries into git.
