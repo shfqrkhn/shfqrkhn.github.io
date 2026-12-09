@@ -1,16 +1,16 @@
 {
- "generated": "2026-11-20",
- "scope": "all 507 RepoRadar repositories plus 16 owner-added, plus 9 added 2026-11-10 from bookmarks and GitHub Trending, plus 2 owner leads, 6 earlier radar-report leads and 75 radar-report leads added 2026-11-20, plus 3 owner leads added 2026-12-01 (618 entries)",
- "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository",
+ "generated": "2026-12-09",
+ "scope": "643 ledger rows. Header counts match row dispositions: reject 321, reference 198, study 109, adapt 12, adopt 1, unavailable 2.",
+ "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository; 2026-12-09 additions reviewed from public repository metadata and README excerpts",
  "counts": {
-  "reject": 313,
-  "reference": 190,
-  "study": 98,
-  "adapt": 11,
+  "reject": 321,
+  "reference": 198,
+  "study": 109,
+  "adapt": 12,
   "adopt": 1,
   "unavailable": 2
  },
- "depth_caveat": "602 readme-read (excerpt only), 2 metadata-only, 2 unavailable (HTTP 404). No repository was cloned or executed. Adopt/adapt entries are not yet verified against upstream code.",
+ "depth_caveat": "639 readme-read (excerpt only), 2 metadata-only, 2 unavailable. No new repository was cloned or executed; new study/reference/reject rows are not adoption approvals. Historical adopt/adapt entries remain subject to O-11.",
  "matrix": [
   {
    "theme": "Context economy and terse reports",
@@ -686,7 +686,9 @@
    ],
    "reason": "record shape for next Omni revision; Omni frozen",
    "limits": "MIT; security-focused; multi-agent cost heavy; no release.",
-   "applied": "deferred"
+   "applied": "deferred",
+   "date": "2026-12-02",
+   "pin": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8"
   },
   {
    "id": "coplaydev/unity-mcp",
@@ -1386,14 +1388,15 @@
    "id": "mikroverk/esp32sim",
    "status": "catalogue_archive",
    "category": "B2",
-   "disposition": "reference",
+   "disposition": "study",
    "evidence": "readme-read",
    "readme_bytes": 7013,
    "applies_to": [
-    "none"
+    "native-device qualification"
    ],
-   "reason": "Interesting browser-hosted emulator, but hardware simulation is out of scope for Omnevum apps and Rust WASM is heavy.",
-   "limits": "MIT; v0.3.0 early; most chips draft status."
+   "reason": "Interesting browser-hosted emulator, but hardware simulation is out of scope for Omnevum apps and Rust WASM is heavy. Re-evaluated 2026-12-09: Native ESP32 firmware is now in scope. Evaluate host-side emulation only for supported peripherals and deterministic tests.",
+   "limits": "MIT; v0.3.0 early; most chips draft status. Upstream README lists ESP32-C3 draft, console only; X3/X4 display, input, power and installation require physical-device testing.",
+   "date": "2026-12-09"
   },
   {
    "id": "mromidev/claude-animated-shorts",
@@ -1946,7 +1949,9 @@
     "omni"
    ],
    "reason": "Its Floor/Reflex/Finish gate tiers and fresh-context reviewer echo Omni convergence passes and the Omnevum quality gate; the 50 themes and photos are not needed.",
-   "limits": "Fifty themes and photo library; no release; large skill."
+   "limits": "Fifty themes and photo library; no release; large skill.",
+   "date": "2026-12-02",
+   "pin": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92"
   },
   {
    "id": "open-gsd/gsd-core",
@@ -1986,7 +1991,9 @@
     "quality"
    ],
    "reason": "Its critique and audit review vocabulary resembles Omni review passes; an npx-installed command set conflicts with minimal dependencies.",
-   "limits": "npx install; many agent targets; fast-moving."
+   "limits": "npx install; many agent targets; fast-moving.",
+   "date": "2026-12-02",
+   "pin": "4832897cc8393c2000e5f0c6d92b85bb1cd7940a"
   },
   {
    "id": "pvjbuilds/delegate-router",
@@ -4366,7 +4373,9 @@
     "none"
    ],
    "reason": "LLM-backed server application needing API keys and services; Omnevum courses are static and offline.",
-   "limits": "Apache-2.0; heavy server stack; README mostly badges."
+   "limits": "Apache-2.0; heavy server stack; README mostly badges.",
+   "date": "2026-12-02",
+   "pin": "122cd9846e692fe8e5637815a626e906d4f7dc9c"
   },
   {
    "id": "iptv-org/iptv",
@@ -5489,7 +5498,9 @@
     "none"
    ],
    "reason": "Depends on live external social APIs and keys; conflicts with offline, no-external-request and no-PII goals.",
-   "limits": "MIT; needs external services and credentials."
+   "limits": "MIT; needs external services and credentials.",
+   "date": "2026-12-02",
+   "pin": "9549d211bc68559e42d29463c6febee29d57a193"
   },
   {
    "id": "nixtla/statsforecast",
@@ -5555,7 +5566,9 @@
     "none"
    ],
    "reason": "Relies on remote apps and provider logins; project already has Remote Control preference and needs no extra harness UI.",
-   "limits": "MIT; v0.1.7 early; Electron app."
+   "limits": "MIT; v0.1.13 on main at pin; Electron and remote control stack; reference only for harness comparison.",
+   "date": "2026-12-02",
+   "pin": "42dbf4debc8947d47181098969f50ea622fa409d"
   },
   {
    "id": "rebelytics/one-skill-to-rule-them-all",
@@ -5711,7 +5724,9 @@
     "none"
    ],
    "reason": "SEO auditing is outside Omni, Omnevum and vault scope; Omnevum apps need no search-ranking work beyond basic metadata.",
-   "limits": "MIT; large plugin; optional live-data extensions call external services."
+   "limits": "MIT; large plugin; optional live-data extensions call external services.",
+   "date": "2026-12-02",
+   "pin": "b209a0976b2bf5b1363c537c2505a53c2680316f"
   },
   {
    "id": "altic-dev/fluidvoice",
@@ -8101,6 +8116,334 @@
    ],
    "reason": "MIT, JavaScript, 1 star as of 2026-12-01, pushed 2026-12-01. Quiz host with LAN links, Socket.IO sync and optional Cloudflare or Tailscale tunnel. Reference only: needs a Node host, unlike static GitHub Pages games.",
    "limits": "README excerpt only; nothing cloned or run. Online mode uses third-party tunnels unless self-hosted. Stars counted 2026-12-01."
+  },
+  {
+   "id": "RustingStudio/RustingStrata",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "applies_to": [
+    "modeltab"
+   ],
+   "reason": "Host-side GGUF inference; potentially relevant only to optional desktop AI providers.",
+   "limits": "GPU/CPU workload far beyond ESP32; licence unresolved; upstream benchmark claims unverified. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: NOASSERTION. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "Vinay-Umrethe/heretic",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Model modification does not serve embedded-first product goals.",
+   "limits": "Copyleft runtime incompatibility; workstation model modification; no adoption. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: AGPL-3.0. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "Foadsf/android-microscope",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Android camera inspection is unrelated to supported Omnevum workflows.",
+   "limits": "Camera/GPU and Android dependency; GPL runtime incompatibility. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: GPL-3.0. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "gruvw/frettle",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "reason": "Study chord and scale presentation as a functional reference; do not copy code.",
+   "limits": "AGPL runtime incompatible; audio and touch features outside native baseline. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: AGPL-3.0. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "KristjanKruusPriv/TabPlayer",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "reason": "Compare score pagination, practice loops and export UX for a static e-ink practice mode.",
+   "limits": "Rust/Tauri desktop app uses alphaTab; no native port or dependency approval; inspect transitive licences. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "microsoft/FreeHand",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "applies_to": [
+    "omni"
+   ],
+   "reason": "Compare minimal tool harness and context/cost measurement against existing agent workflow.",
+   "limits": "Alpha; README explicitly states no sandbox and no approval prompts; study only; claims not independently benchmarked. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "mocasus/unprompted",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "applies_to": [
+    "hub",
+    "builder"
+   ],
+   "reason": "Compare evidence-based visual checks and accessibility rules against existing design gates.",
+   "limits": "Node/MCP/Tailwind tooling; do not add a runtime UI stack or execute unvetted skills. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "erkamyaman/rust-anything",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "applies_to": [
+    "builder"
+   ],
+   "reason": "Compare record/replay parity tests with shared test vectors for web-to-native ports.",
+   "limits": "Rust-specific workflow; use concept only until independently measured; no language migration implied. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "unagisan69/Zerogotchi",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Wi-Fi auditing and wardriving are outside Omnevum scope.",
+   "limits": "Different hardware and launcher environment; does not establish Xteink installation compatibility. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "eduardo-de-bastiani/slideshow-skill",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "applies_to": [
+    "knowledge-distiller"
+   ],
+   "reason": "Standalone offline presentation patterns may inform content packaging.",
+   "limits": "HTML slides are not native ESP32 content; no new slide application or skill installation. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "isaac-btw/AmericasLauncher",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Desktop game compatibility launcher is not an Omnevum requirement.",
+   "limits": "Windows-oriented gaming stack; GPL runtime incompatibility. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: GPL-3.0. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "krilantis/gamecraft-studio",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "applies_to": [
+    "builder"
+   ],
+   "reason": "Compare deterministic QA checkpoints in generated content workflows.",
+   "limits": "Pre-alpha Node-based studio; unrelated multimedia and server features; no new app or runtime. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "tshadofr/Leila",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Desktop game port launcher does not serve native learning or reference objectives.",
+   "limits": "GPU/Windows-oriented; GPL runtime incompatibility. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: GPL-3.0. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "WhiteTowerAI/ohmygame",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Multimedia AI game studio adds substantial scope without an embedded user need.",
+   "limits": "Beta desktop environment; agent and media generation dependencies. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: Apache-2.0. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "nwverse/persona",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "applies_to": [
+    "omni"
+   ],
+   "reason": "Cross-device extension UX may inform capability-aware presentation.",
+   "limits": "Large assistant ecosystem; no account, agent service or data integration justified for Omnevum. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "doonoo/polyglot-game-master",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "applies_to": [
+    "knowledge-distiller",
+    "pmquiz"
+   ],
+   "reason": "Compare offline mini-game and feedback patterns with reusable native question screens.",
+   "limits": "No new language-learning app approved; inspect actual lesson/content licences and learning outcomes before reuse. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "hazemdawahi/fewer",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "applies_to": [
+    "omni"
+   ],
+   "reason": "Evaluate context reduction against fixed acceptance tests and existing compact workflows.",
+   "limits": "Upstream token and cost claims are not independently reproduced; Claude-specific; no unvetted installation. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: Apache-2.0. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "relithlab/appkin",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "applies_to": [
+    "hub"
+   ],
+   "reason": "Reference for feature-selection and design review workflow only.",
+   "limits": "Android app generation and hosted account flow do not match static and embedded-first architecture. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: Apache-2.0. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "kody-w/localFirstTools-main",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "applies_to": [
+    "hub",
+    "builder"
+   ],
+   "reason": "Compare manifest-driven self-contained app organization with the existing registry.",
+   "limits": "Licence not reported in metadata; React/liquid-glass gallery and autonomous content expansion conflict with project design and anti-sprawl goals. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: UNREPORTED. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "gary23w/f-ck_data_brokers",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "applies_to": [
+    "none"
+   ],
+   "reason": "External deletion-request workflow is outside Omnevum scope.",
+   "limits": "Processes personal data and sends external communications; no integration. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "bengaochuan/hegel-laozi-skill",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "applies_to": [
+    "omni"
+   ],
+   "reason": "Compare premise challenge and subtractive design with existing adversarial review.",
+   "limits": "Overlaps existing method; not a proven improvement; no skill installation. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "dmtrKovalenko/fframes",
+   "status": "researched_addition",
+   "category": "Public repository review",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Programmatic video production does not meet embedded-first product needs.",
+   "limits": "Desktop rendering and frequent frame updates; upstream speed claims unverified. Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution or adoption.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "crosspoint-reader/crosspoint-reader",
+   "status": "researched_addition",
+   "category": "Embedded platform",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "applies_to": [
+    "native-device qualification"
+   ],
+   "reason": "Firmware supports X3/X4/X4 Pro; constrained SD plugin capabilities and locked-device recovery require investigation.",
+   "limits": "Public metadata and README excerpt reviewed 2026-12-09; licence metadata: NOASSERTION. No clone, execution, licence audit or hardware test.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "open-x4-epaper/community-sdk",
+   "status": "researched_addition",
+   "category": "Embedded platform",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "applies_to": [
+    "native-device qualification"
+   ],
+   "reason": "Modular X4 hardware SDK and flashing tools; verify actual hardware coverage and dependency licences.",
+   "limits": "Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution, licence audit or hardware test.",
+   "date": "2026-12-09"
+  },
+  {
+   "id": "juicecultus/Launcher-X4",
+   "status": "researched_addition",
+   "category": "Embedded platform",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "applies_to": [
+    "native-device qualification"
+   ],
+   "reason": "X4 launcher candidate; README says X4 OTA does not work yet; no installation without recovery validation.",
+   "limits": "Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution, licence audit or hardware test.",
+   "date": "2026-12-09"
   }
  ]
 }

@@ -138,6 +138,25 @@ def run_suite():
                 "hub: one tile per page, no search box and no filter chips",
                 pg.locator(".groups a.tile, .arch a.tile").count() == len(all_pages) and pg.locator("#q, .kinds, .find").count() == 0,
             )
+            # Compare actual hub geometry, not CSS strings. Registry membership must agree
+            # with the archive flag and each route must remain present exactly once.
+            expected_arch = sorted(a["id"] for a in cat["apps"] if a["archived"] and not a["sensitive"] and a.get("form") != "remote")
+            actual_arch = sorted(pg.locator(".arch a.tile[data-id]").evaluate_all("(els) => els.map(e => e.dataset.id)"))
+            ok("hub: archive membership and collapsed default", actual_arch == expected_arch and pg.locator(".arch[open]").count() == 0)
+            for width in (320, 390, 480, 528, 768, 1024, 1280, 1900):
+                pg.set_viewport_size({"width": width, "height": 800})
+                ok("hub: compact layout and launch targets at %d px" % width, pg.evaluate("""() => {
+                    const g=document.querySelector('.groups').getBoundingClientRect();
+                    const l=document.querySelector('[data-s=learning]').getBoundingClientRect();
+                    const h=document.querySelector('[data-s=health-habits]').getBoundingClientRect();
+                    const a=document.querySelector('[data-s=ai-tools]').getBoundingClientRect();
+                    const targets=[...document.querySelectorAll('.groups .tile,.groups .pin')];
+                    return document.documentElement.scrollWidth<=innerWidth &&
+                        targets.every(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44}) &&
+                        l.width>=g.width-1 && l.top>=a.bottom-1 &&
+                        (innerWidth<1024||Math.abs(h.top-a.top)<2);
+                }"""))
+            pg.set_viewport_size({"width": 390, "height": 800})
             nudges = pg.locator(".nudge")
             pg.wait_for_selector("#tc:not([hidden])", timeout=TEST_TIMEOUT_MS)
             seen4 = []
@@ -264,7 +283,7 @@ def run_suite():
             pg.goto(B + "no-such-page-xyz/", wait_until="load", timeout=TEST_TIMEOUT_MS)
             ok("unknown address shows the 404 page", pg.locator('a[href="/"]').count() == 1)
             for k, rel, slug in all_pages:
-                if rel.endswith("reporadar-github"):
+                if rel.endswith("sourcesifter-github-catalogue"):
                     pg.goto(B + rel + "/", wait_until="load", timeout=TEST_TIMEOUT_MS)
                     pg.evaluate("document.getElementById('verify').click()")
                     pg.wait_for_function("document.getElementById('verifyStatus').textContent.length > 0", timeout=TEST_TIMEOUT_MS)

@@ -3,14 +3,16 @@
 from __future__ import annotations
 
 import base64
+from collections import Counter
+import glob
 import hashlib
+from html import unescape
 import json
 import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REG = json.load(open(os.path.join(ROOT, "builder", "registry.json"), encoding="utf-8"))
+from paths import OM, V
 
 
 def fail(msg: str) -> int:
@@ -18,14 +20,13 @@ def fail(msg: str) -> int:
     return 1
 
 
-def catalogue_paths() -> list[str]:
-    row = next((p for p in REG["pages"] if p.get("id") == "repo-radar"), None)
-    if not row:
-        return []
-    import glob as globmod
-
-    pat = row["source"].replace("/", os.sep)
-    return sorted(globmod.glob(os.path.join(ROOT, "sources", pat)))
+def catalogue_paths() -> list[str] | None:
+    with open(os.path.join(OM, "registry.json"), encoding="utf-8") as registry:
+        pages = json.load(registry)["pages"]
+    row = next((p for p in pages if p.get("id") in ("sourcesifter-github-catalogue", "repo-radar")), None)
+    if row is None:
+        return None
+    return sorted(glob.glob(os.path.join(V, row["source"])))
 
 
 def extract_omni(html: str) -> dict:
@@ -36,13 +37,10 @@ def extract_omni(html: str) -> dict:
 
 
 def inline_script_bytes(html: str) -> bytes:
-    m = re.search(r"<script>\(\(\)=>", html)
+    m = re.search(r"<script>(\(\(\)=>.*?)</script>", html, re.S)
     if not m:
         raise ValueError("missing inline script")
-    start = m.start() + len("<script>")
-    end = html.find("</script>", start)
-    body = html[start:end]
-    return body.replace("\r\n", "\n").encode("utf-8")
+    return m.group(1).replace("\r\n", "\n").encode("utf-8")
 
 
 def csp_script_hashes(html: str) -> list[str]:
@@ -57,14 +55,10 @@ def csp_script_hashes(html: str) -> list[str]:
 
 
 def edge_bookmark_hrefs(html: str) -> list[str]:
-    start = html.find('id="edgeBookmarks"')
-    if start < 0:
+    match = re.search(r'<div id="edgeBookmarks"[^>]*>(.*?)</div>', html, re.S)
+    if not match:
         return []
-    end = html.find("</div>", html.find("</DL>", start))
-    if end < 0:
-        end = html.find('<script id="omniData"', start)
-    chunk = html[start:end]
-    return re.findall(r"<a[^>]+href=\"([^\"]+)\"", chunk, re.I)
+    return [unescape(url) for url in re.findall(r'<a[^>]+href="([^"]+)"', match.group(1), re.I)]
 
 
 def check_data(data: dict, html: str) -> list[str]:
@@ -73,37 +67,38 @@ def check_data(data: dict, html: str) -> list[str]:
     if not ver:
         errs.append("artifact_version missing")
     repos = data.get("repositories") or []
-    ids = [str(r.get("id", r.get("slug", ""))).lower() for r in repos if isinstance(r, dict)]
-    if len(ids) != len(set(ids)):
-        dup = sorted({i for i in ids if ids.count(i) > 1})[:3]
-        errs.append("duplicate repository ids: %s" % ", ".join(dup))
+    ids = [r.get("id") for r in repos if isinstance(r, dict)]
+    if len(ids) != len(repos) or any(not isinstance(repo_id, str) or not repo_id for repo_id in ids):
+        return ["repository identity missing"]
+    dup = sorted(repo_id for repo_id, count in Counter(repo_id.lower() for repo_id in ids).items() if count > 1)
+    if dup:
+        errs.append("duplicate repository ids: %s" % ", ".join(dup[:3]))
     urls = edge_bookmark_hrefs(html)
     counts = data.get("counts") or {}
-    if len(repos) != 592:
-        errs.append("repositories length %d != 592" % len(repos))
-    if counts.get("final_import_urls") != 612:
-        errs.append("counts.final_import_urls %s != 612" % counts.get("final_import_urls"))
-    if len(urls) != 612:
-        errs.append("edgeBookmarks anchor count %d != 612" % len(urls))
-    if len(set(urls)) != 611:
-        errs.append("distinct bookmark destinations %d != 611" % len(set(urls)))
+    if len(repos) != counts.get("unique_repositories"):
+        errs.append("repository count does not match embedded metadata")
+    if not urls or len(urls) != counts.get("final_import_urls"):
+        errs.append("bookmark count does not match embedded metadata")
+    if ver == "4.5.1" and (len(repos), len(urls), len(set(urls))) != (592, 612, 611):
+        errs.append("v4.5.1 counts do not match the known catalogue")
     return errs
 
 
 def check_chrome(html: str, ver: str) -> list[str]:
     errs = []
-    if ver and ver not in html:
-        errs.append("artifact_version %s not echoed in page chrome" % ver)
-    m = re.search(r'name="catalogue-version"\s+content="([^"]+)"', html)
-    if m and ver and m.group(1) != ver:
-        errs.append("catalogue-version meta mismatch")
-    if ver and ("v%s" % ver) not in html and ("v" + ver) not in html:
-        errs.append("title/footer version marker missing")
+    title = re.search(r"<title>(.*?)</title>", html, re.S)
+    footer = re.search(r"<footer\b[^>]*>(.*?)</footer>", html, re.S)
+    if not title or not footer or any(f"v{ver}" not in item.group(1) for item in (title, footer)):
+        errs.append("title or footer version does not match embedded metadata")
     pins = csp_script_hashes(html)
     if not pins:
         errs.append("script-src sha256 pin missing")
     else:
-        digest = base64.b64encode(hashlib.sha256(inline_script_bytes(html)).digest()).decode()
+        try:
+            script = inline_script_bytes(html)
+        except ValueError as exc:
+            return errs + [str(exc)]
+        digest = base64.b64encode(hashlib.sha256(script).digest()).decode()
         want = "'sha256-%s'" % digest
         if want not in pins:
             errs.append("CSP script hash mismatch")
@@ -113,8 +108,8 @@ def check_chrome(html: str, ver: str) -> list[str]:
 def check_version_coherence(html: str, data: dict) -> list[str]:
     ver = data.get("artifact_version")
     m = re.search(r'name="catalogue-version"\s+content="([^"]+)"', html)
-    if m and ver and m.group(1) != ver:
-        return ["embedded data version != catalogue-version meta"]
+    if not m or m.group(1) != ver or (data.get("release_manifest") or {}).get("version") != ver:
+        return ["embedded, meta and release versions differ"]
     return []
 
 
@@ -134,8 +129,8 @@ def plant_should_fail(data: dict, html: str) -> bool:
 
 def main() -> int:
     paths = catalogue_paths()
-    if not paths:
-        print("test_reporadar_catalogue_integrity: SKIP (no catalogue source)")
+    if paths is None:
+        print("test_reporadar_catalogue_integrity: SKIP (catalogue absent from the registry)")
         return 0
     if len(paths) != 1:
         return fail("expected exactly one catalogue file, got %d: %s" % (len(paths), paths))

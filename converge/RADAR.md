@@ -63,7 +63,7 @@ Each app has a row in `converge/receipts/v24-depth.json` (CR-24-4; receipts are 
 
 ## Tune the queries
 
-Edit `converge/radar-queries.json` (name, who it serves, GitHub search terms). Raise `min_stars` to cut noise; `max_calls` bounds API use.
+Edit `converge/radar-queries.json` (name, who it serves, GitHub search terms). Raise `min_stars` to cut noise; individual queries may set a lower `min_stars` for specialist hardware. `lead_role: reference-only` permits non-permissive or unclassified public repository metadata as research leads only. The common filter is `radar_policy.py`; neither role permits adoption without O-11. `max_calls` bounds API use.
 
 ## When the owner asks for an update
 
@@ -91,7 +91,7 @@ Archived apps are in scope like any other (see CR-24-7).
 
 ## Files in converge/
 
-`omnevum_update.py`: build, radar, scout in one command. `radar_refresh.py`, `radar_reddit.py`, `radar-queries.json`: refresh alone (local or `radar.yml`). `scout_cycle.py`: scout alone after a build. `reporadar-ledger.json`: what was considered and why. `resource-map.json`: which entry supports which change (checked by `v23_check.py`). `dupes.py`: read-only report of exact code blocks shared by pages. `app-goals.json`: inferred goal per page. `change-requests/`: CR-24-1 to CR-24-7. `CHANGE-REQUEST-v23.md`, `CLAUDE_OMNEVUM_REPORADAR_CONSOLIDATED_v24.md`: the plan and its baseline. `v23_check.py`, `v23_offline.py`: baseline checks. `scan.py`, `omni_check.py`, `apply_edits.py`: review scripts. `fastgate.py`: before a commit, runs only the build, document gate and baseline checks when just documents changed, else says to run the full self-test. `receipts/`: local, git-ignored. `FOSS-AUDIT-2026-11-29.md`: dependency and licence audit; open items are in `docs/BACKLOG.md`. The owner's Omni rules are not in this repository; these scripts run without them.
+`omnevum_update.py`: build, radar, scout in one command. `radar_refresh.py`, `radar_reddit.py`, `radar-queries.json`: refresh alone (local or `radar.yml`). `scout_cycle.py`: scout alone after a build. `reporadar-ledger.json`: what was considered and why. `resource-map.json`: which entry supports which change (checked by `v23_check.py`). `dupes.py`: read-only report of exact code blocks shared by pages. `app-goals.json`: inferred goal per page. `change-requests/`: CR-24-1 to CR-24-7. `CHANGE-REQUEST-v23.md`, `REPORADAR-CONSOLIDATED-NOTES-v24.md`: the plan and its baseline. `v23_check.py`, `v23_offline.py`: baseline checks. `scan.py`, `omni_check.py`, `apply_edits.py`: review scripts. `fastgate.py`: before a commit, runs only the build, document gate and baseline checks when just documents changed, else says to run the full self-test. `receipts/`: local, git-ignored. `FOSS-AUDIT-2026-11-29.md`: dependency and licence audit; open items are in `docs/BACKLOG.md`. The owner's Omni rules are not in this repository; these scripts run without them.
 
 ## The stable edge rule
 
@@ -113,3 +113,7 @@ Merge, archive or keep an app by these measures, in order: (1) unique maintained
 ## Documentation without bloat
 
 Change the one document that owns a fact and point to it from elsewhere. A new document needs a reader and a reason; otherwise add a line to an existing one. Dates and counts are generated or checked by a script where possible. Keep the size budgets in `site/scripts/check_docs.py`.
+
+## Native-device research
+
+See `docs/plans/embedded-device-PLAN.md` for the device qualification order. Keep development helpers host-side. Record all dispositions in the canonical ledger; native firmware, install and rollback remain unqualified until tested. No new runtime dependencies have been adopted.

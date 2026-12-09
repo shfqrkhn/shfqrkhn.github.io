@@ -21,7 +21,7 @@
 <meta name="referrer" content="no-referrer">
 <style>
 /* OMNEVUM KIT:BEGIN */
-:root{--bg:#faf8f4;--fg:#1f1c19;--mut:#5f5951;--card:#fff;--line:#d9d3c8;--acc:#2a5584;--on-acc:#fff;
+:root{--bg:#faf8f4;--fg:#1f1c19;--mut:#4f4a43;--card:#fff;--line:#d9d3c8;--acc:#2a5584;--on-acc:#fff;
 --r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
 --app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light}
 :root[data-look=charcoal]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#8fb8e3;--on-acc:#14110d;--shadow:none;color-scheme:dark}
@@ -93,7 +93,7 @@ body:not(.ready) .foot,body:not(.ready) #plate-math{visibility:hidden}
 .row{display:flex;gap:var(--sp-8);align-items:center}
 .spread{display:flex;gap:var(--sp-12);align-items:center;justify-content:space-between}
 .wrap{flex-wrap:wrap}
-.hidden{display:none!important}.filein{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}label.btn:has(+ .filein:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}.hidden{display:none!important}.filein{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}label.btn:has(+ .filein:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 .goodtxt{color:var(--success)}.warntxt{color:var(--warning)}.badtxt{color:var(--danger)}
 /* controls */
 .btn,button.pill{min-height:var(--sz-48);padding:0 var(--sp-16);border:var(--bw) solid var(--ctl);background:var(--surface);color:var(--ink);border-radius:var(--r-c);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-8);text-align:center;transition:background-color .12s var(--ease),transform .12s var(--ease)}

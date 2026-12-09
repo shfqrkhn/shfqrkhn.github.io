@@ -2,35 +2,41 @@
 """RepoRadar catalogue: [hidden] must beat component display rules (course-engine class)."""
 from __future__ import annotations
 
+import glob
 import json
 import os
 import re
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OM = os.environ.get("OMNEVUM_BUILDER") or os.path.dirname(os.path.abspath(__file__))
+if OM not in sys.path:
+    sys.path.insert(0, OM)
+from paths import V  # noqa: E402
+
+
 def main() -> int:
-    reg = json.load(open(os.path.join(ROOT, "builder", "registry.json"), encoding="utf-8"))
-    row = next((p for p in reg.get("pages", []) if p.get("id") == "repo-radar"), None)
+    reg_path = os.path.join(OM, "registry.json")
+    if not os.path.isfile(reg_path):
+        print("test_reporadar_hidden: SKIP (no registry)")
+        return 0
+    reg = json.load(open(reg_path, encoding="utf-8"))
+    row = next(
+        (p for p in reg.get("pages", []) if p.get("id") in ("repo-radar", "sourcesifter-github-catalogue")),
+        None,
+    )
     if not row:
-        print("test_reporadar_hidden: SKIP (repo-radar not in registry)")
+        print("test_reporadar_hidden: SKIP (catalogue app not in registry)")
         return 0
     source = row.get("source")
     if not source:
         print("test_reporadar_hidden: SKIP (no source)")
         return 0
-    import glob as globmod
-
     rel = source.replace("/", os.sep)
-    for base in (os.path.join(ROOT, "sources"), ROOT):
-        hits = sorted(globmod.glob(os.path.join(base, rel)))
-        if hits:
-            path = hits[-1]
-            break
-    else:
-        path = os.path.join(ROOT, "sources", rel)
-    if not os.path.isfile(path):
+    hits = sorted(glob.glob(os.path.join(V, rel)))
+    if not hits:
         print("test_reporadar_hidden: SKIP (%s missing)" % source)
         return 0
+    path = hits[-1]
     html = open(path, encoding="utf-8").read()
     if "[hidden]{display:none!important}" not in html:
         print("FAIL reporadar hidden: missing global [hidden]{display:none!important}")

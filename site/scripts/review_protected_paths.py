@@ -7,6 +7,8 @@ import re
 import subprocess
 import sys
 
+BUDGET_SECTION = re.compile(r"(?is)##\s*Budget and rollback\b.*")
+
 PROTECTED = (
     ".github/**",
     "site/scripts/check_*.py",
@@ -52,6 +54,34 @@ def git_lines(args):
     return r.stdout
 
 
+def pr_body_text():
+    path = os.environ.get("GITHUB_EVENT_PATH", "").strip()
+    if path and os.path.isfile(path):
+        try:
+            data = json.loads(open(path, encoding="utf-8").read())
+            pr = data.get("pull_request") or {}
+            return (pr.get("body") or "").strip()
+        except (OSError, json.JSONDecodeError, TypeError):
+            pass
+    return (os.environ.get("PROTECTED_PATH_PR_BODY") or "").strip()
+
+
+def budget_raise_justified(body, raises):
+    if not raises:
+        return True
+    if not body:
+        return False
+    m = BUDGET_SECTION.search(body)
+    if not m:
+        return False
+    section = re.sub(r"<!--.*?-->", "", m.group(0), flags=re.S).strip()
+    tail = section.split("\n", 1)[-1].strip() if "\n" in section else ""
+    if len(tail) < 24:
+        return False
+    lower = tail.lower()
+    return any(x in lower for x in ("measured", "byte", "kb", "budget", "p-11", "size gate"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True, help="merge base ref, e.g. origin/main")
@@ -67,6 +97,7 @@ def main():
     protected = [ln.strip() for ln in names.splitlines() if ln.strip() and is_protected(ln.strip())]
     problems = []
     owner_notice = []
+    budget_raises = []
     for path in protected:
         diff = git_lines(["git", "diff", f"{args.base}...{args.head}", "--", path])
         if diff is None:
@@ -85,9 +116,15 @@ def main():
             for m in re.finditer(r'^\+\s*"([^"]+)":\s*\(\s*(\d+)', diff, re.M):
                 k, new = m.group(1), int(m.group(2))
                 if k in old and new > old[k]:
-                    problems.append("%s: budget raised for %s (%d -> %d); trim or link instead" % (path, k, old[k], new))
+                    budget_raises.append((k, old[k], new))
+                    owner_notice.append("check_docs.py budget +%s" % k)
         if rel == "builder/actions_allowlist.json" and re.search(r'^\+\s*"[^"]+":\s*\[', diff, re.M):
             owner_notice.append("actions_allowlist addition")
+    if budget_raises and not budget_raise_justified(pr_body_text(), budget_raises):
+        problems.append(
+            "site/scripts/check_docs.py: budget raised (%s) without PR body justification (## Budget and rollback; measured size and reason; docs/FRAMEWORK.md#p-11-size-gates)"
+            % ", ".join("%s %d->%d" % (k, o, n) for k, o, n in budget_raises)
+        )
     if problems:
         print("\n".join("FAIL " + p for p in problems))
         print("protected-path diff review: %d problem(s)" % len(problems))

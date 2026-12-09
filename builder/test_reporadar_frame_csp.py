@@ -8,10 +8,11 @@ import json
 import os
 import re
 import sys
-from urllib.parse import urljoin, urlparse
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "site")
+OM = os.environ.get("OMNEVUM_BUILDER") or os.path.dirname(os.path.abspath(__file__))
+if OM not in sys.path:
+    sys.path.insert(0, OM)
+from paths import OUT, V  # noqa: E402
 
 BOOT_CHAIN = (
     "vault.js",
@@ -67,15 +68,25 @@ def resolve_site_path(page_path: str, src: str) -> str | None:
     return os.path.normpath(os.path.join(base, src))
 
 
+def registry_row():
+    reg_path = os.path.join(OM, "registry.json")
+    if not os.path.isfile(reg_path):
+        return None
+    reg = json.load(open(reg_path, encoding="utf-8"))
+    return next(
+        (p for p in reg.get("pages", []) if p.get("id") in ("repo-radar", "sourcesifter-github-catalogue")),
+        None,
+    )
+
+
 def check_source_catalogue() -> int:
-    reg = json.load(open(os.path.join(ROOT, "builder", "registry.json"), encoding="utf-8"))
-    row = next((p for p in reg.get("pages", []) if p.get("id") == "repo-radar"), None)
+    row = registry_row()
     if not row:
-        print("test_reporadar_frame_csp: SKIP (no repo-radar)")
+        print("test_reporadar_frame_csp: SKIP (catalogue app not in registry)")
         return 0
     import glob as globmod
 
-    hits = sorted(globmod.glob(os.path.join(ROOT, "sources", row["source"].replace("/", os.sep))))
+    hits = sorted(globmod.glob(os.path.join(V, row["source"].replace("/", os.sep))))
     if not hits:
         print("test_reporadar_frame_csp: SKIP (no catalogue source)")
         return 0
@@ -94,10 +105,9 @@ def check_source_catalogue() -> int:
 
 
 def check_built_page() -> int:
-    reg = json.load(open(os.path.join(ROOT, "builder", "registry.json"), encoding="utf-8"))
-    row = next((p for p in reg.get("pages", []) if p.get("id") == "repo-radar"), None)
+    row = registry_row()
     if not row:
-        print("test_reporadar_frame_csp: SKIP (no repo-radar)")
+        print("test_reporadar_frame_csp: SKIP (catalogue app not in registry)")
         return 0
     page_path = os.path.join(OUT, row["kind"], row["slug"], "index.html")
     if not os.path.isfile(page_path):
@@ -142,8 +152,9 @@ def check_built_page() -> int:
 
 
 def main() -> int:
-    if os.path.isdir(OUT) and os.path.isfile(
-        os.path.join(OUT, "references", "reporadar-github", "index.html")
+    row = registry_row()
+    if row and os.path.isdir(OUT) and os.path.isfile(
+        os.path.join(OUT, row["kind"], row["slug"], "index.html")
     ):
         return check_built_page()
     return check_source_catalogue()
