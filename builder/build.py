@@ -709,27 +709,37 @@ CSS += """
 .upd-toast{position:fixed;left:50%;bottom:calc(var(--s4) + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:var(--s3);align-items:center;padding:var(--s2) var(--s3);border-radius:var(--r);background:var(--fg);color:var(--bg);font-size:.9rem;z-index:50;box-shadow:0 4px 16px color-mix(in srgb,var(--fg) 25%,transparent)}
 .upd-toast[hidden]{display:none}
 .sw-fail{margin:0 0 var(--s3);font-size:.85rem;color:var(--mut)}
-/* Zen look (hub only): quiet space, hairlines, no shadow, an open enso ring by the name, slow fades. Kit tokens only. */
-header.bar{padding-top:var(--s6)}
+/* Hub: compact paper layout, hairlines, no shadow; existing kit tokens. */
+header.bar{padding-top:var(--s4)}
 .brand b{font-weight:400;letter-spacing:.14em;text-transform:lowercase;white-space:nowrap}
 header.bar .top{flex-wrap:wrap}
 @media(max-width:420px){.brand b{font-size:1.3rem;letter-spacing:.08em}}
 @media(max-width:360px){header.bar .top{gap:var(--s1)}.brand b{font-size:1.05rem}header.bar .say{font-size:.8rem}}
 .brand b::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.6em;border:1.5px solid var(--acc);border-top-color:transparent;border-radius:50%;rotate:-30deg;vertical-align:-.05em}
-main.wrap{padding-top:var(--s4)}
+main.wrap{padding-top:var(--s2)}
 .tile,.card,.today{box-shadow:none;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 a.tile:hover{border-color:var(--acc)}
-.sec{margin-top:var(--s5)}
-/* launcher: one column on phones, two from 600px; from 1000px Learning (the largest group) takes the wide right column */
+.sec{margin:var(--s2) 0}
+/* Natural reading order: one column on small screens, paired short groups on tablet, three across on wide screens; Learning uses the full row. */
 .wrap{max-width:1600px}
-.today{max-width:56rem;margin-left:auto;margin-right:auto}
-.groups{display:grid;gap:0 var(--s5);align-items:start}
-@media(min-width:600px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(min-width:1000px){.groups{grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:auto auto auto 1fr}
-.groups>[data-s=health-habits]{grid-column:1;grid-row:1}.groups>[data-s=home-gear]{grid-column:1;grid-row:2}.groups>[data-s=ai-tools]{grid-column:1;grid-row:3}
-.groups>[data-s=learning]{grid-column:2;grid-row:1/span 3}.groups>[data-s=learning] .rows{grid-template-columns:repeat(auto-fill,minmax(16rem,1fr))}}
+.today{max-width:none;margin:0 0 var(--s2);padding:var(--s1) var(--s3) var(--s2)}
+.groups{display:grid;gap:var(--s3);align-items:start}
+.groups>.sec{margin:0;min-width:0}
+.groups .rows,.arch .rows,#yoursRows{gap:var(--s1)}
+main.wrap .launch{gap:var(--s1)}
+main.wrap .tile{min-height:48px;padding:var(--s1) var(--s2);gap:var(--s2)}
+main.wrap .pin{margin:0;box-shadow:none}
+@media(min-width:42em){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+.groups>[data-s=ai-tools],.groups>[data-s=learning]{grid-column:1/-1}
+.groups>[data-s=ai-tools] .rows,.groups>[data-s=learning] .rows,.arch .rows,#yoursRows{grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr))}}
+@media(min-width:62em){.groups{grid-template-columns:repeat(3,minmax(0,1fr))}
+.groups>[data-s=ai-tools]{grid-column:auto}.groups>[data-s=ai-tools] .rows{grid-template-columns:1fr}}
+/* No decorative movement on the launcher; preserve focus, pressed state and Today controls. */
+main.wrap a.tile,main.wrap .ib,main.wrap .slides>.nudge{transition:none!important}
+main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
+.off[data-s=busy] .st-busy{animation:none}
 .yours[hidden]{display:none}
-@media(prefers-reduced-motion:no-preference){main.wrap{animation:zenin .6s ease-out}@keyframes zenin{from{opacity:0}to{opacity:1}}.brand b::before{transition:rotate .8s ease}.brand:hover b::before{rotate:330deg}}
+/* Keep the brand mark static on all displays. */
 @media(forced-colors:active){.brand b::before{border-color:CanvasText;border-top-color:transparent}}
 """
 
