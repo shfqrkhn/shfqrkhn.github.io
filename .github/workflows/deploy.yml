@@ -182,7 +182,7 @@ jobs:
         id: site-tree
         with:
           path: site
-          key: omnevum-site-${{ env.OMNEVUM_GATE_PROFILE }}-${{ hashFiles('builder/**', 'sources/**', 'requirements.txt', 'site/scripts/**', 'docs/**', '*.md', '.github/**', '.gitleaks.toml') }}
+          key: omnevum-site-${{ env.OMNEVUM_GATE_PROFILE }}-${{ hashFiles('builder/**', 'sources/**', 'converge/**', 'requirements.txt', 'site/scripts/**', 'docs/**', '*.md', '.github/**', '.gitleaks.toml') }}
       - name: Build the site (full or deploy-fast gates)
         if: steps.site-tree.outputs.cache-hit != 'true'
         timeout-minutes: ${{ github.event_name == 'push' && 10 || 18 }}
@@ -199,6 +199,17 @@ jobs:
           python site/scripts/check_site.py
           python site/scripts/check_pages.py
           python site/scripts/check_pwa.py
+      - uses: actions/cache@0c907a75c2c80ebcb7f088228285e798b750cf8f # v4.2.1
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-shell-${{ hashFiles('requirements.txt') }}
+      - name: Install Playwright for axe hub smoke
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+        timeout-minutes: 4
+        run: |
+          python -m pip install -r requirements.txt
+          python -m playwright install --with-deps --only-shell chromium
       - name: Axe hub smoke
         if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         timeout-minutes: 4
