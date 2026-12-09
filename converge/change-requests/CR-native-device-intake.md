@@ -8,7 +8,7 @@ Date: 2026-12-09. Status: ledger and scouting changes staged for review; catalog
 - CR-ND-02: apply policy to GitHub search, community and sample search entry points, including any feed entry point introduced by the current intake stream. Preserve call budgets and offline fixtures. Run entry-point regression tests and wire discovery into builder selftest.
 - CR-ND-03: reconcile canonical ledger IDs case-insensitively with current main and PR #88 before adding or revising rows. Derive header counts from final rows; preserve every existing adopt/adapt decision absent fresh evidence and authority.
 - CR-ND-04: add low-star embedded searches for ESP32 e-paper, ESP32-C3, e-reader firmware and embedded filesystem recovery. Firmware comparison queries are reference-only; permissive runtime leads still require O-11.
-- CR-ND-05: reconcile all 37 priorities from docs/plans/embedded-device-PLAN.md into app-goals. Ensure HumHaven has a goal. Preserve existing titles, archive flags and holds.
+- CR-ND-05: reconcile all 37 priorities from docs/plans/embedded-device-PLAN.md into app-goals. Ensure HumHaven has a goal. Preserve titles and holds; archive PennyPlanner and SproutScheduler as specified in the native-device plan.
 - CR-ND-06: after catalogue-owning changes land, update the SourceSifter catalogue through its native release and Verify integrity path, not an ad hoc HTML edit. Update the repository resumption pointers in STATUS and the runbook in the owning stream. Full build, privacy and browser verification before release.
 
 ## Intake review (public metadata and README excerpts, 2026-12-09)
@@ -44,4 +44,4 @@ These were reviewed and recorded in the canonical ledger on the integration bran
 | juicecultus/Launcher-X4 | study | Install/recovery comparison; OTA incomplete. |
 | mikroverk/esp32sim | study | Revisit prior reference; ESP32-C3 draft/console-only. |
 
-The oversized prior intake PR #88 was parked without deleting its branch. Reconcile any remaining evidence in its original branch before reopening; do not append duplicate rows or transfer unqualified adoption decisions. The catalogue integrity work and RiffReady app-goals change remain separate active concerns. No changes to main until all checks pass.
+The oversized prior intake PR #88 was parked without deleting its branch. Reconcile any remaining evidence in its original branch before reopening; do not append duplicate rows or transfer unqualified adoption decisions. The catalogue integrity work remains separate; reconcile the RiffReady goal text when its existing rebuild PR lands. No changes to main until all checks pass.

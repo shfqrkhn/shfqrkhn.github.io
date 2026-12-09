@@ -10,7 +10,7 @@ Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-0
 
 ## Native-device qualification
 
-- [Native device plan](plans/embedded-device-PLAN.md): first prove installation, recovery and measured hardware budgets, then port the initial apps. SourceSifter catalogue integrity update and app-goals reconciliation remain pending; no runtime dependency or hardware compatibility claim is approved.
+- [Native device plan](plans/embedded-device-PLAN.md): first prove installation, recovery and measured hardware budgets, then port the initial apps. SourceSifter catalogue integrity update remains pending. The registry and app-goals archive and priority changes are part of the integration PR. No runtime dependency or hardware compatibility claim is approved.
 
 ## Open defects (all MINOR)
 

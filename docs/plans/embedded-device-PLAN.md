@@ -14,16 +14,16 @@ Scope: the existing Omnevum app collection. Preserve the web PWA, its routes, re
 
 ## Portfolio ordering
 
-Planning assignments by stable registry ID, not a change to catalogue presentation or archive state. Reconcile against the current registry before integrating into app-goals; preserve all current goal text.
+Assignments by stable registry ID. PennyPlanner and SproutScheduler move to the existing archive; their routes, sources, aliases and stored data are unchanged. The canonical app-goals rows carry the device priority.
 
 | Tier | IDs |
 | --- | --- |
 | P0 host development helper | sourcesifter-github-catalogue |
 | P1 initial native | pmquiz, balance-buddy, done-depot, strength-tracker, apex-egg-salad |
-| P2 native expansion | stat-safari, moral-map, system-sage, deal-dojo, process-pilot, lead-lantern, global-gambit, scope-scribe, config-compass, watt-watcher, support-scout, blueprint-buddy, gear-guardian, codex-ludus, hades-eris-protocol, canadian-eco-garden |
-| P3 adapted native | noodle-nudge, cash-crunch, debt-dial, frugal-ferret |
+| P2 native expansion | stat-safari, moral-map, system-sage, deal-dojo, process-pilot, lead-lantern, global-gambit, scope-scribe, config-compass, watt-watcher, support-scout, blueprint-buddy, gear-guardian, codex-ludus, hades-eris-protocol |
+| P3 adapted native | noodle-nudge, cash-crunch, debt-dial |
 | P4 web-primary | ts-dash, modeltab, humhaven-radio, riffready-music-practice, youtube-subscriptions |
-| P5 preserve archived | ledgersuite, commonground, stepsleuth-steps, fifa-wc-sim, rog-game-finder, build-boss |
+| P5 preserve archived | ledgersuite, commonground, stepsleuth-steps, fifa-wc-sim, rog-game-finder, build-boss, frugal-ferret, canadian-eco-garden |
 
 Builder, Knowledge Distiller, portable vault, prompt tooling and validation gates are host/platform infrastructure, not mandatory native runtime packages.
 
@@ -41,4 +41,13 @@ Primary repository README and metadata reviewed 2026-12-09: [CrossPoint Reader](
 
 ## Integration gates
 
-Use the existing builder, selftest and privacy gates for web changes. Native pilot must pass install/recovery and measured budgets independently. The ledger and scouting entry points are updated in the integration branch. Merge or reconcile the existing RiffReady app-goals change before updating that file. See the related change request in converge/change-requests. No test of a physical device has been performed.
+Use the existing builder, selftest and privacy gates for web changes. Native pilot must pass install/recovery and measured budgets independently. The ledger, scouting entry points and app priorities are updated in the integration branch. Preserve the separate RiffReady goal-text change when its PR is reconciled. See the related change request in converge/change-requests. No test of a physical device has been performed.
+
+## Compact launcher acceptance
+
+- ND-07: use the full width for Today and Learning; keep group order and collapse controls. Short groups use one column on small devices, two on tablet, three on wide displays. Archive stays collapsed by default. Keep existing Tabler links and accessible names, 44 px launch/pin targets, 320 px reflow, and 200 percent text support. No decorative launcher animation.
+- ND-08: archive exactly PennyPlanner and SproutScheduler. Keep all 37 registered routes and data schemas; 29 active and eight archived. Browser tests verify archive membership and geometry at 320, 390, 480, 528, 768, 1024, 1280 and 1900 px. Native display and actual power use are still NOT_RUN.
+
+## Local hardware work (last)
+
+Finish cloud gates, merge and deployment first. Use the latest repository status and PC/device runbook. On physical X3/X4 and separately X4 Pro, establish a documented recovery path before flashing, record hardware revision and available memory without serial numbers, verify install and removal, measure heap/stack/flash/refresh/battery and power-loss recovery, then qualify the pilot. Do not flash locked devices or adopt firmware until licensing and recovery are proven. Browser smoke on real phones/tablets and audio background tests follow the cloud work.
