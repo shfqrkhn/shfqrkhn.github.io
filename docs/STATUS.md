@@ -29,4 +29,5 @@ Operating constraints: no GitHub Issues (O-08); required checks `secrets` and `b
 - Proposed gates still unwired: `check_gate_tests.py`, pin verify, settings audit, vendored lock (FRAMEWORK G-05, X-*).
 - `docs/PRIVACY.md` over byte budget (warn-only); trim or adjust budget in `check_docs.py`.
 - FOSS audit and assure pass: [BACKLOG.md](BACKLOG.md).
+- SourceSifter omits confirmed unavailable destinations from active browsing and new bookmark exports. The original evidence remains verifiable.
 - Live smoke auto-rollback (D-03) and Dependabot classify workflow land with CI tune-up PR (#45).

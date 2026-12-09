@@ -102,6 +102,34 @@
    "name": "Learning science tools (2)",
    "serves": "study readers, Knowledge Distiller",
    "q": "topic:retrieval-practice"
+  },
+  {
+   "name": "ESP32 e-paper firmware",
+   "serves": "native shell, display, input and installation",
+   "q": "topic:esp32 topic:e-paper",
+   "min_stars": 25,
+   "lead_role": "reference-only"
+  },
+  {
+   "name": "ESP32-C3 constrained firmware",
+   "serves": "X3/X4 memory, storage and power",
+   "q": "topic:esp32-c3",
+   "min_stars": 25,
+   "lead_role": "reference-only"
+  },
+  {
+   "name": "E-reader firmware",
+   "serves": "native pagination, install and rollback",
+   "q": "topic:ereader topic:firmware",
+   "min_stars": 25,
+   "lead_role": "reference-only"
+  },
+  {
+   "name": "Embedded filesystem and power-loss recovery",
+   "serves": "native vault and storage",
+   "q": "topic:embedded topic:filesystem",
+   "min_stars": 25,
+   "lead_role": "reference-only"
   }
  ],
  "community_sources": [

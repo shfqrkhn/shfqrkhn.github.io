@@ -7,7 +7,7 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
-REDDIT_UA = "Omnevum-RepoRadar/1.0 (read-only refresh; https://github.com/shfqrkhn/shfqrkhn.github.io)"
+REDDIT_UA = "repository-research/1.0 (read-only feed metadata)"
 MAX_REDDIT_BYTES = 1_500_000
 ALLOWED_GH_HOSTS = frozenset({"github.com", "www.github.com"})
 SKIP_GH_OWNERS = frozenset({"settings", "marketplace", "features", "collections", "sponsors", "login", "join", "apps", "gist", "gists"})
