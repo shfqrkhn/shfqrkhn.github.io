@@ -8,6 +8,10 @@ Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-0
 2. Assure: freeze the pushed HEAD (key = full SHA), serve the frozen `site/` on a free local port, run independent read-only reviewers (`converge/apps-brief.md`), verify each BLOCKING finding adversarially, and repeat until three clean rounds in a row.
 3. Work through the FOSS audit (`converge/FOSS-AUDIT-2026-11-29.md`), smallest effort first.
 
+## Native-device qualification
+
+- [Native device plan](plans/embedded-device-PLAN.md): first prove installation, recovery and measured hardware budgets, then port the initial apps. SourceSifter catalogue integrity update and app-goals reconciliation remain pending; no runtime dependency or hardware compatibility claim is approved.
+
 ## Open defects (all MINOR)
 
 - YapYard: the import preview still counts an exact duplicate message; restoring prompts silently trims extra sections, tags beyond 20 and invalid variable names from hand-edited files.

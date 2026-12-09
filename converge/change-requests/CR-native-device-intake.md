@@ -1,6 +1,6 @@
 # Native-target RepoRadar intake
 
-Date: 2026-12-09. Status: staged; integration with existing intake stream required. Scope: public repository evidence only. This change request is not a second ledger. Canonical dispositions remain in converge/reporadar-ledger.json.
+Date: 2026-12-09. Status: ledger and scouting changes staged for review; catalogue release pending. Scope: public repository evidence only. This change request is not a second ledger. Canonical dispositions remain in converge/reporadar-ledger.json.
 
 ## Acceptance
 
@@ -13,7 +13,7 @@ Date: 2026-12-09. Status: staged; integration with existing intake stream requir
 
 ## Intake review (public metadata and README excerpts, 2026-12-09)
 
-These are recommended outcomes, not applied ledger rows. No code cloned, executed or adopted. Licence metadata is not a licence audit.
+These were reviewed and recorded in the canonical ledger on the integration branch. No code cloned, executed or adopted. Licence metadata is not a licence audit.
 
 | Public repository | Proposed | Scope / limits |
 | --- | --- | --- |
@@ -44,4 +44,4 @@ These are recommended outcomes, not applied ledger rows. No code cloned, execute
 | juicecultus/Launcher-X4 | study | Install/recovery comparison; OTA incomplete. |
 | mikroverk/esp32sim | study | Revisit prior reference; ESP32-C3 draft/console-only. |
 
-PR #88 contains Rust Anything, Zerogotchi, Polyglot Game Master and the data broker CLI already, with different outcomes. Reconcile their evidence and scope, do not append duplicates or silently replace the active stream. The existing catalogue integrity and resumption PRs must also be reconciled. No changes to another branch or to main are implied.
+The oversized prior intake PR #88 was parked without deleting its branch. Reconcile any remaining evidence in its original branch before reopening; do not append duplicate rows or transfer unqualified adoption decisions. The catalogue integrity work and RiffReady app-goals change remain separate active concerns. No changes to main until all checks pass.

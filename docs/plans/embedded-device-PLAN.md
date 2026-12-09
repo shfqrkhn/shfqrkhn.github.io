@@ -14,7 +14,7 @@ Scope: the existing Omnevum app collection. Preserve the web PWA, its routes, re
 
 ## Portfolio ordering
 
-Planning assignments by stable registry ID, not a change to catalogue presentation or archive state. Reconcile against the current registry before integrating into the canonical app-goals file.
+Planning assignments by stable registry ID, not a change to catalogue presentation or archive state. Reconcile against the current registry before integrating into app-goals; preserve all current goal text.
 
 | Tier | IDs |
 | --- | --- |
@@ -41,4 +41,4 @@ Primary repository README and metadata reviewed 2026-12-09: [CrossPoint Reader](
 
 ## Integration gates
 
-Use the existing builder, selftest and privacy gates for web changes. Native pilot must pass install/recovery and measured budgets independently. Reconcile the active RepoRadar intake stream before editing its ledger, goals or scouting entry points. See the related change request in converge/change-requests. No test of a physical device has been performed.
+Use the existing builder, selftest and privacy gates for web changes. Native pilot must pass install/recovery and measured budgets independently. The ledger and scouting entry points are updated in the integration branch. Merge or reconcile the existing RiffReady app-goals change before updating that file. See the related change request in converge/change-requests. No test of a physical device has been performed.
