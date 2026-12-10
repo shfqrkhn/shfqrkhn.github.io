@@ -401,6 +401,32 @@ def t_023(c):
     ok(abs(g["rain"] - 0.6) < 0.01 and abs(g["fire"] - 0.25) < 0.01, "gains %r" % g)
 
 
+@case("HV-023b saving a mix under an existing name confirms before overwriting")
+def t_023b(c):
+    pg = c.page
+    set_range(pg, "#mx-rain", 60)
+    set_range(pg, "#mx-fire", 25)
+    pg.fill("#mix-name", "Desk")
+    pg.click("#mix-form button[type=submit]")
+    wait_for(pg, "() => HumHaven.state().mixes.length === 1")
+    set_range(pg, "#mx-rain", 10)
+    set_range(pg, "#mx-fire", 90)
+    pg.fill("#mix-name", "desk")
+    pg.click("#mix-form button[type=submit]")
+    pg.wait_for_selector("#dlg-confirm[open]")
+    ok("Desk" in pg.text_content("#confirm-text") and "already exists" in pg.text_content("#confirm-text"), pg.text_content("#confirm-text"))
+    ok(pg.evaluate("HumHaven.readStore('state')")["mixes"][0]["levels"] == {"rain": 0.6, "fire": 0.25}, "not overwritten before confirm")
+    pg.click("#dlg-confirm button[data-close]")
+    ok(not pg.is_visible("#dlg-confirm"), "confirm closed on cancel")
+    ok(pg.evaluate("HumHaven.readStore('state')")["mixes"][0]["levels"] == {"rain": 0.6, "fire": 0.25}, "cancel keeps original mix")
+    pg.click("#mix-form button[type=submit]")
+    pg.wait_for_selector("#dlg-confirm[open]")
+    pg.click("#confirm-ok")
+    wait_for(pg, "() => HumHaven.state().mixes[0].levels.rain === 0.1 && HumHaven.state().mixes[0].levels.fire === 0.9")
+    ok(pg.evaluate("HumHaven.state().mixes.length") == 1, "replaced in place, no duplicate")
+    ok("Updated mix" in pg.text_content("#toast-text"), pg.text_content("#toast-text"))
+
+
 @case("HV-030 focus timer computed from its start time", clock=True)
 def t_030(c):
     pg = c.page
@@ -553,9 +579,8 @@ def t_051(c):
 
 
 def contrast(a, b):
-    def lum(h):
-        h = h.strip().lstrip("#")
-        r, g, bl = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    def lum(rgb):
+        r, g, bl = (c / 255 for c in rgb)
         f = lambda x: x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4
         return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(bl)
     la, lb = lum(a), lum(b)
@@ -569,18 +594,34 @@ def t_052(c):
                   ("muted", "surface2"), ("on-accent", "accent"), ("on-accent", "accent-strong"), ("accent-strong", "bg"),
                   ("accent-strong", "surface"), ("danger", "surface"), ("danger", "bg"), ("bg", "text")]
     ui_pairs = [("border", "surface"), ("border", "bg"), ("focus", "bg"), ("focus", "surface"), ("accent", "surface"), ("accent", "bg")]
-    for theme in ("light", "dark"):
-        pg.select_option("#theme", theme)
-        pg.wait_for_timeout(100)
-        v = pg.evaluate("""() => { const s = getComputedStyle(document.documentElement); const o = {};
-            for (const k of ['bg','surface','surface2','text','muted','accent','accent-strong','on-accent','border','focus','danger']) o[k] = s.getPropertyValue('--' + k).trim();
-            return o; }""")
+    keys = ["bg", "surface", "surface2", "text", "muted", "accent", "accent-strong", "on-accent", "border", "focus", "danger"]
+    for look in ("paper", "charcoal", "black"):
+        pg.click("#look")
+        wait_for(pg, "l => document.documentElement.getAttribute('data-look') === l", arg=look)
+        v = pg.evaluate("""(keys) => {
+            const c = document.createElement('canvas'); c.width = c.height = 1;
+            const ctx = c.getContext('2d');
+            const probe = document.createElement('div');
+            document.body.appendChild(probe);
+            const o = {};
+            for (const k of keys) {
+                probe.style.color = 'var(--' + k + ')';
+                const col = getComputedStyle(probe).color;
+                ctx.clearRect(0, 0, 1, 1);
+                ctx.fillStyle = col;
+                ctx.fillRect(0, 0, 1, 1);
+                const d = ctx.getImageData(0, 0, 1, 1).data;
+                o[k] = [d[0], d[1], d[2]];
+            }
+            probe.remove();
+            return o;
+        }""", keys)
         for a, b in text_pairs:
             r = contrast(v[a], v[b])
-            ok(r >= 4.5, "%s: %s on %s is %.2f" % (theme, a, b, r))
+            ok(r >= 4.5, "%s: %s on %s is %.2f" % (look, a, b, r))
         for a, b in ui_pairs:
             r = contrast(v[a], v[b])
-            ok(r >= 3.0, "%s: %s against %s is %.2f" % (theme, a, b, r))
+            ok(r >= 3.0, "%s: %s against %s is %.2f" % (look, a, b, r))
 
 
 def no_hscroll(pg):
@@ -601,7 +642,7 @@ def t_053a(c):
 @case("HV-053b 1920 px: content capped and centred", viewport={"width": 1920, "height": 1000})
 def t_053b(c):
     pg = c.page
-    r = pg.evaluate("(() => { const b = document.querySelector('main').closest('.wrap').getBoundingClientRect(); return [b.left, b.width, innerWidth - b.right]; })()")
+    r = pg.evaluate("(() => { const b = document.querySelector('main').closest('.wrap').getBoundingClientRect(); return [b.left, b.width, document.body.clientWidth - b.right]; })()")
     ok(r[1] <= 960 and abs(r[0] - r[2]) < 2, "wrap %r" % r)
     ok(no_hscroll(pg), "no horizontal scroll")
 
@@ -621,9 +662,12 @@ def t_054(c):
     pg = c.page
     tp = pg.evaluate("getComputedStyle(document.querySelector('#ambient-play')).transitionProperty")
     ok(tp == "opacity", "transition property under reduced motion: %s" % tp)
+    animated = pg.evaluate("[...document.querySelectorAll('*')].filter(e => getComputedStyle(e).animationName !== 'none').length")
+    ok(animated == 0, "active animations under reduced motion: %d" % animated)
     src = Path(c.url_path).read_text(encoding="utf-8")
     ok(not re.search(r"transition\s*:\s*all", src), "transition: all in the file")
-    ok("@keyframes" not in src, "no keyframe animation")
+    app_src = re.sub(r"/\*\s*OMNEVUM KIT:BEGIN\s*\*/.*?/\*\s*OMNEVUM KIT:END\s*\*/", "", src, flags=re.S)
+    ok("@keyframes" not in app_src, "no app keyframe animation")
 
 
 @case("HV-055 empty, loading, failed and offline states each have a message and next step")
@@ -760,8 +804,10 @@ def populate(c):
     pg.fill("#mix-name", "Desk")
     pg.click("#mix-form button[type=submit]")
     wait_for(pg, "() => HumHaven.state().mixes.length === 1")
-    pg.select_option("#theme", "dark")
-    wait_for(pg, "() => HumHaven.state().settings.theme === 'dark'")
+    tab(pg, "library")
+    pg.fill("#fade-sec", "45")
+    pg.dispatch_event("#fade-sec", "change")
+    wait_for(pg, "() => HumHaven.state().settings.fadeSec === 45")
 
 
 def export(c):
@@ -850,6 +896,29 @@ def t_bad_imports(c):
         pg.evaluate("document.getElementById('backup-msg').textContent = ''")
 
 
+@case("4.4 malformed schema-1 files get specific refusals and change nothing")
+def t_bad_schema1(c):
+    pg = c.page
+    save_three(pg)
+    before = pg.evaluate("HumHaven.readStore('state')")
+    bad_v1 = [
+        ("v1-missing-custom", {"app": "HumHaven", "schema": 1, "favs": [], "mixes": []}, "data version 1"),
+        ("v1-null-entry", {"app": "HumHaven", "schema": 1, "favs": [None], "custom": [], "mixes": []}, "not a station or mix"),
+        ("v1-missing-name", {"app": "HumHaven", "schema": 1, "favs": [{"url": "https://streams.fixture.test/long.wav"}], "custom": [], "mixes": []}, "favorites[0].name: missing"),
+        ("v1-http-url", {"app": "HumHaven", "schema": 1, "favs": [{"name": "Bad", "url": "http://insecure.example/s"}], "custom": [], "mixes": []}, "must be a secure https address"),
+        ("v1-bad-level", {"app": "HumHaven", "schema": 1, "favs": [], "custom": [], "mixes": [{"name": "Loud", "rain": 5}]}, "between 0 and 1"),
+    ]
+    for name, obj, msg in bad_v1:
+        import_file(pg, name + ".json", json.dumps(obj).encode())
+        wait_for(pg, "() => document.getElementById('backup-msg').textContent.startsWith('Import refused')")
+        t = pg.text_content("#backup-msg")
+        ok(msg in t and "Nothing was changed" in t, "%s: %s" % (name, t))
+        ok("could not be read" not in t, "%s got generic refusal: %s" % (name, t))
+        ok(not pg.is_visible("#dlg-import"), "%s: no preview" % name)
+        ok(pg.evaluate("HumHaven.readStore('state')") == before, "%s: stored data unchanged" % name)
+        pg.evaluate("document.getElementById('backup-msg').textContent = ''")
+
+
 @case("Hostile: storage blocked, the app works in memory and says so",
       init=["Object.defineProperty(window, 'indexedDB', {get() { throw new DOMException('blocked', 'SecurityError'); }});"
             "Object.defineProperty(window, 'localStorage', {get() { throw new DOMException('blocked', 'SecurityError'); }});"])
@@ -904,6 +973,46 @@ def t_two_tabs(c):
     names = [m["name"] for m in b.evaluate("HumHaven.readStore('state')")["mixes"]]
     ok(names == ["From A", "Sneaky"], "stale write refused, newer data kept: %r" % names)
     ok(b.evaluate("HumHaven.state().mixes.length") == 2, "B reloaded the newer data")
+
+
+@case("Hostile: rename refuses when another tab removed the favorite")
+def t_cross_tab_rename(c):
+    a = c.page
+    b = c.new_page()
+    search(a, "jazz")
+    a.wait_for_selector("#result-list li")
+    a.click("#result-list li >> nth=0 >> button:has-text('Save')")
+    wait_for(a, "() => HumHaven.state().favorites.length === 1")
+    wait_for(b, "() => HumHaven.state().favorites.length === 1")
+    # Case 1: B removes the favorite and A receives the broadcast before submitting rename
+    tab(a, "library")
+    a.click("#fav-list li >> nth=0 >> button:has-text('Rename')")
+    a.wait_for_selector("#dlg-rename[open]")
+    tab(b, "library")
+    b.click("#fav-list li >> nth=0 >> button:has-text('Remove')")
+    wait_for(a, "() => HumHaven.state().favorites.length === 0")
+    a.fill("#rename-input", "Renamed After Delete")
+    a.click("#rename-form button[type=submit]")
+    wait_for(a, "() => document.getElementById('rename-msg').textContent.startsWith('Not saved')")
+    msg1 = a.text_content("#rename-msg")
+    ok("removed" in msg1 and "Renamed" not in msg1, "case 1 msg: %s" % msg1)
+    ok(a.is_visible("#dlg-rename"), "dialog stays open on failure")
+    a.click("#dlg-rename button[data-close]")
+    # Case 2: race where another tab removed the favorite in storage without BroadcastChannel firing yet
+    tab(a, "radio")
+    a.click("#result-list li >> nth=0 >> button:has-text('Save')")
+    wait_for(a, "() => HumHaven.state().favorites.length === 1")
+    tab(a, "library")
+    a.click("#fav-list li >> nth=0 >> button:has-text('Rename')")
+    a.wait_for_selector("#dlg-rename[open]")
+    a.evaluate("""async () => { const s = await HumHaven.readStore('state'); s.rev += 1; s.favorites = []; await HumHaven.writeStore('state', s); }""")
+    a.fill("#rename-input", "Ghost Rename")
+    a.click("#rename-form button[type=submit]")
+    wait_for(a, "() => document.getElementById('rename-msg').textContent.startsWith('Not saved')")
+    msg2 = a.text_content("#rename-msg")
+    ok("removed" in msg2 and "Renamed" not in msg2, "case 2 race msg: %s" % msg2)
+    ok(a.is_visible("#dlg-rename"), "dialog stays open on race failure")
+    ok(a.evaluate("HumHaven.readStore('state')")["favorites"] == [], "removed favorite stays removed")
 
 
 @case("Hostile: untrusted station text is shown as text")
@@ -1036,7 +1145,11 @@ def main():
                     print("MUTANT %-22s -> %s" % (label, "killed" if dead else "SURVIVED"))
                 print("mutants killed %d of %d" % (killed, len(MUTANTS)))
                 return 0 if killed == len(MUTANTS) else 1
-            file_path = a.file or str(sorted((ROOT / "dist").glob("APPS-LIFE-HumHaven-v*.html"))[-1])
+            if a.file:
+                file_path = a.file
+            else:
+                candidates = sorted((ROOT.parent / "apps").glob("APPS-LIFE-HumHaven-v*.html")) or sorted((ROOT / "dist").glob("APPS-LIFE-HumHaven-v*.html"))
+                file_path = str(candidates[-1])
             sel = [x for x in CASES if a.k in x[0]]
             rows = run(browser, file_path, sel)
         finally:

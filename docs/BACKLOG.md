@@ -14,7 +14,6 @@ Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-0
 
 ## Open defects (all MINOR)
 
-- MellowMuffle: rename reports success after another tab removed the item; a malformed schema-1 file gets a generic refusal; saving a mix under an existing name overwrites without a confirm; 4 tests expect the standalone design (`sources/humhaven/README.md`).
 - ChartChomp, SpoonSpool, RootRoutine, FixtureFortune: small wording and layout items; re-find them in the next review round.
 - Study engine: the "Finish lesson" label. TickleTodo, FlexxFiles, MullMatrix: export file names. FlexxFiles: legacy imports keep the old stored time.
 

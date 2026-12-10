@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zbRCL4JWzNh6hFmVS/98cEoJq7KE7rfeE23t4rHukaw='; style-src 'sha256-zkxcEF+T2TWYi8FimoKhLYYy325r7L9lkfXIBnwuxTM='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https: data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-457jmW1RGajqeB5218LM/tl+8Vw7sg2M2VGwhWz9Dj0='; style-src 'sha256-zkxcEF+T2TWYi8FimoKhLYYy325r7L9lkfXIBnwuxTM='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https: data:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="application-version" content="0.1.0">
@@ -729,15 +729,16 @@ const MIGRATIONS = {
     return {
       app: "HumHaven", schema: 2, rev: typeof old.rev === "number" ? old.rev : null,
       favorites: old.favs.map(function (f, i) {
-        const o = { id: f.uuid ? "rb:" + f.uuid : "m1f" + i, name: String(f.name), url: String(f.url), source: f.uuid ? "Radio Browser" : "Your stream" };
-        if (f.uuid) o.uuid = String(f.uuid);
+        const hasUuid = typeof f.uuid === "string" && f.uuid.length > 0;
+        const o = { id: hasUuid ? "rb:" + f.uuid : "m1f" + i, name: f.name, url: f.url, source: hasUuid ? "Radio Browser" : "Your stream" };
+        if (f.uuid !== undefined) o.uuid = f.uuid;
         return o;
       }),
-      customStations: old.custom.map(function (c, i) { return { id: "m1c" + i, name: String(c.name), url: String(c.url) }; }),
+      customStations: old.custom.map(function (c, i) { return { id: "m1c" + i, name: c.name, url: c.url }; }),
       mixes: old.mixes.map(function (m, i) {
         const lv = {};
         for (const k of SOUND_IDS) if (own(m, k)) lv[k] = m[k];
-        return { id: "m1m" + i, name: String(m.name), levels: lv };
+        return { id: "m1m" + i, name: m.name, levels: lv };
       }),
       settings: s
     };
@@ -1647,8 +1648,12 @@ async function saveRename(ev) {
   const name = $("rename-input").value.trim();
   if (!name) { $("rename-msg").textContent = "The name cannot be empty."; return; }
   const id = renameId;
+  const hadItem = state.favorites.some(function (x) { return x.id === id; });
   const ok = await commit(function (st) { const f = st.favorites.find(function (x) { return x.id === id; }); if (!f) fail("file", "this favorite was removed, perhaps in another tab"); f.name = name.slice(0, 200); }, "Renamed to " + name, "rename-msg");
-  if (ok) $("dlg-rename").close();
+  if (ok) { $("dlg-rename").close(); return; }
+  if (hadItem && !state.favorites.some(function (x) { return x.id === id; })) {
+    report("rename-msg", "Not saved: this favorite was removed, perhaps in another tab");
+  }
 }
 function renderCustom() {
   const ul = $("custom-list");
@@ -1734,7 +1739,7 @@ async function saveMix(ev) {
       const ex = st.mixes.find(same);
       if (ex) { ex.levels = levels; updated = true; }
       else st.mixes.push({ id: uid("m"), name: name.slice(0, 60), levels: levels });
-      st.settings.mixer = levels; st.settings.mixName = name.slice(0, 60);
+      st.settings.mixer = levels; st.settings.mixName = ex ? ex.name : name.slice(0, 60);
     }, null);
     if (ok) { report(null, (updated ? "Updated mix " : "Saved mix ") + name, true); $("mix-name").value = ""; $("ambient-name").textContent = state.settings.mixName; if (Ambient.on) now.ambientName = state.settings.mixName; renderPlayer(); }
     return ok;
@@ -2073,6 +2078,7 @@ function wire() {
   $("import-replace").addEventListener("click", function () { applyImport("replace"); });
   $("rename-form").addEventListener("submit", saveRename);
   $("confirm-ok").addEventListener("click", async function () { const r = confirmRun; confirmRun = null; $("dlg-confirm").close(); if (r) await r(); });
+  $("dlg-confirm").addEventListener("close", function () { confirmRun = null; });
   $("open-about").addEventListener("click", function () { $("dlg-about").showModal(); });
   $("open-about-2").addEventListener("click", function () { $("dlg-about").showModal(); });
   document.querySelectorAll("dialog [data-close]").forEach(function (b) { b.addEventListener("click", function () { b.closest("dialog").close(); }); });
