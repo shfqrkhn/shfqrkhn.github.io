@@ -69,6 +69,10 @@
     {
       "prefix": "garden.",
       "namespace": "rootroutine-planting-calendar"
+    },
+    {
+      "prefix": "playlistprof.",
+      "namespace": "playlistprof-youtube-channels"
     }
   ],
   "exactKeys": {
@@ -125,6 +129,12 @@
     "stepsleuth.look": "stepsleuth-steps",
     "strengthtracker.look": "strength-tracker",
     "ytsubs.look": "playlistprof-youtube-channels",
+    "playlistprof.prefs.v1": "playlistprof-youtube-channels",
+    "playlistprof.library.v1": "playlistprof-youtube-channels",
+    "playlistprof.notes.v1": "playlistprof-youtube-channels",
+    "playlistprof.progress.v1": "playlistprof-youtube-channels",
+    "playlistprof.review.v1": "playlistprof-youtube-channels",
+    "playlistprof.instances.v1": "playlistprof-youtube-channels",
     "frugalferret.look": "stashsensei-budget",
     "sealearning.look": "diagramduel-systems-design",
     "__st_probe": "strength-tracker",
