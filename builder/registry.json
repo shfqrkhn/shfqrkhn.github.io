@@ -389,15 +389,15 @@
    "tagline": "Recipes with timers and scaling"
   },
   {
-   "id": "hades-eris-protocol",
-   "title": "WalkthroughWizard Game Guides",
+   "id": "levellore-game-guides",
+   "title": "LevelLore Game Guides",
    "kind": "guides",
-   "slug": "walkthroughwizard-game-guides",
-   "source": "apps/APPS-GUID-WalkthroughWizard-v*.html",
+   "slug": "levellore-game-guides",
+   "source": "apps/APPS-GUID-LevelLore-v*.html",
    "topic": "games",
    "blurb": "Video game guides with build orders, checklists and resources, starting with a Hades build.",
    "keywords": "hades eris video game guide boons build walkthrough roguelike adamant rail underworld",
-   "icon": "hades-eris-protocol",
+   "icon": "levellore-game-guides",
    "lazy": true,
    "private": false,
    "archived": false,
@@ -406,40 +406,44 @@
     "TartarusTactics",
     "BoonBuilder",
     "BoonBuilder Hades II Guide",
-    "BoonBuilder Hades Guide"
+    "BoonBuilder Hades Guide",
+    "WalkthroughWizard Game Guides"
    ],
    "aliases": [
     "guides/hadeserisprotocol",
     "guides/tartarustactics",
     "guides/boonbuilder",
     "guides/boonbuilder-hades-ii-guide",
-    "guides/boonbuilder-hades-guide"
+    "guides/boonbuilder-hades-guide",
+    "guides/walkthroughwizard-game-guides"
    ],
    "hue": 178,
    "tagline": "Game guides and checklists"
   },
   {
-   "id": "youtube-subscriptions",
-   "title": "StreamScholar YouTube Channels",
+   "id": "playlistprof-youtube-channels",
+   "title": "PlaylistProf YouTube Channels",
    "kind": "references",
-   "slug": "streamscholar-youtube-channels",
-   "source": "apps/APPS-GUID-StreamScholar-v*.html",
+   "slug": "playlistprof-youtube-channels",
+   "source": "apps/APPS-GUID-PlaylistProf-v*.html",
    "topic": "learning",
    "blurb": "A list of YouTube channels grouped by what they teach, with each channel's description.",
    "keywords": "youtube channels videos learn watch subscriptions list reading teach education",
-   "icon": "youtube-subscriptions",
+   "icon": "playlistprof-youtube-channels",
    "lazy": true,
    "private": false,
    "archived": false,
    "former_names": [
     "YouTube Subscriptions",
     "BingeBrain",
-    "StreamScholar"
+    "StreamScholar",
+    "StreamScholar YouTube Channels"
    ],
    "aliases": [
     "references/youtubesubscriptions",
     "references/bingebrain",
-    "references/streamscholar"
+    "references/streamscholar",
+    "references/streamscholar-youtube-channels"
    ],
    "hue": 315,
    "tagline": "Learning video channels"
@@ -471,40 +475,48 @@
    "tagline": "Canadian planting calendar"
   },
   {
-   "id": "cash-crunch",
-   "title": "CashCrunch Accounting Calculators",
+   "id": "ratiorodeo-accounting-calculators",
+   "title": "RatioRodeo Accounting Calculators",
    "kind": "courses",
-   "slug": "cashcrunch-accounting",
-   "source": "apps/APPS-EDUC-CashCrunch-v*.html",
+   "slug": "ratiorodeo-accounting-calculators",
+   "source": "apps/APPS-EDUC-RatioRodeo-v*.html",
    "topic": "learning",
    "blurb": "Worked accounting calculators with plain steps, formulas and practice numbers.",
    "keywords": "accounting ratios calculator statements depreciation inventory practice",
-   "icon": "cash-crunch",
+   "icon": "ratiorodeo-accounting-calculators",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 11,
    "tagline": "Accounting ratio calculators",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "CashCrunch Accounting Calculators"
+   ],
+   "aliases": [
+    "courses/cashcrunch-accounting"
+   ]
   },
   {
-   "id": "balance-buddy",
-   "title": "BalanceBuddy Accounting Reader",
+   "id": "trialtrek-accounting-reader",
+   "title": "TrialTrek Accounting Reader",
    "kind": "courses",
-   "slug": "balancebuddy-accounting",
-   "source": "apps/APPS-EDUC-BalanceBuddy-v*.html",
+   "slug": "trialtrek-accounting-reader",
+   "source": "apps/APPS-EDUC-TrialTrek-v*.html",
    "topic": "learning",
    "blurb": "A study reader that explains the accounting basics with examples and quick checks.",
    "keywords": "accounting reader balance sheet income statement study notes quiz",
-   "icon": "balance-buddy",
+   "icon": "trialtrek-accounting-reader",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 48,
    "tagline": "Accounting study reader",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "BalanceBuddy Accounting Reader"
+   ],
+   "aliases": [
+    "courses/balancebuddy-accounting"
+   ]
   },
   {
    "id": "debt-dial",
@@ -525,148 +537,180 @@
    "aliases": []
   },
   {
-   "id": "stat-safari",
-   "title": "StatSafari Data Reader",
+   "id": "outlieroutpost-data-reader",
+   "title": "OutlierOutpost Data Reader",
    "kind": "courses",
-   "slug": "statsafari-data",
-   "source": "apps/APPS-EDUC-StatSafari-v*.html",
+   "slug": "outlieroutpost-data-reader",
+   "source": "apps/APPS-EDUC-OutlierOutpost-v*.html",
    "topic": "learning",
    "blurb": "A study reader for statistics, data and business intelligence with checks.",
    "keywords": "statistics data business intelligence regression probability reader",
-   "icon": "stat-safari",
+   "icon": "outlieroutpost-data-reader",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 122,
    "tagline": "Statistics and BI reader",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "StatSafari Data Reader"
+   ],
+   "aliases": [
+    "courses/statsafari-data"
+   ]
   },
   {
-   "id": "moral-map",
-   "title": "MoralMap Ethics Guide",
+   "id": "scruple-scale-ethics-guide",
+   "title": "ScrupleScale Ethics Guide",
    "kind": "courses",
-   "slug": "moralmap-ethics",
-   "source": "apps/APPS-EDUC-MoralMap-v*.html",
+   "slug": "scruple-scale-ethics-guide",
+   "source": "apps/APPS-EDUC-ScrupleScale-v*.html",
    "topic": "learning",
    "blurb": "A guide to business ethics and career choices, with cases and prompts.",
    "keywords": "ethics business career cases decisions guide",
-   "icon": "moral-map",
+   "icon": "scruple-scale-ethics-guide",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 159,
    "tagline": "Business ethics and career guide",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "MoralMap Ethics Guide"
+   ],
+   "aliases": [
+    "courses/moralmap-ethics"
+   ]
   },
   {
-   "id": "system-sage",
-   "title": "SystemSage Information Systems",
+   "id": "packetpicnic-information-systems",
+   "title": "PacketPicnic Information Systems",
    "kind": "courses",
-   "slug": "systemsage-info-systems",
-   "source": "apps/APPS-EDUC-SystemSage-v*.html",
+   "slug": "packetpicnic-information-systems",
+   "source": "apps/APPS-EDUC-PacketPicnic-v*.html",
    "topic": "learning",
    "blurb": "A study reader on information systems and how firms manage them.",
    "keywords": "information systems management reader it strategy",
-   "icon": "system-sage",
+   "icon": "packetpicnic-information-systems",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 196,
    "tagline": "Information systems reader",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "SystemSage Information Systems"
+   ],
+   "aliases": [
+    "courses/systemsage-info-systems"
+   ]
   },
   {
-   "id": "deal-dojo",
-   "title": "DealDojo Negotiation Guide",
+   "id": "bargainbout-negotiation-guide",
+   "title": "BargainBout Negotiation Guide",
    "kind": "courses",
-   "slug": "dealdojo-negotiation",
-   "source": "apps/APPS-EDUC-DealDojo-v*.html",
+   "slug": "bargainbout-negotiation-guide",
+   "source": "apps/APPS-EDUC-BargainBout-v*.html",
    "topic": "learning",
    "blurb": "Prepare a negotiation: goals, limits, tactics and practice rounds.",
    "keywords": "negotiation preparation batna tactics practice guide",
-   "icon": "deal-dojo",
+   "icon": "bargainbout-negotiation-guide",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 270,
    "tagline": "Plan and practise negotiations",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "DealDojo Negotiation Guide"
+   ],
+   "aliases": [
+    "courses/dealdojo-negotiation"
+   ]
   },
   {
-   "id": "process-pilot",
-   "title": "ProcessPilot Operations Reader",
+   "id": "batchbrigade-operations-reader",
+   "title": "BatchBrigade Operations Reader",
    "kind": "courses",
-   "slug": "processpilot-operations",
-   "source": "apps/APPS-EDUC-ProcessPilot-v*.html",
+   "slug": "batchbrigade-operations-reader",
+   "source": "apps/APPS-EDUC-BatchBrigade-v*.html",
    "topic": "learning",
    "blurb": "A study reader on operations, processes and project management.",
    "keywords": "operations projects process management reader",
-   "icon": "process-pilot",
+   "icon": "batchbrigade-operations-reader",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 307,
    "tagline": "Operations and projects reader",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "ProcessPilot Operations Reader"
+   ],
+   "aliases": [
+    "courses/processpilot-operations"
+   ]
   },
   {
-   "id": "lead-lantern",
-   "title": "LeadLantern Leadership Reader",
+   "id": "influenceinn-leadership-reader",
+   "title": "InfluenceInn Leadership Reader",
    "kind": "courses",
-   "slug": "leadlantern-leadership",
-   "source": "apps/APPS-EDUC-LeadLantern-v*.html",
+   "slug": "influenceinn-leadership-reader",
+   "source": "apps/APPS-EDUC-InfluenceInn-v*.html",
    "topic": "learning",
    "blurb": "A study reader on perception, communication and leadership.",
    "keywords": "leadership communication perception teams reader",
-   "icon": "lead-lantern",
+   "icon": "influenceinn-leadership-reader",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 344,
    "tagline": "Leadership and communication reader",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "LeadLantern Leadership Reader"
+   ],
+   "aliases": [
+    "courses/leadlantern-leadership"
+   ]
   },
   {
-   "id": "global-gambit",
-   "title": "GlobalGambit Strategy Reader",
+   "id": "pivotpassport-strategy-reader",
+   "title": "PivotPassport Strategy Reader",
    "kind": "courses",
-   "slug": "globalgambit-strategy",
-   "source": "apps/APPS-EDUC-GlobalGambit-v*.html",
+   "slug": "pivotpassport-strategy-reader",
+   "source": "apps/APPS-EDUC-PivotPassport-v*.html",
    "topic": "learning",
    "blurb": "A study reader on strategy, marketing and international business.",
    "keywords": "strategy marketing international business reader",
-   "icon": "global-gambit",
+   "icon": "pivotpassport-strategy-reader",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 21,
    "tagline": "Strategy and marketing reader",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "GlobalGambit Strategy Reader"
+   ],
+   "aliases": [
+    "courses/globalgambit-strategy"
+   ]
   },
   {
-   "id": "scope-scribe",
-   "title": "ScopeScribe Requirements Guide",
+   "id": "specspinner-requirements-guide",
+   "title": "SpecSpinner Requirements Guide",
    "kind": "courses",
-   "slug": "scopescribe-requirements",
-   "source": "apps/APPS-EDUC-ScopeScribe-v*.html",
+   "slug": "specspinner-requirements-guide",
+   "source": "apps/APPS-EDUC-SpecSpinner-v*.html",
    "topic": "learning",
    "blurb": "A course in requirements engineering, then writing statements of work and evaluation criteria.",
    "keywords": "requirements engineering needs traceability verification validation change control statement of work evaluation criteria procurement guide",
-   "icon": "scope-scribe",
+   "icon": "specspinner-requirements-guide",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 58,
    "tagline": "Write clear requirements",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "ScopeScribe Requirements Guide"
+   ],
+   "aliases": [
+    "courses/scopescribe-requirements"
+   ]
   },
   {
    "id": "widgetwhisperer-care-guides",
@@ -697,69 +741,81 @@
    ]
   },
   {
-   "id": "config-compass",
-   "title": "ConfigCompass Change Control",
+   "id": "changechisel-change-control",
+   "title": "ChangeChisel Change Control",
    "kind": "courses",
-   "slug": "configcompass-change",
-   "source": "apps/APPS-EDUC-ConfigCompass-v*.html",
+   "slug": "changechisel-change-control",
+   "source": "apps/APPS-EDUC-ChangeChisel-v*.html",
    "topic": "learning",
    "blurb": "A toolkit for configuration management and change control.",
    "keywords": "configuration management change control toolkit baseline",
-   "icon": "config-compass",
+   "icon": "changechisel-change-control",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 243,
    "tagline": "Configuration management toolkit",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "ConfigCompass Change Control"
+   ],
+   "aliases": [
+    "courses/configcompass-change"
+   ]
   },
   {
-   "id": "watt-watcher",
-   "title": "WattWatcher Energy Audit",
+   "id": "ampauditor-energy-audit",
+   "title": "AmpAuditor Energy Audit",
    "kind": "courses",
-   "slug": "wattwatcher-energy",
-   "source": "apps/APPS-EDUC-WattWatcher-v*.html",
+   "slug": "ampauditor-energy-audit",
+   "source": "apps/APPS-EDUC-AmpAuditor-v*.html",
    "topic": "learning",
    "blurb": "A field guide to auditing energy use, with checklists.",
    "keywords": "energy audit field guide checklist efficiency",
-   "icon": "watt-watcher",
+   "icon": "ampauditor-energy-audit",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 280,
    "tagline": "Energy audit field guide",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "WattWatcher Energy Audit"
+   ],
+   "aliases": [
+    "courses/wattwatcher-energy"
+   ]
   },
   {
-   "id": "support-scout",
-   "title": "SupportScout Equipment Decisions",
+   "id": "mendmentor-equipment-decisions",
+   "title": "MendMentor Equipment Decisions",
    "kind": "courses",
-   "slug": "supportscout-equipment",
-   "source": "apps/APPS-EDUC-SupportScout-v*.html",
+   "slug": "mendmentor-equipment-decisions",
+   "source": "apps/APPS-EDUC-MendMentor-v*.html",
    "topic": "learning",
    "blurb": "Decision aid for equipment support options.",
    "keywords": "equipment support decisions maintenance lifecycle",
-   "icon": "support-scout",
+   "icon": "mendmentor-equipment-decisions",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 317,
    "tagline": "Decide how to support equipment",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "SupportScout Equipment Decisions"
+   ],
+   "aliases": [
+    "courses/supportscout-equipment"
+   ]
   },
   {
-   "id": "blueprint-buddy",
-   "title": "BlueprintBuddy Systems Design",
+   "id": "diagramduel-systems-design",
+   "title": "DiagramDuel Systems Design",
    "kind": "courses",
-   "slug": "blueprintbuddy-systems",
-   "source": "apps/APPS-EDUC-BlueprintBuddy-v*.html",
+   "slug": "diagramduel-systems-design",
+   "source": "apps/APPS-EDUC-DiagramDuel-v*.html",
    "topic": "learning",
    "blurb": "A systems design lab with worked steps, templates and a classroom auction game.",
    "keywords": "systems design engineering lab templates requirements auction game classroom bidding strategy teams french",
-   "icon": "blueprint-buddy",
+   "icon": "diagramduel-systems-design",
    "lazy": false,
    "private": false,
    "archived": false,
@@ -767,11 +823,13 @@
    "tagline": "Systems design lab and class game",
    "former_names": [
     "AuctionAcademy Classroom Game",
-    "AuctionAcademy"
+    "AuctionAcademy",
+    "BlueprintBuddy Systems Design"
    ],
    "aliases": [
     "courses/auctionacademy-game",
-    "games/auctionacademy-game"
+    "games/auctionacademy-game",
+    "courses/blueprintbuddy-systems"
    ]
   },
   {

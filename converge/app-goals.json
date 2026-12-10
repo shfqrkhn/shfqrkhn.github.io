@@ -239,8 +239,8 @@
    "device_priority": "P1_native"
   },
   {
-   "id": "hades-eris-protocol",
-   "title": "WalkthroughWizard Game Guides",
+   "id": "levellore-game-guides",
+   "title": "LevelLore Game Guides",
    "kind": "guides",
    "archived": false,
    "goal": "Guide a player through one Hades build in order.",
@@ -254,8 +254,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "youtube-subscriptions",
-   "title": "StreamScholar YouTube Channels",
+   "id": "playlistprof-youtube-channels",
+   "title": "PlaylistProf YouTube Channels",
    "kind": "references",
    "archived": false,
    "goal": "Point learners to good video channels by subject.",
@@ -284,8 +284,8 @@
    "device_priority": "P5_archived"
   },
   {
-   "id": "cash-crunch",
-   "title": "CashCrunch Accounting Calculators",
+   "id": "ratiorodeo-accounting-calculators",
+   "title": "RatioRodeo Accounting Calculators",
    "kind": "courses",
    "archived": false,
    "goal": "Teach accounting ratios through worked calculators.",
@@ -299,8 +299,8 @@
    "device_priority": "P3_adapted"
   },
   {
-   "id": "balance-buddy",
-   "title": "BalanceBuddy Accounting Reader",
+   "id": "trialtrek-accounting-reader",
+   "title": "TrialTrek Accounting Reader",
    "kind": "courses",
    "archived": false,
    "goal": "Teach accounting basics with examples and checks.",
@@ -329,8 +329,8 @@
    "device_priority": "P3_adapted"
   },
   {
-   "id": "stat-safari",
-   "title": "StatSafari Data Reader",
+   "id": "outlieroutpost-data-reader",
+   "title": "OutlierOutpost Data Reader",
    "kind": "courses",
    "archived": false,
    "goal": "Teach statistics and business intelligence concepts with checks.",
@@ -345,8 +345,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "moral-map",
-   "title": "MoralMap Ethics Guide",
+   "id": "scruple-scale-ethics-guide",
+   "title": "ScrupleScale Ethics Guide",
    "kind": "courses",
    "archived": false,
    "goal": "Prepare learners to reason about business ethics and career choices.",
@@ -361,8 +361,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "system-sage",
-   "title": "SystemSage Information Systems",
+   "id": "packetpicnic-information-systems",
+   "title": "PacketPicnic Information Systems",
    "kind": "courses",
    "archived": false,
    "goal": "Teach how firms manage information systems.",
@@ -377,8 +377,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "deal-dojo",
-   "title": "DealDojo Negotiation Guide",
+   "id": "bargainbout-negotiation-guide",
+   "title": "BargainBout Negotiation Guide",
    "kind": "courses",
    "archived": false,
    "goal": "Prepare a person for a negotiation and let them practise.",
@@ -393,8 +393,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "process-pilot",
-   "title": "ProcessPilot Operations Reader",
+   "id": "batchbrigade-operations-reader",
+   "title": "BatchBrigade Operations Reader",
    "kind": "courses",
    "archived": false,
    "goal": "Teach operations, processes and project management.",
@@ -409,8 +409,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "lead-lantern",
-   "title": "LeadLantern Leadership Reader",
+   "id": "influenceinn-leadership-reader",
+   "title": "InfluenceInn Leadership Reader",
    "kind": "courses",
    "archived": false,
    "goal": "Teach perception, communication and leadership skills.",
@@ -425,8 +425,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "global-gambit",
-   "title": "GlobalGambit Strategy Reader",
+   "id": "pivotpassport-strategy-reader",
+   "title": "PivotPassport Strategy Reader",
    "kind": "courses",
    "archived": false,
    "goal": "Teach strategy, marketing and international business.",
@@ -441,8 +441,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "scope-scribe",
-   "title": "ScopeScribe Requirements Guide",
+   "id": "specspinner-requirements-guide",
+   "title": "SpecSpinner Requirements Guide",
    "kind": "courses",
    "archived": false,
    "goal": "Help someone turn real needs into clear, testable requirements, then write a clear statement of work and evaluation criteria.",
@@ -493,8 +493,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "config-compass",
-   "title": "ConfigCompass Change Control",
+   "id": "changechisel-change-control",
+   "title": "ChangeChisel Change Control",
    "kind": "courses",
    "archived": false,
    "goal": "Teach and support configuration management and change control.",
@@ -508,8 +508,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "watt-watcher",
-   "title": "WattWatcher Energy Audit",
+   "id": "ampauditor-energy-audit",
+   "title": "AmpAuditor Energy Audit",
    "kind": "courses",
    "archived": false,
    "goal": "Help someone audit energy use and find savings.",
@@ -529,8 +529,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "support-scout",
-   "title": "SupportScout Equipment Decisions",
+   "id": "mendmentor-equipment-decisions",
+   "title": "MendMentor Equipment Decisions",
    "kind": "courses",
    "archived": false,
    "goal": "Help decide how to support equipment (repair, replace, contract).",
@@ -549,8 +549,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "blueprint-buddy",
-   "title": "BlueprintBuddy Systems Design",
+   "id": "diagramduel-systems-design",
+   "title": "DiagramDuel Systems Design",
    "kind": "courses",
    "archived": false,
    "goal": "Teach systems design through a lab with templates, and let a class practise the ideas in an auction game.",

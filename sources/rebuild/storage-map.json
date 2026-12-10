@@ -91,8 +91,8 @@
     "fifawcsim.look": "fixturefortune-predictions",
     "wc26_data": "fixturefortune-predictions",
     "eggs.awake": "spoonspool-recipes",
-    "hades-eris-protocol.look": "hades-eris-protocol",
-    "hades-eris-protocol.spoilers": "hades-eris-protocol",
+    "hades-eris-protocol.look": "levellore-game-guides",
+    "hades-eris-protocol.spoilers": "levellore-game-guides",
     "commonground.resume": "agendaanchor-sessions",
     "commonground.look": "agendaanchor-sessions",
     "cg.notice.postReload": "agendaanchor-sessions",
@@ -124,11 +124,11 @@
     "ledgersuite.look": "mullmatrix-briefs",
     "stepsleuth.look": "stepsleuth-steps",
     "strengthtracker.look": "strength-tracker",
-    "ytsubs.look": "youtube-subscriptions",
+    "ytsubs.look": "playlistprof-youtube-channels",
     "frugalferret.look": "stashsensei-budget",
-    "sealearning.look": "blueprint-buddy",
+    "sealearning.look": "diagramduel-systems-design",
     "__st_probe": "strength-tracker",
-    "hades-eris-protocol.probe": "hades-eris-protocol",
+    "hades-eris-protocol.probe": "levellore-game-guides",
     "wc26_probe": "fixturefortune-predictions"
   },
   "patternKeys": [
@@ -150,14 +150,14 @@
     },
     {
       "pattern": "^aa\\.embed\\.",
-      "namespace": "blueprint-buddy"
+      "namespace": "diagramduel-systems-design"
     }
   ],
   "sessionKeys": {
     "nn.flash": "musingmug-journal",
     "tsdash.range": "chartchomp-charts",
     "tsdash.sel": "chartchomp-charts",
-    "aa.embed.query": "blueprint-buddy"
+    "aa.embed.query": "diagramduel-systems-design"
   },
   "secretKeys": [
     "byok-chat-key-vault-v1",
@@ -179,6 +179,20 @@
     "support-scout",
     "system-sage",
     "watt-watcher",
-    "pmquiz"
+    "pmquiz",
+    "diagramduel-systems-design",
+    "ampauditor-energy-audit",
+    "bargainbout-negotiation-guide",
+    "batchbrigade-operations-reader",
+    "changechisel-change-control",
+    "influenceinn-leadership-reader",
+    "mendmentor-equipment-decisions",
+    "outlieroutpost-data-reader",
+    "packetpicnic-information-systems",
+    "pivotpassport-strategy-reader",
+    "ratiorodeo-accounting-calculators",
+    "scruple-scale-ethics-guide",
+    "specspinner-requirements-guide",
+    "trialtrek-accounting-reader"
   ]
 }

@@ -40,7 +40,7 @@ LEGACY_BASELINE = {
     "sources/apps/APPS-GAME-FixtureFortune-v1.5.4.html": {"innerHTML": 18},
     "sources/apps/APPS-GUID-DiceDigest-v14.5.14.html": {"innerHTML": 2},
     "sources/apps/APPS-GUID-SpoonSpool-v1.4.2.html": {"innerHTML": 1},
-    "sources/apps/APPS-GUID-WalkthroughWizard-v1.2.2.html": {"innerHTML": 1},
+    "sources/apps/APPS-GUID-LevelLore-v1.2.2.html": {"innerHTML": 1},
     "sources/apps/APPS-LIFE-FlexxFiles-v2.5.16.html": {"innerHTML": 21},
     "sources/apps/APPS-LIFE-MusingMug-v1.7.10.html": {"innerHTML": 29},
     "sources/apps/APPS-LIFE-StepSleuth-v1.2.4.html": {"innerHTML": 1},

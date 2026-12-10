@@ -20,7 +20,7 @@ except ImportError:
     print("SKIP: Playwright is not installed")
     sys.exit(0)
 
-COURSE = "courses/balancebuddy-accounting/index.html"
+COURSE = "courses/trialtrek-accounting-reader/index.html"
 MAX_CARDS = 48
 
 

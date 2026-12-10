@@ -403,7 +403,7 @@ UI = lambda k, cls="": tsvg(TMAP["ui"][k], cls)
 GROUPS = [("health-habits", "Health and Habits", ("health", "food"), "health"), ("home-gear", "Home and Gear", ("home", "money", "games"), "home"),
           ("ai-tools", "AI and Tools", ("ai",), "ai"), ("learning", "Learning", ("learning",), "learning")]
 GROUP_OF = {t: g for g in GROUPS for t in g[2]}
-LEAD = {"learning": ["youtube-subscriptions"]}  # pinned first in a group (StreamScholar leads Learning); the rest follow by name
+LEAD = {"learning": ["playlistprof-youtube-channels"]}  # pinned first in a group (PlaylistProf leads Learning); the rest follow by name
 
 apps = []
 for a in APPS:
