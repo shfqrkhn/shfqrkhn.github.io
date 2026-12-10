@@ -58,7 +58,7 @@ def _path_to_tabler(d):
 
 
 def patch_meeple():
-    path = os.path.join(ROOT, "sources/apps/APPS-GUID-MeepleMentor-v14.5.14.html")
+    path = os.path.join(ROOT, "sources/apps/APPS-GUID-DiceDigest-v14.5.14.html")
     h = open(path, encoding="utf-8").read()
     block = re.search(r"const ICONS = \{([^}]+)\};", h, re.S)
     if not block:
@@ -88,7 +88,7 @@ def patch_meeple():
 
 
 def patch_penny():
-    path = os.path.join(ROOT, "sources/apps/APPS-FINA-PennyPlanner-v1.4.28.html")
+    path = os.path.join(ROOT, "sources/apps/APPS-FINA-StashSensei-v1.4.28.html")
     h = open(path, encoding="utf-8").read()
     h = h.replace(
         'ffSvg=d=>p.jsx("svg",{viewBox:"0 0 256 256",width:16,height:16,fill:"currentColor","aria-hidden":"true",focusable:"false",children:p.jsx("path",{d})})',
@@ -111,7 +111,7 @@ def patch_penny():
 
 def patch_simple():
     fixes = [
-        ("sources/apps/APPS-TOOL-PromptPlayground-v0.6.12.html", 'viewBox="0 0 256 256" fill="currentColor"', 'class="tb" viewBox="0 0 24 24"'),
+        ("sources/apps/APPS-TOOL-YapYard-v0.6.12.html", 'viewBox="0 0 256 256" fill="currentColor"', 'class="tb" viewBox="0 0 24 24"'),
         ("sources/apps/APPS-LIFE-MusingMug-v1.7.10.html", 'viewBox="0 0 256 256" fill="currentColor"', 'class="tb ic" viewBox="0 0 24 24"'),
         ("sources/apps/APPS-WORK-ProjectPopQuiz-v1.7.14.html", "s.setAttribute('viewBox', '0 0 256 256')", "s.setAttribute('viewBox', '0 0 24 24'); s.classList.add('tb')"),
         ("sources/method/TECH-AINT-GH-SourceSifter-v4.5.1.html", 'viewBox="0 0 256 256" fill="currentColor"', 'class="tb" viewBox="0 0 24 24"'),
@@ -126,7 +126,7 @@ def patch_simple():
 
 
 def patch_trendtracker():
-    path = os.path.join(ROOT, "sources/apps/APPS-TOOL-TrendTracker-v1.5.17.html")
+    path = os.path.join(ROOT, "sources/apps/APPS-TOOL-ChartChomp-v1.5.17.html")
     h = open(path, encoding="utf-8").read()
     markers = [
         ("file-text", "M213.66,82.34"),
@@ -159,7 +159,7 @@ PROMPT_ICONS = {
 
 
 def patch_prompt_masks():
-    path = os.path.join(ROOT, "sources/apps/APPS-TOOL-PromptPlayground-v0.6.12.html")
+    path = os.path.join(ROOT, "sources/apps/APPS-TOOL-YapYard-v0.6.12.html")
     h = open(path, encoding="utf-8").read()
 
     def repl(m):

@@ -19,8 +19,8 @@
    "device_priority": "P3_adapted"
   },
   {
-   "id": "ts-dash",
-   "title": "TrendTracker Charts",
+   "id": "chartchomp-charts",
+   "title": "ChartChomp Charts",
    "kind": "tools",
    "archived": false,
    "goal": "Let anyone see patterns in their own CSV time series without uploading it.",
@@ -70,8 +70,8 @@
    "device_priority": "P1_native"
   },
   {
-   "id": "ledgersuite",
-   "title": "DecisionDesk Briefs",
+   "id": "mullmatrix-briefs",
+   "title": "MullMatrix Briefs",
    "kind": "apps",
    "archived": true,
    "goal": "Turn a decision into a clear brief with options, evidence and a review date.",
@@ -86,8 +86,8 @@
    "device_priority": "P5_archived"
   },
   {
-   "id": "commonground",
-   "title": "MeetingMediator Sessions",
+   "id": "agendaanchor-sessions",
+   "title": "AgendaAnchor Sessions",
    "kind": "apps",
    "archived": true,
    "goal": "Help a facilitator run a fair session and capture agreements.",
@@ -118,8 +118,8 @@
    "device_priority": "P1_native"
   },
   {
-   "id": "frugal-ferret",
-   "title": "PennyPlanner Budget",
+   "id": "stashsensei-budget",
+   "title": "StashSensei Budget",
    "kind": "apps",
    "archived": true,
    "goal": "Show where money goes, keep spending within budgets, and explore when a person can stop working, all on the device.",
@@ -136,8 +136,8 @@
    "device_priority": "P5_archived"
   },
   {
-   "id": "modeltab",
-   "title": "PromptPlayground AI Chat",
+   "id": "yapyard-ai-chat",
+   "title": "YapYard AI Chat",
    "kind": "tools",
    "archived": false,
    "goal": "Chat with an AI model on the user's own key, keep and reuse prompts, and turn AI chat exports into clean Markdown, privately.",
@@ -175,8 +175,8 @@
    "device_priority": "P5_archived"
   },
   {
-   "id": "fifa-wc-sim",
-   "title": "WorldCupWizard Predictions",
+   "id": "fixturefortune-predictions",
+   "title": "FixtureFortune Predictions",
    "kind": "games",
    "archived": true,
    "goal": "Show each team's chances in the 2026 World Cup by repeated simulation.",
@@ -191,8 +191,8 @@
    "device_priority": "P5_archived"
   },
   {
-   "id": "rog-game-finder",
-   "title": "HandheldHunter PC Games",
+   "id": "batterybingo-pc-games",
+   "title": "BatteryBingo PC Games",
    "kind": "references",
    "archived": true,
    "goal": "Help a handheld owner choose games that run well and compare them.",
@@ -207,8 +207,8 @@
    "device_priority": "P5_archived"
   },
   {
-   "id": "codex-ludus",
-   "title": "MeepleMentor Board Game Guides",
+   "id": "dicedigest-board-game-guides",
+   "title": "DiceDigest Board Game Guides",
    "kind": "games",
    "archived": false,
    "goal": "Teach board game rules, hiding strategy until asked.",
@@ -269,8 +269,8 @@
    "device_priority": "P4_web_primary"
   },
   {
-   "id": "canadian-eco-garden",
-   "title": "SproutScheduler Planting Calendar",
+   "id": "rootroutine-planting-calendar",
+   "title": "RootRoutine Planting Calendar",
    "kind": "guides",
    "archived": true,
    "goal": "Tell a Canadian gardener what to plant when, and lay out beds.",
@@ -465,8 +465,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "gear-guardian",
-   "title": "GearGuardian Care Guides",
+   "id": "widgetwhisperer-care-guides",
+   "title": "WidgetWhisperer Care Guides",
    "kind": "guides",
    "archived": false,
    "goal": "Get a person through setting up and caring for everyday gear (car, camera, espresso machine, VR headset, streamer, handheld PC, drum kit) with clear steps.",
@@ -567,8 +567,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "build-boss",
-   "title": "BuildBoss PC Workstation Guide",
+   "id": "towertinkerer-pc-workstation-guide",
+   "title": "TowerTinkerer PC Workstation Guide",
    "kind": "guides",
    "archived": true,
    "goal": "Help plan a high-throughput PC workstation build.",

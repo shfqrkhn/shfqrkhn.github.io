@@ -177,7 +177,7 @@ def scan_file(path, label):
         if pat.search(prose):
             errs.append("%s: %s" % (label, msg))
             break
-    if "FINA-PennyPlanner" not in path:
+    if "FINA-StashSensei" not in path:
         head = body[:500_000]
         for m in ICON_LIBS.finditer(head):
             line = body.count("\n", 0, m.start()) + 1

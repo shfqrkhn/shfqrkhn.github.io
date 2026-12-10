@@ -18,12 +18,12 @@ LEGACY_TITLE_DRIFT = frozenset(
     {
         "tickletodo-tasks",
         "musingmug-journal",
-        "pennyplanner-budget",
+        "stashsensei-budget",
         "riffready-music-practice",
         "mellowmuffle-radio",
-        "meetingmediator-sessions",
-        "promptplayground-ai-chat",
-        "trendtracker-charts",
+        "agendaanchor-sessions",
+        "yapyard-ai-chat",
+        "chartchomp-charts",
         "spoonspool-recipes",
     }
 )

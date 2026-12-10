@@ -47,7 +47,18 @@
   "riffready-music-practice": "volume",
   "musingmug-journal": "book",
   "mellowmuffle-radio": "radio",
-  "spoonspool-recipes": "soup"
+  "spoonspool-recipes": "soup",
+  "stashsensei-budget": "pig-money",
+  "rootroutine-planting-calendar": "plant",
+  "widgetwhisperer-care-guides": "tools",
+  "dicedigest-board-game-guides": "dice-5",
+  "chartchomp-charts": "chart-line",
+  "yapyard-ai-chat": "robot",
+  "mullmatrix-briefs": "file-pencil",
+  "agendaanchor-sessions": "users-group",
+  "fixturefortune-predictions": "ball-football",
+  "batterybingo-pc-games": "device-gamepad",
+  "towertinkerer-pc-workstation-guide": "device-desktop"
  },
  "groups": {
   "health": "heartbeat",

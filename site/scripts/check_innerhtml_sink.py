@@ -36,17 +36,17 @@ VENDOR_EXCEPTIONS = {
 # Any new file, new sink kind, or count above its cap fails hard (exit 1).
 # Lower or delete entries as apps are rebuilt; never raise caps without review.
 LEGACY_BASELINE = {
-    "sources/apps/APPS-FINA-PennyPlanner-v1.4.28.html": {"innerHTML": 2},
-    "sources/apps/APPS-GAME-WorldCupWizard-v1.5.4.html": {"innerHTML": 18},
-    "sources/apps/APPS-GUID-MeepleMentor-v14.5.14.html": {"innerHTML": 2},
+    "sources/apps/APPS-FINA-StashSensei-v1.4.28.html": {"innerHTML": 2},
+    "sources/apps/APPS-GAME-FixtureFortune-v1.5.4.html": {"innerHTML": 18},
+    "sources/apps/APPS-GUID-DiceDigest-v14.5.14.html": {"innerHTML": 2},
     "sources/apps/APPS-GUID-SpoonSpool-v1.4.2.html": {"innerHTML": 1},
     "sources/apps/APPS-GUID-WalkthroughWizard-v1.2.2.html": {"innerHTML": 1},
     "sources/apps/APPS-LIFE-FlexxFiles-v2.5.16.html": {"innerHTML": 21},
     "sources/apps/APPS-LIFE-MusingMug-v1.7.10.html": {"innerHTML": 29},
     "sources/apps/APPS-LIFE-StepSleuth-v1.2.4.html": {"innerHTML": 1},
-    "sources/apps/APPS-TOOL-PromptPlayground-v0.6.12.html": {"innerHTML": 18},
-    "sources/apps/APPS-TOOL-TrendTracker-v1.5.17.html": {"innerHTML": 2},
-    "sources/apps/APPS-WORK-MeetingMediator-v0.5.3.html": {"innerHTML": 7},
+    "sources/apps/APPS-TOOL-YapYard-v0.6.12.html": {"innerHTML": 18},
+    "sources/apps/APPS-TOOL-ChartChomp-v1.5.17.html": {"innerHTML": 2},
+    "sources/apps/APPS-WORK-AgendaAnchor-v0.5.3.html": {"innerHTML": 7},
     "sources/apps/APPS-WORK-ProjectPopQuiz-v1.7.14.html": {"innerHTML": 1},
     "sources/nesteggninja/src/bundle/02-react-dom-18.3.1.js": {"innerHTML": 2},
     "sources/nesteggninja/src/lab.js": {"innerHTML": 4},

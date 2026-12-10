@@ -75,7 +75,7 @@ with sync_playwright() as p:
     FITS = "document.documentElement.scrollWidth <= innerWidth"
     by_id = {a["id"]: a["address"][2:] for a in cat["apps"]}
     for w in (320, 390):
-        for pid in ("gear-guardian", "modeltab", "frugal-ferret", "spoonspool-recipes", "hades-eris-protocol", "deal-dojo", "blueprint-buddy"):
+        for pid in ("widgetwhisperer-care-guides", "yapyard-ai-chat", "stashsensei-budget", "spoonspool-recipes", "hades-eris-protocol", "deal-dojo", "blueprint-buddy"):
             if pid not in by_id:
                 ok("%d px %s: page is in the catalog" % (w, pid), False); continue
             b = p.chromium.launch(); ctx = b.new_context(viewport={"width": w, "height": 740}, device_scale_factor=2, is_mobile=True, has_touch=True); pg = ctx.new_page(); errs = []
@@ -84,7 +84,7 @@ with sync_playwright() as p:
             ok("%d px %s: no sideways scroll" % (w, pid), pg.evaluate(FITS))
             small = pg.evaluate(TAPS)
             ok("%d px %s: tap targets are at least 36 px (%s)" % (w, pid, ", ".join(sorted(set(small))) or "all good"), not small)
-            if pid == "frugal-ferret":  # the Retirement planner view, reached the way a first-time user goes: Planning, Retirement, then the labelled button
+            if pid == "stashsensei-budget":  # the Retirement planner view, reached the way a first-time user goes: Planning, Retirement, then the labelled button
                 pg.locator("nav").get_by_text("Planning").last.tap(); pg.get_by_role("tab", name="Retirement").tap()
                 go = pg.get_by_role("button", name="Open the full retirement planner")
                 ok("%d px %s: Planning, Retirement shows a labelled way into the full planner" % (w, pid), go.count() == 1 and go.is_visible())

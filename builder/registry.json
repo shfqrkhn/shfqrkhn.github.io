@@ -26,27 +26,29 @@
    ]
   },
   {
-   "id": "ts-dash",
-   "title": "TrendTracker Charts",
+   "id": "chartchomp-charts",
+   "title": "ChartChomp Charts",
    "kind": "tools",
-   "slug": "trendtracker-charts",
-   "source": "apps/APPS-TOOL-TrendTracker-v*.html",
+   "slug": "chartchomp-charts",
+   "source": "apps/APPS-TOOL-ChartChomp-v*.html",
    "topic": "ai",
    "blurb": "Charts your own time-series data from CSV files without uploading it anywhere.",
    "keywords": "csv chart graph data time series trends dashboard analytics spreadsheet plot numbers over time",
-   "icon": "ts-dash",
+   "icon": "chartchomp-charts",
    "lazy": false,
    "private": false,
    "archived": false,
    "former_names": [
     "TS-Dash",
     "TrendTinker",
-    "TrendTracker"
+    "TrendTracker",
+    "TrendTracker Charts"
    ],
    "aliases": [
     "tools/tsdash",
     "tools/trendtinker",
-    "tools/trendtracker"
+    "tools/trendtracker",
+    "tools/trendtracker-charts"
    ],
    "hue": 138,
    "tagline": "Chart your own CSV data"
@@ -104,53 +106,57 @@
    "tagline": "Workout and plate log"
   },
   {
-   "id": "ledgersuite",
-   "title": "DecisionDesk Briefs",
+   "id": "mullmatrix-briefs",
+   "title": "MullMatrix Briefs",
    "kind": "apps",
-   "slug": "decisiondesk-briefs",
-   "source": "apps/APPS-WORK-DecisionDesk-v*.html",
+   "slug": "mullmatrix-briefs",
+   "source": "apps/APPS-WORK-MullMatrix-v*.html",
    "topic": "money",
    "blurb": "Writes up a decision as a briefing: the question, rated options, evidence and a review date.",
    "keywords": "decision choose choice options evidence compare pros cons judgement judgment review rate score weigh money numbers",
-   "icon": "ledgersuite",
+   "icon": "mullmatrix-briefs",
    "lazy": false,
    "private": false,
    "archived": true,
    "former_names": [
     "LedgerSuite",
     "PonderPad",
-    "DecisionDesk"
+    "DecisionDesk",
+    "DecisionDesk Briefs"
    ],
    "aliases": [
     "apps/ledgersuite",
     "apps/ponderpad",
-    "apps/decisiondesk"
+    "apps/decisiondesk",
+    "apps/decisiondesk-briefs"
    ],
    "hue": 190,
    "tagline": "Write up a decision"
   },
   {
-   "id": "commonground",
-   "title": "MeetingMediator Sessions",
+   "id": "agendaanchor-sessions",
+   "title": "AgendaAnchor Sessions",
    "kind": "apps",
-   "slug": "meetingmediator-sessions",
-   "source": "apps/APPS-WORK-MeetingMediator-v*.html",
+   "slug": "agendaanchor-sessions",
+   "source": "apps/APPS-WORK-AgendaAnchor-v*.html",
    "topic": "work",
    "blurb": "Helps a facilitator run a session with participants, issues and agreements, saved on this device.",
    "keywords": "facilitation facilitator mediation conflict resolution meeting agreements participants consent team issues follow-up workshop",
-   "icon": "commonground",
+   "icon": "agendaanchor-sessions",
    "lazy": false,
    "private": false,
    "archived": true,
    "former_names": [
     "CommonGround",
     "HuddleHub",
-    "MeetingMediator"
+    "MeetingMediator",
+    "MeetingMediator Sessions"
    ],
    "aliases": [
     "apps/commonground",
     "apps/huddlehub",
-    "apps/meetingmediator"
+    "apps/meetingmediator",
+    "apps/meetingmediator-sessions"
    ],
    "hue": 328,
    "tagline": "Run fair group sessions"
@@ -180,15 +186,15 @@
    "tagline": "Tasks with a focus timer"
   },
   {
-   "id": "frugal-ferret",
-   "title": "PennyPlanner Budget",
+   "id": "stashsensei-budget",
+   "title": "StashSensei Budget",
    "kind": "apps",
-   "slug": "pennyplanner-budget",
-   "source": "apps/APPS-FINA-PennyPlanner-v*.html",
+   "slug": "stashsensei-budget",
+   "source": "apps/APPS-FINA-StashSensei-v*.html",
    "topic": "money",
    "blurb": "Tracks accounts, spending and budgets on this device, with a retirement planner for year-by-year scenarios.",
    "keywords": "money budget spending expenses accounts bank transactions track money finance save savings bills csv import reports net worth cash retire retirement fire withdrawal pension independence early nest egg portfolio planner",
-   "icon": "frugal-ferret",
+   "icon": "stashsensei-budget",
    "lazy": true,
    "private": false,
    "archived": true,
@@ -198,7 +204,8 @@
     "PennyPlanner",
     "NestEggNinja Retirement",
     "nFIRE",
-    "NestEggNinja"
+    "NestEggNinja",
+    "PennyPlanner Budget"
    ],
    "aliases": [
     "apps/frugalferret",
@@ -206,21 +213,22 @@
     "apps/pennyplanner",
     "apps/nesteggninja-retirement",
     "apps/nfire",
-    "apps/nesteggninja"
+    "apps/nesteggninja",
+    "apps/pennyplanner-budget"
    ],
    "hue": 243,
    "tagline": "Budgets and retirement plans"
   },
   {
-   "id": "modeltab",
-   "title": "PromptPlayground AI Chat",
+   "id": "yapyard-ai-chat",
+   "title": "YapYard AI Chat",
    "kind": "tools",
-   "slug": "promptplayground-ai-chat",
-   "source": "apps/APPS-TOOL-PromptPlayground-v*.html",
+   "slug": "yapyard-ai-chat",
+   "source": "apps/APPS-TOOL-YapYard-v*.html",
    "topic": "ai",
    "blurb": "Chat with AI models on your own key, keep a prompt library, and tidy exported AI Studio transcripts.",
    "keywords": "ai chat llm api key prompt assistant conversation model endpoint cost bring your own key prompt library templates transcript ai studio export markdown cleaner",
-   "icon": "modeltab",
+   "icon": "yapyard-ai-chat",
    "lazy": true,
    "private": false,
    "archived": false,
@@ -231,7 +239,8 @@
     "AI Studio Cleaner",
     "ChatterChomp",
     "TranscriptTidy",
-    "TranscriptTidy AI Exports"
+    "TranscriptTidy AI Exports",
+    "PromptPlayground AI Chat"
    ],
    "aliases": [
     "tools/modeltab",
@@ -240,7 +249,8 @@
     "tools/transcripttidy-ai-exports",
     "tools/aistudiocleaner",
     "tools/chatterchomp",
-    "tools/transcripttidy"
+    "tools/transcripttidy",
+    "tools/promptplayground-ai-chat"
    ],
    "hue": 158,
    "tagline": "AI chat, prompts and transcripts"
@@ -268,78 +278,84 @@
    "tagline": "Steps from distance and time"
   },
   {
-   "id": "fifa-wc-sim",
-   "title": "WorldCupWizard Predictions",
+   "id": "fixturefortune-predictions",
+   "title": "FixtureFortune Predictions",
    "kind": "games",
-   "slug": "worldcupwizard-predictions",
-   "source": "apps/APPS-GAME-WorldCupWizard-v*.html",
+   "slug": "fixturefortune-predictions",
+   "source": "apps/APPS-GAME-FixtureFortune-v*.html",
    "topic": "games",
    "blurb": "Simulates the whole 2026 World Cup many times to show each team's chances.",
    "keywords": "soccer football world cup 2026 tournament bracket groups predictions simulator simulation odds chances fifa sports",
-   "icon": "fifa-wc-sim",
+   "icon": "fixturefortune-predictions",
    "lazy": false,
    "private": false,
    "archived": true,
    "former_names": [
     "FIFA World Cup Sim",
     "GoalGuru",
-    "WorldCupWizard"
+    "WorldCupWizard",
+    "WorldCupWizard Predictions"
    ],
    "aliases": [
     "games/fifawcsim",
     "games/goalguru",
-    "games/worldcupwizard"
+    "games/worldcupwizard",
+    "games/worldcupwizard-predictions"
    ],
    "hue": 210,
    "tagline": "World Cup predictions"
   },
   {
-   "id": "rog-game-finder",
-   "title": "HandheldHunter PC Games",
+   "id": "batterybingo-pc-games",
+   "title": "BatteryBingo PC Games",
    "kind": "references",
-   "slug": "handheldhunter-pc-games",
-   "source": "apps/APPS-GUID-HandheldHunter-v*.html",
+   "slug": "batterybingo-pc-games",
+   "source": "apps/APPS-GUID-BatteryBingo-v*.html",
    "topic": "games",
    "blurb": "Helps you pick PC games that suit a handheld, and compares them side by side.",
    "keywords": "rog ally handheld pc games steam compare find games rating shortlist video game what to play",
-   "icon": "rog-game-finder",
+   "icon": "batterybingo-pc-games",
    "lazy": false,
    "private": false,
    "archived": true,
    "former_names": [
     "ROG Games Database",
-    "HandheldHunter"
+    "HandheldHunter",
+    "HandheldHunter PC Games"
    ],
    "aliases": [
     "references/roggamefinder",
-    "references/handheldhunter"
+    "references/handheldhunter",
+    "references/handheldhunter-pc-games"
    ],
    "hue": 348,
    "tagline": "PC games for handhelds",
    "big": true
   },
   {
-   "id": "codex-ludus",
-   "title": "MeepleMentor Board Game Guides",
+   "id": "dicedigest-board-game-guides",
+   "title": "DiceDigest Board Game Guides",
    "kind": "games",
-   "slug": "meeplementor-board-game-guides",
-   "source": "apps/APPS-GUID-MeepleMentor-v*.html",
+   "slug": "dicedigest-board-game-guides",
+   "source": "apps/APPS-GUID-DiceDigest-v*.html",
    "topic": "games",
    "blurb": "Short guides and strategy for board games, with the strategy chapter hidden until you ask for it. Not a rulebook.",
    "keywords": "board games rules strategy shelf tabletop game night how to play rulebook cards dice",
-   "icon": "codex-ludus",
+   "icon": "dicedigest-board-game-guides",
    "lazy": true,
    "private": false,
    "archived": false,
    "former_names": [
     "Codex Ludus",
     "MeepleMentor",
-    "MeepleMentor Board Game Rules"
+    "MeepleMentor Board Game Rules",
+    "MeepleMentor Board Game Guides"
    ],
    "aliases": [
     "games/codexludus",
     "games/meeplementor",
-    "games/meeplementor-board-game-rules"
+    "games/meeplementor-board-game-rules",
+    "games/meeplementor-board-game-guides"
    ],
    "hue": 263,
    "tagline": "Board game guides"
@@ -429,25 +445,27 @@
    "tagline": "Learning video channels"
   },
   {
-   "id": "canadian-eco-garden",
-   "title": "SproutScheduler Planting Calendar",
+   "id": "rootroutine-planting-calendar",
+   "title": "RootRoutine Planting Calendar",
    "kind": "guides",
-   "slug": "sproutscheduler-planting-calendar",
-   "source": "apps/APPS-GUID-SproutScheduler-v*.html",
+   "slug": "rootroutine-planting-calendar",
+   "source": "apps/APPS-GUID-RootRoutine-v*.html",
    "topic": "home",
    "blurb": "A planting calendar for 56 Canadian places, with a bed layout you can print.",
    "keywords": "garden plant planting vegetables frost calendar beds crops canada hardiness zone yard grow seeds spring fall",
-   "icon": "canadian-eco-garden",
+   "icon": "rootroutine-planting-calendar",
    "lazy": true,
    "private": false,
    "archived": true,
    "former_names": [
     "Canadian Eco Garden",
-    "SproutScheduler"
+    "SproutScheduler",
+    "SproutScheduler Planting Calendar"
    ],
    "aliases": [
     "guides/canadianecogarden",
-    "guides/sproutscheduler"
+    "guides/sproutscheduler",
+    "guides/sproutscheduler-planting-calendar"
    ],
    "hue": 93,
    "tagline": "Canadian planting calendar"
@@ -651,15 +669,15 @@
    "aliases": []
   },
   {
-   "id": "gear-guardian",
-   "title": "GearGuardian Care Guides",
+   "id": "widgetwhisperer-care-guides",
+   "title": "WidgetWhisperer Care Guides",
    "kind": "guides",
-   "slug": "gearguardian-care",
-   "source": "apps/APPS-TECH-GearGuardian-v*.html",
+   "slug": "widgetwhisperer-care-guides",
+   "source": "apps/APPS-TECH-WidgetWhisperer-v*.html",
    "topic": "home",
    "blurb": "Setup and care guides for a car, camera, espresso machine, VR headset, streamer, handheld PC and drum kit.",
    "keywords": "gear care maintenance guide cleaning repair setup device guide handheld pc rog ally games drum kit td-4 quest chromecast camera espresso music sync",
-   "icon": "gear-guardian",
+   "icon": "widgetwhisperer-care-guides",
    "lazy": false,
    "private": false,
    "archived": false,
@@ -668,12 +686,14 @@
    "former_names": [
     "SetupSherpa Device Guides",
     "AllyAce Handheld Guide",
-    "DrumDeck Kit Reference"
+    "DrumDeck Kit Reference",
+    "GearGuardian Care Guides"
    ],
    "aliases": [
     "guides/setupsherpa-devices",
     "guides/allyace-handheld",
-    "references/drumdeck-kit"
+    "references/drumdeck-kit",
+    "guides/gearguardian-care"
    ]
   },
   {
@@ -755,22 +775,26 @@
    ]
   },
   {
-   "id": "build-boss",
-   "title": "BuildBoss PC Workstation Guide",
+   "id": "towertinkerer-pc-workstation-guide",
+   "title": "TowerTinkerer PC Workstation Guide",
    "kind": "guides",
-   "slug": "buildboss-workstation",
-   "source": "apps/APPS-GUID-BuildBoss-v*.html",
+   "slug": "towertinkerer-pc-workstation-guide",
+   "source": "apps/APPS-GUID-TowerTinkerer-v*.html",
    "topic": "home",
    "blurb": "A guide to planning a high-throughput PC workstation build.",
    "keywords": "pc workstation build parts guide",
-   "icon": "build-boss",
+   "icon": "towertinkerer-pc-workstation-guide",
    "lazy": false,
    "private": false,
    "archived": true,
    "hue": 31,
    "tagline": "Plan a workstation build",
-   "former_names": [],
-   "aliases": []
+   "former_names": [
+    "BuildBoss PC Workstation Guide"
+   ],
+   "aliases": [
+    "guides/buildboss-workstation"
+   ]
   },
   {
    "id": "sourcesifter-github-catalogue",

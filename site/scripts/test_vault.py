@@ -37,7 +37,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page()
     page.goto(base)
-    page.evaluate("localStorage.setItem('hub.yours.v1',JSON.stringify({schemaVersion:1,pins:['gear-guardian'],recent:[{id:'musingmug-journal',at:'2026-01-01T00:00:00.000Z'}]}))")
+    page.evaluate("localStorage.setItem('hub.yours.v1',JSON.stringify({schemaVersion:1,pins:['widgetwhisperer-care-guides'],recent:[{id:'musingmug-journal',at:'2026-01-01T00:00:00.000Z'}]}))")
     page.evaluate("localStorage.setItem('hub.prefs.v1',JSON.stringify({schemaVersion:1,look:'paper'}))")
     page.add_script_tag(url=base + "scripts/rebuild/vault.js")
     page.add_script_tag(url=base + "scripts/rebuild/migrate.js")
@@ -45,14 +45,14 @@ with sync_playwright() as p:
     mig = page.evaluate("async () => await OmnevumMigrate.migrate({force:true})")
     ok("migration runs", isinstance(mig, dict) and mig.get("rows", 0) > 0)
     has = page.evaluate("async () => await OmnevumVault.get('hub','ls:hub.yours.v1')")
-    ok("hub.yours.v1 in vault", bool(has) and "gear-guardian" in json.dumps(has))
+    ok("hub.yours.v1 in vault", bool(has) and "widgetwhisperer-care-guides" in json.dumps(has))
     backup = page.evaluate("async () => await OmnevumVault.exportBackup()")
     page.evaluate("() => { indexedDB.deleteDatabase('OmnevumVault'); }")
     page.wait_for_timeout(200)
     page.add_script_tag(url=base + "scripts/rebuild/vault.js")
     ok("backup import round-trip", page.evaluate(
         "async (b) => { await OmnevumVault.importBackup(b); const v = await OmnevumVault.get('hub','ls:hub.yours.v1');"
-        " return v && JSON.stringify(v).indexOf('gear-guardian') >= 0; }",
+        " return v && JSON.stringify(v).indexOf('widgetwhisperer-care-guides') >= 0; }",
         backup,
     ))
     man = json.load(open(os.path.join(ROOT, "scripts", "rebuild", "app-manifests.json"), encoding="utf-8"))
