@@ -1,10 +1,10 @@
 # Stage 0 owner checklist
 
-Steps only a human with account access can perform. Optional enhancements (e.g. V-03 private name list via `PRIVACY_NAMES`) are documented in `docs/PRIVACY.md`; absence is not an open item (W-05).
+Steps only a human with account access can perform. Optional enhancements (such as `PRIVACY_NAMES` scanning) are documented in `docs/PRIVACY.md`; absence is not an open item.
 
 ## Production setup
 
-The expected repository settings are listed once, in rule X-04 of `docs/FRAMEWORK.md`. Agents check them and report drift; only the owner changes them.
+Repository security settings and rulesets stay owner-managed. Agents check for drift and report it; only the owner changes settings.
 
 `.github/workflows/deploy.yml`:
 
@@ -15,7 +15,7 @@ The expected repository settings are listed once, in rule X-04 of `docs/FRAMEWOR
 
 ## Merge policy
 
-Rules M-01 to M-11 in `docs/FRAMEWORK.md`. Protected paths (M-05) and Dependabot (M-06) have their own rules there.
+All `main` changes ship as squash PRs with passing `secrets` and `build` checks and neutral squash metadata. Protected paths trigger owner notice in `protected-path` CI.
 
 ## Baseline upkeep
 

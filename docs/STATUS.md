@@ -26,9 +26,6 @@ Operating constraints: no GitHub Issues; required checks `secrets` and `build`; 
 ## Known gaps (durable)
 
 - Dependabot policy: pip patch classified after cooldown; merge routine squashes when green, no GitHub auto-merge; minors and Actions bumps need agent review.
-- Proposed gates still unwired: `check_gate_tests.py`, pin verify, settings audit, vendored lock.
-- `docs/PRIVACY.md` over byte budget (warn-only); trim or adjust budget in `check_docs.py`.
 - FOSS audit and assure pass: [BACKLOG.md](BACKLOG.md).
-- Live smoke auto-rollback (D-03) and Dependabot classify workflow land with CI tune-up PR (#45).
 
 The deploy cache key covers `converge/` so ledger and privacy input changes rerun the build gates. The hub accessibility check uses Playwright Chromium and integrity-pinned axe-core.

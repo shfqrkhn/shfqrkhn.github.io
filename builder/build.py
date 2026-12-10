@@ -1144,18 +1144,23 @@ manifest = dict(
            dict(src="./icons/icon-maskable-512.png", sizes="512x512", type="image/png", purpose="maskable"), dict(src="./icon.svg", sizes="any", type="image/svg+xml", purpose="any")],
     shortcuts=[dict(name=t, short_name=t, url="./%s/" % k, icons=[dict(src="./icons/icon-192.png", sizes="192x192", type="image/png")]) for k, t, ic in present[:4]])
 open(os.path.join(OUT, "manifest.webmanifest"), "w", encoding="utf-8", newline="\n").write(json.dumps(manifest, indent=1) + "\n")
-NF = ('<!doctype html>\n<html lang="en" data-look="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
-      '<meta name="robots" content="noindex"><meta name="color-scheme" content="light dark"><title>Page not found</title><link rel="icon" href="/icon.svg" type="image/svg+xml">'
-      '<style>@@CSS@@</style></head><body><main class="lost"><h1 class="vh">Page not found</h1><a href="/" id="lostLink" aria-label="Page not found. Go to @@BN@@ home">@@HOME@@<b>@@BN@@</b><span id="lostMsg">Page not found. Go home.</span></a></main>'
-      '<script>(function(){var m=@@MAP@@,h=Object.prototype.hasOwnProperty,s=location.pathname.split("/").filter(Boolean),k=s.slice(0,2).join("/"),t=h.call(m,k)?m[k]:h.call(m,s[0])?m[s[0]]:"";if(t)location.replace("/"+t+"/"+location.search+location.hash);'
-      'try{var s=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null");if(s&&s.look)document.documentElement.setAttribute("data-look",s.look)}catch(e){}'
-      'if(navigator.onLine===false){var o="This page is not saved for offline use yet. Go home and tap Save the large pages.";document.getElementById("lostMsg").textContent=o;document.getElementById("lostLink").setAttribute("aria-label",o)}})();</script></body></html>\n')
 FWD = {a["folder"]: a["dir"] for a in apps if a["dir"]}  # the first flat address, from before pages were grouped
 for a in apps:
     for al in a.get("aliases", []):
         if a["dir"]:
             FWD[al] = a["dir"]; FWD.setdefault(al.split("/")[-1], a["dir"])
-NF = NF.replace("@@BN@@", html.escape(BN)).replace("@@CSS@@", CSS).replace("@@HOME@@", UI("home")).replace("@@MAP@@", json.dumps(FWD, separators=(",", ":")))
+NF_SCRIPT = (
+    '(function(){var m=%s,h=Object.prototype.hasOwnProperty,s=location.pathname.split("/").filter(Boolean),k=s.slice(0,2).join("/"),t=h.call(m,k)?m[k]:h.call(m,s[0])?m[s[0]]:"";if(t)location.replace("/"+t+"/"+location.search+location.hash);'
+    'try{var s=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null");if(s&&s.look)document.documentElement.setAttribute("data-look",s.look)}catch(e){}'
+    'if(navigator.onLine===false){var o="This page is not saved for offline use yet. Go home and tap Save the large pages.";document.getElementById("lostMsg").textContent=o;document.getElementById("lostLink").setAttribute("aria-label",o)}})();'
+    % json.dumps(FWD, separators=(",", ":"))
+)
+NF = ('<!doctype html>\n<html lang="en" data-look="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'@@SCRIPT_HASH@@\'; style-src \'unsafe-inline\'; img-src \'self\' data:; base-uri \'none\'; form-action \'none\'">'
+      '<meta name="robots" content="noindex"><meta name="color-scheme" content="light dark"><title>Page not found</title><link rel="icon" href="/icon.svg" type="image/svg+xml">'
+      '<style>@@CSS@@</style></head><body><main class="lost"><h1 class="vh">Page not found</h1><a href="/" id="lostLink" aria-label="Page not found. Go to @@BN@@ home">@@HOME@@<b>@@BN@@</b><span id="lostMsg">Page not found. Go home.</span></a></main>'
+      '<script>@@NF_SCRIPT@@</script></body></html>\n')
+NF = NF.replace("@@BN@@", html.escape(BN)).replace("@@CSS@@", CSS).replace("@@HOME@@", UI("home")).replace("@@SCRIPT_HASH@@", sri(NF_SCRIPT)).replace("@@NF_SCRIPT@@", NF_SCRIPT)
 open(os.path.join(OUT, "404.html"), "w", encoding="utf-8", newline="\n").write(NF)
 # the worker last, once every shell file is written: its shell cache is named by a hash of the page list, the shell list and the shell's bytes,
 # so any change to the hub shell installs a new cache even when the hub version number stays the same

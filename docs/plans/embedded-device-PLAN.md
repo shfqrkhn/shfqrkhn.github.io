@@ -41,7 +41,7 @@ Primary repository README and metadata reviewed 2026-12-09: [CrossPoint Reader](
 
 ## Integration gates
 
-Use the existing builder, selftest and privacy gates for web changes. Native pilot must pass install/recovery and measured budgets independently. The ledger, scouting entry points and app priorities are updated in the integration branch. Preserve the separate RiffReady goal-text change when its PR is reconciled. See the related change request in converge/change-requests. No test of a physical device has been performed.
+Use the existing builder, selftest and privacy gates for web changes. Native pilot must pass install/recovery and measured budgets independently. No test of a physical device has been performed.
 
 ## Compact launcher acceptance
 

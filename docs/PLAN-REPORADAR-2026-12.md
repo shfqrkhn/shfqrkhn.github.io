@@ -1,6 +1,6 @@
 # RepoRadar owner leads, December 2026
 
-Plan only. No NoodleNudge or multiplayer feature work in this pass. RepoRadar ships as v4.4.8 with three new catalogue records and ledger rows. `docs/ANTI-SLOP-DESIGN.md` is owned elsewhere; this file points to it and does not repeat its rubric text.
+Plan only. No NoodleNudge or multiplayer feature work in this pass. RepoRadar ships as v4.4.8 with three new catalogue records and ledger rows.
 
 ## Scope and constraints
 
@@ -17,14 +17,14 @@ Plan only. No NoodleNudge or multiplayer feature work in this pass. RepoRadar sh
 
 **Top recommendation:** Port the deterministic detector rule IDs (nested cards, gradient chrome, fake stats, hover-only controls, focus gaps) into `builder/` gates and agent checklists; treat the npm CLI as dev-only, not shipped code.
 
-**Relation to existing anti-slop:** `site/scripts/check_docs.py` already flags hype and stock AI words in documents. `docs/ANTI-SLOP-DESIGN.md` (in progress) should own visual tells and layout floors. unslop-anything complements that split: detector rules for markup/CSS, STE80 and check_docs for prose. Record overlap in change requests, not duplicate long rule lists in two docs.
+**Relation to existing anti-slop:** `site/scripts/check_docs.py` flags hype and stock AI prose phrases, while `site/scripts/check_design_slop.py` checks visual tells and markup.
 
 | Technique to adopt | Target apps | Change | Effort | Risk | Acceptance |
 |:--|:--|:--|:--|:--|:--|
 | Rule catalogue as a build-time allow list | All live apps | Add `converge/unslop-rules.json` mapping rule IDs to grep-able patterns; fail page-quality on critical IDs | M | False positives on intentional gradients | Build lists failing files; zero new external requests |
-| "Delete first" component pass in app edit workflow | Hub, tools, life apps with heavy chrome | Omni/CR template: one screen per pass, cite file and line | S | Agents over-edit | Before/after screenshots in PR; owner approves chart waivers |
+| "Delete first" component pass in app edit workflow | Hub, tools, life apps with heavy chrome | App cleanup template: one screen per pass, cite file and line | S | Agents over-edit | Before/after screenshots in PR; owner approves chart waivers |
 | Accessibility critical set (focus, zoom, named controls) | All apps | Extend `test_browser.py` spot checks for focus-visible and 200% zoom without clip | M | Test flake | Playwright green; manual zoom check on one app per group |
-| Per-app brand chart file | Apps with strong accent colours | `.unslop/chart.md` equivalent as local doc section in FRAMEWORK app notes, not committed PII | S | None | Chart referenced in convergence CR, not copied from upstream README |
+| Per-app brand chart file | Apps with strong accent colours | Local brand chart section per app design note, not committed PII | S | None | Chart referenced in app design note, not copied from upstream README |
 
 **Sibling sweep:** Any app with stat tiles, card stacks, or gradient heroes (TrendTracker, PromptPlayground, PennyPlanner, games with scoreboards) gets the same lint line in its next touch PR.
 

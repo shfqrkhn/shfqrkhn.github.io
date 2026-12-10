@@ -2,7 +2,7 @@
 
 Every published page must be a sound, small, self-contained document:
   - doctype, lang, title, viewport; no duplicate ids; images have alt text
-  - every page but 404 carries a Content-Security-Policy (minimum policy, meta first in the head); the hub, group pages and generated pages also name every button and link
+  - every page carries a Content-Security-Policy (minimum policy, meta first in the head); the hub, group pages and generated pages also name every button and link
   - no page loads anything from another website (scripts, styles, images, fonts, frames, forms)
   - internal links on the hub, group pages and 404 point at files that exist
   - size guidelines (hub, group, generated, app); overages warn, they do not fail
@@ -305,7 +305,7 @@ def main():
             _css = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", _css)  # control characters the URL parser drops
             if re.search(r"@import\s*(?:url\()?\s*['\"]?\s*(?:(?:https?:)?[/\\]{2}|https?:)|(?:url|image-set)\(\s*['\"]?\s*(?:(?:https?:)?[/\\]{2}|https?:)|image-set\((?:[^()]|\([^()]*\))*?[\s,'\"]\s*(?:(?:https?:)?[/\\]{2}|https?:)", _css, re.I): errors.append(where + ": stylesheet, font or image from another site")
             if strict:
-                if where != "404.html" and not (s.csp and csp_list(text)): errors.append(where + ": missing Content-Security-Policy")
+                if not (s.csp and csp_list(text)): errors.append(where + ": missing Content-Security-Policy")
                 if re.search(r"<!\[CDATA\[", text, re.I) and not re.search(r"<(svg|math)\b", text, re.I): errors.append(where + ": a CDATA section outside svg or math is read as a comment, so the checks cannot see its content")
                 if s.unnamed: errors.append(where + ": unnamed controls: " + ", ".join(s.unnamed[:4]))
             elif not (s.csp and csp_list(text)):

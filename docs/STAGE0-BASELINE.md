@@ -10,7 +10,7 @@ Stage 0 freezes what production is today before a larger redesign. Use it to com
 | Git tree | `e79bd75fad8d4afc7df3a062c28172fd3929ea1f` |
 | Live URL | https://shfqrkhn.github.io/ |
 | Live hub version | 1.4.3 (verified by `site/scripts/check_live.py` on 2026-12-01) |
-| Inventory fingerprint | `873a8547` (from `docs/FRAMEWORK.md` build block) |
+| Inventory fingerprint | `873a8547` |
 
 ## Built artifact fingerprints (this commit)
 

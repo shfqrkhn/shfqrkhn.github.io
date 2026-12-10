@@ -1,6 +1,6 @@
 # Change log
 
-Newest first. History only: a line here is never a rule. Rules live in `docs/FRAMEWORK.md`.
+Newest first. History only: a line here is never a rule.
 
 - 2026-12-01: framework consolidated. `docs/FRAMEWORK.md` is the one rulebook, ordered by lifecycle stage, with rule IDs and the gate that enforces each rule. How-tos moved to `docs/HOWTO.md` and this log to `docs/CHANGELOG.md`. Retired: direct pushes to `main`, the preview workflow, scheduled RepoRadar issues and the private name list.
 - 2026-12-01: ScopeScribe adds requirements engineering as Levels 1 to 3 (ids kept). Stage 0 gates. Hub Yours row, pins. Lazy AuctionAcademy, sitemap, social meta. HandheldHunter is `big` (15 MB cap).

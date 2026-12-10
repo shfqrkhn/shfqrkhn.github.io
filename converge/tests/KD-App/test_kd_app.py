@@ -3,7 +3,7 @@
 Run against one built reader page per engine (read only; nothing is written to site/):
   python test_kd_app.py --base http://127.0.0.1:8837 [--pages courses/balancebuddy-accounting,...]
 Serve the built site first, e.g.  python -m http.server 8837 --bind 127.0.0.1  (from site/).
-Default pages: engine 1.5.5, 1.5.8, 1.5.10. No personal data is used.
+Default pages run on study engine 1.6.0. No personal data is used.
 """
 import argparse, json, sys
 from playwright.sync_api import sync_playwright
