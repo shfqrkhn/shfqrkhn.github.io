@@ -1,6 +1,6 @@
 # Rebuild carryover from hub-era passes
 
-Last updated: 2026-12-02. Owner: app-frame rebuild stream. Parent plan: `docs/rebuild/PLAN.md`.
+Last updated: 2026-12-10. Owner: app-frame rebuild stream. Parent plan: `docs/rebuild/PLAN.md`.
 
 ## Purpose
 
@@ -21,7 +21,7 @@ Rebuild must: delete unused Phosphor assets (`phosphor-retire`).
 
 | Id | Work | Acceptance |
 | --- | --- | --- |
-| **safe-html** | **Safe HTML rule and lint gate** | New or extended gate in `site/scripts/` (built into `builder/build.py`) that flags **new or changed** dangerous DOM sinks: `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, and `createContextualFragment` when fed non-literal strings. Apps rebuilt in the stream must pass without CodeQL-only waivers. Prefer `textContent`, `createElement` / `createElementNS`, and existing in-tree esc helpers over parser sinks. |
+| **safe-html** | ~~Safe HTML rule and lint gate~~ **Completed** | `site/scripts/check_innerhtml_sink.py` (invoked by `builder/build.py`) enforces all 5 dangerous DOM sinks (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `createContextualFragment`) when fed non-literal strings, failing hard (exit 1) on any new unwaived sink while preserving `sources/riffready/VENDOR-DOM.md` vendor exceptions and frozen legacy app baseline caps. |
 | **flexx-icons** | ~~Flexx train / log / data Tabler in source~~ **Completed** | Tabler SVGs inlined in `renderTrain`, `renderLog`, and `renderData`; `paintViewTablerIcons()` and `FLEXX_DEFER_RENDER` exemption in `site/scripts/check_icons.py` removed. |
 | **phosphor-retire** | Tabler-only hygiene | Remove `builder/icons/phosphor/**` not needed for history, update README and rebuild docs, single ICONS licence block. |
 | **recipe-lessons** | **RecipeRolodex** lesson bodies | Content and structure per rebuild content packages; no one-off HTML surgery on `sources/apps/APPS-GUID-RecipeRolodex-v*.html` outside the rebuild pipeline. |
@@ -45,4 +45,4 @@ For each row, the rebuild agent must:
 ## References
 
 - `docs/rebuild/PLAN.md` app inventory (FlexxFiles, PennyPlanner, RecipeRolodex, WalkthroughWizard).
-- `docs/STATUS.md` (innerHTML-sink warn gate note): implement fully under **safe-html** in rebuild, not as a partial warn-only stub on `main`.
+- `docs/STATUS.md` (innerHTML-sink warn gate note): implemented under **safe-html** in `site/scripts/check_innerhtml_sink.py`.
