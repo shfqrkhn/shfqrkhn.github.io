@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" style="--hue:315">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-/vuS/RsfHnOnm30nGPEyzUoK2AibpFmnyAhvgYu01x8='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee https://sponsor.ajay.app; media-src 'self' blob: https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-Qu4DhOmS6Kw3Qn4lYbwr/0FtnIS0OJuW6Mi5mGaN2mI='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee https://sponsor.ajay.app; media-src 'self' blob: https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Single-file build 1.1.7 (offline-first, zero network on load). Font embedded as subset woff2 (Newsreader; SIL OFL 1.1, see Licences). No other external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf8f4">
@@ -1280,15 +1280,17 @@ function extractVideoId(raw) {
 }
 
 function stripTagsToPlainText(str) {
-    return String(str || '')
-        .replace(/<br\s*\/?>/gi, '\n')
-        .replace(/<\/p>/gi, '\n\n')
-        .replace(/<[^>]*>/g, '')
-        .replace(/&amp;/g, '&')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;/g, "'");
+    const s = String(str || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n\n');
+    let out = '';
+    let inTag = false;
+    for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (ch === '<') { inTag = true; continue; }
+        if (ch === '>') { inTag = false; continue; }
+        if (!inTag) out += ch;
+    }
+    const ENT = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" };
+    return out.replace(/&(amp|lt|gt|quot|#39);/g, m => ENT[m] || m);
 }
 
 function parseBackendVideoPayload(backend, videoId, payload) {
@@ -1662,18 +1664,24 @@ function parseCsvRows(text) {
 }
 
 function parseOpmlText(rawText) {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(rawText, 'application/xml');
-    if (doc.querySelector('parsererror')) {
+    const text = String(rawText || '');
+    if (!/<opml\b/i.test(text) && !/<outline\b/i.test(text)) {
         return { ok: false, error: 'OPML XML could not be parsed.', channels: [] };
     }
-    const outlines = doc.querySelectorAll('outline');
     const out = [];
-    for (let i = 0; i < outlines.length; i++) {
-        const node = outlines[i];
-        const xmlUrl = node.getAttribute('xmlUrl') || node.getAttribute('xmlurl') || '';
-        const htmlUrl = node.getAttribute('htmlUrl') || node.getAttribute('htmlurl') || '';
-        const title = (node.getAttribute('title') || node.getAttribute('text') || '').trim();
+    const tagRe = /<outline\b([^>]*)>/gi;
+    const attrRe = /([A-Za-z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+    let m;
+    while ((m = tagRe.exec(text)) !== null) {
+        const attrs = Object.create(null);
+        let am;
+        attrRe.lastIndex = 0;
+        while ((am = attrRe.exec(m[1])) !== null) {
+            attrs[am[1].toLowerCase()] = am[2] !== undefined ? am[2] : (am[3] || '');
+        }
+        const xmlUrl = attrs.xmlurl || '';
+        const htmlUrl = attrs.htmlurl || '';
+        const title = (attrs.title || attrs.text || '').trim();
         const cid = extractChannelId(xmlUrl) || extractChannelId(htmlUrl);
         const url = cid ? ('https://www.youtube.com/channel/' + cid) : safeHttpUrl(htmlUrl || xmlUrl);
         if (!url || !title) continue;
@@ -2662,8 +2670,11 @@ function wirePlayerAndBackends() {
             if (!video) return;
             if (currentLocalBlobUrl) URL.revokeObjectURL(currentLocalBlobUrl);
             currentLocalBlobUrl = URL.createObjectURL(file);
-            video.src = currentLocalBlobUrl;
-            video.load();
+            const parsedBlob = new URL(currentLocalBlobUrl);
+            if (parsedBlob.protocol === 'blob:') {
+                video.src = parsedBlob.href;
+                video.load();
+            }
             currentVideoMeta = {
                 ok: true,
                 videoId: 'local:' + file.name,
