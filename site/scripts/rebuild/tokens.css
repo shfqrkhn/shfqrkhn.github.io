@@ -26,6 +26,28 @@
   --omn-teal: #7eb8b4;
   --omn-teal-on: #14110d;
 }
+:root[data-look=ink] {
+  --omn-paper: #ffffff;
+  --omn-ink: #000000;
+  --omn-teal: #000000;
+  --omn-teal-on: #ffffff;
+  --omn-amber: #000000;
+  --shell-frame: #000000;
+  --shell-sandbox-bg: #ffffff;
+  --motion-fast: 0s;
+  --motion-slow: 0s;
+}
+:root[data-look=ink],
+:root[data-look=ink] *,
+:root[data-look=ink] *::before,
+:root[data-look=ink] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+:root[data-look=ink] :focus-visible {
+  outline: 2px solid #000000;
+  outline-offset: 2px;
+}
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-fast: 0.01ms;

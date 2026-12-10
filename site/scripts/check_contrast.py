@@ -1,6 +1,6 @@
 """Contrast gate for the design system. Standard library only. Run from anywhere: python site/scripts/check_contrast.py
 
-Reads scripts/ui.css and checks, in every look (paper, charcoal, black, auto-dark), against WCAG 2.2:
+Reads scripts/ui.css and checks, in every look (paper, charcoal, black, ink, auto-dark), against WCAG 2.2:
   text pairs >= 4.5:1, icon and focus colours >= 3:1, for every icon hue (0-359 in steps of 5).
 """
 import colorsys, os, re, sys
@@ -42,10 +42,10 @@ def block(selector_start):
     return out
 
 
-_unknown = set(re.findall(r"data-look=[\"']?(\w+)", css)) - {"charcoal", "black", "auto"}
+_unknown = set(re.findall(r"data-look=[\"']?(\w+)", css)) - {"charcoal", "black", "auto", "ink"}
 if _unknown:
     raise SystemExit("ui.css: a look the contrast gate does not check: " + ", ".join(sorted(_unknown)))
-_READ = {":root[data-look=charcoal]", ":root[data-look=black]", ":root[data-look=charcoal],:root[data-look=black]", ":root[data-look=auto]"}
+_READ = {":root[data-look=charcoal]", ":root[data-look=black]", ":root[data-look=charcoal],:root[data-look=black]", ":root[data-look=auto]", ":root[data-look=ink]"}
 def _rules(text):
     """Yield (enclosing at-rule or '', selector, declarations) for every plain rule, by brace depth."""
     stack, start = [], 0
@@ -88,11 +88,12 @@ def look_rules(sel):
         if sel in m.group(1).split(","):
             out.update(re.findall(r"(--[\w-]+):\s*([^;]+)(?:;|$)", m.group(2)))
     return out
-block(":root[data-look=charcoal]"); block(":root[data-look=black]")  # each look must have a rule
+block(":root[data-look=charcoal]"); block(":root[data-look=black]"); block(":root[data-look=ink]")  # each look must have a rule
 charcoal = {**paper, **look_rules(":root[data-look=charcoal]")}
 black = {**paper, **look_rules(":root[data-look=black]")}
+ink = {**paper, **look_rules(":root[data-look=ink]")}
 auto_dark = {**paper, **block(":root[data-look=auto]")}  # data-look=auto matches only :root and its own rule, as in the browser
-LOOKS = {"paper": paper, "charcoal": charcoal, "black": black, "auto-dark": auto_dark}
+LOOKS = {"paper": paper, "charcoal": charcoal, "black": black, "ink": ink, "auto-dark": auto_dark}
 
 
 def rgb(v):
@@ -128,7 +129,7 @@ def pct(v):
 
 
 _NEED = ("--bg", "--fg", "--mut", "--card", "--acc", "--on-acc", "--app-s", "--app-l", "--app-on", "--ic-fg-s", "--ic-fg-l", "--ic-bg-s", "--ic-bg-l", "--sic-bg-l")
-for _n, _t in {"paper": paper, "charcoal": charcoal, "black": black, "auto-dark": auto_dark}.items():
+for _n, _t in LOOKS.items():
     _miss = [k for k in _NEED if k not in _t]
     if _miss:
         raise SystemExit("ui.css: the %s look has no %s" % (_n, ", ".join(_miss)))
