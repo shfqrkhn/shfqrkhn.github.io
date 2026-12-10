@@ -62,7 +62,7 @@
   border: 0;
   border-radius: var(--shell-radius);
   background: var(--omn-teal, var(--acc));
-  color: var(--on-acc);
+  color: var(--omn-teal-on, var(--on-acc));
   font: inherit;
   font-weight: 600;
   cursor: pointer;

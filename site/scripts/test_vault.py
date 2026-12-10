@@ -57,18 +57,17 @@ with sync_playwright() as p:
     ))
     man = json.load(open(os.path.join(ROOT, "scripts", "rebuild", "app-manifests.json"), encoding="utf-8"))
     ok("manifests match apps", man.get("schemaVersion") == 1 and len(man.get("apps", [])) >= 30)
-    page.evaluate("localStorage.setItem('omnevum.shell.preview','1')")
     page.reload()
-    preview_visible = False
+    vault_visible = False
     deadline = time.time() + 8.0
     while time.time() < deadline:
-        preview_visible = page.evaluate(
-            "() => { var s = document.getElementById('rebuildPrev'); return !!(s && !s.hidden); }"
+        vault_visible = page.evaluate(
+            "() => { var s = document.getElementById('rebuildPrev'); return !!(s && !s.hidden && document.querySelector('#rebuildVaultMount .omn-suggest')); }"
         )
-        if preview_visible:
+        if vault_visible:
             break
         page.wait_for_timeout(100)
-    ok("preview vault panel visible", page.evaluate("() => !document.getElementById('rebuildPrev').hidden"))
+    ok("default vault panel visible without preview flag", page.evaluate("() => !document.getElementById('rebuildPrev').hidden"))
     ok("suggested next renders", page.evaluate("() => { var e = document.querySelector('#rebuildVaultMount .omn-suggest'); return !!(e && e.textContent && e.textContent.indexOf('Suggested') >= 0); }"))
     browser.close()
 srv.shutdown()

@@ -624,8 +624,8 @@ if sorted(_hub_ids) != _need_hub:
     fail(["hub display groups: missing %s; extra %s" % (sorted(set(_need_hub) - _hub_seen), sorted(_hub_seen - set(_need_hub)))])
 YOURS = ('<details class="sec yours" id="yours" data-s="yours" hidden open><summary><span class="sic" style="--h:240">%s</span><h2>Yours</h2>%s</summary>'
          '<ul class="rows" id="yoursRows" role="list"></ul></details>' % (tsvg(TMAP["ui"]["yours"]), CHEV))
-REBUILD_PREV = ('<section class="sec rebuild-prev" id="rebuildPrev" hidden><details open><summary><span class="sic" style="--h:200">%s</span>'
-                '<h2>Vault</h2>%s</summary><div class="omn-shell" data-omn-design="1" id="rebuildVaultMount"></div></details></section>'
+REBUILD_PREV = ('<details class="sec rebuild-prev" id="rebuildPrev" data-s="vault" hidden><summary><span class="sic" style="--h:200">%s</span>'
+                '<h2>Vault</h2>%s</summary><div class="omn-shell" data-omn-design="1" id="rebuildVaultMount"></div></details>'
                 % (tsvg(TMAP["ui"]["lock"]), CHEV))
 
 today = json.load(open(os.path.join(OM, "today_data.json"), encoding="utf-8"))
