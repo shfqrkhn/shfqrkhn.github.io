@@ -13,6 +13,13 @@ is skipped with a warning (fork pull requests without secrets; runs on main use 
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _has_github_noreply_email(text):
+    """Recognize GitHub's noreply email domain only as a complete email address."""
+    return re.search(r"(?<![\w.+-])[\w.+-]+@users\.noreply\.github\.com(?![\w.-])", text, re.I) is not None
+
+
 if "--root" in sys.argv:
     i = sys.argv.index("--root") + 1
     if i >= len(sys.argv) or sys.argv[i].startswith("--"):
@@ -272,8 +279,7 @@ def skip_hit(kind, hit, text, mstart, rel):
         or re.match(r"(?:sources/nesteggninja/src/bundle/|sources/engine/)", _rel)
         or hit.lower() in _HANDLE_VENDOR
         or re.search(r"github\.com/[\w.-]*$", text[max(0, mstart - 40):mstart], re.I)
-        or "users.noreply" in window
-        or "noreply.github.com" in window
+        or _has_github_noreply_email(window)
         or hit.startswith(("@@", "@media", "@keyframes", "@container"))
         or (mstart + len(hit) + 1 < len(text) and text[mstart + len(hit)] in "/.-" and text[mstart + len(hit) + 1].isalnum())
     ):

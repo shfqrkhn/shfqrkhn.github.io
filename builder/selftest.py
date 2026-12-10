@@ -353,6 +353,10 @@ if shard_on(2):
     def _planted(chk, plant, docs=False):
         with tempfile.TemporaryDirectory() as t:
             shutil.copytree(OUT, os.path.join(t, "site"), ignore=shutil.ignore_patterns("__pycache__"))
+            # Site gates import the shared HTML parser from the repo root. Stage
+            # that helper beside the copied site so the isolated gate still runs.
+            os.makedirs(os.path.join(t, "builder"), exist_ok=True)
+            shutil.copy2(os.path.join(OM, "html_tools.py"), os.path.join(t, "builder", "html_tools.py"))
             if docs:
                 for d in ("README.md", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md", "docs"):
                     src = os.path.join(os.path.dirname(OM), d)

@@ -4,6 +4,7 @@ Prints the byte hash and a list of script-provable defects: unresolved section r
 a version string newer than the front matter version, a file name that disagrees with the front matter, compact tiers over their limit under CRLF,
 em or en dashes, control characters, carriage returns, duplicate headings; exit 1 when any defect is found."""
 import hashlib, os, re, sys
+from control_chars import has_forbidden_control
 
 if "--control" in sys.argv:
     import subprocess, tempfile, os
@@ -72,7 +73,7 @@ if fv is None or fv not in ver or any(vkey(v) > vkey(fv) for v in ver):
 for n, line in enumerate(s.split("\n"), 1):
     if re.search("[–—]", line):
         defects.append("em or en dash at line %d" % n)
-    if re.search("[\x00-\x08\x0b\x0c\x0e-\x1f]", line):
+    if has_forbidden_control(line):
         defects.append("control character at line %d" % n)
 if "\r" in s:
     defects.append("carriage returns present")

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OLNfksGYPjVX5y0W1pFbufKgoryX6DM4I1eTsNoJR24=' 'sha256-fsCwh1t6v4hm3Pma6XqIpyBxkSygK5+DpKXFRBYamlM=' 'sha256-yeRe7IiiYlUpA2HHQ+Iz2MMBuObCHvoxmyRflbEWM58=' 'sha256-QFNgmKD+mRcezO1AqLjvkM+SK87GkiYrT+GEm1VyhNc=' 'sha256-frA4ciOVhgRx9ZXbzh+gctHEqMo5e6AC/Y4Tpr3aZxk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://generativelanguage.googleapis.com https://api.openai.com; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; child-src 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OLNfksGYPjVX5y0W1pFbufKgoryX6DM4I1eTsNoJR24=' 'sha256-fsCwh1t6v4hm3Pma6XqIpyBxkSygK5+DpKXFRBYamlM=' 'sha256-VOf0YyXhQ9AQ+3+N1YLPSvbF/fNEquwdGaUTdwvc0eQ=' 'sha256-sL9pyVrS3qf6lryR1Z2gM7XsLp1xhrcXYbwZFpeE5W8=' 'sha256-frA4ciOVhgRx9ZXbzh+gctHEqMo5e6AC/Y4Tpr3aZxk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://generativelanguage.googleapis.com https://api.openai.com; worker-src 'none'; manifest-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; child-src 'none'" />
     <meta name="description" content="MeetingMediator Sessions: a facilitator-first resolution suite. Resolve clearly." />
     <meta name="referrer" content="no-referrer" />
     <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), fullscreen=(self)" />
@@ -829,7 +829,8 @@ function remain(s){const t=s.timer;return t.endAt!=null?t.endAt-Date.now():t.rem
 function fmt(ms){ms=Math.max(0,Math.ceil(ms/1000));return Math.floor(ms/60)+':'+String(ms%60).padStart(2,'0')}
 function tstatus(s){const t=s.timer;if(t.endAt!=null)return remain(s)<=0?'over':'running';if(t.remainMs!=null)return t.remainMs<=0?'over':'paused';return 'idle'}
 const SLABEL={over:'Time is up',running:'Running',paused:'Paused',idle:'Not started'};
-function shuffle(a){const o=a.slice();for(let i=o.length-1;i>0;i--){const r=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);const t=o[i];o[i]=o[r];o[r]=t}return o}
+function secureIndex(max){const range=max+1,limit=Math.floor(0x100000000/range)*range,word=new Uint32Array(1);let value;do{crypto.getRandomValues(word);value=word[0]}while(value>=limit);return value%range}
+function shuffle(a){const o=a.slice();for(let i=o.length-1;i>0;i--){const r=secureIndex(i);const t=o[i];o[i]=o[r];o[r]=t}return o}
 function roster(s){const n=N.map(p=>cs(p.displayName,80)).filter(Boolean);return n.length?n:Array.from({length:s.expected},(_,i)=>'Person '+(i+1))}
 function ordered(list,start,dir){const o=[];for(let i=0;i<list.length;i++)o.push(list[(((start+dir*i)%list.length)+list.length)%list.length]);return o}
 function buildTurns(s){const l=roster(s);s.turns=ordered(l,s.startIdx%l.length,s.dir).map(n=>({n,s:'wait'}));s.turnIdx=0}
@@ -2055,10 +2056,10 @@ function wn(e){switch(e){case`dashboard`:return Dn();case`create-workspace`:retu
  * BYOAI: Bring Your Own AI Facilitator for CommonGround Suite
  *
  * A self-contained overlay that reads all session data from IndexedDB and
- * forwards it to the user's own AI API key (Google Gemini or any
- * OpenAI-compatible endpoint).  No data is sent anywhere without an explicit
- * user action.  The API key is kept in sessionStorage (this tab only) and never leaves the
- * browser except in requests to the provider the user configured.
+  * forwards it to the user's own AI API key (Google Gemini or any
+  * OpenAI-compatible endpoint). No data is sent anywhere without an explicit
+  * user action. The key stays in page memory, is never written to browser
+  * storage, and leaves only in requests to the configured provider.
  */
 (function () {
   'use strict';
@@ -2066,6 +2067,7 @@ function wn(e){switch(e){case`dashboard`:return Dn();case`create-workspace`:retu
   // -- Constants -------------------------------------------------------------
 
   const CONFIG_KEY = 'byoai_config';
+  let runtimeApiKey = '';
   // 0.5.1: no longer touches localStorage keys this app does not own.
   const OWN_DB = 'commonground-suite';
   const MODEL_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -2098,12 +2100,36 @@ function wn(e){switch(e){case`dashboard`:return Dn();case`create-workspace`:retu
   // -- Config ----------------------------------------------------------------
 
   function loadConfig() {
-    try { return JSON.parse(sessionStorage.getItem(CONFIG_KEY) || 'null'); }
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(CONFIG_KEY) || 'null');
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return null;
+      const cfg = {};
+      if (saved.provider === 'gemini' || saved.provider === 'openai') cfg.provider = saved.provider;
+      if (typeof saved.model === 'string') cfg.model = saved.model;
+      if (typeof saved.endpoint === 'string') cfg.endpoint = saved.endpoint;
+      if (Object.prototype.hasOwnProperty.call(saved, 'apiKey')) {
+        try {
+          sessionStorage.removeItem(CONFIG_KEY);
+          if (Object.keys(cfg).length) sessionStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+        } catch { /* best effort removal of a key saved by an older version */ }
+      }
+      return Object.keys(cfg).length ? cfg : null;
+    }
     catch { return null; }
   }
 
   function saveConfig(cfg) {
-    try { sessionStorage.setItem(CONFIG_KEY, JSON.stringify(cfg)); return true; }
+    const safeConfig = {
+      provider: cfg.provider,
+      model: cfg.model,
+      ...(cfg.endpoint ? { endpoint: cfg.endpoint } : {}),
+    };
+    try {
+      sessionStorage.removeItem(CONFIG_KEY);
+      sessionStorage.setItem(CONFIG_KEY, JSON.stringify(safeConfig));
+      runtimeApiKey = String(cfg.apiKey || '');
+      return true;
+    }
     catch (e) { console.warn('[BYOAI] Settings not saved:', e && e.name || 'error'); return false; }
   }
 
@@ -2337,7 +2363,7 @@ function wn(e){switch(e){case`dashboard`:return Dn();case`create-workspace`:retu
 
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.apiKey },
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': runtimeApiKey },
       body: JSON.stringify(body),
     });
 
@@ -2356,7 +2382,7 @@ function wn(e){switch(e){case`dashboard`:return Dn();case`create-workspace`:retu
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Authorization': `Bearer ${cfg.apiKey}`,
+        'Authorization': `Bearer ${runtimeApiKey}`,
       },
       body: JSON.stringify({
         model: cfg.model,
@@ -2425,7 +2451,7 @@ function wn(e){switch(e){case`dashboard`:return Dn();case`create-workspace`:retu
         <button id="byoai-btn-close" aria-label="Close panel"
           style="${btnCSS}background:transparent;color:${C.muted};padding:5px 9px;min-height:44px;min-width:44px;">Close</button>
       </div>
-      <p id="byoai-send-note" style="margin:0;padding:10px 14px;font-size:var(--fs-s);line-height:1.45;color:${C.muted};border-bottom:1px solid ${C.border};">Matter text, which can include names and private notes, is sent to the AI provider you chose. Your key stays in this tab only.</p>
+      <p id="byoai-send-note" style="margin:0;padding:10px 14px;font-size:var(--fs-s);line-height:1.45;color:${C.muted};border-bottom:1px solid ${C.border};">Matter text, which can include names and private notes, is sent to the AI provider you chose. Your key stays in page memory; re-enter it after a reload.</p>
       <div id="byoai-body" style="flex:1;overflow-y:auto;padding:12px;
            display:flex;flex-direction:column;gap:8px;" role="log" aria-live="polite"></div>
       <div id="byoai-footer" style="padding:10px 12px max(10px,env(safe-area-inset-bottom,0px)) 12px;border-top:1px solid ${C.border};
@@ -2488,7 +2514,7 @@ function wn(e){switch(e){case`dashboard`:return Dn();case`create-workspace`:retu
           placeholder="Paste your API key here"
           style="${inputCSS}" />
         <p style="margin:5px 0 0;font-size:var(--fs-s);color:${C.muted};line-height:1.4;">
-          Kept for this tab only and cleared when it closes. Sent only to your chosen AI provider.
+          Kept in memory on this page only; re-enter it after a reload. Sent only to your chosen AI provider.
         </p>
       </div>
 
@@ -2535,7 +2561,7 @@ function wn(e){switch(e){case`dashboard`:return Dn();case`create-workspace`:retu
     const inpEndpointUrl = document.getElementById('byoai-inp-endpoint');
 
     // Set user-supplied values via DOM to avoid HTML injection via template literals
-    inpKey.value = cfg.apiKey || '';
+    inpKey.value = runtimeApiKey || '';
     inpEndpointUrl.value = cfg.endpoint || 'https://api.openai.com/v1';
 
     function renderModelOptions(models, preferred) {
@@ -2616,7 +2642,7 @@ function wn(e){switch(e){case`dashboard`:return Dn();case`create-workspace`:retu
 
     syncProvider(selProvider.value);
     // Only a saved key is sent on open; a typed, unsaved key is sent only when Load models is pressed.
-    if (cfg.apiKey && inpKey.value.trim() === cfg.apiKey) autoPopulateModels();
+    if (runtimeApiKey && inpKey.value.trim() === runtimeApiKey) autoPopulateModels();
     selProvider.addEventListener('change', () => { modelReqId++; syncProvider(selProvider.value); modelStatus.textContent = ''; });
     document.getElementById('byoai-btn-models').addEventListener('click', autoPopulateModels);
 
@@ -2648,7 +2674,8 @@ function wn(e){switch(e){case`dashboard`:return Dn();case`create-workspace`:retu
     });
 
     document.getElementById('byoai-btn-clear').addEventListener('click', () => {
-      if (!confirm('Clear your saved API key and settings?')) return;
+      if (!confirm('Clear your API key and settings?')) return;
+      runtimeApiKey = '';
       try { sessionStorage.removeItem(CONFIG_KEY); }
       catch (e) {
         document.getElementById('byoai-save-status').textContent = 'Not cleared. This browser blocked storage for this tab. Closing the tab removes the key.';
@@ -2768,7 +2795,7 @@ function wn(e){switch(e){case`dashboard`:return Dn();case`create-workspace`:retu
 
   async function loadContextAndGreet() {
     const cfg = loadConfig();
-    if (!cfg) { state.settingsOpen = true; renderSettings(); return; }
+    if (!cfg || !runtimeApiKey) { state.settingsOpen = true; renderSettings(); return; }
 
     const route    = detectRoute();
     const matterId = detectMatterId();
@@ -2812,7 +2839,7 @@ function wn(e){switch(e){case`dashboard`:return Dn();case`create-workspace`:retu
   async function sendMessage() {
     if (state.busy) return;
     const cfg = loadConfig();
-    if (!cfg) { state.settingsOpen = true; renderSettings(); return; }
+    if (!cfg || !runtimeApiKey) { state.settingsOpen = true; renderSettings(); return; }
 
     const input = document.getElementById('byoai-input');
     const text  = input.value.trim();
@@ -2877,8 +2904,8 @@ function wn(e){switch(e){case`dashboard`:return Dn();case`create-workspace`:retu
 
   function aidNote() {
     return document.documentElement.getAttribute('data-cg-matter')
-      ? 'Optional. This sends the text of this matter, which can include names and private notes, to the AI provider you choose. Needs internet and your own key. The key stays in this tab only.'
-      : 'Optional. This sends your workspace name, your name and your matter titles to the AI provider you choose. Needs internet and your own key. The key stays in this tab only.';
+      ? 'Optional. This sends the text of this matter, which can include names and private notes, to the AI provider you choose. Needs internet and your own key. The key stays in page memory; re-enter it after a reload.'
+      : 'Optional. This sends your workspace name, your name and your matter titles to the AI provider you choose. Needs internet and your own key. The key stays in page memory; re-enter it after a reload.';
   }
 
   function mountAid() {
@@ -2978,7 +3005,7 @@ function wn(e){switch(e){case`dashboard`:return Dn();case`create-workspace`:retu
 
     if (state.open) {
       if (state.history.length === 0 && !state.settingsOpen) {
-        if (!loadConfig()) { state.settingsOpen = true; renderSettings(); }
+        if (!loadConfig() || !runtimeApiKey) { state.settingsOpen = true; renderSettings(); }
         else loadContextAndGreet();
       }
       requestAnimationFrame(() => {

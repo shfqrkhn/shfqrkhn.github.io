@@ -8,6 +8,7 @@ sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OM)
 from paths import OUT, V, APPS_DIR, SUP, DOCS, HOME
+from html_tools import parse_html
 VERSION = "1.4.3"
 REG = json.load(open(os.path.join(OM, "registry.json"), encoding="utf-8"))["pages"]
 TOPICS = json.load(open(os.path.join(OM, "topics.json"), encoding="utf-8"))
@@ -183,9 +184,6 @@ def inline_engine(raw, what=""):
 
 
 PART_MARK = re.compile(rb"@@NEN ([A-Za-z0-9/._-]+)@@")
-INLINE_SCRIPT = re.compile(rb"<script\b([^>]*)>(.*?)</script>", re.S | re.I)
-
-
 def assemble_page(path):
     """A page kept as parts (sources/nesteggninja: a shell page plus readable files) is put back together here. Each @@NEN <path>@@ marker in the
     shell is replaced by that file, or by every .js file in that folder in name order; the shell's script-src pins are then recomputed from its
@@ -203,11 +201,13 @@ def assemble_page(path):
         return body
     out = PART_MARK.sub(part, raw)
     pins = []
-    for m in INLINE_SCRIPT.finditer(out):
-        t = re.search(rb"""(?<![\w-])type\s*=\s*["']?([^"'\s>]+)""", m.group(1))
-        if t and t.group(1).lower() not in (b"module", b"text/javascript"):
+    _, blocks = parse_html(out.decode("utf-8"), capture_tags=("script",))
+    for block in blocks:
+        attrs, body = block["attrs"], block["text"].encode("utf-8")
+        t = (attrs.get("type") or "").split(";", 1)[0].strip().lower()
+        if t and t not in ("module", "text/javascript"):
             continue  # data blocks never run
-        pins.append(b"'sha256-" + base64.b64encode(hashlib.sha256(m.group(2).replace(b"\r\n", b"\n")).digest()) + b"'")
+        pins.append(b"'sha256-" + base64.b64encode(hashlib.sha256(body.replace(b"\r\n", b"\n")).digest()) + b"'")
     sm = re.search(rb"(?<![\w-])script-src((?:\s+[^;\"]+?)?)(?=\s*;|\")", out)
     assert sm, ("the assembled page needs a script-src", path)
     keep = [t for t in sm.group(1).split() if not t.startswith(b"'sha256-")]

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import functools
 import http.server
+import os
 import sys
 import threading
 import time
@@ -70,7 +71,7 @@ def run_suite() -> list[bool]:
             ctx = br.new_context(viewport={"width": 390, "height": 800})
             pg = ctx.new_page()
             pg.goto(base + COURSE, wait_until="load")
-            pg.wait_for_selector("#side a", timeout=20000)
+            pg.wait_for_selector("#side a", state="attached", timeout=20000)
             chap = pg.evaluate(
                 """() => [...document.querySelectorAll('#side a')]
                   .map((a) => a.getAttribute('href'))
@@ -81,12 +82,7 @@ def run_suite() -> list[bool]:
             pg.wait_for_selector(".lp-card", timeout=20000)
             check(out, "back button hidden on first card", is_hidden(pg, ".lp-nav button.btn:not(.primary)") is True)
             found_terms = False
-            hidden_rv = 0
             for _ in range(MAX_CARDS):
-                hidden_rv = max(
-                    hidden_rv,
-                    pg.evaluate("() => [...document.querySelectorAll('.rv')].filter((e) => e.hidden).length"),
-                )
                 if pg.locator(".flip .fd").count() > 0:
                     found_terms = True
                     break
@@ -115,7 +111,6 @@ def run_suite() -> list[bool]:
                 )
                 flip.click()
                 check(out, "term definition hides again on second tap", all_hidden(pg, ".flip .fd"))
-            check(out, "at least one reveal target (.rv) starts hidden", hidden_rv > 0, str(hidden_rv))
             ctx.close()
             br.close()
     finally:

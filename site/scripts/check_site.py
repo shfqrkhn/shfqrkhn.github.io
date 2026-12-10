@@ -139,11 +139,11 @@ REBUILD_SCRIPTS = (
     "scripts/rebuild/app-manifests.json",
     "scripts/rebuild/storage-map.json",
 )
-WEB_OK = {os.path.join("scripts", "personalize.js"), "scripts/check_storage_map.py", "scripts/test_reset.py"} | set(REBUILD_SCRIPTS)
+WEB_OK = {"scripts/personalize.js", "scripts/check_storage_map.py", "scripts/test_reset.py"} | set(REBUILD_SCRIPTS)
 for _d in ("docs", "scripts", "content", "templates", "icons", ".github"):
     for dp, dn, fn in os.walk(os.path.join(ROOT, _d)):
         for f in fn:
-            rel = os.path.relpath(os.path.join(dp, f), ROOT)
+            rel = os.path.relpath(os.path.join(dp, f), ROOT).replace(os.sep, "/")
             if os.path.splitext(f)[1].lower() in (".html", ".htm", ".xhtml", ".xht", ".shtml", ".xml", ".xsl", ".xslt", ".mht", ".mhtml", ".js", ".mjs", ".cjs", ".svg", ".svgz") and rel not in WEB_OK:
                 fail("page or script file in a folder the page gate does not check: " + rel)
             if os.path.splitext(f)[1].lower() in (".zip", ".gz", ".tgz", ".bz2", ".xz", ".7z", ".rar", ".tar", ".docx", ".xlsx", ".pptx", ".pdf", ".db", ".sqlite", ".sqlite3", ".zst", ".lz4", ".cab", ".iso", ".dmg", ".jar", ".war", ".apk", ".epub", ".odt", ".ods", ".odp", ".rtf", ".mdb", ".parquet"):

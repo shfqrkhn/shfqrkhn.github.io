@@ -120,6 +120,10 @@ def run(url):
         res = A.text_content('#dataResult')
         r.ok('invalid score' in res and stored(A) == keep and A.evaluate("DATA.matches[0].scoreA===2"), 'file import with invalid score refused', res[:120])
         os.remove(fp)
+        hostile = '<img src=x onerror="window.__worldCupXss=1">'
+        rendered = A.evaluate("""hostile=>{const run=simulate('xss-render');run.champion=hostile;run.final.teamA=hostile;renderResult(run);
+          return {text:document.querySelector('#path').textContent,images:document.querySelectorAll('#path img').length,ran:!!window.__worldCupXss}}""", hostile)
+        r.ok(hostile in rendered['text'] and rendered['images'] == 0 and not rendered['ran'], 'hostile champion stays text', rendered)
         r.ok(not errs, 'no page errors', errs)
         b.close()
     r.done()

@@ -299,6 +299,8 @@ with sync_playwright() as p:
         "raw_value object": lambda o: o["data"]["points"][0].update(raw_value={"a": 1}),
         "metric tolerance negative": lambda o: o["data"].update(metric_settings=[{"metric_key": "weight", "tolerance": -1, "day_aggregation": "none"}]),
         "proto key": lambda o: o["data"]["dataset"].update({"constructor": {"x": 1}}),
+        "__proto__ key": lambda o: o["data"]["dataset"].update({"__proto__": {"polluted": True}}),
+        "prototype key": lambda o: o["data"]["dataset"].update({"prototype": {"polluted": True}}),
         "points not array": lambda o: o["data"].update(points={}),
         "not json": None,
     }

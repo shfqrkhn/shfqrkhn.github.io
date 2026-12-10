@@ -14,6 +14,9 @@ import tempfile
 from html.parser import HTMLParser
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+from builder.html_tools import parse_html
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src" / "humhaven.html"
 CURATED = ROOT / "src" / "curated.json"
@@ -61,8 +64,9 @@ def render(html):
     version = re.search(r'const VERSION = "([0-9.]+)";', html).group(1)
     curated = json.loads(CURATED.read_text(encoding="utf-8"))
     html = html.replace("/*CURATED*/[]", json.dumps(curated, ensure_ascii=True, separators=(",", ":")), 1)
-    scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
-    styles = re.findall(r"<style>(.*?)</style>", html, re.S)
+    _, blocks = parse_html(html, capture_tags=("script", "style"))
+    scripts = [block["text"] for block in blocks if block["tag"] == "script" and "src" not in block["attrs"]]
+    styles = [block["text"] for block in blocks if block["tag"] == "style"]
     errors = []
     if len(scripts) != 1 or len(styles) != 1:
         errors.append("expected one inline script and one style")

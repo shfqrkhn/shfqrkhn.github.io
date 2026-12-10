@@ -1,5 +1,6 @@
 """Each line was a bypass of the old privacy gate. All must FAIL now; the control lines must stay OK."""
 import os, shutil, subprocess, sys, tempfile
+import importlib.util
 
 GATE = os.environ.get(
     "GATE",
@@ -62,6 +63,18 @@ def main():
         c = run("guides/a.md", v)
         bad += c != 0
         print(("PASS" if c == 0 else "FALSE-POSITIVE") + " allows " + k)
+    old_argv = sys.argv
+    try:
+        sys.argv = [GATE]
+        spec = importlib.util.spec_from_file_location("privacy_gate_for_test", GATE)
+        privacy_gate = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(privacy_gate)
+    finally:
+        sys.argv = old_argv
+    bad += not privacy_gate._has_github_noreply_email("12345+handle@users.noreply.github.com")
+    bad += privacy_gate._has_github_noreply_email("https://evil.test/users.noreply.github.com")
+    bad += privacy_gate._has_github_noreply_email("user@users.noreply.github.com.evil.test")
+    print(("PASS" if not bad else "MISS") + " matches complete GitHub noreply email addresses")
     print("%d problem(s)" % bad)
     return 1 if bad else 0
 

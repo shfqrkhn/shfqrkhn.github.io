@@ -18,6 +18,13 @@ with sync_playwright() as p:
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(URL); pg.wait_for_timeout(500)
+    xss = pg.evaluate("""()=>{
+      const payload='<img src=x onerror="window.__stepsleuthXss=1"> <strong>safe bold</strong>';
+      UI.displayResults({estimatedSteps:1,avgSpeed:2,explanation:payload});
+      const target=UI.elements.explanationText;
+      return {text:target.textContent,images:target.querySelectorAll('img').length,bold:target.querySelectorAll('strong').length,ran:!!window.__stepsleuthXss};
+    }""")
+    check("hostile explanation stays text while trusted strong markup remains", "<img src=x onerror=\"window.__stepsleuthXss=1\">" in xss["text"] and xss["images"] == 0 and xss["bold"] == 1 and not xss["ran"], xss)
     ls = lambda k: pg.evaluate("k=>localStorage.getItem(k)", k)
     pick = lambda v: (pg.select_option("#look", v), pg.wait_for_timeout(100))
     # normal

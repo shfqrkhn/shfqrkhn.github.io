@@ -96,7 +96,8 @@ with sync_playwright() as p:
     base = {"app": "commonground-suite", "exportVersion": 1, "schemaVersion": 1, "exportedAt": "2026-01-01T00:00:00.000Z",
             "data": {"matterId": "m1", "matter": {"id": "m1", "title": "Imp", "type": "conflict-resolution", "status": "draft",
                                                   "suitabilityState": "pending", "currentPhase": "preparation"},
-                     "participants": [{"id": "p1", "matterId": "m1", "displayName": "Zed", "role": "party"}],
+                     "participants": [{"id": "p1", "matterId": "m1", "displayName": "Zed", "role": "party",
+                                      "consent": {"processConsent": True, "recordConsent": True, "shareConsent": True}}],
                      "sessions": [], "commitments": [], "issueNodes": [], "followUps": [], "exportArtifacts": []}}
 
     def do_import(obj):
@@ -136,6 +137,33 @@ with sync_playwright() as p:
     n = do_import(exp)
     check("real export re-imports", "Import complete" in n, n[:150])
     ctx2.close()
+
+    # Hostile persisted participant labels are always rendered as text.
+    xss_ctx = b.new_context(); xss_page = xss_ctx.new_page()
+    setup(xss_page); to_matter(xss_page)
+    hostile = '<img src=x onerror="window.__meetingXss=1">'
+    add_p(xss_page, hostile)
+    rendered = xss_page.evaluate("""hostile=>({text:document.querySelector('#route-outlet').textContent,
+      images:document.querySelectorAll('#route-outlet img').length,ran:!!window.__meetingXss})""", hostile)
+    check("hostile participant label stays text", hostile in rendered["text"] and rendered["images"] == 0 and not rendered["ran"], rendered)
+    xss_ctx.close()
+
+    # BYOAI saves only non-secret settings; a reload requires re-entering the key.
+    key_ctx = b.new_context(); key_page = key_ctx.new_page()
+    key_page.route("https://**/*", lambda route: route.abort())
+    setup(key_page); to_matter(key_page); key_page.wait_for_selector("#byoai-toggle")
+    key_page.click("#byoai-toggle"); key_page.wait_for_selector("#byoai-inp-key")
+    secret = "test-key-never-persist"
+    key_page.fill("#byoai-inp-key", secret)
+    key_page.click("#byoai-btn-save"); key_page.wait_for_timeout(300)
+    stored_cfg = key_page.evaluate("""()=>({cfg:JSON.parse(sessionStorage.getItem('byoai_config')||'null'),
+      values:Object.keys(sessionStorage).map(k=>sessionStorage.getItem(k))})""")
+    check("BYOAI configuration stores no API key", stored_cfg["cfg"] is not None and "apiKey" not in stored_cfg["cfg"] and all(secret not in (v or "") for v in stored_cfg["values"]), stored_cfg["cfg"])
+    key_page.reload(); key_page.wait_for_timeout(800)
+    stored_after_reload = key_page.evaluate("""()=>({cfg:JSON.parse(sessionStorage.getItem('byoai_config')||'null'),
+      values:Object.keys(sessionStorage).map(k=>sessionStorage.getItem(k))})""")
+    check("BYOAI key stays absent after reload", stored_after_reload["cfg"] is not None and "apiKey" not in stored_after_reload["cfg"] and all(secret not in (v or "") for v in stored_after_reload["values"]), stored_after_reload["cfg"])
+    key_ctx.close()
     b.close()
 # two-tab cases (lost update, stale edit, refresh, import, reset) live in test_twotab.py
 import os, subprocess
