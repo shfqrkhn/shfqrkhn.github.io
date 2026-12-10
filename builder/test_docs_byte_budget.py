@@ -1,4 +1,4 @@
-"""AGENTS.md byte budget in check_docs.py must hard-fail; other router docs WARN only."""
+"""Doc byte budgets in check_docs.py warn only rather than failing the gate."""
 import os
 import shutil
 import subprocess
@@ -11,7 +11,7 @@ CHK = os.path.join(ROOT, "site", "scripts", "check_docs.py")
 
 
 def _copy_doc_inputs(t):
-    for name in ("README.md", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md", "docs"):
+    for name in ("README.md", "CONTRIBUTING.md", "SECURITY.md", "docs"):
         src = os.path.join(ROOT, name)
         if os.path.isdir(src):
             shutil.copytree(src, os.path.join(t, name))
@@ -32,40 +32,23 @@ def run_check(root):
 
 def main():
     bad = []
-    src = open(CHK, encoding="utf-8").read()
-    if "AGENTS_BYTE_HARD_FAIL" not in src:
-        bad.append("check_docs.py must define AGENTS_BYTE_HARD_FAIL")
-    elif 'if rel == AGENTS_BYTE_HARD_FAIL:' not in src:
-        bad.append("check_docs.py must hard-fail only AGENTS.md byte overages")
-    if "ROUTER_DOCS" in src and 'if rel in ROUTER_DOCS:' in src:
-        bad.append("check_docs.py must not hard-fail README, CONTRIBUTING or SECURITY byte budgets")
-
     with tempfile.TemporaryDirectory() as t:
         _copy_doc_inputs(t)
         base = run_check(t)
         if base.returncode != 0:
-            bad.append("check_docs should pass on current router docs: " + (base.stderr or base.stdout)[-400:])
+            bad.append("check_docs should pass on current docs: " + (base.stderr or base.stdout)[-400:])
 
-        open(os.path.join(t, "AGENTS.md"), "a", encoding="utf-8").write("\n" + ("x" * 2500))
-        over = run_check(t)
-        if over.returncode == 0:
-            bad.append("check_docs must fail when AGENTS.md exceeds byte budget")
-        elif "byte budget" not in (over.stdout + over.stderr):
-            bad.append("over-budget AGENTS failure should mention byte budget")
-
-        with tempfile.TemporaryDirectory() as t2:
-            _copy_doc_inputs(t2)
-            open(os.path.join(t2, "README.md"), "a", encoding="utf-8").write("\n" + ("x" * 3000))
-            readme = run_check(t2)
+        open(os.path.join(t, "README.md"), "a", encoding="utf-8").write("\n" + ("x" * 3000))
+        readme = run_check(t)
         if readme.returncode != 0:
             bad.append("README.md over byte budget must WARN only, not fail the gate")
-        elif "p-11-size-gates" not in (readme.stdout + readme.stderr):
-            bad.append("README byte WARN should cite FRAMEWORK P-11 soft and hard gates")
+        elif "byte budget" not in (readme.stdout + readme.stderr):
+            bad.append("README byte WARN should mention byte budget")
 
     if bad:
         print("\n".join("FAIL " + b for b in bad))
         return 1
-    print("OK docs AGENTS byte budget hard-fail; other routers WARN")
+    print("OK docs byte budget warns cleanly")
     return 0
 
 

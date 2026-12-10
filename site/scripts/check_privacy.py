@@ -234,8 +234,8 @@ _RETINA = re.compile(r"@\d(?:\.\d+)?x(?=\.)")
 
 
 _POLICY = frozenset({
-    "PRIVACY.md", "FRAMEWORK.md", "STAGE0-BASELINE.md", "STAGE0-OWNER.md", "STAGE0-ROLLBACK.md",
-    "BACKLOG.md", "AGENTS.md", "README.md", "SECURITY.md", "CONTRIBUTING.md",
+    "PRIVACY.md", "STAGE0-BASELINE.md", "STAGE0-OWNER.md", "STAGE0-ROLLBACK.md",
+    "BACKLOG.md", "README.md", "SECURITY.md", "CONTRIBUTING.md",
 })
 
 

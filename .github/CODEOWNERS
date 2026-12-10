@@ -4,5 +4,3 @@
 builder/ @shfqrkhn
 site/scripts/check_*.py @shfqrkhn
 .gitleaks.toml @shfqrkhn
-AGENTS.md @shfqrkhn
-docs/FRAMEWORK.md @shfqrkhn

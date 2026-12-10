@@ -5,7 +5,7 @@ Standard library only.
 
 Check a data file:   python site/scripts/build_pages.py --check
 Render all of them:  python site/scripts/build_pages.py
-The Omnevum build (builder/build.py) also renders and lists them; see docs/FRAMEWORK.md.
+The Omnevum build (builder/build.py) also renders and lists them.
 """
 import base64, hashlib, html, json, os, re, sys
 

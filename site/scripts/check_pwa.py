@@ -202,7 +202,7 @@ auto += sum(os.path.getsize(_bundle(f)) for v in pages.values() if isinstance(v,
 if auto > 15_000_000:
     print(
         "WARN precache auto-download is %d MB, over 15 MB (mark the largest as big; "
-        "state measured size and reason in the PR; docs/FRAMEWORK.md#p-11-size-gates)"
+        "state measured size and reason in the PR)"
         % (auto // 1_000_000)
     )
 

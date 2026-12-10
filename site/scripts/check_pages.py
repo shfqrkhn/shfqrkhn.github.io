@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(ROOT))
 from builder.html_tools import parse_html
 KINDS = ("apps", "tools", "games", "guides", "recipes", "courses", "references")
 BUDGET = {"hub": 300_000, "group": 60_000, "generated": 120_000, "app": 3_000_000}  # bytes; pages the worker marks large are the only exception
-JUSTIFY_SIZE = " (state measured size and reason in the PR; docs/FRAMEWORK.md#p-11-size-gates)"
+JUSTIFY_SIZE = " (state measured size and reason in the PR)"
 
 
 def _big_pages():

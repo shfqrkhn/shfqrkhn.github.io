@@ -84,8 +84,8 @@ def hub_record():
     cat = json.loads(
         re.search(r'id="catalogData">(.*?)</script>', page.decode("utf-8"), re.S).group(1).replace("<\\/", "</")
     )
-    fw = open(os.path.join(HOME, "docs", "FRAMEWORK.md"), encoding="utf-8").read()
-    inv = re.search(r"Inventory fingerprint `([0-9a-f]+)`", fw)
+    fw_path = os.path.join(HOME, "docs", "FRAMEWORK.md")
+    inv = re.search(r"Inventory fingerprint `([0-9a-f]+)`", open(fw_path, encoding="utf-8").read()) if os.path.isfile(fw_path) else None
     return {
         "hub_version": cat.get("version"),
         "hub_sha256": hashlib.sha256(page).hexdigest(),

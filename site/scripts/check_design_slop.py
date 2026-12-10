@@ -1,6 +1,6 @@
 """Design slop gate for app sources and the hub. Standard library only.
 
-Flags mechanically detectable AI-template tells. See docs/ANTI-SLOP-DESIGN.md.
+Flags mechanically detectable AI-template tells.
 Run: python site/scripts/check_design_slop.py
 """
 import os

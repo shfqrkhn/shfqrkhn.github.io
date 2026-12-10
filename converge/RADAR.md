@@ -8,7 +8,7 @@ Goal: the hub, RepoRadar, the builder, this repository and every app use current
 
 Any agent with a fresh checkout can run one full cycle without outside context. Search order is fixed:
 
-1. **This repository:** `AGENTS.md`, `docs/FRAMEWORK.md`, `converge/app-goals.json`, `builder/registry.json`, `converge/reporadar-ledger.json`, and the app source named in the goal row.
+1. **This repository:** `converge/app-goals.json`, `builder/registry.json`, `converge/reporadar-ledger.json`, and the app source named in the goal row.
 2. **RepoRadar:** `sources/method/TECH-AINT-GH-Omni-Resource-Catalogue-v*.html` and ledger rows that name the app family.
 3. **Primary sources:** vendor docs, MDN, webstatus.dev Baseline, and cited standards (never install or run an unvetted candidate to evaluate it).
 
@@ -24,8 +24,7 @@ Any agent with a fresh checkout can run one full cycle without outside context. 
 
 | Part | Home | What "current" means there |
 |---|---|---|
-| Method documents (Prompt Clipboard, Knowledge Distiller) | `sources/method/` | method, model and tool facts, limits match today's tools and evidence |
-| Hub, RepoRadar, builder | this repository (`sources/method`, `builder/`) | platform features, pins, gates, size and speed budgets |
+| Hub, RepoRadar, builder | this repository (`sources/method/`, `builder/`) | platform features, pins, gates, size and speed budgets |
 | Apps and readers | `sources/apps/` | content truth, method, accessibility, privacy, offline |
 
 A change to a method document is a new version with its own review; do not edit a frozen version in place.
@@ -67,7 +66,7 @@ Edit `converge/radar-queries.json` (name, who it serves, GitHub search terms). R
 
 ## When the owner asks for an update
 
-Full agent procedure: **`docs/runbooks/omnevum-update-cycle.md`** (O-01). An update request means a sweep at every level, not only the named file. For the thing asked about (the hub, the repo, one app, a family of apps) check:
+An update request means a sweep at every level, not only the named file. For the thing asked about (the hub, the repo, one app, a family of apps) check:
 
 | Level | Question | How |
 |---|---|---|
@@ -91,7 +90,7 @@ Archived apps are in scope like any other (see CR-24-7).
 
 ## Files in converge/
 
-`omnevum_update.py`: build, radar, scout in one command. `radar_refresh.py`, `radar_reddit.py`, `radar-queries.json`: refresh alone (local or `radar.yml`). `scout_cycle.py`: scout alone after a build. `reporadar-ledger.json`: what was considered and why. `resource-map.json`: which entry supports which change (checked by `v23_check.py`). `dupes.py`: read-only report of exact code blocks shared by pages. `app-goals.json`: inferred goal per page. `change-requests/`: CR-24-1 to CR-24-7. `CHANGE-REQUEST-v23.md`, `REPORADAR-CONSOLIDATED-NOTES-v24.md`: the plan and its baseline. `v23_check.py`, `v23_offline.py`: baseline checks. `scan.py`, `omni_check.py`, `apply_edits.py`: review scripts. `fastgate.py`: before a commit, runs only the build, document gate and baseline checks when just documents changed, else says to run the full self-test. `receipts/`: local, git-ignored. `FOSS-AUDIT-2026-11-29.md`: dependency and licence audit; open items are in `docs/BACKLOG.md`. The owner's Omni rules are not in this repository; these scripts run without them.
+`omnevum_update.py`: build, radar, scout in one command. `radar_refresh.py`, `radar_reddit.py`, `radar-queries.json`: refresh alone (local or `radar.yml`). `scout_cycle.py`: scout alone after a build. `reporadar-ledger.json`: what was considered and why. `resource-map.json`: which entry supports which change (checked by `v23_check.py`). `dupes.py`: read-only report of exact code blocks shared by pages. `app-goals.json`: inferred goal per page. `v23_check.py`, `v23_offline.py`: baseline checks. `fastgate.py`: before a commit, runs only the build, document gate and baseline checks when just documents changed, else says to run the full self-test. `receipts/`: local, git-ignored. `FOSS-AUDIT-2026-11-29.md`: dependency and licence audit; open items are in `docs/BACKLOG.md`.
 
 ## The stable edge rule
 
@@ -101,7 +100,7 @@ Every app aims at its own goal in `converge/app-goals.json`. Adopt a technology 
 
 Put an improvement at the highest level that can hold it, so every child gets it on the next build:
 
-1. Rules live once: `AGENTS.md` and `docs/FRAMEWORK.md`, then the gates that enforce them.
+1. Policy rules live in `docs/PRIVACY.md` and the gates in `site/scripts/` enforce them.
 2. Shared behavior lives once: the style (`site/scripts/ui.css`), the study engine (CR-24-1), category templates (CR-24-3). A page carries only its data.
 3. A fix that fits a gate becomes a gate check, so every page, present and future, inherits it.
 4. Only a truly local fact stays in one app.

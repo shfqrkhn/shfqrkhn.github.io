@@ -17,7 +17,6 @@ PROTECTED = (
     "builder/protected_diff_rules.json",
     "builder/actions_allowlist.json",
     ".gitleaks.toml",
-    "AGENTS.md",
 )
 FORBIDDEN_IN_DIFF = (
     re.compile(r"^\+\s*pull_request_target\b", re.M),
@@ -122,7 +121,7 @@ def main():
             owner_notice.append("actions_allowlist addition")
     if budget_raises and not budget_raise_justified(pr_body_text(), budget_raises):
         problems.append(
-            "site/scripts/check_docs.py: budget raised (%s) without PR body justification (## Budget and rollback; measured size and reason; docs/FRAMEWORK.md#p-11-size-gates)"
+            "site/scripts/check_docs.py: budget raised (%s) without PR body justification (## Budget and rollback; measured size and reason)"
             % ", ".join("%s %d->%d" % (k, o, n) for k, o, n in budget_raises)
         )
     if problems:
