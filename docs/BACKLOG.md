@@ -15,7 +15,6 @@ Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-0
 ## Open defects (all MINOR)
 
 - ChartChomp, SpoonSpool, RootRoutine, FixtureFortune: small wording and layout items; re-find them in the next review round.
-- Study engine: the "Finish lesson" label.
 
 ## Skipped on purpose
 
