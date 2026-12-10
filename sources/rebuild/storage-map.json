@@ -11,17 +11,17 @@
   "indexedDB": [
     {
       "dbName": "FrugalFerretDB",
-      "namespace": "frugal-ferret",
+      "namespace": "stashsensei-budget",
       "legacyAppId": "frugal-ferret"
     },
     {
       "dbName": "NoodleNudgeDB",
-      "namespace": "noodle-nudge",
+      "namespace": "musingmug-journal",
       "legacyAppId": "noodle-nudge"
     },
     {
       "dbName": "nFireDB",
-      "namespace": "frugal-ferret",
+      "namespace": "stashsensei-budget",
       "legacyAppId": "frugal-ferret",
       "note": "Legacy planner IndexedDB merged into the budget app namespace"
     },
@@ -32,19 +32,19 @@
     },
     {
       "dbName": "ledger-suite",
-      "namespace": "ledgersuite",
+      "namespace": "mullmatrix-briefs",
       "legacyAppId": "ledgersuite"
     },
     {
       "dbName": "commonground-suite",
-      "namespace": "commonground",
+      "namespace": "agendaanchor-sessions",
       "legacyAppId": "commonground"
     }
   ],
   "prefixRules": [
     {
       "prefix": "humhaven:",
-      "namespace": "humhaven-radio"
+      "namespace": "mellowmuffle-radio"
     },
     {
       "prefix": "Done-Depot_",
@@ -56,19 +56,19 @@
     },
     {
       "prefix": "cg.",
-      "namespace": "commonground"
+      "namespace": "agendaanchor-sessions"
     },
     {
       "prefix": "byoai_",
-      "namespace": "commonground"
+      "namespace": "agendaanchor-sessions"
     },
     {
       "prefix": "rog.",
-      "namespace": "rog-game-finder"
+      "namespace": "batterybingo-pc-games"
     },
     {
       "prefix": "garden.",
-      "namespace": "canadian-eco-garden"
+      "namespace": "rootroutine-planting-calendar"
     }
   ],
   "exactKeys": {
@@ -81,60 +81,60 @@
     "pmquiz.look": "pmquiz",
     "pm-cert-quiz-theme": "pmquiz",
     "pmquiz.reviewlog": "pmquiz",
-    "tsdash.look": "ts-dash",
-    "tsdash.lastDataset": "ts-dash",
-    "modeltab-look": "modeltab",
-    "nn.look": "noodle-nudge",
-    "nn.jprompt": "noodle-nudge",
-    "nn.jlock": "noodle-nudge",
-    "pennyplanner.tz": "frugal-ferret",
-    "fifawcsim.look": "fifa-wc-sim",
-    "wc26_data": "fifa-wc-sim",
-    "eggs.awake": "apex-egg-salad",
-    "hades-eris-protocol.look": "hades-eris-protocol",
-    "hades-eris-protocol.spoilers": "hades-eris-protocol",
-    "commonground.resume": "commonground",
-    "commonground.look": "commonground",
-    "cg.notice.postReload": "commonground",
-    "byoai_config": "commonground",
-    "byoai_draft": "commonground",
+    "tsdash.look": "chartchomp-charts",
+    "tsdash.lastDataset": "chartchomp-charts",
+    "modeltab-look": "yapyard-ai-chat",
+    "nn.look": "musingmug-journal",
+    "nn.jprompt": "musingmug-journal",
+    "nn.jlock": "musingmug-journal",
+    "pennyplanner.tz": "stashsensei-budget",
+    "fifawcsim.look": "fixturefortune-predictions",
+    "wc26_data": "fixturefortune-predictions",
+    "eggs.awake": "spoonspool-recipes",
+    "hades-eris-protocol.look": "levellore-game-guides",
+    "hades-eris-protocol.spoilers": "levellore-game-guides",
+    "commonground.resume": "agendaanchor-sessions",
+    "commonground.look": "agendaanchor-sessions",
+    "cg.notice.postReload": "agendaanchor-sessions",
+    "byoai_config": "agendaanchor-sessions",
+    "byoai_draft": "agendaanchor-sessions",
     "ghOmniTheme": "sourcesifter-github-catalogue",
     "ff_gen": "strength-tracker",
     "strength_tracker_v1": "strength-tracker",
     "strength_tracker_v2_fallback": "strength-tracker",
     "strength_tracker_rescue_v1": "strength-tracker",
-    "byok-chat-key-vault-v1": "modeltab",
-    "byok-chat-state-v1": "modeltab",
-    "modeltab-key-vault-v1": "modeltab",
-    "modeltab-state-v1": "modeltab",
-    "modeltab-state-premigration-v1": "modeltab",
-    "modeltab-state-recovery-v1": "modeltab",
-    "omn.apps.promptpantry-library.v1": "modeltab",
+    "byok-chat-key-vault-v1": "yapyard-ai-chat",
+    "byok-chat-state-v1": "yapyard-ai-chat",
+    "modeltab-key-vault-v1": "yapyard-ai-chat",
+    "modeltab-state-v1": "yapyard-ai-chat",
+    "modeltab-state-premigration-v1": "yapyard-ai-chat",
+    "modeltab-state-recovery-v1": "yapyard-ai-chat",
+    "omn.apps.promptpantry-library.v1": "yapyard-ai-chat",
     "omn.apps.riffready-music-practice.v1": "riffready-music-practice",
-    "codex_save_v7": "codex-ludus",
-    "codex_save_v7_recovery": "codex-ludus",
-    "codex.look": "codex-ludus",
-    "rog.shortlist.v1": "rog-game-finder",
-    "rog.views": "rog-game-finder",
-    "rog.look": "rog-game-finder",
-    "garden.look": "canadian-eco-garden",
-    "garden.zone": "canadian-eco-garden",
+    "codex_save_v7": "dicedigest-board-game-guides",
+    "codex_save_v7_recovery": "dicedigest-board-game-guides",
+    "codex.look": "dicedigest-board-game-guides",
+    "rog.shortlist.v1": "batterybingo-pc-games",
+    "rog.views": "batterybingo-pc-games",
+    "rog.look": "batterybingo-pc-games",
+    "garden.look": "rootroutine-planting-calendar",
+    "garden.zone": "rootroutine-planting-calendar",
     "donedepot.look": "done-depot",
-    "eggsalad.look": "apex-egg-salad",
-    "ledgersuite.look": "ledgersuite",
+    "eggsalad.look": "spoonspool-recipes",
+    "ledgersuite.look": "mullmatrix-briefs",
     "stepsleuth.look": "stepsleuth-steps",
     "strengthtracker.look": "strength-tracker",
-    "ytsubs.look": "youtube-subscriptions",
-    "frugalferret.look": "frugal-ferret",
-    "sealearning.look": "blueprint-buddy",
+    "ytsubs.look": "playlistprof-youtube-channels",
+    "frugalferret.look": "stashsensei-budget",
+    "sealearning.look": "diagramduel-systems-design",
     "__st_probe": "strength-tracker",
-    "hades-eris-protocol.probe": "hades-eris-protocol",
-    "wc26_probe": "fifa-wc-sim"
+    "hades-eris-protocol.probe": "levellore-game-guides",
+    "wc26_probe": "fixturefortune-predictions"
   },
   "patternKeys": [
     {
       "pattern": "^nfire_",
-      "namespace": "frugal-ferret"
+      "namespace": "stashsensei-budget"
     },
     {
       "pattern": "^kd:",
@@ -142,7 +142,7 @@
     },
     {
       "pattern": "^wc26_data_backup_",
-      "namespace": "fifa-wc-sim"
+      "namespace": "fixturefortune-predictions"
     },
     {
       "pattern": "^pmquiz\\.reviewlog_backup_",
@@ -150,14 +150,14 @@
     },
     {
       "pattern": "^aa\\.embed\\.",
-      "namespace": "blueprint-buddy"
+      "namespace": "diagramduel-systems-design"
     }
   ],
   "sessionKeys": {
-    "nn.flash": "noodle-nudge",
-    "tsdash.range": "ts-dash",
-    "tsdash.sel": "ts-dash",
-    "aa.embed.query": "blueprint-buddy"
+    "nn.flash": "musingmug-journal",
+    "tsdash.range": "chartchomp-charts",
+    "tsdash.sel": "chartchomp-charts",
+    "aa.embed.query": "diagramduel-systems-design"
   },
   "secretKeys": [
     "byok-chat-key-vault-v1",
@@ -179,6 +179,20 @@
     "support-scout",
     "system-sage",
     "watt-watcher",
-    "pmquiz"
+    "pmquiz",
+    "diagramduel-systems-design",
+    "ampauditor-energy-audit",
+    "bargainbout-negotiation-guide",
+    "batchbrigade-operations-reader",
+    "changechisel-change-control",
+    "influenceinn-leadership-reader",
+    "mendmentor-equipment-decisions",
+    "outlieroutpost-data-reader",
+    "packetpicnic-information-systems",
+    "pivotpassport-strategy-reader",
+    "ratiorodeo-accounting-calculators",
+    "scruple-scale-ethics-guide",
+    "specspinner-requirements-guide",
+    "trialtrek-accounting-reader"
   ]
 }

@@ -439,15 +439,15 @@ if shard_on(3):
     reg_before = open(regp, "rb").read()
     site_before = tree_hash(OUT)
     try:
-        r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
+        r = run([os.path.join(OM, "archive.py"), "archive", "dicedigest-board-game-guides"])
         page = open(os.path.join(OUT, "index.html"), encoding="utf-8").read()
         arch = page[page.index('data-s="archive"'):]
         ok(
             "archive moves a page into the Archive section",
-            r.returncode == 0 and 'data-id="codex-ludus"' in arch[: arch.index("</details>")],
+            r.returncode == 0 and 'data-id="dicedigest-board-game-guides"' in arch[: arch.index("</details>")],
             r.stdout[-200:],
         )
-        r = run([os.path.join(OM, "archive.py"), "archive", "codex-ludus"])
+        r = run([os.path.join(OM, "archive.py"), "archive", "dicedigest-board-game-guides"])
         ok("archiving twice changes nothing", "nothing to do" in r.stdout)
         r = run([os.path.join(OM, "archive.py"), "restore", "Codex Ludus"])
         ok(

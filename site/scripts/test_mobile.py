@@ -75,7 +75,7 @@ with sync_playwright() as p:
     FITS = "document.documentElement.scrollWidth <= innerWidth"
     by_id = {a["id"]: a["address"][2:] for a in cat["apps"]}
     for w in (320, 390):
-        for pid in ("gear-guardian", "modeltab", "frugal-ferret", "apex-egg-salad", "hades-eris-protocol", "deal-dojo", "blueprint-buddy"):
+        for pid in ("widgetwhisperer-care-guides", "yapyard-ai-chat", "stashsensei-budget", "spoonspool-recipes", "levellore-game-guides", "bargainbout-negotiation-guide", "diagramduel-systems-design"):
             if pid not in by_id:
                 ok("%d px %s: page is in the catalog" % (w, pid), False); continue
             b = p.chromium.launch(); ctx = b.new_context(viewport={"width": w, "height": 740}, device_scale_factor=2, is_mobile=True, has_touch=True); pg = ctx.new_page(); errs = []
@@ -84,7 +84,7 @@ with sync_playwright() as p:
             ok("%d px %s: no sideways scroll" % (w, pid), pg.evaluate(FITS))
             small = pg.evaluate(TAPS)
             ok("%d px %s: tap targets are at least 36 px (%s)" % (w, pid, ", ".join(sorted(set(small))) or "all good"), not small)
-            if pid == "frugal-ferret":  # the Retirement planner view, reached the way a first-time user goes: Planning, Retirement, then the labelled button
+            if pid == "stashsensei-budget":  # the Retirement planner view, reached the way a first-time user goes: Planning, Retirement, then the labelled button
                 pg.locator("nav").get_by_text("Planning").last.tap(); pg.get_by_role("tab", name="Retirement").tap()
                 go = pg.get_by_role("button", name="Open the full retirement planner")
                 ok("%d px %s: Planning, Retirement shows a labelled way into the full planner" % (w, pid), go.count() == 1 and go.is_visible())
@@ -94,12 +94,12 @@ with sync_playwright() as p:
                 ok("%d px %s retirement view: no sideways scroll" % (w, pid), f.evaluate(FITS) and pg.evaluate(FITS))
                 small = f.evaluate(TAPS) + pg.evaluate("""()=>[...document.querySelectorAll("#ff-retire button")].filter(e=>{const r=e.getBoundingClientRect();return r.width<36||r.height<36}).map(e=>e.id)""")
                 ok("%d px %s retirement view: tap targets are at least 36 px (%s)" % (w, pid, ", ".join(sorted(set(small))[:4]) or "all good"), not small)
-            if pid == "deal-dojo":  # the plan worksheet: Start Here links to it, it fits, and a written plan survives a reload
+            if pid == "bargainbout-negotiation-guide":  # the plan worksheet: Start Here links to it, it fits, and a written plan survives a reload
                 go = pg.get_by_role("link", name="Write my negotiation plan")
                 ok("%d px %s: Start Here links to the plan worksheet" % (w, pid), go.count() == 1)
                 go.tap(); pg.get_by_label("My walk-away limit").fill("9400"); pg.reload(); pg.wait_for_load_state("networkidle"); pg.wait_for_timeout(500)
                 ok("%d px %s plan: kept after a reload, fits, tap targets at least 36 px" % (w, pid), pg.get_by_label("My walk-away limit").input_value() == "9400" and pg.evaluate(FITS) and not pg.evaluate(TAPS))
-            if pid == "blueprint-buddy":  # the folded AuctionAcademy game: Start Here opens it full screen, it fits, and Close returns
+            if pid == "diagramduel-systems-design":  # the folded AuctionAcademy game: Start Here opens it full screen, it fits, and Close returns
                 go = pg.get_by_role("button", name="Play the classroom auction game")
                 ok("%d px %s: Start Here has a way into the auction game" % (w, pid), go.count() == 1 and go.is_visible())
                 go.tap(); pg.wait_for_selector("dialog[data-embed] iframe:not([hidden])", timeout=20000); pg.wait_for_timeout(2500)
