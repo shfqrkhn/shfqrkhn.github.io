@@ -67,11 +67,46 @@
     return true;
   }
 
+  // Parity of presses: index i is 1 when cell i was pressed an odd number of times.
+  // Presses commute, so only the parity matters.
+  function parityOf(indices, size) {
+    var p = new Array(size * size).fill(0);
+    for (var i = 0; i < indices.length; i++) {
+      p[indices[i]] ^= 1;
+    }
+    return p;
+  }
+
+  // Replay a move log (cell indices, row * size + col) from the seeded start position.
+  function currentGridFromLog(seedStr, size, log) {
+    var puzzle = generateLightsOut(seedStr, size, size + 2);
+    var grid = puzzle.grid.slice();
+    for (var i = 0; i < log.length; i++) {
+      grid = toggleLightsOut(grid, puzzle.size, Math.floor(log[i] / puzzle.size), log[i] % puzzle.size);
+    }
+    return grid;
+  }
+
+  // Next press that is guaranteed to stay on a solution path, or -1 when no press is needed.
+  // The solution set S satisfies start = A*S; after the log P, the remaining presses are S xor P.
+  function hintCell(seedStr, size, log) {
+    var puzzle = generateLightsOut(seedStr, size, size + 2);
+    var solved = parityOf(puzzle.solution.map(function (rc) { return rc[0] * puzzle.size + rc[1]; }), puzzle.size);
+    var pressed = parityOf(log, puzzle.size);
+    for (var i = 0; i < solved.length; i++) {
+      if ((solved[i] ^ pressed[i]) === 1) return i;
+    }
+    return -1;
+  }
+
   return {
     hashSeed: hashSeed,
     mulberry32: mulberry32,
     toggleLightsOut: toggleLightsOut,
     generateLightsOut: generateLightsOut,
-    isSolvedLightsOut: isSolvedLightsOut
+    isSolvedLightsOut: isSolvedLightsOut,
+    parityOf: parityOf,
+    currentGridFromLog: currentGridFromLog,
+    hintCell: hintCell
   };
 });

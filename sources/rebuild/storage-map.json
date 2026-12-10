@@ -115,6 +115,7 @@
     "modeltab-state-recovery-v1": "yapyard-ai-chat",
     "omn.apps.promptpantry-library.v1": "yapyard-ai-chat",
     "omn.apps.riffready-music-practice.v1": "riffready-music-practice",
+    "omn.games.slysolve-puzzle-parlour.v1": "slysolve-puzzle-parlour",
     "codex_save_v7": "dicedigest-board-game-guides",
     "codex_save_v7_recovery": "dicedigest-board-game-guides",
     "codex.look": "dicedigest-board-game-guides",

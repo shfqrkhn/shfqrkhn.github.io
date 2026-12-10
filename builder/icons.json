@@ -44,7 +44,6 @@
  "promptpantry-library": "bookmarks",
  "humhaven-radio": "radio",
  "riffready-music-practice": "music-notes",
- "starter": "plus-square",
  "musingmug-journal": "bowl-food",
  "mellowmuffle-radio": "radio",
  "spoonspool-recipes": "egg",
@@ -74,5 +73,6 @@
  "ratiorodeo-accounting-calculators": "coins",
  "scruple-scale-ethics-guide": "path",
  "specspinner-requirements-guide": "text-align-left",
- "trialtrek-accounting-reader": "scales"
+ "trialtrek-accounting-reader": "scales",
+ "slysolve-puzzle-parlour": "dice-five"
 }
