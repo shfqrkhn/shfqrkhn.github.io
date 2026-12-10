@@ -113,9 +113,9 @@ Phases reordered for **shared vault and export first**, then daily-use batches, 
 
 ## Phases and measurable acceptance
 
-### Phase 0: foundation (shipped, PR #12)
+### Phase 0: foundation (shipped)
 
-**Ships:** `docs/rebuild/*`, `sources/rebuild/storage-map.json`, `site/scripts/rebuild/*`, `builder/rebuild_assets.py`, worker shell rollback guard, `builder/sw-release.json`, vault and visual capture tests, concept JPEGs under `docs/design/concepts/`.
+**Ships:** `docs/rebuild/*`, `sources/rebuild/storage-map.json`, `site/scripts/rebuild/*`, `builder/rebuild_assets.py`, worker rollback guard, `builder/sw-release.json`, vault/visual tests, `docs/design/concepts/`.
 
 | AC | Measure |
 | --- | --- |
