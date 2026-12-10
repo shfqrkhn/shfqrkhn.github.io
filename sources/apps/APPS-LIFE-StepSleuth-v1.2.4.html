@@ -2,7 +2,7 @@
 <html lang="en" data-app data-theme="paper" data-look="auto" style="--hue:73">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GG8qhu6pt9f7Tf1QbCNB4l2RDhDK1oX3qxUdAoE/Rfc=' 'sha256-idoDnCsmtH0Q2Go0DH0YNDSztn2JC11gp/H0C3mGP30=' 'sha256-impUQYnVaAKxTnVCIwnS1mnMjaLbHcTlAg0K8RxaCLk=' 'sha256-fo5sAhiE3mLt7rbowt+X4GCjtXtlIgcX8sqkcIo0Lew='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GG8qhu6pt9f7Tf1QbCNB4l2RDhDK1oX3qxUdAoE/Rfc=' 'sha256-idoDnCsmtH0Q2Go0DH0YNDSztn2JC11gp/H0C3mGP30=' 'sha256-impUQYnVaAKxTnVCIwnS1mnMjaLbHcTlAg0K8RxaCLk=' 'sha256-e5osJ+x6WI73L5mY3CHzLTojvvaGkX04sg6mcZIw0Ag='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- StepSleuth 1.2.4. Single file, offline, no network. Fira Sans (SIL OFL 1.1) embedded as subset woff2. Bootstrap and Bootstrap Icons removed in 1.1.0. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf8f4">
@@ -592,6 +592,22 @@ Object.assign(Lang.translations.fr, {
     helpBody: "<ol><li>Choisissez une activité, appuyez sur Suivant.</li><li>Entrez la durée (et la distance si demandée), appuyez sur Suivant.</li><li>Lisez les pas. Imprimer garde une copie.</li></ol><p>Ce sont des estimations ; le nombre réel varie selon la foulée et l'allure. Facteurs liste tous les taux. Rien n'est enregistré, sauf Look.</p>"
 });
 
+function setInlineStrongText(target, value) {
+    const text = String(value || '');
+    const fragment = document.createDocumentFragment();
+    const strongPattern = /<strong>([\s\S]*?)<\/strong>/gi;
+    let cursor = 0, match;
+    while ((match = strongPattern.exec(text))) {
+        fragment.appendChild(document.createTextNode(text.slice(cursor, match.index)));
+        const strong = document.createElement('strong');
+        strong.textContent = match[1];
+        fragment.appendChild(strong);
+        cursor = strongPattern.lastIndex;
+    }
+    fragment.appendChild(document.createTextNode(text.slice(cursor)));
+    target.replaceChildren(fragment);
+}
+
 const UI = {
     elements: {
         activitySelect: document.getElementById('activity'),
@@ -666,7 +682,12 @@ const UI = {
             if (activity.type === 'simple') {
                 cell2.textContent = activity.steps;
             } else if (activity.type === 'speed_based') {
-                cell2.innerHTML = activity.points.map(p => `${p.speed} ${UI.unitLabel(activity.unit)}: ${p.steps} ${Lang.get('stepsWord')}`).join('<br>');
+                const rows = [];
+                activity.points.forEach((point, index) => {
+                    if (index) rows.push(document.createElement('br'));
+                    rows.push(document.createTextNode(`${point.speed} ${UI.unitLabel(activity.unit)}: ${point.steps} ${Lang.get('stepsWord')}`));
+                });
+                cell2.replaceChildren(...rows);
             }
         });
     },
@@ -696,7 +717,7 @@ const UI = {
     displayResults(results) {
         this.elements.stepsResultP.textContent = this.num(results.estimatedSteps);
         this.elements.speedResultP.textContent = this.num(results.avgSpeed, 2);
-        this.elements.explanationText.innerHTML = results.explanation || '';
+        setInlineStrongText(this.elements.explanationText, results.explanation);
     },
     getInputs() {
         const ms = this.elements.minutesInput.value.trim();

@@ -665,7 +665,7 @@ def t_056(c):
 # ---------------------------------------------------------------- interfaces and hostile rows
 
 @case("4.1 first server fails, second answers; all fail shows cached results with age",
-      init=["Math.random = () => 0.999;"])
+      init=["Math.random = () => { throw new Error('insecure randomness used'); }; crypto.getRandomValues = a => { a.fill(0); a[0] = 1; return a; };"])
 def t_failover(c):
     c.fx.servers = ["de1.api.radio-browser.info", "de2.api.radio-browser.info"]
     c.fx.fail_hosts = {"de1.api.radio-browser.info"}

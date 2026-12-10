@@ -243,7 +243,8 @@ with sync_playwright() as p:
     bundle = {"app": "commonground-suite", "exportVersion": 1, "schemaVersion": 1, "exportedAt": "2026-01-01T00:00:00.000Z",
               "data": {"matterId": "m1", "matter": {"id": "m1", "title": "Imp", "type": "conflict-resolution", "status": "draft",
                                                     "suitabilityState": "pending", "currentPhase": "preparation"},
-                       "participants": [{"id": "p1", "matterId": "m1", "displayName": "Zed", "role": "party"}],
+                       "participants": [{"id": "p1", "matterId": "m1", "displayName": "Zed", "role": "party",
+                                        "consent": {"processConsent": True, "recordConsent": True, "shareConsent": True}}],
                        "sessions": [], "commitments": [], "issueNodes": [], "followUps": [], "exportArtifacts": []}}
     route(A, "settings")
     with A.expect_file_chooser() as fc:

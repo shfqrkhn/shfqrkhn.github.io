@@ -12,25 +12,23 @@ are reported as skipped, so a machine without Node can still build; CI always ha
 import base64, gzip, json, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TAG = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.S | re.I)
-EMBED = re.compile(r"<template\b([^>]*)>\s*(H4sI[A-Za-z0-9+/=\s]+?)\s*</template>", re.S | re.I)
-SRC = re.compile(r"\bsrc\s*=", re.I)
-TYPE = re.compile(r"""\btype\s*=\s*["']?([^"'\s>]+)""", re.I)
-GZ = re.compile(r"""\bdata-encoding\s*=\s*["']?gzip""", re.I)
-ID = re.compile(r"""\bid\s*=\s*["']?([^"'\s>]+)""", re.I)
+sys.path.insert(0, os.path.dirname(ROOT))
+from builder.html_tools import parse_html
+
 errors, classic, modules, jsfiles = [], [], [], []
 count = {"json": 0, "embeds": 0}
 
 
 def scan(where0, html, depth=0):
     """Collect the scripts of one page, then those of any whole page embedded in it as gzip base64 in a <template>."""
-    for n, m in enumerate(TAG.finditer(html)):
-        attrs, body = m.group(1), m.group(2)
-        if SRC.search(attrs) or not body.strip():
+    _, blocks = parse_html(html)
+    scripts = [block for block in blocks if block["tag"] == "script"]
+    for n, block in enumerate(scripts):
+        attrs, body = block["attrs"], block["text"]
+        if "src" in attrs or not body.strip():
             continue
-        t = TYPE.search(attrs)
-        t = t.group(1).lower() if t else ""
-        where = "%s script %d (line %d)" % (where0, n + 1, html.count("\n", 0, m.start()) + 1)
+        t = (attrs.get("type") or "").split(";", 1)[0].strip().lower()
+        where = "%s script %d (line %d)" % (where0, n + 1, block["line"])
         if t in ("", "text/javascript", "application/javascript"):
             classic.append((where, body))
         elif t == "module":
@@ -38,20 +36,22 @@ def scan(where0, html, depth=0):
         elif t in ("application/json", "application/ld+json", "importmap"):
             count["json"] += 1
             try:
-                if GZ.search(attrs):
+                if (attrs.get("data-encoding") or "").strip().lower() == "gzip":
                     body = gzip.decompress(base64.b64decode(body.strip())).decode("utf-8")
                 json.loads(body.replace("<" + chr(92) + "/", "</"))
             except (ValueError, OSError, EOFError) as e:
                 errors.append("%s: JSON does not parse: %s" % (where, e))
-    for m in EMBED.finditer(html):
-        tid = ID.search(m.group(1))
-        where = "%s embedded page %s" % (where0, tid.group(1) if tid else "(no id)")
+    for block in blocks:
+        body = block["text"].strip()
+        if block["tag"] != "template" or not re.fullmatch(r"H4sI[A-Za-z0-9+/=\s]+", body):
+            continue
+        where = "%s embedded page %s" % (where0, block["attrs"].get("id") or "(no id)")
         try:
-            inner = gzip.decompress(base64.b64decode(re.sub(r"\s+", "", m.group(2)))).decode("utf-8")
+            inner = gzip.decompress(base64.b64decode(re.sub(r"\s+", "", body))).decode("utf-8")
         except (ValueError, OSError, EOFError) as e:
             errors.append("%s: does not decode: %s" % (where, e))
             continue
-        if "<script" in inner and depth < 3:
+        if depth < 3 and any(item["tag"] == "script" for item in parse_html(inner)[1]):
             count["embeds"] += 1
             scan(where, inner, depth + 1)
 

@@ -8,6 +8,7 @@ sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OM)
 from paths import OUT, APPS_DIR
+from html_tools import parse_html
 KINDS = ("apps", "tools", "games", "guides", "recipes", "courses", "references")
 
 
@@ -32,8 +33,12 @@ if any(p["slug"] == slug for p in reg["pages"]):  # a slug is unique across all 
 
 tpl = open(os.path.join(OM, "app-starter.html"), encoding="utf-8").read()
 css = re.sub(r"\n\s*", "\n", re.sub(r"/\*.*?\*/", "", open(os.path.join(OUT, "scripts", "ui.css"), encoding="utf-8").read(), flags=re.S).strip())
-m = re.search(r"<script>(.*?)</script>", tpl, re.S)
-script_hash = "sha256-" + base64.b64encode(hashlib.sha256(m.group(1).replace("@@STORAGE_KEY@@", "omn.%s.%s.v1" % (kind, slug)).encode()).digest()).decode()
+_, starter_blocks = parse_html(tpl, capture_tags=("script", "style"))
+starter_scripts = [b for b in starter_blocks if b["tag"] == "script" and "src" not in b["attrs"]]
+if len(starter_scripts) != 1:
+    raise SystemExit("app-starter.html must contain exactly one inline script")
+starter_script = starter_scripts[0]["text"]
+script_hash = "sha256-" + base64.b64encode(hashlib.sha256(starter_script.replace("@@STORAGE_KEY@@", "omn.%s.%s.v1" % (kind, slug)).encode()).digest()).decode()
 _STARTER = {"house": "home", "export": "share", "sun": "sun", "plus-square": "square-plus"}
 
 
@@ -46,7 +51,11 @@ def _icon(m):
 tpl = re.sub(r"@@ICON:([a-z-]+)@@", _icon, tpl)
 page = (tpl.replace("@@UI_CSS@@", "/* OMNEVUM KIT:BEGIN */\n" + css + "\n/* OMNEVUM KIT:END */").replace("@@STORAGE_KEY@@", "omn.%s.%s.v1" % (kind, slug)).replace("@@SCRIPT_HASH@@", script_hash)
         .replace("@@TITLE@@", __import__("html").escape(title)).replace("@@BLURB@@", __import__("html").escape(blurb)))
-_st = re.search(r"<style>(.*?)</style>", page, re.S).group(1)
+_, page_blocks = parse_html(page, capture_tags=("style",))
+_styles = [b["text"] for b in page_blocks if b["tag"] == "style"]
+if len(_styles) != 1:
+    raise SystemExit("app-starter.html must contain exactly one style block")
+_st = _styles[0]
 page = page.replace("@@STYLE_HASH@@", "sha256-" + base64.b64encode(hashlib.sha256(_st.encode()).digest()).decode())
 fname = "APPS-%s-%s-v0.1.0.html" % (kind[:4].upper(), re.sub(r"[^A-Za-z0-9]", "", (title.split() or ["App"])[0]) or "App")  # the stem is the pun, the first word (house naming; rename.py --file-stem expects it)
 dest = os.path.join(APPS_DIR, fname)

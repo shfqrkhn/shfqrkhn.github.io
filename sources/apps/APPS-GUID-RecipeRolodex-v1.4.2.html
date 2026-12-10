@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" data-theme="auto" style="--hue:40">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tGZDRe2H5e99QqeSZ7EcKa9TMg8Qkzqj1MjUZ7dMKIA=' 'sha256-80EhxDBTq5XezwzUGwe4zc9Z5qkdTIDAhHVy69p+mkY='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tGZDRe2H5e99QqeSZ7EcKa9TMg8Qkzqj1MjUZ7dMKIA=' 'sha256-tHjUCU42JKy8rJY4upd8MP7nWD/zVOP18SVLA4WZ6kM='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Single-file build 1.4.2-single (offline, no network on load). Fonts embedded as subset woff2 (OFL-1.1); no external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Recipes with timers and scaling: pick a recipe, scale the batch, tick ingredients and run step timers.">
@@ -1130,7 +1130,7 @@ var inRecipe=false,appTitle='RecipeRolodex Recipes: Recipes with timers and scal
   var ul=$('#index-list');
   DATA.forEach(function(r){
     if(!r||typeof r.id!=='string'){return;}
-    var li=E('li'),a=E('a','rr-card');a.href='#'+r.id;
+    var li=E('li'),a=E('a','rr-card');a.href='#'+encodeURIComponent(r.id);
     a.appendChild(E('strong',null,r.name||r.title||r.id));
     if(r.title&&r.name&&r.title!==r.name){a.appendChild(E('span','rr-tag',r.title));}
     if(r.tagline){a.appendChild(E('span','rr-tag',r.tagline));}

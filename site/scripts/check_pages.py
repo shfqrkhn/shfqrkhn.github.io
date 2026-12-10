@@ -12,6 +12,8 @@ import html, json, os, re, sys
 from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(ROOT))
+from builder.html_tools import parse_html
 KINDS = ("apps", "tools", "games", "guides", "recipes", "courses", "references")
 BUDGET = {"hub": 300_000, "group": 60_000, "generated": 120_000, "app": 3_000_000}  # bytes; pages the worker marks large are the only exception
 JUSTIFY_SIZE = " (state measured size and reason in the PR; docs/FRAMEWORK.md#p-11-size-gates)"
@@ -184,14 +186,18 @@ def _csp_gaps(text, csp):
     gaps = []
     def _dir(name):
         return re.search(r"(?<![\w-])" + name + r"\s+([^;]*)", csp, re.I) or re.search(r"(?<![\w-])default-src\s+([^;]*)", csp, re.I)
-    markup = re.sub(r"<script\b.*?</script>|<style\b.*?</style>", "", text, flags=re.S | re.I)
+    tags, blocks = parse_html(text)
     _ss, _sc = _dir("style-src"), _dir("script-src-elem") or _dir("script-src")
     _sa = _dir("script-src-attr") or _dir("script-src")
-    if _ss and ("'unsafe-inline'" not in _ss.group(1) or "'sha256-" in _ss.group(1)) and re.search(r"<[a-zA-Z][^>]*[\s/\"']style\s*=", markup, re.I):
+    if _ss and ("'unsafe-inline'" not in _ss.group(1) or "'sha256-" in _ss.group(1)) and any("style" in attrs and attrs["style"] is not None for _, attrs in tags):
         gaps.append("a style attribute is blocked: style-src allows no inline styles (unsafe-inline is ignored when a hash is listed)")
-    if _sa and ("'unsafe-inline'" not in _sa.group(1) or "'sha256-" in _sa.group(1)) and re.search(r"<[a-zA-Z][^>]*[\s/\"']on[a-zA-Z]+\s*=", markup, re.I):
+    if _sa and ("'unsafe-inline'" not in _sa.group(1) or "'sha256-" in _sa.group(1)) and any(re.fullmatch(r"on[a-z]+", name) for _, attrs in tags for name in attrs):
         gaps.append("an inline event handler is blocked: script-src allows no inline handlers (unsafe-inline is ignored when a hash is listed)")
-    if _sa and ("'unsafe-inline'" not in _sa.group(1) or "'sha256-" in _sa.group(1)) and re.search(r"<a\b[^>]*[\s/\"']href\s*=\s*[\"']?\s*j\s*a\s*v\s*a\s*s\s*c\s*r\s*i\s*p\s*t\s*:", html.unescape(markup), re.I):
+    if _sa and ("'unsafe-inline'" not in _sa.group(1) or "'sha256-" in _sa.group(1)) and any(
+        tag == "a" and attrs.get("href") is not None and
+        re.sub(r"[\x00-\x20]+", "", attrs["href"]).lower().startswith("javascript:")
+        for tag, attrs in tags
+    ):
         gaps.append("a javascript: link is blocked: script-src allows no inline script")
     h = lambda x: "sha256-" + base64.b64encode(hashlib.sha256(x.replace(chr(13) + chr(10), chr(10)).replace(chr(13), chr(10)).encode("utf-8")).digest()).decode()  # browsers normalise line endings before hashing
     for directive, tag in (("script-src", "script"), ("style-src", "style")):
@@ -199,23 +205,35 @@ def _csp_gaps(text, csp):
         if not d or ("'unsafe-inline'" in d.group(1) and "'sha256-" not in d.group(1)):  # with a hash listed, browsers ignore unsafe-inline
             continue
         if "'sha256-" not in d.group(1) and directive == "script-src":  # no hash and no unsafe-inline: every inline script is blocked
-            if any(b.group(2).strip() and _attr(b.group(1), "src") is None and not _data_block(b.group(1))
-                   for b in re.finditer(r"<script\b([^>]*)>(.*?)</script>", text, re.S | re.I)):
+            if any(b["text"].strip() and "src" not in b["attrs"] and not _data_block_attrs(b["attrs"])
+                   for b in blocks if b["tag"] == "script"):
                 gaps.append("an inline script is blocked: script-src has no hash and no unsafe-inline")
             continue
         if "'sha256-" not in d.group(1):
-            if tag == "style" and re.search(r"<style\b[^>]*>\s*\S", text):
+            if tag == "style" and any(b["text"].strip() for b in blocks if b["tag"] == "style"):
                 gaps.append("an inline style is blocked: style-src has no hash and no unsafe-inline")
             continue
-        for b in re.finditer(r"<%s\b([^>]*)>(.*?)</%s>" % (tag, tag), text, re.S | re.I):
-            attrs, body = b.group(1), b.group(2)
-            if tag == "script" and (_attr(attrs, "src") is not None or _data_block(attrs)):
+        for block in blocks:
+            if block["tag"] != tag:
+                continue
+            attrs, body = block["attrs"], block["text"]
+            if tag == "script" and ("src" in attrs or _data_block_attrs(attrs)):
                 continue  # external, or a data block that never runs
             if not body.strip():
                 continue
             if "'" + h(body) + "'" not in d.group(1):
                 gaps.append("%s of %d bytes is not covered by %s" % (tag, len(body), directive))
     return gaps
+
+
+def _data_block_attrs(attrs):
+    """True when a script's type does not cause JavaScript execution."""
+    kind = (attrs.get("type") or "").split(";", 1)[0].strip().lower()
+    return bool(kind) and kind not in (
+        "module", "text/javascript", "application/javascript", "text/ecmascript",
+        "application/ecmascript", "application/x-javascript", "text/jscript",
+        "text/x-javascript", "text/livescript", "text/x-ecmascript", "application/x-ecmascript",
+    )
 
 
 def classify(rel):
