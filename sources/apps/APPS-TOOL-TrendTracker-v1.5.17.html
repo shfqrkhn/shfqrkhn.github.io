@@ -8,9 +8,9 @@
     <!-- TrendTracker 1.5.17-single single-file build (7 and 30 day averages follow the data time zone; extra CSV fields are reported). Interface layer 1.5.17: tokens, Atkinson Hyperlegible Next and Fira Sans Condensed subsets (OFL-1.1), layout. No network use. Bundled libs inside the module: React 19.2.5 (MIT), Dexie 4.4.2 (Apache-2.0), PapaParse 5.5.3 (MIT), uPlot 1.6.32 (MIT). -->
     <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAACU0lEQVRYCe2Wv2oVQRSH50q4RGIp2KQVBNu0sZPYWkVfIKVgo89gF1uLxE7fIMQyz2BAsIydvUVAr993srO5e3d31ou7kCLh/Ob8nXNmzpm9JKXbv5vUgcVi8UjkMyFvi6l08264LOFJJX+r+KzimY2tp9UD5ELBZ7PZRQjVMrZu2uIBDBgLjHJOrtfgD3jPZS7h6Y5LH9g05huw+Ca1tsArEFQ8ABHOXCAGKYtQWJQFYpCyCIVFWSCmByx3gVTXLY6ANo3yBujkY6o+BafgFzgEQcUDRETPQtLOma6GE7eD7WNK6TkX+g5vUN2KhrVS2Fx6A62ZdsQ3iq/6LTPUgTw/Y8Wy7kx9yV7ink5Q+ylm24+w7S/dvPZjD3JzCF0LGy9E9imLKrkz9QLm2NOmTyiz5xN4iX4OD0Ju5NNoAvk/Yyn5CxJGcmzHJPgM95EtkJ+B2o/cS8UDkHDbnRT6IUe3rfXN0LP/HPkLMb+BbT5hj7bsz/sbOrHln2ICTAZLiQKNBxXGlGo/+k/gl+FI/NRQG/4uXds1KHIgri1XErYd8BU8vLK0V3xz8Ba8AR6kHdRh2eiwhalK4qd2H4Mz3aetre8YXxC+S4R3YC2yXX0bLL6J00d1QoGYKQeLOWJ3LKXfiUG/OXo7gNP5Wtx5CkyDM3WPcRlDejMhtztwJ7f9gDxHtgse4hCbLcY0LvV2oCq49kzXPV7pDQzOkC5N+ga8zNAM/9df/iFiDKP8P+BNxGo+bcURGDA1uh7hLrOdsu4Zncj/9rdGcDZl5dvcN7IDfwHqt1wc6I1t2wAAAABJRU5ErkJggg==" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ChartChomp Charts</title>
+    <title>TrendTracker Charts</title>
     <script>(function(){try{var r=document.documentElement,p=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null"),l=p&&p.look,o=null;if(["auto","paper","charcoal","black"].indexOf(l)<0){l=null;try{o=localStorage.getItem("tsdash.look")}catch(e){}if(["auto","paper","charcoal","black"].indexOf(o)>=0)l=o}if(l)r.setAttribute("data-look",l)}catch(e){}})()</script>
-    <meta name="description" content="ChartChomp Charts is a local-first, privacy-respecting dashboard for personal time-series data." />
+    <meta name="description" content="TrendTracker Charts is a local-first, privacy-respecting dashboard for personal time-series data." />
     <meta name="theme-color" content="#faf8f4" />
     <style>
 /* OMNEVUM KIT:BEGIN */
@@ -338,14 +338,14 @@ table{break-inside:auto}tr{break-inside:avoid}
     <nav class="ph" aria-label="Omnevum">
       <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum home"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
       <svg class="tb appic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17l6 -6l4 4l8 -8"/><path d="M14 7l7 0l0 7"/></svg>
-      <h1>ChartChomp Charts</h1>
+      <h1>TrendTracker Charts</h1>
       <button type="button" class="ib" id="import-top" aria-label="Import CSV" title="Import CSV"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 9l5 -5l5 5"/><path d="M12 4l0 12"/></svg></button>
       <button type="button" class="ib" id="help-top" aria-label="Help" title="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg></button>
       <label class="ib lookib" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg><select id="look" aria-label="Look"><option value="auto">Auto</option><option value="paper">Paper</option><option value="charcoal">Charcoal</option><option value="black">True Black</option></select></label>
     </nav>
     <script type="application/json" id="content-meta">{"dataVersion":1,"date":"2026-10-31","source":"No bundled content: TrendTracker ships no catalogue or figures of its own, only the files you import. The wording and Help text are part of this file. Content as shipped in this version."}</script>
     <div id="root"></div>
-    <footer class="ts-foot"><p><b>ChartChomp Charts 1.5.17</b>. Data stays in this browser. Exports are not encrypted.</p><ul><li><button type="button" id="open-help">Help</button></li><li><button type="button" id="open-lic">Licences</button></li><li><a href="https://shfqrkhn.github.io/" target="_blank" rel="noopener noreferrer">Source</a></li></ul></footer>
+    <footer class="ts-foot"><p><b>TrendTracker Charts 1.5.17</b>. Data stays in this browser. Exports are not encrypted.</p><ul><li><button type="button" id="open-help">Help</button></li><li><button type="button" id="open-lic">Licences</button></li><li><a href="https://shfqrkhn.github.io/" target="_blank" rel="noopener noreferrer">Source</a></li></ul></footer>
     <dialog class="ts-dlg" id="help-dlg" aria-labelledby="help-h"><div><h2 id="help-h">Help</h2>
 <ol><li>Import CSV: a date column and a value column.</li><li>Check the mapping, pick the unit, confirm.</li><li>Use the range buttons. Drag the chart to zoom.</li></ol>
 <h3>Data</h3><p>Saved in this browser (IndexedDB). Nothing is uploaded. Clearing site data deletes it. Export first to keep a copy.</p>

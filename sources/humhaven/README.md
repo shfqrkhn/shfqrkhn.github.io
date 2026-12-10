@@ -1,6 +1,6 @@
 # HumHaven Radio: spec, decisions and tests
 
-HumHaven Radio is the site page `sources/apps/APPS-LIFE-MellowMuffle-v0.1.0.html`. **That page is the source of truth**: edit it like any other app, then repair its CSP pins with `python builder/rename.py --repair-csp <file>`.
+HumHaven Radio is the site page `sources/apps/APPS-LIFE-HumHaven-v0.1.0.html`. **That page is the source of truth**: edit it like any other app, then repair its CSP pins with `python builder/rename.py --repair-csp <file>`.
 
 This folder keeps what a maintainer needs beyond the page:
 
@@ -16,8 +16,8 @@ This folder keeps what a maintainer needs beyond the page:
 ## Run
 
 ```bash
-python sources/humhaven/tests/run_tests.py --file sources/apps/APPS-LIFE-MellowMuffle-v0.1.0.html
-python sources/humhaven/tests/run_tests.py -k HV-011 --file sources/apps/APPS-LIFE-MellowMuffle-v0.1.0.html
+python sources/humhaven/tests/run_tests.py --file sources/apps/APPS-LIFE-HumHaven-v0.1.0.html
+python sources/humhaven/tests/run_tests.py -k HV-011 --file sources/apps/APPS-LIFE-HumHaven-v0.1.0.html
 python sources/humhaven/tools/check_curated.py
 ```
 
