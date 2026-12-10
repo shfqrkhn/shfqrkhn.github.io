@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "source": "erkamyaman/unslop-anything (MIT) deterministic rule subset",
+  "rules": [
+    {
+      "id": "UNSLOP-01",
+      "name": "nested-cards",
+      "severity": "error",
+      "scope": "style",
+      "message": "nested card container styling [UNSLOP-01:nested-cards]",
+      "pattern": "\\.(?:card|panel)\\s*(?:>|\\s+)\\s*\\.(?:card|panel)\\s*[,{]",
+      "ignore_pattern": "box-shadow\\s*:\\s*none|border\\s*:\\s*(?:0|none)",
+      "waivers": []
+    },
+    {
+      "id": "UNSLOP-02",
+      "name": "gradient-chrome",
+      "severity": "error",
+      "scope": "style",
+      "message": "decorative gradient chrome on UI container [UNSLOP-02:gradient-chrome]",
+      "pattern": "(?:header|nav|\\.bar|\\.hero|\\.card|\\.btn|\\.cta)[^{]{0,60}\\{[^}]{0,240}(?:linear|radial|conic)-gradient\\s*\\(",
+      "ignore_pattern": "background\\s*:\\s*none\\s*!important|background-image\\s*:\\s*none",
+      "waivers": []
+    },
+    {
+      "id": "UNSLOP-03",
+      "name": "hover-only-controls",
+      "severity": "error",
+      "scope": "raw",
+      "message": "hover-only control without focus-within fallback [UNSLOP-03:hover-only-controls]",
+      "pattern": "\\bopacity-0\\b[^\"'>]{0,80}\\bgroup-hover:opacity-100\\b(?!.*group-focus-within:opacity-100)|:hover\\s+\\.(?:actions?|controls?|toolbar|btn-group)[^{]{0,40}\\{[^}]{0,120}(?:opacity\\s*:\\s*1|display\\s*:\\s*(?:flex|block|inline))",
+      "ignore_pattern": ":focus-within|:focus-visible",
+      "waivers": []
+    },
+    {
+      "id": "UNSLOP-04",
+      "name": "missing-focus-visible",
+      "severity": "error",
+      "scope": "style",
+      "message": "focus outline suppressed without focus-visible replacement [UNSLOP-04:missing-focus-visible]",
+      "pattern": "(?:\\*|a|button|input|select|textarea|summary):focus(?!-visible)\\s*\\{\\s*outline\\s*:\\s*(?:none|0)\\s*;?\\s*\\}",
+      "ignore_pattern": "focus-visible|box-shadow|border-color",
+      "waivers": []
+    }
+  ]
+}

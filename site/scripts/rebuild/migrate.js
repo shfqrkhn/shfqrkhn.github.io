@@ -47,44 +47,70 @@
   }
 
   function copyIdbLegacy(dbName, ns) {
-    return new Promise(function (resolve) {
-      var req = indexedDB.open(dbName);
-      req.onsuccess = function () {
-        var db = req.result;
-        var names = [].slice.call(db.objectStoreNames);
-        var jobs = names.map(function (sn) {
-          return new Promise(function (res) {
-            var out = [];
-            try {
-              var tr = db.transaction(sn, "readonly");
-              var st = tr.objectStore(sn);
-              var g = st.openCursor();
-              g.onsuccess = function () {
-                var cur = g.result;
-                if (cur) {
-                  out.push({ key: "idb:" + sn + ":" + JSON.stringify(cur.key), value: cur.value });
-                  cur.continue();
-                } else res(out);
-              };
-              g.onerror = function () { res([]); };
-            } catch (e) {
-              res([]);
-            }
-          });
-        });
-        Promise.all(jobs).then(function (chunks) {
-          var rows = [];
-          chunks.forEach(function (list) {
-            list.forEach(function (item) {
-              rows.push({ ns: ns, key: item.key, value: item.value, at: new Date().toISOString() });
+    function openExisting() {
+      return new Promise(function (resolve) {
+        var created = false;
+        var req;
+        try {
+          req = indexedDB.open(dbName);
+        } catch (e) {
+          resolve([]);
+          return;
+        }
+        req.onupgradeneeded = function () {
+          // Database did not exist yet; abort so we never leave an empty v1 DB behind.
+          created = true;
+          try { req.transaction.abort(); } catch (e) {}
+        };
+        req.onsuccess = function () {
+          var db = req.result;
+          if (created || !db.objectStoreNames.length) {
+            db.close();
+            resolve([]);
+            return;
+          }
+          var names = [].slice.call(db.objectStoreNames);
+          var jobs = names.map(function (sn) {
+            return new Promise(function (res) {
+              var out = [];
+              try {
+                var tr = db.transaction(sn, "readonly");
+                var st = tr.objectStore(sn);
+                var g = st.openCursor();
+                g.onsuccess = function () {
+                  var cur = g.result;
+                  if (cur) {
+                    out.push({ key: "idb:" + sn + ":" + JSON.stringify(cur.key), value: cur.value });
+                    cur.continue();
+                  } else res(out);
+                };
+                g.onerror = function () { res([]); };
+              } catch (e) {
+                res([]);
+              }
             });
           });
-          db.close();
-          resolve(rows);
-        });
-      };
-      req.onerror = function () { resolve([]); };
-    });
+          Promise.all(jobs).then(function (chunks) {
+            var rows = [];
+            chunks.forEach(function (list) {
+              list.forEach(function (item) {
+                rows.push({ ns: ns, key: item.key, value: item.value, at: new Date().toISOString() });
+              });
+            });
+            db.close();
+            resolve(rows);
+          });
+        };
+        req.onerror = function () { resolve([]); };
+      });
+    }
+    if (typeof indexedDB !== "undefined" && typeof indexedDB.databases === "function") {
+      return indexedDB.databases().then(function (list) {
+        var found = Array.isArray(list) && list.some(function (info) { return info && info.name === dbName; });
+        return found ? openExisting() : [];
+      }).catch(openExisting);
+    }
+    return openExisting();
   }
 
   function alreadyDone() {

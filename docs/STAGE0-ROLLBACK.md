@@ -72,6 +72,15 @@ python3 builder/build.py
 python3 builder/selftest.py
 ```
 
+## Phase 6 rollback rehearsal receipt
+
+- Date: 2026-12-10, branch `feat/hub-phase6-switch`.
+- Pinned shell release: `hub-shell-v1.4.3-30cfb80eea78` (`builder/sw-release.json`).
+- Vault and CSP checks: `test_vault.py` (7/7), `test_app_frame_csp.py`, and `test_reset.py` passed.
+- Rehearsal suite: `test_rehearsal.py` (6/6) passed with no mid-session `skipWaiting`.
+- Kill-switch guard: `activate` keeps prior `hub-shell-*` caches if `shellComplete()` returns false.
+- Cold-launch toast: `#upd` shows `Update ready on next launch` with `#updBtn` hidden, and `hub.prefs.v1` survives offline reload.
+
 ## Escalation
 
 Repository settings and history are owner acts (W-01). See `docs/STAGE0-OWNER.md`.

@@ -1,15 +1,11 @@
-/* Omnevum shell services. Loads behind the current hub until omnevum.shell.preview is set. */
+/* Omnevum shell services (Phase 6 default: active without preview flag). */
 (function (global) {
   "use strict";
-  var PREVIEW = "omnevum.shell.preview";
   var MANIFESTS = "./scripts/rebuild/app-manifests.json";
+  var bootPromise = null;
 
   function enabled() {
-    try {
-      return localStorage.getItem(PREVIEW) === "1";
-    } catch (e) {
-      return false;
-    }
+    return true;
   }
 
   function loadScript(src) {
@@ -23,9 +19,22 @@
   }
 
   function boot() {
-    return loadScript("./scripts/rebuild/vault.js")
-      .then(function () { return loadScript("./scripts/rebuild/migrate.js"); })
-      .then(function () { return fetch(MANIFESTS).then(function (r) { return r.json(); }); })
+    if (bootPromise) return bootPromise;
+    var ready = global.OmnevumVault
+      ? Promise.resolve()
+      : loadScript("./scripts/rebuild/vault.js");
+    bootPromise = ready
+      .then(function () {
+        return global.OmnevumMigrate
+          ? Promise.resolve()
+          : loadScript("./scripts/rebuild/migrate.js");
+      })
+      .then(function () {
+        return fetch(MANIFESTS).then(function (r) {
+          if (!r.ok) throw new Error(MANIFESTS);
+          return r.json();
+        });
+      })
       .then(function (manifests) {
         global.OmnevumShell = {
           schemaVersion: 1,
@@ -60,17 +69,18 @@
           }
         };
         return global.OmnevumShell;
+      })
+      .catch(function (err) {
+        bootPromise = null;
+        throw err;
       });
+    return bootPromise;
   }
 
-  if (enabled()) {
-    boot().catch(function () {});
-  }
-
-  global.OmnevumShellLoader = { enabled: enabled, boot: boot, previewKey: PREVIEW };
+  global.OmnevumShellLoader = { enabled: enabled, boot: boot };
 })(typeof globalThis !== "undefined" ? globalThis : window);
 
-/* Hub vault panel (preview). Kept in shell.js so check_site.py need not list a separate script. */
+/* Hub vault panel (Phase 6 default). Kept in shell.js so check_site.py need not list a separate script. */
 (function () {
   "use strict";
 
@@ -136,13 +146,14 @@
   function mountUI(shell) {
     var sec = $("rebuildPrev");
     var mount = $("rebuildVaultMount");
-    if (!sec || !mount) return;
+    if (!sec || !mount || mount.getAttribute("data-mounted") === "1") return;
+    mount.setAttribute("data-mounted", "1");
     sec.hidden = false;
     renderSuggest(mount, shell);
     return shell.vault.listNamespaces().then(function (ns) {
       renderSummary(mount, ns, shell.manifests);
       var wrap = document.createElement("div");
-      wrap.style.marginTop = "var(--s3)";
+      wrap.className = "omn-about-actions";
       var back = document.createElement("button");
       back.type = "button";
       back.className = "omn-btn";
@@ -150,11 +161,11 @@
       var restore = document.createElement("button");
       restore.type = "button";
       restore.className = "omn-btn omn-ghost";
-      restore.style.marginTop = "var(--s2)";
       restore.textContent = "Restore from file";
       var inp = document.createElement("input");
       inp.type = "file";
       inp.accept = "application/json,.json";
+      inp.setAttribute("aria-label", "Choose vault backup file");
       inp.hidden = true;
       var status = document.createElement("p");
       status.id = "rebuildVaultStatus";

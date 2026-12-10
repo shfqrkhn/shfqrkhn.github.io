@@ -1,8 +1,10 @@
 """Design slop gate for app sources and the hub. Standard library only.
 
-Flags mechanically detectable AI-template tells.
+Flags mechanically detectable AI-template tells, including deterministic rules
+from converge/unslop-rules.json.
 Run: python site/scripts/check_design_slop.py
 """
+import json
 import os
 import re
 import sys
@@ -10,6 +12,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(ROOT)
 APP_SRC = os.path.join(REPO, "sources", "apps")
+UNSLOP_RULES_REL = "converge/unslop-rules.json"
+UNSLOP_RULES_PATH = os.path.join(REPO, "converge", "unslop-rules.json")
 
 ICON_LIBS = re.compile(
     r"\b(lucide-react|lucide-|heroicons?|fontawesome|font-awesome|fa-solid|"
@@ -158,16 +162,97 @@ def _scan_lines(body, label):
     return errs
 
 
-def scan_file(path, label):
+def load_unslop_rules():
+    """Load deterministic anti-slop rules from converge/unslop-rules.json."""
+    if not os.path.isfile(UNSLOP_RULES_PATH):
+        return [], []
+    try:
+        data = json.load(open(UNSLOP_RULES_PATH, encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return [], ["%s unreadable: %s" % (UNSLOP_RULES_REL, e)]
+    rules = []
+    errs = []
+    for entry in data.get("rules") or []:
+        rid = entry.get("id")
+        pat_s = entry.get("pattern")
+        if not rid or not pat_s:
+            errs.append("%s: rule missing id or pattern" % UNSLOP_RULES_REL)
+            continue
+        try:
+            pat = re.compile(pat_s, re.I)
+            ign = re.compile(entry["ignore_pattern"], re.I) if entry.get("ignore_pattern") else None
+        except re.error as e:
+            errs.append("%s rule %s invalid regex: %s" % (UNSLOP_RULES_REL, rid, e))
+            continue
+        waivers = set()
+        for w in entry.get("waivers") or []:
+            if isinstance(w, str):
+                waivers.add(w)
+            elif isinstance(w, dict) and w.get("file"):
+                waivers.add(w["file"])
+        rules.append({
+            "id": rid,
+            "severity": (entry.get("severity") or "error").lower(),
+            "scope": (entry.get("scope") or "style").lower(),
+            "message": entry.get("message") or ("rule violation [%s]" % rid),
+            "pattern": pat,
+            "ignore": ign,
+            "waivers": waivers,
+        })
+    return rules, errs
+
+
+def _is_waived(rule, path, label):
+    waivers = rule["waivers"]
+    if not waivers:
+        return False
+    base = os.path.basename(path)
+    return label in waivers or base in waivers or any(w in path.replace(os.sep, "/") for w in waivers)
+
+
+def _scan_unslop_rules(rules, path, label, raw, body, prose):
+    errs = []
+    warns = []
+    raw_no_scripts = None
+    for rule in rules:
+        if _is_waived(rule, path, label):
+            continue
+        scope = rule["scope"]
+        if scope == "style":
+            target = body
+        elif scope == "prose":
+            target = prose
+        else:
+            if raw_no_scripts is None:
+                raw_no_scripts = _strip_scripts(raw)
+            target = raw_no_scripts
+        for no, line in enumerate(target.splitlines(), 1):
+            if len(line) > 1200:
+                continue
+            if not rule["pattern"].search(line):
+                continue
+            if rule["ignore"] and rule["ignore"].search(line):
+                continue
+            finding = "%s line %d: %s" % (label, no, rule["message"])
+            if rule["severity"] == "warn":
+                warns.append(finding)
+            else:
+                errs.append(finding)
+            break
+    return errs, warns
+
+
+def scan_file(path, label, unslop_rules=None):
     try:
         raw = open(path, encoding="utf-8", errors="replace").read()
     except OSError as e:
-        return ["%s: unreadable (%s)" % (label, e)]
+        return ["%s: unreadable (%s)" % (label, e)], []
     body = _authored_style(raw)
     errs = _scan_lines(body, label)
+    warns = []
     head = raw[:80_000]
     if ZOOM_DISABLED.search(head):
-        errs.append("%s: pinch zoom disabled in viewport [zoom-disabled]")
+        errs.append("%s: pinch zoom disabled in viewport [zoom-disabled]" % label)
     prose = _visible_copy(raw)
     for pat, msg in (
         (OOPS_COPY, "generic error copy [oops-error]"),
@@ -177,13 +262,17 @@ def scan_file(path, label):
         if pat.search(prose):
             errs.append("%s: %s" % (label, msg))
             break
+    if unslop_rules:
+        u_errs, u_warns = _scan_unslop_rules(unslop_rules, path, label, raw, body, prose)
+        errs.extend(u_errs)
+        warns.extend(u_warns)
     if "FINA-StashSensei" not in path:
         head = body[:500_000]
         for m in ICON_LIBS.finditer(head):
             line = body.count("\n", 0, m.start()) + 1
             errs.append("%s line %d: non-Tabler icon library (%s)" % (label, line, m.group(0)))
             break
-    return errs
+    return errs, warns
 
 
 def collect_paths():
@@ -203,16 +292,21 @@ def collect_paths():
 
 
 def main():
-    errors = []
+    unslop_rules, errors = load_unslop_rules()
+    warnings = []
     paths = collect_paths()
     for path, label in paths:
-        errors.extend(scan_file(path, label))
+        f_errs, f_warns = scan_file(path, label, unslop_rules)
+        errors.extend(f_errs)
+        warnings.extend(f_warns)
+    for w in warnings:
+        print("WARN " + w)
     for e in errors:
         print(e)
     if errors:
         print("\n design slop: %d finding(s)" % len(errors))
         sys.exit(1)
-    print("design slop: ok (%d files)" % len(paths))
+    print("design slop: ok (%d files, %d unslop rules)" % (len(paths), len(unslop_rules)))
 
 
 if __name__ == "__main__":
