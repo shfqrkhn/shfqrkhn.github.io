@@ -8,6 +8,7 @@
 :root[data-look=charcoal]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;color-scheme:dark only}
 :root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
 :root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
 @media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;
 --ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
 /* A page with its own accent colour sets data-app and --hue (0-359) on the html element: <html data-app style="--hue:210">. */
@@ -129,3 +130,9 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 #pp[aria-disabled=true]{opacity:.55;cursor:not-allowed}
 #va .one,.all #va .al{display:none}.all #va .one{display:inline}
 @media(forced-colors:active){.dot{border:1px solid CanvasText}.dot[aria-pressed=true]{outline:2px solid Highlight}}
+/* Monochrome e-ink profile (ND-03): pure black/white, crisp borders, 2px solid focus rings, zero motion */
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin,:root[data-look=ink] .dot{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
