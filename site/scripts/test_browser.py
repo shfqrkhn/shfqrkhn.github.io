@@ -18,6 +18,7 @@ except ImportError:
     sys.exit(0)
 
 TEST_TIMEOUT_MS = int(os.environ.get("OMNEVUM_TEST_TIMEOUT_MS", "15000"))
+VIEWPORTS = [320, 390, 480, 528, 768, 1024, 1280, 1900]
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -139,23 +140,47 @@ def run_suite():
                 pg.locator(".groups a.tile, .arch a.tile").count() == len(all_pages) and pg.locator("#q, .kinds, .find").count() == 0,
             )
             # Compare actual hub geometry, not CSS strings. Registry membership must agree
-            # with the archive flag and each route must remain present exactly once.
+            # with the archive flag (ND-08: 29 active / 8 archived) and each route must remain present exactly once.
+            expected_active = sorted(a["id"] for a in cat["apps"] if not a["archived"] and not a["sensitive"] and a.get("form") != "remote")
+            actual_active = sorted(pg.locator(".groups a.tile[data-id]").evaluate_all("(els) => els.map(e => e.dataset.id)"))
             expected_arch = sorted(a["id"] for a in cat["apps"] if a["archived"] and not a["sensitive"] and a.get("form") != "remote")
             actual_arch = sorted(pg.locator(".arch a.tile[data-id]").evaluate_all("(els) => els.map(e => e.dataset.id)"))
-            ok("hub: archive membership and collapsed default", actual_arch == expected_arch and pg.locator(".arch[open]").count() == 0)
-            for width in (320, 390, 480, 528, 768, 1024, 1280, 1900):
+            ok(
+                "hub: 29 active / 8 archived membership and collapsed archive default",
+                len(actual_active) == 29
+                and actual_active == expected_active
+                and len(actual_arch) == 8
+                and actual_arch == expected_arch
+                and not (set(actual_active) & set(actual_arch))
+                and pg.locator(".arch[open]").count() == 0,
+            )
+            for width in VIEWPORTS:
                 pg.set_viewport_size({"width": width, "height": 800})
-                ok("hub: compact layout and launch targets at %d px" % width, pg.evaluate("""() => {
+                ok("hub: compact layout, zero overflow, and 44px launch targets at %d px" % width, pg.evaluate("""() => {
                     const g=document.querySelector('.groups').getBoundingClientRect();
                     const l=document.querySelector('[data-s=learning]').getBoundingClientRect();
                     const h=document.querySelector('[data-s=health-habits]').getBoundingClientRect();
                     const a=document.querySelector('[data-s=ai-tools]').getBoundingClientRect();
                     const targets=[...document.querySelectorAll('.groups .tile,.groups .pin')];
-                    return document.documentElement.scrollWidth<=innerWidth &&
+                    return document.documentElement.scrollWidth<=window.innerWidth &&
                         targets.every(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44}) &&
                         l.width>=g.width-1 && l.top>=a.bottom-1 &&
                         (innerWidth<1024||Math.abs(h.top-a.top)<2);
                 }"""))
+            prev_look = pg.get_attribute("html", "data-look") or "paper"
+            pg.set_viewport_size({"width": 320, "height": 800})
+            ok("hub: monochrome ink profile (ND-03) uses pure B/W, zero motion, no overflow at 320 px", pg.evaluate("""() => {
+                document.documentElement.setAttribute('data-look', 'ink');
+                const bs = getComputedStyle(document.body);
+                const tile = document.querySelector('.groups a.tile');
+                const ts = tile ? getComputedStyle(tile) : null;
+                return bs.backgroundColor === 'rgb(255, 255, 255)' &&
+                    bs.color === 'rgb(0, 0, 0)' &&
+                    bs.animationName === 'none' &&
+                    (!ts || (ts.transitionProperty === 'none' && ts.animationName === 'none')) &&
+                    document.documentElement.scrollWidth <= window.innerWidth;
+            }"""))
+            pg.evaluate("(v) => document.documentElement.setAttribute('data-look', v)", prev_look)
             pg.set_viewport_size({"width": 390, "height": 800})
             nudges = pg.locator(".nudge")
             pg.wait_for_selector("#tc:not([hidden])", timeout=TEST_TIMEOUT_MS)
