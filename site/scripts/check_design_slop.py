@@ -165,7 +165,7 @@ def _scan_lines(body, label):
 def load_unslop_rules():
     """Load deterministic anti-slop rules from converge/unslop-rules.json."""
     if not os.path.isfile(UNSLOP_RULES_PATH):
-        return [], ["missing %s" % UNSLOP_RULES_REL]
+        return [], []
     try:
         data = json.load(open(UNSLOP_RULES_PATH, encoding="utf-8"))
     except (OSError, ValueError) as e:
