@@ -13,6 +13,7 @@ KIND = {p["id"]: p["kind"] for p in REG}
 PENDING_OWNER = {
     "riffready-music-practice": "#46",
     "repo-radar": "#10",
+    "sourcesifter-github-catalogue": "#10",
 }
 REBUILD = os.path.join(OUT, "scripts", "rebuild")
 FORBIDDEN = re.compile(
