@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="TickleTodo Tasks: a private, offline to-do list with drawers, due dates and a focus timer.">
 <title>TickleTodo Tasks</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mlBM3Z1mauA93uxPo8vCMa0nzUE8AZjTWbycGkzCBio=' 'sha256-b2m/N/2BhM2y1gq0ZmbJNKing9sR8B8AHnwB5tpzPdE='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mlBM3Z1mauA93uxPo8vCMa0nzUE8AZjTWbycGkzCBio=' 'sha256-ZVvqTokdhyeN5Za1wmoiRmjQH808gEIiRAJhSrlcbNM='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="application-version" content="1.3.12">
 <meta name="theme-color" content="#faf8f4">
 <meta name="color-scheme" content="light dark">
@@ -2438,10 +2438,11 @@ const DoneDepot = (() => {
       URL.revokeObjectURL(url);
     },
     _exportName(ext) {
-      let sanitizedName = (DataManager.getChecklistName() || config.DEFAULT_CHECKLIST_NAME).replace(/\s+/g, '_').replace(/[^\w.-]/g, '');
-      if (!sanitizedName) sanitizedName = 'Checklist';
-      const now = new Date();
-      return sanitizedName + '_' + toISO(now) + '_' + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds()) + '.' + ext;
+      const rawName = (DataManager.getChecklistName() || '').trim();
+      const slug = rawName && rawName !== config.DEFAULT_CHECKLIST_NAME
+        ? rawName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48)
+        : '';
+      return 'tickletodo-' + (slug ? slug + '-' : 'tasks-') + toISO(new Date()) + '.' + ext;
     },
     downloadJsonExport() {
       this.downloadBlob(JSON.stringify(DataManager.getEnvelope(), null, 2), 'application/json', this._exportName('json'));
@@ -2919,7 +2920,7 @@ const DoneDepot = (() => {
         let raw = null;
         try { raw = k ? localStorage.getItem(k) : null; } catch (e) { raw = null; }
         if (raw === null) { D.oldDataBtn.hidden = true; UIManager.showAlert('No old data copy found.', 'info'); return; }
-        UIManager.downloadBlob(raw, 'application/json', 'TickleTodo-old-data.json');
+        UIManager.downloadBlob(raw, 'application/json', 'tickletodo-old-data-' + toISO(new Date()) + '.json');
         UIManager.showAlert('Old data downloaded.', 'success');
       });
       window.addEventListener('storage', e => {
