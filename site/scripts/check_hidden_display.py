@@ -1,4 +1,4 @@
-"""[hidden] must beat display rules in shared and app CSS (FRAMEWORK agent-lesson-15).
+"""[hidden] must beat display rules in shared and app CSS.
 
 Flip HIDDEN_STRICT to True only when this check reports 0 warnings on main;
 builder/test_hidden_display.py enforces that pairing.

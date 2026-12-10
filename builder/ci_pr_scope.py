@@ -30,7 +30,6 @@ FULL_PREFIXES = (
     "sources/engine/",
     "site/scripts/",
     "site/content/",
-    "docs/FRAMEWORK.md",
     "docs/PRIVACY.md",
     ".github/workflows/",
 )

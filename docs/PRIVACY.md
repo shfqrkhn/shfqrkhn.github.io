@@ -1,6 +1,6 @@
 # Privacy and sanitization
 
-Nothing published from this repository may identify a person, carry credentials, or preserve private working material. This page is the one home of rules V-01 to V-08; `docs/FRAMEWORK.md` holds every other rule, including sourcing (R-05) and commit identity (M-11).
+Nothing published from this repository may identify a person, carry credentials, or preserve private working material. This page is the one home of rules V-01 to V-08.
 
 ## Rules
 

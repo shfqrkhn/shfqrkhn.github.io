@@ -95,15 +95,11 @@ def tree_hash(root):
         dn[:] = sorted(d for d in dn if d not in (".git", "__pycache__"))
         for f in sorted(fn):
             p = os.path.join(dp, f)
-            if os.path.relpath(p, root).replace(os.sep, "/") == "docs/FRAMEWORK.md":
-                continue  # a generated copy of the framework note; it carries a date that moves with the calendar
             h.update(os.path.relpath(p, root).encode()); h.update(open(p, "rb").read())
     return h.hexdigest()
 
 
 regp = os.path.join(OM, "registry.json")
-_notep = os.path.join(os.path.dirname(OM), "docs", "FRAMEWORK.md")
-_note_before = open(_notep, "rb").read() if os.path.isfile(_notep) else None
 
 if shard_on(0):
     # 1. idempotent build (CI artifact mode: one extra build must match uploaded site/)
@@ -234,8 +230,6 @@ if shard_on(1):
         shutil.rmtree(tmp, ignore_errors=True)
         shutil.rmtree(bund, ignore_errors=True)
         run([os.path.join(OM, "build.py")])
-        if _note_before is not None and open(_notep, "rb").read() != _note_before:
-            open(_notep, "wb").write(_note_before)
 
 if shard_on(2):
     # 3. the privacy gate catches planted personal data (and lets the allowed things through)
@@ -277,7 +271,7 @@ if shard_on(2):
     r = run([os.path.join(OM, "test_policy_skip_exit.py")])
     ok("policy skip exit", r.returncode == 0, r.stdout[-300:])
     r = run([os.path.join(OM, "test_docs_byte_budget.py")])
-    ok("docs AGENTS byte budget", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+    ok("docs byte budget warn behavior", r.returncode == 0, (r.stdout + r.stderr)[-400:])
     r = run([os.path.join(OM, "test_hidden_display.py")])
     ok("hidden display gate", r.returncode == 0, (r.stdout + r.stderr)[-400:])
     r = run([os.path.join(OM, "test_registry_hub.py")])
@@ -358,7 +352,7 @@ if shard_on(2):
             os.makedirs(os.path.join(t, "builder"), exist_ok=True)
             shutil.copy2(os.path.join(OM, "html_tools.py"), os.path.join(t, "builder", "html_tools.py"))
             if docs:
-                for d in ("README.md", "AGENTS.md", "CONTRIBUTING.md", "SECURITY.md", "docs"):
+                for d in ("README.md", "CONTRIBUTING.md", "SECURITY.md", "docs"):
                     src = os.path.join(os.path.dirname(OM), d)
                     if os.path.isdir(src):
                         shutil.copytree(src, os.path.join(t, d))
@@ -434,16 +428,6 @@ if shard_on(2):
     ok("gates fail on planted defects", all(_pl.values()), str(_pl))
     _conv = os.path.join(os.path.dirname(OM), "converge")
     if os.path.isdir(_conv):
-        _c = [
-            run([os.path.join(_conv, "omni_check.py"), "--control"]),
-            run([os.path.join(_conv, "scan.py"), "--control"]),
-            run([os.path.join(_conv, "apply_edits.py"), "--control"]),
-        ]
-        ok(
-            "converge scripts flag their planted defects",
-            all(x.returncode == 0 for x in _c),
-            " | ".join(x.stdout[-120:] for x in _c),
-        )
         _rt = run(
             ["-m", "unittest", "discover", "-s", os.path.join(_conv, "tests"), "-p", "test_radar_reddit.py"],
             cwd=os.path.dirname(_conv),
@@ -477,8 +461,6 @@ if shard_on(3):
         if open(regp, "rb").read() != reg_before:
             open(regp, "wb").write(reg_before)
             run([os.path.join(OM, "build.py")])
-        if _note_before is not None and open(_notep, "rb").read() != _note_before:
-            open(_notep, "wb").write(_note_before)
 
 # 6. browser tests (optional; CI runs them in parallel matrix jobs)
 if not _args.no_playwright:

@@ -227,7 +227,7 @@ Per-app caches stay `app-<slug>-v<version>-<hash8>`. Shell cache stays content-a
 
 ## Design system
 
-Base tokens: `site/scripts/ui.css`. Shell extensions: `site/scripts/rebuild/tokens.css` and `components.css` (see `docs/rebuild/COMPONENTS.md` and ADR-001). Tabler on all surfaces (#32). Shared vendors pinned in builder. Per-app rules: `docs/ANTI-SLOP-DESIGN.md` and `site/scripts/check_design_slop.py` (#8).
+Base tokens: `site/scripts/ui.css`. Shell extensions: `site/scripts/rebuild/tokens.css` and `components.css` (see `docs/rebuild/COMPONENTS.md` and ADR-001). Tabler on all surfaces (#32). Shared vendors pinned in builder. Per-app checks: `site/scripts/check_design_slop.py` (#8).
 
 ## Platform gates (main since Phase 0)
 

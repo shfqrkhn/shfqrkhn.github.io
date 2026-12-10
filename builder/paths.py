@@ -1,10 +1,10 @@
 """Where things live. Every Omnevum tool imports its folders from here, so a folder name is set in exactly one place.
 
   builder/    this folder: the tools, the registry, the icon list
-  sources/    what people write: apps/ (one HTML file per app) and method/ (Prompt Clipboard, Knowledge Distiller, Resource Catalogue)
-  docs/       the framework note (FRAMEWORK.md, the source of truth) and PRIVACY.md
+  sources/    what people write: apps/ (one HTML file per app) and method/ (SourceSifter catalogue)
+  docs/       PRIVACY.md, STAGE0-*, STATUS.md, BACKLOG.md, and plans/rebuild notes
   site/       what is published: authored files (scripts/, content/, robots.txt) plus everything build.py generates (git ignores the generated part)
-  converge/   review scripts and their receipts
+  converge/   app test suites, radar scripts, and receipts
   history/    optional local safety copies made by archive.py (git ignores it; git history is the real history)
 
 The repository root is the parent of this folder. The self-test sets OMNEVUM_BUILDER when it runs a copy of the builder; set OMNEVUM_HOME when that copy is not under the repository."""

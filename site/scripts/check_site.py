@@ -28,12 +28,12 @@ sw_keys = set(_pages.keys())  # the worker's page table is plain JSON
 _heavy_ok = {k: {f.rstrip("/").split("/")[-1] for f in v.get("heavy") or []} for k, v in _pages.items() if isinstance(v, dict)}
 
 expected = {}  # kind -> set of page folders
-SOFT_FILE = 25_000_000       # P-11: soft target; never fail (docs/FRAMEWORK.md#p-11-size-gates)
-WARN_FILE = 50_000_000       # P-11: warn at 50 MB per file
-FAIL_FILE = 100_000_000      # P-11: fail at 100 MB (GitHub push limit)
-WARN_SITE = 900_000_000      # P-11: warn at 900 MB
-FAIL_SITE = 1_000_000_000    # P-11: fail at 1 GB
-JUSTIFY_SIZE = " (state measured size and reason in the PR; docs/FRAMEWORK.md#p-11-size-gates)"
+SOFT_FILE = 25_000_000       # soft target; never fail
+WARN_FILE = 50_000_000       # warn at 50 MB per file
+FAIL_FILE = 100_000_000      # fail at 100 MB (GitHub push limit)
+WARN_SITE = 900_000_000      # warn at 900 MB
+FAIL_SITE = 1_000_000_000    # fail at 1 GB
+JUSTIFY_SIZE = " (state measured size and reason in the PR)"
 
 
 def tree_hash(d):

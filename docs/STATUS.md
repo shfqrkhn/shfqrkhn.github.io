@@ -18,17 +18,15 @@ Hub plan: [docs/rebuild/PLAN.md](rebuild/PLAN.md). **Phase 6** (today-first defa
 
 | Doc | Role |
 | --- | --- |
-| [AGENTS.md](../AGENTS.md) | Agent router |
-| [FRAMEWORK.md](FRAMEWORK.md) | Rule IDs and gates (W-05 minimal owner role; W-01 reserved acts) |
 | [PRIVACY.md](PRIVACY.md) | V-01 to V-08 |
 | [BACKLOG.md](BACKLOG.md) | Defects and app follow-ups |
 
-Operating constraints: no GitHub Issues (O-08); required checks `secrets` and `build`; no force-push on `main` (M-07). Optional owner enhancements are not gaps (W-05).
+Operating constraints: no GitHub Issues; required checks `secrets` and `build`; no force-push on `main`. Optional owner enhancements are not gaps.
 
 ## Known gaps (durable)
 
-- Dependabot policy: **M-06** (pip patch classified after cooldown; merge routine squashes when green, no GitHub auto-merge; minors and Actions bumps need agent review).
-- Proposed gates still unwired: `check_gate_tests.py`, pin verify, settings audit, vendored lock (FRAMEWORK G-05, X-*).
+- Dependabot policy: pip patch classified after cooldown; merge routine squashes when green, no GitHub auto-merge; minors and Actions bumps need agent review.
+- Proposed gates still unwired: `check_gate_tests.py`, pin verify, settings audit, vendored lock.
 - `docs/PRIVACY.md` over byte budget (warn-only); trim or adjust budget in `check_docs.py`.
 - FOSS audit and assure pass: [BACKLOG.md](BACKLOG.md).
 - Live smoke auto-rollback (D-03) and Dependabot classify workflow land with CI tune-up PR (#45).

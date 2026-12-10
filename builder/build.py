@@ -1,8 +1,7 @@
 """Omnevum site builder: the one command.   python builder/build.py
 Reads this folder (registry.json = every hand-built page, icons.json, topics.json, today_data.json), the content pages in
 site/content (content/<kind>/<slug>.json), and the single-file apps in sources/apps.
-Writes the hub, group pages, worker, manifest and 404 into site, then runs the privacy gate on sources and output.
-Rules and how to extend it: docs/FRAMEWORK.md."""
+Writes the hub, group pages, worker, manifest and 404 into site, then runs the privacy gate on sources and output."""
 import os, sys, re, json, hashlib, base64, html, glob, gzip
 sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
@@ -27,34 +26,13 @@ def _hide(text):
 
 def _hook(kind, value, tb):  # an assert or crash message can carry a registry value: hide private names there too
     import traceback
-    if _RESTORE:  # a crash after FRAMEWORK.md was rewritten must not leave it changed
-        open(_RESTORE[0], "w", encoding="utf-8", newline="\n").write(_RESTORE[1])
     sys.stderr.write(_hide("".join(traceback.format_exception(kind, value, tb))))
 
 
 sys.excepthook = _hook
-import signal, atexit
-try:
-    signal.signal(signal.SIGTERM, lambda *a: sys.exit(143))  # a stopped build runs the restore below
-except (ValueError, AttributeError, OSError):
-    pass
-
-
-def _restore_at_exit():
-    if _RESTORE and not _DONE:
-        open(_RESTORE[0], "w", encoding="utf-8", newline="\n").write(_RESTORE[1])
-
-
-_DONE = False
-atexit.register(_restore_at_exit)
-
-
-_RESTORE = None  # (path, text): a tracked file this build rewrote, put back if a later gate fails
 
 
 def fail(problems):
-    if _RESTORE:
-        open(_RESTORE[0], "w", encoding="utf-8", newline="\n").write(_RESTORE[1])
     print(_hide("\nThe build stopped. Fix these, then run it again:\n" + "\n".join("  - " + x for x in problems)))
     raise SystemExit(1)
 
@@ -349,11 +327,10 @@ if os.path.isdir(os.path.join(V, "humhaven")):
 import tempfile, shutil
 _stage = tempfile.mkdtemp()
 _root = HOME
-_staged = ["builder/registry.json", "builder/icons.json", "builder/topics.json", "builder/today_data.json", "builder/app-starter.html", "README.md", "AGENTS.md", "CLAUDE.md", "LICENSE",
+_staged = ["builder/registry.json", "builder/icons.json", "builder/topics.json", "builder/today_data.json", "builder/app-starter.html", "README.md", "LICENSE",
            "CONTRIBUTING.md", "SECURITY.md", "requirements.txt", ".gitignore", ".gitleaks.toml", "site/scripts/check_secrets.py", ".github/pull_request_template.md", ".github/dependabot.yml", ".gitattributes", "builder/brand.json", "builder/sw.template.js", "builder/freshness.json"]
 _staged += [".github/workflows/" + _f for _f in sorted(os.listdir(os.path.join(_root, ".github", "workflows")))] if os.path.isdir(os.path.join(_root, ".github", "workflows")) else []
 _staged += ["converge/" + _f for _f in sorted(os.listdir(os.path.join(_root, "converge"))) if _f.endswith((".py", ".json", ".md"))] if os.path.isdir(os.path.join(_root, "converge")) else []
-_staged += ["converge/change-requests/" + _f for _f in sorted(os.listdir(os.path.join(_root, "converge", "change-requests"))) if _f.endswith(".md")] if os.path.isdir(os.path.join(_root, "converge", "change-requests")) else []
 _staged += ["builder/" + _f for _f in sorted(os.listdir(OM)) if _f.endswith(".py") and _f != "selftest.py"]  # builder code is scanned too (selftest.py plants fake data on purpose)
 _missing = [_r for _r in _staged if not os.path.exists(os.path.join(_root, *_r.split("/")))]
 if _missing and not os.environ.get("OMNEVUM_BUILDER"):  # a selftest copy of the builder has no repository around it
@@ -1199,46 +1176,10 @@ _rel_payload = dict(hub=_hub_name, shellFingerprint=_fp, updated=__import__("dat
 open(_prev_path, "w", encoding="utf-8", newline="\n").write(json.dumps(_rel_payload, indent=1) + "\n")
 print("hub bytes", len(page.encode()), "tiles", len(apps), "shipped", len(ship), "archive", len(arch_items))
 
-# ---- keep the framework note current: regenerate its two generated blocks, copy a path-free version to the site docs
-import datetime
-NOTE = os.path.join(DOCS, "FRAMEWORK.md")
-
-
-def set_block(text, name, body):
-    a = "<!-- %s:BEGIN -->" % name; b = "<!-- %s:END -->" % name
-    i = text.index(a) + len(a); j = re.compile(r"^" + re.escape(b), re.M).search(text, i).start()  # the END marker only counts at the start of a line
-    return text[:i] + "\n" + body + "\n" + text[j:]
-
-
-if os.path.isfile(NOTE):
-    note = open(NOTE, encoding="utf-8", newline="").read().replace("\r\n", "\n")
-    rows = ["| Page | Kind | Form | Topic | Version | Status | Licence | Address |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
-    for a in sorted(apps, key=lambda x: (x["kind"], x["title"].lower())):
-        gen = a.get("path") is None and a.get("form", "single") == "single"
-        form = "generated" if gen else a.get("form", "single")
-        status = "private" if a["sensitive"] else ("archived" if a["archived"] else ("remote" if form == "remote" else "live"))
-        addr = a["url"] if form == "remote" else "/%s/" % a["dir"]
-        rows.append("| %s | %s | %s | %s | %s | %s | %s | %s |" % (a["title"], a["kind"], form, a["topic"], a["version"], status, a.get("license", "MIT"), addr))
-    inv = "\n".join(rows)
-    sig = hashlib.sha256((inv + VERSION).encode()).hexdigest()[:8]
-    prior = re.search(r"fingerprint `(\w+)`, last changed (\d{4}-\d{2}-\d{2})", note)
-    day = prior.group(2) if prior and prior.group(1) == sig else datetime.date.today().isoformat()  # the date moves only when the inventory does
-    forms = [("generated" if (a.get("path") is None and a.get("form", "single") == "single") else a.get("form", "single")) for a in apps]
-    topics = len({a.get("topic") for a in apps if a.get("topic")})
-    rec = ("Hub %s. %d pages in 4 groups, %d topics: %d single, %d bundle, %d remote, %d generated; %d archived, %d private. Inventory fingerprint `%s`, last changed %s."
-           % (VERSION, len(apps), topics, forms.count("single"), forms.count("bundle"), forms.count("remote"), forms.count("generated"),
-              sum(1 for a in apps if a["archived"]), sum(1 for a in apps if a["sensitive"]), sig, day))
-    new = set_block(set_block(note, "INV", inv), "BUILD", rec)
-    if new != note:
-        open(NOTE, "w", encoding="utf-8", newline="\n").write(new)
-        _RESTORE = (NOTE, note)
-    body = new[new.index("# Omnevum"):]
+# ---- copy privacy policy to site/docs
+if os.path.isfile(os.path.join(DOCS, "PRIVACY.md")):
     os.makedirs(os.path.join(OUT, "docs"), exist_ok=True)
-    open(os.path.join(OUT, "docs", "FRAMEWORK.md"), "w", encoding="utf-8", newline="\n").write(body)
-    if os.path.isfile(os.path.join(DOCS, "PRIVACY.md")):  # the privacy rules travel with the site
-        shutil.copyfile(os.path.join(DOCS, "PRIVACY.md"), os.path.join(OUT, "docs", "PRIVACY.md"))
-else:
-    print("note: framework note not found, docs not refreshed")
+    shutil.copyfile(os.path.join(DOCS, "PRIVACY.md"), os.path.join(OUT, "docs", "PRIVACY.md"))
 
 # ---- icon support files: the few icons the page generator needs, and the icon licence (MIT requires it to travel with the icons)
 os.makedirs(os.path.join(OUT, "docs"), exist_ok=True)
@@ -1260,7 +1201,6 @@ sanitization_gate(OUT, "built site")
 import subprocess
 _GATE_PROFILE = os.environ.get("OMNEVUM_GATE_PROFILE", "full")
 _POST_BUILD_FULL = (
-    "check_rules.py",
     "check_naming.py",
     "check_docs.py",
     "check_ledger.py",
@@ -1311,4 +1251,3 @@ if _GATE_PROFILE != "deploy-fast":
         fail(["check_innerhtml_sink.py failed: " + _iout[-1500:].replace("\n", " | ")])
 else:
     print("check_innerhtml_sink.py -> skip (deploy-fast; full run on PR and nightly)")
-_DONE = True  # every gate passed: keep the rewritten FRAMEWORK.md

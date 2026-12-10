@@ -14,7 +14,7 @@ The live site (https://shfqrkhn.github.io) and the `main` branch. Every page is 
 
 ## How it is kept safe
 
-- Workflow, pinning and repository settings rules: X-01 to X-05 in `docs/FRAMEWORK.md`. Dependabot policy: M-06.
+- Workflows pin actions by commit SHA and grant least privilege. Dependabot updates follow maintainer review.
 - `main` accepts changes only through pull requests with passing `secrets` and `build` checks, and blocks force-pushes and deletion.
 - The privacy and sanitization gates (`builder/build.py`) run on every build and in CI; see `docs/PRIVACY.md`. CI also runs gitleaks (`.gitleaks.toml`). All checks are pattern-based (V-03).
 - Known trade-off: the shared look script (`personalize.js`, first-party and checked) runs from the site's own origin, so each app's `script-src` also allows `'self'`.

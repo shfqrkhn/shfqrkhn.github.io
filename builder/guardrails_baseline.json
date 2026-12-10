@@ -2,7 +2,6 @@
   "version": 1,
   "protected_threshold_policy": "Raises to doc budgets, gate thresholds, or action allowlists are protected-path changes: independent review vs main (review_protected_paths.py) and owner notice.",
   "build_gates": [
-    "check_rules.py",
     "check_naming.py",
     "check_docs.py",
     "check_contrast.py",

@@ -1,4 +1,4 @@
-<!-- Every section is required (rule R-03 in docs/FRAMEWORK.md). Write "none" only with a reason. -->
+<!-- Every section is required. Write "none" only with a reason. -->
 
 ## What changed and why
 

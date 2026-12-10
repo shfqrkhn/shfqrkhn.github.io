@@ -4,8 +4,8 @@ Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-0
 
 ## Next goal
 
-1. Triage the open defects below; fix in small batches: edit sources, repair CSP, `python builder/build.py`, browser-check at 390 and 1280 px, then ship each batch as a PR (M-01).
-2. Assure: freeze the pushed HEAD (key = full SHA), serve the frozen `site/` on a free local port, run independent read-only reviewers (`converge/apps-brief.md`), verify each BLOCKING finding adversarially, and repeat until three clean rounds in a row.
+1. Triage the open defects below; fix in small batches: edit sources, repair CSP, `python builder/build.py`, browser-check at 390 and 1280 px, then ship each batch as a PR.
+2. Assure: freeze the pushed HEAD, serve the frozen `site/` on a free local port, verify each blocking finding adversarially, and repeat cleanly.
 3. Work through the FOSS audit (`converge/FOSS-AUDIT-2026-11-29.md`), smallest effort first.
 
 ## Native-device qualification
@@ -38,6 +38,6 @@ Recorded only where an app spec names an owner-only external check; they are not
 
 - Reviews so far used same-model reviewers with partial page coverage each; Context7 was not available, so practice checks were web-checked.
 - Local Python and zlib differ from CI; CI on Ubuntu is the reference.
-- SourceSifter history exposure, PlaylistProf channel list, WidgetWhisperer and DiagramDuel rights notes stand as recorded in FRAMEWORK.md.
+- SourceSifter history exposure, PlaylistProf channel list, WidgetWhisperer and DiagramDuel rights notes remain documented disclosures.
 - NestEggNinja source was recovered from the built page (`sources/nesteggninja/README.md`).
 - MellowMuffle was tested in Chromium only.
