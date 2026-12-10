@@ -427,8 +427,8 @@
    "slug": "playlistprof-youtube-channels",
    "source": "apps/APPS-GUID-StreamScholar-v*.html",
    "topic": "learning",
-   "blurb": "A list of YouTube channels grouped by what they teach, with each channel's description.",
-   "keywords": "youtube channels videos learn watch subscriptions list reading teach education",
+   "blurb": "64 teaching channels offline, plus user-started player, local courses, timestamped notes, WebVTT transcripts, and FSRS-5 review.",
+   "keywords": "youtube channels videos learn watch subscriptions list reading teach education player playlist transcript notes review course captions",
    "icon": "playlistprof-youtube-channels",
    "lazy": true,
    "private": false,
@@ -446,7 +446,7 @@
     "references/streamscholar-youtube-channels"
    ],
    "hue": 315,
-   "tagline": "Learning video channels"
+   "tagline": "Study teaching videos"
   },
   {
    "id": "rootroutine-planting-calendar",

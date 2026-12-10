@@ -235,6 +235,157 @@ try:
             xss_check['streamUrl'],
         )
 
+        # Task 3: Local courses (create, add lessons, reorder, persist)
+        a.click('#tab-courses')
+        a.fill('#course-title-input', 'Linear Algebra')
+        a.fill('#course-desc-input', 'Core visual intuition')
+        a.click('#course-create-btn')
+        R.check('course created', 'Created course "Linear Algebra"' in a.locator('#course-status').text_content())
+        a.fill('#course-video-url', 'https://youtu.be/fNk_zzaMoSs')
+        a.fill('#course-video-title', 'Vectors')
+        a.click('#course-item-add-btn')
+        a.fill('#course-video-url', 'https://youtu.be/k7RM-ot2NWY')
+        a.fill('#course-video-title', 'Linear combinations')
+        a.click('#course-item-add-btn')
+        a.locator('#courses-list-container button[aria-label="Move Linear combinations up"]').click()
+        course_titles = a.evaluate("() => JSON.parse(localStorage.getItem('playlistprof.library.v1')).courses[0].items.map(x => x.title)")
+        R.check('course lessons reorder up/down and persist', course_titles == ['Linear combinations', 'Vectors'], course_titles)
+
+        # Task 3: Watch progress & resume
+        prog_ok = a.evaluate("() => window.PlaylistProf.recordVideoProgress('fNk_zzaMoSs', 145, 600, false)")
+        a.reload()
+        prog_stored = a.evaluate("() => JSON.parse(localStorage.getItem('playlistprof.progress.v1')).videos['fNk_zzaMoSs']")
+        R.check('watch progress persists across reload', prog_ok and prog_stored and prog_stored['positionSec'] == 145 and prog_stored['durationSec'] == 600, prog_stored)
+
+        # Task 3: Timestamped notes & WebVTT transcript parser + search
+        a.click('#tab-notes')
+        a.fill('#note-video-id', 'fNk_zzaMoSs')
+        a.fill('#note-timestamp', '02:25')
+        a.fill('#note-text', 'Basis vectors span the plane.')
+        a.click('#note-add-btn')
+        R.check('timestamped note saved', 'Saved note at 02:25' in a.locator('#note-status').text_content())
+        a.locator('#notes-list button.ts-btn').first.click()
+        R.check('clicking note timestamp jumps to Player tab', a.locator('#tab-player').get_attribute('aria-selected') == 'true')
+
+        a.click('#tab-notes')
+        vtt_sample = (
+            'WEBVTT\n\n'
+            'NOTE comment block ignored\n\n'
+            '1\n'
+            '00:00:01.000 --> 00:00:04.500\n'
+            '<v Speaker>Vectors are arrows <img src=x onerror="window.__vttXss=true">in space.</v>\n\n'
+            '01:05.200 --> 01:09.800\n'
+            'Eigenvalues scale eigenvectors.\n'
+        )
+        a.fill('#vtt-paste-input', vtt_sample)
+        a.click('#vtt-parse-btn')
+        vtt_check = a.evaluate("""() => ({
+            xss: Boolean(window.__vttXss),
+            count: document.querySelectorAll('#transcript-cue-list .cue-row').length,
+            firstText: document.querySelector('#transcript-cue-list .cue-text')?.textContent || '',
+            childEls: document.querySelectorAll('#transcript-cue-list .cue-text *').length
+        })""")
+        R.check(
+            'WebVTT parser extracts cues, ignores NOTE, and strips HTML safely via textContent',
+            vtt_check['xss'] is False and vtt_check['count'] == 2 and vtt_check['childEls'] == 0 and 'Vectors are arrows' in vtt_check['firstText'],
+            vtt_check,
+        )
+        a.fill('#transcript-search', 'Eigenvalues')
+        R.check('transcript search filters cues live', a.locator('#transcript-cue-list .cue-row').count() == 1)
+
+        # Task 3: FSRS-5 spaced review of marked cues/notes
+        a.locator('#transcript-cue-list button:has-text("Review cue")').first.click()
+        a.click('#tab-review')
+        a.click('#review-show-answer')
+        a.locator('#review-stage button[data-fsrs-rate="3"]').click()
+        fsrs_check = a.evaluate("""() => {
+            const deck = JSON.parse(localStorage.getItem('playlistprof.review.v1'));
+            const c = deck.cards[0];
+            const now = 1765324800000;
+            const r1 = window.PlaylistProf.fsrs.scheduleCard(null, 1, now);
+            const r3 = window.PlaylistProf.fsrs.scheduleCard(null, 3, now);
+            const r4 = window.PlaylistProf.fsrs.scheduleCard(null, 4, now);
+            const follow = window.PlaylistProf.fsrs.scheduleCard(r3, 3, r3.due);
+            return {
+                cardReps: c && c.fsrs ? c.fsrs.reps : 0,
+                cardInterval: c && c.fsrs ? c.fsrs.intervalDays : 0,
+                wLen: window.PlaylistProf.fsrs.W.length,
+                monotonic: r1.s < r3.s && r3.s < r4.s && follow.s > r3.s && r1.lapses === 1 && r3.lapses === 0
+            };
+        }""")
+        R.check(
+            'FSRS-5 review schedules cards with ENGN-FSRS-5 math and persists',
+            fsrs_check['wLen'] == 19 and fsrs_check['monotonic'] and fsrs_check['cardReps'] == 1 and fsrs_check['cardInterval'] >= 1,
+            fsrs_check,
+        )
+
+        # Task 3: Opt-in SponsorBlock & DeArrow defaults + attribution + hash prefix
+        a.click('#tab-player')
+        sb_check = a.evaluate("""async () => {
+            const p = window.PlaylistProf.loadPrefs();
+            const prefix = await window.PlaylistProf.sha256Prefix4('dQw4w9WgXcQ');
+            const boxText = document.getElementById('community-settings-box').textContent;
+            return {
+                sbOff: p.sponsorBlockEnabled === false,
+                daOff: p.deArrowEnabled === false,
+                sbDisabled: document.getElementById('fetch-sponsorblock-btn').disabled,
+                daDisabled: document.getElementById('fetch-dearrow-btn').disabled,
+                hasAttribution: boxText.includes('CC BY-NC-SA 4.0'),
+                prefixLen: prefix.length,
+                prefixHex: /^[0-9a-f]{4}$/.test(prefix)
+            };
+        }""")
+        R.check(
+            'SponsorBlock/DeArrow off by default, disclosed, CC BY-NC-SA 4.0 attributed, 4-char hash prefix',
+            all(sb_check.values()),
+            sb_check,
+        )
+        R.check('zero external network requests across all offline Task 1-3 flows', len(ext_reqs) == 0, ext_reqs)
+
+        # Task 3: Factory reset isolation check against storage-map.json
+        iso = a.evaluate("""([smap]) => {
+            localStorage.setItem('ytsubs.look', 'paper');
+            localStorage.setItem('playlistprof.prefs.v1', JSON.stringify({ schemaVersion: 1 }));
+            localStorage.setItem('playlistprof.instances.v1', JSON.stringify({ schemaVersion: 1 }));
+            localStorage.setItem('hub.prefs.v1', JSON.stringify({ schemaVersion: 1, look: 'paper' }));
+            localStorage.setItem('pmquiz.save', JSON.stringify({ keep: true }));
+            localStorage.setItem('rog.shortlist.v1', JSON.stringify(['keep']));
+
+            function nsForKey(map, key) {
+                if (map.exactKeys && map.exactKeys[key]) return map.exactKeys[key];
+                if (map.prefixRules) {
+                    for (const p of map.prefixRules) {
+                        if (key.startsWith(p.prefix)) return p.namespace;
+                    }
+                }
+                if (map.patternKeys) {
+                    for (const p of map.patternKeys) {
+                        if (new RegExp(p.pattern).test(key)) return p.namespace;
+                    }
+                }
+                if (key.startsWith('hub.') || key.startsWith('omnevum.')) return 'hub';
+                return null;
+            }
+            const toDelete = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (nsForKey(smap, k) === 'playlistprof-youtube-channels') toDelete.push(k);
+            }
+            toDelete.forEach(k => localStorage.removeItem(k));
+            return {
+                deletedCount: toDelete.length,
+                remainingPlaylistProf: Object.keys(localStorage).filter(k => k === 'ytsubs.look' || k.startsWith('playlistprof.')),
+                hubKept: localStorage.getItem('hub.prefs.v1') !== null,
+                pmquizKept: localStorage.getItem('pmquiz.save') !== null,
+                rogKept: localStorage.getItem('rog.shortlist.v1') !== null
+            };
+        }""", [smap])
+        R.check(
+            'factory reset deletes all PlaylistProf keys while isolating hub and other apps',
+            iso['deletedCount'] == 7 and iso['remainingPlaylistProf'] == [] and iso['hubKept'] and iso['pmquizKept'] and iso['rogKept'],
+            iso,
+        )
+
         # failed write: no throw, look still applies
         f = b.new_context().new_page()
         fe = []

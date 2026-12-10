@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" style="--hue:315">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-gOJ5QMakSpO9vg8x3c2BUcOoWODbj7NKFP4Ai18565U='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee; media-src 'self' blob: https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-/vuS/RsfHnOnm30nGPEyzUoK2AibpFmnyAhvgYu01x8='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee https://sponsor.ajay.app; media-src 'self' blob: https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Single-file build 1.1.7 (offline-first, zero network on load). Font embedded as subset woff2 (Newsreader; SIL OFL 1.1, see Licences). No other external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf8f4">
@@ -122,6 +122,24 @@ button.sm{min-height:36px;padding:0 var(--s2);font-size:.9375rem}
 .backend-kind{font-size:.875rem;color:var(--muted)}
 .fallback-link{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r-control);background:var(--bg);color:var(--accent);text-decoration:none;font-weight:500}
 .fallback-link:hover{border-color:var(--acc);text-decoration:underline}
+.study-list{list-style:none;margin:var(--s2) 0 0;padding:0;display:grid;gap:var(--s2)}
+.study-row{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--s2);padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r-control);background:var(--bg)}
+.study-main{flex:1 1 16rem;min-width:0}
+.study-title{font-weight:600;margin:0}
+.study-sub{font-size:.875rem;color:var(--muted);margin:2px 0 0}
+.ts-btn{min-height:36px;padding:0 var(--s2);font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent);border-color:var(--line)}
+.cue-list{list-style:none;margin:var(--s2) 0 0;padding:0;max-height:22rem;overflow:auto;display:grid;gap:var(--s1)}
+.cue-row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--s2);padding:var(--s2);border-bottom:1px solid var(--line)}
+.cue-text{flex:1 1 14rem;min-width:0;font-family:var(--serif);margin:0}
+.review-stats{display:flex;flex-wrap:wrap;gap:var(--s3);margin:0 0 var(--s3);font-size:.9375rem;color:var(--muted)}
+.review-stats strong{color:var(--ink)}
+.review-card{padding:var(--s4);border:1px solid var(--line);border-radius:var(--r);background:var(--bg);margin:var(--s2) 0}
+.review-prompt{font-family:var(--serif);font-size:1.25rem;margin:0 0 var(--s3)}
+.review-answer{font-family:var(--serif);font-size:var(--t-body);margin:var(--s2) 0 var(--s3);padding-top:var(--s2);border-top:1px solid var(--line)}
+.check-row{display:flex;align-items:flex-start;gap:var(--s2);margin:var(--s2) 0}
+.check-row input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex:none}
+.disclosure{padding:var(--s3);border:1px solid var(--line);border-left:4px solid var(--warning);border-radius:var(--r-control);background:var(--bg);margin:var(--s2) 0;font-size:.9375rem}
+.mt{margin-top:var(--s3)}
 
 /* masthead */
 .mast{padding:var(--s4) 0 var(--s2)}
@@ -278,6 +296,9 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
  <nav class="tabs" role="tablist" aria-label="PlaylistProf views">
   <button type="button" class="tab-btn" role="tab" id="tab-catalogue" aria-selected="true" aria-controls="panel-catalogue">Catalogue</button>
   <button type="button" class="tab-btn" role="tab" id="tab-player" aria-selected="false" aria-controls="panel-player">Player &amp; Backends</button>
+  <button type="button" class="tab-btn" role="tab" id="tab-courses" aria-selected="false" aria-controls="panel-courses">Courses</button>
+  <button type="button" class="tab-btn" role="tab" id="tab-notes" aria-selected="false" aria-controls="panel-notes">Notes &amp; Transcript</button>
+  <button type="button" class="tab-btn" role="tab" id="tab-review" aria-selected="false" aria-controls="panel-review">FSRS-5 Review</button>
   <button type="button" class="tab-btn" role="tab" id="tab-library" aria-selected="false" aria-controls="panel-library">Overlay &amp; Imports</button>
  </nav>
 
@@ -363,6 +384,12 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
     <p class="player-author" id="player-meta-author"></p>
     <p class="player-desc" id="player-meta-desc"></p>
    </div>
+   <div class="btn-row">
+    <button type="button" class="sm" id="progress-save-btn">Save watch position</button>
+    <button type="button" class="sm" id="progress-resume-btn">Resume saved position</button>
+    <button type="button" class="sm" id="progress-complete-btn">Toggle completed</button>
+   </div>
+   <p class="status-msg" id="progress-status" role="status" aria-live="polite"></p>
   </div>
 
   <div class="panel-box">
@@ -388,6 +415,156 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
     </div>
    </form>
    <p class="status-msg" id="custom-host-status" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="panel-box" id="community-settings-box">
+   <h2>Optional SponsorBlock &amp; DeArrow (off by default)</h2>
+   <div class="disclosure">
+    <p>Both features are <strong>off by default</strong>. When enabled and triggered manually below, PlaylistProf sends only the first 4 hex characters of the SHA-256 hash of the video ID to <code>https://sponsor.ajay.app</code> (hash-prefix lookup; full video IDs are not sent). Crowd-sourced segment and title data is provided under <strong>CC BY-NC-SA 4.0</strong> (SponsorBlock &amp; DeArrow contributors). No database is bundled in this page, and turning these off removes all lookups cleanly.</p>
+   </div>
+   <label class="check-row" for="opt-sponsorblock">
+    <input type="checkbox" id="opt-sponsorblock">
+    <span>Enable opt-in SponsorBlock segment lookup (manual trigger)</span>
+   </label>
+   <label class="check-row" for="opt-dearrow">
+    <input type="checkbox" id="opt-dearrow">
+    <span>Enable opt-in DeArrow title lookup (manual trigger)</span>
+   </label>
+   <div class="btn-row">
+    <button type="button" class="sm" id="fetch-sponsorblock-btn" disabled>Check SponsorBlock segments</button>
+    <button type="button" class="sm" id="fetch-dearrow-btn" disabled>Check DeArrow title</button>
+   </div>
+   <p class="status-msg" id="community-status" role="status" aria-live="polite"></p>
+   <ul class="study-list" id="sponsor-segments-list"></ul>
+  </div>
+ </section>
+
+ <section id="panel-courses" class="panel" role="tabpanel" aria-labelledby="tab-courses" hidden>
+  <div class="panel-box">
+   <h2>Create a local course</h2>
+   <p>Group teaching videos into an ordered study sequence stored locally in your browser.</p>
+   <form id="course-create-form" class="form-grid" novalidate>
+    <div class="field">
+     <label for="course-title-input">Course title</label>
+     <input type="text" id="course-title-input" placeholder="Linear Algebra Foundations" autocomplete="off">
+    </div>
+    <div class="field">
+     <label for="course-desc-input">Goal or note (optional)</label>
+     <input type="text" id="course-desc-input" placeholder="Core visual intuition lectures" autocomplete="off">
+    </div>
+    <div class="btn-row full">
+     <button type="submit" class="primary" id="course-create-btn">Create course</button>
+    </div>
+   </form>
+   <p class="status-msg" id="course-status" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="panel-box">
+   <h2>Add a video to a course</h2>
+   <form id="course-item-form" class="form-grid" novalidate>
+    <div class="field">
+     <label for="course-select">Course</label>
+     <select id="course-select">
+      <option value="">Create a course first</option>
+     </select>
+    </div>
+    <div class="field">
+     <label for="course-video-url">Video URL or ID</label>
+     <input type="text" id="course-video-url" placeholder="https://youtu.be/dQw4w9WgXcQ" autocomplete="off">
+    </div>
+    <div class="field full">
+     <label for="course-video-title">Lesson title</label>
+     <input type="text" id="course-video-title" placeholder="Lecture 1: Vectors" autocomplete="off">
+    </div>
+    <div class="btn-row full">
+     <button type="submit" class="primary" id="course-item-add-btn">Add lesson</button>
+    </div>
+   </form>
+   <p class="status-msg" id="course-item-status" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="panel-box">
+   <h2>Your local courses</h2>
+   <div id="courses-list-container"></div>
+  </div>
+ </section>
+
+ <section id="panel-notes" class="panel" role="tabpanel" aria-labelledby="tab-notes" hidden>
+  <div class="panel-box">
+   <h2>Timestamped notes</h2>
+   <p>Attach clickable timestamps to any video ID. Tap a timestamp to jump the player, or send any note to FSRS-5 spaced review.</p>
+   <form id="note-add-form" class="form-grid" novalidate>
+    <div class="field">
+     <label for="note-video-id">Video ID or URL</label>
+     <input type="text" id="note-video-id" placeholder="Uses active player video if blank" autocomplete="off">
+    </div>
+    <div class="field">
+     <label for="note-timestamp">Timestamp (MM:SS or HH:MM:SS)</label>
+     <input type="text" id="note-timestamp" placeholder="01:25 (or blank for current player time)" autocomplete="off">
+    </div>
+    <div class="field full">
+     <label for="note-text">Note</label>
+     <textarea id="note-text" placeholder="Key takeaway, formula, or question to remember"></textarea>
+    </div>
+    <div class="btn-row full">
+     <button type="submit" class="primary" id="note-add-btn">Save note</button>
+     <button type="button" class="sm" id="note-capture-time-btn">Use current player time</button>
+    </div>
+   </form>
+   <p class="status-msg" id="note-status" role="status" aria-live="polite"></p>
+   <ul class="study-list" id="notes-list"></ul>
+  </div>
+
+  <div class="panel-box">
+   <h2>WebVTT transcript parser &amp; search</h2>
+   <p>Paste a WebVTT transcript or open a local <code>.vtt</code> file offline. Cues are parsed as plain text and rendered via <code>textContent</code> only.</p>
+   <div class="form-grid">
+    <div class="field full">
+     <label for="vtt-paste-input">Paste WebVTT text</label>
+     <textarea id="vtt-paste-input" placeholder="WEBVTT&#10;&#10;00:00:01.000 --> 00:00:04.500&#10;Welcome to the lecture."></textarea>
+    </div>
+   </div>
+   <div class="btn-row">
+    <button type="button" class="primary" id="vtt-parse-btn">Parse WebVTT</button>
+    <label class="file-label" for="vtt-file-input">Open local .vtt file</label>
+    <input type="file" id="vtt-file-input" class="file-input" accept=".vtt,.srt,.txt">
+    <button type="button" class="sm" id="vtt-fetch-caption-btn" disabled>Load backend captions</button>
+   </div>
+   <p class="status-msg" id="vtt-status" role="status" aria-live="polite"></p>
+   <div class="field mt">
+    <label for="transcript-search">Search transcript cues</label>
+    <input type="search" id="transcript-search" placeholder="Filter cues by word" autocomplete="off">
+   </div>
+   <ul class="cue-list" id="transcript-cue-list"></ul>
+  </div>
+ </section>
+
+ <section id="panel-review" class="panel" role="tabpanel" aria-labelledby="tab-review" hidden>
+  <div class="panel-box">
+   <h2>FSRS-5 spaced review</h2>
+   <p>Review marked notes and transcript cues using the deterministic FSRS-5 scheduler (matching Omnevum ENGN-FSRS-5.js, target retention 0.9).</p>
+   <div class="review-stats" id="review-stats"></div>
+   <div id="review-stage"></div>
+   <p class="status-msg" id="review-status" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="panel-box">
+   <h2>Add a manual review card</h2>
+   <form id="review-add-form" class="form-grid" novalidate>
+    <div class="field">
+     <label for="review-prompt-input">Question or cue prompt</label>
+     <input type="text" id="review-prompt-input" placeholder="What does the determinant measure?" autocomplete="off">
+    </div>
+    <div class="field">
+     <label for="review-answer-input">Answer or explanation</label>
+     <input type="text" id="review-answer-input" placeholder="The scaling factor of area/volume under a linear transform." autocomplete="off">
+    </div>
+    <div class="btn-row full">
+     <button type="submit" class="primary" id="review-add-btn">Add card</button>
+    </div>
+   </form>
+   <h3>All review cards</h3>
+   <ul class="study-list" id="review-deck-list"></ul>
   </div>
  </section>
 
@@ -1287,21 +1464,28 @@ function writeStore(key, value) {
 }
 
 function defaultLibrary() {
-    return { schemaVersion: 1, added: [], hidden: [] };
+    return { schemaVersion: 1, added: [], hidden: [], courses: [] };
 }
 
 function loadLibrary() {
     const raw = readStore(KEYS.library, defaultLibrary);
     const added = Array.isArray(raw.added) ? raw.added.filter(c => c && typeof c === 'object' && typeof c.name === 'string' && typeof c.url === 'string') : [];
     const hidden = Array.isArray(raw.hidden) ? raw.hidden.filter(k => typeof k === 'string' && k.length > 0) : [];
-    return { schemaVersion: 1, added: added, hidden: hidden };
+    const courses = Array.isArray(raw.courses) ? raw.courses.filter(c => c && typeof c === 'object' && typeof c.id === 'string' && typeof c.title === 'string').map(c => ({
+        id: c.id,
+        title: c.title,
+        description: typeof c.description === 'string' ? c.description : '',
+        items: Array.isArray(c.items) ? c.items.filter(it => it && typeof it === 'object' && typeof it.videoId === 'string') : []
+    })) : [];
+    return { schemaVersion: 1, added: added, hidden: hidden, courses: courses };
 }
 
 function saveLibrary(lib) {
     return writeStore(KEYS.library, {
         schemaVersion: 1,
         added: Array.isArray(lib.added) ? lib.added : [],
-        hidden: Array.isArray(lib.hidden) ? lib.hidden : []
+        hidden: Array.isArray(lib.hidden) ? lib.hidden : [],
+        courses: Array.isArray(lib.courses) ? lib.courses : []
     });
 }
 
@@ -1940,18 +2124,22 @@ function showContentVersion() {
         : channelsContent.dataVersion + ', ' + channelsContent.date;
 }
 
+function activateTabById(tabId) {
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const target = document.getElementById(tabId);
+    if (!target) return;
+    tabs.forEach(t => {
+        const on = t === target;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        const panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+    });
+}
+
 function wireTabs() {
     const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-    function activate(tab) {
-        tabs.forEach(t => {
-            const on = t === tab;
-            t.setAttribute('aria-selected', on ? 'true' : 'false');
-            const panel = document.getElementById(t.getAttribute('aria-controls'));
-            if (panel) panel.hidden = !on;
-        });
-    }
     tabs.forEach(t => {
-        t.addEventListener('click', () => activate(t));
+        t.addEventListener('click', () => activateTabById(t.id));
     });
 }
 
@@ -1964,6 +2152,7 @@ function mainInit() {
     wireTabs();
     showContentVersion();
     wirePlayerAndBackends();
+    wireStudyModules();
 
     if (channelsContent.broken) {
         const c = document.getElementById('channel-list-container');
@@ -2147,6 +2336,10 @@ function mainInit() {
                 }
                 setStatus('backup-status', 'Restored ' + res.restored + ' data block(s) from backup.', 'ok');
                 draw();
+                renderBackendList();
+                renderCourses();
+                renderNotes();
+                renderReview();
             };
             reader.onerror = () => setStatus('backup-status', 'Could not read backup file.', 'err');
             reader.readAsText(file);
@@ -2379,6 +2572,9 @@ async function loadVideoById(rawInput) {
             currentVideoMeta = parsed;
             renderVideoMeta(parsed);
             applyStreamToPlayer(parsed, 0);
+            updateProgressStatus(videoId);
+            const capBtn = document.getElementById('vtt-fetch-caption-btn');
+            if (capBtn) capBtn.disabled = !(parsed.captions && parsed.captions.length > 0);
             if (parsed.streams.length > 0) {
                 setStatus('player-status', 'Loaded "' + parsed.title + '" from ' + b.origin.replace(/^https:\/\//, '') + '.', 'ok');
             } else {
@@ -2524,6 +2720,921 @@ function wirePlayerAndBackends() {
     }
 }
 
+/* ---- Task 3: FSRS-5 Engine (matches sources/engine/ENGN-FSRS-5.js) ---- */
+const FSRS_W = Object.freeze([
+    0.40255, 1.18385, 3.173, 15.69105,
+    7.1949, 0.5345, 1.4604, 0.0046,
+    1.54575, 0.1192, 1.01925,
+    1.9395, 0.11, 0.29605, 2.2698,
+    0.2315, 2.9898,
+    0.51655, 0.6621
+]);
+const FSRS_DECAY = -0.5;
+const FSRS_FACTOR = 19 / 81;
+const FSRS_RETENTION = 0.9;
+const FSRS_DAY = 86400000;
+
+function fsrsClampD(d) { return Math.min(10, Math.max(1, d)); }
+function fsrsD0(g) { return FSRS_W[4] - Math.exp(FSRS_W[5] * (g - 1)) + 1; }
+function fsrsRetrievability(elapsedDays, stability) {
+    const t = Math.max(0, Number(elapsedDays) || 0);
+    const s = Math.max(0.01, Number(stability) || 0.01);
+    return Math.pow(1 + FSRS_FACTOR * t / s, FSRS_DECAY);
+}
+function fsrsInterval(stability, targetRetention) {
+    const s = Math.max(0.01, Number(stability) || 0.01);
+    const ret = (typeof targetRetention === 'number' && targetRetention > 0 && targetRetention < 1) ? targetRetention : FSRS_RETENTION;
+    return Math.min(36500, Math.max(1, Math.round(s / FSRS_FACTOR * (Math.pow(ret, 1 / FSRS_DECAY) - 1))));
+}
+function fsrsStep(card, rating, nowMs) {
+    if (!Number.isInteger(rating) || rating < 1 || rating > 4) {
+        throw new RangeError('FSRS rating must be an integer 1..4');
+    }
+    const t = (typeof nowMs === 'number' && Number.isFinite(nowMs)) ? nowMs : Date.now();
+    if (!card || typeof card !== 'object' || typeof card.s !== 'number' || !Number.isFinite(card.s)) {
+        return { s: FSRS_W[rating - 1], d: fsrsClampD(fsrsD0(rating)), last: t, reps: 1, lapses: rating === 1 ? 1 : 0 };
+    }
+    const prevLast = (typeof card.last === 'number' && Number.isFinite(card.last)) ? card.last : t;
+    const el = Math.max(0, (t - prevLast) / FSRS_DAY);
+    const r = fsrsRetrievability(el, card.s);
+    const prevD = (typeof card.d === 'number' && Number.isFinite(card.d)) ? fsrsClampD(card.d) : fsrsClampD(fsrsD0(3));
+    const dp = prevD + (-FSRS_W[6] * (rating - 3)) * (10 - prevD) / 9;
+    const dn = fsrsClampD(FSRS_W[7] * fsrsD0(4) + (1 - FSRS_W[7]) * dp);
+    let sn;
+    if (el < 1) {
+        sn = card.s * Math.exp(FSRS_W[17] * (rating - 3 + FSRS_W[18]));
+    } else if (rating === 1) {
+        sn = FSRS_W[11] * Math.pow(prevD, -FSRS_W[12]) * (Math.pow(card.s + 1, FSRS_W[13]) - 1) * Math.exp(FSRS_W[14] * (1 - r));
+    } else {
+        sn = card.s * (
+            Math.exp(FSRS_W[8]) *
+            (11 - prevD) *
+            Math.pow(card.s, -FSRS_W[9]) *
+            (Math.exp(FSRS_W[10] * (1 - r)) - 1) *
+            (rating === 2 ? FSRS_W[15] : 1) *
+            (rating === 4 ? FSRS_W[16] : 1) +
+            1
+        );
+    }
+    const prevReps = (Number.isInteger(card.reps) && card.reps >= 0) ? card.reps : 0;
+    const prevLapses = (Number.isInteger(card.lapses) && card.lapses >= 0) ? card.lapses : 0;
+    return { s: Math.max(0.01, sn), d: dn, last: t, reps: prevReps + 1, lapses: prevLapses + (rating === 1 ? 1 : 0) };
+}
+function fsrsScheduleCard(card, rating, now) {
+    const t = (typeof now === 'number' && Number.isFinite(now)) ? now : Date.now();
+    const next = fsrsStep(card, rating, t);
+    const ivl = fsrsInterval(next.s);
+    next.intervalDays = ivl;
+    next.due = next.last + ivl * FSRS_DAY;
+    next.state = rating === 1 ? 'relearning' : 'review';
+    return next;
+}
+
+/* ---- Time & WebVTT pure-text parser ---- */
+function formatTimestamp(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    const pad = n => (n < 10 ? '0' + n : String(n));
+    return h > 0 ? (h + ':' + pad(m) + ':' + pad(r)) : (pad(m) + ':' + pad(r));
+}
+
+function parseTimestamp(raw) {
+    if (typeof raw === 'number' && Number.isFinite(raw) && raw >= 0) return raw;
+    const s = String(raw || '').trim().replace(',', '.');
+    if (!s) return NaN;
+    if (/^\d+(?:\.\d+)?$/.test(s)) return parseFloat(s);
+    const parts = s.split(':');
+    if (parts.length === 2) {
+        const m = parseInt(parts[0], 10);
+        const sec = parseFloat(parts[1]);
+        if (Number.isFinite(m) && Number.isFinite(sec) && m >= 0 && sec >= 0) return m * 60 + sec;
+    } else if (parts.length === 3) {
+        const h = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10);
+        const sec = parseFloat(parts[2]);
+        if (Number.isFinite(h) && Number.isFinite(m) && Number.isFinite(sec) && h >= 0 && m >= 0 && sec >= 0) return h * 3600 + m * 60 + sec;
+    }
+    return NaN;
+}
+
+function parseWebVtt(rawText) {
+    const text = String(rawText || '').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    const blocks = text.split(/\n{2,}/);
+    const cues = [];
+    for (let i = 0; i < blocks.length; i++) {
+        const lines = blocks[i].split('\n').map(l => l.trimEnd()).filter(l => l.trim().length > 0);
+        if (!lines.length) continue;
+        const head = lines[0].trim();
+        if (/^(?:WEBVTT|NOTE|STYLE|REGION)(?:\s|$)/i.test(head)) continue;
+        let timeIdx = -1;
+        for (let j = 0; j < Math.min(2, lines.length); j++) {
+            if (lines[j].includes('-->')) { timeIdx = j; break; }
+        }
+        if (timeIdx < 0) continue;
+        const m = /^\s*([0-9:.,]+)\s*-->\s*([0-9:.,]+)/.exec(lines[timeIdx]);
+        if (!m) continue;
+        const startSec = parseTimestamp(m[1]);
+        const endSec = parseTimestamp(m[2]);
+        if (!Number.isFinite(startSec) || !Number.isFinite(endSec)) continue;
+        const bodyRaw = lines.slice(timeIdx + 1).join(' ');
+        // Strip VTT/HTML tags as plain text only — never parsed as DOM HTML.
+        const cleanText = stripTagsToPlainText(bodyRaw).replace(/\s+/g, ' ').trim();
+        if (!cleanText) continue;
+        cues.push({
+            index: cues.length,
+            startSec: startSec,
+            endSec: endSec,
+            startLabel: formatTimestamp(startSec),
+            text: cleanText
+        });
+    }
+    return cues;
+}
+
+/* ---- Prefs, Progress, Notes, Review stores ---- */
+function defaultPrefs() {
+    return { schemaVersion: 1, sponsorBlockEnabled: false, deArrowEnabled: false };
+}
+function loadPrefs() {
+    const raw = readStore(KEYS.prefs, defaultPrefs);
+    return {
+        schemaVersion: 1,
+        sponsorBlockEnabled: raw.sponsorBlockEnabled === true,
+        deArrowEnabled: raw.deArrowEnabled === true
+    };
+}
+function savePrefs(p) {
+    return writeStore(KEYS.prefs, {
+        schemaVersion: 1,
+        sponsorBlockEnabled: p.sponsorBlockEnabled === true,
+        deArrowEnabled: p.deArrowEnabled === true
+    });
+}
+
+function defaultProgress() { return { schemaVersion: 1, videos: {} }; }
+function loadProgress() {
+    const raw = readStore(KEYS.progress, defaultProgress);
+    const videos = (raw.videos && typeof raw.videos === 'object') ? raw.videos : {};
+    return { schemaVersion: 1, videos: videos };
+}
+function saveProgress(prog) {
+    return writeStore(KEYS.progress, { schemaVersion: 1, videos: prog.videos || {} });
+}
+
+function defaultNotes() { return { schemaVersion: 1, items: [] }; }
+function loadNotes() {
+    const raw = readStore(KEYS.notes, defaultNotes);
+    const items = Array.isArray(raw.items) ? raw.items.filter(n => n && typeof n === 'object' && typeof n.text === 'string') : [];
+    return { schemaVersion: 1, items: items };
+}
+function saveNotes(st) {
+    return writeStore(KEYS.notes, { schemaVersion: 1, items: Array.isArray(st.items) ? st.items : [] });
+}
+
+function defaultReview() { return { schemaVersion: 1, cards: [] }; }
+function loadReview() {
+    const raw = readStore(KEYS.review, defaultReview);
+    const cards = Array.isArray(raw.cards) ? raw.cards.filter(c => c && typeof c === 'object' && typeof c.prompt === 'string') : [];
+    return { schemaVersion: 1, cards: cards };
+}
+function saveReview(st) {
+    return writeStore(KEYS.review, { schemaVersion: 1, cards: Array.isArray(st.cards) ? st.cards : [] });
+}
+
+function getActiveVideoId() {
+    const inp = document.getElementById('player-video-input');
+    const fromInput = inp ? extractVideoId(inp.value) : '';
+    if (fromInput) return fromInput;
+    if (currentVideoMeta && currentVideoMeta.videoId) return currentVideoMeta.videoId;
+    return '';
+}
+
+function seekPlayerTo(videoId, timeSec) {
+    const vid = extractVideoId(videoId || '') || String(videoId || '');
+    const inp = document.getElementById('player-video-input');
+    if (vid && inp && extractVideoId(inp.value) !== vid && !vid.startsWith('local:')) {
+        inp.value = vid;
+        updateFallbackLinks(vid);
+    }
+    activateTabById('tab-player');
+    const video = document.getElementById('study-video');
+    const target = Math.max(0, Number(timeSec) || 0);
+    if (video) {
+        try {
+            if (video.readyState >= 1) {
+                video.currentTime = target;
+            } else {
+                video.addEventListener('loadedmetadata', () => {
+                    try { video.currentTime = target; } catch (e) {}
+                }, { once: true });
+            }
+        } catch (e) {}
+    }
+    setStatus('progress-status', 'Target timestamp set to ' + formatTimestamp(target) + (vid ? ' (' + vid + ')' : '') + '.', 'ok');
+}
+
+function updateProgressStatus(videoId) {
+    const vid = videoId || getActiveVideoId();
+    if (!vid) {
+        setStatus('progress-status', '', '');
+        return;
+    }
+    const prog = loadProgress();
+    const entry = prog.videos[vid];
+    if (!entry) {
+        setStatus('progress-status', 'No saved watch position for ' + vid + ' yet.', '');
+        return;
+    }
+    const pct = entry.durationSec > 0 ? Math.min(100, Math.round((entry.positionSec / entry.durationSec) * 100)) : null;
+    const msg = 'Saved position for ' + vid + ': ' + formatTimestamp(entry.positionSec)
+        + (pct !== null ? ' (' + pct + '%)' : '')
+        + (entry.completed ? ' - Completed' : '');
+    setStatus('progress-status', msg, entry.completed ? 'ok' : '');
+}
+
+function recordVideoProgress(videoId, positionSec, durationSec, completedOverride) {
+    const vid = String(videoId || '').trim();
+    if (!vid) return false;
+    const prog = loadProgress();
+    const prev = prog.videos[vid] || {};
+    prog.videos[vid] = {
+        positionSec: Math.max(0, Math.floor(Number(positionSec) || 0)),
+        durationSec: Math.max(0, Math.floor(Number(durationSec) || prev.durationSec || 0)),
+        completed: typeof completedOverride === 'boolean' ? completedOverride : Boolean(prev.completed),
+        updatedAt: Date.now()
+    };
+    const ok = saveProgress(prog);
+    updateProgressStatus(vid);
+    renderCourses();
+    return ok;
+}
+
+/* ---- Local Courses UI ---- */
+function renderCourses() {
+    const lib = loadLibrary();
+    const prog = loadProgress();
+    const sel = document.getElementById('course-select');
+    const container = document.getElementById('courses-list-container');
+    if (!sel || !container) return;
+
+    const prevSel = sel.value;
+    sel.textContent = '';
+    if (!lib.courses.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Create a course first';
+        sel.appendChild(opt);
+    } else {
+        lib.courses.forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c.id;
+            opt.textContent = c.title;
+            sel.appendChild(opt);
+        });
+        if (lib.courses.some(c => c.id === prevSel)) sel.value = prevSel;
+    }
+
+    container.textContent = '';
+    if (!lib.courses.length) {
+        container.appendChild(el('p', 'status-msg', 'No local courses yet. Create one above to organize videos into an ordered study plan.'));
+        return;
+    }
+
+    lib.courses.forEach(course => {
+        const box = el('div', 'study-row');
+        const main = el('div', 'study-main');
+        main.appendChild(el('p', 'study-title', course.title + ' (' + course.items.length + ' lesson' + (course.items.length === 1 ? '' : 's') + ')'));
+        if (course.description) main.appendChild(el('p', 'study-sub', course.description));
+
+        const ol = el('ol', 'study-list');
+        course.items.forEach((item, idx) => {
+            const li = el('li', 'study-row');
+            const im = el('div', 'study-main');
+            const pEntry = prog.videos[item.videoId];
+            const pBadge = pEntry
+                ? (pEntry.completed ? 'Completed' : ('Resume ' + formatTimestamp(pEntry.positionSec)))
+                : 'Not started';
+            im.appendChild(el('p', 'study-title', (idx + 1) + '. ' + item.title));
+            im.appendChild(el('p', 'study-sub', item.videoId + ' - ' + pBadge));
+            li.appendChild(im);
+
+            const acts = el('div', 'btn-row');
+            const studyBtn = el('button', 'sm primary', 'Study');
+            studyBtn.type = 'button';
+            studyBtn.addEventListener('click', () => {
+                const inp = document.getElementById('player-video-input');
+                if (inp) inp.value = item.videoId;
+                updateFallbackLinks(item.videoId);
+                updateProgressStatus(item.videoId);
+                const noteVid = document.getElementById('note-video-id');
+                if (noteVid) noteVid.value = item.videoId;
+                activateTabById('tab-player');
+                if (pEntry && pEntry.positionSec > 0) {
+                    seekPlayerTo(item.videoId, pEntry.positionSec);
+                }
+            });
+            acts.appendChild(studyBtn);
+
+            const upBtn = el('button', 'sm', 'Move up');
+            upBtn.type = 'button';
+            upBtn.disabled = idx === 0;
+            upBtn.setAttribute('aria-label', 'Move ' + item.title + ' up');
+            upBtn.addEventListener('click', () => moveCourseItem(course.id, idx, -1));
+            acts.appendChild(upBtn);
+
+            const downBtn = el('button', 'sm', 'Move down');
+            downBtn.type = 'button';
+            downBtn.disabled = idx === course.items.length - 1;
+            downBtn.setAttribute('aria-label', 'Move ' + item.title + ' down');
+            downBtn.addEventListener('click', () => moveCourseItem(course.id, idx, 1));
+            acts.appendChild(downBtn);
+
+            const rmBtn = el('button', 'sm', 'Remove');
+            rmBtn.type = 'button';
+            rmBtn.setAttribute('aria-label', 'Remove ' + item.title);
+            rmBtn.addEventListener('click', () => {
+                const cur = loadLibrary();
+                const found = cur.courses.find(c => c.id === course.id);
+                if (found) found.items.splice(idx, 1);
+                saveLibrary(cur);
+                renderCourses();
+            });
+            acts.appendChild(rmBtn);
+
+            li.appendChild(acts);
+            ol.appendChild(li);
+        });
+        main.appendChild(ol);
+        box.appendChild(main);
+
+        const delCourseBtn = el('button', 'sm', 'Delete course');
+        delCourseBtn.type = 'button';
+        delCourseBtn.setAttribute('aria-label', 'Delete course ' + course.title);
+        delCourseBtn.addEventListener('click', () => {
+            const cur = loadLibrary();
+            cur.courses = cur.courses.filter(c => c.id !== course.id);
+            saveLibrary(cur);
+            renderCourses();
+        });
+        box.appendChild(delCourseBtn);
+        container.appendChild(box);
+    });
+}
+
+function moveCourseItem(courseId, index, delta) {
+    const lib = loadLibrary();
+    const course = lib.courses.find(c => c.id === courseId);
+    if (!course) return false;
+    const nextIdx = index + delta;
+    if (nextIdx < 0 || nextIdx >= course.items.length) return false;
+    const tmp = course.items[index];
+    course.items[index] = course.items[nextIdx];
+    course.items[nextIdx] = tmp;
+    saveLibrary(lib);
+    renderCourses();
+    return true;
+}
+
+/* ---- Timestamped Notes & WebVTT Transcript UI ---- */
+let currentTranscriptCues = [];
+
+function addReviewCard(prompt, answer, videoId, timeSec) {
+    const st = loadReview();
+    const card = {
+        id: 'rev_' + Date.now() + '_' + Math.floor(Math.random() * 10000),
+        videoId: String(videoId || ''),
+        timeSec: Math.max(0, Math.floor(Number(timeSec) || 0)),
+        prompt: String(prompt || '').trim(),
+        answer: String(answer || '').trim(),
+        fsrs: null,
+        createdAt: Date.now()
+    };
+    if (!card.prompt) return null;
+    st.cards.push(card);
+    saveReview(st);
+    renderReview();
+    return card;
+}
+
+function renderNotes() {
+    const ul = document.getElementById('notes-list');
+    if (!ul) return;
+    ul.textContent = '';
+    const st = loadNotes();
+    if (!st.items.length) {
+        ul.appendChild(el('li', 'status-msg', 'No timestamped notes saved yet.'));
+        return;
+    }
+    const sorted = [...st.items].sort((a, b) => (a.videoId || '').localeCompare(b.videoId || '') || (a.timeSec - b.timeSec));
+    sorted.forEach(note => {
+        const li = el('li', 'study-row');
+        const main = el('div', 'study-main');
+        const tsBtn = el('button', 'ts-btn', formatTimestamp(note.timeSec));
+        tsBtn.type = 'button';
+        tsBtn.setAttribute('aria-label', 'Seek to ' + formatTimestamp(note.timeSec));
+        tsBtn.addEventListener('click', () => seekPlayerTo(note.videoId, note.timeSec));
+        main.appendChild(tsBtn);
+        if (note.videoId) main.appendChild(el('span', 'tag', note.videoId));
+        main.appendChild(el('p', 'note', note.text));
+        li.appendChild(main);
+
+        const acts = el('div', 'btn-row');
+        const revBtn = el('button', 'sm', 'Mark for review');
+        revBtn.type = 'button';
+        revBtn.addEventListener('click', () => {
+            addReviewCard('Recall note at ' + formatTimestamp(note.timeSec) + (note.videoId ? ' (' + note.videoId + ')' : ''), note.text, note.videoId, note.timeSec);
+            setStatus('note-status', 'Added note to FSRS-5 review queue.', 'ok');
+        });
+        acts.appendChild(revBtn);
+
+        const delBtn = el('button', 'sm', 'Delete');
+        delBtn.type = 'button';
+        delBtn.addEventListener('click', () => {
+            const cur = loadNotes();
+            cur.items = cur.items.filter(n => n.id !== note.id);
+            saveNotes(cur);
+            renderNotes();
+        });
+        acts.appendChild(delBtn);
+        li.appendChild(acts);
+        ul.appendChild(li);
+    });
+}
+
+function renderTranscriptCues(query) {
+    const ul = document.getElementById('transcript-cue-list');
+    if (!ul) return;
+    ul.textContent = '';
+    const q = String(query || '').trim().toLowerCase();
+    const filtered = q ? currentTranscriptCues.filter(c => c.text.toLowerCase().includes(q)) : currentTranscriptCues;
+    if (!currentTranscriptCues.length) {
+        ul.appendChild(el('li', 'status-msg', 'No transcript loaded. Paste WebVTT text or open a local .vtt file above.'));
+        return;
+    }
+    if (!filtered.length) {
+        ul.appendChild(el('li', 'status-msg', 'No cues matched "' + query + '".'));
+        return;
+    }
+    const vid = getActiveVideoId();
+    filtered.forEach(cue => {
+        const li = el('li', 'cue-row');
+        const tsBtn = el('button', 'ts-btn', cue.startLabel);
+        tsBtn.type = 'button';
+        tsBtn.setAttribute('aria-label', 'Seek to ' + cue.startLabel);
+        tsBtn.addEventListener('click', () => seekPlayerTo(vid, cue.startSec));
+        li.appendChild(tsBtn);
+        li.appendChild(el('p', 'cue-text', cue.text));
+        const saveCueBtn = el('button', 'sm', 'Review cue');
+        saveCueBtn.type = 'button';
+        saveCueBtn.addEventListener('click', () => {
+            addReviewCard('Explain transcript cue at ' + cue.startLabel + (vid ? ' (' + vid + ')' : ''), cue.text, vid, cue.startSec);
+            setStatus('vtt-status', 'Saved cue at ' + cue.startLabel + ' to FSRS-5 review queue.', 'ok');
+        });
+        li.appendChild(saveCueBtn);
+        ul.appendChild(li);
+    });
+}
+
+/* ---- FSRS-5 Review UI ---- */
+let reviewRevealId = null;
+
+function renderReview() {
+    const statsEl = document.getElementById('review-stats');
+    const stageEl = document.getElementById('review-stage');
+    const deckEl = document.getElementById('review-deck-list');
+    if (!statsEl || !stageEl || !deckEl) return;
+
+    const st = loadReview();
+    const now = Date.now();
+    const due = st.cards.filter(c => !c.fsrs || c.fsrs.due <= now);
+    const reviewed = st.cards.filter(c => c.fsrs && c.fsrs.reps > 0);
+
+    statsEl.textContent = '';
+    const s1 = el('span'); s1.appendChild(el('strong', null, String(due.length))); s1.appendChild(document.createTextNode(' due now'));
+    const s2 = el('span'); s2.appendChild(el('strong', null, String(st.cards.length))); s2.appendChild(document.createTextNode(' total cards'));
+    const s3 = el('span'); s3.appendChild(el('strong', null, String(reviewed.length))); s3.appendChild(document.createTextNode(' studied'));
+    statsEl.appendChild(s1); statsEl.appendChild(s2); statsEl.appendChild(s3);
+
+    stageEl.textContent = '';
+    if (!due.length) {
+        stageEl.appendChild(el('p', 'status-msg ok', st.cards.length ? 'All caught up. No cards due right now.' : 'No review cards yet. Mark a note, save a transcript cue, or add a card below.'));
+    } else {
+        const card = due[0];
+        const box = el('div', 'review-card');
+        box.appendChild(el('p', 'review-prompt', card.prompt));
+        if (card.videoId) {
+            const jumpRow = el('div', 'btn-row');
+            const tsBtn = el('button', 'ts-btn', card.videoId + ' @ ' + formatTimestamp(card.timeSec));
+            tsBtn.type = 'button';
+            tsBtn.addEventListener('click', () => seekPlayerTo(card.videoId, card.timeSec));
+            jumpRow.appendChild(tsBtn);
+            box.appendChild(jumpRow);
+        }
+
+        if (reviewRevealId !== card.id) {
+            const revRow = el('div', 'btn-row');
+            const showBtn = el('button', 'primary', 'Show answer');
+            showBtn.type = 'button';
+            showBtn.id = 'review-show-answer';
+            showBtn.addEventListener('click', () => {
+                reviewRevealId = card.id;
+                renderReview();
+            });
+            revRow.appendChild(showBtn);
+            box.appendChild(revRow);
+        } else {
+            box.appendChild(el('p', 'review-answer', card.answer || '(No answer text)'));
+            const rateRow = el('div', 'btn-row');
+            const labels = [
+                { r: 1, name: 'Again' },
+                { r: 2, name: 'Hard' },
+                { r: 3, name: 'Good' },
+                { r: 4, name: 'Easy' }
+            ];
+            labels.forEach(item => {
+                const preview = fsrsScheduleCard(card.fsrs, item.r, now);
+                const btn = el('button', item.r === 3 ? 'primary' : '', item.name + ' (' + preview.intervalDays + 'd)');
+                btn.type = 'button';
+                btn.setAttribute('data-fsrs-rate', String(item.r));
+                btn.addEventListener('click', () => {
+                    const cur = loadReview();
+                    const found = cur.cards.find(x => x.id === card.id);
+                    if (found) {
+                        found.fsrs = fsrsScheduleCard(found.fsrs, item.r, Date.now());
+                        saveReview(cur);
+                        setStatus('review-status', 'Rated "' + item.name + '": next review in ' + found.fsrs.intervalDays + ' day(s) (stability ' + found.fsrs.s.toFixed(2) + ').', 'ok');
+                    }
+                    reviewRevealId = null;
+                    renderReview();
+                });
+                rateRow.appendChild(btn);
+            });
+            box.appendChild(rateRow);
+        }
+        stageEl.appendChild(box);
+    }
+
+    deckEl.textContent = '';
+    if (!st.cards.length) {
+        deckEl.appendChild(el('li', 'status-msg', 'Deck is empty.'));
+        return;
+    }
+    st.cards.forEach(card => {
+        const li = el('li', 'study-row');
+        const main = el('div', 'study-main');
+        main.appendChild(el('p', 'study-title', card.prompt));
+        const subText = card.fsrs
+            ? ('Reps: ' + card.fsrs.reps + ', Lapses: ' + card.fsrs.lapses + ', Interval: ' + card.fsrs.intervalDays + 'd, State: ' + card.fsrs.state)
+            : 'New card (due now)';
+        main.appendChild(el('p', 'study-sub', subText));
+        li.appendChild(main);
+        const delBtn = el('button', 'sm', 'Delete');
+        delBtn.type = 'button';
+        delBtn.addEventListener('click', () => {
+            const cur = loadReview();
+            cur.cards = cur.cards.filter(c => c.id !== card.id);
+            saveReview(cur);
+            renderReview();
+        });
+        li.appendChild(delBtn);
+        deckEl.appendChild(li);
+    });
+}
+
+/* ---- Opt-in SponsorBlock & DeArrow (OFF by default, hash-prefix API, CC BY-NC-SA 4.0) ---- */
+const SPONSORBLOCK_ORIGIN = 'https://sponsor.ajay.app';
+
+async function sha256Prefix4(videoId) {
+    const enc = new TextEncoder().encode(String(videoId || ''));
+    const digest = await crypto.subtle.digest('SHA-256', enc);
+    const bytes = new Uint8Array(digest);
+    return Array.from(bytes.slice(0, 2)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function startCommunityLookup(kind, videoId) {
+    const prefs = loadPrefs();
+    if (kind === 'sponsorblock' && !prefs.sponsorBlockEnabled) {
+        return { ok: false, error: 'SponsorBlock is off. Enable the opt-in toggle first.' };
+    }
+    if (kind === 'dearrow' && !prefs.deArrowEnabled) {
+        return { ok: false, error: 'DeArrow is off. Enable the opt-in toggle first.' };
+    }
+    const vid = extractVideoId(videoId);
+    if (!vid) return { ok: false, error: 'Enter a valid 11-character YouTube video ID first.' };
+    const prefix = await sha256Prefix4(vid);
+    const path = kind === 'sponsorblock'
+        ? ('/api/skipSegments/' + prefix)
+        : ('/api/branding/' + prefix);
+    const url = SPONSORBLOCK_ORIGIN + path;
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 6500) : null;
+    try {
+        // user gesture startFetch
+        const res = await fetch(url, {
+            method: 'GET',
+            mode: 'cors',
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
+            signal: ctrl ? ctrl.signal : undefined
+        });
+        if (!res.ok) return { ok: false, error: 'No community entries found (HTTP ' + res.status + ').' };
+        const data = await res.json();
+        return { ok: true, prefix: prefix, data: data, videoId: vid };
+    } catch (e) {
+        return { ok: false, error: 'Optional community lookup unavailable.' };
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
+
+function wireStudyModules() {
+    renderCourses();
+    renderNotes();
+    renderTranscriptCues('');
+    renderReview();
+
+    // Progress buttons & video listeners
+    const video = document.getElementById('study-video');
+    let lastAutoSave = 0;
+    if (video) {
+        video.addEventListener('timeupdate', () => {
+            const now = Date.now();
+            if (now - lastAutoSave < 5000) return;
+            const vid = getActiveVideoId();
+            if (!vid) return;
+            lastAutoSave = now;
+            recordVideoProgress(vid, video.currentTime || 0, video.duration || 0);
+        });
+        video.addEventListener('pause', () => {
+            const vid = getActiveVideoId();
+            if (vid && video.currentTime > 0) recordVideoProgress(vid, video.currentTime, video.duration || 0);
+        });
+        video.addEventListener('ended', () => {
+            const vid = getActiveVideoId();
+            if (vid) recordVideoProgress(vid, video.duration || video.currentTime || 0, video.duration || 0, true);
+        });
+    }
+
+    const savePosBtn = document.getElementById('progress-save-btn');
+    if (savePosBtn) {
+        savePosBtn.addEventListener('click', () => {
+            const vid = getActiveVideoId();
+            if (!vid) { setStatus('progress-status', 'Enter a video ID first.', 'err'); return; }
+            const pos = video ? (video.currentTime || 0) : 0;
+            const dur = video ? (video.duration || 0) : 0;
+            recordVideoProgress(vid, pos, dur);
+        });
+    }
+    const resumeBtn = document.getElementById('progress-resume-btn');
+    if (resumeBtn) {
+        resumeBtn.addEventListener('click', () => {
+            const vid = getActiveVideoId();
+            if (!vid) { setStatus('progress-status', 'Enter a video ID first.', 'err'); return; }
+            const prog = loadProgress();
+            const entry = prog.videos[vid];
+            if (!entry) { setStatus('progress-status', 'No saved watch position for ' + vid + '.', 'warn'); return; }
+            seekPlayerTo(vid, entry.positionSec);
+        });
+    }
+    const compBtn = document.getElementById('progress-complete-btn');
+    if (compBtn) {
+        compBtn.addEventListener('click', () => {
+            const vid = getActiveVideoId();
+            if (!vid) { setStatus('progress-status', 'Enter a video ID first.', 'err'); return; }
+            const prog = loadProgress();
+            const prev = prog.videos[vid] || {};
+            recordVideoProgress(vid, prev.positionSec || (video ? video.currentTime || 0 : 0), prev.durationSec || (video ? video.duration || 0 : 0), !prev.completed);
+        });
+    }
+
+    // Courses forms
+    const courseForm = document.getElementById('course-create-form');
+    if (courseForm) {
+        courseForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const title = (document.getElementById('course-title-input').value || '').trim();
+            const desc = (document.getElementById('course-desc-input').value || '').trim();
+            if (!title) { setStatus('course-status', 'Enter a course title.', 'err'); return; }
+            const lib = loadLibrary();
+            lib.courses.push({ id: 'crs_' + Date.now(), title: title, description: desc, items: [] });
+            saveLibrary(lib);
+            courseForm.reset();
+            setStatus('course-status', 'Created course "' + title + '".', 'ok');
+            renderCourses();
+        });
+    }
+
+    const itemForm = document.getElementById('course-item-form');
+    if (itemForm) {
+        itemForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const cid = document.getElementById('course-select').value;
+            const rawVid = document.getElementById('course-video-url').value;
+            const vid = extractVideoId(rawVid);
+            const title = (document.getElementById('course-video-title').value || '').trim() || ('Video ' + vid);
+            if (!cid) { setStatus('course-item-status', 'Create and select a course first.', 'err'); return; }
+            if (!vid) { setStatus('course-item-status', 'Enter a valid YouTube video URL or 11-character ID.', 'err'); return; }
+            const lib = loadLibrary();
+            const course = lib.courses.find(c => c.id === cid);
+            if (!course) { setStatus('course-item-status', 'Selected course was not found.', 'err'); return; }
+            course.items.push({ id: 'itm_' + Date.now(), videoId: vid, title: title });
+            saveLibrary(lib);
+            document.getElementById('course-video-url').value = '';
+            document.getElementById('course-video-title').value = '';
+            setStatus('course-item-status', 'Added "' + title + '" to ' + course.title + '.', 'ok');
+            renderCourses();
+        });
+    }
+
+    // Notes form
+    const captureBtn = document.getElementById('note-capture-time-btn');
+    if (captureBtn) {
+        captureBtn.addEventListener('click', () => {
+            const t = video ? (video.currentTime || 0) : 0;
+            const tsInput = document.getElementById('note-timestamp');
+            if (tsInput) tsInput.value = formatTimestamp(t);
+        });
+    }
+
+    const noteForm = document.getElementById('note-add-form');
+    if (noteForm) {
+        noteForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const rawVid = (document.getElementById('note-video-id').value || '').trim();
+            const vid = rawVid ? (extractVideoId(rawVid) || rawVid) : getActiveVideoId();
+            const rawTs = (document.getElementById('note-timestamp').value || '').trim();
+            const sec = rawTs ? parseTimestamp(rawTs) : (video ? (video.currentTime || 0) : 0);
+            const text = (document.getElementById('note-text').value || '').trim();
+            if (!Number.isFinite(sec) || sec < 0) {
+                setStatus('note-status', 'Enter a valid timestamp (MM:SS or HH:MM:SS).', 'err');
+                return;
+            }
+            if (!text) {
+                setStatus('note-status', 'Enter note text.', 'err');
+                return;
+            }
+            const st = loadNotes();
+            st.items.push({ id: 'n_' + Date.now(), videoId: vid, timeSec: Math.floor(sec), text: text, createdAt: Date.now() });
+            saveNotes(st);
+            document.getElementById('note-text').value = '';
+            setStatus('note-status', 'Saved note at ' + formatTimestamp(sec) + '.', 'ok');
+            renderNotes();
+        });
+    }
+
+    // WebVTT parser & search
+    function loadVttText(raw, label) {
+        const cues = parseWebVtt(raw);
+        currentTranscriptCues = cues;
+        const searchVal = (document.getElementById('transcript-search') || {}).value || '';
+        renderTranscriptCues(searchVal);
+        if (!cues.length) {
+            setStatus('vtt-status', 'No valid WebVTT cues found in ' + label + '.', 'warn');
+        } else {
+            setStatus('vtt-status', 'Parsed ' + cues.length + ' cue(s) from ' + label + '.', 'ok');
+        }
+    }
+
+    const vttParseBtn = document.getElementById('vtt-parse-btn');
+    if (vttParseBtn) {
+        vttParseBtn.addEventListener('click', () => {
+            loadVttText(document.getElementById('vtt-paste-input').value, 'pasted WebVTT');
+        });
+    }
+
+    const vttFile = document.getElementById('vtt-file-input');
+    if (vttFile) {
+        vttFile.addEventListener('change', () => {
+            const file = vttFile.files && vttFile.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                loadVttText(String(reader.result || ''), file.name);
+                vttFile.value = '';
+            };
+            reader.onerror = () => setStatus('vtt-status', 'Could not read transcript file.', 'err');
+            reader.readAsText(file);
+        });
+    }
+
+    const tSearch = document.getElementById('transcript-search');
+    if (tSearch) {
+        tSearch.addEventListener('input', () => renderTranscriptCues(tSearch.value));
+    }
+
+    const fetchCapBtn = document.getElementById('vtt-fetch-caption-btn');
+    if (fetchCapBtn) {
+        fetchCapBtn.addEventListener('click', async () => {
+            if (!currentVideoMeta || !currentVideoMeta.captions || !currentVideoMeta.captions.length) {
+                setStatus('vtt-status', 'No backend caption track available for the current video.', 'warn');
+                return;
+            }
+            const cap = currentVideoMeta.captions[0];
+            try {
+                const u = new URL(cap.url);
+                const res = await startFetch(u.origin, u.pathname + u.search, 7000);
+                if (!res || !res.ok) {
+                    setStatus('vtt-status', 'Backend caption request failed.', 'warn');
+                    return;
+                }
+                const vttText = await res.text();
+                loadVttText(vttText, cap.label);
+            } catch (e) {
+                setStatus('vtt-status', 'Could not load backend captions.', 'warn');
+            }
+        });
+    }
+
+    // Manual review card form
+    const revForm = document.getElementById('review-add-form');
+    if (revForm) {
+        revForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const prompt = (document.getElementById('review-prompt-input').value || '').trim();
+            const answer = (document.getElementById('review-answer-input').value || '').trim();
+            if (!prompt) { setStatus('review-status', 'Enter a prompt for the review card.', 'err'); return; }
+            addReviewCard(prompt, answer, getActiveVideoId(), video ? (video.currentTime || 0) : 0);
+            revForm.reset();
+            setStatus('review-status', 'Added card to FSRS-5 review queue.', 'ok');
+        });
+    }
+
+    // Opt-in SponsorBlock & DeArrow controls (OFF by default)
+    const sbCb = document.getElementById('opt-sponsorblock');
+    const daCb = document.getElementById('opt-dearrow');
+    const sbBtn = document.getElementById('fetch-sponsorblock-btn');
+    const daBtn = document.getElementById('fetch-dearrow-btn');
+    function syncCommunityControls() {
+        const p = loadPrefs();
+        if (sbCb) sbCb.checked = p.sponsorBlockEnabled;
+        if (daCb) daCb.checked = p.deArrowEnabled;
+        if (sbBtn) sbBtn.disabled = !p.sponsorBlockEnabled;
+        if (daBtn) daBtn.disabled = !p.deArrowEnabled;
+    }
+    syncCommunityControls();
+
+    if (sbCb) {
+        sbCb.addEventListener('change', () => {
+            const p = loadPrefs();
+            p.sponsorBlockEnabled = sbCb.checked;
+            savePrefs(p);
+            syncCommunityControls();
+            setStatus('community-status', p.sponsorBlockEnabled ? 'SponsorBlock opt-in enabled (manual lookup only).' : 'SponsorBlock turned off.', '');
+        });
+    }
+    if (daCb) {
+        daCb.addEventListener('change', () => {
+            const p = loadPrefs();
+            p.deArrowEnabled = daCb.checked;
+            savePrefs(p);
+            syncCommunityControls();
+            setStatus('community-status', p.deArrowEnabled ? 'DeArrow opt-in enabled (manual lookup only).' : 'DeArrow turned off.', '');
+        });
+    }
+    if (sbBtn) {
+        sbBtn.addEventListener('click', async () => {
+            const vid = getActiveVideoId();
+            const res = await startCommunityLookup('sponsorblock', vid);
+            const list = document.getElementById('sponsor-segments-list');
+            if (list) list.textContent = '';
+            if (!res.ok) { setStatus('community-status', res.error, 'warn'); return; }
+            const matched = Array.isArray(res.data) ? res.data.find(e => e && e.videoID === res.videoId) : null;
+            const segs = matched && Array.isArray(matched.segments) ? matched.segments : [];
+            if (!segs.length) {
+                setStatus('community-status', 'No SponsorBlock segments reported for ' + res.videoId + ' (prefix ' + res.prefix + ').', '');
+                return;
+            }
+            segs.forEach(s => {
+                if (!list || !Array.isArray(s.segment) || s.segment.length < 2) return;
+                const li = el('li', 'study-row');
+                li.appendChild(el('span', null, String(s.category || 'segment') + ': ' + formatTimestamp(s.segment[0]) + ' - ' + formatTimestamp(s.segment[1])));
+                const skipBtn = el('button', 'sm', 'Skip to end');
+                skipBtn.type = 'button';
+                skipBtn.addEventListener('click', () => seekPlayerTo(res.videoId, s.segment[1]));
+                li.appendChild(skipBtn);
+                list.appendChild(li);
+            });
+            setStatus('community-status', 'Loaded ' + segs.length + ' SponsorBlock segment(s) via hash prefix ' + res.prefix + ' (CC BY-NC-SA 4.0).', 'ok');
+        });
+    }
+    if (daBtn) {
+        daBtn.addEventListener('click', async () => {
+            const vid = getActiveVideoId();
+            const res = await startCommunityLookup('dearrow', vid);
+            if (!res.ok) { setStatus('community-status', res.error, 'warn'); return; }
+            const entry = res.data && typeof res.data === 'object' ? res.data[res.videoId] : null;
+            const titleObj = entry && Array.isArray(entry.titles) && entry.titles[0] ? entry.titles[0] : null;
+            if (!titleObj || typeof titleObj.title !== 'string') {
+                setStatus('community-status', 'No DeArrow title found for ' + res.videoId + ' (prefix ' + res.prefix + ').', '');
+                return;
+            }
+            setStatus('community-status', 'DeArrow title (CC BY-NC-SA 4.0): ' + titleObj.title, 'ok');
+        });
+    }
+}
+
 function focusHash() {
     const h = location.hash;
     if (h.length < 2) return;
@@ -2557,7 +3668,21 @@ window.PlaylistProf = {
     exportBackupObject: exportBackupObject,
     restoreBackupText: restoreBackupText,
     channelKey: channelKey,
-    safeHttpUrl: safeHttpUrl
+    safeHttpUrl: safeHttpUrl,
+    parseWebVtt: parseWebVtt,
+    formatTimestamp: formatTimestamp,
+    parseTimestamp: parseTimestamp,
+    fsrs: Object.freeze({
+        W: FSRS_W,
+        retrievability: fsrsRetrievability,
+        interval: fsrsInterval,
+        scheduleCard: fsrsScheduleCard
+    }),
+    recordVideoProgress: recordVideoProgress,
+    moveCourseItem: moveCourseItem,
+    addReviewCard: addReviewCard,
+    loadPrefs: loadPrefs,
+    sha256Prefix4: sha256Prefix4
 };
 })();
 </script>
