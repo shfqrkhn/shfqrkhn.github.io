@@ -9,11 +9,23 @@ Uses synthetic data only.
 """
 import argparse
 import json
+import os
+import socket
 import sys
+import unittest
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
+ROOT = Path(__file__).resolve().parents[3]
+SOURCE_HTML = ROOT / "sources" / "apps" / "APPS-TOOL-PromptPlayground-v0.6.12.html"
 DEFAULT_URL = "http://127.0.0.1:8833/PromptPlayground.html"
 results = []
+
+
+def _free_port():
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
 
 
 def check(name, ok, detail=""):
@@ -339,10 +351,268 @@ def run(url):
         b.evaluate("wipeLocalData && 0")
         check("no uncaught page errors", not errors, errors)
         price_cases(browser, url)
+        import_and_restore_cases(browser, url)
         browser.close()
     fails = [n for n, ok in results if not ok]
     print("\n%d passed, %d failed" % (len(results) - len(fails), len(fails)))
     return 1 if fails else 0
+
+
+def _check_import_preview_duplicates(page):
+    """Verify import preview excludes exact duplicate messages and counts notes accurately."""
+    page.wait_for_function("typeof showDataImportPreview === 'function' && typeof applyDataImport === 'function'")
+
+    # 1. Exact duplicate message (same id, role, content, createdAt) excluded from count
+    imp = page.evaluate("""() => {
+      const s = structuredClone(DEFAULT_STATE);
+      const ts = '2026-06-01T10:00:00.000Z';
+      s.conversations = [{
+        id: 'c-dup', title: 'Dup Chat', createdAt: ts, updatedAt: ts,
+        messages: [
+          { id: 'm1', role: 'user', content: 'hello', createdAt: ts },
+          { id: 'm1', role: 'user', content: 'hello', createdAt: ts },
+          { id: 'm2', role: 'assistant', content: 'world', createdAt: ts, parentId: 'm1' }
+        ],
+        off: []
+      }];
+      return s;
+    }""")
+    page.evaluate("(imp) => showDataImportPreview({ payload: { kind: 'data-export' }, imported: imp, keyVault: null })", imp)
+    preview = page.evaluate("dom.dataImportCounts.textContent")
+    assert "1 chat with 2 messages; 1 exact duplicate message left out" in preview, preview
+    page.evaluate("applyDataImport()")
+    stored_msgs = stored(page)["conversations"][0]["messages"]
+    assert len(stored_msgs) == 2, stored_msgs
+
+    # 2. Exact duplicate missing createdAt and differing only in parentId/seq is still deduplicated
+    imp_no_ts = page.evaluate("""() => {
+      const s = structuredClone(DEFAULT_STATE);
+      s.conversations = [{
+        id: 'c-nots', title: 'No TS',
+        messages: [
+          { id: 'm1', role: 'user', content: 'same', parentId: '', seq: 1 },
+          { id: 'm1', role: 'user', content: 'same', parentId: 'm0', seq: 2 }
+        ],
+        off: []
+      }];
+      return s;
+    }""")
+    page.evaluate("(imp) => showDataImportPreview({ payload: { kind: 'data-export' }, imported: imp, keyVault: null })", imp_no_ts)
+    preview_no_ts = page.evaluate("dom.dataImportCounts.textContent")
+    assert "1 chat with 1 message; 1 exact duplicate message left out" in preview_no_ts, preview_no_ts
+
+    # 3. Exact duplicate with another role is not double-counted in role notes
+    imp_role = page.evaluate("""() => {
+      const s = structuredClone(DEFAULT_STATE);
+      const ts = '2026-06-01T10:00:00.000Z';
+      s.conversations = [{
+        id: 'c-role', title: 'Sys Dup', createdAt: ts, updatedAt: ts,
+        messages: [
+          { id: 'm1', role: 'system', content: 'sys', createdAt: ts },
+          { id: 'm1', role: 'system', content: 'sys', createdAt: ts },
+          null
+        ],
+        off: []
+      }];
+      return s;
+    }""")
+    page.evaluate("(imp) => showDataImportPreview({ payload: { kind: 'data-export' }, imported: imp, keyVault: null })", imp_role)
+    preview_role = page.evaluate("dom.dataImportCounts.textContent")
+    assert "1 chat with 1 message; 1 exact duplicate message and 1 unreadable entry left out" in preview_role, preview_role
+    assert "1 message with another role" in preview_role, preview_role
+
+    # 4. Same id with different content is NOT dropped (hand-merged chats keep both)
+    imp_diff = page.evaluate("""() => {
+      const s = structuredClone(DEFAULT_STATE);
+      const ts = '2026-06-01T10:00:00.000Z';
+      s.conversations = [{
+        id: 'c-diff', title: 'Hand Merged', createdAt: ts, updatedAt: ts,
+        messages: [
+          { id: 'm1', role: 'user', content: 'first', createdAt: ts },
+          { id: 'm1', role: 'user', content: 'second', createdAt: ts }
+        ],
+        off: []
+      }];
+      return s;
+    }""")
+    page.evaluate("(imp) => showDataImportPreview({ payload: { kind: 'data-export' }, imported: imp, keyVault: null })", imp_diff)
+    preview_diff = page.evaluate("dom.dataImportCounts.textContent")
+    assert "1 chat with 2 messages" in preview_diff and "left out" not in preview_diff, preview_diff
+    page.evaluate("dom.dataImportDialog.close ? dom.dataImportDialog.close() : dom.dataImportDialog.removeAttribute('open')")
+
+
+def _check_restore_prompts_warnings(page):
+    """Verify restoring hand-edited prompts reports trimmed extra sections, >20 tags, and invalid variable names."""
+    page.locator("#tab-prompts").click()
+    page.wait_for_selector("#pp-restore", state="visible")
+
+    hand_edited = {
+        "app": "promptpantry",
+        "schemaVersion": 1,
+        "prompts": [
+            {
+                "id": "p-hand-1",
+                "title": "Hand-edited prompt",
+                "kind": "text-task",
+                "sections": {
+                    "Role": "Helpful teacher",
+                    "ExtraNotes": "Should be trimmed and reported"
+                },
+                "tags": [f"tag{i:02d}" for i in range(25)],
+                "vars": {
+                    "topic": {"label": "Topic", "required": True},
+                    "bad-var!": {"label": "Bad var", "required": False}
+                }
+            }
+        ]
+    }
+    page.locator("#pp-file").set_input_files({
+        "name": "hand-edited.json",
+        "mimeType": "application/json",
+        "buffer": json.dumps(hand_edited).encode("utf-8"),
+    })
+    page.wait_for_selector("#pp-v-restore:not([hidden])")
+    preview_text = page.locator("#pp-r-list").inner_text()
+    assert "1 extra section" in preview_text, preview_text
+    assert "5 tags beyond 20" in preview_text, preview_text
+    assert "1 invalid variable name" in preview_text and "bad-var!" in preview_text, preview_text
+    assert page.locator("#pp-r-list li.warn").count() == 1
+
+    # Confirm restore and verify post-restore status also surfaces the warning
+    page.locator("#pp-r-go").click()
+    page.wait_for_selector("#pp-v-list:not([hidden])")
+    status_text = page.locator("#pp-msg").inner_text()
+    assert "Restored 1 prompt." in status_text, status_text
+    assert "1 extra section" in status_text, status_text
+    assert "5 tags beyond 20" in status_text, status_text
+    assert "bad-var!" in status_text, status_text
+
+    # Verify stored prompt actually trimmed the unsupported fields safely
+    lib = json.loads(page.evaluate("localStorage.getItem('omn.apps.promptpantry-library.v1')"))
+    assert len(lib["prompts"]) == 1
+    p0 = lib["prompts"][0]
+    assert len(p0["tags"]) == 20, len(p0["tags"])
+    assert "ExtraNotes" not in p0["sections"], p0["sections"]
+    assert "bad-var!" not in p0["vars"] and "topic" in p0["vars"], p0["vars"]
+
+    # Single-category trim (only extra section on freeform) only reports extra sections
+    extra_only = {
+        "app": "promptpantry",
+        "schemaVersion": 1,
+        "prompts": [
+            {
+                "id": "p-free-extra",
+                "title": "Freeform with extra section",
+                "kind": "freeform",
+                "body": "Just text",
+                "sections": {"Role": "Unexpected section"},
+                "tags": ["clean"],
+                "vars": {}
+            }
+        ]
+    }
+    page.locator("#pp-file").set_input_files({
+        "name": "extra-only.json",
+        "mimeType": "application/json",
+        "buffer": json.dumps(extra_only).encode("utf-8"),
+    })
+    page.wait_for_selector("#pp-v-restore:not([hidden])")
+    extra_preview = page.locator("#pp-r-list").inner_text()
+    assert "1 extra section" in extra_preview, extra_preview
+    assert "tags beyond 20" not in extra_preview, extra_preview
+    assert "invalid variable" not in extra_preview, extra_preview
+    page.locator("#pp-r-cancel").click()
+    page.wait_for_selector("#pp-v-list:not([hidden])")
+
+    # Clean file produces no trim warnings
+    clean_file = {
+        "app": "promptpantry",
+        "schemaVersion": 1,
+        "prompts": [
+            {
+                "id": "p-clean-1",
+                "title": "Clean prompt",
+                "kind": "freeform",
+                "body": "Hello {{topic}}",
+                "tags": ["clean"],
+                "vars": {"topic": {"label": "Topic", "required": True}}
+            }
+        ]
+    }
+    page.locator("#pp-file").set_input_files({
+        "name": "clean.json",
+        "mimeType": "application/json",
+        "buffer": json.dumps(clean_file).encode("utf-8"),
+    })
+    page.wait_for_selector("#pp-v-restore:not([hidden])")
+    assert page.locator("#pp-r-list li.warn").count() == 0
+    page.locator("#pp-r-go").click()
+    page.wait_for_selector("#pp-v-list:not([hidden])")
+    clean_status = page.locator("#pp-msg").inner_text()
+    assert clean_status == "Restored 1 prompt.", clean_status
+
+
+def import_and_restore_cases(browser, url):
+    ctx = browser.new_context()
+    a = ctx.new_page()
+    errors = []
+    a.on("pageerror", lambda e: errors.append(str(e)))
+    a.goto(url)
+    try:
+        _check_import_preview_duplicates(a)
+        check("import preview excludes exact duplicates", True)
+    except AssertionError as exc:
+        check("import preview excludes exact duplicates", False, exc)
+    try:
+        _check_restore_prompts_warnings(a)
+        check("restore prompts reports trimmed fields", True)
+    except AssertionError as exc:
+        check("restore prompts reports trimmed fields", False, exc)
+    check("import & restore cases: no uncaught page errors", not errors, errors)
+    ctx.close()
+
+
+class PromptPlaygroundValidationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tests_dir = str(Path(__file__).resolve().parents[1])
+        if tests_dir not in sys.path:
+            sys.path.insert(0, tests_dir)
+        from _serve import served
+        cls._server_cm = served(str(SOURCE_HTML), port=_free_port(), name="PromptPlayground.html")
+        cls._url = cls._server_cm.__enter__()
+        cls._pw = sync_playwright().start()
+        cls._browser = cls._pw.chromium.launch(headless=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._browser.close()
+        cls._pw.stop()
+        cls._server_cm.__exit__(None, None, None)
+
+    def test_import_preview_excludes_exact_duplicates(self):
+        ctx = self._browser.new_context()
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        try:
+            page.goto(self._url)
+            _check_import_preview_duplicates(page)
+            self.assertEqual(errors, [])
+        finally:
+            ctx.close()
+
+    def test_restore_prompts_reports_trimmed_fields(self):
+        ctx = self._browser.new_context()
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        try:
+            page.goto(self._url)
+            _check_restore_prompts_warnings(page)
+            self.assertEqual(errors, [])
+        finally:
+            ctx.close()
 
 
 if __name__ == "__main__":

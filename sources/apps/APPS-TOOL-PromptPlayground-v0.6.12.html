@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf8f4" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-jo94yKih6TzbJz6a7y6cYiZgZkeAj3Wc84K8lXroK64=' 'sha256-z7VlanXfruaz3Ly02Z/zRFbPY1Pxz6pBJoisZj9NmrY=' 'sha256-joooXx1NsRBDf3GZb2ogdxppGrEnwmgIveoW83RCWEQ=' 'sha256-gjY9h9npDp9FoJ6L99BBYdfSMCzrxELAdh9Yo9kXGHQ=' 'sha256-+gYMcmK3yPBtif9E3WHNW2LmNiS+nRqJj5Fy5nwcLNk='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-lBM00+q4nTB+8ZCpQ5oa7WDf9cYAj+Fr6ltXJOCiKs4=' 'sha256-erVrGef87sDKKwYU5SC4d4jfgS+MBlDSpVPq0ayh3oE=' 'sha256-zHIajrNk+ZjpjImvQdkIR91d5IhZVqd/7vsEYoGa9ck=' 'sha256-lWz4ateq6GXgIBsMC4W8/tOtoUFJh7uUwAM6Lu3Gj/o=' 'sha256-WlmM9qCwlY5ukff8UGhhWPz3aW72RZuwEbKn6QqE9T0=' 'sha256-DqVT98Rzqy4A4W1jKxdUOaU6FBiUDtPxjZFxmh2wBBU=' 'sha256-n5zyne4Ic7cCeMYmeWCYLjIpD/Kzl3mKCCE8KBgYviI=' 'sha256-fP3anF9Ph2G70PGf9oKMBTvvJnfLOPuwtHmn7YDLozI=' 'sha256-jAFzD1jLw1WgGmXjF74Wuue6Cq08LdYDBFAQDKgGPM4=' 'sha256-joooXx1NsRBDf3GZb2ogdxppGrEnwmgIveoW83RCWEQ=' 'sha256-gjY9h9npDp9FoJ6L99BBYdfSMCzrxELAdh9Yo9kXGHQ=' 'sha256-D+2bf/EQj4DMRMTxyRjsi0PL92CHmk8mJYdLfqNQdIc='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; frame-src 'none'; connect-src https://ai-gateway.vercel.sh https://api.cerebras.ai https://api.cloudflare.com https://api.deepinfra.com https://api.deepseek.com https://api.fireworks.ai https://api.groq.com https://api.minimax.io https://api.minimaxi.com https://api.mistral.ai https://api.openai.com https://api.perplexity.ai https://api.sambanova.ai https://api.together.ai https://api.x.ai https://dashscope-intl.aliyuncs.com https://dashscope.aliyuncs.com https://generativelanguage.googleapis.com https://integrate.api.nvidia.com https://openrouter.ai https://*.openai.azure.com http://localhost:* http://127.0.0.1:*" />
     <meta name="description" content="PromptPlayground AI Chat: chat with AI models on your own key, keep a prompt library, and tidy exported AI Studio transcripts." />
     <meta name="application-name" content="PromptPlayground AI Chat" />
     <meta name="version" content="0.6.12-single" />
@@ -3125,7 +3125,7 @@ function ascii(bytes) {
       provider: message.provider ? String(message.provider) : undefined,
       model: message.model ? String(message.model) : undefined,
       error: Boolean(message.error),
-      createdAt: String(message.createdAt || new Date().toISOString()),
+      createdAt: String(message.createdAt || options.now || new Date().toISOString()),
       parentId: typeof message.parentId === "string" ? message.parentId.slice(0, 128) : "",
       seq: cleanSeq(message.seq),
       usage: normalizeUsage(message.usage),
@@ -4086,20 +4086,23 @@ function normalizeState(nextState) {
   }
   nextState.conversations = (Array.isArray(nextState.conversations) ? nextState.conversations : [])
     .filter((chat) => chat && typeof chat === "object")
-    .map((chat) => ({
-      id: safeId(chat.id),
-      title: String(chat.title || "Untitled chat"),
-      context: String(chat.context || ""),
-      folderId: folderExists(nextState.folders, chat.folderId) ? String(chat.folderId) : "",
-      archivedAt: typeof chat.archivedAt === "string" ? chat.archivedAt : "",
-      createdAt: String(chat.createdAt || new Date().toISOString()),
-      updatedAt: String(chat.updatedAt || chat.createdAt || new Date().toISOString()),
-      messages: Array.isArray(chat.messages) ? dedupeById(chat.messages.map(normalizeMessage).filter(Boolean), [], ({ parentId, seq, ...rest }) => JSON.stringify(rest)) : [],
-      off: Array.isArray(chat.off) ? chat.off.slice(0, 5000).map(normalizeMessage).filter(Boolean) : [],
-      picks: chat.picks,
-      seq: chat.seq,
-      overrides: normalizeOverrides(chat.overrides)
-    }))
+    .map((chat) => {
+      const now = new Date().toISOString();
+      return {
+        id: safeId(chat.id),
+        title: String(chat.title || "Untitled chat"),
+        context: String(chat.context || ""),
+        folderId: folderExists(nextState.folders, chat.folderId) ? String(chat.folderId) : "",
+        archivedAt: typeof chat.archivedAt === "string" ? chat.archivedAt : "",
+        createdAt: String(chat.createdAt || now),
+        updatedAt: String(chat.updatedAt || chat.createdAt || now),
+        messages: dedupeImportedMessages(chat.messages, [], now).kept,
+        off: Array.isArray(chat.off) ? chat.off.slice(0, 5000).map((m) => ChatStateModule.normalizeMessage(m, { safeId, isSafeAttachment, now })).filter(Boolean) : [],
+        picks: chat.picks,
+        seq: chat.seq,
+        overrides: normalizeOverrides(chat.overrides)
+      };
+    })
     .map(normalizeChatTree);
   {
     // Keep every chat: a repeated id (hand-merged files) gets a fresh id instead of being dropped.
@@ -4363,6 +4366,38 @@ function dedupeById(items, seed = [], textOf = (item) => JSON.stringify(item)) {
     }
   }
   return out;
+}
+
+function dedupeImportedMessages(messages, seed = [], now = new Date().toISOString()) {
+  if (!Array.isArray(messages)) return { kept: [], keptRaw: [], duplicateCount: 0, unreadableCount: 0 };
+  const pairs = [];
+  for (const raw of messages) {
+    const normalized = ChatStateModule.normalizeMessage(raw, { safeId, isSafeAttachment, now });
+    if (normalized) pairs.push({ raw, normalized });
+  }
+  const textOf = ({ parentId, seq, ...rest }) => JSON.stringify(rest);
+  const firstById = new Map(seed.map((item) => [item.id, textOf(item)]));
+  const kept = [];
+  const keptRaw = [];
+  for (const { raw, normalized } of pairs) {
+    const text = textOf(normalized);
+    if (!firstById.has(normalized.id)) {
+      firstById.set(normalized.id, text);
+      kept.push(normalized);
+      keptRaw.push(raw);
+    } else if (firstById.get(normalized.id) !== text) {
+      const keyed = { ...normalized, id: uid() };
+      firstById.set(keyed.id, textOf(keyed));
+      kept.push(keyed);
+      keptRaw.push(raw);
+    }
+  }
+  return {
+    kept,
+    keptRaw,
+    duplicateCount: pairs.length - kept.length,
+    unreadableCount: messages.length - pairs.length
+  };
 }
 
 function isSafeAttachment(attachment) {
@@ -8561,19 +8596,33 @@ async function importData() {
 function showDataImportPreview(pending) {
   pendingDataImport = pending;
   const { payload, imported, keyVault } = pending;
-  const messageCount = imported.conversations.reduce((n, chat) => n + (Array.isArray(chat?.messages) ? chat.messages.length : 0), 0);
-  // Count what the import keeps: exact duplicate messages are left out, as the import itself does.
-  const keptCount = imported.conversations.reduce((n, chat) => {
-    if (!chat || typeof chat !== "object" || !Array.isArray(chat.messages)) return n;
-    try { return n + dedupeById(chat.messages.map(normalizeMessage).filter(Boolean), [], ({ parentId, seq, ...rest }) => JSON.stringify(rest)).length; } catch { return n + chat.messages.length; }
-  }, 0);
+  const validChats = imported.conversations.filter((chat) => chat && typeof chat === "object");
+  // Count what the import keeps: exact duplicate messages and unreadable entries are left out, as the import itself does.
+  let keptCount = 0;
+  let duplicateCount = 0;
+  let unreadableCount = 0;
+  for (const chat of validChats) {
+    if (!Array.isArray(chat.messages)) continue;
+    try {
+      const summary = dedupeImportedMessages(chat.messages);
+      keptCount += summary.kept.length;
+      duplicateCount += summary.duplicateCount;
+      unreadableCount += summary.unreadableCount;
+    } catch {
+      keptCount += chat.messages.length;
+    }
+  }
   const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  const droppedParts = [];
+  if (duplicateCount) droppedParts.push(plural(duplicateCount, "exact duplicate message"));
+  if (unreadableCount) droppedParts.push(`${unreadableCount} unreadable ${unreadableCount === 1 ? "entry" : "entries"}`);
+  const droppedNote = droppedParts.length ? `; ${droppedParts.join(" and ")} left out` : "";
   const made = typeof payload.exportedAt === "string" ? payload.exportedAt.replace(/[^\x20-\x7E]/g, "").slice(0, 32) : "";
   const ver = typeof payload.appVersion === "string" ? payload.appVersion.replace(/[^\x20-\x7E]/g, "").slice(0, 16) : "";
   dom.dataImportSummary.textContent = `File: ${dataImportKind(payload)}${ver ? `, PromptPlayground ${ver}` : ""}${made ? `, exported ${made}` : ""}.`;
   dom.dataImportCounts.textContent = "";
   for (const row of [
-    `${plural(imported.conversations.length, "chat")} with ${plural(keptCount, "message")}${messageCount > keptCount ? `; ${plural(messageCount - keptCount, "exact duplicate message")} or unreadable entries left out` : ""}`,
+    `${plural(validChats.length, "chat")} with ${plural(keptCount, "message")}${droppedNote}`,
     `${plural(imported.providers.length, "provider profile")}`
   ]) {
     const li = document.createElement("li");
@@ -8600,10 +8649,11 @@ function dataImportNotes(imported) {
   let other = 0;
   for (const chat of Array.isArray(imported.conversations) ? imported.conversations : []) {
     if (!chat || typeof chat !== "object") continue;
-    for (const list of [chat.messages, chat.off]) {
-      for (const message of Array.isArray(list) ? list : []) {
-        if (message && typeof message === "object" && message.role !== "user" && message.role !== "assistant") other += 1;
-      }
+    const now = new Date().toISOString();
+    const main = dedupeImportedMessages(chat.messages, [], now);
+    const off = dedupeImportedMessages(Array.isArray(chat.off) ? chat.off.slice(0, 5000) : [], main.kept, now);
+    for (const message of main.keptRaw.concat(off.keptRaw)) {
+      if (message && typeof message === "object" && message.role !== "user" && message.role !== "assistant") other += 1;
     }
   }
   const notes = [];
@@ -10351,7 +10401,13 @@ function isHttpLikePage() {
       archived: p.archived === true, targetNote: S(p.targetNote, 120, "note"), origin: p.origin === "starter" ? "starter" : "user", created: stampOr(p.created), updated: stampOr(p.updated) };
     if (!q.title.trim()) throw new Error("A prompt has no title");
     var lost = 0;
-    if (Array.isArray(p.tags)) p.tags.forEach(function (t) { t = S(t, 30, "tag").trim().toLowerCase(); if (t && q.tags.indexOf(t) < 0) { if (q.tags.length < 20) q.tags.push(t); else lost = 1; } });
+    if (Array.isArray(p.tags)) p.tags.forEach(function (t) {
+      t = S(t, 30, "tag").trim().toLowerCase();
+      if (t && q.tags.indexOf(t) < 0) {
+        if (q.tags.length < 20) q.tags.push(t);
+        else { lost = 1; if (info) info.trimmedTags = (info.trimmedTags || 0) + 1; }
+      }
+    });
     var secs = plainObj(p.sections) ? p.sections : {};
     if (typeof q.kind !== "string" || !has(KINDS, q.kind)) {
       if (info && p.kind != null) info.unknown++;
@@ -10360,16 +10416,44 @@ function isHttpLikePage() {
       if (extra) q.body = q.body ? q.body + "\n\n" + extra : extra;
     } else {
       KINDS[q.kind].l.forEach(function (l) { q.sections[l] = S(secs[l], LIMIT, "section"); });
-      if (Object.keys(secs).some(function (k) { return KINDS[q.kind].l.indexOf(k) < 0 && typeof secs[k] === "string" && secs[k].trim(); })) lost = 1;
+      Object.keys(secs).forEach(function (k) {
+        if (KINDS[q.kind].l.indexOf(k) < 0 && secs[k] != null && (typeof secs[k] !== "string" || secs[k].trim())) {
+          lost = 1;
+          if (info) info.extraSections = (info.extraSections || 0) + 1;
+        }
+      });
     }
     var v = plainObj(p.vars) ? p.vars : {};
     Object.keys(v).forEach(function (n) {
-      if (!NAME.test(n) || !plainObj(v[n])) { lost = 1; return; }
+      if (!NAME.test(n) || !plainObj(v[n])) {
+        lost = 1;
+        if (info) {
+          if (!info.invalidVars) info.invalidVars = [];
+          var label = String(n).replace(/[\x00-\x1F\x7F]/g, "").slice(0, 40) || "(empty)";
+          if (info.invalidVars.indexOf(label) < 0) info.invalidVars.push(label);
+          info.invalidVarCount = (info.invalidVarCount || 0) + 1;
+        }
+        return;
+      }
       var m = +v[n].max; q.vars[n] = { label: S(v[n].label, 60, "label"), hint: S(v[n].hint, 200, "hint"), required: v[n].required === true, def: S(v[n].def, 2000, "default"), max: m >= 1 && m <= 20000 ? Math.floor(m) : 2000 };
     });
     if (size(q) > LIMIT) throw new Error("\"" + q.title + "\" is longer than " + LIMIT + " characters");
     if (lost && info) info.trimmed = (info.trimmed || 0) + 1;
     return q;
+  }
+  function trimSummary(info) {
+    if (!info || !info.trimmed) return "";
+    var parts = [];
+    if (info.extraSections) parts.push(info.extraSections + " extra " + (info.extraSections === 1 ? "section" : "sections"));
+    if (info.trimmedTags) parts.push(info.trimmedTags + (info.trimmedTags === 1 ? " tag" : " tags") + " beyond 20");
+    if (info.invalidVarCount) {
+      var names = (info.invalidVars || []).slice(0, 5);
+      var more = (info.invalidVars || []).length - names.length;
+      var list = names.length ? " (" + names.join(", ") + (more > 0 ? ", +" + more + " more" : "") + ")" : "";
+      parts.push(info.invalidVarCount + " invalid variable " + (info.invalidVarCount === 1 ? "name" : "names") + list);
+    }
+    var detail = parts.length ? " (" + parts.join("; ") + ")" : "";
+    return info.trimmed + (info.trimmed === 1 ? " prompt had" : " prompts had") + " parts trimmed" + detail + ". Those parts are left out; your file is unchanged.";
   }
 
   // ---- placeholders: {{name}}; \{{ writes {{ ; values are never scanned again
@@ -10449,7 +10533,7 @@ function isHttpLikePage() {
   }
 
   // ---- state
-  var data = { schema: 1, prompts: [] }, locked = false, ui = { q: "", cat: "", col: "", fav: false, arch: false, cur: null, vals: {}, draft: null, dirty: false, lastTa: null, undo: null, sig: "", pending: null, armed: "" };
+  var data = { schema: 1, prompts: [] }, locked = false, ui = { q: "", cat: "", col: "", fav: false, arch: false, cur: null, vals: {}, draft: null, dirty: false, lastTa: null, undo: null, sig: "", pending: null, pendingInfo: null, armed: "" };
   var storageOk = true, raw = null;
   try { raw = localStorage.getItem(KEY); } catch (e) { storageOk = false; }
   if (raw == null) { data.prompts = starters(); }
@@ -10786,7 +10870,7 @@ function isHttpLikePage() {
     function pl(n) { return n + (n === 1 ? " prompt" : " prompts"); }
     var rd = new FileReader();
     rd.onload = function () {
-      var info = { unknown: 0 }, list;
+      var info = { unknown: 0, trimmed: 0, extraSections: 0, trimmedTags: 0, invalidVarCount: 0, invalidVars: [] }, list;
       try {
         var o = JSON.parse(String(rd.result));
         if (!plainObj(o)) throw new Error("This file is not a PromptPantry copy");
@@ -10797,13 +10881,14 @@ function isHttpLikePage() {
         list = o.prompts.map(function (p) { return clean(p, info); });
         var seen = {}; list.forEach(function (p) { if (has(seen, p.id)) throw new Error("Two prompts share one id"); seen[p.id] = 1; });
       } catch (e) { say("Not restored: " + (e instanceof SyntaxError ? "this file is not a valid saved library" : (e && e.message ? e.message : "the file could not be read")) + ". Your library is unchanged.", true); return; }
-      ui.pending = list; say("");
+      ui.pending = list; ui.pendingInfo = info; say("");
       var ul = $("r-list"); ul.textContent = "";
       var arch = list.filter(function (p) { return p.archived; }).length, fr = list.filter(function (p) { return p.kind === "fragment"; }).length;
       $("r-info").textContent = locked ? "This copy is valid. Your stored library could not be read. Restoring puts the " + pl(list.length) + " below in its place; a copy of the unreadable data is kept in this browser first." : "This copy is valid. Restoring replaces your current " + pl(data.prompts.length) + " with the " + list.length + " below. Save a copy first if you want to keep the current ones." + (list.length === 0 && data.prompts.length > 0 ? " This copy has no prompts, so restoring it will leave your library empty." : "");
       ul.appendChild(el("li", "", pl(list.length) + ", " + arch + " archived, " + fr + " fragments"));
       if (info.unknown) ul.appendChild(el("li", "", info.unknown + " with an unknown kind will open as freeform, text unchanged"));
-      if (info.trimmed) ul.appendChild(el("li", "", info.trimmed + (info.trimmed === 1 ? " prompt has" : " prompts have") + " parts this app does not keep (sections its kind has no place for, tags past 20, or variable names it cannot use). Those parts are left out; your file is unchanged."));
+      var trimNote = trimSummary(info);
+      if (trimNote) ul.appendChild(el("li", "warn", trimNote));
       list.slice(0, 8).forEach(function (p) { ul.appendChild(el("li", "", p.title)); });
       if (list.length > 8) ul.appendChild(el("li", "", "and " + (list.length - 8) + " more"));
       show("restore");
@@ -10812,17 +10897,20 @@ function isHttpLikePage() {
     rd.readAsText(f);
   }
   function restoreGo() {
-    var prev = data.prompts; if (!ui.pending) return;
+    var prev = data.prompts, restoreInfo = ui.pendingInfo; if (!ui.pending) return;
     var cur = storageOk ? readNow() : null, ck = "";
     if (cur !== null && cur !== undefined && (locked || cur !== syncText)) {
       ck = KEY + "_backup_" + Date.now();
       try { localStorage.setItem(ck, cur); if (localStorage.getItem(ck) !== cur) throw 0; }
-      catch (e) { try { localStorage.removeItem(ck); } catch (e2) {} ui.pending = null; say("Not restored: a safety copy of the stored library could not be kept. Nothing was changed.", true); show("list"); paintList(); return; }
+      catch (e) { try { localStorage.removeItem(ck); } catch (e2) {} ui.pending = null; ui.pendingInfo = null; say("Not restored: a safety copy of the stored library could not be kept. Nothing was changed.", true); show("list"); paintList(); return; }
     }
     data.prompts = ui.pending; var wasLocked = locked; locked = false; replaceNext = true;
-    if (!save()) { replaceNext = false; data.prompts = prev; locked = wasLocked; ui.pending = null; say("Not restored. Your library is unchanged.", true); show("list"); paintList(); return; }
+    if (!save()) { replaceNext = false; data.prompts = prev; locked = wasLocked; ui.pending = null; ui.pendingInfo = null; say("Not restored. Your library is unchanged.", true); show("list"); paintList(); return; }
     if (ck) pendingNote = ((pendingNote ? pendingNote + " " : "") + "The library stored before was kept in this browser as " + ck + ".").trim();
-    ui.pending = null; say("Restored " + data.prompts.length + (data.prompts.length === 1 ? " prompt." : " prompts.")); clearFilters(); show("list");
+    var trimNote = trimSummary(restoreInfo);
+    ui.pending = null; ui.pendingInfo = null;
+    say("Restored " + data.prompts.length + (data.prompts.length === 1 ? " prompt." : " prompts.") + (trimNote ? " Warning: " + trimNote : ""));
+    clearFilters(); show("list");
   }
 
   // ---- events
@@ -10862,7 +10950,7 @@ function isHttpLikePage() {
     ui.armed = ""; ui.dirty = false; if (byId(ui.draft.id) && ui.cur === ui.draft.id) openUse(ui.draft.id); else { show("list"); paintList(); }
   });
   $("r-go").addEventListener("click", restoreGo);
-  $("r-cancel").addEventListener("click", function () { ui.pending = null; show("list"); paintList(); });
+  $("r-cancel").addEventListener("click", function () { ui.pending = null; ui.pendingInfo = null; show("list"); paintList(); });
   $("h-seed").addEventListener("click", function () {
     var add = starters().filter(function (s) { return !byId(s.id); });
     add.forEach(function (s) { data.prompts.push(s); });
