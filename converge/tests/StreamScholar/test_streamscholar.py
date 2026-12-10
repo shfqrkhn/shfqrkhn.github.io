@@ -166,6 +166,75 @@ try:
         a.reload()
         R.check('backup restore recovers overlay (70 / 70)', rest['ok'] and a.locator('#result-count').text_content() == '70 / 70', (rest, a.locator('#result-count').text_content()))
 
+        # Task 2: Instance manager allowlist, non-allowlisted host rejection, and strict textContent rendering
+        R.check(
+            'allowlist accepts reviewed public Invidious/Piped origins',
+            a.evaluate("() => window.PlaylistProf.isAllowedBackend('https://inv.nadeko.net') && window.PlaylistProf.isAllowedBackend('https://pipedapi.kavin.rocks')") is True,
+        )
+        R.check(
+            'allowlist refuses non-allowlisted and non-HTTPS hosts',
+            a.evaluate("() => !window.PlaylistProf.isAllowedBackend('https://evil.example.com') && !window.PlaylistProf.isAllowedBackend('http://inv.nadeko.net') && !window.PlaylistProf.isAllowedBackend('javascript:alert(1)')") is True,
+        )
+        a.click('#tab-player')
+        R.check('opening Player tab still triggers zero external requests', len(ext_reqs) == 0, ext_reqs)
+
+        # Custom host rejection offers new-tab fallback instead of fetching
+        a.fill('#custom-host-input', 'https://evil.example.com')
+        a.click('#custom-host-check-btn')
+        R.check('custom host rejected with explanation', 'not on the reviewed CSP allowlist' in a.locator('#custom-host-status').text_content())
+        R.check('custom host rejection offers new-tab link with noopener', a.locator('#custom-host-newtab').is_visible() and 'noopener' in (a.locator('#custom-host-newtab').get_attribute('rel') or ''))
+        R.check('custom host rejection sends zero external requests', len(ext_reqs) == 0, ext_reqs)
+
+        # Video ID extraction & fallback links
+        vid_ok = a.evaluate("""() => (
+            window.PlaylistProf.extractVideoId('dQw4w9WgXcQ') === 'dQw4w9WgXcQ' &&
+            window.PlaylistProf.extractVideoId('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10') === 'dQw4w9WgXcQ' &&
+            window.PlaylistProf.extractVideoId('https://youtu.be/dQw4w9WgXcQ') === 'dQw4w9WgXcQ' &&
+            window.PlaylistProf.extractVideoId('https://www.youtube.com/shorts/dQw4w9WgXcQ') === 'dQw4w9WgXcQ' &&
+            window.PlaylistProf.extractVideoId('not-a-valid-video-id') === ''
+        )""")
+        R.check('extractVideoId parses YouTube URL forms and rejects invalid input', vid_ok is True)
+        a.fill('#player-video-input', 'https://youtu.be/dQw4w9WgXcQ')
+        R.check(
+            'fallback links update with video ID',
+            'watch?v=dQw4w9WgXcQ' in (a.locator('#open-on-instance').get_attribute('href') or '')
+            and 'watch?v=dQw4w9WgXcQ' in (a.locator('#open-on-youtube').get_attribute('href') or ''),
+        )
+
+        # Strict textContent rendering & proxy preference (never googlevideo.com, never descriptionHtml)
+        xss_check = a.evaluate("""() => {
+            window.__xss = false;
+            const backend = window.PlaylistProf.ALLOWLIST[0];
+            const parsed = window.PlaylistProf.parseBackendVideoPayload(backend, 'dQw4w9WgXcQ', {
+                title: '<img src=x onerror="window.__xss=true">Linear Algebra',
+                author: '<script>window.__xss=true<\\/script>3Blue1Brown',
+                lengthSeconds: 600,
+                description: 'Plain <b>escaped</b> text',
+                descriptionHtml: '<img src=x onerror="window.__xss=true">HACKED',
+                formatStreams: [{ itag: '22', qualityLabel: '720p', container: 'mp4', url: 'https://rr1.googlevideo.com/videoplayback' }]
+            });
+            window.PlaylistProf.renderVideoMeta(parsed);
+            const descEl = document.getElementById('player-meta-desc');
+            const titleEl = document.getElementById('player-meta-title');
+            return {
+                xss: window.__xss,
+                descChildEls: descEl.querySelectorAll('*').length,
+                titleChildEls: titleEl.querySelectorAll('*').length,
+                descText: descEl.textContent,
+                streamUrl: parsed.streams[0] ? parsed.streams[0].url : ''
+            };
+        }""")
+        R.check(
+            'API text rendered strictly via textContent (no XSS, ignores descriptionHtml)',
+            xss_check['xss'] is False and xss_check['descChildEls'] == 0 and xss_check['titleChildEls'] == 0 and 'HACKED' not in xss_check['descText'],
+            xss_check,
+        )
+        R.check(
+            'Invidious stream prefers allowlisted instance proxy over direct googlevideo.com',
+            xss_check['streamUrl'].startswith('https://inv.nadeko.net/latest_version?') and 'local=true' in xss_check['streamUrl'],
+            xss_check['streamUrl'],
+        )
+
         # failed write: no throw, look still applies
         f = b.new_context().new_page()
         fe = []

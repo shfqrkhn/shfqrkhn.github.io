@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" style="--hue:315">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-XKuV8xWUhCCOaMXc5YzuvnbHNpOmRmWicUVUYpcfJ88='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-gOJ5QMakSpO9vg8x3c2BUcOoWODbj7NKFP4Ai18565U='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee; media-src 'self' blob: https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Single-file build 1.1.7 (offline-first, zero network on load). Font embedded as subset woff2 (Newsreader; SIL OFL 1.1, see Licences). No other external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf8f4">
@@ -108,6 +108,20 @@ button.sm{min-height:36px;padding:0 var(--s2);font-size:.9375rem}
 .file-label{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r-control);background:var(--bg);cursor:pointer}
 .file-label:hover{border-color:var(--acc)}
 .file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.video-wrap{background:#000;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:var(--s3) 0}
+.video-wrap video{display:block;width:100%;max-height:540px;background:#000}
+.player-meta{margin:var(--s3) 0 0}
+.player-meta h3{margin:0 0 var(--s1);font-family:var(--serif);font-size:1.35rem;font-weight:500}
+.player-author{margin:0 0 var(--s2);color:var(--muted);font-size:.9375rem}
+.player-desc{white-space:pre-wrap;font-family:var(--serif);font-size:var(--t-body);line-height:1.5;max-height:14rem;overflow:auto;padding:var(--s3);background:var(--bg);border:1px solid var(--line);border-radius:var(--r-control);margin:var(--s2) 0 0}
+.backend-list{list-style:none;margin:var(--s2) 0 0;padding:0;display:grid;gap:var(--s2)}
+.backend-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:var(--r-control);background:var(--bg)}
+.backend-row[data-active=true]{border-color:var(--acc)}
+.backend-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.backend-origin{font-weight:600;word-break:break-all}
+.backend-kind{font-size:.875rem;color:var(--muted)}
+.fallback-link{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:var(--r-control);background:var(--bg);color:var(--accent);text-decoration:none;font-weight:500}
+.fallback-link:hover{border-color:var(--acc);text-decoration:underline}
 
 /* masthead */
 .mast{padding:var(--s4) 0 var(--s2)}
@@ -263,6 +277,7 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
 
  <nav class="tabs" role="tablist" aria-label="PlaylistProf views">
   <button type="button" class="tab-btn" role="tab" id="tab-catalogue" aria-selected="true" aria-controls="panel-catalogue">Catalogue</button>
+  <button type="button" class="tab-btn" role="tab" id="tab-player" aria-selected="false" aria-controls="panel-player">Player &amp; Backends</button>
   <button type="button" class="tab-btn" role="tab" id="tab-library" aria-selected="false" aria-controls="panel-library">Overlay &amp; Imports</button>
  </nav>
 
@@ -302,6 +317,77 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
 
   <div id="channel-list-container" tabindex="-1">
    <noscript><div class="state"><h2>Scripts off</h2><p>Turn on scripts, then reload.</p></div></noscript>
+  </div>
+ </section>
+
+ <section id="panel-player" class="panel" role="tabpanel" aria-labelledby="tab-player" hidden>
+  <div class="panel-box">
+   <h2>Native video player</h2>
+   <p>No network calls run on page load. Enter a YouTube video URL or 11-character ID and choose Play to fetch progressive streams from your active allowlisted backend, or open a local video file offline.</p>
+   <form id="player-load-form" class="form-grid" novalidate>
+    <div class="field full">
+     <label for="player-video-input">YouTube video URL or ID</label>
+     <input type="text" id="player-video-input" placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ or 11-char ID" autocomplete="off">
+    </div>
+    <div class="field">
+     <label for="player-quality-select">Stream quality</label>
+     <select id="player-quality-select">
+      <option value="">Load a video first</option>
+     </select>
+    </div>
+    <div class="field">
+     <label for="player-speed-select">Playback speed</label>
+     <select id="player-speed-select">
+      <option value="0.75">0.75x</option>
+      <option value="1" selected>1x</option>
+      <option value="1.25">1.25x</option>
+      <option value="1.5">1.5x</option>
+      <option value="1.75">1.75x</option>
+      <option value="2">2x</option>
+     </select>
+    </div>
+    <div class="btn-row full">
+     <button type="submit" class="primary" id="player-play-btn">Play</button>
+     <label class="file-label" for="player-local-file">Open local video</label>
+     <input type="file" id="player-local-file" class="file-input" accept="video/*">
+     <a class="fallback-link" id="open-on-instance" href="https://inv.nadeko.net/" target="_blank" rel="noopener noreferrer">Open on instance</a>
+     <a class="fallback-link" id="open-on-youtube" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+    </div>
+   </form>
+   <p class="status-msg" id="player-status" role="status" aria-live="polite"></p>
+   <div class="video-wrap">
+    <video id="study-video" controls preload="metadata" playsinline></video>
+   </div>
+   <div class="player-meta" id="player-meta" hidden>
+    <h3 id="player-meta-title"></h3>
+    <p class="player-author" id="player-meta-author"></p>
+    <p class="player-desc" id="player-meta-desc"></p>
+   </div>
+  </div>
+
+  <div class="panel-box">
+   <h2>Allowlisted backends (Invidious &amp; Piped)</h2>
+   <p>In-page requests are restricted by Content-Security-Policy to the reviewed public instances below. Backends are only contacted when you press Check backends or Play.</p>
+   <div class="btn-row">
+    <button type="button" class="primary" id="check-backends-btn">Check backends</button>
+    <label for="auto-failover-toggle"><input type="checkbox" id="auto-failover-toggle" checked> Fail over across allowlisted backends</label>
+   </div>
+   <p class="status-msg" id="backends-status" role="status" aria-live="polite"></p>
+   <ul class="backend-list" id="backend-list"></ul>
+
+   <h3>Custom host check</h3>
+   <p>Hosts outside the reviewed allowlist cannot be fetched in-page. Enter a host to verify whether it is allowlisted or open it in a new tab instead.</p>
+   <form id="custom-host-form" class="form-grid" novalidate>
+    <div class="field full">
+     <label for="custom-host-input">Instance URL</label>
+     <input type="url" id="custom-host-input" placeholder="https://inv.nadeko.net" autocomplete="off">
+    </div>
+    <div class="btn-row full">
+     <button type="submit" id="custom-host-check-btn">Check host</button>
+     <a class="fallback-link" id="custom-host-newtab" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>Open custom host in new tab</a>
+    </div>
+   </form>
+   <p class="status-msg" id="custom-host-status" role="status" aria-live="polite"></p>
   </div>
  </section>
 
@@ -938,6 +1024,204 @@ const KEYS = Object.freeze({
     review: 'playlistprof.review.v1',
     instances: 'playlistprof.instances.v1'
 });
+
+const ALLOWLIST = Object.freeze([
+    Object.freeze({ origin: 'https://inv.nadeko.net', webOrigin: 'https://inv.nadeko.net', type: 'invidious', label: 'inv.nadeko.net (Invidious)' }),
+    Object.freeze({ origin: 'https://yewtu.be', webOrigin: 'https://yewtu.be', type: 'invidious', label: 'yewtu.be (Invidious)' }),
+    Object.freeze({ origin: 'https://invidious.nerdvpn.de', webOrigin: 'https://invidious.nerdvpn.de', type: 'invidious', label: 'invidious.nerdvpn.de (Invidious)' }),
+    Object.freeze({ origin: 'https://pipedapi.kavin.rocks', webOrigin: 'https://piped.video', type: 'piped', label: 'pipedapi.kavin.rocks (Piped)' }),
+    Object.freeze({ origin: 'https://api.piped.private.coffee', webOrigin: 'https://piped.private.coffee', type: 'piped', label: 'api.piped.private.coffee (Piped)' })
+]);
+const ALLOWLIST_MAP = new Map(ALLOWLIST.map(b => [b.origin, b]));
+
+function normalizeOrigin(raw) {
+    if (typeof raw !== 'string') return '';
+    try {
+        const u = new URL(raw.trim());
+        if (u.protocol !== 'https:') return '';
+        return u.origin.toLowerCase();
+    } catch (e) {
+        return '';
+    }
+}
+
+function isAllowedBackend(rawUrl) {
+    const origin = normalizeOrigin(rawUrl);
+    return Boolean(origin && ALLOWLIST_MAP.has(origin));
+}
+
+function defaultInstancesState() {
+    return {
+        schemaVersion: 1,
+        activeOrigin: ALLOWLIST[0].origin,
+        autoFailover: true,
+        disabled: [],
+        lastStatus: {}
+    };
+}
+
+function loadInstancesState() {
+    const raw = readStore(KEYS.instances, defaultInstancesState);
+    const active = isAllowedBackend(raw.activeOrigin) ? normalizeOrigin(raw.activeOrigin) : ALLOWLIST[0].origin;
+    const disabled = Array.isArray(raw.disabled) ? raw.disabled.filter(o => isAllowedBackend(o)) : [];
+    const lastStatus = (raw.lastStatus && typeof raw.lastStatus === 'object') ? raw.lastStatus : {};
+    return {
+        schemaVersion: 1,
+        activeOrigin: active,
+        autoFailover: raw.autoFailover !== false,
+        disabled: disabled,
+        lastStatus: lastStatus
+    };
+}
+
+function saveInstancesState(st) {
+    return writeStore(KEYS.instances, {
+        schemaVersion: 1,
+        activeOrigin: isAllowedBackend(st.activeOrigin) ? st.activeOrigin : ALLOWLIST[0].origin,
+        autoFailover: st.autoFailover !== false,
+        disabled: Array.isArray(st.disabled) ? st.disabled.filter(o => isAllowedBackend(o)) : [],
+        lastStatus: (st.lastStatus && typeof st.lastStatus === 'object') ? st.lastStatus : {}
+    });
+}
+
+function extractVideoId(raw) {
+    if (typeof raw !== 'string') return '';
+    const s = raw.trim();
+    if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+    try {
+        const u = new URL(s);
+        const v = u.searchParams.get('v');
+        if (v && /^[A-Za-z0-9_-]{11}$/.test(v)) return v;
+        const m = /^\/(?:embed|shorts|live|v)\/([A-Za-z0-9_-]{11})(?:[/?#]|$)/.exec(u.pathname);
+        if (m) return m[1];
+        if (u.hostname.replace(/^www\./, '').toLowerCase() === 'youtu.be') {
+            const seg = u.pathname.replace(/^\/+/, '').split('/')[0];
+            if (/^[A-Za-z0-9_-]{11}$/.test(seg)) return seg;
+        }
+    } catch (e) {}
+    return '';
+}
+
+function stripTagsToPlainText(str) {
+    return String(str || '')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/p>/gi, '\n\n')
+        .replace(/<[^>]*>/g, '')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'");
+}
+
+function parseBackendVideoPayload(backend, videoId, payload) {
+    if (!backend || !payload || typeof payload !== 'object') {
+        return { ok: false, error: 'Empty backend response.' };
+    }
+    const origin = backend.origin;
+    const streams = [];
+    const captions = [];
+    let title = '';
+    let author = '';
+    let duration = 0;
+    let description = '';
+
+    if (backend.type === 'invidious') {
+        title = String(payload.title || 'Untitled video');
+        author = String(payload.author || '');
+        duration = Number(payload.lengthSeconds) || 0;
+        // Never consume descriptionHtml; use plain text description only.
+        description = String(payload.description || '');
+        const formats = Array.isArray(payload.formatStreams) ? payload.formatStreams : [];
+        for (let i = 0; i < formats.length; i++) {
+            const f = formats[i];
+            if (!f || typeof f !== 'object') continue;
+            const itag = String(f.itag || '').replace(/[^0-9]/g, '');
+            const label = String(f.qualityLabel || f.quality || f.resolution || 'Stream') + (f.container ? ' (' + f.container + ')' : '');
+            // Prefer proxied allowlisted origin URL so media stays inside CSP media-src.
+            let streamUrl = '';
+            if (itag && videoId) {
+                streamUrl = origin + '/latest_version?id=' + encodeURIComponent(videoId) + '&itag=' + encodeURIComponent(itag) + '&local=true';
+            } else if (typeof f.url === 'string' && isAllowedBackend(f.url)) {
+                streamUrl = f.url;
+            }
+            if (streamUrl) {
+                streams.push({ label: label, url: streamUrl, type: String(f.type || 'video/mp4') });
+            }
+        }
+        const caps = Array.isArray(payload.captions) ? payload.captions : [];
+        for (let i = 0; i < caps.length; i++) {
+            const c = caps[i];
+            if (!c || typeof c !== 'object' || typeof c.url !== 'string') continue;
+            const cUrl = c.url.startsWith('/') ? (origin + c.url) : c.url;
+            if (isAllowedBackend(cUrl)) {
+                captions.push({ label: String(c.label || c.languageCode || 'Captions'), lang: String(c.languageCode || ''), url: cUrl });
+            }
+        }
+    } else if (backend.type === 'piped') {
+        title = String(payload.title || 'Untitled video');
+        author = String(payload.uploader || '');
+        duration = Number(payload.duration) || 0;
+        description = stripTagsToPlainText(payload.description || '');
+        const vstreams = Array.isArray(payload.videoStreams) ? payload.videoStreams : [];
+        for (let i = 0; i < vstreams.length; i++) {
+            const s = vstreams[i];
+            if (!s || typeof s !== 'object' || s.videoOnly) continue;
+            if (typeof s.url === 'string' && isAllowedBackend(s.url)) {
+                streams.push({
+                    label: String(s.quality || 'Stream') + (s.format ? ' (' + s.format + ')' : ''),
+                    url: s.url,
+                    type: String(s.mimeType || 'video/mp4')
+                });
+            }
+        }
+        const subs = Array.isArray(payload.subtitles) ? payload.subtitles : [];
+        for (let i = 0; i < subs.length; i++) {
+            const c = subs[i];
+            if (!c || typeof c !== 'object' || typeof c.url !== 'string') continue;
+            if (isAllowedBackend(c.url)) {
+                captions.push({ label: String(c.name || c.code || 'Captions'), lang: String(c.code || ''), url: c.url });
+            }
+        }
+    } else {
+        return { ok: false, error: 'Unknown backend type.' };
+    }
+
+    return {
+        ok: true,
+        videoId: videoId,
+        origin: origin,
+        title: title,
+        author: author,
+        duration: duration,
+        description: description,
+        streams: streams,
+        captions: captions
+    };
+}
+
+// user gesture startFetch: every in-page network request passes through this allowlist gate.
+async function startFetch(origin, path, timeoutMs) {
+    if (!isAllowedBackend(origin)) {
+        throw new Error('Blocked non-allowlisted host: ' + String(origin || ''));
+    }
+    const url = origin + (path.startsWith('/') ? path : '/' + path);
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs || 6500) : null;
+    try {
+        // user gesture startFetch
+        const res = await fetch(url, {
+            method: 'GET',
+            mode: 'cors',
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
+            signal: ctrl ? ctrl.signal : undefined
+        });
+        return res;
+    } finally {
+        if (timer) clearTimeout(timer);
+    }
+}
 
 const channelsContent = (function () {
     try {
@@ -1679,6 +1963,7 @@ function mainInit() {
 
     wireTabs();
     showContentVersion();
+    wirePlayerAndBackends();
 
     if (channelsContent.broken) {
         const c = document.getElementById('channel-list-container');
@@ -1869,6 +2154,376 @@ function mainInit() {
     }
 }
 
+let currentLocalBlobUrl = null;
+let currentVideoMeta = null;
+
+function updateFallbackLinks(videoId) {
+    const st = loadInstancesState();
+    const active = ALLOWLIST_MAP.get(st.activeOrigin) || ALLOWLIST[0];
+    const instA = document.getElementById('open-on-instance');
+    const ytA = document.getElementById('open-on-youtube');
+    const cleanId = extractVideoId(videoId || '');
+    if (instA) {
+        instA.href = cleanId ? (active.webOrigin + '/watch?v=' + encodeURIComponent(cleanId)) : (active.webOrigin + '/');
+        instA.textContent = 'Open on ' + active.webOrigin.replace(/^https:\/\//, '');
+    }
+    if (ytA) {
+        ytA.href = cleanId ? ('https://www.youtube.com/watch?v=' + encodeURIComponent(cleanId)) : 'https://www.youtube.com/';
+    }
+}
+
+function renderVideoMeta(meta) {
+    const box = document.getElementById('player-meta');
+    const titleEl = document.getElementById('player-meta-title');
+    const authorEl = document.getElementById('player-meta-author');
+    const descEl = document.getElementById('player-meta-desc');
+    if (!box || !titleEl || !authorEl || !descEl) return;
+    if (!meta) {
+        box.hidden = true;
+        titleEl.textContent = '';
+        authorEl.textContent = '';
+        descEl.textContent = '';
+        return;
+    }
+    box.hidden = false;
+    // Strict textContent rendering only — never innerHTML.
+    titleEl.textContent = String(meta.title || 'Untitled video');
+    authorEl.textContent = meta.author ? ('By ' + String(meta.author) + (meta.origin ? ' via ' + meta.origin.replace(/^https:\/\//, '') : '')) : '';
+    descEl.textContent = String(meta.description || 'No description provided.');
+}
+
+function renderBackendList() {
+    const ul = document.getElementById('backend-list');
+    if (!ul) return;
+    ul.textContent = '';
+    const st = loadInstancesState();
+    const disabledSet = new Set(st.disabled || []);
+    const failoverCb = document.getElementById('auto-failover-toggle');
+    if (failoverCb) failoverCb.checked = st.autoFailover !== false;
+
+    ALLOWLIST.forEach(entry => {
+        const li = el('li', 'backend-row');
+        const isActive = st.activeOrigin === entry.origin;
+        li.setAttribute('data-active', isActive ? 'true' : 'false');
+
+        const info = el('div', 'backend-info');
+        info.appendChild(el('span', 'backend-origin', entry.origin));
+        const probe = st.lastStatus && st.lastStatus[entry.origin];
+        let statText = entry.type === 'invidious' ? 'Invidious' : 'Piped';
+        if (probe && probe.ok) {
+            statText += ' - Online (' + probe.ms + ' ms)';
+        } else if (probe && probe.ok === false) {
+            statText += ' - Unavailable';
+        } else {
+            statText += ' - Unchecked';
+        }
+        if (disabledSet.has(entry.origin)) statText += ' (disabled)';
+        info.appendChild(el('span', 'backend-kind', statText));
+        li.appendChild(info);
+
+        const acts = el('div', 'btn-row');
+        const useBtn = el('button', 'sm' + (isActive ? ' primary' : ''), isActive ? 'Active' : 'Use');
+        useBtn.type = 'button';
+        useBtn.disabled = isActive || disabledSet.has(entry.origin);
+        useBtn.setAttribute('aria-label', 'Use ' + entry.origin);
+        useBtn.addEventListener('click', () => {
+            const cur = loadInstancesState();
+            cur.activeOrigin = entry.origin;
+            saveInstancesState(cur);
+            renderBackendList();
+            updateFallbackLinks(document.getElementById('player-video-input').value);
+        });
+        acts.appendChild(useBtn);
+
+        const togBtn = el('button', 'sm', disabledSet.has(entry.origin) ? 'Enable' : 'Disable');
+        togBtn.type = 'button';
+        togBtn.setAttribute('aria-label', (disabledSet.has(entry.origin) ? 'Enable ' : 'Disable ') + entry.origin);
+        togBtn.addEventListener('click', () => {
+            const cur = loadInstancesState();
+            const set = new Set(cur.disabled || []);
+            if (set.has(entry.origin)) {
+                set.delete(entry.origin);
+            } else {
+                set.add(entry.origin);
+            }
+            cur.disabled = Array.from(set);
+            if (cur.activeOrigin === entry.origin && set.has(entry.origin)) {
+                const next = ALLOWLIST.find(x => !set.has(x.origin));
+                if (next) cur.activeOrigin = next.origin;
+            }
+            saveInstancesState(cur);
+            renderBackendList();
+            updateFallbackLinks(document.getElementById('player-video-input').value);
+        });
+        acts.appendChild(togBtn);
+
+        li.appendChild(acts);
+        ul.appendChild(li);
+    });
+}
+
+async function probeBackend(entry) {
+    const t0 = Date.now();
+    const path = entry.type === 'invidious' ? '/api/v1/stats' : '/trending?region=US';
+    try {
+        const res = await startFetch(entry.origin, path, 5500);
+        return { origin: entry.origin, ok: Boolean(res && res.ok), status: res ? res.status : 0, ms: Math.max(1, Date.now() - t0) };
+    } catch (e) {
+        return { origin: entry.origin, ok: false, status: 0, ms: Math.max(1, Date.now() - t0) };
+    }
+}
+
+async function checkBackends() {
+    const st = loadInstancesState();
+    const disabledSet = new Set(st.disabled || []);
+    const targets = ALLOWLIST.filter(e => !disabledSet.has(e.origin));
+    if (!targets.length) {
+        setStatus('backends-status', 'Enable at least one allowlisted backend first.', 'warn');
+        return [];
+    }
+    setStatus('backends-status', 'Checking ' + targets.length + ' allowlisted backend(s)...', '');
+    const results = await Promise.all(targets.map(probeBackend));
+    const cur = loadInstancesState();
+    let onlineCount = 0;
+    let fastest = null;
+    results.forEach(r => {
+        cur.lastStatus[r.origin] = { ok: r.ok, ms: r.ms, checkedAt: Date.now() };
+        if (r.ok) {
+            onlineCount++;
+            if (!fastest || r.ms < fastest.ms) fastest = r;
+        }
+    });
+    if (fastest && (!cur.lastStatus[cur.activeOrigin] || !cur.lastStatus[cur.activeOrigin].ok)) {
+        cur.activeOrigin = fastest.origin;
+    }
+    saveInstancesState(cur);
+    renderBackendList();
+    updateFallbackLinks(document.getElementById('player-video-input').value);
+    if (onlineCount > 0) {
+        setStatus('backends-status', onlineCount + ' of ' + targets.length + ' backend(s) online. Active: ' + cur.activeOrigin, 'ok');
+    } else {
+        setStatus('backends-status', 'No public backend responded. Use Open on instance, Open on YouTube, or Open local video.', 'warn');
+    }
+    return results;
+}
+
+function getOrderedBackends() {
+    const st = loadInstancesState();
+    const disabledSet = new Set(st.disabled || []);
+    const active = ALLOWLIST_MAP.get(st.activeOrigin);
+    const ordered = [];
+    if (active && !disabledSet.has(active.origin)) ordered.push(active);
+    if (st.autoFailover !== false) {
+        ALLOWLIST.forEach(e => {
+            if (!disabledSet.has(e.origin) && (!active || e.origin !== active.origin)) ordered.push(e);
+        });
+    }
+    return ordered;
+}
+
+function applyStreamToPlayer(meta, streamIndex) {
+    const video = document.getElementById('study-video');
+    const qSel = document.getElementById('player-quality-select');
+    if (!video || !qSel) return;
+    qSel.textContent = '';
+    if (!meta || !meta.streams.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'No in-page progressive stream (use fallback links)';
+        qSel.appendChild(opt);
+        return;
+    }
+    meta.streams.forEach((s, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = s.label;
+        qSel.appendChild(opt);
+    });
+    const idx = Math.max(0, Math.min(streamIndex || 0, meta.streams.length - 1));
+    qSel.value = String(idx);
+    if (currentLocalBlobUrl) {
+        URL.revokeObjectURL(currentLocalBlobUrl);
+        currentLocalBlobUrl = null;
+    }
+    const chosen = meta.streams[idx];
+    if (chosen && isAllowedBackend(chosen.url)) {
+        video.src = chosen.url;
+        video.load();
+    }
+}
+
+async function loadVideoById(rawInput) {
+    const videoId = extractVideoId(rawInput);
+    updateFallbackLinks(videoId);
+    if (!videoId) {
+        setStatus('player-status', 'Enter a valid YouTube video URL or 11-character video ID.', 'err');
+        return { ok: false, error: 'Invalid video ID' };
+    }
+    const backends = getOrderedBackends();
+    if (!backends.length) {
+        setStatus('player-status', 'No allowlisted backend is enabled. Enable one below or use Open on YouTube.', 'warn');
+        return { ok: false, error: 'No backend enabled' };
+    }
+    setStatus('player-status', 'Fetching stream metadata for ' + videoId + '...', '');
+    for (let i = 0; i < backends.length; i++) {
+        const b = backends[i];
+        const path = b.type === 'invidious'
+            ? ('/api/v1/videos/' + encodeURIComponent(videoId))
+            : ('/streams/' + encodeURIComponent(videoId));
+        try {
+            const res = await startFetch(b.origin, path, 8000);
+            if (!res || !res.ok) continue;
+            const json = await res.json();
+            const parsed = parseBackendVideoPayload(b, videoId, json);
+            if (!parsed.ok) continue;
+            currentVideoMeta = parsed;
+            renderVideoMeta(parsed);
+            applyStreamToPlayer(parsed, 0);
+            if (parsed.streams.length > 0) {
+                setStatus('player-status', 'Loaded "' + parsed.title + '" from ' + b.origin.replace(/^https:\/\//, '') + '.', 'ok');
+            } else {
+                setStatus('player-status', 'Loaded metadata from ' + b.origin.replace(/^https:\/\//, '') + ', but no progressive stream on allowlisted origin. Use Open on instance or Open on YouTube.', 'warn');
+            }
+            return { ok: true, meta: parsed };
+        } catch (e) {
+            continue;
+        }
+    }
+    setStatus('player-status', 'Allowlisted backends could not load ' + videoId + '. Use Open on instance or Open on YouTube.', 'warn');
+    return { ok: false, error: 'All backends failed' };
+}
+
+function wirePlayerAndBackends() {
+    renderBackendList();
+    updateFallbackLinks('');
+
+    const checkBtn = document.getElementById('check-backends-btn');
+    if (checkBtn) {
+        checkBtn.addEventListener('click', () => { checkBackends(); });
+    }
+
+    const failoverCb = document.getElementById('auto-failover-toggle');
+    if (failoverCb) {
+        failoverCb.addEventListener('change', () => {
+            const st = loadInstancesState();
+            st.autoFailover = failoverCb.checked;
+            saveInstancesState(st);
+        });
+    }
+
+    const videoInput = document.getElementById('player-video-input');
+    if (videoInput) {
+        videoInput.addEventListener('input', () => {
+            updateFallbackLinks(videoInput.value);
+        });
+    }
+
+    const playForm = document.getElementById('player-load-form');
+    if (playForm) {
+        playForm.addEventListener('submit', e => {
+            e.preventDefault();
+            loadVideoById(videoInput ? videoInput.value : '');
+        });
+    }
+
+    const qSel = document.getElementById('player-quality-select');
+    if (qSel) {
+        qSel.addEventListener('change', () => {
+            if (!currentVideoMeta || !currentVideoMeta.streams.length) return;
+            const idx = parseInt(qSel.value, 10);
+            if (Number.isInteger(idx) && currentVideoMeta.streams[idx]) {
+                const video = document.getElementById('study-video');
+                const t = video ? (video.currentTime || 0) : 0;
+                const chosen = currentVideoMeta.streams[idx];
+                if (video && isAllowedBackend(chosen.url)) {
+                    video.src = chosen.url;
+                    video.load();
+                    video.addEventListener('loadedmetadata', () => {
+                        try { video.currentTime = t; } catch (err) {}
+                    }, { once: true });
+                }
+            }
+        });
+    }
+
+    const speedSel = document.getElementById('player-speed-select');
+    if (speedSel) {
+        speedSel.addEventListener('change', () => {
+            const video = document.getElementById('study-video');
+            const rate = parseFloat(speedSel.value);
+            if (video && Number.isFinite(rate) && rate >= 0.5 && rate <= 3) {
+                video.playbackRate = rate;
+            }
+        });
+    }
+
+    const localInput = document.getElementById('player-local-file');
+    if (localInput) {
+        localInput.addEventListener('change', () => {
+            const file = localInput.files && localInput.files[0];
+            if (!file) return;
+            const video = document.getElementById('study-video');
+            if (!video) return;
+            if (currentLocalBlobUrl) URL.revokeObjectURL(currentLocalBlobUrl);
+            currentLocalBlobUrl = URL.createObjectURL(file);
+            video.src = currentLocalBlobUrl;
+            video.load();
+            currentVideoMeta = {
+                ok: true,
+                videoId: 'local:' + file.name,
+                origin: 'local',
+                title: file.name,
+                author: 'Local file',
+                duration: 0,
+                description: 'Playing local video file offline. Nothing leaves this device.',
+                streams: [],
+                captions: []
+            };
+            renderVideoMeta(currentVideoMeta);
+            setStatus('player-status', 'Loaded local video "' + file.name + '" offline.', 'ok');
+            localInput.value = '';
+        });
+    }
+
+    const customForm = document.getElementById('custom-host-form');
+    if (customForm) {
+        customForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const raw = (document.getElementById('custom-host-input').value || '').trim();
+            const link = document.getElementById('custom-host-newtab');
+            if (link) link.hidden = true;
+            if (!raw) {
+                setStatus('custom-host-status', 'Enter an instance URL to check.', 'err');
+                return;
+            }
+            if (isAllowedBackend(raw)) {
+                const origin = normalizeOrigin(raw);
+                const st = loadInstancesState();
+                st.activeOrigin = origin;
+                st.disabled = (st.disabled || []).filter(o => o !== origin);
+                saveInstancesState(st);
+                renderBackendList();
+                updateFallbackLinks(videoInput ? videoInput.value : '');
+                setStatus('custom-host-status', origin + ' is on the reviewed allowlist and is now active.', 'ok');
+                return;
+            }
+            const safeExt = safeHttpUrl(raw);
+            if (safeExt && safeExt.startsWith('https://')) {
+                const vid = extractVideoId(videoInput ? videoInput.value : '');
+                const origin = normalizeOrigin(safeExt);
+                if (link && origin) {
+                    link.href = vid ? (origin + '/watch?v=' + encodeURIComponent(vid)) : (origin + '/');
+                    link.textContent = 'Open ' + origin.replace(/^https:\/\//, '') + ' in new tab';
+                    link.hidden = false;
+                }
+                setStatus('custom-host-status', 'Rejected for in-page fetch: host is not on the reviewed CSP allowlist. Use the new-tab link instead.', 'warn');
+            } else {
+                setStatus('custom-host-status', 'Rejected: enter a valid https:// host URL.', 'err');
+            }
+        });
+    }
+}
+
 function focusHash() {
     const h = location.hash;
     if (h.length < 2) return;
@@ -1888,6 +2543,13 @@ document.addEventListener('DOMContentLoaded', mainInit);
 
 window.PlaylistProf = {
     KEYS: KEYS,
+    ALLOWLIST: ALLOWLIST,
+    isAllowedBackend: isAllowedBackend,
+    extractVideoId: extractVideoId,
+    parseBackendVideoPayload: parseBackendVideoPayload,
+    renderVideoMeta: renderVideoMeta,
+    checkBackends: checkBackends,
+    loadVideoById: loadVideoById,
     getShippedCount: () => getShippedChannelsFlat().length,
     getMergedCatalogue: getMergedCatalogue,
     parseImportText: parseImportText,
