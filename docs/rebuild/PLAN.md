@@ -82,22 +82,20 @@ Each row is one shipped HTML app. Slug is the address folder name. Rebuild `grou
 | commonground | MeetingMediator Sessions | apps | ai-tools | Archived |
 | AuctionAcademy | Classroom game (inside BlueprintBuddy) | embedded | learning | 14.8 MB lazy extra; documented budget exception |
 
-SourceSifter (method catalogue page, formerly RepoRadar) and other method pages are out of scope for the 36-app count but gain entries when libraries are adopted.
+SourceSifter is the live method catalogue page (`sources/method/`).
 
 ### Survey additions (37+ planned)
 
-37 shipped registry pages plus hub shell, three method tools, **new** IntelInsight and SlySolve (#53), TrimTuck unchanged on main, and rename targets per `docs/rebuild/names.md` (PR #50):
+37 shipped registry pages plus hub shell, SourceSifter, **new** IntelInsight and SlySolve, TrimTuck unchanged on main, and rename targets per `docs/rebuild/names.md`:
 
 | Surface | Group | Notes |
 | --- | --- | --- |
 | IntelInsight Workbench | ai-tools | new app; spec in `docs/plans/IntelInsight-PLAN.md`; vault ns `intelinsight` |
-| SlySolve Puzzle Parlour | home-gear | PR #53; L-058 PuzzleParlour fold |
+| SlySolve Puzzle Parlour | home-gear | L-058 PuzzleParlour fold |
 | TrimTuck Tools | ai-tools (tools kind) | slug unchanged; batches B through E in expansion survey |
-| PlaylistProf YouTube Channels | learning | rename of StreamScholar per names map (#50); rebuild in one PR, not a new tile |
+| PlaylistProf YouTube Channels | learning | rename of StreamScholar per names map; rebuild in one PR, not a new tile |
 
-RiffReady is live with documented 3.49 MB soft exception (`sources/riffready/SIZE.md`).
-
-**Approved expansion (FOSS survey only):** SlySolve games host, ledger fold-ins L-055 through L-071, AuctionAcademy QR lobby, TrimTuck batches B through E. Detail in `docs/rebuild/foss/expansion-survey.md`. The inventory and roadmap tables for those ids are maintained in parallel on this file and `docs/BACKLOG.md`; this pass does not duplicate that table.
+RiffReady is live with documented 3.49 MB soft exception (`sources/riffready/SIZE.md`). Approved expansion (`docs/rebuild/foss/expansion-survey.md`): SlySolve games host, ledger fold-ins L-055 through L-071, AuctionAcademy QR lobby, TrimTuck batches B through E.
 
 ## Phase order ranked by user value
 
@@ -106,14 +104,12 @@ Phases reordered for **shared vault and export first**, then daily-use batches, 
 | Rank | Phase | Why first | Depends on |
 | ---: | --- | --- | --- |
 | 0 | Foundation | vault, SW rollback, storage-map | none |
-| 1 | Shell services + vault UI | every app gains export, reset contract (#49), onboarding | 0; coordinate #30, #49 |
+| 1 | Shell services + vault UI | every app gains export, reset contract, onboarding | 0 |
 | 2 | Health and Habits | highest daily engagement | 1 migration path |
-| 3 | Home and Gear | money + home jobs; SlySolve after #53 | 1 |
-| 4 | AI and Tools | security pins (uPlot), IntelInsight MVP, RepoRadar #10 | 1; IntelInsight after shared vendors |
-| 5 | Learning | FSRS engine, PlaylistProf rebuild, courses | 1; #50 name map for PlaylistProf tests |
-| 6 | Hub switch | only after phases 1 through 5 verified plus safe SW and rollback tested | owner gate; #49 behaviour green |
-
-Phase 0 and 1 may proceed in parallel with #10 and #50 only where docs and non-overlapping code paths agree; implementation PRs merge `main` after each merge (lesson 3: no rebase).
+| 3 | Home and Gear | money + home jobs | 1 |
+| 4 | AI and Tools | security pins (uPlot), IntelInsight MVP, SourceSifter | 1; IntelInsight after shared vendors |
+| 5 | Learning | FSRS engine, PlaylistProf rebuild, courses | 1; name map for PlaylistProf tests |
+| 6 | Hub switch | only after phases 1-5 verified plus safe SW and rollback tested | owner gate; reset/toast green |
 
 ## Phases and measurable acceptance
 
@@ -255,28 +251,16 @@ Base tokens: `site/scripts/ui.css`. Shell extensions: `site/scripts/rebuild/toke
 | --- | --- |
 | Parallel agents on registry (#50, #32) | docs-only survey PR; small implementation PRs |
 | PennyPlanner rebuild | data-loss tests before cutover |
-| AuctionAcademy precache size | Never precache; lazy fetch; budget exception in FRAMEWORK |
+| AuctionAcademy precache size | Never precache; lazy fetch; documented budget exception |
 | PlaylistProf instance churn | catalogue-first UX; CSP allowlist versioned |
 | Wide PromptPlayground connect-src | Shrink host list where models allow |
 | WebRTC without broker | RTCPeerConnection plus QR or paste; test ICE on LAN; no PeerJS cloud |
-| Coupling via shared vault bug | namespace isolation tests; #49 |
+| Coupling via shared vault bug | namespace isolation tests |
 | Installed user hub swap | Phase 6 after Phases 1 to 5; staged rollout and rollback rehearsal |
-
-## Parallel work coordination
-
-| PR | Action for rebuild |
-| --- | --- |
-| #10 | SourceSifter baseline v4.5.1; follow-up catalogue for new adopts after merge |
-| #50 | Approved name map (`docs/rebuild/names.md`); merge `main` after land |
-| #21 | audit gates; ignore in docs PR |
-| #30 | Phase 1 implementation (merged to `main` 01bc0d3) |
-| #32 | icons |
-| #33 | governance |
-| #49 | factory reset, PWA update toast; AC-P1-3, AC-P6-2 |
 
 ## Red-team (rebuild and cross-app coupling)
 
-Findings below were attacked as licence traps, supply chain, size creep, privacy, CSP breaks, offline failure, coupling, and overlap with open PRs. Patches are **plan-only** in this PR (no redteam.md committed).
+Findings below were tested as licence traps, supply chain, size creep, privacy, CSP breaks, offline failure, and coupling.
 
 | Threat | Finding | Patch in plan |
 | --- | --- | --- |
@@ -286,18 +270,16 @@ Findings below were attacked as licence traps, supply chain, size creep, privacy
 | Size | hls.js full npm unpack large | light build lazy only |
 | Size | PennyPlanner monolith | Phase 3 rebuild or strip |
 | Privacy | Invidious logs IP and video id | disclose before Play; hash-prefix where API allows |
-| Privacy | shared origin X-06 | no cross-app secret keys; session-only modes |
+| Privacy | shared origin | no cross-app secret keys; session-only modes |
 | CSP | IntelInsight PDF.js workers | bundle form switch planned |
 | CSP | PlaylistProf googlevideo | prefer instance proxy |
 | Offline | public instances down | catalogue + notes remain useful |
 | Coupling | auto mood sync NoodleNudge → SproutScheduler | **reject** |
 | Coupling | vault migration order | migrate hub keys before app ns; rollback via redeploy ref |
 | One app fails | TrendTracker import breaks | isolated Dexie db; hub still lists tile |
-| Open PR overlap | #49 reset vs storage-map docs | map extends in same PR as code |
-| P-07 signalling | PeerJS default cloud | declined; WebRTC plus QR only |
+| Peer signalling | PeerJS default cloud | declined; WebRTC plus QR only |
 | ODbL food data | Open Food Facts dump in repo | reference-only; user import only |
 | CC BY-SA art | FlexxFiles L-093 | subset plus attribution block |
-| Open PR overlap | #50 names vs PLAN inventory | merge `main` after #50; #39 survey only |
 | Supply chain | unrecorded uPlot | Phase 4 pin mandatory |
 
 **Coupling red-team summary:** Only **user-initiated file or export** hand-offs are allowed between apps v1. Automatic namespace reads are rejected. Hub factory reset requires confirmation separate from per-app reset.

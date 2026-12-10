@@ -22,9 +22,9 @@ Rebuild must: inline Tabler in Flexx views using the same safe patterns as other
 
 | Id | Work | Acceptance |
 | --- | --- | --- |
-| **safe-html** | **Safe HTML rule and lint gate** | New or extended gate in `site/scripts/` (built into `builder/build.py`) that flags **new or changed** dangerous DOM sinks: `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, and `createContextualFragment` when fed non-literal strings. Apps rebuilt in the stream must pass without CodeQL-only waivers. Document the rule id in `docs/FRAMEWORK.md`. Prefer `textContent`, `createElement` / `createElementNS`, and existing in-tree esc helpers over parser sinks. Red-team per R-01. |
+| **safe-html** | **Safe HTML rule and lint gate** | New or extended gate in `site/scripts/` (built into `builder/build.py`) that flags **new or changed** dangerous DOM sinks: `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, and `createContextualFragment` when fed non-literal strings. Apps rebuilt in the stream must pass without CodeQL-only waivers. Prefer `textContent`, `createElement` / `createElementNS`, and existing in-tree esc helpers over parser sinks. |
 | **flexx-icons** | Flexx train / log / data Tabler in source | See #32 leftovers above; no Phosphor viewBox in shipped render output. |
-| **phosphor-retire** | Tabler-only hygiene | Remove `builder/icons/phosphor/**` not needed for history, update README / HOWTO / rebuild docs, single ICONS licence block. |
+| **phosphor-retire** | Tabler-only hygiene | Remove `builder/icons/phosphor/**` not needed for history, update README and rebuild docs, single ICONS licence block. |
 | **recipe-lessons** | **RecipeRolodex** lesson bodies | Content and structure per rebuild content packages; no one-off HTML surgery on `sources/apps/APPS-GUID-RecipeRolodex-v*.html` outside the rebuild pipeline. |
 | **walkthrough-lessons** | **WalkthroughWizard** lesson bodies | Same as recipes; migrate with guide packages, not ad hoc edits. |
 | **penny-minify** | **PennyPlanner** script minify | Apply as part of PennyPlanner package build (size and parse budget), not a lone minify PR on the monolith file. |
@@ -35,7 +35,7 @@ For each row, the rebuild agent must:
 
 1. Search `sources/apps/`, `sources/engine/`, `sources/method/`, and `site/scripts/rebuild/` for the same pattern before closing the row.
 2. Run `python builder/build.py` and `python builder/selftest.py` on the integrated branch.
-3. Keep pull request diffs CodeQL-clean on **new** sinks (V-08, M-03).
+3. Keep pull request diffs CodeQL-clean on **new** sinks and neutral squash metadata cleanly applied.
 
 ## Out of scope here
 
