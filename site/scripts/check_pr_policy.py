@@ -70,7 +70,11 @@ def rename_content_mix(files, base_ref, head):
     )
     if r.returncode != 0:
         return None
-    if not re.search(r'^[-+]\s*"(slug|title|former_names|aliases)"', r.stdout, re.M):
+    # A rename removes the old slug/title/former_names/aliases value, or adds a non-empty former_names/aliases list to an existing row.
+    # A brand-new registry row only adds lines, so it is not a rename and must not trip this rule.
+    renamed = re.search(r'^-\s*"(slug|title|former_names|aliases)"', r.stdout, re.M) or re.search(
+        r'^\+\s*"(former_names|aliases)"\s*:\s*\[\s*"', r.stdout, re.M)
+    if not renamed:
         return None
     for src in app_sources:
         dr = subprocess.run(
