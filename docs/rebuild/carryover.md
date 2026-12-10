@@ -1,6 +1,6 @@
 # Rebuild carryover from hub-era passes
 
-Last updated: 2026-12-02. Owner: app-frame rebuild stream. Parent plan: `docs/rebuild/PLAN.md`.
+Last updated: 2026-12-10. Owner: app-frame rebuild stream. Parent plan: `docs/rebuild/PLAN.md`.
 
 ## Purpose
 
@@ -12,18 +12,17 @@ Do **not** open separate "innerHTML cleanup", lesson-body, or PennyPlanner minif
 
 Pull request #32 ships Tabler chrome across hand-built pages and gates. Until rebuild:
 
-- **FlexxFiles** `renderTrain`, `renderLog`, and `renderData` still emit Phosphor SVG inside legacy `innerHTML` templates; **Tabler** icons are patched after render via `paintViewTablerIcons()` (DOM `createElementNS`, no new HTML parser sink).
-- `site/scripts/check_icons.py` **skips** those three functions for the Phosphor viewBox check (`FLEXX_DEFER_RENDER`).
+- **Completed (`flexx-icons`)**: **FlexxFiles** `renderTrain`, `renderLog`, and `renderData` now inline Tabler SVG directly, `paintViewTablerIcons()` has been removed, and the `FLEXX_DEFER_RENDER` exemption has been removed from `site/scripts/check_icons.py`.
 - Vendored **Phosphor** files and dual-licence copy in `builder/build.py` may remain for generator and map tooling until rebuild removes them.
 
-Rebuild must: inline Tabler in Flexx views using the same safe patterns as other migrated apps, remove `paintViewTablerIcons`, drop the `check_icons` exemption, and delete unused Phosphor assets.
+Rebuild must: delete unused Phosphor assets (`phosphor-retire`).
 
 ## Rebuild must implement (was: legacy passes)
 
 | Id | Work | Acceptance |
 | --- | --- | --- |
-| **safe-html** | **Safe HTML rule and lint gate** | New or extended gate in `site/scripts/` (built into `builder/build.py`) that flags **new or changed** dangerous DOM sinks: `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, and `createContextualFragment` when fed non-literal strings. Apps rebuilt in the stream must pass without CodeQL-only waivers. Prefer `textContent`, `createElement` / `createElementNS`, and existing in-tree esc helpers over parser sinks. |
-| **flexx-icons** | Flexx train / log / data Tabler in source | See #32 leftovers above; no Phosphor viewBox in shipped render output. |
+| **safe-html** | ~~Safe HTML rule and lint gate~~ **Completed** | `site/scripts/check_innerhtml_sink.py` (invoked by `builder/build.py`) enforces all 5 dangerous DOM sinks (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `createContextualFragment`) when fed non-literal strings, failing hard (exit 1) on any new unwaived sink while preserving `sources/riffready/VENDOR-DOM.md` vendor exceptions and frozen legacy app baseline caps. |
+| **flexx-icons** | ~~Flexx train / log / data Tabler in source~~ **Completed** | Tabler SVGs inlined in `renderTrain`, `renderLog`, and `renderData`; `paintViewTablerIcons()` and `FLEXX_DEFER_RENDER` exemption in `site/scripts/check_icons.py` removed. |
 | **phosphor-retire** | Tabler-only hygiene | Remove `builder/icons/phosphor/**` not needed for history, update README and rebuild docs, single ICONS licence block. |
 | **recipe-lessons** | **RecipeRolodex** lesson bodies | Content and structure per rebuild content packages; no one-off HTML surgery on `sources/apps/APPS-GUID-RecipeRolodex-v*.html` outside the rebuild pipeline. |
 | **walkthrough-lessons** | **WalkthroughWizard** lesson bodies | Same as recipes; migrate with guide packages, not ad hoc edits. |
@@ -46,4 +45,4 @@ For each row, the rebuild agent must:
 ## References
 
 - `docs/rebuild/PLAN.md` app inventory (FlexxFiles, PennyPlanner, RecipeRolodex, WalkthroughWizard).
-- `docs/STATUS.md` (innerHTML-sink warn gate note): implement fully under **safe-html** in rebuild, not as a partial warn-only stub on `main`.
+- `docs/STATUS.md` (innerHTML-sink warn gate note): implemented under **safe-html** in `site/scripts/check_innerhtml_sink.py`.

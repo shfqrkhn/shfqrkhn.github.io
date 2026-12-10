@@ -293,6 +293,93 @@ with sync_playwright() as pw:
                      userHistory={'q1': [{'timestamp': '2026-01-01T00:00:00.000Z'}]})))
     check('import accepts a valid backup', any('Data imported' in m for m in t), t)
     ctx.close()
+
+    # 10 regression: plain error copy (no raw "boomidb" or DOMException text)
+    src_html = open(a.src, newline='', encoding='utf-8').read()
+    check('source contains no raw boomidb text', 'boomidb' not in src_html.lower())
+    ctx, A = fresh(b)
+    goj(A)
+    A.fill('#jt', 'entry that fails to store')
+    A.evaluate("()=>{window.__orig=IDBObjectStore.prototype.put;IDBObjectStore.prototype.put=function(){throw new Error('boomidb')}}")
+    A.click('form.nn-jform button[type="submit"]')
+    A.wait_for_timeout(500)
+    err_txt = A.text_content('#jerr') or ''
+    check('journal submit hides raw boomidb error', 'Not saved:' in err_txt and 'boomidb' not in err_txt.lower(), repr(err_txt))
+    A.evaluate("()=>{IDBObjectStore.prototype.put=function(){throw new DOMException('Internal boomidb failure.','UnknownError')}}")
+    A.click('form.nn-jform button[type="submit"]')
+    A.wait_for_timeout(500)
+    err_dom = A.text_content('#jerr') or ''
+    check('journal submit hides DOMException sentence text', 'Not saved:' in err_dom and 'boomidb' not in err_dom.lower(), repr(err_dom))
+    A.evaluate("()=>{IDBObjectStore.prototype.put=window.__orig}")
+    A.evaluate("()=>{window.__t=[];NoodleNudge.UI.showToast=(m,k)=>window.__t.push(m);window.__origRep=NoodleNudge.State.replaceAll;NoodleNudge.State.replaceAll=async()=>{throw new Error('boomidb')}}")
+    A.evaluate("async(txt)=>{const f=new File([txt],'b.json',{type:'application/json'});NoodleNudge.SettingsManager.importData({target:{files:[f],value:'x'}});await new Promise(r=>setTimeout(r,500));}", json.dumps(env(good)))
+    imp_toasts = A.evaluate("()=>{NoodleNudge.State.replaceAll=window.__origRep;return window.__t.slice()}")
+    check('backup import hides raw boomidb error', any('Import failed:' in m for m in imp_toasts) and all('boomidb' not in m.lower() for m in imp_toasts), imp_toasts)
+    ctx.close()
+
+    # 11 regression: reject __proto__, constructor, prototype IDs and tags
+    ctx, A = fresh(b)
+    for bad_id in ('__proto__', 'constructor', 'prototype'):
+        txt = json.dumps({'app': 'noodle-nudge-journal', 'appVersion': '1.7.10', 'schemaVersion': 1,
+                          'exportedAt': '2026-01-01T00:00:00.000Z',
+                          'data': {'entries': [entry(bad_id, 'bad id entry', '2026-05-01T10:00:00.000Z')]}})
+        err_m = A.evaluate("(t)=>{try{NoodleNudge.Journal.parseImport(t);return '';}catch(e){return String(e&&e.message||e);}}", txt)
+        check('parseImport rejects ' + bad_id + ' id', 'id field is not valid' in err_m, repr(err_m))
+        save_err = A.evaluate("async(id)=>{try{await NoodleNudge.Journal.save({id,date:'2026-05-06',text:'proto',tags:''});return '';}catch(e){return String(e&&e.message||e);}}", bad_id)
+        check('journal save rejects ' + bad_id + ' id', bool(save_err), repr(save_err))
+    clean_tags = A.evaluate("()=>NoodleNudge.Journal.normTags('__proto__, constructor, prototype, safe tag')")
+    check('normTags drops reserved prototype keys', clean_tags == ['safe tag'], repr(clean_tags))
+    A.evaluate("()=>{window.__t=[];NoodleNudge.UI.showToast=(m,k)=>window.__t.push(m)}")
+    bad_res = dict(good, userResults={'q1': {'assessmentId': '__proto__', 'assessmentTitle': 'T', 'scores': [], 'timestamp': '2026-01-01T00:00:00.000Z'}})
+    A.evaluate("async(txt)=>{const f=new File([txt],'b.json',{type:'application/json'});NoodleNudge.SettingsManager.importData({target:{files:[f],value:'x'}});await new Promise(r=>setTimeout(r,500));}", json.dumps(env(bad_res)))
+    res_toasts = A.evaluate("()=>window.__t.slice()")
+    check('backup import rejects __proto__ assessmentId', any('Import failed' in m for m in res_toasts), res_toasts)
+    ctx.close()
+
+    # 12 regression: exactly one h1 per page across all views and journal tabs
+    ctx, A = fresh(b)
+    views = [
+        ('dashboard', 'dashboard', {}),
+        ('assessments', 'assessments', {}),
+        ('assessment', 'assessment', {'id': 'core_profile_v1.0.0'}),
+        ('results', 'results', {'id': 'core_profile_v1.0.0'}),
+        ('journal-write', 'journal', {'write': True}),
+        ('settings', 'settings', {}),
+        ('licences', 'licences', {}),
+    ]
+    for label, route, params in views:
+        A.evaluate("([r,p])=>NoodleNudge.App.navigate(r,p)", [route, params])
+        A.wait_for_timeout(150)
+        h1_n = A.evaluate("()=>document.querySelectorAll('h1').length")
+        check('exactly one h1 on ' + label, h1_n == 1, h1_n)
+    A.evaluate("()=>NoodleNudge.App.navigate('journal',{})")
+    A.wait_for_timeout(200)
+    for tab_label in ('Entries', 'Calendar', 'Backup and encryption'):
+        A.locator('.nn-kinds button', has_text=tab_label).click()
+        A.wait_for_timeout(150)
+        h1_n = A.evaluate("()=>document.querySelectorAll('h1').length")
+        check('exactly one h1 on journal ' + tab_label, h1_n == 1, h1_n)
+    ctx.close()
+
+    # 13 regression: tags split on commas (not spaces), preserving multi-word tags
+    ctx, A = fresh(b)
+    parsed_tags = A.evaluate("()=>NoodleNudge.Journal.normTags('morning walk, deep work, self-care')")
+    check('normTags preserves multi-word comma-separated tags', parsed_tags == ['morning walk', 'deep work', 'self-care'], repr(parsed_tags))
+    goj(A)
+    A.fill('#jt', 'multi word tag entry')
+    A.fill('#jg', 'morning walk, deep work')
+    A.click('form.nn-jform button[type="submit"]')
+    A.wait_for_timeout(500)
+    st_tags = status_text(A) or ''
+    check('UI tag save accepts multi-word tags without warning', 'Entry saved' in st_tags and 'Left out' not in st_tags, repr(st_tags))
+    saved_rows = A.evaluate("()=>NoodleNudge.DB.getAll('j:e:')")
+    saved_tags = saved_rows[0][1]['tags'] if saved_rows else None
+    check('stored entry keeps multi-word tags', saved_tags == ['morning walk', 'deep work'], repr(saved_tags))
+    md_roundtrip = A.evaluate("()=>{const f=NoodleNudge.Journal.exportAs('md');return NoodleNudge.Journal.parseText(f.text,'md')[0].tags;}")
+    check('markdown export/import preserves multi-word tags', md_roundtrip == ['morning walk', 'deep work'], repr(md_roundtrip))
+    json_roundtrip = A.evaluate("()=>{const f=NoodleNudge.Journal.exportAs('json');return NoodleNudge.Journal.parseImport(f.text)[0].tags;}")
+    check('json export/import preserves multi-word tags', json_roundtrip == ['morning walk', 'deep work'], repr(json_roundtrip))
+    ctx.close()
     b.close()
 
 check('no uncaught page errors', not errors, errors[:3])
