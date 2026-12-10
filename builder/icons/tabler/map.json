@@ -44,7 +44,10 @@
   "fifa-wc-sim": "ball-football",
   "rog-game-finder": "device-gamepad",
   "build-boss": "device-desktop",
-  "riffready-music-practice": "volume"
+  "riffready-music-practice": "volume",
+  "musingmug-journal": "book",
+  "mellowmuffle-radio": "radio",
+  "spoonspool-recipes": "soup"
  },
  "groups": {
   "health": "heartbeat",
@@ -52,11 +55,11 @@
   "ai": "apps",
   "learning": "school"
  },
-  "ui": {
-    "yours": "bookmark",
-    "pin": "pin",
-    "pinned": "pinned",
-    "today": "sunrise",
+ "ui": {
+  "yours": "bookmark",
+  "pin": "pin",
+  "pinned": "pinned",
+  "today": "sunrise",
   "quote": "quote",
   "reflection": "bulb",
   "meditation": "yoga",

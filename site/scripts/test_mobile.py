@@ -75,7 +75,7 @@ with sync_playwright() as p:
     FITS = "document.documentElement.scrollWidth <= innerWidth"
     by_id = {a["id"]: a["address"][2:] for a in cat["apps"]}
     for w in (320, 390):
-        for pid in ("gear-guardian", "modeltab", "frugal-ferret", "apex-egg-salad", "hades-eris-protocol", "deal-dojo", "blueprint-buddy"):
+        for pid in ("gear-guardian", "modeltab", "frugal-ferret", "spoonspool-recipes", "hades-eris-protocol", "deal-dojo", "blueprint-buddy"):
             if pid not in by_id:
                 ok("%d px %s: page is in the catalog" % (w, pid), False); continue
             b = p.chromium.launch(); ctx = b.new_context(viewport={"width": w, "height": 740}, device_scale_factor=2, is_mobile=True, has_touch=True); pg = ctx.new_page(); errs = []

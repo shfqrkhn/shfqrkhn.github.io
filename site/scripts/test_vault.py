@@ -37,7 +37,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
     page = browser.new_page()
     page.goto(base)
-    page.evaluate("localStorage.setItem('hub.yours.v1',JSON.stringify({schemaVersion:1,pins:['gear-guardian'],recent:[{id:'noodle-nudge',at:'2026-01-01T00:00:00.000Z'}]}))")
+    page.evaluate("localStorage.setItem('hub.yours.v1',JSON.stringify({schemaVersion:1,pins:['gear-guardian'],recent:[{id:'musingmug-journal',at:'2026-01-01T00:00:00.000Z'}]}))")
     page.evaluate("localStorage.setItem('hub.prefs.v1',JSON.stringify({schemaVersion:1,look:'paper'}))")
     page.add_script_tag(url=base + "scripts/rebuild/vault.js")
     page.add_script_tag(url=base + "scripts/rebuild/migrate.js")

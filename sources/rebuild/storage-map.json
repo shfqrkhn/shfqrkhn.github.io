@@ -16,7 +16,7 @@
     },
     {
       "dbName": "NoodleNudgeDB",
-      "namespace": "noodle-nudge",
+      "namespace": "musingmug-journal",
       "legacyAppId": "noodle-nudge"
     },
     {
@@ -44,7 +44,7 @@
   "prefixRules": [
     {
       "prefix": "humhaven:",
-      "namespace": "humhaven-radio"
+      "namespace": "mellowmuffle-radio"
     },
     {
       "prefix": "Done-Depot_",
@@ -84,13 +84,13 @@
     "tsdash.look": "ts-dash",
     "tsdash.lastDataset": "ts-dash",
     "modeltab-look": "modeltab",
-    "nn.look": "noodle-nudge",
-    "nn.jprompt": "noodle-nudge",
-    "nn.jlock": "noodle-nudge",
+    "nn.look": "musingmug-journal",
+    "nn.jprompt": "musingmug-journal",
+    "nn.jlock": "musingmug-journal",
     "pennyplanner.tz": "frugal-ferret",
     "fifawcsim.look": "fifa-wc-sim",
     "wc26_data": "fifa-wc-sim",
-    "eggs.awake": "apex-egg-salad",
+    "eggs.awake": "spoonspool-recipes",
     "hades-eris-protocol.look": "hades-eris-protocol",
     "hades-eris-protocol.spoilers": "hades-eris-protocol",
     "commonground.resume": "commonground",
@@ -120,7 +120,7 @@
     "garden.look": "canadian-eco-garden",
     "garden.zone": "canadian-eco-garden",
     "donedepot.look": "done-depot",
-    "eggsalad.look": "apex-egg-salad",
+    "eggsalad.look": "spoonspool-recipes",
     "ledgersuite.look": "ledgersuite",
     "stepsleuth.look": "stepsleuth-steps",
     "strengthtracker.look": "strength-tracker",
@@ -154,7 +154,7 @@
     }
   ],
   "sessionKeys": {
-    "nn.flash": "noodle-nudge",
+    "nn.flash": "musingmug-journal",
     "tsdash.range": "ts-dash",
     "tsdash.sel": "ts-dash",
     "aa.embed.query": "blueprint-buddy"

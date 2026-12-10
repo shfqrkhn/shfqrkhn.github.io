@@ -2,25 +2,27 @@
  "schema": 1,
  "pages": [
   {
-   "id": "noodle-nudge",
-   "title": "NoodleNudge Journal",
+   "id": "musingmug-journal",
+   "title": "MusingMug Journal",
    "kind": "apps",
-   "slug": "noodlenudge-journal",
-   "source": "apps/APPS-LIFE-NoodleNudge-v*.html",
+   "slug": "musingmug-journal",
+   "source": "apps/APPS-LIFE-MusingMug-v*.html",
    "topic": "health",
    "blurb": "A private notebook with a daily reflection, self-assessments and a journal.",
    "keywords": "reflection journal diary meditation quote self assessment mindfulness mood thinking daily prompt personality notebook calm",
-   "icon": "noodle-nudge",
+   "icon": "musingmug-journal",
    "lazy": false,
    "private": false,
    "archived": false,
    "hue": 16,
    "tagline": "Daily reflection journal",
    "former_names": [
-    "NoodleNudge"
+    "NoodleNudge",
+    "NoodleNudge Journal"
    ],
    "aliases": [
-    "apps/noodlenudge"
+    "apps/noodlenudge",
+    "apps/noodlenudge-journal"
    ]
   },
   {
@@ -343,27 +345,29 @@
    "tagline": "Board game guides"
   },
   {
-   "id": "apex-egg-salad",
-   "title": "RecipeRolodex Recipes",
+   "id": "spoonspool-recipes",
+   "title": "SpoonSpool Recipes",
    "kind": "recipes",
-   "slug": "reciperolodex-recipes",
-   "source": "apps/APPS-GUID-RecipeRolodex-v*.html",
+   "slug": "spoonspool-recipes",
+   "source": "apps/APPS-GUID-SpoonSpool-v*.html",
    "topic": "food",
    "blurb": "Recipe cards with servings scaling, timers and steps, starting with Instant Pot egg salad.",
    "keywords": "recipe food cooking egg salad instant pot ingredients servings timer kitchen meal lunch sandwich eggs",
-   "icon": "apex-egg-salad",
+   "icon": "spoonspool-recipes",
    "lazy": true,
    "private": false,
    "archived": false,
    "former_names": [
     "Apex Egg Salad",
     "EggspressEats",
-    "Eggspress Egg Salad"
+    "Eggspress Egg Salad",
+    "RecipeRolodex Recipes"
    ],
    "aliases": [
     "recipes/apexeggsalad",
     "recipes/eggspresseats",
-    "recipes/eggspress-egg-salad"
+    "recipes/eggspress-egg-salad",
+    "recipes/reciperolodex-recipes"
    ],
    "hue": 40,
    "tagline": "Recipes with timers and scaling"
@@ -793,21 +797,27 @@
    "big": true
   },
   {
-   "id": "humhaven-radio",
-   "title": "HumHaven Radio",
+   "id": "mellowmuffle-radio",
+   "title": "MellowMuffle Radio",
    "kind": "apps",
-   "slug": "humhaven-radio",
-   "source": "apps/APPS-LIFE-HumHaven-v*.html",
+   "slug": "mellowmuffle-radio",
+   "source": "apps/APPS-LIFE-MellowMuffle-v*.html",
    "topic": "health",
    "blurb": "Ambient sound, focus music and timers that work offline, plus internet radio search.",
    "keywords": "ambient sound noise rain focus study lofi music radio stations sleep timer relax calm white noise mixer",
-   "icon": "humhaven-radio",
+   "icon": "mellowmuffle-radio",
    "tagline": "Ambient sound and radio",
    "lazy": false,
    "private": false,
    "archived": false,
    "license": "MIT",
-   "hue": 168
+   "hue": 168,
+   "former_names": [
+    "HumHaven Radio"
+   ],
+   "aliases": [
+    "apps/humhaven-radio"
+   ]
   },
   {
    "id": "riffready-music-practice",

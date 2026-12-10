@@ -17,14 +17,14 @@ H1_RE = re.compile(r"<h1[^>]*>([^<]+)</h1>", re.I)
 LEGACY_TITLE_DRIFT = frozenset(
     {
         "tickletodo-tasks",
-        "noodlenudge-journal",
+        "musingmug-journal",
         "pennyplanner-budget",
         "riffready-music-practice",
-        "humhaven-radio",
+        "mellowmuffle-radio",
         "meetingmediator-sessions",
         "promptplayground-ai-chat",
         "trendtracker-charts",
-        "reciperolodex-recipes",
+        "spoonspool-recipes",
     }
 )
 

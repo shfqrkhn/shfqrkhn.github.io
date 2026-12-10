@@ -25,7 +25,7 @@ def _perm(a):
     blurb = (a.get("blurb") or "") + " " + (a.get("keywords") or "")
     if re.search(r"\b(AI|model|chat|OpenAI|API)\b", blurb, re.I):
         p.append("connect")
-    if "media" in blurb.lower() or a["id"] == "humhaven-radio":
+    if "media" in blurb.lower() or a["id"] == "mellowmuffle-radio":
         p.append("media")
     if not p:
         p.append("storage")

@@ -3,8 +3,8 @@
  "method": "Goals are inferred from each page's registry tagline, blurb and kind. They are working statements for review; success measures are targets to test, not measured results. stable_edge_checks list what to evaluate against primary sources (browser Baseline data, MDN, research) before adopting; nothing is adopted until measured, tested and reversible. Every success measure begins with 'Target to test' because none has been measured.",
  "apps": [
   {
-   "id": "noodle-nudge",
-   "title": "NoodleNudge Journal",
+   "id": "musingmug-journal",
+   "title": "MusingMug Journal",
    "kind": "apps",
    "archived": false,
    "goal": "Help a person reflect each day and notice change over time, privately.",
@@ -223,8 +223,8 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "apex-egg-salad",
-   "title": "RecipeRolodex Recipes",
+   "id": "spoonspool-recipes",
+   "title": "SpoonSpool Recipes",
    "kind": "recipes",
    "archived": false,
    "goal": "Make egg salad in an Instant Pot with correct servings and timing.",
@@ -617,8 +617,8 @@
    "device_priority": "P0_helper"
   },
   {
-   "id": "humhaven-radio",
-   "title": "HumHaven Radio",
+   "id": "mellowmuffle-radio",
+   "title": "MellowMuffle Radio",
    "kind": "apps",
    "archived": false,
    "goal": "Provide offline ambient sound, focus music and timers, with optional user-started internet radio.",
