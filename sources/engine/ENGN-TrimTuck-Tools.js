@@ -6,6 +6,16 @@
   'use strict';
 
   var OCR_BUDGET_CAP_BYTES = 25 * 1024 * 1024;
+  var OCR_MEASUREMENT = Object.freeze({
+    package: 'tesseract.js@7.0.0 + tesseract.js-core@6.1.2',
+    license: 'Apache-2.0',
+    runtimeBytes: 3118890,
+    fastModelBytes: 1900000,
+    totalMinBytes: 5018890,
+    capBytes: OCR_BUDGET_CAP_BYTES,
+    deferred: true,
+    reason: 'WASM worker + traineddata fetch conflicts with connect-src none and pushes precache past 15 MB'
+  });
   var PDF_BATCH_CONTRACT = Object.freeze({
     batch: 'B',
     operations: ['merge', 'split', 'extract-text'],
@@ -146,14 +156,170 @@
     return false;
   }
 
+  // Parse 1-based page range spec like "1-3, 5" into sorted unique 0-based indices.
+  function parsePageRanges(spec, totalPages) {
+    var total = Math.floor(Number(totalPages) || 0);
+    if (total < 1) throw new Error('PDF has no pages');
+    var raw = String(spec || '').trim();
+    if (!raw) throw new Error('Enter a page range such as 1-2 or 1, 3');
+    var seen = Object.create(null);
+    var parts = raw.split(',');
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].trim();
+      if (!p) continue;
+      var m = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(p);
+      if (!m) throw new Error('Bad page range: ' + p);
+      var a = parseInt(m[1], 10);
+      var b = m[2] ? parseInt(m[2], 10) : a;
+      if (a < 1 || b < 1 || a > total || b > total || a > b) {
+        throw new Error('Page range out of bounds (1-' + total + '): ' + p);
+      }
+      for (var n = a; n <= b; n++) seen[n - 1] = true;
+    }
+    var out = Object.keys(seen).map(function (k) { return parseInt(k, 10); }).sort(function (x, y) { return x - y; });
+    if (!out.length) throw new Error('No pages selected');
+    return out;
+  }
+
+  // Decode PDF literal string escapes inside (...)
+  function decodePdfLiteral(s) {
+    return s.replace(/\\([nrtbf()\\]|[0-7]{1,3})/g, function (_, esc) {
+      if (esc === 'n') return '\n';
+      if (esc === 'r') return '\r';
+      if (esc === 't') return '\t';
+      if (esc === 'b') return '\b';
+      if (esc === 'f') return '\f';
+      if (/^[0-7]{1,3}$/.test(esc)) return String.fromCharCode(parseInt(esc, 8));
+      return esc;
+    });
+  }
+
+  // Extract printable text from PDF content-stream BT..ET blocks (Tj / TJ / ' / ").
+  function extractPdfTextFromContent(streamText) {
+    var text = String(streamText || '');
+    var chunks = [];
+    var btRe = /BT([\s\S]*?)ET/g;
+    var bm;
+    while ((bm = btRe.exec(text)) !== null) {
+      var block = bm[1];
+      var tokRe = /\[([\s\S]*?)\]\s*TJ|\(([^)\\]*(?:\\.[^)\\]*)*)\)\s*(?:Tj|'|")/g;
+      var tm;
+      while ((tm = tokRe.exec(block)) !== null) {
+        if (tm[1] !== undefined) {
+          var arr = tm[1], part = '', sRe = /\(([^)\\]*(?:\\.[^)\\]*)*)\)/g, sm;
+          while ((sm = sRe.exec(arr)) !== null) part += decodePdfLiteral(sm[1]);
+          if (part) chunks.push(part);
+        } else if (tm[2] !== undefined) {
+          chunks.push(decodePdfLiteral(tm[2]));
+        }
+      }
+    }
+    return chunks.join(' ').replace(/\s+/g, ' ').trim();
+  }
+
+  // Extract text from raw PDF bytes (handles uncompressed streams and FlateDecode in Node).
+  function extractPdfTextOperators(input) {
+    var bytes = toUint8(input);
+    var latin = '';
+    for (var i = 0; i < bytes.length; i++) latin += String.fromCharCode(bytes[i]);
+    var parts = [];
+    var direct = extractPdfTextFromContent(latin);
+    if (direct) parts.push(direct);
+    if (typeof require === 'function') {
+      var zlib = require('zlib');
+      var re = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+      var m;
+      while ((m = re.exec(latin)) !== null) {
+        var raw = Buffer.from(m[1], 'latin1');
+        try {
+          var inf = zlib.inflateSync(raw).toString('latin1');
+          var t = extractPdfTextFromContent(inf);
+          if (t && parts.indexOf(t) < 0) parts.push(t);
+        } catch (e) {}
+      }
+    }
+    return parts.join('\n').trim();
+  }
+
+  // Parse simple flowchart DSL: "A[Start] -> B{Check} -> C[Done]" or "A -> B : yes"
+  function parseDiagramDsl(source) {
+    var lines = String(source || '').split(/\r?\n/);
+    var nodeMap = Object.create(null);
+    var nodes = [];
+    var edges = [];
+    function ensureNode(token) {
+      var t = token.trim();
+      var m = /^([A-Za-z0-9_-]+)(?:\s*(?:\[([^\]]+)\]|{([^}]+)}|\(([^)]+)\)))?$/.exec(t);
+      if (!m) return null;
+      var id = m[1];
+      var shape = m[3] ? 'diamond' : m[4] ? 'round' : 'box';
+      var label = (m[2] || m[3] || m[4] || '').trim();
+      if (!nodeMap[id]) {
+        nodeMap[id] = { id: id, label: label || id, shape: shape };
+        nodes.push(nodeMap[id]);
+      } else if (label) {
+        nodeMap[id].label = label;
+        nodeMap[id].shape = shape;
+      }
+      return id;
+    }
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line || line.indexOf('#') === 0) continue;
+      var labelSplit = line.split(/\s*:\s*/);
+      var chain = labelSplit[0];
+      var edgeLabel = labelSplit.length > 1 ? labelSplit.slice(1).join(': ').trim() : '';
+      var parts = chain.split(/\s*->\s*/);
+      var prev = null;
+      for (var j = 0; j < parts.length; j++) {
+        var id = ensureNode(parts[j]);
+        if (id && prev) {
+          edges.push({ from: prev, to: id, label: j === parts.length - 1 ? edgeLabel : '' });
+        }
+        if (id) prev = id;
+      }
+    }
+    var cols = Math.max(1, Math.min(3, nodes.length));
+    for (var k = 0; k < nodes.length; k++) {
+      var col = k % cols;
+      var row = Math.floor(k / cols);
+      nodes[k].x = 40 + col * 220;
+      nodes[k].y = 40 + row * 120;
+      nodes[k].w = 150;
+      nodes[k].h = 56;
+    }
+    return { nodes: nodes, edges: edges };
+  }
+
+  function checkOcrFileBudget(byteLength) {
+    var bytes = Math.max(0, Math.floor(Number(byteLength) || 0));
+    var ok = bytes > 0 && bytes <= OCR_BUDGET_CAP_BYTES;
+    return {
+      ok: ok,
+      bytes: bytes,
+      capBytes: OCR_BUDGET_CAP_BYTES,
+      message: bytes === 0
+        ? 'Empty file.'
+        : ok
+          ? 'Within 25 MiB OCR file cap (WASM OCR deferred under connect-src none / 15 MB precache budget).'
+          : 'Exceeds 25 MiB OCR file cap.'
+    };
+  }
+
   return {
     OCR_BUDGET_CAP_BYTES: OCR_BUDGET_CAP_BYTES,
+    OCR_MEASUREMENT: OCR_MEASUREMENT,
     PDF_BATCH_CONTRACT: PDF_BATCH_CONTRACT,
     sha256Hex: sha256Hex,
     buildExportManifest: buildExportManifest,
     stripJpegExif: stripJpegExif,
     autoTrimBox: autoTrimBox,
     clampCrop: clampCrop,
-    jpegHasMetadata: jpegHasMetadata
+    jpegHasMetadata: jpegHasMetadata,
+    parsePageRanges: parsePageRanges,
+    extractPdfTextFromContent: extractPdfTextFromContent,
+    extractPdfTextOperators: extractPdfTextOperators,
+    parseDiagramDsl: parseDiagramDsl,
+    checkOcrFileBudget: checkOcrFileBudget
   };
 });

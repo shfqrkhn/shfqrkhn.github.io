@@ -121,6 +121,66 @@ with sync_playwright() as p:
     shown = pg.locator("#results li").all_inner_texts()
     check("margins that remove the image are reported", all("could not be processed" in t for t in shown), shown)
 
+    # Batch B: PDF merge, split, and text extraction (via vendored pdf-lib)
+    def make_pdf_bytes(label):
+        stream = f"BT /F1 12 Tf 40 700 Td ({label}) Tj ET".encode("latin1")
+        objs = [
+            b"1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj\n",
+            b"2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj\n",
+            b"3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 800] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>endobj\n",
+            b"4 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj\n",
+            b"5 0 obj<< /Length " + str(len(stream)).encode() + b" >>stream\n" + stream + b"\nendstream\nendobj\n",
+        ]
+        out = bytearray(b"%PDF-1.4\n")
+        offs = [0]
+        for o in objs:
+            offs.append(len(out))
+            out.extend(o)
+        xref = len(out)
+        out.extend(f"xref\n0 {len(objs)+1}\n0000000000 65535 f \n".encode())
+        for off in offs[1:]:
+            out.extend(f"{off:010d} 00000 n \n".encode())
+        out.extend(f"trailer<< /Size {len(objs)+1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode())
+        return bytes(out)
+
+    pdf1 = os.path.join(tmp, "trim_a.pdf")
+    pdf2 = os.path.join(tmp, "trim_b.pdf")
+    open(pdf1, "wb").write(make_pdf_bytes("Alpha Page"))
+    open(pdf2, "wb").write(make_pdf_bytes("Beta Page"))
+    pg.click("#clear")
+    pg.click("#tab-pdf")
+    pg.set_input_files("#pdfFiles", [pdf1, pdf2])
+    wait_until(pg, "document.querySelectorAll('#pdfList li').length === 2", 10000)
+    pg.click("#pdfMerge")
+    wait_until(pg, "document.querySelectorAll('#results li').length >= 1", 15000)
+    with pg.expect_download() as dl_pdf:
+        pg.locator("#results a").first.click()
+    merged_bytes = open(dl_pdf.value.path(), "rb").read()
+    check("merged PDF starts with %PDF-", merged_bytes.startswith(b"%PDF-"), merged_bytes[:16])
+    pg.fill("#pdfRange", "1")
+    pg.click("#pdfSplit")
+    wait_until(pg, "document.querySelectorAll('#results li').length >= 2", 15000)
+    check("PDF split adds a result with SHA-256", any("trim_a-pages.pdf" in t and _re.search(r"SHA-256 [0-9a-f]{64}", t) for t in pg.locator("#results li").all_inner_texts()))
+    pg.click("#pdfExtractText")
+    wait_until(pg, "document.getElementById('pdfTextOut').value.indexOf('Alpha Page') >= 0", 15000)
+    check("PDF text extraction finds Alpha Page", "Alpha Page" in pg.input_value("#pdfTextOut"))
+
+    # Batch D: Sketch diagrams (via vendored Rough.js)
+    pg.click("#tab-diagram")
+    wait_until(pg, "document.querySelectorAll('#diagSvg path').length > 0", 10000)
+    check("Rough.js renders sketch SVG paths", pg.locator("#diagSvg path").count() > 0)
+    before_res = pg.locator("#results li").count()
+    pg.click("#diagSaveSvg")
+    wait_until(pg, f"document.querySelectorAll('#results li').length > {before_res}", 10000)
+    check("diagram SVG export added with SHA-256", any("trimtuck-diagram.svg" in t and _re.search(r"SHA-256 [0-9a-f]{64}", t) for t in pg.locator("#results li").all_inner_texts()))
+
+    # Batch E: OCR measured deferral & 25 MiB cap probe
+    pg.click("#tab-ocr")
+    check("OCR tab reports measured deferral", "tesseract.js" in pg.locator("#ocrReport").inner_text() and "Deferred" in pg.locator("#ocrReport").inner_text())
+    pg.set_input_files("#ocrProbe", png_path)
+    wait_until(pg, "document.getElementById('ocrBudgetMsg').textContent.indexOf('25 MiB') >= 0", 10000)
+    check("OCR budget probe checks 25 MiB cap", "within the 25 MiB OCR file cap" in pg.locator("#ocrBudgetMsg").inner_text())
+
     # Mobile overflow
     overflow = pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     check("no horizontal overflow at 390px", overflow <= 0, overflow)
