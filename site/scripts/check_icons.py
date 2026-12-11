@@ -25,7 +25,7 @@ def _scan_file(path, rel):
         return
     if PHOS.search(raw):
         errors.append(
-            "%s: still uses Phosphor chrome (viewBox 0 0 256 256); use Tabler via builder/convert_phosphor_tabler.py or map_phosphor_chrome.json"
+            "%s: still uses Phosphor chrome (viewBox 0 0 256 256); use Tabler outline icons from builder/icons/tabler/"
             % rel
         )
         return

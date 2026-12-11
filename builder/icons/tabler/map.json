@@ -112,6 +112,11 @@
   "lock": "lock",
   "external": "external-link",
   "home": "home",
+  "reset": "rotate",
+  "list": "list",
+  "steps": "list-numbers",
+  "text": "align-left",
+  "table": "table",
   "fallback": "app-window"
  }
 }
