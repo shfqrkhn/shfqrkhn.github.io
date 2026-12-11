@@ -78,6 +78,47 @@ class TestTrimTuckTools(unittest.TestCase):
         self.assertTrue(res["before"])
         self.assertFalse(res["after"])
 
+    def test_parse_page_ranges_valid_and_invalid(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-TrimTuck-Tools.js');"
+            "const ok = m.parsePageRanges('1-2, 4, 2', 5);"
+            "let oob = false; try { m.parsePageRanges('1-9', 5); } catch { oob = true; }"
+            "let bad = false; try { m.parsePageRanges('abc', 5); } catch { bad = true; }"
+            "console.log(JSON.stringify({ok, oob, bad}));"
+        )
+        self.assertEqual(res["ok"], [0, 1, 3])
+        self.assertTrue(res["oob"])
+        self.assertTrue(res["bad"])
+
+    def test_extract_pdf_text_operators(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-TrimTuck-Tools.js');"
+            "const pdf = '%PDF-1.4\\n1 0 obj<<>>stream\\nBT /F1 12 Tf (Hello TrimTuck) Tj [(Batch ) -10 (B)] TJ ET\\nendstream\\nendobj\\n';"
+            "console.log(JSON.stringify({text: m.extractPdfTextOperators(pdf)}));"
+        )
+        self.assertEqual(res["text"], "Hello TrimTuck Batch B")
+
+    def test_parse_diagram_dsl_builds_nodes_and_edges(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-TrimTuck-Tools.js');"
+            "const g = m.parseDiagramDsl('A[Intake] -> B{Verify} -> C(Export)\\nB -> A : retry');"
+            "console.log(JSON.stringify(g));"
+        )
+        self.assertEqual([n["id"] for n in res["nodes"]], ["A", "B", "C"])
+        self.assertEqual([n["shape"] for n in res["nodes"]], ["box", "diamond", "round"])
+        self.assertEqual(len(res["edges"]), 3)
+        self.assertEqual(res["edges"][2]["label"], "retry")
+
+    def test_ocr_measurement_and_budget_cap(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-TrimTuck-Tools.js');"
+            "console.log(JSON.stringify({meas: m.OCR_MEASUREMENT, ok: m.checkOcrFileBudget(1024), over: m.checkOcrFileBudget(30*1024*1024)}));"
+        )
+        self.assertTrue(res["meas"]["deferred"])
+        self.assertEqual(res["meas"]["capBytes"], 25 * 1024 * 1024)
+        self.assertTrue(res["ok"]["ok"])
+        self.assertFalse(res["over"]["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()
