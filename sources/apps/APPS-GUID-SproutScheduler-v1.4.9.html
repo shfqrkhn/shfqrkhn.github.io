@@ -2,13 +2,13 @@
 <html lang="en-CA" data-app data-look="auto" data-theme="paper" style="--hue:93">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dFE0MXVrSYk8KLyxn8aK+/fqY9YO0fBPoDp6BFnPUUI=' 'sha256-NG2jSwBMIsdIeBkH+ySdSxLwU6xHh3MO095YPA3LBCs=' 'sha256-hpTVDZG8jAKt/BEHdzCpIG7PgSzkDwwXiN50o0X680M='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dFE0MXVrSYk8KLyxn8aK+/fqY9YO0fBPoDp6BFnPUUI=' 'sha256-NG2jSwBMIsdIeBkH+ySdSxLwU6xHh3MO095YPA3LBCs=' 'sha256-Z4x5uL+Vo7OFVssbnijvxpgfcNC21sdpYnAJ8bthlM4='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- SproutScheduler 1.4.9 (restoring a saved file now clears a place that no longer fits and rewrites the zone text; 1.4.7: the four zone bands no longer overlap: 3 and colder, 4-5, 6-7, 8 and warmer; 1.4.6: a count typed in the bed planner no longer swallows the next tap on another square; 1.4.5: Plant now checks the fall frost against a crop sown today, not on its earliest day); (formerly The Resilient Canadian Garden). Single file, offline, no network on load. Embedded: Chart.js 4.4.2 (MIT, includes @kurkle/color 0.3.2), Crimson Pro and Karla subsets (OFL-1.1). See the Licences panel. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="description" content="SproutScheduler Planting Calendar: a low-effort garden plan for four Canadian hardiness zone bands, a spring and fall frost-date planting calendar for places across Canada, a bed grid and a print view. All dates are estimates.">
-<title>SproutScheduler Planting Calendar | Frost-date garden plan</title>
+<meta name="description" content="RootRoutine Planting Calendar: a low-effort garden plan for four Canadian hardiness zone bands, a spring and fall frost-date planting calendar for places across Canada, a bed grid and a print view. All dates are estimates.">
+<title>RootRoutine Planting Calendar | Frost-date garden plan</title>
 <script>(function(){var K="garden.look",r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null,ok={auto:1,paper:1,charcoal:1,black:1};function rd(k,h){try{var v=localStorage.getItem(k);if(h){v=JSON.parse(v);v=v&&v.look}return ok[v]===1?v:null}catch(e){return null}}function get(){return rd("hub.prefs.v1",1)||rd(K)||"auto"}function apply(l){var t=l==="auto"?(mq&&mq.matches?"charcoal":"paper"):l;r.setAttribute("data-look",l);r.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000"})[t])}function set(l){if(ok[l]!==1)return;try{localStorage.setItem(K,l)}catch(e){}try{var p=JSON.parse(localStorage.getItem("hub.prefs.v1")||"{}");if(!p||typeof p!=="object"||Array.isArray(p))p={};p.schemaVersion=1;p.look=l;localStorage.setItem("hub.prefs.v1",JSON.stringify(p))}catch(e){}apply(l)}apply(get());if(mq&&mq.addEventListener)mq.addEventListener("change",function(){get()==="auto"&&apply("auto")});window.omnLook={get:get,set:set}})();function wire(){var s=document.getElementById("look");if(!s)return;s.value=omnLook.get();s.addEventListener("change",function(){omnLook.set(s.value)});var rs=document.getElementById("look-reset");if(rs)rs.addEventListener("click",function(){omnLook.set("auto");s.value="auto";var st=document.getElementById("help-status");if(st)st.textContent="Look reset to Auto."})}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wire):wire();</script>
 <style>
 /* OMNEVUM KIT:BEGIN */
@@ -328,7 +328,7 @@ main details{overflow-x:auto;max-width:calc(100vw - 32px)}
 <header class="omn-bar">
   <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
   <svg class="tb omn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 15h10v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-4"/><path d="M12 9a6 6 0 0 0 -6 -6h-3v2a6 6 0 0 0 6 6h3"/><path d="M12 11a6 6 0 0 1 6 -6h3v1a6 6 0 0 1 -6 6h-3"/><path d="M12 15l0 -6"/></svg>
-  <p class="omn-name">Sprout<wbr>Scheduler</p>
+  <p class="omn-name">Root<wbr>Routine</p>
   <button class="ib" type="button" id="help-open" aria-label="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-help"/></svg></button>
   <button class="ib" type="button" id="print-btn" aria-label="Print"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-print"/></svg></button>
   <label class="ib" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-theme"/></svg><select id="look" aria-label="Look"><option value="auto">Auto</option><option value="paper">Paper</option><option value="charcoal">Charcoal</option><option value="black">Black</option></select></label>
@@ -349,7 +349,7 @@ main details{overflow-x:auto;max-width:calc(100vw - 32px)}
   <main id="main" tabindex="-1">
     <header class="mast">
       <h1>Garden plan and frost calendar</h1>
-      <p class="dek">Sprout on schedule. Pick your nearest place.</p>
+      <p class="dek">Plant on a steady routine. Pick your nearest place.</p>
       <div class="field">
         <label for="citySelector">Nearest place</label>
         <select id="citySelector" aria-describedby="place-help city-examples"><option value="">Choose a place</option></select>
@@ -1417,7 +1417,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
 
   // --- EXPORT, RESTORE, DELETE (the four garden.* keys; delete also removes garden.bed_backup_* copies) ---
-  var APP_ID = 'canadian-eco-garden-planner', APP_NAME = 'SproutScheduler', APP_VER = '1.4.9', SCHEMA = 1, MAX_BYTES = 1048576;
+  var APP_ID = 'canadian-eco-garden-planner', APP_NAME = 'RootRoutine', APP_VER = '1.4.9', SCHEMA = 1, MAX_BYTES = 1048576;
   var LOOKS = ['auto', 'paper', 'charcoal', 'black'], LOOK_KEY = 'garden.look';
   var helpStatus = document.getElementById('help-status');
   function hmsg(t) { if (helpStatus) helpStatus.textContent = t; }
@@ -1434,7 +1434,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (exportBtn) exportBtn.addEventListener('click', function () {
     var env = buildEnvelope(), blob = new Blob([JSON.stringify(env, null, 2)], { type: 'application/json' });
     var url = URL.createObjectURL(blob), a = document.createElement('a');
-    a.href = url; a.download = 'sproutscheduler-export-' + (function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})(new Date()) + '.json';
+    a.href = url; a.download = 'rootroutine-export-' + (function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})(new Date()) + '.json';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
     hmsg('Saved: ' + a.download);

@@ -14,8 +14,6 @@ Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-0
 
 ## Open defects (all MINOR)
 
-- ChartChomp, SpoonSpool, RootRoutine, FixtureFortune: small wording and layout items; re-find them in the next review round.
-
 ## Skipped on purpose
 
 - SourceSifter bookmark folder title stays as is: changing it fails its Verify check.
