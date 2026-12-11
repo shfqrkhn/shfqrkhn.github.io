@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zXY7N5Tp8MK6kVC2fVGofyxrLwiFQ6kDQ6LK94HuNbQ='; style-src 'sha256-Zjs5nvHRQHAhw/DEpyLhXUfbi/D9my28uvGl5BZi3EY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lt085ZnQwNtP2xTrj1h8fD0m7VnJxBOkz/xqfMYQCDA='; style-src 'sha256-M3gm3dscB8ug2ro60tlx2R3oWHVMgOmsOPhHCbnNcYA='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Research, verify and connect open evidence on this device.">
 <meta name="application-version" content="1.0.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -167,6 +167,14 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 .find{margin:var(--s2) 0}
 .hint{color:var(--mut);font-size:.9rem;margin:0 0 var(--s2)}
 .warn{font-weight:600}
+.viz-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:var(--s2);margin:var(--s2) 0}
+.viz-svg{display:block;max-width:100%;height:auto}
+.tbl{width:100%;border-collapse:collapse;margin:var(--s2) 0;font-size:.9rem}
+.tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.notices{margin:var(--s4) 0;font-size:.9rem;color:var(--mut)}
+@media (max-width:520px){.grid2,.grid3{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -184,6 +192,8 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   <div class="tabs" role="group" aria-label="Mode">
     <button class="tab" id="tabTools" type="button" aria-pressed="true" data-panel="tools">Tools</button>
     <button class="tab" id="tabCase" type="button" aria-pressed="false" data-panel="case">Case</button>
+    <button class="tab" id="tabAnalysis" type="button" aria-pressed="false" data-panel="analysis">Analysis</button>
+    <button class="tab" id="tabReports" type="button" aria-pressed="false" data-panel="reports">Reports</button>
     <button class="tab" id="tabAcademy" type="button" aria-pressed="false" data-panel="academy">Academy</button>
   </div>
   <main id="main" tabindex="-1">
@@ -224,6 +234,14 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
       </label>
       <div class="row"><button class="btn" id="hexGo" type="button">As hex</button><button class="btn" id="b64Go" type="button">As Base64</button></div>
       <output id="encOut" class="out" aria-live="polite"></output>
+
+      <h2>Extract PDF text (inert)</h2>
+      <p class="hint">Reads PDF content-stream text operators locally without running scripts or loading external resources.</p>
+      <label class="field">PDF file
+        <input id="pdfIn" type="file" accept="application/pdf,.pdf">
+      </label>
+      <output id="pdfOut" class="out" aria-live="polite"></output>
+      <div class="row"><button class="btn" id="pdfAdd" type="button" disabled>Add extracted PDF text to case</button></div>
     </section>
 
     <section id="case" class="card panel" hidden>
@@ -308,8 +326,86 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
       </ul>
       <p class="hint">These links open in a new page when you choose them. The app never fetches them.</p>
     </section>
+
+    <section id="analysis" class="card panel" hidden>
+      <h2>Entity &amp; link graph</h2>
+      <p class="hint">Evidence-backed entities and links. A graph shows recorded links; it does not prove intent or causation.</p>
+      <div class="grid3">
+        <label class="field">Entity label<input id="entLabel" type="text" maxlength="120" autocomplete="off"></label>
+        <label class="field">Type
+          <select id="entType">
+            <option value="Organization">Organization</option>
+            <option value="Person">Person</option>
+            <option value="Domain">Domain</option>
+            <option value="Account">Account</option>
+            <option value="Document">Document</option>
+            <option value="Location">Location</option>
+            <option value="Event">Event</option>
+          </select>
+        </label>
+        <label class="field">Evidence ID(s)<input id="entEv" type="text" maxlength="120" placeholder="r1" autocomplete="off"></label>
+      </div>
+      <div class="row"><button class="btn" id="entAdd" type="button">Add entity</button></div>
+      <div class="grid3">
+        <label class="field">From entity<select id="lnkFrom"></select></label>
+        <label class="field">Relation<input id="lnkRel" type="text" maxlength="80" placeholder="owns" autocomplete="off"></label>
+        <label class="field">To entity<select id="lnkTo"></select></label>
+      </div>
+      <div class="row"><button class="btn" id="lnkAdd" type="button">Add link</button></div>
+      <div class="viz-wrap"><svg id="graphSvg" class="viz-svg" viewBox="0 0 640 300" width="640" height="300" role="img" aria-label="Entity and link graph"></svg></div>
+      <table id="graphTable" class="tbl" aria-label="Graph table alternative"><thead><tr><th>Entity / Link</th><th>Type / Relation</th><th>Evidence</th></tr></thead><tbody></tbody></table>
+
+      <h2>Timeline</h2>
+      <p class="hint">Original date strings and uncertainty are preserved verbatim.</p>
+      <div class="grid3">
+        <label class="field">Original date string<input id="tlDate" type="text" maxlength="80" placeholder="circa 2025-06" autocomplete="off"></label>
+        <label class="field">Uncertainty
+          <select id="tlUnc">
+            <option value="exact">Exact</option>
+            <option value="approximate">Approximate</option>
+            <option value="range">Range</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </label>
+        <label class="field">Event label<input id="tlLabel" type="text" maxlength="300" autocomplete="off"></label>
+      </div>
+      <div class="row"><button class="btn" id="tlAdd" type="button">Add timeline event</button></div>
+      <div class="viz-wrap"><svg id="tlSvg" class="viz-svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-label="Case timeline"></svg></div>
+      <table id="tlTable" class="tbl" aria-label="Timeline table alternative"><thead><tr><th>Original date</th><th>Uncertainty</th><th>Event</th></tr></thead><tbody></tbody></table>
+
+      <h2>Offline map</h2>
+      <p class="hint">Offline world land outline (no live tiles, zero background requests). OpenStreetMap links open only when clicked.</p>
+      <div class="grid3">
+        <label class="field">Place label<input id="mapLabel" type="text" maxlength="120" autocomplete="off"></label>
+        <label class="field">Latitude (-90 to 90)<input id="mapLat" type="number" step="any" min="-90" max="90"></label>
+        <label class="field">Longitude (-180 to 180)<input id="mapLon" type="number" step="any" min="-180" max="180"></label>
+      </div>
+      <div class="row"><button class="btn" id="mapAdd" type="button">Add place</button></div>
+      <div class="viz-wrap"><svg id="mapSvg" class="viz-svg" viewBox="0 0 640 320" width="640" height="320" role="img" aria-label="Offline world map"></svg></div>
+      <table id="mapTable" class="tbl" aria-label="Map coordinates table alternative"><thead><tr><th>Place</th><th>Coordinates</th><th>External map</th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <section id="reports" class="card panel" hidden>
+      <h2>Reports &amp; redaction preview</h2>
+      <p class="hint">Redaction creates a derived copy for sharing and never overwrites original case records.</p>
+      <label class="field">Terms to redact (comma-separated)
+        <input id="redactTerms" type="text" maxlength="500" placeholder="Jane Doe, internal-id" autocomplete="off">
+      </label>
+      <div class="row">
+        <button class="btn" id="repPreview" type="button">Preview report</button>
+        <button class="btn" id="repMd" type="button">Save Markdown</button>
+        <button class="btn" id="repHtml" type="button">Save inert HTML</button>
+        <button class="btn" id="repPrint" type="button">Print / PDF</button>
+        <button class="btn" id="repStix" type="button">Export STIX 2.1</button>
+      </div>
+      <output id="repOut" class="out" aria-live="polite"></output>
+    </section>
   </main>
   <p id="status" class="msg" role="status" aria-live="polite"></p>
+  <details class="notices">
+    <summary>Third-party notices</summary>
+    <p>Offline map land outline derived from public-domain Natural Earth 110m vectors (CC0 / Public Domain). See sources/intelinsight/THIRD-PARTY-NOTICES.md.</p>
+  </details>
 </div>
 <script>
 (function () {
@@ -381,7 +477,14 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   }
 
   // State: one case, kept under one key. Session-only puts the same record in sessionStorage.
-  function emptyCase() { return { title: "", question: "", records: [], observations: [], purposes: [] }; }
+  function emptyCase() { return { title: "", question: "", records: [], observations: [], purposes: [], entities: [], links: [], events: [], places: [] }; }
+  function normCase(c) {
+    c.entities = Array.isArray(c.entities) ? c.entities : [];
+    c.links = Array.isArray(c.links) ? c.links : [];
+    c.events = Array.isArray(c.events) ? c.events : [];
+    c.places = Array.isArray(c.places) ? c.places : [];
+    return c;
+  }
   var state = { c: emptyCase(), custody: [] }, sessionOnly = false, queue = Promise.resolve(), lastFile = null;
   var pref = (read(HUB) || {}).look;
   root.setAttribute("data-look", LOOKS.indexOf(pref) < 0 ? "auto" : pref);
@@ -463,11 +566,14 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   function clearEvidenceForm() { $("evLabel").value = ""; $("evSource").value = ""; $("evText").value = ""; }
 
   // Wire up
-  var panels = ["tools", "case", "academy"];
+  var panels = ["tools", "case", "analysis", "reports", "academy"];
   document.querySelectorAll(".tab").forEach(function (b) {
     b.addEventListener("click", function () {
-      panels.forEach(function (p) { $(p).hidden = p !== b.getAttribute("data-panel"); });
+      var target = b.getAttribute("data-panel");
+      panels.forEach(function (p) { $(p).hidden = p !== target; });
       document.querySelectorAll(".tab").forEach(function (t) { t.setAttribute("aria-pressed", t === b ? "true" : "false"); });
+      if (target === "analysis") renderAnalysis();
+      if (target === "reports") renderReportPreview();
     });
   });
   $("hashGo").addEventListener("click", function () {
@@ -567,14 +673,18 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
       if (!confirm("Replace the case on this device with this file?")) return;
       var chain = Array.isArray(pkg.custody) ? pkg.custody : [];
       return verifyCustody(chain).then(function (ok) {
-        state.c = {
+        state.c = normCase({
           title: pkg.case.title, question: pkg.case.question,
           records: pkg.case.records.map(function (r) { return { id: r.id, kind: r.kind, label: r.label, source: r.source, text: r.text, digest: r.digest || "", size: r.size || 0, mediaType: r.mediaType || "" }; }),
           observations: pkg.case.observations.map(function (o) { return { id: String(o.id || newId("o")), text: o.text, at: o.at || "" }; }),
-          purposes: pkg.case.purposes.map(function (p) { return { id: String(p.id || newId("p")), relates: String(p.relates || ""), purpose: p.purpose, at: p.at || "" }; })
-        };
+          purposes: pkg.case.purposes.map(function (p) { return { id: String(p.id || newId("p")), relates: String(p.relates || ""), purpose: p.purpose, at: p.at || "" }; }),
+          entities: Array.isArray(pkg.case.entities) ? pkg.case.entities : [],
+          links: Array.isArray(pkg.case.links) ? pkg.case.links : [],
+          events: Array.isArray(pkg.case.events) ? pkg.case.events : [],
+          places: Array.isArray(pkg.case.places) ? pkg.case.places : []
+        });
         state.custody = ok ? chain.slice() : [];
-        save(); fillCaseFields(); renderCase(); renderCustody();
+        save(); fillCaseFields(); renderCase(); renderCustody(); renderAnalysis();
         caseSay(ok ? "Case restored." : "Case restored, but its custody log did not check out, so a new log was started.");
         return logAction(ok ? "restore" : "restore_unverified", "");
       });
@@ -598,10 +708,278 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   $("sessionOnly").checked = sessionOnly;
   if (saved && saved.schema === 1 && saved.case) {
     var errs = validatePackage({ format: "intelinsight-case", version: 1, case: saved.case, custody: saved.custody || [] });
-    if (!errs.length) { state.c = saved.case; state.custody = Array.isArray(saved.custody) ? saved.custody : []; }
+    if (!errs.length) { state.c = normCase(saved.case); state.custody = Array.isArray(saved.custody) ? saved.custody : []; }
     else { say("The saved case could not be read. Restore a case file to continue."); }
   }
-  fillCaseFields(); renderCase(); renderCustody();
+
+  // ---- 1.0: Inert PDF text extraction ----
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var lastPdf = null;
+  function decodePdfLit(s) {
+    return s.replace(/\\([nrtbf()\\]|[0-7]{1,3})/g, function (_, e) {
+      if (e === "n") return "\n"; if (e === "r") return "\r"; if (e === "t") return "\t";
+      if (/^[0-7]{1,3}$/.test(e)) return String.fromCharCode(parseInt(e, 8));
+      return e;
+    });
+  }
+  function extractBt(str) {
+    var chunks = [], btRe = /BT([\s\S]*?)ET/g, bm;
+    while ((bm = btRe.exec(str)) !== null) {
+      var tokRe = /\[([\s\S]*?)\]\s*TJ|\(([^)\\]*(?:\\.[^)\\]*)*)\)\s*(?:Tj|'|")/g, tm;
+      while ((tm = tokRe.exec(bm[1])) !== null) {
+        if (tm[1] !== undefined) {
+          var part = "", sRe = /\(([^)\\]*(?:\\.[^)\\]*)*)\)/g, sm;
+          while ((sm = sRe.exec(tm[1])) !== null) part += decodePdfLit(sm[1]);
+          if (part) chunks.push(part);
+        } else if (tm[2] !== undefined) chunks.push(decodePdfLit(tm[2]));
+      }
+    }
+    return chunks.join(" ").replace(/\s+/g, " ").trim();
+  }
+  function inflatePdfStream(u8) {
+    if (typeof DecompressionStream === "undefined") return Promise.resolve("");
+    return new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate"))).arrayBuffer().then(function (b) {
+      var a = new Uint8Array(b), s = "";
+      for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]);
+      return s;
+    }).catch(function () { return ""; });
+  }
+  function extractPdfInert(buf) {
+    var u8 = new Uint8Array(buf), latin = "";
+    for (var i = 0; i < u8.length; i++) latin += String.fromCharCode(u8[i]);
+    var parts = [], direct = extractBt(latin);
+    if (direct) parts.push(direct);
+    var jobs = [], re = /stream\r?\n([\s\S]*?)\r?\nendstream/g, m;
+    while ((m = re.exec(latin)) !== null) {
+      var raw = m[1], arr = new Uint8Array(raw.length);
+      for (var k = 0; k < raw.length; k++) arr[k] = raw.charCodeAt(k) & 255;
+      jobs.push(inflatePdfStream(arr).then(function (inf) { var t = extractBt(inf); if (t && parts.indexOf(t) < 0) parts.push(t); }));
+    }
+    return Promise.all(jobs).then(function () { return parts.join("\n").trim(); });
+  }
+  $("pdfIn").addEventListener("change", function () {
+    var f = this.files && this.files[0]; lastPdf = null; $("pdfAdd").disabled = true;
+    if (!f) { $("pdfOut").textContent = ""; return; }
+    if (f.size > LIMIT.file) { $("pdfOut").textContent = "That PDF is over 50 MB."; return; }
+    f.arrayBuffer().then(function (buf) {
+      return Promise.all([sha256Bytes(new Uint8Array(buf)), extractPdfInert(buf)]).then(function (res) {
+        lastPdf = { file: f, digest: res[0], text: res[1] };
+        $("pdfOut").textContent = "File: " + f.name + "\nSHA-256: " + res[0] + "\nText: " + (res[1] || "(no extractable text operators)");
+        $("pdfAdd").disabled = false;
+      });
+    }).catch(function () { $("pdfOut").textContent = "Could not read that PDF."; });
+  });
+  $("pdfAdd").addEventListener("click", function () {
+    if (!lastPdf) return;
+    addRecord("file", lastPdf.file.name, "", lastPdf.text.slice(0, LIMIT.text), lastPdf.digest, lastPdf.file.size, "application/pdf")
+      .then(function (ok) { if (ok) say("Added extracted PDF text and SHA-256 to case."); });
+  });
+
+  // ---- 1.0: Graph, Timeline, and Offline Map (each with table alternative) ----
+  function svgEl(tag, attrs, text) {
+    var el = document.createElementNS(SVG_NS, tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+  function addRow(tbody, cells) {
+    var tr = document.createElement("tr");
+    cells.forEach(function (c) {
+      var td = document.createElement("td");
+      if (c && c.nodeType) td.appendChild(c);
+      else td.textContent = String(c == null ? "" : c);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  }
+  function parseTlSortKey(raw) {
+    var m = /(\d{4})(?:-(\d{1,2})(?:-(\d{1,2})(?:[T\s](\d{1,2}):(\d{2}))?)?)?/.exec(String(raw || "").trim());
+    if (!m) return "9999-99-99T99:99";
+    return m[1] + "-" + (m[2] || "01").padStart(2, "0") + "-" + (m[3] || "01").padStart(2, "0") + "T" + (m[4] || "00").padStart(2, "0") + ":" + (m[5] || "00").padStart(2, "0");
+  }
+  // Simplified coarse continent polygons (public domain Natural Earth 110m inspired, equirectangular 640x320)
+  var LAND_POLYS = [
+    "46,45 128,38 192,64 176,122 140,148 110,136 86,102",
+    "176,154 218,162 246,204 220,278 192,262 178,200",
+    "292,50 374,44 388,88 334,104 294,88",
+    "288,112 366,112 396,170 364,250 330,248 296,170",
+    "384,42 548,46 576,106 516,154 440,152 394,106",
+    "492,198 566,200 578,248 532,262 496,240"
+  ];
+  function renderGraph() {
+    var svg = $("graphSvg"), tb = $("graphTable").querySelector("tbody");
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    tb.textContent = "";
+    var ents = state.c.entities, lnks = state.c.links;
+    var fSel = $("lnkFrom"), tSel = $("lnkTo");
+    fSel.textContent = ""; tSel.textContent = "";
+    ents.forEach(function (e) {
+      [fSel, tSel].forEach(function (sel) {
+        var o = document.createElement("option"); o.value = e.id; o.textContent = e.label + " (" + e.type + ")"; sel.appendChild(o);
+      });
+    });
+    var n = ents.length, cx = 320, cy = 150, rx = Math.min(220, 80 + n * 24), ry = Math.min(105, 50 + n * 12);
+    var pos = Object.create(null);
+    ents.forEach(function (e, i) {
+      var ang = n <= 1 ? 0 : (2 * Math.PI * i) / n - Math.PI / 2;
+      pos[e.id] = { x: Math.round(n <= 1 ? cx : cx + rx * Math.cos(ang)), y: Math.round(n <= 1 ? cy : cy + ry * Math.sin(ang)), e: e };
+      addRow(tb, [e.label, e.type, (e.evidenceIds || []).join(", ")]);
+    });
+    lnks.forEach(function (l) {
+      var a = pos[l.from], b = pos[l.to]; if (!a || !b) return;
+      svg.appendChild(svgEl("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "currentColor", "stroke-width": 2 }));
+      svg.appendChild(svgEl("text", { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 6, "text-anchor": "middle", "font-size": 11, fill: "currentColor" }, l.relation));
+      addRow(tb, [a.e.label + " -> " + b.e.label, l.relation, (l.evidenceIds || []).join(", ")]);
+    });
+    ents.forEach(function (e) {
+      var p = pos[e.id];
+      svg.appendChild(svgEl("circle", { cx: p.x, cy: p.y, r: 22, fill: "var(--card)", stroke: "var(--acc)", "stroke-width": 2 }));
+      svg.appendChild(svgEl("text", { x: p.x, y: p.y + 4, "text-anchor": "middle", "font-size": 11, fill: "currentColor" }, e.label.slice(0, 14)));
+    });
+  }
+  function renderTimeline() {
+    var svg = $("tlSvg"), tb = $("tlTable").querySelector("tbody");
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    tb.textContent = "";
+    var evs = state.c.events.slice().sort(function (a, b) {
+      var ka = parseTlSortKey(a.rawDate), kb = parseTlSortKey(b.rawDate);
+      return ka < kb ? -1 : ka > kb ? 1 : 0;
+    });
+    svg.appendChild(svgEl("line", { x1: 30, y1: 80, x2: 610, y2: 80, stroke: "var(--line)", "stroke-width": 3 }));
+    evs.forEach(function (ev, i) {
+      var x = evs.length <= 1 ? 320 : 50 + Math.round((540 * i) / (evs.length - 1));
+      svg.appendChild(svgEl("circle", { cx: x, cy: 80, r: 7, fill: "var(--acc)" }));
+      svg.appendChild(svgEl("text", { x: x, y: 60, "text-anchor": "middle", "font-size": 11, fill: "currentColor" }, ev.rawDate.slice(0, 16)));
+      svg.appendChild(svgEl("text", { x: x, y: 105, "text-anchor": "middle", "font-size": 11, fill: "currentColor" }, ev.label.slice(0, 18)));
+      addRow(tb, [ev.rawDate, ev.uncertainty, ev.label]);
+    });
+  }
+  function renderMap() {
+    var svg = $("mapSvg"), tb = $("mapTable").querySelector("tbody");
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    tb.textContent = "";
+    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: 320, fill: "var(--bg)" }));
+    LAND_POLYS.forEach(function (pts) {
+      svg.appendChild(svgEl("polygon", { points: pts, fill: "var(--line)", stroke: "var(--mut)", "stroke-width": 1 }));
+    });
+    state.c.places.forEach(function (p) {
+      var x = Math.round(((Number(p.lon) + 180) / 360) * 640 * 10) / 10;
+      var y = Math.round(((90 - Number(p.lat)) / 180) * 320 * 10) / 10;
+      svg.appendChild(svgEl("circle", { cx: x, cy: y, r: 6, fill: "var(--acc)" }));
+      svg.appendChild(svgEl("text", { x: x + 8, y: y + 4, "font-size": 11, fill: "currentColor" }, p.label.slice(0, 18)));
+      var a = document.createElement("a");
+      a.href = "https://www.openstreetmap.org/?mlat=" + encodeURIComponent(p.lat) + "&mlon=" + encodeURIComponent(p.lon) + "#map=10/" + encodeURIComponent(p.lat) + "/" + encodeURIComponent(p.lon);
+      a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "OpenStreetMap";
+      addRow(tb, [p.label, p.lat + ", " + p.lon, a]);
+    });
+  }
+  function renderAnalysis() { renderGraph(); renderTimeline(); renderMap(); }
+
+  $("entAdd").addEventListener("click", function () {
+    var label = $("entLabel").value.trim(); if (!label) { say("Enter an entity label."); return; }
+    var evs = $("entEv").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    state.c.entities.push({ id: newId("e"), label: label, type: $("entType").value, evidenceIds: evs });
+    save(); renderAnalysis(); $("entLabel").value = ""; $("entEv").value = "";
+    sha256Text(label).then(function (d) { logAction("add_entity", d); });
+    say("Entity added.");
+  });
+  $("lnkAdd").addEventListener("click", function () {
+    var f = $("lnkFrom").value, t = $("lnkTo").value, rel = $("lnkRel").value.trim() || "related_to";
+    if (!f || !t) { say("Add at least two entities first."); return; }
+    state.c.links.push({ id: newId("l"), from: f, to: t, relation: rel, evidenceIds: [] });
+    save(); renderAnalysis(); $("lnkRel").value = "";
+    sha256Text(f + "->" + t + ":" + rel).then(function (d) { logAction("add_link", d); });
+    say("Link added.");
+  });
+  $("tlAdd").addEventListener("click", function () {
+    var rawDate = $("tlDate").value.trim(), label = $("tlLabel").value.trim();
+    if (!rawDate || !label) { say("Enter both original date string and event label."); return; }
+    state.c.events.push({ id: newId("t"), rawDate: rawDate, uncertainty: $("tlUnc").value, label: label, evidenceIds: [] });
+    save(); renderTimeline(); $("tlDate").value = ""; $("tlLabel").value = "";
+    sha256Text(rawDate + ":" + label).then(function (d) { logAction("add_event", d); });
+    say("Timeline event added.");
+  });
+  $("mapAdd").addEventListener("click", function () {
+    var label = $("mapLabel").value.trim(), lat = Number($("mapLat").value), lon = Number($("mapLon").value);
+    if (!label || !isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+      say("Enter a place label, latitude (-90..90), and longitude (-180..180)."); return;
+    }
+    state.c.places.push({ id: newId("m"), label: label, lat: lat, lon: lon, evidenceIds: [] });
+    save(); renderMap(); $("mapLabel").value = ""; $("mapLat").value = ""; $("mapLon").value = "";
+    sha256Text(label + "@" + lat + "," + lon).then(function (d) { logAction("add_place", d); });
+    say("Place added to offline map.");
+  });
+
+  // ---- 1.0: Reports (non-destructive redaction preview, Markdown, inert HTML, STIX 2.1) ----
+  function applyRedactions(text, rawTerms) {
+    var out = String(text || "");
+    String(rawTerms || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean)
+      .sort(function (a, b) { return b.length - a.length; })
+      .forEach(function (term) {
+        out = out.replace(new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "[REDACTED]");
+      });
+    return out;
+  }
+  function escHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function buildMd(terms) {
+    var r = function (s) { return applyRedactions(s, terms); };
+    var lines = ["# " + (r(state.c.title) || "Untitled Case"), "", "**Question:** " + (r(state.c.question) || "(none)"), ""];
+    lines.push("## Evidence (" + state.c.records.length + ")");
+    state.c.records.forEach(function (x) {
+      lines.push("- **" + r(x.label) + "** (" + x.kind + ")" + (x.digest ? " — SHA-256 `" + x.digest + "`" : ""));
+      if (x.text) lines.push("  > " + r(x.text).replace(/\r?\n/g, " "));
+    });
+    lines.push("", "## Entities (" + state.c.entities.length + ") & Links (" + state.c.links.length + ")");
+    state.c.entities.forEach(function (e) { lines.push("- [" + e.type + "] " + r(e.label)); });
+    state.c.links.forEach(function (l) { lines.push("- " + l.from + " --(" + r(l.relation) + ")--> " + l.to); });
+    lines.push("", "## Timeline (" + state.c.events.length + ")");
+    state.c.events.forEach(function (ev) { lines.push("- " + r(ev.rawDate) + " [" + ev.uncertainty + "]: " + r(ev.label)); });
+    lines.push("", "## Places (" + state.c.places.length + ")");
+    state.c.places.forEach(function (p) { lines.push("- " + r(p.label) + " (" + p.lat + ", " + p.lon + ")"); });
+    lines.push("", "## Observations (" + state.c.observations.length + ")");
+    state.c.observations.forEach(function (o) { lines.push("- " + r(o.text)); });
+    lines.push("", "## Custody log", "- Entries: " + state.custody.length);
+    return lines.join("\n") + "\n";
+  }
+  function buildInertHtml(terms) {
+    var md = buildMd(terms), title = escHtml(applyRedactions(state.c.title || "IntelInsight Report", terms));
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">\n<title>' + title + '</title>\n<sty' + 'le>body{font:16px/1.6 system-ui,sans-serif;max-width:780px;margin:2rem auto;padding:0 1rem;color:#1f1c19;background:#faf8f4}pre{white-space:pre-wrap;overflow-wrap:anywhere}</sty' + 'le>\n</head>\n<body>\n<h1>' + title + '</h1>\n<pre>' + escHtml(md) + '</pre>\n</body>\n</html>\n';
+  }
+  function stixUuid(seed) {
+    var h = 2166136261, s = String(seed || "0");
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    var hex = (h.toString(16).padStart(8, "0") + s.length.toString(16).padStart(4, "0")).repeat(4).slice(0, 32);
+    return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-4" + hex.slice(13, 16) + "-a" + hex.slice(17, 20) + "-" + hex.slice(20, 32);
+  }
+  function buildStix() {
+    var ts = new Date().toISOString(), objs = [], idMap = Object.create(null);
+    state.c.records.forEach(function (r, idx) {
+      var oid = "observed-data--" + stixUuid("rec:" + (r.id || idx)); idMap[r.id || ("r" + idx)] = oid;
+      objs.push({ type: "observed-data", spec_version: "2.1", id: oid, created: ts, modified: ts, first_observed: ts, last_observed: ts, number_observed: 1, objects: { "0": { type: "artifact", mime_type: r.mediaType || "text/plain", hashes: r.digest ? { "SHA-256": r.digest } : {} } } });
+    });
+    state.c.entities.forEach(function (e, idx) {
+      var iid = "indicator--" + stixUuid("ent:" + (e.id || idx)); idMap[e.id] = iid;
+      objs.push({ type: "indicator", spec_version: "2.1", id: iid, created: ts, modified: ts, name: e.label, indicator_types: [String(e.type || "unknown").toLowerCase()], pattern_type: "stix", pattern: "[x-intelinsight:label = '" + String(e.label).replace(/'/g, "\\'") + "']", valid_from: ts });
+    });
+    state.c.links.forEach(function (l, idx) {
+      if (!idMap[l.from] || !idMap[l.to]) return;
+      objs.push({ type: "relationship", spec_version: "2.1", id: "relationship--" + stixUuid("lnk:" + (l.id || idx)), created: ts, modified: ts, relationship_type: String(l.relation || "related-to").toLowerCase().replace(/[^a-z0-9-]+/g, "-"), source_ref: idMap[l.from], target_ref: idMap[l.to] });
+    });
+    return { type: "bundle", id: "bundle--" + stixUuid("case:" + (state.c.title || "untitled")), objects: objs };
+  }
+  function downloadText(text, name, mime) {
+    var a = document.createElement("a"); a.download = name;
+    var u = URL.createObjectURL(new Blob([text], { type: mime }));
+    a.href = u; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+  }
+  function renderReportPreview() { $("repOut").textContent = buildMd($("redactTerms").value); }
+  $("repPreview").addEventListener("click", function () { renderReportPreview(); say("Report preview updated (originals unchanged)."); });
+  $("repMd").addEventListener("click", function () { downloadText(buildMd($("redactTerms").value), "intelinsight-report.md", "text/markdown;charset=utf-8"); say("Saved Markdown report."); });
+  $("repHtml").addEventListener("click", function () { downloadText(buildInertHtml($("redactTerms").value), "intelinsight-report.html", "text/html;charset=utf-8"); say("Saved inert HTML report."); });
+  $("repPrint").addEventListener("click", function () { renderReportPreview(); window.print(); });
+  $("repStix").addEventListener("click", function () { download(buildStix(), "intelinsight-stix-2.1.json"); say("Exported STIX 2.1 bundle."); });
+
+  fillCaseFields(); renderCase(); renderCustody(); renderAnalysis();
 })();
 </script>
 </body>
