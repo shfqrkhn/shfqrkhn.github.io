@@ -107,9 +107,10 @@
               <tr><th scope="row">Work Sans, weights 400 and 600</th><td>2.012</td><td>OFL-1.1</td><td>The Work Sans Project Authors</td></tr>
               <tr><th scope="row">React and React DOM</th><td>18.3.1</td><td>MIT</td><td>Meta Platforms, Inc. and affiliates</td></tr>
               <tr><th scope="row">Mantine</th><td>not recorded in the bundle</td><td>MIT</td><td>Mantine contributors</td></tr>
-              <tr><th scope="row">Recharts</th><td>not recorded in the bundle</td><td>MIT</td><td>Recharts Group</td></tr>
-              <tr><th scope="row">Motion (framer-motion)</th><td>not recorded in the bundle</td><td>MIT</td><td>Framer B.V.</td></tr>
-              <tr><th scope="row">Dexie</th><td>not recorded in the bundle</td><td>Apache-2.0</td><td>Dexie.js contributors</td></tr>
+              <tr><th scope="row">Recharts</th><td>not recorded in the bundle (2.x)</td><td>MIT</td><td>Recharts Group</td></tr>
+              <tr><th scope="row">lodash (via Recharts)</th><td>not recorded in the bundle</td><td>MIT</td><td>OpenJS Foundation and other contributors</td></tr>
+              <tr><th scope="row">Motion (framer-motion)</th><td>11.18.2</td><td>MIT</td><td>Framer B.V.</td></tr>
+              <tr><th scope="row">Dexie</th><td>3.2.7</td><td>Apache-2.0</td><td>Dexie.js contributors</td></tr>
               <tr><th scope="row">zustand</th><td>not recorded in the bundle</td><td>MIT</td><td>zustand contributors</td></tr>
               <tr><th scope="row">decimal.js</th><td>not recorded in the bundle</td><td>MIT</td><td>decimal.js contributors</td></tr>
               <tr><th scope="row">FileSaver.js</th><td>not recorded in the bundle</td><td>MIT</td><td>FileSaver.js contributors</td></tr>
@@ -117,7 +118,8 @@
               <tr><th scope="row">Tailwind CSS utilities</th><td>not recorded in the bundle</td><td>MIT</td><td>Tailwind Labs, Inc.</td></tr>
             </tbody>
           </table>
-          <p>Licence types are each project's published ones, not re-checked. Versions other than React are not recorded.</p>
+          <p>Licence types are each project's published ones, not re-checked. Exact versions verified in the bundle are React and React DOM 18.3.1, Dexie 3.2.7, framer-motion 11.18.2, Newsreader 1.003, and Work Sans 2.012; other package versions are not recorded in the minified bundle.</p>
+          <p>Lodash reachability audit (GHSA-r5fr-rjxr-66jc, GHSA-xxjr-mmjv-4gpg, GHSA-f23m-r3pf-42rh): lodash is bundled only as tree-shaken Recharts internals; template, merge, unset, and omit helpers are not bundled, Recharts does not expose untrusted user template or merge inputs, and the CSP omits unsafe-eval.</p>
           <p>Newsreader licence text:</p>
           <pre>Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
 
