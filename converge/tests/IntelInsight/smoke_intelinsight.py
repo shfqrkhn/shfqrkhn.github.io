@@ -100,9 +100,67 @@ with sync_playwright() as p:
     in_session = pg.evaluate("sessionStorage.getItem('omn.tools.intelinsight-workbench.v1') !== null")
     in_local = pg.evaluate("localStorage.getItem('omn.tools.intelinsight-workbench.v1') !== null")
     check("session-only uses sessionStorage", in_session and not in_local, (in_session, in_local))
-    # Academy and mobile overflow
+    # Academy and 1.0 Analysis / Reports / Inert PDF
     pg.click("#tabAcademy")
     check("academy panel visible", pg.is_visible("#academy"))
+
+    # 1.0: Inert PDF text extraction in Tools
+    pg.click("#tabTools")
+    pdf_path = os.path.join(tempfile.gettempdir(), "intel_test.pdf")
+    open(pdf_path, "wb").write(b"%PDF-1.4\n1 0 obj<<>>stream\nBT /F1 12 Tf (Inert Evidence 99) Tj ET\nendstream\nendobj\n")
+    pg.set_input_files("#pdfIn", pdf_path)
+    pg.wait_for_timeout(400)
+    check("inert PDF text extracted", "Inert Evidence 99" in pg.inner_text("#pdfOut"), pg.inner_text("#pdfOut"))
+    pg.click("#pdfAdd")
+    pg.wait_for_timeout(200)
+
+    # 1.0: Analysis tab (Graph + Timeline + Offline Map, each with table alternative)
+    pg.click("#tabAnalysis")
+    check("analysis panel visible", pg.is_visible("#analysis"))
+    pg.fill("#entLabel", "Acme Corp")
+    pg.select_option("#entType", "Organization")
+    pg.click("#entAdd")
+    pg.fill("#entLabel", "acme.test")
+    pg.select_option("#entType", "Domain")
+    pg.click("#entAdd")
+    pg.fill("#lnkRel", "owns")
+    pg.click("#lnkAdd")
+    check("graph renders SVG nodes and table rows", pg.locator("#graphSvg circle").count() >= 2 and pg.locator("#graphTable tbody tr").count() >= 3)
+
+    pg.fill("#tlDate", "circa 2025-06")
+    pg.select_option("#tlUnc", "approximate")
+    pg.fill("#tlLabel", "Domain registration")
+    pg.click("#tlAdd")
+    tl_tbl = pg.inner_text("#tlTable")
+    check("timeline preserves original date and uncertainty", "circa 2025-06" in tl_tbl and "approximate" in tl_tbl, tl_tbl)
+
+    pg.fill("#mapLabel", "Ottawa")
+    pg.fill("#mapLat", "45.42")
+    pg.fill("#mapLon", "-75.7")
+    pg.click("#mapAdd")
+    check("offline map renders land outline, marker, and table", pg.locator("#mapSvg polygon").count() >= 4 and pg.locator("#mapSvg circle").count() >= 1 and "Ottawa" in pg.inner_text("#mapTable"))
+
+    # 1.0: Reports tab (non-destructive redaction preview, Markdown, inert HTML, STIX 2.1)
+    pg.click("#tabReports")
+    check("reports panel visible", pg.is_visible("#reports"))
+    pg.fill("#redactTerms", "Acme Corp")
+    pg.click("#repPreview")
+    rep_txt = pg.inner_text("#repOut")
+    check("redaction preview masks term", "[REDACTED]" in rep_txt and "Acme Corp" not in rep_txt, rep_txt)
+    # Verify original case data was NOT mutated
+    pg.click("#tabAnalysis")
+    check("redaction does not overwrite originals", "Acme Corp" in pg.inner_text("#graphTable"))
+    pg.click("#tabReports")
+    with pg.expect_download() as dl_html:
+        pg.click("#repHtml")
+    inert_html = open(dl_html.value.path(), encoding="utf-8").read()
+    check("inert HTML report has default-src none and no script", "default-src 'none'" in inert_html and "<script" not in inert_html.lower())
+    with pg.expect_download() as dl_stix:
+        pg.click("#repStix")
+    stix = json.load(open(dl_stix.value.path(), encoding="utf-8"))
+    stix_types = {o["type"] for o in stix.get("objects", [])}
+    check("STIX 2.1 bundle exports indicator, observed-data, relationship", stix.get("type") == "bundle" and {"indicator", "observed-data", "relationship"} <= stix_types, stix_types)
+
     overflow = pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     check("no horizontal overflow at 390px", overflow <= 0, overflow)
     browser.close()

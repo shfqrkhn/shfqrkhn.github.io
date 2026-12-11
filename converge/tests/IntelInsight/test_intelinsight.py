@@ -87,6 +87,61 @@ class TestIntelInsightCore(unittest.TestCase):
         self.assertFalse(res["wrongFormat"])
         self.assertFalse(res["notObject"])
 
+    def test_graph_layout_and_timeline_preserve_raw_dates(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-IntelInsight-Core.js');"
+            "const g = m.layoutGraph([{id:'e1',label:'Acme',type:'Organization',evidenceIds:['r1']},{id:'e2',label:'example.org',type:'Domain'}],[{from:'e1',to:'e2',relation:'owns'}]);"
+            "const tl = m.sortTimelineEvents([{rawDate:'circa 2025-06',uncertainty:'approximate',label:'Filing'},{rawDate:'2024-01-15',uncertainty:'exact',label:'Incorporation'}]);"
+            "console.log(JSON.stringify({g, tl}));"
+        )
+        self.assertEqual(len(res["g"]["nodes"]), 2)
+        self.assertEqual(len(res["g"]["edges"]), 1)
+        self.assertEqual([e["rawDate"] for e in res["tl"]], ["2024-01-15", "circa 2025-06"])
+        self.assertEqual(res["tl"][1]["uncertainty"], "approximate")
+
+    def test_map_projection_and_coord_bounds(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-IntelInsight-Core.js');"
+            "const mid = m.projectEquirectangular(0, 0, 640, 320);"
+            "let bad = false; try { m.validateCoords(95, 0); } catch { bad = true; }"
+            "console.log(JSON.stringify({mid, bad}));"
+        )
+        self.assertEqual(res["mid"], {"x": 320, "y": 160})
+        self.assertTrue(res["bad"])
+
+    def test_inert_pdf_text_extraction(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-IntelInsight-Core.js');"
+            "const pdf = '%PDF-1.4\\n1 0 obj<<>>stream\\nBT /F1 12 Tf (Case Evidence 42) Tj ET\\nendstream\\nendobj\\n';"
+            "console.log(JSON.stringify({text: m.extractPdfTextInert(pdf)}));"
+        )
+        self.assertEqual(res["text"], "Case Evidence 42")
+
+    def test_reports_redaction_is_non_destructive_and_inert(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-IntelInsight-Core.js');"
+            "const c = {title:'Op <script>alert(1)</script>',question:'Who owns Acme?',records:[{id:'r1',kind:'note',label:'Memo',source:'Public',text:'Acme met Jane Doe',digest:''}],entities:[{id:'e1',label:'Acme',type:'Organization'}],links:[],events:[{rawDate:'2026-01',uncertainty:'approximate',label:'Meeting'}],places:[{label:'Ottawa',lat:45.42,lon:-75.7}],observations:[{text:'Jane Doe listed'}]};"
+            "const md = m.buildMarkdownReport(c, [{seq:1}], ['Jane Doe']);"
+            "const html = m.buildInertHtmlReport(c, [{seq:1}], ['Jane Doe']);"
+            "console.log(JSON.stringify({md, html, origText: c.records[0].text}));"
+        )
+        self.assertIn("[REDACTED]", res["md"])
+        self.assertNotIn("Jane Doe", res["md"])
+        self.assertEqual(res["origText"], "Acme met Jane Doe")
+        self.assertIn("default-src 'none'", res["html"])
+        self.assertNotIn("<script>alert(1)</script>", res["html"])
+
+    def test_stix_21_subset_export(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-IntelInsight-Core.js');"
+            "const b = m.exportStixBundle({title:'T',records:[{id:'r1',digest:'a'.repeat(64)}],entities:[{id:'e1',label:'Acme',type:'Organization'},{id:'e2',label:'acme.test',type:'Domain'}],links:[{id:'l1',from:'e1',to:'e2',relation:'owns'}]}, '2026-12-11T00:00:00Z');"
+            "console.log(JSON.stringify(b));"
+        )
+        self.assertEqual(res["type"], "bundle")
+        types = sorted(o["type"] for o in res["objects"])
+        self.assertEqual(types, ["indicator", "indicator", "observed-data", "relationship"])
+        self.assertTrue(all(o["spec_version"] == "2.1" for o in res["objects"]))
+
 
 if __name__ == "__main__":
     unittest.main()
