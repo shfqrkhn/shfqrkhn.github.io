@@ -28,8 +28,13 @@ def adj(pg):
 def run(url):
     r = R()
     with sync_playwright() as p:
-        b = p.chromium.launch(); ctx = b.new_context(); errs = []
-        A = ctx.new_page(); A.on('pageerror', lambda e: errs.append(str(e))); A.goto(url); A.wait_for_timeout(300)
+        b = p.chromium.launch(); ctx = b.new_context(); errs = []; csp_viols = []; console_errs = []; ext_reqs = []
+        A = ctx.new_page()
+        A.add_init_script("window.__cspViolations=[];document.addEventListener('securitypolicyviolation',e=>window.__cspViolations.push({directive:e.violatedDirective,blocked:e.blockedURI}));")
+        A.on('pageerror', lambda e: errs.append(str(e)))
+        A.on('console', lambda m: console_errs.append(m.text) if m.type == 'error' else None)
+        A.on('request', lambda req: ext_reqs.append(req.url) if not req.url.startswith(('http://127.0.0.1', 'http://localhost', 'data:', 'blob:')) else None)
+        A.goto(url); A.wait_for_timeout(400)
         names = A.evaluate("DATA.teams.map(t=>t.name)"); n1, n2, n3 = names[0], names[1], names[2]
         # single tab
         res, st = apply(A, {'teams': [{'name': n1, 'manualPowerAdj': 3}]})
@@ -124,6 +129,53 @@ def run(url):
         rendered = A.evaluate("""hostile=>{const run=simulate('xss-render');run.champion=hostile;run.final.teamA=hostile;renderResult(run);
           return {text:document.querySelector('#path').textContent,images:document.querySelectorAll('#path img').length,ran:!!window.__worldCupXss}}""", hostile)
         r.ok(hostile in rendered['text'] and rendered['images'] == 0 and not rendered['ran'], 'hostile champion stays text', rendered)
+        # FOSS Audit #6 (DOMPurify 3.5.0 + Trusted Types) and FOSS Audit #9 (offline CC0-1.0 openfootball snapshot)
+        A.evaluate("resetAppState(); refresh('audit-check');")
+        A.wait_for_timeout(300)
+        A.evaluate("document.getElementById('runs').value='80'; document.getElementById('mcBtn').click();")
+        A.wait_for_timeout(1200)
+        audit = A.evaluate("""async ()=>{
+          const snap = DATA.openfootballSnapshot || {};
+          const rep = integrityReport(DATA);
+          const ttVal = safeHTML('<b>ok</b><img src=x onerror="window.__dompXss=1"><script>window.__dompXss=2<\\/script>');
+          const ttIsTrusted = !!(window.trustedTypes && window.trustedTypes.isHTML && window.trustedTypes.isHTML(ttVal));
+          const ttStr = String(ttVal);
+          const extRes = await refreshExternalData({weather:true});
+          const probRows = document.querySelectorAll('#probTable tbody tr').length;
+          const heatCells = document.querySelectorAll('#probTable td.heat[style*="--p:"]').length;
+          const playSvg = !!document.querySelector('#mcBtn svg.tb path');
+          const topScorers = document.querySelectorAll('#statsView table tbody tr').length;
+          const licencesText = document.getElementById('licences')?.textContent || '';
+          const auditText = document.getElementById('auditView')?.textContent || '';
+          const cspMeta = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || '';
+          const reportOnly = !!document.querySelector('meta[http-equiv="Content-Security-Policy-Report-Only"]');
+          return {
+            dpVersion: window.DOMPurify && window.DOMPurify.version,
+            ttIsTrusted, ttStr, dompXss: !!window.__dompXss,
+            snapLicense: snap.license, snapDate: snap.snapshotDate, snapMatches: snap.matchesCount,
+            venueClimateCount: Object.values(DATA.venues||{}).filter(v=>v.climate && Number.isFinite(v.climate.tempC)).length,
+            extOffline: !!(extRes.annex?.value?.offline && extRes.weather?.value?.offline),
+            auditOk: rep.ok, auditIssues: rep.issues, auditStartsOk: auditText.startsWith('STATUS: OK'),
+            probRows, heatCells, playSvg, topScorers,
+            hasCC0: (document.getElementById('helpDlg')?.textContent || '').includes('CC0-1.0') && (document.getElementById('helpDlg')?.textContent || '').includes('2026-12-10') && (document.getElementById('helpDlg')?.textContent || '').includes('openfootball/worldcup.json'),
+            hasApache: (document.getElementById('helpDlg')?.textContent || '').includes('DOMPurify 3.5.0') && (document.getElementById('helpDlg')?.textContent || '').includes('Apache-2.0'),
+            cspViols: window.__cspViolations || []
+          };
+        }""")
+        r.ok(audit['dpVersion'] == '3.5.0', 'DOMPurify 3.5.0 vendored and loaded', audit['dpVersion'])
+        r.ok(audit['ttIsTrusted'] and '<b>ok</b>' in audit['ttStr'] and 'onerror' not in audit['ttStr'] and '<script' not in audit['ttStr'] and not audit['dompXss'],
+             'Trusted Types policy worldcupwizard-html + DOMPurify strips XSS', (audit['ttIsTrusted'], audit['ttStr']))
+        r.ok(audit['snapLicense'] == 'CC0-1.0' and audit['snapDate'] == '2026-12-10' and audit['snapMatches'] == 104,
+             'bundled CC0-1.0 openfootball snapshot metadata intact', (audit['snapLicense'], audit['snapDate'], audit['snapMatches']))
+        r.ok(audit['venueClimateCount'] == 16 and audit['extOffline'], '16 offline venue climate summaries active', (audit['venueClimateCount'], audit['extOffline']))
+        r.ok(audit['auditOk'] and audit['auditStartsOk'], 'built-in integrityReport STATUS: OK', audit['auditIssues'])
+        r.ok(audit['probRows'] == 48 and audit['heatCells'] >= 288 and audit['playSvg'],
+             'DOMPurify preserves probTable (48 rows), --p heat cells, and SVG icon', (audit['probRows'], audit['heatCells'], audit['playSvg']))
+        r.ok(audit['topScorers'] >= 10, 'top scorers from openfootball snapshot rendered', audit['topScorers'])
+        r.ok(audit['hasCC0'] and audit['hasApache'], 'CC0-1.0 and Apache-2.0 licences shown in UI', (audit['hasCC0'], audit['hasApache']))
+        r.ok(not audit['cspViols'], 'zero securitypolicyviolation events', audit['cspViols'])
+        r.ok(not ext_reqs, 'zero external network requests', ext_reqs)
+        r.ok(not console_errs, 'zero console errors', console_errs)
         r.ok(not errs, 'no page errors', errs)
         b.close()
     r.done()
