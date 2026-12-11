@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en" data-app data-look="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zXY7N5Tp8MK6kVC2fVGofyxrLwiFQ6kDQ6LK94HuNbQ='; style-src 'sha256-Zjs5nvHRQHAhw/DEpyLhXUfbi/D9my28uvGl5BZi3EY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Research, verify and connect open evidence on this device.">
+<meta name="application-version" content="1.0.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>IntelInsight Workbench</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#faf8f4;--fg:#1f1c19;--mut:#4f4a43;--card:#fff;--line:#d9d3c8;--acc:#2f6b5e;--on-acc:#fff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:36px;height:36px;border:0;background:none;box-shadow:none}
+.card,.today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+.cz:not(.all) .slides{display:grid}
+.cz:not(.all) .slides>.nudge{grid-area:1/1}
+.slides>.nudge.off{visibility:hidden;opacity:0}
+@media(prefers-reduced-motion:no-preference){.cz.fx .slides>.nudge{transition:opacity .15s,visibility .15s}}
+.tc{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--s1);padding-top:var(--s1);border-top:1px solid var(--line)}
+.tc[hidden],.dots[hidden]{display:none}
+.dots{display:flex;gap:var(--s1)}
+.dot{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--mut);cursor:pointer}
+.dot svg{width:20px;height:20px}
+.dot[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+#pp .pl,#pp.paused .pa{display:none}#pp.paused .pl{display:inline}
+#pp[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+#va .one,.all #va .al{display:none}.all #va .one{display:inline}
+@media(forced-colors:active){.dot{border:1px solid CanvasText}.dot[aria-pressed=true]{outline:2px solid Highlight}}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin,:root[data-look=ink] .dot{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
+/* OMNEVUM KIT:END */
+/* IntelInsight Workbench styles (app-specific; the kit block above is copied from site/scripts/ui.css) */
+:root{--hue:204}
+.sub{margin:0 0 var(--s3);color:var(--mut);font-size:.95rem}
+.tabs{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s3)}
+.tab{min-height:44px;padding:0 var(--s4);border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer;box-shadow:var(--shadow)}
+.tab[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.panel{margin:0 0 var(--s4)}
+.panel[hidden]{display:none}
+.panel h2{margin:var(--s4) 0 var(--s2);font-size:1.05rem}
+.panel h2:first-child{margin-top:0}
+.field{display:grid;gap:4px;margin:0 0 var(--s2);font-size:.85rem;color:var(--mut)}
+.field input,.field select,.field textarea{min-width:0;padding:var(--s2);border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+.field input,.field select{min-height:44px}
+.field textarea{min-height:88px;resize:vertical}
+.check{display:flex;align-items:center;gap:var(--s2);min-height:44px;margin:0 0 var(--s2)}
+.check input{width:22px;height:22px;accent-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s2)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);cursor:pointer;box-shadow:var(--shadow)}
+.btn:hover{border-color:var(--acc)}
+.btn:disabled{opacity:.5;cursor:default}
+.out{margin:var(--s2) 0;padding:var(--s2) var(--s3);border:1px dashed var(--line);border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85rem;color:var(--fg);min-height:2.2em}
+.out:empty{display:none}
+.list{margin:var(--s1) 0 var(--s3);padding-left:1.4em}
+.list li{margin:0 0 var(--s2);overflow-wrap:anywhere}
+.list small{color:var(--mut);display:block}
+.msg{min-height:1.5em;margin:var(--s2) 0;font-weight:600}
+.find{margin:var(--s2) 0}
+.hint{color:var(--mut);font-size:.9rem;margin:0 0 var(--s2)}
+.warn{font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network; no personal data; home link first; short words plus icons; works offline.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
+<div class="wrap">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>IntelInsight Workbench</h1>
+    <button class="ib" id="export" type="button" aria-label="Save a copy of the case" title="Save a copy of the case"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <p class="sub">Check, hash and keep evidence on this device. Nothing is sent anywhere. Hashes prove that bytes match. They do not prove that a claim is true.</p>
+  <div class="tabs" role="group" aria-label="Mode">
+    <button class="tab" id="tabTools" type="button" aria-pressed="true" data-panel="tools">Tools</button>
+    <button class="tab" id="tabCase" type="button" aria-pressed="false" data-panel="case">Case</button>
+    <button class="tab" id="tabAcademy" type="button" aria-pressed="false" data-panel="academy">Academy</button>
+  </div>
+  <main id="main" tabindex="-1">
+
+    <section id="tools" class="card panel">
+      <h2>Hash text</h2>
+      <label class="field">Text
+        <textarea id="hashIn" maxlength="20000" spellcheck="false"></textarea>
+      </label>
+      <div class="row"><button class="btn" id="hashGo" type="button">SHA-256 of text</button></div>
+      <output id="hashOut" class="out" aria-live="polite"></output>
+
+      <h2>Hash a file</h2>
+      <p class="hint">The file stays on this device. Only its size and digest are kept, up to 50 MB.</p>
+      <label class="field">File
+        <input id="hashFile" type="file">
+      </label>
+      <output id="fileOut" class="out" aria-live="polite"></output>
+      <div class="row"><button class="btn" id="fileAdd" type="button" disabled>Add file to case</button></div>
+
+      <h2>Check a link</h2>
+      <label class="field">Web address
+        <input id="urlIn" type="url" placeholder="https://example.org/page" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="row"><button class="btn" id="urlGo" type="button">Read this address</button><button class="btn" id="urlAdd" type="button" disabled>Add link to case</button></div>
+      <output id="urlOut" class="out" aria-live="polite"></output>
+
+      <h2>Convert a time</h2>
+      <label class="field">Date and time with offset
+        <input id="timeIn" type="text" placeholder="2026-12-10T18:00:00-05:00" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="row"><button class="btn" id="timeGo" type="button">Convert</button></div>
+      <output id="timeOut" class="out" aria-live="polite"></output>
+
+      <h2>Encode text</h2>
+      <label class="field">Text
+        <textarea id="encIn" maxlength="20000" spellcheck="false"></textarea>
+      </label>
+      <div class="row"><button class="btn" id="hexGo" type="button">As hex</button><button class="btn" id="b64Go" type="button">As Base64</button></div>
+      <output id="encOut" class="out" aria-live="polite"></output>
+    </section>
+
+    <section id="case" class="card panel" hidden>
+      <h2>Case</h2>
+      <label class="field">Title
+        <input id="caseTitle" type="text" maxlength="200" autocomplete="off">
+      </label>
+      <label class="field">Question
+        <textarea id="caseQuestion" maxlength="2000"></textarea>
+      </label>
+      <div class="row"><button class="btn" id="caseSave" type="button">Save case details</button></div>
+      <label class="check"><input id="sessionOnly" type="checkbox"><span>Keep this case for this tab only (cleared when the tab closes)</span></label>
+
+      <h2>Add evidence or an observation</h2>
+      <label class="check"><input id="person" type="checkbox"><span>This step involves a person</span></label>
+      <label class="field">Purpose (required when a person is involved)
+        <textarea id="purpose" maxlength="2000" placeholder="Why this step is needed, in your own words"></textarea>
+      </label>
+      <label class="field">Label
+        <input id="evLabel" type="text" maxlength="300" autocomplete="off">
+      </label>
+      <label class="field">Source (address or description)
+        <input id="evSource" type="text" maxlength="2000" autocomplete="off">
+      </label>
+      <label class="field">Note (optional)
+        <textarea id="evText" maxlength="20000"></textarea>
+      </label>
+      <div class="row"><button class="btn" id="evAdd" type="button">Add note or link</button></div>
+      <label class="field">Observation
+        <textarea id="obsIn" maxlength="20000"></textarea>
+      </label>
+      <div class="row"><button class="btn" id="obsAdd" type="button">Add observation</button></div>
+      <p id="caseMsg" class="msg" aria-live="polite"></p>
+
+      <h2>Find</h2>
+      <label class="field find">Search this case
+        <input id="find" type="search" autocomplete="off">
+      </label>
+      <p id="findCount" class="hint"></p>
+
+      <h2>Evidence</h2>
+      <ol id="recList" class="list"></ol>
+      <p id="recNone" class="hint" hidden>No evidence yet.</p>
+
+      <h2>Observations</h2>
+      <ol id="obsList" class="list"></ol>
+      <p id="obsNone" class="hint" hidden>No observations yet.</p>
+
+      <h2>Purpose log</h2>
+      <ol id="purList" class="list"></ol>
+      <p id="purNone" class="hint" hidden>No purpose entries yet.</p>
+
+      <h2>Custody log</h2>
+      <p class="hint">Each change adds one entry. Each entry includes a hash of the one before it.</p>
+      <div class="row"><button class="btn" id="verify" type="button">Check the custody log</button></div>
+      <ol id="custList" class="list"></ol>
+      <p id="custNone" class="hint" hidden>No custody entries yet.</p>
+
+      <h2>Save and restore</h2>
+      <div class="row"><button class="btn" id="saveCase" type="button">Save case file</button></div>
+      <label class="field">Restore from a case file
+        <input id="restoreFile" type="file" accept="application/json,.json">
+      </label>
+      <div class="row"><button class="btn" id="restoreGo" type="button">Restore and replace this case</button><button class="btn" id="newCase" type="button">Start a new case</button></div>
+    </section>
+
+    <section id="academy" class="card panel" hidden>
+      <h2>Method in five steps</h2>
+      <ol class="list">
+        <li>Write the question and the limits of the search before you collect anything.</li>
+        <li>Collect only what you need. Record where each item came from and when.</li>
+        <li>Hash every file and keep the digest. Note any step that touches a person and why.</li>
+        <li>Check each claim against more than one independent source. Say where sources depend on each other.</li>
+        <li>Report what you found, what you could not confirm, and how you checked it.</li>
+      </ol>
+      <h2>References to read</h2>
+      <ul class="list">
+        <li>Berkeley Protocol on Digital Open Source Investigations (read the current edition from the United Nations human rights office).</li>
+        <li><a href="https://verificationhandbook.com/">Verification Handbook</a></li>
+        <li><a href="https://osintframework.com/">OSINT Framework</a></li>
+        <li><a href="https://bellingcat.gitbook.io/toolkit">Bellingcat toolkit</a></li>
+      </ul>
+      <p class="hint">These links open in a new page when you choose them. The app never fetches them.</p>
+    </section>
+  </main>
+  <p id="status" class="msg" role="status" aria-live="polite"></p>
+</div>
+<script>
+(function () {
+  "use strict";
+  var KEY = "omn.tools.intelinsight-workbench.v1", HUB = "hub.prefs.v1", LOOKS = ["auto", "paper", "charcoal", "black"], root = document.documentElement;
+  var LIMIT = { title: 200, question: 2000, label: 300, source: 2000, text: 20000, records: 2000, observations: 2000, purposes: 2000, custody: 4000, file: 52428800 };
+  var enc = new TextEncoder();
+  function $(id) { return document.getElementById(id); }
+  function read(k, store) { try { return JSON.parse((store || localStorage).getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v, store) { try { (store || localStorage).setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function say(t) { $("status").textContent = t; }
+  function caseSay(t) { $("caseMsg").textContent = t; }
+  function newId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  // Crypto and rules: same logic as sources/engine/ENGN-IntelInsight-Core.js
+  function hexOf(buf) { var a = new Uint8Array(buf), s = ""; for (var i = 0; i < a.length; i++) s += a[i].toString(16).padStart(2, "0"); return s; }
+  function sha256Text(s) { return crypto.subtle.digest("SHA-256", enc.encode(String(s || ""))).then(hexOf); }
+  function sha256Bytes(u8) { return crypto.subtle.digest("SHA-256", u8).then(hexOf); }
+  function custodyCanon(e) { return JSON.stringify([e.seq, e.time, e.action, e.digest, e.prevHash]); }
+  function appendCustody(chain, action, digest) {
+    var list = chain.slice(), prev = list.length ? list[list.length - 1].hash : "0".repeat(64);
+    var entry = { seq: list.length + 1, time: new Date().toISOString(), action: String(action), digest: String(digest || ""), prevHash: prev };
+    return sha256Text(custodyCanon(entry)).then(function (h) { entry.hash = h; list.push(entry); return list; });
+  }
+  function verifyCustody(chain) {
+    if (!Array.isArray(chain)) return Promise.resolve(false);
+    var p = Promise.resolve(true), expect = "0".repeat(64);
+    chain.forEach(function (e, i) {
+      p = p.then(function (ok) {
+        if (!ok || !e || e.seq !== i + 1 || e.prevHash !== expect) return false;
+        return sha256Text(custodyCanon(e)).then(function (h) { expect = e.hash; return h === e.hash; });
+      });
+    });
+    return p;
+  }
+  function purposeOk(person, purpose) {
+    if (!person) return "";
+    var t = String(purpose || "").trim();
+    return t.length >= 10 ? "" : "Steps involving a person need a purpose of at least 10 characters.";
+  }
+  function isStr(v, max) { return typeof v === "string" && v.length <= max; }
+  function validatePackage(pkg) {
+    var errors = [];
+    if (!pkg || typeof pkg !== "object" || Array.isArray(pkg)) return ["That file is not a case file."];
+    if (pkg.format !== "intelinsight-case") errors.push("Not an IntelInsight case file.");
+    if (pkg.version !== 1) errors.push("Unsupported version.");
+    var c = pkg.case;
+    if (!c || typeof c !== "object") return errors.concat(["Missing case."]);
+    if (!isStr(c.title, LIMIT.title)) errors.push("Case title is missing or too long.");
+    if (!isStr(c.question, LIMIT.question)) errors.push("Case question is too long.");
+    ["records", "observations", "purposes"].forEach(function (k) {
+      if (!Array.isArray(c[k]) || c[k].length > LIMIT[k]) errors.push(k + " must be a list within bounds.");
+    });
+    (Array.isArray(c.records) ? c.records : []).forEach(function (r, i) {
+      if (!r || typeof r !== "object" || !isStr(r.id, 64) || !r.id) { errors.push("Evidence " + (i + 1) + " has no id."); return; }
+      if (["note", "file", "reference"].indexOf(r.kind) < 0) errors.push("Evidence " + (i + 1) + " has an unknown kind.");
+      if (!isStr(r.label, LIMIT.label) || !isStr(r.source, LIMIT.source) || !isStr(r.text, LIMIT.text)) errors.push("Evidence " + (i + 1) + " is too long.");
+      if (r.digest !== "" && !(typeof r.digest === "string" && /^[0-9a-f]{64}$/.test(r.digest))) errors.push("Evidence " + (i + 1) + " digest is not SHA-256.");
+      if (r.size !== undefined && !(Number.isInteger(r.size) && r.size >= 0)) errors.push("Evidence " + (i + 1) + " size is invalid.");
+    });
+    (Array.isArray(c.observations) ? c.observations : []).forEach(function (o, i) {
+      if (!o || typeof o !== "object" || !isStr(o.text, LIMIT.text)) errors.push("Observation " + (i + 1) + " is invalid.");
+    });
+    (Array.isArray(c.purposes) ? c.purposes : []).forEach(function (p, i) {
+      if (!p || typeof p !== "object" || !isStr(p.purpose, LIMIT.text)) errors.push("Purpose entry " + (i + 1) + " is invalid.");
+    });
+    if (pkg.custody !== undefined && (!Array.isArray(pkg.custody) || pkg.custody.length > LIMIT.custody)) errors.push("Custody log is invalid.");
+    return errors;
+  }
+
+  // State: one case, kept under one key. Session-only puts the same record in sessionStorage.
+  function emptyCase() { return { title: "", question: "", records: [], observations: [], purposes: [] }; }
+  var state = { c: emptyCase(), custody: [] }, sessionOnly = false, queue = Promise.resolve(), lastFile = null;
+  var pref = (read(HUB) || {}).look;
+  root.setAttribute("data-look", LOOKS.indexOf(pref) < 0 ? "auto" : pref);
+
+  function save() {
+    var store = sessionOnly ? sessionStorage : localStorage;
+    var ok = write(KEY, { schema: 1, case: state.c, custody: state.custody }, store);
+    if (!ok) say("This device blocked saving. Save a case file now so no work is lost.");
+    return ok;
+  }
+  function logAction(action, digest) {
+    queue = queue.then(function () {
+      if (state.custody.length >= LIMIT.custody) { say("The custody log is full. Save a copy and start a new case."); return; }
+      return appendCustody(state.custody, action, digest).then(function (list) { state.custody = list; save(); renderCustody(); });
+    }).catch(function () { say("Could not write the custody log."); });
+    return queue;
+  }
+
+  // Rendering (all user text through textContent)
+  function item(parts) {
+    var li = document.createElement("li");
+    parts.forEach(function (p) {
+      var el = document.createElement(p.tag || "span");
+      el.textContent = p.text;
+      li.appendChild(el);
+    });
+    return li;
+  }
+  function renderCase() {
+    var q = $("find").value.trim().toLowerCase();
+    function hit(s) { return !q || String(s || "").toLowerCase().indexOf(q) >= 0; }
+    var recs = state.c.records.filter(function (r) { return hit(r.label) || hit(r.source) || hit(r.text) || hit(r.digest); });
+    var obs = state.c.observations.filter(function (o) { return hit(o.text); });
+    var pur = state.c.purposes.filter(function (p) { return hit(p.purpose); });
+    var rl = $("recList"); rl.textContent = "";
+    recs.forEach(function (r) {
+      rl.appendChild(item([{ tag: "strong", text: r.label }, { text: r.kind + (r.size ? ", " + r.size + " bytes" : "") }, { text: "SHA-256 " + (r.digest ? r.digest.slice(0, 16) + "..." : "none") }, r.source ? { text: r.source } : null, r.text ? { text: r.text.length > 300 ? r.text.slice(0, 300) + "..." : r.text } : null].filter(Boolean)));
+    });
+    var ol = $("obsList"); ol.textContent = "";
+    obs.forEach(function (o) { ol.appendChild(item([{ text: o.text }])); });
+    var pl = $("purList"); pl.textContent = "";
+    pur.forEach(function (p) { pl.appendChild(item([{ text: p.purpose }, { text: "For " + p.relates + " on " + p.at.slice(0, 10) }])); });
+    $("recNone").hidden = recs.length > 0; $("obsNone").hidden = obs.length > 0; $("purNone").hidden = pur.length > 0;
+    $("findCount").textContent = q ? (recs.length + obs.length + pur.length) + " matches" : "";
+  }
+  function fillCaseFields() { $("caseTitle").value = state.c.title; $("caseQuestion").value = state.c.question; }
+  function renderCustody() {
+    var cl = $("custList"); cl.textContent = "";
+    state.custody.slice(-200).forEach(function (e) {
+      cl.appendChild(item([{ tag: "strong", text: e.seq + ". " + e.action }, { text: e.time }, { text: "hash " + e.hash.slice(0, 16) + "..." }]));
+    });
+    $("custNone").hidden = state.custody.length > 0;
+  }
+
+  // Tools
+  function fmtFile(f, digest) { return "Name: " + f.name + "\nSize: " + f.size + " bytes\nType: " + (f.type || "unknown") + "\nSHA-256: " + digest; }
+  function readUrl(raw) {
+    var u;
+    try { u = new URL(raw); } catch (e) { return null; }
+    var lines = ["Scheme: " + u.protocol, "Host: " + u.hostname, "Path: " + u.pathname, "Query fields: " + Array.from(u.searchParams.keys()).length];
+    if (u.username || u.password) lines.push("Warning: this address has login details. Remove them before you share it.");
+    if (u.protocol !== "https:" && u.protocol !== "http:") lines.push("Warning: only http and https addresses can be opened from here.");
+    var clean = new URL(u.href); clean.username = ""; clean.password = "";
+    return { text: lines.join("\n"), href: clean.href, host: u.hostname, ok: u.protocol === "https:" || u.protocol === "http:" };
+  }
+
+  // Record actions (used by both Tools and Case panels)
+  function addRecord(kind, label, source, text, digest, size, mediaType) {
+    var purposeErr = purposeOk($("person").checked, $("purpose").value);
+    if (purposeErr) { caseSay(purposeErr); return Promise.resolve(false); }
+    if (!label.trim()) { caseSay("Give this item a label."); return Promise.resolve(false); }
+    if (state.c.records.length >= LIMIT.records) { caseSay("This case has reached its evidence limit. Start a new case or save a copy."); return Promise.resolve(false); }
+    var id = newId("r");
+    state.c.records.push({ id: id, kind: kind, label: label.trim().slice(0, LIMIT.label), source: (source || "").slice(0, LIMIT.source), text: (text || "").slice(0, LIMIT.text), digest: digest, size: size || 0, mediaType: mediaType || "" });
+    if ($("person").checked) state.c.purposes.push({ id: newId("p"), relates: id, purpose: $("purpose").value.trim().slice(0, LIMIT.text), at: new Date().toISOString() });
+    save(); renderCase(); caseSay("Added " + label.trim() + ".");
+    return logAction("add_" + kind, digest).then(function () { return true; });
+  }
+  function clearEvidenceForm() { $("evLabel").value = ""; $("evSource").value = ""; $("evText").value = ""; }
+
+  // Wire up
+  var panels = ["tools", "case", "academy"];
+  document.querySelectorAll(".tab").forEach(function (b) {
+    b.addEventListener("click", function () {
+      panels.forEach(function (p) { $(p).hidden = p !== b.getAttribute("data-panel"); });
+      document.querySelectorAll(".tab").forEach(function (t) { t.setAttribute("aria-pressed", t === b ? "true" : "false"); });
+    });
+  });
+  $("hashGo").addEventListener("click", function () {
+    var t = $("hashIn").value;
+    sha256Text(t).then(function (d) { $("hashOut").textContent = "SHA-256: " + d + "\nLength: " + enc.encode(t).length + " bytes"; });
+  });
+  var fileDigest = null;
+  $("hashFile").addEventListener("change", function () {
+    var f = this.files[0]; lastFile = null; fileDigest = null; $("fileAdd").disabled = true;
+    if (!f) { $("fileOut").textContent = ""; return; }
+    if (f.size > LIMIT.file) { $("fileOut").textContent = "That file is larger than 50 MB. Hash a smaller file."; return; }
+    $("fileOut").textContent = "Reading the file...";
+    f.arrayBuffer().then(function (buf) { return sha256Bytes(new Uint8Array(buf)); }).then(function (d) {
+      lastFile = { name: f.name, size: f.size, type: f.type, digest: d }; fileDigest = d;
+      $("fileOut").textContent = fmtFile(f, d); $("fileAdd").disabled = false;
+    }).catch(function () { $("fileOut").textContent = "Could not read that file."; });
+  });
+  $("fileAdd").addEventListener("click", function () {
+    if (!lastFile) return;
+    var f = lastFile;
+    addRecord("file", f.name, "", "", f.digest, f.size, f.type);
+  });
+  var lastUrl = null;
+  $("urlGo").addEventListener("click", function () {
+    var r = readUrl($("urlIn").value.trim());
+    lastUrl = r;
+    $("urlAdd").disabled = !(r && r.ok);
+    $("urlOut").textContent = r ? r.text : "That is not a full web address. Include https://";
+  });
+  $("urlAdd").addEventListener("click", function () {
+    if (!lastUrl || !lastUrl.ok) return;
+    sha256Text(lastUrl.href).then(function (d) { return addRecord("reference", lastUrl.host, lastUrl.href, "", d, 0, ""); });
+  });
+  $("timeGo").addEventListener("click", function () {
+    var raw = $("timeIn").value.trim(), d = new Date(raw);
+    $("timeOut").textContent = (!raw || isNaN(d.getTime())) ? "Use a date and time with an offset, like 2026-12-10T18:00:00-05:00." :
+      "UTC: " + d.toISOString() + "\nYour time: " + d.toLocaleString(undefined, { timeZoneName: "short" }) + "\nUnix seconds: " + Math.floor(d.getTime() / 1000);
+  });
+  function bytesToB64(u8) { var s = ""; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); }
+  $("hexGo").addEventListener("click", function () {
+    $("encOut").textContent = Array.from(enc.encode($("encIn").value)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join(" ");
+  });
+  $("b64Go").addEventListener("click", function () { $("encOut").textContent = bytesToB64(enc.encode($("encIn").value)); });
+
+  $("caseSave").addEventListener("click", function () {
+    state.c.title = $("caseTitle").value.trim().slice(0, LIMIT.title);
+    state.c.question = $("caseQuestion").value.slice(0, LIMIT.question);
+    save(); caseSay("Saved case details.");
+    sha256Text(state.c.title + "\n" + state.c.question).then(function (d) { return logAction("edit_case", d); });
+  });
+  $("sessionOnly").addEventListener("change", function () {
+    sessionOnly = this.checked;
+    if (sessionOnly) { write(KEY, { schema: 1, case: state.c, custody: state.custody }, sessionStorage); try { localStorage.removeItem(KEY); } catch (e) { } }
+    else { write(KEY, { schema: 1, case: state.c, custody: state.custody }, localStorage); try { sessionStorage.removeItem(KEY); } catch (e) { } }
+    caseSay(sessionOnly ? "This case now lives only in this tab." : "This case is kept on this device.");
+  });
+  $("evAdd").addEventListener("click", function () {
+    var label = $("evLabel").value, source = $("evSource").value.trim(), text = $("evText").value;
+    if (!label.trim()) { caseSay("Give this item a label."); return; }
+    var kind = text.trim() ? "note" : "reference";
+    sha256Text(text + "\n" + source).then(function (d) { return addRecord(kind, label, source, text, d, 0, ""); }).then(function (ok) { if (ok) clearEvidenceForm(); });
+  });
+  $("obsAdd").addEventListener("click", function () {
+    var t = $("obsIn").value.trim();
+    if (!t) { caseSay("Write the observation first."); return; }
+    if (purposeOk($("person").checked, $("purpose").value)) { caseSay(purposeOk($("person").checked, $("purpose").value)); return; }
+    if (state.c.observations.length >= LIMIT.observations) { caseSay("This case has reached its observation limit."); return; }
+    var id = newId("o");
+    state.c.observations.push({ id: id, text: t.slice(0, LIMIT.text), at: new Date().toISOString() });
+    if ($("person").checked) state.c.purposes.push({ id: newId("p"), relates: id, purpose: $("purpose").value.trim().slice(0, LIMIT.text), at: new Date().toISOString() });
+    $("obsIn").value = ""; save(); renderCase(); caseSay("Added observation.");
+    sha256Text(t).then(function (d) { return logAction("add_observation", d); });
+  });
+  $("find").addEventListener("input", renderCase);
+  $("verify").addEventListener("click", function () {
+    verifyCustody(state.custody).then(function (ok) {
+      say(ok ? "Custody log checks out: " + state.custody.length + " entries." : "The custody log does not match. Something changed outside the app.");
+    });
+  });
+  function caseFile() {
+    return { format: "intelinsight-case", version: 1, exportedAt: new Date().toISOString(), case: state.c, custody: state.custody };
+  }
+  function download(obj, name) {
+    var a = document.createElement("a"); a.download = name;
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" })); a.click(); URL.revokeObjectURL(a.href);
+  }
+  $("saveCase").addEventListener("click", function () { download(caseFile(), "intelinsight-case.json"); });
+  $("export").addEventListener("click", function () { download(caseFile(), "intelinsight-case.json"); });
+  $("restoreGo").addEventListener("click", function () {
+    var f = $("restoreFile").files[0];
+    if (!f) { caseSay("Choose a case file first."); return; }
+    if (f.size > 20 * 1024 * 1024) { caseSay("That case file is too large to restore here."); return; }
+    f.text().then(function (txt) {
+      var pkg; try { pkg = JSON.parse(txt); } catch (e) { caseSay("That file is not valid JSON."); return; }
+      var errs = validatePackage(pkg);
+      if (errs.length) { caseSay(errs.slice(0, 3).join(" ")); return; }
+      if (!confirm("Replace the case on this device with this file?")) return;
+      var chain = Array.isArray(pkg.custody) ? pkg.custody : [];
+      return verifyCustody(chain).then(function (ok) {
+        state.c = {
+          title: pkg.case.title, question: pkg.case.question,
+          records: pkg.case.records.map(function (r) { return { id: r.id, kind: r.kind, label: r.label, source: r.source, text: r.text, digest: r.digest || "", size: r.size || 0, mediaType: r.mediaType || "" }; }),
+          observations: pkg.case.observations.map(function (o) { return { id: String(o.id || newId("o")), text: o.text, at: o.at || "" }; }),
+          purposes: pkg.case.purposes.map(function (p) { return { id: String(p.id || newId("p")), relates: String(p.relates || ""), purpose: p.purpose, at: p.at || "" }; })
+        };
+        state.custody = ok ? chain.slice() : [];
+        save(); fillCaseFields(); renderCase(); renderCustody();
+        caseSay(ok ? "Case restored." : "Case restored, but its custody log did not check out, so a new log was started.");
+        return logAction(ok ? "restore" : "restore_unverified", "");
+      });
+    }).catch(function () { caseSay("Could not read that file."); });
+  });
+  $("newCase").addEventListener("click", function () {
+    if (!confirm("Start a new case? The current case on this device will be removed. Save a copy first if you need it.")) return;
+    state.c = emptyCase(); state.custody = []; save(); fillCaseFields(); renderCase(); renderCustody(); caseSay("Started a new case.");
+    logAction("new_case", "");
+  });
+  $("look").addEventListener("click", function () {
+    var next = LOOKS[(LOOKS.indexOf(root.getAttribute("data-look")) + 1) % LOOKS.length];
+    root.setAttribute("data-look", next);
+    var p = read(HUB) || { schemaVersion: 1 }; p.look = next; write(HUB, p);
+  });
+
+  // Load (session-only wins when present)
+  var fromSession = read(KEY, sessionStorage), fromLocal = read(KEY, localStorage);
+  var saved = fromSession || fromLocal;
+  sessionOnly = !!fromSession;
+  $("sessionOnly").checked = sessionOnly;
+  if (saved && saved.schema === 1 && saved.case) {
+    var errs = validatePackage({ format: "intelinsight-case", version: 1, case: saved.case, custody: saved.custody || [] });
+    if (!errs.length) { state.c = saved.case; state.custody = Array.isArray(saved.custody) ? saved.custody : []; }
+    else { say("The saved case could not be read. Restore a case file to continue."); }
+  }
+  fillCaseFields(); renderCase(); renderCustody();
+})();
+</script>
+</body>
+</html>

@@ -40,6 +40,53 @@ class TestIntelInsightCore(unittest.TestCase):
         self.assertTrue(res["blocked"])
         self.assertTrue(res["ok"])
 
+    def test_byte_digest_matches_known_vector(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-IntelInsight-Core.js');"
+            "(async () => {"
+            "  const abc = await m.sha256HexBytes(new Uint8Array([97, 98, 99]));"
+            "  const text = await m.sha256Hex('abc');"
+            "  console.log(JSON.stringify({abc, same: abc === text}));"
+            "})();"
+        )
+        self.assertEqual(res["abc"], "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+        self.assertTrue(res["same"])
+
+    def test_case_package_validation_accepts_good_and_rejects_bad(self):
+        good = {
+            "format": "intelinsight-case", "version": 1,
+            "case": {"title": "Test", "question": "Q", "records": [
+                {"id": "r1", "kind": "note", "label": "n", "source": "", "text": "hi", "digest": ""},
+                {"id": "r2", "kind": "file", "label": "f", "source": "", "text": "", "digest": "a" * 64, "size": 3},
+            ], "observations": [{"text": "o"}], "purposes": [{"purpose": "Verify public filing record"}]},
+            "custody": [],
+        }
+        bad_digest = json.loads(json.dumps(good))
+        bad_digest["case"]["records"][1]["digest"] = "not-a-digest"
+        bad_kind = json.loads(json.dumps(good))
+        bad_kind["case"]["records"][0]["kind"] = "script"
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-IntelInsight-Core.js');"
+            "const good = " + json.dumps(good) + ";"
+            "const bd = " + json.dumps(bad_digest) + ";"
+            "const bk = " + json.dumps(bad_kind) + ";"
+            "const huge = JSON.parse(JSON.stringify(good)); huge.case.records[0].text = 'x'.repeat(20001);"
+            "console.log(JSON.stringify({"
+            "  good: m.validateCasePackage(good).ok,"
+            "  badDigest: m.validateCasePackage(bd).ok,"
+            "  badKind: m.validateCasePackage(bk).ok,"
+            "  huge: m.validateCasePackage(huge).ok,"
+            "  wrongFormat: m.validateCasePackage({format: 'other', version: 1, case: good.case}).ok,"
+            "  notObject: m.validateCasePackage([]).ok"
+            "}));"
+        )
+        self.assertTrue(res["good"])
+        self.assertFalse(res["badDigest"])
+        self.assertFalse(res["badKind"])
+        self.assertFalse(res["huge"])
+        self.assertFalse(res["wrongFormat"])
+        self.assertFalse(res["notObject"])
+
 
 if __name__ == "__main__":
     unittest.main()

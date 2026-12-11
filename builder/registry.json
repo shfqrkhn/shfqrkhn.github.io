@@ -936,6 +936,24 @@
    "archived": false,
    "license": "MIT",
    "new_app_justification": "No existing app offers seeded, replayable Lights Out boards with a move log, undo, hints, and a daily puzzle. The closest hosts are the games hub tiles, which only link out to guides and charts, and no app here teaches logic puzzles. This is a single lazy page that stores one small game record and a short solved list under the app's own key. Checked overlap with DiceDigest and FixtureFortune; neither is a puzzle board."
+  },
+  {
+   "id": "intelinsight-workbench",
+   "title": "IntelInsight Workbench",
+   "kind": "tools",
+   "slug": "intelinsight-workbench",
+   "source": "apps/APPS-TOOL-IntelInsight-v*.html",
+   "topic": "ai",
+   "blurb": "Research, verify and connect open evidence on this device.",
+   "keywords": "osint research evidence verify hash custody case report investigation",
+   "icon": "intelinsight-workbench",
+   "tagline": "Private open-source research",
+   "lazy": true,
+   "private": false,
+   "archived": false,
+   "license": "MIT",
+   "hue": 204,
+   "new_app_justification": "No existing app holds a research case with evidence digests, a tamper-evident custody log, and a purpose log for steps that touch a person. TrendTracker charts a CSV, PromptPlayground is chat, and SourceSifter is a catalogue, so none of them can carry this job without hiding it. This is a single lazy page that keeps one case under its own key, runs hashes and URL checks locally, and makes no network requests. Checked overlap with ProjectPopQuiz and DecisionDesk; neither holds evidence or custody records."
   }
  ]
 }
