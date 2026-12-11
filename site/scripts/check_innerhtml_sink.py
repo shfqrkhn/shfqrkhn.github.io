@@ -37,12 +37,12 @@ VENDOR_EXCEPTIONS = {
 # Lower or delete entries as apps are rebuilt; never raise caps without review.
 LEGACY_BASELINE = {
     "sources/apps/APPS-FINA-PennyPlanner-v1.4.28.html": {"innerHTML": 2},
-    "sources/apps/APPS-GAME-WorldCupWizard-v1.5.4.html": {"innerHTML": 18},
+    "sources/apps/APPS-GAME-WorldCupWizard-v1.5.4.html": {"innerHTML": 2},
     "sources/apps/APPS-GUID-MeepleMentor-v14.5.14.html": {"innerHTML": 2},
     "sources/apps/APPS-GUID-RecipeRolodex-v1.4.2.html": {"innerHTML": 1},
     "sources/apps/APPS-GUID-WalkthroughWizard-v1.2.2.html": {"innerHTML": 1},
     "sources/apps/APPS-LIFE-FlexxFiles-v2.5.16.html": {"innerHTML": 2},
-    "sources/apps/APPS-LIFE-NoodleNudge-v1.7.10.html": {"innerHTML": 29},
+    "sources/apps/APPS-LIFE-NoodleNudge-v1.7.10.html": {"innerHTML": 4},
     "sources/apps/APPS-LIFE-StepSleuth-v1.2.4.html": {"innerHTML": 1},
     "sources/apps/APPS-TOOL-PromptPlayground-v0.6.12.html": {"innerHTML": 2},
     "sources/apps/APPS-TOOL-TrendTracker-v1.5.17.html": {"innerHTML": 2},
