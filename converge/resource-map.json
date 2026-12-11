@@ -42,6 +42,27 @@
    "cr": "CR-24-5",
    "result": "APPLIED",
    "reason": "wording rules are enforced in site/scripts/check_docs.py"
+  },
+  {
+   "id": "leeoniya/uPlot",
+   "role": "VENDORED_COMPONENT",
+   "cr": "FOSS-AUDIT-1",
+   "result": "APPLIED",
+   "reason": "pinned uPlot 1.6.32 (MIT) in TrendTracker (sources/apps/APPS-TOOL-TrendTracker-v1.5.17.html) above GHSA-34q8-jcq6-mc37"
+  },
+  {
+   "id": "dequelabs/axe-core",
+   "role": "TEST",
+   "cr": "FOSS-AUDIT-3",
+   "result": "APPLIED",
+   "reason": "dev-only axe-core accessibility audit layer in Playwright browser tests (MPL-2.0, never shipped in pages)"
+  },
+  {
+   "id": "open-spaced-repetition/fsrs4anki",
+   "role": "REFERENCE",
+   "cr": "FOSS-AUDIT-4",
+   "result": "APPLIED",
+   "reason": "FSRS-5 algorithm reference for shared scheduler sources/engine/ENGN-FSRS-5.js and KD study engine ENGN-KD-App-1.6.0.js"
   }
  ]
 }
