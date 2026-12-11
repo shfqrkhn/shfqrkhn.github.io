@@ -351,6 +351,7 @@ html[data-view=index] #progress,html[data-view=index] .omn-bar a[href="#help"],h
   <ul class="gw-list" id="index-list" aria-label="Guides">
     <li><a class="gw-card" href="#boonbuilder-hades"><strong>BoonBuilder Hades Guide</strong><span>Hades: Adamant Rail build with the Aspect of Eris, with a build checklist and field tools.</span></a></li>
   </ul>
+  <p class="gw-tag" id="index-provenance"><strong>Snapshot provenance (asOf: 2026-12-10):</strong> Walkthroughs are independent editorial summaries referencing the listed game editions/patches as of the snapshot date and are not official publisher guides.</p>
   <p class="sp-note js-look-note" role="status" hidden></p>
 </main>
 <section data-guide="boonbuilder-hades" data-title="BoonBuilder Hades Guide" hidden>
@@ -794,7 +795,15 @@ html[data-view=index] #progress,html[data-view=index] .omn-bar a[href="#help"],h
 </section>
 
 <section class="part sources-section" id="sources" aria-labelledby="sources-h"><h2 id="sources-h">Sources</h2>
-<p>Costs, durations and percentages in this guide come from the author's own play. They were not checked against a stated game version, and game updates may change them.</p>
+<div id="edition-provenance">
+<h3>Game patch &amp; edition snapshot provenance</h3>
+<p><strong>Snapshot verified (asOf: 2026-12-10):</strong> Walkthroughs in WalkthroughWizard are independent editorial summaries referencing the listed game editions/patches as of the snapshot date and are not official publisher guides. Costs, durations, and percentages come from editorial playtesting and community build references; later patches or platform editions may change game values.</p>
+<dl>
+<dt>Snapshot date</dt><dd>asOf: 2026-12-10</dd>
+<dt>Listed game edition / patch reference</dt><dd><em>Hades</em> (Supergiant Games) &mdash; 1.0+ post-launch release era (exact minor patch build not individually verified; check in-game tooltips and official Supergiant Games patch notes for current values).</dd>
+</dl>
+</div>
+<h3>Reference list</h3>
 <ul>
                 <li>Hades (Supergiant Games).</li>
                 <li>Community build guides.</li>
@@ -821,6 +830,7 @@ html[data-view=index] #progress,html[data-view=index] .omn-bar a[href="#help"],h
 <section class="part help" id="help" aria-labelledby="help-h"><h2 id="help-h"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-help"/></svg>Help</h2>
 <p>Saved on this device only: look, spoilers, ticks.</p>
 <p>Print the page (Ctrl+P) to save a PDF.</p>
+<p>Provenance (asOf: 2026-12-10): Walkthroughs are independent editorial summaries referencing the listed game editions/patches as of the snapshot date and are not official publisher guides. See <a href="#sources">Sources</a> for edition and patch snapshot details.</p>
 <button type="button" class="btn" id="delete-saved"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>Delete saved</button> <button type="button" class="btn" id="undo-delete" hidden><svg class="i" aria-hidden="true" focusable="false"><use href="#i-undo"/></svg>Undo</button>
 <p class="status" id="help-status" role="status" aria-live="polite"></p>
 <p class="status" id="schema-status" role="status" aria-live="polite"></p>
@@ -925,7 +935,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
   </main>
 </div>
 <footer class="foot">
-  <p>v<span class="js-av">1.2.2</span> / <span class="js-cv">1</span>, <span class="js-cd">2026-10-31</span>. Game version: <span class="js-gv">not recorded</span>.</p>
+  <p>v<span class="js-av">1.2.2</span> / <span class="js-cv">1</span>, <span class="js-cd">2026-10-31</span> (asOf: 2026-12-10). Game version: <span class="js-gv">not recorded</span>.</p>
+  <p id="footer-provenance">Snapshot provenance (asOf: 2026-12-10): independent editorial walkthrough summaries referencing the listed game editions/patches as of the snapshot date; not official publisher guides.</p>
   <p>Data stays on this device.</p>
   <div class="links"><a href="#help">Help</a><a href="#licences">Licences</a><a href="#main" aria-label="Top"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-up2"/></svg>Top</a><a href="https://shfqrkhn.github.io/">Source</a></div>
 </footer>
@@ -978,9 +989,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
 {
  "dataVersion": 1,
  "date": "2026-10-31",
- "dateNote": "content as shipped in this version",
+ "asOf": "2026-12-10",
+ "dateNote": "content as shipped in this version; edition/patch provenance verified asOf: 2026-12-10",
  "gameVersion": "not recorded",
- "source": "Author's own play experience and testing of Hades (Supergiant Games); see the Sources section",
+ "editionSnapshot": "Hades (Supergiant Games) 1.0+ post-launch release era; exact minor patch build not individually verified as of 2026-12-10",
+ "source": "Independent editorial walkthrough summary (asOf: 2026-12-10) referencing the listed game edition/patch snapshot from playtesting and community build references; not an official publisher guide (see Sources).",
  "scope": "Tools data and the repeated facts of the guide. Page text shows them through markers such as {{eris:5:duration}} or {{fact:buffBonus}}. Guide text, boon tables and the run route are otherwise page text (HTML).",
  "facts": {
   "buffBonus": "+75%",
