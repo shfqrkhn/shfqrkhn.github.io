@@ -161,6 +161,69 @@ def inline_engine(raw, what=""):
     return out[:sm.start()] + head + out[sm.end():]
 
 
+VENDOR_FILES = {
+    "CHARTJS": "chart.umd.min.js",
+}
+VENDOR_MARK = re.compile(rb"<script>(\r?\n@@([A-Z0-9_-]+)@@\r?\n)</script>")
+
+
+def inline_vendor(raw, what=""):
+    """Shared vendored browser libraries live once in sources/vendor/ and are inlined at build time where an app holds an @@<NAME>@@ marker
+    inside a <script> block. The build replaces the marker with the vendored file and updates the matching script-src sha256 pin (or recomputes
+    inline script pins if the marker pin was not listed), so source files can use builder/rename.py --repair-csp without duplicating vendor code."""
+    matches = [m for m in VENDOR_MARK.finditer(raw) if m.group(2).decode() in VENDOR_FILES]
+    if not matches:
+        for key in VENDOR_FILES:
+            assert (b"@@" + key.encode()) not in raw, ("malformed vendor marker", key, what)
+        return raw
+    pin_swaps = []
+    parts = []
+    pos = 0
+    for m in matches:
+        key = m.group(2).decode()
+        path = os.path.join(V, "vendor", VENDOR_FILES[key])
+        assert os.path.isfile(path), ("vendor file not found", what, path)
+        body = open(path, "rb").read().replace(b"\r\n", b"\n").rstrip(b"\n")
+        assert b"</script" not in body.lower(), ("vendor text would end the script early", path)
+        old_inner = m.group(1).replace(b"\r\n", b"\n")
+        new_inner = b"\n" + body + b"\n"
+        old_pin = b"'sha256-" + base64.b64encode(hashlib.sha256(old_inner).digest()) + b"'"
+        new_pin = b"'sha256-" + base64.b64encode(hashlib.sha256(new_inner).digest()) + b"'"
+        pin_swaps.append((old_pin, new_pin))
+        parts.append(raw[pos:m.start()])
+        parts.append(b"<script>" + new_inner + b"</script>")
+        pos = m.end()
+    parts.append(raw[pos:])
+    out = b"".join(parts)
+    for key in VENDOR_FILES:
+        assert (b"@@" + key.encode()) not in out, ("unexpanded vendor marker", key, what)
+    sm = re.search(rb"(?<![\w-])script-src((?:\s+[^;\"]+?)?)(?=\s*;|\")", out)
+    if not sm:
+        return out
+    directive = sm.group(0)
+    recompute = False
+    for old_pin, new_pin in pin_swaps:
+        if old_pin in directive:
+            directive = directive.replace(old_pin, new_pin, 1)
+        elif new_pin not in directive:
+            recompute = True
+            break
+    if recompute:
+        pins = []
+        _, blocks = parse_html(out.decode("utf-8"), capture_tags=("script",))
+        for block in blocks:
+            attrs, text = block["attrs"], block["text"]
+            if "src" in attrs or not text.strip():
+                continue
+            t = (attrs.get("type") or "").split(";", 1)[0].strip().lower()
+            if t and t not in ("module", "text/javascript", "application/javascript"):
+                continue
+            pins.append(b"'sha256-" + base64.b64encode(hashlib.sha256(text.encode("utf-8").replace(b"\r\n", b"\n")).digest()) + b"'")
+        keep = [t for t in sm.group(1).split() if not t.startswith(b"'sha256-")]
+        directive = b" ".join([b"script-src"] + keep + pins)
+    return out[:sm.start()] + directive + out[sm.end():]
+
+
 PART_MARK = re.compile(rb"@@NEN ([A-Za-z0-9/._-]+)@@")
 def assemble_page(path):
     """A page kept as parts (sources/nesteggninja: a shell page plus readable files) is put back together here. Each @@NEN <path>@@ marker in the
@@ -266,7 +329,7 @@ def embed_pages(raw, what=""):
 
 
 def read_source(path):
-    out, sidecars = embed_pages(inline_engine(open(path, "rb").read(), path), path)
+    out, sidecars = embed_pages(inline_vendor(inline_engine(open(path, "rb").read(), path), path), path)
     if sidecars:
         SIDE_CARS[path] = sidecars
     return out
@@ -323,6 +386,8 @@ gate(os.path.join(V, "method"), "method documents")
 gate(os.path.join(V, "nesteggninja"), "recovered planner source")
 if os.path.isdir(os.path.join(V, "humhaven")):
     gate(os.path.join(V, "humhaven"), "humhaven spec and tests")
+if os.path.isdir(os.path.join(V, "vendor")):
+    gate(os.path.join(V, "vendor"), "vendor libraries")
 # the registry, icon list and the root documents carry names and text too: gate a copy of them
 import tempfile, shutil
 _stage = tempfile.mkdtemp()
