@@ -676,7 +676,8 @@ for gid, gtitle, gtopics, gic in GROUPS:
 _need_hub = sorted(a["id"] for a in apps if not a["archived"] and not a["sensitive"])
 if sorted(_hub_ids) != _need_hub:
     fail(["hub display groups: missing %s; extra %s" % (sorted(set(_need_hub) - _hub_seen), sorted(_hub_seen - set(_need_hub)))])
-YOURS = ('<details class="sec yours" id="yours" data-s="yours" hidden open><summary><span class="sic" style="--h:240">%s</span><h2>Yours</h2>%s</summary>'
+YOURS = ('<details class="sec yours" id="yours" data-s="yours" hidden open><summary><span class="sic" style="--h:240">%s</span><h2>Yours</h2>'
+         '<button type="button" class="yclear" id="clearYours" aria-label="Clear Yours" title="Clear pinned and recent apps">Clear</button>%s</summary>'
          '<ul class="rows" id="yoursRows" role="list"></ul></details>' % (tsvg(TMAP["ui"]["yours"]), CHEV))
 REBUILD_PREV = ('<details class="sec rebuild-prev" id="rebuildPrev" data-s="vault" hidden><summary><span class="sic" style="--h:200">%s</span>'
                 '<h2>Vault</h2>%s</summary><div class="omn-shell" data-omn-design="1" id="rebuildVaultMount"></div></details>'
@@ -770,6 +771,20 @@ main.wrap a.tile,main.wrap .ib,main.wrap .slides>.nudge{transition:none!importan
 main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .off[data-s=busy] .st-busy{animation:none}
 .yours[hidden]{display:none}
+.yclear{margin-left:auto;padding:4px 10px;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--mut);font:inherit;font-size:.8rem;cursor:pointer}
+.yclear:hover,.yclear:focus-visible{color:var(--fg);border-color:var(--acc)}
+.omn-about{max-width:min(94vw,540px);width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--fg);padding:var(--s4)}
+.omn-about::backdrop{background:rgba(0,0,0,.55)}
+.omn-about-body{margin:var(--s2) 0;font-size:.9rem;color:var(--mut)}
+.omn-about-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
+.omn-about-actions button,.omn-app-row button{padding:6px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-size:.85rem;cursor:pointer}
+.omn-about-actions button.danger,.omn-app-row button.danger{border-color:color-mix(in srgb,#c43 60%,var(--line));color:#c43}
+.omn-app-list{max-height:42vh;overflow:auto;margin:var(--s2) 0;padding:0;list-style:none;border:1px solid var(--line);border-radius:var(--r)}
+.omn-app-row{display:flex;align-items:center;gap:var(--s2);padding:6px 10px;border-bottom:1px solid var(--line);font-size:.85rem}
+.omn-app-row:last-child{border-bottom:none}
+.omn-app-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.omn-app-badge{font-size:.75rem;color:var(--acc);white-space:nowrap}
+.omn-about-status{min-height:1.2em;margin:var(--s1) 0;font-size:.85rem;color:var(--acc)}
 /* Keep the brand mark static on all displays. */
 @media(forced-colors:active){.brand b::before{border-color:CanvasText;border-top-color:transparent}}
 """
@@ -898,6 +913,9 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
   if(st.recent.length>48)st.recent.length=48;write(st);paint()}
  document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.tile[data-id]");if(a&&a.closest("main")&&!e.target.closest("button.pin")&&!a.classList.contains("ext"))note(a.getAttribute("data-id"))},true);
  document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button.pin[data-id]");if(!b||!b.closest("main"))return;tog({preventDefault:function(){},stopPropagation:function(){},currentTarget:b})});
+ function clearYours(e){if(e){e.preventDefault();e.stopPropagation()}write({pins:[],recent:[]});syncPins();paint();toast("Cleared Yours")}
+ var cb=$("clearYours");if(cb)cb.addEventListener("click",clearYours);
+ window.omnevumClearYours=clearYours;
  syncPins();paint();window.addEventListener("storage",function(e){if(e.key===YK){syncPins();paint()}})})();
 /* offline and updates */
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
