@@ -23,8 +23,6 @@ DOCS = {
     "docs/STAGE0-OWNER.md": (6_500, 11, 20),
     "docs/BACKLOG.md": (5_000, 12, 22),
     "docs/STATUS.md": (6_500, 12, 22),
-    "docs/rebuild/PLAN.md": (18_000, 12, 22),
-    "docs/rebuild/FOSS-SHOPPING.md": (12_000, 12, 22),
     "docs/rebuild/ADR-001-visual-system.md": (3_500, 11, 20),
     "docs/rebuild/COMPONENTS.md": (4_000, 11, 20),
     "docs/design/concepts/README.md": (3_000, 11, 20),
