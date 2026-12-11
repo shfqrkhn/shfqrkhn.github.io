@@ -140,14 +140,14 @@ def run_suite():
                 pg.locator(".groups a.tile, .arch a.tile").count() == len(all_pages) and pg.locator("#q, .kinds, .find").count() == 0,
             )
             # Compare actual hub geometry, not CSS strings. Registry membership must agree
-            # with the archive flag (ND-08: 29 active / 8 archived) and each route must remain present exactly once.
+            # with the archive flag (30 active / 8 archived) and each route must remain present exactly once.
             expected_active = sorted(a["id"] for a in cat["apps"] if not a["archived"] and not a["sensitive"] and a.get("form") != "remote")
             actual_active = sorted(pg.locator(".groups a.tile[data-id]").evaluate_all("(els) => els.map(e => e.dataset.id)"))
             expected_arch = sorted(a["id"] for a in cat["apps"] if a["archived"] and not a["sensitive"] and a.get("form") != "remote")
             actual_arch = sorted(pg.locator(".arch a.tile[data-id]").evaluate_all("(els) => els.map(e => e.dataset.id)"))
             ok(
-                "hub: 29 active / 8 archived membership and collapsed archive default",
-                len(actual_active) == 29
+                "hub: 30 active / 8 archived membership and collapsed archive default",
+                len(actual_active) == 30
                 and actual_active == expected_active
                 and len(actual_arch) == 8
                 and actual_arch == expected_arch
