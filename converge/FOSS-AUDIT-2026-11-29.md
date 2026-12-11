@@ -2,6 +2,13 @@
 
 Date: 2026-11-29. Mode: read only. Nothing in any project was edited, built, run or served. Written by an AI audit agent. Open items are tracked in `docs/BACKLOG.md`.
 
+## Resolution status (2026-12-11)
+
+All 15 audit items have been resolved or closed, with zero pending items remaining in `docs/BACKLOG.md`:
+
+- **Items #1-#13 and #15 (Resolved):** Implemented and merged (dependency pins and upgrades, FSRS-5 study engine, third-party notices, axe-core 4.14.1, DOMPurify 3.5.0 and Trusted Types, shared Chart.js 4.6.2, offline openfootball CC0 snapshot, guide provenance dates, Canadian crop offsets, and lodash reachability/notices).
+- **Item #14 (Closed, won't-do):** PennyPlanner is a pre-built minified bundle with no separate upstream TypeScript source tree in this repo (see `docs/rebuild/carryover.md`).
+
 ## Scope and method
 
 - **Projects.** Two projects are in scope: the site repo shfqrkhn.github.io-main, and HumHaven (its spec only).
