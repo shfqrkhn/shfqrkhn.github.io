@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lt085ZnQwNtP2xTrj1h8fD0m7VnJxBOkz/xqfMYQCDA='; style-src 'sha256-M3gm3dscB8ug2ro60tlx2R3oWHVMgOmsOPhHCbnNcYA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KuOIC21AGfTdVyOGpi91jNQsbZjeGPkMlZ6qzb8U+Hk='; style-src 'sha256-M3gm3dscB8ug2ro60tlx2R3oWHVMgOmsOPhHCbnNcYA='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Research, verify and connect open evidence on this device.">
 <meta name="application-version" content="1.0.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -959,7 +959,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     });
     state.c.entities.forEach(function (e, idx) {
       var iid = "indicator--" + stixUuid("ent:" + (e.id || idx)); idMap[e.id] = iid;
-      objs.push({ type: "indicator", spec_version: "2.1", id: iid, created: ts, modified: ts, name: e.label, indicator_types: [String(e.type || "unknown").toLowerCase()], pattern_type: "stix", pattern: "[x-intelinsight:label = '" + String(e.label).replace(/'/g, "\\'") + "']", valid_from: ts });
+      objs.push({ type: "indicator", spec_version: "2.1", id: iid, created: ts, modified: ts, name: e.label, indicator_types: [String(e.type || "unknown").toLowerCase()], pattern_type: "stix", pattern: "[x-intelinsight:label = '" + String(e.label).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "']", valid_from: ts });
     });
     state.c.links.forEach(function (l, idx) {
       if (!idMap[l.from] || !idMap[l.to]) return;

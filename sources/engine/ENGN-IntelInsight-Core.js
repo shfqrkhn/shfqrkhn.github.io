@@ -321,7 +321,7 @@
       objs.push({
         type: 'indicator', spec_version: '2.1', id: iid, created: ts, modified: ts,
         name: String(e.label || e.id), indicator_types: [String(e.type || 'unknown').toLowerCase()],
-        pattern_type: 'stix', pattern: "[x-intelinsight:label = '" + String(e.label || '').replace(/'/g, "\\'") + "']",
+        pattern_type: 'stix', pattern: "[x-intelinsight:label = '" + String(e.label || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "']",
         valid_from: ts
       });
     });
