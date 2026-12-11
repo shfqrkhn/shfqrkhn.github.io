@@ -12,7 +12,7 @@ Each entry gives the decision and the reason. The MPES decisions D1 to D7 still 
 ## Build decisions (B)
 
 - **B1. Version 0.1.0.** This is the first working release. 1.0.0 waits until the owner has accepted it and checked it on a phone (see O5).
-- **B2. One HTML file, no runtime dependencies.** The output is `dist/APPS-LIFE-HumHaven-v0.1.0.html`, about 117 KB, well within the section 10 budget. There are no frameworks or CDNs. The CSP allows only one inline script and one style, each pinned by its sha256 hash, which `tools/build.py` computes. No dependencies means nothing downloaded to audit, and the page works from `file://`.
+- **B2. One HTML file, no runtime dependencies.** The output is `dist/APPS-LIFE-MellowMuffle-v0.1.0.html`, about 117 KB, well within the section 10 budget. There are no frameworks or CDNs. The CSP allows only one inline script and one style, each pinned by its sha256 hash, which `tools/build.py` computes. No dependencies means nothing downloaded to audit, and the page works from `file://`.
 - **B3. Build-time checks** (`tools/build.py`). The build fails on any of these: duplicate ids, `style=` attributes, inline `on*` handlers, en or em dashes, size over 6 MB, or a script syntax error (`node --check`).
 - **B4. O2 audio is generated in the page, not bundled** (this follows the coordinator note on D6). Ambient loops come from seeded noise generators. The three Focus library pieces ("Paper Lanterns", "Slow Tram", "Window Seat") are composed by code and rendered with `OfflineAudioContext`. They are original work dedicated to CC0 1.0, and the page says so.
   - No third-party audio file is bundled. That means no Freesound, no Moodist and no Pixabay, so there are no third-party licences to track.

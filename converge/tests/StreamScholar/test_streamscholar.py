@@ -7,7 +7,7 @@ from _common import *
 
 REPO = Path(__file__).resolve().parents[3]
 APP_DIR = REPO / 'sources' / 'apps'
-APP_FILE = 'APPS-GUID-StreamScholar-v1.1.7.html'
+APP_FILE = 'APPS-GUID-PlaylistProf-v1.1.7.html'
 STORAGE_MAP = REPO / 'sources' / 'rebuild' / 'storage-map.json'
 
 

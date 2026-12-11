@@ -1,6 +1,6 @@
 """Canonical RecipeRolodex content exporter for ESP32-C3 X3/X4 microSD streaming.
 
-Parses the embedded recipe catalogue in ``sources/apps/APPS-GUID-RecipeRolodex-v*.html``
+Parses the embedded recipe catalogue in ``sources/apps/APPS-GUID-SpoonSpool-v*.html``
 and emits:
   - ``reciperolodex.idx``: fixed-offset binary index (16-byte header + N x 16-byte entries)
     for O(1) microSD seeks without loading full recipes into RAM (ND-04).
@@ -42,7 +42,7 @@ IDX_ENTRY_STRUCT = struct.Struct("<IIIBBH")
 def find_reciperolodex_source(apps_dir: pathlib.Path | None = None) -> pathlib.Path:
     """Locate the canonical RecipeRolodex HTML source file."""
     search_dir = pathlib.Path(apps_dir) if apps_dir is not None else DEFAULT_APPS_DIR
-    matches = sorted(search_dir.glob("APPS-GUID-RecipeRolodex-v*.html"))
+    matches = sorted(search_dir.glob("APPS-GUID-SpoonSpool-v*.html"))
     if not matches:
         raise FileNotFoundError(f"No RecipeRolodex source found in {search_dir}")
     return matches[-1]
@@ -486,7 +486,7 @@ def read_indexed_record(out_dir: pathlib.Path | str, index: int) -> dict[str, An
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Export RecipeRolodex recipes for microSD streaming.")
     parser.add_argument("--out", required=True, help="Output directory for reciperolodex.idx, reciperolodex.dat, and parity JSON.")
-    parser.add_argument("--source", default=None, help="Optional path to APPS-GUID-RecipeRolodex-v*.html.")
+    parser.add_argument("--source", default=None, help="Optional path to APPS-GUID-SpoonSpool-v*.html.")
     args = parser.parse_args(argv)
     summary = export_reciperolodex(args.out, args.source)
     print(

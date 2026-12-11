@@ -32,7 +32,7 @@ Plan only. No NoodleNudge or multiplayer feature work in this pass. RepoRadar sh
 
 **Top recommendation:** Add optional typed-or-pasted "voice note" stubs with on-device Web Speech API where the browser allows it, plus mood suggestion as a labeled chip the user can dismiss (pattern only, not Twin AI).
 
-NoodleNudge today: private offline journal, questionnaires, daily content, IndexedDB, no network ([`sources/apps/APPS-LIFE-NoodleNudge-v1.7.10.html`](../sources/apps/APPS-LIFE-NoodleNudge-v1.7.10.html)).
+NoodleNudge today: private offline journal, questionnaires, daily content, IndexedDB, no network ([`sources/apps/APPS-LIFE-MusingMug-v1.7.10.html`](../sources/apps/APPS-LIFE-MusingMug-v1.7.10.html)).
 
 | Idea (value / effort) | Target | Change | Effort | Risk | Acceptance |
 |:--|:--|:--|:--|:--|:--|

@@ -48,7 +48,7 @@ Out of scope (v1), with reason:
 
 ## 3. Runtime class and architecture
 
-- **Delivery.** One HTML file in the Omnevum site, `sources/apps/APPS-LIFE-HumHaven-v<version>.html`, built and gated by the site builder like every other app, using the site's shared app chrome and engine. No sibling files at runtime.
+- **Delivery.** One HTML file in the Omnevum site, `sources/apps/APPS-LIFE-MellowMuffle-v<version>.html`, built and gated by the site builder like every other app, using the site's shared app chrome and engine. No sibling files at runtime.
 - **Runtime class: SELF_CONTAINED** (s.14.1). Offline journeys: Ambient, the bundled Focus library, timers, library management, backup and restore, settings. Online journeys: Radio search and playback of any station. When offline or when a server fails, online journeys show a clear state and the offline journeys keep working.
 - **Parts.**
   - *Directory client*: finds a Radio Browser server, searches, reports clicks, caches the last results.

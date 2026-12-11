@@ -48,7 +48,7 @@
    "role": "VENDORED_COMPONENT",
    "cr": "FOSS-AUDIT-1",
    "result": "APPLIED",
-   "reason": "pinned uPlot 1.6.32 (MIT) in TrendTracker (sources/apps/APPS-TOOL-TrendTracker-v1.5.17.html) above GHSA-34q8-jcq6-mc37"
+   "reason": "pinned uPlot 1.6.32 (MIT) in ChartChomp (sources/apps/APPS-TOOL-ChartChomp-v1.5.17.html) above GHSA-34q8-jcq6-mc37"
   },
   {
    "id": "dequelabs/axe-core",

@@ -3,7 +3,7 @@ Usage: python test_twotab.py [--url URL]. Default URL is a CSP-stripped scratch 
 import sys, json, argparse
 from playwright.sync_api import sync_playwright
 ap = argparse.ArgumentParser()
-ap.add_argument("--url", default="http://127.0.0.1:8835/APPS-WORK-MeetingMediator-v0.5.3.html")
+ap.add_argument("--url", default="http://127.0.0.1:8835/APPS-WORK-AgendaAnchor-v0.5.3.html")
 URL = ap.parse_args().url
 res = []
 NOBC = "try{delete window.BroadcastChannel;window.BroadcastChannel=undefined}catch(e){}"

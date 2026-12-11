@@ -44,7 +44,6 @@ class _KdBaseExtractor(HTMLParser):
 
 def find_source_html(repo_root: Path = REPO_ROOT) -> Path:
     patterns = [
-        str(repo_root / "sources" / "apps" / "APPS-EDUC-BalanceBuddy-v*.html"),
         str(repo_root / "sources" / "apps" / "APPS-EDUC-TrialTrek-v*.html"),
     ]
     for pat in patterns:
