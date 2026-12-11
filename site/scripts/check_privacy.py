@@ -260,11 +260,7 @@ def skip_hit(kind, hit, text, mstart, rel):
     if kind == "credit-line" and ROLE.search(hit):
         return True
     _cr = r
-    if kind == "email" and (
-        _cr.startswith("docs/design/concepts/")
-        or _cr.startswith("design/concepts/")
-        or _cr.startswith("scripts/visual-baselines/")
-    ):
+    if kind == "email" and _cr.startswith("scripts/visual-baselines/"):
         return True
     _rel = rel.replace("\\", "/")
     _HANDLE_VENDOR = (
