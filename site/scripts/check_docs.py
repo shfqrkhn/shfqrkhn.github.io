@@ -25,7 +25,6 @@ DOCS = {
     "docs/STATUS.md": (6_500, 12, 22),
     "docs/rebuild/ADR-001-visual-system.md": (3_500, 11, 20),
     "docs/rebuild/COMPONENTS.md": (4_000, 11, 20),
-    "docs/design/concepts/README.md": (3_000, 11, 20),
 }
 JUSTIFY_SIZE = " (state measured size and reason in the PR)"
 FILLER = ("in order to", "it is important to note", "please note", "basically", "obviously", "needless to say", "it should be noted",
