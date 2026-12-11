@@ -11,14 +11,6 @@ There are no open engineering defects and no pending FOSS audit items. All 15 it
 - SourceSifter bookmark folder title stays as is: changing it fails its Verify check.
 - MellowMuffle "My streams" wording stays.
 
-## Owner-only external follow-ups (not blockers)
-
-Recorded only where an app spec or hardware plan names an owner-only external check. They are not repository gaps.
-
-- Native-device hardware measurement ([Native device plan](plans/embedded-device-PLAN.md)): P1 microSD exporters for TickleTodo, FlexxFiles, and RecipeRolodex shipped in PR #128. Physical device installation, recovery, and hardware budget measurements remain owner-only external checks.
-- MellowMuffle O1: check the name and trademark. O5: test background play on iPhone and Android. O6 (optional): ask SomaFM for permission.
-- Repository settings drift: check against owner defaults (`docs/STAGE0-OWNER.md`); only the owner changes settings.
-
 ## Standing disclosures
 
 - Reviews so far used same-model reviewers with partial page coverage each; Context7 was not available, so practice checks were web-checked.
