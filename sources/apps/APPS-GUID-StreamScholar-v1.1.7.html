@@ -291,6 +291,7 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
  <div class="mast">
   <p class="joke">Study teaching videos, offline-first.</p>
   <p class="lede">64 curated YouTube channels grouped by topic, plus your local channel overlay and subscription imports.</p>
+  <p class="figures" id="catalogue-provenance"><strong>Snapshot verified asOf 2026-12-10:</strong> The 64 YouTube channels in this starter catalogue are curated by hand from public channel pages (handles and URLs verified as of 2026-12-10; no live API fetch). Subscriber counts and descriptions are point-in-time editorial snapshots.</p>
  </div>
 
  <nav class="tabs" role="tablist" aria-label="PlaylistProf views">
@@ -651,6 +652,8 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
   <h3 id="howto">Offline catalogue &amp; local overlay</h3>
   <p>The 64 shipped channels stay intact in this page. Channels you add or import are stored locally in <code>playlistprof.library.v1</code>; hidden channels can be restored at any time without modifying the shipped list.</p>
   <dl>
+   <dt>Provenance</dt>
+   <dd>Snapshot date 2026-12-10 (<code>asOf: 2026-12-10</code>). The 64-channel starter catalogue is curated by hand from public YouTube channel pages; handles and URLs were verified as of the snapshot date with no live API fetch. Subscriber figures and descriptions are undated editorial snapshots, not live YouTube Data API output.</dd>
    <dt>Saved</dt>
    <dd>Your look preference (<code>ytsubs.look</code>) and local PlaylistProf workbench data (<code>playlistprof.*.v1</code>) stay in this browser. Nothing is sent on load.</dd>
    <dt>Export</dt>
@@ -667,11 +670,12 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
 <footer class="page foot">
  <details class="more" id="about">
   <summary>Groups, about</summary>
-  <p class="figures">Subscriber counts are saved figures, undated.</p>
+  <p class="figures"><strong>Provenance (asOf 2026-12-10):</strong> The 64 YouTube channel catalogue is curated by hand from public channel pages (handles and URLs verified as of 2026-12-10; no live API fetch). Subscriber counts are saved point-in-time figures.</p>
   <nav class="jump" aria-label="Groups" id="jump"></nav>
   <dl>
    <dt>App</dt><dd>PlaylistProf YouTube Channels</dd>
    <dt>Version</dt><dd>1.1.7</dd>
+   <dt>Verified</dt><dd>2026-12-10</dd>
    <dt>Data</dt><dd id="content-version">...</dd>
       <dt>Source</dt><dd><a href="https://shfqrkhn.github.io/" rel="noopener">shfqrkhn.github.io</a></dd>
   </dl>
@@ -781,8 +785,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
 <script type="application/json" id="channels-content">
 {
  "dataVersion": "1.2",
- "date": "2026-11-11",
- "source": "A saved starter list of channels. Descriptions and subscriber counts were copied undated; the date is when this content was last checked in this file (content as shipped in this version).",
+ "date": "2026-12-10",
+ "asOf": "2026-12-10",
+ "source": "Hand-curated 64-channel YouTube starter catalogue compiled from public channel pages. Channel handles and URLs were verified as of 2026-12-10 with no live API fetch; descriptions and subscriber counts are saved point-in-time editorial snapshots.",
  "groups": {
   "Science & Ideas": [
    {

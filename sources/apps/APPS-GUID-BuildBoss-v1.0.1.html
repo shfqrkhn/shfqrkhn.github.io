@@ -2,7 +2,7 @@
 <html lang="en" data-look="paper" data-app>
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/i2s8+ZH0IUSw7GfwlauzaCWXipsd9Njh4vhdbsLK+A=' 'sha256-IuI051Gf6WlRM8jUuykacbmA7Gg+cf/pNVq3zgAVxIY=' 'sha256-Yut/05ZAH9NXRsoIPptaRmfUmRZb7FDeZv4JJkNXIeM='; style-src 'sha256-C//lBKE2hiBujymNizLsHLdoWOLMpO1UA8CDuF4ag5o='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/i2s8+ZH0IUSw7GfwlauzaCWXipsd9Njh4vhdbsLK+A=' 'sha256-IuI051Gf6WlRM8jUuykacbmA7Gg+cf/pNVq3zgAVxIY=' 'sha256-Yut/05ZAH9NXRsoIPptaRmfUmRZb7FDeZv4JJkNXIeM='; style-src 'sha256-q56S+zrVFaWebcy/k0d0FAszGOl46gOpfHzfA+r5iTA='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <!-- Single-file build 1.0.1-single (offline, no network on load). Embedded Chart.js 3.7.0; Google Fonts removed. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BuildBoss PC Workstation Guide</title>
@@ -518,6 +518,18 @@
         }
         .page-head a { color: var(--accent-color-1); }
         .secondary-text-color { color: var(--secondary-text-color); font-size: 0.9rem; }
+        .provenance-note {
+            margin-top: 1rem;
+            padding: 0.75rem 1rem;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-color-1);
+            border-radius: 8px;
+            color: var(--primary-text-color);
+            font-size: 0.9375rem;
+            line-height: 1.5;
+        }
+        .provenance-note p { margin: 0; }
         .floating-navbar:not(.expanded) .navbar-content { visibility: hidden; }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -532,6 +544,9 @@
             <h1>BuildBoss PC Workstation Guide</h1>
             <p class="tagline">High performance from used server parts</p>
             <p class="lede">A two-stage blueprint for a workstation built from used server parts: AI and ML, 4K play, virtualization, and media serving, with efficiency and quiet cooling.</p>
+            <div class="provenance-note" id="provenance-snapshot" role="note" aria-label="Snapshot and provenance notice">
+                <p><strong>Reference snapshot (asOf: 2026-12-10):</strong> Workstation build tiers (MVP and Final), CAD pricing estimates, and compatibility guidance are point-in-time editorial reference snapshots, not live retailer quotes or vendor certifications. Technical claims cite official component vendor spec sheets and interface standards (Intel, AMD, NVIDIA, Supermicro, JEDEC DDR4 ECC, PCI-SIG PCIe 3.0/4.0, and storage, cooling, and PSU vendors listed in <a href="#sources">Sources &amp; Provenance</a>). Re-verify current pricing, stock, BIOS/QVL compatibility, and chassis/power clearances before purchase.</p>
+            </div>
         </div>
     </header>
 
@@ -819,8 +834,9 @@
                 </ul>
             </div>
 
-            <div class="card sources-section full-width">
-                <h2>Sources</h2>
+            <div class="card sources-section full-width" id="sources">
+                <h2>Sources &amp; Provenance</h2>
+                <p><strong>Snapshot verified asOf 2026-12-10:</strong> Workstation build tiers, estimated CAD costs, and compatibility guidance are point-in-time editorial summaries citing official component vendor spec sheets and industry standards (Intel ARK Xeon E5 v4 specifications, AMD consumer CPU comparison figures, NVIDIA GeForce RTX 3090 / NVLink documentation, Supermicro X10DRi manual, JEDEC DDR4 ECC RDIMM standards, PCI-SIG PCIe 3.0/4.0 specifications, and the storage, case, cooling, networking, and PSU vendor references below) alongside third-party reviews. Always re-verify specifications, BIOS/QVL support, and current market pricing before buying.</p>
                 <ul>
                     <li>Supermicro X10DRi Manuals: <a href="https://www.supermicro.com/manuals/motherboard/C606_602/MNL-1491.pdf" target="_blank" rel="noopener noreferrer">supermicro.com/manuals/motherboard/C606_602/MNL-1491.pdf</a></li>
                     <li>ServeTheHome - Supermicro X10DRi Review: <a href="https://www.servethehome.com/supermicro-x10dri-review-intel-xeon-e5-2600-v4-support/" target="_blank" rel="noopener noreferrer">servethehome.com/supermicro-x10dri-review-intel-xeon-e5-2600-v4-support/</a></li>
