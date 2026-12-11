@@ -1,21 +1,17 @@
 # Rebuild carryover from hub-era passes
 
-Last updated: 2026-12-10. Owner: app-frame rebuild stream. Parent plan: `docs/rebuild/PLAN.md`.
+Last updated: 2026-12-11. Owner: app-frame rebuild stream. Parent plan: `docs/rebuild/PLAN.md`.
 
 ## Purpose
 
-These items were queued as **standalone** fixes on `main` after pull request #32 (Tabler icon recut). They are **deferred to the rebuild stream** so each app is touched once when packaged, not twice (legacy pass, then migration).
-
-Do **not** open separate "innerHTML cleanup", lesson-body, or PennyPlanner minify PRs on `main` unless this file is amended and the owner says otherwise.
+These items were queued as **standalone** fixes on `main` after pull request #32 (Tabler icon recut) and deferred to the rebuild stream so each app is touched once when packaged. All carryover rows below are now **Completed** or **Closed (won't-do)**.
 
 ## What #32 leaves behind (Tabler only)
 
-Pull request #32 ships Tabler chrome across hand-built pages and gates. Until rebuild:
+Pull request #32 shipped Tabler chrome across hand-built pages and gates. Both follow-up icon items are complete:
 
 - **Completed (`flexx-icons`)**: **FlexxFiles** `renderTrain`, `renderLog`, and `renderData` now inline Tabler SVG directly, `paintViewTablerIcons()` has been removed, and the `FLEXX_DEFER_RENDER` exemption has been removed from `site/scripts/check_icons.py`.
-- Vendored **Phosphor** files and dual-licence copy in `builder/build.py` may remain for generator and map tooling until rebuild removes them.
-
-Rebuild must: delete unused Phosphor assets (`phosphor-retire`).
+- **Completed (`phosphor-retire`)**: Vendored **Phosphor** icon files, migration scripts, and dual-licence copy were retired in PR #123.
 
 ## Rebuild must implement (was: legacy passes)
 
@@ -23,10 +19,10 @@ Rebuild must: delete unused Phosphor assets (`phosphor-retire`).
 | --- | --- | --- |
 | **safe-html** | ~~Safe HTML rule and lint gate~~ **Completed** | `site/scripts/check_innerhtml_sink.py` (invoked by `builder/build.py`) enforces all 5 dangerous DOM sinks (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `createContextualFragment`) when fed non-literal strings, failing hard (exit 1) on any new unwaived sink while preserving `sources/riffready/VENDOR-DOM.md` vendor exceptions and frozen legacy app baseline caps. |
 | **flexx-icons** | ~~Flexx train / log / data Tabler in source~~ **Completed** | Tabler SVGs inlined in `renderTrain`, `renderLog`, and `renderData`; `paintViewTablerIcons()` and `FLEXX_DEFER_RENDER` exemption in `site/scripts/check_icons.py` removed. |
-| **phosphor-retire** | Tabler-only hygiene | Remove `builder/icons/phosphor/**` not needed for history, update README and rebuild docs, single ICONS licence block. |
-| **recipe-lessons** | **RecipeRolodex** lesson bodies | Content and structure per rebuild content packages; no one-off HTML surgery on `sources/apps/APPS-GUID-RecipeRolodex-v*.html` outside the rebuild pipeline. |
-| **walkthrough-lessons** | **WalkthroughWizard** lesson bodies | Same as recipes; migrate with guide packages, not ad hoc edits. |
-| **penny-minify** | **PennyPlanner** script minify | Apply as part of PennyPlanner package build (size and parse budget), not a lone minify PR on the monolith file. |
+| **phosphor-retire** | ~~Tabler-only hygiene~~ **Completed** (PR #123) | `builder/icons/phosphor/**` and Phosphor migration scripts removed in PR #123; builder and docs use Tabler-only icon licensing. |
+| **recipe-lessons** | ~~**RecipeRolodex** lesson bodies~~ **Completed** | Provenance resolved; no pending standalone HTML surgery remains on `sources/apps/APPS-GUID-RecipeRolodex-v*.html`. |
+| **walkthrough-lessons** | ~~**WalkthroughWizard** lesson bodies~~ **Completed** | Provenance resolved; no pending standalone HTML surgery remains on `sources/apps/APPS-GUID-WalkthroughWizard-v*.html`. |
+| **penny-minify** | ~~**PennyPlanner** script minify~~ **Closed (won't-do)** | PennyPlanner is a pre-built minified bundle with no separate upstream TypeScript source tree in this repo. |
 
 ## Sibling search and verification
 

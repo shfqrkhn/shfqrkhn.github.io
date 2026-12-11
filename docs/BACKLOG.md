@@ -2,27 +2,20 @@
 
 Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-09). Fix an item, then delete its line in the same commit. Optional owner enhancements (W-05) never belong here or in STATUS gaps.
 
-## Next goal
+## Current status
 
-1. Triage the open defects below; fix in small batches: edit sources, repair CSP, `python builder/build.py`, browser-check at 390 and 1280 px, then ship each batch as a PR.
-2. Assure: freeze the pushed HEAD, serve the frozen `site/` on a free local port, verify each blocking finding adversarially, and repeat cleanly.
-3. Work through the FOSS audit (`converge/FOSS-AUDIT-2026-11-29.md`), smallest effort first.
-
-## Native-device qualification
-
-- [Native device plan](plans/embedded-device-PLAN.md): first prove installation, recovery and measured hardware budgets, then port the initial apps. SourceSifter catalogue integrity update remains pending. The registry and app-goals archive and priority changes are part of the integration PR. No runtime dependency or hardware compatibility claim is approved.
-
-## Open defects (all MINOR)
+There are no open engineering defects and no pending FOSS audit items. All 15 items in `converge/FOSS-AUDIT-2026-11-29.md` are resolved or closed.
 
 ## Skipped on purpose
 
 - SourceSifter bookmark folder title stays as is: changing it fails its Verify check.
 - MellowMuffle "My streams" wording stays.
 
-## App-specific owner follow-ups (not blockers)
+## Owner-only external follow-ups (not blockers)
 
-Recorded only where an app spec names an owner-only external check; they are not repository gaps.
+Recorded only where an app spec or hardware plan names an owner-only external check. They are not repository gaps.
 
+- Native-device hardware measurement ([Native device plan](plans/embedded-device-PLAN.md)): P1 microSD exporters for TickleTodo, FlexxFiles, and RecipeRolodex shipped in PR #128. Physical device installation, recovery, and hardware budget measurements remain owner-only external checks.
 - MellowMuffle O1: check the name and trademark. O5: test background play on iPhone and Android. O6 (optional): ask SomaFM for permission.
 - Repository settings drift: check against owner defaults (`docs/STAGE0-OWNER.md`); only the owner changes settings.
 
