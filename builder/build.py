@@ -951,7 +951,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hu
  '<div class="groups">%s</div>\n'
  '\n%s\n</main>\n'
  '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span>'
- '<button type="button" class="ib" data-omnevum-about aria-label="Export or reset everything">Data</button></footer>\n'
+ '<button type="button" class="ib" data-omnevum-about aria-label="Data: export or reset everything">Data</button></footer>\n'
  '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready on next launch</span><button class="ib" id="updBtn" type="button" title="Reload now to finish the update" hidden>Reload</button></div>\n'
  '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n'
  '<script src="./scripts/rebuild/shell.js"></script>\n'

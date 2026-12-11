@@ -19,12 +19,29 @@ const SLOW = 3500;
 // Transactional: every file is downloaded first; only then is anything stored, and if a store fails the cache is deleted, so a cache is either
 // complete or absent. Each cache name is unique to its content (pages by version and hash, the shell by a release hash), so deleting one never
 // touches a cache another worker is using.
+function validCacheResponse(res) {
+  return !!res && res.ok && (res.type === "basic" || res.type === "cors");
+}
+
 function fill(name, urls) {
-  return Promise.all(urls.map(function (u) { return fetch(new Request(u, { cache: "reload" })).then(function (r) { if (!r.ok) throw new Error(u); return r; }); }))
-    .then(function (rs) {
-      return caches.open(name).then(function (c) { return Promise.all(rs.map(function (r, i) { return c.put(urls[i], r); })); })
-        .catch(function (err) { return caches.delete(name).then(function () { throw err; }, function () { throw err; }); });
+  return Promise.all(urls.map(function (u) {
+    return fetch(new Request(u, { cache: "reload" })).then(function (res) {
+      if (!validCacheResponse(res)) throw new Error(u);
+      return res.clone().arrayBuffer().then(function (buf) {
+        if (!buf || buf.byteLength === 0) throw new Error(u);
+        return res;
+      });
     });
+  })).then(function (rs) {
+    return caches.open(name).then(function (c) {
+      return Promise.all(rs.map(function (res, i) {
+        if (!validCacheResponse(res)) throw new Error(urls[i]);
+        return c.put(urls[i], res);
+      }));
+    }).catch(function (err) {
+      return caches.delete(name).then(function () { throw err; }, function () { throw err; });
+    });
+  });
 }
 
 self.addEventListener("install", function (e) {
