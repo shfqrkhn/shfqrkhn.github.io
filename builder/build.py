@@ -676,8 +676,8 @@ for gid, gtitle, gtopics, gic in GROUPS:
 _need_hub = sorted(a["id"] for a in apps if not a["archived"] and not a["sensitive"])
 if sorted(_hub_ids) != _need_hub:
     fail(["hub display groups: missing %s; extra %s" % (sorted(set(_need_hub) - _hub_seen), sorted(_hub_seen - set(_need_hub)))])
-YOURS = ('<details class="sec yours" id="yours" data-s="yours" hidden open><summary><span class="sic" style="--h:240">%s</span><h2>Yours</h2>'
-         '<button type="button" class="yclear" id="clearYours" aria-label="Clear Yours" title="Clear pinned and recent apps">Clear</button>%s</summary>'
+YOURS = ('<details class="sec yours" id="yours" data-s="yours" hidden open><summary><span class="sic" style="--h:240">%s</span><h2>Yours</h2>%s</summary>'
+         '<div class="yours-bar"><button type="button" class="yclear" id="clearYours" aria-label="Clear Yours" title="Clear pinned and recent apps">Clear Yours</button></div>'
          '<ul class="rows" id="yoursRows" role="list"></ul></details>' % (tsvg(TMAP["ui"]["yours"]), CHEV))
 REBUILD_PREV = ('<details class="sec rebuild-prev" id="rebuildPrev" data-s="vault" hidden><summary><span class="sic" style="--h:200">%s</span>'
                 '<h2>Vault</h2>%s</summary><div class="omn-shell" data-omn-design="1" id="rebuildVaultMount"></div></details>'
@@ -771,7 +771,8 @@ main.wrap a.tile,main.wrap .ib,main.wrap .slides>.nudge{transition:none!importan
 main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .off[data-s=busy] .st-busy{animation:none}
 .yours[hidden]{display:none}
-.yclear{margin-left:auto;padding:4px 10px;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--mut);font:inherit;font-size:.8rem;cursor:pointer}
+.yours-bar{display:flex;justify-content:flex-end;margin:0 0 var(--s1)}
+.yclear{padding:4px 10px;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--mut);font:inherit;font-size:.8rem;cursor:pointer}
 .yclear:hover,.yclear:focus-visible{color:var(--fg);border-color:var(--acc)}
 .omn-about{max-width:min(94vw,540px);width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--fg);padding:var(--s4)}
 .omn-about::backdrop{background:rgba(0,0,0,.55)}
