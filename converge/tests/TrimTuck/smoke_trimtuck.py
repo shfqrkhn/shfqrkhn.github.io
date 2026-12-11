@@ -1,0 +1,133 @@
+import sys, pathlib, struct, zlib, base64, json, tempfile, os
+from playwright.sync_api import sync_playwright
+
+page_path = pathlib.Path(__file__).resolve().parents[3] / "site/tools/trimtuck-tools/index.html"
+url = page_path.as_uri()
+tmp = tempfile.gettempdir()
+checks = []
+errors = []
+
+import time
+def wait_until(pg, js, timeout=30):
+    end = time.time() + timeout
+    while time.time() < end:
+        if pg.evaluate(js):
+            return True
+        time.sleep(0.1)
+    raise TimeoutError(js)
+
+def check(name, cond, detail=""):
+    checks.append((name, bool(cond)))
+    print(("PASS " if cond else "FAIL ") + name + ((" | " + str(detail)) if detail and not cond else ""))
+
+def png(w, h, box):
+    # RGB white canvas with a blue block at box=(x,y,bw,bh)
+    rows = []
+    x0, y0, bw, bh = box
+    for y in range(h):
+        row = bytearray([0])
+        for x in range(w):
+            inside = x0 <= x < x0 + bw and y0 <= y < y0 + bh
+            row += bytes((10, 40, 200) if inside else (255, 255, 255))
+        rows.append(bytes(row))
+    raw = b"".join(rows)
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+def jpeg_has_app1(data):
+    if data[:2] != b"\xff\xd8":
+        return False
+    i = 2
+    while i + 3 < len(data) and data[i] == 0xff:
+        m = data[i + 1]
+        if m in (0xda, 0xd9):
+            return False
+        if m == 0xe1 or m == 0xfe:
+            return True
+        i += 2 + struct.unpack(">H", data[i + 2:i + 4])[0]
+    return False
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True)
+    pg = ctx.new_page()
+    pg.on("console", lambda m: errors.append("console:" + m.text) if m.type == "error" else None)
+    pg.on("pageerror", lambda e: errors.append("pageerror:" + str(e)))
+    pg.goto(url)
+    pg.wait_for_selector("#files")
+
+    # Build inputs: PNG with a border of white around a blue block; JPEG from the browser with an APP1 segment added.
+    png_path = os.path.join(tmp, "trim_test.png")
+    open(png_path, "wb").write(png(40, 30, (12, 9, 10, 8)))
+    b64 = pg.evaluate("""() => { const c = document.createElement('canvas'); c.width = 40; c.height = 30;
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,40,30); x.fillStyle = '#c03'; x.fillRect(5,5,20,15);
+        return c.toDataURL('image/jpeg', 0.9).split(',')[1]; }""")
+    jpg = base64.b64decode(b64)
+    exif = b"\xff\xe1" + struct.pack(">H", 2 + 6 + 4) + b"Exif\x00\x00" + b"\x00\x00\x00\x00"
+    jpg_exif = jpg[:2] + exif + jpg[2:]
+    jpg_path = os.path.join(tmp, "trim_test_exif.jpg")
+    open(jpg_path, "wb").write(jpg_exif)
+    check("test JPEG carries an APP1 segment before stripping", jpeg_has_app1(jpg_exif))
+
+    pg.set_input_files("#files", [png_path, jpg_path])
+    wait_until(pg, "document.getElementById('count').textContent.indexOf('2 of 30') >= 0", 20000)
+    check("two images listed", pg.locator("#items li").count() == 2)
+
+    # Auto trim + PNG output
+    pg.check("#autoTrim")
+    pg.click("#make")
+    wait_until(pg, "document.querySelectorAll('#results li').length >= 2", 30000)
+    texts = pg.locator("#results li").all_inner_texts()
+    check("two trimmed results", len(texts) == 2, texts)
+    check("trimmed size is the blue block (10 by 8 px)", any("10 by 8 px" in t for t in texts), texts)
+    import re as _re
+    check("result carries a 64-hex SHA-256", all(_re.search(r"SHA-256 [0-9a-f]{64}", t) for t in texts), texts)
+    check("results offer a save link", pg.locator("#results a").count() == 2)
+
+    # Camera data removal, JPEG only, no re-encode
+    pg.click("#clear")
+    pg.click("#stripOnly")
+    wait_until(pg, "document.querySelectorAll('#results li').length >= 1", 30000)
+    with pg.expect_download() as dl2:
+        pg.locator("#results a").first.click()
+    stripped_bytes = open(dl2.value.path(), 'rb').read()
+    stripped_has_app1 = jpeg_has_app1(stripped_bytes)
+    check("camera data removed from JPEG", stripped_has_app1 is False, stripped_has_app1)
+    check("only the JPEG was processed", pg.locator("#results li").count() == 1)
+
+    # Manifest download lists the saved files
+    pg.click("#clear")
+    pg.click("#make")
+    wait_until(pg, "document.querySelectorAll('#results li').length >= 2", 30000)
+    with pg.expect_download() as dl:
+        pg.click("#manifest")
+    path = dl.value.path()
+    manifest = json.load(open(path, encoding="utf-8"))
+    check("manifest lists two files with SHA-256", manifest.get("schema") == "omnevum-trimtuck-batch.v1" and len(manifest["files"]) == 2 and all(len(f["sha256"]) == 64 for f in manifest["files"]), manifest)
+
+    # Filter narrows results
+    pg.fill("#filter", "zzz-no-match")
+    check("filter hides results", pg.locator("#results li").count() == 0)
+    pg.fill("#filter", "")
+
+    # Margins that remove the whole image are reported per file, not crashing the batch
+    pg.click("#clear")
+    pg.fill("#mTop", "40")
+    pg.fill("#mBottom", "40")
+    pg.click("#make")
+    wait_until(pg, "document.querySelectorAll('#results li').length >= 2", 30000)
+    shown = pg.locator("#results li").all_inner_texts()
+    check("margins that remove the image are reported", all("could not be processed" in t for t in shown), shown)
+
+    # Mobile overflow
+    overflow = pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    check("no horizontal overflow at 390px", overflow <= 0, overflow)
+    browser.close()
+
+print("errors:", errors)
+check("no console or page errors", not errors, errors)
+failed = [n for n, ok in checks if not ok]
+print("total", len(checks), "failed", len(failed))
+sys.exit(1 if failed else 0)
