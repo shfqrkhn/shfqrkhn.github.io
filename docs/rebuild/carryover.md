@@ -20,8 +20,8 @@ Pull request #32 shipped Tabler chrome across hand-built pages and gates. Both f
 | **safe-html** | ~~Safe HTML rule and lint gate~~ **Completed** | `site/scripts/check_innerhtml_sink.py` (invoked by `builder/build.py`) enforces all 5 dangerous DOM sinks (`innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `createContextualFragment`) when fed non-literal strings, failing hard (exit 1) on any new unwaived sink while preserving `sources/riffready/VENDOR-DOM.md` vendor exceptions and frozen legacy app baseline caps. |
 | **flexx-icons** | ~~Flexx train / log / data Tabler in source~~ **Completed** | Tabler SVGs inlined in `renderTrain`, `renderLog`, and `renderData`; `paintViewTablerIcons()` and `FLEXX_DEFER_RENDER` exemption in `site/scripts/check_icons.py` removed. |
 | **phosphor-retire** | ~~Tabler-only hygiene~~ **Completed** (PR #123) | `builder/icons/phosphor/**` and Phosphor migration scripts removed in PR #123; builder and docs use Tabler-only icon licensing. |
-| **recipe-lessons** | ~~**RecipeRolodex** lesson bodies~~ **Completed** | Provenance resolved; no pending standalone HTML surgery remains on `sources/apps/APPS-GUID-RecipeRolodex-v*.html`. |
-| **walkthrough-lessons** | ~~**WalkthroughWizard** lesson bodies~~ **Completed** | Provenance resolved; no pending standalone HTML surgery remains on `sources/apps/APPS-GUID-WalkthroughWizard-v*.html`. |
+| **recipe-lessons** | ~~**RecipeRolodex** lesson bodies~~ **Completed** | Provenance resolved; no pending standalone HTML surgery remains on `sources/apps/APPS-GUID-SpoonSpool-v*.html`. |
+| **walkthrough-lessons** | ~~**WalkthroughWizard** lesson bodies~~ **Completed** | Provenance resolved; no pending standalone HTML surgery remains on `sources/apps/APPS-GUID-LevelLore-v*.html`. |
 | **penny-minify** | ~~**PennyPlanner** script minify~~ **Closed (won't-do)** | PennyPlanner is a pre-built minified bundle with no separate upstream TypeScript source tree in this repo. |
 
 ## Sibling search and verification

@@ -1,11 +1,11 @@
 """Lightweight anti-slop gate for user-facing app chrome: registry blurbs and taglines, and short visible strings in app HTML.
-Does not scan JSON course data, script bundles, or RecipeRolodex/WalkthroughWizard lesson bodies. Run: python site/scripts/check_app_copy.py"""
+Does not scan JSON course data, script bundles, or SpoonSpool/LevelLore lesson bodies. Run: python site/scripts/check_app_copy.py"""
 import json, os, re, sys
 
 HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REG = os.path.join(HOME, "builder", "registry.json")
 APPS = os.path.join(HOME, "sources", "apps")
-SKIP = re.compile(r"RecipeRolodex|WalkthroughWizard", re.I)
+SKIP = re.compile(r"SpoonSpool|LevelLore", re.I)
 SLOP = re.compile(
     r"\b(delve[sd]?|leverag(?:e|es|ed|ing)|seamless(?:ly)?|game[- ]chang\w*|cutting[- ]edge|tapestry|in today['\u2019]s|dive into|elevate[sd]?|empower(?:s|ed|ing)?|revolutioni[sz]\w*|synerg\w*|let['\u2019]s explore|it['\u2019]s worth noting)\b",
     re.I,

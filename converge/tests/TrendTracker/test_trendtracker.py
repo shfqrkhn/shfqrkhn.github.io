@@ -2,7 +2,7 @@
 
 Run:  python test_trendtracker.py [--url URL] [--src PATH] [--port 8834]
   --url  test an already served or built page (the CSP meta must allow the app to run)
-  default: copy sources/apps/APPS-TOOL-TrendTracker-v*.html, strip the CSP meta in the copy, serve it.
+  default: copy sources/apps/APPS-TOOL-ChartChomp-v*.html, strip the CSP meta in the copy, serve it.
 Exit code 0 when every check passes. No personal data is used.
 """
 import sys, os, glob, json, argparse, tempfile
@@ -22,7 +22,7 @@ if args.url:
     URL = args.url
 else:
     from serve_page import prepare
-    src = args.src or sorted(glob.glob(os.path.join(ROOT, "sources", "apps", "APPS-TOOL-TrendTracker-v*.html")))[-1]
+    src = args.src or sorted(glob.glob(os.path.join(ROOT, "sources", "apps", "APPS-TOOL-ChartChomp-v*.html")))[-1]
     srv, URL = prepare(src, args.port)
 
 TMP = tempfile.mkdtemp(prefix="tt_")

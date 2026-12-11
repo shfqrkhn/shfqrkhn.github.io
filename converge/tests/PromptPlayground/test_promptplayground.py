@@ -17,7 +17,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
-SOURCE_HTML = ROOT / "sources" / "apps" / "APPS-TOOL-PromptPlayground-v0.6.12.html"
+SOURCE_HTML = ROOT / "sources" / "apps" / "APPS-TOOL-YapYard-v0.6.12.html"
 DEFAULT_URL = "http://127.0.0.1:8833/PromptPlayground.html"
 results = []
 

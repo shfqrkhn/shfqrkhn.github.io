@@ -1,4 +1,4 @@
-"""Build dist/APPS-LIFE-HumHaven-v<version>.html from src/humhaven.html.
+"""Build dist/APPS-LIFE-MellowMuffle-v<version>.html from src/humhaven.html.
 
 Steps: inject curated stations, compute CSP hashes for the one inline script and
 style, check size, dashes, unique ids and script syntax. Exit code 1 on any failure.
@@ -52,7 +52,7 @@ def build():
         for e in errors:
             print(" -", e)
         return 1
-    out = ROOT / "dist" / ("APPS-LIFE-HumHaven-v" + version + ".html")
+    out = ROOT / "dist" / ("APPS-LIFE-MellowMuffle-v" + version + ".html")
     out.parent.mkdir(exist_ok=True)
     out.write_bytes(data)
     print("OK", out.relative_to(ROOT), len(data), "bytes")

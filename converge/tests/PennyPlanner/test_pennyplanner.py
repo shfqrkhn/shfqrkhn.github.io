@@ -18,7 +18,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE_DIR = ROOT / "sources" / "apps"
-SOURCE_NAME = "APPS-FINA-PennyPlanner-v1.4.28.html"
+SOURCE_NAME = "APPS-FINA-StashSensei-v1.4.28.html"
 
 
 def _prep(page, obj):

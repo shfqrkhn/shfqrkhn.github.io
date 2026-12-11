@@ -1148,7 +1148,7 @@ def main():
             if a.file:
                 file_path = a.file
             else:
-                candidates = sorted((ROOT.parent / "apps").glob("APPS-LIFE-HumHaven-v*.html")) or sorted((ROOT / "dist").glob("APPS-LIFE-HumHaven-v*.html"))
+                candidates = sorted((ROOT.parent / "apps").glob("APPS-LIFE-MellowMuffle-v*.html")) or sorted((ROOT / "dist").glob("APPS-LIFE-MellowMuffle-v*.html"))
                 file_path = str(candidates[-1])
             sel = [x for x in CASES if a.k in x[0]]
             rows = run(browser, file_path, sel)

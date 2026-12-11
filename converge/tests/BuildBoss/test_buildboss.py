@@ -3,7 +3,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from _serve import served, R
 from playwright.sync_api import sync_playwright
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
-ap = argparse.ArgumentParser(); ap.add_argument('--url'); ap.add_argument('--src', default=os.path.join(ROOT, 'sources/apps/APPS-GUID-BuildBoss-v1.0.1.html')); ap.add_argument('--port', type=int, default=8838)
+ap = argparse.ArgumentParser(); ap.add_argument('--url'); ap.add_argument('--src', default=os.path.join(ROOT, 'sources/apps/APPS-GUID-TowerTinkerer-v1.0.1.html')); ap.add_argument('--port', type=int, default=8838)
 a = ap.parse_args()
 
 def run(url):

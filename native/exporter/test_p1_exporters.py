@@ -377,7 +377,7 @@ class TestExportFlexxFiles(unittest.TestCase):
 
 class TestExportRecipeRolodex(unittest.TestCase):
     def _load_web_source(self) -> list[dict]:
-        matches = sorted(APPS_DIR.glob("APPS-GUID-RecipeRolodex-v*.html"))
+        matches = sorted(APPS_DIR.glob("APPS-GUID-SpoonSpool-v*.html"))
         self.assertTrue(matches, "RecipeRolodex source HTML not found")
         html = matches[-1].read_text(encoding="utf-8")
         m = re.search(

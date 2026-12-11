@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--url')
-ap.add_argument('--src', default='sources/apps/APPS-LIFE-NoodleNudge-v1.7.10.html')
+ap.add_argument('--src', default='sources/apps/APPS-LIFE-MusingMug-v1.7.10.html')
 ap.add_argument('--port', type=int, default=8832)
 ap.add_argument('--out', default='_nn_scratch')
 a = ap.parse_args()
