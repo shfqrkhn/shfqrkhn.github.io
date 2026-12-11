@@ -676,28 +676,28 @@ CSS += """
 .upd-toast[hidden]{display:none}
 .sw-fail{margin:0 0 var(--s3);font-size:.85rem;color:var(--mut)}
 /* Hub: compact paper layout, hairlines, no shadow; existing kit tokens. */
-header.bar{padding-top:var(--s4)}
+header.bar{padding-top:var(--s2);padding-bottom:var(--s1)}
 .brand b{font-weight:400;letter-spacing:.14em;text-transform:lowercase;white-space:nowrap}
 header.bar .top{flex-wrap:wrap}
 @media(max-width:420px){.brand b{font-size:1.3rem;letter-spacing:.08em}}
 @media(max-width:360px){header.bar .top{gap:var(--s1)}.brand b{font-size:1.05rem}header.bar .say{font-size:.8rem}}
 .brand b::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.6em;border:1.5px solid var(--acc);border-top-color:transparent;border-radius:50%;rotate:-30deg;vertical-align:-.05em}
-main.wrap{padding-top:var(--s2)}
+main.wrap{padding-top:var(--s1)}
 .tile,.card,.today{box-shadow:none;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 a.tile:hover{border-color:var(--acc)}
-.sec{margin:var(--s2) 0}
-/* Natural reading order: one column on small screens, paired short groups on tablet, three across on wide screens; Learning uses the full row. */
-.wrap{max-width:1600px}
-.today{max-width:none;margin:0 0 var(--s2);padding:var(--s1) var(--s3) var(--s2)}
-.groups{display:grid;gap:var(--s3);align-items:start}
+.sec{margin:var(--s1) 0}
+/* Full-width dense layout: zero wasted side gutters on wide screens, 3 balanced top groups, compact multi-column Yours/Learning/Archive grids. */
+.wrap{max-width:none;padding-inline:clamp(12px,2vw,28px)}
+.today{max-width:none;margin:0 0 var(--s1);padding:var(--s1) var(--s3)}
+.groups{display:grid;gap:var(--s2);align-items:start}
 .groups>.sec{margin:0;min-width:0}
 .groups .rows,.arch .rows,#yoursRows{gap:var(--s1)}
 main.wrap .launch{gap:var(--s1)}
-main.wrap .tile{min-height:48px;padding:var(--s1) var(--s2);gap:var(--s2)}
+main.wrap .tile{min-height:44px;padding:6px var(--s2);gap:var(--s2)}
 main.wrap .pin{margin:0;box-shadow:none}
 @media(min-width:42em){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}
 .groups>[data-s=ai-tools],.groups>[data-s=learning]{grid-column:1/-1}
-.groups>[data-s=ai-tools] .rows,.groups>[data-s=learning] .rows,.arch .rows,#yoursRows{grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr))}}
+.groups>[data-s=ai-tools] .rows,.groups>[data-s=learning] .rows,.arch .rows,#yoursRows{grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))}}
 @media(min-width:62em){.groups{grid-template-columns:repeat(3,minmax(0,1fr))}
 .groups>[data-s=ai-tools]{grid-column:auto}.groups>[data-s=ai-tools] .rows{grid-template-columns:1fr}}
 /* No decorative movement on the launcher; preserve focus, pressed state and Today controls. */
