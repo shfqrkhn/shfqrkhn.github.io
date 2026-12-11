@@ -116,6 +116,7 @@
     "omn.apps.promptpantry-library.v1": "yapyard-ai-chat",
     "omn.apps.riffready-music-practice.v1": "riffready-music-practice",
     "omn.games.slysolve-puzzle-parlour.v1": "slysolve-puzzle-parlour",
+    "omn.tools.intelinsight-workbench.v1": "intelinsight-workbench",
     "codex_save_v7": "dicedigest-board-game-guides",
     "codex_save_v7_recovery": "dicedigest-board-game-guides",
     "codex.look": "dicedigest-board-game-guides",
@@ -165,6 +166,7 @@
     }
   ],
   "sessionKeys": {
+    "omn.tools.intelinsight-workbench.v1": "intelinsight-workbench",
     "nn.flash": "musingmug-journal",
     "tsdash.range": "chartchomp-charts",
     "tsdash.sel": "chartchomp-charts",
