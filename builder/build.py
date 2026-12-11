@@ -365,27 +365,11 @@ for p in REG:
     APPS.append(a)
     META[p["id"]] = dict(topic=p["topic"], blurb=p["blurb"], keywords=p["keywords"], icon=p["icon"])
 E = html.escape
-PACK = os.path.join(OM, "icons", "phosphor")  # Phosphor Icons (MIT), see site/docs/ICONS-LICENSE.txt (generated)
-
-
-def P(name, weight="regular"):
-    """Inner markup of one Phosphor icon (viewBox 0 0 256 256, filled outlines). A missing name stops the build."""
-    f = os.path.join(PACK, weight, name + ("-fill" if weight == "fill" else "") + ".svg")
-    assert os.path.isfile(f), ("icon not found in the Phosphor pack (the repository keeps only the icons in use: run builder/fetch_icons.py to restore the full pack)", name, weight)
-    return re.search(r"<svg[^>]*>(.*)</svg>", open(f, encoding="utf-8").read(), re.S).group(1)
-
 
 # 24px stroke icons, one per page (icons.json)
 IC = json.load(open(os.path.join(OM, "icons.json"), encoding="utf-8"))
-TOPIC_IC = {k: P(v) for k, v in {"money": "coins", "health": "heartbeat", "home": "house-line", "food": "fork-knife", "games": "game-controller",
-                                  "learning": "graduation-cap", "work": "users-three", "travel": "airplane-tilt", "local": "map-pin", "music": "music-notes", "ai": "cpu"}.items()}
 HUE = {"money": 140, "health": 350, "home": 95, "food": 35, "games": 265, "learning": 215, "work": 190, "travel": 15, "local": 315, "music": 290, "ai": 240}
-def svg(inner, cls=""):
-    return '<svg%s viewBox="0 0 256 256" aria-hidden="true" focusable="false">%s</svg>' % (' class="%s"' % cls if cls else "", inner)
-LOCK = P("lock-simple")
-EXT = P("arrow-square-out")
-# Tabler Icons (MIT), pinned and vendored by builder/fetch_tabler.py: the hub and group pages draw every icon from this one outline family.
-# Phosphor stays for the generated content pages (ui-icons.json) until they move too.
+# Tabler Icons (MIT), pinned and vendored by builder/fetch_tabler.py: the hub, group and generated pages draw every icon from this one outline family.
 import fetch_tabler
 _tbad = fetch_tabler.check()
 if _tbad: fail(["Tabler icons: " + x for x in _tbad])
@@ -393,11 +377,16 @@ TMAP = fetch_tabler.slugs()[0]
 _TB = {}
 
 
-def tsvg(slug, cls=""):
-    """One Tabler outline icon (viewBox 0 0 24 24, stroked) as inline SVG; only checked, vendored files are read."""
+def tinner(slug):
+    """Inner geometry of one vendored Tabler outline icon (viewBox 0 0 24 24, stroked)."""
     if slug not in _TB:
         _TB[slug] = fetch_tabler.inner(open(os.path.join(fetch_tabler.PACK, "outline", slug + ".svg"), "rb").read())
-    return '<svg class="tb%s" viewBox="0 0 24 24" aria-hidden="true" focusable="false">%s</svg>' % (" " + cls if cls else "", _TB[slug])
+    return _TB[slug]
+
+
+def tsvg(slug, cls=""):
+    """One Tabler outline icon (viewBox 0 0 24 24, stroked) as inline SVG; only checked, vendored files are read."""
+    return '<svg class="tb%s" viewBox="0 0 24 24" aria-hidden="true" focusable="false">%s</svg>' % (" " + cls if cls else "", tinner(slug))
 UI = lambda k, cls="": tsvg(TMAP["ui"][k], cls)
 # Display groups for the hub: an ordered, authored view over topics. Topics, kinds and addresses stay as they are.
 GROUPS = [("health-habits", "Health and Habits", ("health", "food"), "health"), ("home-gear", "Home and Gear", ("home", "money", "games"), "home"),
@@ -524,8 +513,8 @@ def personalize(raw, blurb="", app_id=None, frame=True, worker_self=False):
             out = out[:m.end()] + b"'self' " + out[m.end():]
     return out
 assert set(KIND) == set(ids), set(KIND) ^ set(ids)
-KINDS = [("apps", "Apps", P("squares-four")), ("tools", "Tools", P("wrench")), ("games", "Games", TOPIC_IC["games"]), ("guides", "Guides", P("book-open")),
-         ("recipes", "Recipes", P("cooking-pot")), ("courses", "Courses", TOPIC_IC["learning"]), ("references", "References", P("bookmarks"))]
+KINDS = [("apps", "Apps", None), ("tools", "Tools", None), ("games", "Games", None), ("guides", "Guides", None),
+         ("recipes", "Recipes", None), ("courses", "Courses", None), ("references", "References", None)]
 for a in apps:
     a["kind"] = KIND[a["id"]]; a["dir"] = None if a["form"] == "remote" else a["kind"] + "/" + a["folder"]
     if a["form"] == "single":
@@ -553,8 +542,8 @@ for a in apps:
 # ---- generated pages: content/<kind>/<slug>.json (one small data file per page)
 sys.path.insert(0, os.path.join(OUT, "scripts"))
 # ---- icon support files for the page generator (written first: build_pages reads them, and a clean checkout has none)
-_ui = {"home": "house", "look": "sun", "reset": "arrow-counter-clockwise", "list": "list-bullets", "steps": "list-numbers", "text": "text-align-left", "table": "table"}
-open(os.path.join(OUT, "scripts", "ui-icons.json"), "w", encoding="utf-8", newline="\n").write(json.dumps({k: P(v) for k, v in _ui.items()}, indent=1))
+_ui = {k: TMAP["ui"][k] for k in ("home", "look", "reset", "list", "steps", "text", "table")}
+open(os.path.join(OUT, "scripts", "ui-icons.json"), "w", encoding="utf-8", newline="\n").write(json.dumps({k: tinner(v) for k, v in _ui.items()}, indent=1))
 import build_pages
 try:
     _content = build_pages.load_all(os.path.join(OUT, "content"))
@@ -902,7 +891,6 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
 GJS = """(function(){try{var s=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null");if(s&&["auto","paper","charcoal","black"].indexOf(s.look)>=0)document.documentElement.setAttribute("data-look",s.look)}catch(e){}})();"""
 def sri(s): return "sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
 csp = "default-src 'none'; script-src 'self' '%s'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" % sri(JS)
-I = lambda n: svg(n)
 # Today: a dated snapshot of the source date's four pieces is in the page, so it reads in full with no script, in print and if today.json fails.
 # The script then follows the reader's date (same year-day index as here) and turns the four into a controlled carousel.
 import datetime as _dt, subprocess
@@ -1190,8 +1178,7 @@ if os.path.isfile(os.path.join(DOCS, "PRIVACY.md")):
 os.makedirs(os.path.join(OUT, "docs"), exist_ok=True)
 open(os.path.join(OUT, "docs", "ICONS-LICENSE.txt"), "w", encoding="utf-8", newline="\n").write(
     "Icons on the hub and generated pages: Tabler Icons %s, https://github.com/tabler/tabler-icons, commit %s (MIT)\n\n" % (fetch_tabler.slugs()[0]["release"], fetch_tabler.slugs()[0]["commit"])
-    + open(os.path.join(fetch_tabler.PACK, "LICENSE"), encoding="utf-8").read().replace("\r\n", "\n").strip() + "\n\n----\n\n"
-    "Icons in the page generator and older pages: Phosphor Icons, https://github.com/phosphor-icons/core (MIT)\n\n" + open(os.path.join(PACK, "LICENSE"), encoding="utf-8").read().replace("\r\n", "\n"))
+    + open(os.path.join(fetch_tabler.PACK, "LICENSE"), encoding="utf-8").read().replace("\r\n", "\n"))
 
 # ---- the kit that hand-built apps copy their tokens and chrome from: always the current shared stylesheet
 shutil.copyfile(os.path.join(OUT, "scripts", "ui.css"), os.path.join(OM, "kit.css"))
