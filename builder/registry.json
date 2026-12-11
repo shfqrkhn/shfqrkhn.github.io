@@ -954,6 +954,24 @@
    "license": "MIT",
    "hue": 204,
    "new_app_justification": "No existing app holds a research case with evidence digests, a tamper-evident custody log, and a purpose log for steps that touch a person. TrendTracker charts a CSV, PromptPlayground is chat, and SourceSifter is a catalogue, so none of them can carry this job without hiding it. This is a single lazy page that keeps one case under its own key, runs hashes and URL checks locally, and makes no network requests. Checked overlap with ProjectPopQuiz and DecisionDesk; neither holds evidence or custody records."
+  },
+  {
+   "id": "trimtuck-tools",
+   "title": "TrimTuck Tools",
+   "kind": "tools",
+   "slug": "trimtuck-tools",
+   "source": "apps/APPS-TOOL-TrimTuck-v*.html",
+   "topic": "ai",
+   "blurb": "Trim, convert and strip camera data from images on this device.",
+   "keywords": "trim crop convert image exif metadata strip photo png jpeg webp checksum",
+   "icon": "trimtuck-tools",
+   "tagline": "Trim, convert, strip camera data",
+   "lazy": true,
+   "private": false,
+   "archived": false,
+   "license": "MIT",
+   "hue": 26,
+   "new_app_justification": "Approved in the expansion survey as TrimTuck batch A (L-068) under the slug trimtuck-tools, and listed as unchanged on main. No current app trims borders, converts formats, or removes camera metadata. The page is one lazy tools tile that uses canvas re-encoding and does no network I/O. Checked overlap with TrendTracker and PromptPlayground; neither edits images."
   }
  ]
 }
