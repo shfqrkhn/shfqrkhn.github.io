@@ -1014,6 +1014,20 @@ addEventListener("resize",onDeskChange);
 });
 document.querySelectorAll("[data-omn-panel-target]").forEach(function(btn){btn.addEventListener("click",function(){showPanel(btn.getAttribute("data-omn-panel-target"))})});
 showPanel("today");
+document.addEventListener("keydown",function(e){
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ var k=e.key;if(k.length!==1||k.toLowerCase()===k.toUpperCase())return;
+ var apps=document.getElementById("panel-apps");
+ if(!apps||apps.hidden)return;
+ var ae=document.activeElement;
+ if(ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||ae.isContentEditable))return;
+ var letter=k.toLowerCase();
+ function vis(){return[].slice.call(apps.querySelectorAll("a.tile")).filter(function(t){return t.getClientRects().length>0})}
+ function starts(t){var nm=t.querySelector(".nm"),tx=((nm||t).textContent||"").trim();return tx&&tx.charAt(0).toLowerCase()===letter}
+ var match=vis().filter(starts);if(!match.length)return;
+ var cur=document.activeElement,i=match.indexOf(cur),n=i<0?0:(i+1)%match.length;
+ e.preventDefault();match[n].focus();
+});
 function setWaitingBadge(waiting){try{if(waiting&&navigator.setAppBadge)navigator.setAppBadge(1).catch(function(){});else if(!waiting&&navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})}catch(e){}}
 window.setWaitingBadge=setWaitingBadge;
 /* offline and updates */

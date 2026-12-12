@@ -246,6 +246,37 @@ def run_suite():
                         (innerWidth<1024||Math.abs(h.top-a.top)<2);
                 }"""))
             pg.evaluate("window.omnevumShowPanel('apps')")
+            pg.keyboard.type("m")
+            ok(
+                "hub: first-letter jumps within Apps",
+                pg.evaluate("""() => {
+                  const el = document.activeElement;
+                  return !!(el && el.matches('a.tile') && /\\bm/i.test((el.querySelector('.nm')||el).textContent||''));
+                }"""),
+            )
+            ok(
+                "hub: tab panels are keyboard reachable",
+                pg.evaluate("""() => {
+                  const tabs = [...document.querySelectorAll('.omn-tab, [data-omn-panel-target]')];
+                  return tabs.every(t => t.tabIndex >= 0 || t.tagName === 'BUTTON');
+                }"""),
+            )
+            pg.evaluate("window.omnevumShowPanel('vault')")
+            ok(
+                "hub: restore cancel returns focus to Restore control",
+                pg.evaluate("""async () => {
+                  const btn = [...document.querySelectorAll('#rebuildVaultMount button')]
+                    .find(b => /Restore/i.test(b.textContent));
+                  if (!btn || typeof window.omnevumRestorePreflight !== 'function') return false;
+                  btn.focus();
+                  const prev = window.confirm;
+                  window.confirm = () => false;
+                  const fixture = JSON.stringify({format:'omnevum-vault',schemaVersion:1,exportedAt:'2026-12-11T00:00:00.000Z',records:[],meta:[],localStorage:{}});
+                  await window.omnevumRestorePreflight(fixture);
+                  window.confirm = prev;
+                  return document.activeElement === btn;
+                }"""),
+            )
             pg.set_viewport_size({"width": 390, "height": 800})
             pg.evaluate("""() => localStorage.setItem('hub.yours.v1', JSON.stringify({
               schemaVersion:1,
