@@ -347,6 +347,27 @@ def run_suite():
             pg.evaluate("window.omnevumShowPanel('today')")
             nudges = pg.locator(".nudge")
             pg.wait_for_selector("#tc:not([hidden])", timeout=TEST_TIMEOUT_MS)
+            wait_visible(nudges.nth(0))
+            ok(
+                "hub: Today defaults to View all with all four pieces",
+                all(nudges.nth(n).is_visible() for n in range(4))
+                and pg.get_attribute("#va", "aria-pressed") == "true"
+                and pg.evaluate("() => document.getElementById('today').classList.contains('all')"),
+            )
+            pg.click("#va")
+            pg.wait_for_function(
+                """() => {
+                  const nodes = document.querySelectorAll('.slides>.nudge');
+                  let visible = 0;
+                  nodes.forEach((el) => {
+                    const r = el.getBoundingClientRect();
+                    const s = getComputedStyle(el);
+                    if (r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.05) visible++;
+                  });
+                  return visible === 1 && document.getElementById('va').getAttribute('aria-pressed') === 'false';
+                }""",
+                timeout=TEST_TIMEOUT_MS,
+            )
             seen4 = []
             for n in range(4):
                 pg.click("#d%d" % n)
@@ -371,7 +392,7 @@ def run_suite():
                     and len(nudges.nth(n).inner_text().strip()) > 10
                 )
             ok(
-                "hub: Today shows one piece at a time and every piece is reachable from its indicator, each with text",
+                "hub: Return to one shows one piece at a time and every piece is reachable from its indicator, each with text",
                 nudges.count() == 4 and all(seen4),
             )
             ok(
@@ -394,10 +415,9 @@ def run_suite():
             pg.click("#va")
             wait_visible(nudges.nth(0))
             ok(
-                "hub: View all shows all four pieces",
+                "hub: View all again shows all four pieces",
                 all(nudges.nth(n).is_visible() for n in range(4)) and pg.get_attribute("#va", "aria-pressed") == "true",
             )
-            pg.click("#va")
             nj = b.new_context(viewport={"width": 390, "height": 800}, java_script_enabled=False).new_page()
             nj.goto(B, wait_until="load", timeout=TEST_TIMEOUT_MS)
             ok(
@@ -429,6 +449,8 @@ def run_suite():
             pvt = ctx_vt.new_page()
             pvt.goto(B, wait_until="networkidle")
             pvt.evaluate("window.omnevumShowPanel('today')")
+            pvt.wait_for_selector("#tc:not([hidden])", timeout=TEST_TIMEOUT_MS)
+            pvt.click("#va")
             wait_visible(pvt.locator(".dot").nth(1))
             pvt.click(".dot >> nth=1")
             ok("hub: normal slide navigation starts one view transition", pvt.evaluate("() => window.__vtCalls >= 1"))
@@ -438,6 +460,8 @@ def run_suite():
             )
             prm = ctx_rm.new_page()
             prm.goto(B, wait_until="networkidle")
+            prm.wait_for_selector("#tc:not([hidden])", timeout=TEST_TIMEOUT_MS)
+            prm.click("#va")
             wait_visible(prm.locator(".dot").nth(1))
             prm.click(".dot >> nth=1")
             ok("hub: reduced motion bypasses view transitions", prm.evaluate("() => (window.__vtCalls||0) === 0"))

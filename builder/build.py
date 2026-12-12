@@ -852,12 +852,13 @@ window.addEventListener("storage",function(e){if(e.key!==KEY&&e.key!==null)retur
 var say=$("say");
 if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=false;say.addEventListener("click",function(){
  var u=new SpeechSynthesisUtterance("om nee vee um");u.lang="en";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)})}
-/* today: the page holds a dated snapshot of all four pieces. Once today.json passes validation the script follows the reader's date and shows
-   one piece at a time. It rotates only while nothing stops it: a saved pause, a hold (pointer, touch, focus or selection inside the panel),
-   hover, a hidden page, the panel not fully in view or taller than the window, reduced motion, View all, or missing browser support. */
+/* today: the page holds a dated snapshot of all four pieces. Once today.json passes validation the script follows the reader's date.
+   Default is View all (all four visible). Return to one enables rotation, which runs only while nothing stops it: a saved pause, a hold
+   (pointer, touch, focus or selection inside the panel), hover, a hidden page, the panel not fully in view or taller than the window,
+   reduced motion, View all, or missing browser support. */
 (function(){var tdy=$("today"),sl=[].slice.call(tdy.querySelectorAll(".slides>.nudge")),dots=[].slice.call(tdy.querySelectorAll(".dot")),pp=$("pp"),
  TK="hub.today.v1",TY=["quotes","reflections","meditations","biases"],F=[["qt","qa"],["rt","rb"],["mt","mb"],["bt","bb"]],NM=["Quote","Reflection","Meditation","Cognitive bias"],
- T=null,shown=sod(new Date()),follow=true,idx=0,all=false,pref=lp(),latch=false,hover=false,inView=false,fits=true,timer=0,mid=0,gen=0,
+ T=null,shown=sod(new Date()),follow=true,idx=0,all=true,pref=lp(),latch=false,hover=false,inView=false,fits=true,timer=0,mid=0,gen=0,
  rq=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):null,rm=!!(rq&&rq.matches),can=!!(window.IntersectionObserver&&rq&&typeof document.hidden==="boolean"),fmt;
  try{fmt=new Intl.DateTimeFormat(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}
  function sod(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
@@ -887,10 +888,12 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  function hold(e){if(!T||pp.contains(e.target))return;if(!latch){latch=true;sched()}}
  function armMid(){clearTimeout(mid);var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);mid=setTimeout(function(){reconcile();armMid()},Math.max(1000,t-n+500))}
  function mv(n){shown=new Date(shown.getFullYear(),shown.getMonth(),shown.getDate()+n);follow=shown.getTime()===sod(new Date()).getTime();paint()}
- tdy.classList.add("cz");pick(0,false);/* fades only after the first frame, so the hidden pieces never show on load */
+ function applyAll(){tdy.classList.toggle("all",all);var t=all?"Return to one":"View all four",v=$("va");v.setAttribute("aria-pressed",String(all));v.setAttribute("aria-label",t);v.title=t;
+  ["sp","sn"].forEach(function(i){$(i).hidden=all});tdy.querySelector(".dots").hidden=all;pick(idx,false);sched()}
+ tdy.classList.add("cz");if(all)tdy.classList.add("all");pick(0,false);/* fades only after the first frame, so single-piece mode never flashes all four */
  requestAnimationFrame(function(){requestAnimationFrame(function(){tdy.classList.add("fx")})});
  fetch("./today.json").then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
-  if(!valid(d))throw 0;T=d;["pp","pv","nx","tc"].forEach(function(i){$(i).hidden=false});reconcile();pick(0,false);armMid();
+  if(!valid(d))throw 0;T=d;["pp","pv","nx","tc"].forEach(function(i){$(i).hidden=false});reconcile();applyAll();armMid();
   ["pointerdown","touchstart","focusin"].forEach(function(t){tdy.addEventListener(t,hold,{passive:true})});
   document.addEventListener("selectionchange",function(){var s=window.getSelection&&getSelection();if(s&&!s.isCollapsed&&s.anchorNode&&tdy.contains(s.anchorNode))hold({target:tdy})});
   tdy.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse"){hover=true;sched()}});tdy.addEventListener("pointerleave",function(e){if(hover){hover=false;sched()}});
@@ -902,8 +905,7 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
   $("tr").addEventListener("click",function(){shown=sod(new Date());follow=true;paint();pp.focus()});
   $("sp").addEventListener("click",function(){changeSlide(idx-1,true)});$("sn").addEventListener("click",function(){changeSlide(idx+1,true)});
   dots.forEach(function(b,k){b.addEventListener("click",function(){changeSlide(k,true)})});
-  $("va").addEventListener("click",function(){all=!all;tdy.classList.toggle("all",all);var t=all?"Return to one":"View all four",v=$("va");v.setAttribute("aria-pressed",String(all));v.setAttribute("aria-label",t);v.title=t;
-   ["sp","sn"].forEach(function(i){$(i).hidden=all});tdy.querySelector(".dots").hidden=all;pick(idx,false);sched()});
+  $("va").addEventListener("click",function(){all=!all;applyAll()});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)reconcile();sched()});
   addEventListener("focus",function(){reconcile();sched()});
   addEventListener("pageshow",function(){reconcile();armMid();sched()});
@@ -1087,7 +1089,7 @@ TODAY = ('<section class="omn-today" id="today" aria-label="Today" aria-roledesc
          '<div class="tc" id="tc" hidden><button class="ib sm" id="sp" type="button" aria-label="Previous piece" title="Previous piece">%s</button>'
          '<div class="dots" role="group" aria-label="Pieces">%s</div>'
          '<button class="ib sm" id="sn" type="button" aria-label="Next piece" title="Next piece">%s</button>'
-         '<button class="ib sm" id="va" type="button" aria-pressed="false" aria-label="View all four" title="View all four">%s%s</button></div>'
+         '<button class="ib sm" id="va" type="button" aria-pressed="true" aria-label="Return to one" title="Return to one">%s%s</button></div>'
          '<p class="vh" id="tl" aria-live="polite"></p></section>') % (
     UI("today"), SNAP_DATE, UI("pause", "pa"), UI("play", "pl"), UI("prev"), UI("next"), UI("today-return"), NUDGES,
     UI("prev"), DOTS, UI("next"), UI("all", "al"), UI("one", "one"))
