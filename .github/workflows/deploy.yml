@@ -194,7 +194,8 @@ jobs:
         run: |
           test -f site/index.html
           python site/scripts/check_secrets.py --root .
-          python site/scripts/check_privacy.py --root .
+          # Match builder/build.py: privacy on published tree only (not CODEOWNERS / native fixtures).
+          python site/scripts/check_privacy.py --root site
           python site/scripts/check_docs.py
           python site/scripts/check_site.py
           python site/scripts/check_pages.py
