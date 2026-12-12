@@ -186,6 +186,26 @@
     URL.revokeObjectURL(a.href);
   }
 
+  /** Single download entry: alert when the JSON marks omitted secrets, then save. */
+  function exportWithAlert(jsonOrPromise, filename) {
+    return Promise.resolve(jsonOrPromise).then(function (json) {
+      if (typeof json !== "string") json = JSON.stringify(json, null, 2);
+      try {
+        if (JSON.parse(json).secretWarning) alert(SECRET_WARN);
+      } catch (e) {}
+      downloadText(filename, json);
+      return json;
+    });
+  }
+
+  /** Vault panel complete backup (vault records + localStorage snapshot). */
+  function exportVaultComplete() {
+    if (!global.OmnevumVault || !global.OmnevumVault.exportBackup) {
+      return Promise.reject(new Error("vault"));
+    }
+    return global.OmnevumVault.exportBackup({ includeLocal: true });
+  }
+
   function resetApp(appId) {
     return Promise.all([loadMap(), loadManifest()]).then(function (parts) {
       var map = parts[0];
@@ -234,6 +254,8 @@
     nsForKey: nsForKey,
     exportAppData: function (appId) { return loadMap().then(function (m) { return exportAppData(appId, m); }); },
     exportAllData: function () { return loadMap().then(exportAllData); },
+    exportVaultComplete: exportVaultComplete,
+    exportWithAlert: exportWithAlert,
     downloadText: downloadText,
     resetApp: resetApp,
     resetOmnevum: resetOmnevum,

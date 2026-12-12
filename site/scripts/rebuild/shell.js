@@ -176,12 +176,7 @@
           window.OmnevumReset.downloadText("omnevum-vault.json", json);
           return;
         }
-        var blob = new Blob([json], { type: "application/json" });
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "omnevum-vault.json";
-        a.click();
-        URL.revokeObjectURL(a.href);
+        throw new Error("OmnevumReset.downloadText required for vault backup");
       }
       window.omnevumRestorePreflight = function (jsonText) {
         var data;
@@ -213,7 +208,10 @@
         });
       };
       back.addEventListener("click", function () {
-        shell.vault.exportBackup({ includeLocal: true }).then(function (json) {
+        var job = window.OmnevumReset && typeof window.OmnevumReset.exportVaultComplete === "function"
+          ? window.OmnevumReset.exportVaultComplete()
+          : shell.vault.exportBackup({ includeLocal: true });
+        job.then(function (json) {
           downloadVaultJson(json);
           status.textContent = "Backup saved.";
           if (navigator.share) {

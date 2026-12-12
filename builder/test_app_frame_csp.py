@@ -48,7 +48,7 @@ def script_allows_self(csp):
 
 
 def main():
-    for name in ("app-frame-boot.js", "app-frame.js", "reset.js", "reset-ui.js", "vault.js"):
+    for name in ("app-frame-boot.js", "app-frame.js", "reset.js", "reset-ui.js", "vault.js", "sw-update.js"):
         path = os.path.join(REBUILD, name)
         if not os.path.isfile(path):
             fail("missing %s" % path)
