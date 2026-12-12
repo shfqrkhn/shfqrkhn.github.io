@@ -46,7 +46,7 @@
   font: inherit;
 }
 #panel-settings #rebuildPrev {
-  margin: var(--s4) 0;
+  margin: 0;
 }
 .omn-bar {
   height: 4px;

@@ -1,0 +1,358 @@
+/* Omnevum visual themes. Compose on look tokens; do not redefine Paper Day / Soft Night hex. */
+:root {
+  --omn-theme-radius: var(--r, 8px);
+  --omn-theme-radius-ctl: 50%;
+  --omn-theme-pad: var(--s3, 12px);
+  --omn-theme-gap: var(--s2, 8px);
+  --omn-theme-border: 1px solid var(--line);
+  --omn-theme-card-shadow: none;
+  --omn-theme-skew: 0deg;
+  --omn-theme-lift: 0;
+}
+
+/* Shared chrome hooks */
+.ib,
+.omn-tab,
+.omn-btn,
+.tile,
+.omn-today,
+.card,
+.omn-about,
+#panel-settings .omn-settings-block,
+#rebuildPrev {
+  border-radius: var(--omn-theme-radius);
+}
+.ib {
+  border-radius: var(--omn-theme-radius-ctl);
+  border: var(--omn-theme-border);
+  box-shadow: var(--omn-theme-card-shadow);
+}
+.omn-today,
+.tile,
+.card {
+  box-shadow: var(--omn-theme-card-shadow);
+  border: var(--omn-theme-border);
+}
+
+/* Settings: one block chrome for Appearance, Vault, Hub & App Data */
+#panel-settings .omn-settings-block {
+  margin: 0 0 var(--s5);
+  padding: var(--omn-theme-pad);
+  border: var(--omn-theme-border);
+  border-radius: var(--omn-theme-radius);
+  background: var(--card);
+  box-shadow: var(--omn-theme-card-shadow);
+}
+#panel-settings .omn-settings-block > :is(h2, h3) {
+  margin: 0 0 var(--s3);
+  font-size: 1.05rem;
+}
+#panel-settings .omn-title {
+  margin: 0 0 var(--s4);
+}
+#panel-settings #rebuildPrev {
+  margin: 0;
+}
+
+/* Appearance form (lives inside .omn-settings-block) */
+.omn-appear fieldset {
+  border: 0;
+  margin: 0 0 var(--s4);
+  padding: 0;
+}
+.omn-appear legend {
+  font-weight: 600;
+  margin-bottom: var(--s2);
+  padding: 0;
+}
+.omn-appear-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--omn-theme-gap);
+}
+.omn-appear-choice,
+.omn-appear-opt {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.omn-appear-choice {
+  flex: 1 1 9rem;
+  padding: 6px 10px;
+  border: var(--omn-theme-border);
+  border-radius: var(--omn-theme-radius);
+  background: var(--bg);
+}
+.omn-appear-choice:has(input:checked) {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 12%, var(--card));
+}
+.omn-appear-choice input,
+.omn-appear-opt input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--acc);
+  flex: none;
+}
+.omn-appear-themes {
+  display: grid;
+  gap: var(--omn-theme-gap);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 42em) {
+  .omn-appear-themes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.omn-appear-theme {
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+  border: var(--omn-theme-border);
+  border-radius: var(--omn-theme-radius);
+  background: var(--bg);
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.omn-appear-theme[aria-pressed="true"] {
+  border-color: var(--acc);
+  box-shadow: inset 0 0 0 1px var(--acc);
+}
+.omn-appear-theme b {
+  font-weight: 600;
+}
+.omn-appear-theme span {
+  font-size: 0.8rem;
+  color: var(--mut);
+}
+.omn-appear #omnHue {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--acc);
+}
+.omn-appear-swatch {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--omn-theme-radius-ctl);
+  border: var(--omn-theme-border);
+  flex: none;
+}
+.omn-appear-msg {
+  min-height: 1.2em;
+  margin: 0 0 var(--s2);
+  font-size: 0.85rem;
+  color: var(--acc);
+}
+.omn-appear-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  justify-content: flex-end;
+}
+.omn-appear-actions button {
+  min-height: 44px;
+  padding: 0 var(--s4);
+  border: var(--omn-theme-border);
+  border-radius: var(--omn-theme-radius);
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 01 isometric */
+:root[data-omn-theme="isometric"] {
+  --omn-theme-radius: 2px;
+  --omn-theme-radius-ctl: 2px;
+  --omn-theme-skew: -0.4deg;
+  --omn-theme-lift: 2px;
+  --omn-theme-card-shadow: 2px 2px 0 color-mix(in srgb, var(--fg) 18%, transparent);
+}
+:root[data-omn-theme="isometric"] .omn-today,
+:root[data-omn-theme="isometric"] .tile,
+:root[data-omn-theme="isometric"] .omn-settings-block,
+:root[data-omn-theme="isometric"] .ib {
+  transform: skewX(var(--omn-theme-skew));
+}
+
+/* 02 flat-square */
+:root[data-omn-theme="flat-square"] {
+  --omn-theme-radius: 0;
+  --omn-theme-radius-ctl: 0;
+  --omn-theme-pad: var(--s2);
+  --omn-theme-gap: var(--s1);
+}
+:root[data-omn-theme="flat-square"] header.bar .top {
+  flex-wrap: nowrap;
+  gap: var(--s1);
+}
+
+/* 03 hybrid — hub more angular; apps softer via frame */
+:root[data-omn-theme="hybrid"] {
+  --omn-theme-radius: 4px;
+  --omn-theme-radius-ctl: 4px;
+  --omn-theme-card-shadow: 3px 3px 0 color-mix(in srgb, var(--line) 80%, transparent);
+}
+:root[data-omn-theme="hybrid"][data-omnevum-app]:not([data-omnevum-app="hub"]) {
+  --omn-theme-radius: 10px;
+  --omn-theme-radius-ctl: 10px;
+  --omn-theme-card-shadow: none;
+}
+
+/* 04 atelier */
+:root[data-omn-theme="atelier"] {
+  --omn-theme-radius: 6px;
+  --omn-theme-radius-ctl: 6px;
+  --omn-theme-border: 1.5px solid color-mix(in srgb, var(--fg) 35%, var(--line));
+}
+:root[data-omn-theme="atelier"] .omn-shell,
+:root[data-omn-theme="atelier"] .omn-title,
+:root[data-omn-theme="atelier"] .brand b {
+  font-family: var(--omn-serif, Georgia, serif);
+}
+:root[data-omn-theme="atelier"] .omn-today {
+  background-image: linear-gradient(180deg, color-mix(in srgb, var(--card) 92%, var(--mut)), var(--card));
+}
+
+/* 05 instrument */
+:root[data-omn-theme="instrument"] {
+  --omn-theme-radius: 3px;
+  --omn-theme-radius-ctl: 3px;
+  --omn-theme-gap: 6px;
+}
+:root[data-omn-theme="instrument"] .omn-appear legend,
+:root[data-omn-theme="instrument"] .omn-tab,
+:root[data-omn-theme="instrument"] .off {
+  font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+:root[data-omn-theme="instrument"] .omn-today {
+  border-width: 2px;
+}
+
+/* 06 personalities */
+:root[data-omn-theme="personalities"] {
+  --omn-theme-radius: 10px;
+  --omn-theme-radius-ctl: 12px;
+}
+:root[data-omn-theme="personalities"] .tile {
+  border-left: 4px solid hsl(var(--h, 215) 55% 45%);
+}
+:root[data-omn-theme="personalities"] .tile .ic {
+  border-radius: 12px;
+}
+
+/* 07 quiet-type */
+:root[data-omn-theme="quiet-type"] {
+  --omn-theme-radius: 0;
+  --omn-theme-radius-ctl: 0;
+  --omn-theme-border: 1px solid var(--line);
+  --omn-theme-pad: var(--s4);
+}
+:root[data-omn-theme="quiet-type"] .brand b {
+  letter-spacing: 0.2em;
+}
+:root[data-omn-theme="quiet-type"] .omn-today,
+:root[data-omn-theme="quiet-type"] .omn-settings-block {
+  border-left: 0;
+  border-right: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 08 desktop-spread */
+:root[data-omn-theme="desktop-spread"] {
+  --omn-theme-radius: 8px;
+  --omn-theme-pad: var(--s4);
+  --shell-gap: var(--s5);
+}
+@media (min-width: 1000px) {
+  :root[data-omn-theme="desktop-spread"] .omn-desk {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 3rem);
+  }
+  :root[data-omn-theme="desktop-spread"] .wrap {
+    padding-inline: clamp(24px, 4vw, 64px);
+  }
+  :root[data-omn-theme="desktop-spread"] .omn-today {
+    max-width: 52rem;
+  }
+}
+
+/* 09 soft-night skin (pairs with charcoal/auto-dark) */
+:root[data-omn-theme="soft-night"] {
+  --omn-theme-radius: 8px;
+  --omn-theme-radius-ctl: 999px;
+}
+:root[data-omn-theme="soft-night"] .omn-today,
+:root[data-omn-theme="soft-night"] .omn-settings-block,
+:root[data-omn-theme="soft-night"] .tile {
+  background: color-mix(in srgb, var(--card) 88%, var(--bg));
+  border-color: color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+/* 10 compact-chrome */
+:root[data-omn-theme="compact-chrome"] {
+  --omn-theme-radius: 6px;
+  --omn-theme-radius-ctl: 6px;
+  --omn-theme-pad: var(--s2);
+  --omn-theme-gap: 4px;
+}
+:root[data-omn-theme="compact-chrome"] header.bar {
+  padding-top: var(--s1);
+  padding-bottom: 0;
+}
+:root[data-omn-theme="compact-chrome"] header.bar .top {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+:root[data-omn-theme="compact-chrome"] .ib {
+  width: 40px;
+  height: 40px;
+}
+:root[data-omn-theme="compact-chrome"] .brand b {
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+}
+:root[data-omn-theme="compact-chrome"] main.wrap {
+  padding-top: 0;
+}
+
+/* 11 playful-util */
+:root[data-omn-theme="playful-util"] {
+  --omn-theme-radius: 12px;
+  --omn-theme-radius-ctl: 14px;
+}
+:root[data-omn-theme="playful-util"] .omn-tab[aria-current="page"],
+:root[data-omn-theme="playful-util"] .omn-appear-theme[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--acc) 16%, var(--card));
+}
+:root[data-omn-theme="playful-util"] .nudge .nic,
+:root[data-omn-theme="playful-util"] .tile .ic {
+  outline: 2px solid color-mix(in srgb, var(--acc) 35%, transparent);
+  outline-offset: 2px;
+}
+
+/* 12 kit-evolution (default: current language, slight tighten) */
+:root[data-omn-theme="kit-evolution"] {
+  --omn-theme-radius: var(--r, 8px);
+  --omn-theme-radius-ctl: 50%;
+  --omn-theme-pad: var(--s3);
+}
+:root[data-omn-theme="kit-evolution"] header.bar .top {
+  flex-wrap: nowrap;
+}

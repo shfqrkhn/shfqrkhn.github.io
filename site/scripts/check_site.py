@@ -137,6 +137,7 @@ REBUILD_SCRIPTS = (
     "scripts/rebuild/app-frame.css",
     "scripts/rebuild/tokens.css",
     "scripts/rebuild/components.css",
+    "scripts/rebuild/themes.css",
     "scripts/rebuild/app-manifests.json",
     "scripts/rebuild/storage-map.json",
 )
@@ -159,6 +160,7 @@ HUB_SHELL_PATHS = [
     "scripts/personalize.js",
     "scripts/rebuild/tokens.css",
     "scripts/rebuild/components.css",
+    "scripts/rebuild/themes.css",
     "scripts/rebuild/shell.js",
     "scripts/rebuild/vault.js",
     "scripts/rebuild/migrate.js",

@@ -1,4 +1,4 @@
-/* One script tag for hash-only CSP pages: loads frame CSS and reset vault chain from this origin only. */
+/* One script tag for hash-only CSP pages: loads frame CSS, themes, and reset vault chain from this origin only. */
 (function () {
   "use strict";
   var cur = document.currentScript;
@@ -19,9 +19,11 @@
     loadScript(chain[i], function () { walk(i + 1); });
   }
 
-  var link = document.createElement("link");
-  link.rel = "stylesheet";
-  link.href = base + "app-frame.css";
-  document.head.appendChild(link);
+  ["app-frame.css", "themes.css"].forEach(function (href) {
+    var link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.href = base + href;
+    document.head.appendChild(link);
+  });
   walk(0);
 })();

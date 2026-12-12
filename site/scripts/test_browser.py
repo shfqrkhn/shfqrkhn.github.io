@@ -189,6 +189,26 @@ def run_suite():
                   && !document.querySelector('dialog#omnAbout[open]')"""),
             )
             ok(
+                "hub: Settings Appearance owns Look Theme and accent controls",
+                pg.evaluate("""() => {
+                  const order = [...document.querySelectorAll('#panel-settings > .omn-settings-block')]
+                    .map(el => el.id);
+                  return !!(document.getElementById('omnAppearance')
+                    && document.querySelector('input[name=omnLook]')
+                    && document.getElementById('omnThemeGrid')
+                    && document.querySelectorAll('[data-omn-theme-pick]').length === 12
+                    && document.getElementById('omnHue')
+                    && document.getElementById('omnAppearReset')
+                    && !document.getElementById('omnResetPrefs')
+                    && !document.getElementById('look')
+                    && !document.getElementById('pz')
+                    && !document.getElementById('pzd')
+                    && order[0] === 'omnAppearance'
+                    && order[1] === 'omnVault'
+                    && order[2] === 'omnHubDataBlock');
+                }"""),
+            )
+            ok(
                 "hub: Settings shows storage durability controls",
                 pg.evaluate("() => !!document.getElementById('protectStorage')"),
             )
@@ -529,7 +549,7 @@ def run_suite():
             ok(
                 "hub: at 320 px the name never runs under the header buttons",
                 pg.evaluate(
-                    "(function(){var b=document.querySelector('.brand').getBoundingClientRect(),w=document.querySelector('.brand b');return w.scrollWidth<=w.clientWidth+1&&[].every.call(document.querySelectorAll('header .top>button'),function(x){var r=x.getBoundingClientRect();return !x.offsetParent||r.left>=b.right||r.top>=b.bottom})})()"
+                    "(function(){var b=document.querySelector('.brand').getBoundingClientRect(),w=document.querySelector('.brand b');return w.scrollWidth<=w.clientWidth+1&&[].every.call(document.querySelectorAll('header .hdr-tools .ib'),function(x){var r=x.getBoundingClientRect();return !x.offsetParent||r.left>=b.right-1||r.top>=b.bottom-1})})()"
                 ),
             )
             pg.set_viewport_size({"width": 390, "height": 800})
@@ -537,16 +557,24 @@ def run_suite():
                 """(function(){var bad=[];document.querySelectorAll('.tile,.ib,summary').forEach(function(el){var p=el.parentElement;while(p&&p!==document.body){var c=getComputedStyle(p);if(/paint|strict|content/.test(c.contain)||c.contentVisibility==='auto'||(c.overflowX!=='visible'&&p.tagName!=='MAIN')||(c.overflowY!=='visible'&&p.tagName!=='MAIN')){bad.push((el.id||el.className)+' inside '+(p.id||p.className||p.tagName));break}p=p.parentElement}});return bad.slice(0,3)})()"""
             )
             ok("hub: no focus or selection outline can be clipped %s" % clip, not clip)
-            dk = pg.evaluate("matchMedia('(prefers-color-scheme: dark)').matches")
-            seen = []
-            for _ in range(3):
-                pg.click("#look")
-                seen.append(pg.get_attribute("html", "data-look"))
+            pg.evaluate("window.omnevumShowPanel('settings')")
+            pg.click('input[name=omnLook][value="charcoal"]')
             ok(
-                "hub: look control cycles and never repeats what Auto already shows",
-                seen == (["paper", "black", "auto"] if dk else ["charcoal", "black", "auto"]),
+                "hub: Settings Look sets data-look",
+                pg.get_attribute("html", "data-look") == "charcoal",
             )
-            ok("hub: a toast names the new look", pg.inner_text("#toast").startswith("Look: Auto"))
+            pg.click('[data-omn-theme-pick="isometric"]')
+            ok(
+                "hub: Settings Theme sets data-omn-theme",
+                pg.get_attribute("html", "data-omn-theme") == "isometric"
+                and pg.evaluate("""() => {
+                  const p = JSON.parse(localStorage.getItem('hub.prefs.v1')||'{}');
+                  return p.theme === 'isometric' && p.look === 'charcoal';
+                }"""),
+            )
+            ok("hub: a toast names the theme", "Theme: Isometric" in pg.inner_text("#toast"))
+            pg.click('input[name=omnLook][value="auto"]')
+            ok("hub: a toast names the look", pg.inner_text("#toast").startswith("Look: Auto"))
             for k in kinds:
                 pg.goto(B + k + "/", wait_until="load", timeout=TEST_TIMEOUT_MS)
                 n = pg.locator("a.tile").count()

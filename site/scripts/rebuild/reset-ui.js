@@ -149,7 +149,7 @@
     mount.setAttribute("data-mounted", "1");
     var wrap = el("div", "omn-hub-data");
     var body = el("div", "omn-about-body",
-      "Clear Yours, export or reset individual apps, or reset everything on this device.");
+      "Clear Yours, export or reset individual apps, or reset everything on this device. Look, theme, accent, and size live under Appearance.");
     var status = el("p", "omn-about-status");
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
@@ -158,10 +158,7 @@
     var btnClearYours = el("button", "", "Clear Yours");
     btnClearYours.type = "button";
     btnClearYours.id = "omnClearYours";
-    var btnResetPrefs = el("button", "", "Reset look & prefs");
-    btnResetPrefs.type = "button";
-    btnResetPrefs.id = "omnResetPrefs";
-    hubActions.append(btnClearYours, btnResetPrefs);
+    hubActions.append(btnClearYours);
     var appList = el("ul", "omn-app-list");
     appList.id = "omnAppList";
     appList.setAttribute("aria-label", "Per-app data controls");
@@ -180,11 +177,6 @@
         try { localStorage.removeItem("hub.yours.v1"); } catch (e) {}
       }
       status.textContent = "Cleared pinned and recent apps in Yours.";
-    });
-    btnResetPrefs.addEventListener("click", function () {
-      if (!confirm("Reset hub look, accent colour, and text size to defaults?")) return;
-      try { localStorage.removeItem("hub.prefs.v1"); } catch (e) {}
-      location.reload();
     });
     btnExport.addEventListener("click", function () {
       reset.exportWithAlert(reset.exportAllData(), "omnevum-export.json").catch(function () {

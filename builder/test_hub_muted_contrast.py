@@ -2,7 +2,7 @@
 
 Headless axe on data-look=auto with prefers-color-scheme:dark pairs dark-theme muted text
 with a light sampled page background and fails color-contrast (main deploy run 47096346151).
-The hub defaults to paper; prefs script and the look control still apply auto when saved."""
+The hub defaults to paper; prefs script and Settings Look still apply auto when saved."""
 import os
 import re
 import sys
@@ -20,13 +20,14 @@ def main():
         src,
     ):
         bad.append('hub page template must set data-look="paper" on first paint')
-    if 'look:"paper",hue:null' not in src:
+    if 'look:"paper",theme:"kit-evolution",hue:null' not in src:
         bad.append('hub prefs default look must be paper (axe smoke first paint)')
     load = src.split("function load()", 1)[1].split("function save", 1)[0]
     if 'P.look="paper"' not in load:
         bad.append('hub load() must reset look to paper before reading storage')
-    if 'meta[name=color-scheme]' not in src.split("function look()", 1)[1].split("var tt=null", 1)[0]:
-        bad.append("hub look() must sync meta color-scheme with the active look")
+    chrome = src.split("function applyChrome()", 1)[1].split("var tt=null", 1)[0]
+    if "meta[name=color-scheme]" not in chrome:
+        bad.append("hub applyChrome() must sync meta color-scheme with the active look")
     if '<meta name="color-scheme" content="light">' not in src:
         bad.append('hub template meta color-scheme must be light on first paint')
     axe = open(os.path.join(os.path.dirname(OM), "site", "scripts", "check_axe_hub.py"), encoding="utf-8").read()
