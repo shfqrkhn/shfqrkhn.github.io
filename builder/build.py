@@ -1317,7 +1317,7 @@ shutil.copyfile(os.path.join(OM, "pwa-icons", "favicon.svg"), os.path.join(OUT, 
 manifest = dict(
     id="./", name=BN, short_name=BN, description=BRAND["manifest_description"], lang="en", dir="ltr",
     start_url="./", scope="./", display="standalone", display_override=["standalone", "minimal-ui"], orientation="any",
-    background_color="#faf8f4", theme_color="#faf8f4", categories=["productivity", "utilities", "lifestyle"], prefer_related_applications=False,
+    background_color="#faf8f4", theme_color="#f7f4ee", categories=["productivity", "utilities", "lifestyle"], prefer_related_applications=False,
     icons=[dict(src="./icons/icon-192.png", sizes="192x192", type="image/png", purpose="any"), dict(src="./icons/icon-512.png", sizes="512x512", type="image/png", purpose="any"),
            dict(src="./icons/icon-maskable-512.png", sizes="512x512", type="image/png", purpose="maskable"), dict(src="./icon.svg", sizes="any", type="image/svg+xml", purpose="any")],
     shortcuts=[dict(name=t, short_name=t, url="./%s/" % k, icons=[dict(src="./icons/icon-192.png", sizes="192x192", type="image/png")]) for k, t, ic in present[:4]])
