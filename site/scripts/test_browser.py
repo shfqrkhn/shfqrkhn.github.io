@@ -241,6 +241,59 @@ def run_suite():
                         (innerWidth<1024||Math.abs(h.top-a.top)<2);
                 }"""))
             pg.evaluate("window.omnevumShowPanel('apps')")
+            pg.set_viewport_size({"width": 390, "height": 800})
+            pg.evaluate("""() => localStorage.setItem('hub.yours.v1', JSON.stringify({
+              schemaVersion:1,
+              pins:['musingmug-journal','chartchomp-charts'],
+              recent:[{id:'musingmug-journal',at:'2026-12-11T00:00:00.000Z'}]
+            }))""")
+            pg.reload(wait_until="networkidle")
+            pg.evaluate("window.omnevumShowPanel('today')")
+            ok(
+                "hub: reorder handles are at least 44px",
+                pg.evaluate("""() => {
+                  const h = document.querySelector('.yours-drag');
+                  if (!h) return false;
+                  const r = h.getBoundingClientRect();
+                  return r.width >= 44 && r.height >= 44;
+                }"""),
+            )
+            pg.evaluate("window.reorderPin('musingmug-journal', 1)")
+            ok(
+                "hub: drag reorders pinned rows and persisted pins",
+                pg.evaluate("""() => {
+                  const pins = JSON.parse(localStorage.getItem('hub.yours.v1')).pins;
+                  const ids = [...document.querySelectorAll('#yoursRows [data-id]')].map(e => e.getAttribute('data-id'));
+                  return pins[0]==='chartchomp-charts' && pins[1]==='musingmug-journal'
+                    && ids[0]==='chartchomp-charts';
+                }"""),
+            )
+            pg.focus(".yours-drag")
+            pg.keyboard.press("ArrowDown")
+            ok(
+                "hub: arrow keys reorder pins",
+                pg.evaluate("() => JSON.parse(localStorage.getItem('hub.yours.v1')).pins[0]==='musingmug-journal'"),
+            )
+            p2 = ctx.new_page()
+            p2.goto(pg.url, wait_until="networkidle")
+            p2.evaluate("""() => {
+              const y = JSON.parse(localStorage.getItem('hub.yours.v1'));
+              y.recent = [{id:'chartchomp-charts',at:'2026-12-12T00:00:00.000Z'}].concat(y.recent||[]);
+              localStorage.setItem('hub.yours.v1', JSON.stringify(y));
+            }""")
+            pg.evaluate("window.reorderPin('chartchomp-charts', 0)")
+            ok(
+                "hub: reorder preserves recent and prefs across two tabs",
+                pg.evaluate("""() => {
+                  const y = JSON.parse(localStorage.getItem('hub.yours.v1'));
+                  return y.pins[0]==='chartchomp-charts'
+                    && y.recent.some(r => r.id==='chartchomp-charts')
+                    && y.recent.some(r => r.id==='musingmug-journal');
+                }"""),
+            )
+            p2.close()
+            pg.evaluate("localStorage.removeItem('hub.yours.v1')")
+            pg.reload(wait_until="networkidle")
             prev_look = pg.get_attribute("html", "data-look") or "paper"
             pg.set_viewport_size({"width": 320, "height": 800})
             ok("hub: monochrome ink profile (ND-03) uses pure B/W, zero motion, no overflow at 320 px", pg.evaluate("""() => {

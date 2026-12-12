@@ -677,6 +677,7 @@ _need_hub = sorted(a["id"] for a in apps if not a["archived"] and not a["sensiti
 if sorted(_hub_ids) != _need_hub:
     fail(["hub display groups: missing %s; extra %s" % (sorted(set(_need_hub) - _hub_seen), sorted(_hub_seen - set(_need_hub)))])
 YOURS = ('<details class="sec yours" id="yours" data-s="yours" hidden open><summary><span class="sic" style="--h:240">%s</span><h2>Yours</h2>%s</summary>'
+         '<div id="yoursLive" class="vh" aria-live="polite"></div>'
          '<div class="yours-bar"><button type="button" class="yclear" id="clearYours" aria-label="Clear Yours" title="Clear pinned and recent apps">Clear Yours</button></div>'
          '<ul class="rows" id="yoursRows" role="list"></ul></details>' % (tsvg(TMAP["ui"]["yours"]), CHEV))
 REBUILD_PREV = ('<div class="rebuild-prev" id="rebuildPrev" data-s="vault" hidden>'
@@ -926,11 +927,28 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  function order(st){var o=[],seen={};st.pins.forEach(function(id){if(!seen[id]&&qpin(id)){o.push(id);seen[id]=1}});
   st.recent.slice().sort(function(a,b){return String(b.at||"").localeCompare(String(a.at||""))}).forEach(function(r){if(!seen[r.id]&&qpin(r.id)){o.push(r.id);seen[r.id]=1}});
   return o.slice(0,MAX)}
- function paint(){var ids=order(read());if(!ids.length){sec.hidden=true;rows.textContent="";return}sec.hidden=false;rows.textContent="";
+ function titleForId(id){var p=qpin(id);if(p)return p.getAttribute("data-pin-title")||id;var a=document.querySelector('main .groups a.tile[data-id="'+id+'"], main .arch a.tile[data-id="'+id+'"]');return a&&a.getAttribute("title")||id}
+ function announceReorder(title,index,total){var live=$("yoursLive");if(!live)return;live.textContent=title+" moved to position "+(index+1)+" of "+total}
+ function reorderPin(id,toIndex){var raw=null;try{raw=JSON.parse(localStorage.getItem(YK)||"null")}catch(e){return null}
+  if(!raw||!Array.isArray(raw.pins))return null;var pins=raw.pins.slice();var from=pins.indexOf(id);if(from<0)return null;
+  toIndex=Math.max(0,Math.min(pins.length-1,toIndex|0));pins.splice(from,1);pins.splice(toIndex,0,id);raw.pins=pins;
+  try{localStorage.setItem(YK,JSON.stringify(raw))}catch(e){return null}paint();announceReorder(titleForId(id),toIndex,pins.length);return pins}
+ window.reorderPin=reorderPin;
+ var dragId=null;
+ function wireDrag(){rows.querySelectorAll("li.launch").forEach(function(li){var tile=li.querySelector("a.tile[data-id]");if(!tile)return;
+   var id=tile.getAttribute("data-id");if(read().pins.indexOf(id)<0)return;
+   li.addEventListener("dragover",function(e){e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect="move"});
+   li.addEventListener("drop",function(e){e.preventDefault();if(!dragId||dragId===id)return;reorderPin(dragId,read().pins.indexOf(id));dragId=null})});
+  rows.querySelectorAll(".yours-drag").forEach(function(dg){dg.addEventListener("dragstart",function(e){var li=dg.closest("li"),t=li&&li.querySelector("a.tile[data-id]");dragId=t?t.getAttribute("data-id"):null;if(e.dataTransfer)e.dataTransfer.setData("text/plain",dragId||"")});
+   dg.addEventListener("dragend",function(){dragId=null});
+   dg.addEventListener("keydown",function(e){if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();var li=dg.closest("li"),t=li&&li.querySelector("a.tile[data-id]");if(!t)return;
+    var pid=t.getAttribute("data-id"),idx=read().pins.indexOf(pid);if(idx<0)return;reorderPin(pid,idx+(e.key==="ArrowDown"?1:-1))})})}
+ function paint(){var st=read(),ids=order(st),pinSet={};st.pins.forEach(function(id){pinSet[id]=1});if(!ids.length){sec.hidden=true;rows.textContent="";return}sec.hidden=false;rows.textContent="";
   ids.forEach(function(id){var a=document.querySelector('main .groups a.tile[data-id="'+id+'"], main .arch a.tile[data-id="'+id+'"]'),p=qpin(id);
-   if(!a||!p)return;var li=document.createElement("li");li.className="launch";li.appendChild(a.cloneNode(true));
-   var bp=p.cloneNode(true);label(bp,read().pins.indexOf(id)>=0);li.appendChild(bp);rows.appendChild(li)});
-  rows.querySelectorAll("button.pin").forEach(function(b){b.addEventListener("click",tog)})}
+   if(!a||!p)return;var li=document.createElement("li");li.className="launch";var pinned=pinSet[id];
+   if(pinned){var title=titleForId(id),dg=document.createElement("button");dg.type="button";dg.className="yours-drag";dg.draggable=true;dg.setAttribute("aria-label","Reorder "+title);li.appendChild(dg)}
+   li.appendChild(a.cloneNode(true));var bp=p.cloneNode(true);label(bp,pinned);li.appendChild(bp);rows.appendChild(li)});
+  rows.querySelectorAll("button.pin").forEach(function(b){b.addEventListener("click",tog)});wireDrag()}
  function tog(e){e.preventDefault();e.stopPropagation();var id=e.currentTarget.getAttribute("data-id"),st=read(),i=st.pins.indexOf(id);
   if(i>=0)st.pins.splice(i,1);else st.pins.push(id);write(st);syncPins();paint()}
  function note(id){if(!id||!qpin(id))return;var st=read();st.recent=st.recent.filter(function(r){return r.id!==id});st.recent.unshift({id:id,at:new Date().toISOString()});
