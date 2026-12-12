@@ -168,6 +168,30 @@ def run_suite():
                 "hub: vault reachable in one tab click",
                 pg.evaluate("() => !document.getElementById('panel-vault').hidden"),
             )
+            pg.evaluate("window.omnevumShowPanel('vault')")
+            ok(
+                "hub: Vault owns one backup and restore surface",
+                pg.evaluate("""() => {
+                  const m = document.getElementById('rebuildVaultMount');
+                  const labels = (m && m.textContent) || '';
+                  return labels.indexOf('Back up') >= 0 && labels.indexOf('Restore') >= 0
+                    && !document.querySelector('#rebuildVaultMount .omn-suggest');
+                }"""),
+            )
+            pg.click("[data-omnevum-about]")
+            ok(
+                "hub: footer Data opens the Settings data surface",
+                pg.evaluate("""() => !document.getElementById('panel-settings').hidden
+                  && !!document.getElementById('omnHubData')
+                  && !document.getElementById('omnAbout')
+                  && document.activeElement
+                  && document.activeElement.id === 'omnHubDataTitle'"""),
+            )
+            ok(
+                "hub: Data alias does not open a duplicate dialog",
+                pg.evaluate("() => !document.querySelector('dialog#omnAbout[open]')"),
+            )
+            pg.evaluate("window.omnevumShowPanel('today')")
             pg.set_viewport_size({"width": 1000, "height": 800})
             ok(
                 "hub: desktop desk exposes nav main and vault columns",

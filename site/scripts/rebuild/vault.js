@@ -121,13 +121,21 @@
         return Promise.reject(new Error("unsupported backup"));
       }
       return openDb().then(function (db) {
-        return tx(db, "records", "readwrite", function (st) {
-          data.records.forEach(function (r) {
-            if (r && nsOk(r.ns) && typeof r.key === "string") st.put(r);
+        var clear = opts.replace
+          ? Promise.all([
+              tx(db, "records", "readwrite", function (st) { st.clear(); }),
+              tx(db, "meta", "readwrite", function (st) { st.clear(); })
+            ])
+          : Promise.resolve();
+        return clear.then(function () {
+          return tx(db, "records", "readwrite", function (st) {
+            data.records.forEach(function (r) {
+              if (r && nsOk(r.ns) && typeof r.key === "string") st.put(r);
+            });
+          }).then(function () {
+            if (opts.mergeLocal && data.localStorage) restoreLocal(data.localStorage);
+            return data.records.length;
           });
-        }).then(function () {
-          if (opts.mergeLocal && data.localStorage) restoreLocal(data.localStorage);
-          return data.records.length;
         });
       });
     },

@@ -156,11 +156,11 @@
       var back = document.createElement("button");
       back.type = "button";
       back.className = "omn-btn";
-      back.textContent = "Back up to file";
+      back.textContent = "Back up";
       var restore = document.createElement("button");
       restore.type = "button";
       restore.className = "omn-btn omn-ghost";
-      restore.textContent = "Restore from file";
+      restore.textContent = "Restore";
       var inp = document.createElement("input");
       inp.type = "file";
       inp.accept = "application/json,.json";
@@ -171,15 +171,54 @@
       status.setAttribute("aria-live", "polite");
       status.style.fontSize = ".9rem";
       status.style.marginTop = "var(--s2)";
+      function downloadVaultJson(json) {
+        if (window.OmnevumReset && typeof window.OmnevumReset.downloadText === "function") {
+          window.OmnevumReset.downloadText("omnevum-vault.json", json);
+          return;
+        }
+        var blob = new Blob([json], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "omnevum-vault.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+      window.omnevumRestorePreflight = function (jsonText) {
+        var data;
+        try {
+          data = JSON.parse(jsonText);
+        } catch (e) {
+          return Promise.resolve("invalid");
+        }
+        if (!data || data.format !== "omnevum-vault" || !Array.isArray(data.records)) {
+          return Promise.resolve("invalid");
+        }
+        var vaultMsg = "Replace vault data on this device with this file?";
+        if (data.records.length) {
+          vaultMsg += " The file contains " + data.records.length + " records.";
+        }
+        if (!window.confirm(vaultMsg)) {
+          restore.focus();
+          return Promise.resolve("cancelled");
+        }
+        var mergeLocal = false;
+        if (data.localStorage !== null && typeof data.localStorage === "object") {
+          mergeLocal = window.confirm("Also restore hub/app preferences keys from the file?");
+        }
+        return shell.vault.importBackup(jsonText, { replace: true, mergeLocal: mergeLocal }).then(function () {
+          return "imported";
+        }).catch(function () {
+          status.textContent = "Restore failed.";
+          return "failed";
+        });
+      };
       back.addEventListener("click", function () {
-        shell.vault.exportBackup({ includeLocal: false }).then(function (json) {
-          var blob = new Blob([json], { type: "application/json" });
-          var a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = "omnevum-vault-" + new Date().toISOString().slice(0, 10) + ".json";
-          a.click();
-          URL.revokeObjectURL(a.href);
+        shell.vault.exportBackup({ includeLocal: true }).then(function (json) {
+          downloadVaultJson(json);
           status.textContent = "Backup saved.";
+          if (navigator.share) {
+            navigator.share({ files: [new File([json], "omnevum-vault.json", { type: "application/json" })] }).catch(function () {});
+          }
           return shell.vault.setMeta({ lastBackup: new Date().toISOString() });
         }).catch(function () {
           status.textContent = "Backup failed.";
@@ -190,14 +229,14 @@
       });
       inp.addEventListener("change", function () {
         var f = inp.files && inp.files[0];
+        inp.value = "";
         if (!f) return;
         var reader = new FileReader();
         reader.onload = function () {
-          shell.vault.importBackup(reader.result, { mergeLocal: false }).then(function (n) {
-            status.textContent = "Restored " + n + " records.";
-            window.location.reload();
-          }).catch(function () {
-            status.textContent = "Restore failed.";
+          window.omnevumRestorePreflight(reader.result).then(function (r) {
+            if (r === "imported") window.location.reload();
+            else if (r === "cancelled") status.textContent = "Restore cancelled.";
+            else if (r !== "failed") status.textContent = "Restore failed.";
           });
         };
         reader.readAsText(f);

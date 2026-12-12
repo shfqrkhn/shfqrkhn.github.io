@@ -44,9 +44,9 @@
     return n;
   }
 
-  function renderHubApps(dlg) {
-    var listEl = dlg.querySelector("#omnAppList");
-    var statusEl = dlg.querySelector(".omn-about-status");
+  function renderHubApps(container) {
+    var listEl = container.querySelector("#omnAppList");
+    var statusEl = container.querySelector(".omn-about-status");
     if (!listEl) return;
     var apps = getCatalogApps();
     if (!apps.length) { listEl.hidden = true; return; }
@@ -86,7 +86,7 @@
           if (!confirm("Reset saved data for " + app.title + "? Other apps are not affected.")) return;
           reset.resetApp(app.id).then(function () {
             if (statusEl) statusEl.textContent = "Reset saved data for " + app.title + ".";
-            renderHubApps(dlg);
+            renderHubApps(container);
           }).catch(function () {
             if (statusEl) statusEl.textContent = "Could not reset " + app.title + ".";
           });
@@ -97,14 +97,68 @@
     });
   }
 
-  function hubResetFlow() {
-    var dlg = ensureAbout();
-    dlg.querySelector(".omn-about-body").textContent =
-      "Clear Yours, export or reset individual apps, or reset everything on this device.";
-    var statusEl = dlg.querySelector(".omn-about-status");
-    if (statusEl) statusEl.textContent = "";
-    renderHubApps(dlg);
-    dlg.showModal();
+  function mountHubData(mount) {
+    if (!mount || mount.getAttribute("data-mounted") === "1") return;
+    mount.setAttribute("data-mounted", "1");
+    var wrap = el("div", "omn-hub-data");
+    var body = el("div", "omn-about-body",
+      "Clear Yours, export or reset individual apps, or reset everything on this device.");
+    var status = el("p", "omn-about-status");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    var hubActions = el("div", "omn-about-actions");
+    var btnClearYours = el("button", "", "Clear Yours");
+    btnClearYours.type = "button";
+    btnClearYours.id = "omnClearYours";
+    var btnResetPrefs = el("button", "", "Reset look & prefs");
+    btnResetPrefs.type = "button";
+    btnResetPrefs.id = "omnResetPrefs";
+    hubActions.append(btnClearYours, btnResetPrefs);
+    var appList = el("ul", "omn-app-list");
+    appList.id = "omnAppList";
+    appList.setAttribute("aria-label", "Per-app data controls");
+    var actions = el("div", "omn-about-actions");
+    var btnExport = el("button", "", "Export all data");
+    btnExport.type = "button";
+    var btnReset = el("button", "danger", "Reset everything");
+    btnReset.type = "button";
+    actions.append(btnExport, btnReset);
+    wrap.append(body, status, hubActions, appList, actions);
+    mount.appendChild(wrap);
+    btnClearYours.addEventListener("click", function () {
+      if (typeof window.omnevumClearYours === "function") {
+        window.omnevumClearYours();
+      } else {
+        try { localStorage.removeItem("hub.yours.v1"); } catch (e) {}
+      }
+      status.textContent = "Cleared pinned and recent apps in Yours.";
+    });
+    btnResetPrefs.addEventListener("click", function () {
+      if (!confirm("Reset hub look, accent colour, and text size to defaults?")) return;
+      try { localStorage.removeItem("hub.prefs.v1"); } catch (e) {}
+      location.reload();
+    });
+    btnExport.addEventListener("click", function () {
+      reset.exportAllData().then(function (json) {
+        if (JSON.parse(json).secretWarning) alert(reset.SECRET_WARN);
+        reset.downloadText("omnevum-export.json", json);
+      }).catch(function () { alert("Could not export."); });
+    });
+    btnReset.addEventListener("click", function () {
+      if (!confirm("Remove all Omnevum data, demo data, and workers on this device?")) return;
+      reset.resetOmnevum();
+    });
+    renderHubApps(wrap);
+  }
+
+  function openHubDataSurface() {
+    if (typeof window.omnevumShowPanel === "function") {
+      window.omnevumShowPanel("settings");
+    }
+    var hubMount = document.getElementById("omnHubData");
+    if (hubMount) mountHubData(hubMount);
+    var title = document.getElementById("omnHubDataTitle");
+    if (title) title.focus();
   }
 
   function ensureAbout() {
@@ -247,7 +301,7 @@
     var t = e.target.closest && e.target.closest("[data-omnevum-about]");
     if (!t) return;
     e.preventDefault();
-    if (APP === "hub") hubResetFlow();
+    if (APP === "hub") openHubDataSurface();
     else ensureAbout().showModal();
   });
 
@@ -261,6 +315,18 @@
       openFactoryResetDialog();
     });
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wireFactory);
-  else wireFactory();
+  function wireHubData() {
+    if (APP !== "hub") return;
+    var hubMount = document.getElementById("omnHubData");
+    if (hubMount) mountHubData(hubMount);
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", function () {
+      wireFactory();
+      wireHubData();
+    });
+  } else {
+    wireFactory();
+    wireHubData();
+  }
 })();

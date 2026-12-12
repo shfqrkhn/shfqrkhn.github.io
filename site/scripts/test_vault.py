@@ -83,6 +83,38 @@ with sync_playwright() as p:
         "vault mount has no suggest card",
         page.evaluate("() => !document.querySelector('#rebuildVaultMount .omn-suggest')"),
     )
+    page.evaluate("localStorage.setItem('hub.prefs.v1', JSON.stringify({schemaVersion:1,look:'paper',hue:null,size:null}))")
+    ok(
+        "hub: backup file includes localStorage snapshot",
+        page.evaluate("""async () => {
+      const shell = await OmnevumShellLoader.boot();
+      const json = await shell.vault.exportBackup({ includeLocal: true });
+      const data = JSON.parse(json);
+      return !!(data.localStorage && data.localStorage['hub.prefs.v1']);
+    }"""),
+    )
+    _shell_js = open(os.path.join(ROOT, "scripts", "rebuild", "shell.js"), encoding="utf-8").read()
+    ok(
+        "hub: vault Back up wires includeLocal true",
+        "includeLocal: true" in _shell_js or "includeLocal:!0" in _shell_js,
+    )
+    ok(
+        "hub: restore requires preflight confirm",
+        page.evaluate("""async () => {
+      let asked = 0;
+      const prev = window.confirm;
+      window.confirm = () => { asked++; return false; };
+      const btn = [...document.querySelectorAll('#rebuildVaultMount button')]
+        .find(b => /Restore/i.test(b.textContent));
+      if (typeof window.omnevumRestorePreflight !== 'function') { window.confirm = prev; return false; }
+      const fixture = JSON.stringify({format:'omnevum-vault',schemaVersion:1,exportedAt:'2026-12-11T00:00:00.000Z',records:[],meta:[],localStorage:{}});
+      const r1 = await window.omnevumRestorePreflight(fixture);
+      window.confirm = () => { asked++; return true; };
+      const r2 = await window.omnevumRestorePreflight(fixture);
+      window.confirm = prev;
+      return asked >= 2 && r1 === 'cancelled' && r2 === 'imported';
+    }"""),
+    )
     browser.close()
 srv.shutdown()
 
