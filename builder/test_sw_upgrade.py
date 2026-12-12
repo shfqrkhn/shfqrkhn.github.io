@@ -1,4 +1,4 @@
-"""PWA upgrade path: install fills shell but does not call skipWaiting (cold-launch activation)."""
+"""PWA upgrade path: install never auto skipWaiting; hub may post activate-now after Reload."""
 import os
 import re
 import sys
@@ -9,6 +9,7 @@ from paths import OUT
 
 SW = os.path.join(OUT, "sw.js")
 APP_FRAME = os.path.join(OUT, "scripts", "rebuild", "app-frame.js")
+HUB = os.path.join(OUT, "index.html")
 
 
 def main():
@@ -24,17 +25,30 @@ def main():
         print("FAIL install must verify shellComplete")
         sys.exit(1)
     if re.search(r"skipWaiting\s*\(", inst.group(0)):
-        print("FAIL install must not call skipWaiting (cold launch only)")
+        print("FAIL install must not call skipWaiting (no auto activate)")
         sys.exit(1)
     if "dropSupersededAppCaches" not in sw:
         print("FAIL worker must drop superseded app caches only after new cache is ready")
         sys.exit(1)
     if re.search(r"skip-waiting", sw):
-        print("FAIL sw.js must not handle skip-waiting (cold launch only)")
+        print("FAIL sw.js must not handle skip-waiting string (use activate-now)")
         sys.exit(1)
-    if os.path.isfile(APP_FRAME) and re.search(r"skip-waiting", open(APP_FRAME, encoding="utf-8").read()):
-        print("FAIL app-frame.js must not post skip-waiting")
+    if not re.search(r'activate-now"\)\s*self\.skipWaiting\s*\(', sw):
+        print("FAIL worker must honor activate-now with skipWaiting")
         sys.exit(1)
+    if os.path.isfile(APP_FRAME):
+        frame = open(APP_FRAME, encoding="utf-8").read()
+        if re.search(r"skip-waiting|activate-now", frame):
+            print("FAIL app-frame.js must not post skip-waiting or activate-now")
+            sys.exit(1)
+    if os.path.isfile(HUB):
+        hub = open(HUB, encoding="utf-8").read()
+        if 'postMessage({type:"activate-now"})' not in hub:
+            print("FAIL hub must post activate-now from Reload")
+            sys.exit(1)
+        if "b.hidden=!!dirty" not in hub and "b.hidden = !!dirty" not in hub:
+            print("FAIL hub Reload must show when there is no unsaved edit")
+            sys.exit(1)
     tpl = open(os.path.join(OM, "sw.template.js"), encoding="utf-8").read()
     if "shellComplete" not in tpl:
         print("FAIL sw.template must gate shell cache on shellComplete")

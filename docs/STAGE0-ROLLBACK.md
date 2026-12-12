@@ -46,7 +46,7 @@ Open https://shfqrkhn.github.io/ in a clean profile or after one reload:
 
 ## Worker and cache behavior
 
-- Installed copies follow D-05: after a deploy, the worker precaches the new release, may show an **Update ready** toast, and applies on the **next cold launch** without a tap.
+- Installed copies follow D-05: after a deploy, the worker precaches the new release, may show an **Update ready** toast. The hub offers **Reload** (`activate-now`); otherwise the update applies on the **next cold launch**. Install never auto-`skipWaiting`.
 - Roll back does not require users to clear Cache Storage; the new deploy ships new cache names and the worker drops old `hub-shell-*` and `app-*` caches on activate.
 - Do not instruct users to clear all storage; that deletes app data.
 
@@ -79,7 +79,7 @@ python3 builder/selftest.py
 - Vault and CSP checks: `test_vault.py` (7/7), `test_app_frame_csp.py`, and `test_reset.py` passed.
 - Rehearsal suite: `test_rehearsal.py` (6/6) passed with no mid-session `skipWaiting`.
 - Kill-switch guard: `activate` keeps prior `hub-shell-*` caches if `shellComplete()` returns false.
-- Cold-launch toast: `#upd` shows `Update ready on next launch` with `#updBtn` hidden, and `hub.prefs.v1` survives offline reload.
+- Update toast: `#upd` shows ready copy; `#updBtn` is shown when there is no unsaved edit and posts `activate-now`. `hub.prefs.v1` survives offline reload.
 
 ## Escalation
 

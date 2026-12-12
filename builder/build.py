@@ -1039,9 +1039,10 @@ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostnam
  function unsaved(){try{return window.omnevumUnsaved===true}catch(e){return false}}
  try{sessionStorage.setItem("hub.sess","1")}catch(e){}
  function offer(w){wt=w||wt;if(!wt)return;setWaitingBadge(true);
-  var u=$("upd");if(!u)return;u.hidden=false;var m=u.querySelector("span");
-  if(m)m.textContent=unsaved()?"Update ready. Finish your edit, then reopen the app.":"Update ready on next launch.";
-  var b=$("updBtn");if(b)b.hidden=true}
+  var u=$("upd");if(!u)return;u.hidden=false;var dirty=unsaved(),m=u.querySelector("span"),b=$("updBtn");
+  if(m)m.textContent=dirty?"Update ready. Finish your edit, then close and reopen the app.":"Update ready. Tap Reload to finish.";
+  if(!b)return;b.hidden=!!dirty;if(b._omnBound)return;b._omnBound=1;
+  b.addEventListener("click",function(){if(unsaved()||!wt)return;try{wt.postMessage({type:"activate-now"})}catch(e){}})}
  function bump(){if(!reg)return;reg.update().catch(function(){});}
  function sched(){clearInterval(tick);tick=setInterval(bump,36e5);}
  sw.addEventListener("controllerchange",function(){if(!had){had=true;start();return}
@@ -1157,7 +1158,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hu
  '</aside>\n</div>\n'
  '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span>'
  '<button type="button" class="ib" data-omnevum-about aria-label="Data: export or reset everything">Data</button></footer>\n'
- '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready on next launch</span><button class="ib" id="updBtn" type="button" title="Reload now to finish the update" hidden>Reload</button></div>\n'
+ '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready. Tap Reload to finish.</span><button class="ib" id="updBtn" type="button" title="Reload now to finish the update" hidden>Reload</button></div>\n'
  '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n'
  '<script src="./scripts/rebuild/shell.js"></script>\n'
  '<script src="./scripts/rebuild/vault.js"></script>\n<script src="./scripts/rebuild/reset.js"></script>\n<script src="./scripts/rebuild/reset-ui.js"></script>\n'
