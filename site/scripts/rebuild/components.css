@@ -45,6 +45,12 @@
   padding: var(--s3) var(--s4);
   background: var(--card);
 }
+.omn-shell .omn-today {
+  border-radius: var(--shell-radius, var(--r));
+}
+.omn-shell #off.omn-pill {
+  font: inherit;
+}
 .omn-bar {
   height: 4px;
   border-radius: 2px;

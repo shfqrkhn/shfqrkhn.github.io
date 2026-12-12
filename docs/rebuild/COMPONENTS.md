@@ -22,7 +22,7 @@ Panel ids: `panel-today`, `panel-apps`, `panel-vault`, `panel-settings`. Tab but
 | Today stack | `.omn-today` | Section below hub header |
 | Suggest card | `.omn-suggest` | One local next step from recents or course progress |
 | Progress | `.omn-bar` | Thin teal fill, no gradient |
-| Status pill | `.omn-pill` | Offline-ready dot and label |
+| Status pill | `#off.omn-pill` | Canonical offline control (state via `data-s` on `.off` rules in `ui.css`) |
 
 ## Vault
 

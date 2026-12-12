@@ -763,12 +763,12 @@ header.bar .top{flex-wrap:wrap}
 @media(max-width:360px){header.bar .top{gap:var(--s1)}.brand b{font-size:1.05rem}header.bar .say{font-size:.8rem}}
 .brand b::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.6em;border:1.5px solid var(--acc);border-top-color:transparent;border-radius:50%;rotate:-30deg;vertical-align:-.05em}
 main.wrap{padding-top:var(--s1)}
-.tile,.card,.today{box-shadow:none;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.tile,.card,.omn-today{box-shadow:none;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 a.tile:hover{border-color:var(--acc)}
 .sec{margin:var(--s1) 0}
 /* Full-width dense layout: zero wasted side gutters on wide screens, 3 balanced top groups, compact multi-column Yours/Learning/Archive grids. */
 .wrap{max-width:none;padding-inline:clamp(12px,2vw,28px)}
-.today{max-width:none;margin:0 0 var(--s1);padding:var(--s1) var(--s3)}
+.omn-today{max-width:none;margin:0 0 var(--s1);padding:var(--s1) var(--s3)}
 .groups{display:grid;gap:var(--s2);align-items:start}
 .groups>.sec{margin:0;min-width:0}
 .groups .rows,.arch .rows,#yoursRows{gap:var(--s1)}
@@ -871,6 +871,8 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  function reconcile(){if(!T)return;var now=sod(new Date());if(follow&&!latch&&!hover)shown=now;paint()}
  function pick(i,say){idx=(i+4)%4;sl.forEach(function(s,k){var on=all||k===idx;s.classList.toggle("off",!on);if(on)s.removeAttribute("inert");else s.setAttribute("inert","")});
   dots.forEach(function(b,k){b.setAttribute("aria-pressed",String(!all&&k===idx))});if(say)$("tl").textContent=NM[idx]+", "+(idx+1)+" of 4"}
+ function vtOk(){return !all&&typeof document.startViewTransition==="function"&&window.matchMedia&&matchMedia("(prefers-reduced-motion: no-preference)").matches&&document.documentElement.getAttribute("data-look")!=="ink"}
+ function changeSlide(i,say){var go=function(){pick(i,say)};if(vtOk())document.startViewTransition(go);else go()}
  function manual(){return !can||rm}
  function run(){return !!T&&!all&&!pref&&!latch&&!hover&&!document.hidden&&inView&&fits&&!manual()}
  function ppPaint(){var m=manual(),held=pref||latch,t=m?"Play unavailable":held?"Play rotation":"Pause rotation";
@@ -879,7 +881,7 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  var wake=null;function lockWake(){if(!navigator.wakeLock||wake)return;navigator.wakeLock.request("screen").then(function(s){wake=s;s.addEventListener("release",function(){wake=null})}).catch(function(){})}
  function unlockWake(){if(wake){try{wake.release()}catch(e){}wake=null}}
  function sched(){clearTimeout(timer);timer=0;gen++;ppPaint();if(!run()){unlockWake();return}lockWake();var g=gen;
-  timer=setTimeout(function(){if(g!==gen)return;timer=0;reconcile();if(run())pick(idx+1,false);sched()},dwell())}
+  timer=setTimeout(function(){if(g!==gen)return;timer=0;reconcile();if(run())changeSlide(idx+1,false);sched()},dwell())}
  function hold(e){if(!T||pp.contains(e.target))return;if(!latch){latch=true;sched()}}
  function armMid(){clearTimeout(mid);var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);mid=setTimeout(function(){reconcile();armMid()},Math.max(1000,t-n+500))}
  function mv(n){shown=new Date(shown.getFullYear(),shown.getMonth(),shown.getDate()+n);follow=shown.getTime()===sod(new Date()).getTime();paint()}
@@ -896,8 +898,8 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
   pp.addEventListener("click",function(){if(manual())return;if(pref||latch){pref=false;latch=false;sp(false)}else{pref=true;sp(true)}sched()});
   $("pv").addEventListener("click",function(){mv(-1)});$("nx").addEventListener("click",function(){mv(1)});
   $("tr").addEventListener("click",function(){shown=sod(new Date());follow=true;paint();pp.focus()});
-  $("sp").addEventListener("click",function(){pick(idx-1,true)});$("sn").addEventListener("click",function(){pick(idx+1,true)});
-  dots.forEach(function(b,k){b.addEventListener("click",function(){pick(k,true)})});
+  $("sp").addEventListener("click",function(){changeSlide(idx-1,true)});$("sn").addEventListener("click",function(){changeSlide(idx+1,true)});
+  dots.forEach(function(b,k){b.addEventListener("click",function(){changeSlide(k,true)})});
   $("va").addEventListener("click",function(){all=!all;tdy.classList.toggle("all",all);var t=all?"Return to one":"View all four",v=$("va");v.setAttribute("aria-pressed",String(all));v.setAttribute("aria-label",t);v.title=t;
    ["sp","sn"].forEach(function(i){$(i).hidden=all});tdy.querySelector(".dots").hidden=all;pick(idx,false);sched()});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)reconcile();sched()});
@@ -1012,19 +1014,21 @@ addEventListener("resize",onDeskChange);
 });
 document.querySelectorAll("[data-omn-panel-target]").forEach(function(btn){btn.addEventListener("click",function(){showPanel(btn.getAttribute("data-omn-panel-target"))})});
 showPanel("today");
+function setWaitingBadge(waiting){try{if(waiting&&navigator.setAppBadge)navigator.setAppBadge(1).catch(function(){});else if(!waiting&&navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})}catch(e){}}
+window.setWaitingBadge=setWaitingBadge;
 /* offline and updates */
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
  var sw=navigator.serviceWorker,had=!!sw.controller,ok=false,reloaded=false,wt=null,reg=null,tick=null;
  function unsaved(){try{return window.omnevumUnsaved===true}catch(e){return false}}
  try{sessionStorage.setItem("hub.sess","1")}catch(e){}
- function offer(w){wt=w||wt;if(!wt)return;
+ function offer(w){wt=w||wt;if(!wt)return;setWaitingBadge(true);
   var u=$("upd");if(!u)return;u.hidden=false;var m=u.querySelector("span");
   if(m)m.textContent=unsaved()?"Update ready. Finish your edit, then reopen the app.":"Update ready on next launch.";
   var b=$("updBtn");if(b)b.hidden=true}
  function bump(){if(!reg)return;reg.update().catch(function(){});}
  function sched(){clearInterval(tick);tick=setInterval(bump,36e5);}
  sw.addEventListener("controllerchange",function(){if(!had){had=true;start();return}
-  if(ok&&!reloaded&&!unsaved()){reloaded=true;location.reload()}});
+  setWaitingBadge(false);if(ok&&!reloaded&&!unsaved()){reloaded=true;location.reload()}});
  sw.register("./sw.js",{scope:"./",updateViaCache:"none"}).then(function(r){reg=r;bump();sched();
   document.addEventListener("visibilitychange",function(){if(!document.hidden)bump()});
   addEventListener("focus",bump);
@@ -1087,7 +1091,7 @@ NUDGES = "".join(
     for i, (ik, nm, h, i1, c1, i2, c2) in enumerate(TSLIDES))
 DOTS = "".join('<button class="dot" type="button" id="d%d" aria-label="%s" title="%s" aria-pressed="%s">%s</button>' % (i, nm, nm, "true" if i == 0 else "false", UI(ik))
                for i, (ik, nm, *_r) in enumerate(TSLIDES))
-TODAY = ('<section class="today" id="today" aria-label="Today" aria-roledescription="carousel"><div class="th"><span class="td">%s</span><span class="dt" id="dt" aria-live="polite">%s</span>'
+TODAY = ('<section class="omn-today" id="today" aria-label="Today" aria-roledescription="carousel"><div class="th"><span class="td">%s</span><span class="dt" id="dt" aria-live="polite">%s</span>'
          '<button class="ib sm" id="pp" type="button" aria-label="Pause rotation" title="Pause rotation" hidden>%s%s</button>'
          '<button class="ib sm" id="pv" type="button" aria-label="Previous day" title="Previous day" hidden>%s</button>'
          '<button class="ib sm" id="nx" type="button" aria-label="Next day" title="Next day" hidden>%s</button>'
@@ -1150,7 +1154,7 @@ page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@
         .replace("@@NAV@@", OMN_NAV_DESK).replace("@@TABS@@", OMN_TABS_MOBILE).replace("@@FRESH@@", fj))
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
 _btns = ('<button class="ib" id="install" type="button" aria-label="Install" title="Install" hidden>%s</button>'
-         '<button class="ib off" id="off" type="button" data-s="busy" aria-label="Offline status" title="Offline status" hidden>%s%s%s%s<span class="cnt"></span><span class="vh" id="offTxt" role="status" aria-live="polite"></span></button>'
+         '<button class="ib off omn-pill" id="off" type="button" data-s="busy" aria-label="Offline status" title="Offline status" hidden>%s%s%s%s<span class="cnt"></span><span class="vh" id="offTxt" role="status" aria-live="polite"></span></button>'
          % (UI("install"), UI("off-idle", "st st-idle"), UI("off-busy", "st st-busy"), UI("off-ready", "st st-ready"), UI("off-out", "st st-out")))
 _pzbtn = '<button class="ib" id="pz" type="button" aria-label="Personalize" title="Personalize">%s</button>' % UI("personalize")
 page = page.replace('<button class="ib" id="look"', _btns + _pzbtn + '<button class="ib" id="look"', 1)

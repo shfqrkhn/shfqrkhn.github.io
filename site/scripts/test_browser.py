@@ -376,6 +376,55 @@ def run_suite():
                     "(function(){var t=document.getElementById('today'),s=document.querySelector('main .groups .sec');return !!t&&!!s&&(t.compareDocumentPosition(s)&Node.DOCUMENT_POSITION_FOLLOWING)!==0})()"
                 ),
             )
+            ok(
+                "hub: Today uses omn-today without legacy today class",
+                pg.evaluate("""() => {
+                  const t = document.getElementById('today');
+                  return t && t.classList.contains('omn-today') && !t.classList.contains('today');
+                }"""),
+            )
+            ok(
+                "hub: offline status uses omn-pill",
+                pg.evaluate("() => document.getElementById('off').classList.contains('omn-pill')"),
+            )
+            ctx_vt = b.new_context(viewport={"width": 390, "height": 800})
+            ctx_vt.add_init_script(
+                """document.startViewTransition = (cb) => { window.__vtCalls = (window.__vtCalls||0)+1; cb(); return { finished: Promise.resolve() }; };"""
+            )
+            pvt = ctx_vt.new_page()
+            pvt.goto(B, wait_until="networkidle")
+            pvt.evaluate("window.omnevumShowPanel('today')")
+            wait_visible(pvt.locator(".dot").nth(1))
+            pvt.click(".dot >> nth=1")
+            ok("hub: normal slide navigation starts one view transition", pvt.evaluate("() => window.__vtCalls >= 1"))
+            ctx_rm = b.new_context(viewport={"width": 390, "height": 800}, reduced_motion="reduce")
+            ctx_rm.add_init_script(
+                """document.startViewTransition = (cb) => { window.__vtCalls = (window.__vtCalls||0)+1; cb(); return { finished: Promise.resolve() }; };"""
+            )
+            prm = ctx_rm.new_page()
+            prm.goto(B, wait_until="networkidle")
+            wait_visible(prm.locator(".dot").nth(1))
+            prm.click(".dot >> nth=1")
+            ok("hub: reduced motion bypasses view transitions", prm.evaluate("() => (window.__vtCalls||0) === 0"))
+            pvt.evaluate("document.documentElement.setAttribute('data-look','ink'); window.__vtCalls=0")
+            wait_visible(pvt.locator(".dot").nth(2))
+            pvt.click(".dot >> nth=2")
+            ok("hub: Ink bypasses view transitions", pvt.evaluate("() => (window.__vtCalls||0) === 0"))
+            ctx_vt.close()
+            ctx_rm.close()
+            ctx_b = b.new_context(viewport={"width": 390, "height": 800})
+            ctx_b.add_init_script(
+                """window.__badge = []; navigator.setAppBadge = (n) => { window.__badge.push(['set', n]); return Promise.resolve(); }; navigator.clearAppBadge = () => { window.__badge.push(['clear']); return Promise.resolve(); };"""
+            )
+            pb = ctx_b.new_page()
+            pb.goto(B, wait_until="networkidle")
+            pb.evaluate("window.setWaitingBadge(true)")
+            pb.evaluate("window.setWaitingBadge(false)")
+            ok(
+                "hub: waiting worker sets badge and controller change clears it",
+                pb.evaluate("() => JSON.stringify(window.__badge) === JSON.stringify([['set',1],['clear']])"),
+            )
+            ctx_b.close()
             ok("hub: Yours stays hidden until something is saved", pg.evaluate("document.getElementById('yours').hidden") is True)
             pg.evaluate("localStorage.setItem('hub.yours.v1',JSON.stringify({schemaVersion:1,pins:['widgetwhisperer-care-guides'],recent:[]}))")
             pg.reload(wait_until="load")
