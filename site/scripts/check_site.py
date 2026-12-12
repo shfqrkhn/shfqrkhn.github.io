@@ -151,6 +151,36 @@ for _d in ("docs", "scripts", "content", "templates", "icons", ".github"):
 if subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "check_privacy.py")]).returncode:
     fail("privacy gate failed")
 
+HUB_SHELL_BUDGET = 300_000
+TODAY_JSON_BUDGET = 170_000
+HUB_SHELL_PATHS = [
+    "index.html",
+    "scripts/personalize.js",
+    "scripts/rebuild/tokens.css",
+    "scripts/rebuild/components.css",
+    "scripts/rebuild/shell.js",
+    "scripts/rebuild/vault.js",
+    "scripts/rebuild/migrate.js",
+    "scripts/rebuild/reset.js",
+    "scripts/rebuild/reset-ui.js",
+    "scripts/rebuild/app-manifests.json",
+    "scripts/rebuild/storage-map.json",
+]
+shell_total = 0
+for rel in HUB_SHELL_PATHS:
+    path = os.path.join(ROOT, *rel.split("/"))
+    if not os.path.isfile(path):
+        fail("hub shell budget missing " + rel)
+        continue
+    shell_total += os.path.getsize(path)
+if shell_total > HUB_SHELL_BUDGET:
+    fail("hub shell assets %d bytes exceed %d" % (shell_total, HUB_SHELL_BUDGET))
+today_path = os.path.join(ROOT, "today.json")
+if not os.path.isfile(today_path):
+    fail("hub budget missing today.json")
+elif os.path.getsize(today_path) > TODAY_JSON_BUDGET:
+    fail("today.json %d bytes exceed %d" % (os.path.getsize(today_path), TODAY_JSON_BUDGET))
+
 if errors:
     print("\n".join("FAIL " + e for e in errors))
     sys.exit(1)

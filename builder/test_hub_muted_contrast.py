@@ -37,6 +37,32 @@ def main():
     if 'wait_until="networkidle"' not in axe or "dataset.look === look" not in axe:
         bad.append("check_axe_hub must wait for page requests and the selected look before auditing")
     css = open(UICSS, encoding="utf-8").read()
+    def norm(s):
+        return re.sub(r"\s+", "", s).lower()
+
+    css_n = norm(css)
+    paper_need = [
+        "--bg:#f7f4ee", "--fg:#1a1816", "--mut:#5a544c",
+        "--card:#fffefb", "--line:#d4cfc4", "--acc:#2a6358", "--on-acc:#ffffff",
+    ]
+    for tok in paper_need:
+        if tok not in css_n.split(":root[data-look=charcoal]", 1)[0]:
+            bad.append("ui.css paper must set " + tok)
+    charcoal = css_n.split(":root[data-look=charcoal]", 1)[1].split(":root[data-look=black]", 1)[0]
+    for tok in [
+        "--bg:#1a1916", "--fg:#e8e4dc", "--mut:#a8a296",
+        "--card:#24221e", "--line:#3d3a33", "--acc:#8bc4b4", "--on-acc:#12110e",
+    ]:
+        if tok not in charcoal:
+            bad.append("ui.css charcoal must set " + tok)
+    auto = css_n.split("@media(prefers-color-scheme:dark)", 1)[1]
+    if "--bg:#1a1916" not in auto:
+        bad.append("ui.css auto-dark must mirror Soft Night --bg")
+    if 'content="#f7f4ee"' not in src and "content='#f7f4ee'" not in src:
+        bad.append('hub theme-color first paint must be #f7f4ee')
+    tok = open(os.path.join(OM, "..", "site", "scripts", "rebuild", "tokens.css"), encoding="utf-8").read()
+    if ":root[data-look=charcoal],:root[data-look=black]" in norm(tok):
+        bad.append("tokens.css must not share charcoal and black in one selector")
     if "color-scheme:light only}" not in css.split(":root[data-look=charcoal]", 1)[0]:
         bad.append("ui.css paper :root must declare color-scheme: light only")
     if "color-scheme:dark only}" not in css:

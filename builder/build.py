@@ -677,11 +677,25 @@ _need_hub = sorted(a["id"] for a in apps if not a["archived"] and not a["sensiti
 if sorted(_hub_ids) != _need_hub:
     fail(["hub display groups: missing %s; extra %s" % (sorted(set(_need_hub) - _hub_seen), sorted(_hub_seen - set(_need_hub)))])
 YOURS = ('<details class="sec yours" id="yours" data-s="yours" hidden open><summary><span class="sic" style="--h:240">%s</span><h2>Yours</h2>%s</summary>'
+         '<div id="yoursLive" class="vh" aria-live="polite"></div>'
          '<div class="yours-bar"><button type="button" class="yclear" id="clearYours" aria-label="Clear Yours" title="Clear pinned and recent apps">Clear Yours</button></div>'
          '<ul class="rows" id="yoursRows" role="list"></ul></details>' % (tsvg(TMAP["ui"]["yours"]), CHEV))
-REBUILD_PREV = ('<details class="sec rebuild-prev" id="rebuildPrev" data-s="vault" hidden><summary><span class="sic" style="--h:200">%s</span>'
-                '<h2>Vault</h2>%s</summary><div class="omn-shell" data-omn-design="1" id="rebuildVaultMount"></div></details>'
-                % (tsvg(TMAP["ui"]["lock"]), CHEV))
+REBUILD_PREV = ('<div class="rebuild-prev" id="rebuildPrev" data-s="vault" hidden>'
+                '<div class="omn-shell" data-omn-design="1" id="rebuildVaultMount"></div></div>')
+
+def _omn_tab(target, label, panel_id):
+    return ('<button type="button" class="omn-tab" data-omn-panel-target="%s" aria-controls="%s">%s</button>'
+            % (target, panel_id, E(label)))
+
+_OMN_TAB_ROWS = (
+    ("today", "Today", "panel-today"),
+    ("apps", "Apps", "panel-apps"),
+    ("vault", "Vault", "panel-vault"),
+    ("settings", "Settings", "panel-settings"),
+)
+OMN_TAB_BTNS = "".join(_omn_tab(*r) for r in _OMN_TAB_ROWS)
+OMN_TABS_MOBILE = '<nav class="omn-tabs" aria-label="Hub sections">' + OMN_TAB_BTNS + "</nav>"
+OMN_NAV_DESK = '<nav class="omn-nav" aria-label="Hub sections">' + OMN_TAB_BTNS + "</nav>"
 
 today = json.load(open(os.path.join(OM, "today_data.json"), encoding="utf-8"))
 TYPES = ("quotes", "reflections", "meditations", "biases")
@@ -693,7 +707,7 @@ for _k in TYPES:  # the page and the snapshot trust this shape: 366 entries of [
     elif len({tuple(" ".join(s.split()) for s in x) for x in _a}) != 366: _tb2.append("%s: repeated entry" % _k)
 if _tb2: fail(["today_data.json " + x for x in _tb2])
 tj = json.dumps({k: today[k] for k in ("quotes", "reflections", "meditations", "biases")}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-catalog = [dict(id=a["id"], title=a["title"], kind=a["kind"], form=a.get("form", "single"), license=a.get("license", "MIT"), own_pwa=bool(a.get("own_pwa")),
+catalog = [dict(id=a["id"], title=a["title"], tagline=a.get("tagline", ""), kind=a["kind"], form=a.get("form", "single"), license=a.get("license", "MIT"), own_pwa=bool(a.get("own_pwa")),
                 address=(a["url"] if a.get("form") == "remote" else "./%s/" % a["dir"]), version=a["version"], sha256=a["sha256"], size=a["size"],
                 topic=a["topic"], sensitive=a["sensitive"], archived=a["archived"], hue=a.get("hue")) for a in apps]
 cj = json.dumps(dict(version=VERSION, apps=catalog), ensure_ascii=False, indent=1).replace("<", "\\u003c")  # no < at all, so no title can open a tag or comment inside the script
@@ -749,12 +763,12 @@ header.bar .top{flex-wrap:wrap}
 @media(max-width:360px){header.bar .top{gap:var(--s1)}.brand b{font-size:1.05rem}header.bar .say{font-size:.8rem}}
 .brand b::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.6em;border:1.5px solid var(--acc);border-top-color:transparent;border-radius:50%;rotate:-30deg;vertical-align:-.05em}
 main.wrap{padding-top:var(--s1)}
-.tile,.card,.today{box-shadow:none;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+.tile,.card,.omn-today{box-shadow:none;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 a.tile:hover{border-color:var(--acc)}
 .sec{margin:var(--s1) 0}
 /* Full-width dense layout: zero wasted side gutters on wide screens, 3 balanced top groups, compact multi-column Yours/Learning/Archive grids. */
 .wrap{max-width:none;padding-inline:clamp(12px,2vw,28px)}
-.today{max-width:none;margin:0 0 var(--s1);padding:var(--s1) var(--s3)}
+.omn-today{max-width:none;margin:0 0 var(--s1);padding:var(--s1) var(--s3)}
 .groups{display:grid;gap:var(--s2);align-items:start}
 .groups>.sec{margin:0;min-width:0}
 .groups .rows,.arch .rows,#yoursRows{gap:var(--s1)}
@@ -778,8 +792,11 @@ main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .omn-about::backdrop{background:rgba(0,0,0,.55)}
 .omn-about-body{margin:var(--s2) 0;font-size:.9rem;color:var(--mut)}
 .omn-about-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
-.omn-about-actions button,.omn-app-row button{padding:6px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-size:.85rem;cursor:pointer}
-.omn-about-actions button.danger,.omn-app-row button.danger{border-color:color-mix(in srgb,#c43 60%,var(--line));color:#c43}
+.omn-about-actions button,.omn-app-row button,.omn-storage-durability button{padding:6px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-size:.85rem;cursor:pointer}
+.omn-about-actions button:disabled,.omn-app-row button:disabled,.omn-storage-durability button:disabled{color:var(--mut);cursor:default;opacity:1}
+.omn-about-actions button.danger,.omn-app-row button.danger{border-color:color-mix(in srgb,var(--bad,#c43) 60%,var(--line));color:var(--bad,#c43)}
+:root[data-look=charcoal],:root[data-look=black]{--bad:#e07070}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bad:#e07070}}
 .omn-app-list{max-height:42vh;overflow:auto;margin:var(--s2) 0;padding:0;list-style:none;border:1px solid var(--line);border-radius:var(--r)}
 .omn-app-row{display:flex;align-items:center;gap:var(--s2);padding:6px 10px;border-bottom:1px solid var(--line);font-size:.85rem}
 .omn-app-row:last-child{border-bottom:none}
@@ -788,6 +805,16 @@ main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .omn-about-status{min-height:1.2em;margin:var(--s1) 0;font-size:.85rem;color:var(--acc)}
 /* Keep the brand mark static on all displays. */
 @media(forced-colors:active){.brand b::before{border-color:CanvasText;border-top-color:transparent}}
+.omn-desk{align-items:start}
+@media(max-width:999px){.omn-nav{display:none}
+body{padding-bottom:calc(4.75rem + env(safe-area-inset-bottom))}}
+@media(min-width:1000px){.omn-desk{display:grid;grid-template-columns:14rem minmax(0,1fr) 18rem;gap:var(--s5)}
+.omn-nav{display:flex;flex-direction:column;gap:var(--s2);position:sticky;top:var(--s2)}
+.omn-nav .omn-tab{flex:none;max-width:none;width:100%;flex-direction:row;justify-content:flex-start;padding:var(--s2) var(--s3)}
+.omn-tabs{display:none!important}}
+.omn-panel[hidden]{display:none!important}
+.omn-vault-col{min-width:0}
+.omn-main{min-width:0}
 """
 
 JS = r'''(function(){"use strict";
@@ -847,6 +874,8 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  function reconcile(){if(!T)return;var now=sod(new Date());if(follow&&!latch&&!hover)shown=now;paint()}
  function pick(i,say){idx=(i+4)%4;sl.forEach(function(s,k){var on=all||k===idx;s.classList.toggle("off",!on);if(on)s.removeAttribute("inert");else s.setAttribute("inert","")});
   dots.forEach(function(b,k){b.setAttribute("aria-pressed",String(!all&&k===idx))});if(say)$("tl").textContent=NM[idx]+", "+(idx+1)+" of 4"}
+ function vtOk(){return !all&&typeof document.startViewTransition==="function"&&window.matchMedia&&matchMedia("(prefers-reduced-motion: no-preference)").matches&&document.documentElement.getAttribute("data-look")!=="ink"}
+ function changeSlide(i,say){var go=function(){pick(i,say)};if(vtOk())document.startViewTransition(go);else go()}
  function manual(){return !can||rm}
  function run(){return !!T&&!all&&!pref&&!latch&&!hover&&!document.hidden&&inView&&fits&&!manual()}
  function ppPaint(){var m=manual(),held=pref||latch,t=m?"Play unavailable":held?"Play rotation":"Pause rotation";
@@ -855,7 +884,7 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  var wake=null;function lockWake(){if(!navigator.wakeLock||wake)return;navigator.wakeLock.request("screen").then(function(s){wake=s;s.addEventListener("release",function(){wake=null})}).catch(function(){})}
  function unlockWake(){if(wake){try{wake.release()}catch(e){}wake=null}}
  function sched(){clearTimeout(timer);timer=0;gen++;ppPaint();if(!run()){unlockWake();return}lockWake();var g=gen;
-  timer=setTimeout(function(){if(g!==gen)return;timer=0;reconcile();if(run())pick(idx+1,false);sched()},dwell())}
+  timer=setTimeout(function(){if(g!==gen)return;timer=0;reconcile();if(run())changeSlide(idx+1,false);sched()},dwell())}
  function hold(e){if(!T||pp.contains(e.target))return;if(!latch){latch=true;sched()}}
  function armMid(){clearTimeout(mid);var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);mid=setTimeout(function(){reconcile();armMid()},Math.max(1000,t-n+500))}
  function mv(n){shown=new Date(shown.getFullYear(),shown.getMonth(),shown.getDate()+n);follow=shown.getTime()===sod(new Date()).getTime();paint()}
@@ -872,8 +901,8 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
   pp.addEventListener("click",function(){if(manual())return;if(pref||latch){pref=false;latch=false;sp(false)}else{pref=true;sp(true)}sched()});
   $("pv").addEventListener("click",function(){mv(-1)});$("nx").addEventListener("click",function(){mv(1)});
   $("tr").addEventListener("click",function(){shown=sod(new Date());follow=true;paint();pp.focus()});
-  $("sp").addEventListener("click",function(){pick(idx-1,true)});$("sn").addEventListener("click",function(){pick(idx+1,true)});
-  dots.forEach(function(b,k){b.addEventListener("click",function(){pick(k,true)})});
+  $("sp").addEventListener("click",function(){changeSlide(idx-1,true)});$("sn").addEventListener("click",function(){changeSlide(idx+1,true)});
+  dots.forEach(function(b,k){b.addEventListener("click",function(){changeSlide(k,true)})});
   $("va").addEventListener("click",function(){all=!all;tdy.classList.toggle("all",all);var t=all?"Return to one":"View all four",v=$("va");v.setAttribute("aria-pressed",String(all));v.setAttribute("aria-label",t);v.title=t;
    ["sp","sn"].forEach(function(i){$(i).hidden=all});tdy.querySelector(".dots").hidden=all;pick(idx,false);sched()});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)reconcile();sched()});
@@ -903,11 +932,28 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  function order(st){var o=[],seen={};st.pins.forEach(function(id){if(!seen[id]&&qpin(id)){o.push(id);seen[id]=1}});
   st.recent.slice().sort(function(a,b){return String(b.at||"").localeCompare(String(a.at||""))}).forEach(function(r){if(!seen[r.id]&&qpin(r.id)){o.push(r.id);seen[r.id]=1}});
   return o.slice(0,MAX)}
- function paint(){var ids=order(read());if(!ids.length){sec.hidden=true;rows.textContent="";return}sec.hidden=false;rows.textContent="";
+ function titleForId(id){var p=qpin(id);if(p)return p.getAttribute("data-pin-title")||id;var a=document.querySelector('main .groups a.tile[data-id="'+id+'"], main .arch a.tile[data-id="'+id+'"]');return a&&a.getAttribute("title")||id}
+ function announceReorder(title,index,total){var live=$("yoursLive");if(!live)return;live.textContent=title+" moved to position "+(index+1)+" of "+total}
+ function reorderPin(id,toIndex){var raw=null;try{raw=JSON.parse(localStorage.getItem(YK)||"null")}catch(e){return null}
+  if(!raw||!Array.isArray(raw.pins))return null;var pins=raw.pins.slice();var from=pins.indexOf(id);if(from<0)return null;
+  toIndex=Math.max(0,Math.min(pins.length-1,toIndex|0));pins.splice(from,1);pins.splice(toIndex,0,id);raw.pins=pins;
+  try{localStorage.setItem(YK,JSON.stringify(raw))}catch(e){return null}paint();announceReorder(titleForId(id),toIndex,pins.length);return pins}
+ window.reorderPin=reorderPin;
+ var dragId=null;
+ function wireDrag(){rows.querySelectorAll("li.launch").forEach(function(li){var tile=li.querySelector("a.tile[data-id]");if(!tile)return;
+   var id=tile.getAttribute("data-id");if(read().pins.indexOf(id)<0)return;
+   li.addEventListener("dragover",function(e){e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect="move"});
+   li.addEventListener("drop",function(e){e.preventDefault();if(!dragId||dragId===id)return;reorderPin(dragId,read().pins.indexOf(id));dragId=null})});
+  rows.querySelectorAll(".yours-drag").forEach(function(dg){dg.addEventListener("dragstart",function(e){var li=dg.closest("li"),t=li&&li.querySelector("a.tile[data-id]");dragId=t?t.getAttribute("data-id"):null;if(e.dataTransfer)e.dataTransfer.setData("text/plain",dragId||"")});
+   dg.addEventListener("dragend",function(){dragId=null});
+   dg.addEventListener("keydown",function(e){if(e.key!=="ArrowUp"&&e.key!=="ArrowDown")return;e.preventDefault();var li=dg.closest("li"),t=li&&li.querySelector("a.tile[data-id]");if(!t)return;
+    var pid=t.getAttribute("data-id"),idx=read().pins.indexOf(pid);if(idx<0)return;reorderPin(pid,idx+(e.key==="ArrowDown"?1:-1))})})}
+ function paint(){var st=read(),ids=order(st),pinSet={};st.pins.forEach(function(id){pinSet[id]=1});if(!ids.length){sec.hidden=true;rows.textContent="";return}sec.hidden=false;rows.textContent="";
   ids.forEach(function(id){var a=document.querySelector('main .groups a.tile[data-id="'+id+'"], main .arch a.tile[data-id="'+id+'"]'),p=qpin(id);
-   if(!a||!p)return;var li=document.createElement("li");li.className="launch";li.appendChild(a.cloneNode(true));
-   var bp=p.cloneNode(true);label(bp,read().pins.indexOf(id)>=0);li.appendChild(bp);rows.appendChild(li)});
-  rows.querySelectorAll("button.pin").forEach(function(b){b.addEventListener("click",tog)})}
+   if(!a||!p)return;var li=document.createElement("li");li.className="launch";var pinned=pinSet[id];
+   if(pinned){var title=titleForId(id),dg=document.createElement("button");dg.type="button";dg.className="yours-drag";dg.draggable=true;dg.setAttribute("aria-label","Reorder "+title);li.appendChild(dg)}
+   li.appendChild(a.cloneNode(true));var bp=p.cloneNode(true);label(bp,pinned);li.appendChild(bp);rows.appendChild(li)});
+  rows.querySelectorAll("button.pin").forEach(function(b){b.addEventListener("click",tog)});wireDrag()}
  function tog(e){e.preventDefault();e.stopPropagation();var id=e.currentTarget.getAttribute("data-id"),st=read(),i=st.pins.indexOf(id);
   if(i>=0)st.pins.splice(i,1);else st.pins.push(id);write(st);syncPins();paint()}
  function note(id){if(!id||!qpin(id))return;var st=read();st.recent=st.recent.filter(function(r){return r.id!==id});st.recent.unshift({id:id,at:new Date().toISOString()});
@@ -918,19 +964,88 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  var cb=$("clearYours");if(cb)cb.addEventListener("click",clearYours);
  window.omnevumClearYours=clearYours;
  syncPins();paint();window.addEventListener("storage",function(e){if(e.key===YK){syncPins();paint()}})})();
+/* hub panels: mobile tabs, desktop nav + vault column */
+var panelMain="today";
+var panelMobile="today";
+var mqDesk=window.matchMedia("(min-width: 1000px)");
+var appliedDesk=mqDesk.matches;
+var hiddenDesc=Object.getOwnPropertyDescriptor(HTMLElement.prototype,"hidden");
+function syncDeskIfNeeded(){
+ if(mqDesk.matches===appliedDesk)return;
+ showPanel(mqDesk.matches?panelMain:panelMobile);
+}
+function showPanel(name){
+ var desk=mqDesk.matches;
+ if(["today","apps","vault","settings"].indexOf(name)<0)name="today";
+ if(desk&&name==="vault"){
+  var mount=document.getElementById("rebuildVaultMount");
+  if(mount){mount.setAttribute("tabindex","-1");mount.focus()}
+  name=panelMain;
+ }else if(!desk){
+  panelMobile=name;
+  if(name!=="vault")panelMain=name;
+ }else{
+  if(name!=="vault")panelMain=name;
+ }
+ ["today","apps","vault","settings"].forEach(function(n){
+  var panel=document.getElementById("panel-"+n);
+  if(!panel)return;
+  if(n==="vault"){
+   panel.hidden=desk?false:panelMobile!=="vault";
+   return;
+  }
+  if(desk){panel.hidden=n!==panelMain;return}
+  panel.hidden=n!==panelMobile;
+ });
+ var current=desk?panelMain:panelMobile;
+ document.querySelectorAll("[data-omn-panel-target]").forEach(function(btn){
+  var on=btn.getAttribute("data-omn-panel-target")===current;
+  if(on)btn.setAttribute("aria-current","page");
+  else btn.removeAttribute("aria-current");
+ });
+ appliedDesk=mqDesk.matches;
+}
+window.omnevumShowPanel=showPanel;
+function onDeskChange(){showPanel(mqDesk.matches?panelMain:panelMobile);}
+if(mqDesk.addEventListener)mqDesk.addEventListener("change",onDeskChange);
+else if(mqDesk.addListener)mqDesk.addListener(onDeskChange);
+addEventListener("resize",onDeskChange);
+["today","apps","vault","settings"].forEach(function(n){
+ var el=document.getElementById("panel-"+n);
+ if(!el||!hiddenDesc)return;
+ Object.defineProperty(el,"hidden",{get:function(){syncDeskIfNeeded();return hiddenDesc.get.call(this)},set:function(v){hiddenDesc.set.call(this,v)},configurable:true,enumerable:true});
+});
+document.querySelectorAll("[data-omn-panel-target]").forEach(function(btn){btn.addEventListener("click",function(){showPanel(btn.getAttribute("data-omn-panel-target"))})});
+showPanel("today");
+document.addEventListener("keydown",function(e){
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ var k=e.key;if(k.length!==1||k.toLowerCase()===k.toUpperCase())return;
+ var apps=document.getElementById("panel-apps");
+ if(!apps||apps.hidden)return;
+ var ae=document.activeElement;
+ if(ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||ae.isContentEditable))return;
+ var letter=k.toLowerCase();
+ function vis(){return[].slice.call(apps.querySelectorAll("a.tile")).filter(function(t){return t.getClientRects().length>0})}
+ function starts(t){var nm=t.querySelector(".nm"),tx=((nm||t).textContent||"").trim();return tx&&tx.charAt(0).toLowerCase()===letter}
+ var match=vis().filter(starts);if(!match.length)return;
+ var cur=document.activeElement,i=match.indexOf(cur),n=i<0?0:(i+1)%match.length;
+ e.preventDefault();match[n].focus();
+});
+function setWaitingBadge(waiting){try{if(waiting&&navigator.setAppBadge)navigator.setAppBadge(1).catch(function(){});else if(!waiting&&navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})}catch(e){}}
+window.setWaitingBadge=setWaitingBadge;
 /* offline and updates */
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
  var sw=navigator.serviceWorker,had=!!sw.controller,ok=false,reloaded=false,wt=null,reg=null,tick=null;
  function unsaved(){try{return window.omnevumUnsaved===true}catch(e){return false}}
  try{sessionStorage.setItem("hub.sess","1")}catch(e){}
- function offer(w){wt=w||wt;if(!wt)return;
+ function offer(w){wt=w||wt;if(!wt)return;setWaitingBadge(true);
   var u=$("upd");if(!u)return;u.hidden=false;var m=u.querySelector("span");
   if(m)m.textContent=unsaved()?"Update ready. Finish your edit, then reopen the app.":"Update ready on next launch.";
   var b=$("updBtn");if(b)b.hidden=true}
  function bump(){if(!reg)return;reg.update().catch(function(){});}
  function sched(){clearInterval(tick);tick=setInterval(bump,36e5);}
  sw.addEventListener("controllerchange",function(){if(!had){had=true;start();return}
-  if(ok&&!reloaded&&!unsaved()){reloaded=true;location.reload()}});
+  setWaitingBadge(false);if(ok&&!reloaded&&!unsaved()){reloaded=true;location.reload()}});
  sw.register("./sw.js",{scope:"./",updateViaCache:"none"}).then(function(r){reg=r;bump();sched();
   document.addEventListener("visibilitychange",function(){if(!document.hidden)bump()});
   addEventListener("focus",bump);
@@ -993,7 +1108,7 @@ NUDGES = "".join(
     for i, (ik, nm, h, i1, c1, i2, c2) in enumerate(TSLIDES))
 DOTS = "".join('<button class="dot" type="button" id="d%d" aria-label="%s" title="%s" aria-pressed="%s">%s</button>' % (i, nm, nm, "true" if i == 0 else "false", UI(ik))
                for i, (ik, nm, *_r) in enumerate(TSLIDES))
-TODAY = ('<section class="today" id="today" aria-label="Today" aria-roledescription="carousel"><div class="th"><span class="td">%s</span><span class="dt" id="dt" aria-live="polite">%s</span>'
+TODAY = ('<section class="omn-today" id="today" aria-label="Today" aria-roledescription="carousel"><div class="th"><span class="td">%s</span><span class="dt" id="dt" aria-live="polite">%s</span>'
          '<button class="ib sm" id="pp" type="button" aria-label="Pause rotation" title="Pause rotation" hidden>%s%s</button>'
          '<button class="ib sm" id="pv" type="button" aria-label="Previous day" title="Previous day" hidden>%s</button>'
          '<button class="ib sm" id="nx" type="button" aria-label="Next day" title="Next day" hidden>%s</button>'
@@ -1003,7 +1118,7 @@ TODAY = ('<section class="today" id="today" aria-label="Today" aria-roledescript
          '<div class="dots" role="group" aria-label="Pieces">%s</div>'
          '<button class="ib sm" id="sn" type="button" aria-label="Next piece" title="Next piece">%s</button>'
          '<button class="ib sm" id="va" type="button" aria-pressed="false" aria-label="View all four" title="View all four">%s%s</button></div>'
-         '<p class="vh" id="tl" aria-live="polite"></p></section>') % (
+         '<p class="vh" id="tl" aria-live="polite"></p></section><div id="suggestNext"></div>') % (
     UI("today"), SNAP_DATE, UI("pause", "pa"), UI("play", "pl"), UI("prev"), UI("next"), UI("today-return"), NUDGES,
     UI("prev"), DOTS, UI("next"), UI("all", "al"), UI("one", "one"))
 page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hub">\n<head>\n<meta charset="utf-8">\n'
@@ -1020,7 +1135,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hu
  '<meta name="twitter:title" content="' + BN + '">\n'
  '<meta name="twitter:description" content="' + BN + ': ' + BRAND["description"] + '">\n'
  '<meta name="twitter:image" content="' + BRAND["site_url"] + '/icons/icon-512.png">\n'
- '<meta name="color-scheme" content="light">\n<meta name="theme-color" content="#faf8f4">\n<meta name="omnevum-hub-version" content="%s">\n'
+ '<meta name="color-scheme" content="light">\n<meta name="theme-color" content="#f7f4ee">\n<meta name="omnevum-hub-version" content="%s">\n'
  '<title>' + BN + '</title>\n<link rel="stylesheet" href="./scripts/rebuild/tokens.css">\n<link rel="stylesheet" href="./scripts/rebuild/components.css">\n'
  '<link rel="icon" href="./icon.svg" type="image/svg+xml">\n<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">\n<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">\n<link rel="manifest" href="./manifest.webmanifest">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Omnevum">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<style>%s</style>\n</head>\n<body>\n'
  '<a class="skip" href="#main">Skip</a>\n<header class="bar"><div class="wrap"><div class="top"><div class="brand"><b>' + BN + '</b>'
@@ -1028,12 +1143,18 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hu
  '<button class="ib sm" id="say" type="button" aria-label="Hear it" title="Hear it" hidden>%s</button></span></div>'
  '<button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button></div>'
  '</div></header>\n'
- '<main class="wrap" id="main" tabindex="-1">\n<h1 class="vh">' + BN + '</h1>\n'
- '@@TODAY@@\n'
- '@@YOURS@@\n'
- '@@REBUILD@@\n'
- '<div class="groups">%s</div>\n'
- '\n%s\n</main>\n'
+ '@@TABS@@\n'
+ '<div class="omn-shell omn-desk" data-omn-design="1">\n'
+ '@@NAV@@\n'
+ '<main class="wrap omn-main" id="main" tabindex="-1">\n<h1 class="vh">' + BN + '</h1>\n'
+ '<section class="omn-panel" id="panel-today">\n@@TODAY@@\n@@YOURS@@\n</section>\n'
+ '<section class="omn-panel" id="panel-apps" hidden>\n<div class="groups">%s</div>\n%s\n</section>\n'
+ '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
+ '<h2 id="omnHubDataTitle" tabindex="-1">Hub &amp; App Data</h2>\n<div id="omnHubData"></div>\n</section>\n'
+ '</main>\n'
+ '<aside class="omn-vault-col" aria-label="Vault">\n'
+ '<section class="omn-panel" id="panel-vault" hidden>\n@@REBUILD@@\n</section>\n'
+ '</aside>\n</div>\n'
  '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span>'
  '<button type="button" class="ib" data-omnevum-about aria-label="Data: export or reset everything">Data</button></footer>\n'
  '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready on next launch</span><button class="ib" id="updBtn" type="button" title="Reload now to finish the update" hidden>Reload</button></div>\n'
@@ -1046,10 +1167,11 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hu
      "\n".join(main), archive, VERSION,
      cj, JS)
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
-page = page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@REBUILD@@", REBUILD_PREV).replace("@@FRESH@@", fj)
+page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@REBUILD@@", REBUILD_PREV)
+        .replace("@@NAV@@", OMN_NAV_DESK).replace("@@TABS@@", OMN_TABS_MOBILE).replace("@@FRESH@@", fj))
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
 _btns = ('<button class="ib" id="install" type="button" aria-label="Install" title="Install" hidden>%s</button>'
-         '<button class="ib off" id="off" type="button" data-s="busy" aria-label="Offline status" title="Offline status" hidden>%s%s%s%s<span class="cnt"></span><span class="vh" id="offTxt" role="status" aria-live="polite"></span></button>'
+         '<button class="ib off omn-pill" id="off" type="button" data-s="busy" aria-label="Offline status" title="Offline status" hidden>%s%s%s%s<span class="cnt"></span><span class="vh" id="offTxt" role="status" aria-live="polite"></span></button>'
          % (UI("install"), UI("off-idle", "st st-idle"), UI("off-busy", "st st-busy"), UI("off-ready", "st st-ready"), UI("off-out", "st st-out")))
 _pzbtn = '<button class="ib" id="pz" type="button" aria-label="Personalize" title="Personalize">%s</button>' % UI("personalize")
 page = page.replace('<button class="ib" id="look"', _btns + _pzbtn + '<button class="ib" id="look"', 1)
@@ -1127,6 +1249,7 @@ if any(a.get("form", "single") == "bundle" for a in ship):
                 dict(
                     id=a["id"],
                     title=a["title"],
+                    tagline=a.get("tagline", ""),
                     kind=a["kind"],
                     form=a.get("form", "single"),
                     license=a.get("license", "MIT"),
@@ -1211,7 +1334,7 @@ shutil.copyfile(os.path.join(OM, "pwa-icons", "favicon.svg"), os.path.join(OUT, 
 manifest = dict(
     id="./", name=BN, short_name=BN, description=BRAND["manifest_description"], lang="en", dir="ltr",
     start_url="./", scope="./", display="standalone", display_override=["standalone", "minimal-ui"], orientation="any",
-    background_color="#faf8f4", theme_color="#faf8f4", categories=["productivity", "utilities", "lifestyle"], prefer_related_applications=False,
+    background_color="#faf8f4", theme_color="#f7f4ee", categories=["productivity", "utilities", "lifestyle"], prefer_related_applications=False,
     icons=[dict(src="./icons/icon-192.png", sizes="192x192", type="image/png", purpose="any"), dict(src="./icons/icon-512.png", sizes="512x512", type="image/png", purpose="any"),
            dict(src="./icons/icon-maskable-512.png", sizes="512x512", type="image/png", purpose="maskable"), dict(src="./icon.svg", sizes="any", type="image/svg+xml", purpose="any")],
     shortcuts=[dict(name=t, short_name=t, url="./%s/" % k, icons=[dict(src="./icons/icon-192.png", sizes="192x192", type="image/png")]) for k, t, ic in present[:4]])

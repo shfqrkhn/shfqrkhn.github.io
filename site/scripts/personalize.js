@@ -11,7 +11,7 @@
       if (k === K && this === window.localStorage) {
         try {
           var o = JSON.parse(v), p = JSON.parse(this.getItem(K) || "null") || {};
-          ["hue", "size"].forEach(function (f) { if (o[f] === undefined && p[f] !== undefined) o[f] = p[f]; });
+          ["hue", "size", "look"].forEach(function (f) { if (o[f] === undefined && p[f] !== undefined) o[f] = p[f]; });
           v = JSON.stringify(o);
         } catch (e) {}
       }
@@ -27,6 +27,8 @@
     if ([90, 115, 130].indexOf(p.size) >= 0) d.style.fontSize = p.size + "%";
     else if (f0) d.style.fontSize = f0;
     else d.style.removeProperty("font-size");
+    var allowed = { auto: 1, paper: 1, charcoal: 1, black: 1 };
+    if (allowed[p.look]) d.setAttribute("data-look", p.look);
   }
   apply();
   window.addEventListener("storage", function (e) { if (e.key === K || e.key === null) apply(); });

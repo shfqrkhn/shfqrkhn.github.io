@@ -10,6 +10,10 @@ Maps concept mockups to CSS classes in `site/scripts/rebuild/components.css`. Al
 | Desktop grid | `.omn-desk` | Sidebar, main, vault panel (from 1000px) |
 | Mobile tabs | `.omn-tabs` | Fixed bottom bar: Today, Apps, Vault, Settings |
 | Tab panel | `.omn-panel` | One visible region per tab |
+| Desktop nav | `.omn-nav` | Sidebar tab buttons (hidden below 1000px) |
+| Panel API | `window.omnevumShowPanel` | `today` \| `apps` \| `vault` \| `settings` |
+
+Panel ids: `panel-today`, `panel-apps`, `panel-vault`, `panel-settings`. Tab buttons use `data-omn-panel-target` and `aria-controls` on the matching panel id.
 
 ## Today
 
@@ -18,7 +22,7 @@ Maps concept mockups to CSS classes in `site/scripts/rebuild/components.css`. Al
 | Today stack | `.omn-today` | Section below hub header |
 | Suggest card | `.omn-suggest` | One local next step from recents or course progress |
 | Progress | `.omn-bar` | Thin teal fill, no gradient |
-| Status pill | `.omn-pill` | Offline-ready dot and label |
+| Status pill | `#off.omn-pill` | Canonical offline control (state via `data-s` on `.off` rules in `ui.css`) |
 
 ## Vault
 

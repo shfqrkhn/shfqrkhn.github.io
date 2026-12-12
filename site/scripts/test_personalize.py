@@ -4,6 +4,24 @@ console error (the page policies allow the shared script), keeps them when a pag
 look after Reset."""
 import functools, http.server, json, os, sys, threading
 
+LOOK_FIXTURE_HTML = (
+    '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+    '<script src="/scripts/personalize.js"></script></head><body></body></html>'
+)
+
+
+class PersonalizeHandler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path == "/fixture-personalize-look.html":
+            body = LOOK_FIXTURE_HTML.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        return super().do_GET()
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _SCRIPT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _SCRIPT)
@@ -27,7 +45,7 @@ def check(out, name, ok, info=""):
 
 def run_suite():
     out = []
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=ROOT)
+    handler = functools.partial(PersonalizeHandler, directory=ROOT)
     handler.log_message = lambda *a, **k: None
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
@@ -78,6 +96,16 @@ def run_suite():
             q.reload(wait_until="load")
             check(out, "Reset returns the page to its own size", q.evaluate("document.documentElement.style.fontSize") == "")
             check(out, "Reset returns the page to its own hue", q.evaluate('document.documentElement.style.getPropertyValue("--hue")') != "10")
+            fix = ctx.new_page()
+            fix.goto(base + "fixture-personalize-look.html", wait_until="load")
+            fix.evaluate('localStorage.setItem("hub.prefs.v1", JSON.stringify({schemaVersion:1, look:"charcoal"}))')
+            fix.reload(wait_until="load")
+            check(
+                out,
+                "personalize apply sets data-look from stored prefs",
+                fix.evaluate('document.documentElement.getAttribute("data-look")') == "charcoal",
+            )
+            fix.close()
             b.close()
     finally:
         srv.shutdown()

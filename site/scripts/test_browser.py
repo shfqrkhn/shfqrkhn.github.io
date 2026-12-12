@@ -154,6 +154,84 @@ def run_suite():
                 and not (set(actual_active) & set(actual_arch))
                 and pg.locator(".arch[open]").count() == 0,
             )
+            pg.set_viewport_size({"width": 390, "height": 800})
+            ok(
+                "hub: mobile tabs expose exactly one panel",
+                pg.evaluate("""() => {
+                  const tabs = document.querySelector('.omn-tabs');
+                  const vis = [...document.querySelectorAll('.omn-panel')].filter(p => !p.hidden);
+                  return !!(tabs && getComputedStyle(tabs).display !== 'none' && vis.length === 1);
+                }"""),
+            )
+            pg.click('[data-omn-panel-target="vault"]')
+            ok(
+                "hub: vault reachable in one tab click",
+                pg.evaluate("() => !document.getElementById('panel-vault').hidden"),
+            )
+            pg.evaluate("window.omnevumShowPanel('vault')")
+            ok(
+                "hub: Vault owns one backup and restore surface",
+                pg.evaluate("""() => {
+                  const m = document.getElementById('rebuildVaultMount');
+                  const labels = (m && m.textContent) || '';
+                  return labels.indexOf('Back up') >= 0 && labels.indexOf('Restore') >= 0
+                    && !document.querySelector('#rebuildVaultMount .omn-suggest');
+                }"""),
+            )
+            pg.click("[data-omnevum-about]")
+            ok(
+                "hub: footer Data opens the Settings data surface",
+                pg.evaluate("""() => !document.getElementById('panel-settings').hidden
+                  && !!document.getElementById('omnHubData')
+                  && !document.getElementById('omnAbout')
+                  && document.activeElement
+                  && document.activeElement.id === 'omnHubDataTitle'"""),
+            )
+            ok(
+                "hub: Data alias does not open a duplicate dialog",
+                pg.evaluate("() => !document.querySelector('dialog#omnAbout[open]')"),
+            )
+            pg.evaluate("window.omnevumShowPanel('settings')")
+            ok(
+                "hub: Settings shows storage durability controls",
+                pg.evaluate("() => !!document.getElementById('protectStorage')"),
+            )
+            pg.evaluate("window.omnevumShowPanel('today')")
+            pg.set_viewport_size({"width": 1000, "height": 800})
+            ok(
+                "hub: desktop desk exposes nav main and vault columns",
+                pg.evaluate("""() => {
+                  const desk = document.querySelector('.omn-desk');
+                  const vault = document.getElementById('panel-vault');
+                  return !!(desk && getComputedStyle(desk).display === 'grid'
+                    && vault && !vault.hidden
+                    && getComputedStyle(document.querySelector('.omn-tabs')).display === 'none');
+                }"""),
+            )
+            pg.set_viewport_size({"width": 320, "height": 640})
+            ok(
+                "hub: 320px content clears bottom tabs without overflow",
+                pg.evaluate("""() => {
+                  const tabs = document.querySelector('.omn-tabs');
+                  const main = document.getElementById('main');
+                  const clear = main.getBoundingClientRect().bottom <= tabs.getBoundingClientRect().top + 1
+                    || parseFloat(getComputedStyle(document.body).paddingBottom) >= tabs.getBoundingClientRect().height;
+                  return clear && document.documentElement.scrollWidth <= window.innerWidth + 1;
+                }"""),
+            )
+            pg.set_viewport_size({"width": 390, "height": 800})
+            pg.click('[data-omn-panel-target="vault"]')
+            pg.set_viewport_size({"width": 1000, "height": 800})
+            ok(
+                "hub: desktop resize restores all desk regions",
+                pg.evaluate("""() => {
+                  const vault = document.getElementById('panel-vault');
+                  const today = document.getElementById('panel-today');
+                  return vault && !vault.hidden && today && !today.hidden;
+                }"""),
+            )
+            pg.set_viewport_size({"width": 390, "height": 800})
+            pg.evaluate("window.omnevumShowPanel('apps')")
             for width in VIEWPORTS:
                 pg.set_viewport_size({"width": width, "height": 800})
                 ok("hub: compact layout, zero overflow, and 44px launch targets at %d px" % width, pg.evaluate("""() => {
@@ -167,6 +245,91 @@ def run_suite():
                         l.width>=g.width-1 && l.top>=a.bottom-1 &&
                         (innerWidth<1024||Math.abs(h.top-a.top)<2);
                 }"""))
+            pg.evaluate("window.omnevumShowPanel('apps')")
+            pg.keyboard.type("m")
+            ok(
+                "hub: first-letter jumps within Apps",
+                pg.evaluate("""() => {
+                  const el = document.activeElement;
+                  return !!(el && el.matches('a.tile') && /\\bm/i.test((el.querySelector('.nm')||el).textContent||''));
+                }"""),
+            )
+            ok(
+                "hub: tab panels are keyboard reachable",
+                pg.evaluate("""() => {
+                  const tabs = [...document.querySelectorAll('.omn-tab, [data-omn-panel-target]')];
+                  return tabs.every(t => t.tabIndex >= 0 || t.tagName === 'BUTTON');
+                }"""),
+            )
+            pg.evaluate("window.omnevumShowPanel('vault')")
+            ok(
+                "hub: restore cancel returns focus to Restore control",
+                pg.evaluate("""async () => {
+                  const btn = [...document.querySelectorAll('#rebuildVaultMount button')]
+                    .find(b => /Restore/i.test(b.textContent));
+                  if (!btn || typeof window.omnevumRestorePreflight !== 'function') return false;
+                  btn.focus();
+                  const prev = window.confirm;
+                  window.confirm = () => false;
+                  const fixture = JSON.stringify({format:'omnevum-vault',schemaVersion:1,exportedAt:'2026-12-11T00:00:00.000Z',records:[],meta:[],localStorage:{}});
+                  await window.omnevumRestorePreflight(fixture);
+                  window.confirm = prev;
+                  return document.activeElement === btn;
+                }"""),
+            )
+            pg.set_viewport_size({"width": 390, "height": 800})
+            pg.evaluate("""() => localStorage.setItem('hub.yours.v1', JSON.stringify({
+              schemaVersion:1,
+              pins:['musingmug-journal','chartchomp-charts'],
+              recent:[{id:'musingmug-journal',at:'2026-12-11T00:00:00.000Z'}]
+            }))""")
+            pg.reload(wait_until="networkidle")
+            pg.evaluate("window.omnevumShowPanel('today')")
+            ok(
+                "hub: reorder handles are at least 44px",
+                pg.evaluate("""() => {
+                  const h = document.querySelector('.yours-drag');
+                  if (!h) return false;
+                  const r = h.getBoundingClientRect();
+                  return r.width >= 44 && r.height >= 44;
+                }"""),
+            )
+            pg.evaluate("window.reorderPin('musingmug-journal', 1)")
+            ok(
+                "hub: drag reorders pinned rows and persisted pins",
+                pg.evaluate("""() => {
+                  const pins = JSON.parse(localStorage.getItem('hub.yours.v1')).pins;
+                  const ids = [...document.querySelectorAll('#yoursRows [data-id]')].map(e => e.getAttribute('data-id'));
+                  return pins[0]==='chartchomp-charts' && pins[1]==='musingmug-journal'
+                    && ids[0]==='chartchomp-charts';
+                }"""),
+            )
+            pg.focus(".yours-drag")
+            pg.keyboard.press("ArrowDown")
+            ok(
+                "hub: arrow keys reorder pins",
+                pg.evaluate("() => JSON.parse(localStorage.getItem('hub.yours.v1')).pins[0]==='musingmug-journal'"),
+            )
+            p2 = ctx.new_page()
+            p2.goto(pg.url, wait_until="networkidle")
+            p2.evaluate("""() => {
+              const y = JSON.parse(localStorage.getItem('hub.yours.v1'));
+              y.recent = [{id:'chartchomp-charts',at:'2026-12-12T00:00:00.000Z'}].concat(y.recent||[]);
+              localStorage.setItem('hub.yours.v1', JSON.stringify(y));
+            }""")
+            pg.evaluate("window.reorderPin('chartchomp-charts', 0)")
+            ok(
+                "hub: reorder preserves recent and prefs across two tabs",
+                pg.evaluate("""() => {
+                  const y = JSON.parse(localStorage.getItem('hub.yours.v1'));
+                  return y.pins[0]==='chartchomp-charts'
+                    && y.recent.some(r => r.id==='chartchomp-charts')
+                    && y.recent.some(r => r.id==='musingmug-journal');
+                }"""),
+            )
+            p2.close()
+            pg.evaluate("localStorage.removeItem('hub.yours.v1')")
+            pg.reload(wait_until="networkidle")
             prev_look = pg.get_attribute("html", "data-look") or "paper"
             pg.set_viewport_size({"width": 320, "height": 800})
             ok("hub: monochrome ink profile (ND-03) uses pure B/W, zero motion, no overflow at 320 px", pg.evaluate("""() => {
@@ -182,6 +345,7 @@ def run_suite():
             }"""))
             pg.evaluate("(v) => document.documentElement.setAttribute('data-look', v)", prev_look)
             pg.set_viewport_size({"width": 390, "height": 800})
+            pg.evaluate("window.omnevumShowPanel('today')")
             nudges = pg.locator(".nudge")
             pg.wait_for_selector("#tc:not([hidden])", timeout=TEST_TIMEOUT_MS)
             seen4 = []
@@ -248,12 +412,102 @@ def run_suite():
                     "(function(){var t=document.getElementById('today'),s=document.querySelector('main .groups .sec');return !!t&&!!s&&(t.compareDocumentPosition(s)&Node.DOCUMENT_POSITION_FOLLOWING)!==0})()"
                 ),
             )
+            ok(
+                "hub: Today uses omn-today without legacy today class",
+                pg.evaluate("""() => {
+                  const t = document.getElementById('today');
+                  return t && t.classList.contains('omn-today') && !t.classList.contains('today');
+                }"""),
+            )
+            ok(
+                "hub: offline status uses omn-pill",
+                pg.evaluate("() => document.getElementById('off').classList.contains('omn-pill')"),
+            )
+            ctx_vt = b.new_context(viewport={"width": 390, "height": 800})
+            ctx_vt.add_init_script(
+                """document.startViewTransition = (cb) => { window.__vtCalls = (window.__vtCalls||0)+1; cb(); return { finished: Promise.resolve() }; };"""
+            )
+            pvt = ctx_vt.new_page()
+            pvt.goto(B, wait_until="networkidle")
+            pvt.evaluate("window.omnevumShowPanel('today')")
+            wait_visible(pvt.locator(".dot").nth(1))
+            pvt.click(".dot >> nth=1")
+            ok("hub: normal slide navigation starts one view transition", pvt.evaluate("() => window.__vtCalls >= 1"))
+            ctx_rm = b.new_context(viewport={"width": 390, "height": 800}, reduced_motion="reduce")
+            ctx_rm.add_init_script(
+                """document.startViewTransition = (cb) => { window.__vtCalls = (window.__vtCalls||0)+1; cb(); return { finished: Promise.resolve() }; };"""
+            )
+            prm = ctx_rm.new_page()
+            prm.goto(B, wait_until="networkidle")
+            wait_visible(prm.locator(".dot").nth(1))
+            prm.click(".dot >> nth=1")
+            ok("hub: reduced motion bypasses view transitions", prm.evaluate("() => (window.__vtCalls||0) === 0"))
+            pvt.evaluate("document.documentElement.setAttribute('data-look','ink'); window.__vtCalls=0")
+            wait_visible(pvt.locator(".dot").nth(2))
+            pvt.click(".dot >> nth=2")
+            ok("hub: Ink bypasses view transitions", pvt.evaluate("() => (window.__vtCalls||0) === 0"))
+            ctx_vt.close()
+            ctx_rm.close()
+            ctx_b = b.new_context(viewport={"width": 390, "height": 800})
+            ctx_b.add_init_script(
+                """window.__badge = []; navigator.setAppBadge = (n) => { window.__badge.push(['set', n]); return Promise.resolve(); }; navigator.clearAppBadge = () => { window.__badge.push(['clear']); return Promise.resolve(); };"""
+            )
+            pb = ctx_b.new_page()
+            pb.goto(B, wait_until="networkidle")
+            pb.evaluate("window.setWaitingBadge(true)")
+            pb.evaluate("window.setWaitingBadge(false)")
+            ok(
+                "hub: waiting worker sets badge and controller change clears it",
+                pb.evaluate("() => JSON.stringify(window.__badge) === JSON.stringify([['set',1],['clear']])"),
+            )
+            ctx_b.close()
             ok("hub: Yours stays hidden until something is saved", pg.evaluate("document.getElementById('yours').hidden") is True)
             pg.evaluate("localStorage.setItem('hub.yours.v1',JSON.stringify({schemaVersion:1,pins:['widgetwhisperer-care-guides'],recent:[]}))")
             pg.reload(wait_until="load")
             ok(
                 "hub: Yours shows pinned apps",
                 pg.evaluate("!document.getElementById('yours').hidden") and pg.locator("#yoursRows a.tile").count() == 1,
+            )
+            pg.evaluate("localStorage.removeItem('hub.yours.v1')")
+            pg.reload(wait_until="networkidle")
+            ok(
+                "hub: empty yours hides suggest and tabs still switch",
+                pg.evaluate("""() => {
+                  const s = document.getElementById('suggestNext');
+                  const empty = !s || !s.querySelector('a');
+                  if (!empty) return false;
+                  const targets = ['today', 'apps', 'vault', 'settings'];
+                  for (const t of targets) {
+                    const btn = document.querySelector('[data-omn-panel-target="' + t + '"]');
+                    if (!btn) return false;
+                    btn.click();
+                  }
+                  return true;
+                }"""),
+            )
+            pg.evaluate(
+                "localStorage.setItem('hub.yours.v1', JSON.stringify({schemaVersion:1,pins:[],recent:["
+                "{id:'musingmug-journal',at:'2026-12-11T00:00:00.000Z'}]}))"
+            )
+            pg.reload(wait_until="networkidle")
+            ok(
+                "hub: suggest links active recent under Today",
+                pg.evaluate("""() => {
+                  const a = document.querySelector('#suggestNext .omn-suggest a');
+                  return !!(a && a.getAttribute('href') === './apps/musingmug-journal/'
+                    && a.textContent.indexOf('MusingMug') >= 0
+                    && a.textContent.indexOf('Daily reflection journal') >= 0);
+                }"""),
+            )
+            pg.evaluate(
+                "localStorage.setItem('hub.yours.v1', JSON.stringify({schemaVersion:1,pins:[],recent:["
+                "{id:'agendaanchor-sessions',at:'2026-12-11T00:00:00.000Z'},"
+                "{id:'missing-app',at:'2026-12-10T00:00:00.000Z'}]}))"
+            )
+            pg.reload(wait_until="networkidle")
+            ok(
+                "hub: archived and missing recent hide suggest",
+                pg.evaluate("() => !document.querySelector('#suggestNext .omn-suggest a')"),
             )
             ok(
                 "hub: the pronunciation stays on one line",

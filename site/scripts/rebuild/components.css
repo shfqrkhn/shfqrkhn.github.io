@@ -45,6 +45,12 @@
   padding: var(--s3) var(--s4);
   background: var(--card);
 }
+.omn-shell .omn-today {
+  border-radius: var(--shell-radius, var(--r));
+}
+.omn-shell #off.omn-pill {
+  font: inherit;
+}
 .omn-bar {
   height: 4px;
   border-radius: 2px;
@@ -82,13 +88,42 @@
   border-bottom: 1px solid var(--line);
 }
 .omn-desk {
-  display: grid;
+  display: block;
   gap: var(--s5);
+}
+.omn-nav {
+  display: none;
+}
+.omn-nav .omn-tab {
+  max-width: none;
+  width: 100%;
+  flex-direction: row;
+  justify-content: flex-start;
+  font-size: 0.9rem;
+}
+.omn-panel[hidden] {
+  display: none !important;
 }
 @media (min-width: 1000px) {
   .omn-desk {
+    display: grid;
     grid-template-columns: 14rem minmax(0, 1fr) 18rem;
     align-items: start;
+  }
+  .omn-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    position: sticky;
+    top: var(--s2);
+  }
+  .omn-tabs {
+    display: none !important;
+  }
+}
+@media (max-width: 999px) {
+  .omn-tabs {
+    display: flex;
   }
 }
 .omn-about {
@@ -105,6 +140,57 @@
   gap: var(--s2);
   margin-top: var(--s4);
 }
-.omn-about-actions button.danger {
+.omn-about-actions button.danger,
+.omn-app-row button.danger {
   color: var(--bad, #b00020);
+}
+.omn-storage-durability button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r, 8px);
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.omn-storage-durability button:disabled {
+  color: var(--mut);
+  cursor: default;
+  opacity: 1;
+}
+:root[data-look="charcoal"],
+:root[data-look="black"] {
+  --bad: #e07070;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look="auto"] {
+    --bad: #e07070;
+  }
+}
+.yours-drag {
+  flex: none;
+  align-self: stretch;
+  box-sizing: border-box;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--shell-radius, var(--r));
+  background: var(--card);
+  color: var(--mut);
+  cursor: grab;
+  touch-action: none;
+}
+.yours-drag:active {
+  cursor: grabbing;
+}
+.yours-drag:focus-visible {
+  outline: 2px solid var(--omn-teal, var(--acc));
+  outline-offset: 2px;
+}
+#yoursRows .launch {
+  align-items: stretch;
 }

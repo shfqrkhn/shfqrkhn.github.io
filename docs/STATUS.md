@@ -10,7 +10,7 @@ Public snapshot only. No private names, handover text, or chat context (O-09, V-
 
 ## Hub status
 
-The Today-first default hub (Phase 6) is live on `main` with full-width dense layout, Clear Yours, and per-app export/reset controls. Rollback runbook: `docs/STAGE0-ROLLBACK.md`.
+The hub is the ADR-001 tab/desk shell with Paper Day/Soft Night, Suggested next, Vault backup/restore, Yours reorder, and Today VT/badging; `check_site.py` enforces a 300000-byte hub shell budget excluding `today.json` and a 170000-byte `today.json` cap, and the PWA manifest `theme_color` is Paper Day (`#f7f4ee`). Rollback runbook: `docs/STAGE0-ROLLBACK.md`.
 
 ## Standing pointers
 

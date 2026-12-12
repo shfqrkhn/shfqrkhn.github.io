@@ -12,7 +12,8 @@ The rebuild hub moves to a Today-first shell with Vault backup and tabbed naviga
 2. **Components second.** Reusable shell patterns live in `site/scripts/rebuild/components.css` with class names documented in `docs/rebuild/COMPONENTS.md`. Apps adopt tokens through a parallel track (anti-slop PR); the shell team owns hub, vault, and tab chrome only.
 3. **Versioned design.** `tokens.css` carries `data-omn-design="1"` in the shell root. Increment the major token version when breaking visual changes ship. Document each bump here in one line.
 4. **Replaceable layout.** Desktop sidebar and mobile bottom tabs are separate grid regions in CSS, not separate apps. A future layout can swap grid rules without changing vault or migration code.
-5. **Automated visual checks.** Playwright browser and axe accessibility gates verify live output across desktop and mobile viewports without shipping static mockup assets.
+5. **Tab shell (v1).** Mobile `.omn-tabs` show one `.omn-panel` at a time; desktop `.omn-desk` (from 1000px) keeps Vault in a third column while the nav rail switches Today, Apps, and Settings in the main column. `window.omnevumShowPanel` owns visibility; panel choice is not persisted in `hub.prefs.v1`.
+6. **Automated visual checks.** Playwright browser and axe accessibility gates verify live output across desktop and mobile viewports and each hub panel without shipping static mockup assets.
 
 ## Consequences
 

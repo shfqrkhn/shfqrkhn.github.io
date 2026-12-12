@@ -56,14 +56,20 @@
             }
           },
           suggestNext: function () {
-            var yours;
-            try {
-              yours = JSON.parse(localStorage.getItem("hub.yours.v1") || "null");
-            } catch (e) {
-              yours = null;
-            }
-            if (yours && Array.isArray(yours.recent) && yours.recent[0]) {
-              return { type: "recent", id: yours.recent[0].id };
+            var yours, apps, i, id, a;
+            try { yours = JSON.parse(localStorage.getItem("hub.yours.v1") || "null"); } catch (e) { yours = null; }
+            try { apps = JSON.parse(document.getElementById("catalogData").textContent).apps; } catch (e) { return null; }
+            if (!yours || !Array.isArray(yours.recent)) return null;
+            for (i = 0; i < yours.recent.length; i++) {
+              id = yours.recent[i] && yours.recent[i].id;
+              if (!id) continue;
+              for (var j = 0; j < apps.length; j++) {
+                a = apps[j];
+                if (a.id !== id) continue;
+                if (a.archived || a.sensitive || a.form === "remote") break;
+                if (typeof a.address !== "string" || a.address.indexOf("./") !== 0) break;
+                return { type: "recent", id: id, href: a.address, title: a.title || id, tagline: a.tagline || "" };
+              }
             }
             return null;
           }
@@ -88,32 +94,25 @@
     return document.getElementById(id);
   }
 
-  function titleForId(id) {
-    try {
-      var el = $("catalogData");
-      if (!el) return id;
-      var apps = JSON.parse(el.textContent).apps;
-      for (var i = 0; i < apps.length; i++) {
-        if (apps[i].id === id) return apps[i].title;
-      }
-    } catch (e) {}
-    return id;
-  }
-
   function renderSuggest(mount, shell) {
     var s = shell.suggestNext();
-    if (!s || !s.id) return;
+    mount.textContent = "";
+    if (!s) return;
     var card = document.createElement("div");
     card.className = "omn-suggest";
-    card.setAttribute("role", "status");
-    var head = document.createElement("p");
-    var strong = document.createElement("strong");
-    strong.textContent = "Suggested next";
-    head.appendChild(strong);
-    var body = document.createElement("p");
-    body.textContent = titleForId(s.id);
-    card.appendChild(head);
-    card.appendChild(body);
+    var link = document.createElement("a");
+    link.href = s.href;
+    var title = document.createElement("span");
+    title.className = "omn-suggest-title";
+    title.textContent = "Continue " + s.title;
+    link.appendChild(title);
+    if (s.tagline) {
+      var sub = document.createElement("span");
+      sub.className = "omn-suggest-tagline";
+      sub.textContent = s.tagline;
+      link.appendChild(sub);
+    }
+    card.appendChild(link);
     mount.appendChild(card);
   }
 
@@ -149,7 +148,7 @@
     if (!sec || !mount || mount.getAttribute("data-mounted") === "1") return;
     mount.setAttribute("data-mounted", "1");
     sec.hidden = false;
-    renderSuggest(mount, shell);
+    renderSuggest($("suggestNext"), shell);
     return shell.vault.listNamespaces().then(function (ns) {
       renderSummary(mount, ns, shell.manifests);
       var wrap = document.createElement("div");
@@ -157,11 +156,11 @@
       var back = document.createElement("button");
       back.type = "button";
       back.className = "omn-btn";
-      back.textContent = "Back up to file";
+      back.textContent = "Back up";
       var restore = document.createElement("button");
       restore.type = "button";
       restore.className = "omn-btn omn-ghost";
-      restore.textContent = "Restore from file";
+      restore.textContent = "Restore";
       var inp = document.createElement("input");
       inp.type = "file";
       inp.accept = "application/json,.json";
@@ -172,15 +171,54 @@
       status.setAttribute("aria-live", "polite");
       status.style.fontSize = ".9rem";
       status.style.marginTop = "var(--s2)";
+      function downloadVaultJson(json) {
+        if (window.OmnevumReset && typeof window.OmnevumReset.downloadText === "function") {
+          window.OmnevumReset.downloadText("omnevum-vault.json", json);
+          return;
+        }
+        var blob = new Blob([json], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "omnevum-vault.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+      window.omnevumRestorePreflight = function (jsonText) {
+        var data;
+        try {
+          data = JSON.parse(jsonText);
+        } catch (e) {
+          return Promise.resolve("invalid");
+        }
+        if (!data || data.format !== "omnevum-vault" || !Array.isArray(data.records)) {
+          return Promise.resolve("invalid");
+        }
+        var vaultMsg = "Replace vault data on this device with this file?";
+        if (data.records.length) {
+          vaultMsg += " The file contains " + data.records.length + " records.";
+        }
+        if (!window.confirm(vaultMsg)) {
+          restore.focus();
+          return Promise.resolve("cancelled");
+        }
+        var mergeLocal = false;
+        if (data.localStorage !== null && typeof data.localStorage === "object") {
+          mergeLocal = window.confirm("Also restore hub/app preferences keys from the file?");
+        }
+        return shell.vault.importBackup(jsonText, { replace: true, mergeLocal: mergeLocal }).then(function () {
+          return "imported";
+        }).catch(function () {
+          status.textContent = "Restore failed.";
+          return "failed";
+        });
+      };
       back.addEventListener("click", function () {
-        shell.vault.exportBackup({ includeLocal: false }).then(function (json) {
-          var blob = new Blob([json], { type: "application/json" });
-          var a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = "omnevum-vault-" + new Date().toISOString().slice(0, 10) + ".json";
-          a.click();
-          URL.revokeObjectURL(a.href);
+        shell.vault.exportBackup({ includeLocal: true }).then(function (json) {
+          downloadVaultJson(json);
           status.textContent = "Backup saved.";
+          if (navigator.share) {
+            navigator.share({ files: [new File([json], "omnevum-vault.json", { type: "application/json" })] }).catch(function () {});
+          }
           return shell.vault.setMeta({ lastBackup: new Date().toISOString() });
         }).catch(function () {
           status.textContent = "Backup failed.";
@@ -191,14 +229,14 @@
       });
       inp.addEventListener("change", function () {
         var f = inp.files && inp.files[0];
+        inp.value = "";
         if (!f) return;
         var reader = new FileReader();
         reader.onload = function () {
-          shell.vault.importBackup(reader.result, { mergeLocal: false }).then(function (n) {
-            status.textContent = "Restored " + n + " records.";
-            window.location.reload();
-          }).catch(function () {
-            status.textContent = "Restore failed.";
+          window.omnevumRestorePreflight(reader.result).then(function (r) {
+            if (r === "imported") window.location.reload();
+            else if (r === "cancelled") status.textContent = "Restore cancelled.";
+            else if (r !== "failed") status.textContent = "Restore failed.";
           });
         };
         reader.readAsText(f);
