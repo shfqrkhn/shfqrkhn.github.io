@@ -39,17 +39,14 @@
 .omn-tab[aria-current="page"] {
   color: var(--omn-teal, var(--acc));
 }
-.omn-suggest {
-  border: 1px solid var(--line);
-  border-radius: var(--shell-radius);
-  padding: var(--s3) var(--s4);
-  background: var(--card);
-}
 .omn-shell .omn-today {
   border-radius: var(--shell-radius, var(--r));
 }
 .omn-shell #off.omn-pill {
   font: inherit;
+}
+#panel-settings #rebuildPrev {
+  margin: var(--s4) 0;
 }
 .omn-bar {
   height: 4px;
@@ -107,7 +104,7 @@
 @media (min-width: 1000px) {
   .omn-desk {
     display: grid;
-    grid-template-columns: 14rem minmax(0, 1fr) 18rem;
+    grid-template-columns: 14rem minmax(0, 1fr);
     align-items: start;
   }
   .omn-nav {
