@@ -140,8 +140,33 @@
   gap: var(--s2);
   margin-top: var(--s4);
 }
-.omn-about-actions button.danger {
+.omn-about-actions button.danger,
+.omn-app-row button.danger {
   color: var(--bad, #b00020);
+}
+.omn-storage-durability button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r, 8px);
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.omn-storage-durability button:disabled {
+  color: var(--mut);
+  cursor: default;
+  opacity: 1;
+}
+:root[data-look="charcoal"],
+:root[data-look="black"] {
+  --bad: #e07070;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look="auto"] {
+    --bad: #e07070;
+  }
 }
 .yours-drag {
   flex: none;

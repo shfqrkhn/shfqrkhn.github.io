@@ -792,8 +792,11 @@ main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .omn-about::backdrop{background:rgba(0,0,0,.55)}
 .omn-about-body{margin:var(--s2) 0;font-size:.9rem;color:var(--mut)}
 .omn-about-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
-.omn-about-actions button,.omn-app-row button{padding:6px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-size:.85rem;cursor:pointer}
-.omn-about-actions button.danger,.omn-app-row button.danger{border-color:color-mix(in srgb,#c43 60%,var(--line));color:#c43}
+.omn-about-actions button,.omn-app-row button,.omn-storage-durability button{padding:6px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-size:.85rem;cursor:pointer}
+.omn-about-actions button:disabled,.omn-app-row button:disabled,.omn-storage-durability button:disabled{color:var(--mut);cursor:default;opacity:1}
+.omn-about-actions button.danger,.omn-app-row button.danger{border-color:color-mix(in srgb,var(--bad,#c43) 60%,var(--line));color:var(--bad,#c43)}
+:root[data-look=charcoal],:root[data-look=black]{--bad:#e07070}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bad:#e07070}}
 .omn-app-list{max-height:42vh;overflow:auto;margin:var(--s2) 0;padding:0;list-style:none;border:1px solid var(--line);border-radius:var(--r)}
 .omn-app-row{display:flex;align-items:center;gap:var(--s2);padding:6px 10px;border-bottom:1px solid var(--line);font-size:.85rem}
 .omn-app-row:last-child{border-bottom:none}
