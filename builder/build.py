@@ -476,7 +476,8 @@ ids = [a["id"] for a in apps]
 # the archive is a display flag, not a folder, so retiring a page never changes its address.
 KIND = {p["id"]: p["kind"] for p in REG}
 
-APP_FRAME_HEAD = (b'<link rel="stylesheet" href="../../scripts/rebuild/app-frame.css">\n')
+APP_FRAME_HEAD = (b'<link rel="stylesheet" href="../../scripts/rebuild/app-frame.css">\n'
+                  b'<link rel="stylesheet" href="../../scripts/rebuild/themes.css">\n')
 DEMO_MODE_SCRIPT = (b'<script src="../../scripts/rebuild/demo-mode.js"></script>\n')
 APP_FRAME_SCRIPTS = (b'<script src="../../scripts/rebuild/sw-update.js"></script>\n'
                      b'<script src="../../scripts/rebuild/app-frame.js"></script>\n')
@@ -737,18 +738,6 @@ fj = json.dumps([[e["page"], e["type"], e["date"], e["summary"]] for e in sorted
 CSS = open(os.path.join(OUT, "scripts", "ui.css"), encoding="utf-8").read()  # the one design system, shared with generated pages
 CSS = re.sub(r"\n\s*", "\n", re.sub(r"/\*.*?\*/", "", CSS, flags=re.S).strip())
 CSS += """
-#pzd{border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);padding:var(--s4);width:min(92vw,26rem);max-height:90vh;overflow:auto}
-#pzd::backdrop{background:rgba(0,0,0,.5)}
-#pzd h2{margin:0 0 var(--s3);font-size:1.15rem}
-#pzd fieldset{border:0;margin:0 0 var(--s4);padding:0}
-#pzd legend{font-weight:600;margin-bottom:var(--s2);padding:0}
-.pzr{display:flex;align-items:center;gap:var(--s2);min-height:44px;cursor:pointer}
-.pzr input{width:22px;height:22px;accent-color:var(--acc);flex:none}
-#pzh{width:100%;min-height:44px;accent-color:var(--acc)}
-.pzs{display:inline-block;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);flex:none}
-.pzb{display:flex;gap:var(--s2);justify-content:flex-end;flex-wrap:wrap}
-.pzb button{min-height:44px;padding:0 var(--s4);border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:inherit;font:inherit;cursor:pointer}
-.pzb .pzp{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:calc(var(--s4) + env(safe-area-inset-bottom));transform:translate(-50%,8px);max-width:calc(100vw - 2*var(--s4));padding:var(--s2) var(--s4);border-radius:var(--r);background:var(--fg);color:var(--bg);font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -758,7 +747,8 @@ CSS += """
 /* Hub: compact paper layout, hairlines, no shadow; existing kit tokens. */
 header.bar{padding-top:var(--s2);padding-bottom:var(--s1)}
 .brand b{font-weight:400;letter-spacing:.14em;text-transform:lowercase;white-space:nowrap}
-header.bar .top{flex-wrap:wrap}
+header.bar .top{flex-wrap:nowrap;gap:var(--s2);align-items:center}
+header.bar .hdr-tools{display:flex;flex:none;gap:var(--s1);align-items:center;margin-left:auto}
 @media(max-width:420px){.brand b{font-size:1.3rem;letter-spacing:.08em}}
 @media(max-width:360px){header.bar .top{gap:var(--s1)}.brand b{font-size:1.05rem}header.bar .say{font-size:.8rem}}
 .brand b::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.6em;border:1.5px solid var(--acc);border-top-color:transparent;border-radius:50%;rotate:-30deg;vertical-align:-.05em}
@@ -818,36 +808,40 @@ body{padding-bottom:calc(4.75rem + env(safe-area-inset-bottom))}}
 
 JS = r'''(function(){"use strict";
 var $=function(i){return document.getElementById(i)},root=document.documentElement,KEY="hub.prefs.v1",LOOKS=["auto","paper","charcoal","black"];
-var P={schemaVersion:1,look:"paper",hue:null,size:null};
+var THEMES=window.OmnevumThemeCatalog||[["kit-evolution","Kit evolution","Current Omnevum language, tightened"]];
+var P={schemaVersion:1,look:"paper",theme:"kit-evolution",hue:null,size:null};
 /* read the stored choice; a write changes only the fields this tab changed, on top of what is stored now, so two open tabs never undo each other */
-function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");P.look="paper";P.hue=null;P.size=null;if(s){if(LOOKS.indexOf(s.look)>=0)P.look=s.look;if(Number.isInteger(s.hue)&&s.hue>=0&&s.hue<360)P.hue=s.hue;if([90,115,130].indexOf(s.size)>=0)P.size=s.size}}catch(e){}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");P.look="paper";P.theme="kit-evolution";P.hue=null;P.size=null;if(s){if(LOOKS.indexOf(s.look)>=0)P.look=s.look;if(THEMES.some(function(t){return t[0]===s.theme}))P.theme=s.theme;if(Number.isInteger(s.hue)&&s.hue>=0&&s.hue<360)P.hue=s.hue;if([90,115,130].indexOf(s.size)>=0)P.size=s.size}}catch(e){}}
 load();
-function save(ch){try{load();var c={schemaVersion:1,look:P.look,hue:P.hue,size:P.size};for(var k in ch)c[k]=ch[k];localStorage.setItem(KEY,JSON.stringify(c));load();return true}catch(e){return false}}
+function save(ch){try{load();var c={schemaVersion:1,look:P.look,theme:P.theme,hue:P.hue,size:P.size};for(var k in ch)c[k]=ch[k];localStorage.setItem(KEY,JSON.stringify(c));load();return true}catch(e){return false}}
 var NAMES={auto:"Auto",paper:"Light",charcoal:"Dark",black:"Black"};function dark(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
-function look(){root.setAttribute("data-look",P.look);var b=$("look");var nm="Look: "+NAMES[P.look]+(P.look==="auto"?" ("+(dark()?"Dark":"Light")+")":"");b.setAttribute("aria-label",nm);b.title=nm;
+function applyChrome(){root.setAttribute("data-look",P.look);root.setAttribute("data-omn-theme",P.theme);
  var m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.body).backgroundColor;
- var cs=document.querySelector('meta[name=color-scheme]');if(cs)cs.content=P.look==="charcoal"||P.look==="black"||(P.look==="auto"&&dark())?"dark":"light"}
+ var cs=document.querySelector('meta[name=color-scheme]');if(cs)cs.content=P.look==="charcoal"||P.look==="black"||(P.look==="auto"&&dark())?"dark":"light";
+ if(window.omnevumApply)window.omnevumApply()}
 var tt=null;
 function toast(t){var e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");e.setAttribute("aria-live","polite");document.body.appendChild(e)}
  e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on")},1800)}
-/* Auto already shows Light or Dark, so the cycle skips the look that would repeat it */
-$("look").addEventListener("click",function(){load();var n=P.look,dup=dark()?"charcoal":"paper";
- do{n=LOOKS[(LOOKS.indexOf(n)+1)%LOOKS.length]}while(n===dup);
- var ok=save({look:n});P.look=n;look();toast("Look: "+NAMES[n]+(n==="auto"?" ("+(dark()?"Dark":"Light")+" on this device)":"")+(ok?"":". Not saved: this browser blocked storage."))});look();
-/* personalize: accent colour and text size for every page; the pages read the same saved choice */
-var pzd=$("pzd"),pzh=$("pzh"),pzs=$("pzs");
-function pzApply(ch){var ok=save(ch);for(var k in ch)P[k]=ch[k];$("pzm").textContent=ok?"":"Not saved: this browser blocked storage.";if(window.omnevumApply)window.omnevumApply()}
-function pzPaint(){var own=P.hue===null;document.querySelector('input[name=hm][value='+(own?"own":"one")+']').checked=true;
- pzh.disabled=own;pzh.value=own?215:P.hue;pzs.style.background=own?"transparent":"hsl("+P.hue+" 70% 45%)";
- var z=document.querySelector('input[name=sz][value="'+(P.size||100)+'"]');if(z)z.checked=true}
-$("pz").addEventListener("click",function(){pzPaint();if(pzd.showModal)pzd.showModal();else pzd.setAttribute("open","")});
-$("pzx").addEventListener("click",function(){if(pzd.close)pzd.close();else pzd.removeAttribute("open")});
-[].forEach.call(document.querySelectorAll("input[name=hm]"),function(r){r.addEventListener("change",function(){pzApply({hue:r.value==="own"?null:+pzh.value});pzPaint()})});
-pzh.addEventListener("input",function(){pzApply({hue:+pzh.value});pzPaint()});
-[].forEach.call(document.querySelectorAll("input[name=sz]"),function(r){r.addEventListener("change",function(){pzApply({size:+r.value===100?null:+r.value})})});
-$("pzr").addEventListener("click",function(){pzApply({hue:null,size:null});pzPaint()});
-/* another tab changed the choice: follow it */
-window.addEventListener("storage",function(e){if(e.key!==KEY&&e.key!==null)return;load();look();if(pzd.open)pzPaint()});
+var hueEl=$("omnHue"),swatch=$("omnHueSwatch"),msg=$("omnAppearMsg");
+function appearApply(ch){var ok=save(ch);for(var k in ch)P[k]=ch[k];if(msg)msg.textContent=ok?"":"Not saved: this browser blocked storage.";applyChrome();paintAppear();return ok}
+function paintAppear(){load();
+ [].forEach.call(document.querySelectorAll('input[name=omnLook]'),function(r){r.checked=r.value===P.look});
+ [].forEach.call(document.querySelectorAll("[data-omn-theme-pick]"),function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-omn-theme-pick")===P.theme))});
+ if(hueEl&&swatch){var own=P.hue===null;var ho=document.querySelector('input[name=omnHueMode][value=own]'),h1=document.querySelector('input[name=omnHueMode][value=one]');
+  if(ho)ho.checked=own;if(h1)h1.checked=!own;hueEl.disabled=own;hueEl.value=own?215:P.hue;swatch.style.background=own?"transparent":"hsl("+P.hue+" 70% 45%)"}
+ var z=document.querySelector('input[name=omnSize][value="'+(P.size||100)+'"]');if(z)z.checked=true}
+function mountThemes(){var box=$("omnThemeGrid");if(!box||box.getAttribute("data-mounted")==="1")return;box.setAttribute("data-mounted","1");
+ THEMES.forEach(function(t){var b=document.createElement("button");b.type="button";b.className="omn-appear-theme";b.setAttribute("data-omn-theme-pick",t[0]);b.setAttribute("aria-pressed","false");
+  var title=document.createElement("b");title.textContent=t[1];var sub=document.createElement("span");sub.textContent=t[2];b.append(title,sub);
+  b.addEventListener("click",function(){var ok=appearApply({theme:t[0]});toast("Theme: "+t[1]+(ok?"":". Not saved."))});box.appendChild(b)})}
+mountThemes();paintAppear();applyChrome();
+[].forEach.call(document.querySelectorAll('input[name=omnLook]'),function(r){r.addEventListener("change",function(){if(!r.checked)return;var ok=appearApply({look:r.value});toast("Look: "+NAMES[r.value]+(r.value==="auto"?" ("+(dark()?"Dark":"Light")+" on this device)":"")+(ok?"":". Not saved."))})});
+[].forEach.call(document.querySelectorAll("input[name=omnHueMode]"),function(r){r.addEventListener("change",function(){appearApply({hue:r.value==="own"?null:+hueEl.value})})});
+if(hueEl)hueEl.addEventListener("input",function(){appearApply({hue:+hueEl.value})});
+[].forEach.call(document.querySelectorAll("input[name=omnSize]"),function(r){r.addEventListener("change",function(){appearApply({size:+r.value===100?null:+r.value})})});
+var resetBtn=$("omnAppearReset");if(resetBtn)resetBtn.addEventListener("click",function(){appearApply({hue:null,size:null,look:"paper",theme:"kit-evolution"});toast("Appearance reset")});
+window.omnevumResetAppearance=function(){return appearApply({hue:null,size:null,look:"paper",theme:"kit-evolution"})};
+window.addEventListener("storage",function(e){if(e.key!==KEY&&e.key!==null)return;load();applyChrome();paintAppear()});
 /* say it */
 var say=$("say");
 if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=false;say.addEventListener("click",function(){
@@ -1059,7 +1053,7 @@ if("serviceWorker" in navigator){
  window.addEventListener("appinstalled",function(){ins.hidden=true})}
 })();'''
 
-GJS = """(function(){try{var s=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null");if(s&&["auto","paper","charcoal","black"].indexOf(s.look)>=0)document.documentElement.setAttribute("data-look",s.look)}catch(e){}})();"""
+GJS = """(function(){try{var s=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null");if(!s)return;if(["auto","paper","charcoal","black"].indexOf(s.look)>=0)document.documentElement.setAttribute("data-look",s.look);if(typeof s.theme==="string")document.documentElement.setAttribute("data-omn-theme",s.theme)}catch(e){}})();"""
 def sri(s): return "sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
 csp = "default-src 'none'; script-src 'self' '%s'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" % sri(JS)
 # Today: a dated snapshot of the source date's four pieces is in the page, so it reads in full with no script, in print and if today.json fails.
@@ -1093,7 +1087,29 @@ TODAY = ('<section class="omn-today" id="today" aria-label="Today" aria-roledesc
          '<p class="vh" id="tl" aria-live="polite"></p></section>') % (
     UI("today"), SNAP_DATE, UI("pause", "pa"), UI("play", "pl"), UI("prev"), UI("next"), UI("today-return"), NUDGES,
     UI("prev"), DOTS, UI("next"), UI("all", "al"), UI("one", "one"))
-page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hub">\n<head>\n<meta charset="utf-8">\n'
+APPEAR = (
+ '<div class="omn-settings-block omn-appear" id="omnAppearance">'
+ '<h3 id="omnAppearTitle" tabindex="-1">Appearance</h3>'
+ '<fieldset><legend>Look</legend><div class="omn-appear-row" role="radiogroup" aria-label="Look">'
+ '<label class="omn-appear-choice"><input type="radio" name="omnLook" value="auto">Auto</label>'
+ '<label class="omn-appear-choice"><input type="radio" name="omnLook" value="paper" checked>Light</label>'
+ '<label class="omn-appear-choice"><input type="radio" name="omnLook" value="charcoal">Dark</label>'
+ '<label class="omn-appear-choice"><input type="radio" name="omnLook" value="black">Black</label>'
+ '</div></fieldset>'
+ '<fieldset><legend>Theme</legend><div class="omn-appear-themes" id="omnThemeGrid" role="group" aria-label="Visual theme"></div></fieldset>'
+ '<fieldset><legend>Accent colour</legend>'
+ '<label class="omn-appear-opt"><input type="radio" name="omnHueMode" value="own" checked>Each page keeps its own</label>'
+ '<label class="omn-appear-opt"><input type="radio" name="omnHueMode" value="one">One colour for all <span class="omn-appear-swatch" id="omnHueSwatch"></span></label>'
+ '<input type="range" id="omnHue" min="0" max="359" value="215" aria-label="Colour" disabled></fieldset>'
+ '<fieldset><legend>Text size</legend>'
+ '<label class="omn-appear-opt"><input type="radio" name="omnSize" value="90">Small</label>'
+ '<label class="omn-appear-opt"><input type="radio" name="omnSize" value="100" checked>Default</label>'
+ '<label class="omn-appear-opt"><input type="radio" name="omnSize" value="115">Large</label>'
+ '<label class="omn-appear-opt"><input type="radio" name="omnSize" value="130">Larger</label></fieldset>'
+ '<p class="omn-appear-msg" id="omnAppearMsg" role="status" aria-live="polite"></p>'
+ '<div class="omn-appear-actions"><button type="button" id="omnAppearReset">Reset appearance</button></div></div>'
+)
+page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="kit-evolution" data-omnevum-app="hub">\n<head>\n<meta charset="utf-8">\n'
  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
  '<meta http-equiv="Content-Security-Policy" content="%s">\n<meta name="referrer" content="no-referrer">\n<script src="./scripts/personalize.js"></script>\n'
  '<meta name="description" content="' + BN + ' (' + BRAND["say"] + '): ' + BRAND["description"] + '">\n'
@@ -1109,11 +1125,12 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hu
  '<meta name="twitter:image" content="' + BRAND["site_url"] + '/icons/icon-512.png">\n'
  '<meta name="color-scheme" content="light">\n<meta name="theme-color" content="#f7f4ee">\n<meta name="omnevum-hub-version" content="%s">\n'
  '<title>' + BN + '</title>\n<link rel="stylesheet" href="./scripts/rebuild/tokens.css">\n<link rel="stylesheet" href="./scripts/rebuild/components.css">\n'
+ '<link rel="stylesheet" href="./scripts/rebuild/themes.css">\n'
  '<link rel="icon" href="./icon.svg" type="image/svg+xml">\n<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">\n<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">\n<link rel="manifest" href="./manifest.webmanifest">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Omnevum">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<style>%s</style>\n</head>\n<body>\n'
  '<a class="skip" href="#main">Skip</a>\n<header class="bar"><div class="wrap"><div class="top"><div class="brand"><b>' + BN + '</b>'
  '<span class="say"><span lang="en" title="/ˌɒmniˈviːəm/">om·nee·VEE·um</span>'
  '<button class="ib sm" id="say" type="button" aria-label="Hear it" title="Hear it" hidden>%s</button></span></div>'
- '<button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button></div>'
+ '<span class="hdr-tools" id="hdrTools"></span></div>'
  '</div></header>\n'
  '@@TABS@@\n'
  '<div class="omn-shell omn-desk" data-omn-design="1">\n'
@@ -1122,8 +1139,10 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hu
  '<section class="omn-panel" id="panel-today">\n@@TODAY@@\n@@YOURS@@\n</section>\n'
  '<section class="omn-panel" id="panel-apps" hidden>\n<div class="groups">%s</div>\n%s\n</section>\n'
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
- '<h2 id="omnVaultTitle">Vault</h2>\n@@REBUILD@@\n'
- '<h2 id="omnHubDataTitle" tabindex="-1">Hub &amp; App Data</h2>\n<div id="omnHubData"></div>\n</section>\n'
+ '@@APPEAR@@\n'
+ '<div class="omn-settings-block" id="omnVault"><h3 id="omnVaultTitle">Vault</h3>\n@@REBUILD@@</div>\n'
+ '<div class="omn-settings-block" id="omnHubDataBlock"><h3 id="omnHubDataTitle" tabindex="-1">Hub &amp; App Data</h3>\n<div id="omnHubData"></div></div>\n'
+ '</section>\n'
  '</main>\n'
  '</div>\n'
  '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span></footer>\n'
@@ -1134,31 +1153,18 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hu
  '<script src="./scripts/rebuild/sw-update.js"></script>\n'
  '<script>%s</script>\n</body>\n</html>\n'
 ) % (csp, VERSION, CSS,
-     UI("say"), UI("look"),
+     UI("say"),
      "\n".join(main), archive, VERSION,
      cj, JS)
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
 page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@REBUILD@@", REBUILD_PREV)
+        .replace("@@APPEAR@@", APPEAR)
         .replace("@@NAV@@", OMN_NAV_DESK).replace("@@TABS@@", OMN_TABS_MOBILE).replace("@@FRESH@@", fj))
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
 _btns = ('<button class="ib" id="install" type="button" aria-label="Install" title="Install" hidden>%s</button>'
          '<button class="ib off omn-pill" id="off" type="button" data-s="busy" aria-label="Offline status" title="Offline status" hidden>%s%s%s%s<span class="cnt"></span><span class="vh" id="offTxt" role="status" aria-live="polite"></span></button>'
          % (UI("install"), UI("off-idle", "st st-idle"), UI("off-busy", "st st-busy"), UI("off-ready", "st st-ready"), UI("off-out", "st st-out")))
-_pzbtn = '<button class="ib" id="pz" type="button" aria-label="Personalize" title="Personalize">%s</button>' % UI("personalize")
-page = page.replace('<button class="ib" id="look"', _btns + _pzbtn + '<button class="ib" id="look"', 1)
-_pzd = ('<dialog id="pzd" aria-labelledby="pzt"><h2 id="pzt">Personalize</h2>'
-        '<fieldset><legend>Accent colour</legend>'
-        '<label class="pzr"><input type="radio" name="hm" value="own" checked>Each page keeps its own</label>'
-        '<label class="pzr"><input type="radio" name="hm" value="one">One colour for all <span class="pzs" id="pzs"></span></label>'
-        '<input type="range" id="pzh" min="0" max="359" value="215" aria-label="Colour" disabled></fieldset>'
-        '<fieldset><legend>Text size</legend>'
-        '<label class="pzr"><input type="radio" name="sz" value="90">Small</label>'
-        '<label class="pzr"><input type="radio" name="sz" value="100" checked>Default</label>'
-        '<label class="pzr"><input type="radio" name="sz" value="115">Large</label>'
-        '<label class="pzr"><input type="radio" name="sz" value="130">Larger</label></fieldset>'
-        '<p id="pzm" role="status" aria-live="polite"></p>'
-        '<div class="pzb"><button type="button" id="pzr">Reset</button><button type="button" id="pzx" class="pzp">Done</button></div></dialog>\n')
-page = page.replace('<footer class="wrap">', _pzd + '<footer class="wrap">', 1)
+page = page.replace('<span class="hdr-tools" id="hdrTools"></span>', '<span class="hdr-tools" id="hdrTools">' + _btns + '</span>', 1)
 assert "life" + "os" not in page.lower()  # a retired product word that must never reappear (written in two pieces so the guard itself does not contain it)
 os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, "today.json"), "w", encoding="utf-8", newline="\n").write(tj)
@@ -1286,6 +1292,7 @@ REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "
                  "./scripts/rebuild/sw-update.js", "./scripts/rebuild/demo-mode.js", "./scripts/rebuild/app-frame-boot.js",
                  "./scripts/rebuild/app-frame.js", "./scripts/rebuild/app-frame.css",
                  "./scripts/rebuild/tokens.css", "./scripts/rebuild/components.css",
+                 "./scripts/rebuild/themes.css",
                  "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]
 SHELL = (["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./today.json", "./404.html",
           "./scripts/personalize.js", "./icons/icon-192.png", "./icons/icon-512.png"]
