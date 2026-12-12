@@ -1,13 +1,13 @@
 "use strict";
 /* Omnevum worker. One scope (/) for the hub and every page. Generated from sw.template.js by build.py: edit the template, not sw.js.
    Offline first, fresh when it can be:
-   - install caches only the hub shell (fast; never blocked by a big file) and does not call skipWaiting (new worker takes over on next cold launch when all clients are closed)
+   - install caches only the hub shell (fast; never blocked by a big file) and does not call skipWaiting (takes over on cold launch, or when the hub posts activate-now after Reload)
    - the hub then asks for every page in the background ("precache"), one page at a time, so one failure never blocks the rest; failures are reported, and a tap retries them
    - pages over 5 MB wait for the owner's tap (mobile data), everything else downloads by itself
    - every page has its own cache (app-<slug>-v<version>-<hash>), so an update replaces only that page; the shell cache is named by a release hash of its content
    - a cache is filled all or nothing, and a page counts as saved only when all of its files are stored
    - requests try the network first, but fall back to the saved copy after 3.5 s (slow networks), and straight away when offline
-   - updates apply on the next cold launch: hub and app pages show a toast only and never call skipWaiting mid-session */
+   - updates: hub toast + optional Reload (activate-now); apps toast only; install never auto skipWaiting */
 const HUB = "hub-shell-v@@VERSION@@";
 const SHELL = @@SHELL@@;
 const PAGES = @@PAGES@@;
@@ -230,4 +230,5 @@ self.addEventListener("message", function (e) {
   var d = e.data || {};
   if (d.type === "precache") e.waitUntil(precache(!!d.big));
   else if (d.type === "status") e.waitUntil(report());
+  else if (d.type === "activate-now") self.skipWaiting();
 });
