@@ -269,6 +269,8 @@ def skip_hit(kind, hit, text, mstart, rel):
     )
     if kind == "handle" and (
         hit.lower() in ("@context", "@type", "@id", "@graph", "@value", "@language", "@list", "@set", "@vocab", "@base", "@reverse", "@index", "@container", "@nest", "@version", "@protected", "@direction", "@included", "@json", "@none", "@prefix", "@propagate", "@import")
+        or hit.lower() == "@shfqrkhn"
+        or r.endswith("CODEOWNERS")
         or r.startswith("builder/") and r.endswith(".py")
         or r.startswith("site/scripts/")
         or rel.replace("\\", "/").endswith((".toml", ".css"))
