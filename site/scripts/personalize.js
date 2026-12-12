@@ -11,6 +11,7 @@
   var LOOKS = { auto: 1, paper: 1, charcoal: 1, black: 1 };
   /* Single catalog: id, label, blurb. Hub Settings mounts from this; apply() validates ids only. */
   var CATALOG = [
+    ["precision-slab", "Precision slab", "Flat extruded panels, instrument labels, compact chrome"],
     ["kit-evolution", "Kit evolution", "Current Omnevum language, tightened"],
     ["isometric", "Isometric", "Extruded square slabs"],
     ["flat-square", "Flat square", "Hard modular grid"],
@@ -61,7 +62,7 @@
     else d.style.removeProperty("font-size");
     if (LOOKS[p.look]) d.setAttribute("data-look", p.look);
     if (THEMES[p.theme]) d.setAttribute("data-omn-theme", p.theme);
-    else if (!d.getAttribute("data-omn-theme")) d.setAttribute("data-omn-theme", "kit-evolution");
+    else if (!d.getAttribute("data-omn-theme")) d.setAttribute("data-omn-theme", "precision-slab");
   }
   apply();
   window.addEventListener("storage", function (e) {

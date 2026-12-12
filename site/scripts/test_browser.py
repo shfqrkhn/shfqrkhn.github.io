@@ -196,7 +196,7 @@ def run_suite():
                   return !!(document.getElementById('omnAppearance')
                     && document.querySelector('input[name=omnLook]')
                     && document.getElementById('omnThemeGrid')
-                    && document.querySelectorAll('[data-omn-theme-pick]').length === 12
+                    && document.querySelectorAll('[data-omn-theme-pick]').length === 13
                     && document.getElementById('omnHue')
                     && document.getElementById('omnAppearReset')
                     && !document.getElementById('omnResetPrefs')
