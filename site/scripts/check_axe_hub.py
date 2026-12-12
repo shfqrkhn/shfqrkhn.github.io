@@ -39,7 +39,11 @@ def load_axe():
             return script.read().decode("utf-8")
 
 
+PANELS = ("today", "apps", "vault", "settings")
+
+
 def run_axe(browser, url, source, look, color_scheme):
+    ok_all = True
     with browser.new_context(color_scheme=color_scheme, viewport={"width": 800, "height": 600}) as context:
         context.add_init_script(
             "localStorage.setItem('hub.prefs.v1', JSON.stringify({schemaVersion: 1, look: %r}));" % look
@@ -48,16 +52,22 @@ def run_axe(browser, url, source, look, color_scheme):
         page.goto(url, wait_until="networkidle")
         page.wait_for_function("(look) => document.documentElement.dataset.look === look", arg=look)
         page.evaluate(source)
-        violations = page.evaluate("""async () => {
-            const { violations } = await axe.run();
-            return violations.map(({ id, nodes }) => ({ id, count: nodes.length }));
-        }""")
-    if violations:
-        for violation in violations:
-            print("FAIL axe hub smoke (%s): %s on %d elements" % (look, violation["id"], violation["count"]))
-        return False
-    print("axe hub smoke (%s): OK" % look)
-    return True
+        for panel in PANELS:
+            page.evaluate("(p) => window.omnevumShowPanel(p)", panel)
+            violations = page.evaluate("""async () => {
+                const { violations } = await axe.run();
+                return violations.map(({ id, nodes }) => ({ id, count: nodes.length }));
+            }""")
+            if violations:
+                ok_all = False
+                for violation in violations:
+                    print(
+                        "FAIL axe hub smoke (%s/%s): %s on %d elements"
+                        % (look, panel, violation["id"], violation["count"])
+                    )
+            else:
+                print("axe hub smoke (%s/%s): OK" % (look, panel))
+    return ok_all
 
 
 def main():

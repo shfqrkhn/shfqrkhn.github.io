@@ -82,13 +82,42 @@
   border-bottom: 1px solid var(--line);
 }
 .omn-desk {
-  display: grid;
+  display: block;
   gap: var(--s5);
+}
+.omn-nav {
+  display: none;
+}
+.omn-nav .omn-tab {
+  max-width: none;
+  width: 100%;
+  flex-direction: row;
+  justify-content: flex-start;
+  font-size: 0.9rem;
+}
+.omn-panel[hidden] {
+  display: none !important;
 }
 @media (min-width: 1000px) {
   .omn-desk {
+    display: grid;
     grid-template-columns: 14rem minmax(0, 1fr) 18rem;
     align-items: start;
+  }
+  .omn-nav {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+    position: sticky;
+    top: var(--s2);
+  }
+  .omn-tabs {
+    display: none !important;
+  }
+}
+@media (max-width: 999px) {
+  .omn-tabs {
+    display: flex;
   }
 }
 .omn-about {

@@ -58,13 +58,17 @@ with sync_playwright() as p:
     man = json.load(open(os.path.join(ROOT, "scripts", "rebuild", "app-manifests.json"), encoding="utf-8"))
     ok("manifests match apps", man.get("schemaVersion") == 1 and len(man.get("apps", [])) >= 30)
     page.reload()
-    vault_visible = False
     deadline = time.time() + 8.0
     while time.time() < deadline:
-        vault_visible = page.evaluate(
-            "() => { var s = document.getElementById('rebuildPrev'); return !!(s && !s.hidden && document.querySelector('#suggestNext .omn-suggest a')); }"
+        ready = page.evaluate(
+            """() => {
+              const back = [...document.querySelectorAll('#rebuildVaultMount button')]
+                .find(b => /Back up/i.test(b.textContent));
+              const sug = document.querySelector('#suggestNext a');
+              return !!(back || sug);
+            }"""
         )
-        if vault_visible:
+        if ready:
             break
         page.wait_for_timeout(100)
     ok("default vault panel visible without preview flag", page.evaluate("() => !document.getElementById('rebuildPrev').hidden"))

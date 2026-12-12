@@ -679,9 +679,22 @@ if sorted(_hub_ids) != _need_hub:
 YOURS = ('<details class="sec yours" id="yours" data-s="yours" hidden open><summary><span class="sic" style="--h:240">%s</span><h2>Yours</h2>%s</summary>'
          '<div class="yours-bar"><button type="button" class="yclear" id="clearYours" aria-label="Clear Yours" title="Clear pinned and recent apps">Clear Yours</button></div>'
          '<ul class="rows" id="yoursRows" role="list"></ul></details>' % (tsvg(TMAP["ui"]["yours"]), CHEV))
-REBUILD_PREV = ('<details class="sec rebuild-prev" id="rebuildPrev" data-s="vault" hidden><summary><span class="sic" style="--h:200">%s</span>'
-                '<h2>Vault</h2>%s</summary><div class="omn-shell" data-omn-design="1" id="rebuildVaultMount"></div></details>'
-                % (tsvg(TMAP["ui"]["lock"]), CHEV))
+REBUILD_PREV = ('<div class="rebuild-prev" id="rebuildPrev" data-s="vault" hidden>'
+                '<div class="omn-shell" data-omn-design="1" id="rebuildVaultMount"></div></div>')
+
+def _omn_tab(target, label, panel_id):
+    return ('<button type="button" class="omn-tab" data-omn-panel-target="%s" aria-controls="%s">%s</button>'
+            % (target, panel_id, E(label)))
+
+_OMN_TAB_ROWS = (
+    ("today", "Today", "panel-today"),
+    ("apps", "Apps", "panel-apps"),
+    ("vault", "Vault", "panel-vault"),
+    ("settings", "Settings", "panel-settings"),
+)
+OMN_TAB_BTNS = "".join(_omn_tab(*r) for r in _OMN_TAB_ROWS)
+OMN_TABS_MOBILE = '<nav class="omn-tabs" aria-label="Hub sections">' + OMN_TAB_BTNS + "</nav>"
+OMN_NAV_DESK = '<nav class="omn-nav" aria-label="Hub sections">' + OMN_TAB_BTNS + "</nav>"
 
 today = json.load(open(os.path.join(OM, "today_data.json"), encoding="utf-8"))
 TYPES = ("quotes", "reflections", "meditations", "biases")
@@ -788,6 +801,16 @@ main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .omn-about-status{min-height:1.2em;margin:var(--s1) 0;font-size:.85rem;color:var(--acc)}
 /* Keep the brand mark static on all displays. */
 @media(forced-colors:active){.brand b::before{border-color:CanvasText;border-top-color:transparent}}
+.omn-desk{align-items:start}
+@media(max-width:999px){.omn-nav{display:none}
+body{padding-bottom:calc(4.75rem + env(safe-area-inset-bottom))}}
+@media(min-width:1000px){.omn-desk{display:grid;grid-template-columns:14rem minmax(0,1fr) 18rem;gap:var(--s5)}
+.omn-nav{display:flex;flex-direction:column;gap:var(--s2);position:sticky;top:var(--s2)}
+.omn-nav .omn-tab{flex:none;max-width:none;width:100%;flex-direction:row;justify-content:flex-start;padding:var(--s2) var(--s3)}
+.omn-tabs{display:none!important}}
+.omn-panel[hidden]{display:none!important}
+.omn-vault-col{min-width:0}
+.omn-main{min-width:0}
 """
 
 JS = r'''(function(){"use strict";
@@ -918,6 +941,59 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  var cb=$("clearYours");if(cb)cb.addEventListener("click",clearYours);
  window.omnevumClearYours=clearYours;
  syncPins();paint();window.addEventListener("storage",function(e){if(e.key===YK){syncPins();paint()}})})();
+/* hub panels: mobile tabs, desktop nav + vault column */
+var panelMain="today";
+var panelMobile="today";
+var mqDesk=window.matchMedia("(min-width: 1000px)");
+var appliedDesk=mqDesk.matches;
+var hiddenDesc=Object.getOwnPropertyDescriptor(HTMLElement.prototype,"hidden");
+function syncDeskIfNeeded(){
+ if(mqDesk.matches===appliedDesk)return;
+ showPanel(mqDesk.matches?panelMain:panelMobile);
+}
+function showPanel(name){
+ var desk=mqDesk.matches;
+ if(["today","apps","vault","settings"].indexOf(name)<0)name="today";
+ if(desk&&name==="vault"){
+  var mount=document.getElementById("rebuildVaultMount");
+  if(mount){mount.setAttribute("tabindex","-1");mount.focus()}
+  name=panelMain;
+ }else if(!desk){
+  panelMobile=name;
+  if(name!=="vault")panelMain=name;
+ }else{
+  if(name!=="vault")panelMain=name;
+ }
+ ["today","apps","vault","settings"].forEach(function(n){
+  var panel=document.getElementById("panel-"+n);
+  if(!panel)return;
+  if(n==="vault"){
+   panel.hidden=desk?false:panelMobile!=="vault";
+   return;
+  }
+  if(desk){panel.hidden=n!==panelMain;return}
+  panel.hidden=n!==panelMobile;
+ });
+ var current=desk?panelMain:panelMobile;
+ document.querySelectorAll("[data-omn-panel-target]").forEach(function(btn){
+  var on=btn.getAttribute("data-omn-panel-target")===current;
+  if(on)btn.setAttribute("aria-current","page");
+  else btn.removeAttribute("aria-current");
+ });
+ appliedDesk=mqDesk.matches;
+}
+window.omnevumShowPanel=showPanel;
+function onDeskChange(){showPanel(mqDesk.matches?panelMain:panelMobile);}
+if(mqDesk.addEventListener)mqDesk.addEventListener("change",onDeskChange);
+else if(mqDesk.addListener)mqDesk.addListener(onDeskChange);
+addEventListener("resize",onDeskChange);
+["today","apps","vault","settings"].forEach(function(n){
+ var el=document.getElementById("panel-"+n);
+ if(!el||!hiddenDesc)return;
+ Object.defineProperty(el,"hidden",{get:function(){syncDeskIfNeeded();return hiddenDesc.get.call(this)},set:function(v){hiddenDesc.set.call(this,v)},configurable:true,enumerable:true});
+});
+document.querySelectorAll("[data-omn-panel-target]").forEach(function(btn){btn.addEventListener("click",function(){showPanel(btn.getAttribute("data-omn-panel-target"))})});
+showPanel("today");
 /* offline and updates */
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
  var sw=navigator.serviceWorker,had=!!sw.controller,ok=false,reloaded=false,wt=null,reg=null,tick=null;
@@ -1028,12 +1104,17 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hu
  '<button class="ib sm" id="say" type="button" aria-label="Hear it" title="Hear it" hidden>%s</button></span></div>'
  '<button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button></div>'
  '</div></header>\n'
- '<main class="wrap" id="main" tabindex="-1">\n<h1 class="vh">' + BN + '</h1>\n'
- '@@TODAY@@\n'
- '@@YOURS@@\n'
- '@@REBUILD@@\n'
- '<div class="groups">%s</div>\n'
- '\n%s\n</main>\n'
+ '@@TABS@@\n'
+ '<div class="omn-shell omn-desk" data-omn-design="1">\n'
+ '@@NAV@@\n'
+ '<main class="wrap omn-main" id="main" tabindex="-1">\n<h1 class="vh">' + BN + '</h1>\n'
+ '<section class="omn-panel" id="panel-today">\n@@TODAY@@\n@@YOURS@@\n</section>\n'
+ '<section class="omn-panel" id="panel-apps" hidden>\n<div class="groups">%s</div>\n%s\n</section>\n'
+ '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n</section>\n'
+ '</main>\n'
+ '<aside class="omn-vault-col" aria-label="Vault">\n'
+ '<section class="omn-panel" id="panel-vault" hidden>\n@@REBUILD@@\n</section>\n'
+ '</aside>\n</div>\n'
  '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span>'
  '<button type="button" class="ib" data-omnevum-about aria-label="Data: export or reset everything">Data</button></footer>\n'
  '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready on next launch</span><button class="ib" id="updBtn" type="button" title="Reload now to finish the update" hidden>Reload</button></div>\n'
@@ -1046,7 +1127,8 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hu
      "\n".join(main), archive, VERSION,
      cj, JS)
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
-page = page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@REBUILD@@", REBUILD_PREV).replace("@@FRESH@@", fj)
+page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@REBUILD@@", REBUILD_PREV)
+        .replace("@@NAV@@", OMN_NAV_DESK).replace("@@TABS@@", OMN_TABS_MOBILE).replace("@@FRESH@@", fj))
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
 _btns = ('<button class="ib" id="install" type="button" aria-label="Install" title="Install" hidden>%s</button>'
          '<button class="ib off" id="off" type="button" data-s="busy" aria-label="Offline status" title="Offline status" hidden>%s%s%s%s<span class="cnt"></span><span class="vh" id="offTxt" role="status" aria-live="polite"></span></button>'

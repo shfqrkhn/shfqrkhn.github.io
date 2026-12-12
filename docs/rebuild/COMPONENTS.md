@@ -10,6 +10,10 @@ Maps concept mockups to CSS classes in `site/scripts/rebuild/components.css`. Al
 | Desktop grid | `.omn-desk` | Sidebar, main, vault panel (from 1000px) |
 | Mobile tabs | `.omn-tabs` | Fixed bottom bar: Today, Apps, Vault, Settings |
 | Tab panel | `.omn-panel` | One visible region per tab |
+| Desktop nav | `.omn-nav` | Sidebar tab buttons (hidden below 1000px) |
+| Panel API | `window.omnevumShowPanel` | `today` \| `apps` \| `vault` \| `settings` |
+
+Panel ids: `panel-today`, `panel-apps`, `panel-vault`, `panel-settings`. Tab buttons use `data-omn-panel-target` and `aria-controls` on the matching panel id.
 
 ## Today
 

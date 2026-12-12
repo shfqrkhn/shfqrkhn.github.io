@@ -154,6 +154,55 @@ def run_suite():
                 and not (set(actual_active) & set(actual_arch))
                 and pg.locator(".arch[open]").count() == 0,
             )
+            pg.set_viewport_size({"width": 390, "height": 800})
+            ok(
+                "hub: mobile tabs expose exactly one panel",
+                pg.evaluate("""() => {
+                  const tabs = document.querySelector('.omn-tabs');
+                  const vis = [...document.querySelectorAll('.omn-panel')].filter(p => !p.hidden);
+                  return !!(tabs && getComputedStyle(tabs).display !== 'none' && vis.length === 1);
+                }"""),
+            )
+            pg.click('[data-omn-panel-target="vault"]')
+            ok(
+                "hub: vault reachable in one tab click",
+                pg.evaluate("() => !document.getElementById('panel-vault').hidden"),
+            )
+            pg.set_viewport_size({"width": 1000, "height": 800})
+            ok(
+                "hub: desktop desk exposes nav main and vault columns",
+                pg.evaluate("""() => {
+                  const desk = document.querySelector('.omn-desk');
+                  const vault = document.getElementById('panel-vault');
+                  return !!(desk && getComputedStyle(desk).display === 'grid'
+                    && vault && !vault.hidden
+                    && getComputedStyle(document.querySelector('.omn-tabs')).display === 'none');
+                }"""),
+            )
+            pg.set_viewport_size({"width": 320, "height": 640})
+            ok(
+                "hub: 320px content clears bottom tabs without overflow",
+                pg.evaluate("""() => {
+                  const tabs = document.querySelector('.omn-tabs');
+                  const main = document.getElementById('main');
+                  const clear = main.getBoundingClientRect().bottom <= tabs.getBoundingClientRect().top + 1
+                    || parseFloat(getComputedStyle(document.body).paddingBottom) >= tabs.getBoundingClientRect().height;
+                  return clear && document.documentElement.scrollWidth <= window.innerWidth + 1;
+                }"""),
+            )
+            pg.set_viewport_size({"width": 390, "height": 800})
+            pg.click('[data-omn-panel-target="vault"]')
+            pg.set_viewport_size({"width": 1000, "height": 800})
+            ok(
+                "hub: desktop resize restores all desk regions",
+                pg.evaluate("""() => {
+                  const vault = document.getElementById('panel-vault');
+                  const today = document.getElementById('panel-today');
+                  return vault && !vault.hidden && today && !today.hidden;
+                }"""),
+            )
+            pg.set_viewport_size({"width": 390, "height": 800})
+            pg.evaluate("window.omnevumShowPanel('apps')")
             for width in VIEWPORTS:
                 pg.set_viewport_size({"width": width, "height": 800})
                 ok("hub: compact layout, zero overflow, and 44px launch targets at %d px" % width, pg.evaluate("""() => {
@@ -167,6 +216,7 @@ def run_suite():
                         l.width>=g.width-1 && l.top>=a.bottom-1 &&
                         (innerWidth<1024||Math.abs(h.top-a.top)<2);
                 }"""))
+            pg.evaluate("window.omnevumShowPanel('apps')")
             prev_look = pg.get_attribute("html", "data-look") or "paper"
             pg.set_viewport_size({"width": 320, "height": 800})
             ok("hub: monochrome ink profile (ND-03) uses pure B/W, zero motion, no overflow at 320 px", pg.evaluate("""() => {
@@ -182,6 +232,7 @@ def run_suite():
             }"""))
             pg.evaluate("(v) => document.documentElement.setAttribute('data-look', v)", prev_look)
             pg.set_viewport_size({"width": 390, "height": 800})
+            pg.evaluate("window.omnevumShowPanel('today')")
             nudges = pg.locator(".nudge")
             pg.wait_for_selector("#tc:not([hidden])", timeout=TEST_TIMEOUT_MS)
             seen4 = []
@@ -262,7 +313,14 @@ def run_suite():
                 pg.evaluate("""() => {
                   const s = document.getElementById('suggestNext');
                   const empty = !s || !s.querySelector('a');
-                  return empty;
+                  if (!empty) return false;
+                  const targets = ['today', 'apps', 'vault', 'settings'];
+                  for (const t of targets) {
+                    const btn = document.querySelector('[data-omn-panel-target="' + t + '"]');
+                    if (!btn) return false;
+                    btn.click();
+                  }
+                  return true;
                 }"""),
             )
             pg.evaluate(
