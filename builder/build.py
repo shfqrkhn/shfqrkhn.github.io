@@ -691,7 +691,6 @@ def _omn_tab(target, label, panel_id):
 _OMN_TAB_ROWS = (
     ("today", "Today", "panel-today"),
     ("apps", "Apps", "panel-apps"),
-    ("vault", "Vault", "panel-vault"),
     ("settings", "Settings", "panel-settings"),
 )
 OMN_TAB_BTNS = "".join(_omn_tab(*r) for r in _OMN_TAB_ROWS)
@@ -814,7 +813,6 @@ body{padding-bottom:calc(4.75rem + env(safe-area-inset-bottom))}}
 .omn-nav .omn-tab{flex:none;max-width:none;width:100%;flex-direction:row;justify-content:flex-start;padding:var(--s2) var(--s3)}
 .omn-tabs{display:none!important}}
 .omn-panel[hidden]{display:none!important}
-.omn-vault-col{min-width:0}
 .omn-main{min-width:0}
 """
 
@@ -965,7 +963,7 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  var cb=$("clearYours");if(cb)cb.addEventListener("click",clearYours);
  window.omnevumClearYours=clearYours;
  syncPins();paint();window.addEventListener("storage",function(e){if(e.key===YK){syncPins();paint()}})})();
-/* hub panels: mobile tabs, desktop nav + vault column */
+/* hub panels: mobile tabs + desktop nav (Today, Apps, Settings) */
 var panelMain="today";
 var panelMobile="today";
 var mqDesk=window.matchMedia("(min-width: 1000px)");
@@ -977,26 +975,12 @@ function syncDeskIfNeeded(){
 }
 function showPanel(name){
  var desk=mqDesk.matches;
- if(["today","apps","vault","settings"].indexOf(name)<0)name="today";
- if(desk&&name==="vault"){
-  var mount=document.getElementById("rebuildVaultMount");
-  if(mount){mount.setAttribute("tabindex","-1");mount.focus()}
-  name=panelMain;
- }else if(!desk){
-  panelMobile=name;
-  if(name!=="vault")panelMain=name;
- }else{
-  if(name!=="vault")panelMain=name;
- }
- ["today","apps","vault","settings"].forEach(function(n){
+ if(["today","apps","settings"].indexOf(name)<0)name="today";
+ if(desk)panelMain=name;else{panelMobile=name;panelMain=name}
+ ["today","apps","settings"].forEach(function(n){
   var panel=document.getElementById("panel-"+n);
   if(!panel)return;
-  if(n==="vault"){
-   panel.hidden=desk?false:panelMobile!=="vault";
-   return;
-  }
-  if(desk){panel.hidden=n!==panelMain;return}
-  panel.hidden=n!==panelMobile;
+  panel.hidden=n!==(desk?panelMain:panelMobile);
  });
  var current=desk?panelMain:panelMobile;
  document.querySelectorAll("[data-omn-panel-target]").forEach(function(btn){
@@ -1011,7 +995,7 @@ function onDeskChange(){showPanel(mqDesk.matches?panelMain:panelMobile);}
 if(mqDesk.addEventListener)mqDesk.addEventListener("change",onDeskChange);
 else if(mqDesk.addListener)mqDesk.addListener(onDeskChange);
 addEventListener("resize",onDeskChange);
-["today","apps","vault","settings"].forEach(function(n){
+["today","apps","settings"].forEach(function(n){
  var el=document.getElementById("panel-"+n);
  if(!el||!hiddenDesc)return;
  Object.defineProperty(el,"hidden",{get:function(){syncDeskIfNeeded();return hiddenDesc.get.call(this)},set:function(v){hiddenDesc.set.call(this,v)},configurable:true,enumerable:true});
@@ -1104,7 +1088,7 @@ TODAY = ('<section class="omn-today" id="today" aria-label="Today" aria-roledesc
          '<div class="dots" role="group" aria-label="Pieces">%s</div>'
          '<button class="ib sm" id="sn" type="button" aria-label="Next piece" title="Next piece">%s</button>'
          '<button class="ib sm" id="va" type="button" aria-pressed="false" aria-label="View all four" title="View all four">%s%s</button></div>'
-         '<p class="vh" id="tl" aria-live="polite"></p></section><div id="suggestNext"></div>') % (
+         '<p class="vh" id="tl" aria-live="polite"></p></section>') % (
     UI("today"), SNAP_DATE, UI("pause", "pa"), UI("play", "pl"), UI("prev"), UI("next"), UI("today-return"), NUDGES,
     UI("prev"), DOTS, UI("next"), UI("all", "al"), UI("one", "one"))
 page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hub">\n<head>\n<meta charset="utf-8">\n'
@@ -1136,13 +1120,11 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hu
  '<section class="omn-panel" id="panel-today">\n@@TODAY@@\n@@YOURS@@\n</section>\n'
  '<section class="omn-panel" id="panel-apps" hidden>\n<div class="groups">%s</div>\n%s\n</section>\n'
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
+ '<h2 id="omnVaultTitle">Vault</h2>\n@@REBUILD@@\n'
  '<h2 id="omnHubDataTitle" tabindex="-1">Hub &amp; App Data</h2>\n<div id="omnHubData"></div>\n</section>\n'
  '</main>\n'
- '<aside class="omn-vault-col" aria-label="Vault">\n'
- '<section class="omn-panel" id="panel-vault" hidden>\n@@REBUILD@@\n</section>\n'
- '</aside>\n</div>\n'
- '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span>'
- '<button type="button" class="ib" data-omnevum-about aria-label="Data: export or reset everything">Data</button></footer>\n'
+ '</div>\n'
+ '<footer class="wrap"><span>Version %s</span><span>Local. Offline. Yours.</span></footer>\n'
  '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready. Tap Reload to finish.</span><button class="ib" id="updBtn" type="button" title="Reload now to finish the update" hidden>Reload</button></div>\n'
  '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n'
  '<script src="./scripts/rebuild/shell.js"></script>\n'

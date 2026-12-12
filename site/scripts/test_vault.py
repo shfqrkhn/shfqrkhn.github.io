@@ -58,30 +58,28 @@ with sync_playwright() as p:
     man = json.load(open(os.path.join(ROOT, "scripts", "rebuild", "app-manifests.json"), encoding="utf-8"))
     ok("manifests match apps", man.get("schemaVersion") == 1 and len(man.get("apps", [])) >= 30)
     page.reload()
+    page.evaluate("window.omnevumShowPanel && window.omnevumShowPanel('settings')")
     deadline = time.time() + 8.0
     while time.time() < deadline:
         ready = page.evaluate(
             """() => {
               const back = [...document.querySelectorAll('#rebuildVaultMount button')]
                 .find(b => /Back up/i.test(b.textContent));
-              const sug = document.querySelector('#suggestNext a');
-              return !!(back || sug);
+              return !!back;
             }"""
         )
         if ready:
             break
         page.wait_for_timeout(100)
-    ok("default vault panel visible without preview flag", page.evaluate("() => !document.getElementById('rebuildPrev').hidden"))
     ok(
-        "suggested next renders on Today",
-        page.evaluate(
-            "() => { var e = document.querySelector('#suggestNext .omn-suggest a');"
-            " return !!(e && e.getAttribute('href')); }"
-        ),
-    )
-    ok(
-        "vault mount has no suggest card",
-        page.evaluate("() => !document.querySelector('#rebuildVaultMount .omn-suggest')"),
+        "default vault mounts inside Settings",
+        page.evaluate("""() => {
+          const settings = document.getElementById('panel-settings');
+          const prev = document.getElementById('rebuildPrev');
+          return !!(settings && !settings.hidden && prev && !prev.hidden && settings.contains(prev)
+            && !document.getElementById('suggestNext')
+            && !document.querySelector('.omn-suggest'));
+        }"""),
     )
     page.evaluate("localStorage.setItem('hub.prefs.v1', JSON.stringify({schemaVersion:1,look:'paper',hue:null,size:null}))")
     ok(

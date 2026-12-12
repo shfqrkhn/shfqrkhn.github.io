@@ -7,28 +7,27 @@ Maps concept mockups to CSS classes in `site/scripts/rebuild/components.css`. Al
 | Component | Class | Use |
 | --- | --- | --- |
 | Shell wrap | `.omn-shell` | Max width and safe padding |
-| Desktop grid | `.omn-desk` | Sidebar, main, vault panel (from 1000px) |
-| Mobile tabs | `.omn-tabs` | Fixed bottom bar: Today, Apps, Vault, Settings |
+| Desktop grid | `.omn-desk` | Sidebar + main (from 1000px) |
+| Mobile tabs | `.omn-tabs` | Fixed bottom bar: Today, Apps, Settings |
 | Tab panel | `.omn-panel` | One visible region per tab |
 | Desktop nav | `.omn-nav` | Sidebar tab buttons (hidden below 1000px) |
-| Panel API | `window.omnevumShowPanel` | `today` \| `apps` \| `vault` \| `settings` |
+| Panel API | `window.omnevumShowPanel` | `today` \| `apps` \| `settings` |
 
-Panel ids: `panel-today`, `panel-apps`, `panel-vault`, `panel-settings`. Tab buttons use `data-omn-panel-target` and `aria-controls` on the matching panel id.
+Panel ids: `panel-today`, `panel-apps`, `panel-settings`. Vault and Hub & App Data mount inside Settings. Tab buttons use `data-omn-panel-target` and `aria-controls` on the matching panel id.
 
 ## Today
 
 | Component | Class | Use |
 | --- | --- | --- |
 | Today stack | `.omn-today` | Section below hub header |
-| Suggest card | `.omn-suggest` | One local next step from recents or course progress |
 | Progress | `.omn-bar` | Thin teal fill, no gradient |
 | Status pill | `#off.omn-pill` | Canonical offline control (state via `data-s` on `.off` rules in `ui.css`) |
 
-## Vault
+## Vault (Settings)
 
 | Component | Class | Use |
 | --- | --- | --- |
-| Vault card | `.omn-vault` | Storage summary list |
+| Vault card | `.omn-vault` | Storage summary list inside Settings |
 | Primary action | `.omn-btn` | Teal fill: backup |
 | Secondary | `.omn-btn.omn-ghost` | Outlined: restore |
 | QR row | `.omn-qr` | Sync with another device (phase 5) |

@@ -54,24 +54,6 @@
                 return {};
               }
             }
-          },
-          suggestNext: function () {
-            var yours, apps, i, id, a;
-            try { yours = JSON.parse(localStorage.getItem("hub.yours.v1") || "null"); } catch (e) { yours = null; }
-            try { apps = JSON.parse(document.getElementById("catalogData").textContent).apps; } catch (e) { return null; }
-            if (!yours || !Array.isArray(yours.recent)) return null;
-            for (i = 0; i < yours.recent.length; i++) {
-              id = yours.recent[i] && yours.recent[i].id;
-              if (!id) continue;
-              for (var j = 0; j < apps.length; j++) {
-                a = apps[j];
-                if (a.id !== id) continue;
-                if (a.archived || a.sensitive || a.form === "remote") break;
-                if (typeof a.address !== "string" || a.address.indexOf("./") !== 0) break;
-                return { type: "recent", id: id, href: a.address, title: a.title || id, tagline: a.tagline || "" };
-              }
-            }
-            return null;
           }
         };
         return global.OmnevumShell;
@@ -92,28 +74,6 @@
 
   function $(id) {
     return document.getElementById(id);
-  }
-
-  function renderSuggest(mount, shell) {
-    var s = shell.suggestNext();
-    mount.textContent = "";
-    if (!s) return;
-    var card = document.createElement("div");
-    card.className = "omn-suggest";
-    var link = document.createElement("a");
-    link.href = s.href;
-    var title = document.createElement("span");
-    title.className = "omn-suggest-title";
-    title.textContent = "Continue " + s.title;
-    link.appendChild(title);
-    if (s.tagline) {
-      var sub = document.createElement("span");
-      sub.className = "omn-suggest-tagline";
-      sub.textContent = s.tagline;
-      link.appendChild(sub);
-    }
-    card.appendChild(link);
-    mount.appendChild(card);
   }
 
   function appLabel(ns, manifests) {
@@ -148,7 +108,6 @@
     if (!sec || !mount || mount.getAttribute("data-mounted") === "1") return;
     mount.setAttribute("data-mounted", "1");
     sec.hidden = false;
-    renderSuggest($("suggestNext"), shell);
     return shell.vault.listNamespaces().then(function (ns) {
       renderSummary(mount, ns, shell.manifests);
       var wrap = document.createElement("div");

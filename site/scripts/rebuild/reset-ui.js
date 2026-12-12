@@ -208,7 +208,7 @@
     if (title) title.focus();
   }
 
-  /** App-only About dialog. Hub Data lives in Settings via mountHubData. */
+  /** App-only About dialog. Hub export/reset lives in Settings (#omnHubData). */
   function ensureAbout() {
     if (APP === "hub") return null;
     var existing = document.getElementById("omnAbout");
@@ -310,8 +310,11 @@
     var t = e.target.closest && e.target.closest("[data-omnevum-about]");
     if (!t) return;
     e.preventDefault();
-    if (APP === "hub") openHubDataSurface();
-    else ensureAbout().showModal();
+    if (APP === "hub") {
+      openHubDataSurface();
+      return;
+    }
+    ensureAbout().showModal();
   });
 
   function wireFactory() {

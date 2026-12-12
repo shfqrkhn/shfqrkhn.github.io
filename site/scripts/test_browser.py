@@ -163,35 +163,31 @@ def run_suite():
                   return !!(tabs && getComputedStyle(tabs).display !== 'none' && vis.length === 1);
                 }"""),
             )
-            pg.click('[data-omn-panel-target="vault"]')
+            pg.click('[data-omn-panel-target="settings"]')
             ok(
-                "hub: vault reachable in one tab click",
-                pg.evaluate("() => !document.getElementById('panel-vault').hidden"),
+                "hub: Settings tab opens settings panel",
+                pg.evaluate("() => !document.getElementById('panel-settings').hidden"),
             )
-            pg.evaluate("window.omnevumShowPanel('vault')")
             ok(
-                "hub: Vault owns one backup and restore surface",
+                "hub: Settings owns Vault backup and restore",
                 pg.evaluate("""() => {
+                  const settings = document.getElementById('panel-settings');
                   const m = document.getElementById('rebuildVaultMount');
                   const labels = (m && m.textContent) || '';
-                  return labels.indexOf('Back up') >= 0 && labels.indexOf('Restore') >= 0
-                    && !document.querySelector('#rebuildVaultMount .omn-suggest');
+                  return !!(settings && !settings.hidden && m && settings.contains(m)
+                    && labels.indexOf('Back up') >= 0 && labels.indexOf('Restore') >= 0
+                    && !document.getElementById('panel-vault')
+                    && !document.querySelector('[data-omn-panel-target="vault"]')
+                    && !document.querySelector('[data-omnevum-about]')
+                    && !document.getElementById('suggestNext'));
                 }"""),
             )
-            pg.click("[data-omnevum-about]")
             ok(
-                "hub: footer Data opens the Settings data surface",
-                pg.evaluate("""() => !document.getElementById('panel-settings').hidden
-                  && !!document.getElementById('omnHubData')
+                "hub: Settings shows Hub and App Data without a duplicate dialog",
+                pg.evaluate("""() => !!document.getElementById('omnHubData')
                   && !document.getElementById('omnAbout')
-                  && document.activeElement
-                  && document.activeElement.id === 'omnHubDataTitle'"""),
+                  && !document.querySelector('dialog#omnAbout[open]')"""),
             )
-            ok(
-                "hub: Data alias does not open a duplicate dialog",
-                pg.evaluate("() => !document.querySelector('dialog#omnAbout[open]')"),
-            )
-            pg.evaluate("window.omnevumShowPanel('settings')")
             ok(
                 "hub: Settings shows storage durability controls",
                 pg.evaluate("() => !!document.getElementById('protectStorage')"),
@@ -199,12 +195,15 @@ def run_suite():
             pg.evaluate("window.omnevumShowPanel('today')")
             pg.set_viewport_size({"width": 1000, "height": 800})
             ok(
-                "hub: desktop desk exposes nav main and vault columns",
+                "hub: desktop desk exposes nav and main columns",
                 pg.evaluate("""() => {
                   const desk = document.querySelector('.omn-desk');
-                  const vault = document.getElementById('panel-vault');
+                  const nav = document.querySelector('.omn-nav');
+                  const main = document.getElementById('main');
                   return !!(desk && getComputedStyle(desk).display === 'grid'
-                    && vault && !vault.hidden
+                    && nav && getComputedStyle(nav).display !== 'none'
+                    && main && !document.querySelector('.omn-vault-col')
+                    && !document.getElementById('panel-vault')
                     && getComputedStyle(document.querySelector('.omn-tabs')).display === 'none');
                 }"""),
             )
@@ -220,14 +219,14 @@ def run_suite():
                 }"""),
             )
             pg.set_viewport_size({"width": 390, "height": 800})
-            pg.click('[data-omn-panel-target="vault"]')
+            pg.click('[data-omn-panel-target="settings"]')
             pg.set_viewport_size({"width": 1000, "height": 800})
             ok(
-                "hub: desktop resize restores all desk regions",
+                "hub: desktop resize keeps Settings when that was the active panel",
                 pg.evaluate("""() => {
-                  const vault = document.getElementById('panel-vault');
+                  const settings = document.getElementById('panel-settings');
                   const today = document.getElementById('panel-today');
-                  return vault && !vault.hidden && today && !today.hidden;
+                  return settings && !settings.hidden && today && today.hidden;
                 }"""),
             )
             pg.set_viewport_size({"width": 390, "height": 800})
@@ -261,7 +260,7 @@ def run_suite():
                   return tabs.every(t => t.tabIndex >= 0 || t.tagName === 'BUTTON');
                 }"""),
             )
-            pg.evaluate("window.omnevumShowPanel('vault')")
+            pg.evaluate("window.omnevumShowPanel('settings')")
             ok(
                 "hub: restore cancel returns focus to Restore control",
                 pg.evaluate("""async () => {
@@ -471,18 +470,16 @@ def run_suite():
             pg.evaluate("localStorage.removeItem('hub.yours.v1')")
             pg.reload(wait_until="networkidle")
             ok(
-                "hub: empty yours hides suggest and tabs still switch",
+                "hub: empty yours still switches Today Apps Settings tabs",
                 pg.evaluate("""() => {
-                  const s = document.getElementById('suggestNext');
-                  const empty = !s || !s.querySelector('a');
-                  if (!empty) return false;
-                  const targets = ['today', 'apps', 'vault', 'settings'];
+                  if (document.getElementById('suggestNext')) return false;
+                  const targets = ['today', 'apps', 'settings'];
                   for (const t of targets) {
                     const btn = document.querySelector('[data-omn-panel-target="' + t + '"]');
                     if (!btn) return false;
                     btn.click();
                   }
-                  return true;
+                  return !document.querySelector('[data-omn-panel-target="vault"]');
                 }"""),
             )
             pg.evaluate(
@@ -491,23 +488,13 @@ def run_suite():
             )
             pg.reload(wait_until="networkidle")
             ok(
-                "hub: suggest links active recent under Today",
+                "hub: recent apps surface in Yours only, not a Suggest card",
                 pg.evaluate("""() => {
-                  const a = document.querySelector('#suggestNext .omn-suggest a');
-                  return !!(a && a.getAttribute('href') === './apps/musingmug-journal/'
-                    && a.textContent.indexOf('MusingMug') >= 0
-                    && a.textContent.indexOf('Daily reflection journal') >= 0);
+                  if (document.getElementById('suggestNext') || document.querySelector('.omn-suggest')) return false;
+                  const yours = document.getElementById('yours');
+                  const tile = document.querySelector('#yoursRows a.tile[data-id="musingmug-journal"]');
+                  return !!(yours && !yours.hidden && tile);
                 }"""),
-            )
-            pg.evaluate(
-                "localStorage.setItem('hub.yours.v1', JSON.stringify({schemaVersion:1,pins:[],recent:["
-                "{id:'agendaanchor-sessions',at:'2026-12-11T00:00:00.000Z'},"
-                "{id:'missing-app',at:'2026-12-10T00:00:00.000Z'}]}))"
-            )
-            pg.reload(wait_until="networkidle")
-            ok(
-                "hub: archived and missing recent hide suggest",
-                pg.evaluate("() => !document.querySelector('#suggestNext .omn-suggest a')"),
             )
             ok(
                 "hub: the pronunciation stays on one line",
