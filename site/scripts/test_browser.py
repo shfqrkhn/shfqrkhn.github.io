@@ -191,6 +191,11 @@ def run_suite():
                 "hub: Data alias does not open a duplicate dialog",
                 pg.evaluate("() => !document.querySelector('dialog#omnAbout[open]')"),
             )
+            pg.evaluate("window.omnevumShowPanel('settings')")
+            ok(
+                "hub: Settings shows storage durability controls",
+                pg.evaluate("() => !!document.getElementById('protectStorage')"),
+            )
             pg.evaluate("window.omnevumShowPanel('today')")
             pg.set_viewport_size({"width": 1000, "height": 800})
             ok(

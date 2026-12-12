@@ -97,6 +97,55 @@
     });
   }
 
+  function approxBytes(n) {
+    if (typeof n !== "number" || !isFinite(n) || n < 0) return "?";
+    var units = ["B", "KB", "MB", "GB"], i = 0, v = n;
+    while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+    return (i === 0 ? String(Math.round(v)) : v.toFixed(1)) + " " + units[i];
+  }
+
+  function mountStorageDurability(status) {
+    var block = el("div", "omn-storage-durability");
+    var storageLine = el("p", "omn-about-status");
+    storageLine.setAttribute("role", "status");
+    storageLine.setAttribute("aria-live", "polite");
+    var btnProtect = el("button", "", "Protect storage");
+    btnProtect.type = "button";
+    btnProtect.id = "protectStorage";
+    block.append(storageLine, btnProtect);
+    function refresh() {
+      var st = navigator.storage;
+      if (!st) {
+        storageLine.textContent = "Persistent storage: not available in this browser.";
+        btnProtect.hidden = true;
+        return;
+      }
+      btnProtect.hidden = !st.persist;
+      var persistedP = st.persisted ? st.persisted() : Promise.resolve(false);
+      var estimateP = st.estimate ? st.estimate().catch(function () { return null; }) : Promise.resolve(null);
+      Promise.all([persistedP, estimateP]).then(function (res) {
+        var yes = !!res[0];
+        var parts = ["Persistent storage: " + (yes ? "yes" : "no")];
+        if (res[1]) {
+          parts.push("Using about " + approxBytes(res[1].usage || 0) + " of " + approxBytes(res[1].quota || 0));
+        }
+        storageLine.textContent = parts.join(". ");
+        btnProtect.disabled = yes || !st.persist;
+      });
+    }
+    btnProtect.addEventListener("click", function () {
+      if (!navigator.storage || !navigator.storage.persist) return;
+      navigator.storage.persist().then(function (granted) {
+        if (granted && status) status.textContent = "Storage is now protected from automatic cleanup.";
+        refresh();
+      }).catch(function () {
+        if (status) status.textContent = "Could not request protected storage.";
+      });
+    });
+    refresh();
+    return block;
+  }
+
   function mountHubData(mount) {
     if (!mount || mount.getAttribute("data-mounted") === "1") return;
     mount.setAttribute("data-mounted", "1");
@@ -106,6 +155,7 @@
     var status = el("p", "omn-about-status");
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
+    var storageDurability = mountStorageDurability(status);
     var hubActions = el("div", "omn-about-actions");
     var btnClearYours = el("button", "", "Clear Yours");
     btnClearYours.type = "button";
@@ -123,7 +173,7 @@
     var btnReset = el("button", "danger", "Reset everything");
     btnReset.type = "button";
     actions.append(btnExport, btnReset);
-    wrap.append(body, status, hubActions, appList, actions);
+    wrap.append(body, storageDurability, status, hubActions, appList, actions);
     mount.appendChild(wrap);
     btnClearYours.addEventListener("click", function () {
       if (typeof window.omnevumClearYours === "function") {
