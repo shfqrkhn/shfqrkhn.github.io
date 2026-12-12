@@ -56,14 +56,20 @@
             }
           },
           suggestNext: function () {
-            var yours;
-            try {
-              yours = JSON.parse(localStorage.getItem("hub.yours.v1") || "null");
-            } catch (e) {
-              yours = null;
-            }
-            if (yours && Array.isArray(yours.recent) && yours.recent[0]) {
-              return { type: "recent", id: yours.recent[0].id };
+            var yours, apps, i, id, a;
+            try { yours = JSON.parse(localStorage.getItem("hub.yours.v1") || "null"); } catch (e) { yours = null; }
+            try { apps = JSON.parse(document.getElementById("catalogData").textContent).apps; } catch (e) { return null; }
+            if (!yours || !Array.isArray(yours.recent)) return null;
+            for (i = 0; i < yours.recent.length; i++) {
+              id = yours.recent[i] && yours.recent[i].id;
+              if (!id) continue;
+              for (var j = 0; j < apps.length; j++) {
+                a = apps[j];
+                if (a.id !== id) continue;
+                if (a.archived || a.sensitive || a.form === "remote") break;
+                if (typeof a.address !== "string" || a.address.indexOf("./") !== 0) break;
+                return { type: "recent", id: id, href: a.address, title: a.title || id, tagline: a.tagline || "" };
+              }
             }
             return null;
           }
@@ -88,32 +94,25 @@
     return document.getElementById(id);
   }
 
-  function titleForId(id) {
-    try {
-      var el = $("catalogData");
-      if (!el) return id;
-      var apps = JSON.parse(el.textContent).apps;
-      for (var i = 0; i < apps.length; i++) {
-        if (apps[i].id === id) return apps[i].title;
-      }
-    } catch (e) {}
-    return id;
-  }
-
   function renderSuggest(mount, shell) {
     var s = shell.suggestNext();
-    if (!s || !s.id) return;
+    mount.textContent = "";
+    if (!s) return;
     var card = document.createElement("div");
     card.className = "omn-suggest";
-    card.setAttribute("role", "status");
-    var head = document.createElement("p");
-    var strong = document.createElement("strong");
-    strong.textContent = "Suggested next";
-    head.appendChild(strong);
-    var body = document.createElement("p");
-    body.textContent = titleForId(s.id);
-    card.appendChild(head);
-    card.appendChild(body);
+    var link = document.createElement("a");
+    link.href = s.href;
+    var title = document.createElement("span");
+    title.className = "omn-suggest-title";
+    title.textContent = "Continue " + s.title;
+    link.appendChild(title);
+    if (s.tagline) {
+      var sub = document.createElement("span");
+      sub.className = "omn-suggest-tagline";
+      sub.textContent = s.tagline;
+      link.appendChild(sub);
+    }
+    card.appendChild(link);
     mount.appendChild(card);
   }
 
@@ -149,7 +148,7 @@
     if (!sec || !mount || mount.getAttribute("data-mounted") === "1") return;
     mount.setAttribute("data-mounted", "1");
     sec.hidden = false;
-    renderSuggest(mount, shell);
+    renderSuggest($("suggestNext"), shell);
     return shell.vault.listNamespaces().then(function (ns) {
       renderSummary(mount, ns, shell.manifests);
       var wrap = document.createElement("div");

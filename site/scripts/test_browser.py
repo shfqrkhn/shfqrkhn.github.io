@@ -255,6 +255,40 @@ def run_suite():
                 "hub: Yours shows pinned apps",
                 pg.evaluate("!document.getElementById('yours').hidden") and pg.locator("#yoursRows a.tile").count() == 1,
             )
+            pg.evaluate("localStorage.removeItem('hub.yours.v1')")
+            pg.reload(wait_until="networkidle")
+            ok(
+                "hub: empty yours hides suggest and tabs still switch",
+                pg.evaluate("""() => {
+                  const s = document.getElementById('suggestNext');
+                  const empty = !s || !s.querySelector('a');
+                  return empty;
+                }"""),
+            )
+            pg.evaluate(
+                "localStorage.setItem('hub.yours.v1', JSON.stringify({schemaVersion:1,pins:[],recent:["
+                "{id:'musingmug-journal',at:'2026-12-11T00:00:00.000Z'}]}))"
+            )
+            pg.reload(wait_until="networkidle")
+            ok(
+                "hub: suggest links active recent under Today",
+                pg.evaluate("""() => {
+                  const a = document.querySelector('#suggestNext .omn-suggest a');
+                  return !!(a && a.getAttribute('href') === './apps/musingmug-journal/'
+                    && a.textContent.indexOf('MusingMug') >= 0
+                    && a.textContent.indexOf('Daily reflection journal') >= 0);
+                }"""),
+            )
+            pg.evaluate(
+                "localStorage.setItem('hub.yours.v1', JSON.stringify({schemaVersion:1,pins:[],recent:["
+                "{id:'agendaanchor-sessions',at:'2026-12-11T00:00:00.000Z'},"
+                "{id:'missing-app',at:'2026-12-10T00:00:00.000Z'}]}))"
+            )
+            pg.reload(wait_until="networkidle")
+            ok(
+                "hub: archived and missing recent hide suggest",
+                pg.evaluate("() => !document.querySelector('#suggestNext .omn-suggest a')"),
+            )
             ok(
                 "hub: the pronunciation stays on one line",
                 pg.evaluate("(function(){var r=document.querySelector('.say').getBoundingClientRect();return r.height<44})()"),

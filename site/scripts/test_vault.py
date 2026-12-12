@@ -62,13 +62,23 @@ with sync_playwright() as p:
     deadline = time.time() + 8.0
     while time.time() < deadline:
         vault_visible = page.evaluate(
-            "() => { var s = document.getElementById('rebuildPrev'); return !!(s && !s.hidden && document.querySelector('#rebuildVaultMount .omn-suggest')); }"
+            "() => { var s = document.getElementById('rebuildPrev'); return !!(s && !s.hidden && document.querySelector('#suggestNext .omn-suggest a')); }"
         )
         if vault_visible:
             break
         page.wait_for_timeout(100)
     ok("default vault panel visible without preview flag", page.evaluate("() => !document.getElementById('rebuildPrev').hidden"))
-    ok("suggested next renders", page.evaluate("() => { var e = document.querySelector('#rebuildVaultMount .omn-suggest'); return !!(e && e.textContent && e.textContent.indexOf('Suggested') >= 0); }"))
+    ok(
+        "suggested next renders on Today",
+        page.evaluate(
+            "() => { var e = document.querySelector('#suggestNext .omn-suggest a');"
+            " return !!(e && e.getAttribute('href')); }"
+        ),
+    )
+    ok(
+        "vault mount has no suggest card",
+        page.evaluate("() => !document.querySelector('#rebuildVaultMount .omn-suggest')"),
+    )
     browser.close()
 srv.shutdown()
 

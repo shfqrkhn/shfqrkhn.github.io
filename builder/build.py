@@ -693,7 +693,7 @@ for _k in TYPES:  # the page and the snapshot trust this shape: 366 entries of [
     elif len({tuple(" ".join(s.split()) for s in x) for x in _a}) != 366: _tb2.append("%s: repeated entry" % _k)
 if _tb2: fail(["today_data.json " + x for x in _tb2])
 tj = json.dumps({k: today[k] for k in ("quotes", "reflections", "meditations", "biases")}, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
-catalog = [dict(id=a["id"], title=a["title"], kind=a["kind"], form=a.get("form", "single"), license=a.get("license", "MIT"), own_pwa=bool(a.get("own_pwa")),
+catalog = [dict(id=a["id"], title=a["title"], tagline=a.get("tagline", ""), kind=a["kind"], form=a.get("form", "single"), license=a.get("license", "MIT"), own_pwa=bool(a.get("own_pwa")),
                 address=(a["url"] if a.get("form") == "remote" else "./%s/" % a["dir"]), version=a["version"], sha256=a["sha256"], size=a["size"],
                 topic=a["topic"], sensitive=a["sensitive"], archived=a["archived"], hue=a.get("hue")) for a in apps]
 cj = json.dumps(dict(version=VERSION, apps=catalog), ensure_ascii=False, indent=1).replace("<", "\\u003c")  # no < at all, so no title can open a tag or comment inside the script
@@ -1003,7 +1003,7 @@ TODAY = ('<section class="today" id="today" aria-label="Today" aria-roledescript
          '<div class="dots" role="group" aria-label="Pieces">%s</div>'
          '<button class="ib sm" id="sn" type="button" aria-label="Next piece" title="Next piece">%s</button>'
          '<button class="ib sm" id="va" type="button" aria-pressed="false" aria-label="View all four" title="View all four">%s%s</button></div>'
-         '<p class="vh" id="tl" aria-live="polite"></p></section>') % (
+         '<p class="vh" id="tl" aria-live="polite"></p></section><div id="suggestNext"></div>') % (
     UI("today"), SNAP_DATE, UI("pause", "pa"), UI("play", "pl"), UI("prev"), UI("next"), UI("today-return"), NUDGES,
     UI("prev"), DOTS, UI("next"), UI("all", "al"), UI("one", "one"))
 page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hub">\n<head>\n<meta charset="utf-8">\n'
@@ -1127,6 +1127,7 @@ if any(a.get("form", "single") == "bundle" for a in ship):
                 dict(
                     id=a["id"],
                     title=a["title"],
+                    tagline=a.get("tagline", ""),
                     kind=a["kind"],
                     form=a.get("form", "single"),
                     license=a.get("license", "MIT"),
