@@ -71,9 +71,7 @@
         bExp.type = "button";
         bExp.setAttribute("aria-label", "Export " + app.title + " data");
         bExp.addEventListener("click", function () {
-          reset.exportAppData(app.id).then(function (json) {
-            if (JSON.parse(json).secretWarning) alert(reset.SECRET_WARN);
-            reset.downloadText(app.id + "-export.json", json);
+          reset.exportWithAlert(reset.exportAppData(app.id), app.id + "-export.json").then(function () {
             if (statusEl) statusEl.textContent = "Exported " + app.title + ".";
           }).catch(function () {
             if (statusEl) statusEl.textContent = "Could not export " + app.title + ".";
@@ -189,10 +187,9 @@
       location.reload();
     });
     btnExport.addEventListener("click", function () {
-      reset.exportAllData().then(function (json) {
-        if (JSON.parse(json).secretWarning) alert(reset.SECRET_WARN);
-        reset.downloadText("omnevum-export.json", json);
-      }).catch(function () { alert("Could not export."); });
+      reset.exportWithAlert(reset.exportAllData(), "omnevum-export.json").catch(function () {
+        alert("Could not export.");
+      });
     });
     btnReset.addEventListener("click", function () {
       if (!confirm("Remove all Omnevum data, demo data, and workers on this device?")) return;
@@ -211,7 +208,9 @@
     if (title) title.focus();
   }
 
+  /** App-only About dialog. Hub Data lives in Settings via mountHubData. */
   function ensureAbout() {
+    if (APP === "hub") return null;
     var existing = document.getElementById("omnAbout");
     if (existing) return existing;
     var dlg = el("dialog", "omn-about");
@@ -219,64 +218,25 @@
     dlg.setAttribute("aria-labelledby", "omnAboutTitle");
     var h = el("h2");
     h.id = "omnAboutTitle";
-    h.textContent = APP === "hub" ? "Hub & App Data" : "About this app";
+    h.textContent = "About this app";
     var body = el("div", "omn-about-body");
-    var status = el("p", "omn-about-status");
-    status.setAttribute("role", "status");
-    status.setAttribute("aria-live", "polite");
     var actions = el("div", "omn-about-actions");
-    var btnExport = el("button", "", APP === "hub" ? "Export all data" : "Export data");
+    var btnExport = el("button", "", "Export data");
     btnExport.type = "button";
-    var btnReset = el("button", "danger", APP === "hub" ? "Reset everything" : "Reset app data");
+    var btnReset = el("button", "danger", "Reset app data");
     btnReset.type = "button";
     var btnClose = el("button", "", "Close");
     btnClose.type = "button";
-    if (APP === "hub") {
-      var hubActions = el("div", "omn-about-actions");
-      var btnClearYours = el("button", "", "Clear Yours");
-      btnClearYours.type = "button";
-      btnClearYours.id = "omnClearYours";
-      var btnResetPrefs = el("button", "", "Reset look & prefs");
-      btnResetPrefs.type = "button";
-      btnResetPrefs.id = "omnResetPrefs";
-      hubActions.append(btnClearYours, btnResetPrefs);
-      var appList = el("ul", "omn-app-list");
-      appList.id = "omnAppList";
-      appList.setAttribute("aria-label", "Per-app data controls");
-      actions.append(btnExport, btnReset, btnClose);
-      dlg.append(h, body, status, hubActions, appList, actions);
-      btnClearYours.addEventListener("click", function () {
-        if (typeof window.omnevumClearYours === "function") {
-          window.omnevumClearYours();
-        } else {
-          try { localStorage.removeItem("hub.yours.v1"); } catch (e) {}
-        }
-        status.textContent = "Cleared pinned and recent apps in Yours.";
-      });
-      btnResetPrefs.addEventListener("click", function () {
-        if (!confirm("Reset hub look, accent colour, and text size to defaults?")) return;
-        try { localStorage.removeItem("hub.prefs.v1"); } catch (e) {}
-        location.reload();
-      });
-    } else {
-      actions.append(btnExport, btnReset, btnClose);
-      dlg.append(h, body, actions);
-    }
+    actions.append(btnExport, btnReset, btnClose);
+    dlg.append(h, body, actions);
     document.body.appendChild(dlg);
     btnClose.addEventListener("click", function () { dlg.close(); });
     btnExport.addEventListener("click", function () {
-      var job = APP === "hub" ? reset.exportAllData() : reset.exportAppData(APP);
-      job.then(function (json) {
-        if (JSON.parse(json).secretWarning) alert(reset.SECRET_WARN);
-        reset.downloadText((APP === "hub" ? "omnevum" : APP) + "-export.json", json);
-      }).catch(function () { alert("Could not export."); });
+      reset.exportWithAlert(reset.exportAppData(APP), APP + "-export.json").catch(function () {
+        alert("Could not export.");
+      });
     });
     btnReset.addEventListener("click", function () {
-      if (APP === "hub") {
-        if (!confirm("Remove all Omnevum data, demo data, and workers on this device?")) return;
-        reset.resetOmnevum();
-        return;
-      }
       dlg.close();
       openFactoryResetDialog();
     });
@@ -316,10 +276,9 @@
     dlg.append(h, body, exportRow, label, input, err, actions);
     document.body.appendChild(dlg);
     btnExport.addEventListener("click", function () {
-      reset.exportAppData(APP).then(function (json) {
-        if (JSON.parse(json).secretWarning) alert(reset.SECRET_WARN);
-        reset.downloadText(APP + "-export.json", json);
-      }).catch(function () { err.textContent = "Could not export."; });
+      reset.exportWithAlert(reset.exportAppData(APP), APP + "-export.json").catch(function () {
+        err.textContent = "Could not export.";
+      });
     });
     input.addEventListener("input", function () {
       btnGo.disabled = input.value.trim() !== PHRASE;

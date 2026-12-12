@@ -47,47 +47,16 @@
     if (!back.getAttribute("aria-label")) back.setAttribute("aria-label", "Back to hub");
   }
 
-  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-    var sw = navigator.serviceWorker;
-    var had = !!sw.controller;
-    var wt = null;
-    function unsaved() {
-      try {
-        return window.omnevumUnsaved === true;
-      } catch (e) {
-        return false;
-      }
-    }
-    try {
-      sessionStorage.setItem("hub.sess", "1");
-    } catch (e) {}
-    function offer(w) {
-      wt = w || wt;
-      if (!wt) return;
-      var u = ensureToast();
-      u.hidden = false;
-      var m = u.querySelector("span");
-      if (m) {
-        m.textContent = unsaved()
-          ? "Update ready. Finish your edit, then close and reopen the app."
-          : "Update ready on next launch.";
-      }
-    }
-    sw.addEventListener("controllerchange", function () {
-      if (!had) had = true;
+  if (window.OmnevumSwUpdate) {
+    window.OmnevumSwUpdate.attach({
+      swPath: "../../sw.js",
+      scope: "../../",
+      toastId: "omnUpd",
+      allowActivate: false,
+      ensureToast: ensureToast,
+      readyMsg: "Update ready on next launch.",
+      dirtyMsg: "Update ready. Finish your edit, then close and reopen the app."
     });
-    sw.register("../../sw.js", { scope: "../../", updateViaCache: "none" })
-      .then(function (r) {
-        if (r.waiting && sw.controller) offer(r.waiting);
-        r.addEventListener("updatefound", function () {
-          var w = r.installing;
-          if (!w) return;
-          w.addEventListener("statechange", function () {
-            if (w.state === "installed" && sw.controller) offer(w);
-          });
-        });
-      })
-      .catch(function () {});
   }
 
   var banner = null;

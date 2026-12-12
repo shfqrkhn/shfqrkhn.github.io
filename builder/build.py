@@ -478,7 +478,8 @@ KIND = {p["id"]: p["kind"] for p in REG}
 
 APP_FRAME_HEAD = (b'<link rel="stylesheet" href="../../scripts/rebuild/app-frame.css">\n')
 DEMO_MODE_SCRIPT = (b'<script src="../../scripts/rebuild/demo-mode.js"></script>\n')
-APP_FRAME_SCRIPTS = (b'<script src="../../scripts/rebuild/app-frame.js"></script>\n')
+APP_FRAME_SCRIPTS = (b'<script src="../../scripts/rebuild/sw-update.js"></script>\n'
+                     b'<script src="../../scripts/rebuild/app-frame.js"></script>\n')
 RESET_SCRIPTS = (b'<script src="../../scripts/rebuild/vault.js"></script>\n'
                  b'<script src="../../scripts/rebuild/reset.js"></script>\n'
                  b'<script src="../../scripts/rebuild/reset-ui.js"></script>\n')
@@ -1033,49 +1034,33 @@ document.addEventListener("keydown",function(e){
 });
 function setWaitingBadge(waiting){try{if(waiting&&navigator.setAppBadge)navigator.setAppBadge(1).catch(function(){});else if(!waiting&&navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})}catch(e){}}
 window.setWaitingBadge=setWaitingBadge;
-/* offline and updates */
-if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){
- var sw=navigator.serviceWorker,had=!!sw.controller,ok=false,reloaded=false,wt=null,reg=null,tick=null;
- function unsaved(){try{return window.omnevumUnsaved===true}catch(e){return false}}
- try{sessionStorage.setItem("hub.sess","1")}catch(e){}
- function offer(w){wt=w||wt;if(!wt)return;setWaitingBadge(true);
-  var u=$("upd");if(!u)return;u.hidden=false;var dirty=unsaved(),m=u.querySelector("span"),b=$("updBtn");
-  if(m)m.textContent=dirty?"Update ready. Finish your edit, then close and reopen the app.":"Update ready. Tap Reload to finish.";
-  if(!b)return;b.hidden=!!dirty;if(b._omnBound)return;b._omnBound=1;
-  b.addEventListener("click",function(){if(unsaved()||!wt)return;try{wt.postMessage({type:"activate-now"})}catch(e){}})}
- function bump(){if(!reg)return;reg.update().catch(function(){});}
- function sched(){clearInterval(tick);tick=setInterval(bump,36e5);}
- sw.addEventListener("controllerchange",function(){if(!had){had=true;start();return}
-  setWaitingBadge(false);if(ok&&!reloaded&&!unsaved()){reloaded=true;location.reload()}});
- sw.register("./sw.js",{scope:"./",updateViaCache:"none"}).then(function(r){reg=r;bump();sched();
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)bump()});
-  addEventListener("focus",bump);
-  if(r.waiting&&sw.controller)offer(r.waiting);
-  r.addEventListener("updatefound",function(){var w=r.installing;if(!w)return;
-   w.addEventListener("statechange",function(){if(w.state==="installed"&&sw.controller)offer(w)})})}).catch(function(){
+/* offline readiness: the worker saves every page in the background; large pages wait for a tap */
+var off=$("off"),ins=$("install"),dip=null,done=0,total=0,big=0,bad=0,run=null,err=false,persisted=false,waited=false,start=function(){};
+function sd(){return !!(navigator.connection&&navigator.connection.saveData)}
+function show(){var st,t,pend=total-done-big;
+ if(!navigator.onLine){st="out";t="Offline. Saved pages work."}
+ else if(run===true||(run===null&&total&&pend>0)){st="busy";t="Saving for offline "+done+"/"+total}
+ else if(err){st="idle";t="Could not check offline status. Tap to retry."}
+ else if(total&&pend>0&&sd()){st="idle";t="Offline saving is off to save data. Saved "+done+"/"+total+". Tap to save now."}
+ else if(total&&pend>0){st="idle";t="Saved for offline "+done+"/"+total+"; "+(bad>0?bad+" could not be saved. Tap to retry.":pend+" not saved yet. Tap to save.")}
+ else if(big>0&&bad>0){st="idle";t="Saved for offline "+done+"/"+total+"; "+bad+" large could not be saved. Tap to retry."}
+ else if(big>0){st="idle";t="Tap to save the large pages for offline"}
+ else if(total){st="ready";t="Ready offline";if(!persisted&&navigator.storage&&navigator.storage.persist){persisted=true;navigator.storage.persist().catch(function(){})}}
+ else if(!total&&waited){st="idle";t="Tap to check offline status"}
+ else{st="busy";t="Checking offline status"}
+ off.setAttribute("data-s",st);off.title=t;off.setAttribute("aria-label",t);$("offTxt").textContent=t;off.querySelector(".cnt").textContent=st==="busy"&&total?done+"/"+total:""}
+function num(v){return Number.isFinite(v)&&v>=0?v:0}
+if(window.OmnevumSwUpdate){
+ OmnevumSwUpdate.attach({swPath:"./sw.js",scope:"./",toastId:"upd",reloadBtnId:"updBtn",allowActivate:true,pollUpdate:true,reloadOnActivate:true,onWaiting:setWaitingBadge,onFirstController:function(){start()},onRegisterFail:function(){
   var n=$("swFail");if(!n){n=document.createElement("p");n.id="swFail";n.className="sw-fail";n.setAttribute("role","status");var f=document.querySelector("footer.wrap");if(f)f.prepend(n)}
-  if(n)n.textContent="Offline install could not start. Try again when you are online."});
- /* offline readiness: the worker saves every page in the background; large pages wait for a tap */
- var off=$("off"),ins=$("install"),dip=null,done=0,total=0,big=0,bad=0,run=null,err=false,persisted=false,waited=false;
- function sd(){return !!(navigator.connection&&navigator.connection.saveData)}
+  if(n)n.textContent="Offline install could not start. Try again when you are online."}})}
+if("serviceWorker" in navigator){
+ var sw=navigator.serviceWorker;
  setTimeout(function(){waited=true;show()},6000);
  /* busy only while the worker says a download is running (run); an older worker that does not say keeps the old rule (run null) */
- function show(){var st,t,pend=total-done-big;
-  if(!navigator.onLine){st="out";t="Offline. Saved pages work."}
-  else if(run===true||(run===null&&total&&pend>0)){st="busy";t="Saving for offline "+done+"/"+total}
-  else if(err){st="idle";t="Could not check offline status. Tap to retry."}
-  else if(total&&pend>0&&sd()){st="idle";t="Offline saving is off to save data. Saved "+done+"/"+total+". Tap to save now."}
-  else if(total&&pend>0){st="idle";t="Saved for offline "+done+"/"+total+"; "+(bad>0?bad+" could not be saved. Tap to retry.":pend+" not saved yet. Tap to save.")}
-  else if(big>0&&bad>0){st="idle";t="Saved for offline "+done+"/"+total+"; "+bad+" large could not be saved. Tap to retry."}
-  else if(big>0){st="idle";t="Tap to save the large pages for offline"}
-  else if(total){st="ready";t="Ready offline";if(!persisted&&navigator.storage&&navigator.storage.persist){persisted=true;navigator.storage.persist().catch(function(){})}}
-  else if(!total&&waited){st="idle";t="Tap to check offline status"}
-  else{st="busy";t="Checking offline status"}
-  off.setAttribute("data-s",st);off.title=t;off.setAttribute("aria-label",t);$("offTxt").textContent=t;off.querySelector(".cnt").textContent=st==="busy"&&total?done+"/"+total:""}
  function post(m){if(sw.controller)sw.controller.postMessage(m);else sw.ready.then(function(r){if(r.active)r.active.postMessage(m)})}
  /* Save-Data on: no download by itself; a tap is the owner's choice and downloads anyway */
- function start(tap){if(navigator.onLine&&(tap||!sd()))post({type:"precache",big:false});post({type:"status"})}
- function num(v){return Number.isFinite(v)&&v>=0?v:0}
+ start=function(tap){if(navigator.onLine&&(tap||!sd()))post({type:"precache",big:false});post({type:"status"})};
  sw.addEventListener("message",function(e){var m=e.data;if(!m||m.type!=="offline")return;
   if(m.error){err=true;run=m.running===true}else{err=false;done=num(m.done);total=num(m.total);big=num(m.bigPending);bad=num(m.failed);run=typeof m.running==="boolean"?m.running:null}show()});
  off.hidden=false;show();start();sw.ready.then(function(){start()});
@@ -1162,6 +1147,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hu
  '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n'
  '<script src="./scripts/rebuild/shell.js"></script>\n'
  '<script src="./scripts/rebuild/vault.js"></script>\n<script src="./scripts/rebuild/reset.js"></script>\n<script src="./scripts/rebuild/reset-ui.js"></script>\n'
+ '<script src="./scripts/rebuild/sw-update.js"></script>\n'
  '<script>%s</script>\n</body>\n</html>\n'
 ) % (csp, VERSION, CSS,
      UI("say"), UI("look"),
@@ -1313,7 +1299,7 @@ for a in ship:
     PAGES[a["dir"]] = ent
 REBUILD_SHELL = ["./scripts/rebuild/vault.js", "./scripts/rebuild/migrate.js", "./scripts/rebuild/shell.js",
                  "./scripts/rebuild/sync.js", "./scripts/rebuild/reset.js", "./scripts/rebuild/reset-ui.js",
-                 "./scripts/rebuild/demo-mode.js", "./scripts/rebuild/app-frame-boot.js",
+                 "./scripts/rebuild/sw-update.js", "./scripts/rebuild/demo-mode.js", "./scripts/rebuild/app-frame-boot.js",
                  "./scripts/rebuild/app-frame.js", "./scripts/rebuild/app-frame.css",
                  "./scripts/rebuild/tokens.css", "./scripts/rebuild/components.css",
                  "./scripts/rebuild/app-manifests.json", "./scripts/rebuild/storage-map.json"]

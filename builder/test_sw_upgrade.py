@@ -9,6 +9,7 @@ from paths import OUT
 
 SW = os.path.join(OUT, "sw.js")
 APP_FRAME = os.path.join(OUT, "scripts", "rebuild", "app-frame.js")
+SW_UPDATE = os.path.join(OUT, "scripts", "rebuild", "sw-update.js")
 HUB = os.path.join(OUT, "index.html")
 
 
@@ -41,13 +42,26 @@ def main():
         if re.search(r"skip-waiting|activate-now", frame):
             print("FAIL app-frame.js must not post skip-waiting or activate-now")
             sys.exit(1)
+    if not os.path.isfile(SW_UPDATE):
+        print("FAIL missing scripts/rebuild/sw-update.js")
+        sys.exit(1)
+    upd = open(SW_UPDATE, encoding="utf-8").read()
+    if 'postMessage({ type: "activate-now" })' not in upd and 'postMessage({type:"activate-now"})' not in upd:
+        print("FAIL sw-update.js must post activate-now from Reload")
+        sys.exit(1)
+    if "b.hidden=!!dirty" not in upd and "b.hidden = !!dirty" not in upd:
+        print("FAIL Reload must show when there is no unsaved edit")
+        sys.exit(1)
+    if "allowActivate" not in upd:
+        print("FAIL sw-update.js must gate Reload behind allowActivate")
+        sys.exit(1)
     if os.path.isfile(HUB):
         hub = open(HUB, encoding="utf-8").read()
-        if 'postMessage({type:"activate-now"})' not in hub:
-            print("FAIL hub must post activate-now from Reload")
+        if "OmnevumSwUpdate" not in hub and "sw-update.js" not in hub:
+            print("FAIL hub must load OmnevumSwUpdate")
             sys.exit(1)
-        if "b.hidden=!!dirty" not in hub and "b.hidden = !!dirty" not in hub:
-            print("FAIL hub Reload must show when there is no unsaved edit")
+        if "allowActivate:true" not in hub and "allowActivate: true" not in hub:
+            print("FAIL hub must enable Reload via allowActivate")
             sys.exit(1)
     tpl = open(os.path.join(OM, "sw.template.js"), encoding="utf-8").read()
     if "shellComplete" not in tpl:

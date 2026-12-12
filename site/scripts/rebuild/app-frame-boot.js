@@ -4,7 +4,7 @@
   var cur = document.currentScript;
   if (!cur || !cur.src) return;
   var base = cur.src.replace(/[^/]+$/, "");
-  var chain = ["vault.js", "reset.js", "reset-ui.js", "demo-mode.js", "app-frame.js"];
+  var chain = ["vault.js", "reset.js", "reset-ui.js", "demo-mode.js", "sw-update.js", "app-frame.js"];
 
   function loadScript(src, next) {
     var el = document.createElement("script");

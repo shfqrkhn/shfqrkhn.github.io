@@ -130,6 +130,7 @@ REBUILD_SCRIPTS = (
     "scripts/rebuild/sync.js",
     "scripts/rebuild/reset.js",
     "scripts/rebuild/reset-ui.js",
+    "scripts/rebuild/sw-update.js",
     "scripts/rebuild/demo-mode.js",
     "scripts/rebuild/app-frame-boot.js",
     "scripts/rebuild/app-frame.js",
@@ -163,6 +164,7 @@ HUB_SHELL_PATHS = [
     "scripts/rebuild/migrate.js",
     "scripts/rebuild/reset.js",
     "scripts/rebuild/reset-ui.js",
+    "scripts/rebuild/sw-update.js",
     "scripts/rebuild/app-manifests.json",
     "scripts/rebuild/storage-map.json",
 ]
