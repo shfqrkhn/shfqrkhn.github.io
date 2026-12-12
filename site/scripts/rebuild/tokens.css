@@ -1,9 +1,9 @@
 /* Omnevum shell tokens v1. Extends ui.css. Bump data-omn-design on breaking visual changes. */
 :root {
   --omn-design: 1;
-  --omn-paper: #faf8f4;
-  --omn-ink: #1f1c19;
-  --omn-teal: #2f6b5e;
+  --omn-paper: #f7f4ee;
+  --omn-ink: #1a1816;
+  --omn-teal: #2a6358;
   --omn-teal-on: #fff;
   --omn-amber: #c49a3c;
   --omn-serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
@@ -19,12 +19,25 @@
   --motion-fast: 0.15s ease;
   --motion-slow: 0.35s ease;
 }
-:root[data-look=charcoal],
+:root[data-look=charcoal] {
+  --omn-paper: #1a1916;
+  --omn-ink: #e8e4dc;
+  --omn-teal: #8bc4b4;
+  --omn-teal-on: #12110e;
+}
 :root[data-look=black] {
-  --omn-paper: #26241f;
-  --omn-ink: #efebe4;
-  --omn-teal: #7eb8b4;
-  --omn-teal-on: #14110d;
+  --omn-paper: #000000;
+  --omn-ink: #f2efe9;
+  --omn-teal: #7ab8a8;
+  --omn-teal-on: #000000;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look=auto] {
+    --omn-paper: #1a1916;
+    --omn-ink: #e8e4dc;
+    --omn-teal: #8bc4b4;
+    --omn-teal-on: #12110e;
+  }
 }
 :root[data-look=ink] {
   --omn-paper: #ffffff;

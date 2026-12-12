@@ -1020,7 +1020,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omnevum-app="hu
  '<meta name="twitter:title" content="' + BN + '">\n'
  '<meta name="twitter:description" content="' + BN + ': ' + BRAND["description"] + '">\n'
  '<meta name="twitter:image" content="' + BRAND["site_url"] + '/icons/icon-512.png">\n'
- '<meta name="color-scheme" content="light">\n<meta name="theme-color" content="#faf8f4">\n<meta name="omnevum-hub-version" content="%s">\n'
+ '<meta name="color-scheme" content="light">\n<meta name="theme-color" content="#f7f4ee">\n<meta name="omnevum-hub-version" content="%s">\n'
  '<title>' + BN + '</title>\n<link rel="stylesheet" href="./scripts/rebuild/tokens.css">\n<link rel="stylesheet" href="./scripts/rebuild/components.css">\n'
  '<link rel="icon" href="./icon.svg" type="image/svg+xml">\n<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">\n<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">\n<link rel="manifest" href="./manifest.webmanifest">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Omnevum">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<style>%s</style>\n</head>\n<body>\n'
  '<a class="skip" href="#main">Skip</a>\n<header class="bar"><div class="wrap"><div class="top"><div class="brand"><b>' + BN + '</b>'
