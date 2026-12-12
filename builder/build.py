@@ -808,10 +808,10 @@ body{padding-bottom:calc(4.75rem + env(safe-area-inset-bottom))}}
 
 JS = r'''(function(){"use strict";
 var $=function(i){return document.getElementById(i)},root=document.documentElement,KEY="hub.prefs.v1",LOOKS=["auto","paper","charcoal","black"];
-var THEMES=window.OmnevumThemeCatalog||[["kit-evolution","Kit evolution","Current Omnevum language, tightened"]];
-var P={schemaVersion:1,look:"paper",theme:"kit-evolution",hue:null,size:null};
+var THEMES=window.OmnevumThemeCatalog||[["precision-slab","Precision slab","Flat extruded panels, instrument labels, compact chrome"]];
+var P={schemaVersion:1,look:"paper",theme:"precision-slab",hue:null,size:null};
 /* read the stored choice; a write changes only the fields this tab changed, on top of what is stored now, so two open tabs never undo each other */
-function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");P.look="paper";P.theme="kit-evolution";P.hue=null;P.size=null;if(s){if(LOOKS.indexOf(s.look)>=0)P.look=s.look;if(THEMES.some(function(t){return t[0]===s.theme}))P.theme=s.theme;if(Number.isInteger(s.hue)&&s.hue>=0&&s.hue<360)P.hue=s.hue;if([90,115,130].indexOf(s.size)>=0)P.size=s.size}}catch(e){}}
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");P.look="paper";P.theme="precision-slab";P.hue=null;P.size=null;if(s){if(LOOKS.indexOf(s.look)>=0)P.look=s.look;if(THEMES.some(function(t){return t[0]===s.theme}))P.theme=s.theme;if(Number.isInteger(s.hue)&&s.hue>=0&&s.hue<360)P.hue=s.hue;if([90,115,130].indexOf(s.size)>=0)P.size=s.size}}catch(e){}}
 load();
 function save(ch){try{load();var c={schemaVersion:1,look:P.look,theme:P.theme,hue:P.hue,size:P.size};for(var k in ch)c[k]=ch[k];localStorage.setItem(KEY,JSON.stringify(c));load();return true}catch(e){return false}}
 var NAMES={auto:"Auto",paper:"Light",charcoal:"Dark",black:"Black"};function dark(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
@@ -839,8 +839,8 @@ mountThemes();paintAppear();applyChrome();
 [].forEach.call(document.querySelectorAll("input[name=omnHueMode]"),function(r){r.addEventListener("change",function(){appearApply({hue:r.value==="own"?null:+hueEl.value})})});
 if(hueEl)hueEl.addEventListener("input",function(){appearApply({hue:+hueEl.value})});
 [].forEach.call(document.querySelectorAll("input[name=omnSize]"),function(r){r.addEventListener("change",function(){appearApply({size:+r.value===100?null:+r.value})})});
-var resetBtn=$("omnAppearReset");if(resetBtn)resetBtn.addEventListener("click",function(){appearApply({hue:null,size:null,look:"paper",theme:"kit-evolution"});toast("Appearance reset")});
-window.omnevumResetAppearance=function(){return appearApply({hue:null,size:null,look:"paper",theme:"kit-evolution"})};
+var resetBtn=$("omnAppearReset");if(resetBtn)resetBtn.addEventListener("click",function(){appearApply({hue:null,size:null,look:"paper",theme:"precision-slab"});toast("Appearance reset")});
+window.omnevumResetAppearance=function(){return appearApply({hue:null,size:null,look:"paper",theme:"precision-slab"})};
 window.addEventListener("storage",function(e){if(e.key!==KEY&&e.key!==null)return;load();applyChrome();paintAppear()});
 /* say it */
 var say=$("say");
@@ -1109,7 +1109,7 @@ APPEAR = (
  '<p class="omn-appear-msg" id="omnAppearMsg" role="status" aria-live="polite"></p>'
  '<div class="omn-appear-actions"><button type="button" id="omnAppearReset">Reset appearance</button></div></div>'
 )
-page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="kit-evolution" data-omnevum-app="hub">\n<head>\n<meta charset="utf-8">\n'
+page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="precision-slab" data-omnevum-app="hub">\n<head>\n<meta charset="utf-8">\n'
  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
  '<meta http-equiv="Content-Security-Policy" content="%s">\n<meta name="referrer" content="no-referrer">\n<script src="./scripts/personalize.js"></script>\n'
  '<meta name="description" content="' + BN + ' (' + BRAND["say"] + '): ' + BRAND["description"] + '">\n'

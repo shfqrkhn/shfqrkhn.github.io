@@ -95,7 +95,7 @@ def run_suite():
             q.reload(wait_until="load")
             check(out, "Reset returns the page to its own size", q.evaluate("document.documentElement.style.fontSize") == "")
             check(out, "Reset returns the page to its own hue", q.evaluate('document.documentElement.style.getPropertyValue("--hue")') != "10")
-            check(out, "Reset restores default theme", q.evaluate('document.documentElement.getAttribute("data-omn-theme")') == "kit-evolution")
+            check(out, "Reset restores default theme", q.evaluate('document.documentElement.getAttribute("data-omn-theme")') == "precision-slab")
             fix = ctx.new_page()
             fix.goto(base + "fixture-personalize-look.html", wait_until="load")
             fix.evaluate('localStorage.setItem("hub.prefs.v1", JSON.stringify({schemaVersion:1, look:"charcoal", theme:"instrument"}))')

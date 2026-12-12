@@ -10,28 +10,46 @@
   --omn-theme-lift: 0;
 }
 
-/* Shared chrome hooks */
+/* Shared chrome hooks — hub surfaces share theme tokens */
 .ib,
 .omn-tab,
 .omn-btn,
+.omn-btn.omn-ghost,
 .tile,
 .omn-today,
 .card,
 .omn-about,
+.omn-app-list,
+.omn-appear-choice,
+.omn-appear-theme,
+.omn-appear-actions button,
+.omn-about-actions button,
+.omn-app-row button,
+.omn-storage-durability button,
+.sec > summary,
+.yours,
 #panel-settings .omn-settings-block,
-#rebuildPrev {
+#rebuildPrev,
+.upd-toast,
+#toast {
   border-radius: var(--omn-theme-radius);
 }
-.ib {
+.ib,
+.dot {
   border-radius: var(--omn-theme-radius-ctl);
   border: var(--omn-theme-border);
   box-shadow: var(--omn-theme-card-shadow);
 }
 .omn-today,
 .tile,
-.card {
+.card,
+.omn-app-list,
+.yours {
   box-shadow: var(--omn-theme-card-shadow);
   border: var(--omn-theme-border);
+}
+.omn-bar {
+  border-radius: var(--omn-theme-radius);
 }
 
 /* Settings: one block chrome for Appearance, Vault, Hub & App Data */
@@ -347,7 +365,7 @@
   outline-offset: 2px;
 }
 
-/* 12 kit-evolution (default: current language, slight tighten) */
+/* 12 kit-evolution */
 :root[data-omn-theme="kit-evolution"] {
   --omn-theme-radius: var(--r, 8px);
   --omn-theme-radius-ctl: 50%;
@@ -355,4 +373,353 @@
 }
 :root[data-omn-theme="kit-evolution"] header.bar .top {
   flex-wrap: nowrap;
+}
+
+/*
+  13 precision-slab (default)
+  Hybrid of isometric + flat-square + instrument + quiet-type + compact-chrome.
+  Flat zero-radius slabs, hard offset lift, mono instrument chrome, quiet flush
+  type bands, compact header — applied across hub shell surfaces.
+*/
+:root[data-omn-theme="precision-slab"] {
+  --omn-theme-radius: 0;
+  --omn-theme-radius-ctl: 0;
+  --omn-theme-pad: var(--s2);
+  --omn-theme-gap: 4px;
+  --omn-theme-border: 1px solid var(--line);
+  --omn-theme-card-shadow: 2px 2px 0 color-mix(in srgb, var(--fg) 16%, transparent);
+  --omn-theme-skew: 0deg;
+  --omn-theme-lift: 2px;
+  --shell-gap: var(--s1);
+  --shell-radius: 0;
+  --r: 0;
+}
+:root[data-omn-theme="precision-slab"][data-omnevum-app="hub"] {
+  --font-display: ui-monospace, "Cascadia Code", "Segoe UI Mono", "SF Mono", monospace;
+}
+
+/* Header — compact chrome + quiet letter-spacing */
+:root[data-omn-theme="precision-slab"] header.bar {
+  padding-top: var(--s1);
+  padding-bottom: 0;
+  border-bottom: var(--omn-theme-border);
+}
+:root[data-omn-theme="precision-slab"] header.bar .top {
+  flex-wrap: nowrap;
+  gap: 4px;
+  align-items: center;
+}
+:root[data-omn-theme="precision-slab"] header.bar .hdr-tools {
+  gap: 4px;
+}
+:root[data-omn-theme="precision-slab"] .brand b {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 500;
+  font-size: 1.05rem;
+  letter-spacing: 0.18em;
+  text-transform: lowercase;
+}
+:root[data-omn-theme="precision-slab"] .brand b::before {
+  border-radius: 0;
+  width: 0.65em;
+  height: 0.65em;
+  border-width: 1.5px;
+  margin-right: 0.5em;
+}
+:root[data-omn-theme="precision-slab"] header.bar .say {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-family: var(--font-display, ui-monospace, monospace);
+  color: var(--mut);
+}
+:root[data-omn-theme="precision-slab"] .ib {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-omn-theme="precision-slab"] .ib.sm {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+}
+:root[data-omn-theme="precision-slab"] #off.omn-pill {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 0;
+  padding-inline: 8px;
+}
+
+/* Tabs / desk nav — instrument readout */
+:root[data-omn-theme="precision-slab"] .omn-tabs {
+  gap: 0;
+  padding: 0 max(var(--s2), env(safe-area-inset-bottom)) max(var(--s2), env(safe-area-inset-bottom));
+  border-top: 2px solid var(--line);
+  background: var(--card);
+}
+:root[data-omn-theme="precision-slab"] .omn-tab {
+  border-radius: 0;
+  border: 0;
+  border-top: 2px solid transparent;
+  margin-top: -2px;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  gap: 0;
+  max-width: none;
+}
+:root[data-omn-theme="precision-slab"] .omn-tab[aria-current="page"] {
+  color: var(--fg);
+  border-top-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 8%, var(--card));
+}
+:root[data-omn-theme="precision-slab"] .omn-nav {
+  gap: 0;
+  border: var(--omn-theme-border);
+  box-shadow: var(--omn-theme-card-shadow);
+  background: var(--card);
+  padding: 0;
+}
+:root[data-omn-theme="precision-slab"] .omn-nav .omn-tab {
+  margin: 0;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--line);
+  justify-content: flex-start;
+  padding: var(--s2) var(--s3);
+  font-size: 0.72rem;
+}
+:root[data-omn-theme="precision-slab"] .omn-nav .omn-tab:last-child {
+  border-bottom: 0;
+}
+:root[data-omn-theme="precision-slab"] .omn-nav .omn-tab[aria-current="page"] {
+  border-left-color: var(--acc);
+  border-top-color: transparent;
+  background: color-mix(in srgb, var(--acc) 10%, var(--card));
+}
+@media (min-width: 1000px) {
+  :root[data-omn-theme="precision-slab"] .omn-desk {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: var(--s4);
+  }
+}
+
+/* Main / titles */
+:root[data-omn-theme="precision-slab"] main.wrap {
+  padding-top: var(--s2);
+}
+:root[data-omn-theme="precision-slab"] .omn-title,
+:root[data-omn-theme="precision-slab"] .omn-shell h2,
+:root[data-omn-theme="precision-slab"] .omn-shell h3,
+:root[data-omn-theme="precision-slab"] #panel-settings .omn-settings-block > :is(h2, h3),
+:root[data-omn-theme="precision-slab"] .sec h2 {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+:root[data-omn-theme="precision-slab"] .omn-appear legend {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Today — quiet flush band + instrument edge + slab lift on inner card */
+:root[data-omn-theme="precision-slab"] .omn-today {
+  margin: 0 0 var(--s3);
+  padding: var(--s2) 0;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-top: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-omn-theme="precision-slab"] .omn-today .th {
+  gap: 4px;
+  min-height: 40px;
+  margin-bottom: var(--s1);
+}
+:root[data-omn-theme="precision-slab"] .omn-today .td,
+:root[data-omn-theme="precision-slab"] .omn-today .dt {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root[data-omn-theme="precision-slab"] .omn-today .nudge {
+  border-top-color: color-mix(in srgb, var(--line) 80%, transparent);
+  padding: var(--s2) 0;
+  gap: var(--s2);
+}
+:root[data-omn-theme="precision-slab"] .omn-today .nic {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+:root[data-omn-theme="precision-slab"] .omn-today .dots {
+  gap: 4px;
+}
+:root[data-omn-theme="precision-slab"] .omn-today .dot {
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-omn-theme="precision-slab"] .omn-bar {
+  height: 3px;
+  border-radius: 0;
+}
+
+/* Yours + topic sections — modular flat slabs */
+:root[data-omn-theme="precision-slab"] .yours,
+:root[data-omn-theme="precision-slab"] .sec {
+  margin: 0 0 var(--s2);
+}
+:root[data-omn-theme="precision-slab"] .yours {
+  padding: var(--s2);
+  background: var(--card);
+}
+:root[data-omn-theme="precision-slab"] .sec > summary {
+  min-height: 40px;
+  gap: var(--s2);
+  padding: 4px 0;
+  border-radius: 0;
+}
+:root[data-omn-theme="precision-slab"] .sec .n {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+}
+:root[data-omn-theme="precision-slab"] .yours-bar .yclear {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 0;
+  min-height: 36px;
+}
+
+/* App tiles — extruded flat squares */
+:root[data-omn-theme="precision-slab"] .tile {
+  border-radius: 0;
+  min-height: 44px;
+  padding: 6px var(--s2);
+  gap: var(--s2);
+  box-shadow: var(--omn-theme-card-shadow);
+}
+:root[data-omn-theme="precision-slab"] a.tile:hover,
+:root[data-omn-theme="precision-slab"] a.tile:focus-visible {
+  border-color: var(--acc);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--acc) 35%, transparent);
+  transform: none;
+}
+:root[data-omn-theme="precision-slab"] .tile .ic {
+  border-radius: 0;
+  border: var(--omn-theme-border);
+}
+:root[data-omn-theme="precision-slab"] .groups {
+  gap: var(--s2);
+}
+:root[data-omn-theme="precision-slab"] .groups > .sec {
+  margin: 0;
+}
+
+/* Settings — quiet flush outer + slab controls */
+:root[data-omn-theme="precision-slab"] #panel-settings .omn-settings-block {
+  margin: 0 0 var(--s4);
+  padding: var(--s3) 0;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-top: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-omn-theme="precision-slab"] .omn-appear-choice,
+:root[data-omn-theme="precision-slab"] .omn-appear-theme,
+:root[data-omn-theme="precision-slab"] .omn-appear-actions button {
+  border-radius: 0;
+  box-shadow: var(--omn-theme-card-shadow);
+  background: var(--card);
+}
+:root[data-omn-theme="precision-slab"] .omn-appear-choice:has(input:checked),
+:root[data-omn-theme="precision-slab"] .omn-appear-theme[aria-pressed="true"] {
+  border-color: var(--acc);
+  box-shadow: inset 2px 0 0 var(--acc), 2px 2px 0 color-mix(in srgb, var(--fg) 12%, transparent);
+  background: color-mix(in srgb, var(--acc) 8%, var(--card));
+}
+:root[data-omn-theme="precision-slab"] .omn-appear-themes {
+  gap: 4px;
+}
+:root[data-omn-theme="precision-slab"] .omn-appear-swatch {
+  border-radius: 0;
+}
+:root[data-omn-theme="precision-slab"] .omn-btn,
+:root[data-omn-theme="precision-slab"] .omn-btn.omn-ghost,
+:root[data-omn-theme="precision-slab"] .omn-about-actions button,
+:root[data-omn-theme="precision-slab"] .omn-app-row button,
+:root[data-omn-theme="precision-slab"] .omn-storage-durability button {
+  border-radius: 0;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: var(--omn-theme-card-shadow);
+}
+:root[data-omn-theme="precision-slab"] .omn-app-list {
+  border-radius: 0;
+  box-shadow: var(--omn-theme-card-shadow);
+}
+:root[data-omn-theme="precision-slab"] .omn-app-row {
+  padding: 4px 8px;
+}
+:root[data-omn-theme="precision-slab"] .omn-vault li {
+  border-bottom-color: color-mix(in srgb, var(--line) 85%, transparent);
+}
+:root[data-omn-theme="precision-slab"] .omn-about {
+  border-radius: 0;
+  box-shadow: var(--omn-theme-card-shadow);
+}
+
+/* Footer + toasts */
+:root[data-omn-theme="precision-slab"] footer.wrap {
+  padding-top: var(--s3);
+  border-top: var(--omn-theme-border);
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root[data-omn-theme="precision-slab"] #toast,
+:root[data-omn-theme="precision-slab"] .upd-toast {
+  border-radius: 0;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--fg) 25%, transparent);
+}
+
+/* Apps framed by hub: keep slabs, soften mono slightly */
+:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) {
+  --omn-theme-card-shadow: 2px 2px 0 color-mix(in srgb, var(--line) 70%, transparent);
+}
+:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) .omn-frame-kit {
+  border-radius: 0;
+  font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
