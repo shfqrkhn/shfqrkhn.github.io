@@ -187,11 +187,11 @@
   text-transform: lowercase;
 }
 :root[data-omn-theme="precision-slab"] .brand b::before {
+  border: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
   border-radius: 0;
-  width: 0.65em;
-  height: 0.65em;
-  border-width: 1.5px;
-  margin-right: 0.5em;
 }
 :root[data-omn-theme="precision-slab"] header.bar .say {
   font-size: 0.72rem;

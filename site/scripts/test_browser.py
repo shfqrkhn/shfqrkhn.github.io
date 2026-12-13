@@ -134,6 +134,17 @@ def run_suite():
                 and "VEE" in pg.text_content(".say")
                 and pg.evaluate("document.documentElement.scrollWidth <= innerWidth"),
             )
+            ok(
+                "hub: brand mark is ö blended as ömnevum",
+                pg.evaluate("""() => {
+                  const b = document.querySelector('.brand b');
+                  if (!b) return false;
+                  const mark = getComputedStyle(b, '::before').content.replace(/["']/g, '');
+                  return b.getAttribute('aria-label') === 'Omnevum'
+                    && mark === 'ö'
+                    && b.textContent.trim().toLowerCase() === 'mnevum';
+                }"""),
+            )
             pg.wait_for_selector("#today:not([hidden])", timeout=TEST_TIMEOUT_MS)
             ok(
                 "hub: one tile per page, no search box and no filter chips",
