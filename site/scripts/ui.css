@@ -59,7 +59,7 @@ a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.9
 .tx{display:flex;flex-direction:column;min-width:0}
 .nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
 .tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
-.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
 .pin:hover{border-color:var(--acc);color:var(--fg)}
 .pin svg{width:20px;height:20px}
 .pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
@@ -105,7 +105,7 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:f
 a,button,input,summary,label{touch-action:manipulation}
 body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 @media(hover:none){a.tile:hover{transform:none}}
-/* Today: a dated snapshot of four pieces; with the script, one piece at a time (.cz) unless View all (.all) */
+/* Today: dated snapshot of all four pieces (expanded-only) */
 .omn-today{padding:var(--s1) var(--s4) var(--s2)}
 .today{padding:var(--s1) var(--s4) var(--s2)}
 .th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
@@ -116,24 +116,9 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 .nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
 .nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
 .nudge p[hidden]{display:none}
-/* one piece shows; the others stay in the same grid cell, so the card keeps the tallest piece's height and never jumps */
-.cz:not(.all) .slides{display:grid}
-.cz:not(.all) .slides>.nudge{grid-area:1/1}
-.slides>.nudge.off{visibility:hidden;opacity:0}
-@media(prefers-reduced-motion:no-preference){.cz.fx .slides>.nudge{transition:opacity .15s,visibility .15s}}
-.tc{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--s1);padding-top:var(--s1);border-top:1px solid var(--line)}
-.tc[hidden],.dots[hidden]{display:none}
-.dots{display:flex;gap:var(--s1)}
-.dot{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--mut);cursor:pointer}
-.dot svg{width:20px;height:20px}
-.dot[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
-#pp .pl,#pp.paused .pa{display:none}#pp.paused .pl{display:inline}
-#pp[aria-disabled=true]{opacity:.55;cursor:not-allowed}
-#va .one,.all #va .al{display:none}.all #va .one{display:inline}
-@media(forced-colors:active){.dot{border:1px solid CanvasText}.dot[aria-pressed=true]{outline:2px solid Highlight}}
 /* Monochrome e-ink profile (ND-03): pure black/white, crisp borders, 2px solid focus rings, zero motion */
 :root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
 :root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
-:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin,:root[data-look=ink] .dot{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
 :root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
 :root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}

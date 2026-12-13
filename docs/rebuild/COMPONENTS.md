@@ -13,7 +13,7 @@ Maps concept mockups to CSS classes in `site/scripts/rebuild/components.css`. Al
 | Desktop nav | `.omn-nav` | Sidebar tab buttons (hidden below 1000px) |
 | Panel API | `window.omnevumShowPanel` | `today` \| `apps` \| `settings` |
 
-Panel ids: `panel-today`, `panel-apps`, `panel-settings`. Settings blocks (`.omn-settings-block`): Appearance (`#omnAppearance`: Look → Theme → accent → size → reset), Vault (`#omnVault`), Hub & App Data (`#omnHubDataBlock`). Theme catalog is singular in `personalize.js` (`OmnevumThemeCatalog`); skins in `themes.css` via `data-omn-theme` (default `precision-slab`: flat slab + instrument + quiet type + compact chrome). Tab buttons use `data-omn-panel-target` and `aria-controls` on the matching panel id.
+Panel ids: `panel-today`, `panel-apps`, `panel-settings`. Settings blocks (`.omn-settings-block`): Appearance (`#omnAppearance`: Look → reset), Vault (`#omnVault`), Hub & App Data (`#omnHubDataBlock`). Sole theme is Precision slab (`personalize.js` + `themes.css` via `data-omn-theme="precision-slab"`). Today is always expanded (all four pieces; no `#va` / `#pp` / rotation). Pins are rectangular. Tab buttons use `data-omn-panel-target` and `aria-controls` on the matching panel id.
 
 ## Today
 

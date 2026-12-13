@@ -189,16 +189,17 @@ def run_suite():
                   && !document.querySelector('dialog#omnAbout[open]')"""),
             )
             ok(
-                "hub: Settings Appearance owns Look Theme and accent controls",
+                "hub: Settings Appearance owns Look only (no theme accent size choosers)",
                 pg.evaluate("""() => {
                   const order = [...document.querySelectorAll('#panel-settings > .omn-settings-block')]
                     .map(el => el.id);
                   return !!(document.getElementById('omnAppearance')
                     && document.querySelector('input[name=omnLook]')
-                    && document.getElementById('omnThemeGrid')
-                    && document.querySelectorAll('[data-omn-theme-pick]').length === 13
-                    && document.getElementById('omnHue')
                     && document.getElementById('omnAppearReset')
+                    && !document.getElementById('omnThemeGrid')
+                    && !document.querySelector('[data-omn-theme-pick]')
+                    && !document.getElementById('omnHue')
+                    && !document.querySelector('input[name=omnSize]')
                     && !document.getElementById('omnResetPrefs')
                     && !document.getElementById('look')
                     && !document.getElementById('pz')
@@ -366,108 +367,33 @@ def run_suite():
             pg.set_viewport_size({"width": 390, "height": 800})
             pg.evaluate("window.omnevumShowPanel('today')")
             nudges = pg.locator(".nudge")
-            pg.wait_for_selector("#tc:not([hidden])", timeout=TEST_TIMEOUT_MS)
+            pg.wait_for_selector("#pv:not([hidden])", timeout=TEST_TIMEOUT_MS)
             wait_visible(nudges.nth(0))
             ok(
-                "hub: Today defaults to View all with all four pieces",
+                "hub: Today shows all four pieces with no rotation controls",
                 all(nudges.nth(n).is_visible() for n in range(4))
-                and pg.get_attribute("#va", "aria-pressed") == "true"
-                and pg.evaluate("() => document.getElementById('today').classList.contains('all')"),
-            )
-            pg.click("#va")
-            pg.wait_for_function(
-                """() => {
-                  const nodes = document.querySelectorAll('.slides>.nudge');
-                  let visible = 0;
-                  nodes.forEach((el) => {
-                    const r = el.getBoundingClientRect();
-                    const s = getComputedStyle(el);
-                    if (r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.05) visible++;
-                  });
-                  return visible === 1 && document.getElementById('va').getAttribute('aria-pressed') === 'false';
-                }""",
-                timeout=TEST_TIMEOUT_MS,
+                and pg.evaluate("""() => {
+                  const t = document.getElementById('today');
+                  return !!(t && t.classList.contains('all')
+                    && !document.getElementById('va')
+                    && !document.getElementById('pp')
+                    && !document.getElementById('tc')
+                    && !document.querySelector('.dot'));
+                }"""),
             )
             ok(
-                "hub: Return to one is saved in hub.today.v1",
-                json.loads(pg.evaluate("localStorage.getItem('hub.today.v1')") or "{}").get("all") is False,
-            )
-            seen4 = []
-            for n in range(4):
-                pg.click("#d%d" % n)
-                wait_visible(nudges.nth(n))
-                pg.wait_for_function(
-                    """(idx) => {
-                      const nodes = document.querySelectorAll('.slides>.nudge');
-                      let visible = 0, activeOk = false;
-                      nodes.forEach((el, i) => {
-                        const r = el.getBoundingClientRect();
-                        const s = getComputedStyle(el);
-                        const shown = r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.05;
-                        if (shown) { visible++; if (i === idx) activeOk = true; }
-                      });
-                      return visible === 1 && activeOk;
-                    }""",
-                    arg=n,
-                    timeout=TEST_TIMEOUT_MS,
-                )
-                seen4.append(
-                    nudges.nth(n).is_visible()
-                    and len(nudges.nth(n).inner_text().strip()) > 10
-                )
-            ok(
-                "hub: Return to one shows one piece at a time and every piece is reachable from its indicator, each with text",
-                nudges.count() == 4 and all(seen4),
+                "hub: every Today piece has readable text",
+                nudges.count() == 4
+                and all(len(nudges.nth(n).inner_text().strip()) > 10 for n in range(4)),
             )
             ok(
-                "hub: no Today piece is clipped (the card is as tall as the tallest)",
-                pg.evaluate(
-                    "(function(){var s=document.getElementById('slides').getBoundingClientRect().height;return [].every.call(document.querySelectorAll('.slides>.nudge'),function(n){return n.scrollHeight<=s+1})})()"
-                ),
-            )
-            held = pg.get_attribute("#pp", "aria-label")
-            pg.click("#pp")
-            running = pg.get_attribute("#pp", "aria-label")
-            pg.click("#pp")
-            ok(
-                "hub: a chosen piece holds rotation; Play resumes; Pause offers Play and is remembered",
-                held == "Play rotation"
-                and running == "Pause rotation"
-                and pg.get_attribute("#pp", "aria-label") == "Play rotation"
-                and json.loads(pg.evaluate("localStorage.getItem('hub.today.v1')") or "{}").get("paused") is True
-                and json.loads(pg.evaluate("localStorage.getItem('hub.today.v1')") or "{}").get("all") is False,
-            )
-            pg.reload(wait_until="load", timeout=TEST_TIMEOUT_MS)
-            pg.wait_for_selector("#tc:not([hidden])", timeout=TEST_TIMEOUT_MS)
-            nudges = pg.locator(".nudge")
-            pg.wait_for_function(
-                """() => {
-                  const nodes = document.querySelectorAll('.slides>.nudge');
-                  let visible = 0;
-                  nodes.forEach((el) => {
-                    const r = el.getBoundingClientRect();
-                    const s = getComputedStyle(el);
-                    if (r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.05) visible++;
-                  });
-                  return visible === 1 && document.getElementById('va').getAttribute('aria-pressed') === 'false';
-                }""",
-                timeout=TEST_TIMEOUT_MS,
-            )
-            ok(
-                "hub: collapsed Today (Return to one) survives refresh",
-                pg.get_attribute("#va", "aria-pressed") == "false"
-                and not pg.evaluate("() => document.getElementById('today').classList.contains('all')")
-                and json.loads(pg.evaluate("localStorage.getItem('hub.today.v1')") or "{}").get("paused") is True,
-            )
-            pg.click("#va")
-            wait_visible(nudges.nth(0))
-            ok(
-                "hub: View all again shows all four pieces",
-                all(nudges.nth(n).is_visible() for n in range(4)) and pg.get_attribute("#va", "aria-pressed") == "true",
-            )
-            ok(
-                "hub: View all is saved in hub.today.v1",
-                json.loads(pg.evaluate("localStorage.getItem('hub.today.v1')") or "{}").get("all") is True,
+                "hub: pins are rectangular",
+                pg.evaluate("""() => {
+                  const p = document.querySelector('button.pin');
+                  if (!p) return false;
+                  const r = getComputedStyle(p).borderRadius;
+                  return r === '0px' || r === '0';
+                }"""),
             )
             nj = b.new_context(viewport={"width": 390, "height": 800}, java_script_enabled=False).new_page()
             nj.goto(B, wait_until="load", timeout=TEST_TIMEOUT_MS)
@@ -493,35 +419,6 @@ def run_suite():
                 "hub: offline status uses omn-pill",
                 pg.evaluate("() => document.getElementById('off').classList.contains('omn-pill')"),
             )
-            ctx_vt = b.new_context(viewport={"width": 390, "height": 800})
-            ctx_vt.add_init_script(
-                """document.startViewTransition = (cb) => { window.__vtCalls = (window.__vtCalls||0)+1; cb(); return { finished: Promise.resolve() }; };"""
-            )
-            pvt = ctx_vt.new_page()
-            pvt.goto(B, wait_until="networkidle")
-            pvt.evaluate("window.omnevumShowPanel('today')")
-            pvt.wait_for_selector("#tc:not([hidden])", timeout=TEST_TIMEOUT_MS)
-            pvt.click("#va")
-            wait_visible(pvt.locator(".dot").nth(1))
-            pvt.click(".dot >> nth=1")
-            ok("hub: normal slide navigation starts one view transition", pvt.evaluate("() => window.__vtCalls >= 1"))
-            ctx_rm = b.new_context(viewport={"width": 390, "height": 800}, reduced_motion="reduce")
-            ctx_rm.add_init_script(
-                """document.startViewTransition = (cb) => { window.__vtCalls = (window.__vtCalls||0)+1; cb(); return { finished: Promise.resolve() }; };"""
-            )
-            prm = ctx_rm.new_page()
-            prm.goto(B, wait_until="networkidle")
-            prm.wait_for_selector("#tc:not([hidden])", timeout=TEST_TIMEOUT_MS)
-            prm.click("#va")
-            wait_visible(prm.locator(".dot").nth(1))
-            prm.click(".dot >> nth=1")
-            ok("hub: reduced motion bypasses view transitions", prm.evaluate("() => (window.__vtCalls||0) === 0"))
-            pvt.evaluate("document.documentElement.setAttribute('data-look','ink'); window.__vtCalls=0")
-            wait_visible(pvt.locator(".dot").nth(2))
-            pvt.click(".dot >> nth=2")
-            ok("hub: Ink bypasses view transitions", pvt.evaluate("() => (window.__vtCalls||0) === 0"))
-            ctx_vt.close()
-            ctx_rm.close()
             ctx_b = b.new_context(viewport={"width": 390, "height": 800})
             ctx_b.add_init_script(
                 """window.__badge = []; navigator.setAppBadge = (n) => { window.__badge.push(['set', n]); return Promise.resolve(); }; navigator.clearAppBadge = () => { window.__badge.push(['clear']); return Promise.resolve(); };"""
@@ -594,16 +491,14 @@ def run_suite():
                 "hub: Settings Look sets data-look",
                 pg.get_attribute("html", "data-look") == "charcoal",
             )
-            pg.click('[data-omn-theme-pick="isometric"]')
             ok(
-                "hub: Settings Theme sets data-omn-theme",
-                pg.get_attribute("html", "data-omn-theme") == "isometric"
+                "hub: theme stays Precision slab with Look charcoal",
+                pg.get_attribute("html", "data-omn-theme") == "precision-slab"
                 and pg.evaluate("""() => {
                   const p = JSON.parse(localStorage.getItem('hub.prefs.v1')||'{}');
-                  return p.theme === 'isometric' && p.look === 'charcoal';
+                  return p.theme === 'precision-slab' && p.look === 'charcoal';
                 }"""),
             )
-            ok("hub: a toast names the theme", "Theme: Isometric" in pg.inner_text("#toast"))
             pg.click('input[name=omnLook][value="auto"]')
             ok("hub: a toast names the look", pg.inner_text("#toast").startswith("Look: Auto"))
             for k in kinds:
