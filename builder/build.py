@@ -807,109 +807,58 @@ body{padding-bottom:calc(4.75rem + env(safe-area-inset-bottom))}}
 """
 
 JS = r'''(function(){"use strict";
-var $=function(i){return document.getElementById(i)},root=document.documentElement,KEY="hub.prefs.v1",LOOKS=["auto","paper","charcoal","black"];
-var THEMES=window.OmnevumThemeCatalog||[["precision-slab","Precision slab","Flat extruded panels, instrument labels, compact chrome"]];
-var P={schemaVersion:1,look:"paper",theme:"precision-slab",hue:null,size:null};
-/* read the stored choice; a write changes only the fields this tab changed, on top of what is stored now, so two open tabs never undo each other */
-function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");P.look="paper";P.theme="precision-slab";P.hue=null;P.size=null;if(s){if(LOOKS.indexOf(s.look)>=0)P.look=s.look;if(THEMES.some(function(t){return t[0]===s.theme}))P.theme=s.theme;if(Number.isInteger(s.hue)&&s.hue>=0&&s.hue<360)P.hue=s.hue;if([90,115,130].indexOf(s.size)>=0)P.size=s.size}}catch(e){}}
+var $=function(i){return document.getElementById(i)},root=document.documentElement,KEY="hub.prefs.v1",LOOKS=["auto","paper","charcoal","black"],THEME="precision-slab";
+var P={schemaVersion:1,look:"paper",theme:THEME};
+/* Look only in Settings; theme is always Precision slab. Writes merge look on top of what is stored. */
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");P.look="paper";P.theme=THEME;if(s&&LOOKS.indexOf(s.look)>=0)P.look=s.look}catch(e){}}
 load();
-function save(ch){try{load();var c={schemaVersion:1,look:P.look,theme:P.theme,hue:P.hue,size:P.size};for(var k in ch)c[k]=ch[k];localStorage.setItem(KEY,JSON.stringify(c));load();return true}catch(e){return false}}
+function save(ch){try{load();var c={schemaVersion:1,look:P.look,theme:THEME,hue:null,size:null};for(var k in ch)if(k==="look")c.look=ch[k];c.theme=THEME;c.hue=null;c.size=null;localStorage.setItem(KEY,JSON.stringify(c));load();return true}catch(e){return false}}
 var NAMES={auto:"Auto",paper:"Light",charcoal:"Dark",black:"Black"};function dark(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
-function applyChrome(){root.setAttribute("data-look",P.look);root.setAttribute("data-omn-theme",P.theme);
+function applyChrome(){root.setAttribute("data-look",P.look);root.setAttribute("data-omn-theme",THEME);
  var m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.body).backgroundColor;
  var cs=document.querySelector('meta[name=color-scheme]');if(cs)cs.content=P.look==="charcoal"||P.look==="black"||(P.look==="auto"&&dark())?"dark":"light";
  if(window.omnevumApply)window.omnevumApply()}
 var tt=null;
 function toast(t){var e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");e.setAttribute("aria-live","polite");document.body.appendChild(e)}
  e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on")},1800)}
-var hueEl=$("omnHue"),swatch=$("omnHueSwatch"),msg=$("omnAppearMsg");
-function appearApply(ch){var ok=save(ch);for(var k in ch)P[k]=ch[k];if(msg)msg.textContent=ok?"":"Not saved: this browser blocked storage.";applyChrome();paintAppear();return ok}
-function paintAppear(){load();
- [].forEach.call(document.querySelectorAll('input[name=omnLook]'),function(r){r.checked=r.value===P.look});
- [].forEach.call(document.querySelectorAll("[data-omn-theme-pick]"),function(b){b.setAttribute("aria-pressed",String(b.getAttribute("data-omn-theme-pick")===P.theme))});
- if(hueEl&&swatch){var own=P.hue===null;var ho=document.querySelector('input[name=omnHueMode][value=own]'),h1=document.querySelector('input[name=omnHueMode][value=one]');
-  if(ho)ho.checked=own;if(h1)h1.checked=!own;hueEl.disabled=own;hueEl.value=own?215:P.hue;swatch.style.background=own?"transparent":"hsl("+P.hue+" 70% 45%)"}
- var z=document.querySelector('input[name=omnSize][value="'+(P.size||100)+'"]');if(z)z.checked=true}
-function mountThemes(){var box=$("omnThemeGrid");if(!box||box.getAttribute("data-mounted")==="1")return;box.setAttribute("data-mounted","1");
- THEMES.forEach(function(t){var b=document.createElement("button");b.type="button";b.className="omn-appear-theme";b.setAttribute("data-omn-theme-pick",t[0]);b.setAttribute("aria-pressed","false");
-  var title=document.createElement("b");title.textContent=t[1];var sub=document.createElement("span");sub.textContent=t[2];b.append(title,sub);
-  b.addEventListener("click",function(){var ok=appearApply({theme:t[0]});toast("Theme: "+t[1]+(ok?"":". Not saved."))});box.appendChild(b)})}
-mountThemes();paintAppear();applyChrome();
+var msg=$("omnAppearMsg");
+function appearApply(ch){var ok=save(ch);for(var k in ch)if(k==="look")P.look=ch[k];P.theme=THEME;if(msg)msg.textContent=ok?"":"Not saved: this browser blocked storage.";applyChrome();paintAppear();return ok}
+function paintAppear(){load();[].forEach.call(document.querySelectorAll('input[name=omnLook]'),function(r){r.checked=r.value===P.look})}
+paintAppear();applyChrome();
 [].forEach.call(document.querySelectorAll('input[name=omnLook]'),function(r){r.addEventListener("change",function(){if(!r.checked)return;var ok=appearApply({look:r.value});toast("Look: "+NAMES[r.value]+(r.value==="auto"?" ("+(dark()?"Dark":"Light")+" on this device)":"")+(ok?"":". Not saved."))})});
-[].forEach.call(document.querySelectorAll("input[name=omnHueMode]"),function(r){r.addEventListener("change",function(){appearApply({hue:r.value==="own"?null:+hueEl.value})})});
-if(hueEl)hueEl.addEventListener("input",function(){appearApply({hue:+hueEl.value})});
-[].forEach.call(document.querySelectorAll("input[name=omnSize]"),function(r){r.addEventListener("change",function(){appearApply({size:+r.value===100?null:+r.value})})});
-var resetBtn=$("omnAppearReset");if(resetBtn)resetBtn.addEventListener("click",function(){appearApply({hue:null,size:null,look:"paper",theme:"precision-slab"});toast("Appearance reset")});
-window.omnevumResetAppearance=function(){return appearApply({hue:null,size:null,look:"paper",theme:"precision-slab"})};
+var resetBtn=$("omnAppearReset");if(resetBtn)resetBtn.addEventListener("click",function(){appearApply({look:"paper"});toast("Appearance reset")});
+window.omnevumResetAppearance=function(){return appearApply({look:"paper"})};
 window.addEventListener("storage",function(e){if(e.key!==KEY&&e.key!==null)return;load();applyChrome();paintAppear()});
 /* say it */
 var say=$("say");
 if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=false;say.addEventListener("click",function(){
  var u=new SpeechSynthesisUtterance("om nee vee um");u.lang="en";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)})}
-/* today: the page holds a dated snapshot of all four pieces. Once today.json passes validation the script follows the reader's date.
-   Default is View all (all four visible). Return to one enables rotation, which runs only while nothing stops it: a saved pause, a hold
-   (pointer, touch, focus or selection inside the panel), hover, a hidden page, the panel not fully in view or taller than the window,
-   reduced motion, View all, or missing browser support. View-all and pause both persist in hub.today.v1 across refresh. */
-(function(){var tdy=$("today"),sl=[].slice.call(tdy.querySelectorAll(".slides>.nudge")),dots=[].slice.call(tdy.querySelectorAll(".dot")),pp=$("pp"),
- TK="hub.today.v1",TY=["quotes","reflections","meditations","biases"],F=[["qt","qa"],["rt","rb"],["mt","mb"],["bt","bb"]],NM=["Quote","Reflection","Meditation","Cognitive bias"],
- T=null,shown=sod(new Date()),follow=true,idx=0,latch=false,hover=false,inView=false,fits=true,timer=0,mid=0,gen=0,
- rq=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):null,rm=!!(rq&&rq.matches),can=!!(window.IntersectionObserver&&rq&&typeof document.hidden==="boolean"),fmt;
+/* today: dated snapshot of all four pieces; day browsing only (no single-piece rotation). */
+(function(){var tdy=$("today"),sl=[].slice.call(tdy.querySelectorAll(".slides>.nudge")),
+ TY=["quotes","reflections","meditations","biases"],F=[["qt","qa"],["rt","rb"],["mt","mb"],["bt","bb"]],
+ T=null,shown=sod(new Date()),follow=true,mid=0,fmt;
  try{fmt=new Intl.DateTimeFormat(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}
  function sod(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
  function doy(d){var y=d.getFullYear();return Math.floor((Date.UTC(y,d.getMonth(),d.getDate())-Date.UTC(y,0,1))/86400000)}
- function loadToday(){try{var s=JSON.parse(localStorage.getItem(TK)||"null");if(!s||s.schemaVersion!==1)return{paused:false,all:true};
-  return{paused:s.paused===true,all:s.all!==false}}catch(e){return{paused:false,all:true}}}
- function saveToday(){try{localStorage.setItem(TK,JSON.stringify({schemaVersion:1,paused:!!pref,all:!!all}))}catch(e){}}
- var _tp=loadToday(),all=_tp.all,pref=_tp.paused;
  function valid(d){if(!d||typeof d!=="object")return false;for(var i=0;i<4;i++){var a=d[TY[i]];if(!Array.isArray(a)||a.length!==366)return false;
   for(var j=0;j<366;j++){var x=a[j];if(!Array.isArray(x)||x.length!==2||typeof x[0]!=="string"||typeof x[1]!=="string"||!x[0].trim())return false}}return true}
  function put(id,t){var el=$(id);el.textContent=t;el.hidden=!t.trim()}
  function paint(){var now=sod(new Date()),fut=shown>now,at=shown.getTime()===now.getTime(),n=doy(shown);
   for(var i=0;i<4;i++){var e=T[TY[i]][n];put(F[i][0],e[0]);put(F[i][1],e[1])}
   $("dt").textContent=fmt?fmt.format(shown):shown.toDateString();$("nx").disabled=at||fut;$("pv").disabled=fut;$("tr").hidden=at}
- function reconcile(){if(!T)return;var now=sod(new Date());if(follow&&!latch&&!hover)shown=now;paint()}
- function pick(i,say){idx=(i+4)%4;sl.forEach(function(s,k){var on=all||k===idx;s.classList.toggle("off",!on);if(on)s.removeAttribute("inert");else s.setAttribute("inert","")});
-  dots.forEach(function(b,k){b.setAttribute("aria-pressed",String(!all&&k===idx))});if(say)$("tl").textContent=NM[idx]+", "+(idx+1)+" of 4"}
- function vtOk(){return !all&&typeof document.startViewTransition==="function"&&window.matchMedia&&matchMedia("(prefers-reduced-motion: no-preference)").matches&&document.documentElement.getAttribute("data-look")!=="ink"}
- function changeSlide(i,say){var go=function(){pick(i,say)};if(vtOk())document.startViewTransition(go);else go()}
- function manual(){return !can||rm}
- function run(){return !!T&&!all&&!pref&&!latch&&!hover&&!document.hidden&&inView&&fits&&!manual()}
- function ppPaint(){var m=manual(),held=pref||latch,t=m?"Play unavailable":held?"Play rotation":"Pause rotation";
-  pp.setAttribute("aria-label",t);pp.title=m?t+(rm?": reduced motion is on":""):t;pp.classList.toggle("paused",m||held);if(m)pp.setAttribute("aria-disabled","true");else pp.removeAttribute("aria-disabled")}
- function dwell(){var w=(sl[idx].textContent||"").trim().split(/\s+/).length;return Math.max(20,Math.ceil(60*w/120)+8)*1000}
- var wake=null;function lockWake(){if(!navigator.wakeLock||wake)return;navigator.wakeLock.request("screen").then(function(s){wake=s;s.addEventListener("release",function(){wake=null})}).catch(function(){})}
- function unlockWake(){if(wake){try{wake.release()}catch(e){}wake=null}}
- function sched(){clearTimeout(timer);timer=0;gen++;ppPaint();if(!run()){unlockWake();return}lockWake();var g=gen;
-  timer=setTimeout(function(){if(g!==gen)return;timer=0;reconcile();if(run())changeSlide(idx+1,false);sched()},dwell())}
- function hold(e){if(!T||pp.contains(e.target))return;if(!latch){latch=true;sched()}}
+ function reconcile(){if(!T)return;var now=sod(new Date());if(follow)shown=now;paint()}
  function armMid(){clearTimeout(mid);var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);mid=setTimeout(function(){reconcile();armMid()},Math.max(1000,t-n+500))}
  function mv(n){shown=new Date(shown.getFullYear(),shown.getMonth(),shown.getDate()+n);follow=shown.getTime()===sod(new Date()).getTime();paint()}
- function applyAll(){tdy.classList.toggle("all",all);var t=all?"Return to one":"View all four",v=$("va");v.setAttribute("aria-pressed",String(all));v.setAttribute("aria-label",t);v.title=t;
-  ["sp","sn"].forEach(function(i){$(i).hidden=all});tdy.querySelector(".dots").hidden=all;pick(idx,false);sched()}
- tdy.classList.add("cz");if(all)tdy.classList.add("all");pick(0,false);/* fades only after the first frame, so single-piece mode never flashes all four */
- requestAnimationFrame(function(){requestAnimationFrame(function(){tdy.classList.add("fx")})});
+ tdy.classList.add("all");sl.forEach(function(s){s.classList.remove("off");s.removeAttribute("inert")});
  fetch("./today.json").then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
-  if(!valid(d))throw 0;T=d;["pp","pv","nx","tc"].forEach(function(i){$(i).hidden=false});reconcile();applyAll();armMid();
-  ["pointerdown","touchstart","focusin"].forEach(function(t){tdy.addEventListener(t,hold,{passive:true})});
-  document.addEventListener("selectionchange",function(){var s=window.getSelection&&getSelection();if(s&&!s.isCollapsed&&s.anchorNode&&tdy.contains(s.anchorNode))hold({target:tdy})});
-  tdy.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse"){hover=true;sched()}});tdy.addEventListener("pointerleave",function(e){if(hover){hover=false;sched()}});
-  if(can){new IntersectionObserver(function(es){inView=es[es.length-1].intersectionRatio>=.99;sched()},{threshold:[0,.99,1]}).observe(tdy);
-   var fit=function(){var f=tdy.getBoundingClientRect().height<=innerHeight;if(f!==fits){fits=f;sched()}};fit();addEventListener("resize",fit);
-   var rc=function(e){rm=e.matches;if(!rm)latch=true;sched()};if(rq.addEventListener)rq.addEventListener("change",rc);else if(rq.addListener)rq.addListener(rc)}
-  pp.addEventListener("click",function(){if(manual())return;if(pref||latch){pref=false;latch=false}else{pref=true}saveToday();sched()});
+  if(!valid(d))throw 0;T=d;["pv","nx"].forEach(function(i){$(i).hidden=false});reconcile();armMid();
   $("pv").addEventListener("click",function(){mv(-1)});$("nx").addEventListener("click",function(){mv(1)});
-  $("tr").addEventListener("click",function(){shown=sod(new Date());follow=true;paint();pp.focus()});
-  $("sp").addEventListener("click",function(){changeSlide(idx-1,true)});$("sn").addEventListener("click",function(){changeSlide(idx+1,true)});
-  dots.forEach(function(b,k){b.addEventListener("click",function(){changeSlide(k,true)})});
-  $("va").addEventListener("click",function(){all=!all;saveToday();applyAll()});
-  document.addEventListener("visibilitychange",function(){if(!document.hidden)reconcile();sched()});
-  addEventListener("focus",function(){reconcile();sched()});
-  addEventListener("pageshow",function(){reconcile();armMid();sched()});
-  addEventListener("pagehide",function(){unlockWake();clearTimeout(timer);clearTimeout(mid);timer=mid=0;gen++});
-  document.addEventListener("visibilitychange",function(){if(document.hidden)unlockWake()});
-  /* another tab paused or played: a pause applies here; a play never lifts this tab's hold */
-  addEventListener("storage",function(e){if(e.key!==TK&&e.key!==null)return;pref=lp();sched()});
-  sched()}).catch(function(){T=null;tdy.classList.remove("cz");pick(0,false)})})();
+  $("tr").addEventListener("click",function(){shown=sod(new Date());follow=true;paint();$("dt").focus()});
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)reconcile()});
+  addEventListener("focus",function(){reconcile()});
+  addEventListener("pageshow",function(){reconcile();armMid()});
+  addEventListener("pagehide",function(){clearTimeout(mid);mid=0})}).catch(function(){T=null})})();
+
 /* freshness: a quiet label on a row for 14 UTC calendar days from a published event (age 0 to 13); a future date waits. Checked on load and when the tab returns. */
 (function(){var F;try{F=JSON.parse($("freshData").textContent)}catch(e){return}if(!Array.isArray(F)||!F.length)return;
  var L={content:"New content",course:"New course",software:"Updated"};
@@ -1074,21 +1023,12 @@ NUDGES = "".join(
     '<p class="%s" id="%s">%s</p><p class="%s" id="%s"%s>%s</p></div></article>'
     % (i, h, nm, i + 1, UI(ik), c1, i1, E(today[TYPES[i]][_n][0]), c2, i2, "" if today[TYPES[i]][_n][1].strip() else " hidden", E(today[TYPES[i]][_n][1]))
     for i, (ik, nm, h, i1, c1, i2, c2) in enumerate(TSLIDES))
-DOTS = "".join('<button class="dot" type="button" id="d%d" aria-label="%s" title="%s" aria-pressed="%s">%s</button>' % (i, nm, nm, "true" if i == 0 else "false", UI(ik))
-               for i, (ik, nm, *_r) in enumerate(TSLIDES))
-TODAY = ('<section class="omn-today" id="today" aria-label="Today" aria-roledescription="carousel"><div class="th"><span class="td">%s</span><span class="dt" id="dt" aria-live="polite">%s</span>'
-         '<button class="ib sm" id="pp" type="button" aria-label="Pause rotation" title="Pause rotation" hidden>%s%s</button>'
+TODAY = ('<section class="omn-today all" id="today" aria-label="Today"><div class="th"><span class="td">%s</span><span class="dt" id="dt" tabindex="-1" aria-live="polite">%s</span>'
          '<button class="ib sm" id="pv" type="button" aria-label="Previous day" title="Previous day" hidden>%s</button>'
          '<button class="ib sm" id="nx" type="button" aria-label="Next day" title="Next day" hidden>%s</button>'
          '<button class="ib sm" id="tr" type="button" aria-label="Return to today" title="Return to today" hidden>%s</button></div>'
-         '<div class="slides" id="slides">%s</div>'
-         '<div class="tc" id="tc" hidden><button class="ib sm" id="sp" type="button" aria-label="Previous piece" title="Previous piece">%s</button>'
-         '<div class="dots" role="group" aria-label="Pieces">%s</div>'
-         '<button class="ib sm" id="sn" type="button" aria-label="Next piece" title="Next piece">%s</button>'
-         '<button class="ib sm" id="va" type="button" aria-pressed="true" aria-label="Return to one" title="Return to one">%s%s</button></div>'
-         '<p class="vh" id="tl" aria-live="polite"></p></section>') % (
-    UI("today"), SNAP_DATE, UI("pause", "pa"), UI("play", "pl"), UI("prev"), UI("next"), UI("today-return"), NUDGES,
-    UI("prev"), DOTS, UI("next"), UI("all", "al"), UI("one", "one"))
+         '<div class="slides" id="slides">%s</div></section>') % (
+    UI("today"), SNAP_DATE, UI("prev"), UI("next"), UI("today-return"), NUDGES)
 APPEAR = (
  '<div class="omn-settings-block omn-appear" id="omnAppearance">'
  '<h3 id="omnAppearTitle" tabindex="-1">Appearance</h3>'
@@ -1098,16 +1038,6 @@ APPEAR = (
  '<label class="omn-appear-choice"><input type="radio" name="omnLook" value="charcoal">Dark</label>'
  '<label class="omn-appear-choice"><input type="radio" name="omnLook" value="black">Black</label>'
  '</div></fieldset>'
- '<fieldset><legend>Theme</legend><div class="omn-appear-themes" id="omnThemeGrid" role="group" aria-label="Visual theme"></div></fieldset>'
- '<fieldset><legend>Accent colour</legend>'
- '<label class="omn-appear-opt"><input type="radio" name="omnHueMode" value="own" checked>Each page keeps its own</label>'
- '<label class="omn-appear-opt"><input type="radio" name="omnHueMode" value="one">One colour for all <span class="omn-appear-swatch" id="omnHueSwatch"></span></label>'
- '<input type="range" id="omnHue" min="0" max="359" value="215" aria-label="Colour" disabled></fieldset>'
- '<fieldset><legend>Text size</legend>'
- '<label class="omn-appear-opt"><input type="radio" name="omnSize" value="90">Small</label>'
- '<label class="omn-appear-opt"><input type="radio" name="omnSize" value="100" checked>Default</label>'
- '<label class="omn-appear-opt"><input type="radio" name="omnSize" value="115">Large</label>'
- '<label class="omn-appear-opt"><input type="radio" name="omnSize" value="130">Larger</label></fieldset>'
  '<p class="omn-appear-msg" id="omnAppearMsg" role="status" aria-live="polite"></p>'
  '<div class="omn-appear-actions"><button type="button" id="omnAppearReset">Reset appearance</button></div></div>'
 )

@@ -50,16 +50,24 @@ def run_suite():
             pg2 = ctx.new_page()
             pg2.goto(base, wait_until="load")
             pg.evaluate(
-                "localStorage.setItem('hub.prefs.v1', JSON.stringify({schemaVersion:1, look:'paper', hue:42, size:115}))"
+                "localStorage.setItem('hub.prefs.v1', JSON.stringify({schemaVersion:1, look:'paper', theme:'atelier', hue:42, size:115}))"
             )
             poll_eval(
                 pg2,
-                '(() => { const p = JSON.parse(localStorage.getItem("hub.prefs.v1")||"{}"); return p.hue===42; })()',
+                '(() => { const p = JSON.parse(localStorage.getItem("hub.prefs.v1")||"{}"); return p.look==="paper" && p.theme==="precision-slab"; })()',
                 timeout_s=5,
             )
             pg2.reload(wait_until="load")
             p2 = json.loads(pg2.evaluate('localStorage.getItem("hub.prefs.v1")') or "{}")
-            check(out, "multi-tab reload keeps hub prefs", p2.get("hue") == 42 and p2.get("look") == "paper", p2)
+            check(
+                out,
+                "multi-tab reload keeps Look and Precision slab",
+                p2.get("look") == "paper"
+                and p2.get("theme") == "precision-slab"
+                and p2.get("hue") is None
+                and p2.get("size") is None,
+                p2,
+            )
             pg.evaluate("localStorage.setItem('stage0.rehearsal.user.v1', JSON.stringify({schemaVersion:1, note:'keep'}))")
             pg.goto(base + "tools/trendtracker-charts/", wait_until="load")
             pg.goto(base, wait_until="load")

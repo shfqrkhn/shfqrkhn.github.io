@@ -10,7 +10,7 @@ Public snapshot only. No private names, handover text, or chat context (O-09, V-
 
 ## Hub status
 
-The hub is the ADR-001 tab/desk shell with Paper Day/Soft Night Look, thirteen selectable visual themes (default Precision slab), accent/size, Vault, and Hub & App Data under Settings; Yours reorder and Today VT/badging remain. `check_site.py` enforces a 300000-byte hub shell budget excluding `today.json` and a 170000-byte `today.json` cap; PWA `theme_color` is Paper Day (`#f7f4ee`). Rollback runbook: `docs/STAGE0-ROLLBACK.md`.
+The hub is the ADR-001 tab/desk shell with Paper Day/Soft Night Look, sole visual theme Precision slab, Vault, and Hub & App Data under Settings; Today is expanded-only (no rotation). `check_site.py` enforces a 300000-byte hub shell budget excluding `today.json` and a 170000-byte `today.json` cap; PWA `theme_color` is Paper Day (`#f7f4ee`). Rollback runbook: `docs/STAGE0-ROLLBACK.md`.
 
 ## Standing pointers
 

@@ -1,34 +1,16 @@
-/* Omnevum personalization. Applies look, visual theme, accent hue, and text size from hub prefs.
+/* Omnevum personalization. Applies Look from hub prefs; theme is always Precision slab.
    Loaded at the end of the page head so nothing flashes. Safe when storage is blocked: the page keeps its own look.
-   Stored in localStorage "hub.prefs.v1" as {schemaVersion, look, theme, hue (0-359 or null), size (90, 115, 130 or null)}.
-   A page that saves its own look keeps hue, size, and theme, because writes to that key are merged. */
+   Stored in localStorage "hub.prefs.v1" as {schemaVersion, look, theme:"precision-slab", hue:null, size:null}.
+   A page that saves its own look merges look only; theme stays Precision slab. */
 (function () {
   "use strict";
   var K = "hub.prefs.v1";
+  var THEME = "precision-slab";
   var d = document.documentElement;
-  var h0 = d.style.getPropertyValue("--hue");
-  var f0 = d.style.fontSize;
   var LOOKS = { auto: 1, paper: 1, charcoal: 1, black: 1 };
-  /* Single catalog: id, label, blurb. Hub Settings mounts from this; apply() validates ids only. */
   var CATALOG = [
-    ["precision-slab", "Precision slab", "Flat extruded panels, instrument labels, compact chrome"],
-    ["kit-evolution", "Kit evolution", "Current Omnevum language, tightened"],
-    ["isometric", "Isometric", "Extruded square slabs"],
-    ["flat-square", "Flat square", "Hard modular grid"],
-    ["hybrid", "Hybrid", "Isometric hub, softer apps"],
-    ["atelier", "Atelier", "Handmade paper craft"],
-    ["instrument", "Instrument", "Precision panel readouts"],
-    ["personalities", "Personalities", "Per-app accent character"],
-    ["quiet-type", "Quiet type", "Typographic modernism"],
-    ["desktop-spread", "Desktop spread", "Wide desk gutters"],
-    ["soft-night", "Soft night", "Calm dark chrome"],
-    ["compact-chrome", "Compact chrome", "Dense header tools"],
-    ["playful-util", "Playful util", "Quiet joy, still sharp"]
+    ["precision-slab", "Precision slab", "Flat extruded panels, instrument labels, compact chrome"]
   ];
-  var THEMES = {};
-  CATALOG.forEach(function (t) {
-    THEMES[t[0]] = 1;
-  });
   try {
     var set = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k, v) {
@@ -36,9 +18,10 @@
         try {
           var o = JSON.parse(v);
           var p = JSON.parse(this.getItem(K) || "null") || {};
-          ["hue", "size", "look", "theme"].forEach(function (f) {
-            if (o[f] === undefined && p[f] !== undefined) o[f] = p[f];
-          });
+          if (o.look === undefined && p.look !== undefined) o.look = p.look;
+          o.theme = THEME;
+          o.hue = null;
+          o.size = null;
           v = JSON.stringify(o);
         } catch (e) {}
       }
@@ -54,15 +37,10 @@
   }
   function apply() {
     var p = read();
-    if (Number.isInteger(p.hue) && p.hue >= 0 && p.hue < 360) d.style.setProperty("--hue", String(p.hue));
-    else if (h0) d.style.setProperty("--hue", h0);
-    else d.style.removeProperty("--hue");
-    if ([90, 115, 130].indexOf(p.size) >= 0) d.style.fontSize = p.size + "%";
-    else if (f0) d.style.fontSize = f0;
-    else d.style.removeProperty("font-size");
+    d.style.removeProperty("--hue");
+    d.style.removeProperty("font-size");
     if (LOOKS[p.look]) d.setAttribute("data-look", p.look);
-    if (THEMES[p.theme]) d.setAttribute("data-omn-theme", p.theme);
-    else if (!d.getAttribute("data-omn-theme")) d.setAttribute("data-omn-theme", "precision-slab");
+    d.setAttribute("data-omn-theme", THEME);
   }
   apply();
   window.addEventListener("storage", function (e) {
@@ -70,5 +48,5 @@
   });
   window.omnevumApply = apply;
   window.OmnevumThemeCatalog = CATALOG;
-  window.OmnevumThemes = THEMES;
+  window.OmnevumThemes = { "precision-slab": 1 };
 })();

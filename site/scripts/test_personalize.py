@@ -1,7 +1,6 @@
 """Personalization test. Needs Playwright (run by the self-test in CI). Run from anywhere: python site/scripts/test_personalize.py
-Sets accent colour and text size in Settings Appearance, then checks that every single-file page takes both, raises no
-console error (the page policies allow the shared script), keeps them when a page saves its own look, and returns to its own
-look after Reset appearance."""
+Sets Look in Settings Appearance, then checks that every single-file page takes Precision slab,
+raises no console error, keeps look when a page saves its own look, and returns after Reset appearance."""
 import functools, http.server, json, os, sys, threading
 
 LOOK_FIXTURE_HTML = (
@@ -63,14 +62,13 @@ def run_suite():
             pg.wait_for_selector("#omnAppearance", timeout=15000)
             check(out, "hub Settings has Appearance", pg.locator("#omnAppearance").count() == 1)
             check(out, "hub has no Personalize dialog", pg.locator("#pzd, #pz").count() == 0)
-            pg.check("input[name=omnHueMode][value=one]")
-            pg.fill("#omnHue", "10")
-            pg.check('input[name=omnSize][value="130"]')
-            pg.click('[data-omn-theme-pick="atelier"]')
+            check(out, "hub has no theme accent size choosers", pg.evaluate("""() => !document.getElementById('omnThemeGrid')
+              && !document.getElementById('omnHue')
+              && !document.querySelector('input[name=omnSize]')"""))
+            pg.check('input[name=omnLook][value="charcoal"]')
             prefs = json.loads(pg.evaluate('localStorage.getItem("hub.prefs.v1")'))
-            check(out, "choices are saved", prefs.get("hue") == 10 and prefs.get("size") == 130 and prefs.get("look") and prefs.get("theme") == "atelier", prefs)
-            check(out, "hub text size applies", pg.evaluate("document.documentElement.style.fontSize") == "130%")
-            check(out, "hub theme applies", pg.evaluate('document.documentElement.getAttribute("data-omn-theme")') == "atelier")
+            check(out, "Look is saved with Precision slab", prefs.get("look") == "charcoal" and prefs.get("theme") == "precision-slab", prefs)
+            check(out, "hub theme is Precision slab", pg.evaluate('document.documentElement.getAttribute("data-omn-theme")') == "precision-slab")
             check(out, "hub raises no console error", not errs, errs)
             bad = []
             for d in singles:
@@ -79,23 +77,24 @@ def run_suite():
                 q.on("console", lambda m, e=e2: e.append(m.text[:100]) if m.type == "error" else None)
                 q.on("pageerror", lambda x, e=e2: e.append("JS " + str(x)[:100]))
                 q.goto(base + d + "/", wait_until="load")
-                hue = q.evaluate('getComputedStyle(document.documentElement).getPropertyValue("--hue").trim()')
-                fs = q.evaluate("document.documentElement.style.fontSize")
                 theme = q.evaluate('document.documentElement.getAttribute("data-omn-theme")')
-                if hue != "10" or fs != "130%" or theme != "atelier" or e2:
-                    bad.append((d, hue, fs, theme, e2[:2]))
+                look = q.evaluate('document.documentElement.getAttribute("data-look")')
+                if theme != "precision-slab" or look != "charcoal" or e2:
+                    bad.append((d, look, theme, e2[:2]))
                 q.close()
-            check(out, "every single-file page (%d) takes hue size and theme without errors" % len(singles), not bad, bad)
+            check(out, "every single-file page (%d) takes Look and Precision slab without errors" % len(singles), not bad, bad)
             q = ctx.new_page()
             q.goto(base + singles[0] + "/", wait_until="load")
-            q.evaluate('localStorage.setItem("hub.prefs.v1", JSON.stringify({schemaVersion:1, look:"black"}))')
+            q.evaluate('localStorage.setItem("hub.prefs.v1", JSON.stringify({schemaVersion:1, look:"black", theme:"atelier", hue:10, size:130}))')
             after = json.loads(q.evaluate('localStorage.getItem("hub.prefs.v1")'))
-            check(out, "a page saving its own look keeps hue size and theme", after.get("hue") == 10 and after.get("size") == 130 and after.get("look") == "black" and after.get("theme") == "atelier", after)
+            check(out, "a page saving look forces Precision slab and clears hue size", after.get("look") == "black" and after.get("theme") == "precision-slab" and after.get("hue") is None and after.get("size") is None, after)
+            q.reload(wait_until="load")
+            check(out, "stored foreign theme never applies", q.evaluate('document.documentElement.getAttribute("data-omn-theme")') == "precision-slab")
+            check(out, "stored look black applies", q.evaluate('document.documentElement.getAttribute("data-look")') == "black")
             pg.click("#omnAppearReset")
             q.reload(wait_until="load")
-            check(out, "Reset returns the page to its own size", q.evaluate("document.documentElement.style.fontSize") == "")
-            check(out, "Reset returns the page to its own hue", q.evaluate('document.documentElement.style.getPropertyValue("--hue")') != "10")
-            check(out, "Reset restores default theme", q.evaluate('document.documentElement.getAttribute("data-omn-theme")') == "precision-slab")
+            check(out, "Reset restores paper look", q.evaluate('document.documentElement.getAttribute("data-look")') == "paper")
+            check(out, "Reset keeps Precision slab", q.evaluate('document.documentElement.getAttribute("data-omn-theme")') == "precision-slab")
             fix = ctx.new_page()
             fix.goto(base + "fixture-personalize-look.html", wait_until="load")
             fix.evaluate('localStorage.setItem("hub.prefs.v1", JSON.stringify({schemaVersion:1, look:"charcoal", theme:"instrument"}))')
@@ -107,8 +106,8 @@ def run_suite():
             )
             check(
                 out,
-                "personalize apply sets data-omn-theme from stored prefs",
-                fix.evaluate('document.documentElement.getAttribute("data-omn-theme")') == "instrument",
+                "personalize apply always sets Precision slab",
+                fix.evaluate('document.documentElement.getAttribute("data-omn-theme")') == "precision-slab",
             )
             fix.close()
             b.close()

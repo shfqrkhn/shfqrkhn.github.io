@@ -20,8 +20,8 @@ def main():
         src,
     ):
         bad.append('hub page template must set data-look="paper" on first paint')
-    if 'look:"paper",theme:"precision-slab",hue:null' not in src:
-        bad.append('hub prefs default look must be paper (axe smoke first paint)')
+    if 'THEME="precision-slab"' not in src or 'look:"paper"' not in src:
+        bad.append('hub prefs default look must be paper with Precision slab theme')
     load = src.split("function load()", 1)[1].split("function save", 1)[0]
     if 'P.look="paper"' not in load:
         bad.append('hub load() must reset look to paper before reading storage')
