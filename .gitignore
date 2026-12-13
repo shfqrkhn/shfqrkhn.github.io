@@ -51,8 +51,7 @@ node_modules/
 .playwright-mcp/
 /gitleaks
 
-/sources/humhaven/tests/.out/
-/sources/humhaven/dist/
+/sources/mellowmuffle/tests/.out/
 /sources/riffready/.at-bundle.js
 /sources/riffready/.at-worker.js
 /sources/riffready/.at-worklet.js

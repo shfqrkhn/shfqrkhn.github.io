@@ -384,8 +384,8 @@ gate(APPS_DIR, "sources")
 gate(DOCS, "docs")
 gate(os.path.join(V, "method"), "method documents")
 gate(os.path.join(V, "nesteggninja"), "recovered planner source")
-if os.path.isdir(os.path.join(V, "humhaven")):
-    gate(os.path.join(V, "humhaven"), "humhaven spec and tests")
+if os.path.isdir(os.path.join(V, "mellowmuffle")):
+    gate(os.path.join(V, "mellowmuffle"), "MellowMuffle spec and tests")
 if os.path.isdir(os.path.join(V, "vendor")):
     gate(os.path.join(V, "vendor"), "vendor libraries")
 # the registry, icon list and the root documents carry names and text too: gate a copy of them

@@ -48,7 +48,7 @@ https://shfqrkhn.github.io
 | `sources/apps/` | The apps, one file each, versioned in the file name |
 | `sources/engine/` | The shared study program that 15 readers inline at build |
 | `sources/nesteggninja/` | NestEggNinja planner source, recovered; the build embeds it in StashSensei |
-| `sources/humhaven/` | MellowMuffle spec, decisions and browser tests |
+| `sources/mellowmuffle/` | MellowMuffle spec, decisions and browser tests |
 | `sources/method/` | SourceSifter GitHub Catalogue page |
 | `builder/` | The builder and every tool: build, rename, archive, new app, publish, backup, self-test, icon restore; the registry, icon list, install icons |
 | `site/` | The published site. Authored: `scripts/` (design system, page generator, checks, tests; `ui-icons.json` there is generated), `content/` (generated pages' data), `robots.txt`. Generated and git-ignored: everything else |

@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-13: MellowMuffle Radio 0.2.0, radio only. Ambient sound, mixes and the generated Focus library removed. Focus, Relax and Sleep tabs run live directory tag searches. Timers fire on time in a background tab. A Cast button uses the browser's Remote Playback API. Data and backups under the old HumHaven name carry over. `sources/humhaven/` is now `sources/mellowmuffle/`, and its standalone build is retired. The app now uses the Precision Slab look.
 - 2026-12-01: framework consolidated. `docs/FRAMEWORK.md` is the one rulebook, ordered by lifecycle stage, with rule IDs and the gate that enforces each rule. How-tos moved to `docs/HOWTO.md` and this log to `docs/CHANGELOG.md`. Retired: direct pushes to `main`, the preview workflow, scheduled RepoRadar issues and the private name list.
 - 2026-12-01: ScopeScribe adds requirements engineering as Levels 1 to 3 (ids kept). Stage 0 gates. Hub Yours row, pins. Lazy AuctionAcademy, sitemap, social meta. HandheldHunter is `big` (15 MB cap).
 - 2026-11-30: hub rows in four groups, Tabler hub icons, the Today carousel, an all-or-nothing worker keyed by a shell hash, the freshness ledger.
