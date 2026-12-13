@@ -751,7 +751,7 @@ header.bar .top{flex-wrap:nowrap;gap:var(--s2);align-items:center}
 header.bar .hdr-tools{display:flex;flex:none;gap:var(--s1);align-items:center;margin-left:auto}
 @media(max-width:420px){.brand b{font-size:1.3rem;letter-spacing:.08em}}
 @media(max-width:360px){header.bar .top{gap:var(--s1)}.brand b{font-size:1.05rem}header.bar .say{font-size:.8rem}}
-.brand b::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.6em;border:1.5px solid var(--acc);border-top-color:transparent;border-radius:50%;rotate:-30deg;vertical-align:-.05em}
+.brand b::before{content:"ö";display:inline;margin:0;border:0;width:auto;height:auto;rotate:none;vertical-align:baseline;color:inherit}
 main.wrap{padding-top:var(--s1)}
 .tile,.card,.omn-today{box-shadow:none;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 a.tile:hover{border-color:var(--acc)}
@@ -793,8 +793,8 @@ main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .omn-app-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .omn-app-badge{font-size:.75rem;color:var(--acc);white-space:nowrap}
 .omn-about-status{min-height:1.2em;margin:var(--s1) 0;font-size:.85rem;color:var(--acc)}
-/* Keep the brand mark static on all displays. */
-@media(forced-colors:active){.brand b::before{border-color:CanvasText;border-top-color:transparent}}
+/* Keep the ö brand mark static on all displays. */
+@media(forced-colors:active){.brand b::before{color:CanvasText}}
 .omn-desk{align-items:start}
 @media(max-width:999px){.omn-nav{display:none}
 body{padding-bottom:calc(4.75rem + env(safe-area-inset-bottom))}}
@@ -1059,7 +1059,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<title>' + BN + '</title>\n<link rel="stylesheet" href="./scripts/rebuild/tokens.css">\n<link rel="stylesheet" href="./scripts/rebuild/components.css">\n'
  '<link rel="stylesheet" href="./scripts/rebuild/themes.css">\n'
  '<link rel="icon" href="./icon.svg" type="image/svg+xml">\n<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">\n<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">\n<link rel="manifest" href="./manifest.webmanifest">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Omnevum">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<style>%s</style>\n</head>\n<body>\n'
- '<a class="skip" href="#main">Skip</a>\n<header class="bar"><div class="wrap"><div class="top"><div class="brand"><b>' + BN + '</b>'
+ '<a class="skip" href="#main">Skip</a>\n<header class="bar"><div class="wrap"><div class="top"><div class="brand"><b aria-label="' + BN + '">' + BN[1:] + '</b>'
  '<span class="say"><span lang="en" title="/ˌɒmniˈviːəm/">om·nee·VEE·um</span>'
  '<button class="ib sm" id="say" type="button" aria-label="Hear it" title="Hear it" hidden>%s</button></span></div>'
  '<span class="hdr-tools" id="hdrTools"></span></div>'
