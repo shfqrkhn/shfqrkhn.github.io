@@ -58,3 +58,7 @@ node_modules/
 /sources/riffready/.at-worklet.js
 /sources/riffready/.npm/
 __pycache__/
+
+# Local agent brainstorm/plan notes: never public
+/.superpowers/
+/docs/superpowers/
