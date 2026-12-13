@@ -388,6 +388,10 @@ def run_suite():
                 }""",
                 timeout=TEST_TIMEOUT_MS,
             )
+            ok(
+                "hub: Return to one is saved in hub.today.v1",
+                json.loads(pg.evaluate("localStorage.getItem('hub.today.v1')") or "{}").get("all") is False,
+            )
             seen4 = []
             for n in range(4):
                 pg.click("#d%d" % n)
@@ -430,6 +434,29 @@ def run_suite():
                 held == "Play rotation"
                 and running == "Pause rotation"
                 and pg.get_attribute("#pp", "aria-label") == "Play rotation"
+                and json.loads(pg.evaluate("localStorage.getItem('hub.today.v1')") or "{}").get("paused") is True
+                and json.loads(pg.evaluate("localStorage.getItem('hub.today.v1')") or "{}").get("all") is False,
+            )
+            pg.reload(wait_until="load", timeout=TEST_TIMEOUT_MS)
+            pg.wait_for_selector("#tc:not([hidden])", timeout=TEST_TIMEOUT_MS)
+            nudges = pg.locator(".nudge")
+            pg.wait_for_function(
+                """() => {
+                  const nodes = document.querySelectorAll('.slides>.nudge');
+                  let visible = 0;
+                  nodes.forEach((el) => {
+                    const r = el.getBoundingClientRect();
+                    const s = getComputedStyle(el);
+                    if (r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && parseFloat(s.opacity) > 0.05) visible++;
+                  });
+                  return visible === 1 && document.getElementById('va').getAttribute('aria-pressed') === 'false';
+                }""",
+                timeout=TEST_TIMEOUT_MS,
+            )
+            ok(
+                "hub: collapsed Today (Return to one) survives refresh",
+                pg.get_attribute("#va", "aria-pressed") == "false"
+                and not pg.evaluate("() => document.getElementById('today').classList.contains('all')")
                 and json.loads(pg.evaluate("localStorage.getItem('hub.today.v1')") or "{}").get("paused") is True,
             )
             pg.click("#va")
@@ -437,6 +464,10 @@ def run_suite():
             ok(
                 "hub: View all again shows all four pieces",
                 all(nudges.nth(n).is_visible() for n in range(4)) and pg.get_attribute("#va", "aria-pressed") == "true",
+            )
+            ok(
+                "hub: View all is saved in hub.today.v1",
+                json.loads(pg.evaluate("localStorage.getItem('hub.today.v1')") or "{}").get("all") is True,
             )
             nj = b.new_context(viewport={"width": 390, "height": 800}, java_script_enabled=False).new_page()
             nj.goto(B, wait_until="load", timeout=TEST_TIMEOUT_MS)

@@ -849,16 +849,18 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
 /* today: the page holds a dated snapshot of all four pieces. Once today.json passes validation the script follows the reader's date.
    Default is View all (all four visible). Return to one enables rotation, which runs only while nothing stops it: a saved pause, a hold
    (pointer, touch, focus or selection inside the panel), hover, a hidden page, the panel not fully in view or taller than the window,
-   reduced motion, View all, or missing browser support. */
+   reduced motion, View all, or missing browser support. View-all and pause both persist in hub.today.v1 across refresh. */
 (function(){var tdy=$("today"),sl=[].slice.call(tdy.querySelectorAll(".slides>.nudge")),dots=[].slice.call(tdy.querySelectorAll(".dot")),pp=$("pp"),
  TK="hub.today.v1",TY=["quotes","reflections","meditations","biases"],F=[["qt","qa"],["rt","rb"],["mt","mb"],["bt","bb"]],NM=["Quote","Reflection","Meditation","Cognitive bias"],
- T=null,shown=sod(new Date()),follow=true,idx=0,all=true,pref=lp(),latch=false,hover=false,inView=false,fits=true,timer=0,mid=0,gen=0,
+ T=null,shown=sod(new Date()),follow=true,idx=0,latch=false,hover=false,inView=false,fits=true,timer=0,mid=0,gen=0,
  rq=window.matchMedia?matchMedia("(prefers-reduced-motion: reduce)"):null,rm=!!(rq&&rq.matches),can=!!(window.IntersectionObserver&&rq&&typeof document.hidden==="boolean"),fmt;
  try{fmt=new Intl.DateTimeFormat(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"})}catch(e){}
  function sod(d){return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
  function doy(d){var y=d.getFullYear();return Math.floor((Date.UTC(y,d.getMonth(),d.getDate())-Date.UTC(y,0,1))/86400000)}
- function lp(){try{var s=JSON.parse(localStorage.getItem(TK)||"null");return !!(s&&s.schemaVersion===1&&s.paused===true)}catch(e){return false}}
- function sp(p){try{localStorage.setItem(TK,JSON.stringify({schemaVersion:1,paused:p}))}catch(e){}}
+ function loadToday(){try{var s=JSON.parse(localStorage.getItem(TK)||"null");if(!s||s.schemaVersion!==1)return{paused:false,all:true};
+  return{paused:s.paused===true,all:s.all!==false}}catch(e){return{paused:false,all:true}}}
+ function saveToday(){try{localStorage.setItem(TK,JSON.stringify({schemaVersion:1,paused:!!pref,all:!!all}))}catch(e){}}
+ var _tp=loadToday(),all=_tp.all,pref=_tp.paused;
  function valid(d){if(!d||typeof d!=="object")return false;for(var i=0;i<4;i++){var a=d[TY[i]];if(!Array.isArray(a)||a.length!==366)return false;
   for(var j=0;j<366;j++){var x=a[j];if(!Array.isArray(x)||x.length!==2||typeof x[0]!=="string"||typeof x[1]!=="string"||!x[0].trim())return false}}return true}
  function put(id,t){var el=$(id);el.textContent=t;el.hidden=!t.trim()}
@@ -894,12 +896,12 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
   if(can){new IntersectionObserver(function(es){inView=es[es.length-1].intersectionRatio>=.99;sched()},{threshold:[0,.99,1]}).observe(tdy);
    var fit=function(){var f=tdy.getBoundingClientRect().height<=innerHeight;if(f!==fits){fits=f;sched()}};fit();addEventListener("resize",fit);
    var rc=function(e){rm=e.matches;if(!rm)latch=true;sched()};if(rq.addEventListener)rq.addEventListener("change",rc);else if(rq.addListener)rq.addListener(rc)}
-  pp.addEventListener("click",function(){if(manual())return;if(pref||latch){pref=false;latch=false;sp(false)}else{pref=true;sp(true)}sched()});
+  pp.addEventListener("click",function(){if(manual())return;if(pref||latch){pref=false;latch=false}else{pref=true}saveToday();sched()});
   $("pv").addEventListener("click",function(){mv(-1)});$("nx").addEventListener("click",function(){mv(1)});
   $("tr").addEventListener("click",function(){shown=sod(new Date());follow=true;paint();pp.focus()});
   $("sp").addEventListener("click",function(){changeSlide(idx-1,true)});$("sn").addEventListener("click",function(){changeSlide(idx+1,true)});
   dots.forEach(function(b,k){b.addEventListener("click",function(){changeSlide(k,true)})});
-  $("va").addEventListener("click",function(){all=!all;applyAll()});
+  $("va").addEventListener("click",function(){all=!all;saveToday();applyAll()});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)reconcile();sched()});
   addEventListener("focus",function(){reconcile();sched()});
   addEventListener("pageshow",function(){reconcile();armMid();sched()});
