@@ -1,6 +1,6 @@
 # IntelInsight Workbench — Third-Party Notices
 
-IntelInsight Workbench (`sources/apps/APPS-TOOL-IntelInsight-v1.0.0.html`) runs with zero runtime third-party JavaScript bundles (`default-src 'none'`, zero external CDN requests, zero live map tiles).
+IntelInsight Workbench (`sources/apps/APPS-TOOL-IntelInsight-v1.1.1.html`) runs with zero runtime third-party JavaScript bundles (`default-src 'none'`, zero external CDN requests, zero live map tiles).
 
 ## Offline World Land Outline (Natural Earth 110m inspired)
 

@@ -2,7 +2,11 @@ import sys, os, json
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from _common import *
 
-DEFAULT = 'http://127.0.0.1:8836/RecipeRolodex.html#eggspress-egg-salad'
+import glob
+_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
+_src = sorted(glob.glob(os.path.join(_root, 'sources', 'apps', 'APPS-GUID-SpoonSpool-v*.html')))[-1]
+BASE = 'file:///' + _src.replace('\\', '/')
+DEFAULT = BASE + '#recipe/eggspress-egg-salad'
 A = args(DEFAULT)
 R = Rep()
 SET = "(i)=>{var b=document.querySelectorAll('.step .done input')[i];b.checked=!b.checked;b.dispatchEvent(new Event('change',{bubbles:true}));}"
@@ -119,5 +123,37 @@ with sync_playwright() as p:
     g.evaluate("document.querySelector('#del-yes').click()")
     g.wait_for_timeout(200)
     R.check('delete removes saved notes', ls(g, 'egg-salad-user-notes') is None, ls(g, 'egg-salad-user-notes'))
+    # 13 deep links: direct loads, Back/Forward, unknown hash, metric
+    d = b.new_context().new_page()
+    derr = []
+    d.on('pageerror', lambda e: derr.append(str(e)))
+    d.on('console', lambda m: derr.append(m.text) if m.type == 'error' else None)
+    base = A.url.split('#')[0]
+    for h, vis in [('', '#index-view'), ('#recipe/eggspress-egg-salad', '#recipe-view'), ('#recipe/eggspress-egg-salad/method', '#recipe-view'),
+                   ('#eggspress-egg-salad', '#recipe-view'), ('#nope/x', '#index-view')]:
+        d.goto(base + h)
+        d.wait_for_timeout(200)
+        R.check('route %r shows %s' % (h, vis), d.evaluate("s=>!document.querySelector(s).hidden", vis))
+    R.check('unknown hash is tidied', d.evaluate('location.hash') == '')
+    R.check('legacy hash rewritten to canonical', (d.goto(base + '#eggspress-egg-salad'), d.wait_for_timeout(150), d.evaluate('location.hash'))[2] == '#recipe/eggspress-egg-salad')
+    d.goto(base)
+    d.wait_for_timeout(150)
+    d.click('.rr-card')
+    d.wait_for_timeout(250)
+    R.check('card click pushes recipe route', d.evaluate('location.hash') == '#recipe/eggspress-egg-salad')
+    R.check('title follows route', d.title().startswith('Instant Pot Egg Salad'), d.title())
+    d.go_back()
+    d.wait_for_timeout(250)
+    R.check('Back returns to the index', d.evaluate("!document.querySelector('#index-view').hidden"))
+    d.go_forward()
+    d.wait_for_timeout(250)
+    R.check('Forward returns to the recipe', d.evaluate("!document.querySelector('#recipe-view').hidden"))
+    R.check('one visible h1', d.evaluate("[...document.querySelectorAll('h1')].filter(h=>h.offsetParent!==null).length") == 1)
+    first = d.evaluate("document.querySelector('#ing .q').textContent")
+    d.click('#units')
+    d.wait_for_timeout(150)
+    R.check('metric toggle shows ml', 'ml' in d.evaluate("[...document.querySelectorAll('#ing .q')].map(e=>e.textContent).join()"))
+    R.check('metric choice stored', ls(d, 'egg-salad-units') == 'metric')
+    R.check('no console errors on the deep-link page', not derr, derr)
     b.close()
 sys.exit(R.done())

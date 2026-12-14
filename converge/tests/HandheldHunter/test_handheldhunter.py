@@ -106,7 +106,7 @@ with sync_playwright() as p:
     w = load(b.new_context(), A.url)
 
     def env(vs_, **kw):
-        d = {'app': 'rog-game-finder', 'appVersion': '16.10.3', 'schemaVersion': 1, 'format': 'rog-saved-views', 'schema': 1, 'data': {'views': vs_}}
+        d = {'app': 'rog-game-finder', 'appVersion': '16.11.0', 'schemaVersion': 1, 'format': 'rog-saved-views', 'schema': 1, 'data': {'views': vs_}}
         d.update(kw)
         return json.dumps(d)
 

@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--url')
-ap.add_argument('--src', default='sources/apps/APPS-LIFE-MusingMug-v1.7.10.html')
+ap.add_argument('--src', default='sources/apps/APPS-LIFE-MusingMug-v1.8.0.html')
 ap.add_argument('--port', type=int, default=8832)
 ap.add_argument('--out', default='_nn_scratch')
 a = ap.parse_args()
@@ -21,6 +21,11 @@ srv = None
 if not a.url:
     os.makedirs(a.out, exist_ok=True)
     html = open(a.src, newline='', encoding='utf-8').read()
+    # Mirror the builder's vendor substitution in the temporary test page.
+    if '@@CHARTJS@@' in html:
+        vendor = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'sources', 'vendor', 'chart.umd.min.js')
+        with open(vendor, encoding='utf-8') as chart:
+            html = html.replace('@@CHARTJS@@', chart.read().rstrip())
     html = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '', html)
     open(os.path.join(a.out, 'page.html'), 'w', newline='', encoding='utf-8').write(html)
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(a.port), '--bind', '127.0.0.1'],

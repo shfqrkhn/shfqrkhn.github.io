@@ -29,25 +29,25 @@ SKIP_PARTS = ("/vendor/", "/__pycache__/", "/.git/")
 # Documented upstream vendor DOM exceptions (preserved even under --strict).
 # See sources/riffready/VENDOR-DOM.md for alphaTab 1.9.0 score surface render.
 VENDOR_EXCEPTIONS = {
-    "sources/apps/APPS-EDUC-RiffReady-v0.1.0.html": {"innerHTML": 1},
+    "sources/apps/APPS-EDUC-RiffReady-v0.2.0.html": {"innerHTML": 1},
 }
 
 # Legacy hub-era app baseline caps (rel_path -> {sink_kind: max_non_literal_count}).
 # Any new file, new sink kind, or count above its cap fails hard (exit 1).
 # Lower or delete entries as apps are rebuilt; never raise caps without review.
 LEGACY_BASELINE = {
-    "sources/apps/APPS-FINA-StashSensei-v1.4.28.html": {"innerHTML": 2},
+    "sources/apps/APPS-FINA-StashSensei-v1.5.0.html": {"innerHTML": 2},
     "sources/apps/APPS-GAME-FixtureFortune-v1.5.4.html": {"innerHTML": 2},
-    "sources/apps/APPS-GUID-DiceDigest-v14.5.14.html": {"innerHTML": 2},
-    "sources/apps/APPS-GUID-SpoonSpool-v1.4.2.html": {"innerHTML": 1},
-    "sources/apps/APPS-GUID-LevelLore-v1.2.2.html": {"innerHTML": 1},
-    "sources/apps/APPS-LIFE-FlexxFiles-v2.5.16.html": {"innerHTML": 2},
-    "sources/apps/APPS-LIFE-MusingMug-v1.7.10.html": {"innerHTML": 4},
+    "sources/apps/APPS-GUID-DiceDigest-v14.6.1.html": {"innerHTML": 2},
+    "sources/apps/APPS-GUID-SpoonSpool-v1.5.1.html": {"innerHTML": 1},
+    "sources/apps/APPS-GUID-LevelLore-v1.3.1.html": {"innerHTML": 1},
+    "sources/apps/APPS-LIFE-FlexxFiles-v2.6.0.html": {"innerHTML": 2},
+    "sources/apps/APPS-LIFE-MusingMug-v1.8.0.html": {"innerHTML": 4},
     "sources/apps/APPS-LIFE-StepSleuth-v1.2.4.html": {"innerHTML": 1},
-    "sources/apps/APPS-TOOL-YapYard-v0.6.12.html": {"innerHTML": 2},
-    "sources/apps/APPS-TOOL-ChartChomp-v1.5.17.html": {"innerHTML": 2},
-    "sources/apps/APPS-WORK-AgendaAnchor-v0.5.3.html": {"innerHTML": 7},
-    "sources/apps/APPS-WORK-ProjectPopQuiz-v1.7.14.html": {"innerHTML": 1},
+    "sources/apps/APPS-TOOL-YapYard-v0.7.0.html": {"innerHTML": 2},
+    "sources/apps/APPS-TOOL-ChartChomp-v1.6.0.html": {"innerHTML": 2},
+    "sources/apps/APPS-WORK-AgendaAnchor-v0.6.0.html": {"innerHTML": 7},
+    "sources/apps/APPS-WORK-ProjectPopQuiz-v1.8.1.html": {"innerHTML": 1},
     "sources/nesteggninja/src/bundle/02-react-dom-18.3.1.js": {"innerHTML": 2},
     "sources/nesteggninja/src/lab.js": {"innerHTML": 4},
 }

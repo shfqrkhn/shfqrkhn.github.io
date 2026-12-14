@@ -40,7 +40,7 @@ def main() -> int:
         course_shell and all("[hidden]{display:none!important}" in p.read_text(encoding="utf-8") for p in course_shell),
         f"all {len(course_shell)} course shells pin [hidden]",
     )
-    flexx = ROOT / "sources" / "apps" / "APPS-LIFE-FlexxFiles-v2.5.16.html"
+    flexx = ROOT / "sources" / "apps" / "APPS-LIFE-FlexxFiles-v2.6.0.html"
     ok("[hidden]{display:none!important}" in flexx.read_text(encoding="utf-8"), "FlexxFiles pins [hidden]")
     # Archived engines: same leak pattern must not return if JCSS is reintroduced.
     for path in sorted((ROOT / "sources" / "engine").glob("ENGN-KD-App-1.5*.js")):

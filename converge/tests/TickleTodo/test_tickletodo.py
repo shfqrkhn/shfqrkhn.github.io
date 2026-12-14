@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--url')
-ap.add_argument('--src', default='sources/apps/APPS-LIFE-TickleTodo-v1.3.12.html')
+ap.add_argument('--src', default='sources/apps/APPS-LIFE-TickleTodo-v1.4.0.html')
 ap.add_argument('--port', type=int, default=8832)
 ap.add_argument('--out', default='_tt_scratch')
 a = ap.parse_args()

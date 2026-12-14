@@ -2,12 +2,12 @@
 <html lang="en" data-app data-look="auto" style="--hue:315">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-Qu4DhOmS6Kw3Qn4lYbwr/0FtnIS0OJuW6Mi5mGaN2mI='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee https://sponsor.ajay.app; media-src 'self' blob: https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee; object-src 'none'; base-uri 'none'; form-action 'none'">
-<!-- Single-file build 1.1.7 (offline-first, zero network on load). Font embedded as subset woff2 (Newsreader; SIL OFL 1.1, see Licences). No other external dependencies. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jva3389rY/NJJbGTn6eVtUQd9t8k4Vg7T5QJodC6aAM=' 'sha256-BWA9oTiUEnqtkay5Jk0rdlvesaD6Rp14+asx9ZmbjuY='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee https://sponsor.ajay.app; media-src 'self' blob: https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- Single-file build 1.2.0 (offline-first, zero network on load). 1.2.0 adds deep links for tabs, groups and channels, tab arrow keys and per-page titles. Font embedded as subset woff2 (Newsreader; SIL OFL 1.1, see Licences). No other external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="PlaylistProf YouTube Channels: offline-first learning channel catalogue, additive subscriptions overlay, and study workbench.">
-<meta name="application-version" content="1.1.7">
+<meta name="application-version" content="1.2.0">
 <title>PlaylistProf YouTube Channels</title>
 <script>(function(){var K="ytsubs.look",H="hub.prefs.v1",L=["auto","paper","charcoal","black"],r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;function ok(v){return L.indexOf(v)>=0}function get(){try{var p=JSON.parse(localStorage.getItem(H)||"null");if(p&&ok(p.look))return p.look}catch(e){}try{var v=localStorage.getItem(K);if(ok(v))return v}catch(e){}return"auto"}function save(l){try{localStorage.setItem(K,l)}catch(e){}try{var p=JSON.parse(localStorage.getItem(H)||"null");if(!p||typeof p!=="object")p={};p.schemaVersion=1;p.look=l;localStorage.setItem(H,JSON.stringify(p))}catch(e){}}function apply(l){var t=l==="auto"?(mq&&mq.matches?"charcoal":"paper"):l;r.setAttribute("data-look",l);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000"})[t]);var b=document.getElementById("look");if(b){b.setAttribute("aria-label","Look: "+l);b.title="Look: "+l}}apply(get());if(mq&&mq.addEventListener)mq.addEventListener("change",function(){if(get()==="auto")apply("auto")});function wire(){var b=document.getElementById("look");if(!b)return;apply(get());b.addEventListener("click",function(){var l=L[(L.indexOf(get())+1)%L.length];save(l);apply(l)})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);else wire()})();</script>
 <style>
@@ -185,6 +185,8 @@ details.more .prose{padding:var(--s3) 0;border-top:0}
 .group-head p{margin:var(--s1) 0 0;font-family:var(--sans);font-size:var(--t-small);color:var(--muted)}
 .channels{list-style:none;margin:0;padding:0}
 .channel{padding:var(--s3) 0;border-top:1px solid var(--line)}
+.channel.route-hit{outline:3px solid var(--focus);outline-offset:2px}
+.panel:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
 .channel:first-child{border-top:0;padding-top:0}
 .channel a.name{display:block;min-height:44px;padding:var(--s2) 0;font-size:var(--t-name);line-height:1.3;color:var(--ink);text-decoration:none}
 .channel a.name .n{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:.22em;text-decoration-thickness:1px}
@@ -293,6 +295,8 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
   <p class="lede">64 curated YouTube channels grouped by topic, plus your local channel overlay and subscription imports.</p>
   <p class="figures" id="catalogue-provenance"><strong>Snapshot verified asOf 2026-12-10:</strong> The 64 YouTube channels in this starter catalogue are curated by hand from public channel pages (handles and URLs verified as of 2026-12-10; no live API fetch). Subscriber counts and descriptions are point-in-time editorial snapshots.</p>
  </div>
+
+ <p class="figures" id="route-note" role="status" hidden></p>
 
  <nav class="tabs" role="tablist" aria-label="PlaylistProf views">
   <button type="button" class="tab-btn" role="tab" id="tab-catalogue" aria-selected="true" aria-controls="panel-catalogue">Catalogue</button>
@@ -674,7 +678,7 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
   <nav class="jump" aria-label="Groups" id="jump"></nav>
   <dl>
    <dt>App</dt><dd>PlaylistProf YouTube Channels</dd>
-   <dt>Version</dt><dd>1.1.7</dd>
+   <dt>Version</dt><dd>1.2.0</dd>
    <dt>Verified</dt><dd>2026-12-10</dd>
    <dt>Data</dt><dd id="content-version">...</dd>
       <dt>Source</dt><dd><a href="https://shfqrkhn.github.io/" rel="noopener">shfqrkhn.github.io</a></dd>
@@ -1918,6 +1922,27 @@ function parseSubscribers(subscribersStr) {
 }
 
 function slug(category) { return category.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+function groupSlug(category) { return slug(String(category)).toLowerCase() || 'group'; }
+function nameSlug(name) {
+    let t = String(name).toLowerCase();
+    try { t = t.normalize('NFD').replace(/\p{M}/gu, ''); } catch (e) { /* keep as is */ }
+    return t.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'channel';
+}
+// Stable public slugs for the shipped channels only (your own overlay entries get no public URL).
+function channelSlugs(groups) {
+    const out = new Map(), used = new Set();
+    for (const cat in groups) {
+        groups[cat].forEach(ch => {
+            if (!ch._shipped) return;
+            const base = nameSlug(ch.name);
+            let s2 = base, n = 2;
+            while (used.has(s2)) s2 = base + '-' + (n++);
+            used.add(s2);
+            out.set(ch._key, s2);
+        });
+    }
+    return out;
+}
 
 function el(tag, cls, text) {
     const n = document.createElement(tag);
@@ -2036,6 +2061,7 @@ function renderChannels(merged, searchTerm = '', sortOrder = 'none', filterCateg
     let shown = 0, total = 0;
     for (const c in data) total += data[c].length;
     const jumpList = el('ul');
+    const chSlugs = channelSlugs(data);
 
     for (const category in filteredAndSortedData) {
         const channels = filteredAndSortedData[category];
@@ -2045,6 +2071,7 @@ function renderChannels(merged, searchTerm = '', sortOrder = 'none', filterCateg
 
         const section = el('section', 'group');
         section.id = id;
+        section.setAttribute('data-group', groupSlug(category));
         section.tabIndex = -1;
         section.setAttribute('aria-labelledby', id + '-h');
         const head = el('div', 'group-head');
@@ -2058,6 +2085,7 @@ function renderChannels(merged, searchTerm = '', sortOrder = 'none', filterCateg
         channels.forEach(channel => {
             const li = el('li', 'channel');
             li.setAttribute('data-channel-key', channel._key);
+            if (chSlugs.has(channel._key)) li.setAttribute('data-slug', chSlugs.get(channel._key));
             const body = el('div', 'body');
             const a = el('a', 'name');
             a.href = channel.url;
@@ -2114,7 +2142,7 @@ function renderChannels(merged, searchTerm = '', sortOrder = 'none', filterCateg
 
         const jli = el('li');
         const ja = el('a', null, category + ' (' + channels.length + ')');
-        ja.href = '#' + id;
+        ja.href = '#group/' + groupSlug(category);
         jli.appendChild(ja);
         jumpList.appendChild(jli);
     }
@@ -2137,22 +2165,62 @@ function showContentVersion() {
         : channelsContent.dataVersion + ', ' + channelsContent.date;
 }
 
-function activateTabById(tabId) {
+const APP_NAME = 'PlaylistProf';
+const TAB_SLUGS = ['catalogue', 'player', 'courses', 'notes', 'review', 'library'];
+let routeCurrent = null; // the hash last routed or pushed, so Back/Forward and links do not double-handle
+
+function setTabState(tabId) {
     const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
     const target = document.getElementById(tabId);
-    if (!target) return;
+    if (!target) return false;
     tabs.forEach(t => {
         const on = t === target;
         t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
         const panel = document.getElementById(t.getAttribute('aria-controls'));
         if (panel) panel.hidden = !on;
     });
+    return true;
+}
+
+function tabTitle(tabId) {
+    const t = document.getElementById(tabId);
+    return (t ? t.textContent.trim() : 'Catalogue') + ' \u00b7 ' + APP_NAME;
+}
+
+// Push a new history entry for a real page change; replace for minor state. No duplicate entries.
+function writeHash(h, replace) {
+    const want = h ? '#' + h : '';
+    if (want === (location.hash || '')) { routeCurrent = want; return; }
+    const url = location.pathname + location.search + want;
+    try { (replace ? history.replaceState : history.pushState).call(history, null, '', url); } catch (e) { /* ignore */ }
+    routeCurrent = want;
+}
+
+function activateTabById(tabId, silent) {
+    if (!setTabState(tabId)) return;
+    document.title = tabTitle(tabId);
+    if (!silent) {
+        const name = tabId.replace(/^tab-/, '');
+        writeHash(name === 'catalogue' ? '' : name, false);
+    }
 }
 
 function wireTabs() {
     const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-    tabs.forEach(t => {
+    tabs.forEach((t, i) => {
         t.addEventListener('click', () => activateTabById(t.id));
+        t.addEventListener('keydown', e => {
+            let j = -1;
+            if (e.key === 'ArrowRight') j = (i + 1) % tabs.length;
+            else if (e.key === 'ArrowLeft') j = (i + tabs.length - 1) % tabs.length;
+            else if (e.key === 'Home') j = 0;
+            else if (e.key === 'End') j = tabs.length - 1;
+            if (j < 0) return;
+            e.preventDefault();
+            tabs[j].focus();
+            activateTabById(tabs[j].id);
+        });
     });
 }
 
@@ -3661,12 +3729,86 @@ function focusHash() {
     target.focus({ preventScroll: true });
     target.scrollIntoView({ block: 'start' });
 }
-window.addEventListener('hashchange', focusHash);
 document.addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href^="#"]');
     if (a && a.getAttribute('href') === location.hash) focusHash();
 });
 document.addEventListener('DOMContentLoaded', mainInit);
+/* ---- Routes: #<tab>, #group/<slug>, #channel/<slug>, #help, #about, #licences. Older #group-<Name> links still work. ---- */
+function routeNote(msg) {
+    const n = document.getElementById('route-note');
+    if (!n) return;
+    n.textContent = msg || '';
+    n.hidden = !msg;
+}
+
+function resetCatalogueFilters() {
+    const q = document.getElementById('search-channels'), g = document.getElementById('filter-category'), o = document.getElementById('sort-channels');
+    if (q) q.value = '';
+    if (g) g.value = 'all';
+    if (o) o.value = 'none';
+    currentDraw();
+}
+
+function applyRoute(first) {
+    let h = location.hash.slice(1);
+    try { h = decodeURIComponent(h); } catch (e) { /* keep raw */ }
+    routeCurrent = location.hash || '';
+    let target = null, title = tabTitle('tab-catalogue'), unknown = false, noScroll = false;
+    const m = /^(group|channel)[\/-](.+)$/.exec(h);
+    if (h === '' || h === 'top') {
+        setTabState('tab-catalogue');
+    } else if (TAB_SLUGS.indexOf(h) >= 0) {
+        setTabState('tab-' + h);
+        title = tabTitle('tab-' + h);
+        target = document.getElementById('panel-' + h);
+        noScroll = true;
+    } else if (m) {
+        setTabState('tab-catalogue');
+        const key = m[2].toLowerCase();
+        const find = () => m[1] === 'group'
+            ? Array.from(document.querySelectorAll('[data-group]')).find(x => x.getAttribute('data-group') === key)
+            : Array.from(document.querySelectorAll('li[data-slug]')).find(x => x.getAttribute('data-slug') === key);
+        target = find();
+        if (!target) { resetCatalogueFilters(); target = find(); }
+        if (target) {
+            const head = target.querySelector('h2 , a.name .n');
+            title = (head ? head.textContent.trim() : key) + ' \u00b7 ' + (m[1] === 'group' ? 'Catalogue \u00b7 ' : '') + APP_NAME;
+            if (m[1] === 'channel') target.classList.add('route-hit');
+        } else unknown = true;
+    } else {
+        const el = document.getElementById(h);
+        if (el) {
+            const panel = el.closest('.panel');
+            if (panel) setTabState('tab-' + panel.id.replace(/^panel-/, ''));
+            let d = el.closest('details');
+            if (el.tagName === 'DETAILS') d = el;
+            while (d) { d.open = true; d = d.parentElement ? d.parentElement.closest('details') : null; }
+            target = el;
+            const hd = el.querySelector('h2');
+            if (hd) title = hd.textContent.trim() + ' \u00b7 ' + APP_NAME;
+            else if (el.tagName === 'DETAILS' && el.querySelector('summary')) title = el.querySelector('summary').textContent.trim() + ' \u00b7 ' + APP_NAME;
+        } else unknown = true;
+    }
+    document.querySelectorAll('.route-hit').forEach(x => { if (x !== target) x.classList.remove('route-hit'); });
+    routeNote(unknown ? 'That link does not match a page here, so the catalogue is shown.' : '');
+    if (unknown) { setTabState('tab-catalogue'); writeHash('', true); }
+    document.title = title;
+    if (target) {
+        if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+        if (!first) target.focus({ preventScroll: true });
+        if (noScroll) window.scrollTo(0, 0); else target.scrollIntoView({ block: 'start' });
+    } else if (!first) {
+        window.scrollTo(0, 0);
+    }
+}
+function onRouteEvent() {
+    if ((location.hash || '') === routeCurrent) return;
+    applyRoute(false);
+}
+window.addEventListener('hashchange', onRouteEvent);
+window.addEventListener('popstate', onRouteEvent);
+document.addEventListener('DOMContentLoaded', () => applyRoute(true));
 
 window.PlaylistProf = {
     KEYS: KEYS,

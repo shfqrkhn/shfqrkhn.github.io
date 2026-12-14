@@ -1,6 +1,6 @@
 # MellowMuffle Radio: spec, decisions and tests
 
-MellowMuffle Radio (formerly HumHaven Radio) is the site page `sources/apps/APPS-LIFE-MellowMuffle-v0.2.0.html`. **That page is the source of truth**: edit it like any other app, then repair its CSP pins with `python builder/rename.py --repair-csp <file>`.
+MellowMuffle Radio (formerly HumHaven Radio) is the site page `sources/apps/APPS-LIFE-MellowMuffle-v0.3.0.html`. **That page is the source of truth**: edit it like any other app, then repair its CSP pins with `python builder/rename.py --repair-csp <file>`.
 
 This folder keeps what a maintainer needs beyond the page:
 
@@ -13,8 +13,8 @@ This folder keeps what a maintainer needs beyond the page:
 ## Run
 
 ```bash
-python sources/mellowmuffle/tests/run_tests.py --file sources/apps/APPS-LIFE-MellowMuffle-v0.2.0.html
-python sources/mellowmuffle/tests/run_tests.py -k HV-033 --file sources/apps/APPS-LIFE-MellowMuffle-v0.2.0.html
+python sources/mellowmuffle/tests/run_tests.py --file sources/apps/APPS-LIFE-MellowMuffle-v0.3.0.html
+python sources/mellowmuffle/tests/run_tests.py -k HV-033 --file sources/apps/APPS-LIFE-MellowMuffle-v0.3.0.html
 ```
 
 The tests are not part of `selftest.py`. The builder runs this folder's gate only to check it exists.

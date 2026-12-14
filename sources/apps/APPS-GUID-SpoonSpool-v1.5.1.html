@@ -2,11 +2,11 @@
 <html lang="en" data-app data-look="auto" data-theme="auto" style="--hue:40">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tGZDRe2H5e99QqeSZ7EcKa9TMg8Qkzqj1MjUZ7dMKIA=' 'sha256-MCKywUYudqYdIajE1z+S4/72NdQbmT2IVAJ/meR5ARs='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<!-- Single-file build 1.4.2-single (offline, no network on load). Fonts embedded as subset woff2 (OFL-1.1); no external dependencies. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tGZDRe2H5e99QqeSZ7EcKa9TMg8Qkzqj1MjUZ7dMKIA=' 'sha256-KbSyzR+B/Rp5MWbHpxKbVypkl+nVAZMdtjlWRg/je1Y='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- Single-file build 1.5.1-single (offline, no network on load). Fonts embedded as subset woff2 (OFL-1.1); no external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Recipes with timers and scaling: pick a recipe, scale the batch, tick ingredients and run step timers.">
-<meta name="application-version" content="1.4.2">
+<meta name="application-version" content="1.5.1">
 <title>SpoonSpool Recipes: Recipes with timers and scaling</title>
 <script>
 (function(){var K="eggsalad.look",r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null,ok={auto:1,paper:1,charcoal:1,black:1};function rd(k,h){try{var v=localStorage.getItem(k);if(h){v=JSON.parse(v);v=v&&v.look}return ok[v]===1?v:null}catch(e){return null}}function get(){return rd("hub.prefs.v1",1)||rd(K)||"auto"}function apply(l){var t=l==="auto"?(mq&&mq.matches?"charcoal":"paper"):l;r.setAttribute("data-look",l);r.setAttribute("data-theme",l);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000"})[t])}function set(l){if(ok[l]!==1)return;try{localStorage.setItem(K,l)}catch(e){}try{var p=JSON.parse(localStorage.getItem("hub.prefs.v1")||"{}");if(!p||typeof p!=="object"||Array.isArray(p))p={};p.schemaVersion=1;p.look=l;localStorage.setItem("hub.prefs.v1",JSON.stringify(p))}catch(e){}apply(l)}apply(get());if(mq&&mq.addEventListener)mq.addEventListener("change",function(){get()==="auto"&&apply("auto")});window.omnLook={get:get,set:set}})();
@@ -18,7 +18,7 @@
 "dataVersion":"1.1.0",
 "date":"2026-10-31",
 "asOf":"2026-12-10",
-"source":"Independent editorial recipe summary as shipped in app version 1.4.2 (food-safety provenance verified asOf: 2026-12-10). Safe internal cooking temperatures and food-storage times should follow official Health Canada / CFIA and USDA FSIS guidance. The Further reading links open web searches; search links are not citations.",
+"source":"Independent editorial recipe summary as shipped in app version 1.5.1 (food-safety provenance verified asOf: 2026-12-10). Safe internal cooking temperatures and food-storage times should follow official Health Canada / CFIA and USDA FSIS guidance. The Further reading links open web searches; search links are not citations.",
 "covers":"Title, tagline, ingredients, method steps with timers, background, myths and FAQ, action plan. The search links stay in the page.",
 "title":"Instant Pot Egg Salad",
 "tagline":"Crack on: lunch at express speed.",
@@ -300,7 +300,7 @@ dialog::backdrop{background:var(--scrim)}
 /* Omnevum page chrome: top bar shared by every app */
 .omn-bar{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) max(var(--s4),env(safe-area-inset-right)) var(--s2) max(var(--s4),env(safe-area-inset-left));min-height:60px;background:var(--bg);color:var(--fg);border-bottom:1px solid var(--line);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .omn-bar>svg.omn-ico{color:var(--acc);width:28px;height:28px;margin-left:var(--s1)}
-.omn-bar .omn-name{margin:0 auto 0 0;min-width:0;font-weight:700;font-size:clamp(1.05rem,4.6vw,1.25rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.omn-bar .omn-name{margin:0 auto 0 0;min-width:0;font-weight:700;font-size:clamp(.85rem,4.2vw,1.25rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:normal}
 .omn-bar .ib{position:relative;font:inherit}
 .omn-bar .ib svg{width:24px;height:24px}
 .omn-bar .ib:focus-within{outline:3px solid var(--acc);outline-offset:2px}
@@ -341,15 +341,16 @@ dialog::backdrop{background:var(--scrim)}
 <main class="page" id="top">
   <section id="index-view" aria-labelledby="index-title">
     <div class="head">
-      <h1 id="index-title">SpoonSpool</h1>
+      <h1 id="index-title" tabindex="-1">SpoonSpool</h1>
       <p class="tag">Recipes with timers and scaling</p>
     </div>
+    <p class="note" id="route-msg" hidden></p>
     <ul class="rr-list" id="index-list" aria-label="Recipes"></ul>
   </section>
   <div id="recipe-view" hidden>
   <p class="rr-back"><a href="#index" id="back-index">All recipes</a></p>
   <header class="head">
-    <h2 id="app-title">Instant Pot Egg Salad</h2>
+    <h1 id="app-title" tabindex="-1">Instant Pot Egg Salad</h1>
     <p class="tag" id="tagline">Crack on: lunch at express speed.</p>
   </header>
 
@@ -390,6 +391,8 @@ dialog::backdrop{background:var(--scrim)}
               <button class="btn" type="button" id="reset-no"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>Cancel</button>
             </div>
           </div>
+          <button class="btn" type="button" id="units" aria-pressed="false"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>Metric</span></button>
+          <button class="btn" type="button" id="copy-list"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-down"/></svg>Copy list</button>
           <button class="btn" type="button" id="wake" aria-pressed="false" hidden><svg class="i" aria-hidden="true" focusable="false"><use href="#i-screen"/></svg>Screen on</button>
         </div>
       </section>
@@ -479,7 +482,7 @@ dialog::backdrop{background:var(--scrim)}
 
 <footer class="page foot">
   <dl>
-    <dt>Version</dt><dd>1.4.2</dd>
+    <dt>Version</dt><dd>1.5.1</dd>
     <dt>Content</dt><dd class="cv">-</dd>
     <dt>Provenance</dt><dd id="footer-provenance">Independent editorial recipe summaries (asOf: 2026-12-10). Follow official Health Canada / CFIA safe internal cooking temperatures and USDA FSIS food-storage guidance.</dd>
     <dt>Data</dt><dd>Stays on this device.</dd>
@@ -631,7 +634,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
 <script>
 (function(){
 'use strict';
-var APP_VERSION='1.4.2';
+var APP_VERSION='1.5.1';
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 
@@ -655,7 +658,21 @@ function fmtQty(spec,mult,post){ /* spec: "6", "1/3", "2-3"; mult: [n,d] */
 }
 /* under 1/4 teaspoon: round to the nearest 1/8 teaspoon, halves up, never to zero */
 function roundTsp(f){var v=f[0]/f[1];if(v>=0.25){return f;}var k=Math.max(1,Math.floor(v*8+0.5));return frac(k+'/8');}
+/* metric view: teaspoon 5 ml, tablespoon 15 ml, cup 250 ml (Canadian and Australian metric measures); other units stay as written */
+var metric=false,ML={teaspoon:5,tablespoon:15,cup:250};
+function fmtMl(v){
+  if(v<30){return String(Math.round(v*2)/2);}
+  return String(Math.round(v/5)*5);
+}
+function mlText(el,mult){
+  var f=ML[el.getAttribute('data-s')];if(!f){return null;}
+  var m=mult[0]/mult[1];
+  var out=el.getAttribute('data-q').split('-').map(function(x){var q=frac(x);return fmtMl(q[0]/q[1]*m*f);});
+  if(out.length>1&&out[0]===out[1]){out=[out[0]];}
+  return out.join(' to ')+' ml';
+}
 function qText(el,mult){
+  if(metric){var ml=mlText(el,mult);if(ml){return ml;}}
   if(mult[0]===1&&mult[1]===1){return el.getAttribute('data-src');}
   var tsp=el.getAttribute('data-s')==='teaspoon';
   var r=fmtQty(el.getAttribute('data-q'),mult,tsp?roundTsp:null);
@@ -713,14 +730,29 @@ try{DATA=JSON.parse($('#recipe-content').textContent);}catch(e){DATA=[];}
 if(!Array.isArray(DATA)){DATA=[];}
 function hashId(){var h=location.hash.replace(/^#/,'');try{h=decodeURIComponent(h);}catch(e){}return h;}
 function findRec(id){for(var i=0;i<DATA.length;i++){if(DATA[i]&&DATA[i].id===id){return DATA[i];}}return null;}
-var cur=findRec(hashId())||DATA[0]||null;
+/* routes: #  (all recipes) | #recipe/<id> | #recipe/<id>/<section> | #help | #licences.
+   Older links keep working: #<id> and the section anchors (#method, #notes ...) are aliases. */
+var SECS={ingredients:'recipe',method:'method',timer:'timer-free',notes:'notes',more:'more',sources:'sources'};
+var MODALS={help:'help',licences:'lic'};
+function secKey(el){for(var k in SECS){if(SECS[k]===el){return k;}}return null;}
+function parseRoute(){
+  var h=hashId(),p=h.split('/');
+  if(h===''||h==='index'||h==='recipes'){return {k:'index'};}
+  if(MODALS[h]){return {k:'modal',m:h};}
+  if(p[0]==='recipe'&&p[1]){var r=findRec(p[1]);return r?{k:'recipe',r:r,sec:SECS[p[2]]?p[2]:null,badSec:!!p[2]&&!SECS[p[2]],canon:p.length>(SECS[p[2]]?3:2)}:{k:'unknown'};}
+  var r2=findRec(h);if(r2){return {k:'recipe',r:r2,sec:null,legacy:true};}
+  var sk=secKey(h);if(sk){return {k:'recipe',r:null,sec:sk,legacy:true};}
+  if(h&&document.getElementById(h)){return {k:'ignore'};}
+  return {k:'unknown'};
+}
+var cur=(parseRoute().r)||DATA[0]||null;
 function renderRecipe(){
   var c=cur;
   if(!c||!Array.isArray(c.ingredients)||!Array.isArray(c.steps)){
     $('#rc-problems').textContent='Recipe unreadable.';
     return false;
   }
-  if(typeof c.title==='string'){$('#app-title').textContent=c.title;document.title='SpoonSpool: '+c.title;}
+  if(typeof c.title==='string'){$('#app-title').textContent=c.title;document.title=c.title+' \u00b7 SpoonSpool';}
   if(typeof c.tagline==='string'){$('#tagline').textContent=c.tagline;}
   if(typeof c.ingredientsHeading==='string'){$('#h-ing').textContent=c.ingredientsHeading;}
   if(typeof c.methodHeading==='string'){$('#h-method').textContent=c.methodHeading;}
@@ -774,6 +806,9 @@ renderRecipe();
 
 /* batch state: integer halves, 1..8 (0.5x to 4x), default 2 (=1x) */
 var halves=2;
+var unitsBtn=$('#units');
+function paintUnits(){unitsBtn.setAttribute('aria-pressed',metric?'true':'false');unitsBtn.lastChild.textContent=metric?'US units':'Metric';unitsBtn.setAttribute('aria-label',metric?'Showing metric. Switch to US units':'Showing US units. Switch to metric');}
+try{metric=localStorage.getItem('egg-salad-units')==='metric';}catch(e){}
 function applyBatch(){
   var mult=frac(halves+'/2');
   $$('.q').forEach(function(el){el.textContent=qText(el,mult);});
@@ -786,6 +821,15 @@ function applyBatch(){
   sset('egg-salad-batch',halves);
 }
 function loadBatch(){var v=parseInt(sget('egg-salad-batch'),10);if(v>=1&&v<=8){halves=v;}}
+unitsBtn.addEventListener('click',function(){metric=!metric;sset('egg-salad-units',metric?'metric':'us');paintUnits();applyBatchNoSave();notify(metric?'Showing metric units.':'Showing US units.');});
+$('#copy-list').addEventListener('click',function(){
+  var lines=[cur.title+' (batch '+$('#b-val').textContent+')'];
+  $$('#ing li').forEach(function(li){lines.push('- '+li.querySelector('.qty').textContent+' '+li.querySelector('.nm').textContent.replace(/\s+/g,' ').trim());});
+  var txt=lines.join('\n');
+  function ok(){notify('Ingredient list copied.');}
+  function fail(){notify('Copy is not available here. Select the ingredients and copy them by hand.');}
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(ok,fail);}else{fail();}}catch(e){fail();}
+});
 $('#b-dn').addEventListener('click',function(){if(halves>1){halves--;applyBatch();}});
 $('#b-up').addEventListener('click',function(){if(halves<8){halves++;applyBatch();}});
 
@@ -964,11 +1008,15 @@ function setInert(on){BEHIND.forEach(function(q){var e=$(q);if(e){e.inert=on;}})
 function focusables(d){return $$('a[href],button,input,select,textarea,summary,[tabindex]',d).filter(function(e){return !e.disabled&&e.getAttribute('tabindex')!=='-1'&&!e.closest('[hidden]')&&e.offsetParent!==null;});}
 function bindDialog(id,openers){
   var d=$('#'+id);
-  openers.forEach(function(o){var b=$('#'+o);b.addEventListener('click',function(){opener=b;if(d.showModal){d.showModal();}else{d.setAttribute('open','');}modal=d;setInert(true);});});
+  openers.forEach(function(o){var b=$('#'+o);b.addEventListener('click',function(){opener=b;if(d.showModal){d.showModal();}else{d.setAttribute('open','');}modal=d;setInert(true);var mh=id==='help'?'help':id==='lic'?'licences':'';if(mh&&hashId()!==mh){lastView=location.hash;setHash(mh,true);pushedModal=true;baseTitle=document.title=(mh==='help'?'Help':'Licences')+' \u00b7 SpoonSpool';}});});
   $$('[data-close]',d).forEach(function(b){b.addEventListener('click',function(){d.close();});});
   d.addEventListener('click',function(e){if(e.target===d){d.close();}});
   d.addEventListener('close',function(){
     setInert(false);modal=null;
+    if(MODALS[hashId()]){
+      baseTitle=document.title=inRecipe&&cur?cur.title+' \u00b7 SpoonSpool':appTitle;
+      if(pushedModal){pushedModal=false;history.back();}else{setHash(inRecipe&&cur?'recipe/'+encodeURIComponent(cur.id):'',false);}
+    }
     $$('.confirm',d).forEach(function(c){c.hidden=true;});impData=null;
     if(opener&&document.contains(opener)){opener.focus();}
   });
@@ -1002,7 +1050,7 @@ function migrate(o){
   return o;
 }
 window.__eggSchema={SCHEMA:SCHEMA,migrate:migrate};
-var KEYS=['egg-salad-batch','egg-salad-steps-done','egg-salad-user-notes','eggsalad.look'];
+var KEYS=['egg-salad-batch','egg-salad-steps-done','egg-salad-user-notes','egg-salad-units','eggsalad.look'];
 /* every key this page owns: the fixed ones, plus any stored key with its prefixes (step backups, notes backup, wake lock choice) */
 var OWN=/^(egg-salad-|eggsalad\.|eggs\.|ingredient-\d+-checked$)/;
 function allKeys(){var k=KEYS.slice(),i,n;for(i=0;i<60;i++){k.push('ingredient-'+i+'-checked');}k.push(NK+'_backup','eggs.awake');
@@ -1032,7 +1080,7 @@ $('#del-no').addEventListener('click',function(){dc.hidden=true;$('#del-open').f
 $('#del-yes').addEventListener('click',function(){
   var f0=failN;allKeys().forEach(sdel);notesBase='';wlOff=false;if(wlBtn&&!wlBtn.hidden){wlGet();}
   ingBoxes.forEach(function(b){b.checked=false;});stepBoxes.forEach(function(b){b.checked=false;});paintSteps();
-  notes.value='';halves=2;lookSel.value=omnLook.get();applyBatchNoSave();
+  notes.value='';halves=2;metric=false;paintUnits();lookSel.value=omnLook.get();applyBatchNoSave();
   dc.hidden=true;$('#help-status').textContent=(failN===f0?'Deleted.':'Not saved: this browser blocked storage. Deleted on this page only.');
 });
 /* ---------- restore from backup: validate, preview, confirm, then commit ---------- */
@@ -1092,13 +1140,14 @@ $('#imp-no').addEventListener('click',function(){impData=null;ic.hidden=true;hst
 $('#imp-yes').addEventListener('click',function(){
   var d=impData;if(!d){ic.hidden=true;return;}
   var f1=failN;
+  try{sset('egg-salad-before-restore',JSON.stringify(buildExport()));}catch(e){}
   ingBoxes.forEach(function(b,i){b.checked=d.ingredientsChecked[i];sset('ingredient-'+i+'-checked',b.checked);});
   stepBoxes.forEach(function(b,i){b.checked=d.stepsDone[i];});saveSteps();paintSteps();
   notes.value=d.notes;if(sset(NK,d.notes)){notesBase=d.notes;}
   halves=d.batchHalves;applyBatch();
   if(d.look&&LOOKS.indexOf(d.look)>-1){omnLook.set(d.look);lookSel.value=omnLook.get();}
   impData=null;ic.hidden=true;
-  hst.textContent=(failN===f1?'Restored.':'Not saved: this browser blocked storage. Restored on this page only.');
+  hst.textContent=(failN===f1?'Restored. The previous state is kept in this browser as a recovery copy.':'Not saved: this browser blocked storage. Restored on this page only.');
   $('#imp-open').focus();
 });
 function applyBatchNoSave(){var save=sset;sset=function(){};applyBatch();sset=save;}
@@ -1139,12 +1188,12 @@ window.addEventListener('afterprint',function(){opened.forEach(function(d){d.ope
 })();
 
 /* ---------- index and views ---------- */
-var inRecipe=false,appTitle='SpoonSpool Recipes: Recipes with timers and scaling';
+var inRecipe=false,appTitle='Recipes \u00b7 SpoonSpool',pushedModal=false,lastView='';
 (function(){
   var ul=$('#index-list');
   DATA.forEach(function(r){
     if(!r||typeof r.id!=='string'){return;}
-    var li=E('li'),a=E('a','rr-card');a.href='#'+encodeURIComponent(r.id);
+    var li=E('li'),a=E('a','rr-card');a.href='#recipe/'+encodeURIComponent(r.id);
     a.appendChild(E('strong',null,r.name||r.title||r.id));
     if(r.title&&r.name&&r.title!==r.name){a.appendChild(E('span','rr-tag',r.title));}
     if(r.tagline){a.appendChild(E('span','rr-tag',r.tagline));}
@@ -1154,24 +1203,58 @@ var inRecipe=false,appTitle='SpoonSpool Recipes: Recipes with timers and scaling
   });
   if(!ul.children.length){ul.appendChild(E('li',null,'No recipes.'));}
 })();
+function setHash(h,push){var u=location.pathname+location.search+(h?'#'+h:'');if(push){history.pushState(null,'',u);}else{history.replaceState(null,'',u);}}
+function routeMsg(t){var e=$('#route-msg');e.textContent=t;e.hidden=!t;if(t){notify(t);}}
+function openDialog(id){var d=$('#'+id);if(!d||d.open){return;}if(d.showModal){d.showModal();}else{d.setAttribute('open','');}modal=d;setInert(true);}
 function showView(first){
-  var id=hashId(),r=findRec(id);
-  if(r&&r!==cur){location.reload();return;}
-  var el=id?document.getElementById(id):null;
-  if(r||(cur&&el&&$('#recipe-view').contains(el))){inRecipe=true;}
-  else if(first||id===''||id==='index'||!inRecipe){inRecipe=false;}
+  var rt=parseRoute(),i;
+  if(rt.k==='ignore'){return;}
+  if(rt.k==='recipe'&&!rt.r){rt.r=cur;}
+  if(rt.k==='recipe'&&rt.r&&rt.r!==cur){location.reload();return;}
+  if(rt.k==='modal'){
+    if(first){inRecipe=false;}
+    $('#recipe-view').hidden=!inRecipe;$('#index-view').hidden=inRecipe;
+    openDialog(MODALS[rt.m]);
+    baseTitle=document.title=(rt.m==='help'?'Help':'Licences')+' \u00b7 SpoonSpool';
+    return;
+  }
+  for(i in MODALS){var dd=$('#'+MODALS[i]);if(dd&&dd.open){dd.close();}}
+  pushedModal=false;
+  var msg='';
+  if(rt.k==='unknown'){msg='That page was not found. Showing all recipes.';rt={k:'index'};setHash('',false);}
+  if(rt.k==='recipe'&&!cur){rt={k:'index'};}
+  if(rt.k==='recipe'){
+    inRecipe=true;
+    var want='recipe/'+encodeURIComponent(cur.id)+(rt.sec?'/'+rt.sec:'');
+    if(rt.legacy||rt.badSec||rt.canon){setHash(want,false);}
+  }else{
+    inRecipe=false;
+    if(location.hash&&location.hash!=='#'&&!msg){setHash('',false);}
+  }
   $('#recipe-view').hidden=!inRecipe;
   $('#index-view').hidden=inRecipe;
+  routeMsg(msg);
   $('#skip').setAttribute('href',inRecipe?'#recipe':'#index-list');
-  baseTitle=document.title=inRecipe&&cur?'SpoonSpool: '+cur.title:appTitle;
-  if(r||id==='index'||id===''){window.scrollTo(0,0);}
+  baseTitle=document.title=inRecipe&&cur?cur.title+' \u00b7 SpoonSpool':appTitle;
+  var target=null;
+  if(inRecipe&&rt.sec){
+    target=document.getElementById(SECS[rt.sec]);
+    var dt=target&&target.closest?target.closest('details'):null;if(dt&&!dt.open){dt.open=true;}
+    if(target&&target.tagName==='DETAILS'){target.open=true;}
+  }
+  if(target){target.scrollIntoView();}else{window.scrollTo(0,0);}
+  if(!first){var hd=inRecipe?$('#app-title'):$('#index-title');if(hd){hd.focus({preventScroll:true});}}
   onScroll();
 }
 window.addEventListener('hashchange',function(){showView(false);});
+window.addEventListener('popstate',function(){showView(false);});
+/* contents links carry the section route, so each part of a recipe has its own address */
+if(cur){tocLinks.forEach(function(a){var k=secKey((a.getAttribute('href')||'').slice(1));if(k){a.setAttribute('href','#recipe/'+encodeURIComponent(cur.id)+'/'+k);}});}
 
 /* ---------- init ---------- */
+try{if(navigator.storage&&navigator.storage.persist){navigator.storage.persist();}}catch(e){}
 showView(true);
-loadBatch();applyBatch();loadTicks();onScroll();
+paintUnits();loadBatch();applyBatch();loadTicks();onScroll();
 if(blocked){notify('Saving blocked. Changes are not saved and may be lost when you reload.');}
 })();
 </script>

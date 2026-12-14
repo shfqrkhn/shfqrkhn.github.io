@@ -1,4 +1,4 @@
-"""Build sources/apps/APPS-EDUC-RiffReady-v0.1.0.html from template + vendor blobs.
+"""Build sources/apps/APPS-EDUC-RiffReady-v0.2.0.html from template + vendor blobs.
   python3 sources/riffready/build_page.py
 Requires npm install of @coderline/alphatab@1.9.0 (see embed_vendor.py)."""
 from __future__ import annotations
@@ -21,7 +21,7 @@ DIST = os.environ.get(
     "RIFFREADY_NPM",
     "/tmp/riffready-vendor/node_modules/@coderline/alphatab/dist",
 )
-APP_VERSION = "0.1.0"
+APP_VERSION = "0.2.0"
 DEST = os.path.join(APPS, "APPS-EDUC-RiffReady-v%s.html" % APP_VERSION)
 AT_LICENSE_BANNER = (
     "/*! alphaTab 1.9.0 — Mozilla Public License 2.0 (MPL-2.0). "
@@ -188,7 +188,7 @@ def main() -> int:
         <p>Tap play to start audio.</p>
       </div>
       <div class="card transport" id="transport">
-        <button type="button" class="ib tb" id="btn-play" disabled aria-label="Play" title="Play"><svg class="tb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">{tb_play}</svg></button>
+        <button type="button" class="ib tb" id="btn-play" aria-label="Play" title="Play"><svg class="tb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">{tb_play}</svg></button>
         <button type="button" class="ib tb" id="btn-pause" disabled aria-label="Pause" title="Pause"><svg class="tb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">{tb_pause}</svg></button>
         <button type="button" class="btn" id="btn-stop" disabled>Stop</button>
         <label class="ctl">Speed <input type="range" id="speed" min="25" max="200" value="100" disabled></label>
@@ -198,21 +198,21 @@ def main() -> int:
       </div>
     </section>
     <section class="panel" id="panel-tools" hidden>
-      <h2 class="vh">Tools</h2>
+      <h2 class="vh" id="tools-h">Tools</h2>
       <div class="card">
-        <h3>Reference tone</h3>
+        <h3 id="tool-reference-tone">Reference tone</h3>
         <p class="hint">No microphone. Tap a note.</p>
         <div class="tone-grid" id="tone-grid"></div>
       </div>
       <div class="card">
-        <h3>Metronome</h3>
+        <h3 id="tool-metronome">Metronome</h3>
         <label class="ctl">Tempo <input type="number" id="metro-bpm" min="30" max="240" value="96"></label>
         <button type="button" class="btn" id="metro-tap">Tap tempo</button>
         <button type="button" class="btn primary" id="metro-start">Start</button>
         <button type="button" class="btn" id="metro-stop" disabled>Stop</button>
       </div>
       <div class="card">
-        <h3>Chromatic tuner</h3>
+        <h3 id="tool-tuner">Chromatic tuner</h3>
         <p class="hint">Microphone is optional. Nothing is recorded.</p>
         <button type="button" class="btn primary" id="tuner-mic">Use microphone</button>
         <button type="button" class="btn" id="tuner-stop" disabled>Stop mic</button>

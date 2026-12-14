@@ -67,5 +67,37 @@ class TestSlySolveCore(unittest.TestCase):
         self.assertTrue(res["undone"])
 
 
+class TestSlySolveInlineCopyMatchesEngine(unittest.TestCase):
+    """The page inlines its own copy of the maths; it must agree with ENGN-SlySolve-Core.js."""
+
+    def test_inline_copy_agrees_with_engine(self):
+        import glob
+        page = glob.glob(os.path.join(REPO, "sources", "apps", "APPS-GAME-SlySolve-v*.html"))
+        self.assertEqual(len(page), 1)
+        src = open(page[0], encoding="utf8").read()
+        a = src.index("function hashSeed(s)")
+        b = src.index("function isSolved(cells)")
+        b = src.index("\n", b)
+        block = src[a:b]
+        code = (
+            "const m = require('./sources/engine/ENGN-SlySolve-Core.js');"
+            "const f = new Function(" + json.dumps(block + "\nreturn {start, boardOf, hintFor};") + ")();"
+            "const bad = []; let runs = 0;"
+            "for (const size of [3,4,5,6,7]) for (const seed of ['a','daily-2026-12-13','Zz_9-x','omnevum-1']) {"
+            "  const p = m.generateLightsOut(seed, size, size + 2); const s = f.start(seed, size); runs++;"
+            "  if (JSON.stringify(p.grid) !== JSON.stringify(s.cells)) bad.push(['start', size, seed]);"
+            "  for (const log of [[], [0, 1, 1, size], [size*size-1]]) {"
+            "    const g = {seed, size, log};"
+            "    if (JSON.stringify(f.boardOf(g)) !== JSON.stringify(m.currentGridFromLog(seed, size, log))) bad.push(['board', size, seed]);"
+            "    if (f.hintFor(g) !== m.hintCell(seed, size, log)) bad.push(['hint', size, seed]);"
+            "  }"
+            "}"
+            "console.log(JSON.stringify({bad, runs}));"
+        )
+        res = _run_node(code)
+        self.assertGreater(res["runs"], 0)
+        self.assertEqual(res["bad"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

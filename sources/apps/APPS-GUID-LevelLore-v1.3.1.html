@@ -2,13 +2,13 @@
 <html lang="en" data-app data-look="auto" data-theme="paper" data-spoilers="hidden" style="--hue:178">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pGD+yed6C18+XASDEAVqFRnCEhgt6o3PISCrOD7NROQ=' 'sha256-gaMODG2/F6cyaycREDKb59HUNjEivjlKO5VUcn+5LHI='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pGD+yed6C18+XASDEAVqFRnCEhgt6o3PISCrOD7NROQ=' 'sha256-AZ/U5nnzqJ6raOPx8qXkF57d2RdzvPFIkYooO1bls0E='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F6F1E7">
-<meta name="app-version" content="1.2.2">
+<meta name="app-version" content="1.3.1">
 <meta name="description" content="LevelLore Game Guides: video game guides and checklists. Includes BoonBuilder Hades Guide: field guide to the Adamant Rail build with the Aspect of Eris in Hades: build order, resource priorities, boons table. Unofficial, offline, one file.">
 <title>LevelLore Game Guides: Game guides and checklists</title>
-<!-- Single-file build 1.2.2 (offline, no network on load). Interface overhaul of 1.0.0-single; 1.1.3 added content block, schema key and update help; 1.1.4 derives repeated facts from the content block; 1.2.1 adds the guide index and wraps each guide in its own section. Fonts embedded: see Licences. -->
+<!-- Single-file build 1.3.1 (offline, no network on load). 1.3.1 adds guide/section deep links (#guide/<slug>/<section>) and per-page titles. Interface overhaul of 1.0.0-single; 1.1.3 added content block, schema key and update help; 1.1.4 derives repeated facts from the content block; 1.2.1 adds the guide index and wraps each guide in its own section. Fonts embedded: see Licences. -->
 <script>(function(){var K="hades-eris-protocol.look",r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null,ok={auto:1,paper:1,charcoal:1,black:1};function rd(k,h){try{var v=localStorage.getItem(k);if(h){v=JSON.parse(v);v=v&&v.look}return ok[v]===1?v:null}catch(e){return null}}function get(){return rd("hub.prefs.v1",1)||rd(K)||"auto"}function apply(l){var t=l==="auto"?(mq&&mq.matches?"charcoal":"paper"):l;r.setAttribute("data-look",l);r.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000"})[t])}function set(l){if(ok[l]!==1)return false;var w=false,s,p,g=true;try{localStorage.setItem(K,l);w=true}catch(e){}try{s=localStorage.getItem("hub.prefs.v1");p=JSON.parse(s||"{}")}catch(e){g=false}if(g){if(!p||typeof p!=="object"||Array.isArray(p))p={};if(!(p.schemaVersion>1))p.schemaVersion=1;p.look=l;try{localStorage.setItem("hub.prefs.v1",JSON.stringify(p));w=true}catch(e){}}apply(l);var a=w&&get()===l;O.last=a;return a}apply(get());try{r.setAttribute("data-spoilers",localStorage.getItem("hades-eris-protocol.spoilers")==="shown"?"shown":"hidden")}catch(e){r.setAttribute("data-spoilers","hidden")}if(mq&&mq.addEventListener)mq.addEventListener("change",function(){get()==="auto"&&apply("auto")});var O={get:get,set:set,last:true};window.omnLook=O})();function wire(){var s=document.getElementById("look");if(!s)return;s.value=omnLook.get();s.addEventListener("change",function(){omnLook.set(s.value)})}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wire):wire();</script>
 <style>
 /* OMNEVUM KIT:BEGIN */
@@ -215,7 +215,7 @@ html[data-spoilers="hidden"] .sp *{color:transparent}
 .tool p{font-size:var(--t-label);color:var(--muted)}
 .tool label{display:block;font-family:var(--tag);font-weight:600;font-size:var(--t-label);color:var(--muted);margin:var(--s2) 0 var(--s1)}
 .tool select,.tool input[type="number"]{width:100%;margin-bottom:var(--s3)}
-.tool .btn{width:100%}
+.tool .btn{width:100%}.io-row .btn{margin-top:var(--s2)}
 .tool-output{margin-top:var(--s3);padding:var(--s3) var(--s4);background:var(--tint);border-radius:var(--r0);font-size:var(--t-label);line-height:1.5;min-height:44px;white-space:pre-wrap}
 .tool-output.err{color:var(--danger)}
 .tool-output:empty::before{content:"The result appears here.";color:var(--muted)}
@@ -349,10 +349,11 @@ html[data-view=index] #progress,html[data-view=index] .omn-bar a[href="#help"],h
   <h1 id="index-title">LevelLore</h1>
   <p class="gw-tag">Game guides and checklists</p>
   <ul class="gw-list" id="index-list" aria-label="Guides">
-    <li><a class="gw-card" href="#boonbuilder-hades"><strong>BoonBuilder Hades Guide</strong><span>Hades: Adamant Rail build with the Aspect of Eris, with a build checklist and field tools.</span></a></li>
+    <li><a class="gw-card" href="#guide/boonbuilder-hades"><strong>BoonBuilder Hades Guide</strong><span>Hades: Adamant Rail build with the Aspect of Eris, with a build checklist and field tools.</span></a></li>
   </ul>
   <p class="gw-tag" id="index-provenance"><strong>Snapshot provenance (asOf: 2026-12-10):</strong> Walkthroughs are independent editorial summaries referencing the listed game editions/patches as of the snapshot date and are not official publisher guides.</p>
   <p class="sp-note js-look-note" role="status" hidden></p>
+  <p class="sp-note" id="route-note" role="status" hidden></p>
 </main>
 <section data-guide="boonbuilder-hades" data-title="BoonBuilder Hades Guide" hidden>
 <p class="gw-all"><a href="#index">All guides</a></p>
@@ -364,7 +365,7 @@ html[data-view=index] #progress,html[data-view=index] .omn-bar a[href="#help"],h
     </div>
     <nav aria-label="Contents">
       <details class="toc" id="toc" open><summary>Contents</summary>
-      <ol><li><a href="#glance">At a glance</a></li><li><a href="#part-1">Part 1: First steps</a></li><li><a href="#part-2">Part 2: Power base</a></li><li><a href="#part-3">Part 3: Run route</a></li><li><a href="#part-4">Part 4: Combat</a></li><li><a href="#part-5">Part 5: Tuning</a></li><li><a href="#part-6">Part 6: Endgame and farming</a></li><li><a href="#part-7">Part 7: Nuance</a></li><li><a href="#part-8">Part 8: Micro-decisions</a></li><li><a href="#faq">Myths and FAQ</a></li><li><a href="#sources">Sources</a></li></ol><p class="grp">Reference</p><ol><li><a href="#words">Words used here</a></li><li><a href="#help">Help</a></li><li><a href="#licences">Licences</a></li></ol></details>
+      <ol><li><a href="#guide/boonbuilder-hades/glance">At a glance</a></li><li><a href="#guide/boonbuilder-hades/part-1">Part 1: First steps</a></li><li><a href="#guide/boonbuilder-hades/part-2">Part 2: Power base</a></li><li><a href="#guide/boonbuilder-hades/part-3">Part 3: Run route</a></li><li><a href="#guide/boonbuilder-hades/part-4">Part 4: Combat</a></li><li><a href="#guide/boonbuilder-hades/part-5">Part 5: Tuning</a></li><li><a href="#guide/boonbuilder-hades/part-6">Part 6: Endgame and farming</a></li><li><a href="#guide/boonbuilder-hades/part-7">Part 7: Nuance</a></li><li><a href="#guide/boonbuilder-hades/part-8">Part 8: Micro-decisions</a></li><li><a href="#guide/boonbuilder-hades/faq">Myths and FAQ</a></li><li><a href="#guide/boonbuilder-hades/sources">Sources</a></li></ol><p class="grp">Reference</p><ol><li><a href="#guide/boonbuilder-hades/words">Words used here</a></li><li><a href="#guide/boonbuilder-hades/help">Help</a></li><li><a href="#guide/boonbuilder-hades/licences">Licences</a></li></ol></details>
     </nav>
   </div>
   <main id="main" tabindex="-1">
@@ -935,7 +936,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
   </main>
 </div>
 <footer class="foot">
-  <p>v<span class="js-av">1.2.2</span> / <span class="js-cv">1</span>, <span class="js-cd">2026-10-31</span> (asOf: 2026-12-10). Game version: <span class="js-gv">not recorded</span>.</p>
+  <p>v<span class="js-av">1.3.1</span> / <span class="js-cv">1</span>, <span class="js-cd">2026-10-31</span> (asOf: 2026-12-10). Game version: <span class="js-gv">not recorded</span>.</p>
   <p id="footer-provenance">Snapshot provenance (asOf: 2026-12-10): independent editorial walkthrough summaries referencing the listed game editions/patches as of the snapshot date; not official publisher guides.</p>
   <p>Data stays on this device.</p>
   <div class="links"><a href="#help">Help</a><a href="#licences">Licences</a><a href="#main" aria-label="Top"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-up2"/></svg>Top</a><a href="https://shfqrkhn.github.io/">Source</a></div>
@@ -948,6 +949,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
     <h3><svg class="i" aria-hidden="true" focusable="false"><use href="#i-list"/></svg>Checklist</h3>
     <div id="build-checklist-container"></div>
     <button type="button" class="btn" id="reset-checklist"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-reset"/></svg>Clear</button> <button type="button" class="btn" id="undo-clear" hidden><svg class="i" aria-hidden="true" focusable="false"><use href="#i-undo"/></svg>Undo</button>
+    <div class="io-row"><button type="button" class="btn" id="export-ticks">Save ticks to file</button> <button type="button" class="btn" id="import-ticks">Load ticks from file</button><input type="file" id="import-file" accept=".json,application/json" hidden aria-label="Ticks file to load"></div>
     <p class="status" id="checklist-status" role="status" aria-live="polite"></p>
   </div>
 
@@ -1062,7 +1064,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
     var KW = 'hades-eris-protocol.stamp';
     var priorStamp = null;
     var SCHEMA = 1;
-    var APP_VERSION = '1.2.2';
+    var APP_VERSION = '1.3.1';
     var CONTENT = JSON.parse(document.getElementById('hades-content').textContent);
     var schemaLocked = false;
 
@@ -1362,6 +1364,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
             var ids = [c.id]; if (p) { ids.push(p.id); }
             var okSave = c.checked ? saveTicks(ids, null) : saveTicks(null, ids);
             document.getElementById('checklist-status').textContent = schemaLocked ? 'Not saved: newer version.' : (okSave ? 'Saved.' : 'Not saved: this browser blocked storage.');
+            if (okSave && c.checked) { askPersist(); }
             if (schemaLocked || !okSave) { routeWarn(); buildSummary.textContent += ' ' + routeNote(); }
         });
         // A failed save is shown on the route itself, not only in the closed Tools panel.
@@ -1410,6 +1413,60 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
             clearSnap = null;
             undoClear.hidden = true;
             document.getElementById('checklist-status').textContent = 'Restored.' + (okUndo ? '' : notKept());
+        });
+
+        // Ask the browser once not to evict the saved ticks (no prompt on most browsers; the answer is not shown).
+        var persistAsked = false;
+        function askPersist() {
+            if (persistAsked) { return; }
+            persistAsked = true;
+            try { if (navigator.storage && navigator.storage.persist) { navigator.storage.persist().then(function () {}, function () {}); } } catch (e) { /* ignore */ }
+        }
+        // Save ticks to a file / load them back. A file is checked before use; ids that are not in this guide are dropped.
+        var TICK_FILE = 'levellore-ticks', MAX_TICK_FILE = 262144;
+        document.getElementById('export-ticks').addEventListener('click', function () {
+            var st = document.getElementById('checklist-status');
+            var ids = Object.keys(snapTicks()), data = { format: TICK_FILE, schema: SCHEMA, saved: new Date().toISOString().slice(0, 10), ticks: ids };
+            try {
+                var url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+                var a = document.createElement('a');
+                a.href = url; a.download = 'levellore-ticks-' + data.saved + '.json';
+                document.body.appendChild(a); a.click(); a.remove();
+                setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+                st.textContent = 'Saved ' + ids.length + (ids.length === 1 ? ' tick' : ' ticks') + ' to a file.';
+            } catch (e) { st.textContent = 'Could not make the file in this browser.'; }
+        });
+        var importFile = document.getElementById('import-file');
+        document.getElementById('import-ticks').addEventListener('click', function () { importFile.value = ''; importFile.click(); });
+        importFile.addEventListener('change', function () {
+            var st = document.getElementById('checklist-status'), f = importFile.files && importFile.files[0];
+            if (!f) { return; }
+            if (schemaLocked) { st.textContent = 'Not loaded: saved data is from a newer version.'; return; }
+            if (f.size > MAX_TICK_FILE) { st.textContent = 'Not loaded: that file is too big (limit 256 KB).'; return; }
+            var rd = new FileReader();
+            rd.onerror = function () { st.textContent = 'Not loaded: the file could not be read.'; };
+            rd.onload = function () {
+                var d = null;
+                try { d = JSON.parse(String(rd.result)); } catch (e) { d = null; }
+                if (!d || typeof d !== 'object' || d.format !== TICK_FILE || !Array.isArray(d.ticks)) { st.textContent = 'Not loaded: this is not a LevelLore ticks file.'; return; }
+                var o = {}, kept = 0, dropped = 0;
+                d.ticks.forEach(function (id) {
+                    var c = typeof id === 'string' ? document.getElementById(id) : null;
+                    if (c && c.type === 'checkbox' && !o[id]) { o[id] = 1; kept++; } else { dropped++; }
+                });
+                // Recovery copy of the current ticks, kept before they are replaced.
+                var cur = snapTicks(), note = '';
+                if (Object.keys(cur).length) {
+                    var bk = backupKey();
+                    if (bk === null || !lsSet(bk, JSON.stringify(cur))) { st.textContent = 'Not loaded: a copy of your current ticks could not be kept.'; return; }
+                    note = ' A copy of the old ticks is kept in this browser.';
+                }
+                showTicks(o);
+                var ok = saveTicks(null, null, true, true);
+                st.textContent = 'Loaded ' + kept + (kept === 1 ? ' tick' : ' ticks') + (dropped ? ', skipped ' + dropped + ' not in this guide' : '') + '.' + (ok ? note : notKept());
+                if (ok) { askPersist(); }
+            };
+            rd.readAsText(f);
         });
 
         populateBuildChecklist();
@@ -1649,19 +1706,41 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
         // --- Guide index: each guide is a section[data-guide]; the hash picks one (#boonbuilder-hades) ---
         var guides = Array.prototype.slice.call(document.querySelectorAll('[data-guide]'));
         var activeGuide = null;
-        var APP_TITLE = 'LevelLore Game Guides: Game guides and checklists';
-        function hashId() { var h = window.location.hash.replace(/^#/, ''); try { h = decodeURIComponent(h); } catch (e) { /* keep raw */ } return h; }
+        var APP_TITLE = 'Game guides and checklists \u00b7 LevelLore';
+        // Canonical URLs: #guide/<slug> and #guide/<slug>/<section-id>. The older #<slug> and #<section-id> forms still work.
+        function hashId() {
+            var h = window.location.hash.replace(/^#/, '');
+            try { h = decodeURIComponent(h); } catch (e) { /* keep raw */ }
+            var m = /^guide\/([^\/]+)(?:\/(.+))?$/.exec(h);
+            if (m) { h = (m[2] && document.getElementById(m[2])) ? m[2] : m[1]; }
+            return h;
+        }
+        function routeNote(msg) {
+            var n = document.getElementById('route-note');
+            if (n) { n.textContent = msg || ''; n.hidden = !msg; }
+        }
         function showView(first) {
             var id = hashId(), g = null, el = id ? document.getElementById(id) : null;
             guides.forEach(function (x) { if (x.getAttribute('data-guide') === id) { g = x; } });
             if (!g && el && el.closest) { g = el.closest('[data-guide]'); }
-            if (!g && !first && id !== '' && id !== 'index') { g = activeGuide; }
+            var unknown = !g && !el && id !== '' && id !== 'index';
+            if (!g && !first && id !== '' && id !== 'index' && !unknown) { g = activeGuide; }
+            if (unknown) {
+                routeNote('That link does not match a guide here, so the guide list is shown.');
+                try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { /* ignore */ }
+            } else { routeNote(''); }
             activeGuide = g;
             guides.forEach(function (x) { x.hidden = (x !== g); });
             document.getElementById('index-view').hidden = !!g;
             root.setAttribute('data-view', g ? 'guide' : 'index');
             document.getElementById('skip').setAttribute('href', g ? '#main' : '#index-list');
-            document.title = g ? 'LevelLore: ' + g.getAttribute('data-title') : APP_TITLE;
+            var title = APP_TITLE;
+            if (g) {
+                title = g.getAttribute('data-title') + ' \u00b7 LevelLore';
+                var hd = (el && g !== el && g.contains(el)) ? (el.matches('h2,h3') ? el : el.querySelector('h2,h3')) : null;
+                if (hd && hd.textContent.trim()) { title = hd.textContent.trim() + ' \u00b7 ' + title; }
+            }
+            document.title = title;
             if (g && el && g !== el && g.contains(el)) { try { el.scrollIntoView(); } catch (e) { /* ignore */ } }
             else if (!first || !el) { window.scrollTo(0, 0); }
             onScroll();
@@ -1672,8 +1751,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
         // --- In-page links move focus to their target (skip link, contents, back to top) ---
         function focusTarget(hash) {
             if (!hash || hash.length < 2) { return; }
-            var t = null;
-            try { t = document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { t = null; }
+            var t = null, hid = hash.slice(1);
+            try { hid = decodeURIComponent(hid); } catch (e) { /* keep raw */ }
+            var gm = /^guide\/([^\/]+)(?:\/(.+))?$/.exec(hid);
+            if (gm) { hid = gm[2] || gm[1]; }
+            t = document.getElementById(hid);
+            if (!t && gm) { t = document.querySelector('[data-guide="' + gm[1].replace(/[^a-z0-9-]/gi, '') + '"] h2'); }
+            if (!t) { t = document.querySelector('[data-guide="' + hid.replace(/[^a-z0-9-]/gi, '') + '"] h2, #index-title'); if (hid === 'index' || !t) { t = document.getElementById('index-title'); } }
             if (!t) { return; }
             if (!t.hasAttribute('tabindex')) { t.setAttribute('tabindex', '-1'); }
             t.focus({ preventScroll: true });

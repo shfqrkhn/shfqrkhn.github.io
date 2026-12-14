@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-app data-look="auto" style="--hue:348"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZRR0PidV+faZqA4C8tbmKZQQVD/IPiya9mwa7E2td6A=' 'sha256-ZNnrNZzI/67Ni8MIbZNgdvShnkN9IvjttuX9Jcc1MPY=' 'sha256-MNVYsIZjcqoeuchBycZxdanFqg8fSMVrS9Yo2JwK+p4='; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>BatteryBingo PC Games: Handheld Game Finder</title>
+<html lang="en" data-app data-look="auto" style="--hue:348"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZRR0PidV+faZqA4C8tbmKZQQVD/IPiya9mwa7E2td6A=' 'sha256-C9xKQZ24ae/ujMaHekCYKHBF58Y1ThPGW2ZV4lPf7wU=' 'sha256-MNVYsIZjcqoeuchBycZxdanFqg8fSMVrS9Yo2JwK+p4='; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>BatteryBingo PC Games: Handheld Game Finder</title>
 <meta name="description" content="BatteryBingo PC Games is an offline finder for games that suit a docked handheld PC on a TV with controllers. Unofficial.">
 <!-- Standalone maintenance: export data in the footer before editing. Catalog JSON is inert, not executable code.
      Module roles and schema are documented in the footer. Coordinate schema changes with validation and saving. -->
@@ -184,6 +184,7 @@ input,select{width:100%;min-width:0;color:var(--ink)}
 .strip .appic{width:28px;height:28px;color:var(--acc)}
 .strip-name{margin:0;max-width:none;font:700 1.25rem/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em;overflow-wrap:normal;white-space:nowrap}
 .strip label.ib{align-content:center;gap:0}
+.strip label.ib{position:relative}
 .strip select{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;border:0;opacity:0;cursor:pointer}
 .ib.primary{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 .ib.primary:hover:not(:disabled){filter:none;background:var(--acc);border-color:var(--ink)}
@@ -246,6 +247,7 @@ button[aria-pressed=true]:hover:not(:disabled){background:var(--ink);filter:brig
 #results[data-view=grid]{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:var(--s4)}
 .game{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s5) 0;border-bottom:1px solid var(--line)}
 #results[data-view=grid] .game{background:var(--surface);padding:var(--s5);border:0;border-radius:var(--r-card)}
+.game-link{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;font-size:var(--t-s)}
 .badges{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .badges:empty{display:none}
 .badge,.local-badge{display:inline-block;border:1px solid var(--edge);border-radius:var(--r-tag);padding:2px var(--s2);font-size:var(--t-s)}
@@ -378,7 +380,7 @@ dialog details{margin-top:var(--s4)}dialog summary{min-height:44px;display:flex;
 <p id="evidence-overview" class="muted evidence-overview"></p><div id="results" data-view="list"></div><section id="empty" hidden><h3>No match. Change filters.</h3><div id="hidden-matches" class="hidden-matches" hidden><p id="hidden-matches-text" role="status"></p><button id="hidden-matches-show" type="button" class="primary">Show them</button></div><p id="empty-explanation" class="muted"></p><div id="empty-suggestions" class="actions empty-actions"></div><div class="actions empty-actions"><button id="empty-archive" type="button" aria-controls="archive-review" hidden>Review matching archived candidates</button><button id="empty-restore" type="button" hidden>Restore hidden games</button><button id="empty-clear" type="button">Browse all: clear filters and setup preferences</button></div></section>
 <nav class="pager" aria-label="Game pages"><button id="previous" type="button">Previous</button><span id="page-count" role="status"></span><button id="next" type="button">Next</button></nav></div></div>
 <footer>
-<div class="foot-meta"><p><strong>BatteryBingo PC Games</strong> v16.10.3. Status: staged build, checked by scripted browser tests only; no person has used it on a device yet.</p><p>Data rule: no personal data and no account. Catalog facts carry a source and a date; your filters and hidden games live inside this file; the browser stores your saved games, your Look choice and, only if you save them, the names and filters of your saved views.</p><p>Unofficial: not made by or affiliated with ASUS or Republic of Gamers. Source links open in a new tab.</p><p id="content-version">Catalogue content: loading.</p><p>Source: <a href="https://shfqrkhn.github.io/" target="_blank" rel="noopener noreferrer">https://shfqrkhn.github.io/</a></p><div class="actions"><button type="button" data-help>Help: where your data lives and how to update</button></div></div>
+<div class="foot-meta"><p><strong>BatteryBingo PC Games</strong> v16.11.0. Status: staged build, checked by scripted browser tests only; no person has used it on a device yet.</p><p>Data rule: no personal data and no account. Catalog facts carry a source and a date; your filters and hidden games live inside this file; the browser stores your saved games, your Look choice and, only if you save them, the names and filters of your saved views.</p><p>Unofficial: not made by or affiliated with ASUS or Republic of Gamers. Source links open in a new tab.</p><p id="content-version">Catalogue content: loading.</p><p>Source: <a href="https://shfqrkhn.github.io/" target="_blank" rel="noopener noreferrer">https://shfqrkhn.github.io/</a></p><div class="actions"><button type="button" data-help>Help: where your data lives and how to update</button></div></div>
 
 <details><summary>How the ranking works</summary><div class="inside"><p>The user-rating blend gives Steam 75% of the weight and Metacritic PC users 25%. Both scores are required for the default blend. The optional Available ratings mode uses the remaining source at 100% weight, skips thresholds only for missing review values, excludes games without either usable pair, and labels reduced coverage. A usable pair needs a score and a positive count. Recorded scores and counts still obey their active thresholds even when the other value is missing. Other thresholds and setup preferences still apply. Missing default blends sort last. The recommended view starts at Steam >=90% with >=1,000 reviews, and Metacritic users >=8/10 with >=100 votes.</p><p>Suggested ranges are app presets: Steam 80-90%, 100-1,000 reviews; Metacritic 7-8/10, 25-100 votes. Defaults use the upper endpoints. Critics and Ally guide ratings are separate filters. High ratings cannot establish setup suitability. Setup checks independently cover gameplay, art style, Steam purchase availability, Windows, play mode, offline use, couch controls and original Z1 Extreme viability. The current matches disclose any unknown or failed check. This is a review shortlist, not a hardware/offline certification.</p><p>Green badges mean Steam lists shared/split-screen play. Online co-op alone does not qualify. Known turn-based and known pixel/voxel games are hidden initially. Exclusion badges identify Turn-based, Pixel art and Voxel style using the same evidence as the filters; inferred classifications say "inferred". Choose "Browse all", then the Exclusion tag filter to inspect these games. Search and comma-separated exclusions also accept these tag names. An absent badge does not establish suitability. Other gameplay and art styles can remain unknown; use the supported-only filters when this matters. Solo/co-op/versus choices preserve your other filters. "Browse all" explicitly clears filters and setup preferences while retaining manually hidden games.</p></div></details>
 <details><summary>Data completeness</summary><div class="inside"><div id="data-coverage"></div><p>This is a saved catalog, not all games on Steam or all guide pages. The source archive contains 849 candidates and 701 guide references. Only matched Steam and Metacritic products belong in this catalog; a guide is optional. Current coverage is computed above. Research and edition review remain incomplete; missing captured pages do not prove that pages do not exist. Imported catalogs may use a different candidate pool.</p></div></details>
@@ -626,7 +628,7 @@ function lostFields(before,after){const next=fieldKeys(after);return [...fieldKe
 function describe(field,record){return FIELDS[field]+': '+(typeof record.value==='boolean'?(record.value?'reported supported':'reported unsupported'):record.value===0?'reported unsupported':record.value+' players in the described mode')+'. '+record.note+' PC; '+record.edition+'; observed '+record.observed+'.';}
 ;return {FIELDS,COUNTS,normalizeMultiplayer,valueFor,matches,fieldKeys,lostFields,describe};})();
 /* Domain module */
-const Directory=(()=>{const VERSION='16.10.3';
+const Directory=(()=>{const VERSION='16.11.0';
 const PAGE_SIZE=24;
 const LEGACY_FIELDS=['title','steam','mc','guide','steamScore','steamCount','mcScore','mcVotes','critic','year','genres','categories','controller','price','discount','free','languages','platforms','verdict','profiles','guideDate','local','tags','developer','publisher','age','metadataKnown'];
 const FIELDS=[...LEGACY_FIELDS,'upcoming'];
@@ -1082,7 +1084,7 @@ function normalizeState(input,games){
  return {state:base,notes};
 }
 function parseState(text,games){try{return normalizeState(JSON.parse(text),games);}catch{return normalizeState({schema:-1},games);}}
-function makePackage(data){return {app:'rog-game-finder',appVersion:'16.10.3',schemaVersion:SCHEMA,exportedAt:new Date().toISOString(),format:'rog-game-catalog',schema:SCHEMA,data:normalizeCatalog(data)};}
+function makePackage(data){return {app:'rog-game-finder',appVersion:'16.11.0',schemaVersion:SCHEMA,exportedAt:new Date().toISOString(),format:'rog-game-catalog',schema:SCHEMA,data:normalizeCatalog(data)};}
 function hasUnsafeKeyRog(v,d=0){if(!v||typeof v!=='object'||d>14)return false;for(const k of Object.keys(v)){if(k==='__proto__'||k==='constructor'||k==='prototype'||hasUnsafeKeyRog(v[k],d+1))return true;}return false;}
 function packageText(data){const pack=makePackage(data),pretty=JSON.stringify(pack,null,2);return new TextEncoder().encode(pretty).length<=EXPORT_PRETTY_BYTES?pretty:JSON.stringify(pack);}
 function migrate(pkg){
@@ -1496,7 +1498,8 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
   return entries.length;
  }
  function cardFor(g,index){
-  const card=element('article',undefined,'game'+(Directory.isLocal(g)?' local-game':''));card.append(element('h3',g.title));
+  const card=element('article',undefined,'game'+(Directory.isLocal(g)?' local-game':''));card.dataset.steam=g.steam;card.append(element('h3',g.title));
+  {const gl=element('a','Link to this game','game-link');gl.href='#game/'+Router.slugFor(g.steam);gl.setAttribute('aria-label','Link to '+g.title);card.append(gl);}
   const badges=element('div',undefined,'badges');
   if(Directory.isLocal(g))badges.append(element('strong',g.local==='both'?'Local co-op + versus':g.local==='coop'?'Local co-op':g.local==='pvp'?'Local versus':'Local multiplayer','local-badge'));
   for(const tag of Decision.exclusionTags(g,data.evidence)){
@@ -1592,6 +1595,7 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
   const issues=Directory.filterIssues(state.filters),errors=issues.map(x=>x.message),invalid=new Set(issues.flatMap(x=>x.fields));$('filter-errors').textContent=errors.join('. ');$('filter-errors').hidden=!errors.length;
   for(const [id,node] of controls){node.setAttribute('aria-invalid',String(invalid.has(id)));node.setAttribute('aria-describedby',[controlHelp.get(id),invalid.has(id)?'filter-errors':''].filter(Boolean).join(' '));if(invalid.has(id)&&controlGroups.has(id))controlGroups.get(id).open=true;}
   if(errors.length)$('filters').open=true;
+  if(Router.pending){const at=chosen.findIndex(x=>x.row.steam===Router.pending);if(at>=0)page=Math.floor(at/Directory.PAGE_SIZE);}
   const pages=Math.max(1,Math.ceil(chosen.length/Directory.PAGE_SIZE));page=Math.min(page,pages-1);
   $('count').textContent=chosen.length+(chosen.length===1?' matching game; ':' matching games; ')+state.hidden.length+' hidden; '+chosen.filter(x=>Directory.isLocal(x.row)).length+' with local multiplayer';
   $('filter-count').textContent=chosen.length+' / '+games.length;$('catalog-size').textContent=games.length;
@@ -1815,8 +1819,89 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
   const q=state.filters.query.trim(),on=!!q&&Directory.needsFuzzy(games,q,g=>Decision.exclusionTags(g,data.evidence).map(t=>t.label),data.evidence);
   $('fuzzy-note').hidden=!on;$('fuzzy-note').textContent=on?(lastShown===0?'No games match "'+q+'" or a close spelling.':'No exact match for "'+q+'". Matches are close spellings.'):'';
  }
+ // Deep links. #game/<slug> (one game), #panel/<slug> (a help or data panel), #help, #saved, #mode/<all|solo|coop|pvp>; #v=1&... filter links keep working.
+ const Router=(()=>{
+  const BASE=document.title,APP='BatteryBingo PC Games',panels=new Map();let maps=null,gameSig=null,helpPushed=false,first=true;
+  const slugOf=t=>String(t).normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-$/,'')||'game';
+  function table(){
+   if(maps&&maps.games===games)return maps;
+   const by=new Map(),rev=new Map();
+   for(const g of games){const base=slugOf(g.title);let k=base,n=2;while(by.has(k))k=base+'-'+(n++);by.set(k,g.steam);rev.set(g.steam,k);}
+   return maps={games,by,rev};
+  }
+  for(const d of document.querySelectorAll('details')){
+   if(d.closest('#results,dialog,.game'))continue;const sm=d.querySelector(':scope>summary');if(!sm)continue;
+   const c=sm.cloneNode(true);for(const x of c.querySelectorAll('small'))x.remove();const k=slugOf(c.textContent);if(!panels.has(k))panels.set(k,d);
+  }
+  const base=()=>location.pathname+location.search;
+  const setTitle=t=>{document.title=t?t+' · '+APP:BASE;};
+  function say(text){notice(text);}
+  function openGame(slug,initial){
+   const t=table(),id=t.by.get(slug),g=games.find(x=>x.steam===id);
+   if(!g){history.replaceState(null,'',base());setTitle('');say('That game is not in this catalog, so the full list is shown.');return;}
+   if(state.hidden.includes(id)){history.replaceState(null,'',base());setTitle('');say(g.title+' is one of your hidden games. Use Restore hidden games to see it again.');return;}
+   const hiddenSet=new Set(games.map((x,i)=>state.hidden.includes(x.steam)?i:-1).filter(i=>i>=0));
+   const shown=()=>Decision.select(games,state.filters,hiddenSet,data.evidence,state.savedOnly?new Set(state.saved):null,data.multiplayer).some(x=>x.row.steam===id);
+   if(!shown()){if(!initial)rememberUndo();state.filters=Directory.cleared();state.savedOnly=false;syncControls();}
+   gameSig=JSON.stringify([state.filters,state.savedOnly]);router.pending=id;
+   try{render();}finally{router.pending=null;}
+   const card=[...$('results').querySelectorAll('article.game')].find(c=>c.dataset.steam===id),h=card&&card.querySelector('h3');
+   setTitle(g.title);
+   if(card){card.scrollIntoView({block:'start'});if(!initial){h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}}
+   else say(g.title+' is not in the current results.');
+  }
+  function openPanel(slug,initial){
+   const d=panels.get(slug);if(!d){history.replaceState(null,'',base());setTitle('');say('That section does not exist, so the main page is shown.');return;}
+   d.open=true;const sm=d.querySelector(':scope>summary');setTitle(sm?sm.firstChild.textContent.trim():slug);
+   d.scrollIntoView({block:'start'});if(!initial&&sm)sm.focus({preventScroll:true});
+  }
+  function openHelpRoute(initial){
+   const dlg=$('help-dialog');if(!dlg.open&&typeof dlg.showModal==='function')dlg.showModal();
+   setTitle('Help');const ht=$('help-title');if(ht)ht.focus({preventScroll:true});
+  }
+  function route(hash,initial){
+   let h;try{h=decodeURIComponent(String(hash||'').slice(1));}catch{h='\u0000';}
+   const dlg=$('help-dialog');first=false;
+   if(!h){if(dlg.open&&dlg.close)dlg.close();setTitle('');first=false;return false;}
+   if(h!=='#help'.slice(1)&&dlg.open&&dlg.close)dlg.close();
+   if(/^v=1(&|$)/.test(h)){setTitle('');first=false;return false;}
+   let done=true;
+   if(h.startsWith('game/'))openGame(h.slice(5),initial);
+   else if(h.startsWith('panel/'))openPanel(h.slice(6),initial);
+   else if(h==='help')openHelpRoute(initial);
+   else if(h==='saved'){if(state.savedOnly)setTitle('Saved games');else{applyView(state.filters,true);setTitle('Saved games');}}
+   else if(h.startsWith('mode/')&&['all','solo','coop','pvp'].includes(h.slice(5))){applyView({...state.filters,play:h.slice(5)},false);setTitle('');}
+   else if(h!=='\u0000'&&document.getElementById(h)){done=true;}
+   else{history.replaceState(null,'',base());setTitle('');say('That link does not match anything in this app, so the main page is shown.');}
+   first=false;return done;
+  }
+  // true while the address bar shows a route this module owns and the view still matches it
+  function holds(){
+   const h=location.hash;
+   if(first&&/^#(help|saved|game\/|panel\/|mode\/)/.test(h))return true;
+   if(h==='#help')return true;
+   if(h==='#saved'){if(state&&state.savedOnly)return true;history.replaceState(null,'',base());setTitle('');return false;}
+   if(h.startsWith('#game/')){
+    if(state&&JSON.stringify([state.filters,state.savedOnly])===gameSig)return true;
+    history.replaceState(null,'',base());setTitle('');gameSig=null;return false;
+   }
+   if(h.startsWith('#panel/'))return true;
+   return false;
+  }
+  const router={pending:null,slugFor:id=>table().rev.get(id)||'',route,holds};
+  document.addEventListener('click',e=>{
+   const b=e.target.closest&&e.target.closest('[data-help]');
+   if(b&&location.hash!=='#help'){history.pushState(null,'',base()+'#help');helpPushed=true;setTitle('Help');}
+  },true);
+  $('help-dialog').addEventListener('close',()=>{
+   if(location.hash==='#help'){if(helpPushed){helpPushed=false;history.back();}else history.replaceState(null,'',base());}
+   helpPushed=false;if(!location.hash.startsWith('#game/'))setTitle('');
+  });
+  return router;
+ })();
  function syncHash(){
   try{
+   if(Router.holds())return;
    const had=/^#v=1(&|$)/.test(location.hash),differs=Directory.FILTERS.some(({id})=>String(state.filters[id])!==String(Directory.defaults()[id]));
    if(!had&&!differs){$('view-link').value='';return;}
    const hash='#'+Views.toHash(state.filters);
@@ -1904,7 +1989,9 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
   if(n.reset)notice('A link choice was not available in this catalog and was reset.');
  }
  window.addEventListener('hashchange',()=>{
-  const raw=Views.fromHash(location.hash);if(!raw||!ready())return;
+  if(!ready())return;
+  if(Router.route(location.hash,false))return;
+  const raw=Views.fromHash(location.hash);if(!raw)return;
   const n=normalizedFilters(raw);if(applyView(n.filters,false))message('Filters changed from the link. Undo restores your previous choices.');
  });
  function afterRender(){updateCounts();renderCompare();renderFuzzyNote();syncHash();}
@@ -1917,7 +2004,7 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
   try{recoveredBackup=await readBlock('directory-backup');}catch{recoveredBackup=initial;notes.push('The recovery snapshot was damaged. A valid recovery copy will be included when you save.');}
   if(ready())return;backup=recoveredBackup;
   const parsed=Portable.parseState($('user-state').textContent,Directory.validateRows(initial));
-  const hashed=Views.fromHash(location.hash);installingInitial=true;install(initial,parsed.state,[...notes,...parsed.notes]);installingInitial=false;slBase=state.saved.slice();{const kept=readShortlist();if(kept){state.saved=kept;slBase=kept.slice();render();}}loadViews();if(hashed)applyHashInitial(hashed);
+  const hashed=Views.fromHash(location.hash);installingInitial=true;install(initial,parsed.state,[...notes,...parsed.notes]);installingInitial=false;slBase=state.saved.slice();{const kept=readShortlist();if(kept){state.saved=kept;slBase=kept.slice();render();}}loadViews();if(hashed)applyHashInitial(hashed);else Router.route(location.hash,true);
   if(notes.length||parsed.notes.length)markChanged();
  }catch(e){if(ready()&&!installingInitial)return;showLoadFailure(e);}
 })();
