@@ -99,7 +99,7 @@ def check(page):
             if reader:
                 readers += 1
                 first = (links[0], "#main h1")
-                second = ("me", "#main h1")
+                second = ("me", "My Progress")
             else:
                 first, second = ROUTES[name]
         else:

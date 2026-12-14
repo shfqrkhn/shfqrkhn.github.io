@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" data-theme="auto" style="--hue:40">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tGZDRe2H5e99QqeSZ7EcKa9TMg8Qkzqj1MjUZ7dMKIA=' 'sha256-92qUZhxf/dq0cEnCon3+sS3CITHnoR2z4j88KxBCmhc='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tGZDRe2H5e99QqeSZ7EcKa9TMg8Qkzqj1MjUZ7dMKIA=' 'sha256-PBajsnaTeUXf+Su7LBwlL03QXIDjQR3Hn0VyXPWQ4Ak='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Single-file build 1.5.1-single (offline, no network on load). Fonts embedded as subset woff2 (OFL-1.1); no external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Recipes with timers and scaling: pick a recipe, scale the batch, tick ingredients and run step timers.">
@@ -941,7 +941,8 @@ function Timer(el){
 Timer.prototype.paint=function(){
   this.out.textContent=mmss(this.left);
   this.el.classList.toggle('is-run',this.run);
-  this.go.innerHTML=(this.run?'<svg class="i" aria-hidden="true" focusable="false"><use href="#i-pause"/></svg>Pause':'<svg class="i" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Start');
+  if(this.run)this.go.innerHTML='<svg class="i" aria-hidden="true" focusable="false"><use href="#i-pause"/></svg>Pause';
+  else this.go.innerHTML='<svg class="i" aria-hidden="true" focusable="false"><use href="#i-play"/></svg>Start';
   this.go.setAttribute('aria-label',(this.run?'Pause timer: ':'Start timer: ')+this.name);
   dockUpdate();
 };
