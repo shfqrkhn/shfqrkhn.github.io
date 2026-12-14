@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" data-theme="paper" data-spoilers="hidden" style="--hue:178">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pGD+yed6C18+XASDEAVqFRnCEhgt6o3PISCrOD7NROQ=' 'sha256-AZ/U5nnzqJ6raOPx8qXkF57d2RdzvPFIkYooO1bls0E='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pGD+yed6C18+XASDEAVqFRnCEhgt6o3PISCrOD7NROQ=' 'sha256-eANbRE3v6mnuQ2COV1pw1ORjXsxueWbk4tCj9uKBfCc='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F6F1E7">
 <meta name="app-version" content="1.3.1">
@@ -1511,7 +1511,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
             root.setAttribute('data-spoilers', state);
             spoilerButtons.forEach(function (b) {
                 b.setAttribute('aria-pressed', String(state === 'shown'));
-                b.innerHTML = (state === 'shown' ? '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-eyeoff"/></svg>Hide spoilers' : '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>Show spoilers');
+                if (state === 'shown') {
+                    b.innerHTML = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-eyeoff"/></svg>Hide spoilers';
+                } else {
+                    b.innerHTML = '<svg class="i" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg>Show spoilers';
+                }
             });
             spoilerNote.textContent = state === 'shown'
                 ? 'Spoilers shown.'

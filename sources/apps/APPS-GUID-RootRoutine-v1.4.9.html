@@ -259,7 +259,7 @@ table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:var(
 th,td{padding:var(--s2) var(--s3);text-align:left;border-bottom:1px solid var(--rule)}
 th{font-weight:600;color:var(--muted)}
 td.n,th.n{text-align:right}
-@media (min-width:64rem){.charts{grid-template-columns:1fr 1fr;gap:var(--s8)}}
+@media (min-width:64rem){.charts{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s8)}.charts>figure{min-width:0}}
 #chart-error{display:none;font-family:var(--sans);font-size:var(--t-label);color:var(--danger);margin-bottom:var(--s4)}
 
 /* Steps */

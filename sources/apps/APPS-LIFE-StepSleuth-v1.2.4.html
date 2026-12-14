@@ -2,7 +2,7 @@
 <html lang="en" data-app data-theme="paper" data-look="auto" style="--hue:73">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GG8qhu6pt9f7Tf1QbCNB4l2RDhDK1oX3qxUdAoE/Rfc=' 'sha256-idoDnCsmtH0Q2Go0DH0YNDSztn2JC11gp/H0C3mGP30=' 'sha256-impUQYnVaAKxTnVCIwnS1mnMjaLbHcTlAg0K8RxaCLk=' 'sha256-WigT6C8f52lz5XRpQK1uuNV0sgHhihB5nIvLgvOl+ks='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GG8qhu6pt9f7Tf1QbCNB4l2RDhDK1oX3qxUdAoE/Rfc=' 'sha256-idoDnCsmtH0Q2Go0DH0YNDSztn2JC11gp/H0C3mGP30=' 'sha256-impUQYnVaAKxTnVCIwnS1mnMjaLbHcTlAg0K8RxaCLk=' 'sha256-8HXr5OmxttABRnf43gveBjs59tRzDsk75m05v+rmLrY='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- StepSleuth 1.2.4. Single file, offline, no network. Fira Sans (SIL OFL 1.1) embedded as subset woff2. Bootstrap and Bootstrap Icons removed in 1.1.0. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf8f4">
@@ -763,7 +763,9 @@ const UI = {
         document.getElementById('foot-text').textContent = Lang.get('footText') + ' ' + Lang.get('contentVer').replace('{v}', Content.dataVersion).replace('{d}', Content.date);
         document.getElementById('content-err').hidden = !Content.broken; document.getElementById('content-err').textContent = Lang.get('contentErr');
         t('help-title', 'helpTitle'); t('close-help', 'closeHelp'); t('close-lic', 'closeLic');
-        document.getElementById('help-body').innerHTML = Lang.get('helpBody');
+        const hb = document.getElementById('help-body');
+        if (Lang.current === 'fr') hb.innerHTML = "<ol><li>Choisissez une activité, appuyez sur Suivant.</li><li>Entrez la durée (et la distance si demandée), appuyez sur Suivant.</li><li>Lisez les pas. Imprimer garde une copie.</li></ol><p>Ce sont des estimations ; le nombre réel varie selon la foulée et l'allure. Facteurs liste tous les taux. Rien n'est enregistré, sauf Look.</p>";
+        else hb.innerHTML = "<ol><li>Pick an activity, tap Next.</li><li>Enter time (and distance if asked), tap Next.</li><li>Read the steps. Print saves a copy.</li></ol><p>These are estimates; real counts vary with stride and pace. Factors lists every rate. Nothing you enter is saved; only Look is.</p>";
         document.getElementById('lang-group').setAttribute('aria-label', Lang.get('langGroup'));
         document.getElementById('views-group').setAttribute('aria-label', Lang.get('viewsGroup'));
         const en = Lang.current === 'en';

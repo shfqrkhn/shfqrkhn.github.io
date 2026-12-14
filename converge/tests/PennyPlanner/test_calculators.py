@@ -107,6 +107,12 @@ class CalculatorTests(unittest.TestCase):
         self.assertEqual(v[0], v[1])
         self.assertNotIn("better off", self.page.locator(".fc-out").inner_text())
 
+    def test_loan_payment(self):
+        v = self.calc("loan-payment", amount=25000, rate=6.5, years=5, comp="12", extra=0)
+        self.assertEqual(v[:2], ["489.15", "4,349.22"])
+        zero = self.calc("loan-payment", amount=12000, rate=0, years=2, comp="12", extra=0)
+        self.assertEqual(zero[:2], ["500.00", "0.00"])
+
     def test_invalid_bookmarks_and_reset(self):
         for bad in ["constructor", "__proto__", "%E0%A4%A", "missing"]:
             self.page.goto(SOURCE.as_uri() + "#calc/" + bad)
