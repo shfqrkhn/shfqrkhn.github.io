@@ -43,6 +43,10 @@
   ],
   "prefixRules": [
     {
+      "prefix": "mellowmuffle:",
+      "namespace": "mellowmuffle-radio"
+    },
+    {
       "prefix": "humhaven:",
       "namespace": "mellowmuffle-radio"
     },

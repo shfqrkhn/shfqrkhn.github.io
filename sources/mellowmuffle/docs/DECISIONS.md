@@ -1,11 +1,11 @@
 ---
-title: HumHaven decisions log
-version: 0.1.0
-date: 2026-11-29
-governs: build of MPES v0.2.0, first release
+title: MellowMuffle decisions log
+version: 0.2.0
+date: 2026-12-13
+governs: MPES v0.3.0 (0.2.0, radio only); B1 to B14 record the 0.1.0 build under the working name HumHaven
 ---
 
-# HumHaven decisions log
+# MellowMuffle decisions log
 
 Each entry gives the decision and the reason. The MPES decisions D1 to D7 still stand. The entries below add to them.
 
@@ -32,11 +32,25 @@ Each entry gives the decision and the reason. The MPES decisions D1 to D7 still 
   - All directory and stream traffic in the test suite is served by local fixtures.
 - **B14. D7 still holds.** HumHaven is a separate git repo outside `shfqrkhn.github.io-main`, so the reviewed site commit is unchanged. Adding HumHaven to the site waits until after the ASSURED deadline. That step belongs to the owner.
 
+## 0.2.0 decisions (2026-12-13, owner accepted all recommendations)
+
+- **B15. Radio only.** The owner removed ambient sound, the mixer, saved mixes and the generated Focus library. Removing Web Audio for sound also lets the CSP drop `data:` from `media-src`. Schema 3 drops `mixes` and the ambient settings; older saved data and backups migrate, and the import preview says what is not imported.
+- **B16. One name.** Storage, channel, backup and test hook use "mellowmuffle" / "MellowMuffle". Data under the old names is copied once and then the old copy is deleted, copy first so a failure loses nothing. Backups saying "HumHaven" still import. The registry keeps `former_names` and the old address alias.
+- **B17. Purpose tabs replace the curated list.** Focus, Relax and Sleep each run a live Radio Browser tag search (exact tag, HTTPS, not broken, by votes). A hand-kept list goes stale and needs a test-play tool (`check_curated.py`, now removed); the directory's `hidebroken` and votes do that work. Tag counts read 2026-12-13: lofi 68, study 25, classical 1193, chillout 411, ambient 389, downtempo 129, sleep 49, meditation 61, relaxation 48, nature 20. Each style's last list is cached for offline viewing.
+- **B18. Timers that work in a background tab.** The old 250 ms `setInterval` gets throttled in hidden tabs (Chrome: 1 s alignment, and once a minute after 5 min hidden for long chained timers on a silent page). Now: timestamps only; one timeout set to the next boundary, each set from a MessageChannel task so the timer nesting level stays 0 and never counts as a chain; a 1 s display interval only while visible. The chime has its own AudioContext unlocked by Start. If the page still wakes late (over 60 s), it says when the timer finished instead of chiming late.
+- **B19. SomaFM excluded by host.** SomaFM refuses third-party apps (read 2026-12-13), and its Groove Salad was the top "sleep" result, so somafm.com and its subdomains are filtered from every list. Closes O6.
+- **B20. Casting through Remote Playback, not the Google Cast SDK.** `audio.remote.prompt()` hands the stream address to a Chromecast in Chrome and Edge with no outside script, keeping the CSP and the no-third-party-code rule. Cost: no custom receiver, no queue, and the page cannot set the receiver's volume, so the sleep timer stops a cast without a fade. Where `watchAvailability` is not supported, the button shows and the browser's picker searches. Verified from the W3C spec and MDN on 2026-12-13; a real-device test is owner step O7.
+- **B21. No fake fade.** Where the page cannot set volume (iOS) or while casting, the sleep timer says before the end that it will stop without a fade.
+- **B22. Standalone build retired.** The site page has been the source of truth since 0.1.0; `src/`, `tools/build.py` and the 0.1.0 `dist/` are removed. Test mutants now mutate a copy of the page.
+- **B23. Server fallback de1, de2, fi1.** Shuffled like the live list, used only when the list cannot be fetched.
+- **B24. Precision Slab look.** The app sets `data-omn-theme="precision-slab"`, the hub's only theme. It uses square corners, hard offset shadows and mono uppercase labels. The rules live in the page itself, so the single file matches the hub without `themes.css`. Focus rings, contrast and 44 px targets are unchanged, and the suite still passes 59 of 59.
+- **Review leftovers (sonnet, 2026-12-13, nothing blocking).** The `writeStore` test hook stays because the tests need it. A tab clicked before storage opens may do nothing until it is clicked again; this minor gap is left as it is.
+
 ## Open items (MPES section 15)
 
-- **O1. Name check: open.** Not done here. Trademark and store searches are an owner step.
-- **O2. Done by B4.** All audio is generated. Each licence is CC0 1.0 (original work, 2026-11-29).
-- **O3. Done.** Built from Radio Browser tags (lofi, chillout, study, ambient) on 2026-11-29. Of the 10 stations, 9 passed the test play; see B12.
+- **O1. Name check: open** (now for "MellowMuffle"). Not done here. Trademark and store searches are an owner step.
+- **O2. Closed by B15.** No audio is bundled or generated except the timer chime.
+- **O3. Closed by B17.** The curated list is gone. It was built from Radio Browser tags (lofi, chillout, study, ambient) on 2026-11-29. Of the 10 stations, 9 passed the test play; see B12.
 - **O4. Done.** The Radio Browser guidance at api.radio-browser.info was read on 2026-11-29. The app follows it:
   - uses the server list with random order;
   - sends `hidebroken`;
@@ -45,7 +59,8 @@ Each entry gives the decision and the reason. The MPES decisions D1 to D7 still 
 
   Not done: the Radio Browser guidance also asks clients to send a descriptive User-Agent, and browsers do not let a page set one.
 - **O5. Open.** Background play on current iOS and Android was not tested, because no device was available. The About dialog says the behaviour depends on the browser and device.
-- **O6. Open (owner).** No SomaFM station is included.
+- **O6. Closed by B19.** SomaFM refuses third-party apps; its streams are excluded.
+- **O7. Open (owner).** Cast to a real Chromecast, including a sleep timer that ends while casting.
 
 ## Shop lines (Omni 9.5.0, 11 fields)
 
@@ -57,4 +72,5 @@ Each entry gives the decision and the reason. The MPES decisions D1 to D7 still 
 ## Capabilities and review
 
 - CAPABILITY_ABSENT(context7, web primary sources). Context7 was not available. Only the Radio Browser docs and PyPI were read on the web. Browser API behaviour (Web Audio, IndexedDB, Media Session, CSP hashes) was checked by running it in Chromium (Playwright 1.64.1), not against current MDN pages.
-- Review: all checks are self-review by the building model (Claude Opus 5.5). No independent or other-model review was done.
+- Review (0.1.0): all checks are self-review by the building model (Claude Opus 5.5). No independent or other-model review was done.
+- 0.2.0 (2026-12-13): Context7 still unavailable; platform facts (Chrome timer throttling, Remote Playback, iOS volume, Playwright clock) were read from primary pages by a web subagent. Browser tests: 59 of 59 pass; 18 of 18 page mutants killed.

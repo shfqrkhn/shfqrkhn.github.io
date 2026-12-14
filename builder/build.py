@@ -384,8 +384,8 @@ gate(APPS_DIR, "sources")
 gate(DOCS, "docs")
 gate(os.path.join(V, "method"), "method documents")
 gate(os.path.join(V, "nesteggninja"), "recovered planner source")
-if os.path.isdir(os.path.join(V, "humhaven")):
-    gate(os.path.join(V, "humhaven"), "humhaven spec and tests")
+if os.path.isdir(os.path.join(V, "mellowmuffle")):
+    gate(os.path.join(V, "mellowmuffle"), "MellowMuffle spec and tests")
 if os.path.isdir(os.path.join(V, "vendor")):
     gate(os.path.join(V, "vendor"), "vendor libraries")
 # the registry, icon list and the root documents carry names and text too: gate a copy of them
@@ -478,6 +478,8 @@ KIND = {p["id"]: p["kind"] for p in REG}
 
 APP_FRAME_HEAD = (b'<link rel="stylesheet" href="../../scripts/rebuild/app-frame.css">\n'
                   b'<link rel="stylesheet" href="../../scripts/rebuild/themes.css">\n')
+THEME_ID = b"precision-slab"  # the hub's only theme; personalize.js sets the same value at run time
+THEME_HEAD = b'<link rel="stylesheet" href="../../scripts/rebuild/themes.css">\n'
 DEMO_MODE_SCRIPT = (b'<script src="../../scripts/rebuild/demo-mode.js"></script>\n')
 APP_FRAME_SCRIPTS = (b'<script src="../../scripts/rebuild/sw-update.js"></script>\n'
                      b'<script src="../../scripts/rebuild/app-frame.js"></script>\n')
@@ -555,10 +557,15 @@ def personalize(raw, blurb="", app_id=None, frame=True, worker_self=False):
     worker_self=True (big or hash-only CSP pages) adds worker-src 'self' only so app-frame can register the hub worker."""
     if b"personalize.js" in raw or b"</head>" not in raw:
         return raw
-    head = (FRAME_SCRIPTS if frame else b"") + b'<script src="../../scripts/personalize.js"></script>\n'
+    # Every app page wears the hub theme: framed pages get themes.css in FRAME_SCRIPTS, big pages from app-frame-boot.js,
+    # and archived pages get the stylesheet alone, so Precision Slab reaches all of them.
+    theme_only = not frame and not worker_self
+    head = (FRAME_SCRIPTS if frame else THEME_HEAD if theme_only else b"") + b'<script src="../../scripts/personalize.js"></script>\n'
     out = raw.replace(b"</head>", head + b"</head>", 1)
     if app_id and b"data-omnevum-app" not in out:
         out = re.sub(rb"<html(\s[^>]*)?>", lambda m: b"<html" + (m.group(1) or b"") + b' data-omnevum-app="' + app_id.encode() + b'">', out, count=1, flags=re.I)
+    if app_id and b"data-omn-theme" not in out[:2048]:
+        out = re.sub(rb"<html(\s[^>]*)?>", lambda m: b"<html" + (m.group(1) or b"") + b' data-omn-theme="' + THEME_ID + b'">', out, count=1, flags=re.I)
     if not re.search(rb"<meta[^>]+charset", out[:1024], re.I):
         out = re.sub(rb"(<!doctype html>)", lambda m: m.group(1) + b'<meta charset="utf-8">', out, count=1, flags=re.I)
     if blurb and not re.search(rb'<meta[^>]+name=["\']description', out, re.I):
@@ -568,6 +575,10 @@ def personalize(raw, blurb="", app_id=None, frame=True, worker_self=False):
         m = re.search(rb"worker-src ([^;\"]*)", out)
         if m and b"'self'" not in m.group(1):
             out = out[:m.start(1)] + (b"'self'" if m.group(1).strip() == b"'none'" else b"'self' " + m.group(1)) + out[m.end(1):]
+        m = re.search(rb"style-src ", out)
+        if m and b"'self'" not in out[m.end():m.end() + 200].split(b";")[0]:
+            out = out[:m.end()] + b"'self' " + out[m.end():]
+    elif theme_only:
         m = re.search(rb"style-src ", out)
         if m and b"'self'" not in out[m.end():m.end() + 200].split(b";")[0]:
             out = out[:m.end()] + b"'self' " + out[m.end():]
