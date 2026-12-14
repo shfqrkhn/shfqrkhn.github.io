@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JNSEWBHHcr4MkNTJDMiaRTtDvwFxdizHD4zzOLGyNZk='; style-src 'sha256-BNhhrF13P4yxIdgclRisnF/DBnoWP54M+5mc+vComPg='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3xIjGrsrVjvZ+j3clzvE0pDY6G6LCLNnZ+lRwIVrXik='; style-src 'sha256-qy79/pnw/FSnGwv7Kg8oAK8uVgmOjO7MD85udzNfCDA='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="application-version" content="0.3.0">
@@ -119,6 +119,7 @@ a{color:var(--accent-strong)}
 [hidden]{display:none!important}
 button,select,input,.btn{font:inherit;color:inherit}
 button svg{width:1.4em;height:1.4em}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #p-toggle .i-pause,#p-toggle[data-on="1"] .i-play{display:none}#p-toggle[data-on="1"] .i-pause{display:inline}
 button,.btn{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background-color .15s,border-color .15s,opacity .15s}
 button:hover,.btn:hover{background:var(--surface2)}
@@ -131,8 +132,8 @@ input[type=text],input[type=url],input[type=number],input[type=search],select{mi
 input[type=range]{accent-color:var(--accent);width:100%;min-height:44px}
 label{font-weight:600}
 nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0;position:sticky;top:0;background:var(--bg);z-index:5}
-nav.tabs button{flex:1 1 auto}
-nav.tabs button[aria-current="page"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+nav.tabs .btn{flex:1 1 auto}
+nav.tabs .btn[aria-current="page"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 section.panel{padding:8px 0 24px}
 section.panel h2{font-size:1.3rem;margin:12px 0 4px}
 h3{font-size:1.05rem;margin:20px 0 8px}
@@ -213,12 +214,12 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   </header>
   <div id="banner" class="banner" role="alert" hidden></div>
   <nav class="tabs" aria-label="Sections">
-    <button type="button" data-tab="focus" aria-current="page">Focus</button>
-    <button type="button" data-tab="relax">Relax</button>
-    <button type="button" data-tab="sleep">Sleep</button>
-    <button type="button" data-tab="radio">Search</button>
-    <button type="button" data-tab="library">Library</button>
-    <button type="button" data-tab="timers">Timers</button>
+    <a class="btn" href="#focus" data-tab="focus" aria-current="page">Focus</a>
+    <a class="btn" href="#relax" data-tab="relax">Relax</a>
+    <a class="btn" href="#sleep" data-tab="sleep">Sleep</a>
+    <a class="btn" href="#search" data-tab="radio">Search</a>
+    <a class="btn" href="#library" data-tab="library">Library</a>
+    <a class="btn" href="#timers" data-tab="timers">Timers</a>
   </nav>
   <main id="main" tabindex="-1">
     <section class="panel" id="tab-focus" aria-labelledby="h-focus">
@@ -1895,7 +1896,7 @@ async function applyRoute(initial) {
   if (!initial && h === lastHash) return;
   lastHash = h;
   let raw = "";
-  try { raw = decodeURIComponent(h.slice(1)); } catch (e) { raw = ""; }
+  try { raw = decodeURIComponent(h.slice(1)); } catch (e) { raw = "?"; }
   const dlg = $("dlg-about");
   const seg = raw.toLowerCase().split("/"), v = seg[0], item = seg.slice(1).join("/");
   if (raw === "about") {
@@ -1958,7 +1959,7 @@ async function applyRoute(initial) {
 function openAbout() { if (location.hash !== "#about") { history.pushState(null, "", "#about"); aboutPushed = true; } lastHash = "#about"; setTitle("About and privacy"); $("dlg-about").showModal(); }
 /* ---------- wiring ---------- */
 function wire() {
-  document.querySelectorAll("nav.tabs [data-tab]").forEach(function (b) { b.addEventListener("click", function () { nav(b.dataset.tab); }); });
+  // Native fragment links work before storage initialization and with modifier keys.
   window.addEventListener("popstate", function () { applyRoute(false); });
   window.addEventListener("hashchange", function () { applyRoute(false); });
   $("p-toggle").addEventListener("click", togglePlay);

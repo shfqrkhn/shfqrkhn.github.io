@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Self-contained interactive HTML plus Netscape bookmark tree for Microsoft Edge. No external assets or scripts. -->
 <html lang="en" data-theme="light" data-look="paper" data-app><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-axL4uuDBeSrBD0dTf93lWD8WIllJQL+Matdp55FWr5Q='; style-src 'self' 'sha256-Efhn/jSUYb03jrAIvlNwC/wbEDCegNfr6P1+nnKbz/Q='; worker-src 'self'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-gox2hZ+wJ0BsGmdnnWiSuUiBdfpFo9Kh9kvI7hp1rhQ='; style-src 'self' 'sha256-Efhn/jSUYb03jrAIvlNwC/wbEDCegNfr6P1+nnKbz/Q='; worker-src 'self'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="catalogue-version" content="4.5.1"><meta name="catalogue-schema-version" content="4">
 <meta name="catalogue-parent-version" content="4.5.0"><meta name="catalogue-reference-version" content="2.0.1">
 <meta name="description" content="GitHub Omni curated pilot shortlist, complete 592-repository library and 612 Edge bookmark links (611 distinct); offline agent-ready TDD SDD app/game catalogue.">
@@ -1474,7 +1474,7 @@ function openHash(initial){
  if(!h){if(view!=='curated')switchView('curated');setTitle('');return}
  const head=v=>{const el=$(v+'Heading');if(el&&!initial){el.setAttribute('tabindex','-1');el.focus({preventScroll:true})}$(v==='library'?'libraryView':v+'View').scrollIntoView({block:'start'})};
  let m=h.match(/^view\/(\w+)$/);
- if(m&&VIEWS[m[1]]){switchView(m[1]);setTitle(m[1]==='curated'?'':VIEWS[m[1]]);head(m[1]);routeNote('');return}
+ if(m&&Object.prototype.hasOwnProperty.call(VIEWS,m[1])){switchView(m[1]);setTitle(m[1]==='curated'?'':VIEWS[m[1]]);head(m[1]);routeNote('');return}
  m=h.match(/^category\/([\w-]+)$/);
  if(m){const dom=data.taxonomy.primary_domains.find(d=>catSlug(d.name)===m[1]);if(dom){switchView('library');$('domain').value=dom.name;filterResults();setTitle(dom.name);routeNote('');$('listing').scrollIntoView({block:'start'});return}}
  if(h!=='\u0000'&&!h.startsWith('repo/')&&!h.startsWith('view/')&&!h.startsWith('category/')&&document.getElementById(h))return;

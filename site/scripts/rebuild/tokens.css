@@ -85,3 +85,4 @@
   border: 0;
   background: var(--shell-sandbox-bg);
 }
+[hidden]{display:none!important}

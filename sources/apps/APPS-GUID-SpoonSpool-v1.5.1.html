@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="auto" data-theme="auto" style="--hue:40">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tGZDRe2H5e99QqeSZ7EcKa9TMg8Qkzqj1MjUZ7dMKIA=' 'sha256-KbSyzR+B/Rp5MWbHpxKbVypkl+nVAZMdtjlWRg/je1Y='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tGZDRe2H5e99QqeSZ7EcKa9TMg8Qkzqj1MjUZ7dMKIA=' 'sha256-92qUZhxf/dq0cEnCon3+sS3CITHnoR2z4j88KxBCmhc='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Single-file build 1.5.1-single (offline, no network on load). Fonts embedded as subset woff2 (OFL-1.1); no external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="Recipes with timers and scaling: pick a recipe, scale the batch, tick ingredients and run step timers.">
@@ -732,13 +732,13 @@ function hashId(){var h=location.hash.replace(/^#/,'');try{h=decodeURIComponent(
 function findRec(id){for(var i=0;i<DATA.length;i++){if(DATA[i]&&DATA[i].id===id){return DATA[i];}}return null;}
 /* routes: #  (all recipes) | #recipe/<id> | #recipe/<id>/<section> | #help | #licences.
    Older links keep working: #<id> and the section anchors (#method, #notes ...) are aliases. */
-var SECS={ingredients:'recipe',method:'method',timer:'timer-free',notes:'notes',more:'more',sources:'sources'};
+var SECS={__proto__:null,ingredients:'recipe',method:'method',timer:'timer-free',notes:'notes',more:'more',sources:'sources'};
 var MODALS={help:'help',licences:'lic'};
 function secKey(el){for(var k in SECS){if(SECS[k]===el){return k;}}return null;}
 function parseRoute(){
   var h=hashId(),p=h.split('/');
   if(h===''||h==='index'||h==='recipes'){return {k:'index'};}
-  if(MODALS[h]){return {k:'modal',m:h};}
+  if(Object.prototype.hasOwnProperty.call(MODALS,h)){return {k:'modal',m:h};}
   if(p[0]==='recipe'&&p[1]){var r=findRec(p[1]);return r?{k:'recipe',r:r,sec:SECS[p[2]]?p[2]:null,badSec:!!p[2]&&!SECS[p[2]],canon:p.length>(SECS[p[2]]?3:2)}:{k:'unknown'};}
   var r2=findRec(h);if(r2){return {k:'recipe',r:r2,sec:null,legacy:true};}
   var sk=secKey(h);if(sk){return {k:'recipe',r:null,sec:sk,legacy:true};}

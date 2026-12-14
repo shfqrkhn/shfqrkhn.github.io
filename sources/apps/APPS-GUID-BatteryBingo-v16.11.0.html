@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-app data-look="auto" style="--hue:348"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZRR0PidV+faZqA4C8tbmKZQQVD/IPiya9mwa7E2td6A=' 'sha256-C9xKQZ24ae/ujMaHekCYKHBF58Y1ThPGW2ZV4lPf7wU=' 'sha256-MNVYsIZjcqoeuchBycZxdanFqg8fSMVrS9Yo2JwK+p4='; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>BatteryBingo PC Games: Handheld Game Finder</title>
+<html lang="en" data-app data-look="auto" style="--hue:348"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ZRR0PidV+faZqA4C8tbmKZQQVD/IPiya9mwa7E2td6A=' 'sha256-DgdCW+MzOdgRF+6zNU2twlADQppQqHvMwzz0TXJ/mXk=' 'sha256-MNVYsIZjcqoeuchBycZxdanFqg8fSMVrS9Yo2JwK+p4='; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src data:; object-src 'none'; base-uri 'none'; form-action 'none'"><title>BatteryBingo PC Games: Handheld Game Finder</title>
 <meta name="description" content="BatteryBingo PC Games is an offline finder for games that suit a docked handheld PC on a TV with controllers. Unofficial.">
 <!-- Standalone maintenance: export data in the footer before editing. Catalog JSON is inert, not executable code.
      Module roles and schema are documented in the footer. Coordinate schema changes with validation and saving. -->
@@ -1821,7 +1821,7 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
  }
  // Deep links. #game/<slug> (one game), #panel/<slug> (a help or data panel), #help, #saved, #mode/<all|solo|coop|pvp>; #v=1&... filter links keep working.
  const Router=(()=>{
-  const BASE=document.title,APP='BatteryBingo PC Games',panels=new Map();let maps=null,gameSig=null,helpPushed=false,first=true;
+  const BASE=document.title,APP='BatteryBingo PC Games',panels=new Map();let maps=null,gameSig=null,helpPushed=false,closeIgnore=0,first=true;
   const slugOf=t=>String(t).normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,' and ').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-$/,'')||'game';
   function table(){
    if(maps&&maps.games===games)return maps;
@@ -1862,8 +1862,8 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
   function route(hash,initial){
    let h;try{h=decodeURIComponent(String(hash||'').slice(1));}catch{h='\u0000';}
    const dlg=$('help-dialog');first=false;
-   if(!h){if(dlg.open&&dlg.close)dlg.close();setTitle('');first=false;return false;}
-   if(h!=='#help'.slice(1)&&dlg.open&&dlg.close)dlg.close();
+   if(!h){if(dlg.open&&dlg.close){closeIgnore++;dlg.close();}setTitle('');first=false;return false;}
+   if(h!=='#help'.slice(1)&&dlg.open&&dlg.close){closeIgnore++;dlg.close();}
    if(/^v=1(&|$)/.test(h)){setTitle('');first=false;return false;}
    let done=true;
    if(h.startsWith('game/'))openGame(h.slice(5),initial);
@@ -1894,8 +1894,9 @@ return {KEY,MAX,read,write,merge,upsert,cleanName,packageText,importText,toHash,
    if(b&&location.hash!=='#help'){history.pushState(null,'',base()+'#help');helpPushed=true;setTitle('Help');}
   },true);
   $('help-dialog').addEventListener('close',()=>{
+   if(closeIgnore>0){closeIgnore--;return;}
    if(location.hash==='#help'){if(helpPushed){helpPushed=false;history.back();}else history.replaceState(null,'',base());}
-   helpPushed=false;if(!location.hash.startsWith('#game/'))setTitle('');
+   helpPushed=false;if(!location.hash||location.hash==='#help'||/^#v=1(&|$)/.test(location.hash))setTitle('');
   });
   return router;
  })();

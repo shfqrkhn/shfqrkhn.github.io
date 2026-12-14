@@ -300,7 +300,7 @@ def t_001(c):
     ok(pg.get_attribute("nav.tabs [data-tab='focus']", "aria-current") == "page", "focus tab is current")
     others = pg.eval_on_selector_all("nav.tabs [aria-current]", "els => els.map(e => e.dataset.tab)")
     ok(others == ["focus"], "only focus current: %r" % others)
-    labels = pg.eval_on_selector_all("nav.tabs button", "els => els.map(e => e.textContent)")
+    labels = pg.eval_on_selector_all("nav.tabs a[data-tab]", "els => els.map(e => e.textContent)")
     ok(labels == ["Focus", "Relax", "Sleep", "Search", "Library", "Timers"], "tab labels %r" % labels)
     wait_for(pg, "() => document.querySelectorAll('#focus-list li').length === 3")
     ok(names(pg, "#focus-list") == ["Lofi Station 1", "Lofi Station 2", "Lofi Station 3"], "fixture lofi list in order: %r" % names(pg, "#focus-list"))

@@ -38,6 +38,10 @@ def test_red_team_fixtures():
         "@media screen{[hidden]{display:none!important}} .x{display:block}"
     ):
         bad.append("must not count @media-only override as global")
+    if mod.competing_hidden_important("[hidden] { display: none !important }"):
+        bad.append("whitespace before none must not count as competing")
+    if mod.INLINE_HIDDEN_STYLE.search('<span aria-hidden="true" style="display:inline">'):
+        bad.append("aria-hidden is not the hidden attribute")
     html = '<div hidden style="display:flex">x</div>'
     if not mod.INLINE_HIDDEN_STYLE.search(html):
         bad.append("must detect hidden attribute with inline display style")

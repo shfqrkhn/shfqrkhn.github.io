@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Py+aDd0lK9VqNx8OmI/JT7N7djfkO2vqcvxrtDbds94='; style-src 'sha256-M3gm3dscB8ug2ro60tlx2R3oWHVMgOmsOPhHCbnNcYA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ss38MiyAVpJTnH+/IMIRO6Gb13ZwItbjtMxrBYPYZY0='; style-src 'sha256-M3gm3dscB8ug2ro60tlx2R3oWHVMgOmsOPhHCbnNcYA='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Research, verify and connect open evidence on this device.">
 <meta name="application-version" content="1.1.1"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -584,7 +584,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   function slug(t) { return t.toLowerCase().replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
   var sections = {};
   panels.forEach(function (p) {
-    sections[p] = {};
+    sections[p] = Object.create(null);
     $(p).querySelectorAll("h2").forEach(function (h) {
       var k = slug(h.textContent), n = 2, base = k;
       while (sections[p][k]) k = base + "-" + n++;

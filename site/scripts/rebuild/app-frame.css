@@ -152,3 +152,4 @@ html[data-omn-reduce-motion] *::after {
   border-radius: var(--r-ctl, 8px);
   font: inherit;
 }
+[hidden]{display:none!important}

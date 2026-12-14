@@ -329,10 +329,10 @@
     if (!initial && h === lastHash) return;
     lastHash = h;
     var raw = "";
-    try { raw = decodeURIComponent(h.slice(1)); } catch (e) { raw = ""; }
+    try { raw = decodeURIComponent(h.slice(1)); } catch (e) { raw = "\u0000"; }
     if (!raw) { showView("practice"); setTitle(null); if (!initial) focusEl(document.getElementById("practice-h")); return; }
     var seg = raw.toLowerCase().split("/"), view = seg[0], item = seg.slice(1).join("/");
-    if (!VIEWS[view]) {
+    if (!Object.prototype.hasOwnProperty.call(VIEWS, view)) {
       if (document.getElementById(raw)) return; // in-page anchor such as the skip link
       showView("practice"); setTitle(null); replaceHash("");
       setStatus("That link did not match a page here. Showing Practice.");
@@ -340,7 +340,7 @@
     }
     showView(view);
     if (view === "tools" && item) {
-      var t = TOOLS[item];
+      var t = Object.prototype.hasOwnProperty.call(TOOLS, item) ? TOOLS[item] : null;
       if (t) { setTitle(t.label + " \u00b7 Tools"); if (!initial) focusEl(document.getElementById(t.id)); else document.getElementById(t.id).scrollIntoView(); return; }
       setStatus("That tool was not found. Showing Tools.");
       replaceHash("#tools");
