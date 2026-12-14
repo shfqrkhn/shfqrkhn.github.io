@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GMvmor3pndqwIuY7PrDCwo+SXiW9WvX51srRGfhr2SI='; style-src 'sha256-x16VhyIRdnqdZnHswbFTZPOiFeHNm50jfDBasU5R1vo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a149mZfwTu/B+lfL+Zc3YGPN5XlV6m3PJX3HRfEKAa4='; style-src 'sha256-x16VhyIRdnqdZnHswbFTZPOiFeHNm50jfDBasU5R1vo='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Trim, convert and strip camera data from images on this device.">
 <meta name="application-version" content="1.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -592,7 +592,7 @@ var rough=function(){"use strict";function t(t,e,s){if(t&&t.length){const[n,o]=e
   // Apply a hash to the page. Returns the canonical hash to show (or null for home / foreign hash).
   function applyRoute(initial) {
     var raw = "";
-    try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) { raw = ""; }
+    try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) { raw = "\u0000"; }
     if (!raw) { showTab("images"); setTitle(null); return; }
     var m = /^tool\/([a-z0-9-]+)$/.exec(raw), legacy = /^(images|pdf|diagram|ocr|diagrams)$/.exec(raw);
     var slug = m ? m[1] : legacy ? legacy[1] : "";
@@ -605,7 +605,7 @@ var rough=function(){"use strict";function t(t,e,s){if(t&&t.length){const[n,o]=e
       history.replaceState(null, "", location.pathname + location.search);
       return;
     }
-    var r = ROUTES[slug];
+    var r = Object.prototype.hasOwnProperty.call(ROUTES, slug) ? ROUTES[slug] : null;
     if (!r) {
       showTab("images"); setTitle(null);
       say("That tool was not found. Showing Images.");

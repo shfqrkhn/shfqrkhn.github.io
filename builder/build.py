@@ -552,6 +552,34 @@ def _csp_allow_self_scripts(out):
     return out
 
 
+# Hand-built apps keep their own layout and accent, but share the hub palette.
+_UI = open(os.path.join(OUT, "scripts", "ui.css"), "rb").read()
+_LOOK_RULE = re.compile(rb"(:root(?:\[data-look=(?:auto|black|charcoal)\])?)\s*\{([^{}]*)\}")
+_COLOR = re.compile(rb"(--(?:bg|fg|mut|card|line):)\s*([^;}]+)")
+_PALETTES = {}
+for _selector, _body in _LOOK_RULE.findall(_UI):
+    _PALETTES.setdefault(_selector, {}).update(_COLOR.findall(_body))
+
+
+def sync_kit(raw):
+    """Refresh only marked colour declarations and their matching CSP style pins."""
+    def rule(m):
+        palette = _PALETTES[m[1]]
+        return m[1] + b"{" + _COLOR.sub(lambda t: t[1] + palette[t[1]], m[2]) + b"}"
+
+    def pin(css):
+        return b"sha256-" + base64.b64encode(hashlib.sha256(css.replace(b"\r\n", b"\n")).digest())
+
+    for css in re.findall(rb"<style\b[^>]*>(.*?)</style>", raw, re.S | re.I):
+        if b"OMNEVUM KIT:BEGIN" not in css:
+            continue
+        updated = re.sub(rb"/\*\s*OMNEVUM KIT:BEGIN\s*\*/.*?/\*\s*OMNEVUM KIT:END\s*\*/",
+                         lambda m: _LOOK_RULE.sub(rule, m[0]), css, flags=re.S)
+        if updated != css:
+            raw = raw.replace(css, updated).replace(pin(css), pin(updated))
+    return raw
+
+
 def personalize(raw, blurb="", app_id=None, frame=True, worker_self=False):
     """Load personalize.js at end of head. frame=True adds the full frame script bundle and widens CSP for same-origin frame assets.
     worker_self=True (big or hash-only CSP pages) adds worker-src 'self' only so app-frame can register the hub worker."""
@@ -559,6 +587,7 @@ def personalize(raw, blurb="", app_id=None, frame=True, worker_self=False):
         return raw
     # Every app page wears the hub theme: framed pages get themes.css in FRAME_SCRIPTS, big pages from app-frame-boot.js,
     # and archived pages get the stylesheet alone, so Precision Slab reaches all of them.
+    raw = sync_kit(raw)
     theme_only = not frame and not worker_self
     head = (FRAME_SCRIPTS if frame else THEME_HEAD if theme_only else b"") + b'<script src="../../scripts/personalize.js"></script>\n'
     out = raw.replace(b"</head>", head + b"</head>", 1)

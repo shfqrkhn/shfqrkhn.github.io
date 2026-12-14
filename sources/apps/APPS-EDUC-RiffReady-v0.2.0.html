@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lQCFVxC7n/bvRFlvClAe3tfEIZUccssfh9ePlNDhTYw=' 'sha256-MNhUaRWsT9XZhjML1Cy5MP33+HIIZsAe8pOn5D/dlLs='; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src blob: data:; worker-src blob:; child-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lQCFVxC7n/bvRFlvClAe3tfEIZUccssfh9ePlNDhTYw=' 'sha256-9SLaQq4iR8r91lI9STw19ucCqxE2KjeuSCCuQlWfE9A='; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src blob: data:; worker-src blob:; child-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Play, practise and master songs offline.">
 <meta name="application-version" content="0.2.0">
@@ -39106,10 +39106,10 @@ ${ge.generateSignatures(e2)}`, severity: 2, start: i2.start, end: i2.end }), n2 
     if (!initial && h === lastHash) return;
     lastHash = h;
     var raw = "";
-    try { raw = decodeURIComponent(h.slice(1)); } catch (e) { raw = ""; }
+    try { raw = decodeURIComponent(h.slice(1)); } catch (e) { raw = "\u0000"; }
     if (!raw) { showView("practice"); setTitle(null); if (!initial) focusEl(document.getElementById("practice-h")); return; }
     var seg = raw.toLowerCase().split("/"), view = seg[0], item = seg.slice(1).join("/");
-    if (!VIEWS[view]) {
+    if (!Object.prototype.hasOwnProperty.call(VIEWS, view)) {
       if (document.getElementById(raw)) return; // in-page anchor such as the skip link
       showView("practice"); setTitle(null); replaceHash("");
       setStatus("That link did not match a page here. Showing Practice.");
@@ -39117,7 +39117,7 @@ ${ge.generateSignatures(e2)}`, severity: 2, start: i2.start, end: i2.end }), n2 
     }
     showView(view);
     if (view === "tools" && item) {
-      var t = TOOLS[item];
+      var t = Object.prototype.hasOwnProperty.call(TOOLS, item) ? TOOLS[item] : null;
       if (t) { setTitle(t.label + " \u00b7 Tools"); if (!initial) focusEl(document.getElementById(t.id)); else document.getElementById(t.id).scrollIntoView(); return; }
       setStatus("That tool was not found. Showing Tools.");
       replaceHash("#tools");

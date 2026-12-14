@@ -148,7 +148,7 @@
   Flat zero-radius slabs, hard offset lift, mono instrument chrome, quiet flush
   type bands, compact header — applied across hub shell surfaces.
 */
-:root[data-omn-theme="precision-slab"] {
+:root[data-omn-theme] {
   --omn-theme-radius: 0;
   --omn-theme-radius-ctl: 0;
   --omn-theme-pad: var(--s2);
@@ -161,50 +161,50 @@
   --shell-radius: 0;
   --r: 0;
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app="hub"] {
+:root[data-omn-theme][data-omnevum-app="hub"] {
   --font-display: ui-monospace, "Cascadia Code", "Segoe UI Mono", "SF Mono", monospace;
 }
 
 /* Header — compact chrome + quiet letter-spacing */
-:root[data-omn-theme="precision-slab"] header.bar {
+:root[data-omn-theme] header.bar {
   padding-top: var(--s1);
   padding-bottom: 0;
   border-bottom: var(--omn-theme-border);
 }
-:root[data-omn-theme="precision-slab"] header.bar .top {
+:root[data-omn-theme] header.bar .top {
   flex-wrap: nowrap;
   gap: 4px;
   align-items: center;
 }
-:root[data-omn-theme="precision-slab"] header.bar .hdr-tools {
+:root[data-omn-theme] header.bar .hdr-tools {
   gap: 4px;
 }
-:root[data-omn-theme="precision-slab"] .brand b {
+:root[data-omn-theme] .brand b {
   font-family: var(--font-display, ui-monospace, monospace);
   font-weight: 500;
   font-size: 1.05rem;
   letter-spacing: 0.18em;
   text-transform: lowercase;
 }
-:root[data-omn-theme="precision-slab"] .brand b::before {
+:root[data-omn-theme] .brand b::before {
   border: 0;
   width: auto;
   height: auto;
   margin: 0;
   border-radius: 0;
 }
-:root[data-omn-theme="precision-slab"] header.bar .say {
+:root[data-omn-theme] header.bar .say {
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   font-family: var(--font-display, ui-monospace, monospace);
   color: var(--mut);
 }
-:root[data-omn-theme="precision-slab"] .pin {
+:root[data-omn-theme] .pin {
   border-radius: 0;
   box-shadow: none;
 }
-:root[data-omn-theme="precision-slab"] .ib {
+:root[data-omn-theme] .ib {
   width: 40px;
   height: 40px;
   min-width: 40px;
@@ -212,13 +212,13 @@
   border-radius: 0;
   box-shadow: none;
 }
-:root[data-omn-theme="precision-slab"] .ib.sm {
+:root[data-omn-theme] .ib.sm {
   width: 36px;
   height: 36px;
   min-width: 36px;
   min-height: 36px;
 }
-:root[data-omn-theme="precision-slab"] #off.omn-pill {
+:root[data-omn-theme] #off.omn-pill {
   font-family: var(--font-display, ui-monospace, monospace);
   font-size: 0.7rem;
   letter-spacing: 0.05em;
@@ -228,13 +228,13 @@
 }
 
 /* Tabs / desk nav — instrument readout */
-:root[data-omn-theme="precision-slab"] .omn-tabs {
+:root[data-omn-theme] .omn-tabs {
   gap: 0;
   padding: 0 max(var(--s2), env(safe-area-inset-bottom)) max(var(--s2), env(safe-area-inset-bottom));
   border-top: 2px solid var(--line);
   background: var(--card);
 }
-:root[data-omn-theme="precision-slab"] .omn-tab {
+:root[data-omn-theme] .omn-tab {
   border-radius: 0;
   border: 0;
   border-top: 2px solid transparent;
@@ -246,19 +246,19 @@
   gap: 0;
   max-width: none;
 }
-:root[data-omn-theme="precision-slab"] .omn-tab[aria-current="page"] {
+:root[data-omn-theme] .omn-tab[aria-current="page"] {
   color: var(--fg);
   border-top-color: var(--acc);
   background: color-mix(in srgb, var(--acc) 8%, var(--card));
 }
-:root[data-omn-theme="precision-slab"] .omn-nav {
+:root[data-omn-theme] .omn-nav {
   gap: 0;
   border: var(--omn-theme-border);
   box-shadow: var(--omn-theme-card-shadow);
   background: var(--card);
   padding: 0;
 }
-:root[data-omn-theme="precision-slab"] .omn-nav .omn-tab {
+:root[data-omn-theme] .omn-nav .omn-tab {
   margin: 0;
   border: 0;
   border-left: 3px solid transparent;
@@ -267,37 +267,37 @@
   padding: var(--s2) var(--s3);
   font-size: 0.72rem;
 }
-:root[data-omn-theme="precision-slab"] .omn-nav .omn-tab:last-child {
+:root[data-omn-theme] .omn-nav .omn-tab:last-child {
   border-bottom: 0;
 }
-:root[data-omn-theme="precision-slab"] .omn-nav .omn-tab[aria-current="page"] {
+:root[data-omn-theme] .omn-nav .omn-tab[aria-current="page"] {
   border-left-color: var(--acc);
   border-top-color: transparent;
   background: color-mix(in srgb, var(--acc) 10%, var(--card));
 }
 @media (min-width: 1000px) {
-  :root[data-omn-theme="precision-slab"] .omn-desk {
+  :root[data-omn-theme] .omn-desk {
     grid-template-columns: 12rem minmax(0, 1fr);
     gap: var(--s4);
   }
 }
 
 /* Main / titles */
-:root[data-omn-theme="precision-slab"] main.wrap {
+:root[data-omn-theme] main.wrap {
   padding-top: var(--s2);
 }
-:root[data-omn-theme="precision-slab"] .omn-title,
-:root[data-omn-theme="precision-slab"] .omn-shell h2,
-:root[data-omn-theme="precision-slab"] .omn-shell h3,
-:root[data-omn-theme="precision-slab"] #panel-settings .omn-settings-block > :is(h2, h3),
-:root[data-omn-theme="precision-slab"] .sec h2 {
+:root[data-omn-theme] .omn-title,
+:root[data-omn-theme] .omn-shell h2,
+:root[data-omn-theme] .omn-shell h3,
+:root[data-omn-theme] #panel-settings .omn-settings-block > :is(h2, h3),
+:root[data-omn-theme] .sec h2 {
   font-family: var(--font-display, ui-monospace, monospace);
   font-weight: 600;
   font-size: 0.85rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
-:root[data-omn-theme="precision-slab"] .omn-appear legend {
+:root[data-omn-theme] .omn-appear legend {
   font-family: var(--font-display, ui-monospace, monospace);
   font-size: 0.72rem;
   letter-spacing: 0.08em;
@@ -306,7 +306,7 @@
 }
 
 /* Today — quiet flush band + instrument edge + slab lift on inner card */
-:root[data-omn-theme="precision-slab"] .omn-today {
+:root[data-omn-theme] .omn-today {
   margin: 0 0 var(--s3);
   padding: var(--s2) 0;
   border-radius: 0;
@@ -317,56 +317,56 @@
   background: transparent;
   box-shadow: none;
 }
-:root[data-omn-theme="precision-slab"] .omn-today .th {
+:root[data-omn-theme] .omn-today .th {
   gap: 4px;
   min-height: 40px;
   margin-bottom: var(--s1);
 }
-:root[data-omn-theme="precision-slab"] .omn-today .td,
-:root[data-omn-theme="precision-slab"] .omn-today .dt {
+:root[data-omn-theme] .omn-today .td,
+:root[data-omn-theme] .omn-today .dt {
   font-family: var(--font-display, ui-monospace, monospace);
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-:root[data-omn-theme="precision-slab"] .omn-today .nudge {
+:root[data-omn-theme] .omn-today .nudge {
   border-top-color: color-mix(in srgb, var(--line) 80%, transparent);
   padding: var(--s2) 0;
   gap: var(--s2);
 }
-:root[data-omn-theme="precision-slab"] .omn-today .nic {
+:root[data-omn-theme] .omn-today .nic {
   font-family: var(--font-display, ui-monospace, monospace);
   font-size: 0.65rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--mut);
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app="hub"] .omn-bar {
+:root[data-omn-theme][data-omnevum-app="hub"] .omn-bar {
   height: 3px;
   border-radius: 0;
 }
 
 /* Yours + topic sections — modular flat slabs */
-:root[data-omn-theme="precision-slab"] .yours,
-:root[data-omn-theme="precision-slab"] .sec {
+:root[data-omn-theme] .yours,
+:root[data-omn-theme] .sec {
   margin: 0 0 var(--s2);
 }
-:root[data-omn-theme="precision-slab"] .yours {
+:root[data-omn-theme] .yours {
   padding: var(--s2);
   background: var(--card);
 }
-:root[data-omn-theme="precision-slab"] .sec > summary {
+:root[data-omn-theme] .sec > summary {
   min-height: 40px;
   gap: var(--s2);
   padding: 4px 0;
   border-radius: 0;
 }
-:root[data-omn-theme="precision-slab"] .sec .n {
+:root[data-omn-theme] .sec .n {
   font-family: var(--font-display, ui-monospace, monospace);
   font-size: 0.7rem;
   letter-spacing: 0.06em;
 }
-:root[data-omn-theme="precision-slab"] .yours-bar .yclear {
+:root[data-omn-theme] .yours-bar .yclear {
   font-family: var(--font-display, ui-monospace, monospace);
   font-size: 0.7rem;
   letter-spacing: 0.06em;
@@ -376,32 +376,32 @@
 }
 
 /* App tiles — extruded flat squares */
-:root[data-omn-theme="precision-slab"] .tile {
+:root[data-omn-theme] .tile {
   border-radius: 0;
   min-height: 44px;
   padding: 6px var(--s2);
   gap: var(--s2);
   box-shadow: var(--omn-theme-card-shadow);
 }
-:root[data-omn-theme="precision-slab"] a.tile:hover,
-:root[data-omn-theme="precision-slab"] a.tile:focus-visible {
+:root[data-omn-theme] a.tile:hover,
+:root[data-omn-theme] a.tile:focus-visible {
   border-color: var(--acc);
   box-shadow: 3px 3px 0 color-mix(in srgb, var(--acc) 35%, transparent);
   transform: none;
 }
-:root[data-omn-theme="precision-slab"] .tile .ic {
+:root[data-omn-theme] .tile .ic {
   border-radius: 0;
   border: var(--omn-theme-border);
 }
-:root[data-omn-theme="precision-slab"] .groups {
+:root[data-omn-theme] .groups {
   gap: var(--s2);
 }
-:root[data-omn-theme="precision-slab"] .groups > .sec {
+:root[data-omn-theme] .groups > .sec {
   margin: 0;
 }
 
 /* Settings — quiet flush outer + slab controls */
-:root[data-omn-theme="precision-slab"] #panel-settings .omn-settings-block {
+:root[data-omn-theme] #panel-settings .omn-settings-block {
   margin: 0 0 var(--s4);
   padding: var(--s3) 0;
   border-radius: 0;
@@ -412,22 +412,22 @@
   background: transparent;
   box-shadow: none;
 }
-:root[data-omn-theme="precision-slab"] .omn-appear-choice,
-:root[data-omn-theme="precision-slab"] .omn-appear-actions button {
+:root[data-omn-theme] .omn-appear-choice,
+:root[data-omn-theme] .omn-appear-actions button {
   border-radius: 0;
   box-shadow: var(--omn-theme-card-shadow);
   background: var(--card);
 }
-:root[data-omn-theme="precision-slab"] .omn-appear-choice:has(input:checked) {
+:root[data-omn-theme] .omn-appear-choice:has(input:checked) {
   border-color: var(--acc);
   box-shadow: inset 2px 0 0 var(--acc), 2px 2px 0 color-mix(in srgb, var(--fg) 12%, transparent);
   background: color-mix(in srgb, var(--acc) 8%, var(--card));
 }
-:root[data-omn-theme="precision-slab"] .omn-btn,
-:root[data-omn-theme="precision-slab"] .omn-btn.omn-ghost,
-:root[data-omn-theme="precision-slab"] .omn-about-actions button,
-:root[data-omn-theme="precision-slab"] .omn-app-row button,
-:root[data-omn-theme="precision-slab"] .omn-storage-durability button {
+:root[data-omn-theme] .omn-btn,
+:root[data-omn-theme] .omn-btn.omn-ghost,
+:root[data-omn-theme] .omn-about-actions button,
+:root[data-omn-theme] .omn-app-row button,
+:root[data-omn-theme] .omn-storage-durability button {
   border-radius: 0;
   font-family: var(--font-display, ui-monospace, monospace);
   font-size: 0.72rem;
@@ -435,23 +435,23 @@
   text-transform: uppercase;
   box-shadow: var(--omn-theme-card-shadow);
 }
-:root[data-omn-theme="precision-slab"] .omn-app-list {
+:root[data-omn-theme] .omn-app-list {
   border-radius: 0;
   box-shadow: var(--omn-theme-card-shadow);
 }
-:root[data-omn-theme="precision-slab"] .omn-app-row {
+:root[data-omn-theme] .omn-app-row {
   padding: 4px 8px;
 }
-:root[data-omn-theme="precision-slab"] .omn-vault li {
+:root[data-omn-theme] .omn-vault li {
   border-bottom-color: color-mix(in srgb, var(--line) 85%, transparent);
 }
-:root[data-omn-theme="precision-slab"] .omn-about {
+:root[data-omn-theme] .omn-about {
   border-radius: 0;
   box-shadow: var(--omn-theme-card-shadow);
 }
 
 /* Footer + toasts */
-:root[data-omn-theme="precision-slab"] footer.wrap {
+:root[data-omn-theme] footer.wrap {
   padding-top: var(--s3);
   border-top: var(--omn-theme-border);
   font-family: var(--font-display, ui-monospace, monospace);
@@ -459,8 +459,8 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-:root[data-omn-theme="precision-slab"] #toast,
-:root[data-omn-theme="precision-slab"] .upd-toast {
+:root[data-omn-theme] #toast,
+:root[data-omn-theme] .upd-toast {
   border-radius: 0;
   font-family: var(--font-display, ui-monospace, monospace);
   font-size: 0.75rem;
@@ -469,10 +469,10 @@
 }
 
 /* Apps framed by hub: keep slabs, soften mono slightly */
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) {
   --omn-theme-card-shadow: 2px 2px 0 color-mix(in srgb, var(--line) 70%, transparent);
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) .omn-frame-kit {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) .omn-frame-kit {
   border-radius: 0;
   font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", monospace;
   font-size: 0.72rem;
@@ -481,7 +481,7 @@
 }
 
 /* Apps: kit icons are outline paths; without this they fill in as blobs */
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) svg.tb {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) svg.tb {
   fill: none;
   stroke: currentColor;
   stroke-width: 2;
@@ -489,8 +489,8 @@
   stroke-linejoin: round;
 }
 /* Apps: one header button everywhere. Square slab, outline icon over a caption taken from its accessible name */
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub:not([hidden]),
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title], :has(> .t), :has(> select)) {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub:not([hidden]),
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title], :has(> .t), :has(> select)) {
   display: inline-grid;
   grid-auto-flow: row;
   place-items: center;
@@ -516,37 +516,37 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub svg,
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title], :has(> .t), :has(> select)) svg {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub svg,
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title], :has(> .t), :has(> select)) svg {
   width: 20px;
   height: 20px;
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm)[aria-label]::after {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm)[aria-label]::after {
   content: attr(aria-label);
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):not([aria-label])[title]::after {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):not([aria-label])[title]::after {
   content: attr(title);
 }
 /* One row of header buttons, always: fixed slabs with a one-word caption (personalize.js sets data-omn-cap).
    The title shrinks first and breaks only between words; when it would be crushed, personalize.js sets data-omn-stack
    and the title takes its own line above the buttons. Full-width parts (taglines, tabs) still wrap below. */
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm)[data-omn-cap]::after {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm)[data-omn-cap]::after {
   content: attr(data-omn-cap);
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar):has(> #back-to-hub, > .ib) {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar):has(> #back-to-hub, > .ib) {
   flex-wrap: wrap;
   column-gap: 6px;
   row-gap: 6px;
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) > :is(h1, .ttl, .brand, .title, [data-omn-title]) {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) > :is(h1, .ttl, .brand, .title, [data-omn-title]) {
   flex: 100 1 0;
   min-width: 0;
   overflow-wrap: normal;
   word-break: normal;
   font-size: clamp(0.78rem, 3.6vw, 1rem);
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) [data-omn-title],
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) [data-omn-title] * {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) [data-omn-title],
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) [data-omn-title] * {
   font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", "SF Mono", monospace;
   font-weight: 600;
   font-size: clamp(0.78rem, 3.6vw, 1rem);
@@ -554,17 +554,17 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar)[data-omn-stack] > [data-omn-title] {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar)[data-omn-stack] > [data-omn-title] {
   order: -1;
   flex-basis: 100%;
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar):has(> [data-omn-title]) > :not(.ib, #back-to-hub, [data-omn-title], svg, .appic) {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar):has(> [data-omn-title]) > :not(.ib, #back-to-hub, [data-omn-title], svg, .appic) {
   order: 1;
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):has(> select) {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):has(> select) {
   position: relative;
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm) > select {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm) > select {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -573,48 +573,48 @@
   opacity: 0;
   cursor: pointer;
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):has(> select:focus-visible) {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):has(> select:focus-visible) {
   outline: 2px solid var(--acc);
   outline-offset: 2px;
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar)[data-omn-stack] > :is(svg, .appic) {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar)[data-omn-stack] > :is(svg, .appic) {
   display: none;
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub::after {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub::after {
   content: "Home";
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub:hover,
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title]):hover {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub:hover,
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title]):hover {
   border-color: var(--acc);
 }
 /* Apps: square slabs for controls and panels; checkboxes, radios and sliders keep their shape */
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(button, .btn, select, textarea, dialog, .card, .chip, .pill, .tag, .badge, .banner, .toast, #toast),
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(button, .btn, select, textarea, dialog, .card, .chip, .pill, .tag, .badge, .banner, .toast, #toast),
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) {
   border-radius: 0;
 }
 /* Apps: titles and tabs read like the hub */
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) h1 {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) h1 {
   font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", "SF Mono", monospace;
   font-weight: 600;
   font-size: 1rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is([role="tab"], nav.tabs button, .tabs button) {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is([role="tab"], nav.tabs button, .tabs button) {
   font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", "SF Mono", monospace;
   font-size: 0.78rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 @media (forced-colors: active) {
-  :root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub,
-  :root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title]) {
+  :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub,
+  :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title]) {
     border: 1px solid CanvasText;
     box-shadow: none;
   }
 }
 /* Apps whose header buttons carry their name in a hidden span show that span as the caption */
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm) > .t {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm) > .t {
   position: static;
   width: auto;
   height: auto;
@@ -622,3 +622,5 @@
   clip: auto;
   white-space: normal;
 }
+
+[hidden]{display:none!important}

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PBMRCcBKv/BcrVqwCzEAK+BihmjAv67o/tbZKC0faZ8=' 'sha256-wDx6LhvQYKNRVmpG7YhuJkYJWRy4feyky1aCPzqGb7c=' 'sha256-NETIMCnN7boWtGELAc8aJj8+QzdRGaD/u3/CoFjxRDM=' 'sha256-mm9C/sUh1dq65PJawtn39xKUFRq78ndOSgSiv0qlWCU=' 'sha256-c3YHchB3WsCcHomQuCmBvlZo3IhD8UttMyB0MAsGaP8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://generativelanguage.googleapis.com; frame-src blob:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PBMRCcBKv/BcrVqwCzEAK+BihmjAv67o/tbZKC0faZ8=' 'sha256-wDx6LhvQYKNRVmpG7YhuJkYJWRy4feyky1aCPzqGb7c=' 'sha256-y19vNYi/ArdDjgdEGLImF2xQf1x54/VDbOoO/Gg3yDo=' 'sha256-mm9C/sUh1dq65PJawtn39xKUFRq78ndOSgSiv0qlWCU=' 'sha256-c3YHchB3WsCcHomQuCmBvlZo3IhD8UttMyB0MAsGaP8='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://generativelanguage.googleapis.com; frame-src blob:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <meta name="version" content="1.5.0-single" />
     <meta name="theme-color" content="#faf8f4" />
     <!-- StashSensei Budget 1.5.0-single (the home is a grid of money calculators, each with its own link such as #calc/mortgage, and tiles for every existing tool; earlier: PennyPlanner 1.4.28-single (the stress test keeps your settings when storage refuses them and says when a value was adjusted to its range; a plan file with a wrong pension switch or mode is refused; earlier: Erase all data also removes the retirement planner safety copies; a plan file that loads but cannot be stored now says it is not saved); 1.4.26-single (a typed amount that starts with zero and a comma, such as 0,500, is now read as a decimal and not as 500; 1.4.24-single (typed amounts such as 1,234.50 and 1.234,56 are read right, decided when the field is left; on 1.4.20-single (amounts such as 12,50 with one comma and one or two digits after it are read as decimals, and 1,234 stays thousands; every saved file name uses the local date and the PennyPlanner name; the Licences dialog names this version and lists every bundled component once, planner included); on 1.4.10-single (CSV rows with more fields than the header, such as an unquoted 1,5 amount, are left out and reported, not read as 1); on 1.4.9-single (CSV review checks every row of the file, not the 5-row preview, and says how many transactions are ready; independence number counts a pension that starts after retirement, plus its bridge years); on 1.4.8-single (CSV review reads dates in the same order as the import; rows with no description or a zero amount are counted and reported, not called duplicates; independence number counts only a pension that starts by retirement age); on 1.4.7-single (stored dates follow this browser to a new time zone by calendar day; backups with a missing or bad name, currency or text field are refused or given CAD before anything is replaced); on 1.4.6-single (backups record their time zone and restore calendar dates by day in any zone; on 1.4.5-single (Erase all data also clears the retirement plan); on 1.4.4-single (net worth column, savings cap note, calculator age label, on 1.4.3-single (Retirement planner built from sources/nesteggninja; before that 1.4.1-single (Retirement planner: NestEggNinja 10.4.5 carried in a separate frame; before that 1.3.7-single (Add Transaction saves again, two identical rows in one CSV are both imported, a category made in the nested window is selected, Map Columns fills itself, clear dates; before that 1.3.5-single (a second identical entry is kept, plain words for storage errors, a tag made inside Add Transaction is attached, Enter on a closed list adds, toasts clear of dialogs, Scheduled in the bottom menu; before that 1.3.4-single (Enter on any quick-entry field, ask before discarding typed entries, toasts at the top on phones, Reports in the bottom menu, CA$ chart labels, glossary near the top; before that 1.3.3-single (plain-words fixes: default categories for new data, budget tag flow, Reports link, one accent pair, Help rewritten; before that 1.3.1-single (repairs: CSV thousands separators, reports without transfers and opening balances, 5 MB import limit, names, focus, contrast, reflow, print; on 1.3.0-single: quick entry row and a quieter exchange-rate note, on 1.2.0-single: exact money, envelope export and CSV, on 1.1.1-single; repair of 1.1.0-single, interface rebuild of 1.0.1-single))): single-file offline build of the PennyPlanner docs/ (Vite build).)
@@ -1718,27 +1718,41 @@ var nf=new Intl.NumberFormat(undefined,{minimumFractionDigits:2,maximumFractionD
 function money(n){if(!isFinite(n))return"n/a";n=Math.round(n*100)/100;if(n===0)n=0;return nf.format(n)}
 function pct(n,d){return(isFinite(n)?n.toFixed(d==null?2:d):"n/a")+"%"}
 function dur(m){if(!isFinite(m))return"never";m=Math.round(m);if(m<=0)return"0 months";var y=Math.floor(m/12),r=m%12,p=[];if(y)p.push(y+(y===1?" year":" years"));if(r)p.push(r+(r===1?" month":" months"));return p.join(" ")}
-function yrs(y){return isFinite(y)?(Math.round(y*10)/10)+" years":"never"}
+function yrs(y){return isFinite(y)?(Math.round(y*100)/100)+(y===1?" year":" years"):"never"}
+/* Round required deposits up to a cent, so displayed payments meet the deadline. */
+function centsUp(n){var c=n*100;return Math.ceil(c-Number.EPSILON*c*4)/100}
+function wholeMonths(n){return n>0&&isFinite(n)?Math.max(1,Math.ceil(n-Number.EPSILON*n*8)):n}
 
 /* ---------- finance engines ---------- */
 /* Effective monthly rate from a nominal annual rate (%) compounded `comp` times a year: (1+r/comp)^(comp/12)-1.
    comp=12 gives r/12 (ordinary loans); comp=2 is the Canadian fixed-rate mortgage convention (Interest Act (Canada) s.6 allows half-yearly, not in advance). */
-function mrate(apr,comp){return Math.pow(1+apr/100/comp,comp/12)-1}
+function mrate(apr,comp){return comp===12?apr/1200:Math.expm1(Math.log1p(apr/100/comp)*comp/12)}
 /* Level payment on an amortising loan: M = L*i / (1-(1+i)^-N)  (present value of an ordinary annuity solved for the payment; standard textbook formula, e.g. Brealey/Myers, Wikipedia "Amortization calculator"). */
-function pmt(L,i,N){if(N<=0)return L;return i===0?L/N:L*i/(1-Math.pow(1+i,-N))}
-/* Month-by-month schedule. Interest each month = balance*i; any extra goes straight to principal; the last payment is trimmed to clear the balance. */
-function amort(L,i,N,extra){var pay=pmt(L,i,N),bal=L,m=0,ti=0,rows=[],p,it,pr;extra=extra||0;
-while(bal>0.005&&m<N+1){m++;it=bal*i;p=pay+extra;if(m>=N||p>=bal+it)p=bal+it;pr=p-it;bal-=pr;if(bal<0.005)bal=0;ti+=it;rows.push({m:m,pay:p,int:it,prin:pr,bal:bal})}
-return{pay:pay,months:m,interest:ti,paid:L+ti,rows:rows}}
+function annuity(i,N){return i===0?N:-Math.expm1(-N*Math.log1p(i))/i}
+function accumulated(i,N){return i===0?N:Math.expm1(N*Math.log1p(i))/i}
+function pmt(L,i,N){return N<=0?L:L/annuity(i,N)}
+/* Use the value of remaining payments. Subtracting two nearly equal amounts
+   (payment and interest) each month can lose all principal on a long loan. */
+function amort(L,i,N,extra){
+ var pay=pmt(L,i,N),bal=L,ti=0,rows=[];
+ for(var m=1;m<=N&&bal>0;m++){
+  var it=bal*i,next=pay*annuity(i,N-m)-(extra||0)*accumulated(i,m);
+  if(next<Number.EPSILON*L*8)next=0;
+  var pr=bal-next;
+  bal=next;ti+=it;
+  rows.push({m:m,pay:pr+it,int:it,prin:pr,bal:bal});
+ }
+ return{pay:pay,months:rows.length,interest:ti,paid:L+ti,rows:rows}
+}
 function yearly(rows){var y=[],k;rows.forEach(function(r){k=Math.ceil(r.m/12)-1;if(!y[k])y[k]={y:k+1,prin:0,int:0,bal:0};y[k].prin+=r.prin;y[k].int+=r.int;y[k].bal=r.bal});return y}
 /* Months for a balance to reach zero with a fixed payment P at monthly rate i: n = -ln(1 - B*i/P) / ln(1+i)  (annuity solved for n). Infinity when P does not cover the interest. */
-function nper(B,i,P){if(B<=0)return 0;if(i===0)return P>0?B/P:Infinity;if(P<=B*i)return Infinity;return-Math.log(1-B*i/P)/Math.log(1+i)}
+function nper(B,i,P){if(B<=0)return 0;if(i===0)return P>0?B/P:Infinity;if(P<=B*i)return Infinity;return-Math.log1p(-B*i/P)/Math.log1p(i)}
 /* Months for savings S plus monthly deposit C (end of month) to reach goal G: g^n = (G*i+C)/(S*i+C), from FV = S*g^n + C*(g^n-1)/i. */
-function nsave(S,C,G,i){if(S>=G)return 0;if(i===0)return C>0?(G-S)/C:Infinity;var a=G*i+C,b=S*i+C;if(a<=0||b<=0)return Infinity;return Math.log(a/b)/Math.log(1+i)}
+function nsave(S,C,G,i){if(S>=G)return 0;if(i===0)return C>0?(G-S)/C:Infinity;var a=G*i+C,b=S*i+C;if(a<=0||b<=0)return Infinity;return Math.log1p((G-S)*i/b)/Math.log1p(i)}
 
 /* Debt payoff by strategy. 'snow' = smallest balance first (snowball), 'aval' = highest rate first (avalanche), 'min' = minimums only, no roll-over.
    One monthly budget (all minimums + extra) stays fixed; a cleared debt's minimum rolls to the next target. Interest accrues monthly at APR/12. */
-function payoff(debts,extra,mode){var d=debts.map(function(x){return{name:x.name,bal:x.bal,i:x.rate/1200,min:x.min,done:null}}),budget=extra,m=0,ti=0,order=[];
+function payoff(debts,extra,mode){var d=debts.map(function(x){return{name:x.name,bal:x.bal,i:x.apr/1200,min:x.min,done:null}}),budget=extra,m=0,ti=0,order=[];
 d.forEach(function(x){budget+=x.min});
 function live(){return d.some(function(x){return x.bal>0.005})}
 while(live()&&m<1200){m++;
@@ -1752,7 +1766,7 @@ return{months:m,interest:ti,done:!live(),order:order}}
 
 /* ---------- calculator definitions ---------- */
 var COMP=[["12","Monthly (most loans, US mortgages)"],["2","Half-yearly (Canadian fixed mortgages)"]];
-function N(id,label,def,min,max,o){o=o||{};return{id:id,type:"num",label:label,def:def,min:min,max:max,hint:o.hint,opt:o.opt,skip:o.skip,suffix:o.suffix}}
+function N(id,label,def,min,max,o){o=o||{};return{id:id,type:"num",label:label,def:def,min:min,max:max,hint:o.hint,opt:o.opt,skip:o.skip,suffix:o.suffix,whole:o.whole}}
 function S(id,label,def,opts,hint){return{id:id,type:"sel",label:label,def:def,opts:opts,hint:hint}}
 var BIG=1e12;
 
@@ -1762,11 +1776,11 @@ fields:[N("principal","Starting amount",5000,0,BIG,{opt:1}),N("monthly","Deposit
 S("comp","Interest is added",12,[["1","Yearly"],["2","Half-yearly"],["4","Quarterly"],["12","Monthly"],["365","Daily"]]),S("timing","Deposits are made","end",[["end","At the end of each month"],["start","At the start of each month"]])],
 how:["Each month the balance grows by the effective monthly rate i = (1 + r/n)^(n/12) - 1, where r is the yearly rate and n is how many times a year interest is added.","Future value of the start amount P and monthly deposits C after m months: FV = P(1+i)^m + C((1+i)^m - 1)/i. Deposits at the start of the month are multiplied by (1+i).","Source: future value of an annuity, the standard time-value-of-money formula (any corporate-finance text, for example Brealey, Myers and Allen, Principles of Corporate Finance)."],
 run:function(v){var i=mrate(v.rate,+v.comp),n=Math.round(v.years*12),due=v.timing==="start"?1+i:1;
-function bal(m){var g=Math.pow(1+i,m);return v.principal*g+(i===0?v.monthly*m:v.monthly*(g-1)/i*due)}
+function bal(m){return v.principal*Math.exp(m*Math.log1p(i))+v.monthly*accumulated(i,m)*due}
 var fv=bal(n),dep=v.principal+v.monthly*n,rows=[],k,m;
 for(k=1;k<=Math.ceil(n/12);k++){m=Math.min(12*k,n);var b=bal(m),c=v.principal+v.monthly*m;rows.push([k,money(c),money(b-c),money(b)])}
-var eff=Math.pow(1+i,12)-1,dbl=eff>0?Math.log(2)/Math.log(1+eff):null,notes=[];
-notes.push("You put in "+money(dep)+" in total and interest adds "+money(fv-dep)+", so "+(fv>0?pct((fv-dep)/fv*100,0):"0%")+" of the final balance is growth.");
+var eff=Math.expm1(12*Math.log1p(i)),dbl=eff>0?Math.log(2)/Math.log1p(eff):null,notes=[];
+if(fv<dep)notes.push("You put in "+money(dep)+" in total and lose "+money(dep-fv)+" at this negative rate.");else notes.push("You put in "+money(dep)+" in total and interest adds "+money(fv-dep)+", so "+(fv>0?pct((fv-dep)/fv*100,0):"0%")+" of the final balance is growth.");
 if(dbl)notes.push("At this rate money roughly doubles every "+yrs(dbl)+" (effective yearly rate "+pct(eff*100)+").");
 return{kv:[["Balance after "+yrs(n/12),money(fv)],["Total you put in",money(dep)],["Interest earned",money(fv-dep)]],notes:notes,tables:[{caption:"Year by year",head:["Year","Total put in","Interest so far","Balance"],rows:rows}]}}},
 
@@ -1788,35 +1802,42 @@ rows:[["Credit card",4500,19.99,135],["Car loan",8200,6.9,260],["Student loan",1
 how:["Every month interest (APR/12) is added to each debt, minimums are paid on all debts, and everything left of one fixed budget (all minimums + your extra) goes to the target debt. When a debt is cleared its minimum rolls into the budget.","Snowball targets the smallest balance first (popularised by Dave Ramsey); avalanche targets the highest rate first, which always costs the least interest. Minimums only means no roll-over.","Source: standard debt-repayment simulation; the avalanche vs snowball comparison is described, for example, by the US Consumer Financial Protection Bureau and Investopedia. Calculation stops after 100 years."],
 run:function(v){var ds=v.debts.filter(function(x){return x.bal>0});if(!ds.length)return{error:"Enter at least one debt with a balance above zero."};
 var a=payoff(ds,v.extra,"aval"),s=payoff(ds,v.extra,"snow"),n=payoff(ds,0,"min");
-function t(r){return r.done?dur(r.months):"More than 100 years"}
+function t(r){return r.done?dur(r.months):"Not cleared in 100 years"}
 function ord(r){return r.order.map(function(o){return o.name+" (month "+o.m+")"}).join(", ")||"none"}
 var out={kv:[["Avalanche: debt-free in",t(a)],["Avalanche interest",a.done?money(a.interest):"n/a"],["Snowball: debt-free in",t(s)],["Snowball interest",s.done?money(s.interest):"n/a"]],notes:[],tables:[{caption:"Strategies compared",head:["Strategy","Debt-free in","Total interest"],rows:[["Avalanche (highest rate first)",t(a),a.done?money(a.interest):"n/a"],["Snowball (smallest balance first)",t(s),s.done?money(s.interest):"n/a"],["Minimum payments only",t(n),n.done?money(n.interest):"n/a"]]}]};
 if(a.done&&s.done){var d=s.interest-a.interest;out.notes.push(d>0.5?"Avalanche saves "+money(d)+" in interest compared with snowball"+(s.months>a.months?" and finishes "+dur(s.months-a.months)+" sooner":"")+".":"With these debts both methods cost about the same.");
-out.notes.push("Snowball clears your first debt sooner for motivation; avalanche costs the least. The best method is the one you will stick with.")}
-else out.warn=["Your payments do not cover the interest on at least one debt, so it never reaches zero. Raise the extra amount or a minimum payment."];
+out.notes.push("Snowball prioritises small balances. Avalanche prioritises higher interest rates.")}
+else out.warn=["At least one strategy still has a balance after 100 years. Try a higher monthly payment."];
 if(n.done&&a.done)out.notes.push("Compared with minimum payments only, avalanche saves "+money(n.interest-a.interest)+" in interest and "+dur(n.months-a.months)+".");
 out.notes.push("Avalanche order: "+ord(a)+". Snowball order: "+ord(s)+".");
 return out}},
 
 /* 5 */{slug:"credit-card-payoff",name:"Credit card payoff",icon:"credit-card",blurb:"How long a fixed payment takes, or what to pay to finish by a date.",
-fields:[N("bal","Card balance",5000,0.01,BIG),N("apr","Yearly interest rate (%)",19.99,0,100),N("pay","Monthly payment",200,0,BIG),N("target","Wanted payoff time (months)",24,1,1200)],
+fields:[N("bal","Card balance",5000,0.01,BIG),N("apr","Yearly interest rate (%)",19.99,0,100),N("pay","Monthly payment",200,0,BIG),N("target","Wanted payoff time (whole months)",24,1,1200,{whole:true})],
 how:["Months to pay off: n = -ln(1 - B*i/P) / ln(1+i), with B the balance, i = APR/12 and P the monthly payment. If P is not larger than B*i the balance never falls.","Payment to finish in n months: P = B*i / (1 - (1+i)^-n).","Source: annuity formulas (time value of money). Card issuers compound daily, so real statements differ slightly; new purchases are not included."],
-run:function(v){var i=v.apr/1200,n=nper(v.bal,i,v.pay),need=pmt(v.bal,i,v.target),out={kv:[],notes:[]};
-if(!isFinite(n)){out.warn=["A payment of "+money(v.pay)+" does not even cover the first month's interest ("+money(v.bal*i)+"), so the balance never goes down."];out.kv.push(["Time to pay off","never"])}
-else{var mths=Math.ceil(n-1e-9),gk=Math.pow(1+i,mths-1),left=(i===0?v.bal-v.pay*(mths-1):v.bal*gk-v.pay*(gk-1)/i)*(1+i),paid=v.pay*(mths-1)+Math.max(0,left);
-out.kv.push(["Time to pay off",dur(Math.ceil(n))],["Total interest",money(Math.max(0,paid-v.bal))],["Total paid",money(paid)]);
-out.notes.push("Paying "+money(v.pay)+" each month clears the card in about "+dur(Math.ceil(n))+" and costs "+money(Math.max(0,paid-v.bal))+" in interest.")}
+run:function(v){var i=v.apr/1200,n=nper(v.bal,i,v.pay),need=centsUp(pmt(v.bal,i,v.target)),out={kv:[],notes:[]};
+if(!isFinite(n)){out.warn=["A payment of "+money(v.pay)+" does not exceed the first month's interest ("+money(v.bal*i)+"), so the balance never goes down."];out.kv.push(["Time to pay off","never"])}
+else if(n>1200+1e-9){
+ out.kv.push(["Time to pay off","More than 100 years"]);
+ out.warn=["The payment would take more than 100 years to clear the card. Try a higher payment."];
+}else{
+ var mths=wholeMonths(n),last=v.bal*Math.exp((mths-1)*Math.log1p(i))-v.pay*accumulated(i,mths-1);
+ var paid=v.pay*(mths-1)+Math.max(0,Math.min(v.pay,last*(1+i)));
+ out.kv.push(["Time to pay off",dur(mths)],["Total interest",money(Math.max(0,paid-v.bal))],["Total paid",money(paid)]);
+ out.notes.push("The final payment is reduced to the remaining balance.")
+}
 out.kv.push(["To finish in "+dur(v.target)+", pay",money(need)+" a month"]);
-out.notes.push("Paying "+money(need)+" a month would clear the card in "+dur(v.target)+" (total interest "+money(need*v.target-v.bal)+").");return out}},
+out.notes.push("The target payment is rounded up to the next cent. Pay only the balance due in the last month.");
+return out}},
 
 /* 6 */{slug:"savings-goal",name:"Savings goal",icon:"target",blurb:"How much to save each month to reach a target, or how long it takes.",
 fields:[N("goal","Goal amount",20000,1,BIG),N("have","Already saved",2000,0,BIG,{opt:1}),N("rate","Yearly return (%)",3,-50,100,{hint:"Use 0 for cash under the mattress."}),N("years","Years until you need it",3,0.1,80),N("save","What you can save each month",300,0,BIG,{opt:1,hint:"Optional. Used to show how long it would take."})],
 how:["Growth uses i = rate/12 a month with deposits at the end of each month: FV = S*g^m + C*(g^m - 1)/i, where g = 1+i.","Needed deposit: C = (G - S*g^m) * i / (g^m - 1). Time to goal: m = ln((G*i + C)/(S*i + C)) / ln(g).","Source: future value of an annuity (time value of money), solved for the deposit and for the number of periods."],
-run:function(v){var i=v.rate/1200,m=Math.max(1,Math.round(v.years*12)),g=Math.pow(1+i,m),own=v.have*g,need=i===0?(v.goal-v.have)/m:(v.goal-own)*i/(g-1),out={kv:[],notes:[]};
-if(need<=0){out.kv.push(["Monthly saving needed","0.00"]);out.notes.push("Your "+money(v.have)+" already grows to "+money(own)+" in "+yrs(m/12)+" with no more deposits, which is above your goal.")}
-else{out.kv.push(["Monthly saving needed",money(need)],["Of the goal, from deposits",money(need*m)]);out.notes.push("Save "+money(need)+" a month for "+yrs(m/12)+" to reach "+money(v.goal)+" (your savings grow to "+money(own)+" on their own).")}
+run:function(v){var i=v.rate/1200,m=Math.max(1,Math.round(v.years*12)),g=Math.exp(m*Math.log1p(i)),own=v.have*g,need=centsUp((v.goal-own)/accumulated(i,m)),out={kv:[],notes:[]};
+if(need<=0){out.kv.push(["Monthly saving needed","0.00"]);out.notes.push("Your "+money(v.have)+" will be worth "+money(own)+" in "+yrs(m/12)+" with no more deposits, which meets your goal.")}
+else{out.kv.push(["Monthly saving needed",money(need)],["Total monthly deposits",money(need*m)]);out.notes.push("Save "+money(need)+" a month for "+yrs(m/12)+" to reach "+money(v.goal)+" (your savings grow to "+money(own)+" on their own).")}
 var t=nsave(v.have,v.save,v.goal,i);
-if(v.save>0||v.have>0){out.kv.push(["At "+money(v.save)+" a month, you reach it in",isFinite(t)?dur(Math.ceil(t)):"never"]);out.notes.push(isFinite(t)?"Saving "+money(v.save)+" a month reaches the goal in about "+dur(Math.ceil(t))+".":"With that monthly saving the goal is not reached.")}
+if(v.save>0||v.have>0){out.kv.push(["At "+money(v.save)+" a month, you reach it in",isFinite(t)?dur(wholeMonths(t)):"never"]);out.notes.push(isFinite(t)?"Saving "+money(v.save)+" a month reaches the goal in about "+dur(wholeMonths(t))+".":"With that monthly saving the goal is not reached.")}
 return out}},
 
 /* 7 */{slug:"emergency-fund",name:"Emergency fund",icon:"alert-triangle",blurb:"How much cash cushion you need and how long to build it.",
@@ -1834,16 +1855,16 @@ how:["Cost later = amount * (1 + inflation)^years. Buying power of the amount la
 run:function(v){var f=Math.pow(1+v.rate/100,v.years),rr=(1+v.ret/100)/(1+v.rate/100)-1,inv=v.amount*Math.pow(1+v.ret/100,v.years),rows=[],step=v.years<=30?1:5,y;
 for(y=step;y<=v.years;y+=step)rows.push([y,money(v.amount*Math.pow(1+v.rate/100,y)),money(v.amount/Math.pow(1+v.rate/100,y))]);
 if(v.years>0&&(!rows.length||rows[rows.length-1][0]!==v.years))rows.push([v.years,money(v.amount*f),money(v.amount/f)]);
-return{kv:[["Same things will cost",money(v.amount*f)],["Buying power of "+money(v.amount),money(v.amount/f)],["Prices rise by",pct((f-1)*100,1)],["Real return",pct(rr*100)]],
+return{kv:[["Same things will cost",money(v.amount*f)],["Buying power of "+money(v.amount),money(v.amount/f)],["Price change",pct((f-1)*100,1)],["Real return",pct(rr*100)]],
 notes:["Something that costs "+money(v.amount)+" today would cost about "+money(v.amount*f)+" in "+yrs(v.years)+", or: "+money(v.amount)+" then buys only what "+money(v.amount/f)+" buys today.","Invested at "+pct(v.ret,1)+" a year, "+money(v.amount)+" grows to "+money(inv)+", worth "+money(inv/f)+" in today's money. That is a real return of "+pct(rr*100)+" a year."],
 tables:rows.length?[{caption:"Over the years",head:["Year","What costs this today will cost","Buying power of the amount"],rows:rows}]:[]}}},
 
 /* 9 */{slug:"fire",name:"Financial independence (FIRE)",icon:"flame",blurb:"Your target nest egg and how long until you reach it.",
 fields:[N("spend","Yearly spending in retirement",40000,1,BIG),N("swr","Safe withdrawal rate (%)",4,0.5,15,{hint:"4% is the classic rule of thumb."}),N("have","Invested today",100000,0,BIG,{opt:1}),N("save","Invested each month",1500,0,BIG,{opt:1}),N("ret","Yearly return after inflation (%)",5,-20,50,{hint:"Real return, so all results are in today's money."})],
 how:["Target = yearly spending / withdrawal rate (4% means 25 times your yearly spending).","Months to target: n = ln((T*i + C)/(P*i + C)) / ln(1+i), from FV = P*g^n + C*(g^n - 1)/i, with i the real monthly return, P invested today, C the monthly amount.","Source: the 4% rule comes from Bengen (1994) and the Trinity study (Cooley, Hubbard and Walz, 1998). It is a rule of thumb for about 30 years of retirement, not a guarantee; taxes and fees are not modelled."],
-run:function(v){var T=v.spend/(v.swr/100),i=Math.pow(1+v.ret/100,1/12)-1,n=nsave(v.have,v.save,T,i),rows=[3,3.5,4,5].map(function(r){return[r+"%",money(v.spend/(r/100))]});
-var out={kv:[["Target nest egg",money(T)],["Multiple of yearly spending",(Math.round(100/v.swr*10)/10)+" times"],["Time to reach it",isFinite(n)?dur(Math.ceil(n)):"never"]],notes:[],tables:[{caption:"Nest egg needed at other withdrawal rates",head:["Withdrawal rate","Nest egg"],rows:rows}]};
-out.notes.push(v.have>=T?"You already have more than the target.":isFinite(n)?"Investing "+money(v.save)+" a month, you reach "+money(T)+" in about "+dur(Math.ceil(n))+", in today's money.":"At this saving and return you do not reach the target. Raise the monthly amount or lower spending.");
+run:function(v){var T=v.spend/(v.swr/100),i=Math.expm1(Math.log1p(v.ret/100)/12),n=nsave(v.have,v.save,T,i),rows=[3,3.5,4,5].map(function(r){return[r+"%",money(v.spend/(r/100))]});
+var out={kv:[["Target nest egg",money(T)],["Multiple of yearly spending",(Math.round(100/v.swr*10)/10)+" times"],["Time to reach it",isFinite(n)?dur(wholeMonths(n)):"never"]],notes:[],tables:[{caption:"Nest egg needed at other withdrawal rates",head:["Withdrawal rate","Nest egg"],rows:rows}]};
+out.notes.push(v.have>=T?"You have reached the target.":isFinite(n)?"Investing "+money(v.save)+" a month, you reach "+money(T)+" in about "+dur(wholeMonths(n))+", in today's money.":"At this saving and return you do not reach the target. Raise the monthly amount or lower spending.");
 out.notes.push("For a tax-aware plan with pensions and real account types, open the retirement planner below.");out.link={href:"#calc/retirement-planner",text:"Open the retirement planner"};return out}},
 
 /* 10 */{slug:"rent-vs-buy",name:"Rent vs buy",icon:"arrows-exchange",blurb:"Compare your net worth after some years of renting or owning.",
@@ -1851,15 +1872,15 @@ fields:[N("price","Home price",500000,1,BIG),N("down","Down payment (% of price)
 N("tax","Property tax (% of value per year)",1,0,10),N("maint","Upkeep (% of value per year)",1,0,10),N("ins","Home insurance per year",1200,0,BIG,{opt:1}),N("appr","Home price growth per year (%)",3,-20,30),N("buycost","Buying costs (% of price)",1.5,0,20,{hint:"Legal fees, transfer taxes, inspection."}),N("sellcost","Selling costs (% of sale price)",5,0,20,{hint:"Agent fees and legal costs."}),
 N("rent","Monthly rent",2200,0,BIG),N("grow","Rent and insurance rise per year (%)",3,-10,30),N("inv","Return on investments per year (%)",5,-20,30,{hint:"After tax and fees."}),N("years","Compare after (years)",10,1,50)],
 how:["Buyer: pays the mortgage (payment M = L*i/(1-(1+i)^-N)), property tax and upkeep on the current value, and insurance. After the horizon the buyer sells: net worth = value x (1 - selling costs) - mortgage balance.","Renter: invests the down payment and buying costs, and every month invests whatever the buyer is paying beyond the rent. If renting costs more in a month, the buyer invests the gap instead, so both sides spend the same each month.","Model structure follows published rent-versus-buy comparisons such as the New York Times rent-vs-buy calculator. Results depend heavily on price growth and investment return; test several values."],
-run:function(v){var P=v.price,loan=P*(1-v.down/100),i=mrate(v.rate,+v.comp),Nn=Math.round(v.years_am*12),pay=pmt(loan,i,Nn),invM=Math.pow(1+v.inv/100,1/12)-1,apM=Math.pow(1+v.appr/100,1/12)-1,H=Math.round(v.years*12),
+run:function(v){var P=v.price,loan=P*(1-v.down/100),i=mrate(v.rate,+v.comp),Nn=Math.round(v.years_am*12),schedule=amort(loan,i,Nn,0),pay=schedule.pay,invM=Math.pow(1+v.inv/100,1/12)-1,apM=Math.pow(1+v.appr/100,1/12)-1,H=Math.round(v.years*12),
 renter=P*v.down/100+P*v.buycost/100,bp=0,bal=loan,val=P,rent=v.rent,ins=v.ins,rows=[],be=null,m,it,mp,diff,bw,rw;
 for(m=1;m<=H;m++){if(m>1&&(m-1)%12===0){rent*=1+v.grow/100;ins*=1+v.grow/100}
-mp=0;if(bal>0.005&&m<=Nn){it=bal*i;mp=Math.min(pay,bal+it);bal=bal+it-mp;if(bal<0.005)bal=0}
+var payment=schedule.rows[m-1];mp=payment?payment.pay:0;bal=payment?payment.bal:0;
 diff=mp+val*(v.tax+v.maint)/1200+ins/12-rent;renter*=1+invM;bp*=1+invM;if(diff>0)renter+=diff;else bp-=diff;val*=1+apM;
-if(m%12===0||m===H){bw=val*(1-v.sellcost/100)-bal+bp;rw=renter;if(be==null&&bw>=rw)be=Math.ceil(m/12);rows.push([Math.ceil(m/12),money(val),money(bal),money(bw),money(rw),money(bw-rw)])}}
-var last=rows[rows.length-1],bN=val*(1-v.sellcost/100)-bal+bp,d=bN-renter,out={kv:[["Buying: net worth",money(bN)],["Renting: net worth",money(renter)],[d>=0?"Buying is ahead by":"Renting is ahead by",money(Math.abs(d))]],notes:[],tables:[{caption:"Net worth year by year (buying after selling costs)",head:["Year","Home value","Mortgage left","Buy: net worth","Rent: net worth","Buy minus rent"],rows:rows}]};
-out.notes.push("After "+yrs(H/12)+", "+(d>=0?"buying":"renting")+" leaves you about "+money(Math.abs(d))+" better off under these assumptions.");
-out.notes.push(be?"Buying first pulls ahead in year "+be+".":"Buying does not pull ahead within this period.");
+if(m%12===0||m===H){bw=val*(1-v.sellcost/100)-bal+bp;rw=renter;if(be==null&&bw-rw>=0.005)be=m;rows.push([yrs(m/12),money(val),money(bal),money(bw),money(rw),money(bw-rw)])}}
+var last=rows[rows.length-1],bN=val*(1-v.sellcost/100)-bal+bp,d=bN-renter,tied=Math.abs(d)<0.005,out={kv:[["Buying: net worth",money(bN)],["Renting: net worth",money(renter)],[tied?"Difference":d>=0?"Buying is ahead by":"Renting is ahead by",money(Math.abs(d))]],notes:[],tables:[{caption:"Net worth year by year (buying after selling costs)",head:["Year","Home value","Mortgage left","Buy: net worth","Rent: net worth","Buy minus rent"],rows:rows}]};
+out.notes.push(tied?"The two options have equal net worth to the nearest cent.":"After "+yrs(H/12)+", "+(d>=0?"buying":"renting")+" leaves you about "+money(Math.abs(d))+" better off under these assumptions.");
+out.notes.push(be?"Buying is first ahead at the "+dur(be)+" checkpoint.":"Buying is not ahead at any checkpoint shown.");
 out.notes.push("The first month's mortgage payment is "+money(pay)+" against rent of "+money(v.rent)+". Home price growth and investment return move this result the most.");return out}},
 
 /* 11 */{slug:"budget-50-30-20",name:"50/30/20 budget",icon:"table",blurb:"Split after-tax income into needs, wants and saving.",
@@ -1868,9 +1889,9 @@ N("an","Your actual needs per month",null,0,BIG,{skip:1,hint:"Optional. Rent, gr
 how:["Needs = income x 50%, wants = income x 30%, saving and extra debt repayment = income x 20%. You can change the three percentages if they still add to 100.","Source: Elizabeth Warren and Amelia Warren Tyagi, All Your Worth (2005), the 50/30/20 rule, applied to income after tax."],
 run:function(v){if(Math.abs(v.pn+v.pw+v.ps-100)>0.001)return{error:"The three percentages add up to "+(Math.round((v.pn+v.pw+v.ps)*100)/100)+", not 100."};
 var t=[["Needs",v.pn,v.an],["Wants",v.pw,v.aw],["Saving and debt",v.ps,v.as]],rows=[],notes=[];
-t.forEach(function(r){var tg=v.inc*r[1]/100,a=r[2];rows.push([r[0],pct(r[1],0),money(tg),a==null?"-":money(a),a==null?"-":pct(a/v.inc*100,1),a==null?"-":(a-tg>=0?"+":"-")+money(Math.abs(a-tg))]);
+t.forEach(function(r){var tg=v.inc*r[1]/100,a=r[2];rows.push([r[0],pct(r[1],2),money(tg),a==null?"-":money(a),a==null?"-":pct(a/v.inc*100,1),a==null?"-":(a-tg>=0?"+":"-")+money(Math.abs(a-tg))]);
 if(a!=null){var d=a-tg;notes.push(r[0]+": you use "+pct(a/v.inc*100,1)+" of income, "+(Math.abs(d)<0.5?"right on target.":money(Math.abs(d))+(d>0?" above":" below")+" the target."))}});
-return{kv:[["Needs",money(v.inc*v.pn/100)],["Wants",money(v.inc*v.pw/100)],["Saving and debt",money(v.inc*v.ps/100)]],notes:notes.length?notes:["Enter your actual spending below to compare it with these targets."],tables:[{caption:"Targets and your spending",head:["Group","Target","Target amount","You spend","Your share","Difference"],rows:rows}]}}},
+return{kv:[["Needs",money(v.inc*v.pn/100)],["Wants",money(v.inc*v.pw/100)],["Saving and debt",money(v.inc*v.ps/100)]],notes:notes.length?notes:["Enter your actual spending above to compare it with these targets."],tables:[{caption:"Targets and your spending",head:["Group","Target","Target amount","You spend","Your share","Difference"],rows:rows}]}}},
 
 /* 12 */{slug:"net-worth",name:"Net worth",icon:"scale",blurb:"Add up what you own and what you owe.",
 fields:[{id:"assets",type:"list",label:"What you own",item:"Asset",min:0,max:30,cols:[{id:"name",label:"Name",type:"text",def:""},{id:"val",label:"Value",def:"",min:0,max:BIG}],rows:[["Chequing and savings",13000],["Investments and retirement accounts",25000],["Home",400000],["Car",12000]]},
@@ -1885,15 +1906,17 @@ out.notes.push("Check it once or twice a year. Rising net worth matters more tha
 /* Shared output for the loan and mortgage calculators. */
 function loanOut(L,rate,comp,N,extra,o){var i=mrate(rate,comp),base=amort(L,i,N,0),a=extra>0?amort(L,i,N,extra):base,kv=(o.pre||[]).slice(),notes=[],mx=o.monthlyExtra||0;
 kv.push([o.monthlyLabel?"Mortgage payment":"Monthly payment",money(base.pay)]);
-if(o.monthlyLabel)kv.push([o.monthlyLabel,money(base.pay+mx+(extra||0))]);
+var firstPayment=a.rows.length?a.rows[0].pay:0;
+if(o.monthlyLabel)kv.push([o.monthlyLabel,money(firstPayment+mx)]);
+else if(extra>0)kv.push(["First payment with extra",money(firstPayment)]);
 kv.push(["Total interest",money(a.interest)],["Total repaid",money(a.paid)],["Paid off in",dur(a.months)]);
-notes.push("You borrow "+money(L)+" and repay "+money(a.paid)+" over "+dur(a.months)+", so borrowing costs "+money(a.interest)+" in interest ("+pct(a.interest/L*100,0)+" of the amount borrowed).");
-if(extra>0)notes.push("Paying "+money(extra)+" extra each month saves "+money(base.interest-a.interest)+" in interest and finishes "+dur(base.months-a.months)+" sooner.");
+if(!L)notes.push("The full price is paid up front. No mortgage or extra payments are due.");else notes.push("You borrow "+money(L)+" and repay "+money(a.paid)+" over "+dur(a.months)+", so borrowing costs "+money(a.interest)+" in interest ("+pct(a.interest/L*100,0)+" of the amount borrowed).");
+if(extra>0&&L>0)notes.push("With up to "+money(extra)+" extra each month, interest falls by "+money(base.interest-a.interest)+". The last payment is limited to the balance due.");
 if(mx>0)notes.push("The total monthly cost adds property tax, insurance and other monthly costs ("+money(mx)+" a month) to the mortgage payment.");
 var yr=yearly(a.rows).map(function(r){return[r.y,money(r.prin),money(r.int),money(r.bal)]});
-return{kv:kv,notes:notes,tables:[{caption:"Each year",head:["Year","Principal repaid","Interest paid","Balance left"],rows:yr}],schedule:a.rows}}
+return{kv:kv,notes:notes,tables:[{caption:"Each year",head:["Year","Principal repaid","Interest paid","Balance left"],rows:yr}],schedule:L>0?a.rows:null}}
 
-var BY={};CALCS.forEach(function(c){BY[c.slug]=c});
+var BY=Object.create(null);CALCS.forEach(function(c){BY[c.slug]=c});
 
 /* The page's existing tools, kept as tiles. Budget routes belong to the budget app's own router (#/path). */
 var TOOLS=[
@@ -1908,11 +1931,11 @@ var TOOLS=[
 ["scheduled","Scheduled","calendar-event","Bills and income that repeat.","#/scheduled"],
 ["reports","Reports","chart-bar","Charts of spending and income.","#/reports"],
 ["settings","Settings and backup","settings","Backup, restore, currencies and erase.","#/settings"]];
-var VIEWS={dashboard:"Dashboard",accounts:"Accounts",transactions:"Transactions",planning:"Planning",scheduled:"Scheduled",reports:"Reports",settings:"Settings",debug:"Debug"},TABS={budgets:"Budgets",goals:"Goals",debts:"Debts",rules:"Rules"};
+var VIEWS={__proto__:null,dashboard:"Dashboard",accounts:"Accounts",transactions:"Transactions",planning:"Planning",scheduled:"Scheduled",reports:"Reports",settings:"Settings",debug:"Debug"},TABS={__proto__:null,budgets:"Budgets",goals:"Goals",debts:"Debts",rules:"Rules"};
 
 /* ---------- saved inputs (this browser only) ---------- */
 function loadAll(){try{var o=JSON.parse(localStorage.getItem(KEY)||"{}");return o&&typeof o==="object"&&!Array.isArray(o)?o:{}}catch(e){return{}}}
-function saveOne(slug,vals){try{var o=loadAll();if(vals)o[slug]=vals;else delete o[slug];localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function saveOne(slug,vals){try{var o=loadAll();if(vals)o[slug]=vals;else delete o[slug];localStorage.setItem(KEY,JSON.stringify(o));return true}catch(e){return false}}
 
 /* ---------- form ---------- */
 function build(c){
@@ -1923,7 +1946,7 @@ function sv(id,def){var x=saved[id];return typeof x==="string"&&x.length<40?x:(d
 function fieldEl(f){
 var d=h("div",{class:"fc-f"}),hid="h-"+c.slug+"-"+f.id,eid="e-"+c.slug+"-"+f.id,lab=h("label",{for:"i-"+c.slug+"-"+f.id,text:f.label}),el;
 if(f.type==="sel"){el=h("select",{id:"i-"+c.slug+"-"+f.id});f.opts.forEach(function(o){el.appendChild(h("option",{value:o[0],text:o[1]}))});el.value=sv(f.id,f.def);if(el.value!==sv(f.id,f.def))el.value=String(f.def)}
-else{el=h("input",{id:"i-"+c.slug+"-"+f.id,type:"number",inputmode:"decimal",step:"any",min:f.min,max:f.max,value:sv(f.id,f.def),placeholder:f.skip?"Skip":null})}
+else{el=h("input",{id:"i-"+c.slug+"-"+f.id,type:"number",inputmode:"decimal",step:f.whole?"1":"any",min:f.min,max:f.max,value:sv(f.id,f.def),placeholder:f.skip?"Skip":null})}
 var desc=[];if(f.hint){desc.push(hid)}desc.push(eid);el.setAttribute("aria-describedby",desc.join(" "));
 inputs[f.id]=el;d.appendChild(lab);d.appendChild(el);if(f.hint)d.appendChild(h("p",{class:"fc-hint",id:hid,text:f.hint}));d.appendChild(h("p",{class:"fc-err",id:eid,hidden:true}));return d}
 function listEl(f){
@@ -1935,7 +1958,7 @@ f.cols.forEach(function(col){var id="i-"+c.slug+"-"+f.id+"-"+Math.random().toStr
 e.setAttribute("aria-describedby",err.id);row.els[col.id]=e;row.box.appendChild(h("div",{class:"fc-f"},h("label",{for:id,text:col.label}),e))});
 row.rm=h("button",{type:"button",class:"fc-btn fc-rm",text:"Remove","aria-label":"Remove "+f.item.toLowerCase()+" "+n,onclick:function(){var ix=state.rows.indexOf(row);state.rows.splice(ix,1);row.box.remove();renum();addB.focus();update(true)}});
 row.box.appendChild(row.rm);state.rows.push(row);rowsEl.appendChild(row.box);renum()}
-function renum(){state.rows.forEach(function(r,k){r.lg.textContent=f.item+" "+(k+1);r.rm.setAttribute("aria-label","Remove "+f.item.toLowerCase()+" "+(k+1));r.rm.hidden=state.rows.length<=f.min});addB.hidden=state.rows.length>=f.max;err.hidden=err.hidden}
+function renum(){state.rows.forEach(function(r,k){r.lg.textContent=f.item+" "+(k+1);r.rm.setAttribute("aria-label","Remove "+f.item.toLowerCase()+" "+(k+1));r.rm.hidden=state.rows.length<=f.min});addB.hidden=state.rows.length>=f.max;}
 var init=Array.isArray(sr)?sr.slice(0,f.max).map(function(r){return r&&typeof r==="object"?r:{}}):f.rows.map(function(r){var o={};f.cols.forEach(function(col,k){o[col.id]=r[k]});return o});
 init.forEach(mk);
 addB.addEventListener("click",function(){mk({});update(true);var l=state.rows[state.rows.length-1];l.els[f.cols[0].id].focus()});
@@ -1945,8 +1968,9 @@ c.fields.forEach(function(f){form.appendChild(f.type==="list"?listEl(f):fieldEl(
 /* read and check every input; returns {vals} or {bad:true} after marking errors */
 function read(){var vals={},bad=false;
 function chk(el,f,msgEl){var s=el.value.trim(),n,msg="";
-if(s===""){if(f.skip){return null}if(f.opt)return 0;msg="Enter a number."}
-else{n=Number(s);if(!isFinite(n))msg="Enter a number, like 1500 or 4.5.";else if(n<f.min||n>f.max)msg=f.max>=BIG?"Enter a number of "+f.min+" or more.":"Enter a number from "+f.min+" to "+f.max+"."}
+if(el.validity.badInput)msg="Enter a valid number.";
+else if(s===""){if(f.skip||f.opt)n=f.skip?null:0;else msg="Enter a number."}
+else{n=Number(s);if(!isFinite(n))msg="Enter a number, like 1500 or 4.5.";else if(f.whole&&!Number.isInteger(n))msg="Enter a whole number of months.";else if(n<f.min||n>f.max)msg="Enter a number from "+f.min+" to "+f.max+"."}
 if(msg){bad=true;el.setAttribute("aria-invalid","true");if(msgEl){msgEl.textContent="Error: "+msg;msgEl.hidden=false}return NaN}
 el.removeAttribute("aria-invalid");if(msgEl){msgEl.textContent="";msgEl.hidden=true}return n}
 c.fields.forEach(function(f){
@@ -1954,7 +1978,7 @@ if(f.type==="sel"){vals[f.id]=inputs[f.id].value;return}
 if(f.type==="num"){vals[f.id]=chk(inputs[f.id],f,D.getElementById("e-"+c.slug+"-"+f.id));return}
 var st=lists[f.id],arr=[],er=st.err,rowBad=false;
 st.rows.forEach(function(r,k){var o={};f.cols.forEach(function(col){var e=r.els[col.id];if(col.type==="text"){o[col.id]=e.value.trim()||(f.item+" "+(k+1));return}
-var s=e.value.trim(),n=s===""?0:Number(s);if(s===""&&col.id!=="min"&&col.id!=="val"&&col.id!=="bal")n=NaN;if(!isFinite(n)||n<col.min||n>col.max){rowBad=true;e.setAttribute("aria-invalid","true")}else e.removeAttribute("aria-invalid");o[col.id]=n});o.rate=o.apr;arr.push(o)});
+var s=e.value.trim(),n=s===""?0:Number(s);if(s===""&&col.id!=="min"&&col.id!=="val"&&col.id!=="bal")n=NaN;if(e.validity.badInput||!isFinite(n)||n<col.min||n>col.max){rowBad=true;e.setAttribute("aria-invalid","true")}else e.removeAttribute("aria-invalid");o[col.id]=n});arr.push(o)});
 if(rowBad){bad=true;er.textContent="Error: check the highlighted "+f.item.toLowerCase()+" amounts. Each must be a number of 0 or more"+(f.cols.some(function(x){return x.id==="apr"})?" (rates up to 100)":"")+".";er.hidden=false}else{er.textContent="";er.hidden=true}
 vals[f.id]=arr});
 return bad?{bad:true}:{vals:vals}}
@@ -1974,7 +1998,7 @@ if(out.link)box.appendChild(h("p",null,h("a",{class:"fc-btn pri",href:out.link.h
 if(out.schedule){var rows=out.schedule,det=h("details",{class:"fc-det"},h("summary",{text:"Month-by-month schedule ("+rows.length+" payments)"})),filled=false;
 det.addEventListener("toggle",function(){if(det.open&&!filled){filled=true;det.appendChild(tbl({caption:"Every payment",head:["Month","Payment","Interest","Principal","Balance"],rows:rows.map(function(r){return[r.m,money(r.pay),money(r.int),money(r.prin),money(r.bal)]})}));
 det.appendChild(h("button",{type:"button",class:"fc-btn",text:"Download as CSV",onclick:function(){csv(c.slug,rows)}}))}});box.appendChild(det)}}
-function tbl(t){var tb=h("table",null,h("caption",{text:t.caption}),h("thead",null,h("tr",null,t.head.map(function(x,k){return h("th",{scope:"col",class:k?"num":null,text:x})}))),h("tbody",null,t.rows.map(function(r){return h("tr",null,r.map(function(x,k){return k===0?h("th",{scope:"row",text:String(x)}):h("td",{class:"num",text:String(x)})}))})));return h("div",{class:"tw"},tb)}
+function tbl(t){var tb=h("table",null,h("caption",{text:t.caption}),h("thead",null,h("tr",null,t.head.map(function(x,k){return h("th",{scope:"col",class:k?"num":null,text:x})}))),h("tbody",null,t.rows.map(function(r){return h("tr",null,r.map(function(x,k){return k===0?h("th",{scope:"row",text:String(x)}):h("td",{class:"num",text:String(x)})}))})));return h("div",{class:"tw",tabindex:"0",role:"region","aria-label":t.caption},tb)}
 function csv(slug,rows){var s="Month,Payment,Interest,Principal,Balance\n"+rows.map(function(r){return[r.m,r.pay.toFixed(2),r.int.toFixed(2),r.prin.toFixed(2),r.bal.toFixed(2)].join(",")}).join("\n")+"\n";
 var u=URL.createObjectURL(new Blob([s],{type:"text/csv"})),a=h("a",{href:u,download:slug+"-schedule.csv"});D.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},0)}
 
@@ -1992,14 +2016,15 @@ h("h2",{text:"Planning and budget tracker"}),tiles(TOOLS,false))}
 function calcView(c){
 var b=build(c),outBox=h("div",{class:"fc-out"}),live=h("p",{class:"vh",role:"status"}),t=null,lastLive="";
 function go(save){var r=b.read();if(r.bad){outBox.textContent="";outBox.appendChild(h("p",{class:"fc-warn",text:"Fix the highlighted inputs to see results."}));live.textContent="Some inputs need fixing.";return}
-var o;try{o=c.run(r.vals)}catch(e){o={error:"This combination of numbers could not be calculated."}}renderOut(outBox,o,c);var lt=o.error||(o.kv&&o.kv[0]?o.kv[0][0]+": "+o.kv[0][1]:"");if(save&&lt!==lastLive){live.textContent=lt}lastLive=lt;if(save)saveOne(c.slug,b.snapshot())}
+var o;try{o=c.run(r.vals)}catch(e){o={error:"This combination of numbers could not be calculated."}}renderOut(outBox,o,c);var lt=o.error||(o.kv&&o.kv[0]?o.kv[0][0]+": "+o.kv[0][1]:"");if(save&&lt!==lastLive){live.textContent=lt}lastLive=lt;if(save)saveState.textContent=saveOne(c.slug,b.snapshot())?"":"Changes could not be saved in this browser."}
 update=function(){go(true)};
 b.form.addEventListener("input",function(){clearTimeout(t);t=setTimeout(function(){go(true)},250)});
 b.form.addEventListener("change",function(){clearTimeout(t);go(true)});
-var reset=h("button",{type:"button",class:"fc-btn",text:"Reset to example values",onclick:function(){saveOne(c.slug,null);show(c.slug,true,true)}});
+var saveState=h("p",{class:"fc-msg",role:"status"});
+var reset=h("button",{type:"button",class:"fc-btn",text:"Reset to example values",onclick:function(){clearTimeout(t);if(!saveOne(c.slug,null)){saveState.textContent="Could not reset saved inputs. Check browser storage.";return}show(c.slug,true,true)}});
 var how=h("details",{class:"fc-det"},h("summary",{text:"How this is worked out"}),c.how.map(function(x){return h("p",{text:x})}),h("p",{text:"This is an estimate for planning, not financial advice."}));
 var el=h("div",null,h("nav",{"aria-label":"Breadcrumb"},h("a",{href:"#",class:"fc-back","data-home":"1",text:"All calculators"})),
-h("h1",{id:"ff-calc-h",tabindex:"-1"},ico(c.icon),c.name),h("p",{class:"fc-lead",text:c.blurb}),b.form,h("div",{class:"fc-actions"},reset),h("h2",{text:"Results"}),live,outBox,how);
+h("h1",{id:"ff-calc-h",tabindex:"-1"},ico(c.icon),c.name),h("p",{class:"fc-lead",text:c.blurb}),b.form,h("div",{class:"fc-actions"},reset),saveState,h("h2",{text:"Results"}),live,outBox,how);
 go(false);return el}
 
 var shown=null;
@@ -2023,7 +2048,7 @@ if(hs.charAt(0)==="/"&&hs!=="/"){ /* budget app */
 lastPath=null;
 if(hs===""||hs==="/"||hs==="calc"){main.hidden=false;root.hidden=true;closeRet();say("");if(raw!==""){history.replaceState(null,"",location.pathname+location.search);lastKey=location.hash}setTitle("");show("",!wasFirst);return}
 if(/^calc\//.test(hs)){var slug=hs.slice(5).toLowerCase().replace(/\/+$/,"");
- if(slug==="retirement-planner"){main.hidden=false;root.hidden=true;setTitle("Retirement planner");show("",false);say("");openRet(wasFirst);return}
+ if(slug==="retirement-planner"){if(raw!=="calc/retirement-planner"){history.replaceState(null,"","#calc/retirement-planner");lastKey=location.hash}main.hidden=false;root.hidden=true;setTitle("Retirement planner");show("",false);say("");openRet(wasFirst);return}
  if(BY[slug]){main.hidden=false;root.hidden=true;closeRet();say("");if(slug!==hs.slice(5)){history.replaceState(null,"","#calc/"+slug);lastKey=location.hash}setTitle(BY[slug].name);show(slug,!wasFirst);return}
  main.hidden=false;root.hidden=true;closeRet();history.replaceState(null,"",location.pathname+location.search);lastKey=location.hash;setTitle("");show("",!wasFirst);say("That calculator was not found, so here are all of them.");return}
 if(raw&&D.getElementById(raw)&&hs.charAt(0)!=="\u0000")return; /* in-page anchor, not a route */

@@ -2,16 +2,14 @@
 import json, os, sys, tempfile
 from playwright.sync_api import sync_playwright
 import argparse
-ap = argparse.ArgumentParser(description="NestEggNinja stress settings and plan file checks, run inside the built PennyPlanner page."); ap.add_argument("--url", default="http://127.0.0.1:8890/apps/pennyplanner-budget/")
+ap = argparse.ArgumentParser(description="NestEggNinja stress settings and plan file checks, run inside the built PennyPlanner page."); ap.add_argument("--url", default="http://127.0.0.1:8890/apps/stashsensei-budget/")
 BASE = ap.parse_args().url
 R = []
 def ok(c, n, info=""):
     R.append(c); print(("PASS " if c else "FAIL ") + n + ("" if c else "  " + str(info)[:300]))
 def open_planner(pg):
-    pg.goto(BASE)
-    pg.locator("nav").get_by_text("Planning").last.click()
-    pg.get_by_role("tab", name="Retirement").click()
-    pg.get_by_role("button", name="Open the full retirement planner").click()
+    pg.goto(BASE.split("#")[0] + "#calc/retirement-planner")
+    pg.wait_for_selector("#ff-retire[open]", timeout=10000)
     pg.wait_for_selector("#ff-retire-frame:not([hidden])", timeout=15000)
     pg.frame_locator("#ff-retire-frame").locator("body").get_by_text("Annual savings").first.wait_for(timeout=20000)
     f = next(x for x in pg.frames if x.url.startswith("blob:"))

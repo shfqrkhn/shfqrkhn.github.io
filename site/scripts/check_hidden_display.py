@@ -10,17 +10,17 @@ import sys
 
 HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # True only when this gate prints 0 warnings on main (see test_hidden_display.py).
-HIDDEN_STRICT = False
+HIDDEN_STRICT = True
 
 DISPLAY = re.compile(r"\bdisplay\s*:", re.I)
 HIDDEN_GLOBAL = re.compile(r"\[hidden\]\s*\{[^}]*\bdisplay\s*:\s*none\s*!important", re.I | re.S)
 HIDDEN_GLOBAL_ANY = re.compile(r"\[hidden\]\s*\{[^}]*\bdisplay\s*:\s*none\s*!important", re.I | re.S)
 COMPETING_IMPORTANT = re.compile(
-    r"\[hidden\][^{]*\{[^}]*\bdisplay\s*:\s*(?!none\b)[^;}]+!important", re.I
+    r"\[hidden\][^{]*\{[^}]*\bdisplay\s*:(?!\s*none\b)\s*[^;}]+!important", re.I
 )
 STYLE_BLOCK = re.compile(r"<style[^>]*>(.*?)</style>", re.I | re.S)
 INLINE_HIDDEN_STYLE = re.compile(
-    r"<\w+[^>]*\bhidden\b[^>]*\bstyle\s*=\s*['\"][^'\"]*\bdisplay\s*:", re.I
+    r"<\w+[^>]*\shidden\b[^>]*\bstyle\s*=\s*['\"][^'\"]*\bdisplay\s*:", re.I
 )
 JS_S1_DISPLAY = re.compile(r"\bS1\s*\(\s*[^,]+,\s*\{[^}]*\bdisplay\s*:", re.S)
 JS_STYLE_DISPLAY = re.compile(r"\.style\.(?:display|setProperty)\s*(?:=|\()", re.I)

@@ -2,7 +2,7 @@
 <html lang="en" data-look="paper" data-app>
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/i2s8+ZH0IUSw7GfwlauzaCWXipsd9Njh4vhdbsLK+A=' 'sha256-IuI051Gf6WlRM8jUuykacbmA7Gg+cf/pNVq3zgAVxIY=' 'sha256-O99lVyVCuGSBSh4qaNFDOv8m8yq8BwJMHE2GwRAgqAg='; style-src 'sha256-jcXp411Gn5rEUS2v4yp/Gc9+HeBPVsG8V/uKBsd8ibo='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/i2s8+ZH0IUSw7GfwlauzaCWXipsd9Njh4vhdbsLK+A=' 'sha256-IuI051Gf6WlRM8jUuykacbmA7Gg+cf/pNVq3zgAVxIY=' 'sha256-ZZey8o504AJFhx779jPscD3Bgo9WyBSuz83ck4ypHf8='; style-src 'sha256-jcXp411Gn5rEUS2v4yp/Gc9+HeBPVsG8V/uKBsd8ibo='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <!-- Single-file build 1.1.0-single (offline, no network on load). Embedded Chart.js 3.7.0; Google Fonts removed. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TowerTinkerer PC Workstation Guide</title>
@@ -1332,7 +1332,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
         // Deep links: every section, build part, deep-dive module, chart, myth, FAQ and plan tier has a URL.
         // Forms: #section/<slug>, #part/<slug>, #guide/<slug>, #chart/<slug>, #myth/<slug>, #faq/<slug>, #plan/<slug>. Home is no hash.
         (function () {
-            var APP = 'TowerTinkerer', HOME = document.title, routes = {}, order = [], first = true, statusEl;
+            var APP = 'TowerTinkerer', HOME = document.title, routes = Object.create(null), order = [], first = true, statusEl;
             var PARENT = { part: 'section/component-selector-cost-estimator', guide: 'section/deep-dive-modules', chart: 'section/interactive-data-visualizations', myth: 'section/mythbusting-advanced-faq', faq: 'section/mythbusting-advanced-faq', plan: 'section/graduated-action-plan' };
             function slug(t, strip) {
                 t = String(t || '').replace(/\s+/g, ' ').trim();
@@ -1380,7 +1380,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
                 if (!h) { setTitle(null); status(''); first = false; return; }
                 if (routes[h]) { openRoute(h); first = false; return; }
                 if (h !== '\u0000' && document.getElementById(h)) { first = false; return; } // plain in-page anchor such as #sources
-                var kind = h.split('/')[0], fb = PARENT[kind] || '';
+                var kind = h.split('/')[0], fb = Object.prototype.hasOwnProperty.call(PARENT, kind) ? PARENT[kind] : '';
                 history.replaceState(null, '', location.pathname + location.search + (fb ? '#' + fb : ''));
                 if (fb) openRoute(fb); else setTitle(null);
                 status('That link no longer matches anything in this guide, so here is the nearest section.');
