@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KuOIC21AGfTdVyOGpi91jNQsbZjeGPkMlZ6qzb8U+Hk='; style-src 'sha256-M3gm3dscB8ug2ro60tlx2R3oWHVMgOmsOPhHCbnNcYA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Py+aDd0lK9VqNx8OmI/JT7N7djfkO2vqcvxrtDbds94='; style-src 'sha256-M3gm3dscB8ug2ro60tlx2R3oWHVMgOmsOPhHCbnNcYA='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Research, verify and connect open evidence on this device.">
-<meta name="application-version" content="1.0.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<meta name="application-version" content="1.1.1"> <!-- keep equal to the version in the file name; the build checks it -->
 <title>IntelInsight Workbench</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
 <style>
@@ -184,7 +184,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 <div class="wrap">
   <div class="ph">
     <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
-    <h1>IntelInsight Workbench</h1>
+    <h1 id="h1" tabindex="-1">IntelInsight Workbench</h1>
     <button class="ib" id="export" type="button" aria-label="Save a copy of the case" title="Save a copy of the case"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
   </div>
@@ -305,7 +305,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
       <label class="field">Restore from a case file
         <input id="restoreFile" type="file" accept="application/json,.json">
       </label>
-      <div class="row"><button class="btn" id="restoreGo" type="button">Restore and replace this case</button><button class="btn" id="newCase" type="button">Start a new case</button></div>
+      <div class="row"><button class="btn" id="restoreGo" type="button">Restore and replace this case</button><button class="btn" id="newCase" type="button">Start a new case</button><button class="btn" id="prevCase" type="button" hidden>Bring back the previous case</button></div>
     </section>
 
     <section id="academy" class="card panel" hidden>
@@ -487,12 +487,23 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   }
   var state = { c: emptyCase(), custody: [] }, sessionOnly = false, queue = Promise.resolve(), lastFile = null;
   var pref = (read(HUB) || {}).look;
-  root.setAttribute("data-look", LOOKS.indexOf(pref) < 0 ? "auto" : pref);
+  root.setAttribute("data-look", LOOKS.indexOf(pref) < 0 && pref !== "ink" ? "auto" : pref);
 
+  var persistAsked = false;                            // ask the browser once to keep the case safe from clean-up
+  var PREV = KEY + ".previous";                         // one recovery copy, written before a restore or a new case replaces the case
+  function keepPrevious() {
+    var has = state.c && (state.c.records.length || state.c.observations.length || state.c.purposes.length || state.c.title);
+    if (!has) return;
+    var ok = write(PREV, { schema: 1, at: new Date().toISOString(), case: state.c, custody: state.custody }, sessionOnly ? sessionStorage : localStorage);
+    if (!ok) caseSay("No room for a recovery copy of the old case. Save a case file first if you need it.");
+    showPrev();
+  }
+  function showPrev() { var b = $("prevCase"); if (b) b.hidden = !read(PREV, sessionOnly ? sessionStorage : localStorage); }
   function save() {
     var store = sessionOnly ? sessionStorage : localStorage;
     var ok = write(KEY, { schema: 1, case: state.c, custody: state.custody }, store);
     if (!ok) say("This device blocked saving. Save a case file now so no work is lost.");
+    if (ok && !sessionOnly && !persistAsked) { persistAsked = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { }); } catch (e) { } }
     return ok;
   }
   function logAction(action, digest) {
@@ -567,15 +578,48 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 
   // Wire up
   var panels = ["tools", "case", "analysis", "reports", "academy"];
-  document.querySelectorAll(".tab").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var target = b.getAttribute("data-panel");
-      panels.forEach(function (p) { $(p).hidden = p !== target; });
-      document.querySelectorAll(".tab").forEach(function (t) { t.setAttribute("aria-pressed", t === b ? "true" : "false"); });
-      if (target === "analysis") renderAnalysis();
-      if (target === "reports") renderReportPreview();
+  var APP = "IntelInsight Workbench", TABNAME = { tools: "Tools", "case": "Case", analysis: "Analysis", reports: "Reports", academy: "Academy" };
+  var currentPanel = "tools";
+  // Every section heading inside a panel gets an id, so #<panel>/<section> (for example #tools/hash-text) opens and scrolls to it.
+  function slug(t) { return t.toLowerCase().replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+  var sections = {};
+  panels.forEach(function (p) {
+    sections[p] = {};
+    $(p).querySelectorAll("h2").forEach(function (h) {
+      var k = slug(h.textContent), n = 2, base = k;
+      while (sections[p][k]) k = base + "-" + n++;
+      sections[p][k] = h; h.id = "sec-" + p + "-" + k; h.tabIndex = -1;
     });
   });
+  function showPanel(target) {
+    currentPanel = target;
+    panels.forEach(function (p) { $(p).hidden = p !== target; });
+    document.querySelectorAll(".tab").forEach(function (t) { t.setAttribute("aria-pressed", t.getAttribute("data-panel") === target ? "true" : "false"); });
+    if (target === "analysis") renderAnalysis();
+    if (target === "reports") renderReportPreview();
+  }
+  function routeTo(panel, sec, nav, focus) {          // nav: "push" for a user page change, "replace" for corrections, "" for none
+    var h = "#" + panel + (sec ? "/" + sec : "");
+    showPanel(panel);
+    var head = sec && sections[panel][sec] ? sections[panel][sec] : $(panel).querySelector("h2");
+    document.title = (sec && sections[panel][sec] ? sections[panel][sec].textContent + " \u00b7 " : "") + TABNAME[panel] + " \u00b7 " + APP;
+    if (nav && location.hash !== h) { try { history[nav === "push" ? "pushState" : "replaceState"](null, "", h); } catch (e) {} }
+    if (focus && head) { head.focus(); if (sec) head.scrollIntoView({ block: "start" }); }
+  }
+  function applyHash(first) {
+    var raw = ""; try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) { raw = "?"; }
+    if (!raw) { routeTo("tools", "", "", !first); return; }
+    var parts = raw.split("/"), panel = parts[0], sec = parts[1] || "";
+    if (parts.length <= 2 && panels.indexOf(panel) >= 0 && (!sec || sections[panel][sec])) { routeTo(panel, sec, "replace", !first); return; }
+    if (parts.length === 1 && document.getElementById(raw)) return;   // an in-page anchor such as #main: leave it alone
+    if (parts.length <= 2 && panels.indexOf(panel) >= 0) { routeTo(panel, "", "replace", !first); say("That section was not found. Showing " + TABNAME[panel] + "."); return; }
+    routeTo(currentPanel, "", "replace", false); say("That link was not found. Showing " + TABNAME[currentPanel] + ".");
+  }
+  document.querySelectorAll(".tab").forEach(function (b) {
+    b.addEventListener("click", function () { routeTo(b.getAttribute("data-panel"), "", "push", true); });
+  });
+  window.addEventListener("popstate", function () { applyHash(false); });
+  window.addEventListener("hashchange", function () { applyHash(false); });
   $("hashGo").addEventListener("click", function () {
     var t = $("hashIn").value;
     sha256Text(t).then(function (d) { $("hashOut").textContent = "SHA-256: " + d + "\nLength: " + enc.encode(t).length + " bytes"; });
@@ -665,12 +709,13 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   $("restoreGo").addEventListener("click", function () {
     var f = $("restoreFile").files[0];
     if (!f) { caseSay("Choose a case file first."); return; }
-    if (f.size > 20 * 1024 * 1024) { caseSay("That case file is too large to restore here."); return; }
+    if (f.size > LIMIT.file) { caseSay("That case file is too large to restore here."); return; }
     f.text().then(function (txt) {
       var pkg; try { pkg = JSON.parse(txt); } catch (e) { caseSay("That file is not valid JSON."); return; }
       var errs = validatePackage(pkg);
       if (errs.length) { caseSay(errs.slice(0, 3).join(" ")); return; }
-      if (!confirm("Replace the case on this device with this file?")) return;
+      if (!confirm("Replace the case on this device with this file? The current case is kept once, so you can bring it back.")) return;
+      keepPrevious();
       var chain = Array.isArray(pkg.custody) ? pkg.custody : [];
       return verifyCustody(chain).then(function (ok) {
         state.c = normCase({
@@ -690,8 +735,19 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
       });
     }).catch(function () { caseSay("Could not read that file."); });
   });
+  $("prevCase").addEventListener("click", function () {
+    var p = read(PREV, sessionOnly ? sessionStorage : localStorage);
+    if (!p || !p.case || !Array.isArray(p.case.records)) { caseSay("There is no previous case to bring back."); showPrev(); return; }
+    if (!confirm("Bring back the previous case? The case on screen is kept once in its place.")) return;
+    var cur = { schema: 1, at: new Date().toISOString(), case: state.c, custody: state.custody };
+    state.c = normCase(p.case); state.custody = Array.isArray(p.custody) ? p.custody : [];
+    write(PREV, cur, sessionOnly ? sessionStorage : localStorage);
+    save(); fillCaseFields(); renderCase(); renderCustody(); renderAnalysis(); showPrev();
+    caseSay("Previous case brought back.");
+  });
   $("newCase").addEventListener("click", function () {
-    if (!confirm("Start a new case? The current case on this device will be removed. Save a copy first if you need it.")) return;
+    if (!confirm("Start a new case? The current case is kept once, so you can bring it back. Save a copy first if you need it for good.")) return;
+    keepPrevious();
     state.c = emptyCase(); state.custody = []; save(); fillCaseFields(); renderCase(); renderCustody(); caseSay("Started a new case.");
     logAction("new_case", "");
   });
@@ -979,7 +1035,8 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   $("repPrint").addEventListener("click", function () { renderReportPreview(); window.print(); });
   $("repStix").addEventListener("click", function () { download(buildStix(), "intelinsight-stix-2.1.json"); say("Exported STIX 2.1 bundle."); });
 
-  fillCaseFields(); renderCase(); renderCustody(); renderAnalysis();
+  fillCaseFields(); renderCase(); renderCustody(); renderAnalysis(); showPrev();
+  applyHash(true);
 })();
 </script>
 </body>

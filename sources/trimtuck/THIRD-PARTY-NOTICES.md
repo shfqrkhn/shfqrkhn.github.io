@@ -1,6 +1,6 @@
 # TrimTuck Tools — Third-Party Notices
 
-TrimTuck Tools (`sources/apps/APPS-TOOL-TrimTuck-v1.0.0.html`) vendors the following open-source libraries inline with zero external CDN requests (`default-src 'none'`).
+TrimTuck Tools (`sources/apps/APPS-TOOL-TrimTuck-v1.1.0.html`) vendors the following open-source libraries inline with zero external CDN requests (`default-src 'none'`).
 
 ## pdf-lib 1.17.1
 

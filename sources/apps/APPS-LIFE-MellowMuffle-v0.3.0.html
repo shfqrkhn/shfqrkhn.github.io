@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-imBUj98xv9OdxmNFa19djNFmcgS0SQQtocj7ot/Wug4='; style-src 'sha256-BNhhrF13P4yxIdgclRisnF/DBnoWP54M+5mc+vComPg='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B3PmbZHe9dO6KoEZRxAzzrMpVmTo6kCTYsxux8K1hy8='; style-src 'sha256-BNhhrF13P4yxIdgclRisnF/DBnoWP54M+5mc+vComPg='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<meta name="application-version" content="0.2.0">
+<meta name="application-version" content="0.3.0">
 <meta name="description" content="MellowMuffle Radio: internet radio for focus, relaxing and sleep, with focus and sleep timers. Runs in your browser, keeps everything on this device, no account, no ads, no tracking.">
 <title>MellowMuffle Radio</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5d50'/%3E%3Cpath d='M6 18c3-6 5-6 7 0s4 6 7 0 4-6 6-2' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -276,13 +276,13 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 
     <section class="panel" id="tab-library" aria-labelledby="h-library" hidden>
       <h2 id="h-library">Library</h2>
-      <h3>Favorites</h3>
+      <h3 id="s-favorites" tabindex="-1">Favorites</h3>
       <ul class="list" id="fav-list" aria-label="Favorites"></ul>
-      <h3>My streams</h3>
+      <h3 id="s-my-streams" tabindex="-1">My streams</h3>
       <ul class="list" id="custom-list" aria-label="My streams"></ul>
-      <h3>Recently played</h3>
+      <h3 id="s-recent" tabindex="-1">Recently played</h3>
       <ul class="list" id="recent-list" aria-label="Recently played"></ul>
-      <h3>Backup</h3>
+      <h3 id="s-backup" tabindex="-1">Backup</h3>
       <div class="card">
         <p class="note">Your backup file is the dependable copy of your favorites, streams and settings. Saving the web page does not save them.</p>
         <div class="form-row">
@@ -292,7 +292,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
         </div>
         <p id="backup-msg" class="note" aria-live="polite"></p>
       </div>
-      <h3>Settings</h3>
+      <h3 id="s-settings" tabindex="-1">Settings</h3>
       <div class="card form-row">
         <div class="field small"><label for="fade-sec">Sleep fade (seconds)</label><input type="number" id="fade-sec" min="0" max="300" step="1" inputmode="numeric"></div>
         <p id="settings-msg" class="note" aria-live="polite"></p>
@@ -308,7 +308,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
       <h2 id="h-timers">Timers</h2>
       <div class="grid2">
         <div class="card">
-          <h3>Focus timer</h3>
+          <h3 id="s-focus-timer" tabindex="-1">Focus timer</h3>
           <div class="form-row">
             <div class="field small"><label for="f-work">Work (minutes)</label><input type="number" id="f-work" min="1" max="120" step="1" inputmode="numeric"></div>
             <div class="field small"><label for="f-break">Break (minutes)</label><input type="number" id="f-break" min="1" max="60" step="1" inputmode="numeric"></div>
@@ -322,7 +322,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
           <p id="focus-msg" class="note"></p>
         </div>
         <div class="card">
-          <h3>Sleep timer</h3>
+          <h3 id="s-sleep-timer" tabindex="-1">Sleep timer</h3>
           <p class="note">Fades the radio out, then stops it. Where the device or a cast receiver sets the volume, it stops without a fade.</p>
           <div class="chips" id="sleep-presets">
             <button type="button" data-min="15">15 min</button>
@@ -414,7 +414,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <script>
 "use strict";
 (function () {
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 const SCHEMA = 3;
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 const RECENT_MAX = 50;
@@ -1257,7 +1257,7 @@ function radioState(kind, title, detail, actions) {
 }
 function radioIntro() {
   radioState("intro", "Find a station", "Type a name, or try a tag:", ["lofi", "jazz", "chillout", "classical", "news"].map(function (t) {
-    return { label: t, run: function () { $("q-name").value = ""; $("q-tag").value = t; runSearch(false); } };
+    return { label: t, run: function () { nav("genre", slugify(t)); } };
   }));
 }
 async function runSearch(more) {
@@ -1266,6 +1266,7 @@ async function runSearch(more) {
     if (p.countrycode && !/^[A-Z]{2}$/.test(p.countrycode)) { radioState("error", "Country code must be two letters", "For example DE for Germany or JP for Japan."); return; }
     if (!p.name && !p.tag && !p.countrycode && !p.language) { radioIntro(); renderResults(); return; }
     search.params = p; search.offset = 0; search.items = []; search.http = 0; search.hls = 0;
+    syncSearchHash(p);
   }
   const token = ++search.token;
   const qs = new URLSearchParams();
@@ -1418,7 +1419,7 @@ function libState(ul, title, detail, action) {
 function renderFavorites() {
   const ul = $("fav-list");
   clear(ul);
-  if (!state.favorites.length) { libState(ul, "No favorites yet", "Press Save on any station to keep it here.", { label: "Find stations", run: function () { showTab("radio"); $("q-name").focus(); } }); return; }
+  if (!state.favorites.length) { libState(ul, "No favorites yet", "Press Save on any station to keep it here.", { label: "Find stations", run: function () { nav("search"); $("q-name").focus(); } }); return; }
   const items = state.favorites.map(stationItem);
   state.favorites.forEach(function (s, i) {
     ul.appendChild(el("li", null, [
@@ -1485,7 +1486,7 @@ async function saveRename(ev) {
 function renderCustom() {
   const ul = $("custom-list");
   clear(ul);
-  if (!state.customStations.length) { libState(ul, "No streams added", "Add your own secure stream address in the Search tab.", { label: "Add a stream", run: function () { showTab("radio"); $("custom-box").open = true; $("custom-url").focus(); } }); return; }
+  if (!state.customStations.length) { libState(ul, "No streams added", "Add your own secure stream address in the Search tab.", { label: "Add a stream", run: function () { nav("search"); $("custom-box").open = true; $("custom-url").focus(); } }); return; }
   const items = state.customStations.map(function (c) { return { kind: "station", id: "custom:" + c.id, title: c.name, source: "Your stream", url: c.url, uuid: "" }; });
   state.customStations.forEach(function (c, i) {
     ul.appendChild(el("li", null, [
@@ -1539,7 +1540,7 @@ function renderTags(name) {
     return;
   }
   PURPOSES[name].tags.forEach(function (t) {
-    box.appendChild(el("button", { type: "button", "aria-pressed": t === cur ? "true" : "false", text: t, on: { click: function () { loadPurpose(name, t); } } }));
+    box.appendChild(el("button", { type: "button", "aria-pressed": t === cur ? "true" : "false", text: t, on: { click: function () { nav(name, slugify(t)); } } }));
   });
 }
 async function loadPurpose(name, tag) {
@@ -1834,9 +1835,21 @@ function applySettingsToUi() {
 }
 function renderData() { renderFavorites(); renderCustom(); renderResults(); renderPurposeLists(); }
 
-/* ---------- tabs ---------- */
+/* ---------- tabs and deep links ----------
+   URL forms: #focus #relax #sleep #search #library #timers (home = no hash), #focus/lofi (a style on a purpose tab),
+   #genre/<tag> and #station/<name-slug> (public directory names only), #library/<section>, #timers/<focus|sleep>, #about.
+   Old #radio still opens Search. Private items (saved streams) never get a link. */
 const TABS = ["focus", "relax", "sleep", "radio", "library", "timers"];
-let currentTab = "focus";
+const APP_NAME = "MellowMuffle Radio";
+const TAB_LABEL = { focus: "Focus", relax: "Relax", sleep: "Sleep", radio: "Search", library: "Library", timers: "Timers" };
+const VIEW_SLUG = { focus: "focus", relax: "relax", sleep: "sleep", radio: "search", library: "library", timers: "timers" };
+const SECTIONS = { library: { favorites: "s-favorites", "my-streams": "s-my-streams", recent: "s-recent", backup: "s-backup", settings: "s-settings" }, timers: { focus: "s-focus-timer", sleep: "s-sleep-timer" } };
+let currentTab = "focus", routing = false, lastHash = null, aboutPushed = false;
+function slugify(t) {
+  const x = String(t || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  return x;
+}
+function setTitle(part) { document.title = part ? part + " · " + APP_NAME : APP_NAME; }
 function showTab(name) {
   currentTab = name;
   TABS.forEach(function (t) {
@@ -1846,10 +1859,104 @@ function showTab(name) {
   });
   if (PURPOSES[name] && !purpose[name]) loadPurpose(name);
 }
+function hashOf(view, item) { return view ? "#" + view + (item ? "/" + item : "") : ""; }
+/* user navigation: a new history entry, then route */
+function nav(view, item) {
+  const h = hashOf(view === "radio" ? "search" : view, item);
+  if (location.hash !== h) history.pushState(null, "", h || location.pathname + location.search);
+  applyRoute(false);
+}
+function replaceHash(h) { try { history.replaceState(null, "", h || location.pathname + location.search); } catch (e) { /* ignore */ } lastHash = location.hash; }
+/* a search done on the Search tab keeps the address in step (no new history entry) */
+function syncSearchHash(p) {
+  if (routing || currentTab !== "radio" || $("tab-radio").hidden) return;
+  const only = p.tag && !p.name && !p.countrycode && !p.language && slugify(p.tag);
+  replaceHash(only ? "#genre/" + only : "#search");
+  setTitle(only ? p.tag + " stations" : "Search");
+}
+function focusHeading(el) { if (!el) return; el.setAttribute("tabindex", "-1"); try { el.focus({ preventScroll: false }); } catch (e) { /* ignore */ } }
+function routeMsg(msg) { announce(msg); toast(msg); }
+function unknownRoute(msg) { showTab("focus"); setTitle(null); replaceHash(""); routeMsg(msg); }
+function findStationRow(slug, items) {
+  const seen = Object.create(null);
+  for (let i = 0; i < items.length; i++) {
+    let base = slugify(items[i].name) || ("station-" + String(items[i].uuid || items[i].id).slice(0, 8)), n = (seen[base] = (seen[base] || 0) + 1);
+    const sl = n > 1 ? base + "-" + n : base;
+    if (sl === slug) return items[i];
+  }
+  return null;
+}
+async function applyRoute(initial) {
+  const h = location.hash;
+  if (!initial && h === lastHash) return;
+  lastHash = h;
+  let raw = "";
+  try { raw = decodeURIComponent(h.slice(1)); } catch (e) { raw = ""; }
+  const dlg = $("dlg-about");
+  const seg = raw.toLowerCase().split("/"), v = seg[0], item = seg.slice(1).join("/");
+  if (raw === "about") {
+    if (!dlg.open) { if (initial) showTab("focus"); setTitle("About and privacy"); dlg.showModal(); }
+    return;
+  }
+  if (dlg.open) dlg.close();
+  if (!raw) { showTab("focus"); setTitle(null); if (!initial) focusHeading($("h-focus")); return; }
+  const view = v === "search" ? "radio" : v;
+  /* an in-page anchor that is not a route (skip link, ids) is left alone */
+  if (TABS.indexOf(view) < 0 && v !== "genre" && v !== "station") {
+    if (document.getElementById(raw)) return;
+    unknownRoute("That link did not match a page here. Showing Focus."); return;
+  }
+  if (v === "genre") {
+    const g = slugify(item);
+    if (!g) { unknownRoute("That link had no style. Showing Focus."); return; }
+    showTab("radio"); $("q-name").value = ""; $("q-tag").value = g.replace(/-/g, " "); $("q-country").value = ""; $("q-lang").value = "";
+    setTitle(g.replace(/-/g, " ") + " stations");
+    routing = true; const pr = runSearch(false); routing = false; await pr;
+    if (!initial) focusHeading($("h-radio"));
+    return;
+  }
+  if (v === "station") {
+    const slug = slugify(item);
+    if (!slug) { unknownRoute("That link had no station. Showing Focus."); return; }
+    showTab("radio"); $("q-name").value = slug.replace(/-/g, " ").replace(/-?\d+$/, "").trim() || slug; $("q-tag").value = ""; $("q-country").value = ""; $("q-lang").value = "";
+    routing = true; const pr = runSearch(false); routing = false; await pr;
+    const st = findStationRow(slug, search.items);
+    if (st) {
+      setTitle(st.name);
+      const btn = document.querySelector('#result-list [data-play-id="' + (window.CSS && CSS.escape ? CSS.escape(st.id) : st.id) + '"]');
+      if (btn) { btn.scrollIntoView({ block: "center" }); btn.focus(); }
+    } else {
+      setTitle("Search");
+      if (search.from === "live") { radioState("empty", "That station was not found", "It may have moved or been removed. These are the closest matches in the directory."); announce("That station was not found."); }
+    }
+    return;
+  }
+  showTab(view);
+  const label = TAB_LABEL[view];
+  if (PURPOSES[view] && item) {
+    const tag = PURPOSES[view].tags.find(function (t) { return slugify(t) === slugify(item); });
+    if (tag) { setTitle(tag + " · " + label); loadPurpose(view, tag); if (!initial && !(document.activeElement && document.activeElement.closest("#" + view + "-tags"))) focusHeading($("h-" + view)); return; }
+    routeMsg("That style is not on this page. Showing " + label + ".");
+    replaceHash("#" + VIEW_SLUG[view]);
+  } else if (SECTIONS[view] && item) {
+    const id = SECTIONS[view][item];
+    if (id) { const t = $(id); setTitle(t.textContent + " · " + label); if (!initial) { focusHeading(t); } else t.scrollIntoView(); return; }
+    routeMsg("That section was not found. Showing " + label + ".");
+    replaceHash("#" + VIEW_SLUG[view]);
+  } else if (item) {
+    routeMsg("That link was only partly recognised. Showing " + label + ".");
+    replaceHash("#" + VIEW_SLUG[view]);
+  } else if (v === "radio") replaceHash("#search");
+  setTitle(label);
+  if (!initial) focusHeading($("h-" + view));
+}
 
+function openAbout() { if (location.hash !== "#about") { history.pushState(null, "", "#about"); aboutPushed = true; } lastHash = "#about"; setTitle("About and privacy"); $("dlg-about").showModal(); }
 /* ---------- wiring ---------- */
 function wire() {
-  document.querySelectorAll("nav.tabs [data-tab]").forEach(function (b) { b.addEventListener("click", function () { showTab(b.dataset.tab); }); });
+  document.querySelectorAll("nav.tabs [data-tab]").forEach(function (b) { b.addEventListener("click", function () { nav(b.dataset.tab); }); });
+  window.addEventListener("popstate", function () { applyRoute(false); });
+  window.addEventListener("hashchange", function () { applyRoute(false); });
   $("p-toggle").addEventListener("click", togglePlay);
   $("p-stop").addEventListener("click", stopAll);
   $("p-prev").addEventListener("click", function () { step(-1); });
@@ -1912,8 +2019,12 @@ function wire() {
   $("rename-form").addEventListener("submit", saveRename);
   $("confirm-ok").addEventListener("click", async function () { const r = confirmRun; confirmRun = null; $("dlg-confirm").close(); if (r) await r(); });
   $("dlg-confirm").addEventListener("close", function () { confirmRun = null; });
-  $("open-about").addEventListener("click", function () { $("dlg-about").showModal(); });
-  $("open-about-2").addEventListener("click", function () { $("dlg-about").showModal(); });
+  $("open-about").addEventListener("click", openAbout);
+  $("open-about-2").addEventListener("click", openAbout);
+  $("dlg-about").addEventListener("close", function () {
+    if (location.hash !== "#about") return;
+    if (aboutPushed) { aboutPushed = false; history.back(); } else { replaceHash(hashOf(VIEW_SLUG[currentTab] === "focus" ? "" : VIEW_SLUG[currentTab])); setTitle(TAB_LABEL[currentTab] === "Focus" ? null : TAB_LABEL[currentTab]); }
+  });
   document.querySelectorAll("dialog [data-close]").forEach(function (b) { b.addEventListener("click", function () { b.closest("dialog").close(); }); });
   document.addEventListener("keydown", function (ev) {
     if ((ev.code === "Space" || ev.key === " ") && (document.activeElement === document.body || document.activeElement === document.documentElement || document.activeElement === $("main")) && !document.querySelector("dialog[open]")) {
@@ -1945,7 +2056,7 @@ async function main() {
   checkVolumeControl();
   tick();
   schedule();
-  showTab("focus");
+  await applyRoute(true);
   document.documentElement.dataset.ready = "1";
 }
 

@@ -2,8 +2,8 @@
 <html lang="en" data-look="paper" data-app>
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/i2s8+ZH0IUSw7GfwlauzaCWXipsd9Njh4vhdbsLK+A=' 'sha256-IuI051Gf6WlRM8jUuykacbmA7Gg+cf/pNVq3zgAVxIY=' 'sha256-Yut/05ZAH9NXRsoIPptaRmfUmRZb7FDeZv4JJkNXIeM='; style-src 'sha256-3inMxw992+rL4fM2vPE7WPALQ4Xd9vzqHBdSSG8mGpQ='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-    <!-- Single-file build 1.0.1-single (offline, no network on load). Embedded Chart.js 3.7.0; Google Fonts removed. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/i2s8+ZH0IUSw7GfwlauzaCWXipsd9Njh4vhdbsLK+A=' 'sha256-IuI051Gf6WlRM8jUuykacbmA7Gg+cf/pNVq3zgAVxIY=' 'sha256-O99lVyVCuGSBSh4qaNFDOv8m8yq8BwJMHE2GwRAgqAg='; style-src 'sha256-jcXp411Gn5rEUS2v4yp/Gc9+HeBPVsG8V/uKBsd8ibo='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <!-- Single-file build 1.1.0-single (offline, no network on load). Embedded Chart.js 3.7.0; Google Fonts removed. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TowerTinkerer PC Workstation Guide</title>
     <style>/* OMNEVUM KIT:BEGIN */
@@ -661,6 +661,8 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
             line-height: 1.5;
         }
         .provenance-note p { margin: 0; }
+.sec-nav{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0}.sec-nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:var(--r);color:var(--ink);text-decoration:none;background:var(--card)}.sec-nav a:hover{border-color:var(--acc)}#route-status{margin:8px 0 0;min-height:1.2em;font-size:.9375rem}.card,.module-item,details,.action-plan h3{scroll-margin-top:12px}
+
         .floating-navbar:not(.expanded) .navbar-content { visibility: hidden; }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -1326,6 +1328,91 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
                 }
             });
         }
+
+        // Deep links: every section, build part, deep-dive module, chart, myth, FAQ and plan tier has a URL.
+        // Forms: #section/<slug>, #part/<slug>, #guide/<slug>, #chart/<slug>, #myth/<slug>, #faq/<slug>, #plan/<slug>. Home is no hash.
+        (function () {
+            var APP = 'TowerTinkerer', HOME = document.title, routes = {}, order = [], first = true, statusEl;
+            var PARENT = { part: 'section/component-selector-cost-estimator', guide: 'section/deep-dive-modules', chart: 'section/interactive-data-visualizations', myth: 'section/mythbusting-advanced-faq', faq: 'section/mythbusting-advanced-faq', plan: 'section/graduated-action-plan' };
+            function slug(t, strip) {
+                t = String(t || '').replace(/\s+/g, ' ').trim();
+                if (strip) t = t.replace(/^(myth|faq):\s*/i, '');
+                else if (t.indexOf(':') > 2) t = t.split(':')[0];
+                t = t.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+                if (t.length > 50) t = t.slice(0, 50).replace(/-[^-]*$/, '');
+                return t || 'item';
+            }
+            function reg(kind, el, head, label, strip) {
+                if (!el || !head) return;
+                var base = kind + '/' + slug(label || head.textContent, strip), key = base, n = 2;
+                while (routes[key]) key = base + '-' + (n++);
+                routes[key] = { key: key, kind: kind, el: el, head: head, label: String(label || head.textContent).replace(/\s+/g, ' ').trim() };
+                order.push(key);
+            }
+            function build() {
+                document.querySelectorAll('.main-content-grid > .card').forEach(function (c) {
+                    var h = c.querySelector('h2') || c.querySelector('h3'); reg('section', c, h);
+                });
+                document.querySelectorAll('.component-category > details').forEach(function (d) { reg('part', d, d.querySelector('summary')); });
+                document.querySelectorAll('.deep-dive-modules .module-item').forEach(function (m) { reg('guide', m, m.querySelector('h3')); });
+                var vizCard = null;
+                document.querySelectorAll('.main-content-grid > .card').forEach(function (c) { var h = c.querySelector('h2'); if (h && /Visualizations/i.test(h.textContent)) vizCard = c; });
+                if (vizCard) vizCard.querySelectorAll('h3').forEach(function (h) { reg('chart', h.parentElement, h); });
+                document.querySelectorAll('.myth-faq details').forEach(function (d) {
+                    var s = d.querySelector('summary'), isFaq = /^faq:/i.test(s.textContent.trim()); reg(isFaq ? 'faq' : 'myth', d, s, s.textContent, true);
+                });
+                document.querySelectorAll('.action-plan h3').forEach(function (h) { reg('plan', h, h); });
+            }
+            function status(msg) { if (statusEl) statusEl.textContent = msg || ''; }
+            function setTitle(r) { document.title = r ? r.label + ' · ' + APP : HOME; }
+            function openRoute(key, silent) {
+                var r = routes[key];
+                if (!r) return false;
+                for (var p = r.el.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+                if (r.el.tagName === 'DETAILS') r.el.open = true;
+                setTitle(r); status('');
+                r.el.scrollIntoView({ block: 'start' });
+                if (!first) { r.head.setAttribute('tabindex', '-1'); r.head.focus({ preventScroll: true }); }
+                return true;
+            }
+            function route() {
+                var h = ''; try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { h = '\u0000'; }
+                if (!h) { setTitle(null); status(''); first = false; return; }
+                if (routes[h]) { openRoute(h); first = false; return; }
+                if (h !== '\u0000' && document.getElementById(h)) { first = false; return; } // plain in-page anchor such as #sources
+                var kind = h.split('/')[0], fb = PARENT[kind] || '';
+                history.replaceState(null, '', location.pathname + location.search + (fb ? '#' + fb : ''));
+                if (fb) openRoute(fb); else setTitle(null);
+                status('That link no longer matches anything in this guide, so here is the nearest section.');
+                first = false;
+            }
+            function nav() {
+                var head = document.querySelector('.page-head .container'); if (!head) return;
+                var n = document.createElement('nav'); n.id = 'page-sections'; n.setAttribute('aria-label', 'Sections of this guide');
+                var ul = document.createElement('ul'); ul.className = 'sec-nav';
+                order.forEach(function (k) {
+                    if (routes[k].kind !== 'section') return;
+                    var li = document.createElement('li'), a = document.createElement('a'); a.href = '#' + k; a.textContent = routes[k].label; li.appendChild(a); ul.appendChild(li);
+                });
+                n.appendChild(ul);
+                statusEl = document.createElement('p'); statusEl.id = 'route-status'; statusEl.setAttribute('role', 'status'); statusEl.setAttribute('aria-live', 'polite');
+                head.appendChild(n); head.appendChild(statusEl);
+                // opening a myth, FAQ or build part by hand keeps the address bar on that item (no new history entry)
+                order.forEach(function (k) {
+                    var r = routes[k]; if (r.el.tagName !== 'DETAILS') return;
+                    r.head.addEventListener('click', function () {
+                        setTimeout(function () { if (r.el.open && location.hash.slice(1) !== k) { history.replaceState(null, '', location.pathname + location.search + '#' + k); setTitle(r); } }, 0);
+                    });
+                });
+            }
+            function init() {
+                build(); nav(); window.__routes = order.slice();
+                window.addEventListener('hashchange', route); window.addEventListener('popstate', route);
+                // wait for layout (charts) before scrolling to the target
+                route();
+            }
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+        })();
     </script>
 </body>
 </html>

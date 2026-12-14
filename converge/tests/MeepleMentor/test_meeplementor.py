@@ -2,7 +2,10 @@ import sys, os, json
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from _common import *
 
-DEFAULT = 'http://127.0.0.1:8836/MeepleMentor.html'
+import glob
+_root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
+_src = sorted(glob.glob(os.path.join(_root, 'sources', 'apps', 'APPS-GUID-DiceDigest-v*.html')))[-1]
+DEFAULT = 'file:///' + _src.replace('\\', '/')
 A = args(DEFAULT)
 R = Rep()
 K = 'codex_save_v7'
@@ -106,7 +109,7 @@ with sync_playwright() as p:
         return g.evaluate("document.body.innerText").lower()
     t = imp(env(['az', G2]))
     R.check('import: valid file shows preview', 'preview' in t, t[-200:])
-    g.click('button:text-matches("^Merge \+")')
+    g.click(r'button:text-matches("^Merge \+")')
     g.wait_for_timeout(250)
     R.check('import: merge stored', set(shelf(g) or []) == {'az', G2}, ls(g, K))
     for name, txt in [('unknown game', env(['nope'])), ('duplicate', env(['az', 'az'])), ('not a list', env('az')),
@@ -117,5 +120,39 @@ with sync_playwright() as p:
         t = imp(txt)
         R.check('import refused: ' + name, 'not imported' in t, t[-120:])
     R.check('refused imports left shelf alone', set(shelf(g)) == {'az', G2})
+    # deep links: direct loads, Back/Forward, unknown hash, chapter, copy link
+    d = b.new_context().new_page()
+    derr = []
+    d.on('pageerror', lambda e: derr.append(str(e)))
+    d.on('console', lambda m: derr.append(m.text) if m.type == 'error' else None)
+    base = A.url.split('#')[0]
+
+    def at(h):
+        d.goto(base + h)
+        d.wait_for_timeout(500)
+        return d.evaluate("[document.querySelector('h1')&&document.querySelector('h1').textContent, location.hash, document.title]")
+    R.check('no hash: games index', at('')[0] == 'Board games')
+    r = at('#game/azul')
+    R.check('#game/azul opens Azul', r[0] == 'Azul' and r[2] == 'Azul \u00b7 DiceDigest', r)
+    R.check('#game/carcassonne/setup keeps chapter', at('#game/carcassonne/setup')[1] == '#game/carcassonne/setup')
+    R.check('#game/azul/strategy opens the seal', 'In one line' in (at('#game/azul/strategy') and d.evaluate('document.body.innerText')))
+    R.check('#help opens Help', at('#help')[0] == 'Help')
+    R.check('#licences loads', at('#licences')[1] == '#licences')
+    r = at('#game/not-a-game')
+    R.check('unknown game falls back to the index and tidies the URL', r[0] == 'Board games' and r[1] in ('', '#shelf'), r)
+    at('')
+    d.click('button.row >> nth=0')
+    d.wait_for_timeout(300)
+    R.check('opening a game pushes its route', d.evaluate('location.hash') == '#game/azul')
+    d.go_back()
+    d.wait_for_timeout(300)
+    R.check('Back returns to the index', d.evaluate("document.querySelector('h1').textContent") == 'Board games')
+    d.go_forward()
+    d.wait_for_timeout(300)
+    R.check('Forward returns to the game', d.evaluate("document.querySelector('h1').textContent") == 'Azul')
+    d.click('button:text-is("Copy link")')
+    d.wait_for_timeout(300)
+    R.check('Copy link answers in a status', 'link' in d.evaluate("document.body.innerText").lower())
+    R.check('no console errors on the deep-link pages', not derr, derr)
     b.close()
 sys.exit(R.done())

@@ -17,7 +17,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
-SOURCE_HTML = ROOT / "sources" / "apps" / "APPS-TOOL-YapYard-v0.6.12.html"
+SOURCE_HTML = ROOT / "sources" / "apps" / "APPS-TOOL-YapYard-v0.7.0.html"
 DEFAULT_URL = "http://127.0.0.1:8833/PromptPlayground.html"
 results = []
 
@@ -352,6 +352,7 @@ def run(url):
         check("no uncaught page errors", not errors, errors)
         price_cases(browser, url)
         import_and_restore_cases(browser, url)
+        deep_link_cases(browser, url)
         browser.close()
     fails = [n for n, ok in results if not ok]
     print("\n%d passed, %d failed" % (len(results) - len(fails), len(fails)))
@@ -551,6 +552,49 @@ def _check_restore_prompts_warnings(page):
     clean_status = page.locator("#pp-msg").inner_text()
     assert clean_status == "Restored 1 prompt.", clean_status
 
+
+def deep_link_cases(browser, url):
+    """Deep links: hash routes, old URLs, stale ids, Back/Forward. Synthetic data only."""
+    ctx = browser.new_context()
+    p = ctx.new_page()
+    errs = []
+    p.on("pageerror", lambda e: errs.append(str(e)))
+    base = url.split("#")[0]
+    p.goto(base)
+    p.wait_for_function("typeof state === 'object' && window.__ypView")
+    p.wait_for_timeout(300)
+    check("deep: first load leaves the URL alone", p.evaluate("location.hash") == "")
+    for h, view, title in [("#prompts", "prompts", "Prompt library"), ("#transcripts", "transcripts", "Transcripts"), ("#chat", "chat", "Chat")]:
+        p.goto(base + h)
+        p.wait_for_timeout(250)
+        check("deep: old URL " + h + " still works", p.evaluate("window.__ypView.get()") == view and p.evaluate("document.title").startswith(title))
+    p.goto(base + "#settings/vault")
+    p.wait_for_timeout(300)
+    check("deep: #settings/vault opens the section", p.evaluate("document.getElementById('vaultSettingsDetails').open"))
+    p.goto(base + "#help")
+    p.wait_for_timeout(300)
+    check("deep: #help opens the help dialog", p.evaluate("document.getElementById('helpDialog').open"))
+    p.go_back()
+    p.wait_for_timeout(300)
+    check("deep: Back closes the dialog", not p.evaluate("document.getElementById('helpDialog').open"))
+    cid = p.evaluate("state.activeConversationId")
+    p.goto(base + "#chat/" + cid)
+    p.wait_for_timeout(250)
+    check("deep: own chat id keeps the chat", p.evaluate("state.activeConversationId") == cid)
+    p.goto(base + "#chat/gone-0")
+    p.wait_for_timeout(300)
+    check("deep: stale chat id falls back with a note", p.evaluate("state.activeConversationId") == cid and "not on this device" in p.evaluate("document.getElementById('toastRegion').textContent"))
+    p.goto(base + "#prompts/zzz")
+    p.wait_for_timeout(300)
+    check("deep: unknown prompt id falls back to the library", p.evaluate("location.hash") == "#prompts")
+    p.goto(base + "#nonsense")
+    p.wait_for_timeout(300)
+    check("deep: unknown hash preserves the open prompt library and explains why",
+          p.evaluate("location.hash") == "#prompts" and p.evaluate("window.__ypView.get()") == "prompts"
+          and "Link not recognised" in p.locator("#toastRegion").text_content())
+    check("deep: no URL carries chat text", "synthetic" not in p.evaluate("location.href"))
+    check("deep: no page errors", not errs, errs)
+    ctx.close()
 
 def import_and_restore_cases(browser, url):
     ctx = browser.new_context()

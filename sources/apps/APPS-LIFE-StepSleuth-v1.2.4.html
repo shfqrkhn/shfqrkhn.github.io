@@ -2,7 +2,7 @@
 <html lang="en" data-app data-theme="paper" data-look="auto" style="--hue:73">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GG8qhu6pt9f7Tf1QbCNB4l2RDhDK1oX3qxUdAoE/Rfc=' 'sha256-idoDnCsmtH0Q2Go0DH0YNDSztn2JC11gp/H0C3mGP30=' 'sha256-impUQYnVaAKxTnVCIwnS1mnMjaLbHcTlAg0K8RxaCLk=' 'sha256-e5osJ+x6WI73L5mY3CHzLTojvvaGkX04sg6mcZIw0Ag='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GG8qhu6pt9f7Tf1QbCNB4l2RDhDK1oX3qxUdAoE/Rfc=' 'sha256-idoDnCsmtH0Q2Go0DH0YNDSztn2JC11gp/H0C3mGP30=' 'sha256-impUQYnVaAKxTnVCIwnS1mnMjaLbHcTlAg0K8RxaCLk=' 'sha256-J4RvT5bhEfdEZYukmbc1JQmu/KWpl8qI3MEY3LFncqo='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- StepSleuth 1.2.4. Single file, offline, no network. Fira Sans (SIL OFL 1.1) embedded as subset woff2. Bootstrap and Bootstrap Icons removed in 1.1.0. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf8f4">
@@ -1045,7 +1045,33 @@ const App = {
     }
 };
 
-document.addEventListener('DOMContentLoaded', () => App.init());
+document.addEventListener('DOMContentLoaded', () => {
+    App.init();
+    const select = UI.elements.activitySelect;
+    function restoreActivity() {
+        const hash = location.hash;
+        if (hash === '#factors') { App.showView('factors'); return; }
+        if (hash && hash !== '#estimate' && !hash.startsWith('#activity/')) return;
+        App.showView('estimate');
+        const id = hash.slice('#activity/'.length);
+        const known = Array.from(select.options).some(o => o.value === id);
+        select.value = known ? id : 'running';
+        if (id && !known) {
+            try { history.replaceState(null, '', '#activity/running'); } catch (_) {}
+        }
+        App.render();
+    }
+    function navigate(hash) {
+        if (location.hash !== hash) {
+            try { history.pushState(null, '', hash); } catch (_) {}
+        }
+    }
+    select.addEventListener('change', () => navigate('#activity/' + select.value));
+    document.getElementById('tab-factors').addEventListener('click', () => navigate('#factors'));
+    document.getElementById('tab-estimate').addEventListener('click', () => navigate('#activity/' + select.value));
+    window.addEventListener('hashchange', restoreActivity);
+    if (location.hash) restoreActivity();
+});
 
 </script>
 </body>

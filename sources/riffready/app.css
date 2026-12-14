@@ -30,3 +30,5 @@ h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,seri
 .readout dt{color:var(--mut)}
 .readout dd{margin:0;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#score svg.at-surface-svg{width:auto;height:auto;max-width:none;fill:initial;flex:none}
+@media(max-width:480px){.ph .tag{display:none}.ph h1{font-size:1.1rem;overflow-wrap:normal;min-width:0}}

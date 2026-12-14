@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-YSnSicf+ZgZJ7R3EXFJGi5zqn+rKQEL18ydug5A3C1E='; style-src 'sha256-PeB3ciMiS6eXuFKea++hZ5Rg0ICnqiZ1Ta8L2/GMqNs='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6/yNC4gM2yXjRyvn+t+MT7rA5eOfGkBi5lDe8Vv+1+Y='; style-src 'sha256-PeB3ciMiS6eXuFKea++hZ5Rg0ICnqiZ1Ta8L2/GMqNs='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Seed-replayable Lights Out puzzles, solved on this device.">
-<meta name="application-version" content="1.0.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<meta name="application-version" content="1.1.1"> <!-- keep equal to the version in the file name; the build checks it -->
 <title>SlySolve Puzzle Parlour</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
 <style>
@@ -165,7 +165,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 <div class="wrap narrow">
   <div class="ph">
     <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
-    <h1>SlySolve Puzzle Parlour</h1>
+    <h1 id="h1" tabindex="-1">SlySolve Puzzle Parlour</h1>
     <button class="ib" id="export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
   </div>
@@ -192,6 +192,8 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
         <button class="btn" id="undo" type="button"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></svg><span>Undo</span></button>
         <button class="btn" id="hint" type="button"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"/><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"/><path d="M9.7 17l4.6 0"/></svg><span>Hint</span></button>
         <button class="btn" id="restart" type="button"><span>Restart</span></button>
+        <button class="btn" id="import" type="button"><span>Restore backup</span></button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden aria-label="Backup file to restore">
       </div>
       <div id="board" class="board" role="group" aria-label="Puzzle board"></div>
       <p id="msg" class="msg" aria-live="polite"></p>
@@ -245,7 +247,30 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
   }
   function validRecord(r) { return !!r && validSeed(r.seed) && SIZES.indexOf(r.size) >= 0 && Number.isInteger(r.moves) && r.moves >= 0 && typeof r.at === "number"; }
   function save() { data.game = game; write(KEY, data); }
-  function newGame(seed, size) { game = { seed: seed, size: size, log: [], won: false }; hintAt = -1; save(); render(); }
+  function newGame(seed, size, nav) { game = { seed: seed, size: size, log: [], won: false }; hintAt = -1; save(); render(); sync(nav === undefined ? "push" : nav); }
+  // Deep links: #puzzle/<size>/<seed> (for example #puzzle/5/daily-2026-12-13) and #daily. No hash means the saved puzzle.
+  var APP = "SlySolve Puzzle Parlour", routed = false;
+  function routeHash() { return "#puzzle/" + game.size + "/" + game.seed; }
+  function sync(nav) {                                 // nav: "push" for a real page change, "replace" for a correction, "" for title only
+    var h = routeHash();
+    if (nav && location.hash !== h) { try { history[nav === "push" ? "pushState" : "replaceState"](null, "", h); } catch (e) {} }
+    document.title = game.size + " by " + game.size + " \u00b7 " + game.seed + " \u00b7 " + APP;
+  }
+  function applyHash(first) {
+    var raw = ""; try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) { raw = "?"; }
+    if (!raw) { sync(""); return; }
+    var m = /^puzzle\/([3-7])\/([A-Za-z0-9_-]{1,40})$/.exec(raw), seed, size;
+    if (m) { size = +m[1]; seed = m[2]; }
+    else if (raw === "daily") { size = 5; seed = "daily-" + ymd(); }
+    else if (document.getElementById(raw)) return;     // an in-page anchor such as #main: leave it alone
+    if (seed) {
+      if (game.seed !== seed || game.size !== size) newGame(seed, size, "replace"); else sync("replace");
+      say(raw === "daily" ? "Today's 5 by 5 puzzle." : "Puzzle opened from a link.");
+    } else {
+      sync("replace"); say("That link was not found. Showing your puzzle.");
+    }
+    if (!first) $("h1").focus();
+  }
   function say(t) { msgEl.textContent = t; }
   function ymd() { var d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day; }
 
@@ -289,7 +314,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     game.log.push(i); hintAt = -1;
     var solved = isSolved(boardOf(game));
     if (solved && !game.won) {
-      game.won = true;
+      game.won = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
       data.solved.push({ seed: game.seed, size: game.size, moves: game.log.length, at: Date.now() });
       data.solved = data.solved.slice(-MAX_SOLVED);
       say("Solved in " + game.log.length + " moves. Try another seed or a bigger board.");
@@ -335,6 +360,8 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     if (game.seed === seed && game.size === 5) { say("You are already on today's puzzle."); return; }
     newGame(seed, 5); say("Today's 5 by 5 puzzle.");
   });
+  window.addEventListener("popstate", function () { applyHash(false); });
+  window.addEventListener("hashchange", function () { applyHash(false); });
   seedEl.addEventListener("change", function () {
     var s = seedEl.value.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
     if (!s) { seedEl.value = game.seed; say("Seeds use letters, digits, dash or underscore."); return; }
@@ -348,13 +375,28 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     var a = document.createElement("a"); a.download = "slysolve-backup.json";
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.click(); URL.revokeObjectURL(a.href);
   });
+  $("import").addEventListener("click", function () { $("importFile").click(); });
+  $("importFile").addEventListener("change", function () {   // checked like saved data; the puzzle on screen is only replaced after a valid file
+    var f = this.files[0]; this.value = "";
+    if (!f) return;
+    if (f.size > 1048576) { say("That file is too large to be a SlySolve backup."); return; }
+    f.text().then(function (txt) {
+      var o; try { o = JSON.parse(txt); } catch (e) { say("That file is not valid JSON."); return; }
+      if (!o || o.schema !== 1 || (!validGame(o.game) && !Array.isArray(o.solved))) { say("That is not a SlySolve backup."); return; }
+      if (!confirm("Restore this backup? It replaces the puzzle and records on this device.")) return;
+      data.solved = Array.isArray(o.solved) ? o.solved.filter(validRecord).slice(-MAX_SOLVED) : [];
+      if (validGame(o.game)) game = { seed: o.game.seed, size: o.game.size, log: o.game.log.slice(), won: o.game.won === true };
+      hintAt = -1; save(); render(); sync("push"); say("Backup restored.");
+    }).catch(function () { say("Could not read that file."); });
+  });
   $("look").addEventListener("click", function () {
     var look = root.getAttribute("data-look") || "auto";
     var next = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]; root.setAttribute("data-look", next);
     var p = read(HUB) || { schemaVersion: 1 }; p.look = next; write(HUB, p);
   });
-  var pref = (read(HUB) || {}).look; root.setAttribute("data-look", LOOKS.indexOf(pref) < 0 ? "auto" : pref);
+  var pref = (read(HUB) || {}).look; root.setAttribute("data-look", LOOKS.indexOf(pref) < 0 && pref !== "ink" ? "auto" : pref);
   render();
+  applyHash(true);
 })();
 </script>
 </body>

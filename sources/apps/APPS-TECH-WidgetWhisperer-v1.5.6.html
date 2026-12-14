@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- standalone study app 1.5.5 | SPDX-License-Identifier: MIT
+<!-- standalone study app 1.5.6 | SPDX-License-Identifier: MIT
 MIT License
 Copyright (c) 2026 Contributors to this study app
 
@@ -30,9 +30,9 @@ must be established before making an unqualified MIT compliance claim.
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="kd-app" content="kd-app/1.5.5">
+<meta name="kd-app" content="kd-app/1.5.6">
 <link rel="icon" href="data:,">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cSVc/pIVK0KK+5bLU8Wylc/gEs+0L8HM/wDSCj+dPjs='; style-src 'sha256-4XQZ5U+4T+TEjEoINQ8qWL/hmoct1qbMMze8gkX+kxg='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B0pA0Wf3gN7u9tca23A7mq8dHeh42ncCHD2My/EujBc='; style-src 'sha256-q62C+NuG0CAhaFd0pSUrS8YhI6l1PjePIOIbnSW8s0g='; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <title>WidgetWhisperer Care Guides</title>
 <style>/* OMNEVUM KIT:BEGIN */
 :root{--bg:#faf8f4;--fg:#1f1c19;--mut:#4f4a43;--card:#fff;--line:#d9d3c8;--acc:#2a5584;--on-acc:#fff;
@@ -73,7 +73,7 @@ main:focus-visible{outline:none}
 .skip{min-height:36px;display:inline-flex;align-items:center}.skip:focus{left:8px;top:8px;background:var(--bg);padding:8px;z-index:9}
 header{padding:.5rem 1rem 0;background:var(--bg)}
 .strip{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;margin:.25rem 0}
-.strip strong{flex:1 1 0;min-width:0}
+.strip strong{flex:1 1 11rem;min-width:0}
 header progress{width:100%;height:8px;margin:.25rem 0 0;display:block;accent-color:var(--acc)}
 .srch{display:flex;gap:.5rem;margin:0 0 .5rem}
 .srch input{flex:1 1 0}
@@ -170,7 +170,7 @@ p,li,dd{text-wrap:pretty}
 </header>
 <div class="wrap"><aside id="side"><div class="srch"><label class="sr" for="q">Search this guide</label><input id="q" type="search" placeholder="Search"><button id="go" type="button">Search</button></div><nav id="nav" aria-label="Guide sections"></nav></aside><main id="main" tabindex="-1"><p>This guide did not start. Its knowledge is still in the data block inside this file. Ask the AI that made it to copy the app template again without changes.</p></main></div>
 <footer>
-<p>Study app 1.5.5. Editorial care summaries (asOf 2026-12-10), not official manufacturer manuals: see <span id="ftU">What We Are Not Sure About</span> for limits. Your progress stays in this browser; the app does not send it anywhere.</p>
+<p>Study app 1.5.6. Editorial care summaries (asOf 2026-12-10), not official manufacturer manuals: see <span id="ftU">What We Are Not Sure About</span> for limits. Your progress stays in this browser; the app does not send it anywhere.</p>
 <p class="links"><a href="#help">Help</a><a href="#licences" id="ftL">Licence and reuse</a></p>
 </footer>
 <noscript><p>This guide needs JavaScript. All its knowledge is also written in the data block inside this file.</p></noscript>
@@ -210,7 +210,7 @@ p,li,dd{text-wrap:pretty}
 <!--ADD-CHUNKS-HERE: paste each extra chunk on the next line-->
 <script>
 (function(){'use strict';
-var APPV='1.5.5';
+var APPV='1.5.6';
 function $(s){return document.querySelector(s)}
 function h(t,a,k){var e=document.createElement(t),x;if(a)for(x in a){if(x==='text')e.textContent=a[x];else e.setAttribute(x,a[x])}(k||[]).forEach(function(c){if(c!=null&&c!=='')e.append(c)});return e}
 function arr(x){return Array.isArray(x)?x:[]}
@@ -615,6 +615,7 @@ else if(id.indexOf('s:')===0)search(m,id);
 else if(id.indexOf('c-')===0){var c=CH.filter(function(x){return'c-'+x._id===id})[0];if(c)chapter(c);else m.append(h('h1',{text:'Not found'}),h('p',null,[h('a',{href:'#start',text:'Go to Start Here'})]))}
 else m.append(h('h1',{text:'Not found'}),h('p',null,[h('a',{href:'#start',text:'Go to Start Here'})]))}
 function render(route){var raw=location.hash.slice(1),id=dec(raw)||'start';if(raw.indexOf('s:')===0)id='s:'+raw.slice(2);
+if(id!=='start'&&id.indexOf('s:')!==0&&id.indexOf('a-')!==0&&!NAV.some(function(x){return x[0]===id})){loadNote='That link does not match a page in this guide, so Start Here is shown.';id='start';try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
 var m=$('#main');m.replaceChildren();
 if(bad)m.append(h('div',{'class':'note',text:'Part of this guide data could not be read ('+bad+' block'+(bad>1?'s':'')+'). Your saved progress is safe. Some content may be missing. If you just edited this file by hand, undo your last edit. Otherwise ask the AI that made this file to resend the missing chunk.'}));
 if(missN.length)m.append(h('div',{'class':'note',text:(missN.length>1?'Chunks '+missN.slice(0,10).join(', ')+(missN.length>10?' and '+(missN.length-10)+' more':'')+' are missing':'Chunk '+missN[0]+' is missing')+', so some content is not here yet. Ask the AI that made this file to resend '+(missN.length>1?'them':'it')+'.'}));if(dupN)m.append(h('div',{'class':'note',text:'A chunk was pasted more than once, or had no number. Only the last copy of a repeated chunk was used.'}));
@@ -622,7 +623,7 @@ if(loadNote){m.append(h('div',{'class':'note',role:'status',text:loadNote}));loa
 vbar();
 try{view(id)}catch(e){m.append(h('div',{'class':'note',text:'This part of the guide could not be shown. Your progress is safe. Open another section, or ask the AI that made this file to rebuild it.'}))}
 try{drawNav(id.indexOf('a-')===0?'play':id)}catch(e){}
-if(route){$('#side').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');$('#mt').textContent='Menu'}var nv=NAV.filter(function(x){return x[0]===id&&!x[2]})[0],h1=$('#main h1'),gt=str(M.title)||'Guide';if(nv&&h1)h1.textContent=nv[1];document.title=h1&&h1.textContent!==gt?h1.textContent+' - '+gt:gt;
+if(route){$('#side').classList.remove('open');$('#menu').setAttribute('aria-expanded','false');$('#mt').textContent='Menu'}var nv=NAV.filter(function(x){return x[0]===id&&!x[2]})[0],h1=$('#main h1'),gt=str(M.title)||'Guide';if(nv&&h1)h1.textContent=nv[1];document.title=h1&&h1.textContent!==gt?h1.textContent+' \u00b7 '+gt:gt;
 if(route){m.focus();window.scrollTo(0,0)}}
 build();var fu=$('#ftU'),fL=$('#ftL');if(fu)fu.textContent=lb('unsure','What We Are Not Sure About');if(fL)fL.textContent=lb('licences','Licence and reuse');document.querySelectorAll('a[href="#help"]').forEach(function(a){a.textContent=lb('help','Help')});$('#ttl').textContent=str(M.title)||'Guide';applyLook();
 function setHH(){R.style.setProperty('--hh',$('header').offsetHeight+'px')}

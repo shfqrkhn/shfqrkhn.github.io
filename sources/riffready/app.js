@@ -58,8 +58,7 @@
       player: {
         enablePlayer: true,
         enableCursor: true,
-        enableUserInteraction: true,
-        soundFont: b64ToBytes(vendor.sf3).buffer
+        enableUserInteraction: true
       },
       display: {
         layoutMode: "horizontal",
@@ -68,6 +67,12 @@
       }
     };
     if (alphaTab.Environment) alphaTab.Environment.scriptFile = coreUrl;
+    // The synth runs in a worker made from the embedded engine text (the page CSP allows blob workers but not
+    // importScripts of a blob). Playback uses the ScriptProcessor output because the CSP does not allow worklet modules.
+    var engineText = document.getElementById("rr-engine").textContent;
+    var workerSrc = URL.createObjectURL(new Blob([engineText + "\n;alphaTab.Environment.initializeWorker();"], { type: "text/javascript" }));
+    alphaTab.Environment.initializeMain(function () { return new Worker(workerSrc); }, function () { return Promise.resolve(); });
+    settings.player.outputMode = alphaTab.PlayerOutputMode ? alphaTab.PlayerOutputMode.WebAudioScriptProcessor : 1;
     var api = new alphaTab.AlphaTabApi(scoreEl, settings);
     api.playerStateChanged.on(function (s) {
       var playing = s && (s.state === 1 || s.state === "playing");
@@ -89,6 +94,7 @@
       setStatus(e && e.message ? e.message : "Load failed");
     });
     atApi = api;
+    try { api.loadSoundFont(b64ToBytes(vendor.sf3), false); } catch (e) { setStatus("Sound bank failed to load"); }
     api.tex(vendor.demo);
     return api;
   }
@@ -289,17 +295,72 @@
     document.documentElement.setAttribute("data-look", look);
   });
 
-  document.querySelectorAll(".tab").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      document.querySelectorAll(".tab").forEach(function (b) { b.classList.remove("on"); b.removeAttribute("aria-current"); });
-      document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("on"); p.hidden = true; });
-      btn.classList.add("on");
-      btn.setAttribute("aria-current", "page");
-      var panel = document.getElementById("panel-" + btn.getAttribute("data-panel"));
-      panel.classList.add("on");
-      panel.hidden = false;
+  // Views and deep links: #practice, #tools, #tools/reference-tone, #tools/metronome, #tools/tuner (home = no hash)
+  var APP_NAME = "RiffReady Music Practice";
+  var VIEWS = { practice: "Practice", tools: "Tools" };
+  var TOOLS = { "reference-tone": { id: "tool-reference-tone", label: "Reference tone" }, "metronome": { id: "tool-metronome", label: "Metronome" }, "tuner": { id: "tool-tuner", label: "Chromatic tuner" } };
+  var lastHash = null;
+
+  function showView(name) {
+    document.querySelectorAll(".tab").forEach(function (b) {
+      var on = b.getAttribute("data-panel") === name;
+      b.classList.toggle("on", on);
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
+    document.querySelectorAll(".panel").forEach(function (p) {
+      var on = p.id === "panel-" + name;
+      p.classList.toggle("on", on);
+      p.hidden = !on;
+    });
+  }
+  function setTitle(part) { document.title = part ? part + " \u00b7 " + APP_NAME : APP_NAME; }
+  function focusEl(el) {
+    if (!el) return;
+    el.setAttribute("tabindex", "-1");
+    try { el.focus(); } catch (e) {}
+    if (el.scrollIntoView) el.scrollIntoView({ block: "start" });
+  }
+  function replaceHash(h) {
+    try { history.replaceState(null, "", h || location.pathname + location.search); } catch (e) {}
+    lastHash = location.hash;
+  }
+  function applyRoute(initial) {
+    var h = location.hash;
+    if (!initial && h === lastHash) return;
+    lastHash = h;
+    var raw = "";
+    try { raw = decodeURIComponent(h.slice(1)); } catch (e) { raw = ""; }
+    if (!raw) { showView("practice"); setTitle(null); if (!initial) focusEl(document.getElementById("practice-h")); return; }
+    var seg = raw.toLowerCase().split("/"), view = seg[0], item = seg.slice(1).join("/");
+    if (!VIEWS[view]) {
+      if (document.getElementById(raw)) return; // in-page anchor such as the skip link
+      showView("practice"); setTitle(null); replaceHash("");
+      setStatus("That link did not match a page here. Showing Practice.");
+      return;
+    }
+    showView(view);
+    if (view === "tools" && item) {
+      var t = TOOLS[item];
+      if (t) { setTitle(t.label + " \u00b7 Tools"); if (!initial) focusEl(document.getElementById(t.id)); else document.getElementById(t.id).scrollIntoView(); return; }
+      setStatus("That tool was not found. Showing Tools.");
+      replaceHash("#tools");
+    } else if (item) {
+      setStatus("That link was only partly recognised. Showing " + VIEWS[view] + ".");
+      replaceHash("#" + view);
+    }
+    setTitle(VIEWS[view]);
+    if (!initial) focusEl(document.getElementById(view === "practice" ? "practice-h" : "tools-h"));
+  }
+  function go(view, item) {
+    var h = "#" + view + (item ? "/" + item : "");
+    if (location.hash !== h) history.pushState(null, "", h);
+    applyRoute(false);
+  }
+  document.querySelectorAll(".tab").forEach(function (btn) {
+    btn.addEventListener("click", function () { go(btn.getAttribute("data-panel")); });
   });
+  window.addEventListener("popstate", function () { applyRoute(false); });
+  window.addEventListener("hashchange", function () { applyRoute(false); });
 
   var engineReady = null;
   function ensureEngine() {
@@ -316,6 +377,7 @@
   document.getElementById("import-file").addEventListener("change", function (ev) {
     var f = ev.target.files && ev.target.files[0];
     if (!f) return;
+    if (f.size > 50 * 1024 * 1024) { setStatus("That file is over 50 MB. Choose a smaller score."); ev.target.value = ""; return; }
     var reader = new FileReader();
     reader.onload = function () {
       ensureEngine().then(function () {
@@ -329,6 +391,7 @@
         }
       }).catch(function () {});
     };
+    reader.onerror = function () { setStatus("Could not read that file."); };
     reader.readAsArrayBuffer(f);
     ev.target.value = "";
   });
@@ -410,4 +473,7 @@
 
   buildTones();
   setStatus("Import a score or tap play for the demo");
+  applyRoute(true);
+  // Show the demo score without waiting for a tap; the engine is large, so start it after first paint.
+  setTimeout(function () { ensureEngine().catch(function () {}); }, 300);
 })();

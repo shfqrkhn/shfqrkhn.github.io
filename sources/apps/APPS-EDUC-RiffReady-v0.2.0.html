@@ -3,25 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lQCFVxC7n/bvRFlvClAe3tfEIZUccssfh9ePlNDhTYw=' 'sha256-nDRhyWaYcyg0ofNxG5fuuMDNfIN/OWzvuBEIv7I+nps='; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src blob: data:; worker-src blob:; child-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lQCFVxC7n/bvRFlvClAe3tfEIZUccssfh9ePlNDhTYw=' 'sha256-MNhUaRWsT9XZhjML1Cy5MP33+HIIZsAe8pOn5D/dlLs='; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src blob: data:; worker-src blob:; child-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Play, practise and master songs offline.">
-<meta name="application-version" content="0.1.0">
+<meta name="application-version" content="0.2.0">
 <title>RiffReady Music Practice</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232a7a78' stroke-width='2'%3E%3Cpath d='M9 18v-6a3 3 0 0 1 6 0v6'/%3E%3Cpath d='M6 8v12'/%3E%3Cpath d='M18 8v12'/%3E%3C/svg%3E">
 <style>
 /* OMNEVUM KIT:BEGIN */
 :root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
---bg:#faf8f4;--fg:#1f1c19;--mut:#4f4a43;--card:#fff;--line:#d9d3c8;--acc:#2f6b5e;--on-acc:#fff;
+--bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
 --r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
---ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light}
-:root[data-look=charcoal]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;color-scheme:dark}
-:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark}
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
 :root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
-@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#7ab8a8;--on-acc:#14110d;--shadow:none;
---ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark}}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
 
 :root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 ::selection{background:var(--acc);color:var(--on-acc)}
@@ -45,12 +47,12 @@ header.bar{padding:var(--s5) 0 var(--s2)}
 .ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
 .ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
 .ib.sm{width:36px;height:36px;border:0;background:none;box-shadow:none}
-.card,.today{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
 .today{margin:var(--s2) 0 var(--s4)}
 .sec{margin:var(--s3) 0}
 .sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
 .sec>summary::-webkit-details-marker{display:none}
-.sec h2{margin:0;font-size:1.1rem}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
 .sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
 .sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
 .sec:not([open])>summary .chev{rotate:-90deg}
@@ -60,14 +62,14 @@ header.bar{padding:var(--s5) 0 var(--s2)}
 .rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
 .launch{display:flex;align-items:stretch;gap:6px;min-width:0}
 .launch>.tile{flex:1;min-width:0}
-.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--card);color:inherit;text-decoration:none;box-shadow:var(--shadow)}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
 a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
 .ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
 .ic svg{width:22px;height:22px}
 .tx{display:flex;flex-direction:column;min-width:0}
-.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
 .tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
-.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
 .pin:hover{border-color:var(--acc);color:var(--fg)}
 .pin svg{width:20px;height:20px}
 .pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
@@ -100,8 +102,8 @@ footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:f
 
 .lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
 @media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
-@media(forced-colors:active){.tile,.ib,.card,.today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
-@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
 
 .off{position:relative}.off .st{display:none}
 .off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
@@ -114,6 +116,7 @@ a,button,input,summary,label{touch-action:manipulation}
 body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 @media(hover:none){a.tile:hover{transform:none}}
 
+.omn-today{padding:var(--s1) var(--s4) var(--s2)}
 .today{padding:var(--s1) var(--s4) var(--s2)}
 .th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
 .td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
@@ -124,20 +127,11 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 .nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
 .nudge p[hidden]{display:none}
 
-.cz:not(.all) .slides{display:grid}
-.cz:not(.all) .slides>.nudge{grid-area:1/1}
-.slides>.nudge.off{visibility:hidden;opacity:0}
-@media(prefers-reduced-motion:no-preference){.cz.fx .slides>.nudge{transition:opacity .15s,visibility .15s}}
-.tc{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--s1);padding-top:var(--s1);border-top:1px solid var(--line)}
-.tc[hidden],.dots[hidden]{display:none}
-.dots{display:flex;gap:var(--s1)}
-.dot{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--mut);cursor:pointer}
-.dot svg{width:20px;height:20px}
-.dot[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
-#pp .pl,#pp.paused .pa{display:none}#pp.paused .pl{display:inline}
-#pp[aria-disabled=true]{opacity:.55;cursor:not-allowed}
-#va .one,.all #va .al{display:none}.all #va .one{display:inline}
-@media(forced-colors:active){.dot{border:1px solid CanvasText}.dot[aria-pressed=true]{outline:2px solid Highlight}}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
 /* OMNEVUM KIT:END */
 :root[data-app]{--acc:hsl(var(--hue,168) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
@@ -171,6 +165,9 @@ h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,seri
 .readout dt{color:var(--mut)}
 .readout dd{margin:0;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#score svg.at-surface-svg{width:auto;height:auto;max-width:none;fill:initial;flex:none}
+@media(max-width:480px){.ph .tag{display:none}.ph h1{font-size:1.1rem;overflow-wrap:normal;min-width:0}}
+
 </style>
 </head>
 <body>
@@ -201,7 +198,7 @@ h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,seri
         <p>Tap play to start audio.</p>
       </div>
       <div class="card transport" id="transport">
-        <button type="button" class="ib tb" id="btn-play" disabled aria-label="Play" title="Play"><svg class="tb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4v16l13 -8l-13 -8" /></svg></button>
+        <button type="button" class="ib tb" id="btn-play" aria-label="Play" title="Play"><svg class="tb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 4v16l13 -8l-13 -8" /></svg></button>
         <button type="button" class="ib tb" id="btn-pause" disabled aria-label="Pause" title="Pause"><svg class="tb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12" />
   <path d="M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12" /></svg></button>
         <button type="button" class="btn" id="btn-stop" disabled>Stop</button>
@@ -212,21 +209,21 @@ h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,seri
       </div>
     </section>
     <section class="panel" id="panel-tools" hidden>
-      <h2 class="vh">Tools</h2>
+      <h2 class="vh" id="tools-h">Tools</h2>
       <div class="card">
-        <h3>Reference tone</h3>
+        <h3 id="tool-reference-tone">Reference tone</h3>
         <p class="hint">No microphone. Tap a note.</p>
         <div class="tone-grid" id="tone-grid"></div>
       </div>
       <div class="card">
-        <h3>Metronome</h3>
+        <h3 id="tool-metronome">Metronome</h3>
         <label class="ctl">Tempo <input type="number" id="metro-bpm" min="30" max="240" value="96"></label>
         <button type="button" class="btn" id="metro-tap">Tap tempo</button>
         <button type="button" class="btn primary" id="metro-start">Start</button>
         <button type="button" class="btn" id="metro-stop" disabled>Stop</button>
       </div>
       <div class="card">
-        <h3>Chromatic tuner</h3>
+        <h3 id="tool-tuner">Chromatic tuner</h3>
         <p class="hint">Microphone is optional. Nothing is recorded.</p>
         <button type="button" class="btn primary" id="tuner-mic">Use microphone</button>
         <button type="button" class="btn" id="tuner-stop" disabled>Stop mic</button>
@@ -38838,8 +38835,7 @@ ${ge.generateSignatures(e2)}`, severity: 2, start: i2.start, end: i2.end }), n2 
       player: {
         enablePlayer: true,
         enableCursor: true,
-        enableUserInteraction: true,
-        soundFont: b64ToBytes(vendor.sf3).buffer
+        enableUserInteraction: true
       },
       display: {
         layoutMode: "horizontal",
@@ -38848,6 +38844,12 @@ ${ge.generateSignatures(e2)}`, severity: 2, start: i2.start, end: i2.end }), n2 
       }
     };
     if (alphaTab.Environment) alphaTab.Environment.scriptFile = coreUrl;
+    // The synth runs in a worker made from the embedded engine text (the page CSP allows blob workers but not
+    // importScripts of a blob). Playback uses the ScriptProcessor output because the CSP does not allow worklet modules.
+    var engineText = document.getElementById("rr-engine").textContent;
+    var workerSrc = URL.createObjectURL(new Blob([engineText + "\n;alphaTab.Environment.initializeWorker();"], { type: "text/javascript" }));
+    alphaTab.Environment.initializeMain(function () { return new Worker(workerSrc); }, function () { return Promise.resolve(); });
+    settings.player.outputMode = alphaTab.PlayerOutputMode ? alphaTab.PlayerOutputMode.WebAudioScriptProcessor : 1;
     var api = new alphaTab.AlphaTabApi(scoreEl, settings);
     api.playerStateChanged.on(function (s) {
       var playing = s && (s.state === 1 || s.state === "playing");
@@ -38869,6 +38871,7 @@ ${ge.generateSignatures(e2)}`, severity: 2, start: i2.start, end: i2.end }), n2 
       setStatus(e && e.message ? e.message : "Load failed");
     });
     atApi = api;
+    try { api.loadSoundFont(b64ToBytes(vendor.sf3), false); } catch (e) { setStatus("Sound bank failed to load"); }
     api.tex(vendor.demo);
     return api;
   }
@@ -39069,17 +39072,72 @@ ${ge.generateSignatures(e2)}`, severity: 2, start: i2.start, end: i2.end }), n2 
     document.documentElement.setAttribute("data-look", look);
   });
 
-  document.querySelectorAll(".tab").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      document.querySelectorAll(".tab").forEach(function (b) { b.classList.remove("on"); b.removeAttribute("aria-current"); });
-      document.querySelectorAll(".panel").forEach(function (p) { p.classList.remove("on"); p.hidden = true; });
-      btn.classList.add("on");
-      btn.setAttribute("aria-current", "page");
-      var panel = document.getElementById("panel-" + btn.getAttribute("data-panel"));
-      panel.classList.add("on");
-      panel.hidden = false;
+  // Views and deep links: #practice, #tools, #tools/reference-tone, #tools/metronome, #tools/tuner (home = no hash)
+  var APP_NAME = "RiffReady Music Practice";
+  var VIEWS = { practice: "Practice", tools: "Tools" };
+  var TOOLS = { "reference-tone": { id: "tool-reference-tone", label: "Reference tone" }, "metronome": { id: "tool-metronome", label: "Metronome" }, "tuner": { id: "tool-tuner", label: "Chromatic tuner" } };
+  var lastHash = null;
+
+  function showView(name) {
+    document.querySelectorAll(".tab").forEach(function (b) {
+      var on = b.getAttribute("data-panel") === name;
+      b.classList.toggle("on", on);
+      if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
     });
+    document.querySelectorAll(".panel").forEach(function (p) {
+      var on = p.id === "panel-" + name;
+      p.classList.toggle("on", on);
+      p.hidden = !on;
+    });
+  }
+  function setTitle(part) { document.title = part ? part + " \u00b7 " + APP_NAME : APP_NAME; }
+  function focusEl(el) {
+    if (!el) return;
+    el.setAttribute("tabindex", "-1");
+    try { el.focus(); } catch (e) {}
+    if (el.scrollIntoView) el.scrollIntoView({ block: "start" });
+  }
+  function replaceHash(h) {
+    try { history.replaceState(null, "", h || location.pathname + location.search); } catch (e) {}
+    lastHash = location.hash;
+  }
+  function applyRoute(initial) {
+    var h = location.hash;
+    if (!initial && h === lastHash) return;
+    lastHash = h;
+    var raw = "";
+    try { raw = decodeURIComponent(h.slice(1)); } catch (e) { raw = ""; }
+    if (!raw) { showView("practice"); setTitle(null); if (!initial) focusEl(document.getElementById("practice-h")); return; }
+    var seg = raw.toLowerCase().split("/"), view = seg[0], item = seg.slice(1).join("/");
+    if (!VIEWS[view]) {
+      if (document.getElementById(raw)) return; // in-page anchor such as the skip link
+      showView("practice"); setTitle(null); replaceHash("");
+      setStatus("That link did not match a page here. Showing Practice.");
+      return;
+    }
+    showView(view);
+    if (view === "tools" && item) {
+      var t = TOOLS[item];
+      if (t) { setTitle(t.label + " \u00b7 Tools"); if (!initial) focusEl(document.getElementById(t.id)); else document.getElementById(t.id).scrollIntoView(); return; }
+      setStatus("That tool was not found. Showing Tools.");
+      replaceHash("#tools");
+    } else if (item) {
+      setStatus("That link was only partly recognised. Showing " + VIEWS[view] + ".");
+      replaceHash("#" + view);
+    }
+    setTitle(VIEWS[view]);
+    if (!initial) focusEl(document.getElementById(view === "practice" ? "practice-h" : "tools-h"));
+  }
+  function go(view, item) {
+    var h = "#" + view + (item ? "/" + item : "");
+    if (location.hash !== h) history.pushState(null, "", h);
+    applyRoute(false);
+  }
+  document.querySelectorAll(".tab").forEach(function (btn) {
+    btn.addEventListener("click", function () { go(btn.getAttribute("data-panel")); });
   });
+  window.addEventListener("popstate", function () { applyRoute(false); });
+  window.addEventListener("hashchange", function () { applyRoute(false); });
 
   var engineReady = null;
   function ensureEngine() {
@@ -39096,6 +39154,7 @@ ${ge.generateSignatures(e2)}`, severity: 2, start: i2.start, end: i2.end }), n2 
   document.getElementById("import-file").addEventListener("change", function (ev) {
     var f = ev.target.files && ev.target.files[0];
     if (!f) return;
+    if (f.size > 50 * 1024 * 1024) { setStatus("That file is over 50 MB. Choose a smaller score."); ev.target.value = ""; return; }
     var reader = new FileReader();
     reader.onload = function () {
       ensureEngine().then(function () {
@@ -39109,6 +39168,7 @@ ${ge.generateSignatures(e2)}`, severity: 2, start: i2.start, end: i2.end }), n2 
         }
       }).catch(function () {});
     };
+    reader.onerror = function () { setStatus("Could not read that file."); };
     reader.readAsArrayBuffer(f);
     ev.target.value = "";
   });
@@ -39190,6 +39250,9 @@ ${ge.generateSignatures(e2)}`, severity: 2, start: i2.start, end: i2.end }), n2 
 
   buildTones();
   setStatus("Import a score or tap play for the demo");
+  applyRoute(true);
+  // Show the demo score without waiting for a tap; the engine is large, so start it after first paint.
+  setTimeout(function () { ensureEngine().catch(function () {}); }, 300);
 })();
 </script>
 </body>

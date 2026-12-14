@@ -48,6 +48,7 @@ def st(i, name=None, scheme="https", hls=0, path="long.wav", url=None, homepage=
 
 SEARCH = {
     "zzzz": lambda off: [],
+    "jazz station": lambda off: [st(1), st(2), st(3)],
     "jazz": lambda off: [st(1), st(2), st(3)],
     "mixed": lambda off: [st(1), st(2), st(3), st(4, scheme="http"), st(5, scheme="http")],
     "hls": lambda off: [st(1), st(2, hls=1)],
@@ -1505,6 +1506,72 @@ def t_claims(c):
     ok(all(h.endswith(".api.radio-browser.info") or h == "streams.fixture.test" for h in hosts), "contacts %r" % hosts)
     about = pg.text_content("#dlg-about")
     ok("api.radio-browser.info" in about and "broadcaster" in about, "privacy note names the contacts")
+
+
+def open_at(c, frag):
+    """A new page opened directly at a deep link."""
+    pg = c.context.new_page()
+    pg.on("pageerror", lambda e: c.errors.append("pageerror: " + str(e)))
+    pg.goto(c.url + frag)
+    pg.wait_for_selector("html[data-ready='1']", timeout=15000)
+    return pg
+
+
+@case("HV-DL deep links: every view, a style, a genre and a station open by URL; Back/Forward; bad links fall back")
+def t_deeplinks(c):
+    views = {"focus": "tab-focus", "relax": "tab-relax", "sleep": "tab-sleep", "search": "tab-radio", "radio": "tab-radio", "library": "tab-library", "timers": "tab-timers"}
+    for frag, pane in views.items():
+        pg = open_at(c, "#" + frag)
+        ok(not pg.evaluate("document.getElementById('%s').hidden" % pane), "#%s shows %s" % (frag, pane))
+        ok(" \u00b7 MellowMuffle Radio" in pg.title() or pg.title() == "MellowMuffle Radio", "title %r" % pg.title())
+        pg.close()
+    pg = open_at(c, "#relax/ambient")
+    wait_for(pg, "() => document.querySelectorAll('#relax-list li').length === 3")
+    ok(names(pg, "#relax-list")[0] == "Ambient Station 1", "style link loads that style: %r" % names(pg, "#relax-list"))
+    ok(pg.title() == "ambient \u00b7 Relax \u00b7 MellowMuffle Radio", pg.title())
+    pg.close()
+    pg = open_at(c, "#library/backup")
+    ok(not pg.evaluate("document.getElementById('tab-library').hidden"), "library section link shows library")
+    pg.close()
+    pg = open_at(c, "#timers/sleep")
+    ok(not pg.evaluate("document.getElementById('tab-timers').hidden"), "timers section link")
+    pg.close()
+    pg = open_at(c, "#genre/jazz")
+    wait_for(pg, "() => document.querySelectorAll('#result-list li').length === 3")
+    ok(pg.input_value("#q-tag") == "jazz" and pg.evaluate("location.hash") == "#genre/jazz", "genre link keeps its hash")
+    pg.close()
+    pg = open_at(c, "#station/jazz-station-2")
+    wait_for(pg, "() => document.querySelectorAll('#result-list li').length === 3")
+    ok(pg.evaluate("location.hash") == "#station/jazz-station-2", "station hash kept")
+    ok(pg.evaluate("document.activeElement.getAttribute('aria-label')") == "Play Jazz Station 2", "station Play button focused")
+    ok(pg.title() == "Jazz Station 2 \u00b7 MellowMuffle Radio", pg.title())
+    pg.close()
+    pg = open_at(c, "#about")
+    ok(pg.evaluate("document.getElementById('dlg-about').open"), "#about opens the About dialog")
+    pg.close()
+    pg = open_at(c, "#nonsense")
+    ok(pg.evaluate("location.hash") == "" and not pg.evaluate("document.getElementById('tab-focus').hidden"), "unknown hash falls back to Focus")
+    ok("did not match" in pg.text_content("#toast-text"), "polite message shown")
+    pg.close()
+    pg = open_at(c, "#relax/nope")
+    ok(pg.evaluate("location.hash") == "#relax" and not pg.evaluate("document.getElementById('tab-relax').hidden"), "unknown style falls back to the view")
+    pg.close()
+    pg = open_at(c, "#main")
+    ok(pg.evaluate("location.hash") == "#main", "in-page anchor left alone")
+    pg.close()
+    pg = open_at(c, "")
+    tab(pg, "relax"); tab(pg, "library")
+    ok(pg.evaluate("location.hash") == "#library", "tab click updates the hash")
+    pg.go_back()
+    wait_for(pg, "() => !document.getElementById('tab-relax').hidden")
+    ok(pg.evaluate("location.hash") == "#relax", "Back returns to Relax")
+    pg.go_forward()
+    wait_for(pg, "() => !document.getElementById('tab-library').hidden")
+    pg.click("#open-about")
+    ok(pg.evaluate("location.hash") == "#about", "About dialog gets a hash")
+    pg.keyboard.press("Escape")
+    wait_for(pg, "() => location.hash === '#library'")
+    ok(not pg.evaluate("document.getElementById('dlg-about').open"), "dialog closed")
 
 
 # ---------------------------------------------------------------- mutants: each must make its case fail

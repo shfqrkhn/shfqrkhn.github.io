@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h5PmPIZ/CRKjxfnGrGEgnsZfahRVsgQEE2SO+jlK79w='; style-src 'sha256-x16VhyIRdnqdZnHswbFTZPOiFeHNm50jfDBasU5R1vo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GMvmor3pndqwIuY7PrDCwo+SXiW9WvX51srRGfhr2SI='; style-src 'sha256-x16VhyIRdnqdZnHswbFTZPOiFeHNm50jfDBasU5R1vo='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Trim, convert and strip camera data from images on this device.">
-<meta name="application-version" content="1.0.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<meta name="application-version" content="1.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
 <title>TrimTuck Tools</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
 <style>
@@ -560,20 +560,88 @@ var rough=function(){"use strict";function t(t,e,s){if(t&&t.length){const[n,o]=e
   root.setAttribute("data-look", LOOKS.indexOf(pref) < 0 ? "auto" : pref);
   renderItems(); renderResults();
 
-  // Tabs (Images / PDF / Diagrams / OCR)
+  // Tabs (Images / PDF / Diagrams / OCR) with deep links: #tool/<slug>
+  var APP = "TrimTuck Tools";
   var tabNames = ["images", "pdf", "diagram", "ocr"];
+  var TAB_LABEL = { images: "Images", pdf: "PDF", diagram: "Diagrams", ocr: "OCR" };
+  // slug -> tab and the control to focus. The first four are the canonical tab URLs; the rest are single tools.
+  var ROUTES = {
+    "images": { tab: "images", focus: "panel-images" },
+    "pdf": { tab: "pdf", focus: "panel-pdf" },
+    "diagrams": { tab: "diagram", focus: "panel-diagram" },
+    "ocr": { tab: "ocr", focus: "panel-ocr" },
+    "trim-and-convert": { tab: "images", focus: "make", name: "Trim and convert images" },
+    "remove-camera-data": { tab: "images", focus: "stripOnly", name: "Remove camera data" },
+    "pdf-merge": { tab: "pdf", focus: "pdfMerge", name: "Merge PDFs" },
+    "pdf-extract-pages": { tab: "pdf", focus: "pdfSplit", name: "Extract PDF pages" },
+    "pdf-extract-text": { tab: "pdf", focus: "pdfExtractText", name: "Extract PDF text" },
+    "sketch-diagrams": { tab: "diagram", focus: "diagRender", name: "Sketch diagrams" },
+    "ocr-budget": { tab: "ocr", focus: "ocrProbe", name: "OCR file-size check" }
+  };
+  var TAB_SLUG = { images: "images", pdf: "pdf", diagram: "diagrams", ocr: "ocr" };
+  var firstRoute = true;
   function showTab(name) {
     tabNames.forEach(function (t) {
       var btn = $("tab-" + t), pnl = $("panel-" + t);
-      if (btn) btn.setAttribute("aria-selected", String(t === name));
+      if (btn) { btn.setAttribute("aria-selected", String(t === name)); btn.tabIndex = t === name ? 0 : -1; }
       if (pnl) pnl.hidden = t !== name;
     });
     if (name === "diagram") renderDiagram();
   }
+  function setTitle(r) { document.title = (r ? (r.name || TAB_LABEL[r.tab]) + " \u00b7 " : "") + APP; }
+  // Apply a hash to the page. Returns the canonical hash to show (or null for home / foreign hash).
+  function applyRoute(initial) {
+    var raw = "";
+    try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) { raw = ""; }
+    if (!raw) { showTab("images"); setTitle(null); return; }
+    var m = /^tool\/([a-z0-9-]+)$/.exec(raw), legacy = /^(images|pdf|diagram|ocr|diagrams)$/.exec(raw);
+    var slug = m ? m[1] : legacy ? legacy[1] : "";
+    if (slug === "diagram") slug = "diagrams";
+    if (!slug) {
+      // An in-page anchor (skip link, element id) is left alone; anything else is a stale link.
+      if (document.getElementById(raw)) return;
+      showTab("images"); setTitle(null);
+      say("That link does not match a tool. Showing Images.");
+      history.replaceState(null, "", location.pathname + location.search);
+      return;
+    }
+    var r = ROUTES[slug];
+    if (!r) {
+      showTab("images"); setTitle(null);
+      say("That tool was not found. Showing Images.");
+      history.replaceState(null, "", "#tool/images");
+      setTitle(ROUTES.images);
+      return;
+    }
+    showTab(r.tab); setTitle(r);
+    if (legacy || !m) history.replaceState(null, "", "#tool/" + slug);
+    if (!initial) {
+      var target = $(r.focus);
+      if (target) {
+        if (/^panel-/.test(r.focus)) { var h = target.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus(); } }
+        else { try { target.focus(); target.scrollIntoView({ block: "center" }); } catch (e) {} }
+      }
+    }
+  }
+  function go(slug) {
+    var want = "#tool/" + slug;
+    if (location.hash !== want) history.pushState(null, "", want);
+    applyRoute(false);
+  }
   tabNames.forEach(function (t) {
     var btn = $("tab-" + t);
-    if (btn) btn.addEventListener("click", function () { showTab(t); });
+    if (!btn) return;
+    btn.addEventListener("click", function () { go(TAB_SLUG[t]); });
+    btn.addEventListener("keydown", function (ev) {
+      var i = tabNames.indexOf(t), n = ev.key === "ArrowRight" ? i + 1 : ev.key === "ArrowLeft" ? i - 1 : ev.key === "Home" ? 0 : ev.key === "End" ? tabNames.length - 1 : -1;
+      if (n < 0) return;
+      ev.preventDefault();
+      n = (n + tabNames.length) % tabNames.length;
+      go(TAB_SLUG[tabNames[n]]); $("tab-" + tabNames[n]).focus();
+    });
   });
+  window.addEventListener("popstate", function () { applyRoute(false); });
+  window.addEventListener("hashchange", function () { applyRoute(false); });
 
   // Shared helper to push any generated blob (PDF / SVG / PNG / TXT) into Results + Manifest
   function pushResult(name, blob, width, height, from) {
@@ -809,6 +877,9 @@ var rough=function(){"use strict";function t(t,e,s){if(t&&t.length){const[n,o]=e
     $("ocrBudgetMsg").textContent = f.name + " (" + bytesText(f.size) + "): " + (ok ? "within the 25 MiB OCR file cap (WASM OCR is deferred under connect-src none / 15 MB precache budget)." : "exceeds the 25 MiB OCR file cap.");
     this.value = "";
   });
+
+  // Open the tool named in the URL (after everything above is wired up).
+  applyRoute(true);
 })();
 </script>
 </body>
