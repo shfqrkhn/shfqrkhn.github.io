@@ -1,11 +1,12 @@
 """PennyPlanner storage, validation, status & chart a11y harness (Playwright, chromium, headless).
 Usage:
-  py -3.14 converge/tests/PennyPlanner/test_pennyplanner.py [--url http://127.0.0.1:8831/pennyplanner.html]
-  py -3.14 -m unittest converge/tests/PennyPlanner/test_pennyplanner.py -v
+  python converge/tests/PennyPlanner/test_pennyplanner.py [--url URL]
+  python -m unittest converge/tests/PennyPlanner/test_pennyplanner.py -v
 Covers: import validation (prep & CSV & UI pre-confirm), failed erase honesty,
 stale success text beside 'Not saved', chart text alternatives, Edit Budget refusal keeps dialog,
 two tabs, tz move idempotence, failed write."""
 import argparse
+import contextlib
 import functools
 import http.server
 import json
@@ -485,32 +486,41 @@ def run_suite(url):
     return res
 
 
+@contextlib.contextmanager
+def _source_server():
+    class QuietHandler(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+    handler = functools.partial(QuietHandler, directory=str(SOURCE_DIR))
+    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    port = httpd.server_address[1]
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{port}/{SOURCE_NAME}"
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
 class PennyPlannerTests(unittest.TestCase):
     def test_pennyplanner_suite(self):
-        class QuietHandler(http.server.SimpleHTTPRequestHandler):
-            def log_message(self, *args):
-                pass
-
-        handler = functools.partial(QuietHandler, directory=str(SOURCE_DIR))
-        httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
-        port = httpd.server_address[1]
-        thread = threading.Thread(target=httpd.serve_forever, daemon=True)
-        thread.start()
-        try:
-            url = f"http://127.0.0.1:{port}/{SOURCE_NAME}"
+        with _source_server() as url:
             results = run_suite(url)
             failed = [name for name, passed in results if not passed]
             self.assertEqual(failed, [], f"Failed checks: {failed}")
-        finally:
-            httpd.shutdown()
-            httpd.server_close()
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--url", default="http://127.0.0.1:8831/pennyplanner.html")
+    ap.add_argument("--url", default="")
     url = ap.parse_args().url
-    results = run_suite(url)
+    if url:
+        results = run_suite(url)
+    else:
+        with _source_server() as srv_url:
+            results = run_suite(srv_url)
     sys.exit(0 if all(c for _, c in results) else 1)
 
 
