@@ -21,6 +21,11 @@ srv = None
 if not a.url:
     os.makedirs(a.out, exist_ok=True)
     html = open(a.src, newline='', encoding='utf-8').read()
+    # Mirror the builder's vendor substitution in the temporary test page.
+    if '@@CHARTJS@@' in html:
+        vendor = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'sources', 'vendor', 'chart.umd.min.js')
+        with open(vendor, encoding='utf-8') as chart:
+            html = html.replace('@@CHARTJS@@', chart.read().rstrip())
     html = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '', html)
     open(os.path.join(a.out, 'page.html'), 'w', newline='', encoding='utf-8').write(html)
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(a.port), '--bind', '127.0.0.1'],

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="MusingMug Journal: A private space for reflection, a clear path for growth.">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gQEavRcuXkqgwXIfdhQ1JH8efJHuern9he3SWXH0EMY=' 'sha256-sRmaZS2rlEWQnvzSfrxilwetsqNvnFoM7S001Mv93E8=' 'sha256-7GEl2irPxokh2HhVVZ+h+fgAYF0IHLRvTdBaBC5Ca6I=' 'sha256-7QQvwqcgTvEpWkDCSJhV2LB9uL4kMXoUqjN7NxnJ++I=' 'sha256-colON4kAgxxPX4EHhIJKNB6Q6SR6dFBQgYWjG3pHT+g='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; trusted-types dompurify noodlenudge-html">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gQEavRcuXkqgwXIfdhQ1JH8efJHuern9he3SWXH0EMY=' 'sha256-sRmaZS2rlEWQnvzSfrxilwetsqNvnFoM7S001Mv93E8=' 'sha256-7GEl2irPxokh2HhVVZ+h+fgAYF0IHLRvTdBaBC5Ca6I=' 'sha256-7QQvwqcgTvEpWkDCSJhV2LB9uL4kMXoUqjN7NxnJ++I=' 'sha256-8KzCL/I3AGIA2AkBuRffIeUr/lnEQRdEdEV8bs2Xo+M='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; trusted-types dompurify noodlenudge-html">
     <meta name="theme-color" content="#faf8f4">
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3QgeD0nNScgeT0nMycgd2lkdGg9JzIyJyBoZWlnaHQ9JzI2JyByeD0nMicgZmlsbD0nI0ZGRkNGNScgc3Ryb2tlPScjOEI0MTYwJyBzdHJva2Utd2lkdGg9JzInLz48cGF0aCBkPSdNMTIgM3YyNicgc3Ryb2tlPScjOEI0MTYwJyBzdHJva2Utd2lkdGg9JzInLz48L3N2Zz4=">
     <title>MusingMug Journal</title>
@@ -2008,7 +2008,7 @@ function a(e,t){return n(e)||r(e,t)||o(e,t)||i()}function o(e,n){if(e){if(typeof
         return { exportData, importData, resetData, fillWithRandomData }; })();
         
         NoodleNudge.App = (() => {
-            const routes = { dashboard: NoodleNudge.UI.DashboardView, assessments: NoodleNudge.UI.AssessmentsView, assessment: (p) => NoodleNudge.UI.AssessmentTakerView(p.id), results: (p) => NoodleNudge.UI.ResultsView(p.id), journal: (p) => NoodleNudge.UI.JournalView(p || {}), settings: NoodleNudge.UI.SettingsView, licences: NoodleNudge.UI.LicencesView };
+            const routes = new Map(Object.entries({ dashboard: NoodleNudge.UI.DashboardView, assessments: NoodleNudge.UI.AssessmentsView, assessment: (p) => NoodleNudge.UI.AssessmentTakerView(p.id), results: (p) => NoodleNudge.UI.ResultsView(p.id), journal: (p) => NoodleNudge.UI.JournalView(p || {}), settings: NoodleNudge.UI.SettingsView, licences: NoodleNudge.UI.LicencesView }));
             /* Deep links: #journal, #journal/entries, #journal/calendar, #journal/data, #journal/entry/<opaque id>, #prompt/<n>, #assessments, #assessment/<slug>, #results/<slug>, #backup, #licences. Entry links carry the random entry id only, never text or title. */
             const asSlug = (id) => String(id).replace(/_v\d+(\.\d+)*$/, '').replace(/_/g, '-').toLowerCase();
             const fromSlug = (sl) => Object.keys(NoodleNudge.State.get().assessments || {}).find(id => asSlug(id) === sl);
@@ -2050,7 +2050,7 @@ function a(e,t){return n(e)||r(e,t)||o(e,t)||i()}function o(e,n){if(e){if(typeof
             };
             const navigate = (path, params = {}, quiet = false, fromRoute = false) => {
                 window.scrollTo(0, 0);
-                const viewFn = routes[path];
+                const viewFn = routes.get(path);
                 if (typeof viewFn === 'function') {
                     NoodleNudge.Logger.info(`Navigating to ${path}`);
                     cur = { path, id: params && params.id ? params.id : null };

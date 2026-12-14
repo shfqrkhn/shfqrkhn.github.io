@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-B3PmbZHe9dO6KoEZRxAzzrMpVmTo6kCTYsxux8K1hy8='; style-src 'sha256-BNhhrF13P4yxIdgclRisnF/DBnoWP54M+5mc+vComPg='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JNSEWBHHcr4MkNTJDMiaRTtDvwFxdizHD4zzOLGyNZk='; style-src 'sha256-BNhhrF13P4yxIdgclRisnF/DBnoWP54M+5mc+vComPg='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="application-version" content="0.3.0">
@@ -1520,7 +1520,7 @@ function confirmAction(text, okLabel, run) {
 }
 
 /* ---------- purpose tabs: live tag searches, last list kept for offline viewing ---------- */
-const purpose = {};
+const purpose = new Map();
 function purposeQuery(tag) {
   const qs = new URLSearchParams({ tag: tag, tagExact: "true", is_https: "true", hidebroken: "true", order: "votes", reverse: "true", limit: String(PURPOSE_LIMIT) });
   return "/json/stations/search?" + qs.toString();
@@ -1534,7 +1534,7 @@ function purposeState(name, kind, title, detail, action) {
 }
 function renderTags(name) {
   const box = $(name + "-tags");
-  const cur = purpose[name] && purpose[name].tag;
+  const cur = purpose.get(name) && purpose.get(name).tag;
   if (box.children.length) {
     Array.prototype.forEach.call(box.children, function (b) { b.setAttribute("aria-pressed", b.textContent === cur ? "true" : "false"); });
     return;
@@ -1544,7 +1544,11 @@ function renderTags(name) {
   });
 }
 async function loadPurpose(name, tag) {
-  const p = purpose[name] || (purpose[name] = { tag: PURPOSES[name].tags[0], token: 0, items: [], from: "none", at: 0 });
+  if (!PURPOSE_NAMES.includes(name)) return;
+  if (!purpose.has(name)) {
+    purpose.set(name, { tag: PURPOSES[name].tags[0], token: 0, items: [], from: "none", at: 0 });
+  }
+  const p = purpose.get(name);
   if (tag) p.tag = tag;
   const token = ++p.token;
   const key = "purpose:" + name + ":" + p.tag;
@@ -1580,7 +1584,7 @@ async function loadPurpose(name, tag) {
   $(name + "-list").setAttribute("data-tag", p.tag);
 }
 function renderPurposeLists() {
-  PURPOSE_NAMES.forEach(function (n) { if (purpose[n] && purpose[n].items.length) renderStationList($(n + "-list"), purpose[n].items, { save: true }); });
+  PURPOSE_NAMES.forEach(function (n) { if (purpose.get(n) && purpose.get(n).items.length) renderStationList($(n + "-list"), purpose.get(n).items, { save: true }); });
 }
 
 /* ---------- timers: one clock computed from timestamps ----------
@@ -1857,7 +1861,7 @@ function showTab(name) {
     const b = document.querySelector('nav.tabs [data-tab="' + t + '"]');
     if (t === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
-  if (PURPOSES[name] && !purpose[name]) loadPurpose(name);
+  if (PURPOSE_NAMES.includes(name) && !purpose.get(name)) loadPurpose(name);
 }
 function hashOf(view, item) { return view ? "#" + view + (item ? "/" + item : "") : ""; }
 /* user navigation: a new history entry, then route */
@@ -1933,7 +1937,7 @@ async function applyRoute(initial) {
   }
   showTab(view);
   const label = TAB_LABEL[view];
-  if (PURPOSES[view] && item) {
+  if (PURPOSE_NAMES.includes(view) && item) {
     const tag = PURPOSES[view].tags.find(function (t) { return slugify(t) === slugify(item); });
     if (tag) { setTitle(tag + " · " + label); loadPurpose(view, tag); if (!initial && !(document.activeElement && document.activeElement.closest("#" + view + "-tags"))) focusHeading($("h-" + view)); return; }
     routeMsg("That style is not on this page. Showing " + label + ".");
@@ -2031,7 +2035,7 @@ function wire() {
       ev.preventDefault(); togglePlay();
     }
   });
-  window.addEventListener("online", function () { const p = purpose[currentTab]; if (p && p.from !== "live") loadPurpose(currentTab); });
+  window.addEventListener("online", function () { const p = purpose.get(currentTab); if (p && p.from !== "live") loadPurpose(currentTab); });
   document.addEventListener("visibilitychange", function () { tick(); schedule(); });
   window.addEventListener("pageshow", function () { tick(); schedule(); });
   /* a restored focus timer can chime only after the page has been touched once */
@@ -2071,7 +2075,7 @@ window.MellowMuffle = Object.freeze({
   storageMode: function () { return Store.mode; },
   timers: function () { return clone(timers); },
   audio: function () { return { volume: audio.volume, paused: audio.paused, src: audio.getAttribute("src") ? audio.src : "", phase: now.phase, error: now.error, canFade: canFade() }; },
-  purpose: function (n) { return clone(purpose[n] || null); },
+  purpose: function (n) { return clone(purpose.get(n) || null); },
   readStore: function (k) { return Store.get(k); },
   writeStore: function (k, v) { return Store.put(k, v); }
 });

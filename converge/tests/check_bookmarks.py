@@ -55,6 +55,18 @@ def check(page):
     assert page.url.endswith("#sim")
     page.go_back()
     expect(page.locator("#groups")).to_be_visible()
+    # Unknown names must fall back without blocking the next valid route.
+    for app, valid, title in [
+        ("mellowmuffle", "relax", "Relax"),
+        ("musingmug", "journal", "Journal"),
+    ]:
+        url = pages[app].as_uri()
+        for name in ("constructor", "toString", "__proto__"):
+            page.goto(url + "#" + name)
+            page.wait_for_function("() => !location.hash")
+        page.goto(url + "#" + valid)
+        page.wait_for_function("s => document.title.startsWith(s)", arg=title)
+        assert page.url.endswith("#" + valid)
     assert not errors, errors
     print(f"OK: {len(pages)} pages, {chapters} course chapters, {len(links)} calculator links and selected detail routes")
 
