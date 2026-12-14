@@ -8,7 +8,7 @@ The rebuild hub moves to a Today-first shell with Vault backup and tabbed naviga
 
 ## Decision
 
-1. **Tokens first.** Shell chrome reads from `site/scripts/rebuild/tokens.css` and shared `ui.css` variables. Colour, type, radius, and spacing are named tokens, not hard-coded hex in components.
+1. **Tokens first.** Shell chrome reads from `site/scripts/rebuild/tokens.css` and shared `ui.css` variables. Colour, type, radius, and spacing are named semantic tokens (`--omn-paper`, `--omn-ink`, `--omn-surface`, `--omn-muted`, `--omn-border`, `--omn-teal`), not hard-coded hex in components. `personalize.js` supports `auto`, `paper`, `charcoal`, `black`, and `ink` looks, migrating legacy look names (`light`, `dark`, `oled`). `themes.css` binds app surfaces and icons to those tokens under `data-omn-theme="precision-slab"`.
 2. **Components second.** Reusable shell patterns live in `site/scripts/rebuild/components.css` with class names documented in `docs/rebuild/COMPONENTS.md`. Apps adopt tokens through a parallel track (anti-slop PR); the shell team owns hub, vault, and tab chrome only.
 3. **Versioned design.** `tokens.css` carries `data-omn-design="1"` in the shell root. Increment the major token version when breaking visual changes ship. Document each bump here in one line.
 4. **Replaceable layout.** Desktop sidebar and mobile bottom tabs are separate grid regions in CSS, not separate apps. A future layout can swap grid rules without changing vault or migration code.

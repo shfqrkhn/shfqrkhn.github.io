@@ -12,10 +12,11 @@ Each app **maximises its own requirement KPIs and objectives** over conformance 
 
 ## Ships in
 
+- `site/scripts/rebuild/tokens.css` (loaded ahead of frame styles in head and boot tag)
 - `site/scripts/rebuild/app-frame.css`
-- `site/scripts/rebuild/app-frame.js`
+- `site/scripts/rebuild/app-frame.js` (exposes fail-closed `OmnevumFrameCaps.resolve`)
 - `site/scripts/rebuild/app-frame-boot.js` (strict CSP: **one** external script tag)
-- Vault and reset: `vault.js`, `reset.js`, `reset-ui.js` (same-origin files only; no inline frame code)
+- Vault and reset: `vault.js`, `reset.js`, `reset-ui.js` (same-origin files only; no inline frame code; About actions gated by declared `capabilities` in `app-manifests.json`)
 
 ## Builder injection
 

@@ -161,6 +161,65 @@
   --shell-radius: 0;
   --r: 0;
 }
+/* Unified semantic palette across all Precision Slab apps (neutralizes decorative per-app hues; literal fallbacks prevent cycles). */
+:root[data-omn-theme][data-app] {
+  --acc: var(--omn-teal, #2a6358);
+  --on-acc: var(--omn-teal-on, #ffffff);
+}
+:root[data-omn-theme][data-app][data-look="charcoal"] {
+  --acc: var(--omn-teal, #8bc4b4);
+  --on-acc: var(--omn-teal-on, #12110e);
+}
+:root[data-omn-theme][data-app][data-look="black"] {
+  --acc: var(--omn-teal, #7ab8a8);
+  --on-acc: var(--omn-teal-on, #000000);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-omn-theme][data-app][data-look="auto"] {
+    --acc: var(--omn-teal, #8bc4b4);
+    --on-acc: var(--omn-teal-on, #12110e);
+  }
+}
+:root[data-omn-theme][data-look="ink"] {
+  --bg: #ffffff;
+  --fg: #000000;
+  --ink: #000000;
+  --mut: #000000;
+  --card: #ffffff;
+  --line: #000000;
+  --acc: #000000;
+  --on-acc: #ffffff;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --muted: #000000;
+  --border: #000000;
+}
+:root[data-omn-theme][data-look="ink"] body {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+:root[data-omn-theme][data-look="ink"],
+:root[data-omn-theme][data-look="ink"] *,
+:root[data-omn-theme][data-look="ink"] *::before,
+:root[data-omn-theme][data-look="ink"] *::after {
+  box-shadow: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+:root[data-omn-theme][data-app][data-look="ink"] {
+  --acc: #000000;
+  --on-acc: #ffffff;
+}
+:root[data-omn-theme] :is(.ic, .sic, .nic) {
+  color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 10%, var(--card));
+  border: 1px solid var(--line);
+}
+:root[data-omn-theme][data-look="ink"] :is(.ic, .sic, .nic) {
+  color: #000000;
+  background: #ffffff;
+  border: 1px solid #000000;
+}
 :root[data-omn-theme][data-omnevum-app="hub"] {
   --font-display: ui-monospace, "Cascadia Code", "Segoe UI Mono", "SF Mono", monospace;
 }
@@ -205,18 +264,18 @@
   box-shadow: none;
 }
 :root[data-omn-theme] .ib {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  min-height: 40px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   border-radius: 0;
   box-shadow: none;
 }
 :root[data-omn-theme] .ib.sm {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
 }
 :root[data-omn-theme] #off.omn-pill {
   font-family: var(--font-display, ui-monospace, monospace);
@@ -319,7 +378,7 @@
 }
 :root[data-omn-theme] .omn-today .th {
   gap: 4px;
-  min-height: 40px;
+  min-height: 44px;
   margin-bottom: var(--s1);
 }
 :root[data-omn-theme] .omn-today .td,
@@ -356,7 +415,7 @@
   background: var(--card);
 }
 :root[data-omn-theme] .sec > summary {
-  min-height: 40px;
+  min-height: 44px;
   gap: var(--s2);
   padding: 4px 0;
   border-radius: 0;
@@ -372,7 +431,7 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   border-radius: 0;
-  min-height: 36px;
+  min-height: 44px;
 }
 
 /* App tiles — extruded flat squares */
@@ -428,6 +487,8 @@
 :root[data-omn-theme] .omn-about-actions button,
 :root[data-omn-theme] .omn-app-row button,
 :root[data-omn-theme] .omn-storage-durability button {
+  min-height: 44px;
+  min-width: 44px;
   border-radius: 0;
   font-family: var(--font-display, ui-monospace, monospace);
   font-size: 0.72rem;

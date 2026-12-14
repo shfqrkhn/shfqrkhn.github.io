@@ -476,7 +476,8 @@ ids = [a["id"] for a in apps]
 # the archive is a display flag, not a folder, so retiring a page never changes its address.
 KIND = {p["id"]: p["kind"] for p in REG}
 
-APP_FRAME_HEAD = (b'<link rel="stylesheet" href="../../scripts/rebuild/app-frame.css">\n'
+APP_FRAME_HEAD = (b'<link rel="stylesheet" href="../../scripts/rebuild/tokens.css">\n'
+                  b'<link rel="stylesheet" href="../../scripts/rebuild/app-frame.css">\n'
                   b'<link rel="stylesheet" href="../../scripts/rebuild/themes.css">\n')
 THEME_ID = b"precision-slab"  # the hub's only theme; personalize.js sets the same value at run time
 THEME_HEAD = b'<link rel="stylesheet" href="../../scripts/rebuild/themes.css">\n'
@@ -816,13 +817,13 @@ main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .off[data-s=busy] .st-busy{animation:none}
 .yours[hidden]{display:none}
 .yours-bar{display:flex;justify-content:flex-end;margin:0 0 var(--s1)}
-.yclear{padding:4px 10px;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--mut);font:inherit;font-size:.8rem;cursor:pointer}
+.yclear{min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--mut);font:inherit;font-size:.8rem;cursor:pointer}
 .yclear:hover,.yclear:focus-visible{color:var(--fg);border-color:var(--acc)}
 .omn-about{max-width:min(94vw,540px);width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--fg);padding:var(--s4)}
 .omn-about::backdrop{background:rgba(0,0,0,.55)}
 .omn-about-body{margin:var(--s2) 0;font-size:.9rem;color:var(--mut)}
 .omn-about-actions{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
-.omn-about-actions button,.omn-app-row button,.omn-storage-durability button{padding:6px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-size:.85rem;cursor:pointer}
+.omn-about-actions button,.omn-app-row button,.omn-storage-durability button{min-height:44px;min-width:44px;padding:6px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit;font-size:.85rem;cursor:pointer}
 .omn-about-actions button:disabled,.omn-app-row button:disabled,.omn-storage-durability button:disabled{color:var(--mut);cursor:default;opacity:1}
 .omn-about-actions button.danger,.omn-app-row button.danger{border-color:color-mix(in srgb,var(--bad,#c43) 60%,var(--line));color:var(--bad,#c43)}
 :root[data-look=charcoal],:root[data-look=black]{--bad:#e07070}
@@ -1098,9 +1099,9 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<meta name="color-scheme" content="light">\n<meta name="theme-color" content="#f7f4ee">\n<meta name="omnevum-hub-version" content="%s">\n'
  '<title>' + BN + '</title>\n<link rel="stylesheet" href="./scripts/rebuild/tokens.css">\n<link rel="stylesheet" href="./scripts/rebuild/components.css">\n'
  '<link rel="stylesheet" href="./scripts/rebuild/themes.css">\n'
- '<link rel="icon" href="./icon.svg" type="image/svg+xml">\n<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">\n<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">\n<link rel="manifest" href="./manifest.webmanifest">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Omnevum">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<style>%s</style>\n</head>\n<body>\n'
- '<a class="skip" href="#main">Skip</a>\n<header class="bar"><div class="wrap"><div class="top"><div class="brand"><b aria-label="' + BN + '">' + BN[1:] + '</b>'
- '<span class="say"><span lang="en" title="/ˌɒmniˈviːəm/">om·nee·VEE·um</span>'
+ '<link rel="icon" href="./icon.svg" type="image/svg+xml">\n<link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png">\n<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">\n<link rel="manifest" href="./manifest.webmanifest">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="' + E(BN) + '">\n<meta name="apple-mobile-web-app-status-bar-style" content="default">\n<style>%s</style>\n</head>\n<body>\n'
+ '<a class="skip" href="#main">Skip</a>\n<header class="bar"><div class="wrap"><div class="top"><div class="brand"><b aria-label="' + E(BN) + '">' + E(BN[1:]) + '</b>'
+ '<span class="say"><span lang="en" title="/ˌɒmniˈviːəm/">' + E(BRAND["say"].replace("-", "\u00b7")) + '</span>'
  '<button class="ib sm" id="say" type="button" aria-label="Hear it" title="Hear it" hidden>%s</button></span></div>'
  '<span class="hdr-tools" id="hdrTools"></span></div>'
  '</div></header>\n'

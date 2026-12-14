@@ -7,7 +7,8 @@
   var K = "hub.prefs.v1";
   var THEME = "precision-slab";
   var d = document.documentElement;
-  var LOOKS = { auto: 1, paper: 1, charcoal: 1, black: 1 };
+  var LOOKS = { auto: 1, paper: 1, charcoal: 1, black: 1, ink: 1 };
+  var LEGACY_LOOK = { light: "paper", dark: "charcoal", oled: "black" };
   var CATALOG = [
     ["precision-slab", "Precision slab", "Flat extruded panels, instrument labels, compact chrome"]
   ];
@@ -18,7 +19,9 @@
         try {
           var o = JSON.parse(v);
           var p = JSON.parse(this.getItem(K) || "null") || {};
-          if (o.look === undefined && p.look !== undefined) o.look = p.look;
+          var look = o.look === undefined ? p.look : o.look;
+          if (LEGACY_LOOK[look]) look = LEGACY_LOOK[look];
+          if (LOOKS[look]) o.look = look;
           o.theme = THEME;
           o.hue = null;
           o.size = null;
@@ -39,7 +42,8 @@
     var p = read();
     d.style.removeProperty("--hue");
     d.style.removeProperty("font-size");
-    if (LOOKS[p.look]) d.setAttribute("data-look", p.look);
+    var lk = LEGACY_LOOK[p.look] || p.look;
+    if (LOOKS[lk]) d.setAttribute("data-look", lk);
     d.setAttribute("data-omn-theme", THEME);
   }
   apply();
@@ -96,6 +100,7 @@
     for (var i = 0; i < bs.length; i++) if (headerButton(bs[i])) caption(bs[i]);
   }
   function watch() {
+    apply();
     captions();
     bars().forEach(function (h) { var t = title(h); if (t) { t.setAttribute("data-omn-title", ""); try { softBreaks(t); } catch (e) {} } });
     fit();
@@ -103,6 +108,13 @@
     function later() { if (!q) q = requestAnimationFrame(function () { q = 0; fit(); }); }
     window.addEventListener("resize", later);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(later);
+    try {
+      new MutationObserver(function () {
+        var lk = LEGACY_LOOK[read().look] || read().look;
+        if (LOOKS[lk] && d.getAttribute("data-look") !== lk) apply();
+      }).observe(d, { attributes: true, attributeFilter: ["data-look"] });
+    } catch (e) {}
+    window.addEventListener("load", apply);
     try {
       new MutationObserver(function (ms) {
         for (var i = 0; i < ms.length; i++) {
