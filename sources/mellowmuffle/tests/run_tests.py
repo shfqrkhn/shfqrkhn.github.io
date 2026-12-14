@@ -183,7 +183,18 @@ class Ctx:
 
     def new_page(self, clock=False):
         pg = self.context.new_page()
-        pg.on("console", lambda m: self.errors.append(m.text) if m.type == "error" and not re.search(r"Failed to load resource|net::ERR", m.text) else None)
+        is_wk = self.browser.browser_type.name == "webkit"
+        # WebKit logs a CSP stylesheet false-positive on its internal <select> UA shadow DOM
+        wk_select_csp = "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline'"
+
+        def on_console(m):
+            if m.type != "error" or re.search(r"Failed to load resource|net::ERR", m.text):
+                return
+            if is_wk and wk_select_csp in m.text:
+                return
+            self.errors.append(m.text)
+
+        pg.on("console", on_console)
         pg.on("pageerror", lambda e: self.errors.append("pageerror: " + str(e)))
         pg.on("dialog", lambda d: (self.errors.append("unexpected native dialog: " + d.message), d.dismiss()))
         if clock:
