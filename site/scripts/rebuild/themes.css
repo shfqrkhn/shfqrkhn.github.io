@@ -490,18 +490,20 @@
 }
 /* Apps: one header button everywhere. Square slab, outline icon over a caption taken from its accessible name */
 :root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub:not([hidden]),
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title], :has(> .t)) {
+:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title], :has(> .t), :has(> select)) {
   display: inline-grid;
   grid-auto-flow: row;
   place-items: center;
   align-content: center;
   gap: 2px;
-  width: auto;
+  flex: 0 0 auto;
+  width: clamp(3rem, 14.5vw, 3.5rem);
   height: auto;
-  min-width: 56px;
-  max-width: 6.5rem;
+  min-width: clamp(3rem, 14.5vw, 3.5rem);
+  max-width: clamp(3rem, 14.5vw, 3.5rem);
   min-height: 52px;
-  padding: 4px 6px;
+  padding: 4px 2px;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 0;
   background: var(--card);
@@ -509,13 +511,13 @@
   box-shadow: var(--omn-theme-card-shadow);
   text-decoration: none;
   text-align: center;
-  font: 600 0.62rem/1.15 ui-monospace, "Cascadia Code", "Segoe UI Mono", "SF Mono", monospace;
-  letter-spacing: 0.06em;
+  font: 600 0.6rem/1.15 ui-monospace, "Cascadia Code", "Segoe UI Mono", "SF Mono", monospace;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 :root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub svg,
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title], :has(> .t)) svg {
+:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title], :has(> .t), :has(> select)) svg {
   width: 20px;
   height: 20px;
 }
@@ -525,14 +527,58 @@
 :root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):not([aria-label])[title]::after {
   content: attr(title);
 }
-/* Captioned buttons are wider, so a crowded header wraps instead of crushing its title */
+/* One row of header buttons, always: fixed slabs with a one-word caption (personalize.js sets data-omn-cap).
+   The title shrinks first and breaks only between words; when it would be crushed, personalize.js sets data-omn-stack
+   and the title takes its own line above the buttons. Full-width parts (taglines, tabs) still wrap below. */
+:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm)[data-omn-cap]::after {
+  content: attr(data-omn-cap);
+}
 :root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar):has(> #back-to-hub, > .ib) {
   flex-wrap: wrap;
+  column-gap: 6px;
   row-gap: 6px;
 }
-:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) > :is(h1, .ttl, .brand, .title) {
-  flex: 1 1 9rem;
-  min-width: min(9rem, 100%);
+:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) > :is(h1, .ttl, .brand, .title, [data-omn-title]) {
+  flex: 100 1 0;
+  min-width: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+  font-size: clamp(0.78rem, 3.6vw, 1rem);
+}
+:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) [data-omn-title],
+:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) [data-omn-title] * {
+  font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", "SF Mono", monospace;
+  font-weight: 600;
+  font-size: clamp(0.78rem, 3.6vw, 1rem);
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar)[data-omn-stack] > [data-omn-title] {
+  order: -1;
+  flex-basis: 100%;
+}
+:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar):has(> [data-omn-title]) > :not(.ib, #back-to-hub, [data-omn-title], svg, .appic) {
+  order: 1;
+}
+:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):has(> select) {
+  position: relative;
+}
+:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm) > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):has(> select:focus-visible) {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+:root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar)[data-omn-stack] > :is(svg, .appic) {
+  display: none;
 }
 :root[data-omn-theme="precision-slab"][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub::after {
   content: "Home";
