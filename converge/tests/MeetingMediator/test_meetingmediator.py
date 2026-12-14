@@ -1,10 +1,22 @@
 """Playwright harness for MeetingMediator. Usage: python test_meetingmediator.py [--url URL]
 Default URL is a CSP-stripped scratch copy served on port 8835."""
-import sys, json, argparse
+import sys, os, glob, json, argparse
 from playwright.sync_api import sync_playwright
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 ap = argparse.ArgumentParser()
-ap.add_argument("--url", default="http://127.0.0.1:8835/APPS-WORK-AgendaAnchor-v0.6.0.html")
-URL = ap.parse_args().url
+ap.add_argument("--url")
+ap.add_argument("--port", type=int, default=8835)
+ap.add_argument("--src")
+_args = ap.parse_args()
+srv = None
+if _args.url:
+    URL = _args.url
+else:
+    sys.path.insert(0, os.path.join(HERE, "..", "FlexxFiles"))
+    from serve_page import prepare
+    src = _args.src or sorted(glob.glob(os.path.join(ROOT, "sources", "apps", "APPS-WORK-AgendaAnchor-v*.html")))[-1]
+    srv, URL = prepare(src, _args.port)
 res = []
 
 
@@ -65,7 +77,8 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_timeout(1000)
     check("reload keeps data", idb_count(pg, "participants") == 1)
     # failed write
-    pg.click("text=Open"); pg.wait_for_timeout(500)
+    if pg.locator("[data-action=add-participant]").count() == 0:
+        pg.click("button:text-is('Open')"); pg.wait_for_timeout(500)
     pg.evaluate("()=>{const o=IDBObjectStore.prototype.add;window.__o=o;IDBObjectStore.prototype.add=function(){throw new DOMException('quota','QuotaExceededError')}}")
     pg.click("[data-action=add-participant] >> nth=0"); pg.wait_for_timeout(200)
     pg.fill("#modal-participant-name", "Bob")
@@ -76,13 +89,17 @@ with sync_playwright() as p:
     pg.evaluate("()=>{IDBObjectStore.prototype.add=window.__o}")
     # two tabs adding different records
     pg2 = ctx.new_page(); pg2.goto(URL); pg2.wait_for_timeout(1000)
-    pg2.click("text=Open"); pg2.wait_for_timeout(600)
+    pg2.click("button:text-is('Open')"); pg2.wait_for_timeout(600)
     add_p(pg2, "Cy")
-    pg.reload(); pg.wait_for_timeout(1000); pg.click("text=Open"); pg.wait_for_timeout(500)
+    pg.reload(); pg.wait_for_timeout(1000)
+    if pg.locator("[data-action=add-participant]").count() == 0:
+        pg.click("button:text-is('Open')"); pg.wait_for_timeout(500)
     add_p(pg, "Di")
     check("two tabs adding both kept", idb_count(pg, "participants") == 3)
     # delete in tab 2 while tab 1 has the add dialog open, then stale add in tab 1
-    pg2.reload(); pg2.wait_for_timeout(1000); pg2.click("text=Open"); pg2.wait_for_timeout(500)
+    pg2.reload(); pg2.wait_for_timeout(1000)
+    if pg2.locator("[data-action=delete-matter]").count() == 0:
+        pg2.click("button:text-is('Open')"); pg2.wait_for_timeout(500)
     pg.click("[data-action=add-participant] >> nth=0"); pg.wait_for_timeout(200)
     pg.fill("#modal-participant-name", "Stale")
     pg2.evaluate("document.querySelector('[data-action=delete-matter]').click()"); pg2.wait_for_timeout(300)
@@ -168,6 +185,8 @@ with sync_playwright() as p:
 # two-tab cases (lost update, stale edit, refresh, import, reset) live in test_twotab.py
 import os, subprocess
 rc = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "test_twotab.py"), "--url", URL]).returncode
+if srv:
+    srv.shutdown()
 check("two-tab suite (test_twotab.py)", rc == 0)
 print("RESULT", "ALL PASS" if all(res) else "FAILURES", sum(res), "/", len(res))
 sys.exit(0 if all(res) else 1)

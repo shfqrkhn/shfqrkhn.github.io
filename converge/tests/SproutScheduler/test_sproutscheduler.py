@@ -1,9 +1,18 @@
-import sys, os, json
+import sys, os, json, argparse, functools, threading
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from _common import *
 
-DEFAULT = 'http://127.0.0.1:8836/SproutScheduler.html'
-A = args(DEFAULT)
+_ap = argparse.ArgumentParser()
+_ap.add_argument('--url', default='')
+A = _ap.parse_args()
+_srv = None
+if not A.url:
+    _root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', 'site'))
+    _h = functools.partial(SimpleHTTPRequestHandler, directory=_root)
+    _srv = ThreadingHTTPServer(('127.0.0.1', 0), _h)
+    threading.Thread(target=_srv.serve_forever, daemon=True).start()
+    A.url = f'http://127.0.0.1:{_srv.server_address[1]}/guides/rootroutine-planting-calendar/index.html'
 R = Rep()
 BED = 'garden.bed'
 # put crop number `idx` (1-based option) in square r,c with count n
@@ -19,7 +28,8 @@ def bed(pg):
     return json.loads(v) if v else None
 
 
-with sync_playwright() as p:
+try:
+  with sync_playwright() as p:
     b = p.chromium.launch()
     c = b.new_context()
     a = c.new_page()
@@ -110,4 +120,7 @@ with sync_playwright() as p:
     g.evaluate("document.getElementById('del-yes').click()")
     R.check('delete removes bed', ls(g, BED) is None and g.evaluate(HELP) == 'Deleted.', g.evaluate(HELP))
     b.close()
+finally:
+  if _srv is not None:
+    _srv.shutdown()
 sys.exit(R.done())
