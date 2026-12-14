@@ -1632,6 +1632,7 @@ def main():
     ap.add_argument("-k", default="")
     ap.add_argument("--mutants", action="store_true")
     ap.add_argument("--file", default="")
+    ap.add_argument("--browser", choices=["chromium", "firefox", "webkit"], default="chromium")
     a = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     if a.file:
@@ -1640,7 +1641,10 @@ def main():
         candidates = sorted(APPS.glob("APPS-LIFE-MellowMuffle-v*.html"))
         file_path = str(candidates[-1])
     with sync_playwright() as p:
-        browser = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+        if a.browser == "chromium":
+            browser = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+        else:
+            browser = getattr(p, a.browser).launch()
         try:
             if a.mutants:
                 src = Path(file_path).read_text(encoding="utf-8")

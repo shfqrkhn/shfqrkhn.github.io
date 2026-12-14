@@ -55,6 +55,7 @@ with sync_playwright() as p:
         ok("%s: hub fits with no sideways scroll" % label, pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
         small = pg.evaluate("""()=>[...document.querySelectorAll("a,button,input,summary")].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&(r.width<36||r.height<36)}).map(e=>e.id||e.className||e.tagName)""")
         ok("%s: tap targets are at least 36 px (%s)" % (label, ", ".join(sorted(set(small))[:4]) or "all good"), not small)
+        pg.locator("[data-omn-panel-target=apps]").first.tap()
         pg.tap("a.tile >> nth=0")
         try:
             pg.wait_for_url(lambda u: u != B, timeout=15000); opened = True
@@ -62,12 +63,14 @@ with sync_playwright() as p:
             opened = False
         ok("%s: a tap opens a page" % label, opened)
         pg.goto(B); pg.wait_for_load_state()
-        dk = pg.evaluate("matchMedia('(prefers-color-scheme: dark)').matches")  # the first tap skips the look that repeats Auto
-        pg.tap("#look"); ok("%s: look control works by touch" % label, pg.get_attribute("html", "data-look") == ("paper" if dk else "charcoal"))
+        pg.locator("[data-omn-panel-target=settings]").first.tap()
+        pg.locator('input[name="omnLook"][value="charcoal"]').tap()
+        ok("%s: look control works by touch" % label, pg.get_attribute("html", "data-look") == "charcoal")
         ok("%s: offline status control is present" % label, pg.locator("#off").count() == 1)
+        pg.locator("[data-omn-panel-target=today]").first.tap()
         pg.wait_for_selector("#today:not([hidden])", timeout=10000)
         ok("%s: the four daily pieces are on the landing screen" % label, pg.locator(".nudge").count() == 4 and pg.locator(".nudge >> nth=0").is_visible())
-        ok("%s: header buttons stay on screen" % label, pg.evaluate("(function(){var r=document.getElementById('look').getBoundingClientRect();return r.right<=innerWidth&&r.left>=0})()"))
+        ok("%s: header buttons stay on screen" % label, pg.evaluate("(function(){return [].every.call(document.querySelectorAll('header .hdr-tools .ib'),function(el){if(el.hidden)return true;var r=el.getBoundingClientRect();return r.right<=innerWidth&&r.left>=0})})()"))
         ok("%s: no console errors %s" % (label, errs[:2]), not errs)
         ctx.close(); b.close()
     # pages changed by the 2026-11-20 consolidation: fit, tap targets and console at 320 and 390 px
@@ -84,10 +87,9 @@ with sync_playwright() as p:
             ok("%d px %s: no sideways scroll" % (w, pid), pg.evaluate(FITS))
             small = pg.evaluate(TAPS)
             ok("%d px %s: tap targets are at least 36 px (%s)" % (w, pid, ", ".join(sorted(set(small))) or "all good"), not small)
-            if pid == "stashsensei-budget":  # the Retirement planner view, reached the way a first-time user goes: Planning, Retirement, then the labelled button
-                pg.locator("nav").get_by_text("Planning").last.tap(); pg.get_by_role("tab", name="Retirement").tap()
-                go = pg.get_by_role("button", name="Open the full retirement planner")
-                ok("%d px %s: Planning, Retirement shows a labelled way into the full planner" % (w, pid), go.count() == 1 and go.is_visible())
+            if pid == "stashsensei-budget":  # the Retirement planner view, reached from calculators home via the header Retirement planner button
+                go = pg.locator("#ff-retire-open")
+                ok("%d px %s: Calculators home exposes the Retirement planner button" % (w, pid), go.count() == 1 and go.is_visible())
                 go.tap(); pg.wait_for_selector("#ff-retire-frame:not([hidden])", timeout=15000)
                 fr = pg.frame_locator("#ff-retire-frame"); fr.locator("body").wait_for(); pg.wait_for_timeout(1500)
                 f = [x for x in pg.frames if x.url.startswith("blob:")][0]

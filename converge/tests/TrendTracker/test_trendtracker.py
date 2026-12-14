@@ -62,7 +62,7 @@ def modal_ok(pg, text=None):
 def start_import(pg, path):
     pg.click("text=+ Import CSV")
     pg.set_input_files("input[type=file][accept*=csv]", path)
-    pg.wait_for_selector("text=Confirm & Import")
+    pg.wait_for_selector("button:has-text('Confirm & Import'):not([disabled])")
 
 
 def import_csv(pg, path):

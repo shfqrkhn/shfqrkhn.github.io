@@ -17,4 +17,4 @@ There are no open engineering defects and no pending FOSS audit items. All 15 it
 - Local Python and zlib differ from CI; CI on Ubuntu is the reference.
 - SourceSifter history exposure, PlaylistProf channel list, WidgetWhisperer and DiagramDuel rights notes remain documented disclosures.
 - NestEggNinja source was recovered from the built page (`sources/nesteggninja/README.md`).
-- MellowMuffle was tested in Chromium only.
+- MellowMuffle was verified in Chromium and Firefox (60/60); WebKit CSP stylesheet handling and physical Safari/mobile playback remain untested.

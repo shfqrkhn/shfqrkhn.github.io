@@ -1,9 +1,22 @@
-import sys, os, json
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+import sys, os, glob, argparse
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, '..'))
 from _common import *
 
-DEFAULT = 'http://127.0.0.1:8836/HandheldHunter.html'
-A = args(DEFAULT)
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..'))
+ap = argparse.ArgumentParser()
+ap.add_argument('--url')
+ap.add_argument('--port', type=int, default=8836)
+ap.add_argument('--src')
+cl = ap.parse_args()
+srv = None
+if cl.url:
+    URL = cl.url
+else:
+    sys.path.insert(0, os.path.join(HERE, '..', 'FlexxFiles'))
+    from serve_page import prepare
+    src = cl.src or sorted(glob.glob(os.path.join(ROOT, 'sources', 'apps', 'APPS-GUID-BatteryBingo-v*.html')))[-1]
+    srv, URL = prepare(src, cl.port)
 R = Rep()
 SL = 'rog.shortlist.v1'
 VK = None  # views key is read from the page below
@@ -18,7 +31,7 @@ def load(ctx, url, stale=False):
     if stale:
         pg.add_init_script(NO_STORAGE_EVENT)
     pg.goto(url)
-    pg.wait_for_function("document.querySelectorAll('[data-action=save]').length>3", timeout=20000)
+    pg.wait_for_function("() => document.querySelectorAll('[data-action=save]').length > 3", timeout=20000)
     pg.wait_for_timeout(300)
     return pg
 
@@ -41,17 +54,17 @@ def views(pg):
 with sync_playwright() as p:
     b = p.chromium.launch()
     c = b.new_context()
-    a = load(c, A.url)
+    a = load(c, URL)
     errs = []
     a.on('pageerror', lambda e: errs.append(str(e)))
     a.evaluate(SAVE, 0)
     R.check('single tab: game saved', sl(a) and len(sl(a)) == 1, ls(a, SL))
     a.reload()
-    a.wait_for_function("document.querySelectorAll('[data-action=save]').length>3", timeout=20000)
+    a.wait_for_function("() => document.querySelectorAll('[data-action=save]').length > 3", timeout=20000)
     a.wait_for_timeout(300)
     R.check('reload keeps shortlist', sl(a) and len(sl(a)) == 1)
     # stale tab saves another game
-    s = load(c, A.url, stale=True)
+    s = load(c, URL, stale=True)
     s.evaluate(SAVE, 2)
     R.check('stale tab adds a game: both kept', len(sl(a)) == 2, ls(a, SL))
     s.evaluate(SAVE, 2)
@@ -59,20 +72,20 @@ with sync_playwright() as p:
     R.check('toggle twice: no duplicate', len(sl(a)) == len(set(sl(a))))
     # live tab follows event
     c2 = b.new_context()
-    x = load(c2, A.url)
-    y = load(c2, A.url)
+    x = load(c2, URL)
+    y = load(c2, URL)
     x.evaluate(SAVE, 1)
     y.wait_for_timeout(500)
     R.check('live tab follows event', 'Saved games: 1' in y.evaluate("document.getElementById('saved-only').textContent"))
     # corrupt shortlist: backup kept
     c3 = b.new_context()
     c3.add_init_script("if(!localStorage.getItem('seeded')){localStorage.setItem('seeded','1');localStorage.setItem('%s','{oops');}" % SL)
-    z = load(c3, A.url)
+    z = load(c3, URL)
     z.evaluate(SAVE, 0)
     R.check('corrupt shortlist copied to backup', any(k.startswith(SL + '_backup_') for k in keys(z)))
     R.check('corrupt shortlist replaced by a valid list', sl(z) is not None and len(sl(z)) == 1)
     # failed write
-    f = load(b.new_context(), A.url)
+    f = load(b.new_context(), URL)
     f.evaluate(SAVE, 0)
     old = ls(f, SL)
     f.evaluate(QUOTA)
@@ -81,10 +94,10 @@ with sync_playwright() as p:
     R.check('failed write: old value stays', ls(f, SL) == old)
     R.check('failed write: honest message', 'Not saved' in f.evaluate(SLN), f.evaluate(SLN))
     # saved views
-    v = load(b.new_context(), A.url)
+    v = load(b.new_context(), URL)
     v.evaluate(NAME, 'One')
     R.check('view saved', views(v) == ['One'] and 'Saved view One' in v.evaluate(VST), v.evaluate(VST))
-    vs = load(v.context, A.url, stale=True)
+    vs = load(v.context, URL, stale=True)
     vs.evaluate(NAME, 'Two')
     R.check('stale tab saves another view: both kept', sorted(views(v)) == ['One', 'Two'], views(v))
     vs.evaluate(NAME, 'Two')
@@ -103,7 +116,7 @@ with sync_playwright() as p:
     v.evaluate(NAME, 'Five')
     R.check('failed views write: old value stays and message honest', ls(v, k) == old and 'not allow saving' in v.evaluate(VST), v.evaluate(VST))
     # views import validation
-    w = load(b.new_context(), A.url)
+    w = load(b.new_context(), URL)
 
     def env(vs_, **kw):
         d = {'app': 'rog-game-finder', 'appVersion': '16.11.0', 'schemaVersion': 1, 'format': 'rog-saved-views', 'schema': 1, 'data': {'views': vs_}}
@@ -122,4 +135,6 @@ with sync_playwright() as p:
         R.check('views import refused: ' + name, imp(txt).startswith('Import rejected'), w.evaluate(VST))
     R.check('refused imports left views alone', views(w) == ['Imp'])
     b.close()
+if srv:
+    srv.shutdown()
 sys.exit(R.done())

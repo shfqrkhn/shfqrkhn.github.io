@@ -8,7 +8,7 @@ Default pages run on study engine 1.6.0. No personal data is used.
 import argparse, json, sys
 from playwright.sync_api import sync_playwright
 
-DEFAULT = ['courses/balancebuddy-accounting', 'courses/blueprintbuddy-systems', 'courses/dealdojo-negotiation']
+DEFAULT = ['courses/trialtrek-accounting-reader', 'courses/diagramduel-systems-design', 'courses/bargainbout-negotiation-guide']
 RES = []
 
 
@@ -35,7 +35,7 @@ def load(ctx, url, h=''):
 
 
 def mark_done(pg, chap):
-    pg.evaluate("location.hash=%s" % json.dumps(chap))
+    pg.evaluate("location.hash=%s" % json.dumps(chap.replace('#c-', '#r-', 1)))
     pg.wait_for_selector('main [data-c]')
     pg.click('main [data-c]')
 
@@ -136,12 +136,25 @@ def run(base, page):
 
 
 if __name__ == '__main__':
+    import functools, http.server, os, threading
     ap = argparse.ArgumentParser()
-    ap.add_argument('--base', default='http://127.0.0.1:8837')
+    ap.add_argument('--base')
     ap.add_argument('--pages', default=','.join(DEFAULT))
     a = ap.parse_args()
-    for pg in a.pages.split(','):
-        run(a.base, pg)
+    srv = None
+    base = a.base
+    if not base:
+        site_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..', 'site'))
+        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=site_dir)
+        srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        base = f'http://127.0.0.1:{srv.server_address[1]}'
+    try:
+        for pg in a.pages.split(','):
+            run(base, pg)
+    finally:
+        if srv:
+            srv.shutdown()
     f = [r for r in RES if not r[2]]
     print('\n%d checks, %d failed' % (len(RES), len(f)))
     sys.exit(1 if f else 0)
