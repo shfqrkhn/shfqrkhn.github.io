@@ -142,6 +142,8 @@
   color: var(--bad, #b00020);
 }
 .omn-storage-durability button {
+  min-height: 44px;
+  min-width: 44px;
   padding: 6px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r, 8px);

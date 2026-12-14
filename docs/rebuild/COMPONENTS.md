@@ -1,6 +1,6 @@
 # Shell component layer
 
-Maps concept mockups to CSS classes in `site/scripts/rebuild/components.css`. All build on tokens in `tokens.css` and `ui.css`. Icons: Tabler outline only (via hub `tsvg()`).
+Maps concept mockups to CSS classes in `site/scripts/rebuild/components.css`. All build on tokens in `tokens.css` and `ui.css`. Icons: Tabler outline only (via hub `tsvg()`), with UI action keys (`more`, `about`, `help`, `export`, `import`, `print`, `settings`) mapped in `builder/icons/tabler/map.json`.
 
 ## Layout
 
@@ -41,6 +41,7 @@ Panel ids: `panel-today`, `panel-apps`, `panel-settings`. Settings blocks (`.omn
 
 ## Rules
 
-- One accent per card. No purple, glass blur, or emoji.
+- One accent per card (`--acc` semantic token). No purple, glass blur, or emoji.
 - Headings use `--font-display`. Body uses system sans.
-- Touch targets 44px minimum. Focus ring from `ui.css`.
+- Monochrome `ink` look forces pure B/W contrast with zero shadow and zero motion.
+- Touch targets 44x44 CSS px minimum across hub and app header actions. Focus ring from `ui.css`.

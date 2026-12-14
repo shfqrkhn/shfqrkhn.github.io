@@ -481,7 +481,7 @@ def run_suite():
             )
             ok(
                 "hub: the pronunciation stays on one line",
-                pg.evaluate("(function(){var r=document.querySelector('.say').getBoundingClientRect();return r.height<44})()"),
+                pg.evaluate("(function(){var s=document.querySelector('.say'),t=s&&s.querySelector('span'),tr=t&&t.getBoundingClientRect(),sr=s&&s.getBoundingClientRect();return !!(s&&t&&t.getClientRects().length===1&&tr.height<44&&sr.height<=48)})()"),
             )
             pg.set_viewport_size({"width": 320, "height": 800})
             pg.wait_for_function("window.innerWidth === 320", timeout=TEST_TIMEOUT_MS)

@@ -3,6 +3,22 @@
   "use strict";
   var APP = document.documentElement.getAttribute("data-omnevum-app");
   if (!APP || APP === "hub") return;
+  var KNOWN_CAPS = { appearance: 1, "import": 1, "export": 1, print: 1, preferences: 1, help: 1, about: 1, reset: 1, demo: 1 };
+  var CAP_ORDER = ["appearance", "import", "export", "print", "preferences", "help", "about", "reset"];
+  window.OmnevumFrameCaps = {
+    KNOWN: KNOWN_CAPS,
+    ORDER: CAP_ORDER,
+    resolve: function (declared, authorized) {
+      var allow = {};
+      if (!Array.isArray(declared)) return allow;
+      var auth = Array.isArray(authorized) ? authorized : declared;
+      CAP_ORDER.forEach(function (id) {
+        if (KNOWN_CAPS[id] && declared.indexOf(id) >= 0 && auth.indexOf(id) >= 0) allow[id] = true;
+      });
+      if (declared.indexOf("demo") >= 0 && auth.indexOf("demo") >= 0) allow.demo = true;
+      return allow;
+    }
+  };
   var demo = window.OmnevumDemo;
 
   function $(id) {

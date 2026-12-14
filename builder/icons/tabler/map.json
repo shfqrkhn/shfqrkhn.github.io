@@ -117,6 +117,13 @@
   "steps": "list-numbers",
   "text": "align-left",
   "table": "table",
-  "fallback": "app-window"
+  "fallback": "app-window",
+  "more": "dots",
+  "about": "info-circle",
+  "help": "help-circle",
+  "export": "download",
+  "import": "upload",
+  "print": "printer",
+  "settings": "settings"
  }
 }

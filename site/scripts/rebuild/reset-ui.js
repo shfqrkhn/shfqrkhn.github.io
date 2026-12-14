@@ -210,28 +210,49 @@
     dlg.setAttribute("aria-labelledby", "omnAboutTitle");
     var h = el("h2");
     h.id = "omnAboutTitle";
-    h.textContent = "About this app";
+    h.textContent = "About and actions";
     var body = el("div", "omn-about-body");
+    var capFn = window.OmnevumFrameCaps && typeof window.OmnevumFrameCaps.resolve === "function"
+      ? window.OmnevumFrameCaps.resolve
+      : function () { return { appearance: true, about: true, "export": true, reset: true }; };
+    var caps = capFn(["appearance", "about", "export", "reset"]);
     var actions = el("div", "omn-about-actions");
-    var btnExport = el("button", "", "Export data");
-    btnExport.type = "button";
-    var btnReset = el("button", "danger", "Reset app data");
-    btnReset.type = "button";
+    var btnExport = null;
+    if (caps["export"]) {
+      btnExport = el("button", "", "Export data");
+      btnExport.type = "button";
+      actions.append(btnExport);
+    }
+    var btnReset = null;
+    if (caps.reset) {
+      btnReset = el("button", "danger", "Reset app data");
+      btnReset.type = "button";
+      actions.append(btnReset);
+    }
     var btnClose = el("button", "", "Close");
     btnClose.type = "button";
-    actions.append(btnExport, btnReset, btnClose);
+    actions.append(btnClose);
     dlg.append(h, body, actions);
     document.body.appendChild(dlg);
+    dlg._updateMeta = function () {
+      var lk = document.documentElement.getAttribute("data-look") || "paper";
+      body.textContent = "Look: " + lk + " (Precision Slab). Data stays local on this device.";
+    };
+    dlg._updateMeta();
     btnClose.addEventListener("click", function () { dlg.close(); });
-    btnExport.addEventListener("click", function () {
-      reset.exportWithAlert(reset.exportAppData(APP), APP + "-export.json").catch(function () {
-        alert("Could not export.");
+    if (btnExport) {
+      btnExport.addEventListener("click", function () {
+        reset.exportWithAlert(reset.exportAppData(APP), APP + "-export.json").catch(function () {
+          alert("Could not export.");
+        });
       });
-    });
-    btnReset.addEventListener("click", function () {
-      dlg.close();
-      openFactoryResetDialog();
-    });
+    }
+    if (btnReset) {
+      btnReset.addEventListener("click", function () {
+        dlg.close();
+        openFactoryResetDialog();
+      });
+    }
     return dlg;
   }
 
@@ -306,7 +327,9 @@
       openHubDataSurface();
       return;
     }
-    ensureAbout().showModal();
+    var aboutDlg = ensureAbout();
+    if (aboutDlg && typeof aboutDlg._updateMeta === "function") aboutDlg._updateMeta();
+    aboutDlg.showModal();
   });
 
   function wireFactory() {

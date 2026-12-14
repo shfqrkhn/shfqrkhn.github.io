@@ -32,6 +32,13 @@ def _perm(a):
     return sorted(set(p))
 
 
+def _caps(a):
+    caps = ["about", "appearance", "export", "reset"]
+    if not a.get("archived"):
+        caps.append("demo")
+    return sorted(caps)
+
+
 def build_manifests(apps, version):
     manifest = dict(schemaVersion=1, hubVersion=version, generatedFrom="registry", apps=[])
     for a in sorted(apps, key=lambda x: x["id"]):
@@ -50,6 +57,7 @@ def build_manifests(apps, version):
                 sizeBytes=a.get("size", 0),
                 archived=bool(a.get("archived")),
                 permissions=_perm(a),
+                capabilities=_caps(a),
                 storageNamespace=a["id"],
                 entry="./%s/" % a["dir"] if a.get("dir") else None,
                 lazy=bool(a.get("lazy")),

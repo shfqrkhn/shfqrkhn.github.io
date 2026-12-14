@@ -19,7 +19,7 @@
     loadScript(chain[i], function () { walk(i + 1); });
   }
 
-  ["app-frame.css", "themes.css"].forEach(function (href) {
+  ["tokens.css", "app-frame.css", "themes.css"].forEach(function (href) {
     var link = document.createElement("link");
     link.rel = "stylesheet";
     link.href = base + href;
