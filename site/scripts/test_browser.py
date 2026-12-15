@@ -154,12 +154,12 @@ def run_suite():
             expected_arch = sorted(a["id"] for a in cat["apps"] if a["archived"] and not a["sensitive"] and a.get("form") != "remote")
             actual_arch = sorted(pg.locator(".arch a.tile[data-id]").evaluate_all("(els) => els.map(e => e.dataset.id)"))
             ok(
-                "hub: consolidated CourseLibrary tile replaces course flood, no search box and no filter chips",
+                "hub: consolidated ScrollShed tile replaces course flood, no search box and no filter chips",
                 pg.locator(".groups a.tile, .arch a.tile").count() == len(expected_active) + len(expected_arch)
                 and pg.locator("#q, .kinds, .find").count() == 0,
             )
             ok(
-                "hub: active and archived membership match the catalog with consolidated CourseLibrary, archive collapsed by default",
+                "hub: active and archived membership match the catalog with consolidated ScrollShed, archive collapsed by default",
                 len(actual_active) == len(expected_active) and len(expected_active) > 0
                 and actual_active == expected_active
                 and len(actual_arch) == len(expected_arch)

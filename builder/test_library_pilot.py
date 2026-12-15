@@ -291,7 +291,7 @@ class TestLibraryPilot(unittest.TestCase):
             report_path.write_text(
                 "# Library Consolidation Verification Ledger (T20-T22)\n\n"
                 f"- Total registry identities: `{inv['total']}` (`{inv['topLevelBefore']}` active, `{len(inv['archived'])}` archived)\n"
-                f"- Consolidated top-level hub launch surface: `{inv['topLevelWithLibrary']}` (1 CourseLibrary launcher covering `{len(inv['courses'])}` books across `{len(SHELVES)}` shelves + `{len(inv['activeNonCourse'])}` active non-course entries)\n"
+                f"- Consolidated top-level hub launch surface: `{inv['topLevelWithLibrary']}` (1 ScrollShed launcher covering `{len(inv['courses'])}` books across `{len(SHELVES)}` shelves + `{len(inv['activeNonCourse'])}` active non-course entries)\n"
                 f"- Combined 16-course HTML source payload: `{inv['courseSourceBytes']:,}` bytes\n"
                 f"- Built `/courses/index.html` size vs combined sources: lightweight shelf index with 0 eager course HTML loads\n"
                 "- Cross-listing verified by ID (`changechisel-change-control` across Operations & Projects and Ethics & Governance)\n"
@@ -328,9 +328,11 @@ class TestLibraryPilot(unittest.TestCase):
 
                 req_urls.clear()
                 pg.click('.omn-nav [data-omn-panel-target="apps"]')
+                self.assertEqual(pg.locator('.groups a.tile[data-id="course-library"] .nm').inner_text().strip(), "ScrollShed")
                 pg.click('.groups a.tile[data-id="course-library"]')
                 pg.wait_for_load_state("load")
                 self.assertIn("/courses/", pg.url)
+                self.assertEqual(pg.locator("h1").inner_text().strip(), "ScrollShed")
                 self.assertEqual(pg.get_attribute("html", "data-look"), "ink")
                 self.assertEqual(pg.get_attribute("html", "data-omn-theme"), "precision-slab")
                 self.assertFalse(any("/courses/" in u and not u.rstrip("/").endswith("/courses") for u in req_urls), req_urls)

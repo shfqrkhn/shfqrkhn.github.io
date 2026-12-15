@@ -708,18 +708,18 @@ for gid, gtitle, gtopics, gic in GROUPS:
     )
     rows_html = "".join(tile(a) for a in items)
     if gid == "learning" and courses_live:
-        lib_blurb = "16 self-paced courses and study calculators organized across 5 bookshelves"
+        lib_blurb = "ScrollShed course library: 16 self-paced courses and calculators packed across 5 shelves"
         lib_ico = tsvg(TMAP["apps"].get("course-library", TMAP["groups"]["learning"]))
         lib_pin = (
-            '<button type="button" class="pin" aria-label="Pin CourseLibrary 16 courses, 5 shelves" '
-            'title="Pin" data-pin-title="CourseLibrary 16 courses, 5 shelves" data-id="course-library" '
+            '<button type="button" class="pin" aria-label="Pin ScrollShed 16 courses, 5 shelves" '
+            'title="Pin" data-pin-title="ScrollShed 16 courses, 5 shelves" data-id="course-library" '
             'aria-pressed="false"><span class="pi" aria-hidden="true">%s</span>'
             '<span class="po" aria-hidden="true">%s</span></button>' % (PIN_OFF, PIN_ON)
         )
         rows_html += (
             '<li class="launch"><a class="tile" href="./courses/" style="--h:%d" title="%s" '
             'data-id="course-library"><span class="ic">%s</span>'
-            '<span class="tx"><span class="nm">CourseLibrary</span> '
+            '<span class="tx"><span class="nm">ScrollShed</span> '
             '<span class="tg">%d courses across %d shelves</span></span></a>%s</li>'
             % (HUE["learning"], E(lib_blurb), lib_ico, len(courses_live), 5, lib_pin)
         )
@@ -1279,7 +1279,7 @@ for k, t, ic in present:
     if k == "courses" and live_list:
         by_cid = {a["id"]: a for a in live_list}
         assigned = set()
-        shelves_html = ['<p class="lib-intro">%d self-paced study modules organized across %d bookshelves. Each module loads on demand and keeps isolated local progress.</p>' % (len(live_list), len(COURSE_SHELVES))]
+        shelves_html = ['<p class="lib-intro">Course library: %d self-paced study modules organized across %d bookshelves. Each module loads on demand and keeps isolated local progress.</p>' % (len(live_list), len(COURSE_SHELVES))]
         for sid, stitle, cids in COURSE_SHELVES:
             shelf_items = [by_cid[cid] for cid in cids if cid in by_cid]
             assigned.update(a["id"] for a in shelf_items)
@@ -1302,7 +1302,7 @@ for k, t, ic in present:
                 '<ul class="rows" role="list">%s</ul></section>' % (len(extra_courses), "".join(tile(a, True) for a in extra_courses))
             )
         body = "".join(shelves_html)
-        page_title = "CourseLibrary"
+        page_title = "ScrollShed"
     else:
         live = "".join(tile(a, True) for a in live_list)
         body = '<ul class="rows" role="list">%s</ul>' % live if live else ""
