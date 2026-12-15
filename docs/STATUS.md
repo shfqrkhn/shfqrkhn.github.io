@@ -10,7 +10,7 @@ Public snapshot only. No private names, handover text, or chat context (O-09, V-
 
 ## Hub status
 
-The hub uses the ADR-001 tab/desk shell with a header Look toggle (`paper` or `charcoal`, seeded from system `prefers-color-scheme`), sole visual theme Precision slab, and Vault plus Hub & App Data under Settings; Today is expanded-only. `check_site.py` enforces a 300000-byte hub shell budget excluding `today.json` and a 170000-byte `today.json` cap; PWA `theme_color` is Paper Day (`#f7f4ee`). Rollback runbook: `docs/STAGE0-ROLLBACK.md`.
+The hub uses the ADR-001 tab/desk shell with a header Look toggle (`paper` or `charcoal`, seeded from system `prefers-color-scheme`), sole visual theme Precision slab, and Vault plus Hub & App Data under Settings; Today is expanded-only, with Yours below the daily Today card. `check_site.py` enforces a 300000-byte hub shell budget excluding `today.json` and a 170000-byte `today.json` cap; PWA `theme_color` is Paper Day (`#f7f4ee`). Rollback runbook: `docs/STAGE0-ROLLBACK.md`.
 
 Apps: 40 pages in 7 groups (32 live, 8 archived). Every app page wears Precision Slab (builder sets `data-omn-theme`; archived pages load `themes.css`) with one captioned header-button shape. All 15 KD 1.6.0 courses share `sources/engine/ENGN-KD-App-1.6.0.css` via `/* @@KD-STYLE App-1.6.0@@ */` with build-time `style-src` hashing, and font-free sources pin `font-src 'none'`. MellowMuffle Radio is at 0.3.0, radio only (`sources/mellowmuffle/`). Fragment routes cover all 40 pages (`converge/tests/check_bookmarks.py`), and `check_hidden_display.py` enforces `HIDDEN_STRICT` (`0 missing-global`).
 
