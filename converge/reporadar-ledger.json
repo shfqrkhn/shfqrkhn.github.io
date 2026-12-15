@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-09",
- "scope": "643 ledger rows. Header counts match row dispositions: reject 321, reference 198, study 109, adapt 12, adopt 1, unavailable 2.",
+ "generated": "2026-12-14",
+ "scope": "672 ledger rows. Header counts match row dispositions: reject 340, reference 202, study 115, adapt 12, adopt 1, unavailable 2.",
  "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository; 2026-12-09 additions reviewed from public repository metadata and README excerpts",
  "counts": {
-  "reject": 321,
-  "reference": 198,
-  "study": 109,
+  "reject": 340,
+  "reference": 202,
+  "study": 115,
   "adapt": 12,
   "adopt": 1,
   "unavailable": 2
@@ -2566,7 +2566,8 @@
     "quality"
    ],
    "reason": "README says no longer maintained and recommends GitHub artifact attestations with gh attestation verify, a better supply-chain option for Pages.",
-   "limits": "Unmaintained since Feb 2025; do not adopt."
+   "limits": "Unmaintained since Feb 2025; do not adopt. Archived upstream; observed archived 2026-12-14.",
+   "recheck": "2026-12-14"
   },
   {
    "id": "storytold/artcraft",
@@ -3231,7 +3232,8 @@
     "none"
    ],
    "reason": "GitHub returned Not Found; repository may be renamed, deleted or private, so it cannot be judged.",
-   "limits": "404; no README; no metadata."
+   "limits": "404; no README; no metadata. Still HTTP 404 on 2026-12-14.",
+   "recheck": "2026-12-14"
   },
   {
    "id": "comfy-org/comfyui",
@@ -3993,7 +3995,8 @@
     "omni"
    ],
    "reason": "Declare-then-enforce policy with a review gate on widened access echoes Omni kernel rules; the runtime itself is Linux/WSL infrastructure.",
-   "limits": "Apache-2.0; v0.1.x early; needs Linux/WSL2 runtime."
+   "limits": "Apache-2.0; v0.1.x early; needs Linux/WSL2 runtime. Rename upstream to ai-openshell/openshell observed 2026-12-14.",
+   "recheck": "2026-12-14"
   },
   {
    "id": "openai/plugins",
@@ -4415,7 +4418,8 @@
     "omni"
    ],
    "reason": "Compare its Obsidian-flavoured-markdown skill with the vault's MPES conventions; copy ideas selectively, since flat indexed versioned notes already work.",
-   "limits": "MIT; last push September 2026; tied to Obsidian plugin conventions."
+   "limits": "MIT; last push September 2026; tied to Obsidian plugin conventions. Rename upstream to obsidianmd/obsidian-skills observed 2026-12-14.",
+   "recheck": "2026-12-14"
   },
   {
    "id": "latent-spaces/brag",
@@ -5198,7 +5202,8 @@
     "radar"
    ],
    "reason": "Hosted service that could help evaluate catalogued repos' setup, but Radar must not make external requests.",
-   "limits": "MIT; hosted external service; 108 stars; no releases."
+   "limits": "MIT; hosted external service; 108 stars; no releases. Rename upstream to zainnoori/gitmanual observed 2026-12-14.",
+   "recheck": "2026-12-14"
   },
   {
    "id": "agavra/tuicr",
@@ -6680,7 +6685,8 @@
     "quality"
    ],
    "reason": "Record-and-replay of verified agent steps is a possible lighter pattern beside Omnevum's Playwright gate, though the gate is already deterministic.",
-   "limits": "Apache-2.0; v0.0.4 package; many hosted integrations."
+   "limits": "Apache-2.0; v0.0.4 package; many hosted integrations. Rename upstream to e2e-inc/e2e observed 2026-12-14.",
+   "recheck": "2026-12-14"
   },
   {
    "id": "trimstray/the-book-of-secret-knowledge",
@@ -8444,6 +8450,415 @@
    "reason": "X4 launcher candidate; README says X4 OTA does not work yet; no installation without recovery validation.",
    "limits": "Public metadata and README excerpt reviewed 2026-12-09; licence metadata: MIT. No clone, execution, licence audit or hardware test.",
    "date": "2026-12-09"
+  },
+  {
+   "id": "ngocanhnckh/renderlint",
+   "status": "researched_addition",
+   "category": "Web accessibility testing",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 15993,
+   "applies_to": [
+    "builder",
+    "quality"
+   ],
+   "reason": "Rendered-UI browser linter catching overflowing text, low contrast, overlaps and broken responsive layouts; compare rules against check_pages.py and test_mobile.py.",
+   "limits": "Node/browser tooling outside zero-dep Python gates; study checks only. Metadata observed 2026-12-14: MIT, 846 stars, pushed 2026-12-14.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "designfuchen/word-atlas",
+   "status": "researched_addition",
+   "category": "Spaced repetition and learning science",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 7871,
+   "applies_to": [
+    "courses"
+   ],
+   "reason": "Open-source vocabulary reader combining FSRS spaced repetition with audio and illustrated entries; study FSRS scheduling and card UX for study readers.",
+   "limits": "Web app framework + external media dataset (CC BY 4.0); no runtime or dataset adoption. Metadata observed 2026-12-14: MIT, 5970 stars, pushed 2026-12-15.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "off-grid-ai/OGAM",
+   "status": "researched_addition",
+   "category": "Local LLM runtimes (1)",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 13052,
+   "applies_to": [
+    "modeltab"
+   ],
+   "reason": "Offline on-device AI runner (GGUF, Whisper STT, vision) with zero cloud requirement; study mobile quantization and local-runtime bounds.",
+   "limits": "Native phone/desktop binary runtime; cannot run inside static browser pages. Metadata observed 2026-12-14: MIT, 3896 stars, pushed 2026-12-14.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "t0mg/eenk",
+   "status": "researched_addition",
+   "category": "E-reader firmware",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 8082,
+   "applies_to": [
+    "native-device qualification"
+   ],
+   "reason": "Custom C++ firmware running Ink interactive fiction on ESP32 Xteink e-readers (X3, X4, X4 Pro); study display, input and low-RAM story runtime patterns.",
+   "limits": "Hardware firmware for Xteink devices; verify recovery path before hardware flashing. Metadata observed 2026-12-14: MIT, 51 stars, pushed 2026-12-14.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "littlefs-project/littlefs",
+   "status": "researched_addition",
+   "category": "Embedded filesystem and power-loss recovery",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 13676,
+   "applies_to": [
+    "native-device qualification",
+    "vault"
+   ],
+   "reason": "Fail-safe copy-on-write microcontroller filesystem with bounded RAM and power-loss resilience; primary reference for native persistent storage.",
+   "limits": "C library requiring wear/partition calibration and hardware power-loss tests before adoption. Metadata observed 2026-12-14: BSD-3-Clause, 7048 stars, pushed 2026-11-16.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "joltwallet/esp_littlefs",
+   "status": "researched_addition",
+   "category": "Embedded filesystem and power-loss recovery",
+   "disposition": "study",
+   "evidence": "readme-read",
+   "readme_bytes": 10360,
+   "applies_to": [
+    "native-device qualification",
+    "vault"
+   ],
+   "reason": "Official ESP-IDF port of littlefs replacing fragile SPIFFS/FAT; study partition integration for ESP32 hardware.",
+   "limits": "ESP-IDF component; requires physical flash endurance and recovery validation. Metadata observed 2026-12-14: MIT, 360 stars, pushed 2026-12-01.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "m5stack/M5Unified",
+   "status": "researched_addition",
+   "category": "ESP32-C3 constrained firmware",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 16000,
+   "applies_to": [
+    "native-device qualification"
+   ],
+   "reason": "Unified Arduino/ESP-IDF display, button, speaker and power HAL for M5Stack ESP32 devices; hardware abstraction reference only.",
+   "limits": "Specific to M5Stack hardware family. Metadata observed 2026-12-14: MIT, 739 stars, pushed 2026-12-03.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "trussed-dev/littlefs2",
+   "status": "researched_addition",
+   "category": "Embedded filesystem and power-loss recovery",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 3002,
+   "applies_to": [
+    "native-device qualification"
+   ],
+   "reason": "Idiomatic Rust API over littlefs; reference if native tooling evaluates Rust storage crates.",
+   "limits": "Rust embedded wrapper; no toolchain commitment implied. Metadata observed 2026-12-14: Apache-2.0, 106 stars, pushed 2026-12-10.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "jrast/littlefs-python",
+   "status": "researched_addition",
+   "category": "Embedded filesystem and power-loss recovery",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 7030,
+   "applies_to": [
+    "native-device qualification"
+   ],
+   "reason": "Python wrapper for building and inspecting littlefs images on host; useful host-side image test fixture reference.",
+   "limits": "C-extension host wrapper; study for fixture tooling only. Metadata observed 2026-12-14: BSD-3-Clause, 59 stars, pushed 2026-12-14.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "esp-rs/std-training",
+   "status": "researched_addition",
+   "category": "ESP32-C3 constrained firmware",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "readme_bytes": 3593,
+   "applies_to": [
+    "native-device qualification"
+   ],
+   "reason": "Espressif embedded Rust ESP32-C3 training book and exercises; reference documentation only.",
+   "limits": "Educational reference; not a runtime library. Metadata observed 2026-12-14: Apache-2.0, 769 stars, pushed 2026-06-22.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "FrigadeHQ/yogurt",
+   "status": "radar_lead",
+   "category": "Local LLM runtimes (1)",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 14622,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Desktop meeting note-taker for macOS/Windows/Linux; outside static browser apps and native e-reader scope.",
+   "limits": "Desktop app stack with local audio recording outside Omnevum scope. Metadata observed 2026-12-14: MIT, 4879 stars, pushed 2026-12-15.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "LibreChat-AI/LibreChat",
+   "status": "radar_lead",
+   "category": "Local LLM runtimes (2)",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 14757,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Multi-user Node/Mongo/Docker hosted AI chat server; opposite of zero-backend static web pages.",
+   "limits": "Requires server, database and API integrations. Metadata observed 2026-12-14: MIT, 48225 stars, pushed 2026-12-15.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "dmellok/tesserae",
+   "status": "radar_lead",
+   "category": "ESP32 e-paper firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 15620,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Self-hosted AGPL-3.0 dashboard renderer requiring a server backend to push bitmaps to e-ink panels.",
+   "limits": "AGPL-3.0 server architecture outside offline static/native design. Metadata observed 2026-12-14: AGPL-3.0, 1385 stars, pushed 2026-12-14.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "chrisjtwomey/inkplate10-weather-cal",
+   "status": "radar_lead",
+   "category": "ESP32 e-paper firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 12104,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Single-board Inkplate10 weather and map script tied to cloud weather/map APIs.",
+   "limits": "Board-specific Arduino sketch needing external APIs. Metadata observed 2026-12-14: MIT, 129 stars, pushed 2026-12-04.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "xueyouluo/fridge_tracker",
+   "status": "radar_lead",
+   "category": "ESP32 e-paper firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 8801,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "ESP32 e-ink kitchen expiry tracker pairing a Node.js/SQLite server with custom 3D hardware.",
+   "limits": "Unclear licence metadata (NOASSERTION) and server-coupled hardware project. Metadata observed 2026-12-14: NOASSERTION, 118 stars, pushed 2026-11-01.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "Forrest404/unidex",
+   "status": "radar_lead",
+   "category": "ESP32 e-paper firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 15999,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Pocket OS targeting Waveshare ESP32-S3 1.54 hardware with calendar sync and cloud pet features.",
+   "limits": "NOASSERTION licence metadata; hardware and service coupling. Metadata observed 2026-12-14: NOASSERTION, 88 stars, pushed 2026-12-11.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "Nicxe/esphome",
+   "status": "radar_lead",
+   "category": "ESP32 e-paper firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 2011,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "ESPHome dashboard YAML config requiring Home Assistant.",
+   "limits": "No explicit OSI licence in GitHub metadata (NONE); requires Home Assistant. Metadata observed 2026-12-14: NONE, 67 stars, pushed 2026-10-10.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "davidhoo/relive",
+   "status": "radar_lead",
+   "category": "ESP32 e-paper firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 8542,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Go/Vue/Python NAS photo-frame AI analyzer; server appliance outside Omnevum scope.",
+   "limits": "Requires NAS, server stack and photo indexing backend. Metadata observed 2026-12-14: MIT, 57 stars, pushed 2026-12-11.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "dinggefei/fridge-eink-display",
+   "status": "radar_lead",
+   "category": "ESP32 e-paper firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 2745,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "WeChat miniapp + FastAPI backend driving an ESP32-S3 four-color fridge screen.",
+   "limits": "Coupled to FastAPI server and WeChat ecosystem. Metadata observed 2026-12-14: Apache-2.0, 53 stars, pushed 2026-10-11.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "k-omura/truetype_Arduino",
+   "status": "radar_lead",
+   "category": "ESP32 e-paper firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 9735,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Arduino TTF rasterizer writing directly to a framebuffer; superseded by existing platform font tooling.",
+   "limits": "Low-level Arduino library outside current app scope. Metadata observed 2026-12-14: MIT, 41 stars, pushed 2026-08-24.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "M-Abozaid/esp32-c3-adblock",
+   "status": "radar_lead",
+   "category": "ESP32-C3 constrained firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 15847,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Network DNS sinkhole ad-blocker on ESP32-C3; unrelated networking firmware.",
+   "limits": "DNS proxy appliance unrelated to Omnevum apps or reader. Metadata observed 2026-12-14: MIT, 3770 stars, pushed 2026-12-11.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "chenxuuu/sms_forwarding",
+   "status": "radar_lead",
+   "category": "ESP32-C3 constrained firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 8448,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "ML307 cellular modem + ESP32-C3 SMS forwarding gateway; unrelated hardware utility.",
+   "limits": "Cellular relay hardware outside scope. Metadata observed 2026-12-14: MIT, 1676 stars, pushed 2026-12-15.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "hybridgroup/go-haystack",
+   "status": "radar_lead",
+   "category": "ESP32-C3 constrained firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 8712,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Go/TinyGo BLE Find-My beacon tracking toolkit; unrelated wireless hardware project.",
+   "limits": "Hardware tracking utility outside Omnevum scope. Metadata observed 2026-12-14: MIT, 1554 stars, pushed 2026-10-13.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "tinygo-org/bluetooth",
+   "status": "radar_lead",
+   "category": "ESP32-C3 constrained firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 16000,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Cross-platform Go/TinyGo Bluetooth package; unclear licence metadata (NOASSERTION) and BLE not needed.",
+   "limits": "NOASSERTION licence metadata; TinyGo dependency. Metadata observed 2026-12-14: NOASSERTION, 1030 stars, pushed 2026-12-13.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "Keralots/BambuHelper",
+   "status": "radar_lead",
+   "category": "ESP32-C3 constrained firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 16000,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Dedicated Bambu Lab 3D printer MQTT status display; unrelated single-purpose firmware.",
+   "limits": "Requires printer MQTT telemetry; unrelated domain. Metadata observed 2026-12-14: MIT, 544 stars, pushed 2026-12-13.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "Paciente8159/uCNC",
+   "status": "radar_lead",
+   "category": "ESP32-C3 constrained firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 15963,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Universal CNC motion-control firmware; industrial hardware controller outside scope.",
+   "limits": "GPL-3.0 licence; unrelated CNC firmware. Metadata observed 2026-12-14: GPL-3.0, 463 stars, pushed 2026-12-14.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "DC-SWAT/DreamShell",
+   "status": "radar_lead",
+   "category": "Embedded filesystem and power-loss recovery",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 4510,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Sega Dreamcast KallistiOS OS/loader; legacy game console firmware unrelated to Omnevum.",
+   "limits": "NOASSERTION licence metadata; Dreamcast console OS. Metadata observed 2026-12-14: NOASSERTION, 571 stars, pushed 2026-12-08.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "skaiui2/lttit",
+   "status": "radar_lead",
+   "category": "Embedded filesystem and power-loss recovery",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 2649,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Experimental distributed MCU RTOS for migrating tasks across nodes; outside single-device static scope.",
+   "limits": "Research RTOS with unrelated distributed execution model. Metadata observed 2026-12-14: MIT, 140 stars, pushed 2026-11-03.",
+   "date": "2026-12-14"
+  },
+  {
+   "id": "tuxera/reliance-edge",
+   "status": "radar_lead",
+   "category": "Embedded filesystem and power-loss recovery",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "readme_bytes": 6180,
+   "applies_to": [
+    "none"
+   ],
+   "reason": "Power-failsafe embedded filesystem under GPL-2.0; BSD-3-Clause littlefs avoids runtime copyleft conflicts.",
+   "limits": "GPL-2.0 copyleft; littlefs fits permissively. Metadata observed 2026-12-14: GPL-2.0, 124 stars, pushed 2026-12-04.",
+   "date": "2026-12-14"
   }
  ]
 }
