@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en-CA" data-app data-look="auto" data-theme="paper" style="--hue:93">
+<html lang="en-CA" data-app data-look="paper" data-theme="paper" style="--hue:93">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dFE0MXVrSYk8KLyxn8aK+/fqY9YO0fBPoDp6BFnPUUI=' 'sha256-sRmaZS2rlEWQnvzSfrxilwetsqNvnFoM7S001Mv93E8=' 'sha256-7fYTzY5FpYdQxvGBfStLfGhTfUqGYl7nCaGZcaUoD6w='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TqY7qtoLrf1bI55peUBfPyZkl5HFhgBFAfoXtL5sp30=' 'sha256-sRmaZS2rlEWQnvzSfrxilwetsqNvnFoM7S001Mv93E8=' 'sha256-qd8eKTaLQSRloz1Ek2nffD4YDS0RR2ddp5kdgmFt8Ew='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- SproutScheduler 1.4.9 (restoring a saved file now clears a place that no longer fits and rewrites the zone text; 1.4.7: the four zone bands no longer overlap: 3 and colder, 4-5, 6-7, 8 and warmer; 1.4.6: a count typed in the bed planner no longer swallows the next tap on another square; 1.4.5: Plant now checks the fall frost against a crop sown today, not on its earliest day); (formerly The Resilient Canadian Garden). Single file, offline, no network on load. Embedded: Chart.js 4.6.2 (MIT, includes @kurkle/color 0.6.6), Crimson Pro and Karla subsets (OFL-1.1). Canadian primary crop offsets asOf 2026-12-10. See the Sources and Licences panels. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F6F1E7">
 <meta name="description" content="RootRoutine Planting Calendar: a low-effort garden plan for four Canadian hardiness zone bands, a spring and fall frost-date planting calendar for places across Canada, a bed grid and a print view. All dates are estimates.">
 <title>RootRoutine Planting Calendar | Frost-date garden plan</title>
-<script>(function(){var K="garden.look",r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null,ok={auto:1,paper:1,charcoal:1,black:1};function rd(k,h){try{var v=localStorage.getItem(k);if(h){v=JSON.parse(v);v=v&&v.look}return ok[v]===1?v:null}catch(e){return null}}function get(){return rd("hub.prefs.v1",1)||rd(K)||"auto"}function apply(l){var t=l==="auto"?(mq&&mq.matches?"charcoal":"paper"):l;r.setAttribute("data-look",l);r.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000"})[t])}function set(l){if(ok[l]!==1)return;try{localStorage.setItem(K,l)}catch(e){}try{var p=JSON.parse(localStorage.getItem("hub.prefs.v1")||"{}");if(!p||typeof p!=="object"||Array.isArray(p))p={};p.schemaVersion=1;p.look=l;localStorage.setItem("hub.prefs.v1",JSON.stringify(p))}catch(e){}apply(l)}apply(get());if(mq&&mq.addEventListener)mq.addEventListener("change",function(){get()==="auto"&&apply("auto")});window.omnLook={get:get,set:set}})();function wire(){var s=document.getElementById("look");if(!s)return;s.value=omnLook.get();s.addEventListener("change",function(){omnLook.set(s.value)});var rs=document.getElementById("look-reset");if(rs)rs.addEventListener("click",function(){omnLook.set("auto");s.value="auto";var st=document.getElementById("help-status");if(st)st.textContent="Look reset to Auto."})}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wire):wire();</script>
+<script>(function(){var K="garden.look",r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null,ok={paper:1,charcoal:1,black:1,ink:1};function sys(){return mq&&mq.matches?"charcoal":"paper"}function norm(v){return v==="light"?"paper":v==="dark"?"charcoal":v==="oled"?"black":v}function rd(k,h){try{var v=localStorage.getItem(k);if(h){v=JSON.parse(v);v=v&&!Array.isArray(v)&&v.look}v=norm(v);return ok[v]===1?v:null}catch(e){return null}}function saved(){return rd("hub.prefs.v1",1)||rd(K)}function get(){return saved()||sys()}function apply(l){var t=l||sys();r.setAttribute("data-look",t);r.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000",ink:"#ffffff"})[t]||"#faf8f4");var b=document.getElementById("look");if(b){var d=t==="charcoal"||t==="black",nx=d?"Light":"Dark";b.setAttribute("aria-pressed",d?"true":"false");b.setAttribute("aria-label","Look: switch to "+nx);b.title="Look: "+(d?"Dark":"Light")+" (switch to "+nx+")"}}function set(l){l=norm(l);if(l==="auto"||l===null){try{localStorage.removeItem(K)}catch(e){}try{var p0=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null");if(p0&&typeof p0==="object"&&!Array.isArray(p0)){delete p0.look;localStorage.setItem("hub.prefs.v1",JSON.stringify(p0))}}catch(e){}apply(null);return}if(ok[l]!==1)return;try{localStorage.setItem(K,l)}catch(e){}try{var p=JSON.parse(localStorage.getItem("hub.prefs.v1")||"{}");if(!p||typeof p!=="object"||Array.isArray(p))p={};p.schemaVersion=1;p.look=l;localStorage.setItem("hub.prefs.v1",JSON.stringify(p))}catch(e){}apply(l)}apply(saved());if(mq&&mq.addEventListener)mq.addEventListener("change",function(){!saved()&&apply(null)});window.addEventListener("storage",function(e){if(e.key==="hub.prefs.v1"||e.key===K||e.key===null)apply(saved())});window.omnLook={get:get,set:set}})();function wire(){var b=document.getElementById("look");if(!b)return;var t=document.documentElement.getAttribute("data-look")||"paper",d=t==="charcoal"||t==="black",nx=d?"Light":"Dark";b.setAttribute("aria-pressed",d?"true":"false");b.setAttribute("aria-label","Look: switch to "+nx);b.title="Look: "+(d?"Dark":"Light")+" (switch to "+nx+")";b.addEventListener("click",function(){var c=document.documentElement.getAttribute("data-look")||omnLook.get();omnLook.set((c==="charcoal"||c==="black")?"paper":"charcoal")});var rs=document.getElementById("look-reset");if(rs)rs.addEventListener("click",function(){omnLook.set(null);var st=document.getElementById("help-status");if(st)st.textContent="Look reset to device default."})}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wire):wire();</script>
 <style>
 /* OMNEVUM KIT:BEGIN */
 /* Omnevum design system: the one stylesheet. The hub, group pages, generated pages and the 404 all inline this file.
@@ -449,7 +449,7 @@ main details{overflow-x:auto;max-width:calc(100vw - 32px)}
   <p class="omn-name">Root<wbr>Routine</p>
   <button class="ib" type="button" id="help-open" aria-label="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-help"/></svg></button>
   <button class="ib" type="button" id="print-btn" aria-label="Print"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-print"/></svg></button>
-  <label class="ib" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-theme"/></svg><select id="look" aria-label="Look"><option value="auto">Auto</option><option value="paper">Paper</option><option value="charcoal">Charcoal</option><option value="black">Black</option></select></label>
+  <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-theme"/></svg></button>
 </header>
 
 <div class="page">
@@ -1688,8 +1688,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (noZone(r)) { try { localStorage.removeItem(ZONE_KEY); } catch (e) {} showZone(null, false); tally('zone', gone(ZONE_KEY)); }
       if (r.bed) { dropUndo(); bed = r.bed; sel = { r: 0, c: 0 }; bedOk = saveBed({ all: true }); tally('bed', bedOk); fillSelect(bedW, 2, 6, bed.w); fillSelect(bedH, 2, 8, bed.h); renderBed(false); }
       if (r.look) {
-        var ls = document.getElementById('look');
-        if (ls) { ls.value = r.look; ls.dispatchEvent(new Event('change')); tally('look', stored(LOOK_KEY, r.look)); }
+        if (window.omnLook) { window.omnLook.set(r.look); tally('look', stored(LOOK_KEY, r.look)); }
       }
       hmsg(okAll ? 'Restored.' : 'Restored on screen.' + (okList.length ? ' Saved: ' + okList.join(', ') + '.' : '') + ' Could not save: ' + badList.join(', ') + '.' + NOSAVE);
     });
@@ -1705,7 +1704,7 @@ document.addEventListener('DOMContentLoaded', function () {
       dropKeys(delKeys);
       setPlace('', false); showZone(null, false);
       bed = { w: 4, h: 4, cells: {} }; sel = { r: 0, c: 0 }; fillSelect(bedW, 2, 6, 4); fillSelect(bedH, 2, 8, 4); renderBed(false);
-      var ls = document.getElementById('look'); if (ls) { ls.value = 'auto'; ls.dispatchEvent(new Event('change')); }
+      if (window.omnLook) window.omnLook.set(null);
       var delOk = dropKeys(delKeys);
       delBox.hidden = true; delBtn.focus();
       hmsg(delOk ? 'Deleted.' : 'Cleared on screen only.' + NOSAVE);

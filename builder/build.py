@@ -878,28 +878,28 @@ body{padding-bottom:calc(4.75rem + env(safe-area-inset-bottom))}}
 """
 
 JS = r'''(function(){"use strict";
-var $=function(i){return document.getElementById(i)},root=document.documentElement,KEY="hub.prefs.v1",LOOKS=["auto","paper","charcoal","black"],THEME="precision-slab";
-var P={schemaVersion:1,look:"paper",theme:THEME};
-/* Look only in Settings; theme is always Precision slab. Writes merge look on top of what is stored. */
-function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");P.look="paper";P.theme=THEME;if(s&&LOOKS.indexOf(s.look)>=0)P.look=s.look}catch(e){}}
+var $=function(i){return document.getElementById(i)},root=document.documentElement,KEY="hub.prefs.v1",LOOKS=["paper","charcoal"],THEME="precision-slab";
+var P={schemaVersion:1,look:"paper",theme:THEME,over:false};
+function dark(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
+/* Writes merge look on top of what is stored; un-overridden state follows system dark/light. */
+function load(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");P.look="paper";if(dark())P.look="charcoal";P.theme=THEME;P.over=false;if(s&&typeof s==="object"&&!Array.isArray(s)){var l=s.look==="light"?"paper":s.look==="dark"?"charcoal":s.look;if(LOOKS.indexOf(l)>=0||l==="black"||l==="ink"){P.look=l;P.over=true}}}catch(e){}}
 load();
-function save(ch){try{load();var c={schemaVersion:1,look:P.look,theme:THEME,hue:null,size:null};for(var k in ch)if(k==="look")c.look=ch[k];c.theme=THEME;c.hue=null;c.size=null;localStorage.setItem(KEY,JSON.stringify(c));load();return true}catch(e){return false}}
-var NAMES={auto:"Auto",paper:"Light",charcoal:"Dark",black:"Black"};function dark(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
+function save(ch){try{var raw=JSON.parse(localStorage.getItem(KEY)||"null");var c=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{schemaVersion:1};c.schemaVersion=1;c.theme=THEME;c.hue=null;c.size=null;if(ch&&"look"in ch)c.look=ch.look;localStorage.setItem(KEY,JSON.stringify(c));load();return true}catch(e){return false}}
+var NAMES={paper:"Light",charcoal:"Dark",black:"Dark",ink:"Light"};
+function syncBtn(){var b=$("look");if(!b)return;var isDark=P.look==="charcoal"||P.look==="black",nx=isDark?"Light":"Dark";b.setAttribute("aria-pressed",isDark?"true":"false");b.setAttribute("aria-label","Look: switch to "+nx);b.setAttribute("title","Look: "+NAMES[P.look]+" (switch to "+nx+")")}
 function applyChrome(){root.setAttribute("data-look",P.look);root.setAttribute("data-omn-theme",THEME);
  var m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.body).backgroundColor;
- var cs=document.querySelector('meta[name=color-scheme]');if(cs)cs.content=P.look==="charcoal"||P.look==="black"||(P.look==="auto"&&dark())?"dark":"light";
- if(window.omnevumApply)window.omnevumApply()}
+ var cs=document.querySelector('meta[name=color-scheme]');if(cs)cs.content=P.look==="charcoal"||P.look==="black"?"dark":"light";
+ syncBtn();if(window.omnevumApply)window.omnevumApply()}
 var tt=null;
 function toast(t){var e=$("toast");if(!e){e=document.createElement("div");e.id="toast";e.setAttribute("role","status");e.setAttribute("aria-live","polite");document.body.appendChild(e)}
  e.textContent=t;e.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){e.classList.remove("on")},1800)}
-var msg=$("omnAppearMsg");
-function appearApply(ch){var ok=save(ch);for(var k in ch)if(k==="look")P.look=ch[k];P.theme=THEME;if(msg)msg.textContent=ok?"":"Not saved: this browser blocked storage.";applyChrome();paintAppear();return ok}
-function paintAppear(){load();[].forEach.call(document.querySelectorAll('input[name=omnLook]'),function(r){r.checked=r.value===P.look})}
-paintAppear();applyChrome();
-[].forEach.call(document.querySelectorAll('input[name=omnLook]'),function(r){r.addEventListener("change",function(){if(!r.checked)return;var ok=appearApply({look:r.value});toast("Look: "+NAMES[r.value]+(r.value==="auto"?" ("+(dark()?"Dark":"Light")+" on this device)":"")+(ok?"":". Not saved."))})});
-var resetBtn=$("omnAppearReset");if(resetBtn)resetBtn.addEventListener("click",function(){appearApply({look:"paper"});toast("Appearance reset")});
-window.omnevumResetAppearance=function(){return appearApply({look:"paper"})};
-window.addEventListener("storage",function(e){if(e.key!==KEY&&e.key!==null)return;load();applyChrome();paintAppear()});
+function appearApply(ch){var ok=save(ch);if(!ok&&ch&&"look"in ch){if(ch.look===null){P.look=dark()?"charcoal":"paper";P.over=false}else{P.look=ch.look;P.over=true}}applyChrome();return ok}
+applyChrome();
+var lb=$("look");if(lb)lb.addEventListener("click",function(){var cur=root.getAttribute("data-look")||P.look,nx=cur==="charcoal"||cur==="black"?"paper":"charcoal";var ok=appearApply({look:nx});toast("Look: "+NAMES[nx]+(ok?"":". Not saved."))});
+window.omnevumResetAppearance=function(){return appearApply({look:null})};
+window.addEventListener("storage",function(e){if(e.key!==KEY&&e.key!==null)return;load();applyChrome()});
+try{var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(mq&&mq.addEventListener)mq.addEventListener("change",function(){if(!P.over){load();applyChrome()}})}catch(e){}
 /* say it */
 var say=$("say");
 if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=false;say.addEventListener("click",function(){
@@ -1075,7 +1075,7 @@ if("serviceWorker" in navigator){
  window.addEventListener("appinstalled",function(){ins.hidden=true})}
 })();'''
 
-GJS = """(function(){try{var s=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null"),lg={light:"paper",dark:"charcoal",oled:"black"},lk=s&&(lg[s.look]||s.look);if(lk&&["auto","paper","charcoal","black","ink"].indexOf(lk)>=0)document.documentElement.setAttribute("data-look",lk);document.documentElement.setAttribute("data-omn-theme","precision-slab")}catch(e){}})();"""
+GJS = """(function(){var L=["paper","charcoal"],K="hub.prefs.v1",R=document.documentElement;function dark(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}function sys(){return dark()?"charcoal":"paper"}function norm(v){if(v==="light")return"paper";if(v==="dark")return"charcoal";if(v==="oled")return"black";return v}function read(){try{var s=JSON.parse(localStorage.getItem(K)||"null");if(s&&typeof s==="object"&&!Array.isArray(s)){var l=norm(s.look);if(L.indexOf(l)>=0||l==="black"||l==="ink")return l}}catch(e){}return null}function cur(){return read()||sys()}function apply(l){R.setAttribute("data-look",l);R.setAttribute("data-omn-theme","precision-slab");var b=document.getElementById("look");if(b){var d=l==="charcoal"||l==="black",nx=d?"Light":"Dark";b.setAttribute("aria-pressed",d?"true":"false");b.setAttribute("aria-label","Look: switch to "+nx);b.setAttribute("title","Look: "+(d?"Dark":"Light")+" (switch to "+nx+")")}}function save(l){try{var raw=JSON.parse(localStorage.getItem(K)||"null");var c=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{schemaVersion:1};c.schemaVersion=1;c.look=l;localStorage.setItem(K,JSON.stringify(c))}catch(e){}}apply(cur());var b=document.getElementById("look");if(b)b.addEventListener("click",function(){var c=R.getAttribute("data-look")||cur(),n=c==="charcoal"||c==="black"?"paper":"charcoal";apply(n);save(n)});window.addEventListener("storage",function(e){if(e.key===K||e.key===null)apply(cur())});try{var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(mq&&mq.addEventListener)mq.addEventListener("change",function(){if(!read())apply(sys())})}catch(e){}})();"""
 def sri(s): return "sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
 csp = "default-src 'none'; script-src 'self' '%s'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" % sri(JS)
 # Today: a dated snapshot of the source date's four pieces is in the page, so it reads in full with no script, in print and if today.json fails.
@@ -1100,18 +1100,6 @@ TODAY = ('<section class="omn-today all" id="today" aria-label="Today"><div clas
          '<button class="ib sm" id="tr" type="button" aria-label="Return to today" title="Return to today" hidden>%s</button></div>'
          '<div class="slides" id="slides">%s</div></section>') % (
     UI("today"), SNAP_DATE, UI("prev"), UI("next"), UI("today-return"), NUDGES)
-APPEAR = (
- '<div class="omn-settings-block omn-appear" id="omnAppearance">'
- '<h3 id="omnAppearTitle" tabindex="-1">Appearance</h3>'
- '<fieldset><legend>Look</legend><div class="omn-appear-row" role="radiogroup" aria-label="Look">'
- '<label class="omn-appear-choice"><input type="radio" name="omnLook" value="auto">Auto</label>'
- '<label class="omn-appear-choice"><input type="radio" name="omnLook" value="paper" checked>Light</label>'
- '<label class="omn-appear-choice"><input type="radio" name="omnLook" value="charcoal">Dark</label>'
- '<label class="omn-appear-choice"><input type="radio" name="omnLook" value="black">Black</label>'
- '</div></fieldset>'
- '<p class="omn-appear-msg" id="omnAppearMsg" role="status" aria-live="polite"></p>'
- '<div class="omn-appear-actions"><button type="button" id="omnAppearReset">Reset appearance</button></div></div>'
-)
 page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="precision-slab" data-omnevum-app="hub">\n<head>\n<meta charset="utf-8">\n'
  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
  '<meta http-equiv="Content-Security-Policy" content="%s">\n<meta name="referrer" content="no-referrer">\n<script src="./scripts/personalize.js"></script>\n'
@@ -1142,7 +1130,6 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<section class="omn-panel" id="panel-today">\n@@TODAY@@\n@@YOURS@@\n</section>\n'
  '<section class="omn-panel" id="panel-apps" hidden>\n<div class="groups">%s</div>\n%s\n</section>\n'
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
- '@@APPEAR@@\n'
  '<div class="omn-settings-block" id="omnVault"><h3 id="omnVaultTitle">Vault</h3>\n@@REBUILD@@</div>\n'
  '<div class="omn-settings-block" id="omnHubDataBlock"><h3 id="omnHubDataTitle" tabindex="-1">Hub &amp; App Data</h3>\n<div id="omnHubData"></div></div>\n'
  '</section>\n'
@@ -1161,12 +1148,12 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
      cj, JS)
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
 page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@REBUILD@@", REBUILD_PREV)
-        .replace("@@APPEAR@@", APPEAR)
         .replace("@@NAV@@", OMN_NAV_DESK).replace("@@TABS@@", OMN_TABS_MOBILE).replace("@@FRESH@@", fj))
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
-_btns = ('<button class="ib" id="install" type="button" aria-label="Install" title="Install" hidden>%s</button>'
+_btns = ('<button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button>'
+         '<button class="ib" id="install" type="button" aria-label="Install" title="Install" hidden>%s</button>'
          '<button class="ib off omn-pill" id="off" type="button" data-s="busy" aria-label="Offline status" title="Offline status" hidden>%s%s%s%s<span class="cnt"></span><span class="vh" id="offTxt" role="status" aria-live="polite"></span></button>'
-         % (UI("install"), UI("off-idle", "st st-idle"), UI("off-busy", "st st-busy"), UI("off-ready", "st st-ready"), UI("off-out", "st st-out")))
+         % (UI("look"), UI("install"), UI("off-idle", "st st-idle"), UI("off-busy", "st st-busy"), UI("off-ready", "st st-ready"), UI("off-out", "st st-out")))
 page = page.replace('<span class="hdr-tools" id="hdrTools"></span>', '<span class="hdr-tools" id="hdrTools">' + _btns + '</span>', 1)
 assert "life" + "os" not in page.lower()  # a retired product word that must never reappear (written in two pieces so the guard itself does not contain it)
 os.makedirs(OUT, exist_ok=True)
@@ -1310,13 +1297,13 @@ for k, t, ic in present:
     if old:
         body += ('<details class="sec arch"><summary><span class="sic" style="--h:220">%s</span><h2>Archive <span class="n">(%d)</span></h2>%s</summary>'
                  '<ul class="rows" role="list">%s</ul></details>' % (ARCH_IC, len(old), CHEV, "".join(tile(a, True) for a in old)))
-    gp = ('<!doctype html>\n<html lang="en" data-look="auto" data-omn-theme="precision-slab"><head><meta charset="utf-8">'
+    gp = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="precision-slab"><head><meta charset="utf-8">'
           '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
           '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'%s\'; style-src \'unsafe-inline\'; img-src \'self\' data:; base-uri \'none\'; form-action \'none\'">'
           '<meta name="color-scheme" content="light dark"><meta name="description" content="%s: small offline pages on ' + BN + '."><title>%s - ' + BN + '</title>'
           '<link rel="icon" href="../icon.svg" type="image/svg+xml"><style>%s</style></head><body>'
-          '<main class="wrap"><div class="ph"><a class="ib" href="../" aria-label="' + BN + ' home" title="' + BN + '">%s</a><h1>%s</h1></div>%s</main>'
-          '<script>%s</script></body></html>\n') % (sri(GJS), E(page_title), E(page_title), CSS, UI("home"), E(page_title), body, GJS)
+          '<main class="wrap"><div class="ph"><a class="ib" href="../" aria-label="' + BN + ' home" title="' + BN + '">%s</a><h1>%s</h1><button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button></div>%s</main>'
+          '<script>%s</script></body></html>\n') % (sri(GJS), E(page_title), E(page_title), CSS, UI("home"), E(page_title), UI("look"), body, GJS)
     open(os.path.join(OUT, k, "index.html"), "w", encoding="utf-8", newline="\n").write(re.sub(r' data-k="[^"]*"', "", gp))
 BIG = 5_000_000  # pages over 5 MB download only when the owner taps (mobile data)
 PAGES = {}
@@ -1367,11 +1354,12 @@ for a in apps:
             FWD[al] = a["dir"]; FWD.setdefault(al.split("/")[-1], a["dir"])
 NF_SCRIPT = (
     '(function(){var m=%s,h=Object.prototype.hasOwnProperty,s=location.pathname.split("/").filter(Boolean),k=s.slice(0,2).join("/"),t=h.call(m,k)?m[k]:h.call(m,s[0])?m[s[0]]:"";if(t)location.replace("/"+t+"/"+location.search+location.hash);'
-    'try{var s=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null");if(s&&s.look)document.documentElement.setAttribute("data-look",s.look)}catch(e){}'
+    'var d=!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches),lk=d?"charcoal":"paper";'
+    'try{var st=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null"),nl=st&&typeof st==="object"&&!Array.isArray(st)?(st.look==="light"?"paper":st.look==="dark"?"charcoal":st.look==="oled"?"black":st.look):null;if(["paper","charcoal","black","ink"].indexOf(nl)>=0)lk=nl}catch(e){}document.documentElement.setAttribute("data-look",lk);'
     'if(navigator.onLine===false){var o="This page is not saved for offline use yet. Go home and tap Save the large pages.";document.getElementById("lostMsg").textContent=o;document.getElementById("lostLink").setAttribute("aria-label",o)}})();'
     % json.dumps(FWD, separators=(",", ":"))
 )
-NF = ('<!doctype html>\n<html lang="en" data-look="auto"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+NF = ('<!doctype html>\n<html lang="en" data-look="paper"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'@@SCRIPT_HASH@@\'; style-src \'unsafe-inline\'; img-src \'self\' data:; base-uri \'none\'; form-action \'none\'">'
       '<meta name="robots" content="noindex"><meta name="color-scheme" content="light dark"><title>Page not found</title><link rel="icon" href="/icon.svg" type="image/svg+xml">'
       '<style>@@CSS@@</style></head><body><main class="lost"><h1 class="vh">Page not found</h1><a href="/" id="lostLink" aria-label="Page not found. Go to @@BN@@ home">@@HOME@@<b>@@BN@@</b><span id="lostMsg">Page not found. Go home.</span></a></main>'

@@ -945,7 +945,7 @@ def contrast(a, b):
     return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
 
 
-@case("HV-052 contrast, light and dark (site look: paper, charcoal, black)")
+@case("HV-052 contrast, light and dark (site look: paper, charcoal)")
 def t_052(c):
     pg = c.page
     text_pairs = [("fg", "bg"), ("fg", "card"), ("fg", "surface2"), ("mut", "bg"), ("mut", "card"), ("mut", "surface2"),
@@ -953,7 +953,7 @@ def t_052(c):
     ui_pairs = [("border", "card"), ("border", "bg"), ("focus", "bg"), ("focus", "card"), ("acc", "card"), ("acc", "bg")]
     keys = ["bg", "card", "surface2", "fg", "mut", "acc", "on-acc", "border", "focus", "danger"]
     looks = []
-    for look in ("paper", "charcoal", "black"):
+    for look in ("charcoal", "paper"):
         pg.click("#look")
         wait_for(pg, "l => document.documentElement.getAttribute('data-look') === l", arg=look)
         looks.append(look)
@@ -981,7 +981,7 @@ def t_052(c):
         for a, b in ui_pairs:
             r = contrast(v[a], v[b])
             ok(r >= 3.0, "%s: %s against %s is %.2f" % (look, a, b, r))
-    ok(looks == ["paper", "charcoal", "black"], "all looks visited")
+    ok(looks == ["charcoal", "paper"], "all looks visited")
 
 
 def no_hscroll(pg):

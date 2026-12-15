@@ -149,7 +149,7 @@ def main() -> int:
     demo_json = json.dumps(demo)
     vend = json.dumps({"sf3": sf3_b64, "woff2": woff2_b64, "demo": demo, "engine": "alphatab-1.9.0"})
     html = f"""<!doctype html>
-<html lang="en" data-app data-look="auto" style="--hue:168">
+<html lang="en" data-app data-look="paper" style="--hue:168">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

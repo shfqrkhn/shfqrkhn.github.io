@@ -63,8 +63,7 @@ with sync_playwright() as p:
             opened = False
         ok("%s: a tap opens a page" % label, opened)
         pg.goto(B); pg.wait_for_load_state()
-        pg.locator("[data-omn-panel-target=settings]").first.tap()
-        pg.locator('input[name="omnLook"][value="charcoal"]').tap()
+        pg.locator("#look").tap()
         ok("%s: look control works by touch" % label, pg.get_attribute("html", "data-look") == "charcoal")
         ok("%s: offline status control is present" % label, pg.locator("#off").count() == 1)
         pg.locator("[data-omn-panel-target=today]").first.tap()

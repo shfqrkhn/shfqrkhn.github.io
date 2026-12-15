@@ -2,7 +2,15 @@
   "use strict";
   var KEY = "omn.apps.riffready-music-practice.v1";
   var HUB = "hub.prefs.v1";
-  var LOOKS = ["auto", "paper", "charcoal", "black"];
+  var LOOKS = ["paper", "charcoal"];
+  function sysLook() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function normLook(v) { return v === "light" ? "paper" : v === "dark" ? "charcoal" : v === "oled" ? "black" : v; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = normLook(p.look); return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  function applyLook(l) {
+    document.documentElement.setAttribute("data-look", l);
+    var b = document.getElementById("look");
+    if (b) { var d = l === "charcoal" || l === "black", nx = d ? "Light" : "Dark"; b.setAttribute("aria-pressed", d ? "true" : "false"); b.setAttribute("aria-label", "Look: switch to " + nx); b.title = "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")"; }
+  }
   var vendor = JSON.parse(document.getElementById("rr-vendor").textContent);
   var atApi = null;
   var audio = { ctx: null, unlocked: false };
@@ -17,9 +25,8 @@
   function write(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; }
   }
-  var look = (read(HUB) || {}).look;
-  if (LOOKS.indexOf(look) < 0) look = "auto";
-  document.documentElement.setAttribute("data-look", look);
+  var look = readLook() || sysLook();
+  applyLook(look);
 
   function b64ToBytes(b64) {
     var bin = atob(b64);
@@ -288,12 +295,21 @@
   }
 
   document.getElementById("look").addEventListener("click", function () {
-    look = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length];
-    var p = read(HUB) || { schemaVersion: 1 };
+    var cur = document.documentElement.getAttribute("data-look") || look;
+    look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal";
+    var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 };
+    p.schemaVersion = 1;
     p.look = look;
     write(HUB, p);
-    document.documentElement.setAttribute("data-look", look);
+    applyLook(look);
   });
+  window.addEventListener("storage", function (e) {
+    if (e.key === HUB || e.key === null) { look = readLook() || sysLook(); applyLook(look); }
+  });
+  try {
+    var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+    if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sysLook(); applyLook(look); } });
+  } catch (e) {}
 
   // Views and deep links: #practice, #tools, #tools/reference-tone, #tools/metronome, #tools/tuner (home = no hash)
   var APP_NAME = "RiffReady Music Practice";

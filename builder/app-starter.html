@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-app data-look="auto">
+<html lang="en" data-app data-look="paper">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -34,21 +34,28 @@
 <script>
 (function () {
   "use strict";
-  var KEY = "@@STORAGE_KEY@@", HUB = "hub.prefs.v1", LOOKS = ["auto", "paper", "charcoal", "black"], root = document.documentElement;
+  var KEY = "@@STORAGE_KEY@@", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var data = { schema: 1, items: [] };               // everything the user enters lives here, on their device only
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }  // storage can be blocked: never crash
+  function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
   var saved = read(KEY); if (saved && saved.schema === 1 && Array.isArray(saved.items)) data = saved;   // validate what you read
-  var look = (read(HUB) || {}).look; if (LOOKS.indexOf(look) < 0) look = "auto";
+  var look = readLook() || sys();
   function paint() {
     root.setAttribute("data-look", look);
+    var lb = document.getElementById("look");
+    if (lb) { var d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark"; lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")"); }
     var list = document.getElementById("list"); list.textContent = "";
     data.items.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; list.appendChild(li); });  // textContent, never innerHTML, for user data
     list.hidden = !data.items.length; document.getElementById("empty").hidden = !!data.items.length;
   }
   document.getElementById("look").addEventListener("click", function () {
-    look = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]; var p = read(HUB) || { schemaVersion: 1 }; p.look = look; write(HUB, p); paint();
+    var cur = root.getAttribute("data-look") || look;
+    look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; write(HUB, p); paint();
   });
+  window.addEventListener("storage", function (e) { if (e.key === HUB || e.key === null) { look = readLook() || sys(); paint(); } });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paint(); } }); } catch (e) {}
   document.getElementById("export").addEventListener("click", function () {   // always give the user their data back
     var a = document.createElement("a"); a.download = "backup.json";
     a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.click(); URL.revokeObjectURL(a.href);

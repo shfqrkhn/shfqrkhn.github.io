@@ -171,17 +171,15 @@ def run():
                     r = pg.evaluate(JS_CHECK_PAGE, look)
                     check(f"{aid}@{look}/390", r["look"] == look and r["h1"] == 1 and not r["ov"] and not r["badTargets"], r)
 
-            # Auto dark check with dark prefers-color-scheme
+            # System dark default check with dark prefers-color-scheme
             dctx = browser.new_context(viewport={"width": 390, "height": 844}, color_scheme="dark")
             dpg = dctx.new_page()
-            dpg.goto(base, wait_until="load")
-            dpg.evaluate("() => localStorage.setItem('hub.prefs.v1', JSON.stringify({look: 'auto', theme: 'precision-slab'}))")
             for aid in sample_ids[:5]:
                 entry = by_id[aid]
                 dpg.goto(f"{base}{entry['kind']}/{entry['slug']}/", wait_until="load", timeout=15000)
                 dpg.wait_for_timeout(120)
-                r = dpg.evaluate(JS_CHECK_PAGE, "auto")
-                check(f"{aid}@auto-dark", r["look"] == "auto" and r["h1"] == 1 and not r["ov"], r)
+                r = dpg.evaluate(JS_CHECK_PAGE, "charcoal")
+                check(f"{aid}@sys-dark", r["look"] == "charcoal" and r["h1"] == 1 and not r["ov"], r)
             dctx.close()
             browser.close()
     finally:

@@ -202,24 +202,25 @@ def run_suite():
                   && !document.querySelector('dialog#omnAbout[open]')"""),
             )
             ok(
-                "hub: Settings Appearance owns Look only (no theme accent size choosers)",
+                "hub: header owns Look toggle and Settings has no duplicate appearance radios",
                 pg.evaluate("""() => {
                   const order = [...document.querySelectorAll('#panel-settings > .omn-settings-block')]
                     .map(el => el.id);
-                  return !!(document.getElementById('omnAppearance')
-                    && document.querySelector('input[name=omnLook]')
-                    && document.getElementById('omnAppearReset')
+                  const lookBtn = document.getElementById('look');
+                  return !!(lookBtn
+                    && lookBtn.closest('header .hdr-tools')
+                    && !document.getElementById('omnAppearance')
+                    && !document.querySelector('input[name=omnLook]')
+                    && !document.getElementById('omnAppearReset')
                     && !document.getElementById('omnThemeGrid')
                     && !document.querySelector('[data-omn-theme-pick]')
                     && !document.getElementById('omnHue')
                     && !document.querySelector('input[name=omnSize]')
                     && !document.getElementById('omnResetPrefs')
-                    && !document.getElementById('look')
                     && !document.getElementById('pz')
                     && !document.getElementById('pzd')
-                    && order[0] === 'omnAppearance'
-                    && order[1] === 'omnVault'
-                    && order[2] === 'omnHubDataBlock');
+                    && order[0] === 'omnVault'
+                    && order[1] === 'omnHubDataBlock');
                 }"""),
             )
             ok(
@@ -498,10 +499,9 @@ def run_suite():
                 """(function(){var bad=[];document.querySelectorAll('.tile,.ib,summary').forEach(function(el){var p=el.parentElement;while(p&&p!==document.body){var c=getComputedStyle(p);if(/paint|strict|content/.test(c.contain)||c.contentVisibility==='auto'||(c.overflowX!=='visible'&&p.tagName!=='MAIN')||(c.overflowY!=='visible'&&p.tagName!=='MAIN')){bad.push((el.id||el.className)+' inside '+(p.id||p.className||p.tagName));break}p=p.parentElement}});return bad.slice(0,3)})()"""
             )
             ok("hub: no focus or selection outline can be clipped %s" % clip, not clip)
-            pg.evaluate("window.omnevumShowPanel('settings')")
-            pg.click('input[name=omnLook][value="charcoal"]')
+            pg.click('#look')
             ok(
-                "hub: Settings Look sets data-look",
+                "hub: header Look button toggles data-look to charcoal",
                 pg.get_attribute("html", "data-look") == "charcoal",
             )
             ok(
@@ -512,12 +512,16 @@ def run_suite():
                   return p.theme === 'precision-slab' && p.look === 'charcoal';
                 }"""),
             )
-            pg.click('input[name=omnLook][value="auto"]')
-            ok("hub: a toast names the look", pg.inner_text("#toast").startswith("Look: Auto"))
+            ok("hub: a toast names the Dark look", pg.inner_text("#toast").startswith("Look: Dark"))
+            pg.reload(wait_until="load", timeout=TEST_TIMEOUT_MS)
+            ok("hub: saved charcoal survives refresh", pg.get_attribute("html", "data-look") == "charcoal")
+            pg.click('#look')
+            ok("hub: header Look button toggles back to paper", pg.get_attribute("html", "data-look") == "paper")
+            ok("hub: a toast names the Light look", pg.inner_text("#toast").startswith("Look: Light"))
             for k in kinds:
                 pg.goto(B + k + "/", wait_until="load", timeout=TEST_TIMEOUT_MS)
                 n = pg.locator("a.tile").count()
-                ok("group %s lists %d" % (k, n), n == sum(1 for x, _, _ in all_pages if x == k) and pg.get_attribute("a.ib", "href") == "../")
+                ok("group %s lists %d and has header Look toggle" % (k, n), n == sum(1 for x, _, _ in all_pages if x == k) and pg.get_attribute("a.ib", "href") == "../" and pg.locator("#look").count() == 1)
 
             shard_visit = visit if shards > 1 else all_pages
             visit_pages(ctx, "every page: 200, no errors, home link", shard_visit)

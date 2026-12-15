@@ -63,7 +63,8 @@ def main():
                         compAcc: getComputedStyle(document.querySelector('#back-to-hub')).borderColor
                     };
                 }""")
-                ok("look %s resolves non-cyclic semantic tokens on app" % look, st["look"] == look and st["theme"] == "precision-slab" and bool(st["acc"]) and bool(st["bg"]), st)
+                exp_look = "charcoal" if look == "auto" else look
+                ok("look %s resolves non-cyclic semantic tokens on app" % look, st["look"] == exp_look and st["theme"] == "precision-slab" and bool(st["acc"]) and bool(st["bg"]), st)
                 # Also verify actual computed color on hub icon tile (.ic)
                 pg.goto(base, wait_until="load")
                 pg.wait_for_timeout(150)

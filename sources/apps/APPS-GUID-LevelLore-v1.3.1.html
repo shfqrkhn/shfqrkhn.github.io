@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" data-app data-look="auto" data-theme="paper" data-spoilers="hidden" style="--hue:178">
+<html lang="en" data-app data-look="paper" data-theme="paper" data-spoilers="hidden" style="--hue:178">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pGD+yed6C18+XASDEAVqFRnCEhgt6o3PISCrOD7NROQ=' 'sha256-eANbRE3v6mnuQ2COV1pw1ORjXsxueWbk4tCj9uKBfCc='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CRpq+CcvlU6uosah/AOy581sxeAIu3w8R6Y3ep1mn3w=' 'sha256-I/yt7NHsj3m6FZJwCm2/fUguAih6nEwXp+1oAHSBEOg='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F6F1E7">
 <meta name="app-version" content="1.3.1">
 <meta name="description" content="LevelLore Game Guides: video game guides and checklists. Includes BoonBuilder Hades Guide: field guide to the Adamant Rail build with the Aspect of Eris in Hades: build order, resource priorities, boons table. Unofficial, offline, one file.">
 <title>LevelLore Game Guides: Game guides and checklists</title>
 <!-- Single-file build 1.3.1 (offline, no network on load). 1.3.1 adds guide/section deep links (#guide/<slug>/<section>) and per-page titles. Interface overhaul of 1.0.0-single; 1.1.3 added content block, schema key and update help; 1.1.4 derives repeated facts from the content block; 1.2.1 adds the guide index and wraps each guide in its own section. Fonts embedded: see Licences. -->
-<script>(function(){var K="hades-eris-protocol.look",r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null,ok={auto:1,paper:1,charcoal:1,black:1};function rd(k,h){try{var v=localStorage.getItem(k);if(h){v=JSON.parse(v);v=v&&v.look}return ok[v]===1?v:null}catch(e){return null}}function get(){return rd("hub.prefs.v1",1)||rd(K)||"auto"}function apply(l){var t=l==="auto"?(mq&&mq.matches?"charcoal":"paper"):l;r.setAttribute("data-look",l);r.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000"})[t])}function set(l){if(ok[l]!==1)return false;var w=false,s,p,g=true;try{localStorage.setItem(K,l);w=true}catch(e){}try{s=localStorage.getItem("hub.prefs.v1");p=JSON.parse(s||"{}")}catch(e){g=false}if(g){if(!p||typeof p!=="object"||Array.isArray(p))p={};if(!(p.schemaVersion>1))p.schemaVersion=1;p.look=l;try{localStorage.setItem("hub.prefs.v1",JSON.stringify(p));w=true}catch(e){}}apply(l);var a=w&&get()===l;O.last=a;return a}apply(get());try{r.setAttribute("data-spoilers",localStorage.getItem("hades-eris-protocol.spoilers")==="shown"?"shown":"hidden")}catch(e){r.setAttribute("data-spoilers","hidden")}if(mq&&mq.addEventListener)mq.addEventListener("change",function(){get()==="auto"&&apply("auto")});var O={get:get,set:set,last:true};window.omnLook=O})();function wire(){var s=document.getElementById("look");if(!s)return;s.value=omnLook.get();s.addEventListener("change",function(){omnLook.set(s.value)})}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wire):wire();</script>
+<script>(function(){var K="hades-eris-protocol.look",r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null,ok={paper:1,charcoal:1,black:1,ink:1};function sys(){return mq&&mq.matches?"charcoal":"paper"}function norm(v){return v==="light"?"paper":v==="dark"?"charcoal":v==="oled"?"black":v}function rd(k,h){try{var v=localStorage.getItem(k);if(h){v=JSON.parse(v);v=v&&!Array.isArray(v)&&v.look}v=norm(v);return ok[v]===1?v:null}catch(e){return null}}function saved(){return rd("hub.prefs.v1",1)||rd(K)}function get(){return saved()||sys()}function apply(l){var t=l||sys();r.setAttribute("data-look",t);r.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000",ink:"#ffffff"})[t]||"#faf8f4");var b=document.getElementById("look");if(b){var d=t==="charcoal"||t==="black",nx=d?"Light":"Dark";b.setAttribute("aria-pressed",d?"true":"false");b.setAttribute("aria-label","Look: switch to "+nx);b.title="Look: "+(d?"Dark":"Light")+" (switch to "+nx+")"}}function set(l){l=norm(l);if(l==="auto"||l===null){var w0=false;try{localStorage.removeItem(K);w0=true}catch(e){}try{var s0=localStorage.getItem("hub.prefs.v1"),p0=JSON.parse(s0||"null");if(p0&&typeof p0==="object"&&!Array.isArray(p0)){delete p0.look;localStorage.setItem("hub.prefs.v1",JSON.stringify(p0));w0=true}}catch(e){}apply(null);O.last=w0;return w0}if(ok[l]!==1)return false;var w=false,s,p,g=true;try{localStorage.setItem(K,l);w=true}catch(e){}try{s=localStorage.getItem("hub.prefs.v1");p=JSON.parse(s||"{}")}catch(e){g=false}if(g){if(!p||typeof p!=="object"||Array.isArray(p))p={};if(!(p.schemaVersion>1))p.schemaVersion=1;p.look=l;try{localStorage.setItem("hub.prefs.v1",JSON.stringify(p));w=true}catch(e){}}apply(l);var a=w&&get()===l;O.last=a;return a}apply(saved());try{r.setAttribute("data-spoilers",localStorage.getItem("hades-eris-protocol.spoilers")==="shown"?"shown":"hidden")}catch(e){r.setAttribute("data-spoilers","hidden")}if(mq&&mq.addEventListener)mq.addEventListener("change",function(){!saved()&&apply(null)});window.addEventListener("storage",function(e){if(e.key==="hub.prefs.v1"||e.key===K||e.key===null)apply(saved())});var O={get:get,set:set,last:true};window.omnLook=O})();function wire(){var b=document.getElementById("look");if(!b)return;omnLook.get();var cur=document.documentElement.getAttribute("data-look");if(cur){var d=cur==="charcoal"||cur==="black",nx=d?"Light":"Dark";b.setAttribute("aria-pressed",d?"true":"false");b.setAttribute("aria-label","Look: switch to "+nx);b.title="Look: "+(d?"Dark":"Light")+" (switch to "+nx+")"}b.addEventListener("click",function(){var c=document.documentElement.getAttribute("data-look")||omnLook.get();omnLook.set((c==="charcoal"||c==="black")?"paper":"charcoal")})}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wire):wire();</script>
 <style>
 /* OMNEVUM KIT:BEGIN */
 :root{--bg:#faf8f4;--fg:#1f1c19;--mut:#4f4a43;--card:#fff;--line:#d9d3c8;--acc:#2a5584;--on-acc:#fff;
@@ -343,7 +343,7 @@ html[data-view=index] #progress,html[data-view=index] .omn-bar a[href="#help"],h
   <p class="omn-name">Level<wbr>Lore</p>
   <a class="ib" href="#help" aria-label="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-help"/></svg></a>
   <button class="ib js-open-tools" type="button" aria-label="Tools"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-tool"/></svg></button>
-  <label class="ib" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-theme"/></svg><select id="look" aria-label="Look"><option value="auto">Auto</option><option value="paper">Paper</option><option value="charcoal">Charcoal</option><option value="black">Black</option></select></label>
+  <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-theme"/></svg></button>
 </header>
 <main class="gw-index" id="index-view" aria-labelledby="index-title" tabindex="-1">
   <h1 id="index-title">LevelLore</h1>
@@ -1542,7 +1542,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
             document.querySelectorAll('.js-look-note').forEach(function (n) { n.textContent = okL ? '' : 'Look changed. Not saved: this browser blocked storage. It lasts until you leave this page.'; n.hidden = okL; });
         }
         var lookSel = document.getElementById('look');
-        if (lookSel) { lookSel.addEventListener('change', showLookNote); }
+        if (lookSel) { lookSel.addEventListener('click', showLookNote); }
 
         // tool output text with spoiler words wrapped, so the hide choice also covers it
         function setOut(el, text, isError) {
@@ -1797,10 +1797,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
         }
         // Set the look as the user would, and say whether it was saved.
         function setLook(v) {
-            var lkS = document.getElementById('look');
-            if (!lkS) { return true; }
-            lkS.value = v;
-            lkS.dispatchEvent(new Event('change'));
+            if (window.omnLook) { window.omnLook.set(v); }
+            showLookNote();
             return lookSaved();
         }
         undoDelete.addEventListener('click', function () {
@@ -1868,8 +1866,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
                     }
                 }
             }
-            var lk0 = document.getElementById('look');
-            var snapD = { ticks: snapTicks(), spoilers: currentSpoilers(), look: lk0 ? lk0.value : 'auto', locked: wasLocked, raw: {}, bk: {}, keeps: keepKey ? [keepKey] : [] };
+            var lk0 = window.omnLook ? window.omnLook.get() : (document.documentElement.getAttribute('data-look') || 'paper');
+            var snapD = { ticks: snapTicks(), spoilers: currentSpoilers(), look: lk0, locked: wasLocked, raw: {}, bk: {}, keeps: keepKey ? [keepKey] : [] };
             [KT, KS, KL, KV, KW].forEach(function (k) { snapD.raw[k] = lsGet(k); });
             // Older backup copies are deleted too (Undo brings them back); the copy promised by an earlier Delete is kept.
             backupKeys().forEach(function (k) { if (k !== keepKey && keepsBefore.indexOf(k) < 0) { snapD.bk[k] = lsGet(k); } });

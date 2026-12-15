@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-app data-look="auto">
+<html lang="en" data-app data-look="paper">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a149mZfwTu/B+lfL+Zc3YGPN5XlV6m3PJX3HRfEKAa4='; style-src 'sha256-x16VhyIRdnqdZnHswbFTZPOiFeHNm50jfDBasU5R1vo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-10b8HGdzCBo+/XByRGmhSzRdUxzctCRb0xIp1aV1vAc='; style-src 'sha256-x16VhyIRdnqdZnHswbFTZPOiFeHNm50jfDBasU5R1vo='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Trim, convert and strip camera data from images on this device.">
 <meta name="application-version" content="1.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -327,7 +327,15 @@ var rough=function(){"use strict";function t(t,e,s){if(t&&t.length){const[n,o]=e
 ;
 (function () {
   "use strict";
-  var HUB = "hub.prefs.v1", LOOKS = ["auto", "paper", "charcoal", "black"], root = document.documentElement;
+  var HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
+  function sysLook() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function normLook(v) { return v === "light" ? "paper" : v === "dark" ? "charcoal" : v === "oled" ? "black" : v; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = normLook(p.look); return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  function applyLook(l) {
+    root.setAttribute("data-look", l);
+    var b = $("look");
+    if (b) { var d = l === "charcoal" || l === "black", nx = d ? "Light" : "Dark"; b.setAttribute("aria-pressed", d ? "true" : "false"); b.setAttribute("aria-label", "Look: switch to " + nx); b.title = "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")"; }
+  }
   var MAX_FILES = 30, MAX_BYTES = 25 * 1024 * 1024, MAX_PIXELS = 25000000, MANIFEST_SCHEMA = "omnevum-trimtuck-batch.v1";
   var items = [], results = [], nextId = 1, urls = [], working = false;
 
@@ -552,12 +560,15 @@ var rough=function(){"use strict";function t(t,e,s){if(t&&t.length){const[n,o]=e
   $("clear").addEventListener("click", clearResults);
   $("manifest").addEventListener("click", saveManifest);
   $("look").addEventListener("click", function () {
-    var next = LOOKS[(LOOKS.indexOf(root.getAttribute("data-look")) + 1) % LOOKS.length];
-    root.setAttribute("data-look", next);
-    var p = read(HUB) || { schemaVersion: 1 }; p.look = next; write(HUB, p);
+    var cur = root.getAttribute("data-look") || sysLook();
+    var next = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal";
+    applyLook(next);
+    var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 };
+    p.schemaVersion = 1; p.look = next; write(HUB, p);
   });
-  var pref = (read(HUB) || {}).look;
-  root.setAttribute("data-look", LOOKS.indexOf(pref) < 0 ? "auto" : pref);
+  window.addEventListener("storage", function (e) { if (e.key === HUB || e.key === null) applyLook(readLook() || sysLook()); });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) applyLook(sysLook()); }); } catch (e) {}
+  applyLook(readLook() || sysLook());
   renderItems(); renderResults();
 
   // Tabs (Images / PDF / Diagrams / OCR) with deep links: #tool/<slug>

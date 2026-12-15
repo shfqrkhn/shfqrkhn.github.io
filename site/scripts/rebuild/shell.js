@@ -43,8 +43,12 @@
           migrate: global.OmnevumMigrate,
           theme: {
             applyLook: function (look) {
-              if (["auto", "paper", "charcoal", "black"].indexOf(look) >= 0) {
-                document.documentElement.setAttribute("data-look", look);
+              var m = look === "light" ? "paper" : look === "dark" ? "charcoal" : look === "oled" ? "black" : look;
+              if (m === "auto" || !m) {
+                m = (global.matchMedia && global.matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper";
+              }
+              if (["paper", "charcoal", "black", "ink"].indexOf(m) >= 0) {
+                document.documentElement.setAttribute("data-look", m);
               }
             },
             readPrefs: function () {
