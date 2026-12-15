@@ -687,8 +687,16 @@
 :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(.navtab, .btn, button.primary, button.sm) {
   min-height: 44px;
 }
-:root[data-omn-theme][data-omnevum-app="sourcesifter-github-catalogue"] :is(.navtab, .primary, .ghost, .lookup, .row-acts button, .detail-close, .control input, .control select) {
+:root[data-omn-theme][data-omnevum-app="sourcesifter-github-catalogue"] :is(button, .navtab, .primary, .ghost, .lookup, .detail-close, input:not([type="checkbox"]):not([type="radio"]), select) {
   min-height: 44px;
+  min-width: 44px;
+}
+:root[data-omn-theme][data-omnevum-app="musingmug-journal"] .nn-strip .ph {
+  padding-block: var(--s1);
+}
+:root[data-omn-theme][data-omnevum-app="musingmug-journal"] .nn-strip .nn-nav a {
+  min-height: 44px;
+  padding-block: 0;
 }
 :root[data-omn-theme][data-omnevum-app="riffready-music-practice"] .ph .tag {
   display: none;

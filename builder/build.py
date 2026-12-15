@@ -137,28 +137,47 @@ def tree_hash(d):
     return h.hexdigest()
 
 
-ENGINE_MARK = re.compile(rb"<script>\n@@KD-ENGINE ([A-Za-z0-9.+-]+)@@\n</script>")
+ENGINE_MARK = re.compile(rb"<script>\r?\n@@KD-ENGINE ([A-Za-z0-9.+-]+)@@\r?\n</script>")
+STYLE_MARK = re.compile(rb"/\* @@KD-STYLE ([A-Za-z0-9.+-]+)@@ \*/")
 
 
 def inline_engine(raw, what=""):
-    """Study readers keep one shared program in sources/engine/ENGN-KD-<name>.js. A source holds a marker where the program goes;
-    the build puts the program back and recomputes the script pin, so the published page is the same as one with the program written out.
-    A source without a marker passes through unchanged."""
-    m = ENGINE_MARK.search(raw)
+    """Study readers keep one shared program in sources/engine/ENGN-KD-<name>.js and shared CSS in ENGN-KD-<name>.css.
+    A source holds markers where the program and style go; the build puts them back and recomputes script-src/style-src pins.
+    A source without markers passes through unchanged."""
+    out = raw
+    m = ENGINE_MARK.search(out)
     if not m:
-        assert b"@@KD-ENGINE" not in raw, ("malformed engine marker", what)
-        return raw
-    path = os.path.join(V, "engine", "ENGN-KD-" + m.group(1).decode() + ".js")
-    assert os.path.isfile(path), ("engine file not found", what, path)
-    body = open(path, "rb").read()
-    assert b"</script" not in body.lower(), ("engine text would end the script early", path)
-    out = raw[:m.start()] + b"<script>\n" + body + b"\n</script>" + raw[m.end():]
-    assert out.count(b"<script>") == 1 and b"@@KD-ENGINE" not in out, ("a reader must hold one inline script", what)
-    pin = base64.b64encode(hashlib.sha256((b"\n" + body + b"\n").replace(b"\r\n", b"\n")).digest())
-    sm = re.search(rb"script-src[^;]*?'sha256-[A-Za-z0-9+/=]+'", out)
-    assert sm, ("script-src pin not found", what)
-    head = re.sub(rb"'sha256-[A-Za-z0-9+/=]+'", b"'sha256-" + pin + b"'", sm.group(0), count=1)  # the first pin is the program's; later pins belong to embedded pages
-    return out[:sm.start()] + head + out[sm.end():]
+        assert b"@@KD-ENGINE" not in out, ("malformed engine marker", what)
+    else:
+        path = os.path.join(V, "engine", "ENGN-KD-" + m.group(1).decode() + ".js")
+        assert os.path.isfile(path), ("engine file not found", what, path)
+        body = open(path, "rb").read()
+        assert b"</script" not in body.lower(), ("engine text would end the script early", path)
+        out = out[:m.start()] + b"<script>\n" + body + b"\n</script>" + out[m.end():]
+        assert out.count(b"<script>") == 1 and b"@@KD-ENGINE" not in out, ("a reader must hold one inline script", what)
+        pin = base64.b64encode(hashlib.sha256((b"\n" + body + b"\n").replace(b"\r\n", b"\n")).digest())
+        sm = re.search(rb"script-src[^;]*?'sha256-[A-Za-z0-9+/=]+'", out)
+        assert sm, ("script-src pin not found", what)
+        head = re.sub(rb"'sha256-[A-Za-z0-9+/=]+'", b"'sha256-" + pin + b"'", sm.group(0), count=1)  # the first pin is the program's; later pins belong to embedded pages
+        out = out[:sm.start()] + head + out[sm.end():]
+    ms = STYLE_MARK.search(out)
+    if not ms:
+        assert b"@@KD-STYLE" not in out, ("malformed style marker", what)
+        return out
+    spath = os.path.join(V, "engine", "ENGN-KD-" + ms.group(1).decode() + ".css")
+    assert os.path.isfile(spath), ("style file not found", what, spath)
+    sbody = open(spath, "rb").read().replace(b"\r\n", b"\n").rstrip(b"\n")
+    assert b"</style" not in sbody.lower(), ("style text would end the block early", spath)
+    out = out[:ms.start()] + sbody + out[ms.end():]
+    assert b"@@KD-STYLE" not in out, ("unexpanded style marker", what)
+    css_m = re.search(rb"<style\b[^>]*>(.*?)</style>", out, re.S | re.I)
+    assert css_m and out.count(b"<style") == 1, ("a reader must hold one inline style", what)
+    spin = base64.b64encode(hashlib.sha256(css_m.group(1).replace(b"\r\n", b"\n").replace(b"\r", b"\n")).digest())
+    stm = re.search(rb"style-src[^;]*?'sha256-[A-Za-z0-9+/=]+'", out)
+    assert stm, ("style-src pin not found", what)
+    shead = re.sub(rb"'sha256-[A-Za-z0-9+/=]+'", b"'sha256-" + spin + b"'", stm.group(0), count=1)
+    return out[:stm.start()] + shead + out[stm.end():]
 
 
 VENDOR_FILES = {
