@@ -28,7 +28,6 @@
 .omn-app-row button,
 .omn-storage-durability button,
 .sec > summary,
-.yours,
 #panel-settings .omn-settings-block,
 #rebuildPrev,
 .upd-toast,
@@ -45,8 +44,7 @@
 .omn-today,
 .tile,
 .card,
-.omn-app-list,
-.yours {
+.omn-app-list {
   box-shadow: var(--omn-theme-card-shadow);
   border: var(--omn-theme-border);
 }
@@ -336,6 +334,8 @@
 }
 @media (min-width: 1000px) {
   :root[data-omn-theme] .omn-desk {
+    max-width: none;
+    padding-inline: clamp(12px, 2vw, 28px);
     grid-template-columns: 12rem minmax(0, 1fr);
     gap: var(--s4);
   }
@@ -393,6 +393,11 @@
   padding: var(--s2) 0;
   gap: var(--s2);
 }
+@media (max-width: 600px) {
+  :root[data-omn-theme] .omn-today .nudge {
+    padding: 6px 0;
+  }
+}
 :root[data-omn-theme] .omn-today .nic {
   font-family: var(--font-display, ui-monospace, monospace);
   font-size: 0.65rem;
@@ -405,14 +410,29 @@
   border-radius: 0;
 }
 
-/* Yours + topic sections — modular flat slabs */
-:root[data-omn-theme] .yours,
-:root[data-omn-theme] .sec {
+/* Yours + topic sections — flush band for Yours, modular slabs inside */
+:root[data-omn-theme] .yours {
+  margin: 0 0 var(--s3);
+  padding: var(--s2) 0;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-top: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-omn-theme] .sec:not(.yours) {
   margin: 0 0 var(--s2);
 }
-:root[data-omn-theme] .yours {
-  padding: var(--s2);
-  background: var(--card);
+:root[data-omn-theme] .yours-head {
+  gap: var(--s2);
+  min-height: 44px;
+  margin-bottom: var(--s1);
+}
+:root[data-omn-theme] .yours-head .sic {
+  width: 32px;
+  height: 32px;
 }
 :root[data-omn-theme] .sec > summary {
   min-height: 44px;
@@ -425,13 +445,17 @@
   font-size: 0.7rem;
   letter-spacing: 0.06em;
 }
-:root[data-omn-theme] .yours-bar .yclear {
+:root[data-omn-theme] .yours-head .yclear {
   font-family: var(--font-display, ui-monospace, monospace);
   font-size: 0.7rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   border-radius: 0;
   min-height: 44px;
+  padding: 4px 12px;
+}
+:root[data-omn-theme] #yoursRows .tile {
+  box-shadow: none;
 }
 
 /* App tiles — extruded flat squares */
@@ -652,6 +676,29 @@
 :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(button, .btn, select, textarea, dialog, .card, .chip, .pill, .tag, .badge, .banner, .toast, #toast),
 :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) {
   border-radius: 0;
+}
+/* Apps: enforce WCAG 44px touch targets on summary disclosures, nav tabs, and action buttons */
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) summary:not([hidden]) {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(.navtab, .btn, button.primary, button.sm) {
+  min-height: 44px;
+}
+:root[data-omn-theme][data-omnevum-app="sourcesifter-github-catalogue"] :is(.navtab, .primary, .ghost, .lookup, .row-acts button, .detail-close, .control input, .control select) {
+  min-height: 44px;
+}
+:root[data-omn-theme][data-omnevum-app="riffready-music-practice"] .ph .tag {
+  display: none;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header.ph, header.top, header:has(> .strip), .nn-strip .ph) {
+  padding-block: var(--s2);
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) header > .strip {
+  margin: 0;
+  gap: 4px 8px;
 }
 /* Apps: titles and tabs read like the hub */
 :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) h1 {

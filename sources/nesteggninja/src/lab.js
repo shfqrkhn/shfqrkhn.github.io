@@ -111,9 +111,15 @@
 
   function num(id, v, min, max, step, hid) { return '<input class="nx-i" id="' + id + '" type="text" inputmode="decimal" autocomplete="off" min="' + min + '" max="' + max + '" step="' + step + '" value="' + v + '"' + (hid ? ' aria-describedby="' + id + '-h"' : "") + ">"; }
 
+  function setHtml(el, html) {
+    if (!el) return;
+    var doc = new DOMParser().parseFromString("<!doctype html><body>" + html, "text/html");
+    el.replaceChildren.apply(el, doc.body.childNodes);
+  }
+
   function build() {
     var opts = Object.keys(RULES).map(function (k) { return '<option value="' + k + '"' + (lab.rule === k ? " selected" : "") + ">" + RULES[k][0] + "</option>"; }).join("");
-    host.innerHTML =
+    setHtml(host,
       '<form class="nx-form" id="nx-form" novalidate>' +
       field("nx-seed", "Seed", num("nx-seed", lab.seed, 0, 4294967295, 1, 1), "A whole number. The same seed and inputs give the same result.") +
       field("nx-paths", "Simulated lifetimes", num("nx-paths", lab.paths, 100, 5000, 100, 1), "100 to 5,000.") +
@@ -127,7 +133,7 @@
       field("nx-rrifage", "RRIF minimums start at age", num("nx-rrifage", lab.rrifAge, 65, 95, 1, 1), "Your input. Minimums use the CRA factor for your age at the start of each year.") +
       '<div class="nx-f nx-wide"><button type="submit" class="nx-btn nx-primary" id="nx-run"><svg class="tb nf-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4v16l13 -8z"/></svg>&nbsp;Run stress test</button></div>' +
       "</form>" +
-      '<p class="nx-h" id="nx-savemsg" role="status"></p><div id="nx-out" class="nx-out" aria-live="polite" tabindex="-1"><p class="nx-h">No run yet. Choose Run stress test.</p></div>';
+      '<p class="nx-h" id="nx-savemsg" role="status"></p><div id="nx-out" class="nx-out" aria-live="polite" tabindex="-1"><p class="nx-h">No run yet. Choose Run stress test.</p></div>');
     var f = document.getElementById("nx-form");
     f.addEventListener("submit", function (ev) { ev.preventDefault(); run(); });
     function bind(id, key, conv) {
@@ -153,17 +159,17 @@
 
   function run() {
     var p = profile(), out = document.getElementById("nx-out");
-    if (!p) { out.innerHTML = '<p class="nx-h">The planner has not finished loading. Try again in a moment.</p>'; return; }
+    if (!p) { setHtml(out, '<p class="nx-h">The planner has not finished loading. Try again in a moment.</p>'); return; }
     lab = sanitize(lab); save([]); sync();
     var P = paramsFrom(p);
-    out.innerHTML = '<p class="nx-h" role="status">Running ' + grp(P.paths) + " lifetimes.</p>";
+    setHtml(out, '<p class="nx-h" role="status">Running ' + grp(P.paths) + " lifetimes.</p>");
     document.getElementById("nx-run").disabled = true;
     runInWorker(P, function (r) {
       document.getElementById("nx-run").disabled = false;
       last = { r: r, P: P }; staleNote = ""; render();
     }, function (e) {
       document.getElementById("nx-run").disabled = false;
-      out.innerHTML = '<p class="nx-h nx-bad">The run could not finish: ' + esc(e.message || e) + ". Check the inputs above.</p>";
+      setHtml(out, '<p class="nx-h nx-bad">The run could not finish: ' + esc(e.message || e) + ". Check the inputs above.</p>");
     });
   }
 
@@ -209,7 +215,7 @@
       "Weak case (the 10th percentile lifetime): savings last through age " + P.endAge + ", ending at " + usd(conv(r.weak.end, k)) + "." :
       "Weak case (the 10th percentile lifetime): savings run out at age " + r.weak.failAge + " (year " + (cy + r.weak.failAge - P.age) + "), short by " + usd(conv(r.weak.shortfall, r.weak.failAge - P.age)) + " that year. Ending balance " + usd(0) + ".";
     var rule = RULES[lab.rule][0];
-    out.innerHTML =
+    setHtml(out,
       '<p class="nx-big" id="nx-fail">Plan failed in ' + grp(r.failed) + " of " + grp(r.paths) + ' periods.</p>' +
       '<p class="nx-p nx-plain" id="nx-plain">In ' + grp(r.failed) + " of " + grp(r.paths) + " random market paths your money ran out before the end. Lower is better.</p>" +
       '<p class="nx-h">Each period is one simulated lifetime from age ' + P.age + " to " + P.endAge + ". A period fails when savings cannot pay the year's spending by more than $100. Seed " + r.seed + ", rule: " + esc(rule) + ".</p>" +
@@ -223,7 +229,7 @@
       '<ul class="nx-ul"><li>' + esc(detTxt) + "</li><li>" + esc(weakTxt) + "</li>" +
       "<li>Ending balance across lifetimes: 10th percentile " + usd(conv(r.endP10, k)) + ", median " + usd(conv(r.endP50, k)) + ", 90th percentile " + usd(conv(r.endP90, k)) + ".</li>" +
       "<li>Median draw from savings, after tax: first retirement year " + usd(conv(r.drawFirstP50, Math.max(0, P.retireAge - P.age))) + ", last year " + usd(conv(r.drawLastP50, k)) + ".</li></ul>" +
-      '<p class="nx-h">' + (lab.dollars === "nominal" ? "Future dollars use the plan's inflation rate of " + (P.inflPpm / 1e4) + "% a year; tax tables are held fixed in today's dollars." : "Today's dollars. Growth is a real rate.") + "</p>";
+      '<p class="nx-h">' + (lab.dollars === "nominal" ? "Future dollars use the plan's inflation rate of " + (P.inflPpm / 1e4) + "% a year; tax tables are held fixed in today's dollars." : "Today's dollars. Growth is a real rate.") + "</p>");
     out.querySelectorAll(".nx-tog button").forEach(function (b) {
       b.addEventListener("click", function () { lab[b.getAttribute("data-k")] = b.getAttribute("data-v"); save([b.getAttribute("data-k")]); render(); var q = document.querySelector('.nx-tog [data-k="' + b.getAttribute("data-k") + '"][data-v="' + b.getAttribute("data-v") + '"]'); if (q) q.focus(); });
     });
