@@ -68,29 +68,30 @@ try:
         a.goto(URL)
 
         # Original look tests
-        R.check('starts on auto', a.evaluate(LOOK) == 'auto')
+        R.check('starts on system default paper', a.evaluate(LOOK) == 'paper')
         R.check('zero external network requests on cold open', len(ext_reqs) == 0, ext_reqs)
         R.check('ships 64 offline channels', a.evaluate("window.PlaylistProf.getShippedCount()") == 64)
         R.check('result count shows 64 / 64 on cold open', a.locator('#result-count').text_content() == '64 / 64')
 
         a.click('#look')
-        R.check('look cycles to paper', a.evaluate(LOOK) == 'paper' and json.loads(ls(a, H))['look'] == 'paper')
+        R.check('look toggles to charcoal', a.evaluate(LOOK) == 'charcoal' and json.loads(ls(a, H))['look'] == 'charcoal')
         a.reload()
-        R.check('reload keeps look', a.evaluate(LOOK) == 'paper')
+        R.check('reload keeps look', a.evaluate(LOOK) == 'charcoal')
         # other prefs kept
         a.evaluate("([k])=>localStorage.setItem(k,JSON.stringify({schemaVersion:1,look:'paper',other:{x:1}}))", [H])
+        a.reload()
         a.click('#look')
         v = json.loads(ls(a, H))
         R.check('merge keeps other preference keys', v.get('other') == {'x': 1} and v['look'] == 'charcoal', v)
         # corrupt prefs: look still applies, no page error
         a.evaluate("([k])=>localStorage.setItem(k,'{oops')", [H])
         a.click('#look')
-        R.check('corrupt prefs: look still changes, no crash', a.evaluate(LOOK) == 'black' and not errs, errs)
-        # invalid stored look falls back
+        R.check('corrupt prefs: look still changes, no crash', a.evaluate(LOOK) == 'paper' and not errs, errs)
+        # invalid stored look falls back to system default
         a.evaluate("([k])=>localStorage.setItem(k,JSON.stringify({look:'neon'}))", [H])
         a.evaluate("localStorage.removeItem('ytsubs.look')")
         a.reload()
-        R.check('invalid stored look falls back to auto', a.evaluate(LOOK) == 'auto')
+        R.check('invalid stored look falls back to system default paper', a.evaluate(LOOK) == 'paper')
 
         # Task 1: Overlay hide/restore without mutating shipped JSON
         first_hide = a.locator('#channel-list-container .channel button:has-text("Hide")').first
@@ -393,7 +394,7 @@ try:
         f.goto(URL)
         f.evaluate(QUOTA)
         f.click('#look')
-        R.check('failed write: no error, look still applies', f.evaluate(LOOK) == 'paper' and not fe, fe)
+        R.check('failed write: no error, look still applies', f.evaluate(LOOK) == 'charcoal' and not fe, fe)
         b.close()
 finally:
     if server:

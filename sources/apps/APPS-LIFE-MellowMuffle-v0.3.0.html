@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-app data-look="auto" data-omn-theme="precision-slab">
+<html lang="en" data-app data-look="paper" data-omn-theme="precision-slab">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3xIjGrsrVjvZ+j3clzvE0pDY6G6LCLNnZ+lRwIVrXik='; style-src 'sha256-qy79/pnw/FSnGwv7Kg8oAK8uVgmOjO7MD85udzNfCDA='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+10rw3wInGJI66r1SJTilsEhYjei7Iu/DQISiHaHVUQ='; style-src 'sha256-qy79/pnw/FSnGwv7Kg8oAK8uVgmOjO7MD85udzNfCDA='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="application-version" content="0.3.0">
@@ -456,9 +456,11 @@ function el(tag, props, kids) {
   return n;
 }
 /* ---------- look: the shared Omnevum choice in hub.prefs.v1 ---------- */
-const LOOKS = ["auto", "paper", "charcoal", "black"], HUB_PREFS = "hub.prefs.v1";
-let look = "auto";
-function readLook() { try { const p = JSON.parse(localStorage.getItem(HUB_PREFS) || "null"); if (p && LOOKS.indexOf(p.look) >= 0) return p.look; } catch (e) { /* storage blocked */ } return "auto"; }
+const LOOKS = ["paper", "charcoal"], HUB_PREFS = "hub.prefs.v1";
+function sysLook() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+function normLook(v) { return v === "light" ? "paper" : v === "dark" ? "charcoal" : v === "oled" ? "black" : v; }
+let look = sysLook();
+function readLook() { try { const p = JSON.parse(localStorage.getItem(HUB_PREFS) || "null"); const l = p && !Array.isArray(p) ? normLook(p.look) : null; if (l && (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink")) return l; } catch (e) { /* storage blocked */ } return null; }
 function saveLook(l) {
   try {
     const q = localStorage.getItem(HUB_PREFS); let p = {};
@@ -467,8 +469,9 @@ function saveLook(l) {
   } catch (e) { return false; }
 }
 function applyLook(l) {
-  look = l; document.documentElement.setAttribute("data-look", l);
-  const b = $("look"); if (b) { b.setAttribute("aria-label", "Look: " + l); b.title = "Look: " + l; }
+  const active = l || sysLook();
+  look = active; document.documentElement.setAttribute("data-look", active);
+  const b = $("look"); if (b) { const d = active === "charcoal" || active === "black", nx = d ? "Light" : "Dark"; b.setAttribute("aria-pressed", d ? "true" : "false"); b.setAttribute("aria-label", "Look: switch to " + nx); b.title = "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")"; }
 }
 applyLook(readLook());
 function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
@@ -1976,11 +1979,13 @@ function wire() {
     if (!ok) { state.settings.streamLevel = sl; toast("Volume not saved; it will reset when you reload."); }
   });
   $("look").addEventListener("click", function () {
-    const l = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length];
+    const cur = document.documentElement.getAttribute("data-look") || look;
+    const l = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal";
     applyLook(l);
     if (!saveLook(l)) toast("Look applied for now; it could not be saved.");
   });
-  window.addEventListener("storage", function (e) { if (e.key === HUB_PREFS) applyLook(readLook()); });
+  window.addEventListener("storage", function (e) { if (e.key === HUB_PREFS || e.key === null) applyLook(readLook()); });
+  try { const mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) applyLook(null); }); } catch (e) {}
   $("fade-sec").addEventListener("change", async function () {
     const v = Number($("fade-sec").value);
     if (!(Number.isInteger(v) && v >= 0 && v <= 300)) { $("settings-msg").textContent = "Fade must be a whole number from 0 to 300 seconds. Kept " + state.settings.fadeSec + "."; $("fade-sec").value = String(state.settings.fadeSec); return; }

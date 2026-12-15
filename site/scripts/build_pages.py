@@ -22,22 +22,25 @@ if not ICON and __name__ == "__main__":
 
 CSS = re.sub(r"\n\s*", "\n", re.sub(r"/\*.*?\*/", "", open(os.path.join(ROOT, "scripts", "ui.css"), encoding="utf-8").read(), flags=re.S).strip())  # the one design system
 
-JS = """(function(){var K="hub.prefs.v1",L=["auto","paper","charcoal","black"],r=document.documentElement,P="auto",ok=true;
+JS = """(function(){var K="hub.prefs.v1",L=["paper","charcoal"],r=document.documentElement,ok=true;
 try{localStorage.getItem(K)}catch(e){ok=false}
 function rd(k){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v&&typeof v==="object"?v:null}catch(e){return null}}
 function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 function pref(){var s=rd(K);return s&&!Array.isArray(s)?s:null}
-var s0=pref();if(s0&&L.indexOf(s0.look)>=0)P=s0.look;
-function set(){r.setAttribute("data-look",P)}set();
+function sys(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"charcoal":"paper"}
+function readLook(){var s=pref(),l=s&&s.look;if(l==="light")l="paper";else if(l==="dark")l="charcoal";else if(l==="oled")l="black";return l&&(L.indexOf(l)>=0||l==="black"||l==="ink")?l:null}
+var P=readLook()||sys();
+function set(){r.setAttribute("data-look",P);var lb=document.getElementById("look");if(lb){var d=P==="charcoal"||P==="black",nx=d?"Light":"Dark";lb.setAttribute("aria-pressed",d?"true":"false");lb.setAttribute("aria-label","Look: switch to "+nx);lb.setAttribute("title","Look: "+(d?"Dark":"Light")+" (switch to "+nx+")")}}set();
 var base=ok?"":"Storage is blocked here. Ticks and look are not saved.",msg=document.createElement("p"),mt=null,ph=document.querySelector(".ph");
 msg.setAttribute("role","status");msg.setAttribute("aria-live","polite");msg.hidden=true;msg.style.cssText="margin:0 0 8px";if(ph&&ph.parentNode)ph.parentNode.insertBefore(msg,ph.nextSibling);
 function say(t,act,fn){clearTimeout(mt);msg.textContent=t||base;msg.hidden=!msg.textContent;if(act){var u=document.createElement("button");u.type="button";u.textContent=act;u.style.cssText="background:none;border:0;padding:0 8px;min-height:44px;font:inherit;color:var(--acc);text-decoration:underline;cursor:pointer";u.addEventListener("click",fn);msg.appendChild(document.createTextNode(" "));msg.appendChild(u)}if(t)mt=setTimeout(function(){say("")},act?10000:6000)}
-document.getElementById("look").addEventListener("click",function(){P=L[(L.indexOf(P)+1)%4];set();if(!ok)return;var s=pref()||{schemaVersion:1};s.look=P;if(!wr(K,s))say("Look changed here but not saved: storage is full.")});
+document.getElementById("look").addEventListener("click",function(){var c=r.getAttribute("data-look")||P;P=c==="charcoal"||c==="black"?"paper":"charcoal";set();if(!ok)return;var s=pref()||{schemaVersion:1};s.look=P;if(!wr(K,s))say("Look changed here but not saved: storage is full.")});
 var key="omn.page."+location.pathname.replace(/\\W+/g,".")+".v1",boxes=[].slice.call(document.querySelectorAll(".chk input")),st=rd(key)||{};
 function paint(){boxes.forEach(function(b,i){b.checked=!!st[i]})}paint();
 if(!ok)say("");
 boxes.forEach(function(b,i){b.addEventListener("change",function(){var v=b.checked?1:0;if(!ok){st[i]=v;return}var f=rd(key)||{};f[i]=v;if(wr(key,f))st=f;else{st[i]=v;say("This tick shows here but was not saved: storage is full.")}})});
-window.addEventListener("storage",function(e){if(e.key===null||e.key===key){st=rd(key)||{};paint()}if(e.key===null||e.key===K){var s=pref();P=s&&L.indexOf(s.look)>=0?s.look:"auto";set()}});
+window.addEventListener("storage",function(e){if(e.key===null||e.key===key){st=rd(key)||{};paint()}if(e.key===null||e.key===K){P=readLook()||sys();set()}});
+try{var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(mq&&mq.addEventListener)mq.addEventListener("change",function(){if(!readLook()){P=sys();set()}})}catch(e){}
 var rs=document.getElementById("reset");if(rs){rs.addEventListener("click",function(){var snap=ok?rd(key)||{}:JSON.parse(JSON.stringify(st)),any=false,k;boxes.forEach(function(b,i){snap[i]=b.checked?1:0});for(k in snap)if(snap[k])any=true;
 if(!any){say("Nothing to clear.");return}
 if(ok){try{localStorage.removeItem(key)}catch(e){say("Not cleared: storage error.");return}}
@@ -142,7 +145,7 @@ def render(d):
         out.append('<section class="card">%s%s</section>' % (head, body))
     has_checks = any(b["type"] == "list" and b.get("check") for b in d["blocks"])
     sri = "sha256-" + base64.b64encode(hashlib.sha256(JS.encode()).digest()).decode()
-    page = ('<!doctype html>\n<html lang="%s" data-look="auto"><head><meta charset="utf-8">'
+    page = ('<!doctype html>\n<html lang="%s" data-look="paper"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'%s\'; style-src \'unsafe-inline\'; img-src \'self\' data:; base-uri \'none\'; form-action \'none\'">'
             '<meta name="color-scheme" content="light dark"><meta name="description" content="%s"><title>%s</title>'

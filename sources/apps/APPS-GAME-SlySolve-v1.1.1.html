@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-app data-look="auto">
+<html lang="en" data-app data-look="paper">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6/yNC4gM2yXjRyvn+t+MT7rA5eOfGkBi5lDe8Vv+1+Y='; style-src 'sha256-PeB3ciMiS6eXuFKea++hZ5Rg0ICnqiZ1Ta8L2/GMqNs='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2iPISWcG0ann7hlcTGRAYui5R507waShmnMQljQaZyI='; style-src 'sha256-PeB3ciMiS6eXuFKea++hZ5Rg0ICnqiZ1Ta8L2/GMqNs='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Seed-replayable Lights Out puzzles, solved on this device.">
 <meta name="application-version" content="1.1.1"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -204,7 +204,15 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 <script>
 (function () {
   "use strict";
-  var KEY = "omn.games.slysolve-puzzle-parlour.v1", HUB = "hub.prefs.v1", LOOKS = ["auto", "paper", "charcoal", "black"], root = document.documentElement;
+  var KEY = "omn.games.slysolve-puzzle-parlour.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
+  function sysLook() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function normLook(v) { return v === "light" ? "paper" : v === "dark" ? "charcoal" : v === "oled" ? "black" : v; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = normLook(p.look); return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  function applyLook(l) {
+    root.setAttribute("data-look", l);
+    var b = $("look");
+    if (b) { var d = l === "charcoal" || l === "black", nx = d ? "Light" : "Dark"; b.setAttribute("aria-pressed", d ? "true" : "false"); b.setAttribute("aria-label", "Look: switch to " + nx); b.title = "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")"; }
+  }
   var SIZES = [3, 4, 5, 6, 7], MAX_LOG = 2000, MAX_SOLVED = 60;
   var data = { schema: 1, game: null, solved: [] };    // everything the player does lives here, on this device only
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
@@ -390,11 +398,15 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     }).catch(function () { say("Could not read that file."); });
   });
   $("look").addEventListener("click", function () {
-    var look = root.getAttribute("data-look") || "auto";
-    var next = LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]; root.setAttribute("data-look", next);
-    var p = read(HUB) || { schemaVersion: 1 }; p.look = next; write(HUB, p);
+    var cur = root.getAttribute("data-look") || sysLook();
+    var next = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal";
+    applyLook(next);
+    var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 };
+    p.schemaVersion = 1; p.look = next; write(HUB, p);
   });
-  var pref = (read(HUB) || {}).look; root.setAttribute("data-look", LOOKS.indexOf(pref) < 0 && pref !== "ink" ? "auto" : pref);
+  window.addEventListener("storage", function (e) { if (e.key === HUB || e.key === null) applyLook(readLook() || sysLook()); });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) applyLook(sysLook()); }); } catch (e) {}
+  applyLook(readLook() || sysLook());
   render();
   applyHash(true);
 })();

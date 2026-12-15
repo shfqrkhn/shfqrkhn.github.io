@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-app data-look="auto" style="--hue:105">
+<html lang="en" data-app data-look="paper" style="--hue:105">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="TickleTodo Tasks: a private, offline to-do list with drawers, due dates and a focus timer.">
 <title>TickleTodo Tasks</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mlBM3Z1mauA93uxPo8vCMa0nzUE8AZjTWbycGkzCBio=' 'sha256-UhHCr6jF3L48bAkvZE3apWbPLYGdXx2IMLBWbnH1icY='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mp6G3gJusSnlYsNqRszCY9dUaw6kRAyeLDqjgguay08=' 'sha256-UhHCr6jF3L48bAkvZE3apWbPLYGdXx2IMLBWbnH1icY='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="application-version" content="1.4.0">
 <meta name="theme-color" content="#faf8f4">
 <meta name="color-scheme" content="light dark">
@@ -320,7 +320,7 @@ dialog form,.dlg-box{display:flex;flex-direction:column;min-height:0;max-height:
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 </style>
-<script>(function(){var K="donedepot.look",H="hub.prefs.v1",r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;function ok(v){return v==="auto"||v==="paper"||v==="charcoal"||v==="black"}function get(){try{var p=JSON.parse(localStorage.getItem(H)||"null");if(p&&ok(p.look))return p.look}catch(e){}try{var v=localStorage.getItem(K);return ok(v)?v:"auto"}catch(e){return"auto"}}function save(l){try{localStorage.setItem(K,l)}catch(e){}try{var p={};try{p=JSON.parse(localStorage.getItem(H)||"{}")||{}}catch(e){}p.schemaVersion=1;p.look=l;localStorage.setItem(H,JSON.stringify(p))}catch(e){}}function apply(l){var t=l==="auto"?(mq&&mq.matches?"charcoal":"paper"):l;r.setAttribute("data-theme",t);r.setAttribute("data-look",l);var m=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m.length;i++){if(i===0){m[i].removeAttribute("media");m[i].setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000"})[t])}else m[i].remove()}}apply(get());mq&&mq.addEventListener&&mq.addEventListener("change",function(){get()==="auto"&&apply("auto")});function wire(){var s=document.getElementById("look");if(!s)return;s.value=get();s.addEventListener("change",function(){save(s.value);apply(s.value)})}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wire):wire()})();</script>
+<script>(function(){var K="donedepot.look",H="hub.prefs.v1",r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;function sys(){return mq&&mq.matches?"charcoal":"paper"}function norm(v){return v==="light"?"paper":v==="dark"?"charcoal":v==="oled"?"black":v}function ok(v){return v==="paper"||v==="charcoal"||v==="black"||v==="ink"}function get(){try{var p=JSON.parse(localStorage.getItem(H)||"null");var hl=p&&!Array.isArray(p)?norm(p.look):null;if(ok(hl))return hl}catch(e){}try{var v=norm(localStorage.getItem(K));return ok(v)?v:null}catch(e){return null}}function save(l){try{localStorage.setItem(K,l)}catch(e){}try{var p={};try{p=JSON.parse(localStorage.getItem(H)||"{}")||{}}catch(e){}if(!Array.isArray(p)){p.schemaVersion=1;p.look=l;localStorage.setItem(H,JSON.stringify(p))}}catch(e){}}function apply(l){var t=l||sys();r.setAttribute("data-theme",t);r.setAttribute("data-look",t);var m=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m.length;i++){if(i===0){m[i].removeAttribute("media");m[i].setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000",ink:"#ffffff"})[t]||"#faf8f4")}else m[i].remove()}var b=document.getElementById("look");if(b){var d=t==="charcoal"||t==="black",nx=d?"Light":"Dark";b.setAttribute("aria-pressed",d?"true":"false");b.setAttribute("aria-label","Look: switch to "+nx);b.title="Look: "+(d?"Dark":"Light")+" (switch to "+nx+")"}}apply(get());mq&&mq.addEventListener&&mq.addEventListener("change",function(){!get()&&apply(null)});window.addEventListener("storage",function(e){if(e.key===H||e.key===K||e.key===null)apply(get())});function wire(){var b=document.getElementById("look");if(!b)return;apply(get());b.addEventListener("click",function(){var c=r.getAttribute("data-look")||get()||sys(),l=(c==="charcoal"||c==="black")?"paper":"charcoal";save(l);apply(l)})}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wire):wire()})();</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip</a>
@@ -330,7 +330,7 @@ dialog form,.dlg-box{display:flex;flex-direction:column;min-height:0;max-height:
   <h1 id="appTitle">TickleTodo Tasks</h1>
   <button type="button" class="ib" id="barAddBtn" aria-label="Add task with details"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg></button>
   <button type="button" class="ib" id="helpBtn" aria-label="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg></button>
-  <label class="ib" for="look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg><select id="look" aria-label="Look"><option value="auto">Auto</option><option value="paper">Paper</option><option value="charcoal">Charcoal</option><option value="black">Black</option></select></label>
+  <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
 </div></div>
 <div class="shell">
   <aside class="rail" aria-label="Today, quick add and tools">

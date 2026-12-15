@@ -1,6 +1,5 @@
 """Personalization test. Needs Playwright (run by the self-test in CI). Run from anywhere: python site/scripts/test_personalize.py
-Sets Look in Settings Appearance, then checks that every single-file page takes Precision slab,
-raises no console error, keeps look when a page saves its own look, and returns after Reset appearance."""
+Verifies system default follow, header Look toggle button persistence across every single-file page, and reset to system default."""
 import functools, http.server, json, os, sys, threading
 
 LOOK_FIXTURE_HTML = (
@@ -52,20 +51,20 @@ def run_suite():
     try:
         with sync_playwright() as pw:
             b = pw.chromium.launch()
-            ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+            ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True, color_scheme="light")
             pg = ctx.new_page()
             errs = []
             pg.on("console", lambda m: errs.append(m.text[:120]) if m.type == "error" else None)
             pg.on("pageerror", lambda e: errs.append("JS " + str(e)[:120]))
             pg.goto(base, wait_until="load")
-            pg.evaluate("window.omnevumShowPanel && window.omnevumShowPanel('settings')")
-            pg.wait_for_selector("#omnAppearance", timeout=15000)
-            check(out, "hub Settings has Appearance", pg.locator("#omnAppearance").count() == 1)
+            pg.wait_for_selector("#look", timeout=15000)
+            check(out, "hub header has single #look button and no Settings Appearance", pg.locator("#look").count() == 1 and pg.locator("#omnAppearance, input[name=omnLook]").count() == 0)
+            check(out, "hub starts on paper under light system preference", pg.evaluate('document.documentElement.getAttribute("data-look")') == "paper")
             check(out, "hub has no Personalize dialog", pg.locator("#pzd, #pz").count() == 0)
             check(out, "hub has no theme accent size choosers", pg.evaluate("""() => !document.getElementById('omnThemeGrid')
               && !document.getElementById('omnHue')
               && !document.querySelector('input[name=omnSize]')"""))
-            pg.check('input[name=omnLook][value="charcoal"]')
+            pg.click("#look")
             prefs = json.loads(pg.evaluate('localStorage.getItem("hub.prefs.v1")'))
             check(out, "Look is saved with Precision slab", prefs.get("look") == "charcoal" and prefs.get("theme") == "precision-slab", prefs)
             check(out, "hub theme is Precision slab", pg.evaluate('document.documentElement.getAttribute("data-omn-theme")') == "precision-slab")
@@ -79,10 +78,47 @@ def run_suite():
                 q.goto(base + d + "/", wait_until="load")
                 theme = q.evaluate('document.documentElement.getAttribute("data-omn-theme")')
                 look = q.evaluate('document.documentElement.getAttribute("data-look")')
-                if theme != "precision-slab" or look != "charcoal" or e2:
-                    bad.append((d, look, theme, e2[:2]))
+                has_btn = q.evaluate('(() => { const b = document.getElementById("look"); return !!(b && b.tagName === "BUTTON"); })()')
+                if theme != "precision-slab" or look != "charcoal" or not has_btn or e2:
+                    bad.append((d, look, theme, has_btn, e2[:2]))
                 q.close()
-            check(out, "every single-file page (%d) takes Look and Precision slab without errors" % len(singles), not bad, bad)
+            check(out, "every single-file page (%d) takes Look button and Precision slab without errors" % len(singles), not bad, bad)
+            # Cycle uniqueness across hub, group page, and representative apps (including light, dark, and storage-blocked)
+            cyc_bad = []
+            for route in ("", "apps/", singles[0] + "/", "tools/chartchomp-charts/"):
+                cpg = ctx.new_page()
+                cpg.goto(base + route, wait_until="load")
+                cpg.evaluate('localStorage.removeItem("hub.prefs.v1")')
+                cpg.reload(wait_until="load")
+                s0 = cpg.evaluate('document.documentElement.getAttribute("data-look")')
+                if route != "tools/chartchomp-charts/":
+                    cpg.click("#look"); cpg.wait_for_timeout(50)
+                    s1 = cpg.evaluate('document.documentElement.getAttribute("data-look")')
+                    cpg.reload(wait_until="load")
+                    s1r = cpg.evaluate('document.documentElement.getAttribute("data-look")')
+                    cpg.click("#look"); cpg.wait_for_timeout(50)
+                    s2 = cpg.evaluate('document.documentElement.getAttribute("data-look")')
+                    if s0 == s1 or s1 != s1r or s1 == s2:
+                        cyc_bad.append((route, s0, s1, s1r, s2))
+                cpg.close()
+            check(out, "toggle never lands on the same scheme twice in a cycle and survives reload", not cyc_bad, cyc_bad)
+            # Storage-blocked / quota-exceeded toggle must still alternate cleanly
+            qblk = ctx.new_page()
+            qblk.goto(base + "apps/tickletodo-tasks/", wait_until="load")
+            blk = qblk.evaluate("""() => {
+              const orig = Storage.prototype.setItem;
+              Storage.prototype.setItem = function () { throw new DOMException("blocked", "QuotaExceededError"); };
+              try {
+                const a = document.documentElement.getAttribute("data-look");
+                document.getElementById("look").click();
+                const b = document.documentElement.getAttribute("data-look");
+                document.getElementById("look").click();
+                const c = document.documentElement.getAttribute("data-look");
+                return [a, b, c];
+              } finally { Storage.prototype.setItem = orig; }
+            }""")
+            check(out, "storage-blocked toggle alternates without repeating", blk[0] != blk[1] and blk[1] != blk[2], blk)
+            qblk.close()
             q = ctx.new_page()
             q.goto(base + singles[0] + "/", wait_until="load")
             q.evaluate('localStorage.setItem("hub.prefs.v1", JSON.stringify({schemaVersion:1, look:"black", theme:"atelier", hue:10, size:130}))')
@@ -91,10 +127,19 @@ def run_suite():
             q.reload(wait_until="load")
             check(out, "stored foreign theme never applies", q.evaluate('document.documentElement.getAttribute("data-omn-theme")') == "precision-slab")
             check(out, "stored look black applies", q.evaluate('document.documentElement.getAttribute("data-look")') == "black")
-            pg.click("#omnAppearReset")
+            pg.evaluate("window.omnevumResetAppearance()")
             q.reload(wait_until="load")
-            check(out, "Reset restores paper look", q.evaluate('document.documentElement.getAttribute("data-look")') == "paper")
+            check(out, "Reset restores system paper look on light context", q.evaluate('document.documentElement.getAttribute("data-look")') == "paper")
             check(out, "Reset keeps Precision slab", q.evaluate('document.documentElement.getAttribute("data-omn-theme")') == "precision-slab")
+            dctx = b.new_context(viewport={"width": 390, "height": 844}, color_scheme="dark")
+            dpg = dctx.new_page()
+            dpg.goto(base, wait_until="load")
+            check(out, "fresh dark system preference starts on charcoal", dpg.evaluate('document.documentElement.getAttribute("data-look")') == "charcoal")
+            dpg.goto(base + singles[0] + "/", wait_until="load")
+            check(out, "fresh dark app follows charcoal default", dpg.evaluate('document.documentElement.getAttribute("data-look")') == "charcoal")
+            dpg.click("#look")
+            check(out, "dark app #look button toggles to paper and saves", dpg.evaluate('document.documentElement.getAttribute("data-look")') == "paper" and json.loads(dpg.evaluate('localStorage.getItem("hub.prefs.v1")')).get("look") == "paper")
+            dctx.close()
             fix = ctx.new_page()
             fix.goto(base + "fixture-personalize-look.html", wait_until="load")
             fix.evaluate('localStorage.setItem("hub.prefs.v1", JSON.stringify({schemaVersion:1, look:"charcoal", theme:"instrument"}))')

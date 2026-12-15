@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-app data-look="auto">
+<html lang="en" data-app data-look="paper">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ss38MiyAVpJTnH+/IMIRO6Gb13ZwItbjtMxrBYPYZY0='; style-src 'sha256-M3gm3dscB8ug2ro60tlx2R3oWHVMgOmsOPhHCbnNcYA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2Jt0cq8ytmDXZxhSWsaRgEfCUxklV8Auu8U0zYfAUqM='; style-src 'sha256-M3gm3dscB8ug2ro60tlx2R3oWHVMgOmsOPhHCbnNcYA='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Research, verify and connect open evidence on this device.">
 <meta name="application-version" content="1.1.1"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -410,7 +410,15 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 <script>
 (function () {
   "use strict";
-  var KEY = "omn.tools.intelinsight-workbench.v1", HUB = "hub.prefs.v1", LOOKS = ["auto", "paper", "charcoal", "black"], root = document.documentElement;
+  var KEY = "omn.tools.intelinsight-workbench.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
+  function sysLook() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function normLook(v) { return v === "light" ? "paper" : v === "dark" ? "charcoal" : v === "oled" ? "black" : v; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = normLook(p.look); return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  function applyLook(l) {
+    root.setAttribute("data-look", l);
+    var b = $("look");
+    if (b) { var d = l === "charcoal" || l === "black", nx = d ? "Light" : "Dark"; b.setAttribute("aria-pressed", d ? "true" : "false"); b.setAttribute("aria-label", "Look: switch to " + nx); b.title = "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")"; }
+  }
   var LIMIT = { title: 200, question: 2000, label: 300, source: 2000, text: 20000, records: 2000, observations: 2000, purposes: 2000, custody: 4000, file: 52428800 };
   var enc = new TextEncoder();
   function $(id) { return document.getElementById(id); }
@@ -486,8 +494,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     return c;
   }
   var state = { c: emptyCase(), custody: [] }, sessionOnly = false, queue = Promise.resolve(), lastFile = null;
-  var pref = (read(HUB) || {}).look;
-  root.setAttribute("data-look", LOOKS.indexOf(pref) < 0 && pref !== "ink" ? "auto" : pref);
+  applyLook(readLook() || sysLook());
 
   var persistAsked = false;                            // ask the browser once to keep the case safe from clean-up
   var PREV = KEY + ".previous";                         // one recovery copy, written before a restore or a new case replaces the case
@@ -752,10 +759,14 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
     logAction("new_case", "");
   });
   $("look").addEventListener("click", function () {
-    var next = LOOKS[(LOOKS.indexOf(root.getAttribute("data-look")) + 1) % LOOKS.length];
-    root.setAttribute("data-look", next);
-    var p = read(HUB) || { schemaVersion: 1 }; p.look = next; write(HUB, p);
+    var cur = root.getAttribute("data-look") || sysLook();
+    var next = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal";
+    applyLook(next);
+    var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 };
+    p.schemaVersion = 1; p.look = next; write(HUB, p);
   });
+  window.addEventListener("storage", function (e) { if (e.key === HUB || e.key === null) applyLook(readLook() || sysLook()); });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) applyLook(sysLook()); }); } catch (e) {}
 
   // Load (session-only wins when present)
   var fromSession = read(KEY, sessionStorage), fromLocal = read(KEY, localStorage);

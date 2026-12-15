@@ -26,39 +26,40 @@ with sync_playwright() as p:
     }""")
     check("hostile explanation stays text while trusted strong markup remains", "<img src=x onerror=\"window.__stepsleuthXss=1\">" in xss["text"] and xss["images"] == 0 and xss["bold"] == 1 and not xss["ran"], xss)
     ls = lambda k: pg.evaluate("k=>localStorage.getItem(k)", k)
-    pick = lambda v: (pg.select_option("#look", v), pg.wait_for_timeout(100))
-    # normal
-    pick("charcoal")
+    tog = lambda: (pg.click("#look"), pg.wait_for_timeout(100))
+    # normal: starts at system default paper, first click toggles to charcoal
+    check("starts at system default paper", pg.evaluate("document.documentElement.getAttribute('data-look')") == "paper")
+    tog()
     check("look saved to own key and hub", ls("stepsleuth.look") == "charcoal" and json.loads(ls("hub.prefs.v1"))["look"] == "charcoal")
     pg.reload(); pg.wait_for_timeout(400)
     check("reload keeps look", pg.evaluate("document.documentElement.getAttribute('data-look')") == "charcoal")
     # other keys in shared prefs are kept
     pg.evaluate("localStorage.setItem('hub.prefs.v1', JSON.stringify({schemaVersion:1,look:'paper',other:{a:1}}))")
-    pg.reload(); pg.wait_for_timeout(300); pick("black")
+    pg.reload(); pg.wait_for_timeout(300); tog()
     h = json.loads(ls("hub.prefs.v1"))
-    check("shared prefs keep other keys", h.get("other") == {"a": 1} and h["look"] == "black", h)
+    check("shared prefs keep other keys", h.get("other") == {"a": 1} and h["look"] == "charcoal", h)
     # corrupt shared prefs are not overwritten
     pg.evaluate("localStorage.setItem('hub.prefs.v1','{oops')")
-    pg.reload(); pg.wait_for_timeout(300); pick("paper")
+    pg.reload(); pg.wait_for_timeout(300); tog()
     check("corrupt shared prefs untouched", ls("hub.prefs.v1") == "{oops")
     check("own key still saved", ls("stepsleuth.look") == "paper")
     # newer schema untouched
     v = json.dumps({"schemaVersion": 2, "look": "charcoal", "x": [1]})
     pg.evaluate("v=>localStorage.setItem('hub.prefs.v1',v)", v)
-    pg.reload(); pg.wait_for_timeout(300); pick("black")
+    pg.reload(); pg.wait_for_timeout(300); tog()
     check("newer schema untouched", ls("hub.prefs.v1") == v)
     # array value untouched
     pg.evaluate("localStorage.setItem('hub.prefs.v1','[1,2]')")
-    pg.reload(); pg.wait_for_timeout(300); pick("paper")
+    pg.reload(); pg.wait_for_timeout(300); tog()
     check("array value untouched", ls("hub.prefs.v1") == "[1,2]")
-    # storage empty
-    pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(300); pick("charcoal")
+    # storage empty -> toggle saves charcoal
+    pg.evaluate("localStorage.clear()"); pg.reload(); pg.wait_for_timeout(300); tog()
     check("empty storage then save", json.loads(ls("hub.prefs.v1"))["look"] == "charcoal")
     # failed write: page keeps working, look applies, old value kept
     old = ls("hub.prefs.v1")
     r = pg.evaluate("""()=>{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new DOMException('q','QuotaExceededError')};
-      try{const s=document.getElementById('look');s.value='black';s.dispatchEvent(new Event('change'));return document.documentElement.getAttribute('data-look')}finally{Storage.prototype.setItem=o}}""")
-    check("failed write: look still applied, old value kept, no crash", r == "black" and ls("hub.prefs.v1") == old and not errs, r)
+      try{document.getElementById('look').click();return document.documentElement.getAttribute('data-look')}finally{Storage.prototype.setItem=o}}""")
+    check("failed write: look still applied, old value kept, no crash", r == "paper" and ls("hub.prefs.v1") == old and not errs, r)
     # calculator edge cases
     pg.goto(URL); pg.wait_for_timeout(500)
 
