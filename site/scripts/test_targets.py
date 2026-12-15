@@ -102,6 +102,21 @@ def main():
 
             ctx = b.new_context(viewport={"width": 320, "height": 568}, is_mobile=True, has_touch=True)
             pg = ctx.new_page()
+            # Check consolidated CourseLibrary route targets + overflow at 320px
+            pg.goto(base + "courses/", wait_until="load")
+            pg.wait_for_timeout(100)
+            lib_res = pg.evaluate("""() => {
+                const bad = [];
+                for (const el of document.querySelectorAll('.ib, a.tile, .pin, .lib-xref')) {
+                    const r = el.getBoundingClientRect();
+                    if (r.width <= 0 || r.height <= 0) continue;
+                    if (r.width < 43.5 || r.height < 43.5) bad.push({cls: el.className, w: r.width, h: r.height});
+                }
+                return {bad, ov: document.documentElement.scrollWidth > window.innerWidth + 1, h1: document.querySelectorAll('h1').length};
+            }""")
+            checks += 1
+            if lib_res["bad"] or lib_res["ov"] or lib_res["h1"] != 1:
+                fails.append("COURSE LIBRARY 320: %s" % lib_res)
             for page in reg:
                 url = "%s%s/%s/" % (base, page["kind"], page["slug"])
                 pg.goto(url, wait_until="load")

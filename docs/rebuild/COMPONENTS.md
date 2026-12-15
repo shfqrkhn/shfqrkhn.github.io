@@ -38,6 +38,7 @@ Panel ids: `panel-today`, `panel-apps`, `panel-settings`. Settings blocks (`.omn
 | --- | --- | --- |
 | Start here | `.omn-start` | Lazy game or large extra |
 | Meta line | `.omn-meta` | Size and offline note |
+| Course Library | `.lib-shelf`, `.lib-xref` | Five shelves on `./courses/` consolidating 16 courses under `CourseLibrary` |
 
 ## Rules
 
