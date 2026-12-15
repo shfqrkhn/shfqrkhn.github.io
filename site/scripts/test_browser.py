@@ -453,6 +453,15 @@ def run_suite():
                 "hub: Yours shows pinned apps",
                 pg.evaluate("!document.getElementById('yours').hidden") and pg.locator("#yoursRows a.tile").count() == 1,
             )
+            ok(
+                "hub: Yours sits below Today daily sections",
+                pg.evaluate("""() => {
+                  const t = document.getElementById('today'), y = document.getElementById('yours');
+                  if (!t || !y || y.hidden) return false;
+                  return (t.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+                    && y.getBoundingClientRect().top >= t.getBoundingClientRect().bottom - 1;
+                }"""),
+            )
             pg.evaluate("localStorage.removeItem('hub.yours.v1')")
             pg.reload(wait_until="networkidle")
             ok(
