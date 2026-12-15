@@ -146,18 +146,20 @@ def run_suite():
                 }"""),
             )
             pg.wait_for_selector("#today:not([hidden])", timeout=TEST_TIMEOUT_MS)
-            ok(
-                "hub: one tile per page, no search box and no filter chips",
-                pg.locator(".groups a.tile, .arch a.tile").count() == len(all_pages) and pg.locator("#q, .kinds, .find").count() == 0,
+            expected_active = sorted(
+                [a["id"] for a in cat["apps"] if not a["archived"] and not a["sensitive"] and a.get("form") != "remote" and a.get("kind") != "courses"]
+                + (["course-library"] if any(a.get("kind") == "courses" and not a["archived"] and not a["sensitive"] for a in cat["apps"]) else [])
             )
-            # Compare actual hub geometry, not CSS strings. Registry membership must agree
-            # with the archive flag and each route must remain present exactly once. Counts come from the catalog, not a literal.
-            expected_active = sorted(a["id"] for a in cat["apps"] if not a["archived"] and not a["sensitive"] and a.get("form") != "remote")
             actual_active = sorted(pg.locator(".groups a.tile[data-id]").evaluate_all("(els) => els.map(e => e.dataset.id)"))
             expected_arch = sorted(a["id"] for a in cat["apps"] if a["archived"] and not a["sensitive"] and a.get("form") != "remote")
             actual_arch = sorted(pg.locator(".arch a.tile[data-id]").evaluate_all("(els) => els.map(e => e.dataset.id)"))
             ok(
-                "hub: active and archived membership match the catalog, archive collapsed by default",
+                "hub: consolidated ScrollShed tile replaces course flood, no search box and no filter chips",
+                pg.locator(".groups a.tile, .arch a.tile").count() == len(expected_active) + len(expected_arch)
+                and pg.locator("#q, .kinds, .find").count() == 0,
+            )
+            ok(
+                "hub: active and archived membership match the catalog with consolidated ScrollShed, archive collapsed by default",
                 len(actual_active) == len(expected_active) and len(expected_active) > 0
                 and actual_active == expected_active
                 and len(actual_arch) == len(expected_arch)

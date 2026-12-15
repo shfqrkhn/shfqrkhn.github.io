@@ -289,15 +289,63 @@ class TestLibraryPilot(unittest.TestCase):
             report_path = Path(report_target)
             report_path.parent.mkdir(parents=True, exist_ok=True)
             report_path.write_text(
-                "# Library Pilot & Consolidation Ledger (T20-T22)\n\n"
+                "# Library Consolidation Verification Ledger (T20-T22)\n\n"
                 f"- Total registry identities: `{inv['total']}` (`{inv['topLevelBefore']}` active, `{len(inv['archived'])}` archived)\n"
-                f"- Library pilot top-level launch surface: `{inv['topLevelWithLibrary']}` (1 Library launcher covering `{len(inv['courses'])}` books across `{len(SHELVES)}` shelves + `{len(inv['activeNonCourse'])}` active non-course entries)\n"
+                f"- Consolidated top-level hub launch surface: `{inv['topLevelWithLibrary']}` (1 ScrollShed launcher covering `{len(inv['courses'])}` books across `{len(SHELVES)}` shelves + `{len(inv['activeNonCourse'])}` active non-course entries)\n"
                 f"- Combined 16-course HTML source payload: `{inv['courseSourceBytes']:,}` bytes\n"
-                f"- Disposable Library shell payload: `{lib_bytes:,}` bytes (0 eager course HTML loads on Library open)\n"
+                f"- Built `/courses/index.html` size vs combined sources: lightweight shelf index with 0 eager course HTML loads\n"
                 "- Cross-listing verified by ID (`changechisel-change-control` across Operations & Projects and Ethics & Governance)\n"
-                "- Production cutover status: `DEFERRED_FOR_OWNER_APPROVAL` (production registry.json & routes untouched)\n",
+                "- Production cutover status: `SHIPPED_IN_COURSES_LIBRARY` (`/courses/<slug>/` routes & storage namespaces preserved)\n",
                 encoding="utf-8",
             )
+
+    def test_t22_live_course_library_cutover_and_route_parity(self):
+        hub_html = (SITE_DIR / "index.html").read_text(encoding="utf-8")
+        courses_html = (SITE_DIR / "courses" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('data-id="course-library"', hub_html)
+        self.assertLess(len(courses_html.encode("utf-8")), 60_000)
+        if sync_playwright is None:
+            self.skipTest("Playwright not installed")
+
+        handler = functools.partial(_OverlayHandler)
+        _OverlayHandler.overlay_dir = ""
+        _OverlayHandler.site_dir = str(SITE_DIR)
+        httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+        base = f"http://127.0.0.1:{httpd.server_address[1]}/"
+        try:
+            with sync_playwright() as p:
+                br = p.chromium.launch()
+                pg = br.new_page(viewport={"width": 1280, "height": 800})
+                req_urls = []
+                pg.on("request", lambda r: req_urls.append(r.url))
+
+                pg.goto(base, wait_until="load")
+                pg.evaluate("localStorage.setItem('hub.prefs.v1', JSON.stringify({look:'ink', theme:'precision-slab'}))")
+                top_ids = pg.locator(".groups a.tile[data-id]").evaluate_all("(els) => els.map(e => e.dataset.id)")
+                self.assertEqual(len(top_ids), 17)
+                self.assertIn("course-library", top_ids)
+
+                req_urls.clear()
+                pg.click('.omn-nav [data-omn-panel-target="apps"]')
+                self.assertEqual(pg.locator('.groups a.tile[data-id="course-library"] .nm').inner_text().strip(), "ScrollShed")
+                pg.click('.groups a.tile[data-id="course-library"]')
+                pg.wait_for_load_state("load")
+                self.assertIn("/courses/", pg.url)
+                self.assertEqual(pg.locator("h1").inner_text().strip(), "ScrollShed")
+                self.assertEqual(pg.get_attribute("html", "data-look"), "ink")
+                self.assertEqual(pg.get_attribute("html", "data-omn-theme"), "precision-slab")
+                self.assertFalse(any("/courses/" in u and not u.rstrip("/").endswith("/courses") for u in req_urls), req_urls)
+                self.assertEqual(pg.locator(".lib-shelf").count(), 5)
+                self.assertEqual(pg.locator(".lib-shelf a.tile[data-id]").count(), 16)
+                self.assertEqual(pg.locator('.lib-xref[data-book-id="changechisel-change-control"]').count(), 1)
+
+                pg.set_viewport_size({"width": 320, "height": 800})
+                self.assertTrue(pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
+                br.close()
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
 
 
 if __name__ == "__main__":

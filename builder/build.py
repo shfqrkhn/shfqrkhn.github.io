@@ -699,12 +699,35 @@ byname = lambda a: (a["title"].lower(), a["id"])
 _unmapped = sorted({a["topic"] for a in apps if not a["archived"] and a["topic"] not in GROUP_OF})
 if _unmapped: fail(["active topic %s has no display group: add it to GROUPS in build.py" % t for t in _unmapped])
 main = []
+courses_live = [a for a in apps if a["kind"] == "courses" and not a["archived"] and not a["sensitive"]]
 for gid, gtitle, gtopics, gic in GROUPS:
     lead = LEAD.get(gid, [])
-    items = sorted((a for a in apps if a["topic"] in gtopics and not a["archived"]), key=lambda a: (a["id"] not in lead, lead.index(a["id"]) if a["id"] in lead else 0, byname(a)))
-    if items:
-        main.append('<details class="sec grp" open data-s="%s"><summary><span class="sic" style="--h:%d">%s</span><h2>%s</h2>%s</summary><ul class="rows" role="list">%s</ul></details>'
-                    % (gid, HUE[gic], tsvg(TMAP["groups"][gic]), E(gtitle), CHEV, "".join(tile(a) for a in items)))
+    items = sorted(
+        (a for a in apps if a["topic"] in gtopics and not a["archived"] and a["kind"] != "courses"),
+        key=lambda a: (a["id"] not in lead, lead.index(a["id"]) if a["id"] in lead else 0, byname(a)),
+    )
+    rows_html = "".join(tile(a) for a in items)
+    if gid == "learning" and courses_live:
+        lib_blurb = "ScrollShed course library: 16 self-paced courses and calculators packed across 5 shelves"
+        lib_ico = tsvg(TMAP["apps"].get("course-library", TMAP["groups"]["learning"]))
+        lib_pin = (
+            '<button type="button" class="pin" aria-label="Pin ScrollShed 16 courses, 5 shelves" '
+            'title="Pin" data-pin-title="ScrollShed 16 courses, 5 shelves" data-id="course-library" '
+            'aria-pressed="false"><span class="pi" aria-hidden="true">%s</span>'
+            '<span class="po" aria-hidden="true">%s</span></button>' % (PIN_OFF, PIN_ON)
+        )
+        rows_html += (
+            '<li class="launch"><a class="tile" href="./courses/" style="--h:%d" title="%s" '
+            'data-id="course-library"><span class="ic">%s</span>'
+            '<span class="tx"><span class="nm">ScrollShed</span> '
+            '<span class="tg">%d courses across %d shelves</span></span></a>%s</li>'
+            % (HUE["learning"], E(lib_blurb), lib_ico, len(courses_live), 5, lib_pin)
+        )
+    if rows_html:
+        main.append(
+            '<details class="sec grp" open data-s="%s"><summary><span class="sic" style="--h:%d">%s</span><h2>%s</h2>%s</summary><ul class="rows" role="list">%s</ul></details>'
+            % (gid, HUE[gic], tsvg(TMAP["groups"][gic]), E(gtitle), CHEV, rows_html)
+        )
 arch_items = sorted((a for a in apps if a["archived"]), key=byname)
 ARCH_IC = UI("archive")
 archive = ('<details class="sec arch" data-s="archive"><summary><span class="sic" style="--h:220">%s</span><h2>Archive <span class="n">(%d)</span></h2>%s</summary><ul class="rows" role="list">%s</ul></details>'
@@ -712,11 +735,11 @@ archive = ('<details class="sec arch" data-s="archive"><summary><span class="sic
 _hub_ids, _hub_seen = [], set()
 for gid, gtitle, gtopics, gic in GROUPS:
     lead = LEAD.get(gid, [])
-    for a in sorted((x for x in apps if x["topic"] in gtopics and not x["archived"]), key=lambda x: (x["id"] not in lead, lead.index(x["id"]) if x["id"] in lead else 0, byname(x))):
+    for a in sorted((x for x in apps if x["topic"] in gtopics and not x["archived"] and x["kind"] != "courses"), key=lambda x: (x["id"] not in lead, lead.index(x["id"]) if x["id"] in lead else 0, byname(x))):
         if a["id"] in _hub_seen:
             fail(["hub lists %s twice in display groups" % a["id"]])
         _hub_seen.add(a["id"]); _hub_ids.append(a["id"])
-_need_hub = sorted(a["id"] for a in apps if not a["archived"] and not a["sensitive"])
+_need_hub = sorted(a["id"] for a in apps if not a["archived"] and not a["sensitive"] and a["kind"] != "courses")
 if sorted(_hub_ids) != _need_hub:
     fail(["hub display groups: missing %s; extra %s" % (sorted(set(_need_hub) - _hub_seen), sorted(_hub_seen - set(_need_hub)))])
 YOURS = ('<details class="sec yours" id="yours" data-s="yours" hidden open><summary><span class="sic" style="--h:240">%s</span><h2>Yours</h2>%s</summary>'
@@ -813,6 +836,13 @@ main.wrap .pin{margin:0;box-shadow:none}
 .groups>[data-s=ai-tools]{grid-column:auto}.groups>[data-s=ai-tools] .rows{grid-template-columns:1fr}}
 /* No decorative movement on the launcher; preserve focus, pressed state and Today controls. */
 main.wrap a.tile,main.wrap .ib,main.wrap .slides>.nudge{transition:none!important}
+.lib-intro{margin:0 0 var(--s3);color:var(--mut);font-size:.95rem}
+.lib-shelf{margin:0 0 var(--s4)}
+.lib-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2);margin:0 0 var(--s2);border-bottom:1px solid var(--line);padding-bottom:var(--s1)}
+.lib-head h2{margin:0;font-size:1rem}
+.lib-xref{display:inline-flex;align-items:center;min-height:44px;margin-top:var(--s1);padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-size:.875rem}
+.lib-xref:hover{border-color:var(--acc)}
+@media(min-width:42em){.lib-shelf .rows{grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))}}
 main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .off[data-s=busy] .st-busy{animation:none}
 .yours[hidden]{display:none}
@@ -1045,7 +1075,7 @@ if("serviceWorker" in navigator){
  window.addEventListener("appinstalled",function(){ins.hidden=true})}
 })();'''
 
-GJS = """(function(){try{var s=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null");if(!s)return;if(["auto","paper","charcoal","black"].indexOf(s.look)>=0)document.documentElement.setAttribute("data-look",s.look);if(typeof s.theme==="string")document.documentElement.setAttribute("data-omn-theme",s.theme)}catch(e){}})();"""
+GJS = """(function(){try{var s=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null"),lg={light:"paper",dark:"charcoal",oled:"black"},lk=s&&(lg[s.look]||s.look);if(lk&&["auto","paper","charcoal","black","ink"].indexOf(lk)>=0)document.documentElement.setAttribute("data-look",lk);document.documentElement.setAttribute("data-omn-theme","precision-slab")}catch(e){}})();"""
 def sri(s): return "sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
 csp = "default-src 'none'; script-src 'self' '%s'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" % sri(JS)
 # Today: a dated snapshot of the source date's four pieces is in the page, so it reads in full with no script, in print and if today.json fails.
@@ -1231,22 +1261,62 @@ if any(a.get("form", "single") == "bundle" for a in ship):
     if _n != 1:
         fail(["catalogData block missing in hub index.html after bundle ship"])
     open(_hubp, "w", encoding="utf-8", newline="\n").write(_hub2)
+COURSE_SHELVES = (
+    ("accounting-finance", "Accounting & Finance", ("ratiorodeo-accounting-calculators", "trialtrek-accounting-reader", "debt-dial")),
+    ("data-systems", "Data & Systems", ("outlieroutpost-data-reader", "packetpicnic-information-systems", "diagramduel-systems-design", "ampauditor-energy-audit")),
+    ("leadership-strategy", "Leadership & Strategy", ("influenceinn-leadership-reader", "pivotpassport-strategy-reader", "bargainbout-negotiation-guide")),
+    ("operations-projects", "Operations & Projects", ("pmquiz", "batchbrigade-operations-reader", "specspinner-requirements-guide", "changechisel-change-control", "mendmentor-equipment-decisions")),
+    ("ethics-governance", "Ethics & Governance", ("scruple-scale-ethics-guide",)),
+)
+COURSE_XREF = {
+    "ethics-governance": ("changechisel-change-control",),
+}
 for k, t, ic in present:
     items = [a for a in apps if a["kind"] == k and not a["sensitive"]]
     key = lambda x: x["title"].lower()
-    live = "".join(tile(a, True) for a in sorted((a for a in items if not a["archived"]), key=key))
+    live_list = sorted((a for a in items if not a["archived"]), key=key)
     old = [a for a in sorted(items, key=key) if a["archived"]]
-    body = '<ul class="rows" role="list">%s</ul>' % live if live else ""
+    if k == "courses" and live_list:
+        by_cid = {a["id"]: a for a in live_list}
+        assigned = set()
+        shelves_html = ['<p class="lib-intro">Course library: %d self-paced study modules organized across %d bookshelves. Each module loads on demand and keeps isolated local progress.</p>' % (len(live_list), len(COURSE_SHELVES))]
+        for sid, stitle, cids in COURSE_SHELVES:
+            shelf_items = [by_cid[cid] for cid in cids if cid in by_cid]
+            assigned.update(a["id"] for a in shelf_items)
+            xref_ids = [cid for cid in COURSE_XREF.get(sid, ()) if cid in by_cid]
+            xref_html = "".join(
+                '<p><a class="lib-xref" href="%s/" data-book-id="%s">Also relevant here: %s</a></p>'
+                % (E(by_cid[cid]["folder"]), E(cid), E(by_cid[cid]["title"]))
+                for cid in xref_ids
+            )
+            if shelf_items or xref_html:
+                shelves_html.append(
+                    '<section class="lib-shelf" id="shelf-%s"><div class="lib-head"><h2>%s</h2><span class="n">%d</span></div>'
+                    '<ul class="rows" role="list">%s</ul>%s</section>'
+                    % (E(sid), E(stitle), len(shelf_items) + len(xref_ids), "".join(tile(a, True) for a in shelf_items), xref_html)
+                )
+        extra_courses = [a for a in live_list if a["id"] not in assigned]
+        if extra_courses:
+            shelves_html.append(
+                '<section class="lib-shelf" id="shelf-more"><div class="lib-head"><h2>Additional Modules</h2><span class="n">%d</span></div>'
+                '<ul class="rows" role="list">%s</ul></section>' % (len(extra_courses), "".join(tile(a, True) for a in extra_courses))
+            )
+        body = "".join(shelves_html)
+        page_title = "ScrollShed"
+    else:
+        live = "".join(tile(a, True) for a in live_list)
+        body = '<ul class="rows" role="list">%s</ul>' % live if live else ""
+        page_title = t
     if old:
         body += ('<details class="sec arch"><summary><span class="sic" style="--h:220">%s</span><h2>Archive <span class="n">(%d)</span></h2>%s</summary>'
                  '<ul class="rows" role="list">%s</ul></details>' % (ARCH_IC, len(old), CHEV, "".join(tile(a, True) for a in old)))
-    gp = ('<!doctype html>\n<html lang="en" data-look="auto"><head><meta charset="utf-8">'
+    gp = ('<!doctype html>\n<html lang="en" data-look="auto" data-omn-theme="precision-slab"><head><meta charset="utf-8">'
           '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
           '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'%s\'; style-src \'unsafe-inline\'; img-src \'self\' data:; base-uri \'none\'; form-action \'none\'">'
           '<meta name="color-scheme" content="light dark"><meta name="description" content="%s: small offline pages on ' + BN + '."><title>%s - ' + BN + '</title>'
           '<link rel="icon" href="../icon.svg" type="image/svg+xml"><style>%s</style></head><body>'
           '<main class="wrap"><div class="ph"><a class="ib" href="../" aria-label="' + BN + ' home" title="' + BN + '">%s</a><h1>%s</h1></div>%s</main>'
-          '<script>%s</script></body></html>\n') % (sri(GJS), E(t), E(t), CSS, UI("home"), E(t), body, GJS)
+          '<script>%s</script></body></html>\n') % (sri(GJS), E(page_title), E(page_title), CSS, UI("home"), E(page_title), body, GJS)
     open(os.path.join(OUT, k, "index.html"), "w", encoding="utf-8", newline="\n").write(re.sub(r' data-k="[^"]*"', "", gp))
 BIG = 5_000_000  # pages over 5 MB download only when the owner taps (mobile data)
 PAGES = {}
