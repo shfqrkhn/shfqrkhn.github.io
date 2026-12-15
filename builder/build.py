@@ -742,10 +742,11 @@ for gid, gtitle, gtopics, gic in GROUPS:
 _need_hub = sorted(a["id"] for a in apps if not a["archived"] and not a["sensitive"] and a["kind"] != "courses")
 if sorted(_hub_ids) != _need_hub:
     fail(["hub display groups: missing %s; extra %s" % (sorted(set(_need_hub) - _hub_seen), sorted(_hub_seen - set(_need_hub)))])
-YOURS = ('<details class="sec yours" id="yours" data-s="yours" hidden open><summary><span class="sic" style="--h:240">%s</span><h2>Yours</h2>%s</summary>'
+YOURS = ('<section class="sec yours" id="yours" data-s="yours" hidden aria-labelledby="yoursH">'
+         '<div class="yours-head"><span class="sic" style="--h:240">%s</span><h2 id="yoursH">Yours</h2>'
+         '<button type="button" class="yclear" id="clearYours" aria-label="Clear Yours" title="Clear pinned and recent apps">Clear</button></div>'
          '<div id="yoursLive" class="vh" aria-live="polite"></div>'
-         '<div class="yours-bar"><button type="button" class="yclear" id="clearYours" aria-label="Clear Yours" title="Clear pinned and recent apps">Clear Yours</button></div>'
-         '<ul class="rows" id="yoursRows" role="list"></ul></details>' % (tsvg(TMAP["ui"]["yours"]), CHEV))
+         '<ul class="rows" id="yoursRows" role="list"></ul></section>' % tsvg(TMAP["ui"]["yours"]))
 REBUILD_PREV = ('<div class="rebuild-prev" id="rebuildPrev" data-s="vault" hidden>'
                 '<div class="omn-shell" data-omn-design="1" id="rebuildVaultMount"></div></div>')
 
@@ -846,8 +847,9 @@ main.wrap a.tile,main.wrap .ib,main.wrap .slides>.nudge{transition:none!importan
 main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .off[data-s=busy] .st-busy{animation:none}
 .yours[hidden]{display:none}
-.yours-bar{display:flex;justify-content:flex-end;margin:0 0 var(--s1)}
-.yclear{min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--mut);font:inherit;font-size:.8rem;cursor:pointer}
+.yours-head{display:flex;align-items:center;gap:var(--s2);min-height:44px;margin:0 0 var(--s1)}
+.yours-head h2{margin:0 auto 0 0;font-size:1.1rem;color:var(--fg)}
+.yclear{min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--mut);font:inherit;font-size:.8rem;cursor:pointer}
 .yclear:hover,.yclear:focus-visible{color:var(--fg);border-color:var(--acc)}
 .omn-about{max-width:min(94vw,540px);width:100%;border:1px solid var(--line);border-radius:var(--r);background:var(--bg);color:var(--fg);padding:var(--s4)}
 .omn-about::backdrop{background:rgba(0,0,0,.55)}
@@ -1127,7 +1129,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<div class="omn-shell omn-desk" data-omn-design="1">\n'
  '@@NAV@@\n'
  '<main class="wrap omn-main" id="main" tabindex="-1">\n<h1 class="vh">' + BN + '</h1>\n'
- '<section class="omn-panel" id="panel-today">\n@@TODAY@@\n@@YOURS@@\n</section>\n'
+ '<section class="omn-panel" id="panel-today">\n@@YOURS@@\n@@TODAY@@\n</section>\n'
  '<section class="omn-panel" id="panel-apps" hidden>\n<div class="groups">%s</div>\n%s\n</section>\n'
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
  '<div class="omn-settings-block" id="omnVault"><h3 id="omnVaultTitle">Vault</h3>\n@@REBUILD@@</div>\n'

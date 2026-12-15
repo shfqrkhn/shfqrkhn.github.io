@@ -171,17 +171,24 @@
   flex: none;
   align-self: stretch;
   box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
   min-width: 44px;
   min-height: 44px;
   width: 44px;
-  height: 44px;
+  height: auto;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: var(--shell-radius, var(--r));
   background: var(--card);
   color: var(--mut);
+  font: 600 0.95rem/1 ui-monospace, monospace;
   cursor: grab;
   touch-action: none;
+}
+.yours-drag::before {
+  content: "\22EE\22EE";
+  letter-spacing: -2px;
 }
 .yours-drag:active {
   cursor: grabbing;
@@ -192,4 +199,9 @@
 }
 #yoursRows .launch {
   align-items: stretch;
+}
+#yoursRows .pin {
+  align-self: stretch;
+  height: auto;
+  margin: 0;
 }

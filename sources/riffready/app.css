@@ -2,8 +2,7 @@
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,serif;font-weight:600}
 .tb svg{display:block;width:24px;height:24px;stroke:currentColor;fill:none}
-.tag{margin:0 0 0 var(--s2);font-size:var(--fs-s,0.875rem);color:var(--mut);flex:1 1 100%}
-@media(min-width:600px){.ph{flex-wrap:nowrap}.tag{flex:1}}
+.tag{display:none}
 .tabs{display:flex;gap:var(--s2);padding:0 0 var(--s3);border-bottom:1px solid var(--line)}
 .tab{min-height:44px;padding:var(--s2) var(--s4);border:1px solid var(--line);border-radius:var(--r);background:var(--card);cursor:pointer}
 .tab.on{border-color:var(--acc);outline:2px solid color-mix(in srgb,var(--acc) 35%,transparent)}

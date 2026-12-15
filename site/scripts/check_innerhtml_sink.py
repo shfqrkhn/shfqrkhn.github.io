@@ -37,15 +37,13 @@ VENDOR_EXCEPTIONS = {
 # Lower or delete entries as apps are rebuilt; never raise caps without review.
 LEGACY_BASELINE = {
     "sources/apps/APPS-FINA-StashSensei-v1.5.0.html": {"innerHTML": 2},
-    "sources/apps/APPS-GAME-FixtureFortune-v1.5.4.html": {"innerHTML": 2},
+    "sources/apps/APPS-GAME-FixtureFortune-v1.5.4.html": {"innerHTML": 1},
     "sources/apps/APPS-GUID-DiceDigest-v14.6.1.html": {"innerHTML": 2},
-    "sources/apps/APPS-LIFE-FlexxFiles-v2.6.0.html": {"innerHTML": 2},
-    "sources/apps/APPS-LIFE-MusingMug-v1.8.0.html": {"innerHTML": 4},
-    "sources/apps/APPS-TOOL-YapYard-v0.7.0.html": {"innerHTML": 2},
+    "sources/apps/APPS-LIFE-FlexxFiles-v2.6.0.html": {"innerHTML": 1},
+    "sources/apps/APPS-LIFE-MusingMug-v1.8.0.html": {"innerHTML": 3},
+    "sources/apps/APPS-TOOL-YapYard-v0.7.0.html": {"innerHTML": 1},
     "sources/apps/APPS-TOOL-ChartChomp-v1.6.0.html": {"innerHTML": 2},
-    "sources/apps/APPS-WORK-AgendaAnchor-v0.6.0.html": {"innerHTML": 7},
     "sources/nesteggninja/src/bundle/02-react-dom-18.3.1.js": {"innerHTML": 2},
-    "sources/nesteggninja/src/lab.js": {"innerHTML": 4},
 }
 
 QUICK_RE = re.compile(
