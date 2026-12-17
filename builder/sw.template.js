@@ -178,10 +178,10 @@ var running = false, again = false, left = 0;  // left: pages this run still has
 var failed = new Set();  // pages whose last download failed, so the hub can say so and offer a retry
 
 function status() {
-  var keys = Object.keys(PAGES), done = 0, bigPending = 0, bad = 0;
+  var keys = Object.keys(PAGES), done = 0, bigPending = 0, bad = 0, missing = [];
   return Promise.all(keys.map(function (k) {
-    return have(k).then(function (ok) { if (ok) { done++; failed.delete(k); } else { if (PAGES[k].big) bigPending++; if (failed.has(k)) bad++; } });
-  })).then(function () { return { type: "offline", done: done, total: keys.length, bigPending: bigPending, failed: bad, running: running && left > 0 }; });
+    return have(k).then(function (ok) { if (ok) { done++; failed.delete(k); } else { missing.push(k); if (PAGES[k].big) bigPending++; if (failed.has(k)) bad++; } });
+  })).then(function () { return { type: "offline", done: done, total: keys.length, bigPending: bigPending, failed: bad, missing: missing.sort(), running: running && left > 0 }; });
 }
 
 // Tell every open page the state; if the caches cannot be read, say so instead of staying silent.

@@ -10,7 +10,7 @@
  * - Linear-damped difficulty update with mean reversion to D0(4)
  * - Stability after success / failure as in FSRS-4.5/v4
  * - Same-day short-term stability as in FSRS-5
- * - Target retention 0.9, whole days, deterministic (no random fuzz)
+ * - Target retention 0.9 by default (scheduleCard, replay and dueList take an optional one), whole days, deterministic (no random fuzz)
  * Zero external dependencies.
  */
 (function (global) {
@@ -116,10 +116,10 @@
     };
   }
 
-  function scheduleCard(card, rating, now) {
+  function scheduleCard(card, rating, now, targetRetention) {
     var t = typeof now === "number" && Number.isFinite(now) ? now : Date.now();
     var next = step(card, rating, t);
-    var ivl = interval(next.s);
+    var ivl = interval(next.s, targetRetention);
     next.intervalDays = ivl;
     next.due = next.last + ivl * DAY;
     next.state = rating === 1 ? "relearning" : "review";
@@ -196,7 +196,7 @@
     return out;
   }
 
-  function replay(events) {
+  function replay(events, targetRetention) {
     var rated = [];
     (events || []).forEach(function (e, i) {
       if (e && Number.isInteger(e.r) && e.r >= 1 && e.r <= 4) {
@@ -214,7 +214,7 @@
       var e = item.e;
       var c = step(cards.get(e.q) || null, e.r, e.t);
       c.q = e.q;
-      c.intervalDays = interval(c.s);
+      c.intervalDays = interval(c.s, targetRetention);
       c.due = c.last + c.intervalDays * DAY;
       c.state = e.r === 1 ? "relearning" : "review";
       cards.set(e.q, c);
@@ -222,9 +222,9 @@
     return cards;
   }
 
-  function dueList(events, now) {
+  function dueList(events, now, targetRetention) {
     var t = typeof now === "number" && Number.isFinite(now) ? now : Date.now();
-    return Array.from(replay(events).values())
+    return Array.from(replay(events, targetRetention).values())
       .filter(function (c) { return c.due <= t; })
       .sort(function (a, b) { return (a.due - b.due) || (a.q < b.q ? -1 : 1); });
   }

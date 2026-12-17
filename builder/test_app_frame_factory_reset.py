@@ -42,8 +42,9 @@ def main():
     if not os.path.isfile(hub):
         fail("missing hub index.html")
     hub_html = open(hub, encoding="utf-8").read()
-    if "data-omnevum-about" not in hub_html:
-        fail("hub missing data-omnevum-about for export and hub-wide reset")
+    # the hub shell (2026-12-11) mounts export and hub-wide reset in its Settings panel; older hubs used an About button
+    if 'id="omnHubData"' not in hub_html and "data-omnevum-about" not in hub_html:
+        fail("hub missing its data panel (omnHubData) for export and hub-wide reset")
     if "reset.js" not in hub_html or "reset-ui.js" not in hub_html:
         fail("hub missing shared reset scripts")
     reset_ui = open(os.path.join(OUT, "scripts", "rebuild", "reset-ui.js"), encoding="utf-8").read()

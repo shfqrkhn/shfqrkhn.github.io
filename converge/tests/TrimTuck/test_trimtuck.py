@@ -26,6 +26,30 @@ class TestTrimTuckTools(unittest.TestCase):
         self.assertEqual(res["bytes"], 12)
         self.assertEqual(res["filename"], "evidence_1.pdf")
 
+    def test_sha256_accepts_array_buffer_and_views(self):
+        """The page hashes blob.arrayBuffer() results with the engine's sha256Hex."""
+        expected = hashlib.sha256(b"abc").hexdigest()
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-TrimTuck-Tools.js');"
+            "const u = new Uint8Array([0x78,0x61,0x62,0x63,0x79]);"
+            "Promise.all([m.sha256Hex(u.slice(1,4).buffer), m.sha256Hex(u.subarray(1,4)), m.sha256Hex(new DataView(u.buffer,1,3))])"
+            ".then(r => console.log(JSON.stringify(r)));"
+        )
+        self.assertEqual(res, [expected] * 3)
+
+    def test_pdflite_escapes_streams_and_order(self):
+        """ENGN-PdfLite.js is the one PDF text reader for IntelInsight and TrimTuck pages."""
+        res = _run_node(
+            "const P = require('./sources/engine/ENGN-PdfLite.js'), zlib = require('zlib');"
+            "const lit = P.decodeLiteral('a\\\\bb\\\\fc\\\\101\\\\(x\\\\)');"
+            "const z = zlib.deflateSync(Buffer.from('BT (Deflated words) Tj ET','latin1'));"
+            "const head = Buffer.from('%PDF-1.4\\nBT (Plain) Tj ET\\n1 0 obj<<>>stream\\n','latin1'), tail = Buffer.from('\\nendstream\\n2 0 obj<<>>stream\\nBT (Plain) Tj ET\\nendstream','latin1');"
+            "const buf = Buffer.concat([head, z, tail]); const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.length);"
+            "P.extractText(ab).then(t => console.log(JSON.stringify({lit, t})));"
+        )
+        self.assertEqual(res["lit"], "a\bb\fcA(x)")
+        self.assertEqual(res["t"], "Plain Plain\nDeflated words")  # raw scan reads every unpacked BT block; a stream that will not inflate adds nothing
+
     def test_strip_jpeg_exif_removes_app1_segment(self):
         res = _run_node(
             "const m = require('./sources/engine/ENGN-TrimTuck-Tools.js');"
@@ -89,6 +113,37 @@ class TestTrimTuckTools(unittest.TestCase):
         self.assertEqual(res["ok"], [0, 1, 3])
         self.assertTrue(res["oob"])
         self.assertTrue(res["bad"])
+
+    def test_parse_page_order_keeps_order_and_repeats(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-TrimTuck-Tools.js');"
+            "const a = m.parsePageOrder('3, 1-2', 4), b = m.parsePageOrder('4-2, 4', 4);"
+            "let oob = false; try { m.parsePageOrder('0, 2', 4); } catch { oob = true; }"
+            "let empty = false; try { m.parsePageOrder(' , ', 4); } catch { empty = true; }"
+            "console.log(JSON.stringify({a, b, oob, empty}));"
+        )
+        self.assertEqual(res["a"], [2, 0, 1])
+        self.assertEqual(res["b"], [3, 2, 1, 3])
+        self.assertTrue(res["oob"])
+        self.assertTrue(res["empty"])
+
+    def test_zip_store_reads_back_with_python_zipfile(self):
+        import base64, io as _io, zipfile, zlib
+        res = _run_node(
+            "const Z = require('./sources/engine/ENGN-ZipStore.js');"
+            "const bin = new Uint8Array(300); for (let i = 0; i < 300; i++) bin[i] = (i * 7) & 255;"
+            "const z = Z.zipStore([{name: 'a.png', data: bin}, {name: 'a.png', data: 'second'}, {name: '../caf\u00e9.txt', data: 'h\u00e9llo'}], new Date(2026, 11, 16, 10, 30, 0));"
+            "console.log(JSON.stringify({zip: Buffer.from(z).toString('base64'), crc: Z.crc32(new TextEncoder().encode('123456789'))}));"
+        )
+        self.assertEqual(res["crc"], zlib.crc32(b"123456789"))
+        zf = zipfile.ZipFile(_io.BytesIO(base64.b64decode(res["zip"])))
+        self.assertIsNone(zf.testzip())
+        self.assertEqual(zf.namelist(), ["a.png", "a (2).png", "_caf\u00e9.txt"])
+        self.assertEqual(zf.read("a.png"), bytes((i * 7) & 255 for i in range(300)))
+        self.assertEqual(zf.read("a (2).png"), b"second")
+        self.assertEqual(zf.read("_caf\u00e9.txt").decode("utf-8"), "h\u00e9llo")
+        self.assertEqual(zf.getinfo("a.png").date_time, (2026, 12, 16, 10, 30, 0))
+        self.assertTrue(all(i.compress_type == zipfile.ZIP_STORED for i in zf.infolist()))
 
     def test_extract_pdf_text_operators(self):
         res = _run_node(

@@ -1226,6 +1226,12 @@ def strip_rev(s):
 
 def import_file(pg, name, data):
     tab(pg, "library")
+    if len(data) > 40 * 1024 * 1024:  # Playwright refuses buffers over 50 MB: pass a temp file instead
+        import tempfile
+        d = Path(tempfile.mkdtemp(prefix="mm-import-"))
+        (d / name).write_bytes(data)
+        pg.set_input_files("#import-file", str(d / name))
+        return
     pg.set_input_files("#import-file", files=[{"name": name, "mimeType": "application/json", "buffer": data}])
 
 
@@ -1299,6 +1305,16 @@ def t_old_backups(c):
     pg.click("#dlg-import button[data-close]")
 
 
+@case("4.4 a backup over the old 5 MB cap imports; the cap is above any backup the app makes")
+def t_big_backup(c):
+    pg = c.page
+    populate(c)
+    raw = export(c) + b" " * (6 * 1024 * 1024)
+    import_file(pg, "big.json", raw)
+    pg.wait_for_selector("#dlg-import[open]")
+    ok("to add" in pg.text_content("#import-preview") or "already" in pg.text_content("#import-preview"), pg.text_content("#import-preview"))
+
+
 @case("4.4 malformed, oversized, newer, prototype-key and invalid imports change nothing")
 def t_bad_imports(c):
     pg = c.page
@@ -1308,7 +1324,7 @@ def t_bad_imports(c):
             "settings": pg.evaluate("%s.state().settings" % H)}
     bad = [
         ("malformed", b"{not json", "is not valid JSON"),
-        ("oversized", b" " * (6 * 1024 * 1024), "larger than 5 MB"),
+        ("oversized", b" " * (64 * 1024 * 1024 + 1), "larger than 64 MB"),
         ("newer", json.dumps(dict(good, schema=4)).encode(), "newer version (data version 4); this version reads up to 3"),
         ("proto", b'{"app":"MellowMuffle","schema":3,"favorites":[],"customStations":[],"settings":{},"__proto__":{"x":1}}', "forbidden field name"),
         ("http-url", json.dumps(dict(good, favorites=[FAV(9, "X", url="http://insecure.example/s")])).encode(), "must be a secure https address"),
@@ -1391,6 +1407,80 @@ def t_failwrite(c):
     pg.fill("#fade-sec", "45")
     pg.dispatch_event("#fade-sec", "change")
     wait_for(pg, "() => %s.state().settings.fadeSec === 45" % H)
+
+
+@case("HV-035 a station that never connects is not added to Recently played", clock=True)
+def t_035(c):
+    pg = c.page
+    search(pg, "hang")
+    pg.wait_for_selector("#result-list li")
+    pg.click("#result-list li button.primary >> nth=0")
+    pg.wait_for_timeout(300)
+    pg.clock.run_for(15500)
+    pg.wait_for_selector("#p-error:not([hidden])")
+    got = [r["title"] for r in pg.evaluate("%s.recent()" % H)["items"]]
+    ok("Hanging FM" not in got, "failed station kept out of history: %r" % got)
+    pg.click("#p-skip")
+    playing(pg)
+    got = [r["title"] for r in pg.evaluate("%s.recent()" % H)["items"]]
+    ok(got[:1] == ["Jazz Station 2"], "the station that played is listed: %r" % got)
+
+
+@case("HV-036 the sleep timer ends the focus timer too: no chime after sleep", clock=True)
+def t_036(c):
+    pg = c.page
+    play_first(pg)
+    start_focus(pg, 2, 1, 1)
+    pg.fill("#sleep-min", "1")
+    pg.click("#sleep-form button[type=submit]")
+    pg.clock.run_for(61000)
+    pg.wait_for_timeout(100)
+    pg.clock.run_for(500)
+    ok(pg.evaluate("%s.timers().sleep" % H) is None, "sleep ended")
+    ok(pg.evaluate("%s.timers().focus" % H) is None, "focus ended with it")
+    ok("stopped by the sleep timer" in pg.text_content("#focus-msg"), pg.text_content("#focus-msg"))
+    pg.clock.run_for(70000)
+    ok(pg.evaluate("%s.chimes()" % H) == 0, "no chime after the sleep timer: %r" % pg.evaluate("%s.chimes()" % H))
+
+
+@case("Hostile: a sleep timer started or cancelled in one tab does the same in the other")
+def t_sleep_tabs(c):
+    a = c.page
+    b = c.new_page()
+    tab(a, "timers")
+    a.fill("#sleep-min", "30")
+    a.click("#sleep-form button[type=submit]")
+    wait_for(b, "() => %s.timers().sleep !== null" % H)
+    ok(abs(b.evaluate("%s.timers().sleep.endsAt" % H) - a.evaluate("%s.timers().sleep.endsAt" % H)) < 1, "same end time")
+    a.click("#sleep-cancel")
+    wait_for(b, "() => %s.timers().sleep === null" % H)
+    ok("cancelled in another tab" in b.text_content("#sleep-msg"), b.text_content("#sleep-msg"))
+
+
+@case("Hostile: Replace warns again when another tab changed the data after the warning")
+def t_stale_replace(c):
+    a = c.page
+    b = c.new_page()
+    search(a, "jazz")
+    a.wait_for_selector("#result-list li")
+    a.click("#result-list li >> nth=0 >> button:has-text('Save')")
+    wait_for(a, "() => %s.state().favorites.length === 1" % H)
+    raw = export(c)
+    import_file(a, "b.json", raw)
+    a.wait_for_selector("#dlg-import[open]")
+    a.click("#import-replace")
+    ok("delete 0 favorites" in a.text_content("#import-warn"), a.text_content("#import-warn"))
+    search(b, "jazz")
+    b.wait_for_selector("#result-list li")
+    b.click("#result-list li >> nth=1 >> button:has-text('Save')")
+    wait_for(a, "() => %s.state().favorites.length === 2" % H)
+    a.click("#import-replace")
+    a.wait_for_timeout(300)
+    ok(a.evaluate("%s.state().favorites.length" % H) == 2, "the other tab's favorite is not deleted unseen")
+    w = a.text_content("#import-warn")
+    ok("changed in another tab" in w and "delete 1 favorite" in w, w)
+    a.click("#import-replace")
+    wait_for(a, "() => %s.state().favorites.length === 1" % H)
 
 
 @case("Hostile: two tabs, a change in one shows in the other; a stale write is refused")

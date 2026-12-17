@@ -6,8 +6,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from _common import *
 
 REPO = Path(__file__).resolve().parents[3]
-APP_DIR = REPO / 'sources' / 'apps'
-APP_FILE = 'APPS-GUID-PlaylistProf-v1.2.0.html'
+APP_DIR = REPO / 'site'  # the built page: the source holds build markers (@@FSRS5@@)
+APP_FILE = 'references/playlistprof-youtube-channels/'
 STORAGE_MAP = REPO / 'sources' / 'rebuild' / 'storage-map.json'
 
 

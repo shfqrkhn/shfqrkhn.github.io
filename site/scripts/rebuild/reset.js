@@ -30,7 +30,7 @@
   }
 
   function nsForKey(map, key) {
-    if (map.exactKeys && map.exactKeys[key]) return map.exactKeys[key];
+    if (map.exactKeys && Object.prototype.hasOwnProperty.call(map.exactKeys, key)) return map.exactKeys[key];
     if (map.prefixRules) {
       for (var i = 0; i < map.prefixRules.length; i++) {
         if (key.indexOf(map.prefixRules[i].prefix) === 0) return map.prefixRules[i].namespace;
@@ -55,6 +55,47 @@
     var sess = map.sessionKeys || {};
     if (sess[key]) return sess[key];
     return nsForKey(map, key);
+  }
+
+  function importKeys(map, local, appId) {
+    return Object.keys(local).filter(function (k) {
+      if (typeof local[k] !== "string" || isSecret(map, k) || k === "hub.lastexport.v1") return false;
+      var ns = nsForKey(map, k);
+      return ns != null && (!appId || ns === appId);
+    });
+  }
+
+  function storageUsage(map) {
+    var usage = Object.create(null);
+    var encoder = new TextEncoder();
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (key === null || isSecret(map, key)) continue;
+      var app = nsForKey(map, key);
+      var value = localStorage.getItem(key);
+      if (app == null || value === null) continue;
+      var stats = usage[app] || (usage[app] = { count: 0, bytes: 0 });
+      stats.count++;
+      stats.bytes += encoder.encode(key).length + encoder.encode(value).length;
+    }
+    return usage;
+  }
+
+  function writePreferences(keys, values) {
+    var written = 0;
+    keys.forEach(function (key) {
+      try { localStorage.setItem(key, values[key]); written++; } catch (e) {}
+    });
+    return { requested: keys.length, keys: written, failed: keys.length - written };
+  }
+
+  function restoreSummary(r) {
+    if (r.failed) {
+      return "Restored " + r.keys + " of " + r.requested +
+        " saved items. This browser could not save " + r.failed + ".";
+    }
+    return "Restored " + r.keys + " saved item" + (r.keys === 1 ? "" : "s") +
+      (r.records ? " and " + r.records + " vault record" + (r.records === 1 ? "" : "s") : "") + ".";
   }
 
   function isSecret(map, key) {
@@ -178,6 +219,47 @@
       : Promise.resolve(JSON.stringify(snap, null, 2));
   }
 
+  /** Restore any hub export: one app ("omnevum-app-export"), all keys
+   * ("omnevum-export") or a full vault file ("omnevum-vault"). Secrets are
+   * never written. ask(message) confirms; it defaults to window.confirm. */
+  function importData(text, ask) {
+    ask = ask || function (m) { return global.confirm(m); };
+    var data;
+    try { data = JSON.parse(text); } catch (e) { return Promise.resolve({ result: "invalid" }); }
+    if (!data || typeof data !== "object") return Promise.resolve({ result: "invalid" });
+    var fmt = data.format;
+    if (fmt === "omnevum-vault") {
+      if (typeof global.omnevumRestorePreflight === "function") {
+        return global.omnevumRestorePreflight(text).then(function (r) { return Object.assign({ kind: "vault" }, typeof r === "string" ? { result: r } : r); });
+      }
+      return Promise.resolve({ result: "invalid" });
+    }
+    if (fmt !== "omnevum-app-export" && fmt !== "omnevum-export") return Promise.resolve({ result: "invalid" });
+    var local = data.localStorage && typeof data.localStorage === "object" ? data.localStorage : {};
+    return loadMap().then(function (map) {
+      var appId = fmt === "omnevum-app-export" ? String(data.appId || "") : null;
+      if (fmt === "omnevum-app-export" && !/^[a-z0-9][a-z0-9._-]{0,63}$/i.test(appId)) return { result: "invalid" };
+      var keys = importKeys(map, local, appId);
+      var recs = appId && Array.isArray(data.vaultRecords)
+        ? data.vaultRecords.filter(function (r) { return r && r.ns === appId && typeof r.key === "string"; })
+        : [];
+      if (!keys.length && !recs.length) return { result: "empty" };
+      var what = appId ? "saved data for " + appId : "saved settings and data for every app in the file";
+      var msg = "Restore " + what + " from this file? " + keys.length + " saved item" + (keys.length === 1 ? "" : "s") +
+        (recs.length ? " and " + recs.length + " vault record" + (recs.length === 1 ? "" : "s") : "") +
+        " will overwrite what is on this device." + (appId ? " Other apps are not affected." : "");
+      if (!ask(msg)) return { result: "cancelled" };
+      var job = recs.length && global.OmnevumVault && global.OmnevumVault.importBackup
+        ? global.OmnevumVault.importBackup({ format: "omnevum-vault", records: recs }, { replace: false })
+        : Promise.resolve(0);
+      return job.then(function (n) {
+        var prefs = writePreferences(keys, local);
+        return Object.assign(prefs, { result: prefs.failed ? "partial" : "imported",
+          kind: appId ? "app" : "all", appId: appId, records: n || 0 });
+      });
+    });
+  }
+
   function downloadText(filename, text) {
     var a = document.createElement("a");
     a.download = filename;
@@ -203,7 +285,7 @@
     if (!global.OmnevumVault || !global.OmnevumVault.exportBackup) {
       return Promise.reject(new Error("vault"));
     }
-    return global.OmnevumVault.exportBackup({ includeLocal: true });
+    return loadMap().then(exportAllData);
   }
 
   function resetApp(appId) {
@@ -251,11 +333,16 @@
 
   global.OmnevumReset = {
     loadMap: loadMap,
+    importKeys: importKeys,
     nsForKey: nsForKey,
+    storageUsage: storageUsage,
+    writePreferences: writePreferences,
+    restoreSummary: restoreSummary,
     exportAppData: function (appId) { return loadMap().then(function (m) { return exportAppData(appId, m); }); },
     exportAllData: function () { return loadMap().then(exportAllData); },
     exportVaultComplete: exportVaultComplete,
     exportWithAlert: exportWithAlert,
+    importData: importData,
     downloadText: downloadText,
     resetApp: resetApp,
     resetOmnevum: resetOmnevum,

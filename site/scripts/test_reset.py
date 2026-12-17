@@ -10,7 +10,7 @@ REQUIRED_LS = [
     "omn.apps.promptpantry-library.v1", "cg.notice.postReload", "byoai_config", "byoai_draft",
     "codex_save_v7", "codex_save_v7_recovery", "rog.shortlist.v1", "rog.views", "garden.zone",
     "pmquiz.reviewlog", "stepsleuth.look", "sealearning.look", "__st_probe", "hades-eris-protocol.probe",
-    "wc26_probe", "omnevum.vault.migrated.v1",
+    "wc26_probe", "omnevum.vault.migrated.v1", "ingredient-0-checked",
 ]
 REQUIRED_SESSION = ["nn.flash", "tsdash.range", "tsdash.sel", "aa.embed.query"]
 REQUIRED_IDB = ["ledger-suite"]

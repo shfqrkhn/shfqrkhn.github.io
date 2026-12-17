@@ -33,7 +33,7 @@ with sync_playwright() as p:
         steps += 1
     final = pg.locator("#msg").inner_text()
     print("steps:", steps, "final:", final)
-    assert "Solved in" in final, final
+    assert "Solved in par" in final, final          # the hint chain takes exactly par presses
     assert pg.locator(".cell[aria-pressed=true]").count() == 0
     print("moves text:", pg.locator("#moves").inner_text(), "| solved text:", pg.locator("#solved").inner_text())
     # Persistence across reload
@@ -54,6 +54,43 @@ with sync_playwright() as p:
     # Look toggle keeps working
     pg.click("#look")
     print("look:", pg.evaluate("document.documentElement.getAttribute('data-look')"))
+    # Puzzle list holds every family; links from version 1.1 and saves in schema 1 still open Lights
+    print("families:", pg.locator("#family option").all_inner_texts())
+    assert pg.locator("#family option").count() >= 1
+    pg.goto(url + "#puzzle/4/abc")
+    pg.wait_for_selector(".board[data-n='4']")
+    print("legacy link hash:", pg.evaluate("location.hash"))
+    assert pg.evaluate("location.hash") == "#lights/4/abc"
+    pg.evaluate("""localStorage.setItem('omn.games.slysolve-puzzle-parlour.v1', JSON.stringify({schema: 1, game: {seed: 'old-save', size: 3, log: [4], won: false}, solved: [{seed: 'x', size: 5, moves: 9, at: 1}]}))""")
+    pg.goto(url)
+    pg.wait_for_selector(".board[data-n='3']")
+    print("schema 1 save:", pg.input_value("#seed"), pg.input_value("#family"), pg.locator("#moves").inner_text(), pg.locator("#solved").inner_text())
+    assert pg.input_value("#seed") == "old-save" and pg.locator("#moves").inner_text() == "Moves 1" and pg.locator("#solved").inner_text() == "Solved 1"
+    # wait_for_function polls with eval, which the page CSP refuses, so waits use the board's data-n
+    # Daily: solving today's puzzle by hints starts a streak and fills one day of the month strip
+    def solve_by_hints(n):
+        for _ in range(4 * n * n):
+            if "Solved in" in pg.locator("#msg").inner_text():
+                return
+            pg.click("#hint")
+            m = re.search(r"row (\d+), column (\d+)", pg.locator("#msg").inner_text())
+            assert m, pg.locator("#msg").inner_text()
+            pg.locator(".cell").nth((int(m.group(1)) - 1) * n + int(m.group(2)) - 1).click()
+        raise AssertionError("not solved by hints")
+    pg.goto(url + "#daily/lights")
+    pg.wait_for_selector(".board[data-n='5']")
+    solve_by_hints(5)
+    print("daily:", pg.locator("#streak").inner_text(), "|", pg.locator("#monthH").inner_text(), "|", pg.locator("#par").inner_text())
+    assert pg.locator("#streak").inner_text() == "Daily streak 1" and pg.locator("#month li.done").count() == 1
+    # Dials: the second family deals numbered dials and the hints finish it in par
+    pg.select_option("#family", "dials")  # keeps the 5 by 5 size, which Dials offers
+    pg.wait_for_selector(".board[data-n='5']")
+    print("dials par:", pg.locator("#par").inner_text(), "first cells:", pg.locator(".cell").all_inner_texts()[:4])
+    solve_by_hints(5)
+    print("dials:", pg.locator("#msg").inner_text())
+    assert "Solved in par" in pg.locator("#msg").inner_text()
+    pg.select_option("#size", "4"); pg.wait_for_selector(".board[data-n='4']")
+    pg.click("#hint"); pg.screenshot(path=str(pathlib.Path(__file__).with_name("slysolve-dials.png")), full_page=True)
     # Mobile width should not overflow horizontally
     overflow = pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
     print("horizontal overflow px:", overflow)

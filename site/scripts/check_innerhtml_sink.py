@@ -29,22 +29,29 @@ SKIP_PARTS = ("/vendor/", "/__pycache__/", "/.git/")
 # Documented upstream vendor DOM exceptions (preserved even under --strict).
 # See sources/riffready/VENDOR-DOM.md for alphaTab 1.9.0 score surface render.
 VENDOR_EXCEPTIONS = {
-    "sources/apps/APPS-EDUC-RiffReady-v0.2.0.html": {"innerHTML": 1},
+    "sources/apps/APPS-EDUC-RiffReady-v0.3.0.html": {"innerHTML": 1},
+    # Minified React DOM inlined in the app (dangerouslySetInnerHTML and the SVG/script creation paths); app code has no sink.
+    "sources/apps/APPS-FINA-StashSensei-v1.6.0.html": {"innerHTML": 2},
+    "sources/apps/APPS-GUID-DiceDigest-v14.7.0.html": {"innerHTML": 2},
+    "sources/apps/APPS-TOOL-ChartChomp-v1.7.0.html": {"innerHTML": 2},
+    "sources/nesteggninja/src/bundle/02-react-dom-18.3.1.js": {"innerHTML": 2},
+    # Bootstrap 5 tooltip/popover template, which runs its sanitizer first (_maybeSanitize); app code has no sink.
+    "sources/apps/APPS-LIFE-MusingMug-v1.8.1.html": {"innerHTML": 2},
 }
 
 # Legacy hub-era app baseline caps (rel_path -> {sink_kind: max_non_literal_count}).
 # Any new file, new sink kind, or count above its cap fails hard (exit 1).
-# Lower or delete entries as apps are rebuilt; never raise caps without review.
-LEGACY_BASELINE = {
-    "sources/apps/APPS-FINA-StashSensei-v1.5.0.html": {"innerHTML": 2},
-    "sources/apps/APPS-GAME-FixtureFortune-v1.5.4.html": {"innerHTML": 1},
-    "sources/apps/APPS-GUID-DiceDigest-v14.6.1.html": {"innerHTML": 2},
-    "sources/apps/APPS-LIFE-FlexxFiles-v2.6.0.html": {"innerHTML": 1},
-    "sources/apps/APPS-LIFE-MusingMug-v1.8.0.html": {"innerHTML": 3},
-    "sources/apps/APPS-TOOL-YapYard-v0.7.0.html": {"innerHTML": 1},
-    "sources/apps/APPS-TOOL-ChartChomp-v1.6.0.html": {"innerHTML": 2},
-    "sources/nesteggninja/src/bundle/02-react-dom-18.3.1.js": {"innerHTML": 2},
-}
+# Empty since 2026-12-16: FixtureFortune, FlexxFiles and YapYard reached 0 once DOMPurify moved behind @@DOMPURIFY@@, and the
+# remaining sinks sit in upstream libraries (VENDOR_EXCEPTIONS). Never add an entry without review.
+LEGACY_BASELINE = {}
+
+# Caps match by app, not by version: a version bump (git mv to -vX.Y.Z) keeps its cap.
+def unversioned(rel):
+    return re.sub(r"-v\d+(?:\.\d+)*\.html$", ".html", rel)
+
+
+VENDOR_CAPS = {unversioned(k): v for k, v in VENDOR_EXCEPTIONS.items()}
+LEGACY_CAPS = {unversioned(k): v for k, v in LEGACY_BASELINE.items()}
 
 QUICK_RE = re.compile(
     r"innerHTML|outerHTML|insertAdjacentHTML|createContextualFragment|"
@@ -559,9 +566,10 @@ def main(argv=None):
                 by_kind = {}
                 for kind, line in hits:
                     by_kind.setdefault(kind, []).append(line)
+                key = unversioned(rel)
                 for kind, lines in sorted(by_kind.items()):
-                    v_cap = VENDOR_EXCEPTIONS.get(rel, {}).get(kind, 0)
-                    l_cap = 0 if args.strict else LEGACY_BASELINE.get(rel, {}).get(kind, 0)
+                    v_cap = VENDOR_CAPS.get(key, {}).get(kind, 0)
+                    l_cap = 0 if args.strict else LEGACY_CAPS.get(key, {}).get(kind, 0)
                     allowed = v_cap + l_cap
                     waived_vendor += min(len(lines), v_cap)
                     waived_legacy += min(max(0, len(lines) - v_cap), l_cap)

@@ -34,16 +34,6 @@
     }
   }
 
-  function countKeysForApp(map, appId) {
-    var n = 0;
-    try {
-      for (var i = 0; i < localStorage.length; i++) {
-        if (reset.nsForKey(map, localStorage.key(i)) === appId) n++;
-      }
-    } catch (e) {}
-    return n;
-  }
-
   function renderHubApps(container) {
     var listEl = container.querySelector("#omnAppList");
     var statusEl = container.querySelector(".omn-about-status");
@@ -53,8 +43,11 @@
     listEl.hidden = false;
     reset.loadMap().catch(function () { return {}; }).then(function (map) {
       listEl.textContent = "";
+      var usage;
+      try { usage = reset.storageUsage(map); } catch (e) {}
       var enriched = apps.map(function (a) {
-        return { id: a.id, title: a.title, keys: countKeysForApp(map, a.id) };
+        var stats = usage && usage[a.id];
+        return { id: a.id, title: a.title, keys: stats ? stats.count : 0, bytes: stats ? stats.bytes : 0 };
       });
       enriched.sort(function (a, b) {
         if ((b.keys > 0) !== (a.keys > 0)) return b.keys > 0 ? 1 : -1;
@@ -65,7 +58,7 @@
         var name = el("span", "omn-app-name", app.title);
         li.appendChild(name);
         if (app.keys > 0) {
-          li.appendChild(el("span", "omn-app-badge", app.keys + " saved"));
+          li.appendChild(el("span", "omn-app-badge", app.keys + " saved · " + app.bytes.toLocaleString() + " B in local storage"));
         }
         var bExp = el("button", "", "Export");
         bExp.type = "button";
@@ -144,13 +137,53 @@
     return block;
   }
 
+  /* "Last exported": the hub keeps the day of the last full export (hub.lastexport.v1) and, after 30 days or
+     when there is none, adds a gentle line under Export all data. No popup, no timer. */
+  var LAST_KEY = "hub.lastexport.v1", NUDGE_DAYS = 30;
+  function localDay(d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function readLastExport() {
+    try {
+      var o = JSON.parse(localStorage.getItem(LAST_KEY) || "null");
+      if (!o || typeof o !== "object" || typeof o.day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(o.day)) return null;
+      var p = o.day.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]);
+      return isNaN(d) || localDay(d) !== o.day ? null : d;
+    } catch (e) { return null; }
+  }
+  function saveLastExport() {
+    try { localStorage.setItem(LAST_KEY, JSON.stringify({ schemaVersion: 1, day: localDay(new Date()) })); } catch (e) {}
+  }
+  function hasSavedData() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf("hub.") !== 0 && k.indexOf("omnevum.") !== 0) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function renderLastExport(line) {
+    var d = readLastExport(), now = new Date(), msg;
+    if (!d) {
+      msg = "Last full export: none on this device.";
+      if (hasSavedData()) msg += " Export all data to keep a copy of your apps' data.";
+    } else {
+      var days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - d) / 86400000);
+      msg = "Last full export: " + localDay(d) + (days <= 0 ? " (today)." : days === 1 ? " (yesterday)." : " (" + days + " days ago).");
+      if (days > NUDGE_DAYS) msg += " It has been over " + NUDGE_DAYS + " days; export again to keep a fresh copy.";
+    }
+    line.textContent = msg;
+  }
+
   function mountHubData(mount) {
     if (!mount || mount.getAttribute("data-mounted") === "1") return;
     mount.setAttribute("data-mounted", "1");
     var wrap = el("div", "omn-hub-data");
     var body = el("div", "omn-about-body",
-      "Clear Yours, export or reset individual apps, or reset everything on this device. Look, theme, accent, and size live under Appearance.");
+      "Clear Yours, export, import or reset individual apps, or reset everything on this device. Look, theme, accent, and size live under Appearance.");
     var status = el("p", "omn-about-status");
+    status.id = "omnHubDataStatus";
     status.setAttribute("role", "status");
     status.setAttribute("aria-live", "polite");
     var storageDurability = mountStorageDurability(status);
@@ -165,10 +198,22 @@
     var actions = el("div", "omn-about-actions");
     var btnExport = el("button", "", "Export all data");
     btnExport.type = "button";
+    var btnImport = el("button", "", "Import data");
+    btnImport.type = "button";
+    btnImport.id = "omnImportData";
+    var impFile = document.createElement("input");
+    impFile.type = "file";
+    impFile.accept = ".json,application/json";
+    impFile.hidden = true;
+    impFile.id = "omnImportFile";
+    impFile.setAttribute("aria-label", "Choose an Omnevum export file");
     var btnReset = el("button", "danger", "Reset everything");
     btnReset.type = "button";
-    actions.append(btnExport, btnReset);
-    wrap.append(body, storageDurability, status, hubActions, appList, actions);
+    actions.append(btnExport, btnImport, impFile, btnReset);
+    var lastLine = el("p", "omn-about-status");
+    lastLine.id = "omnLastExport";
+    renderLastExport(lastLine);
+    wrap.append(body, storageDurability, status, hubActions, appList, actions, lastLine);
     mount.appendChild(wrap);
     btnClearYours.addEventListener("click", function () {
       if (typeof window.omnevumClearYours === "function") {
@@ -179,9 +224,30 @@
       status.textContent = "Cleared pinned and recent apps in Yours.";
     });
     btnExport.addEventListener("click", function () {
-      reset.exportWithAlert(reset.exportAllData(), "omnevum-export.json").catch(function () {
+      reset.exportWithAlert(reset.exportAllData(), "omnevum-export.json").then(function () {
+        saveLastExport();
+        renderLastExport(lastLine);
+      }).catch(function () {
         alert("Could not export.");
       });
+    });
+    btnImport.addEventListener("click", function () { impFile.click(); });
+    impFile.addEventListener("change", function () {
+      var f = impFile.files && impFile.files[0];
+      impFile.value = "";
+      if (!f) return;
+      f.text().then(function (text) { return reset.importData(text); }).then(function (r) {
+        if (r.result === "imported" && r.kind === "vault") { location.reload(); return; }
+        if (r.result === "imported" || r.result === "partial") {
+          status.textContent = reset.restoreSummary(r) +
+            (r.kind === "vault" ? " Vault records were restored." : "") +
+            (r.failed ? " Free some storage, then retry." : "") + " Reload other open app tabs before editing.";
+          renderHubApps(wrap);
+        } else if (r.result === "cancelled") status.textContent = "Import cancelled.";
+        else if (r.result === "empty") status.textContent = "That file has no saved data to restore.";
+        else if (r.result === "failed") status.textContent = "Import failed. Check the backup before trying again.";
+        else status.textContent = "That is not an Omnevum export or backup file.";
+      }).catch(function () { status.textContent = "Import failed."; });
     });
     btnReset.addEventListener("click", function () {
       if (!confirm("Remove all Omnevum data, demo data, and workers on this device?")) return;

@@ -3,7 +3,7 @@
 Run from the repo root:
   python converge/tests/NoodleNudge/test_noodlenudge.py                # copies the source page, serves it on --port
   python converge/tests/NoodleNudge/test_noodlenudge.py --url http://127.0.0.1:PORT/page.html   # a page you serve yourself
-Options: --src PATH (source file), --port N (default 8832), --out DIR (scratch, default ./_nn_scratch)
+Options: --src PATH (source file), --port N (default 8833), --out DIR (scratch, default ./_nn_scratch)
 The default copy has its CSP meta tag removed (copy only; the source is never changed).
 """
 import argparse, os, re, subprocess, sys, time, json
@@ -12,24 +12,23 @@ from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--url')
-ap.add_argument('--src', default='sources/apps/APPS-LIFE-MusingMug-v1.8.0.html')
-ap.add_argument('--port', type=int, default=8832)
+ap.add_argument('--src', default='sources/apps/APPS-LIFE-MusingMug-v1.8.1.html')
+ap.add_argument('--port', type=int, default=8833)
 ap.add_argument('--out', default='_nn_scratch')
 a = ap.parse_args()
 
 srv = None
 if not a.url:
     os.makedirs(a.out, exist_ok=True)
-    html = open(a.src, newline='', encoding='utf-8').read()
-    # Mirror the builder's vendor substitution in the temporary test page.
-    if '@@CHARTJS@@' in html:
-        vendor = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'sources', 'vendor', 'chart.umd.min.js')
-        with open(vendor, encoding='utf-8') as chart:
-            html = html.replace('@@CHARTJS@@', chart.read().rstrip())
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    from _serve import expand_source  # the builder's own vendor-marker expansion
+    html = expand_source(a.src)
     html = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '', html)
     open(os.path.join(a.out, 'page.html'), 'w', newline='', encoding='utf-8').write(html)
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(a.port), '--bind', '127.0.0.1'],
                            cwd=a.out, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    import atexit
+    atexit.register(srv.terminate)  # stop the server even if a check crashes, so no stray server keeps the port
     time.sleep(1.2)
     URL = 'http://127.0.0.1:%d/page.html' % a.port
 else:
@@ -384,6 +383,27 @@ with sync_playwright() as pw:
     check('markdown export/import preserves multi-word tags', md_roundtrip == ['morning walk', 'deep work'], repr(md_roundtrip))
     json_roundtrip = A.evaluate("()=>{const f=NoodleNudge.Journal.exportAs('json');return NoodleNudge.Journal.parseImport(f.text)[0].tags;}")
     check('json export/import preserves multi-word tags', json_roundtrip == ['morning walk', 'deep work'], repr(json_roundtrip))
+    # an export over the old 25 MB cap (300 entries of 100,000 characters) imports back; the limits cover every export kind
+    big = A.evaluate("""()=>{const J=NoodleNudge.Journal,t='x'.repeat(100000),es=[];for(let i=0;i<300;i++)es.push({id:'big'+String(i).padStart(6,'0'),date:'2026-05-01',text:t,tags:[],created:'2026-05-01T10:00:00.000Z',updated:'2026-05-01T10:00:00.000Z'});
+        const txt=JSON.stringify({app:'noodle-nudge-journal',appVersion:'1.8.1',schemaVersion:1,exportedAt:'2026-01-01T00:00:00.000Z',data:{entries:es}});
+        let n=-1;try{n=J.parseImport(txt).length}catch(e){n=String(e.message)}
+        return {len:txt.length,n,json:J.importLimit({name:'a.json',text:'{}'}),md:J.importLimit({name:'a.md',text:''}),enc:J.importLimit({name:'a.json',text:'{\"app\":\"noodle-nudge-journal-encrypted\"}'})};}""")
+    check('a 30 MB journal export imports back', big['len'] > 25 * 1024 * 1024 and big['n'] == 300, big)
+    check('import limits: 64 MB JSON and text, encrypted allows base64 growth', big['json'] == big['md'] == 64 * 1048576 and big['enc'] >= big['json'] * 4 // 3, big)
+    # the same 30 MB file through the real file picker reaches the preview (the picker had its own 25 MB check)
+    import tempfile as _tf, os as _os
+    _d = _tf.mkdtemp(prefix='mm-journal-'); _big = _os.path.join(_d, 'journal-30mb.json')
+    with open(_big, 'w', encoding='utf-8') as _fh:
+        json.dump({'app': 'noodle-nudge-journal', 'appVersion': '1.8.1', 'schemaVersion': 1, 'exportedAt': '2026-01-01T00:00:00.000Z',
+                   'data': {'entries': [entry('pick%06d' % k, 'y' * 100000, '2026-05-01T10:00:00.000Z') for k in range(300)]}}, _fh)
+    A.evaluate("()=>NoodleNudge.App.navigate('journal',{tab:'data'})")
+    A.wait_for_selector('#jimp', state='attached')
+    A.set_input_files('#jimp', _big)
+    try:
+        A.wait_for_selector('#jprevbox', timeout=30000); _pv = True
+    except Exception:
+        _pv = False
+    check('a 30 MB journal file picked in the UI reaches the preview', _pv and _os.path.getsize(_big) > 25 * 1024 * 1024, A.evaluate("()=>(document.getElementById('jimsg')||{}).textContent"))
     ctx.close()
     b.close()
 

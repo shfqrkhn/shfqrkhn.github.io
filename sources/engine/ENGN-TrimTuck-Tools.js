@@ -18,13 +18,15 @@
   });
   var PDF_BATCH_CONTRACT = Object.freeze({
     batch: 'B',
-    operations: ['merge', 'split', 'extract-text'],
+    operations: ['merge', 'split', 'extract-text', 'reorder', 'rotate'],
     allowedLicences: ['MIT', 'Apache-2.0'],
     remoteRenderAllowed: false
   });
 
   function toUint8(input) {
     if (input instanceof Uint8Array) return input;
+    if (input instanceof ArrayBuffer) return new Uint8Array(input);  // the page hashes blob.arrayBuffer() results
+    if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
     if (typeof input === 'string') {
       return typeof TextEncoder !== 'undefined'
         ? new TextEncoder().encode(input)
@@ -181,41 +183,32 @@
     return out;
   }
 
-  // Decode PDF literal string escapes inside (...)
-  function decodePdfLiteral(s) {
-    return s.replace(/\\([nrtbf()\\]|[0-7]{1,3})/g, function (_, esc) {
-      if (esc === 'n') return '\n';
-      if (esc === 'r') return '\r';
-      if (esc === 't') return '\t';
-      if (esc === 'b') return '\b';
-      if (esc === 'f') return '\f';
-      if (/^[0-7]{1,3}$/.test(esc)) return String.fromCharCode(parseInt(esc, 8));
-      return esc;
-    });
+  // Ordered page list for reorder, delete and duplicate: "3, 1-2" -> [2, 0, 1]; "4-2" counts down; repeats are kept.
+  function parsePageOrder(spec, totalPages) {
+    var total = Math.floor(Number(totalPages) || 0);
+    if (total < 1) throw new Error('PDF has no pages');
+    var raw = String(spec || '').trim();
+    if (!raw) throw new Error('Enter the pages in the order you want, such as 3, 1-2');
+    var out = [], parts = raw.split(',');
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].trim();
+      if (!p) continue;
+      var m = /^(\d+)(?:\s*-\s*(\d+))?$/.exec(p);
+      if (!m) throw new Error('Bad page entry: ' + p);
+      var a = parseInt(m[1], 10), b = m[2] ? parseInt(m[2], 10) : a;
+      if (a < 1 || b < 1 || a > total || b > total) throw new Error('Page out of bounds (1-' + total + '): ' + p);
+      var step = a <= b ? 1 : -1;
+      for (var n = a; ; n += step) { out.push(n - 1); if (n === b) break; }
+      if (out.length > 5000) throw new Error('Too many pages (5,000 at most)');
+    }
+    if (!out.length) throw new Error('No pages selected');
+    return out;
   }
 
-  // Extract printable text from PDF content-stream BT..ET blocks (Tj / TJ / ' / ").
-  function extractPdfTextFromContent(streamText) {
-    var text = String(streamText || '');
-    var chunks = [];
-    var btRe = /BT([\s\S]*?)ET/g;
-    var bm;
-    while ((bm = btRe.exec(text)) !== null) {
-      var block = bm[1];
-      var tokRe = /\[([\s\S]*?)\]\s*TJ|\(([^)\\]*(?:\\.[^)\\]*)*)\)\s*(?:Tj|'|")/g;
-      var tm;
-      while ((tm = tokRe.exec(block)) !== null) {
-        if (tm[1] !== undefined) {
-          var arr = tm[1], part = '', sRe = /\(([^)\\]*(?:\\.[^)\\]*)*)\)/g, sm;
-          while ((sm = sRe.exec(arr)) !== null) part += decodePdfLiteral(sm[1]);
-          if (part) chunks.push(part);
-        } else if (tm[2] !== undefined) {
-          chunks.push(decodePdfLiteral(tm[2]));
-        }
-      }
-    }
-    return chunks.join(' ').replace(/\s+/g, ' ').trim();
-  }
+  function pdfLite() { return typeof require === 'function' ? require('./ENGN-PdfLite.js') : globalThis.OmnevumPdfLite; }  // one parser: sources/engine/ENGN-PdfLite.js
+  function decodePdfLiteral(s) { return pdfLite().decodeLiteral(s); }
+  // Text of the BT..ET blocks in one content stream (Tj / TJ / ' / ").
+  function extractPdfTextFromContent(streamText) { return pdfLite().textFromContent(streamText); }
 
   // Extract text from raw PDF bytes (handles uncompressed streams and FlateDecode in Node).
   function extractPdfTextOperators(input) {
@@ -317,6 +310,7 @@
     clampCrop: clampCrop,
     jpegHasMetadata: jpegHasMetadata,
     parsePageRanges: parsePageRanges,
+    parsePageOrder: parsePageOrder,
     extractPdfTextFromContent: extractPdfTextFromContent,
     extractPdfTextOperators: extractPdfTextOperators,
     parseDiagramDsl: parseDiagramDsl,

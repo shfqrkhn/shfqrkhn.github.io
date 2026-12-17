@@ -178,6 +178,7 @@ if shard_on(1):
         open(os.path.join(bund, "index.html"), "w", encoding="utf-8").write(
             '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
             '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'wasm-unsafe-eval\'">'
+            '<link rel="icon" href="../../icon.svg" type="image/svg+xml">'
             '<meta name="description" content="A bundle test page."><title>Wasm test</title></head>'
             '<body><a href="../../" aria-label="Omnevum home">home</a><p>test</p></body></html>'
         )
@@ -347,10 +348,10 @@ if shard_on(2):
     def _planted(chk, plant, docs=False):
         with tempfile.TemporaryDirectory() as t:
             shutil.copytree(OUT, os.path.join(t, "site"), ignore=shutil.ignore_patterns("__pycache__"))
-            # Site gates import the shared HTML parser from the repo root. Stage
-            # that helper beside the copied site so the isolated gate still runs.
+            # The design checker also imports the kit inliner and its path configuration.
             os.makedirs(os.path.join(t, "builder"), exist_ok=True)
-            shutil.copy2(os.path.join(OM, "html_tools.py"), os.path.join(t, "builder", "html_tools.py"))
+            for helper in ("html_tools.py", "vendor_inline.py", "paths.py"):
+                shutil.copy2(os.path.join(OM, helper), os.path.join(t, "builder", helper))
             if docs:
                 for d in ("README.md", "CONTRIBUTING.md", "SECURITY.md", "docs"):
                     src = os.path.join(os.path.dirname(OM), d)
@@ -433,6 +434,10 @@ if shard_on(2):
             cwd=os.path.dirname(_conv),
         )
         ok("radar Reddit fixture tests", _rt.returncode == 0, (_rt.stdout + _rt.stderr)[-300:])
+        for _d, _p in (("", "test_fsrs_engine.py"), ("", "test_engine_properties.py"), ("SlySolve", "test_slysolve.py"),
+                       ("TrimTuck", "test_trimtuck.py"), ("IntelInsight", "test_intelinsight.py")):  # shared engine unit and property tests (Node, seconds)
+            _et = run(["-m", "unittest", "discover", "-s", os.path.join(_conv, "tests", _d), "-p", _p], cwd=os.path.dirname(_conv))
+            ok("engine tests " + _p, _et.returncode == 0, (_et.stdout + _et.stderr)[-300:])
 
 if shard_on(3):
     # 1b. archive and restore (shard 3: each archive.py run rebuilds site; too heavy for shard 0 CI budget)

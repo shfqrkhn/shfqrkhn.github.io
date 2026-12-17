@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE_DIR = ROOT / "sources" / "apps"
-SOURCE_NAME = "APPS-FINA-StashSensei-v1.5.0.html"
+SOURCE_NAME = "APPS-FINA-StashSensei-v1.6.0.html"
 
 
 def _prep(page, obj):

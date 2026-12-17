@@ -15,7 +15,7 @@ SCAN = (
 )
 EXTRA = ("builder/app-starter.html",)
 # Bundled third-party script may contain the same arc token in unrelated SVG path math.
-PATH_SKIP = frozenset({"sources/apps/APPS-FINA-StashSensei-v1.5.0.html"})
+PATH_SKIP = frozenset({"sources/apps/APPS-FINA-StashSensei-v1.6.0.html"})
 
 
 def _scan_file(path, rel):

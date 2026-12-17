@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--url')
-ap.add_argument('--src', default='sources/apps/APPS-LIFE-TickleTodo-v1.4.0.html')
+ap.add_argument('--src', default='sources/apps/APPS-LIFE-TickleTodo-v1.5.0.html')
 ap.add_argument('--port', type=int, default=8832)
 ap.add_argument('--out', default='_tt_scratch')
 a = ap.parse_args()
@@ -19,11 +19,15 @@ a = ap.parse_args()
 srv = None
 if not a.url:
     os.makedirs(a.out, exist_ok=True)
-    html = open(a.src, newline='', encoding='utf-8').read()
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from _serve import expand_source
+    html = expand_source(a.src)  # shared kit CSS and engines expanded, as the build does
     html = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '', html)
     open(os.path.join(a.out, 'page.html'), 'w', newline='', encoding='utf-8').write(html)
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(a.port), '--bind', '127.0.0.1'],
                            cwd=a.out, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    import atexit
+    atexit.register(srv.terminate)  # stop the server even if a check crashes, so no stray server keeps the port
     time.sleep(1.2)
     URL = 'http://127.0.0.1:%d/page.html' % a.port
 else:
@@ -276,6 +280,106 @@ with sync_playwright() as pw:
     A.click('#restoreSafetyBtn') if A.locator('#restoreSafetyBtn').is_visible() else None
     A.wait_for_timeout(400)
     check('12 restore brings back the old list', sorted(texts(A)) == ['r1', 'r2'], texts(A))
+    ctx.close()
+
+    # 13 two identical repeating tasks each get their own next copy; re-completing one does not double spawn
+    ctx = fresh(); A = openp(ctx)
+    today = A.evaluate("(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})()")
+    seed(A, {'checklistName': 'N', 'items': [task('w1', 'water', repeat='daily', dueDate=today),
+                                              task('w2', 'water', repeat='daily', dueDate=today)]})
+    A.reload(); A.wait_for_selector('#quickInput'); A.wait_for_timeout(300)
+    A.click('[data-id="w1"] .item-checkbox'); A.wait_for_timeout(300)
+    A.click('[data-id="w2"] .item-checkbox'); A.wait_for_timeout(300)
+    open_w = [i for i in stored(A)['items'] if i['text'] == 'water' and i['status'] != 'completed']
+    check('13 two identical repeating tasks spawn two next copies', len(open_w) == 2, [(i['id'], i.get('dueDate')) for i in open_w])
+    A.click('[data-id="w1"] .item-checkbox'); A.wait_for_timeout(300)
+    A.click('[data-id="w1"] .item-checkbox'); A.wait_for_timeout(300)
+    open_w = [i for i in stored(A)['items'] if i['text'] == 'water' and i['status'] != 'completed' and i['id'] not in ('w1', 'w2')]
+    check('13 re-completing a task does not spawn a second copy', len(open_w) == 2, [i['id'] for i in open_w])
+    ctx.close()
+
+    # 14 Export CSV then Import CSV keeps sub-tasks, status, assignee, critical, notes and the monthly day
+    ctx = fresh(); A = openp(ctx)
+    src = [task('p1', 'parent', section='Home', assignee='Sam', isCritical=True, notes='- bullet, with "quotes"\nline 2',
+                status='not_applicable', subItems=[
+                    task('c1', 'child', repeat='monthly', dueDate='2027-02-15', repeatDay=31, subItems=[task('g1', 'grandchild', priority='high')]),
+                    task('c2', '=SUM(1)', notes="''=kept as typed")]),
+           task('t2', 'top two', tags=['a', 'b'])]
+    seed(A, {'checklistName': 'N', 'items': src})
+    A.reload(); A.wait_for_selector('#quickInput'); A.wait_for_timeout(300)
+    with A.expect_download() as dl:
+        A.click('#exportCsvBtn')
+    csv_bytes = open(dl.value.path(), 'rb').read()
+    ctx.close()
+    ctx = fresh(); B = openp(ctx)
+    B.set_input_files('#csvFile', files=[{'name': 'out.csv', 'mimeType': 'text/csv', 'buffer': csv_bytes}])
+    B.wait_for_timeout(400)
+    B.click('#csvConfirmBtn'); B.wait_for_timeout(500)
+    got = stored(B)['items']
+
+    def shape(lst):
+        return [(i['text'], i['status'], i.get('section', ''), i.get('assignee', ''), i.get('isCritical'), i.get('notes', ''),
+                 i.get('repeat', ''), i.get('repeatDay'), i.get('priority'), i.get('tags', []), shape(i.get('subItems', []))) for i in lst]
+    want = [('parent', 'not_applicable', 'Home', 'Sam', True, '- bullet, with "quotes"\nline 2', '', None, 'medium', [], [
+                ('child', 'pending', '', '', False, '', 'monthly', 31, 'medium', [], [('grandchild', 'pending', '', '', False, '', '', None, 'high', [], [])]),
+                ('=SUM(1)', 'pending', '', '', False, "''=kept as typed", '', None, 'medium', [], [])]),
+            ('top two', 'pending', '', '', False, '', '', None, 'medium', ['a', 'b'], [])]
+    check('14 CSV export then import keeps the tree and every field', shape(got) == want, shape(got))
+    ctx.close()
+
+    # 15 a JSON backup over the old 5 MB cap imports (the evidenced file was 5,243,052 bytes)
+    ctx = fresh(); A = openp(ctx)
+    seed(A, json.dumps({'checklistName': 'N', 'items': [task('b1', 'big one', notes='食' * 1747450)]}, ensure_ascii=False))
+    A.reload(); A.wait_for_selector('#quickInput'); A.wait_for_timeout(300)
+    with A.expect_download() as dl:
+        A.click('#exportBtn')
+    big = open(dl.value.path(), 'rb').read()
+    ctx.close()
+    ctx = fresh(); B = openp(ctx)
+    do_import(B, big)
+    items = (stored(B) or {}).get('items', [])
+    check('15 a backup over 5 MB imports back', len(big) > 5 * 1024 * 1024 and [i['text'] for i in items] == ['big one'], (len(big), [i.get('text') for i in items]))
+    ctx.close()
+
+    # 16 Quick Add: each read token is a button that turns it back into title words; Add as typed reads nothing
+    ctx = fresh(); A = openp(ctx)
+    A.fill('#quickInput', 'Call mum friday #home')
+    chips = A.locator('#quickChips .chip-btn')
+    check('16a quick add shows a button per read token plus Add as typed', chips.count() == 3, chips.all_inner_texts())
+    A.locator('#quickChips .chip-btn', has_text='friday').click()
+    A.press('#quickInput', 'Enter'); A.wait_for_timeout(250)
+    it = stored(A)['items'][-1]
+    check('16b a token turned back stays in the title', (it['text'], it.get('tags'), it.get('dueDate') or '') == ('Call mum friday', ['home'], ''), it)
+    A.fill('#quickInput', 'Pay rent every month !high')
+    A.locator('#quickChips .chip-btn', has_text='Add as typed').click()
+    A.press('#quickInput', 'Enter'); A.wait_for_timeout(250)
+    it = stored(A)['items'][-1]
+    check('16c Add as typed keeps the whole line', (it['text'], it.get('repeat') or '', it.get('priority')) == ('Pay rent every month !high', '', 'medium'), it)
+    check('16d chips clear after adding', A.locator('#quickChips').is_hidden())
+    ctx.close()
+
+    # 17 repeating task: next copy date shown, skip once, edit this copy only
+    import datetime as _dt
+    d0 = _dt.date.today(); iso = lambda d: d.isoformat()
+    ctx = fresh(); A = openp(ctx)
+    seed(A, {'checklistName': 'N', 'items': [task('r1', 'water plants', repeat='weekly', dueDate=iso(d0))]})
+    A.reload(); A.wait_for_selector('#quickInput'); A.wait_for_timeout(300)
+    check('17a the row shows the next copy date', 'next copy' in row(A, 'water plants').inner_text(), row(A, 'water plants').inner_text())
+    row(A, 'water plants').locator('.skip-btn').click(); A.wait_for_timeout(300)
+    it = stored(A)['items'][0]
+    check('17b skip once moves to the next date', (it['dueDate'], it['status']) == (iso(d0 + _dt.timedelta(7)), 'pending') and len(stored(A)['items']) == 1, it)
+    row(A, 'water plants').locator('.edit-btn').click()
+    check('17c the edit dialog offers this copy only', A.locator('#itemScopeWrap').is_visible())
+    A.fill('#itemText', 'water plants twice'); A.check('#itemScopeOne')
+    A.evaluate("document.getElementById('itemForm').requestSubmit()"); A.wait_for_timeout(300)
+    it = stored(A)['items'][0]
+    check('17d this copy only keeps the old details for the series', it['text'] == 'water plants twice' and (it.get('seriesTemplate') or {}).get('text') == 'water plants', it.get('seriesTemplate'))
+    row(A, 'water plants twice').locator('.item-checkbox').click(); A.wait_for_timeout(400)
+    items = stored(A)['items']
+    nxt = [x for x in items if x['status'] == 'pending']
+    check('17e the next copy takes the series details and schedule', len(nxt) == 1 and nxt[0]['text'] == 'water plants' and nxt[0]['dueDate'] == iso(d0 + _dt.timedelta(14)) and 'seriesTemplate' not in nxt[0], nxt)
+    A.reload(); A.wait_for_selector('#quickInput'); A.wait_for_timeout(300)
+    check('17f stored template survives a reload check', (stored(A)['items'][0].get('seriesTemplate') or {}).get('text') == 'water plants')
     ctx.close()
 
     br.close()

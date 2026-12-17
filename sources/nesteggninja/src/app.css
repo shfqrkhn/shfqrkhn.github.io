@@ -1599,3 +1599,50 @@ html .shadow-\[0_0_15px_rgba\(0\,240\,255\,0\.3\)\] {
 .nf-head {
   padding-top: 0;
 }
+
+/* 10.5: life events list and the one-page print summary */
+.nl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+#nf-print {
+  display: none;
+}
+@media print {
+  body.nf-printing > *:not(#nf-print) {
+    display: none !important;
+  }
+  body.nf-printing #nf-print {
+    display: block;
+    font: 400 10pt/1.35 var(--sans);
+    color: #000;
+  }
+  #nf-print h1 {
+    font-size: 15pt;
+    margin: 0 0 4pt;
+  }
+  #nf-print h2 {
+    font-size: 11pt;
+    margin: 8pt 0 3pt;
+  }
+  #nf-print p,
+  #nf-print ul {
+    margin: 2pt 0;
+  }
+  #nf-print table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  #nf-print th,
+  #nf-print td {
+    text-align: left;
+    padding: 1pt 6pt 1pt 0;
+    border-bottom: 0.5pt solid #999;
+    vertical-align: top;
+  }
+  @page {
+    margin: 12mm;
+  }
+}

@@ -131,8 +131,40 @@ def run(base, page):
         pg5.set_input_files('#rf', files=[{'name': 'b.json', 'mimeType': 'application/json', 'buffer': big}])
         pg5.wait_for_timeout(300)
         rec(page, 'oversize file refused, nothing changed', 'too big' in pg5.evaluate("document.body.innerText") and stored(pg5, k5) == s)
-        rec(page, 'no page errors', not (a.errors + b.errors + pg5.errors), str(a.errors + b.errors + pg5.errors)[:200])
-        c5.close(); ctx.close(); br.close()
+        # 6 storage unreadable at load: a chapter un-marked during the outage must not come back when storage returns
+        cid = ch[0].replace('#c-', '', 1)
+        sd = stored(a, key); sd['done'][cid] = True  # the stored copy has the chapter marked done
+        seed = json.dumps(sd)
+        c6 = br.new_context()
+        c6.add_init_script("window.__block=true;const g=Storage.prototype.getItem;"
+                           "Storage.prototype.getItem=function(k){if(window.__block)throw new Error('blocked');return g.call(this,k)}")
+        pg6 = load(c6, url)
+        pg6.evaluate("([k,v])=>localStorage.setItem(k,v)", [key, seed])
+        mark_done(pg6, ch[0]); mark_done(pg6, ch[0])  # mark, then un-mark, while reads fail
+        pg6.evaluate("window.__block=false")
+        mark_done(pg6, ch[1])  # the next save recovers storage and merges
+        s6 = stored(pg6, key)
+        rec(page, 'un-mark during a storage outage survives recovery', s6 and cid not in s6['done'] and ch[1].replace('#c-', '', 1) in s6['done'],
+            str(sorted((s6 or {}).get('done', {}))))
+        # 6b a file that replaces progress during the outage must not be merged with the stored copy when storage returns
+        c7 = br.new_context()
+        c7.add_init_script("window.__block=true;const g=Storage.prototype.getItem;"
+                           "Storage.prototype.getItem=function(k){if(window.__block)throw new Error('blocked');return g.call(this,k)}")
+        pg7 = load(c7, url)
+        pg7.evaluate("([k,v])=>localStorage.setItem(k,v)", [key, seed])
+        c2 = ch[2].replace('#c-', '', 1)
+        rep = {'app': key[:-len('.progress')], 'schemaVersion': 2, 'data': {'v': 2, 'first': '2024-01-01', 'done': {c2: True}, 'q': {}, 'qd': {}, 'rev': [], 'act': {}}}
+        pg7.evaluate("location.hash='#me'"); pg7.wait_for_selector('#rf', state='attached')
+        pg7.set_input_files('#rf', files=[{'name': 'r.json', 'mimeType': 'application/json', 'buffer': json.dumps(rep).encode()}])
+        pg7.wait_for_selector('text=Replace my progress'); pg7.click('text=Replace my progress')
+        pg7.evaluate("window.__block=false")
+        mark_done(pg7, ch[1])
+        s7 = stored(pg7, key)
+        rec(page, 'replace during a storage outage is not merged back', s7 and sorted(s7['done']) == sorted([c2, ch[1].replace('#c-', '', 1)]),
+            str(sorted((s7 or {}).get('done', {}))))
+        errs = a.errors + b.errors + pg5.errors + pg6.errors + pg7.errors
+        rec(page, 'no page errors', not errs, str(errs)[:200])
+        c7.close(); c6.close(); c5.close(); ctx.close(); br.close()
 
 
 if __name__ == '__main__':

@@ -1,0 +1,2256 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper" data-omn-theme="precision-slab">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-laAuaxbXhh+SziPvrCYth4VWOZpjsvX0lhANrWwmoFE='; style-src 'sha256-qy79/pnw/FSnGwv7Kg8oAK8uVgmOjO7MD85udzNfCDA='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="application-version" content="0.3.1">
+<meta name="description" content="MellowMuffle Radio: internet radio for focus, relaxing and sleep, with focus and sleep timers. Runs in your browser, keeps everything on this device, no account, no ads, no tracking.">
+<title>MellowMuffle Radio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232f5d50'/%3E%3Cpath d='M6 18c3-6 5-6 7 0s4 6 7 0 4-6 6-2' stroke='%23fff' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--bg:#faf8f4;--fg:#1f1c19;--mut:#4f4a43;--card:#fff;--line:#d9d3c8;--acc:#2a5584;--on-acc:#fff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light}
+:root[data-look=charcoal]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#8fb8e3;--on-acc:#14110d;--shadow:none;color-scheme:dark}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#8fb8e3;--on-acc:#000;--shadow:none;color-scheme:dark}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#26241f;--fg:#efebe4;--mut:#b3ac9f;--card:#322f29;--line:#4d4940;--acc:#8fb8e3;--on-acc:#14110d;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:36px;height:36px;border:0;background:none;box-shadow:none}
+.card,.today{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem}
+.sec .n{margin-left:auto;color:var(--mut);font-size:.9rem}
+.sic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.grid{list-style:none;margin:2px calc(-1*var(--s1)) 0;padding:var(--s1);display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:var(--s3) var(--s1);min-height:104px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:inherit;text-decoration:none;text-align:center;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.98)}
+.ic{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:28px;height:28px}
+.nm{font-size:.8rem;font-weight:600;letter-spacing:-.01em;overflow-wrap:break-word;line-height:1.2;max-width:100%}
+.tg{font-size:.72rem;line-height:1.25;color:var(--mut);max-width:100%;overflow-wrap:break-word}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-6px;bottom:-6px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:13px;height:13px}
+.arch .tile{opacity:.85}
+.arch h3.sub{display:flex;align-items:center;gap:var(--s2);margin:var(--s4) 0 var(--s1);font-size:.95rem;color:var(--mut)}
+.arch h3.sub .sic{width:28px;height:28px}
+.arch h3.sub svg{width:1.1em;height:1.1em}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd{display:none!important}body{background:#fff;color:#000}.card,.today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+.today{min-height:23rem}@media(max-width:1023px){.today{min-height:24rem}}@media(max-width:767px){.today{min-height:27rem}}@media(max-width:480px){.today{min-height:33rem}}@media(max-width:380px){.today{min-height:34.5rem}}
+/* OMNEVUM KIT:END */
+:root[data-app]{--hue:168}
+:root{--surface:var(--card);--surface2:color-mix(in srgb,var(--fg) 7%,var(--card));--text:var(--fg);--muted:var(--mut);--accent:var(--acc);--accent-strong:var(--acc);--on-accent:var(--on-acc);--border:var(--mut);--focus:var(--acc);--danger:#9b2c1f;--ok:var(--acc);--radius:var(--r);--maxw:960px}
+:root[data-look=charcoal],:root[data-look=black]{--danger:#ff9d8f}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--danger:#ff9d8f}}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font-size:1rem;line-height:1.5;padding-bottom:12rem;overflow-wrap:anywhere}
+a{color:var(--accent-strong)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+[hidden]{display:none!important}
+button,select,input,.btn{font:inherit;color:inherit}
+button svg{width:1.4em;height:1.4em}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#p-toggle .i-pause,#p-toggle[data-on="1"] .i-play{display:none}#p-toggle[data-on="1"] .i-pause{display:inline}
+button,.btn{min-height:44px;min-width:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background-color .15s,border-color .15s,opacity .15s}
+button:hover,.btn:hover{background:var(--surface2)}
+button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+button.primary:hover{background:var(--accent-strong);border-color:var(--accent-strong)}
+button[aria-pressed="true"]{background:var(--surface2);font-weight:600}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.danger{color:var(--danger)}
+input[type=text],input[type=url],input[type=number],input[type=search],select{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);max-width:100%}
+input[type=range]{accent-color:var(--accent);width:100%;min-height:44px}
+label{font-weight:600}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0;position:sticky;top:0;background:var(--bg);z-index:5}
+nav.tabs .btn{flex:1 1 auto}
+nav.tabs .btn[aria-current="page"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+section.panel{padding:8px 0 24px}
+section.panel h2{font-size:1.3rem;margin:12px 0 4px}
+h3{font-size:1.05rem;margin:20px 0 8px}
+.lead{color:var(--muted);margin:0 0 12px}
+ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.list>li{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+ul.list>li .info{flex:1 1 200px;min-width:0}
+ul.list>li .name{font-weight:600;display:block}
+ul.list>li .meta{color:var(--muted);font-size:.9rem;display:block}
+ul.list>li .acts{display:flex;gap:6px;flex-wrap:wrap}
+ul.list>li.is-playing{border-color:var(--accent)}
+.form-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px;flex:1 1 160px;min-width:0}
+.field.small{flex:0 1 120px}
+.note{color:var(--muted);font-size:.95rem}
+.state{padding:16px;border-radius:var(--radius);background:var(--surface);border:1px dashed var(--border);margin:8px 0}
+.state strong{display:block}
+.state.error{border-style:solid;border-color:var(--danger)}
+.banner{margin:8px 0;padding:12px 14px;border-radius:var(--radius);border:2px solid var(--danger);background:var(--surface)}
+.banner .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips.tags{margin:0 0 8px}
+.timer-display{font-size:2.2rem;font-weight:700;font-variant-numeric:tabular-nums;margin:4px 0}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+footer.foot{color:var(--muted);font-size:.95rem;padding:16px 0 32px}
+#player{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -2px 8px rgba(0,0,0,.12);z-index:10}
+#player .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+#player .np{flex:1 1 200px;min-width:0}
+#player .np-title{font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#player .np-source{color:var(--muted);font-size:.9rem;display:block}
+#player .ctrls{display:flex;gap:6px}
+#player .levels{display:flex;gap:12px;flex:1 1 260px}
+#player .levels .field{flex:1 1 120px}
+#player .levels label{font-size:.85rem}
+#player .perr{flex:1 1 100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--danger)}
+#player .pnote{flex:1 1 100%;color:var(--muted);font-size:.9rem;margin:0}
+#toast{position:fixed;left:50%;bottom:10.5rem;max-width:calc(100% - 32px);width:max-content;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:10px;align-items:center;z-index:30;opacity:1;transition:opacity .2s}
+#toast[hidden]{display:none}
+#toast button{background:transparent;color:var(--bg);border-color:var(--bg)}
+dialog{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);color:var(--text);max-width:min(640px,calc(100vw - 32px));width:100%;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{margin-top:0}
+dialog .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+/* PRECISION SLAB: the hub's theme, self-contained so the single file matches the hub */
+:root[data-omn-theme="precision-slab"]{--r:0;--radius:0;--mono:ui-monospace,"Cascadia Code","Segoe UI Mono","SF Mono",monospace;--slab:2px 2px 0 color-mix(in srgb,var(--fg) 16%,transparent)}
+:root[data-omn-theme="precision-slab"] :focus-visible{border-radius:0}
+:root[data-omn-theme="precision-slab"] .ib{border-radius:0;box-shadow:var(--slab)}
+:root[data-omn-theme="precision-slab"] .ph h1{font-family:var(--mono);font-weight:600;font-size:.95rem;letter-spacing:.1em;text-transform:uppercase}
+:root[data-omn-theme="precision-slab"] section.panel h2,:root[data-omn-theme="precision-slab"] h3,:root[data-omn-theme="precision-slab"] dialog h2{font-family:var(--mono);font-weight:600;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase}
+:root[data-omn-theme="precision-slab"] button,:root[data-omn-theme="precision-slab"] .btn{border-radius:0;font-family:var(--mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;box-shadow:var(--slab)}
+:root[data-omn-theme="precision-slab"] button:active:not(:disabled){box-shadow:none;transform:translate(2px,2px)}
+:root[data-omn-theme="precision-slab"] input[type=text],:root[data-omn-theme="precision-slab"] input[type=url],:root[data-omn-theme="precision-slab"] input[type=number],:root[data-omn-theme="precision-slab"] input[type=search],:root[data-omn-theme="precision-slab"] select{border-radius:0}
+:root[data-omn-theme="precision-slab"] ul.list>li,:root[data-omn-theme="precision-slab"] .banner,:root[data-omn-theme="precision-slab"] dialog{box-shadow:var(--slab)}
+:root[data-omn-theme="precision-slab"] label,:root[data-omn-theme="precision-slab"] details summary{font-family:var(--mono);font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+:root[data-omn-theme="precision-slab"] .timer-display{font-family:var(--mono)}
+:root[data-omn-theme="precision-slab"] #player{box-shadow:none;border-top:2px solid var(--fg)}
+:root[data-omn-theme="precision-slab"] #toast{border-radius:0;box-shadow:3px 3px 0 color-mix(in srgb,var(--fg) 30%,transparent)}
+:root[data-omn-theme="precision-slab"] footer.foot{font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;border-top:1px solid var(--line)}
+@media(forced-colors:active){:root[data-omn-theme="precision-slab"] button{box-shadow:none}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition-property:opacity !important;animation:none !important;scroll-behavior:auto !important}
+}
+@media (max-width:520px){
+  body{padding-bottom:16rem}
+  #toast{bottom:15rem}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+  <header class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>MellowMuffle Radio</h1>
+    <button type="button" class="ib" id="open-about" aria-label="About and privacy" title="About and privacy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/></svg></button>
+    <button type="button" class="ib" id="look" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </header>
+  <div id="banner" class="banner" role="alert" hidden></div>
+  <nav class="tabs" aria-label="Sections">
+    <a class="btn" href="#focus" data-tab="focus" aria-current="page">Focus</a>
+    <a class="btn" href="#relax" data-tab="relax">Relax</a>
+    <a class="btn" href="#sleep" data-tab="sleep">Sleep</a>
+    <a class="btn" href="#search" data-tab="radio">Search</a>
+    <a class="btn" href="#library" data-tab="library">Library</a>
+    <a class="btn" href="#timers" data-tab="timers">Timers</a>
+  </nav>
+  <main id="main" tabindex="-1">
+    <section class="panel" id="tab-focus" aria-labelledby="h-focus">
+      <h2 id="h-focus">Focus</h2>
+      <p class="lead">Calm stations for work and study, live from the free Radio Browser directory, most liked first.</p>
+      <div class="chips tags" id="focus-tags" role="group" aria-label="Focus styles"></div>
+      <div id="focus-state" aria-live="polite"></div>
+      <ul class="list" id="focus-list" aria-label="Focus stations"></ul>
+    </section>
+
+    <section class="panel" id="tab-relax" aria-labelledby="h-relax" hidden>
+      <h2 id="h-relax">Relax</h2>
+      <p class="lead">Easy listening to unwind, live from the free Radio Browser directory, most liked first.</p>
+      <div class="chips tags" id="relax-tags" role="group" aria-label="Relax styles"></div>
+      <div id="relax-state" aria-live="polite"></div>
+      <ul class="list" id="relax-list" aria-label="Relax stations"></ul>
+    </section>
+
+    <section class="panel" id="tab-sleep" aria-labelledby="h-sleep" hidden>
+      <h2 id="h-sleep">Sleep</h2>
+      <p class="lead">Quiet stations for falling asleep. Pair one with the sleep timer.</p>
+      <div class="chips tags" id="sleep-tags" role="group" aria-label="Sleep styles"></div>
+      <div id="sleep-state" aria-live="polite"></div>
+      <ul class="list" id="sleep-list" aria-label="Sleep stations"></ul>
+    </section>
+
+    <section class="panel" id="tab-radio" aria-labelledby="h-radio" hidden>
+      <h2 id="h-radio">Search</h2>
+      <p class="lead">Search thousands of stations in the free Radio Browser directory.</p>
+      <form id="search-form" class="card" role="search" aria-label="Station search">
+        <div class="form-row">
+          <div class="field"><label for="q-name">Station name</label><input type="search" id="q-name" autocomplete="off" maxlength="100" placeholder="For example: jazz"></div>
+          <div class="field small"><label for="q-tag">Tag</label><input type="text" id="q-tag" autocomplete="off" maxlength="60"></div>
+          <div class="field small"><label for="q-country">Country code</label><input type="text" id="q-country" autocomplete="off" maxlength="2" placeholder="DE"></div>
+          <div class="field small"><label for="q-lang">Language</label><input type="text" id="q-lang" autocomplete="off" maxlength="40"></div>
+          <div class="field small"><label for="q-order">Sort</label><select id="q-order"><option value="clickcount">Most popular</option><option value="name">Name</option></select></div>
+          <button type="submit" class="primary">Search</button>
+        </div>
+      </form>
+      <div id="radio-state" aria-live="polite"></div>
+      <p class="note" id="radio-hidden" hidden></p>
+      <ul class="list" id="result-list" aria-label="Search results"></ul>
+      <p><button type="button" id="more" hidden>Show more stations</button></p>
+      <details class="card" id="custom-box">
+        <summary>Add your own stream</summary>
+        <p class="note">Paste a secure (https) stream address. It is saved only after it plays for 3 seconds.</p>
+        <form class="form-row" id="custom-form">
+          <div class="field"><label for="custom-url">Stream address</label><input type="url" id="custom-url" autocomplete="off" maxlength="2000" placeholder="https://"></div>
+          <div class="field small"><label for="custom-name">Name (optional)</label><input type="text" id="custom-name" autocomplete="off" maxlength="200"></div>
+          <button type="submit">Test and save</button>
+        </form>
+        <p id="custom-msg" class="note" aria-live="polite"></p>
+      </details>
+    </section>
+
+    <section class="panel" id="tab-library" aria-labelledby="h-library" hidden>
+      <h2 id="h-library">Library</h2>
+      <h3 id="s-favorites" tabindex="-1">Favorites</h3>
+      <ul class="list" id="fav-list" aria-label="Favorites"></ul>
+      <h3 id="s-my-streams" tabindex="-1">My streams</h3>
+      <ul class="list" id="custom-list" aria-label="My streams"></ul>
+      <h3 id="s-recent" tabindex="-1">Recently played</h3>
+      <p class="note">Keep up to 50 stations on this device. Listening history stays out of exported files. Turning it off stops new entries.</p>
+      <label><input id="history-enable" type="checkbox" checked> Keep listening history</label>
+      <div class="acts"><button type="button" id="resume-last" disabled>Resume last station</button>
+      <button type="button" id="history-clear" disabled>Clear history</button></div>
+      <p id="history-msg" role="status"></p>
+      <ul class="list" id="recent-list" aria-label="Recently played"></ul>
+      <h3 id="s-backup" tabindex="-1">Backup</h3>
+      <div class="card">
+        <p class="note">Your backup file is the dependable copy of your favorites, streams and settings. Saving the web page does not save them.</p>
+        <div class="form-row">
+          <button type="button" id="export">Export backup</button>
+          <label class="btn" for="import-file">Import backup</label>
+          <input type="file" id="import-file" accept="application/json,.json" class="sr-only">
+        </div>
+        <p id="backup-msg" class="note" aria-live="polite"></p>
+      </div>
+      <h3 id="s-settings" tabindex="-1">Settings</h3>
+      <div class="card form-row">
+        <div class="field small"><label for="fade-sec">Sleep fade (seconds)</label><input type="number" id="fade-sec" min="0" max="300" step="1" inputmode="numeric"></div>
+        <p id="settings-msg" class="note" aria-live="polite"></p>
+      </div>
+      <h3>Delete data</h3>
+      <div class="card">
+        <p class="note">Removes favorites, your streams, settings, recently played and timers from this browser. Export a backup first if you may want them back.</p>
+        <button type="button" class="danger" id="clear-all">Delete all saved data</button>
+      </div>
+    </section>
+
+    <section class="panel" id="tab-timers" aria-labelledby="h-timers" hidden>
+      <h2 id="h-timers">Timers</h2>
+      <div class="grid2">
+        <div class="card">
+          <h3 id="s-focus-timer" tabindex="-1">Focus timer</h3>
+          <div class="form-row">
+            <div class="field small"><label for="f-work">Work (minutes)</label><input type="number" id="f-work" min="1" max="120" step="1" inputmode="numeric"></div>
+            <div class="field small"><label for="f-break">Break (minutes)</label><input type="number" id="f-break" min="1" max="60" step="1" inputmode="numeric"></div>
+            <div class="field small"><label for="f-sessions">Sessions</label><input type="number" id="f-sessions" min="1" max="12" step="1" inputmode="numeric"></div>
+          </div>
+          <p><label><input type="checkbox" id="f-chime"> Chime when a phase ends</label></p>
+          <p class="note">Keeps time with the tab in the background. Keep this page open to hear the chime.</p>
+          <p class="note" id="focus-phase">Not running.</p>
+          <p class="timer-display" id="focus-display">25:00</p>
+          <div class="form-row"><button type="button" class="primary" id="focus-start">Start focus</button><button type="button" id="focus-stop" disabled>Stop focus</button></div>
+          <p id="focus-msg" class="note"></p>
+        </div>
+        <div class="card">
+          <h3 id="s-sleep-timer" tabindex="-1">Sleep timer</h3>
+          <p class="note">Fades the radio out, then stops it. Where the device or a cast receiver sets the volume, it stops without a fade.</p>
+          <div class="chips" id="sleep-presets">
+            <button type="button" data-min="15">15 min</button>
+            <button type="button" data-min="30">30 min</button>
+            <button type="button" data-min="60">60 min</button>
+            <button type="button" data-min="90">90 min</button>
+          </div>
+          <form class="form-row" id="sleep-form">
+            <div class="field small"><label for="sleep-min">Minutes</label><input type="number" id="sleep-min" min="1" max="720" step="1" value="45" inputmode="numeric"></div>
+            <button type="submit" id="sleep-start">Start sleep timer</button>
+          </form>
+          <p class="note" id="sleep-phase">Not running.</p>
+          <p class="timer-display" id="sleep-display">0:00</p>
+          <button type="button" id="sleep-cancel" disabled>Cancel sleep timer</button>
+          <p id="sleep-msg" class="note"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="foot">
+    <p>Everything you save stays in this browser. No account, no ads, no tracking. Radio search contacts the Radio Browser directory, and a playing station contacts its broadcaster. Radio needs an internet connection. Timers contact nothing. <button type="button" id="open-about-2">Read more</button></p>
+  </footer>
+</div>
+
+<div id="player" role="region" aria-label="Player">
+  <div class="wrap">
+    <div class="np"><span class="np-title" id="np-title">Nothing playing</span><span class="np-source" id="np-source">Choose a station to start</span></div>
+    <div class="ctrls">
+      <button type="button" id="p-prev" aria-label="Previous"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 5v14l-12 -7l12 -7"/><path d="M4 5l0 14"/></svg></button>
+      <button type="button" class="primary" id="p-toggle" aria-label="Play" data-on="0"><svg class="tb i-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4v16l13 -8l-13 -8"/></svg><svg class="tb i-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12"/><path d="M14 6a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1l0 -12"/></svg></button>
+      <button type="button" id="p-stop" aria-label="Stop"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 7a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2l0 -10"/></svg></button>
+      <button type="button" id="p-next" aria-label="Next"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5v14l12 -7l-12 -7"/><path d="M20 5l0 14"/></svg></button>
+      <button type="button" id="p-cast" aria-label="Cast" aria-pressed="false" hidden><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 19l.01 0"/><path d="M7 19a4 4 0 0 0 -4 -4"/><path d="M11 19a8 8 0 0 0 -8 -8"/><path d="M15 19h3a3 3 0 0 0 3 -3v-8a3 3 0 0 0 -3 -3h-12a3 3 0 0 0 -2.8 2"/></svg></button>
+    </div>
+    <div class="levels">
+      <div class="field"><label for="lvl-stream">Volume</label><input type="range" id="lvl-stream" min="0" max="100" step="1"></div>
+    </div>
+    <span class="note" id="np-sleep" hidden></span>
+    <div class="perr" id="p-error" hidden><span id="p-error-text"></span><button type="button" id="p-retry">Try again</button><button type="button" id="p-skip">Next station</button></div>
+    <p class="pnote" id="p-note" hidden></p>
+  </div>
+</div>
+
+<div id="toast" hidden><span id="toast-text"></span><button type="button" id="toast-undo" hidden>Undo</button></div>
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+<div id="alert" class="sr-only" role="alert"></div>
+
+<dialog id="dlg-about" aria-labelledby="about-h">
+  <h2 id="about-h">About and privacy</h2>
+  <p><strong>Your data.</strong> Favorites, your streams, settings, recently played and timers are kept only in this browser. Nothing is sent anywhere. Export a backup to keep a dependable copy.</p>
+  <p><strong>Network contacts.</strong> This page contacts only: the Radio Browser directory servers (api.radio-browser.info), to search and to count a play when you start a station, as the directory asks; and the broadcaster of the station you play. Both see your network address, as any website would. Timers contact nothing. Radio needs an internet connection; without one, the page shows your last lists but stations cannot play.</p>
+  <p><strong>Security.</strong> The page loads no outside scripts, styles or fonts. Because stations are run by many different broadcasters, the page allows audio from any secure (https) address; that is the one wide permission it has. Insecure (http) stations are hidden, because browsers block them on a secure page. Station names and details come from the directory and are shown as plain text.</p>
+  <p><strong>Casting.</strong> In browsers that support it (Chrome and Edge), a Cast button appears in the player when a Chromecast or similar screen is on your network. The browser hands the station's address to that device, which plays it directly. No Google script is loaded. While casting, use the device's volume, and the sleep timer stops the cast without a fade.</p>
+  <p><strong>Not included.</strong> Station logos (each would contact the station's server), song titles and equalizer. Stations whose broadcasters ask apps not to use their streams are left out.</p>
+  <p><strong>Background play.</strong> Whether sound keeps playing with the screen off or the tab in the background depends on your browser and device. On iPhone and iPad, use the device buttons for volume.</p>
+  <p><strong>Credits and licences.</strong> MellowMuffle code is original work. The timer chime is a tone made by this page. Station directory: Radio Browser (radio-browser.info), a free community service. Stations and their streams belong to their broadcasters.</p>
+  <p class="note">Version <span id="app-version"></span></p>
+  <div class="acts"><button type="button" class="primary" data-close>Close</button></div>
+</dialog>
+
+<dialog id="dlg-rename" aria-labelledby="rename-h">
+  <form id="rename-form">
+    <h2 id="rename-h">Rename favorite</h2>
+    <div class="field"><label for="rename-input">Name</label><input type="text" id="rename-input" maxlength="200" required autocomplete="off"></div>
+    <p id="rename-msg" class="note"></p>
+    <div class="acts"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Save name</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-import" aria-labelledby="import-h">
+  <h2 id="import-h">Import backup</h2>
+  <div id="import-preview"></div>
+  <p id="import-warn" class="note"></p>
+  <div class="acts">
+    <button type="button" data-close>Cancel</button>
+    <button type="button" id="import-replace" class="danger">Replace all</button>
+    <button type="button" id="import-merge" class="primary">Merge</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-confirm" aria-labelledby="confirm-h">
+  <h2 id="confirm-h">Are you sure?</h2>
+  <p id="confirm-text"></p>
+  <div class="acts"><button type="button" data-close>Cancel</button><button type="button" id="confirm-ok" class="danger">Confirm</button></div>
+</dialog>
+
+<audio id="audio" preload="none"></audio>
+
+<script>
+@@BACKUP-CORE@@
+</script>
+<script>
+"use strict";
+(function () {
+const VERSION = "0.3.1";
+const SCHEMA = 3;
+const MAX_IMPORT_BYTES = 64 * 1024 * 1024;
+const RECENT_MAX = 50;
+const SERVER_TTL_MS = 24 * 60 * 60 * 1000;
+const REQUEST_TIMEOUT_MS = 8000;
+const START_TIMEOUT_MS = 15000;
+const RECONNECT_TRIES = 3;
+const UNDO_MS = 10000;
+const DIRECTORY_FALLBACK = ["de1.api.radio-browser.info", "de2.api.radio-browser.info", "fi1.api.radio-browser.info"];
+const SERVERS_URL = "https://all.api.radio-browser.info/json/servers";
+/* Purpose tabs: live tag searches in the directory, most voted first. The first tag is the default. */
+const PURPOSES = {
+  focus: { tags: ["lofi", "study", "classical", "jazz"] },
+  relax: { tags: ["chillout", "downtempo", "lounge", "ambient"] },
+  sleep: { tags: ["sleep", "meditation", "relaxation", "nature"] }
+};
+const PURPOSE_NAMES = Object.keys(PURPOSES);
+const PURPOSE_LIMIT = 40;
+/* Broadcasters that ask third-party apps not to use their streams (see docs/DECISIONS.md). */
+const EXCLUDED_HOSTS = ["somafm.com"];
+const LS_PREFIX = "mellowmuffle:";
+const LEGACY_NAME = "humhaven";
+
+/* ---------- small helpers ---------- */
+const $ = function (id) { return document.getElementById(id); };
+function el(tag, props, kids) {
+  const n = document.createElement(tag);
+  if (props) for (const k of Object.keys(props)) {
+    const v = props[k];
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "text") n.textContent = String(v);
+    else if (k === "cls") n.className = v;
+    else if (k === "on") for (const ev of Object.keys(v)) n.addEventListener(ev, v[ev]);
+    else if (k === "data") for (const dk of Object.keys(v)) n.dataset[dk] = v[dk];
+    else n.setAttribute(k, v === true ? "" : String(v));
+  }
+  if (kids) for (const c of kids) if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  return n;
+}
+/* ---------- look: the shared Omnevum choice in hub.prefs.v1 ---------- */
+const LOOKS = ["paper", "charcoal"], HUB_PREFS = "hub.prefs.v1";
+function sysLook() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+function normLook(v) { return v === "light" ? "paper" : v === "dark" ? "charcoal" : v === "oled" ? "black" : v; }
+let look = sysLook();
+function readLook() { try { const p = JSON.parse(localStorage.getItem(HUB_PREFS) || "null"); const l = p && !Array.isArray(p) ? normLook(p.look) : null; if (l && (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink")) return l; } catch (e) { /* storage blocked */ } return null; }
+function saveLook(l) {
+  try {
+    const q = localStorage.getItem(HUB_PREFS); let p = {};
+    if (q !== null) { p = JSON.parse(q); if (!isObj(p) || (typeof p.schemaVersion === "number" && p.schemaVersion > 1)) return false; }
+    p.schemaVersion = 1; p.look = l; localStorage.setItem(HUB_PREFS, JSON.stringify(p)); return true;
+  } catch (e) { return false; }
+}
+function applyLook(l) {
+  const active = l || sysLook();
+  look = active; document.documentElement.setAttribute("data-look", active);
+  const b = $("look"); if (b) { const d = active === "charcoal" || active === "black", nx = d ? "Light" : "Dark"; b.setAttribute("aria-pressed", d ? "true" : "false"); b.setAttribute("aria-label", "Look: switch to " + nx); b.title = "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")"; }
+}
+applyLook(readLook());
+function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+function clone(v) { return v === undefined ? undefined : JSON.parse(JSON.stringify(v)); }
+function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+function isObj(v) { return v !== null && typeof v === "object" && !Array.isArray(v); }
+function secureIndex(max) { const range = max + 1, limit = Math.floor(0x100000000 / range) * range, word = new Uint32Array(1); let value; do { crypto.getRandomValues(word); value = word[0]; } while (value >= limit); return value % range; }
+function uid(prefix) { const bytes = crypto.getRandomValues(new Uint8Array(8)); return prefix + Date.now().toString(36) + Array.from(bytes, b => b.toString(16).padStart(2, "0")).join(""); }
+function plural(n, one, many) { return n + " " + (n === 1 ? one : many); }
+function fmtTime(ms) {
+  const t = Math.max(0, Math.ceil(ms / 1000));
+  const h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+  const ss = String(s).padStart(2, "0");
+  return h > 0 ? h + ":" + String(m).padStart(2, "0") + ":" + ss : m + ":" + ss;
+}
+function fmtAge(ms) {
+  const m = Math.round(ms / 60000);
+  if (m < 1) return "less than a minute ago";
+  if (m < 60) return plural(m, "minute", "minutes") + " ago";
+  const h = Math.round(m / 60);
+  if (h < 48) return plural(h, "hour", "hours") + " ago";
+  return plural(Math.round(h / 24), "day", "days") + " ago";
+}
+function httpsUrl(s) {
+  if (typeof s !== "string" || s.length > 2000) return null;
+  try { const u = new URL(s.trim()); return u.protocol === "https:" && u.hostname ? u.href : null; } catch (e) { return null; }
+}
+function webUrl(s) {
+  if (typeof s !== "string" || s.length > 2000) return null;
+  try { const u = new URL(s.trim()); return (u.protocol === "https:" || u.protocol === "http:") && u.hostname ? u.href : null; } catch (e) { return null; }
+}
+function str(v, max) { return typeof v === "string" ? v.slice(0, max || 200) : ""; }
+function announce(msg) { const n = $("live"); n.textContent = ""; setTimeout(function () { n.textContent = msg; }, 30); }
+function alertMsg(msg) { const n = $("alert"); n.textContent = ""; setTimeout(function () { n.textContent = msg; }, 30); }
+
+/* ---------- storage ---------- */
+class ConflictError extends Error { constructor() { super("conflict"); this.name = "ConflictError"; } }
+const Store = {
+  mode: "memory", db: null, mem: new Map(), writeFailed: false,
+  async init() {
+    try {
+      const idb = window.indexedDB;
+      if (!idb) throw new Error("no indexedDB");
+      this.db = await new Promise(function (res, rej) {
+        let req;
+        try { req = idb.open("mellowmuffle", 1); } catch (e) { rej(e); return; }
+        const t = setTimeout(function () { rej(new Error("open timeout")); }, 4000);
+        req.onupgradeneeded = function () { req.result.createObjectStore("kv"); };
+        req.onsuccess = function () { clearTimeout(t); res(req.result); };
+        req.onerror = function () { clearTimeout(t); rej(req.error || new Error("open failed")); };
+        req.onblocked = function () { clearTimeout(t); rej(new Error("blocked")); };
+      });
+      this.mode = "idb"; return;
+    } catch (e) { /* fall through */ }
+    try {
+      const ls = window.localStorage;
+      ls.getItem(LS_PREFIX + "probe");
+      this.mode = "local"; return;
+    } catch (e) { /* fall through */ }
+    this.mode = "memory";
+  },
+  async get(key) {
+    if (this.mode === "idb") {
+      const db = this.db;
+      return new Promise(function (res, rej) {
+        try {
+          const tx = db.transaction("kv", "readonly");
+          const r = tx.objectStore("kv").get(key);
+          r.onsuccess = function () { res(r.result === undefined ? null : clone(r.result)); };
+          r.onerror = function () { rej(r.error); };
+        } catch (e) { rej(e); }
+      });
+    }
+    if (this.mode === "local") {
+      const raw = localStorage.getItem(LS_PREFIX + key);
+      if (raw === null) return null;
+      try { return JSON.parse(raw); } catch (e) { return { __unreadable: raw }; }
+    }
+    return this.mem.has(key) ? clone(this.mem.get(key)) : null;
+  },
+  /* put with an optional revision check: when check is given, the stored value's rev must equal check.base */
+  async put(key, value, check) {
+    const v = clone(value);
+    if (this.mode === "idb") {
+      const db = this.db;
+      return new Promise(function (res, rej) {
+        let tx;
+        try { tx = db.transaction("kv", "readwrite"); } catch (e) { rej(e); return; }
+        const os = tx.objectStore("kv");
+        let failure = null;
+        tx.oncomplete = function () { failure ? rej(failure) : res(); };
+        tx.onerror = function () { rej(failure || tx.error || new Error("write failed")); };
+        tx.onabort = function () { rej(failure || tx.error || new Error("write aborted")); };
+        try {
+          if (check) {
+            const r = os.get(key);
+            r.onsuccess = function () {
+              const cur = r.result;
+              const curRev = cur && typeof cur.rev === "number" ? cur.rev : null;
+              if (curRev !== check.base) { failure = new ConflictError(); try { tx.abort(); } catch (e) { /* ignore */ } return; }
+              try { os.put(v, key); } catch (e) { failure = e; try { tx.abort(); } catch (e2) { /* ignore */ } }
+            };
+          } else {
+            os.put(v, key);
+          }
+        } catch (e) { failure = e; try { tx.abort(); } catch (e2) { /* ignore */ } }
+      });
+    }
+    if (this.mode === "local") {
+      if (check) {
+        const cur = await this.get(key);
+        const curRev = cur && typeof cur.rev === "number" ? cur.rev : null;
+        if (curRev !== check.base) throw new ConflictError();
+      }
+      localStorage.setItem(LS_PREFIX + key, JSON.stringify(v));
+      return;
+    }
+    if (check) {
+      const cur = this.mem.get(key);
+      const curRev = cur && typeof cur.rev === "number" ? cur.rev : null;
+      if (curRev !== check.base) throw new ConflictError();
+    }
+    this.mem.set(key, v);
+  },
+  /* Data saved by the app under its former name (HumHaven) is copied once, then the old copy is deleted.
+     Copy first, delete only after every write succeeded; on any failure the old data stays for the next load. */
+  async adoptLegacy() {
+    if (this.mode === "memory") return;
+    try {
+      if (await this.get("state") !== null) return;
+      let entries = [], oldDb = null;
+      if (this.mode === "idb") {
+        oldDb = await new Promise(function (res) {
+          let req;
+          try { req = indexedDB.open(LEGACY_NAME); } catch (e) { res(null); return; }
+          req.onupgradeneeded = function () { try { req.transaction.abort(); } catch (e) { /* ignore */ } };
+          req.onsuccess = function () { res(req.result); };
+          req.onerror = function () { res(null); };
+          req.onblocked = function () { res(null); };
+        });
+        if (oldDb && !oldDb.objectStoreNames.contains("kv")) { oldDb.close(); indexedDB.deleteDatabase(LEGACY_NAME); oldDb = null; }
+        if (oldDb) {
+          entries = await new Promise(function (res, rej) {
+            const out = [];
+            const tx = oldDb.transaction("kv", "readonly");
+            const cur = tx.objectStore("kv").openCursor();
+            cur.onsuccess = function () { const c = cur.result; if (c) { out.push([c.key, c.value]); c.continue(); } else res(out); };
+            cur.onerror = function () { rej(cur.error); };
+          });
+        }
+      }
+      let oldKeys = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf(LEGACY_NAME + ":") === 0) oldKeys.push(k); }
+      } catch (e) { /* storage blocked */ }
+      const lsDone = [];
+      if (!entries.length) oldKeys.forEach(function (k) {
+        const name = k.slice(LEGACY_NAME.length + 1);
+        if (name === "probe") { lsDone.push(k); return; }
+        try { entries.push([name, JSON.parse(localStorage.getItem(k))]); lsDone.push(k); } catch (e) { /* unreadable: keep it */ }
+      });
+      else oldKeys = [];
+      /* "state" goes last: once it exists, the copy counts as done */
+      entries.sort(function (a, b) { return (a[0] === "state") - (b[0] === "state"); });
+      for (const kv of entries) if (kv[0] === "state" || await this.get(kv[0]) === null) await this.put(kv[0], kv[1]);
+      oldKeys = lsDone;
+      if (oldDb) { oldDb.close(); indexedDB.deleteDatabase(LEGACY_NAME); }
+      oldKeys.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } });
+    } catch (e) { /* keep the old data; the copy is tried again next time */ }
+  },
+  /* cache writes: failures are reported once and the app keeps the value in memory */
+  async putCache(key, value) {
+    try { await this.put(key, value); return true; }
+    catch (e) { if (!this.writeFailed) { this.writeFailed = true; showBanner("Saving is failing in this browser (" + reasonOf(e) + "). Search results, recently played and timers will not be kept after you close the page."); } return false; }
+  }
+};
+function reasonOf(e) {
+  if (!e) return "unknown reason";
+  if (e.name === "QuotaExceededError") return "storage is full";
+  if (e.name === "SecurityError") return "storage is blocked";
+  return e.message || e.name || "unknown reason";
+}
+let channel = null;
+try { channel = new BroadcastChannel("mellowmuffle"); } catch (e) { channel = null; }
+
+/* ---------- data model and validation ---------- */
+function defaultSettings() {
+  return { theme: "system", streamLevel: 0.8, fadeSec: 30, focusWork: 25, focusBreak: 5, focusSessions: 4, chime: true };
+}
+function defaultState() {
+  return { app: "MellowMuffle", schema: SCHEMA, rev: null, favorites: [], customStations: [], settings: defaultSettings() };
+}
+const FORBIDDEN_KEYS = ["__proto__", "constructor", "prototype"];
+function fail(path, why) {
+  // Top-level problems read as plain sentences ("the file is not valid JSON"); nested ones name the field path.
+  const msg = path === "file" ? (why.indexOf("is ") === 0 ? "the file " + why : why) : path + ": " + why;
+  const e = new Error(msg); e.validation = true; throw e;
+}
+function onlyKeys(o, allowed, path) {
+  for (const k of Object.keys(o)) if (allowed.indexOf(k) < 0) fail(path, "unknown field \"" + k + "\"");
+}
+function vString(o, k, path, opts) {
+  const v = o[k];
+  if (v === undefined || v === null) { if (opts.optional) return; fail(path + "." + k, "missing"); }
+  if (typeof v !== "string") fail(path + "." + k, "must be text");
+  if (v.length < (opts.min || 0)) fail(path + "." + k, "is empty");
+  if (v.length > (opts.max || 200)) fail(path + "." + k, "is too long");
+}
+function vNumber(o, k, path, min, max, opts) {
+  const v = o[k];
+  if (v === undefined && opts && opts.optional) return;
+  if (typeof v !== "number" || !Number.isFinite(v)) fail(path + "." + k, "must be a number");
+  if (v < min || v > max) fail(path + "." + k, "must be between " + min + " and " + max);
+  if (opts && opts.whole && !Number.isInteger(v)) fail(path + "." + k, "must be a whole number");
+}
+function vIds(arr, path) {
+  const seen = new Set();
+  arr.forEach(function (it, i) { if (seen.has(it.id)) fail(path + "[" + i + "]", "duplicate id"); seen.add(it.id); });
+}
+const STATION_KEYS = ["id", "uuid", "name", "url", "homepage", "tags", "countrycode", "language", "codec", "bitrate", "source"];
+function vStation(s, path) {
+  if (!isObj(s)) fail(path, "must be an object");
+  onlyKeys(s, STATION_KEYS, path);
+  vString(s, "id", path, { min: 1, max: 120 });
+  vString(s, "name", path, { min: 1, max: 200 });
+  vString(s, "url", path, { min: 1, max: 2000 });
+  if (!httpsUrl(s.url)) fail(path + ".url", "must be a secure https address");
+  vString(s, "uuid", path, { optional: true, max: 64 });
+  vString(s, "homepage", path, { optional: true, max: 2000 });
+  vString(s, "tags", path, { optional: true, max: 500 });
+  vString(s, "countrycode", path, { optional: true, max: 8 });
+  vString(s, "language", path, { optional: true, max: 120 });
+  vString(s, "codec", path, { optional: true, max: 40 });
+  vString(s, "source", path, { optional: true, max: 40 });
+  vNumber(s, "bitrate", path, 0, 100000, { optional: true, whole: true });
+}
+function vCustom(s, path) {
+  if (!isObj(s)) fail(path, "must be an object");
+  onlyKeys(s, ["id", "name", "url", "added"], path);
+  vString(s, "id", path, { min: 1, max: 120 });
+  vString(s, "name", path, { min: 1, max: 200 });
+  vString(s, "url", path, { min: 1, max: 2000 });
+  if (!httpsUrl(s.url)) fail(path + ".url", "must be a secure https address");
+  vString(s, "added", path, { optional: true, max: 40 });
+}
+const SETTINGS_KEYS = ["theme", "streamLevel", "fadeSec", "focusWork", "focusBreak", "focusSessions", "chime"];
+function vSettings(s, path) {
+  if (!isObj(s)) fail(path, "must be an object");
+  onlyKeys(s, SETTINGS_KEYS, path);
+  if (["system", "light", "dark"].indexOf(s.theme) < 0) fail(path + ".theme", "must be system, light or dark");
+  vNumber(s, "streamLevel", path, 0, 1);
+  vNumber(s, "fadeSec", path, 0, 300, { whole: true });
+  vNumber(s, "focusWork", path, 1, 120, { whole: true });
+  vNumber(s, "focusBreak", path, 1, 60, { whole: true });
+  vNumber(s, "focusSessions", path, 1, 12, { whole: true });
+  if (typeof s.chime !== "boolean") fail(path + ".chime", "must be true or false");
+}
+function vCollections(o, path) {
+  ["favorites", "customStations"].forEach(function (k) {
+    if (!Array.isArray(o[k])) fail(path + k, "must be a list");
+    if (o[k].length > 5000) fail(path + k, "has too many items");
+  });
+  o.favorites.forEach(function (s, i) { vStation(s, "favorites[" + i + "]"); });
+  o.customStations.forEach(function (s, i) { vCustom(s, "customStations[" + i + "]"); });
+  vIds(o.favorites, "favorites"); vIds(o.customStations, "customStations");
+  vSettings(o.settings, "settings");
+}
+function validateState(s) {
+  if (!isObj(s)) fail("saved data", "is not an object");
+  onlyKeys(s, ["app", "schema", "rev", "favorites", "customStations", "settings"], "saved data");
+  if (s.app !== "MellowMuffle") fail("app", "is not MellowMuffle");
+  if (s.schema !== SCHEMA) fail("schema", "is not " + SCHEMA);
+  if (s.rev !== null && !(Number.isInteger(s.rev) && s.rev >= 0)) fail("rev", "is not valid");
+  vCollections(s, "");
+}
+/* Schema 1 (pre-release format): { schema:1, favs:[{name,url,uuid?}], custom:[{name,url}], mixes:[{name, <sound>:level...}], theme }
+   Schema 2 (0.1.0, app "HumHaven"): favorites, customStations, mixes, settings with ambient fields.
+   Schema 3 (0.2.0, app "MellowMuffle"): radio only; mixes and ambient settings are dropped and counted in out.dropped. */
+const MIGRATIONS = {
+  1: function (old) {
+    if (!Array.isArray(old.favs) || !Array.isArray(old.custom) || !Array.isArray(old.mixes)) fail("file", "is an older backup (data version 1) that is missing its favorites, streams or mixes list");
+    if (![].concat(old.favs, old.custom, old.mixes).every(isObj)) fail("file", "is an older backup (data version 1) with an entry that is not a station or mix");
+    const s = defaultSettings();
+    if (old.theme === "light" || old.theme === "dark") s.theme = old.theme;
+    return {
+      app: "HumHaven", schema: 2, rev: typeof old.rev === "number" ? old.rev : null,
+      favorites: old.favs.map(function (f, i) {
+        const hasUuid = typeof f.uuid === "string" && f.uuid.length > 0;
+        const o = { id: hasUuid ? "rb:" + f.uuid : "m1f" + i, name: f.name, url: f.url, source: hasUuid ? "Radio Browser" : "Your stream" };
+        if (f.uuid !== undefined) o.uuid = f.uuid;
+        return o;
+      }),
+      customStations: old.custom.map(function (c, i) { return { id: "m1c" + i, name: c.name, url: c.url }; }),
+      mixes: old.mixes.map(function (m, i) { return { id: "m1m" + i, name: m.name }; }),
+      settings: s
+    };
+  },
+  2: function (old, out) {
+    if (!Array.isArray(old.favorites) || !Array.isArray(old.customStations) || !isObj(old.settings)) fail("file", "is an older backup (data version 2) that is missing its favorites, streams or settings");
+    const s = defaultSettings();
+    for (const k of Object.keys(s)) if (own(old.settings, k)) s[k] = old.settings[k];
+    out.mixes += Array.isArray(old.mixes) ? old.mixes.length : 0;
+    out.ambient = out.ambient || ["ambientLevel", "mixer", "mixName"].some(function (k) { return own(old.settings, k); });
+    return { app: "MellowMuffle", schema: 3, rev: typeof old.rev === "number" ? old.rev : null, favorites: old.favorites, customStations: old.customStations, settings: s };
+  }
+};
+function migrate(raw, out) {
+  const dropped = out || { mixes: 0, ambient: false };
+  let cur = clone(raw);
+  while (cur.schema < SCHEMA) {
+    const step = MIGRATIONS[cur.schema];
+    if (!step) fail("file", "has an unknown data version " + cur.schema);
+    cur = step(cur, dropped);
+  }
+  validateState(cur);
+  return cur;
+}
+
+/* ---------- app state ---------- */
+let state = defaultState();
+let readOnly = false;      // saved data could not be read or migrated; never overwrite it
+let rawStored = null;      // the untouched stored value when readOnly
+let recent = { items: [], last: null };
+const undoStack = [];
+
+function showBanner(text, actions) {
+  const b = $("banner");
+  clear(b);
+  b.appendChild(el("p", { text: text }));
+  if (actions && actions.length) {
+    const a = el("div", { cls: "acts" });
+    actions.forEach(function (x) { a.appendChild(el("button", { type: "button", text: x.label, on: { click: x.run } })); });
+    b.appendChild(a);
+  }
+  b.hidden = false;
+}
+
+async function loadState() {
+  let raw;
+  try { raw = await Store.get("state"); }
+  catch (e) { raw = null; showBanner("Saved data could not be read (" + reasonOf(e) + "). Changes in this session may not be kept."); }
+  if (Store.mode === "memory") showBanner("Storage is blocked in this browser, so nothing will be kept after you close this page. Everything else works.");
+  if (raw === null) { state = defaultState(); return; }
+  if (!isObj(raw) || typeof raw.schema !== "number") {
+    readOnly = true; rawStored = raw;
+    showBanner("Saved data could not be read. It is kept unchanged, and changes in this session will not be saved.", [{ label: "Export saved data as is", run: exportRaw }]);
+    state = defaultState(); return;
+  }
+  if (raw.schema > SCHEMA) {
+    readOnly = true; rawStored = raw;
+    showBanner("Saved data is from a newer version of MellowMuffle (data version " + raw.schema + "; this version reads up to " + SCHEMA + "). It is kept unchanged, and changes in this session will not be saved.", [{ label: "Export saved data as is", run: exportRaw }]);
+    state = defaultState(); return;
+  }
+  if (raw.schema < SCHEMA) {
+    let next;
+    const dropped = { mixes: 0, ambient: false };
+    try { next = migrate(raw, dropped); }
+    catch (e) {
+      readOnly = true; rawStored = raw;
+      showBanner("Could not update saved data. Your saved data is kept unchanged, and changes in this session will not be saved.", [{ label: "Export saved data as is", run: exportRaw }]);
+      state = defaultState(); return;
+    }
+    const base = typeof raw.rev === "number" ? raw.rev : null;
+    next.rev = (base || 0) + 1;
+    try { await Store.put("state", next, { base: base }); state = next; announce("Saved data updated to the new format.");
+      if (dropped.mixes || dropped.ambient) showBanner("MellowMuffle is now radio only. " + (dropped.mixes ? plural(dropped.mixes, "saved mix was", "saved mixes were") + " removed with the ambient sounds. " : "Ambient sound settings were removed. ") + "Your favorites, streams and settings are kept.");
+    }
+    catch (e) {
+      readOnly = true; rawStored = raw;
+      showBanner("Could not update saved data (" + reasonOf(e) + "). Your saved data is kept unchanged, and changes in this session will not be saved.", [{ label: "Export saved data as is", run: exportRaw }]);
+      state = defaultState();
+    }
+    return;
+  }
+  try { validateState(raw); state = raw; }
+  catch (e) {
+    readOnly = true; rawStored = raw;
+    showBanner("Saved data could not be read (" + e.message + "). It is kept unchanged, and changes in this session will not be saved.", [{ label: "Export saved data as is", run: exportRaw }]);
+    state = defaultState();
+  }
+}
+
+/* Validate, then write, then commit to memory. Returns true only when the write was confirmed. */
+async function commit(mutate, okMsg, msgTarget) {
+  if (readOnly) { report(msgTarget, "Not saved: your saved data could not be read, so it is protected from changes. Export it first."); return false; }
+  const next = clone(state);
+  try { mutate(next); next.rev = (state.rev || 0) + 1; validateState(next); }
+  catch (e) { report(msgTarget, "Not saved: " + (e.validation ? e.message : "the change is not valid")); return false; }
+  try { await Store.put("state", next, { base: state.rev }); }
+  catch (e) {
+    if (e instanceof ConflictError) {
+      await reloadFromStore();
+      report(msgTarget, "Not saved: another tab changed your data first. The latest data is shown now; please try again.");
+    } else {
+      report(msgTarget, "Not saved: " + reasonOf(e) + ". Nothing was changed.");
+    }
+    return false;
+  }
+  state = next;
+  if (channel) try { channel.postMessage({ type: "state", rev: state.rev }); } catch (e) { /* ignore */ }
+  renderData();
+  if (okMsg) report(msgTarget, okMsg, true);
+  return true;
+}
+function report(target, msg, ok) {
+  if (target && $(target)) $(target).textContent = msg;
+  if (ok) { $("alert").textContent = ""; toast(msg); announce(msg); } else { $("live").textContent = ""; toast(msg); alertMsg(msg); }
+}
+async function reloadFromStore() {
+  try {
+    const raw = await Store.get("state");
+    if (raw && raw.schema === SCHEMA) { validateState(raw); state = raw; renderData(); applySettingsToUi(); }
+  } catch (e) { /* keep what we have */ }
+}
+if (channel) channel.onmessage = function (ev) {
+  if (ev.data && ev.data.type === "sleep") { adoptSleep(ev.data.sleep); return; }
+  if (ev.data && ev.data.type === "state" && !readOnly && ev.data.rev !== state.rev) {
+    reloadFromStore().then(function () { toast("Updated from another tab."); });
+  }
+};
+
+/* ---------- toast with undo ---------- */
+let toastTimer = null;
+function toast(msg, undo) {
+  const t = $("toast");
+  $("toast-text").textContent = msg;
+  const u = $("toast-undo");
+  u.hidden = !undo;
+  u.onclick = undo || null;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.hidden = true; }, undo ? UNDO_MS : 5000);
+}
+
+/* ---------- chime: a short tone made in the browser; needs no file or network ---------- */
+const Chime = {
+  ctx: null, count: 0,
+  /* call from a click so the browser allows sound later */
+  unlock() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!this.ctx) this.ctx = new AC();
+      if (this.ctx.state !== "running") this.ctx.resume().catch(function () {});
+    } catch (e) { /* chime is optional */ }
+  },
+  play() {
+    this.count++;
+    try {
+      this.unlock();
+      const ctx = this.ctx;
+      if (!ctx) return;
+      const t = ctx.currentTime + 0.05;
+      [660, 880].forEach(function (f, i) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t + i * 0.35); g.gain.linearRampToValueAtTime(0.25, t + i * 0.35 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.35 + 1.2);
+        o.connect(g); g.connect(ctx.destination); o.start(t + i * 0.35); o.stop(t + i * 0.35 + 1.3);
+      });
+    } catch (e) { /* chime is optional */ }
+  }
+};
+
+/* ---------- now playing: the single source of truth ---------- */
+const audio = $("audio");
+const now = { main: null, list: [], index: -1, phase: "idle", error: null };
+/* main: { kind:'station', id, title, source, url, uuid } ; phase: idle|loading|playing|paused|reconnecting|error */
+let attempt = 0, startTimer = null, retryTimer = null, hadPlayed = false, fadeFactor = 1, loadToken = 0, volumeWorks = true;
+
+function primary() {
+  if (now.main) return { title: now.main.title, source: now.main.source, kind: now.main.kind, url: now.main.url || "" };
+  return null;
+}
+function anyPlaying() { return !!now.main && (now.phase === "playing" || now.phase === "loading" || now.phase === "reconnecting"); }
+
+function renderPlayer() {
+  const p = primary();
+  $("np-title").textContent = p ? p.title : "Nothing playing";
+  let src = p ? p.source : "Choose a station to start";
+  if (casting()) src += " · casting";
+  if (now.main && now.phase === "loading") src += ": connecting";
+  if (now.main && now.phase === "reconnecting") src += ": reconnecting (try " + attempt + " of " + RECONNECT_TRIES + ")";
+  if (now.main && now.phase === "paused") src += ": paused";
+  $("np-source").textContent = src;
+  const playing = anyPlaying();
+  const tg = $("p-toggle");
+  tg.setAttribute("aria-label", playing ? "Pause" : "Play");
+  tg.dataset.on = playing ? "1" : "0";
+  const multi = now.list.length > 1 && now.main;
+  $("p-prev").disabled = !multi; $("p-next").disabled = !multi;
+  $("p-stop").disabled = !p;
+  const errBox = $("p-error");
+  if (now.phase === "error" && now.error) {
+    errBox.hidden = false; $("p-error-text").textContent = now.error;
+    $("p-skip").hidden = !(now.list.length > 1);
+  } else errBox.hidden = true;
+  const cb = $("p-cast");
+  cb.hidden = !casting() && !(Cast.supported && Cast.available && now.main);
+  cb.setAttribute("aria-pressed", casting() ? "true" : "false");
+  cb.title = casting() ? "Casting. Choose to stop or change device" : Cast.state === "connecting" ? "Connecting to cast device" : "Cast to a device";
+  document.querySelectorAll("[data-play-id]").forEach(function (b) {
+    const isMe = now.main && b.dataset.playId === now.main.id && (now.phase === "playing" || now.phase === "loading" || now.phase === "reconnecting");
+    b.textContent = isMe ? "Pause" : "Play";
+    b.setAttribute("aria-label", (isMe ? "Pause " : "Play ") + b.dataset.playName);
+    const li = b.closest("li"); if (li) li.classList.toggle("is-playing", !!isMe);
+  });
+  updateMediaSession();
+}
+function updateMediaSession() {
+  if (!("mediaSession" in navigator)) return;
+  const ms = navigator.mediaSession, p = primary();
+  try {
+    if (!p) { ms.metadata = null; ms.playbackState = "none"; return; }
+    if (typeof MediaMetadata === "function") ms.metadata = new MediaMetadata({ title: p.title, artist: p.source, album: "MellowMuffle Radio" });
+    ms.playbackState = anyPlaying() ? "playing" : "paused";
+  } catch (e) { /* not supported */ }
+}
+function historyEnabled(){
+  try { return localStorage.getItem("humhaven:history-off")!=="1" && recent.enabled!==false; }
+  catch(e){ return recent.enabled!==false; }
+}
+function rememberPlayed() {
+  if(!historyEnabled())return;
+  const p = primary();
+  if (!p) return;
+  recent.last = { title: p.title, source: p.source, kind: p.kind, url: p.url, at: new Date().toISOString() };
+  if (now.main) {
+    const m = now.main;
+    recent.items = recent.items.filter(function (x) { return x.id !== m.id; });
+    recent.items.unshift({ id: m.id, title: m.title, source: m.source, kind: m.kind, url: m.url || "", uuid: m.uuid || "", at: recent.last.at });
+    if (recent.items.length > RECENT_MAX) recent.items.length = RECENT_MAX;
+  }
+  Store.putCache("recent", recent);
+  renderRecent();
+}
+function setupMediaSession() {
+  if (!("mediaSession" in navigator)) return;
+  const ms = navigator.mediaSession;
+  const h = { play: resumeAll, pause: pauseAll, stop: stopAll, previoustrack: function () { step(-1); }, nexttrack: function () { step(1); } };
+  for (const k of Object.keys(h)) { try { ms.setActionHandler(k, h[k]); } catch (e) { /* unsupported action */ } }
+}
+
+function applyLevels() {
+  const sv = state.settings.streamLevel * fadeFactor;
+  try { audio.volume = Math.max(0, Math.min(1, sv)); } catch (e) { /* ignore */ }
+}
+function checkVolumeControl() {
+  const want = audio.volume;
+  try { audio.volume = want === 0.5 ? 0.4 : 0.5; } catch (e) { /* ignore */ }
+  const works = Math.abs(audio.volume - (want === 0.5 ? 0.4 : 0.5)) < 0.001;
+  try { audio.volume = want; } catch (e) { /* ignore */ }
+  volumeWorks = works;
+  if (!works) { const n = $("p-note"); n.textContent = "This device controls music volume with its own buttons."; n.hidden = false; }
+}
+
+function clearStreamTimers() { clearTimeout(startTimer); clearTimeout(retryTimer); }
+function playItem(item, list, index) {
+  now.main = item; now.list = list || [item]; now.index = typeof index === "number" ? index : 0;
+  now.error = null; attempt = 0; hadPlayed = false;
+  load();
+  if (item.kind === "station" && item.uuid) countClick(item.uuid);
+}
+async function load() {
+  const item = now.main;
+  if (!item) return;
+  const token = ++loadToken;
+  clearStreamTimers();
+  now.phase = attempt > 0 ? "reconnecting" : "loading";
+  renderPlayer();
+  const url = item.url;
+  if (!httpsUrl(url)) { setError("Only secure (https) streams can play here"); return; }
+  audio.src = url;
+  applyLevels();
+  if (item.kind === "station") startTimer = setTimeout(function () { if (token === loadToken) streamFailed("The station did not start within 15 seconds."); }, START_TIMEOUT_MS);
+  const pr = audio.play();
+  if (pr && pr.catch) pr.catch(function (e) {
+    if (token !== loadToken) return;
+    if (e && e.name === "NotAllowedError") { clearStreamTimers(); now.phase = "paused"; renderPlayer(); announce("Press Play to start " + item.title); }
+  });
+}
+function streamFailed(cause) {
+  if (!now.main) return;
+  clearStreamTimers();
+  if (now.main.kind === "station" && hadPlayed && attempt < RECONNECT_TRIES) {
+    attempt++;
+    now.phase = "reconnecting"; renderPlayer();
+    announce("Connection lost. Reconnecting, try " + attempt + " of " + RECONNECT_TRIES + ".");
+    retryTimer = setTimeout(load, 1000 * Math.pow(2, attempt - 1));
+    return;
+  }
+  setError(hadPlayed ? "The stream stopped and could not reconnect after " + RECONNECT_TRIES + " tries. " + cause : cause);
+}
+function setError(msg) {
+  clearStreamTimers();
+  try { audio.pause(); } catch (e) { /* ignore */ }
+  now.phase = "error"; now.error = msg;
+  renderPlayer();
+  alertMsg("Playback error: " + msg);
+}
+function mediaErrorText() {
+  const e = audio.error;
+  if (!e) return "The stream could not be played.";
+  if (e.code === 2) return "Station unreachable. The network connection to the station failed.";
+  if (e.code === 3) return "Unsupported format. The stream could not be decoded.";
+  if (e.code === 4) return "Unsupported or unreachable. This browser cannot play this stream, or the address cannot be reached.";
+  return "The stream was stopped.";
+}
+audio.addEventListener("playing", function () {
+  clearStreamTimers();
+  /* Recently played lists a station once its sound starts, so one that never connects stays out */
+  if (!hadPlayed) rememberPlayed();
+  hadPlayed = true; attempt = 0; now.phase = "playing"; now.error = null;
+  renderPlayer();
+  announce("Playing " + (now.main ? now.main.title : ""));
+});
+audio.addEventListener("pause", function () {
+  if (now.main && now.phase === "playing" && !audio.ended) { now.phase = "paused"; renderPlayer(); }
+});
+audio.addEventListener("error", function () {
+  if (!now.main || !audio.getAttribute("src")) return;
+  streamFailed(mediaErrorText());
+});
+audio.addEventListener("ended", function () {
+  if (!now.main) return;
+  streamFailed("The stream ended.");
+});
+
+function pauseAll() {
+  clearStreamTimers();
+  if (now.main) { try { audio.pause(); } catch (e) { /* ignore */ } if (now.phase !== "error") now.phase = "paused"; }
+  renderPlayer();
+  announce("Paused");
+}
+function resumeAll() {
+  if (now.main) { resumeMain(); return; }
+  const last = latestStation();
+  if (last) playItem({ kind: "station", id: last.id, title: last.title, source: last.source, url: last.url, uuid: last.uuid || "" });
+  else announce("Choose a station to start");
+}
+function resumeMain() {
+  if (!now.main) return;
+  if (now.phase === "error" || !audio.getAttribute("src")) { attempt = 0; hadPlayed = false; load(); return; }
+  now.phase = "loading";
+  applyLevels();
+  const pr = audio.play();
+  const token = loadToken;
+  startTimer = setTimeout(function () { if (token === loadToken && now.phase !== "playing") streamFailed("The station did not start within 15 seconds."); }, START_TIMEOUT_MS);
+  if (pr && pr.catch) pr.catch(function () {});
+  renderPlayer();
+}
+function togglePlay() { if (anyPlaying()) pauseAll(); else resumeAll(); }
+function stopAll() {
+  clearStreamTimers();
+  loadToken++;
+  try { audio.pause(); } catch (e) { /* ignore */ }
+  audio.removeAttribute("src");
+  try { audio.load(); } catch (e) { /* ignore */ }
+  now.main = null; now.list = []; now.index = -1; now.phase = "idle"; now.error = null;
+  renderPlayer();
+  if ("mediaSession" in navigator) { try { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; } catch (e) { /* ignore */ } }
+  announce("Stopped");
+}
+function step(d) {
+  if (!now.main || now.list.length < 2) return;
+  const i = (now.index + d + now.list.length) % now.list.length;
+  playItem(now.list[i], now.list, i);
+}
+/* ---------- casting: the browser's own Remote Playback API; no Google script ---------- */
+const Cast = { supported: !!(audio.remote && typeof audio.remote.prompt === "function"), available: false, state: "disconnected" };
+function casting() { if (Cast.supported && audio.remote.state) Cast.state = audio.remote.state; return Cast.state === "connected"; }
+function setupCast() {
+  if (!Cast.supported) return;
+  const r = audio.remote;
+  ["connecting", "connect", "disconnect"].forEach(function (ev) {
+    r.addEventListener(ev, function () {
+      Cast.state = r.state;
+      if (casting()) { fadeFactor = 1; applyLevels(); }
+      renderPlayer(); tick(); schedule();
+      announce(Cast.state === "connected" ? "Casting started" : Cast.state === "connecting" ? "Connecting to the cast device" : "Casting stopped");
+    });
+  });
+  Cast.state = r.state || "disconnected";
+  r.watchAvailability(function (a) { Cast.available = !!a; renderPlayer(); }).catch(function (e) {
+    /* some browsers cannot watch for devices in the background: offer the button and let the picker search */
+    if (e && e.name === "NotSupportedError") { Cast.available = true; renderPlayer(); }
+  });
+}
+function promptCast() {
+  if (!Cast.supported) return;
+  audio.remote.prompt().catch(function (e) {
+    const n = e && e.name;
+    if (n === "NotFoundError") toast("No cast device was found on this network.");
+    else if (n !== "NotAllowedError" && n !== "AbortError") toast("Casting could not start: " + reasonOf(e));
+  });
+}
+
+/* ---------- Radio Browser directory client ---------- */
+const Directory = {
+  servers: null,
+  validHost(h) { return typeof h === "string" && /^[a-z0-9-]+(\.[a-z0-9-]+)*\.api\.radio-browser\.info$/.test(h); },
+  shuffle(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = secureIndex(i); const t = b[i]; b[i] = b[j]; b[j] = t; } return b; },
+  async fetchJson(url) {
+    const ac = new AbortController();
+    const t = setTimeout(function () { ac.abort(); }, REQUEST_TIMEOUT_MS);
+    try {
+      const r = await fetch(url, { signal: ac.signal, credentials: "omit", referrerPolicy: "no-referrer", redirect: "error", headers: { "Accept": "application/json" } });
+      if (!r.ok) throw new Error("server answered " + r.status);
+      return await r.json();
+    } finally { clearTimeout(t); }
+  },
+  async list() {
+    if (this.servers) return this.servers;
+    let cached = null;
+    try { cached = await Store.get("servers"); } catch (e) { cached = null; }
+    if (cached && Array.isArray(cached.list) && cached.list.length && typeof cached.at === "number" && Date.now() - cached.at < SERVER_TTL_MS && cached.list.every(this.validHost)) {
+      this.servers = cached.list; return this.servers;
+    }
+    try {
+      const data = await this.fetchJson(SERVERS_URL);
+      const names = Array.isArray(data) ? Array.from(new Set(data.map(function (x) { return x && x.name; }).filter(this.validHost))) : [];
+      if (!names.length) throw new Error("empty server list");
+      this.servers = this.shuffle(names);
+      Store.putCache("servers", { at: Date.now(), list: this.servers });
+    } catch (e) {
+      this.servers = this.shuffle(DIRECTORY_FALLBACK);
+    }
+    return this.servers;
+  },
+  async get(path) {
+    const list = await this.list();
+    let lastErr = null;
+    for (let i = 0; i < list.length; i++) {
+      try {
+        const data = await this.fetchJson("https://" + list[i] + path);
+        if (i > 0) { this.servers = list.slice(i).concat(list.slice(0, i)); }
+        return data;
+      } catch (e) { lastErr = e; }
+    }
+    this.servers = null;
+    throw lastErr || new Error("no server answered");
+  }
+};
+function countClick(uuid) {
+  if (!/^[0-9a-f-]{36}$/i.test(uuid)) return;
+  Directory.get("/json/url/" + encodeURIComponent(uuid)).catch(function () { /* counting a play is best effort */ });
+}
+function nativeHls() { try { return audio.canPlayType("application/vnd.apple.mpegurl") !== ""; } catch (e) { return false; } }
+function normaliseStation(s, sourceLabel, idPrefix) {
+  if (!isObj(s)) return null;
+  const uuid = str(s.stationuuid, 64), name = str(s.name, 200).trim(), url = httpsUrl(str(s.url_resolved, 2000));
+  if (!uuid || !name) return null;
+  const st = { id: (idPrefix || "rb:") + uuid, uuid: uuid, name: name, url: url || "", homepage: webUrl(str(s.homepage, 2000)) || "",
+    tags: str(s.tags, 500), countrycode: str(s.countrycode, 8), language: str(s.language, 120), codec: str(s.codec, 40),
+    bitrate: Number.isInteger(s.bitrate) && s.bitrate >= 0 && s.bitrate <= 100000 ? s.bitrate : 0, source: sourceLabel };
+  return { station: st, http: !url, hls: s.hls === 1 || s.hls === true };
+}
+function excludedHost(url) {
+  try { const h = new URL(url).hostname.toLowerCase(); return EXCLUDED_HOSTS.some(function (x) { return h === x || h.slice(-(x.length + 1)) === "." + x; }); } catch (e) { return false; }
+}
+function filterStations(raw, sourceLabel, idPrefix) {
+  const out = { shown: [], http: 0, hls: 0 };
+  const hlsOk = nativeHls();
+  (Array.isArray(raw) ? raw : []).forEach(function (s) {
+    const n = normaliseStation(s, sourceLabel, idPrefix);
+    if (!n) return;
+    if (n.http) { out.http++; return; }
+    if (excludedHost(n.station.url) || (n.station.homepage && excludedHost(n.station.homepage))) return;
+    if (n.hls && !hlsOk) { out.hls++; return; }
+    if (!out.shown.some(function (x) { return x.id === n.station.id; })) out.shown.push(n.station);
+  });
+  return out;
+}
+
+/* ---------- radio search UI ---------- */
+const search = { params: null, offset: 0, items: [], http: 0, hls: 0, token: 0, debounce: null, from: "live", at: 0 };
+function currentParams() {
+  return { name: $("q-name").value.trim(), tag: $("q-tag").value.trim(), countrycode: $("q-country").value.trim().toUpperCase(), language: $("q-lang").value.trim(), order: $("q-order").value === "name" ? "name" : "clickcount" };
+}
+function describeFilters(p) {
+  const parts = [];
+  if (p.name) parts.push("name: " + p.name);
+  if (p.tag) parts.push("tag: " + p.tag);
+  if (p.countrycode) parts.push("country: " + p.countrycode);
+  if (p.language) parts.push("language: " + p.language);
+  return parts.length ? parts.join(", ") : "no filters";
+}
+function radioState(kind, title, detail, actions) {
+  const box = $("radio-state");
+  clear(box);
+  if (!kind) return;
+  const d = el("div", { cls: "state" + (kind === "error" ? " error" : "") }, [el("strong", { text: title }), detail ? el("span", { text: detail }) : null]);
+  if (actions) { const a = el("div", { cls: "chips" }); actions.forEach(function (x) { a.appendChild(el("button", { type: "button", text: x.label, on: { click: x.run } })); }); d.appendChild(a); }
+  box.appendChild(d);
+}
+function radioIntro() {
+  radioState("intro", "Find a station", "Type a name, or try a tag:", ["lofi", "jazz", "chillout", "classical", "news"].map(function (t) {
+    return { label: t, run: function () { nav("genre", slugify(t)); } };
+  }));
+}
+async function runSearch(more) {
+  const p = more ? search.params : currentParams();
+  if (!more) {
+    if (p.countrycode && !/^[A-Z]{2}$/.test(p.countrycode)) { radioState("error", "Country code must be two letters", "For example DE for Germany or JP for Japan."); return; }
+    if (!p.name && !p.tag && !p.countrycode && !p.language) { radioIntro(); renderResults(); return; }
+    search.params = p; search.offset = 0; search.items = []; search.http = 0; search.hls = 0;
+    syncSearchHash(p);
+  }
+  const token = ++search.token;
+  const qs = new URLSearchParams();
+  if (p.name) qs.set("name", p.name);
+  if (p.tag) qs.set("tag", p.tag);
+  if (p.countrycode) qs.set("countrycode", p.countrycode);
+  if (p.language) qs.set("language", p.language);
+  qs.set("order", p.order); qs.set("reverse", p.order === "clickcount" ? "true" : "false");
+  qs.set("hidebroken", "true"); qs.set("limit", "50"); qs.set("offset", String(search.offset));
+  radioState("loading", "Searching the station directory", null);
+  $("more").hidden = true;
+  if (!more) { clear($("result-list")); $("radio-hidden").hidden = true; }
+  let raw;
+  try {
+    if (navigator.onLine === false) throw new Error("offline");
+    raw = await Directory.get("/json/stations/search?" + qs.toString());
+    if (!Array.isArray(raw)) throw new Error("unexpected answer");
+  } catch (e) {
+    if (token !== search.token) return;
+    await showSearchFailure(navigator.onLine === false);
+    return;
+  }
+  if (token !== search.token) return;
+  const f = filterStations(raw, "Radio Browser");
+  f.shown.forEach(function (s) { if (!search.items.some(function (x) { return x.id === s.id; })) search.items.push(s); });
+  search.http += f.http; search.hls += f.hls; search.offset += 50; search.from = "live"; search.at = Date.now();
+  search.hasMore = raw.length === 50;
+  Store.putCache("lastSearch", { at: search.at, params: p, items: search.items, http: search.http, hls: search.hls });
+  if (!search.items.length && !search.hasMore) radioState("empty", search.hls || search.http ? "Unsupported or insecure streams" : "No stations match", "Filters used: " + describeFilters(p) + ". Try fewer words or another tag.");
+  else radioState(null);
+  renderResults();
+  announce(search.items.length ? plural(search.items.length, "station", "stations") + " found" : "No stations match");
+}
+async function showSearchFailure(offline) {
+  let cached = null;
+  try { cached = await Store.get("lastSearch"); } catch (e) { cached = null; }
+  const title = offline ? "You are offline" : "Could not reach the station directory";
+  const detail = offline ? "Radio needs an internet connection. Timers still work." : "Check your connection and press Search to try again.";
+  radioState("error", title, detail, [{ label: "Try again", run: function () { runSearch(false); } }]);
+  if (cached && Array.isArray(cached.items) && cached.items.length && typeof cached.at === "number") {
+    const f = { shown: [] };
+    cached.items.forEach(function (s) { try { vStation(s, "cached"); f.shown.push(s); } catch (e) { /* skip damaged row */ } });
+    search.items = f.shown; search.http = 0; search.hls = 0; search.hasMore = false; search.from = "cache"; search.at = cached.at;
+    search.cachedLabel = "Showing your last results, saved " + fmtAge(Date.now() - cached.at) + " (" + describeFilters(cached.params || {}) + ").";
+  } else { search.items = []; search.from = "none"; }
+  renderResults();
+  alertMsg(title);
+}
+function renderResults() {
+  const ul = $("result-list");
+  const hiddenNote = $("radio-hidden");
+  const hidden = search.http + search.hls;
+  if (search.from === "cache") { hiddenNote.textContent = search.cachedLabel; hiddenNote.hidden = false; }
+  else if (hidden > 0) {
+    const head = plural(hidden, "station", "stations") + " hidden: ";
+    const why = search.http ? " Browsers block insecure streams on a secure page." : "";
+    hiddenNote.textContent = search.hls === 0 ? head + "not secure (HTTP)." + why
+      : search.http === 0 ? head + "in a format (HLS) this browser cannot play."
+      : head + search.http + " not secure (HTTP), " + search.hls + " in a format (HLS) this browser cannot play." + why;
+    hiddenNote.hidden = false;
+  } else hiddenNote.hidden = true;
+  renderStationList(ul, search.items, { save: true });
+  $("more").hidden = !(search.from === "live" && search.hasMore);
+}
+function isFav(id) { return state.favorites.some(function (f) { return f.id === id; }); }
+function stationMeta(s) {
+  const bits = [];
+  if (s.source) bits.push(s.source);
+  if (s.countrycode) bits.push(s.countrycode);
+  if (s.codec) bits.push(s.codec + (s.bitrate ? " " + s.bitrate + " kbps" : ""));
+  if (s.tags) bits.push(s.tags.split(",").slice(0, 3).join(", "));
+  return bits.join(" · ");
+}
+function stationDetails(s) {
+  const codec = s && s.codec ? s.codec : "unknown";
+  const bitrate = s && s.bitrate ? s.bitrate + " kbps" : "unknown";
+  return "Codec: " + codec + ". Bitrate: " + bitrate + ".";
+}
+function detailsButton(s) {
+  const info = el("p", { cls: "note", hidden: true, role: "status" });
+  const btn = el("button", { type: "button", text: "Details", "aria-label": "Details for " + s.name, on: { click: function () { info.hidden = !info.hidden; info.textContent = stationDetails(s); } } });
+  return { info: info, btn: btn };
+}
+function stationItem(s) { return { kind: "station", id: s.id, title: s.name, source: s.source || "Radio Browser", url: s.url, uuid: s.uuid || "" }; }
+function playButton(item, list, index) {
+  return el("button", { type: "button", cls: "primary", data: { playId: item.id, playName: item.title }, "aria-label": "Play " + item.title, text: "Play", on: { click: function () {
+    if (now.main && now.main.id === item.id && (now.phase === "playing" || now.phase === "loading" || now.phase === "reconnecting")) { pauseAll(); return; }
+    if (now.main && now.main.id === item.id && now.phase === "paused") { resumeMain(); return; }
+    playItem(item, list, index);
+  } } });
+}
+function renderStationList(ul, stations, opts) {
+  clear(ul);
+  const items = stations.map(stationItem);
+  stations.forEach(function (s, i) {
+    const acts = el("div", { cls: "acts" }, [playButton(items[i], items, i)]);
+    if (opts.save) {
+      const fav = isFav(s.id);
+      acts.appendChild(el("button", { type: "button", "aria-pressed": fav ? "true" : "false", "aria-label": (fav ? "Saved: " : "Save ") + s.name, text: fav ? "Saved" : "Save", on: { click: function () { toggleFav(s); } } }));
+    }
+    const det = detailsButton(s);
+    acts.appendChild(det.btn);
+    if (s.homepage && webUrl(s.homepage)) acts.appendChild(el("a", { cls: "btn", href: webUrl(s.homepage), target: "_blank", rel: "noopener noreferrer", "aria-label": "Website of " + s.name + " (opens a new tab)", text: "Website" }));
+    ul.appendChild(el("li", null, [el("div", { cls: "info" }, [el("span", { cls: "name", text: s.name }), el("span", { cls: "meta", text: stationMeta(s) }), det.info]), acts]));
+  });
+  renderPlayer();
+}
+async function toggleFav(s) {
+  if (isFav(s.id)) {
+    const idx = state.favorites.findIndex(function (f) { return f.id === s.id; });
+    await removeFavorite(idx);
+  } else {
+    const copy = clone(s);
+    for (const k of Object.keys(copy)) if (STATION_KEYS.indexOf(k) < 0 || copy[k] === "") delete copy[k];
+    if (!copy.bitrate) delete copy.bitrate;
+    await commit(function (st) { st.favorites.push(copy); }, "Saved " + s.name + " to favorites");
+  }
+}
+
+/* ---------- custom stream ---------- */
+let customTest = null;
+async function testCustom(ev) {
+  ev.preventDefault();
+  const raw = $("custom-url").value.trim();
+  const msg = $("custom-msg");
+  if (!raw) { msg.textContent = "Paste a stream address first."; return; }
+  const url = httpsUrl(raw);
+  if (!url) {
+    let isHttp = false;
+    try { isHttp = new URL(raw).protocol === "http:"; } catch (e) { isHttp = false; }
+    msg.textContent = isHttp ? "Only secure (https) streams can play here" : "That is not a valid address. It must start with https://";
+    alertMsg(msg.textContent); return;
+  }
+  if (state.customStations.some(function (c) { return c.url === url; })) { msg.textContent = "This stream is already in My streams."; return; }
+  if (customTest) { customTest.cancel(); }
+  let name = $("custom-name").value.trim().slice(0, 200);
+  if (!name) { try { name = new URL(url).hostname; } catch (e) { name = "My stream"; } }
+  msg.textContent = "Testing the stream. It must play for 3 seconds.";
+  announce(msg.textContent);
+  const ok = await new Promise(function (resolve) {
+    const a = new Audio();
+    let started = null, done = false;
+    const timer = setTimeout(function () { finish(false, "The stream did not play within 15 seconds."); }, START_TIMEOUT_MS);
+    function finish(res, why) { if (done) return; done = true; clearTimeout(timer); try { a.pause(); a.removeAttribute("src"); a.load(); } catch (e) { /* ignore */ } customTest = null; resolve({ ok: res, why: why }); }
+    customTest = { cancel: function () { finish(false, "Test cancelled."); } };
+    a.volume = 0.0001;
+    a.addEventListener("timeupdate", function () { if (started === null) started = a.currentTime; if (a.currentTime - started >= 3) finish(true); });
+    a.addEventListener("error", function () { const e = a.error; finish(false, e && e.code === 4 ? "This browser cannot play this stream, or the address cannot be reached." : "The stream failed to play."); });
+    a.addEventListener("ended", function () { finish(false, "The stream ended before 3 seconds."); });
+    a.src = url;
+    const pr = a.play(); if (pr && pr.catch) pr.catch(function (e) { if (e && e.name === "NotAllowedError") finish(false, "The browser blocked the test. Press the button again."); });
+  });
+  if (!ok.ok) { msg.textContent = "Not saved. " + ok.why; alertMsg(msg.textContent); return; }
+  const saved = await commit(function (st) { st.customStations.push({ id: uid("c"), name: name, url: url, added: new Date().toISOString() }); }, "Saved " + name + " to My streams", "custom-msg");
+  if (saved) { $("custom-url").value = ""; $("custom-name").value = ""; }
+}
+
+/* ---------- library ---------- */
+function libState(ul, title, detail, action) {
+  ul.appendChild(el("li", { cls: "state" }, [el("div", { cls: "info" }, [el("strong", { text: title }), el("span", { text: detail })]), action ? el("button", { type: "button", text: action.label, on: { click: action.run } }) : null]));
+}
+async function repairStation(saved,button){
+  button.disabled=true;
+  const old=saved.url;
+  try{
+    const rows=await Directory.get("/json/stations/byuuid/"+encodeURIComponent(saved.uuid));
+    const found=filterStations(rows,"Radio Browser").shown.find(row=>row.uuid===saved.uuid);
+    if(!found){announce("No supported secure address found. Favorite unchanged.");return;}
+    if(found.url===old){announce("Station address is current.");return;}
+    confirmAction("Update "+saved.name+" from "+new URL(old).host+" to "+found.url+"?", "Update address",async function(){
+      await commit(function(draft){
+        const item=draft.favorites.find(f=>f.id===saved.id && f.uuid===saved.uuid && f.url===old);
+        if(!item)throw {validation:true,message:"Favorite changed. Check again."};
+        item.url=found.url;
+      },"Station address updated");
+    });
+  }catch(e){announce("Directory unreachable. Favorite unchanged.");}
+  finally{button.disabled=false;}
+}
+function renderFavorites() {
+  const ul = $("fav-list");
+  clear(ul);
+  if (!state.favorites.length) { libState(ul, "No favorites yet", "Press Save on any station to keep it here.", { label: "Find stations", run: function () { nav("search"); $("q-name").focus(); } }); return; }
+  const items = state.favorites.map(stationItem);
+  state.favorites.forEach(function (s, i) {
+    ul.appendChild(el("li", null, [
+      el("div", { cls: "info" }, [el("span", { cls: "name", text: s.name }), el("span", { cls: "meta", text: stationMeta(s) }), detailsButton(s).info]),
+      el("div", { cls: "acts" }, [
+        playButton(items[i], items, i),
+        detailsButton(s).btn,
+        ...(/^[0-9a-f-]{36}$/i.test(s.uuid||"") ? [el("button",{type:"button",cls:"repair",text:"Check address","aria-label":"Check address for "+s.name,on:{click:function(e){repairStation(s,e.currentTarget);}}})] : []),
+        el("button", { type: "button", "aria-label": "Move " + s.name + " up", text: "Up", disabled: i === 0, data: { favAct: "up", favId: s.id }, on: { click: function () { moveFavorite(i, -1); } } }),
+        el("button", { type: "button", "aria-label": "Move " + s.name + " down", text: "Down", disabled: i === state.favorites.length - 1, data: { favAct: "down", favId: s.id }, on: { click: function () { moveFavorite(i, 1); } } }),
+        el("button", { type: "button", "aria-label": "Rename " + s.name, text: "Rename", on: { click: function () { openRename(s.id); } } }),
+        el("button", { type: "button", cls: "danger", "aria-label": "Remove " + s.name, text: "Remove", on: { click: function () { removeFavorite(i); } } })
+      ])
+    ]));
+  });
+}
+async function moveFavorite(i, d) {
+  const j = i + d;
+  if (j < 0 || j >= state.favorites.length) return;
+  const id = state.favorites[i].id;
+  const ok = await commit(function (st) { const t = st.favorites[i]; st.favorites[i] = st.favorites[j]; st.favorites[j] = t; }, null);
+  if (ok) {
+    announce("Moved " + state.favorites[j].name + " to position " + (j + 1));
+    const b = document.querySelector('[data-fav-id="' + CSS.escape(id) + '"][data-fav-act="' + (d < 0 ? "up" : "down") + '"]');
+    if (b && !b.disabled) b.focus(); else { const o = document.querySelector('[data-fav-id="' + CSS.escape(id) + '"]:not([disabled])'); if (o) o.focus(); }
+  }
+}
+async function removeFavorite(i) {
+  const item = clone(state.favorites[i]);
+  if (!item) return;
+  const ok = await commit(function (st) { st.favorites.splice(i, 1); }, null);
+  if (!ok) return;
+  const entry = { item: item, index: i, until: Date.now() + UNDO_MS };
+  undoStack.push(entry);
+  announce("Removed " + item.name + ". Undo is available for 10 seconds.");
+  toast("Removed " + item.name, function () { undoRemove(entry); });
+}
+async function undoRemove(entry) {
+  const k = undoStack.indexOf(entry);
+  if (k < 0) return;
+  if (Date.now() > entry.until) { undoStack.splice(k, 1); toast("Undo is no longer available."); return; }
+  if (isFav(entry.item.id)) { undoStack.splice(k, 1); return; }
+  const ok = await commit(function (st) { st.favorites.splice(Math.min(entry.index, st.favorites.length), 0, entry.item); }, null);
+  if (ok) { undoStack.splice(k, 1); toast("Restored " + entry.item.name); announce("Restored " + entry.item.name); }
+  else toast("Could not restore " + entry.item.name + ": it was not saved.");
+}
+let renameId = null;
+function openRename(id) {
+  const f = state.favorites.find(function (x) { return x.id === id; });
+  if (!f) return;
+  renameId = id; $("rename-input").value = f.name; $("rename-msg").textContent = "";
+  $("dlg-rename").showModal(); $("rename-input").select();
+}
+async function saveRename(ev) {
+  ev.preventDefault();
+  const name = $("rename-input").value.trim();
+  if (!name) { $("rename-msg").textContent = "The name cannot be empty."; return; }
+  const id = renameId;
+  const hadItem = state.favorites.some(function (x) { return x.id === id; });
+  const ok = await commit(function (st) { const f = st.favorites.find(function (x) { return x.id === id; }); if (!f) fail("file", "this favorite was removed, perhaps in another tab"); f.name = name.slice(0, 200); }, "Renamed to " + name, "rename-msg");
+  if (ok) { $("dlg-rename").close(); return; }
+  if (hadItem && !state.favorites.some(function (x) { return x.id === id; })) {
+    report("rename-msg", "Not saved: this favorite was removed, perhaps in another tab");
+  }
+}
+function renderCustom() {
+  const ul = $("custom-list");
+  clear(ul);
+  if (!state.customStations.length) { libState(ul, "No streams added", "Add your own secure stream address in the Search tab.", { label: "Add a stream", run: function () { nav("search"); $("custom-box").open = true; $("custom-url").focus(); } }); return; }
+  const items = state.customStations.map(function (c) { return { kind: "station", id: "custom:" + c.id, title: c.name, source: "Your stream", url: c.url, uuid: "" }; });
+  state.customStations.forEach(function (c, i) {
+    ul.appendChild(el("li", null, [
+      el("div", { cls: "info" }, [el("span", { cls: "name", text: c.name }), el("span", { cls: "meta", text: c.url })]),
+      el("div", { cls: "acts" }, [playButton(items[i], items, i), el("button", { type: "button", cls: "danger", "aria-label": "Remove " + c.name, text: "Remove", on: { click: function () { removeCustom(c.id); } } })])
+    ]));
+  });
+}
+function removeCustom(id) {
+  const c = state.customStations.find(function (x) { return x.id === id; });
+  if (!c) return;
+  confirmAction("Remove " + c.name + " from My streams? This cannot be undone.", "Remove", function () {
+    return commit(function (st) { st.customStations = st.customStations.filter(function (x) { return x.id !== id; }); }, "Removed " + c.name);
+  });
+}
+function latestStation(){
+  const item=recent.items.find(r=>httpsUrl(r.url));
+  if(!item)return null;
+  const saved=state.favorites.find(s=>s.id===item.id);
+  return saved?stationItem(saved):item;
+}
+$("resume-last").onclick=function(){
+  const r=latestStation();
+  if(r)playItem({kind:"station",id:r.id,title:r.title,source:r.source,url:r.url,uuid:r.uuid||""});
+};
+$("history-enable").onchange=async function(){
+  recent.enabled=this.checked;
+  try{localStorage.setItem("humhaven:history-off",this.checked?"0":"1");}catch(e){}
+  const kept=await Store.putCache("recent",recent);
+  $("history-msg").textContent=(this.checked?"History on.":"History off.")+(kept?"":" Storage unavailable. Check again after reload.");
+  renderRecent();
+};
+$("history-clear").onclick=function(){
+  confirmAction("Remove all listening history from this device?", "Clear history",async function(){
+    recent={items:[],last:null,enabled:historyEnabled()};
+    const cleared=await Store.putCache("recent",recent);
+    renderRecent();
+    $("history-msg").textContent=cleared?"Listening history cleared.":"Could not clear stored history. Try again.";
+    if(channel && cleared)channel.postMessage({type:"history-cleared"});
+  });
+};
+function renderRecent() {
+  $("history-enable").checked=historyEnabled();
+  $("resume-last").disabled=!latestStation();
+  $("history-clear").disabled=!recent.items.length;
+  const ul = $("recent-list");
+  clear(ul);
+  if (!recent.items.length) { libState(ul, "Nothing played yet", "Stations you play appear here, newest first."); return; }
+  const items = recent.items.filter(function (r) { return httpsUrl(r.url); }).map(function (r) { return { kind: r.kind, id: r.id, title: r.title, source: r.source, url: r.url, uuid: r.uuid }; });
+  items.forEach(function (it, i) {
+    ul.appendChild(el("li", null, [el("div", { cls: "info" }, [el("span", { cls: "name", text: it.title }), el("span", { cls: "meta", text: it.source })]), el("div", { cls: "acts" }, [playButton(it, items, i)])]));
+  });
+}
+
+/* ---------- confirm dialog ---------- */
+let confirmRun = null;
+function confirmAction(text, okLabel, run) {
+  $("confirm-text").textContent = text; $("confirm-ok").textContent = okLabel; confirmRun = run;
+  $("dlg-confirm").showModal();
+}
+
+/* ---------- purpose tabs: live tag searches, last list kept for offline viewing ---------- */
+const purpose = new Map();
+function purposeQuery(tag) {
+  const qs = new URLSearchParams({ tag: tag, tagExact: "true", is_https: "true", hidebroken: "true", order: "votes", reverse: "true", limit: String(PURPOSE_LIMIT) });
+  return "/json/stations/search?" + qs.toString();
+}
+function purposeState(name, kind, title, detail, action) {
+  const box = $(name + "-state");
+  clear(box);
+  if (!kind) return;
+  box.appendChild(el("div", { cls: "state" + (kind === "error" ? " error" : "") }, [el("strong", { text: title }), detail ? el("span", { text: detail }) : null,
+    action ? el("div", { cls: "chips" }, [el("button", { type: "button", text: action.label, on: { click: action.run } })]) : null]));
+}
+function renderTags(name) {
+  const box = $(name + "-tags");
+  const cur = purpose.get(name) && purpose.get(name).tag;
+  if (box.children.length) {
+    Array.prototype.forEach.call(box.children, function (b) { b.setAttribute("aria-pressed", b.textContent === cur ? "true" : "false"); });
+    return;
+  }
+  PURPOSES[name].tags.forEach(function (t) {
+    box.appendChild(el("button", { type: "button", "aria-pressed": t === cur ? "true" : "false", text: t, on: { click: function () { nav(name, slugify(t)); } } }));
+  });
+}
+async function loadPurpose(name, tag) {
+  if (!PURPOSE_NAMES.includes(name)) return;
+  if (!purpose.has(name)) {
+    purpose.set(name, { tag: PURPOSES[name].tags[0], token: 0, items: [], from: "none", at: 0 });
+  }
+  const p = purpose.get(name);
+  if (tag) p.tag = tag;
+  const token = ++p.token;
+  const key = "purpose:" + name + ":" + p.tag;
+  const changed = !!tag && $(name + "-list").getAttribute("data-tag") !== p.tag;
+  renderTags(name);
+  if (changed) clear($(name + "-list"));
+  purposeState(name, "loading", "Loading " + p.tag + " stations", null);
+  let raw = null;
+  try {
+    if (navigator.onLine === false) throw new Error("offline");
+    raw = await Directory.get(purposeQuery(p.tag));
+    if (!Array.isArray(raw)) throw new Error("unexpected answer");
+  } catch (e) { raw = null; }
+  if (token !== p.token) return;
+  if (raw) {
+    p.items = filterStations(raw, "Radio Browser").shown; p.from = "live"; p.at = Date.now();
+    Store.putCache(key, { at: p.at, items: p.items });
+    if (p.items.length) purposeState(name, null);
+    else purposeState(name, "empty", "No playable " + p.tag + " stations right now", "Try another style, or use Search.");
+  } else {
+    let cached = null;
+    try { cached = await Store.get(key); } catch (e) { cached = null; }
+    if (token !== p.token) return;
+    const items = [];
+    if (isObj(cached) && Array.isArray(cached.items) && typeof cached.at === "number") cached.items.forEach(function (s) { try { vStation(s, "cached"); items.push(s); } catch (e) { /* skip a damaged row */ } });
+    p.items = items; p.from = items.length ? "cache" : "none"; p.at = items.length ? cached.at : 0;
+    const offline = navigator.onLine === false;
+    purposeState(name, "error", offline ? "You are offline" : "Could not reach the station directory",
+      (offline ? "Radio needs an internet connection." : "Check your connection.") + (items.length ? " Showing the list saved " + fmtAge(Date.now() - cached.at) + "; stations play only with a connection." : ""),
+      { label: "Try again", run: function () { loadPurpose(name); } });
+  }
+  renderStationList($(name + "-list"), p.items, { save: true });
+  $(name + "-list").setAttribute("data-tag", p.tag);
+}
+function renderPurposeLists() {
+  PURPOSE_NAMES.forEach(function (n) { if (purpose.get(n) && purpose.get(n).items.length) renderStationList($(n + "-list"), purpose.get(n).items, { save: true }); });
+}
+
+/* ---------- timers: one clock computed from timestamps ----------
+   tick() only reads the clock and updates the page. schedule() sets one timeout for the next moment that
+   matters (a phase end, the fade start, the sleep end) and, while the page is visible, a 1 s display tick.
+   The next timeout is always set from a fresh task (a message hop), so Chrome never sees a long timer chain
+   and does not delay it by up to a minute in a hidden tab. */
+let timers = { focus: null, sleep: null };
+let focusLastPhase = null, boundaryTimer = null, displayTimer = null;
+const hop = (function () {
+  try { const ch = new MessageChannel(); let fn = null; ch.port1.onmessage = function () { const f = fn; fn = null; if (f) f(); }; return function (f) { fn = f; ch.port2.postMessage(0); }; }
+  catch (e) { return function (f) { Promise.resolve().then(f); }; }
+})();
+function clockTime(ms) { try { return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); } catch (e) { return new Date(ms).toISOString().slice(11, 16); } }
+function canFade() { return volumeWorks && !casting(); }
+function focusStatus(f, t) {
+  const work = f.work * 60000, brk = f.brk * 60000, total = f.sessions * work + (f.sessions - 1) * brk;
+  const el2 = t - f.startedAt;
+  if (el2 >= total) return { done: true, total: total };
+  const cycle = work + brk, n = Math.floor(el2 / cycle), into = el2 - n * cycle;
+  if (into < work) return { done: false, phase: "work", session: n + 1, remaining: work - into, key: "w" + n, total: total };
+  return { done: false, phase: "break", session: n + 1, remaining: cycle - into, key: "b" + n, total: total };
+}
+function saveTimers() { Store.putCache("timers", timers); }
+function nextBoundary(t) {
+  let ms = Infinity;
+  const f = timers.focus;
+  if (f) { const st = focusStatus(f, t); ms = Math.min(ms, st.done ? 0 : st.remaining); }
+  const s = timers.sleep;
+  if (s) {
+    const rem = s.endsAt - t, fadeMs = canFade() ? s.fadeSec * 1000 : 0;
+    ms = Math.min(ms, rem > fadeMs ? rem - fadeMs : Math.min(rem, 500));
+  }
+  return ms;
+}
+function schedule() {
+  clearTimeout(boundaryTimer); boundaryTimer = null;
+  const ms = nextBoundary(Date.now());
+  if (ms !== Infinity) boundaryTimer = setTimeout(onBoundary, Math.max(0, ms) + 20);
+  const want = !!(timers.focus || timers.sleep) && document.visibilityState !== "hidden";
+  if (want && !displayTimer) displayTimer = setInterval(tick, 1000);
+  if (!want && displayTimer) { clearInterval(displayTimer); displayTimer = null; }
+}
+function onBoundary() { boundaryTimer = null; tick(); hop(schedule); }
+function startFocus() {
+  const w = Number($("f-work").value), b = Number($("f-break").value), s = Number($("f-sessions").value);
+  const bad = !(Number.isInteger(w) && w >= 1 && w <= 120) ? "Work must be a whole number from 1 to 120 minutes." :
+    !(Number.isInteger(b) && b >= 1 && b <= 60) ? "Break must be a whole number from 1 to 60 minutes." :
+    !(Number.isInteger(s) && s >= 1 && s <= 12) ? "Sessions must be a whole number from 1 to 12." : "";
+  if (bad) { $("focus-msg").textContent = bad; alertMsg(bad); applySettingsToUi(); return; }
+  timers.focus = { startedAt: Date.now(), work: w, brk: b, sessions: s, chime: $("f-chime").checked };
+  if (timers.focus.chime) Chime.unlock();
+  focusLastPhase = null;
+  saveTimers();
+  commit(function (st) { st.settings.focusWork = w; st.settings.focusBreak = b; st.settings.focusSessions = s; st.settings.chime = timers.focus.chime; }, null);
+  $("focus-msg").textContent = "";
+  announce("Focus timer started: " + plural(w, "minute", "minutes") + " of work.");
+  tick(); schedule();
+}
+function stopFocus(msg) { timers.focus = null; saveTimers(); focusLastPhase = null; announce(msg || "Focus timer stopped."); tick(); schedule(); }
+function startSleep(min) {
+  if (!(Number.isInteger(min) && min >= 1 && min <= 720)) { $("sleep-msg").textContent = "Minutes must be a whole number from 1 to 720."; alertMsg($("sleep-msg").textContent); return; }
+  timers.sleep = { endsAt: Date.now() + min * 60000, fadeSec: state.settings.fadeSec };
+  saveTimers(); postSleep();
+  $("sleep-msg").textContent = "";
+  announce("Sleep timer set for " + plural(min, "minute", "minutes") + ".");
+  tick(); schedule();
+}
+function cancelSleep() { timers.sleep = null; fadeFactor = 1; applyLevels(); saveTimers(); postSleep(); announce("Sleep timer cancelled."); tick(); schedule(); }
+/* one sleep timer for every open tab: a start or cancel here is sent to the others (each tab still ends on the shared end time) */
+function postSleep() { if (channel) try { channel.postMessage({ type: "sleep", sleep: timers.sleep }); } catch (e) { /* ignore */ } }
+function validSleep(s, t) { return isObj(s) && Number.isFinite(s.endsAt) && Number.isFinite(s.fadeSec) && s.fadeSec >= 0 && s.fadeSec <= 300 && s.endsAt > t && s.endsAt - t <= 720 * 60000; }
+function adoptSleep(s) {
+  const t = Date.now();
+  if (s === null) {
+    if (!timers.sleep) return;
+    timers.sleep = null; fadeFactor = 1; applyLevels();
+    $("sleep-msg").textContent = "Sleep timer cancelled in another tab.";
+  } else if (validSleep(s, t)) {
+    timers.sleep = { endsAt: s.endsAt, fadeSec: s.fadeSec };
+    $("sleep-msg").textContent = "";
+  } else return;
+  tick(); schedule();
+}
+function tick() {
+  const t = Date.now();
+  const f = timers.focus;
+  if (f) {
+    const st = focusStatus(f, t);
+    if (st.done) {
+      const endAt = f.startedAt + st.total, late = t - endAt > 60000;
+      if (f.chime && !late) Chime.play();
+      timers.focus = null; saveTimers(); focusLastPhase = null;
+      announce("Focus timer finished. Well done.");
+      $("focus-msg").textContent = late ? "Your focus timer finished at " + clockTime(endAt) + " while this page was in the background." : "Finished " + plural(f.sessions, "session", "sessions") + ".";
+    } else {
+      if (focusLastPhase !== null && focusLastPhase !== st.key) {
+        /* a phase that began over a minute ago (the page was asleep) is announced, not chimed */
+        const into = (st.phase === "work" ? f.work : f.brk) * 60000 - st.remaining;
+        if (f.chime && into <= 60000) Chime.play();
+        announce(st.phase === "work" ? "Break over. Work session " + st.session + " of " + f.sessions + "." : "Work session done. Take a break.");
+      }
+      focusLastPhase = st.key;
+      $("focus-display").textContent = fmtTime(st.remaining);
+      $("focus-phase").textContent = (st.phase === "work" ? "Work, session " : "Break after session ") + st.session + " of " + f.sessions;
+    }
+  }
+  if (!timers.focus) {
+    $("focus-display").textContent = fmtTime(Number($("f-work").value || state.settings.focusWork) * 60000);
+    $("focus-phase").textContent = "Not running.";
+  }
+  $("focus-start").disabled = !!timers.focus; $("focus-stop").disabled = !timers.focus;
+
+  const s = timers.sleep;
+  if (s) {
+    const rem = s.endsAt - t, fadeMs = s.fadeSec * 1000, fades = canFade();
+    if (rem <= 0) {
+      timers.sleep = null;
+      /* the sleeper is not woken by a focus chime later: the sleep timer ends the focus timer too */
+      const endedFocus = !!timers.focus;
+      if (endedFocus) { timers.focus = null; focusLastPhase = null; $("focus-msg").textContent = "Focus timer stopped by the sleep timer."; }
+      saveTimers();
+      const late = -rem > 60000;
+      fadeFactor = 1;
+      stopAll();
+      applyLevels();
+      announce("Sleep timer ended. Sound stopped.");
+      $("sleep-msg").textContent = late ? "Sleep timer ended at " + clockTime(s.endsAt) + " and stopped the radio." : "Sleep timer ended and stopped the radio.";
+      if (endedFocus) { tick(); return; }
+    } else {
+      const nf = fades && fadeMs > 0 && rem < fadeMs ? rem / fadeMs : 1;
+      if (nf !== fadeFactor) { fadeFactor = nf; applyLevels(); }
+      $("sleep-display").textContent = fmtTime(rem);
+      $("sleep-phase").textContent = nf < 1 ? "Fading out" : fades ? "Running" : "Running. It will stop without a fade, because " + (casting() ? "the cast device" : "this device") + " sets the volume.";
+      $("np-sleep").textContent = "Sleep " + fmtTime(rem); $("np-sleep").hidden = false;
+    }
+  }
+  if (!timers.sleep) { $("sleep-display").textContent = "0:00"; $("sleep-phase").textContent = "Not running."; $("np-sleep").hidden = true; }
+  $("sleep-cancel").disabled = !timers.sleep;
+  $("sleep-start").textContent = timers.sleep ? "Restart sleep timer" : "Start sleep timer";
+}
+async function restoreTimers() {
+  let saved = null;
+  try { saved = await Store.get("timers"); } catch (e) { saved = null; }
+  if (!isObj(saved)) return;
+  const t = Date.now();
+  const f = saved.focus, s = saved.sleep;
+  const inRange = function (v, lo, hi) { return Number.isInteger(v) && v >= lo && v <= hi; };
+  if (isObj(f) && Number.isFinite(f.startedAt) && inRange(f.work, 1, 120) && inRange(f.brk, 1, 60) && inRange(f.sessions, 1, 12) && f.startedAt <= t) {
+    const st = focusStatus(f, t);
+    if (!st.done) timers.focus = f;
+    else $("focus-msg").textContent = "Your focus timer finished at " + clockTime(f.startedAt + st.total) + " while this page was closed.";
+  }
+  if (isObj(s) && Number.isFinite(s.endsAt) && Number.isFinite(s.fadeSec) && s.fadeSec >= 0 && s.fadeSec <= 300) {
+    if (s.endsAt > t && s.endsAt - t <= 720 * 60000) timers.sleep = s;
+    else if (s.endsAt <= t) {
+      $("sleep-msg").textContent = "Your sleep timer ended at " + clockTime(s.endsAt) + " while this page was closed.";
+      if (timers.focus) { timers.focus = null; $("focus-msg").textContent = "Focus timer stopped by the sleep timer."; }
+    }
+  }
+  if (timers.focus !== f || timers.sleep !== s) saveTimers();
+}
+
+/* ---------- backup ---------- */
+function download(name, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = el("a", { href: url, download: name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  return blob.size;
+}
+function exportBackup() {
+  if (readOnly) { $("backup-msg").textContent = "Your saved data could not be read, so a normal backup would be empty. Use Export saved data as is in the banner."; alertMsg($("backup-msg").textContent); return; }
+  const d = new Date().toISOString();
+  const bytes = download("mellowmuffle-backup-" + d.slice(0, 10) + ".json", { app: "MellowMuffle", schema: SCHEMA, exported: d, favorites: state.favorites, customStations: state.customStations, settings: state.settings });
+  if (bytes > MAX_IMPORT_BYTES) { $("backup-msg").textContent = "Backup file created, but it is " + Math.ceil(bytes / 1048576) + " MB, over the 64 MB this app can import back. Keep it, and remove old favorites before the next backup."; alertMsg($("backup-msg").textContent); return; }
+  $("backup-msg").textContent = "Backup file created. Keep it somewhere safe.";
+  announce("Backup file created.");
+}
+function exportRaw() { download("mellowmuffle-saved-data-as-is.json", { app: "MellowMuffle", note: "raw saved data", data: rawStored }); }
+function parseBackup(text) {
+  let data;
+  try {
+    data = JSON.parse(text, function (k, v) { if (FORBIDDEN_KEYS.indexOf(k) >= 0) { const e = new Error("the file contains a forbidden field name (\"" + k + "\")"); e.validation = true; throw e; } return v; });
+  } catch (e) { if (e.validation) throw e; fail("file", "is not valid JSON"); }
+  if (!isObj(data)) fail("file", "is not a MellowMuffle backup");
+  /* backups made before the rename say "HumHaven" */
+  if (data.app !== "MellowMuffle" && data.app !== "HumHaven") fail("file", "is not a MellowMuffle backup");
+  if (typeof data.schema !== "number" || !Number.isInteger(data.schema)) fail("file", "has no data version number");
+  if (data.schema > SCHEMA) fail("file", "is from a newer version (data version " + data.schema + "); this version reads up to " + SCHEMA);
+  if (data.schema < 1) fail("file", "has an unknown data version " + data.schema);
+  if (data.schema < SCHEMA) {
+    const dropped = { mixes: 0, ambient: false };
+    const migrated = migrate(Object.assign({}, data, { rev: null }), dropped);
+    return { favorites: migrated.favorites, customStations: migrated.customStations, settings: migrated.settings, dropped: dropped };
+  }
+  if (data.app !== "MellowMuffle") fail("file", "is not a MellowMuffle backup");
+  onlyKeys(data, ["app", "schema", "exported", "favorites", "customStations", "settings"], "file");
+  if (data.exported !== undefined && typeof data.exported !== "string") fail("exported", "must be text");
+  vCollections(data, "");
+  return { favorites: data.favorites, customStations: data.customStations, settings: data.settings, dropped: null };
+}
+let pendingImport = null;
+let pendingRevision = null;
+async function storeRevision() {
+  try {
+    const raw = await Store.get("state");
+    if (raw && typeof raw.rev === "number") return String(raw.rev);
+  } catch (e) { /* fall through to memory */ }
+  return state.rev === null || state.rev === undefined ? "" : String(state.rev);
+}
+function importPreview(inc) {
+  function diff(cur, incoming) {
+    const curIds = new Map(cur.map(function (x) { return [x.id, x]; }));
+    let add = 0, upd = 0, same = 0;
+    incoming.forEach(function (x) { const c = curIds.get(x.id); if (!c) add++; else if (JSON.stringify(c) !== JSON.stringify(x)) upd++; else same++; });
+    const keep = cur.filter(function (x) { return !incoming.some(function (y) { return y.id === x.id; }); }).length;
+    return { add: add, upd: upd, same: same, keep: keep };
+  }
+  return { favorites: diff(state.favorites, inc.favorites), customStations: diff(state.customStations, inc.customStations) };
+}
+async function onImportFile() {
+  const input = $("import-file");
+  const file = input.files && input.files[0];
+  input.value = "";
+  if (!file) return;
+  const msg = $("backup-msg");
+  if (file.size > MAX_IMPORT_BYTES) { msg.textContent = "Import refused: the file is larger than 64 MB. Nothing was changed."; alertMsg(msg.textContent); return; }
+  if (file.size === 0) { msg.textContent = "Import refused: the file is empty. Nothing was changed."; alertMsg(msg.textContent); return; }
+  let inc;
+  try {
+    const text = await file.text();
+    if (globalThis.OmnBackup) {
+      const prepared = OmnBackup.prepare(text, MAX_IMPORT_BYTES, function () { parseBackup(text); return true; }, await storeRevision());
+      pendingRevision = prepared.revision;
+      inc = parseBackup(text);
+    } else {
+      pendingRevision = await storeRevision();
+      inc = parseBackup(text);
+    }
+  }
+  catch (e) { msg.textContent = "Import refused: " + (e.validation ? e.message : "the file could not be read") + ". Nothing was changed."; alertMsg(msg.textContent); return; }
+  pendingImport = inc;
+  const pv = importPreview(inc);
+  const box = $("import-preview");
+  clear(box);
+  const labels = { favorites: "Favorites", customStations: "My streams" };
+  const ul = el("ul");
+  Object.keys(labels).forEach(function (k) {
+    const d = pv[k];
+    ul.appendChild(el("li", { text: labels[k] + ": " + d.add + " to add, " + d.upd + " to update, " + d.same + " unchanged, " + d.keep + " only in this browser" }));
+  });
+  box.appendChild(el("p", { text: "The file is valid. Here is what it would change:" }));
+  box.appendChild(ul);
+  const dr = inc.dropped;
+  if (dr && (dr.mixes || dr.ambient)) box.appendChild(el("p", { cls: "note", text: "This backup is from an older version. " + [dr.mixes ? plural(dr.mixes, "saved mix", "saved mixes") : "", dr.ambient ? "the ambient sound settings" : ""].filter(Boolean).join(" and ").replace(/^t/, "T") + " in it " + (dr.mixes + (dr.ambient ? 1 : 0) > 1 ? "are" : "is") + " not used any more and will not be imported." }));
+  box.appendChild(el("p", { cls: "note", text: "Merge adds and updates items and keeps the ones only in this browser. Replace makes this browser match the file exactly, settings included." }));
+  $("import-warn").textContent = "";
+  $("import-replace").textContent = "Replace all";
+  $("import-replace").dataset.step = "1";
+  $("dlg-import").showModal();
+}
+async function applyImport(mode) {
+  const inc = pendingImport;
+  if (!inc) return;
+  if (mode === "replace" && $("import-replace").dataset.step === "1") {
+    const pv = importPreview(inc);
+    $("import-warn").textContent = "Replace will delete " + plural(pv.favorites.keep, "favorite", "favorites") + " and " + plural(pv.customStations.keep, "stream", "streams") + " that are not in the file, and overwrite your settings. Press Replace again to confirm.";
+    $("import-replace").textContent = "Yes, replace";
+    $("import-replace").dataset.step = "2";
+    $("import-replace").dataset.rev = String(state.rev);
+    $("import-replace").focus();
+    return;
+  }
+  /* another tab changed the data after the warning: warn again with the new numbers instead of deleting unseen items */
+  if (mode === "replace" && $("import-replace").dataset.rev !== String(state.rev)) {
+    const pv = importPreview(inc);
+    $("import-warn").textContent = "Your data changed in another tab. Replace will now delete " + plural(pv.favorites.keep, "favorite", "favorites") + " and " + plural(pv.customStations.keep, "stream", "streams") + " that are not in the file, and overwrite your settings. Press Replace again to confirm.";
+    $("import-replace").dataset.rev = String(state.rev);
+    $("import-replace").focus();
+    return;
+  }
+  const write = function (st) {
+    if (mode === "replace") {
+      st.favorites = clone(inc.favorites); st.customStations = clone(inc.customStations); st.settings = clone(inc.settings);
+    } else {
+      ["favorites", "customStations"].forEach(function (k) {
+        inc[k].forEach(function (x) { const i = st[k].findIndex(function (y) { return y.id === x.id; }); if (i >= 0) st[k][i] = clone(x); else st[k].push(clone(x)); });
+      });
+    }
+  };
+  const okMsg = mode === "replace" ? "Backup restored: this browser now matches the file." : "Backup merged.";
+  let ok = false;
+  if (globalThis.OmnBackup) {
+    const preview = { value: inc, revision: pendingRevision === null ? await storeRevision() : pendingRevision };
+    const before = clone(state);
+    try {
+      const status = await OmnBackup.commitPrepared(preview, {
+        lock: async function (fn) { return fn(); },
+        revision: storeRevision,
+        snapshot: async function () {},
+        apply: async function () {
+          ok = await commit(write, okMsg, "backup-msg");
+          if (!ok) throw new Error("not saved");
+        },
+        finish: async function () {},
+        rollback: async function () { state = before; await reloadFromStore(); }
+      });
+      if (status === "stale") {
+        await reloadFromStore();
+        report("backup-msg", "Not saved: another tab changed your data first. The latest data is shown now; please try again.");
+        return;
+      }
+    } catch (e) {
+      ok = false;
+    }
+  } else {
+    ok = await commit(write, okMsg, "backup-msg");
+  }
+  if (ok) { pendingImport = null; pendingRevision = null; $("dlg-import").close(); applySettingsToUi(); }
+}
+
+/* ---------- settings UI ---------- */
+function applyTheme() { applyLook(readLook()); }
+function applySettingsToUi() {
+  const s = state.settings;
+  applyTheme();
+  $("lvl-stream").value = String(Math.round(s.streamLevel * 100));
+  $("fade-sec").value = String(s.fadeSec);
+  if (!timers.focus) { $("f-work").value = String(s.focusWork); $("f-break").value = String(s.focusBreak); $("f-sessions").value = String(s.focusSessions); $("f-chime").checked = s.chime; }
+  applyLevels();
+}
+function renderData() { renderFavorites(); renderCustom(); renderResults(); renderPurposeLists(); }
+
+/* ---------- tabs and deep links ----------
+   URL forms: #focus #relax #sleep #search #library #timers (home = no hash), #focus/lofi (a style on a purpose tab),
+   #genre/<tag> and #station/<name-slug> (public directory names only), #library/<section>, #timers/<focus|sleep>, #about.
+   Old #radio still opens Search. Private items (saved streams) never get a link. */
+const TABS = ["focus", "relax", "sleep", "radio", "library", "timers"];
+const APP_NAME = "MellowMuffle Radio";
+const TAB_LABEL = { focus: "Focus", relax: "Relax", sleep: "Sleep", radio: "Search", library: "Library", timers: "Timers" };
+const VIEW_SLUG = { focus: "focus", relax: "relax", sleep: "sleep", radio: "search", library: "library", timers: "timers" };
+const SECTIONS = { library: { favorites: "s-favorites", "my-streams": "s-my-streams", recent: "s-recent", backup: "s-backup", settings: "s-settings" }, timers: { focus: "s-focus-timer", sleep: "s-sleep-timer" } };
+let currentTab = "focus", routing = false, lastHash = null, aboutPushed = false;
+function slugify(t) {
+  const x = String(t || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  return x;
+}
+function setTitle(part) { document.title = part ? part + " · " + APP_NAME : APP_NAME; }
+function showTab(name) {
+  currentTab = name;
+  TABS.forEach(function (t) {
+    $("tab-" + t).hidden = t !== name;
+    const b = document.querySelector('nav.tabs [data-tab="' + t + '"]');
+    if (t === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+  if (PURPOSE_NAMES.includes(name) && !purpose.get(name)) loadPurpose(name);
+}
+function hashOf(view, item) { return view ? "#" + view + (item ? "/" + item : "") : ""; }
+/* user navigation: a new history entry, then route */
+function nav(view, item) {
+  const h = hashOf(view === "radio" ? "search" : view, item);
+  if (location.hash !== h) history.pushState(null, "", h || location.pathname + location.search);
+  applyRoute(false);
+}
+function replaceHash(h) { try { history.replaceState(null, "", h || location.pathname + location.search); } catch (e) { /* ignore */ } lastHash = location.hash; }
+/* a search done on the Search tab keeps the address in step (no new history entry) */
+function syncSearchHash(p) {
+  if (routing || currentTab !== "radio" || $("tab-radio").hidden) return;
+  const only = p.tag && !p.name && !p.countrycode && !p.language && slugify(p.tag);
+  replaceHash(only ? "#genre/" + only : "#search");
+  setTitle(only ? p.tag + " stations" : "Search");
+}
+function focusHeading(el) { if (!el) return; el.setAttribute("tabindex", "-1"); try { el.focus({ preventScroll: false }); } catch (e) { /* ignore */ } }
+function routeMsg(msg) { announce(msg); toast(msg); }
+function unknownRoute(msg) { showTab("focus"); setTitle(null); replaceHash(""); routeMsg(msg); }
+function findStationRow(slug, items) {
+  const seen = Object.create(null);
+  for (let i = 0; i < items.length; i++) {
+    let base = slugify(items[i].name) || ("station-" + String(items[i].uuid || items[i].id).slice(0, 8)), n = (seen[base] = (seen[base] || 0) + 1);
+    const sl = n > 1 ? base + "-" + n : base;
+    if (sl === slug) return items[i];
+  }
+  return null;
+}
+async function applyRoute(initial) {
+  const h = location.hash;
+  if (!initial && h === lastHash) return;
+  lastHash = h;
+  let raw = "";
+  try { raw = decodeURIComponent(h.slice(1)); } catch (e) { raw = "?"; }
+  const dlg = $("dlg-about");
+  const seg = raw.toLowerCase().split("/"), v = seg[0], item = seg.slice(1).join("/");
+  if (raw === "about") {
+    if (!dlg.open) { if (initial) showTab("focus"); setTitle("About and privacy"); dlg.showModal(); }
+    return;
+  }
+  if (dlg.open) dlg.close();
+  if (!raw) { showTab("focus"); setTitle(null); if (!initial) focusHeading($("h-focus")); return; }
+  const view = v === "search" ? "radio" : v;
+  /* an in-page anchor that is not a route (skip link, ids) is left alone */
+  if (TABS.indexOf(view) < 0 && v !== "genre" && v !== "station") {
+    if (document.getElementById(raw)) return;
+    unknownRoute("That link did not match a page here. Showing Focus."); return;
+  }
+  if (v === "genre") {
+    const g = slugify(item);
+    if (!g) { unknownRoute("That link had no style. Showing Focus."); return; }
+    showTab("radio"); $("q-name").value = ""; $("q-tag").value = g.replace(/-/g, " "); $("q-country").value = ""; $("q-lang").value = "";
+    setTitle(g.replace(/-/g, " ") + " stations");
+    routing = true; const pr = runSearch(false); routing = false; await pr;
+    if (!initial) focusHeading($("h-radio"));
+    return;
+  }
+  if (v === "station") {
+    const slug = slugify(item);
+    if (!slug) { unknownRoute("That link had no station. Showing Focus."); return; }
+    showTab("radio"); $("q-name").value = slug.replace(/-/g, " ").replace(/-?\d+$/, "").trim() || slug; $("q-tag").value = ""; $("q-country").value = ""; $("q-lang").value = "";
+    routing = true; const pr = runSearch(false); routing = false; await pr;
+    const st = findStationRow(slug, search.items);
+    if (st) {
+      setTitle(st.name);
+      const btn = document.querySelector('#result-list [data-play-id="' + (window.CSS && CSS.escape ? CSS.escape(st.id) : st.id) + '"]');
+      if (btn) { btn.scrollIntoView({ block: "center" }); btn.focus(); }
+    } else {
+      setTitle("Search");
+      if (search.from === "live") { radioState("empty", "That station was not found", "It may have moved or been removed. These are the closest matches in the directory."); announce("That station was not found."); }
+    }
+    return;
+  }
+  showTab(view);
+  const label = TAB_LABEL[view];
+  if (PURPOSE_NAMES.includes(view) && item) {
+    const tag = PURPOSES[view].tags.find(function (t) { return slugify(t) === slugify(item); });
+    if (tag) { setTitle(tag + " · " + label); loadPurpose(view, tag); if (!initial && !(document.activeElement && document.activeElement.closest("#" + view + "-tags"))) focusHeading($("h-" + view)); return; }
+    routeMsg("That style is not on this page. Showing " + label + ".");
+    replaceHash("#" + VIEW_SLUG[view]);
+  } else if (SECTIONS[view] && item) {
+    const id = SECTIONS[view][item];
+    if (id) { const t = $(id); setTitle(t.textContent + " · " + label); if (!initial) { focusHeading(t); } else t.scrollIntoView(); return; }
+    routeMsg("That section was not found. Showing " + label + ".");
+    replaceHash("#" + VIEW_SLUG[view]);
+  } else if (item) {
+    routeMsg("That link was only partly recognised. Showing " + label + ".");
+    replaceHash("#" + VIEW_SLUG[view]);
+  } else if (v === "radio") replaceHash("#search");
+  setTitle(label);
+  if (!initial) focusHeading($("h-" + view));
+}
+
+function openAbout() { if (location.hash !== "#about") { history.pushState(null, "", "#about"); aboutPushed = true; } lastHash = "#about"; setTitle("About and privacy"); $("dlg-about").showModal(); }
+/* ---------- wiring ---------- */
+function wire() {
+  // Native fragment links work before storage initialization and with modifier keys.
+  window.addEventListener("popstate", function () { applyRoute(false); });
+  window.addEventListener("hashchange", function () { applyRoute(false); });
+  $("p-toggle").addEventListener("click", togglePlay);
+  $("p-stop").addEventListener("click", stopAll);
+  $("p-prev").addEventListener("click", function () { step(-1); });
+  $("p-next").addEventListener("click", function () { step(1); });
+  $("p-cast").addEventListener("click", promptCast);
+  $("p-retry").addEventListener("click", function () { if (now.main) { attempt = 0; hadPlayed = false; now.error = null; load(); } });
+  $("p-skip").addEventListener("click", function () { step(1); });
+  $("lvl-stream").addEventListener("input", function () { state.settings.streamLevel = Number($("lvl-stream").value) / 100; applyLevels(); });
+  $("lvl-stream").addEventListener("change", async function () {
+    const sl = Number($("lvl-stream").value) / 100;
+    const ok = await commit(function (st) { st.settings.streamLevel = sl; }, null);
+    if (!ok) { state.settings.streamLevel = sl; toast("Volume not saved; it will reset when you reload."); }
+  });
+  $("look").addEventListener("click", function () {
+    const cur = document.documentElement.getAttribute("data-look") || look;
+    const l = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal";
+    applyLook(l);
+    if (!saveLook(l)) toast("Look applied for now; it could not be saved.");
+  });
+  window.addEventListener("storage", function (e) { if (e.key === HUB_PREFS || e.key === null) applyLook(readLook()); });
+  try { const mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) applyLook(null); }); } catch (e) {}
+  $("fade-sec").addEventListener("change", async function () {
+    const v = Number($("fade-sec").value);
+    if (!(Number.isInteger(v) && v >= 0 && v <= 300)) { $("settings-msg").textContent = "Fade must be a whole number from 0 to 300 seconds. Kept " + state.settings.fadeSec + "."; $("fade-sec").value = String(state.settings.fadeSec); return; }
+    const okf = await commit(function (st) { st.settings.fadeSec = v; }, "Sleep fade set to " + v + " seconds", "settings-msg");
+    if (!okf) $("fade-sec").value = String(state.settings.fadeSec);
+  });
+  ["f-work", "f-break", "f-sessions"].forEach(function (id) { $(id).addEventListener("input", function () { if (!timers.focus) tick(); }); });
+  $("focus-start").addEventListener("click", startFocus);
+  $("focus-stop").addEventListener("click", function () { stopFocus(); });
+  document.querySelectorAll("#sleep-presets [data-min]").forEach(function (b) { b.addEventListener("click", function () { startSleep(Number(b.dataset.min)); }); });
+  $("sleep-form").addEventListener("submit", function (ev) { ev.preventDefault(); startSleep(Number($("sleep-min").value)); });
+  $("sleep-cancel").addEventListener("click", cancelSleep);
+  $("search-form").addEventListener("submit", function (ev) { ev.preventDefault(); clearTimeout(search.debounce); runSearch(false); });
+  ["q-name", "q-tag", "q-lang"].forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      clearTimeout(search.debounce);
+      const v = $(id).value.trim();
+      if (v.length >= 2 || v.length === 0) search.debounce = setTimeout(function () { runSearch(false); }, 600);
+    });
+  });
+  $("q-order").addEventListener("change", function () { if (search.params) runSearch(false); });
+  $("more").addEventListener("click", function () { runSearch(true); });
+  $("custom-form").addEventListener("submit", testCustom);
+  $("export").addEventListener("click", exportBackup);
+  $("clear-all").addEventListener("click", function () {
+    const n = state.favorites.length, c = state.customStations.length;
+    confirmAction("Delete " + plural(n, "favorite", "favorites") + ", " + plural(c, "stream", "streams") + ", your settings, recently played and timers? This cannot be undone.", "Delete all", async function () {
+      const ok = await commit(function (st) { const d = defaultState(); st.favorites = d.favorites; st.customStations = d.customStations; st.settings = d.settings; }, "All saved data deleted.", "backup-msg");
+      if (!ok) return;
+      recent = { items: [], last: null }; Store.putCache("recent", recent);
+      /* saved lists hold search words and directory answers: clear them too */
+      Store.putCache("lastSearch", null);
+      PURPOSE_NAMES.forEach(function (n) { PURPOSES[n].tags.forEach(function (t) { Store.putCache("purpose:" + n + ":" + t, null); }); });
+      timers = { focus: null, sleep: null }; fadeFactor = 1; saveTimers();
+      stopAll(); applySettingsToUi(); renderRecent(); tick(); schedule();
+    });
+  });
+  $("import-file").addEventListener("change", onImportFile);
+  $("import-merge").addEventListener("click", function () { applyImport("merge"); });
+  $("import-replace").addEventListener("click", function () { applyImport("replace"); });
+  $("rename-form").addEventListener("submit", saveRename);
+  $("confirm-ok").addEventListener("click", async function () { const r = confirmRun; confirmRun = null; $("dlg-confirm").close(); if (r) await r(); });
+  $("dlg-confirm").addEventListener("close", function () { confirmRun = null; });
+  $("open-about").addEventListener("click", openAbout);
+  $("open-about-2").addEventListener("click", openAbout);
+  $("dlg-about").addEventListener("close", function () {
+    if (location.hash !== "#about") return;
+    if (aboutPushed) { aboutPushed = false; history.back(); } else { replaceHash(hashOf(VIEW_SLUG[currentTab] === "focus" ? "" : VIEW_SLUG[currentTab])); setTitle(TAB_LABEL[currentTab] === "Focus" ? null : TAB_LABEL[currentTab]); }
+  });
+  document.querySelectorAll("dialog [data-close]").forEach(function (b) { b.addEventListener("click", function () { b.closest("dialog").close(); }); });
+  document.addEventListener("keydown", function (ev) {
+    if ((ev.code === "Space" || ev.key === " ") && (document.activeElement === document.body || document.activeElement === document.documentElement || document.activeElement === $("main")) && !document.querySelector("dialog[open]")) {
+      ev.preventDefault(); togglePlay();
+    }
+  });
+  window.addEventListener("online", function () { const p = purpose.get(currentTab); if (p && p.from !== "live") loadPurpose(currentTab); });
+  document.addEventListener("visibilitychange", function () { tick(); schedule(); });
+  window.addEventListener("pageshow", function () { tick(); schedule(); });
+  /* a restored focus timer can chime only after the page has been touched once */
+  document.addEventListener("pointerdown", function () { if (timers.focus && timers.focus.chime) Chime.unlock(); }, { once: true });
+}
+
+async function main() {
+  $("app-version").textContent = VERSION;
+  wire();
+  setupMediaSession();
+  await Store.init();
+  await Store.adoptLegacy();
+  await loadState();
+  try { const r = await Store.get("recent"); if (isObj(r) && Array.isArray(r.items)) { recent.enabled=r.enabled!==false; recent.items = r.items.filter(function (x) { return isObj(x) && typeof x.id === "string" && typeof x.title === "string" && typeof x.source === "string" && x.kind === "station"; }).slice(0, RECENT_MAX); recent.last = isObj(r.last) && r.last.kind === "station" ? r.last : null; } } catch (e) { /* ignore */ }
+  if(channel)channel.addEventListener("message",function(e){
+    if(e.data && e.data.type==="history-cleared"){recent={items:[],last:null,enabled:historyEnabled()};renderRecent();}
+  });
+  window.addEventListener("storage",function(e){
+    if(e.key==="humhaven:history-off"){ recent.enabled=e.newValue!=="1";renderRecent(); }
+  });
+  await restoreTimers();
+  applySettingsToUi();
+  setupCast();
+  renderData();
+  renderRecent();
+  radioIntro();
+  renderPlayer();
+  checkVolumeControl();
+  tick();
+  schedule();
+  await applyRoute(true);
+  document.documentElement.dataset.ready = "1";
+}
+
+/* read-only diagnostics used by the browser tests */
+window.MellowMuffle = Object.freeze({
+  version: VERSION,
+  cast: function () { return { supported: Cast.supported, available: Cast.available, state: Cast.state }; },
+  chimes: function () { return Chime.count; },
+  state: function () { return clone(state); },
+  primary: function () { return primary(); },
+  recent: function () { return clone(recent); },
+  storageMode: function () { return Store.mode; },
+  timers: function () { return clone(timers); },
+  audio: function () { return { volume: audio.volume, paused: audio.paused, src: audio.getAttribute("src") ? audio.src : "", phase: now.phase, error: now.error, canFade: canFade() }; },
+  purpose: function (n) { return clone(purpose.get(n) || null); },
+  readStore: function (k) { return Store.get(k); },
+  writeStore: function (k, v) { return Store.put(k, v); }
+});
+
+main();
+})();
+</script>
+</body>
+</html>

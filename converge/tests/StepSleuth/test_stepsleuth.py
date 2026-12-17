@@ -1,9 +1,10 @@
 """Playwright harness for StepSleuth. Usage: python test_stepsleuth.py [--url URL]
-The only stored data is the Look choice (own key plus the shared hub.prefs.v1). Inputs are checked for odd values."""
+The only stored data is the Look choice (own key plus the shared hub.prefs.v1). Inputs are checked for odd values.
+Serve the page with converge/tests/_serve.py served() (CSP stripped, kit and engines expanded) and pass --url."""
 import sys, json, argparse
 from playwright.sync_api import sync_playwright
 ap = argparse.ArgumentParser()
-ap.add_argument("--url", default="http://127.0.0.1:8835/APPS-LIFE-StepSleuth-v1.2.4.html")
+ap.add_argument("--url", default="http://127.0.0.1:8835/APPS-LIFE-StepSleuth-v1.3.0.html")
 URL = ap.parse_args().url
 res = []
 

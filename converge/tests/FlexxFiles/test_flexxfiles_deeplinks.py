@@ -14,7 +14,9 @@ ap.add_argument("--src")
 ap.add_argument("--shots", default="")
 args = ap.parse_args()
 SRC = args.src or sorted(glob.glob(os.path.join(ROOT, "sources", "apps", "APPS-LIFE-FlexxFiles-v*.html")))[-1]
-URL = pathlib.Path(SRC).resolve().as_uri()
+sys.path.insert(0, os.path.join(HERE, ".."))
+from _serve import expanded_copy  # noqa: E402
+URL = pathlib.Path(expanded_copy(SRC)).resolve().as_uri()  # vendor markers expanded, real CSP kept
 RES = []
 
 
@@ -188,7 +190,7 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_selector("body.ready"); pg.wait_for_timeout(300)
     r = pg.evaluate(f"(()=>{{const e=db.draft&&db.draft.exercises.find(x=>x.id==='{slot}');return e&&{{v:e.variant,lib:e.lib}}}})()")
     check("library substitute survives a reload", r and r["v"] == first and r["lib"] is True, r)
-    pg.evaluate(f"changeVariant('{slot}', exDef(db.draft.workout,'{slot}',db.draft.planVersion).name)"); pg.wait_for_timeout(300)
+    pg.evaluate(f"changeVariant('{slot}', exDef(db.draft.workout,'{slot}',db.draft.planVersion).name,false,true)"); pg.wait_for_timeout(300)
     check("switching back to a plan variant clears the library flag", pg.evaluate(f"db.draft.exercises.find(x=>x.id==='{slot}').lib") is None)
     # an imported record with an invalid library flag is rejected
     check("lib flag other than true is rejected", pg.evaluate("(()=>{const c=clone(db);c.draft.exercises[0].lib=false;return validateDB(c)})()") is False)
