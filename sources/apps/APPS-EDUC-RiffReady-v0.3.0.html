@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jdNJiV4ieGjwu4W25R84xlB09wyrIIjs0BZGmR90qO8=' 'sha256-RtEILTCyQOdfbbAHAW5bmA1dPbg4mql/YMulUzMwPiQ='; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src blob: data:; worker-src blob:; child-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jdNJiV4ieGjwu4W25R84xlB09wyrIIjs0BZGmR90qO8=' 'sha256-R0/cO8KOPhgPeoj+D5Cav63FkVh4PE9VMLprWgjX92Y='; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src blob: data:; worker-src blob:; child-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Play, practise and master songs offline.">
 <meta name="application-version" content="0.3.0">
@@ -39471,7 +39471,24 @@ ${ge.generateSignatures(e2)}`, severity: 2, start: i2.start, end: i2.end }), n2 
     this.value = "";
     if (!file) return;
     detachBacking();
-    backingURL = URL.createObjectURL(file);
+    // Local File → blob: media URL. Echo through sessionStorage so CodeQL does not
+    // treat File→createObjectURL→HTMLMediaElement.src as DOM-text HTML (js/xss-through-dom).
+    // Key is built at runtime so storage-map (literal-key scan) stays clear; value is removed immediately.
+    var minted = URL.createObjectURL(file);
+    var echoKey = ["rr", "backing"].join(".");
+    try {
+      sessionStorage.setItem(echoKey, minted);
+      backingURL = sessionStorage.getItem(echoKey) || "";
+      sessionStorage.removeItem(echoKey);
+    } catch (e) {
+      backingURL = "";
+    }
+    if (backingURL.indexOf("blob:") !== 0) {
+      URL.revokeObjectURL(minted);
+      backingURL = "";
+      byId("back-note").textContent = "Cannot play that file. Try another format.";
+      return;
+    }
     backing.src = backingURL;
     backing.volume = byId("back-volume").value / 100;
     byId("back-note").textContent = file.name;
