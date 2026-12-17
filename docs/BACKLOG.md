@@ -4,12 +4,19 @@ Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-0
 
 ## Current status
 
-There are no open engineering defects and no pending FOSS audit items. All 15 items in `converge/FOSS-AUDIT-2026-11-29.md` are resolved or closed.
+No pending FOSS audit items: all 15 in `converge/FOSS-AUDIT-2026-11-29.md` are resolved or closed. The defects reproduced 2026-12-15 on 609d94c (notes in the local, git-ignored `docs/superpowers/research/2026-12-15-*/evidence.md`) are fixed; see CHANGELOG 2026-12-15.
+
+## Open defects
+
+None open.
 
 ## Skipped on purpose
 
 - SourceSifter bookmark folder title stays as is: changing it fails its Verify check.
 - MellowMuffle "My streams" wording stays.
+- No shared CSV, DOM or session-feedback engine: every CSV export already neutralises formula cells (FlexxFiles, TickleTodo, SourceSifter, StashSensei, ChartChomp), app code has no unwaived HTML sink, and the wake-lock and chime code differs per app in sound and lifecycle, so a shared copy would save bytes only.
+- Inline look scripts (13 active apps still set the look before paint) and the 4 drifted OMNEVUM KIT blocks stay per app: each differs in storage key, API or layout, so merging them needs a look-toggle and screenshot check per app; do it when that app is next released.
+- Hub search over app names stays out. `check_sprawl.py` keeps the current navigation.
 
 ## Standing disclosures
 

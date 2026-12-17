@@ -109,6 +109,27 @@ class TestIntelInsightCore(unittest.TestCase):
         self.assertEqual(res["mid"], {"x": 320, "y": 160})
         self.assertTrue(res["bad"])
 
+    def test_indicators_extract_defang_refang(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-IntelInsight-Core.js');"
+            "const t = 'Beacon hxxps://evil[.]example[.]com/a.php?x=1, from 10.0.0.5 and 999.1.1.1; mail john.doe@corp.example.org. "
+            "See report.pdf, CVE-2024-3094, md5 D41D8CD98F00B204E9800998ECF8427E. Host www.test.co.uk.';"
+            "console.log(JSON.stringify({f: m.extractIndicators(t), d: m.defang(t), r: m.refang(m.defang(t)) === m.refang(t), n: m.extractIndicators('')}));"
+        )
+        f = res["f"]
+        self.assertEqual(f["url"], ["https://evil.example.com/a.php?x=1"])
+        self.assertEqual(f["domain"], ["evil.example.com", "www.test.co.uk"])  # not report.pdf, a.php or the email's domain
+        self.assertEqual(f["ipv4"], ["10.0.0.5"])  # 999.1.1.1 is not an address
+        self.assertEqual(f["email"], ["john.doe@corp.example.org"])
+        self.assertEqual(f["md5"], ["d41d8cd98f00b204e9800998ecf8427e"])
+        self.assertEqual(f["cve"], ["CVE-2024-3094"])
+        self.assertIn("hxxps[://]evil[.]example[.]com/a.php?x=1", res["d"])
+        self.assertIn("10[.]0[.]0[.]5", res["d"])
+        self.assertIn("john[.]doe[@]corp[.]example[.]org", res["d"])
+        self.assertIn("report.pdf", res["d"])
+        self.assertTrue(res["r"])
+        self.assertTrue(all(v == [] for v in res["n"].values()))
+
     def test_inert_pdf_text_extraction(self):
         res = _run_node(
             "const m = require('./sources/engine/ENGN-IntelInsight-Core.js');"
@@ -142,6 +163,52 @@ class TestIntelInsightCore(unittest.TestCase):
         self.assertEqual(types, ["indicator", "indicator", "observed-data", "relationship"])
         self.assertTrue(all(o["spec_version"] == "2.1" for o in res["objects"]))
 
+
+    def test_all_digests_match_published_vectors(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-IntelInsight-Core.js');"
+            "m.allDigests(Buffer.from('abc')).then(d => console.log(JSON.stringify(d)));"
+        )
+        self.assertEqual(res["SHA-1"], "a9993e364706816aba3e25717850c26c9cd0d89d")
+        self.assertEqual(res["SHA-256"], "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+        self.assertTrue(res["SHA-384"].startswith("cb00753f45a35e8b"))
+        self.assertTrue(res["SHA-512"].startswith("ddaf35a193617aba"))
+
+    def test_pdf_info_reads_last_values_nested_parens_hex_and_dates(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-IntelInsight-Core.js');"
+            "const pdf = '%PDF-1.4\\n1 0 obj << /Title (Old) >> endobj\\n2 0 obj << /Type /Page >> endobj\\n'"
+            " + '3 0 obj << /Type /Pages /Count 1 >> endobj\\n'"
+            " + '4 0 obj << /Title (Annual \\\\(draft\\\\) (v2)) /Author <FEFF004A00FC> /CreationDate (D:20230102030405+01\\'00\\') /Encrypt 9 0 R >> endobj';"
+            "console.log(JSON.stringify([m.pdfInfo(Buffer.from(pdf, 'latin1')), m.pdfInfo(Buffer.from('hello'))]));"
+        )
+        r, bad = res
+        self.assertEqual(r["version"], "1.4")
+        self.assertEqual(r["pages"], 1)
+        self.assertTrue(r["encrypted"])
+        self.assertEqual(r["info"]["Title"], "Annual (draft) (v2)")
+        self.assertEqual(r["info"]["Author"], "J\u00fc")
+        self.assertEqual(r["info"]["CreationDate"], "2023-01-02 03:04:05 +01:00")
+        self.assertFalse(bad["isPdf"])
+
+    def test_place_exports(self):
+        res = _run_node(
+            "const m = require('./sources/engine/ENGN-IntelInsight-Core.js');"
+            "const pl = [{label: '=cmd', lat: 1.5, lon: -2}, {label: '<A&B>, \"x\"', lat: -0.5, lon: 3}];"
+            "console.log(JSON.stringify({g: m.placesGeoJson(pl), k: m.placesKml(pl, 'T&T'), c: m.placesCsv(pl)}));"
+        )
+        self.assertEqual(res["g"]["features"][0]["geometry"]["coordinates"], [-2, 1.5])
+        import xml.etree.ElementTree as ET
+        root = ET.fromstring(res["k"].encode("utf-8"))
+        ns = {"k": "http://www.opengis.net/kml/2.2"}
+        names = [n.text for n in root.findall(".//k:Placemark/k:name", ns)]
+        self.assertEqual(names, ["=cmd", '<A&B>, "x"'])
+        self.assertEqual(root.find(".//k:Placemark/k:Point/k:coordinates", ns).text, "-2,1.5")
+        import csv, io
+        rows = list(csv.reader(io.StringIO(res["c"])))
+        self.assertEqual(rows[0], ["name", "latitude", "longitude"])
+        self.assertEqual(rows[1], ["'=cmd", "1.5", "-2"])
+        self.assertEqual(rows[2], ['<A&B>, "x"', "-0.5", "3"])
 
 if __name__ == "__main__":
     unittest.main()

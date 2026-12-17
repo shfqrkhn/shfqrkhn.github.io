@@ -163,7 +163,8 @@
         if (data.localStorage !== null && typeof data.localStorage === "object") {
           mergeLocal = window.confirm("Also restore hub/app preferences keys from the file?");
         }
-        return shell.vault.importBackup(jsonText, { replace: true, mergeLocal: mergeLocal }).then(function () {
+        return shell.vault.importBackup(jsonText, { replace: true, mergeLocal: mergeLocal, report: true }).then(function (summary) {
+          if (summary.failed) return Object.assign(summary, { result: "partial" });
           return "imported";
         }).catch(function () {
           status.textContent = "Restore failed.";
@@ -196,7 +197,10 @@
         reader.onload = function () {
           window.omnevumRestorePreflight(reader.result).then(function (r) {
             if (r === "imported") window.location.reload();
-            else if (r === "cancelled") status.textContent = "Restore cancelled.";
+            else if (r && r.result === "partial") {
+              status.textContent = window.OmnevumReset.restoreSummary(r) +
+                " Vault records were restored. Free some storage, then retry.";
+            } else if (r === "cancelled") status.textContent = "Restore cancelled.";
             else if (r !== "failed") status.textContent = "Restore failed.";
           });
         };

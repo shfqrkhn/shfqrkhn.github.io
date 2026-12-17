@@ -5,6 +5,7 @@
     "hub.prefs.v1",
     "hub.yours.v1",
     "hub.today.v1",
+    "hub.lastexport.v1",
     "omnevum.shell.preview",
     "omnevum.vault.migrated.v1"
   ],
@@ -77,12 +78,18 @@
     {
       "prefix": "playlistprof.",
       "namespace": "playlistprof-youtube-channels"
+    },
+    {
+      "prefix": "spoon.",
+      "namespace": "spoonspool-recipes"
     }
   ],
   "exactKeys": {
+    "towertinkerer.builds.v1": "towertinkerer-pc-workstation-guide",
     "hub.prefs.v1": "hub",
     "hub.yours.v1": "hub",
     "hub.today.v1": "hub",
+    "hub.lastexport.v1": "hub",
     "omnevum.shell.preview": "hub",
     "omnevum.vault.migrated.v1": "hub",
     "pmquiz.save": "pmquiz",
@@ -98,6 +105,7 @@
     "pennyplanner.tz": "stashsensei-budget",
     "fifawcsim.look": "fixturefortune-predictions",
     "wc26_data": "fixturefortune-predictions",
+    "wc26_picks": "fixturefortune-predictions",
     "egg-salad-batch": "spoonspool-recipes",
     "egg-salad-steps-done": "spoonspool-recipes",
     "egg-salad-user-notes": "spoonspool-recipes",
@@ -137,6 +145,8 @@
     "eggsalad.look": "spoonspool-recipes",
     "ledgersuite.look": "mullmatrix-briefs",
     "stepsleuth.look": "stepsleuth-steps",
+    "stepsleuth.prefs.v1": "stepsleuth-steps",
+    "stepsleuth.day.v1": "stepsleuth-steps",
     "strengthtracker.look": "strength-tracker",
     "ytsubs.look": "playlistprof-youtube-channels",
     "playlistprof.prefs.v1": "playlistprof-youtube-channels",
@@ -145,13 +155,39 @@
     "playlistprof.progress.v1": "playlistprof-youtube-channels",
     "playlistprof.review.v1": "playlistprof-youtube-channels",
     "playlistprof.instances.v1": "playlistprof-youtube-channels",
+    "playlistprof.activity.v1": "playlistprof-youtube-channels",
     "frugalferret.look": "stashsensei-budget",
     "sealearning.look": "diagramduel-systems-design",
     "__st_probe": "strength-tracker",
     "hades-eris-protocol.probe": "levellore-game-guides",
-    "wc26_probe": "fixturefortune-predictions"
+    "wc26_probe": "fixturefortune-predictions",
+    "dicedigest.playlog.v1": "dicedigest-board-game-guides",
+    "dicedigest.scorepad.v1": "dicedigest-board-game-guides",
+    "dicedigest.setup.v1": "dicedigest-board-game-guides",
+    "hades-eris-protocol.runs.v1": "levellore-game-guides",
+    "hades-eris-protocol.presets.v1": "levellore-game-guides",
+    "hades-eris-protocol.ticks": "levellore-game-guides",
+    "hades-eris-protocol.stamp": "levellore-game-guides",
+    "hades-eris-protocol.schema": "levellore-game-guides",
+    "egg-salad-pantry": "spoonspool-recipes",
+    "egg-salad-timers": "spoonspool-recipes",
+    "egg-salad-restore-pending": "spoonspool-recipes",
+    "egg-salad-before-restore": "spoonspool-recipes",
+    "egg-salad-user-notes_backup": "spoonspool-recipes",
+    "pmquiz.reviewday": "pmquiz",
+    "pmquiz.dailycap": "pmquiz",
+    "pmquiz.retention": "pmquiz",
+    "nn.jmem": "musingmug-journal",
+    "nn.jpins": "musingmug-journal",
+    "pmquiz.notes": "pmquiz",
+    "spoon.favs": "spoonspool-recipes",
+    "spoon.cooklog": "spoonspool-recipes"
   },
   "patternKeys": [
+    {
+      "pattern": "^hades-eris-protocol[.]ticks_backup_",
+      "namespace": "levellore-game-guides"
+    },
     {
       "pattern": "^nfire_",
       "namespace": "stashsensei-budget"
@@ -171,6 +207,10 @@
     {
       "pattern": "^aa\\.embed\\.",
       "namespace": "diagramduel-systems-design"
+    },
+    {
+      "pattern": "^ingredient-\\d+-checked$",
+      "namespace": "spoonspool-recipes"
     }
   ],
   "sessionKeys": {

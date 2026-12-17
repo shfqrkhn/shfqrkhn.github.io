@@ -6,7 +6,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[3]
-SOURCE = ROOT / "sources/apps/APPS-FINA-StashSensei-v1.5.0.html"
+SOURCE = ROOT / "sources/apps/APPS-FINA-StashSensei-v1.6.0.html"
 
 
 class ThemeScriptSafetyTests(unittest.TestCase):

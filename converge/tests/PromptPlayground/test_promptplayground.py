@@ -17,7 +17,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
-SOURCE_HTML = ROOT / "sources" / "apps" / "APPS-TOOL-YapYard-v0.7.0.html"
+SOURCE_HTML = ROOT / "sources" / "apps" / "APPS-TOOL-YapYard-v0.8.0.html"
 DEFAULT_URL = "http://127.0.0.1:8833/PromptPlayground.html"
 results = []
 
@@ -551,6 +551,37 @@ def _check_restore_prompts_warnings(page):
     page.wait_for_selector("#pp-v-list:not([hidden])")
     clean_status = page.locator("#pp-msg").inner_text()
     assert clean_status == "Restored 1 prompt.", clean_status
+
+    # prompts.chat CSV (act,prompt,for_devs): adds to the library, skips one already there and an empty row.
+    csv_text = ('\ufeffact,prompt,for_devs\n'
+                '"Linux Terminal","I want you to act as a linux terminal, ""quoted"" text\nsecond line",TRUE\n'
+                'Clean prompt,Hello {{topic}},FALSE\n'
+                ',no act,FALSE\n'
+                'Travel Guide,Suggest places to visit.,FALSE\n')
+    assert page.locator("#pp-csv").is_visible()
+    page.locator("#pp-file").set_input_files({"name": "prompts.csv", "mimeType": "text/csv", "buffer": csv_text.encode("utf-8")})
+    page.wait_for_selector("#pp-v-restore:not([hidden])")
+    info = page.locator("#pp-r-info").inner_text()
+    assert "Adds 2 prompts to your current 1" in info and "1 already in your library" in info and "1 rows without" in info, info
+    assert page.locator("#pp-r-go").inner_text() == "Add to my library"
+    page.locator("#pp-r-go").click()
+    page.wait_for_selector("#pp-v-list:not([hidden])")
+    assert page.locator("#pp-msg").inner_text() == "Added 2 prompts.", page.locator("#pp-msg").inner_text()
+    lib = json.loads(page.evaluate("localStorage.getItem('omn.apps.promptpantry-library.v1')"))
+    titles = {q["title"]: q for q in lib["prompts"]}
+    assert set(titles) == {"Clean prompt", "Linux Terminal", "Travel Guide"}, list(titles)
+    lt = titles["Linux Terminal"]
+    assert lt["body"] == 'I want you to act as a linux terminal, "quoted" text\nsecond line', lt["body"]
+    assert lt["tags"] == ["prompts.chat", "dev"] and titles["Travel Guide"]["tags"] == ["prompts.chat"]
+    # A CSV without the act and prompt columns is refused and nothing changes.
+    page.locator("#pp-file").set_input_files({"name": "x.csv", "mimeType": "text/csv", "buffer": b"name,text\na,b\n"})
+    page.wait_for_timeout(300)
+    assert "needs act and prompt columns" in page.locator("#pp-msg").inner_text()
+    # A JSON restore afterwards still shows the restore wording.
+    page.locator("#pp-file").set_input_files({"name": "clean.json", "mimeType": "application/json", "buffer": json.dumps(clean_file).encode("utf-8")})
+    page.wait_for_selector("#pp-v-restore:not([hidden])")
+    assert page.locator("#pp-r-go").inner_text() == "Replace my library"
+    page.locator("#pp-r-cancel").click()
 
 
 def deep_link_cases(browser, url):

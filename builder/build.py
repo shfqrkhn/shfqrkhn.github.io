@@ -7,7 +7,7 @@ sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OM)
 from paths import OUT, V, APPS_DIR, SUP, DOCS, HOME
-from html_tools import parse_html
+from html_tools import parse_html, csp_allow_self_connect, csp_allow_select_attr, ensure_favicon
 VERSION = "1.4.3"
 REG = json.load(open(os.path.join(OM, "registry.json"), encoding="utf-8"))["pages"]
 TOPICS = json.load(open(os.path.join(OM, "topics.json"), encoding="utf-8"))
@@ -152,7 +152,8 @@ def inline_engine(raw, what=""):
     else:
         path = os.path.join(V, "engine", "ENGN-KD-" + m.group(1).decode() + ".js")
         assert os.path.isfile(path), ("engine file not found", what, path)
-        body = open(path, "rb").read()
+        with open(os.path.join(V, "engine", "ENGN-Calendar.js"), "rb") as calendar:
+            body = calendar.read() + b"\n" + open(path, "rb").read()
         assert b"</script" not in body.lower(), ("engine text would end the script early", path)
         out = out[:m.start()] + b"<script>\n" + body + b"\n</script>" + out[m.end():]
         assert out.count(b"<script>") == 1 and b"@@KD-ENGINE" not in out, ("a reader must hold one inline script", what)
@@ -180,67 +181,7 @@ def inline_engine(raw, what=""):
     return out[:stm.start()] + shead + out[stm.end():]
 
 
-VENDOR_FILES = {
-    "CHARTJS": "chart.umd.min.js",
-}
-VENDOR_MARK = re.compile(rb"<script>(\r?\n@@([A-Z0-9_-]+)@@\r?\n)</script>")
-
-
-def inline_vendor(raw, what=""):
-    """Shared vendored browser libraries live once in sources/vendor/ and are inlined at build time where an app holds an @@<NAME>@@ marker
-    inside a <script> block. The build replaces the marker with the vendored file and updates the matching script-src sha256 pin (or recomputes
-    inline script pins if the marker pin was not listed), so source files can use builder/rename.py --repair-csp without duplicating vendor code."""
-    matches = [m for m in VENDOR_MARK.finditer(raw) if m.group(2).decode() in VENDOR_FILES]
-    if not matches:
-        for key in VENDOR_FILES:
-            assert (b"@@" + key.encode()) not in raw, ("malformed vendor marker", key, what)
-        return raw
-    pin_swaps = []
-    parts = []
-    pos = 0
-    for m in matches:
-        key = m.group(2).decode()
-        path = os.path.join(V, "vendor", VENDOR_FILES[key])
-        assert os.path.isfile(path), ("vendor file not found", what, path)
-        body = open(path, "rb").read().replace(b"\r\n", b"\n").rstrip(b"\n")
-        assert b"</script" not in body.lower(), ("vendor text would end the script early", path)
-        old_inner = m.group(1).replace(b"\r\n", b"\n")
-        new_inner = b"\n" + body + b"\n"
-        old_pin = b"'sha256-" + base64.b64encode(hashlib.sha256(old_inner).digest()) + b"'"
-        new_pin = b"'sha256-" + base64.b64encode(hashlib.sha256(new_inner).digest()) + b"'"
-        pin_swaps.append((old_pin, new_pin))
-        parts.append(raw[pos:m.start()])
-        parts.append(b"<script>" + new_inner + b"</script>")
-        pos = m.end()
-    parts.append(raw[pos:])
-    out = b"".join(parts)
-    for key in VENDOR_FILES:
-        assert (b"@@" + key.encode()) not in out, ("unexpanded vendor marker", key, what)
-    sm = re.search(rb"(?<![\w-])script-src((?:\s+[^;\"]+?)?)(?=\s*;|\")", out)
-    if not sm:
-        return out
-    directive = sm.group(0)
-    recompute = False
-    for old_pin, new_pin in pin_swaps:
-        if old_pin in directive:
-            directive = directive.replace(old_pin, new_pin, 1)
-        elif new_pin not in directive:
-            recompute = True
-            break
-    if recompute:
-        pins = []
-        _, blocks = parse_html(out.decode("utf-8"), capture_tags=("script",))
-        for block in blocks:
-            attrs, text = block["attrs"], block["text"]
-            if "src" in attrs or not text.strip():
-                continue
-            t = (attrs.get("type") or "").split(";", 1)[0].strip().lower()
-            if t and t not in ("module", "text/javascript", "application/javascript"):
-                continue
-            pins.append(b"'sha256-" + base64.b64encode(hashlib.sha256(text.encode("utf-8").replace(b"\r\n", b"\n")).digest()) + b"'")
-        keep = [t for t in sm.group(1).split() if not t.startswith(b"'sha256-")]
-        directive = b" ".join([b"script-src"] + keep + pins)
-    return out[:sm.start()] + directive + out[sm.end():]
+from vendor_inline import VENDOR_FILES, VENDOR_MARK, inline_vendor  # noqa: E402,F401
 
 
 PART_MARK = re.compile(rb"@@NEN ([A-Za-z0-9/._-]+)@@")
@@ -620,6 +561,9 @@ def personalize(raw, blurb="", app_id=None, frame=True, worker_self=False):
     if blurb and not re.search(rb'<meta[^>]+name=["\']description', out, re.I):
         out = out.replace(b"</head>", b'<meta name="description" content="' + html.escape(blurb, quote=True).encode("utf-8") + b'">\n</head>', 1)
     out = _csp_allow_self_scripts(out)
+    out = csp_allow_select_attr(out)  # WebKit's native <select> styling under a hash-only style-src
+    if frame or worker_self:
+        out = csp_allow_self_connect(out)  # app-frame's factory reset fetches scripts/rebuild/storage-map.json
     if frame:
         m = re.search(rb"worker-src ([^;\"]*)", out)
         if m and b"'self'" not in m.group(1):
@@ -657,6 +601,9 @@ for a in apps:
             frame=not _archived and not _big,
             worker_self=not _archived and _big,
         )
+        # a page without its own icon wears its hub icon, so browsers stop asking for /favicon.ico
+        body = ensure_favicon(body, tinner(TMAP["apps"].get(a["id"], TMAP["ui"]["fallback"])).encode("utf-8"),
+                              a.get("hue") if a.get("hue") is not None else HUE[a["topic"]])
         if not _archived:
             body = inject_frame_scripts(body, big=_big)
             body = inject_frame_chrome(body)
@@ -848,6 +795,7 @@ a.tile:hover{border-color:var(--acc)}
 .groups .rows,.arch .rows,#yoursRows{gap:var(--s1)}
 main.wrap .launch{gap:var(--s1)}
 main.wrap .tile{min-height:44px;padding:6px var(--s2);gap:var(--s2)}
+main.wrap a.tile .nos{margin-left:auto;flex:none;width:10px;height:10px;border:2px solid var(--mut,currentColor);border-radius:50%;opacity:.75}
 main.wrap .pin{margin:0;box-shadow:none}
 @media(min-width:42em){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}
 .groups>[data-s=ai-tools],.groups>[data-s=learning]{grid-column:1/-1}
@@ -1065,14 +1013,19 @@ function show(){var st,t,pend=total-done-big;
  else if(run===true||(run===null&&total&&pend>0)){st="busy";t="Saving for offline "+done+"/"+total}
  else if(err){st="idle";t="Could not check offline status. Tap to retry."}
  else if(total&&pend>0&&sd()){st="idle";t="Offline saving is off to save data. Saved "+done+"/"+total+". Tap to save now."}
- else if(total&&pend>0){st="idle";t="Saved for offline "+done+"/"+total+"; "+(bad>0?bad+" could not be saved. Tap to retry.":pend+" not saved yet. Tap to save.")}
+ else if(total&&pend>0){st="idle";t="Saved for offline "+done+"/"+total+"; "+(bad>0?bad+" could not be saved. Tap to retry.":pend+" not saved yet. Tap to save.")+(miss?" A ring marks each page not saved.":"")}
  else if(big>0&&bad>0){st="idle";t="Saved for offline "+done+"/"+total+"; "+bad+" large could not be saved. Tap to retry."}
- else if(big>0){st="idle";t="Tap to save the large pages for offline"}
+ else if(big>0){st="idle";t="Tap to save the large pages for offline"+(miss?". A ring marks each one.":"")}
  else if(total){st="ready";t="Ready offline";if(!persisted&&navigator.storage&&navigator.storage.persist){persisted=true;navigator.storage.persist().catch(function(){})}}
  else if(!total&&waited){st="idle";t="Tap to check offline status"}
  else{st="busy";t="Checking offline status"}
  off.setAttribute("data-s",st);off.title=t;off.setAttribute("aria-label",t);$("offTxt").textContent=t;off.querySelector(".cnt").textContent=st==="busy"&&total?done+"/"+total:""}
 function num(v){return Number.isFinite(v)&&v>=0?v:0}
+/* per-tile mark: a ring on each page the worker has not saved yet (older workers send no list: no marks) */
+var miss=null;function marks(list){miss={};list.forEach(function(k){if(typeof k==="string")miss[k]=1});
+ [].forEach.call(document.querySelectorAll("a.tile[href^='./']"),function(a){var k=a.getAttribute("href").slice(2).replace(/\/$/,""),n=a.querySelector(".nos");
+  if(miss[k]&&!n){n=document.createElement("span");n.className="nos";n.title="Not saved for offline yet";var v=document.createElement("span");v.className="vh";v.textContent=" (not saved for offline yet)";n.appendChild(v);a.appendChild(n)}
+  else if(!miss[k]&&n)n.remove()})}
 if(window.OmnevumSwUpdate){
  OmnevumSwUpdate.attach({swPath:"./sw.js",scope:"./",toastId:"upd",reloadBtnId:"updBtn",allowActivate:true,pollUpdate:true,reloadOnActivate:true,onWaiting:setWaitingBadge,onFirstController:function(){start()},onRegisterFail:function(){
   var n=$("swFail");if(!n){n=document.createElement("p");n.id="swFail";n.className="sw-fail";n.setAttribute("role","status");var f=document.querySelector("footer.wrap");if(f)f.prepend(n)}
@@ -1085,7 +1038,7 @@ if("serviceWorker" in navigator){
  /* Save-Data on: no download by itself; a tap is the owner's choice and downloads anyway */
  start=function(tap){if(navigator.onLine&&(tap||!sd()))post({type:"precache",big:false});post({type:"status"})};
  sw.addEventListener("message",function(e){var m=e.data;if(!m||m.type!=="offline")return;
-  if(m.error){err=true;run=m.running===true}else{err=false;done=num(m.done);total=num(m.total);big=num(m.bigPending);bad=num(m.failed);run=typeof m.running==="boolean"?m.running:null}show()});
+  if(m.error){err=true;run=m.running===true}else{err=false;done=num(m.done);total=num(m.total);big=num(m.bigPending);bad=num(m.failed);run=typeof m.running==="boolean"?m.running:null;if(Array.isArray(m.missing))marks(m.missing)}show()});
  off.hidden=false;show();start();sw.ready.then(function(){start()});
  window.addEventListener("online",function(){start();show()});window.addEventListener("offline",show);
  /* the tap retries: missing pages first, then the large ones; while a download runs or offline it only asks for the state */
@@ -1464,7 +1417,7 @@ for _chk in _POST_BUILD:
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
     if _r.returncode: fail([_chk + " failed: " + _out[-1500:].replace("\n", " | ")])
 _gate_env = {**os.environ, "OMNEVUM_BUILDER": OM}
-for _t in ("test_reporadar_hidden.py", "test_reporadar_frame_csp.py", "test_hub_muted_contrast.py"):
+for _t in ("test_reporadar_hidden.py", "test_reporadar_frame_csp.py", "test_hub_muted_contrast.py", "test_csp_connect_favicon.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OM, _t)], capture_output=True, text=True, cwd=HOME, env=_gate_env)
     _tout = (_r.stdout + _r.stderr).strip()
     print(_hide("%s -> %s" % (_t, (_tout.splitlines() or ["no output"])[-1])))

@@ -306,10 +306,17 @@ with sync_playwright() as p:
     try_import("flexx_bad_recovery", lambda o: o["data"].update(flexx=[{"id": "f1", "date": "2026-01-01T00:00:00.000Z", "recovery": "zzz", "importedAt": None, "exercises": []}]))
     try_import("too_many_sessions", lambda o: o["data"].update(sessions=o["data"]["sessions"] * 6000))
     big = os.path.join(TMP, "big.json")
-    open(big, "w").write(" " * (10 * 1024 * 1024 + 10))
+    # a valid backup padded past the old 10 MB cap is accepted (an 11.66 MB export was refused by its own importer)
+    padded = os.path.join(TMP, "padded.json")
+    open(padded, "w").write(json.dumps(good) + " " * (11 * 1024 * 1024))
+    import_file(pa, padded)
+    check("import accepts: a valid backup over the old 10 MB cap", modal_open(pa), toast_text(pa))
+    if modal_open(pa):
+        pa.evaluate("closeModal(true)")
+    open(big, "w").write(" " * (64 * 1024 * 1024 + 10))
     before = json.dumps(stored(pa), sort_keys=True)
     import_file(pa, big)
-    check("import rejects: file over 10 MB", "large" in toast_text(pa).lower() and json.dumps(stored(pa), sort_keys=True) == before, toast_text(pa))
+    check("import rejects: file over 64 MB", "large" in toast_text(pa).lower() and json.dumps(stored(pa), sort_keys=True) == before, toast_text(pa))
     long_note = lambda o: o["data"]["sessions"][0].update(notes="x" * 20000)
     try_import("notes_too_long", long_note)
     # unknown keys must not be stored
@@ -486,6 +493,41 @@ await new Promise(res=>{const t=r.transaction('state','readwrite');t.objectStore
     add_bw(pa, "50", "2026-01-01")
     check("no storage: message says not saved", "not saved" in toast_text(pa).lower(), toast_text(pa))
     check("no storage: nothing added in memory", pa.evaluate("db.bodyweight.length") == 0)
+    ctx.close()
+
+    # ---- 12. Strong and Hevy history: a corrected re-import replaces the stored workout; Export CSV includes imports
+    ctx = new_ctx(b)
+    pa = open_app(ctx)
+    HEVY = ('title,start_time,end_time,exercise_title,exercise_notes,set_index,set_type,weight_kg,reps,duration_seconds,rpe\n'
+            '"Push A","2026-03-02 07:00","2026-03-02 08:00","Bench Press","",0,normal,%s,5,,\n'
+            '"Push A","2026-03-02 07:00","2026-03-02 08:00","Bench Press","",1,normal,60,5,,\n')
+
+    def lift_import(pg, text):
+        pg.evaluate("showView('data')")
+        pg.wait_for_timeout(300)
+        pg.set_input_files("#lift-csv", files=[{"name": "hevy.csv", "mimeType": "text/csv", "buffer": text.encode()}])
+        pg.wait_for_timeout(500)
+        if modal_open(pg):
+            confirm_yes(pg)
+
+    lift_import(pa, HEVY % "60")
+    lift_import(pa, HEVY % "62.5")
+    lh = (stored(pa) or {}).get("liftHistory", [])
+    w = [z["weight"] for s in lh for z in s["sets"]]
+    check("hevy: corrected re-import replaces the stored workout", len(lh) == 1 and w == [62.5, 60], (len(lh), w))
+    lift_import(pa, 'title,start_time,end_time,exercise_title,exercise_notes,set_index,set_type,weight_lbs,reps,duration_seconds,rpe\n'
+                    '"Legs","2026-03-03 07:00","2026-03-03 08:00","Squat","",0,normal,100,5,,\n')
+    pa.evaluate("showView('data')")
+    with pa.expect_download() as d:
+        pa.evaluate("exportCSV()")
+    body = open(d.value.path(), encoding="utf-8-sig").read()
+    check("export csv includes imported workouts", "Bench Press" in body and "62.5" in body and "Hevy" in body, body[:300])
+    import csv as _csv, io as _io
+    widths = {len(r) for r in _csv.reader(_io.StringIO(body))}
+    rows = list(_csv.DictReader(_io.StringIO(body)))
+    sq = [r for r in rows if "Squat" in r.values()]
+    check("export csv converts an imported lb set to kg", len(sq) == 1 and "lb" in sq[0].values() and "45.359" in sq[0].values(), sq[:1])
+    check("export csv rows all have the header's column count", len(widths) == 1, widths)
     ctx.close()
 
     b.close()

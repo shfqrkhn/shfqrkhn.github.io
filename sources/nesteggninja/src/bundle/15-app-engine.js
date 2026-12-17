@@ -106,18 +106,78 @@
     function nfNum(x, d) {
       return typeof x === "number" && Number.isFinite(x) ? x : d;
     }
-    function grossUpWithdrawal(netNeeded, otherIncome, province) {
+    // taxAt (optional): tax on the extra RRSP withdrawal x on top of other income; the default is one person's return
+    function grossUpWithdrawal(netNeeded, otherIncome, province, taxAt) {
       if (netNeeded.lte(0)) return D(0);
+      const tx = typeof taxAt === "function" ? taxAt : (x) => calculateTax(D(otherIncome).plus(x).toNumber(), province);
       let gross = netNeeded;
       // 60 passes: high incomes need more than 10 to settle within a dollar; a settled result is unchanged
       for (let iteration = 0; iteration < 60; iteration += 1) {
-        const combinedTax = calculateTax(D(otherIncome).plus(gross).toNumber(), province);
-        const baselineTax = calculateTax(otherIncome, province);
+        const combinedTax = tx(gross.toNumber());
+        const baselineTax = tx(0);
         const nextGross = netNeeded.plus(combinedTax.minus(baselineTax));
         if (nextGross.minus(gross).abs().lt(1)) break;
         gross = nextGross;
       }
       return gross;
+    }
+    // Life events, optional (plans saved before 10.5 have none): "once" = a cost (or, below zero, money received) in the
+    // year of that age; "change" = yearly spending in retirement rises (or, below zero, falls) by the amount from that age on.
+    // Money is in today's dollars, like every other input. A bad entry is skipped, never guessed.
+    const EVENT_MAX = 20;
+    function lifeEvents(profile) {
+      const list = Array.isArray(profile.events) ? profile.events : [];
+      const out = [];
+      for (const e of list) {
+        if (out.length >= EVENT_MAX) break;
+        if (!e || typeof e !== "object") continue;
+        const age = e.age, amount = e.amount;
+        if (!Number.isInteger(age) || age < 18 || age > 120) continue;
+        if (typeof amount !== "number" || !Number.isFinite(amount) || Math.abs(amount) > 1e9) continue;
+        if (e.kind !== "once" && e.kind !== "change") continue;
+        out.push({ age, amount, kind: e.kind });
+      }
+      return out;
+    }
+    function spendAt(profile, age, events) {
+      let s = profile.annual_spend;
+      for (const e of events) if (e.kind === "change" && age >= e.age) s += e.amount;
+      return Math.max(0, s);
+    }
+    function onceAt(events, age) {
+      let s = 0;
+      for (const e of events) if (e.kind === "once" && e.age === age) s += e.amount;
+      return s;
+    }
+    // Couple mode, optional: the partner is taken to be the same age, with their own CPP and OAS, taxed on their own
+    // return. With splitting on, up to half of the eligible pension income (workplace pension and its bridge at any
+    // age; RRSP or RRIF withdrawals from 65) moves to the partner where that lowers the household's tax (CRA form T1032).
+    function coupleOf(profile) {
+      const c = profile.couple;
+      if (!c || typeof c !== "object" || c.enabled !== true) return null;
+      const num = (x) => (typeof x === "number" && Number.isFinite(x) && x >= 0 && x <= 1e9 ? x : 0);
+      return { cpp: num(c.cppAmount), oas: num(c.oasAmount), split: c.split === true };
+    }
+    function oasAfterRecovery(oas, otherIncome) {
+      const income = otherIncome + oas;
+      if (income <= oasThreshold) return oas;
+      return Math.max(0, oas - (income - oasThreshold) * POLICY.constants.oas_recovery_rate);
+    }
+    // Household tax for one year. ctx: own = owner's taxable income, elig = the part of it eligible for splitting,
+    // partner = partner's taxable income, split = splitting allowed, rrifSplit = RRSP/RRIF withdrawals count (age 65+).
+    function householdTax(ctx, province, extraOwn) {
+      const own = ctx.own + extraOwn;
+      if (!ctx.couple) return calculateTax(own, province);
+      const elig = ctx.elig + (ctx.rrifSplit ? extraOwn : 0);
+      const at = (s) => calculateTax(own - s, province).plus(calculateTax(ctx.partner + s, province));
+      if (!ctx.split || elig <= 0) return at(0);
+      const cap = elig / 2, even = Math.min(cap, Math.max(0, (own - ctx.partner) / 2));
+      let best = at(0);
+      for (const s of [even, cap]) {
+        const t = at(s);
+        if (t.lt(best)) best = t;
+      }
+      return best;
     }
     function calculatePension(profile, referenceAge) {
       if (!profile.pension.enabled)
@@ -147,9 +207,11 @@
         startAge,
       };
     }
-    function annualBenefits(profile, age, referenceAge, pension) {
-      let spendingNeed = D(profile.annual_spend);
+    function annualBenefits(profile, age, referenceAge, pension, events) {
+      const ev = events || lifeEvents(profile);
+      let spendingNeed = D(spendAt(profile, age, ev)).plus(Math.max(0, onceAt(ev, age)));
       let taxableIncome = D(0);
+      let eligible = 0;
       if (profile.pension.enabled && age >= pension.startAge) {
         let pensionIncome = pension.annual;
         if (!profile.pension.isIndexed) {
@@ -159,6 +221,7 @@
         if (age < 65) pensionIncome = pensionIncome.plus(pension.bridge);
         spendingNeed = spendingNeed.minus(pensionIncome);
         taxableIncome = taxableIncome.plus(pensionIncome);
+        eligible = pensionIncome.toNumber();
       }
       if (age >= nfNum(profile.assumptions.cppStartAge, 65)) {
         const cpp = D(profile.assumptions.cppAmount);
@@ -176,11 +239,27 @@
         taxableIncome = taxableIncome.plus(oas);
       }
 
-      // Spending is after tax: income tax on pension, CPP and net OAS is funded from savings.
-      spendingNeed = spendingNeed.plus(calculateTax(taxableIncome.toNumber(), profile.province));
+      const couple = coupleOf(profile);
+      let partner = 0;
+      if (couple) {
+        if (age >= nfNum(profile.assumptions.cppStartAge, 65)) partner += couple.cpp;
+        if (age >= 65) partner += oasAfterRecovery(couple.oas, partner);
+        spendingNeed = spendingNeed.minus(partner);
+      }
+      const ctx = {
+        couple: !!couple,
+        split: !!(couple && couple.split),
+        rrifSplit: age >= 65,
+        own: taxableIncome.toNumber(),
+        elig: eligible,
+        partner,
+      };
+      // Spending is after tax: income tax on pension, CPP and net OAS (both partners in couple mode) is funded from savings.
+      spendingNeed = spendingNeed.plus(householdTax(ctx, profile.province, 0));
       return {
         spendingNeed,
         taxableIncome,
+        taxAt: couple ? (x) => householdTax(ctx, profile.province, x) : undefined,
       };
     }
     function testSolvency(rrsp, tfsa, nonReg, startAge, profile, assumptions, pensionReferenceAge) {
@@ -188,8 +267,11 @@
       let tfsaBalance = tfsa;
       let nonRegBalance = nonReg;
       const pension = calculatePension(profile, pensionReferenceAge);
+      const events = lifeEvents(profile);
       for (let age = startAge; age <= assumptions.deathAge; age += 1) {
-        let { spendingNeed, taxableIncome } = annualBenefits(profile, age, pensionReferenceAge, pension);
+        let { spendingNeed, taxableIncome, taxAt } = annualBenefits(profile, age, pensionReferenceAge, pension, events);
+        const gift = -Math.min(0, onceAt(events, age));
+        if (gift > 0) nonRegBalance = nonRegBalance.plus(gift);
         if (spendingNeed.gt(0) && tfsaBalance.gt(0)) {
           const withdrawal = Decimal.min(tfsaBalance, spendingNeed);
           tfsaBalance = tfsaBalance.minus(withdrawal);
@@ -201,10 +283,11 @@
           spendingNeed = spendingNeed.minus(withdrawal);
         }
         if (spendingNeed.gt(0) && rrspBalance.gt(0)) {
-          const gross = grossUpWithdrawal(spendingNeed, taxableIncome.toNumber(), profile.province);
+          const gross = grossUpWithdrawal(spendingNeed, taxableIncome.toNumber(), profile.province, taxAt);
           if (rrspBalance.lt(gross)) {
-            const combinedTax = calculateTax(taxableIncome.plus(rrspBalance).toNumber(), profile.province);
-            const baselineTax = calculateTax(taxableIncome.toNumber(), profile.province);
+            const tx = taxAt || ((x) => calculateTax(taxableIncome.plus(x).toNumber(), profile.province));
+            const combinedTax = tx(rrspBalance.toNumber());
+            const baselineTax = tx(0);
             const net = rrspBalance.minus(combinedTax.minus(baselineTax));
             rrspBalance = D(0);
             spendingNeed = spendingNeed.minus(net);
@@ -236,6 +319,7 @@
       let nonReg = D(profile.assets.non_reg);
       let freedomYear = null;
       let coastYear = null;
+      const events = lifeEvents(profile);
       if (testSolvency(rrsp, tfsa, nonReg, profile.age, profile, assumptions, profile.age)) {
         freedomYear = y0;
       }
@@ -275,11 +359,12 @@
           }
         }
         if (retired) {
-          let { spendingNeed, taxableIncome } = annualBenefits(
+          let { spendingNeed, taxableIncome, taxAt } = annualBenefits(
             profile,
             age,
             profile.target_retirement_age,
             calculatePension(profile, profile.target_retirement_age),
+            events,
           );
           if (spendingNeed.gt(0) && tfsa.gt(0)) {
             const withdrawal = Decimal.min(tfsa, spendingNeed);
@@ -292,11 +377,31 @@
             spendingNeed = spendingNeed.minus(withdrawal);
           }
           if (spendingNeed.gt(0) && rrsp.gt(0)) {
-            const gross = grossUpWithdrawal(spendingNeed, taxableIncome.toNumber(), profile.province);
+            const gross = grossUpWithdrawal(spendingNeed, taxableIncome.toNumber(), profile.province, taxAt);
             rrsp = rrsp.lt(gross) ? D(0) : rrsp.minus(gross);
           }
         } else {
+          // a one-time cost while still working comes out of this year's savings first, then TFSA, non-registered, RRSP
+          let cost = D(Math.max(0, onceAt(events, age)));
           let savings = Decimal.min(D(profile.annual_savings), D(profile.annual_income));
+          if (cost.gt(0)) {
+            const fromSavings = Decimal.min(savings, cost);
+            savings = savings.minus(fromSavings);
+            cost = cost.minus(fromSavings);
+            for (const pot of ["tfsa", "nonReg"]) {
+              const bal = pot === "tfsa" ? tfsa : nonReg;
+              if (cost.gt(0) && bal.gt(0)) {
+                const w = Decimal.min(bal, cost);
+                if (pot === "tfsa") tfsa = tfsa.minus(w);
+                else nonReg = nonReg.minus(w);
+                cost = cost.minus(w);
+              }
+            }
+            if (cost.gt(0) && rrsp.gt(0)) {
+              const gross = grossUpWithdrawal(cost, profile.annual_income, profile.province);
+              rrsp = rrsp.lt(gross) ? D(0) : rrsp.minus(gross);
+            }
+          }
           const tfsaRoom = D(POLICY.constants.tfsa_limit);
           const rrspRoom = Decimal.min(
             D(profile.annual_income).times(POLICY.constants.rrsp_limit_pct),
@@ -312,6 +417,8 @@
           }
           if (savings.gt(0)) nonReg = nonReg.plus(savings);
         }
+        const gift = -Math.min(0, onceAt(events, age));
+        if (gift > 0) nonReg = nonReg.plus(gift);
         rrsp = rrsp.times(assumptions.realGrowth);
         tfsa = tfsa.times(assumptions.realGrowth);
         nonReg = nonReg.times(assumptions.nonRegNetGrowth);
@@ -338,6 +445,8 @@
       calculatePension,
       testSolvency,
       simulate,
+      lifeEvents,
+      householdTax,
     });
   }
   global.nFIREModelSource = Object.freeze({

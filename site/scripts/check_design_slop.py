@@ -11,6 +11,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.path.dirname(ROOT)
+sys.path.insert(0, os.path.join(REPO, "builder"))
+from vendor_inline import inline_kit  # noqa: E402  (shared kit stylesheets sit behind /* @@KIT-CSS:<Name>@@ */ markers)
 APP_SRC = os.path.join(REPO, "sources", "apps")
 UNSLOP_RULES_REL = "converge/unslop-rules.json"
 UNSLOP_RULES_PATH = os.path.join(REPO, "converge", "unslop-rules.json")
@@ -244,7 +246,7 @@ def _scan_unslop_rules(rules, path, label, raw, body, prose):
 
 def scan_file(path, label, unslop_rules=None):
     try:
-        raw = open(path, encoding="utf-8", errors="replace").read()
+        raw = inline_kit(open(path, "rb").read(), path).decode("utf-8", "replace")
     except OSError as e:
         return ["%s: unreadable (%s)" % (label, e)], []
     body = _authored_style(raw)

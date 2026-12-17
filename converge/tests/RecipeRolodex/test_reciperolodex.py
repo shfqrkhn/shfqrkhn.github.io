@@ -118,6 +118,27 @@ with sync_playwright() as p:
     for name, txt in bad:
         R.check('import refused: ' + name, imp(txt).startswith('Refused'))
     R.check('refused imports left stored data alone', ls(g, 'egg-salad-batch') == '3')
+    # 11b a storage failure partway through a restore leaves the stored data and the page as they were (all or nothing)
+    g.evaluate("()=>{const o=Storage.prototype.setItem;window.__setItem=o;Storage.prototype.setItem=function(k,v){if(k==='egg-salad-user-notes')throw new DOMException('full','QuotaExceededError');return o.call(this,k,v);};}")
+    imp(env(batchHalves=5, stepsDone=[False, True] + [False] * 4, notes='new', ingredientsChecked=[True] * n_ing))
+    g.evaluate("document.querySelector('#imp-yes').click()")
+    g.wait_for_timeout(200)
+    g.evaluate("()=>{Storage.prototype.setItem=window.__setItem;}")
+    R.check('failed restore keeps stored data', ls(g, 'egg-salad-batch') == '3' and json.loads(ls(g, 'egg-salad-steps-done')) == [0]
+            and ls(g, 'egg-salad-user-notes') == 'hi' and ls(g, 'ingredient-0-checked') in (None, 'false'),
+            [ls(g, k) for k in ('egg-salad-batch', 'egg-salad-steps-done', 'egg-salad-user-notes', 'ingredient-0-checked')])
+    R.check('failed restore keeps the page', g.evaluate(STEPS)[:2] == [True, False] and g.evaluate("document.querySelector('#user-notes').value") == 'hi')
+    R.check('failed restore says nothing changed', g.evaluate("document.querySelector('#help-status').textContent").startswith('Not restored'),
+            g.evaluate("document.querySelector('#help-status').textContent"))
+    # 11c if the browser also refuses putting an earlier value back, the page says so instead of "nothing changed"
+    g.evaluate("()=>{const o=Storage.prototype.setItem;window.__setItem=o;let n=0;Storage.prototype.setItem=function(k,v){if(k==='egg-salad-user-notes')throw new DOMException('full','QuotaExceededError');if(k==='egg-salad-steps-done'&&++n===2)throw new DOMException('full','QuotaExceededError');return o.call(this,k,v);};}")
+    imp(env(batchHalves=5, stepsDone=[False, True] + [False] * 4, notes='new', ingredientsChecked=[True] * n_ing))
+    g.evaluate("document.querySelector('#imp-yes').click()")
+    g.wait_for_timeout(200)
+    g.evaluate("()=>{Storage.prototype.setItem=window.__setItem;}")
+    msg = g.evaluate("document.querySelector('#help-status').textContent")
+    R.check('a failed rollback is reported, not hidden', 'Nothing was changed' not in msg and 'partly' in msg, msg)
+    g.evaluate("()=>{localStorage.setItem('egg-salad-steps-done','[0]');}")
     # 12 delete
     g.evaluate("document.querySelector('#del-open').click()")
     g.evaluate("document.querySelector('#del-yes').click()")

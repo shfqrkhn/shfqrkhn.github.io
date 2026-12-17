@@ -1,6 +1,6 @@
-"""Build sources/apps/APPS-EDUC-RiffReady-v0.2.0.html from template + vendor blobs.
+"""Build sources/apps/APPS-EDUC-RiffReady-v0.3.0.html from template + vendor blobs.
   python3 sources/riffready/build_page.py
-Requires npm install of @coderline/alphatab@1.9.0 (see embed_vendor.py)."""
+Use --reuse-vendor for offline edits with the existing source. A fresh build requires npm install of @coderline/alphatab@1.9.0 (see embed_vendor.py)."""
 from __future__ import annotations
 import base64
 import hashlib
@@ -21,7 +21,7 @@ DIST = os.environ.get(
     "RIFFREADY_NPM",
     "/tmp/riffready-vendor/node_modules/@coderline/alphatab/dist",
 )
-APP_VERSION = "0.2.0"
+APP_VERSION = "0.3.0"
 DEST = os.path.join(APPS, "APPS-EDUC-RiffReady-v%s.html" % APP_VERSION)
 AT_LICENSE_BANNER = (
     "/*! alphaTab 1.9.0 — Mozilla Public License 2.0 (MPL-2.0). "
@@ -110,24 +110,33 @@ def _esbuild_at() -> str:
 
 
 def main() -> int:
-    for label, path in (
-        ("core", os.path.join(DIST, "alphaTab.core.min.mjs")),
-        ("worker", os.path.join(DIST, "alphaTab.worker.min.mjs")),
-        ("worklet", os.path.join(DIST, "alphaTab.worklet.min.mjs")),
-        ("sf3", os.path.join(DIST, "soundfont", "sonivox.sf3")),
-        ("woff2", os.path.join(DIST, "font", "Bravura.woff2")),
-    ):
-        if not os.path.isfile(path):
-            print("Missing %s at %s" % (label, path))
-            return 2
+    if "--reuse-vendor" in sys.argv:
+        old = open(DEST, encoding="utf-8").read()
+        def embedded(name):
+            return old.split('id="rr-' + name + '">', 1)[1].split("</script>", 1)[0]
+        vendor = json.loads(embedded("vendor"))
+        worker, worklet = embedded("worker"), embedded("worklet")
+        sf3_b64, woff2_b64 = vendor["sf3"], vendor["woff2"]
+        at_js = embedded("engine").strip("\n") + "\n"
+    else:
+        for label, path in (
+            ("core", os.path.join(DIST, "alphaTab.core.min.mjs")),
+            ("worker", os.path.join(DIST, "alphaTab.worker.min.mjs")),
+            ("worklet", os.path.join(DIST, "alphaTab.worklet.min.mjs")),
+            ("sf3", os.path.join(DIST, "soundfont", "sonivox.sf3")),
+            ("woff2", os.path.join(DIST, "font", "Bravura.woff2")),
+        ):
+            if not os.path.isfile(path):
+                print("Missing %s at %s" % (label, path))
+                return 2
 
-    worker = _read(os.path.join(DIST, "alphaTab.worker.min.mjs")).decode("utf-8")
-    worklet = _read(os.path.join(DIST, "alphaTab.worklet.min.mjs")).decode("utf-8")
-    sf3_b64 = _b64(_read(os.path.join(DIST, "soundfont", "sonivox.sf3")))
-    woff2_b64 = _b64(_read(os.path.join(DIST, "font", "Bravura.woff2")))
+        at_js = AT_LICENSE_BANNER + _esbuild_at()
+        worker = _read(os.path.join(DIST, "alphaTab.worker.min.mjs")).decode("utf-8")
+        worklet = _read(os.path.join(DIST, "alphaTab.worklet.min.mjs")).decode("utf-8")
+        sf3_b64 = _b64(_read(os.path.join(DIST, "soundfont", "sonivox.sf3")))
+        woff2_b64 = _b64(_read(os.path.join(DIST, "font", "Bravura.woff2")))
     demo = _demo_tex()
     app_js = _app_script()
-    at_js = AT_LICENSE_BANNER + _esbuild_at()
     at_js = re.sub(
         r"^.*@coderline/alphatab.*\n",
         "",
@@ -180,10 +189,21 @@ def main() -> int:
     <section class="panel on" id="panel-practice" aria-labelledby="practice-h">
       <h2 id="practice-h" class="vh">Practice</h2>
       <div class="card row-actions">
-        <label class="file-btn"><span>Import</span><input type="file" id="import-file" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mxl,.tex,.atx,.txt,application/octet-stream" hidden></label>
+        <label class="file-btn"><span>Import</span><input type="file" id="import-file" accept=".gp,.gp3,.gp4,.gp5,.gpx,.xml,.musicxml,.mxl,.tex,.atx,.alphatex,.txt,application/octet-stream"></label>
         <button type="button" class="btn" id="export-tex" disabled title="Export alphaTex">Export alphaTex</button>
         <span id="status" class="status" role="status"></span>
       </div>
+      <details class="card" id="library-panel">
+        <summary>Recent scores and backup</summary>
+        <p class="hint">Import up to 50 MB. This browser keeps the last 10 scores, up to 1 MB each and 1 MB total. Oldest scores go first. Backing files stay outside the library.</p>
+        <div id="library"></div>
+        <div class="row-actions">
+          <button class="btn" id="demo">Open demo</button>
+          <button class="btn" id="backup">Save library and log</button>
+          <label class="ctl">Restore JSON (4 MB max)<input type="file" id="restore" accept=".json"></label>
+        </div>
+      </details>
+      <p class="hint" role="status" id="save-note"></p>
       <div class="card" id="audio-hint" hidden>
         <p>Tap play to start audio.</p>
       </div>
@@ -191,11 +211,89 @@ def main() -> int:
         <button type="button" class="ib tb" id="btn-play" aria-label="Play" title="Play"><svg class="tb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">{tb_play}</svg></button>
         <button type="button" class="ib tb" id="btn-pause" disabled aria-label="Pause" title="Pause"><svg class="tb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">{tb_pause}</svg></button>
         <button type="button" class="btn" id="btn-stop" disabled>Stop</button>
-        <label class="ctl">Speed <input type="range" id="speed" min="25" max="200" value="100" disabled></label>
+        <label class="ctl"><span>Speed <output id="speed-value">100%</output></span> <input type="range" id="speed" min="25" max="200" value="100" disabled></label>
       </div>
       <div class="card score-wrap">
         <div id="score" class="score" aria-label="Score"></div>
       </div>
+      <details class="card" id="reference">
+        <summary>Fretboard, scales and chords</summary>
+        <div class="row-actions checks">
+          <label class="ctl">Root<select id="root"></select></label>
+          <label class="ctl">Pattern<select id="scale"></select></label>
+          <label class="ctl">Tuning<select id="neck-tuning"></select></label>
+          <label class="ctl">Capo<input id="capo" type="number" min="0" max="12" value="0"></label>
+          <label><input type="checkbox" id="left"> Left-handed</label>
+        </div>
+        <p>Pattern <strong id="tones"></strong> · Playing <strong id="playing">—</strong></p>
+        <p class="hint">Bold notes belong to the pattern. Highlighted notes show all places to play the current pitches, up to fret 24.</p>
+        <div class="neck-wrap" tabindex="0" role="region" aria-label="Guitar fretboard"><table id="neck"></table></div>
+      </details>
+      <div class="card" id="practice-ctl">
+        <h3>Loop, count-in and click</h3>
+        <div class="row-actions">
+          <label class="ctl">From bar <input type="number" id="loop-from" min="1" value="1" inputmode="numeric" disabled></label>
+          <label class="ctl">To bar <input type="number" id="loop-to" min="1" value="1" inputmode="numeric" disabled></label>
+        </div>
+        <div class="row-actions checks">
+          <label><input type="checkbox" id="loop-on" disabled> Loop these bars</label>
+          <label><input type="checkbox" id="count-in" disabled> Count in one bar</label>
+          <label><input type="checkbox" id="metro-on" disabled> Metronome click</label>
+        </div>
+        <div class="row-actions checks">
+          <label><input type="checkbox" id="trainer"> Speed trainer</label>
+          <label>Step (%) <input type="number" id="step" min="1" max="25" value="5"></label>
+          <label>Goal (%) <input type="number" id="goal" min="25" max="200" value="120"></label>
+          <button class="btn" id="retry" disabled>Repeat at this speed</button>
+        </div>
+        <p class="hint">Turn on looping and start below your goal. Each finished loop counts as clean unless you press Repeat during that pass.</p>
+        <p class="hint" id="trainer-note" role="status"></p>
+        <p class="hint" id="loop-note" role="status"></p>
+      </div>
+      <details class="card" id="view-options">
+        <summary>Notation and pitch</summary>
+        <div class="row-actions">
+          <label class="ctl">Notation<select id="notation">
+            <option value="both">Both</option><option value="standard">Standard</option><option value="tab">Tab</option>
+            <option value="slash">Slash</option><option value="numbered">Numbered</option>
+          </select></label>
+          <label class="ctl">Layout<select id="layout"><option value="horizontal">Horizontal</option><option value="page">Page</option></select></label>
+          <label class="ctl">All tracks, semitones<input id="transpose" type="number" min="-12" max="12" value="0"></label>
+        </div>
+        <p class="hint">Add up to 12 semitones either way here and on each track. Drums and backing files keep their pitch. Tab needs strings and may show negative frets below the open string.</p>
+      </details>
+      <div class="card" id="mixer-card" hidden>
+        <h3>Tracks</h3>
+        <p class="hint">Mute, solo or turn down a part. Solo plays only the soloed tracks.</p>
+        <div id="mixer" class="mixer"></div>
+      </div>
+      <details class="card" id="backing-panel">
+        <summary>Backing audio or video</summary>
+        <div class="row-actions">
+          <label class="ctl">Local file<input type="file" id="backing-file" accept="audio/*,video/*"></label>
+          <label class="ctl">Start in file (seconds)<input type="number" min="-600" max="3600" value="0" step="0.1" id="offset"></label>
+          <label class="ctl">Volume<input type="range" id="back-volume" min="0" max="100" value="70"></label>
+          <button class="btn" id="detach">Remove</button>
+        </div>
+        <p class="hint">Play the score to start both. Use a negative start to delay the recording. Match the original tempo.</p>
+        <video id="backing" hidden playsinline aria-label="Backing track"></video>
+        <p role="status" id="back-note"></p>
+        <label class="ctl">Lyrics file (.lrc)<input type="file" id="lyric-file" accept=".lrc,text/plain"></label>
+        <p id="lyric-line" role="status" aria-live="polite"></p>
+        <p id="voice-legend" aria-label="Voice colours and symbols"></p>
+      </details>
+      <details class="card" id="journal">
+        <summary>Practice log and passage reviews</summary>
+        <p class="hint">Playback time by piece and local day. Keeps the latest 365 daily entries and 100 passages. Oldest entries go first.</p>
+        <p id="streak"></p><div id="minutes"></div>
+        <h3>Rate the bars selected above</h3>
+        <p id="selection"></p>
+        <div class="row-actions" id="ratings">
+          <button class="btn">Again</button><button class="btn">Hard</button><button class="btn" id="rate-good">Good</button><button class="btn">Easy</button>
+        </div>
+        <p role="status" id="review-note"></p>
+        <h3>Next reviews</h3><div id="reviews"></div>
+      </details>
     </section>
     <section class="panel" id="panel-tools" hidden>
       <h2 class="vh" id="tools-h">Tools</h2>
@@ -207,6 +305,12 @@ def main() -> int:
       <div class="card">
         <h3 id="tool-metronome">Metronome</h3>
         <label class="ctl">Tempo <input type="number" id="metro-bpm" min="30" max="240" value="96"></label>
+        <div class="row-actions">
+          <label class="ctl">Meter<select id="meter"><option>4/4</option><option>2/4</option><option>3/4</option><option>5/4</option><option>6/8</option><option>7/8</option><option>12/8</option></select></label>
+          <label class="ctl">Clicks per beat<select id="subdivision"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+          <strong id="metro-beat">—</strong>
+        </div>
+        <p class="hint">Tempo counts the lower note value per minute. Beat 1 has a high click.</p>
         <button type="button" class="btn" id="metro-tap">Tap tempo</button>
         <button type="button" class="btn primary" id="metro-start">Start</button>
         <button type="button" class="btn" id="metro-stop" disabled>Stop</button>
@@ -214,6 +318,12 @@ def main() -> int:
       <div class="card">
         <h3 id="tool-tuner">Chromatic tuner</h3>
         <p class="hint">Microphone is optional. Nothing is recorded.</p>
+        <div class="row-actions">
+          <label class="ctl">Tuning<select id="tuning"><option value="auto">Chromatic</option></select></label>
+          <label class="ctl">A4 (400–480 Hz)<input type="number" id="pitch" min="400" max="480" value="440"></label>
+        </div>
+        <p class="hint">A4 also sets the reference tones. Tap a string to hear its target pitch. Cents show the distance from the nearest target.</p>
+        <div id="strings" class="row-actions"></div>
         <button type="button" class="btn primary" id="tuner-mic">Use microphone</button>
         <button type="button" class="btn" id="tuner-stop" disabled>Stop mic</button>
         <dl class="readout" id="tuner-readout">
@@ -240,6 +350,9 @@ def main() -> int:
 <script type="text/plain" id="rr-worklet">{worklet.replace("</script>", "<\\/script>")}</script>
 <script id="rr-engine">
 {at_js.replace("</script>", "<\\/script>")}
+</script>
+<script>
+@@FSRS5@@
 </script>
 <script>
 {app_js.replace("</script>", "<\\/script>")}

@@ -1,10 +1,14 @@
 ﻿"""Exercise FlexxFiles imports and routines with synthetic records and the real CSP."""
+import sys
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
 
-SOURCE = next((Path(__file__).resolve().parents[3] / "sources/apps").glob("*FlexxFiles-v*.html"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _serve import expanded_copy  # noqa: E402
+
+SOURCE = Path(expanded_copy(sorted((Path(__file__).resolve().parents[3] / "sources/apps").glob("*FlexxFiles-v*.html"))[-1]))  # vendor markers expanded, real CSP kept
 STRONG = ('Date,Workout Name,Exercise Name,Set Order,Weight,Reps,Notes,RPE\r\n'
           '2025-09-05 12:00:00,Push,Bench Press,1,45,8,"pause, ""slow""\nreturn",7.5\r\n')
 HEVY = ('title,start_time,end_time,description,exercise_title,superset_id,exercise_notes,'
@@ -31,7 +35,9 @@ def run():
         assert js("s=>parseLiftCsv(s)[0].sets[0].weight",
                   STRONG.replace("Weight", "Weight (kg)").replace(",", ";").replace("45;", "45,5;")) == 45.5
         assert js("s=>parseLiftCsv(s,'lb')[0].sets[0].note", STRONG) == 'pause, "slow"\nreturn'
-        print("PASS CSV validation, units, quoted fields and dates")
+        two = HEVY + 'Leg day,"7 Sep 2025, 08:00","7 Sep 2025, 08:45",,Lunge,,,1,normal,20,-3,,,\n'
+        assert js("s=>{const r=parseLiftCsv(s);return [r.length,r[0].sets.length,r.skipped]}", two) == [1, 1, ["Row 3: invalid reps"]]
+        print("PASS CSV validation, units, quoted fields and dates; a bad row is skipped with its reason")
 
         def upload(text):
             page.locator("#lift-csv").set_input_files(
@@ -50,7 +56,7 @@ def run():
         assert js("db.recovery.preImport.data.liftHistory.length") == 1
         js("navTo('data')")
         upload(HEVY)
-        expect(page.locator("#toast")).to_contain_text("No new workouts")
+        expect(page.locator("#toast")).to_contain_text("No new or changed workouts")
         assert js("db.liftHistory.length") == 2
         page.goto(SOURCE.as_uri() + "#log/2025-09-07")
         page.reload()

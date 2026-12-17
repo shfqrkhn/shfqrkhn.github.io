@@ -4,7 +4,7 @@ The retirement planner that PennyPlanner opens from Planning, Retirement. Its or
 
 ## How it is built
 
-- `NEN-Planner-v10.4.5.html` is the page shell: the original page with each inline block replaced by a marker such as `@@NEN src/app.css@@`.
+- `NEN-Planner-v10.5.0.html` is the page shell: the original page with each inline block replaced by a marker such as `@@NEN src/app.css@@`.
 - `builder/build.py` (`assemble_page`) puts each file back in place of its marker. `@@NEN src/bundle@@` takes every `.js` file in `src/bundle/` in name order. It then recomputes the shell's `script-src` sha256 pins, so nobody edits a hash by hand.
 - PennyPlanner holds `<template data-kd="embed" id="ff-nen" data-src="nesteggninja/NEN-Planner-v*.html">`. The build's `embed_pages` fills it with the assembled page (gzip, base64), drops the page's hub link, and merges the page's pins and `frame-src blob:` into PennyPlanner's policy. BlueprintBuddy uses the same template with `data-lazy="fetch"` so AuctionAcademy ships as a sidecar file and loads only when the owner opens it.
 - To change the planner: edit a file here, run `python builder/build.py`, then step PennyPlanner's version.
@@ -19,7 +19,7 @@ The retirement planner that PennyPlanner opens from Planning, Retirement. Its or
 | `src/loader.js` | Reads `nf-data.json` into `NF_DATA` before the app starts |
 | `src/bundle/` | The app module, split into 24 ordered parts (table below) |
 | `src/app.css` | The app's own styles |
-| `src/console-quiet.js`, `src/svg-aria.js`, `src/lab.js` | Small add-ons: console filter, chart labels for screen readers, the stress test panel |
+| `src/console-quiet.js`, `src/svg-aria.js`, `src/lab.js`, `src/compare.js`, `src/life.js` | Small add-ons: console filter, chart labels for screen readers, the stress test panel, Compare two plans (kept in `localStorage` key `nfire_compare`; opens a kept plan through the store's `importData`), life events, partner and the one-page print summary (`life.js`: writes `profile.events` and `profile.couple` through `updateProfile`; the engine in part 15 reads them, and a plan without them works as before) |
 | `tests/behave.py`, `tests/baseline.json` | Behaviour test and the outputs it recorded from the old embed |
 | `tools/recover.js`, `tools/recover-report.json` | The one-off recovery script and its report |
 | `THIRD-PARTY-NOTICES.md` | Bundled packages and their licences |

@@ -43,7 +43,7 @@ h2{font-size:1.3rem;margin:1.6rem 0 .5rem}
 .note,.rule{background:var(--sf);border:1px solid var(--bd);border-radius:var(--rc);padding:.7rem 1rem;margin:.8rem 0}
 .ex{border-left:3px solid var(--bd);padding-left:1rem;margin:1rem 0}
 .q{border-top:1px solid var(--bd);padding:.5rem 0 1rem}
-.mkrow button{flex:1 1 0}
+.mkrow{flex-wrap:wrap}.mkrow button{flex:1 1 7rem}.mkrow .gk{flex:1 1 100%;margin:0}.mkrow .gr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;line-height:1.2;white-space:nowrap}.mkrow .gp{display:block;font-weight:400;font-size:.85em;opacity:.85}
 .plan{margin:.3rem 0}
 .goal{border-left:3px solid var(--acc);padding-left:1rem}
 @media(max-width:40rem){main p>a.btn.primary{display:flex;justify-content:center;min-height:52px}.navrow>*{flex:1 1 100%;justify-content:center}.navrow [role=status]{flex:1 1 100%}.scroll table,.scroll thead,.scroll tbody,.scroll tr,.scroll td{display:block}.scroll thead{display:none}.scroll tr{border-top:1px solid var(--bd);padding:.6rem 0}.scroll td{border:0;padding:.15rem 0}.scroll td::before{content:attr(data-l) ": ";font-weight:700}.scroll{overflow:visible}}
@@ -104,3 +104,31 @@ p,li,dd{text-wrap:pretty}
 @media(forced-colors:active){.s0,.s1,.s2,.vc{stroke:CanvasText}.vc{fill:Canvas}}
 @media(prefers-contrast:more){button,select,input,.btn,.q,.note,.rule,details{border-width:2px}a{text-decoration:underline}}
 @media print{.q,.note,.rule,details,pre{break-inside:avoid}}
+
+.kd-choice{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
+.kd-choice select,.kd-choice input{flex:1 1 12rem;min-width:0;max-width:100%}
+main textarea{width:100%;max-width:100%;font:inherit;color:inherit;background:var(--bg);padding:.5rem;border:1px solid var(--bd)}
+.kd-mark{display:block;width:100%;margin:.5rem 0;text-align:left;white-space:normal}
+.kd-mark[aria-pressed=true],.highlighted{background:var(--sf);border-left:5px solid var(--acc);padding-left:.5rem}
+.kd-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:2px;font-size:.9rem}
+.kd-day{display:flex;flex-direction:column;line-height:1.4;border:1px solid var(--bd);justify-content:space-between}
+.kd-day small{font-size:.8rem}
+.heat1{background:var(--sf)}.heat2{background:var(--mu);color:var(--bg)}.heat3{background:var(--acc);color:var(--bg)}
+.kd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+.kd-grid .card{padding:.5rem;margin:0;min-width:0}
+.kd-grid .card h3{font-size:1rem}
+.kd-grid button{max-width:100%;white-space:normal;padding:.4rem;overflow-wrap:anywhere}
+.recall{font-size:.9em}
+.kd-gantt{display:grid;gap:.4rem;margin:.6rem 0}
+.kd-gantt-row{display:flex;align-items:center;gap:.5rem;min-height:28px}
+.kd-bar{display:inline-block;height:1rem;background:var(--acc);min-width:8px}
+.kd-lint-text{white-space:pre-wrap}
+.kd-lint mark{background:transparent;color:inherit;text-decoration:underline;text-decoration-thickness:2px}
+#sample-text{width:100%;min-height:5.5rem;font:inherit;box-sizing:border-box}
+
+html[data-reader-size="115"]{font-size:115%}
+html[data-reader-size="130"]{font-size:130%}
+.exam-timer{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;margin:.3rem 0}
+.exam-sheet{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.exam-sheet li{display:flex;align-items:center;gap:.4rem;flex:1 1 9rem;min-width:0}
+.exam textarea{min-height:5.5rem;width:100%;box-sizing:border-box}

@@ -52,6 +52,9 @@ node_modules/
 /gitleaks
 
 /sources/mellowmuffle/tests/.out/
+# scratch pages the NoodleNudge and TickleTodo test runners write when run from the repo root
+/_nn_scratch/
+/_tt_scratch/
 /sources/riffready/.at-bundle.js
 /sources/riffready/.at-worker.js
 /sources/riffready/.at-worklet.js

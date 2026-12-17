@@ -1,10 +1,22 @@
 """Shared helper: copy a source page with the CSP meta stripped (copy only), serve it on 127.0.0.1, yield a URL."""
 import os, re, shutil, subprocess, sys, tempfile, time, socket, contextlib
 
+sys.dont_write_bytecode = True  # importing the builder module must not leave builder/__pycache__ behind
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'builder'))
+from vendor_inline import expand_source  # noqa: E402  the build's own vendor-marker expansion
+
+
+def expanded_copy(src, name='page.html'):
+    """Write the source page with its vendor markers expanded (real CSP kept, pins updated) to a new temp folder; return the file path."""
+    d = tempfile.mkdtemp(prefix='ctest_')
+    path = os.path.join(d, name)
+    open(path, 'w', newline='', encoding='utf-8').write(expand_source(src))
+    return path
+
 @contextlib.contextmanager
 def served(src, port=8838, name='page.html'):
     d = tempfile.mkdtemp(prefix='ctest_')
-    raw = open(src, newline='', encoding='utf-8').read()
+    raw = expand_source(src)
     raw = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>', '', raw)
     open(os.path.join(d, name), 'w', newline='', encoding='utf-8').write(raw)
     p = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '--bind', '127.0.0.1'], cwd=d,

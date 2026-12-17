@@ -7,6 +7,8 @@ import sys
 _CODE_PREFIXES = (
     "sources/apps/",
     "sources/engine/",
+    "sources/kit/",
+    "sources/vendor/",
     "builder/",
     ".github/workflows/",
 )

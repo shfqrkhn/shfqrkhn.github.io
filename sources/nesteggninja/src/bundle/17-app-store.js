@@ -610,6 +610,28 @@ const defaultProfile = {
                 assumptions: { ...dp.assumptions, ...pick(dp.assumptions, o.assumptions) },
               },
               gb = o.assumptions && o.assumptions.govBenefits;
+            // 10.5 life events and partner: a file without them clears them; a bad entry is dropped, never guessed
+            const evOk = (x) =>
+                nfIsObj(x) &&
+                (x.kind === "once" || x.kind === "change") &&
+                Number.isInteger(x.age) &&
+                x.age >= 18 &&
+                x.age <= 120 &&
+                typeof x.amount === "number" &&
+                isFinite(x.amount) &&
+                Math.abs(x.amount) <= 1e9,
+              cn = (x) => (typeof x === "number" && isFinite(x) && x >= 0 && x <= 1e9 ? x : 0),
+              oc = nfIsObj(o.couple) ? o.couple : {};
+            c.events = (Array.isArray(o.events) ? o.events : [])
+              .filter(evOk)
+              .slice(0, 20)
+              .map((x) => ({
+                kind: x.kind,
+                age: x.age,
+                amount: x.amount,
+                label: String(x.label == null ? "" : x.label).replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 40),
+              }));
+            c.couple = { enabled: oc.enabled === true, cppAmount: cn(oc.cppAmount), oasAmount: cn(oc.oasAmount), split: oc.split === true };
             typeof gb === "number" &&
               isFinite(gb) &&
               gb > 0 &&

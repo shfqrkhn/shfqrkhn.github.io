@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en-CA" data-app data-look="paper" data-theme="paper" style="--hue:93">
+<head>
+<meta name="application-version" content="1.5.0">
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TqY7qtoLrf1bI55peUBfPyZkl5HFhgBFAfoXtL5sp30=' 'sha256-sRmaZS2rlEWQnvzSfrxilwetsqNvnFoM7S001Mv93E8=' 'sha256-4Q1TS1CQt7xemCWV9js12wuE/He0OxJInI6UF/lCh6M='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- SproutScheduler 1.5.0 (restoring a saved file now clears a place that no longer fits and rewrites the zone text; 1.4.7: the four zone bands no longer overlap: 3 and colder, 4-5, 6-7, 8 and warmer; 1.4.6: a count typed in the bed planner no longer swallows the next tap on another square; 1.4.5: Plant now checks the fall frost against a crop sown today, not on its earliest day); (formerly The Resilient Canadian Garden). Single file, offline, no network on load. Embedded: Chart.js 4.6.2 (MIT, includes @kurkle/color 0.6.6), Crimson Pro and Karla subsets (OFL-1.1). Canadian primary crop offsets asOf 2026-12-10. See the Sources and Licences panels. -->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F1E7">
+<meta name="description" content="RootRoutine Planting Calendar: a low-effort garden plan for four Canadian hardiness zone bands, a spring and fall frost-date planting calendar for places across Canada, a bed grid and a print view. All dates are estimates.">
+<title>RootRoutine Planting Calendar | Frost-date garden plan</title>
+<script>(function(){var K="garden.look",r=document.documentElement,mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null,ok={paper:1,charcoal:1,black:1,ink:1};function sys(){return mq&&mq.matches?"charcoal":"paper"}function norm(v){return v==="light"?"paper":v==="dark"?"charcoal":v==="oled"?"black":v}function rd(k,h){try{var v=localStorage.getItem(k);if(h){v=JSON.parse(v);v=v&&!Array.isArray(v)&&v.look}v=norm(v);return ok[v]===1?v:null}catch(e){return null}}function saved(){return rd("hub.prefs.v1",1)||rd(K)}function get(){return saved()||sys()}function apply(l){var t=l||sys();r.setAttribute("data-look",t);r.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",({paper:"#faf8f4",charcoal:"#26241f",black:"#000000",ink:"#ffffff"})[t]||"#faf8f4");var b=document.getElementById("look");if(b){var d=t==="charcoal"||t==="black",nx=d?"Light":"Dark";b.setAttribute("aria-pressed",d?"true":"false");b.setAttribute("aria-label","Look: switch to "+nx);b.title="Look: "+(d?"Dark":"Light")+" (switch to "+nx+")"}}function set(l){l=norm(l);if(l==="auto"||l===null){try{localStorage.removeItem(K)}catch(e){}try{var p0=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null");if(p0&&typeof p0==="object"&&!Array.isArray(p0)){delete p0.look;localStorage.setItem("hub.prefs.v1",JSON.stringify(p0))}}catch(e){}apply(null);return}if(ok[l]!==1)return;try{localStorage.setItem(K,l)}catch(e){}try{var p=JSON.parse(localStorage.getItem("hub.prefs.v1")||"{}");if(!p||typeof p!=="object"||Array.isArray(p))p={};p.schemaVersion=1;p.look=l;localStorage.setItem("hub.prefs.v1",JSON.stringify(p))}catch(e){}apply(l)}apply(saved());if(mq&&mq.addEventListener)mq.addEventListener("change",function(){!saved()&&apply(null)});window.addEventListener("storage",function(e){if(e.key==="hub.prefs.v1"||e.key===K||e.key===null)apply(saved())});window.omnLook={get:get,set:set}})();function wire(){var b=document.getElementById("look");if(!b)return;var t=document.documentElement.getAttribute("data-look")||"paper",d=t==="charcoal"||t==="black",nx=d?"Light":"Dark";b.setAttribute("aria-pressed",d?"true":"false");b.setAttribute("aria-label","Look: switch to "+nx);b.title="Look: "+(d?"Dark":"Light")+" (switch to "+nx+")";b.addEventListener("click",function(){var c=document.documentElement.getAttribute("data-look")||omnLook.get();omnLook.set((c==="charcoal"||c==="black")?"paper":"charcoal")});var rs=document.getElementById("look-reset");if(rs)rs.addEventListener("click",function(){omnLook.set(null);var st=document.getElementById("help-status");if(st)st.textContent="Look reset to device default."})}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wire):wire();</script>
+<style>
+/* @@KIT-CSS:Core@@ */
+/* Crimson Pro 1.004 (OFL-1.1), subset Latin, Copyright 2018 The Crimson Pro Project Authors. Karla 2.004 (OFL-1.1), subset Latin, Copyright 2019 The Karla Project Authors. */
+:root{
+  --serif:"Crimson Pro",Georgia,"Times New Roman",serif;
+  --sans:"Karla","Segoe UI",system-ui,-apple-system,sans-serif;
+  --t-display:clamp(2.75rem,9vw,4.75rem);
+  --t-h2:2rem;--t-h3:1.625rem;--t-body:1.25rem;--t-label:1rem;--t-sq:.9375rem;--t-sq-b:1.125rem;
+  --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s6:1.5rem;--s8:2rem;--s12:3rem;--s16:4rem;--s24:6rem;
+  --r-control:8px;--r-panel:var(--r);
+  --p-ink:#000;--p-paper:#fff;--p-rule:#999;--scrim:rgba(0,0,0,.55);--fp-8:8pt;--fp-85:8.5pt;--fp-9:9pt;--fp-95:9.5pt;--fp-10:10pt;--fp-105:10.5pt;--fp-11:11pt;--fp-12:12pt;--fp-13:13pt;--fp-15:15pt;--fp-28:28pt;
+  --ease:cubic-bezier(.2,.7,.2,1);--dur:200ms;
+  --surface:var(--card);--ink:var(--fg);--muted:var(--mut);--rule:var(--line);--bd:color-mix(in srgb,var(--fg) 45%,var(--bg));
+  /* Accent comes from the Omnevum kit (one hue, four looks). */
+  --accent-light:var(--acc);--accent-on-light:var(--on-acc);
+  --accent:var(--acc);--accent-ink:var(--on-acc);--focus:var(--acc);--danger:#A12B1F;--success:#27663A;--warning:#7A5200;
+}
+html[data-theme="charcoal"],html[data-theme="black"]{--danger:#FF9C8F;--success:#8FD69B;--warning:#E6BE5C}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:var(--s4)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);font-size:var(--t-body);line-height:1.55;font-variant-numeric:lining-nums;overflow-wrap:break-word}
+h1,h2,h3,h4{margin:0;font-family:var(--serif);font-weight:600;color:var(--ink);text-wrap:balance}
+p{margin:0 0 var(--s4);max-width:62ch;text-wrap:pretty}
+a{color:var(--ink);text-underline-offset:.2em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button,select,summary{font-family:var(--sans);font-size:var(--t-label)}
+::selection{background:var(--accent);color:var(--accent-ink)}
+[tabindex="-1"]:focus{outline:none}
+
+/* Link buttons */
+.linkbtn{background:none;border:1px solid var(--line);border-radius:var(--r-control);color:var(--ink);text-decoration:underline;text-underline-offset:.2em;cursor:pointer;padding:0 var(--s3);min-height:44px;min-width:44px}
+.field select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-control);padding:0 var(--s3);min-height:44px}
+
+/* Page frame */
+.page{max-width:72rem;margin:0 auto;padding:0 var(--s4) var(--s16);display:block}
+.toc{font-family:var(--sans);font-size:var(--t-label);padding:var(--s4) 0 0}
+.toc ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:0 var(--s4)}
+.toc a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--muted)}
+.toc a:hover,.toc a[aria-current="true"]{color:var(--ink)}
+main{min-width:0}
+section{margin-top:var(--s16)}
+section>h2{font-size:var(--t-h2);line-height:1.15;margin-bottom:var(--s6)}
+@media (min-width:64rem){
+  .page{display:grid;grid-template-columns:11rem minmax(0,1fr);column-gap:var(--s12);padding:0 var(--s8) var(--s24)}
+  .toc{position:sticky;top:0;align-self:start;padding-top:var(--s12)}
+  .toc ul{display:block}
+  .toc a{display:flex}
+  section{margin-top:var(--s24)}
+  section>h2{margin-bottom:var(--s8)}
+}
+
+/* Masthead */
+.mast{padding-top:var(--s12)}
+h1{font-size:var(--t-display);line-height:1;letter-spacing:-.02em;max-width:11ch}
+.dek{margin-top:var(--s6);color:var(--muted);font-size:var(--t-body)}
+.field{margin-top:var(--s8);max-width:34rem}
+.field label{display:block;font-family:var(--sans);font-weight:600;font-size:var(--t-label);margin-bottom:var(--s2)}
+.field select{width:100%;min-height:52px;font-size:var(--t-label)}
+#city-examples{margin:var(--s3) 0 0;font-size:var(--t-label);font-family:var(--sans);color:var(--ink)}
+#city-examples strong{font-weight:600}
+.est{margin-top:var(--s3);font-family:var(--sans);font-size:var(--t-label);color:var(--muted);max-width:56ch}
+.tag{display:inline-block;border:1px solid var(--warning);color:var(--warning);border-radius:var(--r-control);padding:0 var(--s2);margin-right:var(--s2);font-weight:600}
+#status{margin:var(--s3) 0 0;min-height:1.5em;font-family:var(--sans);font-size:var(--t-label);color:var(--success)}
+#status.err{color:var(--danger)}
+
+/* Layers: ruled rows, no cards */
+.layers{list-style:none;margin:0;padding:0}
+.layer{border-top:1px solid var(--rule);padding:var(--s8) 0}
+.layer:last-child{border-bottom:1px solid var(--rule)}
+.layer-head{display:flex;align-items:flex-end;gap:var(--s3);margin-bottom:var(--s4)}
+.rail{flex:none;width:6px;height:calc(var(--h)*14px);min-height:14px;background:var(--accent);border-radius:1px}
+.layer-head h3{font-family:var(--sans);font-size:var(--t-label);font-weight:600;line-height:1.3}
+.layer-head h3 span{display:block;color:var(--muted);font-weight:400}
+.plant-card-content{transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.plant-card-content.fade-out{opacity:0;transform:translateY(6px)}
+.plant-card-content h4{font-size:var(--t-h3);line-height:1.15;margin-bottom:var(--s3)}
+.plant-card-content p{margin-bottom:var(--s3)}
+.plant-card-content p strong{display:block;font-family:var(--sans);font-size:var(--t-label);font-weight:600;color:var(--muted);margin-bottom:0}
+.rail-note{margin-top:var(--s4);font-family:var(--sans);font-size:var(--t-label);color:var(--muted)}
+@media (min-width:48rem){
+  .layer{display:grid;grid-template-columns:13rem minmax(0,1fr);column-gap:var(--s8)}
+  .layer-head{margin-bottom:0;align-self:start}
+}
+
+/* Prose */
+.pillars{display:block}
+.pillars h3{font-size:var(--t-h3);line-height:1.15;margin:var(--s8) 0 var(--s2)}
+.pillars h3:first-child{margin-top:0}
+@media (min-width:64rem){.pillars{columns:2;column-gap:var(--s12)}.pillars>div{break-inside:avoid;margin-bottom:var(--s8)}.pillars>div h3{margin-top:0}}
+.pillars>div{margin-bottom:var(--s8)}
+.close{margin-top:var(--s6);color:var(--muted)}
+
+/* Charts */
+.charts{display:grid;gap:var(--s12);grid-template-columns:minmax(0,1fr)}
+figure{margin:0;background:var(--surface);border-radius:var(--r-panel);padding:var(--s6)}
+figcaption h3{font-size:var(--t-h3);line-height:1.15;margin-bottom:var(--s2)}
+figcaption p{font-family:var(--sans);font-size:var(--t-label);color:var(--muted);margin-bottom:var(--s4)}
+.chart-box{position:relative;height:340px;width:100%}
+details{margin-top:var(--s4);font-family:var(--sans)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+table{border-collapse:collapse;width:100%;font-family:var(--sans);font-size:var(--t-label);font-variant-numeric:tabular-nums}
+th,td{padding:var(--s2) var(--s3);text-align:left;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--muted)}
+td.n,th.n{text-align:right}
+@media (min-width:64rem){.charts{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s8)}.charts>figure{min-width:0}}
+#chart-error{display:none;font-family:var(--sans);font-size:var(--t-label);color:var(--danger);margin-bottom:var(--s4)}
+
+/* Steps */
+.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.25rem minmax(0,1fr);padding:var(--s6) 0;border-top:1px solid var(--rule)}
+.steps li:last-child{border-bottom:1px solid var(--rule)}
+.steps li::before{content:counter(s);font-family:var(--sans);font-weight:600;color:var(--muted);line-height:2.1}
+.steps h3{font-size:var(--t-h3);line-height:1.15;margin-bottom:var(--s2)}
+.steps p{margin-bottom:0}
+.ext{margin-top:var(--s8)}
+.ext h3{font-size:var(--t-h3);line-height:1.15;margin-bottom:var(--s2)}
+.ext p{font-family:var(--sans);font-size:var(--t-label);color:var(--muted)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:var(--s2) var(--s4);margin:0 var(--s3) var(--s3) 0;font-family:var(--sans);font-size:var(--t-label);font-weight:600;color:var(--ink);background:none;border:1px solid var(--line);border-radius:var(--r-control);text-decoration:none}
+.btn:hover{background:var(--surface)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+/* Planting calendar and bed grid */
+.cal-controls{display:flex;flex-wrap:wrap;gap:var(--s4);align-items:flex-end;margin:var(--s4) 0}
+.ctl{min-width:0}
+.ctl label{display:block;font-family:var(--sans);font-weight:600;font-size:var(--t-label);margin-bottom:var(--s2)}
+.ctl select,.ctl input{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-control);padding:0 var(--s3);min-height:44px;font-family:var(--sans);font-size:var(--t-label);max-width:100%}
+.ctl input{width:6rem}
+#citySelector{min-width:min(18rem,100%)}
+#cal-summary{font-family:var(--sans);font-size:var(--t-label);margin:var(--s4) 0;max-width:68ch}
+.caltab th,.caltab td{vertical-align:top}
+.cal-note{font-family:var(--sans);font-size:var(--t-label);color:var(--muted);max-width:68ch}
+.cal-note a{color:var(--ink)}
+.srclink{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);overflow-wrap:anywhere}
+.bed-wrap{margin-top:var(--s8)}
+.bed-wrap h3{font-size:var(--t-h3);line-height:1.15;margin-bottom:var(--s3)}
+.bed{display:grid;gap:4px;grid-template-columns:repeat(var(--cols),minmax(4.75rem,1fr));margin:var(--s4) 0;max-width:calc(var(--cols)*7rem);overflow-x:auto;padding:2px}
+.bed [role="row"]{display:contents}
+.bed [role="gridcell"]{display:block;min-width:0}
+.sq{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-width:44px;min-height:56px;padding:2px 0;text-align:center;overflow-wrap:anywhere;hyphens:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-control);font-family:var(--sans);font-size:var(--t-sq);line-height:1.15;cursor:pointer}
+.sq .e{color:var(--muted)}
+.sq span{font-size:.875rem}
+.sq b{font-size:var(--t-sq-b);font-weight:600}
+.bed [role="gridcell"][aria-selected="true"] .sq{border:3px solid var(--accent)}
+.bed-edit{display:flex;flex-wrap:wrap;gap:var(--s4);align-items:flex-end;margin:var(--s4) 0}
+#bed-totals,#bed-status{font-family:var(--sans);font-size:var(--t-label);max-width:68ch}
+#bed-status{min-height:1.5em;color:var(--success)}
+.bed-help{font-family:var(--sans);font-size:var(--t-label);color:var(--muted);max-width:68ch}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (max-width:39.99rem){
+  .caltab thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .caltab,.caltab tbody,.caltab tr,.caltab td,.caltab th{display:block;width:100%}
+  .caltab tr{border-bottom:1px solid var(--rule);padding:var(--s2) 0}
+  .caltab th,.caltab td{border:0;padding:var(--s1) 0;text-align:left}
+  .caltab td::before{content:attr(data-l) ": ";color:var(--muted)}
+}
+
+/* Footer */
+footer{border-top:1px solid var(--rule);padding:var(--s6) var(--s4) var(--s12);font-family:var(--sans);font-size:var(--t-label);color:var(--muted)}
+footer .in{max-width:72rem;margin:0 auto;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s6);align-items:center}
+footer p{margin:0;max-width:none}
+footer .linkbtn,footer a{color:var(--ink);display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}
+
+/* Dialogs */
+dialog{width:min(40rem,calc(100% - 2rem));max-height:calc(100dvh - 2rem);padding:var(--s6);border:1px solid var(--line);border-radius:var(--r-panel);background:var(--surface);color:var(--ink);font-family:var(--sans);font-size:var(--t-label);line-height:1.5;overflow:auto}
+dialog::backdrop{background:var(--scrim)}
+dialog h2{font-size:var(--t-h2);margin-bottom:var(--s4)}
+dialog h3{font-family:var(--sans);font-size:var(--t-label);font-weight:600;margin:var(--s6) 0 var(--s2)}
+dialog p,dialog li{max-width:none;font-size:var(--t-label);margin:0 0 var(--s2)}
+dialog ul{margin:0;padding-left:var(--s6)}
+dialog pre{white-space:pre-wrap;font-family:var(--sans);font-size:var(--t-label);margin:var(--s2) 0;padding:var(--s3);background:var(--bg);border:1px solid var(--rule);border-radius:var(--r-control);max-height:12rem;overflow:auto}
+.dlg-actions{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s6)}
+.print-only{display:none}
+
+.restore{display:block;width:100%;min-height:44px;margin:var(--s2) 0;padding:var(--s2) var(--s3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-control);font-family:var(--sans);font-size:var(--t-label);color:var(--ink)}
+.restore-box{margin:var(--s3) 0;padding:var(--s3);border:1px solid var(--line);border-radius:var(--r-control)}
+.restore-box[hidden]{display:none}
+.btn.danger{border-color:var(--danger);color:var(--danger)}
+#bed-undo[hidden]{display:none}
+.psum{font-family:var(--sans);font-size:var(--t-label);margin:var(--s3) 0 0;padding:var(--s3) var(--s4);max-width:68ch;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:var(--r-control);background:var(--surface);color:var(--ink)}
+.psum[hidden]{display:none}
+.psum p{margin:0 0 var(--s2)}
+.psum p:last-child{margin:0}
+.psum a{display:inline-flex;align-items:center;min-height:44px}
+@media print{.psum{display:none!important}}
+.fielderr{font-family:var(--sans);font-size:var(--t-label);color:var(--danger);font-weight:600;margin:0 0 var(--s3);max-width:68ch}
+.fielderr[hidden]{display:none}
+.now{font-family:var(--sans);font-size:var(--t-label);font-weight:600;margin:var(--s4) 0;max-width:68ch;padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--r-control);background:var(--surface)}
+#plan-prompt{font-family:var(--sans);font-size:var(--t-label);font-weight:600}
+#plan-body[hidden],#plan-prompt[hidden]{display:none}
+.zonefb{margin-top:var(--s4);font-family:var(--sans);font-size:var(--t-label)}
+.zonefb .field-in{margin-top:var(--s2)}
+.zonefb select{width:100%;min-height:52px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-control);padding:0 var(--s3)}
+.help-steps{margin:0 0 var(--s2);padding-left:var(--s6)}
+.help-steps li{margin-bottom:var(--s2)}
+.help-code{font-family:Consolas,Menlo,monospace;font-size:.9em;overflow-wrap:anywhere}
+@media print{.now{border:0;padding:0}.zonefb{display:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  .plant-card-content.fade-out{transform:none}
+}
+
+@page{size:letter landscape;margin:.5in}
+@media print{
+  html[data-theme]{--bg:#FFFFFF;--surface:#FFFFFF;--ink:#000000;--muted:#333333;--line:#666666;--rule:#999999;--accent:var(--accent-light);--accent-ink:var(--accent-on-light);--warning:#000000;--danger:#000000;--success:#000000;--focus:#000000;color-scheme:light}
+  html,body{background:var(--p-paper)!important;color:var(--p-ink)!important;font-size:var(--fp-105);line-height:1.4}
+  .omn-bar,.toc,.skip,footer .linkbtn,dialog,.ext,#status,.rail-note,details summary{display:none!important}
+  details{display:block}
+  .page{display:block;max-width:none;padding:0}
+  section{margin-top:9pt}
+  section>h2{font-size:var(--fp-15);margin-bottom:6pt}
+  h1{font-size:var(--fp-28);max-width:none}
+  .mast{padding-top:0}
+  .dek,.field,.est{margin-top:3pt;margin-bottom:3pt}
+  .dek{font-size:var(--fp-11);margin-bottom:4pt}
+  .field select{display:none}
+  .field label{display:none}
+  .print-only{display:block;font-family:var(--sans);font-weight:600;font-size:var(--fp-11)}
+  .layers{display:grid;grid-template-columns:1fr 1fr;column-gap:24pt}
+  .layer{display:block;padding:5pt 0;break-inside:avoid;border-color:var(--p-rule)}
+  .layer:last-child{border-bottom:0}
+  .layer-head{margin-bottom:4pt}
+  .rail{background:var(--p-ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .plant-card-content h4{font-size:var(--fp-13);margin-bottom:3pt}
+  .plant-card-content p{font-size:var(--fp-10);margin-bottom:3pt;max-width:none}
+  .plant-card-content.fade-out{opacity:1;transform:none}
+  .pillars{columns:2;column-gap:24pt}
+  .pillars h3{font-size:var(--fp-12);margin:0 0 2pt}
+  .pillars p{font-size:var(--fp-10)}
+  .pillars>div{break-inside:avoid;margin-bottom:6pt}
+  #data-visualizations{break-before:page}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:18pt}
+  .est{max-width:none;font-size:var(--fp-9)}
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18pt}
+  #sources{break-inside:avoid}
+  figure{background:none!important;padding:0;break-inside:avoid}
+  figcaption h3{font-size:var(--fp-12)}
+  figcaption p{font-size:var(--fp-9)}
+  .chart-box{height:2.3in}
+  details table{font-size:var(--fp-9)}
+  .steps li{padding:3pt 0;break-inside:avoid}
+  .steps h3{font-size:var(--fp-11);margin-bottom:1pt}
+  .steps p{font-size:var(--fp-95)}
+  a{text-decoration:none}
+  details>:not(summary){content-visibility:visible}
+  footer{border-top:1px solid var(--p-rule);padding:6pt 0 0;font-size:var(--fp-9);color:var(--p-ink)}
+  footer .in{max-width:none}
+  .tag{border-color:var(--p-ink);color:var(--p-ink)}
+  .est{color:var(--p-ink)}
+  .dek,.close,.layer-head h3 span,figcaption p{color:var(--p-ink)}
+  .cal-controls,.bed-edit,.bed-help,#bed-status,#bed-undo,.restore-box{display:none!important}
+  #cal-detail{display:block;break-inside:auto}
+  #cal-detail>.cal-note{font-size:var(--fp-85)}
+  #cal-detail table{font-size:var(--fp-8)}
+  #cal-detail th,#cal-detail td{padding:0 4pt}
+  a[href^="http"]::after{content:" (" attr(href) ")";font-size:var(--fp-8);overflow-wrap:anywhere;word-break:break-all}
+  #frost-calendar{break-inside:avoid;break-before:page}
+  #frost-calendar .calwrap{display:grid;grid-template-columns:1.3fr 1fr;column-gap:24pt;align-items:start}
+  .caltab{font-size:var(--fp-85)}
+  .caltab th,.caltab td{padding:1pt 4pt}
+  .bed-wrap{margin-top:0}
+  .bed-wrap h3{font-size:var(--fp-11);margin-bottom:2pt}
+  .bed{gap:2px;grid-template-columns:repeat(var(--cols),52pt);margin:3pt 0;max-width:none;overflow:visible}
+  .sq{min-height:34pt;background:var(--p-paper);border:1px solid var(--p-ink);font-size:var(--fp-8)}
+  .bed [role="gridcell"][aria-selected="true"] .sq{border:1px solid var(--p-ink)}
+  .sq b{font-size:var(--fp-10)}
+  #cal-summary,#bed-totals,.cal-note{font-size:var(--fp-9);color:var(--p-ink);margin:2pt 0}
+}
+.i{width:1.15em;height:1.15em;flex:none;fill:currentColor;vertical-align:-.2em;margin-inline-end:.4em}.i:only-child{margin:0}
+main details{overflow-x:auto;max-width:calc(100vw - 32px)}
+/* Omnevum page chrome: top bar shared by every app */
+.omn-bar{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) max(var(--s4),env(safe-area-inset-right)) var(--s2) max(var(--s4),env(safe-area-inset-left));min-height:60px;background:var(--bg);color:var(--fg);border-bottom:1px solid var(--line);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.omn-bar>svg.omn-ico{color:var(--acc);width:28px;height:28px;margin-left:var(--s1)}
+.omn-bar .omn-name{margin:0 auto 0 0;min-width:0;font-weight:700;font-size:clamp(1.05rem,4.6vw,1.25rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.omn-bar .ib{position:relative;font:inherit}
+.omn-bar .ib svg{width:24px;height:24px}
+.omn-bar .ib:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.omn-bar .ib select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;min-height:0;font-size:16px}
+.omn-bar .ib select:focus-visible{outline:none}
+@media print{.omn-bar{display:none!important}}
+@media screen{.btn,.linkbtn,.ctl select,.ctl input,.field select,.sq,.restore,.restore-box,.zonefb select{border-color:var(--bd)}}
+@media (max-width:380px){.omn-bar{padding-inline:8px;gap:4px}.omn-bar .omn-name{font-size:.95rem}}
+@media print{:root[data-look]{--bg:#fff;--fg:#000;--mut:#333;--card:#fff;--line:#666;--acc:#000;--on-acc:#fff}}
+#cal-year{min-height:44px;max-width:8rem}
+</style>
+</head>
+<body id="top" tabindex="-1">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></symbol><symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></symbol><symbol id="i-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9a3 3 0 0 0 0 6v-6"/><path d="M6 6h3.5l2.5 -2.5l2.5 2.5h3.5v3.5l2.5 2.5l-2.5 2.5v3.5h-3.5l-2.5 2.5l-2.5 -2.5h-3.5v-3.5l-2.5 -2.5l2.5 -2.5l0 -3.5"/></symbol><symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2"/><path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4"/><path d="M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2l0 -4"/></symbol><symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 11l5 5l5 -5"/><path d="M12 4l0 12"/></symbol><symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 9l5 -5l5 5"/><path d="M12 4l0 12"/></symbol><symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></symbol><symbol id="i-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></symbol><symbol id="i-reset" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19.95 11a8 8 0 1 0 -.5 4m.5 5v-5h-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12l5 5l10 -10"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21c.5 -4.5 2.5 -8 7 -10"/><path d="M9 18c6.218 0 10.5 -3.288 11 -12v-2h-4.014c-9 0 -11.986 4 -12 9c0 1 0 3 2 5h3l.014 0"/></symbol><symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12"/><path d="M16 3v4"/><path d="M8 3v4"/><path d="M4 11h16"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"/><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"/><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"/><path d="M4 20h14"/></symbol></defs></svg>
+<a class="skip" href="#main">Skip</a>
+
+<header class="omn-bar">
+  <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+  <svg class="tb omn-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 15h10v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-4"/><path d="M12 9a6 6 0 0 0 -6 -6h-3v2a6 6 0 0 0 6 6h3"/><path d="M12 11a6 6 0 0 1 6 -6h3v1a6 6 0 0 1 -6 6h-3"/><path d="M12 15l0 -6"/></svg>
+  <p class="omn-name">Root<wbr>Routine</p>
+  <button class="ib" type="button" id="help-open" aria-label="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-help"/></svg></button>
+  <button class="ib" type="button" id="print-btn" aria-label="Print"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-print"/></svg></button>
+  <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-theme"/></svg></button>
+</header>
+
+<div class="page">
+  <nav class="toc" aria-label="On this page">
+    <ul>
+      <li><a href="#garden-plan">Zone plan</a></li>
+      <li><a href="#frost-calendar">Calendar</a></li>
+      <li><a href="#deep-dive">Four layers</a></li>
+      <li><a href="#data-visualizations">Charts</a></li>
+      <li><a href="#actionable-insights">Steps</a></li>
+      <li><a href="#sources">Sources</a></li>
+    </ul>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <header class="mast">
+      <h1>Garden plan and frost calendar</h1>
+      <p class="dek">Plant on a steady routine. Pick your nearest place.</p>
+      <div class="field">
+        <label for="citySelector">Nearest place</label>
+        <select id="citySelector" aria-describedby="place-help city-examples"><option value="">Choose a place</option></select>
+        <div id="place-sum" class="psum" hidden></div>
+        <p class="est" id="place-help">Your pick is saved on this device if the browser allows it.</p>
+        <p id="city-examples"></p>
+        <details class="zonefb" id="zone-fallback">
+          <summary>Not listed?</summary>
+          <div class="field-in">
+            <label for="zoneSelector">Zone band</label>
+            <select id="zoneSelector"></select>
+          </div>
+        </details>
+        <p class="est"><span class="tag">Estimate</span>Rough guide. Check your zone on the Natural Resources Canada hardiness map before buying plants. The bands do not overlap: zones 3 and colder, 4-5, 6-7, and 8 and warmer. Each place sits in one band, by the guide's general guidance.</p>
+        <p id="status" role="status"></p>
+        <noscript><p class="est">Needs JavaScript.</p></noscript>
+      </div>
+    </header>
+
+    <section id="garden-plan" aria-labelledby="plan-h" tabindex="-1">
+      <h2 id="plan-h"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-leaf"/></svg>Your plan</h2>
+      <p class="print-only" id="print-zone"></p>
+      <p class="est"><span class="tag">General guidance, not sourced</span>General guidance. See Sources.</p>
+      <p id="plan-prompt" hidden>Pick a place above.</p>
+      <div id="plan-body">
+      <ol class="layers">
+        <li class="layer" style="--h:1">
+          <div class="layer-head"><span class="rail" aria-hidden="true"></span><h3>Foundation<span>Resilient turfgrass</span></h3></div>
+          <div class="plant-card-content" id="foundation-content"></div>
+        </li>
+        <li class="layer" style="--h:1">
+          <div class="layer-head"><span class="rail" aria-hidden="true"></span><h3>Border<span>Weed-suppressing groundcover</span></h3></div>
+          <div class="plant-card-content" id="border-content"></div>
+        </li>
+        <li class="layer" style="--h:5">
+          <div class="layer-head"><span class="rail" aria-hidden="true"></span><h3>Structure<span>Four-season shrub</span></h3></div>
+          <div class="plant-card-content" id="structure-content"></div>
+        </li>
+        <li class="layer" style="--h:3">
+          <div class="layer-head"><span class="rail" aria-hidden="true"></span><h3>Hub<span>Pollinator perennial trio</span></h3></div>
+          <div class="plant-card-content" id="hub-content"></div>
+        </li>
+      </ol>
+      <p class="rail-note">Bar = relative height.</p>
+      </div>
+    </section>
+
+    <section id="frost-calendar" aria-labelledby="cal-h" tabindex="-1">
+      <h2 id="cal-h"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-cal"/></svg>Calendar and bed</h2>
+      <p class="est"><span class="tag">Estimate</span>Dates are estimates. Frost after the average date is normal: cover tender plants.</p>
+      <p id="now-line" class="now">Pick a place above.</p>
+      <p id="cal-summary" role="status">Pick a place above.</p>
+      <noscript><p class="est">Needs JavaScript.</p></noscript>
+      <div class="calwrap">
+        <div>
+          <div class="bed-edit" id="cal-mode-bar">
+            <div class="ctl"><label for="cal-mode">Calendar offset basis</label><select id="cal-mode"><option value="ca">Canadian frost-adjusted (primary, as of 2026-12-10)</option><option value="psu">Penn State reference baseline (PA 1 May frost)</option></select></div>
+          </div>
+          <table class="caltab" id="caltab" hidden>
+            <caption class="sr-only">Sowing and harvest dates by crop</caption>
+            <thead><tr><th scope="col">Crop</th><th scope="col">Group</th><th scope="col">Offset</th><th scope="col">Sow</th><th scope="col" class="n">Days</th><th scope="col">Harvest</th></tr></thead>
+            <tbody id="caltab-body"></tbody>
+          </table>
+          <div class="bed-edit">
+            <label>Spring frost estimate shift
+              <input id="frost-margin" type="range" min="-30" max="30" step="1" value="0">
+              <output id="frost-margin-days" for="frost-margin">0 days</output>
+            </label>
+            <label>Calendar year <input type="number" id="cal-year" min="1900" max="9999" required></label>
+          <button type="button" class="btn" id="cal-file" disabled>Save sowing dates (.ics)</button></div>
+          <p id="cal-feedback" role="status"></p>
+          <p class="cal-note" id="cal-method">Frost normals: Agriculture and Agri-Food Canada (AAFC), 30-year Average Last Spring Frost (0 C) and First Fall Frost (-2 C), 1991-2020, 10 km grid. Primary sowing offsets (Canadian frost-adjusted, as of 2026-12-10): cool-season vs. warm-season offsets relative to local AAFC frost dates, synthesized from AAFC, OMAFRA, BC Ministry of Agriculture and Food, and Prairie/Atlantic provincial growing-season guidance. Reference baseline (shown alongside for comparison and days to maturity): Penn State Extension, York County Master Gardeners, Seed Planting Guide (Pennsylvania 1 May last-frost offsets). See Sources. Plant now lists a crop from its earliest sowing date until a crop sown that day would no longer reach first harvest before the first fall frost (30 days where there is no fall frost data); an estimate.</p>
+        </div>
+        <div class="bed-wrap">
+          <h3>Bed grid</h3>
+          <p class="bed-help">Tap a square, then pick a crop and count. Arrow keys move.</p>
+          <div class="bed-edit">
+            <div class="ctl"><label for="bedW">Across</label><select id="bedW"></select></div>
+            <div class="ctl"><label for="bedH">Down</label><select id="bedH"></select></div>
+          </div>
+          <div class="bed" id="bed" role="grid" aria-label="Bed layout" aria-describedby="bed-help-sr" style="--cols:4"></div>
+          <p class="sr-only" id="bed-help-sr">Use the arrow keys to move between squares. Choose a crop and a count for the selected square below the grid.</p>
+          <div class="bed-edit">
+            <div class="ctl"><label for="sqCrop" id="sqCropL">Crop</label><select id="sqCrop"></select></div>
+            <div class="ctl"><label for="sqCount">Count (0-99)</label><input id="sqCount" type="number" min="0" max="99" step="1" inputmode="numeric" value="0" aria-describedby="count-msg"></div>
+            <button type="button" class="btn" id="bed-clear"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>Clear</button>
+<button type="button" class="btn" id="bed-undo" hidden><svg class="i" aria-hidden="true" focusable="false"><use href="#i-undo"/></svg>Undo</button>
+          </div>
+          <p id="count-msg" class="fielderr" role="alert" hidden></p>
+          <p role="status" id="crop-hint"></p>
+          <p class="cal-note">Approximate in-row spacing and seed depth, in inches. Follow your seed packet for the variety. Layout suggestions concern shade and room. Sources: UC ANR Edible Plant Spacing and Clemson Extension Planning a Garden, table 2.</p>
+          <p id="bed-totals"></p>
+          <p id="bed-status" role="status"></p>
+        </div>
+      </div>
+      <details id="cal-detail">
+        <summary id="places-sum">Place data</summary>
+        <p class="cal-note">Day of year (1 = 1 January) from the AAFC files at each place. Spring: last frost at 0 C. Fall: first frost at -2 C. None: no value in the file. Coordinates: Natural Earth.</p>
+        <table>
+          <thead><tr><th scope="col">Place</th><th scope="col">Latitude</th><th scope="col">Longitude</th><th scope="col" class="n">Spring day value</th><th scope="col" class="n">Fall day value</th></tr></thead>
+          <tbody id="places-body"></tbody>
+        </table>
+      </details>
+    </section>
+
+    <section id="deep-dive" aria-labelledby="dive-h" tabindex="-1">
+      <h2 id="dive-h">How the layers work</h2>
+      <div class="pillars">
+        <div><h3>Foundation</h3><p>The right turf or turf alternative reduces water use, fertilizer and mowing. A mix suited to your climate roots deeply and crowds out weeds from the ground up.</p></div>
+        <div><h3>Border</h3><p>A dense, low groundcover is one of the most effective ways to suppress weeds. This "green mulch" also holds soil moisture and replaces yearly wood mulch.</p></div>
+        <div><h3>Structure</h3><p>One key shrub acts as the garden's backbone. Pick one with interest in several seasons: flowers, foliage, fall colour and winter bark. It also gives birds shelter and food.</p></div>
+        <div><h3>Hub</h3><p>Three perennials that flower in sequence give pollinators food from spring to fall, including bees, butterflies and other beneficial insects.</p></div>
+      </div>
+      <p class="close">Choosing native and well-adapted plants saves work and restores habitat for local wildlife. This sentence is the guide's own summary.</p>
+      <p class="est"><span class="tag">General guidance, not sourced</span>These four paragraphs are general guidance. See Sources.</p>
+    </section>
+
+    <section id="data-visualizations" aria-labelledby="viz-h" tabindex="-1">
+      <h2 id="viz-h"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-chart"/></svg>Effort and benefits</h2>
+      <p id="chart-error" role="alert">The charts could not draw. The values tables below hold the same numbers. Reload the page to try again.</p>
+      <div class="charts">
+        <figure>
+          <figcaption>
+            <h3>Maintenance effort</h3>
+            <p><span class="tag">Estimate</span>Illustrative scores set by the guide author on a 0 to 100 scale. They are not measured from a study.</p>
+          </figcaption>
+          <div class="chart-box"><canvas id="maintenanceChart" role="img" aria-label="Bar chart of estimated effort, conventional versus resilient garden. Watering 80 and 25, weeding 70 and 20, fertilizing 60 and 10, pest control 50 and 5."></canvas></div>
+          <details>
+            <summary>Values</summary>
+            <table>
+              <thead><tr><th scope="col">Task</th><th scope="col" class="n">Conventional</th><th scope="col" class="n">Resilient</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Watering</th><td class="n">80</td><td class="n">25</td></tr>
+                <tr><th scope="row">Weeding</th><td class="n">70</td><td class="n">20</td></tr>
+                <tr><th scope="row">Fertilizing</th><td class="n">60</td><td class="n">10</td></tr>
+                <tr><th scope="row">Pest control</th><td class="n">50</td><td class="n">5</td></tr>
+              </tbody>
+            </table>
+          </details>
+        </figure>
+        <figure>
+          <figcaption>
+            <h3>Garden benefits</h3>
+            <p><span class="tag">Estimate</span>Illustrative scores set by the guide author on a 0 to 10 scale. They are not measured from a study.</p>
+          </figcaption>
+          <div class="chart-box"><canvas id="benefitsChart" role="img" aria-label="Radar chart of estimated benefits, resilient versus conventional garden. Pollinator support 9 and 3, drought tolerance 8 and 4, wildlife resistance 9 and 3, four-season interest 8 and 5, weed suppression 9 and 2."></canvas></div>
+          <details>
+            <summary>Values</summary>
+            <table>
+              <thead><tr><th scope="col">Benefit</th><th scope="col" class="n">Resilient</th><th scope="col" class="n">Conventional</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Pollinator support</th><td class="n">9</td><td class="n">3</td></tr>
+                <tr><th scope="row">Drought tolerance</th><td class="n">8</td><td class="n">4</td></tr>
+                <tr><th scope="row">Wildlife resistance</th><td class="n">9</td><td class="n">3</td></tr>
+                <tr><th scope="row">Four-season interest</th><td class="n">8</td><td class="n">5</td></tr>
+                <tr><th scope="row">Weed suppression</th><td class="n">9</td><td class="n">2</td></tr>
+              </tbody>
+            </table>
+          </details>
+        </figure>
+      </div>
+    </section>
+
+    <section id="actionable-insights" aria-labelledby="next-h" tabindex="-1">
+      <h2 id="next-h">Next steps</h2>
+      <p class="est"><span class="tag">General guidance, not sourced</span>Amounts and timing are general guidance. See Sources.</p>
+      <ol class="steps">
+        <li><div><h3>Prepare the soil</h3><p>Before planting, mix a 2-4 inch layer of compost into the bed. Healthy soil is the base of a low-maintenance garden and cuts the need for fertilizer later.</p></div></li>
+        <li><div><h3>Plant and water</h3><p>While new plants establish, water deeply once or twice a week instead of sprinkling daily. This pushes roots down and makes plants more drought tolerant over time.</p></div></li>
+        <li><div><h3>Add natural mulch</h3><p>After planting shrubs and perennials, spread 2-3 inches of wood chips or shredded leaves around them, kept off the stems. Mulch holds moisture, suppresses weeds and feeds the soil as it breaks down.</p></div></li>
+      </ol>
+      <div class="ext">
+        <h3>Find plants and local advice</h3>
+        <p>Opens a web search.</p>
+        <a class="btn" href="https://www.google.com/search?q=local+native+plant+nurseries+canada" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>Native plant nurseries</a>
+        <a class="btn" href="https://www.google.com/search?q=provincial+invasive+species+council+canada" target="_blank" rel="noopener noreferrer"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-search"/></svg>Invasive species councils</a>
+      </div>
+    </section>
+
+    <section id="sources" aria-labelledby="src-h" tabindex="-1">
+      <h2 id="src-h">Sources</h2>
+      <p class="est"><span class="tag">General guidance, not sourced</span>Only the planting calendar is sourced.</p>
+      <p class="est">Check your zone on the Natural Resources Canada hardiness map. Ask a local nursery.</p>
+
+      <h3>Planting calendar sources (verified as of 2026-12-10)</h3>
+      <p class="est">Frost dates: Agriculture and Agri-Food Canada, "30-year Average Last Spring Frost (0 C)", 1991-2020 normal, file lt_lsf0_gs_1991_2020.tif (10 km grid, definition in the AAFC Data Product Specification, ISO 19131). Record: <a class="srclink" href="https://open.canada.ca/data/en/dataset/d316cd06-04ae-4275-917d-788ae75c1b2b" target="_blank" rel="noopener noreferrer">open.canada.ca dataset d316cd06-04ae-4275-917d-788ae75c1b2b</a>. Files: <a class="srclink" href="https://agriculture.canada.ca/atlas/data_donnees/climateNormals/data_donnees/tif/annual/lt_lsf0/" target="_blank" rel="noopener noreferrer">agriculture.canada.ca file listing</a>. Retrieved 30 October 2026. The values for the 56 places were read from the file by the guide author at the cell holding each place.</p>
+      <p class="est">First fall frost: Agriculture and Agri-Food Canada, "30-year Average First Fall Frost (-2 C)", file lt_fff-2_gs_1991_2020.tif (10 km grid; file dated 28 March 2024 in the AAFC file listing). Record: <a class="srclink" href="https://open.canada.ca/data/en/dataset/858250ec-bc62-4889-90bc-ef8b337ec87d" target="_blank" rel="noopener noreferrer">open.canada.ca dataset 858250ec-bc62-4889-90bc-ef8b337ec87d</a> (licence field: Open Government Licence - Canada; record modified 22 April 2024). Files: <a class="srclink" href="https://agriculture.canada.ca/atlas/data_donnees/climateNormals/data_donnees/tif/annual/lt_fff-2/" target="_blank" rel="noopener noreferrer">agriculture.canada.ca file listing</a>. Reference period of the file used: 1991-2020 (the record text states 1961-2010 and lists four periods; this guide uses the 1991-2020 file to match the spring dates). Retrieved 31 October 2026. Read at the same cell as the spring value for each of the 56 places; six British Columbia coast places have no value in the file.</p>
+      <p class="est">Canadian primary crop-calendar offsets (asOf 2026-12-10): Planting offsets relative to each place's local AAFC last spring frost (0 C) and first fall frost (-2 C) follow Canadian cool-season vs. warm-season growing-season guidance synthesized from Agriculture and Agri-Food Canada (AAFC) agroclimate frost-free season guidance (<a class="srclink" href="https://agriculture.canada.ca/en/agricultural-production/weather/canadian-agroclimate-indicators" target="_blank" rel="noopener noreferrer">agriculture.canada.ca</a>), Ontario Ministry of Agriculture, Food and Agribusiness (OMAFRA) vegetable crop production guidance (<a class="srclink" href="https://www.ontario.ca/page/vegetable-crops" target="_blank" rel="noopener noreferrer">ontario.ca</a>), BC Ministry of Agriculture and Food coastal and interior vegetable guidance (<a class="srclink" href="https://www2.gov.bc.ca/gov/content/industry/agriculture-seafood/animals-and-crops/crop-production/vegetables" target="_blank" rel="noopener noreferrer">gov.bc.ca</a>), and Prairie/Atlantic provincial short-season frost-margin guidance. Cool-season hardy crops (beets, broccoli, cauliflower, kale, kohlrabi at -21 days; cabbage, carrots, collards at -14 days) reflect cooler Canadian spring soils; warm-season frost-tender crops (snap beans, cucumbers, short-season sweet corn at +14 days; cantaloupe and melons at +21 days) add a Canadian frost-safety buffer past the 50% average last-frost date.</p>
+      <p class="est">Reference baseline (US comparison and days to maturity): Penn State Extension, York County Master Gardeners, "Seed Planting Guide" (Vegetable-Seed-Planting-Guide.pdf), <a class="srclink" href="https://extension.psu.edu/programs/master-gardener/counties/york/vegetable-guides/vegetable-seed-planting-guide/@@download/file/Vegetable-Seed-Planting-Guide.pdf" target="_blank" rel="noopener noreferrer">extension.psu.edu</a>. Retrieved 30 October 2026. Retained alongside the Canadian primary offsets so users can inspect the difference between Canadian frost-adjusted planting offsets and the original Pennsylvania (1 May last-frost) reference baseline.</p>
+      <p class="est">Place coordinates: Natural Earth populated places (public domain), retrieved 30 October 2026.</p>
+      <p class="est">Contains information licensed under the Open Government Licence - Canada. <a class="srclink" href="https://open.canada.ca/en/open-government-licence-canada" target="_blank" rel="noopener noreferrer">Read the licence text</a> The frost values were adapted by the guide author into a table of places. Agriculture and Agri-Food Canada and provincial ministries do not endorse this guide.</p>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="in">
+    <p>Version 1.5.0</p>
+    <p id="content-ver">Content 1.2.0, 2026-12-10</p>
+    <p>Data stays on this device</p>
+    <button type="button" class="linkbtn" id="help-open-2"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-help"/></svg>Help</button>
+    <button type="button" class="linkbtn" id="lic-open">Licences</button>
+    <a href="#top">Top</a>
+    <a href="https://shfqrkhn.github.io/" target="_blank" rel="noopener noreferrer">Source</a>
+  </div>
+</footer>
+
+<dialog id="help" aria-labelledby="help-h">
+  <h2 id="help-h"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-help"/></svg>Help</h2>
+  <ol class="help-steps">
+    <li>Pick your nearest place.</li>
+    <li>Scroll for your plan and planting calendar.</li>
+    <li>Bed grid: tap a square, pick a crop and count.</li>
+  </ol>
+  <p id="help-content-ver"></p>
+  <p>Saved on this device only: look, zone, place, bed. Dates are estimates. To print: Landscape, Letter.</p>
+  <h3>Backup</h3>
+  <div class="dlg-actions"><button type="button" class="btn" id="export-btn"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-down"/></svg>Export</button></div>
+  <label for="restore-file"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-up"/></svg>Restore from file</label>
+  <input class="restore" type="file" id="restore-file" accept=".json,application/json">
+  <div class="restore-box" id="restore-box" hidden>
+    <p id="restore-preview"></p>
+    <div class="dlg-actions"><button type="button" class="btn primary" id="restore-confirm"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-check"/></svg>Replace</button><button type="button" class="btn" id="restore-cancel"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>Cancel</button></div>
+  </div>
+  <h3>Delete</h3>
+  <div class="restore-box" id="del-confirm" hidden>
+    <p>Delete all saved data? Cannot be undone.</p>
+    <div class="dlg-actions"><button type="button" class="btn danger" id="del-yes"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>Delete</button><button type="button" class="btn" id="del-no"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>Cancel</button></div>
+  </div>
+  <div class="dlg-actions"><button type="button" class="btn" id="del-btn"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>Delete saved data</button></div>
+  <div class="restore-box" id="cal-confirm" hidden>
+    <p>Remove place and empty bed? Cannot be undone.</p>
+    <div class="dlg-actions"><button type="button" class="btn danger" id="cal-yes"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg>Remove</button><button type="button" class="btn" id="cal-no"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>Cancel</button></div>
+  </div>
+  <p id="help-status" role="status"></p>
+  <div class="dlg-actions">
+    <button type="button" class="btn primary" id="help-close"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>Close</button>
+    <button type="button" class="btn" id="look-reset"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-reset"/></svg>Reset look</button>
+    <button type="button" class="btn" id="zone-reset"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-reset"/></svg>Reset place</button>
+    <button type="button" class="btn" id="cal-reset"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-reset"/></svg>Reset place and bed</button>
+  </div>
+</dialog>
+
+<dialog id="lic" aria-labelledby="lic-h">
+  <h2 id="lic-h">Licences</h2>
+  <h3>Chart.js 4.6.2</h3>
+  <p>SPDX: MIT. Copyright (c) 2014-2026 Chart.js Contributors. Embedded unchanged via shared vendor bundle, with @kurkle/color 0.6.6 (MIT, Copyright (c) 2018-2026 Jukka Kurkela).</p>
+  <pre>The MIT License (MIT)
+
+Copyright (c) 2014-2026 Chart.js Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+  <pre>The MIT License (MIT)
+
+Copyright (c) 2018-2026 Jukka Kurkela
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</pre>
+  <h3>Crimson Pro 1.004, regular and semibold</h3>
+  <p>SPDX: OFL-1.1. Copyright 2018 The Crimson Pro Project Authors (https://github.com/Fonthausen/CrimsonPro). Latin subset, no other change.</p>
+  <h3>Karla 2.004, regular and semibold</h3>
+  <p>SPDX: OFL-1.1. Copyright 2019 The Karla Project Authors (https://github.com/googlefonts/karla). Latin subset, no other change.</p>
+  <h3>SIL Open Font License 1.1 (both fonts)</h3>
+  <pre>Copyright 2018 The Crimson Pro Project Authors (https://github.com/Fonthausen/CrimsonPro)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
+  <h3>AAFC 30-year Average Last Spring Frost (0 C), 1991-2020</h3>
+  <p>Licence: Open Government Licence - Canada, version 2.0, as stated in the dataset record. Publisher: Agriculture and Agri-Food Canada. The licence grants a worldwide, royalty-free, perpetual, non-exclusive right to use the information, including to copy, modify, publish, adapt and distribute it, and requires this attribution.</p>
+  <p>Contains information licensed under the Open Government Licence - Canada. Licence text: https://open.canada.ca/en/open-government-licence-canada . Dataset record: https://open.canada.ca/data/en/dataset/d316cd06-04ae-4275-917d-788ae75c1b2b . Reference period 1991-2020 (the record page also lists other 30-year periods). Retrieved 30 October 2026. This guide reduces the 10 km grid to 56 place values. Agriculture and Agri-Food Canada does not endorse this guide. The licence does not cover personal information, third party rights, official names, logos or symbols, or information under other intellectual property rights.</p>
+  <h3>AAFC 30-year Average First Fall Frost (-2 C), 1991-2020 file</h3>
+  <p>Licence: Open Government Licence - Canada, as stated in the licence field of the dataset record (ca-ogl-lgo), read 31 October 2026. Publisher: Agriculture and Agri-Food Canada. The licence grants a worldwide, royalty-free, perpetual, non-exclusive right to use the information, including to copy, modify, publish, adapt and distribute it, and requires this attribution.</p>
+  <p>Contains information licensed under the Open Government Licence - Canada. Licence text: https://open.canada.ca/en/open-government-licence-canada . Dataset record: https://open.canada.ca/data/en/dataset/858250ec-bc62-4889-90bc-ef8b337ec87d . This guide reduces the 10 km grid to 56 place values. Agriculture and Agri-Food Canada does not endorse this guide. The licence does not cover personal information, third party rights, official names, logos or symbols, or information under other intellectual property rights.</p>
+  <h3>Penn State seed planting guide and Natural Earth</h3>
+  <p>Sowing offsets and days to maturity are facts read from the Penn State Extension York County Master Gardeners Seed Planting Guide; no text or layout is copied. Place coordinates are from Natural Earth populated places, which is in the public domain.</p>
+  <h3>Removed in 1.1.0</h3>
+  <p>Bootstrap, Bootstrap Icons and AOS are no longer in this file.</p>
+  <div class="dlg-actions"><button type="button" class="btn primary" id="lic-close"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>Close</button></div>
+</dialog>
+
+<script>
+@@CHARTJS@@
+</script>
+<script>
+@@CALENDAR@@
+</script>
+<script type="application/json" id="garden-content">
+{"dataVersion":"1.2.0",
+"date":"2026-12-10",
+"asOf":"2026-12-10",
+"source":"Frost dates: Agriculture and Agri-Food Canada 30-year normals 1991-2020, Open Government Licence - Canada (spring file read 2026-10-30, fall file read 2026-10-31). Primary crop sowing offsets (asOf 2026-12-10): Canadian frost-adjusted cool-season vs. warm-season offsets relative to local AAFC spring/fall frost normals, synthesized from AAFC agroclimate guidance, OMAFRA, BC Ministry of Agriculture and Food, and Prairie/Atlantic provincial growing-season guidance. Reference baseline: Penn State Extension York County Master Gardeners Seed Planting Guide (Pennsylvania 1 May last-frost offsets and days to maturity; retained per crop for comparison). Coordinates: Natural Earth, public domain.",
+"calendarProvenance":{
+"asOf":"2026-12-10",
+"primary":"Canadian frost-adjusted planting offsets relative to local AAFC 30-year last spring frost (0 C) and first fall frost (-2 C) normals, synthesized from Canadian federal and provincial cool-season vs. warm-season growing-season guidance (AAFC, OMAFRA, BC Ministry of Agriculture and Food, and Prairie/Atlantic provincial extension).",
+"referenceBaseline":"Penn State Extension, York County Master Gardeners, Seed Planting Guide (Pennsylvania 1 May last-frost offsets and days-to-maturity reference baseline; retained per crop for comparison).",
+"sources":[
+{"agency":"Agriculture and Agri-Food Canada (AAFC)","scope":"30-year Average Last Spring Frost (0 C) and First Fall Frost (-2 C) normals (1991-2020, 10 km grid) and Canadian agroclimate frost-free growing-season guidance","licence":"Open Government Licence - Canada","asOf":"2026-12-10"},
+{"agency":"Ontario Ministry of Agriculture, Food and Agribusiness (OMAFRA)","scope":"Ontario cool-season and warm-season vegetable seeding, transplanting and frost-tolerance guidance (soil-temperature and frost-offset windows)","asOf":"2026-12-10"},
+{"agency":"BC Ministry of Agriculture and Food","scope":"British Columbia coastal and interior vegetable planting-window and frost-free season guidance","asOf":"2026-12-10"},
+{"agency":"Provincial Prairie and Atlantic extension guidance (Alberta, Saskatchewan, Manitoba, Atlantic Canada)","scope":"Short-season cool vs. warm crop frost-safety margins relative to local spring/fall frost normals","asOf":"2026-12-10"},
+{"agency":"Penn State Extension, York County Master Gardeners","scope":"Reference baseline only: Seed Planting Guide (Pennsylvania 1 May last-frost offsets and days to maturity)","asOf":"2026-10-30"}
+]},
+"placeRow":["name","province","latitude","longitude","last spring frost day of year (1 = 1 January)","first fall frost day of year or null","zone band id: zones7_8 (zones 8 and warmer), zones6_7, zones4_5 or zones2_3 (zones 3 and colder); the ids keep their first names so saved choices still work (the guide author's general guidance, an estimate; the menus and the plan follow it)"],
+"cropRow":["id","label shown in the bed square","name","Canadian primary sowing offset in days from local AAFC last spring frost (0 C)","days to maturity","Penn State reference baseline sowing offset in days from 1 May last frost (Pennsylvania)","season group (cool or warm)"],
+"sowWindowDays":30,
+"sowWindowRule":"A crop is listed under Plant now from its earliest sowing date until a crop sown that day would no longer reach its first harvest before the average first fall frost. Where there is no fall frost data, it is listed for this many days. This is the app's own simple rule, an estimate.",
+"provinces":{"AB":"Alberta","BC":"British Columbia","MB":"Manitoba","NB":"New Brunswick","NL":"Newfoundland and Labrador","NT":"Northwest Territories","NS":"Nova Scotia","NU":"Nunavut","ON":"Ontario","PE":"Prince Edward Island","QC":"Quebec","SK":"Saskatchewan","YT":"Yukon"},
+"zones":{
+"zones7_8":{"label":"Zones 8 and warmer (Pacific Coast)","foundation":{"name":"Drought-Tolerant Fescue & Micro-Clover Mix","why":"This mix combines deep-rooted fescues that stay green with less water and nitrogen-fixing micro-clover that feeds the soil.","care":"Overseed in early spring or fall. Water deeply to establish, then only during extended drought. Mow high (3-4 inches) to shade out weeds."},"border":{"name":"Kinnikinnick (Arctostaphylos uva-ursi)","why":"An evergreen native groundcover that forms a dense, woody mat. It is very drought-tolerant once established, and deer often leave its tough leaves alone.","care":"Plant in a sunny, well-drained spot. Very low water needs after the first year. No pruning required."},"structure":{"name":"Red Osier Dogwood (Cornus sericea)","why":"Interest in all four seasons. It has white spring flowers for pollinators, berries for birds, good fall colour and bright red stems in winter.","care":"Prefers moist soil but is adaptable. Prune out the oldest third of the stems in early spring to encourage new, colourful growth."},"hub":{"name":"Yarrow, Sea Thrift & Douglas Aster","why":"This trio blooms from spring through fall. Yarrow and Sea Thrift handle summer sun, while Douglas Aster gives late-season nectar to migrating butterflies.","care":"All prefer full sun and well-drained soil. Deadhead yarrow for repeat blooms. Low maintenance."}},
+"zones6_7":{"label":"Zones 6-7 (Southern BC, Ontario, Halifax)","foundation":{"name":"Tall Fescue & Kentucky Bluegrass Mix","why":"Tall Fescue's deep roots give good drought and heat tolerance in summer, while Kentucky Bluegrass fills in patches for a dense, durable lawn.","care":"Plant in early fall. Water 1-2 times per week to establish. Mow at 3 inches. The lawn goes dormant (browns) in extreme drought but recovers quickly with rain."},"border":{"name":"Creeping Thyme (Thymus serpyllum)","why":"Forms a dense, walkable mat that crowds out weeds. Its strong scent means deer often leave it alone. It thrives in sun and heat and carries pollinator-friendly flowers.","care":"Plant in full sun with sharp drainage. Trim after flowering to keep it tidy. Very drought tolerant once established."},"structure":{"name":"Serviceberry (Amelanchier canadensis)","why":"A large native shrub or small tree with white spring flowers, edible berries that birds eat, and orange-red fall foliage. It gives interest in several seasons.","care":"Adaptable to sun or part shade and a variety of soil types. Very low maintenance once established. Prune only to shape if necessary."},"hub":{"name":"Wild Bergamot, Black-eyed Susan & New England Aster","why":"This trio feeds pollinators in sequence. Wild Bergamot (bee balm) draws bees in mid-summer, Black-eyed Susan follows, and New England Aster gives late-season nectar.","care":"All are hardy and prefer full to part sun. Give Bergamot good air circulation."}},
+"zones4_5":{"label":"Zones 4-5 (Eastern Ontario, Quebec, Alberta)","foundation":{"name":"Acid-Tolerant Fescue Mix","why":"This mix of Creeping Red Fescue and Hard Fescue is adapted to low-fertility, acidic conditions and has good shade tolerance, both common in these zones.","care":"Plant in early fall. Amend soil with compost to improve structure. Needs moderate water to establish, then becomes largely self-sufficient."},"border":{"name":"Bunchberry (Cornus canadensis)","why":"A native groundcover that thrives in acidic soils. It has dogwood-like flowers, red berries and good fall colour.","care":"Plant in partial shade in acidic, humus-rich soil. Keep consistently moist. Spreads to form a carpet."},"structure":{"name":"Ninebark (Physocarpus opulifolius)","why":"A tough native shrub. Cultivars offer coloured foliage, white-pink spring flowers and peeling bark in winter.","care":"Adaptable to most soils, in full sun or part shade. Prune after flowering if needed. Very low maintenance."},"hub":{"name":"Lupine, Joe Pye Weed & Goldenrod","why":"A common Canadian trio. Lupines give early summer spikes of colour, Joe Pye Weed offers large mauve flower heads for butterflies, and Goldenrod is an important late-season food source.","care":"Lupines prefer full sun and well-drained soil. Joe Pye Weed tolerates moist areas. All are hardy and reliable."}},
+"zones2_3":{"label":"Zones 3 and colder (Prairies and North)","foundation":{"name":"Prairie 'Low-Mow' Fescue Blend","why":"A mix of Sheep, Creeping Red and Hard Fescues. These grasses are very cold-hardy and drought-tolerant, and need minimal water and mowing once established.","care":"Best planted in fall. Needs consistent moisture for germination, then becomes largely self-sufficient. Can be left unmown for a natural, meadow-like look."},"border":{"name":"Creeping Juniper (Juniperus horizontalis)","why":"A tough groundcover. This native juniper is evergreen, thrives in dry and poor soils.","care":"Plant in full sun. Water to establish, then it needs very little attention. Requires no pruning and withstands extreme cold."},"structure":{"name":"Potentilla (Dasiphora fruticosa)","why":"A hardy, long-blooming shrub native to the prairies. It carries flowers from June until frost and is very drought tolerant.","care":"Thrives in full sun. Shear lightly after the first wave of flowers to encourage reblooming. Tolerates a wide range of soils."},"hub":{"name":"Purple Coneflower, Blanket Flower & Blue Flax","why":"A well-known prairie combination. Blue Flax opens the season, followed by the long-blooming Blanket Flower and Purple Coneflower. All are tough and support local bees.","care":"Requires full sun and good drainage. Leave coneflower seed heads for wintering birds."}}},
+"places":[
+["Calgary","AB",51.085,-114.082,140.2,267.7,"zones4_5"],
+["Edmonton","AB",53.552,-113.502,134.8,271.2,"zones4_5"],
+["Fort McMurray","AB",56.733,-111.383,138.4,267.7,"zones2_3"],
+["Lethbridge","AB",49.7,-112.833,134.8,273.3,"zones4_5"],
+["Medicine Hat","AB",50.033,-110.683,134.2,272.4,"zones4_5"],
+["Red Deer","AB",52.267,-113.8,138.5,267.6,"zones2_3"],
+["Abbotsford","BC",49.05,-122.3,79.8,null,"zones7_8"],
+["Campbell River","BC",50.017,-125.25,88.7,null,"zones7_8"],
+["Chilliwack","BC",49.167,-121.95,80.6,null,"zones7_8"],
+["Kamloops","BC",50.667,-120.333,128.6,285.8,"zones6_7"],
+["Kelowna","BC",49.9,-119.483,108.9,304.2,"zones6_7"],
+["Nanaimo","BC",49.146,-123.934,76.6,null,"zones7_8"],
+["Penticton","BC",49.5,-119.583,125.1,287.9,"zones6_7"],
+["Prince George","BC",53.917,-122.767,141.6,269.8,"zones2_3"],
+["Vancouver","BC",49.275,-123.124,58.7,null,"zones7_8"],
+["Victoria","BC",48.433,-123.35,53.8,null,"zones7_8"],
+["Brandon","MB",49.833,-99.95,138.8,271.7,"zones2_3"],
+["Winnipeg","MB",49.883,-97.166,137.5,281.7,"zones2_3"],
+["Fredericton","NB",45.95,-66.633,133.2,289.2,"zones4_5"],
+["Moncton","NB",46.083,-64.767,135.1,295.0,"zones4_5"],
+["Saint John","NB",45.267,-66.077,128.2,297.4,"zones4_5"],
+["Corner Brook","NL",48.95,-57.933,147.2,300.8,"zones4_5"],
+["St. John's","NL",47.585,-52.681,145.2,312.6,"zones4_5"],
+["Halifax","NS",44.65,-63.6,123.8,310.3,"zones6_7"],
+["Sydney","NS",46.066,-60.18,138.0,317.5,"zones4_5"],
+["Yellowknife","NT",62.442,-114.397,145.4,275.8,"zones2_3"],
+["Iqaluit","NU",63.75,-68.5,170.6,264.2,"zones2_3"],
+["Barrie","ON",44.384,-79.7,128.5,297.6,"zones4_5"],
+["Hamilton","ON",43.25,-79.83,115.1,310.7,"zones6_7"],
+["Kingston","ON",44.234,-76.483,119.5,299.8,"zones4_5"],
+["Kitchener","ON",43.45,-80.5,126.8,295.5,"zones6_7"],
+["London","ON",42.97,-81.25,123.2,302.7,"zones6_7"],
+["North Bay","ON",46.3,-79.45,134.1,288.2,"zones2_3"],
+["Ottawa","ON",45.419,-75.702,127.9,287.7,"zones4_5"],
+["Owen Sound","ON",44.567,-80.85,131.0,302.1,"zones4_5"],
+["Peterborough","ON",44.3,-78.333,127.8,291.0,"zones4_5"],
+["Sarnia","ON",42.967,-82.4,119.1,311.5,"zones6_7"],
+["Sudbury","ON",46.5,-80.967,132.7,290.7,"zones2_3"],
+["Thunder Bay","ON",48.446,-89.275,146.6,282.1,"zones2_3"],
+["Timmins","ON",48.467,-81.333,152.1,275.0,"zones2_3"],
+["Toronto","ON",43.702,-79.422,117.6,306.4,"zones6_7"],
+["Windsor","ON",42.315,-83.037,112.4,311.6,"zones6_7"],
+["Charlottetown","PE",46.249,-63.131,131.8,308.7,"zones4_5"],
+["Chicoutimi","QC",48.433,-71.067,138.4,284.8,"zones2_3"],
+["Montreal","QC",45.502,-73.585,121.1,296.2,"zones4_5"],
+["Quebec","QC",46.84,-71.246,131.0,290.1,"zones4_5"],
+["Rimouski","QC",48.434,-68.517,130.9,297.5,"zones4_5"],
+["Rouyn-Noranda","QC",48.25,-79.033,149.2,276.1,"zones2_3"],
+["Sept-Iles","QC",50.316,-66.36,139.3,286.4,"zones2_3"],
+["Sherbrooke","QC",45.4,-71.9,138.2,284.1,"zones4_5"],
+["Trois Rivieres","QC",46.35,-72.55,127.6,290.9,"zones4_5"],
+["Moose Jaw","SK",50.4,-105.55,136.9,271.1,"zones2_3"],
+["Prince Albert","SK",53.2,-105.75,140.8,269.9,"zones2_3"],
+["Regina","SK",50.45,-104.617,139.2,269.6,"zones2_3"],
+["Saskatoon","SK",52.17,-106.67,138.5,271.6,"zones2_3"],
+["Whitehorse","YT",60.717,-135.05,152.5,256.8,"zones2_3"]],
+"crops":[
+["bean","Bean","Snap bean, bush",14,60,10,"warm"],
+["beet","Beet","Beets",-21,70,-30,"cool"],
+["broc","Broccoli","Broccoli",-21,111,-28,"cool"],
+["cabb","Cabbage","Cabbage, regular",-14,96,-14,"cool"],
+["carr","Carrot","Carrots",-14,75,-14,"cool"],
+["caul","Cauliflower","Cauliflower",-21,96,-28,"cool"],
+["coll","Collards","Collards",-14,80,-14,"cool"],
+["corn","Corn","Corn",14,80,24,"warm"],
+["cuke","Cucumber","Cucumber",14,70,10,"warm"],
+["kale","Kale","Kale",-21,60,-21,"cool"],
+["kohl","Kohlrabi","Kohlrabi",-21,50,-21,"cool"],
+["melo","Melon","Cantaloupe and melons",21,75,14,"warm"]],
+"monthLengths":[31,28,31,30,31,30,31,31,30,31,30,31]}
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var reduce = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+  function wireDialog(openIds, dlgId, closeId) {
+    var d = document.getElementById(dlgId), c = document.getElementById(closeId), last = null, inerted = [];
+    if (!d) return;
+    openIds.forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.addEventListener('click', function () {
+        last = b;
+        if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+        d.setAttribute('aria-modal', 'true');
+        d.setAttribute('tabindex', '-1'); d.scrollTop = 0; if (d.focus) d.focus({ preventScroll: true });
+        inerted = [];
+        Array.prototype.forEach.call(document.body.children, function (n) {
+          if (n !== d && !/^(DIALOG|SCRIPT|STYLE)$/.test(n.tagName) && !n.inert) { n.inert = true; inerted.push(n); }
+        });
+      });
+    });
+    function release() { inerted.forEach(function (n) { n.inert = false; }); inerted = []; }
+    if (c) c.addEventListener('click', function () { if (d.close) d.close(); else d.removeAttribute('open'); release(); if (last) last.focus(); });
+    d.addEventListener('click', function (e) { if (e.target === d && d.close) d.close(); });
+    d.addEventListener('close', function () {
+      release();
+      if (last) last.focus();
+    });
+    d.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var f = Array.prototype.filter.call(d.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]'), function (n) {
+        return !n.disabled && n.tabIndex >= 0 && n.getClientRects().length > 0;
+      });
+      if (!f.length) { e.preventDefault(); return; }
+      var first = f[0], lastEl = f[f.length - 1], a = document.activeElement;
+      if (e.shiftKey && (a === first || a === d)) { e.preventDefault(); lastEl.focus(); }
+      else if (!e.shiftKey && a === lastEl) { e.preventDefault(); first.focus(); }
+    });
+  }
+  wireDialog(['help-open', 'help-open-2'], 'help', 'help-close');
+  wireDialog(['lic-open'], 'lic', 'lic-close');
+
+  // Move focus to the target of in-page links (skip link, contents, top of page).
+  function focusTarget(id) {
+    var el = id ? document.getElementById(id) : null;
+    if (el && el.getAttribute('tabindex') === '-1') el.focus();
+  }
+  window.addEventListener('hashchange', function () { focusTarget(location.hash.slice(1)); });
+  var skip = document.querySelector('.skip');
+  if (skip) skip.addEventListener('click', function (e) { e.preventDefault(); focusTarget('main'); });
+
+  // All content (places, zone plans, crops, month lengths) lives in script#garden-content (JSON), not in this script.
+  var GARDEN_CFG = JSON.parse(document.getElementById('garden-content').textContent);
+  var gardenData = GARDEN_CFG.zones;
+  var PLACES = GARDEN_CFG.places;
+  var CROPS = GARDEN_CFG.crops;
+  var PROV = GARDEN_CFG.provinces || {};
+  var SOW_DAYS = GARDEN_CFG.sowWindowDays;
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var MLEN = GARDEN_CFG.monthLengths;
+  function hasOwn(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function el(tag, text, attrs) {
+    var e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (attrs) for (var k in attrs) if (hasOwn(attrs, k)) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  (function () { var cv = document.getElementById('content-ver'); if (cv) cv.textContent = 'Content ' + GARDEN_CFG.dataVersion + ', ' + GARDEN_CFG.date; var hv = document.getElementById('help-content-ver'); if (hv) hv.textContent = 'Content ' + GARDEN_CFG.dataVersion + ', ' + GARDEN_CFG.date; })();
+  function dayLabel(doy) {
+    if (doy < 1) return 'before 1 Jan';
+    if (doy > 365) return 'after 31 Dec';
+    var m = 0, d = doy;
+    while (d > MLEN[m]) { d -= MLEN[m]; m++; }
+    return MON[m] + ' ' + d;
+  }
+  function todayLabel(doy) {
+    var t = new Date();
+    return (t.getMonth() === 1 && t.getDate() === 29) ? MON[1] + ' 29' : dayLabel(doy);
+  }
+  function todayDoy() {
+    var t = new Date(), m = t.getMonth(), d = t.getDate(), n = d, i;
+    for (i = 0; i < m; i++) n += MLEN[i];
+    if (m === 1 && d === 29) n = 59;
+    return n;
+  }
+  var ZONE_KEY = 'garden.zone', CITY_KEY = 'garden.city', BED_KEY = 'garden.bed';
+  var zoneSelector = document.getElementById('zoneSelector');
+  var citySel = document.getElementById('citySelector');
+  var cityExamples = document.getElementById('city-examples');
+  var statusEl = document.getElementById('status');
+  var printZone = document.getElementById('print-zone');
+  var planBody = document.getElementById('plan-body'), planPrompt = document.getElementById('plan-prompt');
+  var calSummary = document.getElementById('cal-summary');
+  var calTab = document.getElementById('caltab');
+  var calBody = document.getElementById('caltab-body');
+  var nowLine = document.getElementById('now-line'), placeSum = document.getElementById('place-sum');
+  // Short summary right under the place picker: frost dates and Plant now, so they show without scrolling.
+  function showSum(p, L, F) {
+    if (!placeSum) return;
+    while (placeSum.firstChild) placeSum.removeChild(placeSum.firstChild);
+    if (!p) { placeSum.hidden = true; return; }
+    function line(k, v) { var q = el('p'); q.appendChild(el('strong', k)); q.appendChild(document.createTextNode(' ' + v)); placeSum.appendChild(q); }
+    line('Last spring frost:', 'about ' + dayLabel(L) + ' (estimate).');
+    line('First fall frost:', F == null ? 'no data.' : 'about ' + dayLabel(F) + ' (estimate).');
+    var q = el('p'); q.appendChild(document.createTextNode(nowLine ? nowLine.textContent : '')); placeSum.appendChild(q);
+    var a = el('p'); a.appendChild(el('a', 'Calendar and bed', { href: '#frost-calendar' })); placeSum.appendChild(a);
+    placeSum.hidden = false;
+  }
+  var slots = {
+    foundation: document.getElementById('foundation-content'),
+    border: document.getElementById('border-content'),
+    structure: document.getElementById('structure-content'),
+    hub: document.getElementById('hub-content')
+  };
+  var LAYERS = ['foundation', 'border', 'structure', 'hub'];
+
+  // Build both menus from the content block, so a rename or a new place is one edit there.
+  zoneSelector.appendChild(el('option', 'Choose a zone band', { value: '' }));
+  Object.keys(gardenData).forEach(function (id) { zoneSelector.appendChild(el('option', gardenData[id].label, { value: id })); });
+  (function () {
+    var groups = {};
+    PLACES.forEach(function (p) {
+      var g = groups[p[1]];
+      if (!g) { g = groups[p[1]] = el('optgroup', null, { label: PROV[p[1]] || p[1] }); citySel.appendChild(g); }
+      g.appendChild(el('option', p[0], { value: p[0] + ', ' + p[1] }));
+    });
+    var ds = document.getElementById('places-sum');
+    if (ds) ds.textContent = 'Place data (' + PLACES.length + ')';
+  })();
+
+  function findPlace(v) {
+    for (var i = 0; i < PLACES.length; i++) if (PLACES[i][0] + ', ' + PLACES[i][1] === v) return PLACES[i];
+    return null;
+  }
+  function zoneOfPlace(p) { var z = p && p[6]; return z && hasOwn(gardenData, z) ? z : null; }
+
+  function fill(data) {
+    LAYERS.forEach(function (k) {
+      var s = slots[k];
+      while (s.firstChild) s.removeChild(s.firstChild);
+      s.appendChild(el('h4', data[k].name));
+      var p1 = el('p'); p1.appendChild(el('strong', 'Why it works')); p1.appendChild(document.createTextNode(data[k].why)); s.appendChild(p1);
+      var p2 = el('p'); p2.appendChild(el('strong', 'Planting and care')); p2.appendChild(document.createTextNode(data[k].care)); s.appendChild(p2);
+      s.classList.remove('fade-out');
+    });
+  }
+  var curZone = null, fillTimer = null;
+  // Show the plan for a zone band (or the "choose a place" prompt when zone is null).
+  var NOSAVE = ' Not saved: this browser blocked storage, so it will reset when you close the page.';
+  function put(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function stored(k, v) { try { return localStorage.getItem(k) === v; } catch (e) { return false; } }
+  function gone(k) { try { return localStorage.getItem(k) === null; } catch (e) { return false; } }
+  // Copies of an unreadable stored bed (see saveBed) live under these keys; delete and reset remove them too.
+  function backupKeys() { var out = []; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf(BED_KEY + '_backup_') === 0) out.push(k); } } catch (e) {} return out; }
+  function dropKeys(ks) { ks.forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} }); return ks.every(gone) && backupKeys().length === 0; }
+  function showZone(zone, announce, msg) {
+    var place = citySel.value ? findPlace(citySel.value) : null;
+    if (!zone || !hasOwn(gardenData, zone)) {
+      curZone = null; zoneSelector.value = '';
+      if (planBody) planBody.hidden = true;
+      if (planPrompt) planPrompt.hidden = false;
+      cityExamples.textContent = '';
+      if (printZone) printZone.textContent = '';
+      if (statusEl && msg) statusEl.textContent = msg;
+      return;
+    }
+    curZone = zone; zoneSelector.value = zone;
+    var data = gardenData[zone];
+    if (planBody) planBody.hidden = false;
+    if (planPrompt) planPrompt.hidden = true;
+    var names = PLACES.filter(function (p) { return p[6] === zone; }).map(function (p) { return p[0]; });
+    cityExamples.textContent = '';
+    cityExamples.appendChild(el('strong', place ? 'Zone band for ' + place[0] + ', ' + place[1] + ': ' : 'Zone band: '));
+    cityExamples.appendChild(document.createTextNode(data.label + (names.length ? '. Places in this band: ' + names.slice(0, 8).join(', ') + (names.length > 8 ? ' and ' + (names.length - 8) + ' more' : '') + '.' : '. No listed places in this band.')));
+    if (printZone) printZone.textContent = 'Plan for ' + data.label + (place ? ', nearest place ' + place[0] + ', ' + place[1] : '') + '. Estimates only.';
+    if (statusEl && (announce || msg)) statusEl.textContent = msg || ('Plan: ' + data.label + '. Saved.');
+    if (fillTimer) { clearTimeout(fillTimer); fillTimer = null; }
+    if (reduce.matches || !announce) { fill(data); return; }
+    LAYERS.forEach(function (k) { slots[k].classList.add('fade-out'); });
+    fillTimer = setTimeout(function () { fill(data); fillTimer = null; }, 200);
+  }
+
+  // --- PLANTING CALENDAR ---
+  // FROST: AAFC 30-year Average Last Spring Frost (0 C), 1991-2020, file lt_lsf0_gs_1991_2020.tif, read 2026-10-30.
+  // FALL: AAFC 30-year Average First Fall Frost (-2 C), file lt_fff-2_gs_1991_2020.tif, read 2026-10-31; null = the file holds no value at that cell.
+  // OFFSETS: Primary = Canadian frost-adjusted cool/warm-season offsets (asOf 2026-12-10); Reference baseline = Penn State Extension PA 1 May offsets.
+  // Row layouts are described in the content block (placeRow, cropRow).
+  var calModeSel = document.getElementById('cal-mode');
+  function fmtOffset(d) { return (d > 0 ? '+' : '') + d + 'd'; }
+  const calYear=document.getElementById('cal-year'), calFile=document.getElementById('cal-file');
+  calYear.value=String(new Date().getFullYear());
+  let exportRows=[];
+  const frostMargin = document.getElementById('frost-margin');
+  const marginDays = document.getElementById('frost-margin-days');
+  function shiftedDate(day, year, shift) {
+    const base = new Date(Date.UTC(2001,0,day));
+    return new Date(Date.UTC(year + base.getUTCFullYear() - 2001,
+      base.getUTCMonth(), base.getUTCDate() + shift));
+  }
+  const calendarLabel = (day, shift) => shiftedDate(day, calYear.valueAsNumber || new Date().getFullYear(), shift)
+    .toLocaleDateString(undefined, {timeZone:'UTC',month:'short',day:'numeric'});
+  frostMargin.addEventListener('input', function () { renderCalendar(citySel.value); });
+  calYear.addEventListener('change', function () { renderCalendar(citySel.value); });
+  calFile.onclick=function(){
+    if(!calYear.reportValidity()||!exportRows.length) return;
+    const events = exportRows.map(row => {
+      const date = shiftedDate(row.sow, calYear.valueAsNumber, Number(frostMargin.value))
+        .toISOString().slice(0,10);
+      return { uid: row.c[0] + "-" + date + "@rootroutine.omnevum", date, title: "Sow " + row.c[2] };
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([OmnCalendar.calendarText(events)], {type: 'text/calendar;charset=utf-8'}));
+    a.download='RootRoutine-'+calYear.value+'.ics';a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    document.getElementById('cal-feedback').textContent='Prepared '+exportRows.length+' sowing dates. Check the local forecast before planting.';
+  };
+  function renderCalendar(v) {
+    calFile.disabled=true;exportRows=[];
+    const shift = Number(frostMargin.value);
+    marginDays.textContent = (shift > 0 ? "+" : "") + shift + (Math.abs(shift) === 1 ? " day" : " days");
+    document.getElementById('cal-feedback').textContent='';
+    var p = v ? findPlace(v) : null;
+    var mode = (calModeSel && calModeSel.value === 'psu') ? 'psu' : 'ca';
+    while (calBody.firstChild) calBody.removeChild(calBody.firstChild);
+    if (!p) {
+      calTab.hidden = true;
+      calSummary.textContent = 'Pick a place above.';
+      if (nowLine) nowLine.textContent = 'Pick a place above.';
+      showSum(null);
+      return;
+    }
+    var L = Math.round(p[4]), F = p[5] == null ? null : Math.round(p[5]);
+    var ff = F != null ? ' (~' + (F - L) + ' frost-free days). ' : '. ';
+    var basisNote = mode === 'psu' ? 'Using Penn State PA reference baseline offsets.' : 'Using Canadian frost-adjusted offsets (as of ' + (GARDEN_CFG.asOf || GARDEN_CFG.date) + '; Penn State PA baseline shown for comparison).';
+    calSummary.textContent = p[0] + ', ' + p[1] + ': last spring frost about ' + calendarLabel(L,shift) + '. ' + (F == null ? 'No fall frost data. ' : 'First fall frost about ' + dayLabel(F) + ff) + basisNote + ' Estimates; yours may differ.';
+    var rows = CROPS.map(function (c) {
+      var caOff = c[3], psuOff = typeof c[5] === 'number' ? c[5] : c[3];
+      var off = mode === 'psu' ? psuOff : caOff;
+      return { c: c, off: off, caOff: caOff, psuOff: psuOff, season: c[6] || (caOff < 0 ? 'cool' : 'warm'), sow: L + off, harv: L + off + c[4] };
+    });
+    exportRows=rows.filter(row=>row.sow>=1 && row.sow<=365);
+    calFile.disabled=!exportRows.length;
+    rows.sort(function (a, b) { return a.sow - b.sow || (a.c[2] < b.c[2] ? -1 : a.c[2] > b.c[2] ? 1 : 0); });
+    rows.forEach(function (r) {
+      var c = r.c, tr = el('tr');
+      var offText = mode === 'psu'
+        ? 'PA ' + fmtOffset(r.psuOff) + ' (CA: ' + fmtOffset(r.caOff) + ')'
+        : 'CA ' + fmtOffset(r.caOff) + (r.caOff !== r.psuOff ? ' (PA ref: ' + fmtOffset(r.psuOff) + ')' : ' (matches PA ref)');
+      tr.appendChild(el('th', c[2], { scope: 'row' }));
+      tr.appendChild(el('td', r.season === 'cool' ? 'Cool-season' : 'Warm-season', { 'data-l': 'Group' }));
+      tr.appendChild(el('td', offText, { 'data-l': 'Offset' }));
+      tr.appendChild(el('td', calendarLabel(r.sow,shift), { 'data-l': 'Sow' }));
+      tr.appendChild(el('td', String(c[4]), { 'data-l': 'Days', 'class': 'n' }));
+      tr.appendChild(el('td', calendarLabel(r.harv,shift) + (F != null && r.harv+shift > F ? ', after first fall frost' : ''), { 'data-l': 'Harvest' }));
+      calBody.appendChild(tr);
+    });
+    calTab.hidden = false;
+    if (nowLine) {
+      var t = todayDoy(), now = rows.filter(function (r) { return t >= r.sow+shift && (F != null ? t + r.c[4] <= F : t <= r.sow+shift+SOW_DAYS); });
+      if (now.length) {
+        nowLine.textContent = 'Plant now (' + todayLabel(t) + '): ' + now.map(function (r) { return r.c[2]; }).join('; ') + '.';
+      } else {
+        var next = rows.filter(function (r) { return r.sow+shift > t; })[0], spring = false;
+        if (!next) { next = rows[0]; spring = true; }
+        var early = !rows.some(function (r) { return t >= r.sow+shift; });
+        nowLine.textContent = (early ? 'Too early for any crop in this list (' + todayLabel(t) + ').' : 'No crop in this list fits today (' + todayLabel(t) + ') by this app\'s rule: ' + (F != null ? 'a crop sown now would not reach its first harvest before the first fall frost.' : 'each crop is listed for ' + SOW_DAYS + ' days from its earliest sowing date, because there is no fall frost data. Later sowings may still work; check the Harvest column.')) + ' Next: ' + next.c[2] + ' from ' + calendarLabel(next.sow,shift) + (spring ? ' next year' : '') + '.';
+      }
+    }
+    showSum(p, L + shift, F);
+  }
+  if (calModeSel) calModeSel.addEventListener('change', function () { renderCalendar(citySel.value); });
+  var pb = document.getElementById('places-body');
+  PLACES.forEach(function (p) {
+    var tr = el('tr');
+    tr.appendChild(el('th', p[0] + ', ' + p[1], { scope: 'row' }));
+    tr.appendChild(el('td', String(p[2])));
+    tr.appendChild(el('td', String(p[3])));
+    tr.appendChild(el('td', p[4].toFixed(1), { 'class': 'n' }));
+    tr.appendChild(el('td', p[5] == null ? 'none' : p[5].toFixed(1), { 'class': 'n' }));
+    pb.appendChild(tr);
+  });
+  // The place decides the zone band: choosing a place sets and saves both.
+  function setPlace(v, announce) {
+    var p = v ? findPlace(v) : null;
+    citySel.value = p ? v : '';
+    renderCalendar(p ? v : '');
+    if (!p) { try { localStorage.removeItem(CITY_KEY); } catch (e) {} return; }
+    var z = zoneOfPlace(p);
+    var saved = put(CITY_KEY, v) && (!z || put(ZONE_KEY, z));
+    if (z) showZone(z, announce, announce ? p[0] + ', ' + p[1] + ': your zone band is ' + gardenData[z].label + '. The plan and the calendar match it.' + (saved ? ' Saved on this device.' : NOSAVE) : null);
+    else showZone(curZone, false);
+  }
+  citySel.addEventListener('change', function () {
+    if (citySel.value) { setPlace(citySel.value, true); if (placeSum && !placeSum.hidden && placeSum.scrollIntoView) placeSum.scrollIntoView({ block: 'nearest' }); }
+    else { setPlace('', false); showZone(curZone, false, 'Place cleared.'); }
+  });
+  // The zone menu is the fallback for a place that is not on the list. Choosing a band that does not match the place clears the place.
+  zoneSelector.addEventListener('change', function () {
+    var z = zoneSelector.value, p = citySel.value ? findPlace(citySel.value) : null, note = '';
+    if (!z) {
+      try { localStorage.removeItem(ZONE_KEY); } catch (e) {}
+      if (p) setPlace('', false);
+      showZone(null, false, 'Zone removed. Pick a place.');
+      return;
+    }
+    var zsaved = put(ZONE_KEY, z);
+    if (p && zoneOfPlace(p) !== z) { setPlace('', false); note = ' Your place was cleared because it is in another band; choose a place to see dates.'; }
+    showZone(z, true, 'Plan: ' + gardenData[z].label + '.' + (zsaved ? ' Saved.' : NOSAVE) + note);
+  });
+  (function () {
+    var sc = null, sz = null;
+    try { sc = localStorage.getItem(CITY_KEY); sz = localStorage.getItem(ZONE_KEY); } catch (e) {}
+    if (sc && findPlace(sc)) { setPlace(sc, false); if (!zoneOfPlace(findPlace(sc))) showZone(sz, false); }
+    else { setPlace('', false); showZone(sz && hasOwn(gardenData, sz) ? sz : null, false); }
+  })();
+
+  // Bed grid
+  var bedEl = document.getElementById('bed'), bedW = document.getElementById('bedW'), bedH = document.getElementById('bedH');
+  var sqCrop = document.getElementById('sqCrop'), sqCount = document.getElementById('sqCount');
+  var bedTotals = document.getElementById('bed-totals'), bedStatus = document.getElementById('bed-status'), countMsg = document.getElementById('count-msg');
+  var bed = { w: 4, h: 4, cells: {} }, sel = { r: 0, c: 0 };
+  // typedN: a valid count typed for an empty square before its crop is picked ({ k: square, n: count }); 0 stays 0.
+  // undoCells: squares removed in the last 10 seconds (Clear, Delete key, Empty crop); Undo puts them back into squares that are still empty.
+  var typedN = null, undoCells = null, undoTimer = null;
+  function cropName(id) { for (var i = 0; i < CROPS.length; i++) if (CROPS[i][0] === id) return CROPS[i]; return null; }
+  var bedSaved = true;
+  function say(t) { if (bedStatus) bedStatus.textContent = t + (bedSaved || t.indexOf('Not saved') >= 0 ? '' : NOSAVE); }
+  // Write the bed without losing another tab's change: re-read the stored bed, apply only this tab's change (ch), write, adopt.
+  // ch.keys = squares this tab changed (taken from memory, so an emptied square is removed); ch.size = this tab's grid size; ch.all = replace everything (clear, restore).
+  function sameBed(a, b) {
+    if (a.w !== b.w || a.h !== b.h) return false;
+    var ka = Object.keys(a.cells), kb = Object.keys(b.cells);
+    if (ka.length !== kb.length) return false;
+    return ka.every(function (k) { var x = a.cells[k], y = b.cells[k]; return !!y && x.c === y.c && x.n === y.n; });
+  }
+  // Changes whose write never reached storage: carried into the next write, so a square kept on screen is not dropped by it.
+  var pendKeys = {}, pendSize = false, pendAll = false;
+  function pendClear() { pendKeys = {}; pendSize = false; pendAll = false; }
+  function saveBed(ch) {
+    ch = ch || {};
+    var all = !!(ch.all || pendAll), keys = (ch.keys || []).concat(Object.keys(pendKeys)), size = !!(ch.size || pendSize);
+    function failed() {
+      if (all) pendAll = true; else { (ch.keys || []).forEach(function (k) { pendKeys[k] = 1; }); if (ch.size) pendSize = true; }
+      bedSaved = false; say(NOSAVE.slice(1)); return false;
+    }
+    var raw = null, base = null;
+    try { raw = localStorage.getItem(BED_KEY); } catch (e) {}
+    if (raw) {
+      base = parseBed(raw);
+      // A stored bed this page cannot read is kept under a backup key before it is replaced.
+      if (!base && !put(BED_KEY + '_backup_' + Date.now(), raw)) return failed();
+    }
+    var m;
+    if (all || (!base && !bedSaved)) {
+      // Replace everything, or keep this tab's squares when an earlier write never reached storage.
+      m = { w: bed.w, h: bed.h, cells: {} };
+      Object.keys(bed.cells).forEach(function (k) { m.cells[k] = { c: bed.cells[k].c, n: bed.cells[k].n }; });
+    } else m = base ? { w: base.w, h: base.h, cells: base.cells } : { w: bed.w, h: bed.h, cells: {} };
+    if (!all && size) { m.w = bed.w; m.h = bed.h; }
+    if (!all) keys.forEach(function (k) { var v = bed.cells[k]; if (v) m.cells[k] = { c: v.c, n: v.n }; else delete m.cells[k]; });
+    if (!put(BED_KEY, JSON.stringify(m))) return failed();
+    bedSaved = true; pendClear();
+    var differs = !sameBed(bed, m);
+    bed = m;
+    if (differs && bedEl) { fillSelect(bedW, 2, 6, bed.w); fillSelect(bedH, 2, 8, bed.h); renderBed(false); }
+    return true;
+  }
+  function parseBed(raw) {
+    try {
+      var o = JSON.parse(raw), nb = { w: 4, h: 4, cells: {} };
+      if (!o || typeof o !== 'object' || o.w !== Math.floor(o.w) || o.h !== Math.floor(o.h) || o.w < 2 || o.w > 6 || o.h < 2 || o.h > 8) return null;
+      nb.w = o.w; nb.h = o.h;
+      var cs = o.cells && typeof o.cells === 'object' ? o.cells : {};
+      Object.keys(cs).forEach(function (k) {
+        var m = /^(\d+)-(\d+)$/.exec(k), v = cs[k];
+        if (!m || !v || !cropName(v.c) || typeof v.n !== 'number' || v.n !== Math.floor(v.n) || v.n < 0 || v.n > 99) return;
+        if (+m[1] < 8 && +m[2] < 6) nb.cells[k] = { c: v.c, n: v.n };
+      });
+      return nb;
+    } catch (e) { return null; }
+  }
+  function loadBed() {
+    var raw = null;
+    try { raw = localStorage.getItem(BED_KEY); } catch (e) { return; }
+    if (!raw) return;
+    var nb = parseBed(raw);
+    if (nb) bed = nb;
+  }
+  function fillSelect(sel2, from, to, cur) {
+    while (sel2.firstChild) sel2.removeChild(sel2.firstChild);
+    for (var i = from; i <= to; i++) { var o = el('option', String(i), { value: String(i) }); if (i === cur) o.selected = true; sel2.appendChild(o); }
+  }
+  function cellKey(r, c) { return r + '-' + c; }
+  function cellLabel(r, c) {
+    var v = bed.cells[cellKey(r, c)], base = 'Row ' + (r + 1) + ', column ' + (c + 1) + ': ';
+    if (!v) return base + 'empty';
+    return base + cropName(v.c)[2] + ', count ' + v.n;
+  }
+  // The accessible name starts with exactly the text a sighted user sees on the square.
+  function sqName(r, c) {
+    var v = bed.cells[cellKey(r, c)], pos = ', row ' + (r + 1) + ', column ' + (c + 1);
+    return v ? cropName(v.c)[1] + ' ' + v.n + pos : 'Empty' + pos;
+  }
+  // Squares outside the current size are kept (not deleted) and come back when the grid grows.
+  function inGrid(k) { var m = /^(\d+)-(\d+)$/.exec(k); return !!m && +m[1] < bed.h && +m[2] < bed.w; }
+  function hiddenKeys() { return Object.keys(bed.cells).filter(function (k) { return !inGrid(k); }); }
+  function sqWord(n) { return n === 1 ? '1 planted square is' : n + ' planted squares are'; }
+  // UC ANR 343708 and Clemson HGIC Planning a Garden. Snap bean spacing from six seeds per foot.
+  function showCropHint(id) {
+    const guide={
+      bean:['2','1–2','Keep the bush beans in front of taller corn.'],
+      beet:['2–4','½–1','Allow space beside cabbage for its outer leaves.'],
+      broc:['18–24','¼','Harvest nearby baby greens before the canopy fills.'],
+      cabb:['9–18','¼','Keep neighbouring carrots outside the spread of the leaves.'],
+      carr:['1–3','½','Mark rows so thinning beets does not disturb the carrots.'],
+      caul:['18–24','¼','Leave room beside beets for the head and leaves.'],
+      coll:['8','½','Put tall collards behind short carrots.'],
+      corn:['9–12','1–2','Group in blocks on the north side of shorter vegetables.'],
+      cuke:['12','1','Train vines away from adjacent bush beans.'],
+      kale:['8–12','½','Leave picking space between kale and neighbouring beets.'],
+      kohl:['3–6','½','Leave room next to carrots for stems to swell.'],
+      melo:['24','1','Guide vines out of the bed to keep adjacent rows clear.']
+    }[id];
+    document.getElementById('crop-hint').textContent=guide ? 'Space '+guide[0]+' in apart. Sow '+guide[1]+' in deep. '+guide[2] : 'Choose a crop for spacing and planting tips.';
+  }
+  function renderBed(focus) {
+    while (bedEl.firstChild) bedEl.removeChild(bedEl.firstChild);
+    bedEl.style.setProperty('--cols', String(bed.w));
+    if (sel.r >= bed.h) sel.r = bed.h - 1;
+    if (sel.c >= bed.w) sel.c = bed.w - 1;
+    for (var r = 0; r < bed.h; r++) {
+      var row = el('div', null, { role: 'row' });
+      for (var c = 0; c < bed.w; c++) {
+        var cell = el('div', null, { role: 'gridcell' });
+        cell.setAttribute('aria-selected', (r === sel.r && c === sel.c) ? 'true' : 'false');
+        var b = el('button', null, { type: 'button', 'class': 'sq', 'data-r': String(r), 'data-c': String(c) });
+        fillSq(b, r, c);
+        var on = (r === sel.r && c === sel.c);
+        b.tabIndex = on ? 0 : -1;
+        cell.appendChild(b); row.appendChild(cell);
+      }
+      bedEl.appendChild(row);
+    }
+    var cur = bed.cells[cellKey(sel.r, sel.c)];
+    sqCrop.value = cur ? cur.c : '';
+    showCropHint(sqCrop.value);
+    if (document.activeElement !== sqCount) { typedN = null; sqCount.value = cur ? String(cur.n) : '0'; if (countMsg) { countMsg.textContent = ''; countMsg.hidden = true; } sqCount.setAttribute('aria-invalid', 'false'); }
+    sqCrop.setAttribute('aria-label', 'Crop in selected square (row ' + (sel.r + 1) + ', column ' + (sel.c + 1) + ')');
+    paintTotals();
+    if (focus) { var f = bedEl.querySelector('button[tabindex="0"]'); if (f) f.focus(); }
+  }
+  function fillSq(b, r, c) {
+    while (b.firstChild) b.removeChild(b.firstChild);
+    var v = bed.cells[cellKey(r, c)];
+    if (v) { b.appendChild(el('span', cropName(v.c)[1])); b.appendChild(el('b', String(v.n))); }
+    else b.appendChild(el('span', 'Empty', { 'class': 'e' }));
+    b.setAttribute('aria-label', sqName(r, c));
+  }
+  function paintTotals() {
+    var tot = {}, any = false;
+    var hid = {}, anyHid = false;
+    Object.keys(bed.cells).forEach(function (k) { var v2 = bed.cells[k]; if (inGrid(k)) { tot[v2.c] = (tot[v2.c] || 0) + v2.n; any = true; } else { hid[v2.c] = (hid[v2.c] || 0) + v2.n; anyHid = true; } });
+    function list(o) { return CROPS.filter(function (c2) { return o[c2[0]] != null; }).map(function (c2) { return c2[2] + ' ' + o[c2[0]]; }).join(', '); }
+    bedTotals.textContent = (any ? 'Totals: ' + list(tot) + '.' : 'Empty.') + (anyHid ? ' Hidden (enlarge grid): ' + list(hid) + '.' : '');
+  }
+  function paintSq(r, c) { var b = bedEl.querySelector('button.sq[data-r="' + r + '"][data-c="' + c + '"]'); if (b) fillSq(b, r, c); paintTotals(); }
+  // Every write goes through here: a crop must be known and a count must be a whole number from 0 to 99, the same rule the loader and the import use.
+  function okCount(n) { return typeof n === 'number' && n === Math.floor(n) && n >= 0 && n <= 99; }
+  function setCell(r, c, cropId, n) {
+    var k = cellKey(r, c);
+    if (cropId && (!cropName(cropId) || !okCount(n))) return false;
+    if (!cropId) delete bed.cells[k]; else bed.cells[k] = { c: cropId, n: n };
+    return saveBed({ keys: [k] });
+  }
+  // Keep removed squares for 10 seconds. A later removal adds to the same Undo and restarts the timer, so nothing removed earlier is dropped.
+  function offerUndo(removed) {
+    var u = document.getElementById('bed-undo');
+    if (!u) return false;
+    if (!undoCells) undoCells = {};
+    Object.keys(removed).forEach(function (k) { undoCells[k] = { c: removed[k].c, n: removed[k].n }; });
+    u.hidden = false;
+    if (undoTimer) clearTimeout(undoTimer);
+    undoTimer = setTimeout(dropUndo, 10000);
+    return true;
+  }
+  function dropUndo() {
+    if (undoTimer) clearTimeout(undoTimer);
+    undoTimer = null; undoCells = null;
+    var u = document.getElementById('bed-undo');
+    if (!u || u.hidden) return;
+    // Read focus before hiding: a hidden button loses focus at once.
+    var had = document.activeElement === u;
+    u.hidden = true;
+    if (bedStatus && bedStatus.textContent.indexOf(' Undo for 10 seconds.') >= 0) bedStatus.textContent = bedStatus.textContent.replace(' Undo for 10 seconds.', '');
+    if (had) { var cb = document.getElementById('bed-clear'); if (cb) cb.focus(); }
+  }
+  function undoNote() { return document.getElementById('bed-undo') ? ' Undo for 10 seconds.' : ''; }
+  function selectCell(r, c, focus) { sel.r = r; sel.c = c; renderBed(focus); }
+  if (bedEl) {
+    loadBed();
+    fillSelect(bedW, 2, 6, bed.w); fillSelect(bedH, 2, 8, bed.h);
+    sqCrop.appendChild(el('option', 'Empty', { value: '' }));
+    CROPS.forEach(function (c) { sqCrop.appendChild(el('option', c[2], { value: c[0] })); });
+    renderBed(false);
+    bedEl.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button.sq') : null;
+      if (!b) return;
+      selectCell(+b.getAttribute('data-r'), +b.getAttribute('data-c'), true);
+      say('Selected row ' + (sel.r + 1) + ', column ' + (sel.c + 1) + '.');
+    });
+    bedEl.addEventListener('keydown', function (e) {
+      var b = e.target.closest ? e.target.closest('button.sq') : null;
+      if (!b) return;
+      var r = +b.getAttribute('data-r'), c = +b.getAttribute('data-c'), k = e.key;
+      if (k === 'ArrowRight' && c < bed.w - 1) { e.preventDefault(); selectCell(r, c + 1, true); }
+      else if (k === 'ArrowLeft' && c > 0) { e.preventDefault(); selectCell(r, c - 1, true); }
+      else if (k === 'ArrowDown' && r < bed.h - 1) { e.preventDefault(); selectCell(r + 1, c, true); }
+      else if (k === 'ArrowUp' && r > 0) { e.preventDefault(); selectCell(r - 1, c, true); }
+      else if (k === 'Home') { e.preventDefault(); selectCell(r, 0, true); }
+      else if (k === 'End') { e.preventDefault(); selectCell(r, bed.w - 1, true); }
+      else if (/^[0-9]$/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        var v = bed.cells[cellKey(r, c)];
+        if (!v) { say('Pick a crop first.'); return; }
+        setCell(r, c, v.c, +k); selectCell(r, c, true); say(cellLabel(r, c) + '.');
+      }
+      else if (k === 'Delete' || k === 'Backspace') {
+        e.preventDefault();
+        var dk = cellKey(r, c), dv = bed.cells[dk], rm = {};
+        if (!dv) { say(cellLabel(r, c) + '.'); return; }
+        rm[dk] = dv; setCell(r, c, '', 0); var du = offerUndo(rm); selectCell(r, c, true); say(cellLabel(r, c) + '.' + (du ? undoNote() : ''));
+      }
+    });
+    sqCrop.addEventListener('change', function () {
+      var key = cellKey(sel.r, sel.c), v = bed.cells[key], rm = {}, du = false;
+      // Count for a newly planted square: a valid count typed for it (0 stays 0), else 1. The count box is never read raw.
+      var n = v ? v.n : (typedN && typedN.k === key ? typedN.n : 1);
+      typedN = null; editK = null;
+      if (!sqCrop.value && v) { rm[key] = v; setCell(sel.r, sel.c, '', 0); du = offerUndo(rm); }
+      else if (sqCrop.value) setCell(sel.r, sel.c, sqCrop.value, n);
+      var cur = bed.cells[key]; sqCount.value = cur ? String(cur.n) : '0'; countErr('');
+      renderBed(false); say(cellLabel(sel.r, sel.c) + '.' + (du ? undoNote() : ''));
+    });
+    // Count box: only a whole number from 0 to 99 is accepted. Anything else shows a message and the grid keeps its value.
+    function readCount() { var t = sqCount.value.trim(); return /^[0-9]{1,2}$/.test(t) ? +t : null; }
+    function countErr(t) { if (countMsg) { countMsg.textContent = t; countMsg.hidden = !t; } sqCount.setAttribute('aria-invalid', t ? 'true' : 'false'); }
+    function badCount() {
+      var held = bed.cells[cellKey(sel.r, sel.c)];
+      countErr('Enter 0 to 99. The square still holds ' + (held ? held.n : 0) + '.');
+    }
+    // Each valid keystroke is saved. editN is the count the square held when this edit began (focus, or the text was replaced
+    // rather than typed on or backspaced); a refused value puts it back, so a partial value on the way (1, then 15 for 150) is not left behind.
+    var editK = null, editN = null, lastT = '';
+    sqCount.addEventListener('focus', function () { var k = cellKey(sel.r, sel.c), v = bed.cells[k]; editK = k; editN = v ? v.n : null; lastT = sqCount.value.trim(); });
+    sqCount.addEventListener('input', function () {
+      var k = cellKey(sel.r, sel.c), v = bed.cells[k], t = sqCount.value.trim();
+      if (editK !== k) { editK = k; editN = v ? v.n : null; }
+      else if (t.indexOf(lastT) !== 0 && lastT.indexOf(t) !== 0) editN = v ? v.n : null;
+      lastT = t;
+      var n = readCount();
+      if (n === null) {
+        typedN = null;
+        if (v && editN !== null && v.n !== editN) { setCell(sel.r, sel.c, v.c, editN); renderBed(false); say(cellLabel(sel.r, sel.c) + '.'); }
+        badCount(); return;
+      }
+      countErr('');
+      if (!v) { typedN = { k: k, n: n }; return; }
+      if (v.n !== n) { setCell(sel.r, sel.c, v.c, n); renderBed(false); say(cellLabel(sel.r, sel.c) + '.'); }
+    });
+    sqCount.addEventListener('change', function () {
+      var k = cellKey(sel.r, sel.c), n = readCount(), v = bed.cells[k];
+      if (n === null) { badCount(); sqCount.value = v ? String(v.n) : '0'; lastT = sqCount.value; return; }
+      countErr('');
+      if (!v) { typedN = null; sqCount.value = '0'; lastT = '0'; say('Pick a crop first.'); return; }
+      setCell(sel.r, sel.c, v.c, n); paintSq(sel.r, sel.c); say(cellLabel(sel.r, sel.c) + '.');
+      editK = k; editN = n; lastT = sqCount.value.trim();
+    });
+    function resize() {
+      var before = hiddenKeys().length, w = +bedW.value, h = +bedH.value;
+      // Only the listed sizes are saved; anything else (a scripted or stale value) keeps the current grid.
+      if (!(w === Math.floor(w) && w >= 2 && w <= 6 && h === Math.floor(h) && h >= 2 && h <= 8)) {
+        fillSelect(bedW, 2, 6, bed.w); fillSelect(bedH, 2, 8, bed.h);
+        say('Grid not changed: pick 2 to 6 across and 2 to 8 down. Grid ' + bed.w + ' x ' + bed.h + '.');
+        return;
+      }
+      bed.w = w; bed.h = h; saveBed({ size: true }); renderBed(false);
+      var n = hiddenKeys().length, t = 'Grid ' + bed.w + ' x ' + bed.h + '.';
+      if (n > before) t += ' ' + sqWord(n - before) + ' now outside the grid, kept and not deleted. Make the grid bigger to see ' + (n - before === 1 ? 'it' : 'them') + ' again.';
+      else if (n < before) t += ' ' + sqWord(before - n) + ' back in the grid.';
+      say(t);
+    }
+    bedW.addEventListener('change', resize); bedH.addEventListener('change', resize);
+    document.getElementById('bed-clear').addEventListener('click', function () {
+      var prev = bed.cells;
+      // Nothing to clear: leave a pending Undo and its timer alone, so the squares it holds can still come back.
+      if (!Object.keys(prev).length) { say(undoCells ? 'Already empty. Undo still brings back the removed squares.' : 'Already empty.'); return; }
+      bed.cells = {}; saveBed({ all: true }); renderBed(false);
+      say(offerUndo(prev) ? 'Cleared. Undo for 10 seconds.' : 'Cleared.');
+    });
+    var undoBtn = document.getElementById('bed-undo');
+    if (undoBtn) undoBtn.addEventListener('click', function () {
+      if (!undoCells) return;
+      // Put removed squares back only where the square is still empty; a crop planted since is kept.
+      var snap = undoCells, ks = Object.keys(snap), back = [];
+      ks.forEach(function (k) { if (!bed.cells[k]) { bed.cells[k] = snap[k]; back.push(k); } });
+      dropUndo();
+      if (back.length) saveBed({ keys: back });
+      renderBed(false);
+      var kept = ks.length - back.length, kt = kept === 1 ? '1 square has a crop planted since, so it was kept.' : kept + ' squares have a crop planted since, so they were kept.';
+      say(!kept ? 'Restored.' : back.length ? 'Restored ' + back.length + ' of ' + ks.length + ' squares. ' + kt : 'Nothing restored: ' + kt);
+      var cb = document.getElementById('bed-clear'); if (cb) cb.focus();
+    });
+    var calReset = document.getElementById('cal-reset');
+    var calBox = document.getElementById('cal-confirm');
+    if (calReset && calBox) {
+      calReset.addEventListener('click', function () { calBox.hidden = false; document.getElementById('cal-no').focus(); });
+      document.getElementById('cal-no').addEventListener('click', function () { calBox.hidden = true; calReset.focus(); var hs = document.getElementById('help-status'); if (hs) hs.textContent = 'Cancelled.'; });
+    }
+    var calYes = document.getElementById('cal-yes');
+    if (calYes) calYes.addEventListener('click', function () {
+      if (calBox) calBox.hidden = true; calReset.focus();
+      // The bed backups are old copies of the bed, so they go with it. A pending Undo is dropped: this cannot be undone.
+      dropUndo();
+      var calKeys = [CITY_KEY, BED_KEY].concat(backupKeys());
+      dropKeys(calKeys);
+      setPlace('', false);
+      bed = { w: 4, h: 4, cells: {} }; sel = { r: 0, c: 0 };
+      fillSelect(bedW, 2, 6, 4); fillSelect(bedH, 2, 8, 4); renderBed(false);
+      var hs = document.getElementById('help-status');
+      if (hs) hs.textContent = 'Removed.' + (dropKeys(calKeys) ? '' : NOSAVE);
+    });
+  }
+
+  // Another tab changed place, zone or bed: show what is stored now. Nothing is written here.
+  window.addEventListener('storage', function (e) {
+    if (e.storageArea !== localStorage) return;
+    var k = e.key;
+    if (k !== null && k !== BED_KEY && k !== CITY_KEY && k !== ZONE_KEY) return;
+    var sc = null, sz = null, sb = null;
+    try { sc = localStorage.getItem(CITY_KEY); sz = localStorage.getItem(ZONE_KEY); sb = localStorage.getItem(BED_KEY); } catch (er) { return; }
+    if (k === null || k === CITY_KEY || k === ZONE_KEY) {
+      var pl = sc ? findPlace(sc) : null;
+      citySel.value = pl ? sc : '';
+      renderCalendar(pl ? sc : '');
+      var zz = pl && zoneOfPlace(pl) ? zoneOfPlace(pl) : (sz && hasOwn(gardenData, sz) ? sz : null);
+      showZone(zz, false, pl && zz ? 'Updated from another tab: ' + pl[0] + ', ' + pl[1] + ', ' + gardenData[zz].label + '.' : (zz ? 'Updated from another tab: ' + gardenData[zz].label + '. Pick a place to see dates.' : 'Updated from another tab. Pick a place or a zone.'));
+    }
+    if ((k === null || k === BED_KEY) && bedEl) {
+      var nb = sb ? parseBed(sb) : { w: 4, h: 4, cells: {} };
+      if (nb && !sameBed(nb, bed)) {
+        // Squares this tab could not save stay on this page on top of the other tab's bed.
+        var pk = Object.keys(pendKeys), held = pendAll || pendSize || pk.length > 0;
+        if (pendAll) nb = bed;
+        else {
+          pk.forEach(function (q) { var v = bed.cells[q]; if (v) nb.cells[q] = { c: v.c, n: v.n }; else delete nb.cells[q]; });
+          if (pendSize) { nb.w = bed.w; nb.h = bed.h; }
+        }
+        bed = nb; bedSaved = !held; fillSelect(bedW, 2, 6, bed.w); fillSelect(bedH, 2, 8, bed.h); renderBed(false);
+        say(held ? 'Updated from another tab. Your unsaved squares stay on this page.' : 'Updated from another tab.');
+      }
+    }
+  });
+  var zoneReset = document.getElementById('zone-reset');
+  if (zoneReset) zoneReset.addEventListener('click', function () {
+    try { localStorage.removeItem(ZONE_KEY); } catch (e) {}
+    setPlace('', false); showZone(null, false);
+    hmsg('Removed.' + (gone(ZONE_KEY) ? '' : NOSAVE));
+  });
+  var printBtn = document.getElementById('print-btn');
+  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
+
+  // --- EXPORT, RESTORE, DELETE (the four garden.* keys; delete also removes garden.bed_backup_* copies) ---
+  var APP_ID = 'canadian-eco-garden-planner', APP_NAME = 'RootRoutine', APP_VER = '1.5.0', SCHEMA = 1, MAX_BYTES = 1048576;
+  var LOOKS = ['auto', 'paper', 'charcoal', 'black'], LOOK_KEY = 'garden.look';
+  var helpStatus = document.getElementById('help-status');
+  function hmsg(t) { if (helpStatus) helpStatus.textContent = t; }
+  function safeText(v, n) { return String(v).replace(/[^\x20-\x7E]/g, '?').slice(0, n); }
+  function curLook() { var v = window.omnLook ? omnLook.get() : null; return LOOKS.indexOf(v) >= 0 ? v : 'auto'; }
+  function zoned(d) { var o = {}; if (curZone) o['garden.zone'] = curZone; Object.keys(d).forEach(function (k) { o[k] = d[k]; }); return o; }
+  function buildEnvelope() {
+    var cells = {};
+    Object.keys(bed.cells).forEach(function (k) { cells[k] = { c: bed.cells[k].c, n: bed.cells[k].n }; });
+    return { app: APP_ID, appVersion: APP_VER, schemaVersion: SCHEMA, exportedAt: new Date().toISOString(),
+      data: zoned({ 'garden.city': citySel ? citySel.value : '', 'garden.bed': { w: bed.w, h: bed.h, cells: cells }, 'garden.look': curLook() }) };
+  }
+  var exportBtn = document.getElementById('export-btn');
+  if (exportBtn) exportBtn.addEventListener('click', function () {
+    var env = buildEnvelope(), blob = new Blob([JSON.stringify(env, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'rootroutine-export-' + (function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');})(new Date()) + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    hmsg('Saved: ' + a.download);
+  });
+  var UNSAFE = ['__proto__', 'constructor', 'prototype'];
+  function hasUnsafe(v, depth) {
+    if (depth > 8) return true;
+    if (v && typeof v === 'object') {
+      var ks = Object.getOwnPropertyNames(v);
+      for (var i = 0; i < ks.length; i++) { if (UNSAFE.indexOf(ks[i]) >= 0) return true; if (hasUnsafe(v[ks[i]], depth + 1)) return true; }
+    }
+    return false;
+  }
+  function isObj(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+  function isInt(v, lo, hi) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= lo && v <= hi; }
+  // Bring an older export up to the current schema. Schema 1 is the first, so there is nothing to convert yet.
+  // When SCHEMA becomes 2, add: if (o.schemaVersion < 2) { ...convert in place...; o.schemaVersion = 2; }
+  function migrate(o) { return o; }
+  // Validate everything first; nothing is written here.
+  function validate(text) {
+    var o;
+    try { o = JSON.parse(String(text).replace(/^﻿/, '')); } catch (e) { return { err: 'Not a valid file.' }; }
+    if (!isObj(o)) return { err: 'Not a garden export.' };
+    if (hasUnsafe(o, 0)) return { err: 'File has a blocked key.' };
+    if (typeof o.app !== 'string') return { err: 'Not a garden export.' };
+    if (o.app !== APP_ID) return { err: 'File is from ' + safeText(o.app, 40) + '.' };
+    if (typeof o.schemaVersion !== 'number' || Math.floor(o.schemaVersion) !== o.schemaVersion || o.schemaVersion < 1) return { err: 'Bad schema version.' };
+    if (o.schemaVersion > SCHEMA) return { err: 'File is from a newer version. Update the app.' };
+    o = migrate(o);
+    if (!isObj(o.data)) return { err: 'No data.' };
+    var d = o.data, keys = Object.keys(d), out = {};
+    if (!keys.length) return { err: 'No garden data.' };
+    for (var i = 0; i < keys.length; i++) if (['garden.zone', 'garden.city', 'garden.bed', 'garden.look'].indexOf(keys[i]) < 0) return { err: 'Unknown value: ' + safeText(keys[i], 30) };
+    if ('garden.zone' in d) {
+      if (typeof d['garden.zone'] !== 'string' || !Object.prototype.hasOwnProperty.call(gardenData, d['garden.zone'])) return { err: 'Unknown zone.' };
+      out.zone = d['garden.zone'];
+    }
+    if ('garden.city' in d) {
+      var cv = d['garden.city'];
+      if (typeof cv !== 'string' || (cv !== '' && !findPlace(cv))) return { err: 'Unknown place.' };
+      out.city = cv;
+    }
+    // The place sets the zone on load, so show the zone that will be stored.
+    if (out.zone && out.city) { var vp = findPlace(out.city), vz = vp ? zoneOfPlace(vp) : null; if (vz && vz !== out.zone) out.zone = vz; }
+    if ('garden.look' in d) {
+      if (LOOKS.indexOf(d['garden.look']) < 0) return { err: 'Unknown look.' };
+      out.look = d['garden.look'];
+    }
+    if ('garden.bed' in d) {
+      var b = d['garden.bed'];
+      if (!isObj(b) || !isInt(b.w, 2, 6) || !isInt(b.h, 2, 8) || !isObj(b.cells)) return { err: 'Bad bed size.' };
+      var nb = { w: b.w, h: b.h, cells: {} }, ck = Object.keys(b.cells);
+      for (var j = 0; j < ck.length; j++) {
+        var m = /^(\d+)-(\d+)$/.exec(ck[j]), v = b.cells[ck[j]];
+        if (!m || +m[1] >= 8 || +m[2] >= 6) return { err: 'Bed square out of range.' };
+        if (!isObj(v) || typeof v.c !== 'string' || !cropName(v.c) || !isInt(v.n, 0, 99)) return { err: 'Bad crop or count.' };
+        nb.cells[ck[j]] = { c: v.c, n: v.n };
+      }
+      out.bed = nb;
+    }
+    out.exportedAt = typeof o.exportedAt === 'string' ? safeText(o.exportedAt, 24) : '';
+    out.appVersion = typeof o.appVersion === 'string' ? safeText(o.appVersion, 12) : '';
+    return { ok: out };
+  }
+  var restoreFile = document.getElementById('restore-file'), restoreBox = document.getElementById('restore-box');
+  var restorePrev = document.getElementById('restore-preview'), pending = null;
+  // Export always writes the place and writes the zone only when one is set. So a file with a place key, no zone key and a place
+  // that gives no zone was saved with no zone. A file without a place key is partial and leaves the zone alone.
+  function noZone(r) { if (r.zone || !('city' in r)) return false; var p = r.city ? findPlace(r.city) : null; return !p || !zoneOfPlace(p); }
+  function closeRestore() { pending = null; if (restoreBox) restoreBox.hidden = true; if (restorePrev) restorePrev.textContent = ''; }
+  function describe(r) {
+    var parts = [];
+    if (r.zone) parts.push('zone ' + gardenData[r.zone].label);
+    else if (noZone(r)) parts.push('no zone');
+    if ('city' in r) parts.push('place ' + (r.city || 'none chosen'));
+    if (r.bed) parts.push('bed grid ' + r.bed.w + ' across by ' + r.bed.h + ' down with ' + Object.keys(r.bed.cells).length + ' filled squares');
+    if (r.look) parts.push('look ' + r.look);
+    return 'File' + (r.exportedAt ? ' (exported ' + r.exportedAt + (r.appVersion ? ', version ' + r.appVersion : '') + ')' : '') + ' holds: ' + parts.join('; ') + '. Replace current data?';
+  }
+  if (restoreFile) {
+    restoreFile.addEventListener('change', function () {
+      closeRestore();
+      var f = restoreFile.files && restoreFile.files[0];
+      if (!f) return;
+      if (f.size > MAX_BYTES) { hmsg('Not restored: file over 1 MB.'); restoreFile.value = ''; return; }
+      var rd = new FileReader();
+      rd.onerror = function () { hmsg('Not restored: unreadable file.'); restoreFile.value = ''; };
+      rd.onload = function () {
+        var r = validate(String(rd.result));
+        if (r.err) { hmsg('Not restored: ' + r.err); restoreFile.value = ''; return; }
+        pending = r.ok; restorePrev.textContent = describe(pending); restoreBox.hidden = false;
+        hmsg('Confirm or cancel.');
+        var cf = document.getElementById('restore-confirm'); if (cf) cf.focus();
+      };
+      rd.readAsText(f);
+    });
+    document.getElementById('restore-cancel').addEventListener('click', function () {
+      closeRestore(); restoreFile.value = ''; hmsg('Cancelled.'); restoreFile.focus();
+    });
+    document.getElementById('restore-confirm').addEventListener('click', function () {
+      if (!pending) return;
+      var r = pending; closeRestore(); restoreFile.value = '';
+      var cityGiven = 'city' in r, okAll = true, okList = [], badList = [], bedOk = true;
+      function tally(name, ok) { if (!ok) okAll = false; (ok ? okList : badList).push(name); }
+      if (cityGiven) { setPlace(r.city, false); if (r.city) tally('place', stored(CITY_KEY, r.city)); }
+      if (cityGiven && r.city && r.zone) { var cp0 = findPlace(r.city); if (cp0 && zoneOfPlace(cp0) && zoneOfPlace(cp0) !== r.zone) r.zone = zoneOfPlace(cp0); }
+      if (r.zone) {
+        tally('zone', put(ZONE_KEY, r.zone));
+        var pl = citySel.value ? findPlace(citySel.value) : null;
+        if (!pl || !zoneOfPlace(pl)) showZone(r.zone, false);
+        else if (!cityGiven && zoneOfPlace(pl) !== r.zone) { setPlace('', false); showZone(r.zone, false); }
+      }
+      // A full export made with no zone has a place but no zone key: restore that as no zone, not as the zone in use now.
+      if (noZone(r)) { try { localStorage.removeItem(ZONE_KEY); } catch (e) {} showZone(null, false); tally('zone', gone(ZONE_KEY)); }
+      if (r.bed) { dropUndo(); bed = r.bed; sel = { r: 0, c: 0 }; bedOk = saveBed({ all: true }); tally('bed', bedOk); fillSelect(bedW, 2, 6, bed.w); fillSelect(bedH, 2, 8, bed.h); renderBed(false); }
+      if (r.look) {
+        if (window.omnLook) { window.omnLook.set(r.look); tally('look', stored(LOOK_KEY, r.look)); }
+      }
+      hmsg(okAll ? 'Restored.' : 'Restored on screen.' + (okList.length ? ' Saved: ' + okList.join(', ') + '.' : '') + ' Could not save: ' + badList.join(', ') + '.' + NOSAVE);
+    });
+  }
+  var delBtn = document.getElementById('del-btn'), delBox = document.getElementById('del-confirm');
+  if (delBtn && delBox) {
+    delBtn.addEventListener('click', function () { delBox.hidden = false; document.getElementById('del-no').focus(); });
+    document.getElementById('del-no').addEventListener('click', function () { delBox.hidden = true; delBtn.focus(); hmsg('Cancelled.'); });
+    document.getElementById('del-yes').addEventListener('click', function () {
+      // Every key this page writes: the four values and any bed backup. A pending Undo is dropped: this cannot be undone.
+      dropUndo();
+      var delKeys = [ZONE_KEY, CITY_KEY, BED_KEY, LOOK_KEY].concat(backupKeys());
+      dropKeys(delKeys);
+      setPlace('', false); showZone(null, false);
+      bed = { w: 4, h: 4, cells: {} }; sel = { r: 0, c: 0 }; fillSelect(bedW, 2, 6, 4); fillSelect(bedH, 2, 8, 4); renderBed(false);
+      if (window.omnLook) window.omnLook.set(null);
+      var delOk = dropKeys(delKeys);
+      delBox.hidden = true; delBtn.focus();
+      hmsg(delOk ? 'Deleted.' : 'Cleared on screen only.' + NOSAVE);
+    });
+  }
+
+  // --- CHART.JS ---
+  var charts = [], printing = false;
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function hatch(stroke, back) {
+    var c = document.createElement('canvas'); c.width = c.height = 8;
+    var x = c.getContext('2d'); x.fillStyle = back; x.fillRect(0, 0, 8, 8);
+    x.strokeStyle = stroke; x.lineWidth = 2; x.beginPath(); x.moveTo(-1, 9); x.lineTo(9, -1); x.stroke();
+    return x.createPattern(c, 'repeat');
+  }
+  function showChartError() {
+    var e = document.getElementById('chart-error'); if (e) e.style.display = 'block';
+  }
+  function buildCharts() {
+    charts.forEach(function (c) { try { c.destroy(); } catch (e) {} });
+    charts = [];
+    if (typeof Chart === 'undefined') { showChartError(); return; }
+    try {
+      function alpha(c, a) { try { var x = document.createElement('canvas').getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); var d = x.getImageData(0, 0, 1, 1).data; return 'rgba(' + d[0] + ',' + d[1] + ',' + d[2] + ',' + a + ')'; } catch (e) { return 'transparent'; } }
+      var ink = css('--ink'), muted = css('--muted'), line = css('--line'), rule = css('--rule'), accent = css('--accent'), surface = css('--surface');
+      Chart.defaults.font.family = css('--sans');
+      Chart.defaults.font.size = 14;
+      Chart.defaults.color = ink;
+      var anim = (reduce.matches || printing) ? false : { duration: 250 };
+      var valueLabels = {
+        id: 'valueLabels',
+        afterDatasetsDraw: function (chart) {
+          var ctx = chart.ctx; ctx.save(); ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.font = '600 13px ' + css('--sans');
+          chart.data.datasets.forEach(function (ds, i) {
+            chart.getDatasetMeta(i).data.forEach(function (bar, j) { ctx.fillText(String(ds.data[j]), bar.x, bar.y - 3); });
+          });
+          ctx.restore();
+        }
+      };
+
+      var m = document.getElementById('maintenanceChart');
+      if (m) charts.push(new Chart(m.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ["Watering", "Weeding", "Fertilizing", "Pest control"],
+          datasets: [
+            { label: 'Conventional garden (hatched)', data: [80, 70, 60, 50], backgroundColor: hatch(muted, surface), borderColor: muted, borderWidth: 2 },
+            { label: 'Resilient garden (solid)', data: [25, 20, 10, 5], backgroundColor: accent, borderColor: accent, borderWidth: 2 }
+          ]
+        },
+        options: {
+          maintainAspectRatio: false, responsive: true, animation: anim,
+          layout: { padding: { top: 18 } },
+          scales: {
+            y: { beginAtZero: true, min: 0, max: 100, ticks: { stepSize: 25, color: ink }, grid: { color: rule, lineWidth: 1 }, border: { color: line }, title: { display: true, text: 'Estimated effort score', color: ink } },
+            x: { ticks: { color: ink }, grid: { display: false }, border: { color: line } }
+          },
+          plugins: { legend: { position: 'bottom', labels: { color: ink, boxWidth: 18, boxHeight: 14 } }, tooltip: { backgroundColor: surface, titleColor: ink, bodyColor: ink, borderColor: line, borderWidth: 1 } }
+        },
+        plugins: [valueLabels]
+      }));
+
+      var b = document.getElementById('benefitsChart');
+      if (b) charts.push(new Chart(b.getContext('2d'), {
+        type: 'radar',
+        data: {
+          labels: ["Pollinator support", "Drought tolerance", "Wildlife resistance", "Four-season interest", "Weed suppression"],
+          datasets: [
+            { label: 'Resilient garden (solid line)', data: [9, 8, 9, 8, 9], backgroundColor: alpha(accent, 0.2), borderColor: accent, borderWidth: 2, pointBackgroundColor: accent, pointBorderColor: accent, pointRadius: 4, pointStyle: 'circle' },
+            { label: 'Conventional garden (dashed line)', data: [3, 4, 3, 5, 2], backgroundColor: 'transparent', borderColor: muted, borderWidth: 2, borderDash: [6, 4], pointBackgroundColor: muted, pointBorderColor: muted, pointRadius: 5, pointStyle: 'rectRot' }
+          ]
+        },
+        options: {
+          maintainAspectRatio: false, responsive: true, animation: anim,
+          scales: { r: { beginAtZero: true, min: 0, max: 10, ticks: { display: !printing, stepSize: 2, color: ink, backdropColor: 'transparent' }, grid: { color: rule }, angleLines: { color: rule },
+            pointLabels: { color: ink, font: { size: 13 }, callback: function (l) { return l.split(' '); } } } },
+          plugins: { legend: { position: 'bottom', labels: { color: ink, boxWidth: 18, boxHeight: 14 } }, tooltip: { backgroundColor: surface, titleColor: ink, bodyColor: ink, borderColor: line, borderWidth: 1 } }
+        }
+      }));
+    } catch (err) { showChartError(); }
+  }
+  buildCharts();
+  // Redraw in the new look. Print always uses Paper so charts stay readable on white paper.
+  new MutationObserver(function () { buildCharts(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  var savedTheme = null, detailWasOpen = false;
+  function onBefore() {
+    if (printing) return;
+    var r = document.documentElement; savedTheme = r.getAttribute('data-theme'); printing = true;
+    if (savedTheme !== 'paper') r.setAttribute('data-theme', 'paper');
+    buildCharts();
+    var cd = document.getElementById('cal-detail');
+    if (cd) { detailWasOpen = cd.open; cd.open = true; }
+  }
+  function onAfter() {
+    if (!printing) return;
+    printing = false;
+    if (savedTheme && savedTheme !== 'paper') document.documentElement.setAttribute('data-theme', savedTheme);
+    savedTheme = null;
+    var cd = document.getElementById('cal-detail');
+    if (cd) cd.open = detailWasOpen;
+    buildCharts();
+  }
+  window.addEventListener('beforeprint', onBefore); window.addEventListener('afterprint', onAfter);
+  if (window.matchMedia) { var pmq = matchMedia('print'); if (pmq.addEventListener) pmq.addEventListener('change', function (e) { if (e.matches) onBefore(); else onAfter(); }); }
+});
+</script>
+</body>
+</html>

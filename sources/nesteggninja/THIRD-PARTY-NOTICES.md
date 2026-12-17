@@ -1,6 +1,6 @@
 # Third-party notices
 
-The planner bundles the packages below. Each keeps its own licence. The page also shows a Licences table and the font licence texts (in `NEN-Planner-v10.4.5.html`).
+The planner bundles the packages below. Each keeps its own licence. The page also shows a Licences table and the font licence texts (in `NEN-Planner-v10.5.0.html`).
 
 | Package | Version | Licence | Holder | Part |
 |---|---|---|---|---|
@@ -27,7 +27,7 @@ The planner bundles the packages below. Each keeps its own licence. The page als
 | Newsreader font | 1.003 | OFL-1.1 | The Newsreader Project Authors | `src/kit.css` |
 | Work Sans font | 2.012 | OFL-1.1 | The Work Sans Project Authors | `src/kit.css` |
 
-Licence types are each project's published ones. They were not re-checked against each exact version, and no licence text survived in the minified code. Exact bundled versions verified from `src/bundle/` filenames and code strings are React and react-dom `18.3.1`, Dexie `3.2.7`, and framer-motion `11.18.2` (plus Newsreader `1.003` and Work Sans `2.012` in `src/kit.css`). Versions marked "not recorded" do not appear in the recovered minified bundle. Both this file and the Licences table in `NEN-Planner-v10.4.5.html` record the verified versions.
+Licence types are each project's published ones. They were not re-checked against each exact version, and no licence text survived in the minified code. Exact bundled versions verified from `src/bundle/` filenames and code strings are React and react-dom `18.3.1`, Dexie `3.2.7`, and framer-motion `11.18.2` (plus Newsreader `1.003` and Work Sans `2.012` in `src/kit.css`). Versions marked "not recorded" do not appear in the recovered minified bundle. Both this file and the Licences table in `NEN-Planner-v10.5.0.html` record the verified versions.
 
 ## Lodash reachability audit
 

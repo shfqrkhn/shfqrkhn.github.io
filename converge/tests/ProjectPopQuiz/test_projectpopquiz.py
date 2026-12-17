@@ -1,9 +1,9 @@
 """Playwright harness for ProjectPopQuiz storage. Usage: python test_projectpopquiz.py [--url URL]
-Default URL is a CSP-stripped scratch copy served on port 8835."""
+Default URL is a scratch copy on port 8835; serve one with converge/tests/_serve.py served() (CSP stripped, kit and engines expanded)."""
 import sys, json, argparse
 from playwright.sync_api import sync_playwright
 ap = argparse.ArgumentParser()
-ap.add_argument("--url", default="http://127.0.0.1:8835/APPS-WORK-ProjectPopQuiz-v1.8.1.html")
+ap.add_argument("--url", default="http://127.0.0.1:8835/APPS-WORK-ProjectPopQuiz-v1.9.0.html")
 URL = ap.parse_args().url
 res = []
 
@@ -110,6 +110,9 @@ with sync_playwright() as p:
     r = A.evaluate("""()=>{const evs=[];let t=1700000000000;for(let i=0;i<60;i++){evs.push({q:'1:00000001',t:t,r:4});t+=PMQ_FSRS.interval(1e9)*86400000/50}
       const c=[...PMQ_FSRS.replay(evs).values()][0];return {s:c.s,due:c.due,fin:Number.isFinite(c.s)&&Number.isFinite(c.due),maxIv:PMQ_FSRS.interval(1e12)}}""")
     check("FSRS interval capped at 36500 days, values finite", r["fin"] and r["maxIv"] == 36500, r)
+    r = A.evaluate("""()=>{const evs=[{q:'1:00000002',t:1700000000000,r:2.5},{q:'1:00000003',t:1700000000000,r:3}];
+      const m=PMQ_FSRS.replay(evs);return {n:m.size,has2:m.has('1:00000002'),due:m.get('1:00000003').due}}""")
+    check("FSRS ignores a fractional rating (no NaN due)", r["n"] == 1 and not r["has2"] and isinstance(r["due"], (int, float)) and r["due"] == r["due"], r)
     check("no page errors", not errs, errs[:2])
     b.close()
 print("RESULT", "ALL PASS" if all(res) else "FAILURES", sum(res), "/", len(res))

@@ -120,21 +120,37 @@
       if (!data || data.format !== "omnevum-vault" || !Array.isArray(data.records)) {
         return Promise.reject(new Error("unsupported backup"));
       }
-      return openDb().then(function (db) {
-        var clear = opts.replace
-          ? Promise.all([
-              tx(db, "records", "readwrite", function (st) { st.clear(); }),
-              tx(db, "meta", "readwrite", function (st) { st.clear(); })
-            ])
-          : Promise.resolve();
-        return clear.then(function () {
-          return tx(db, "records", "readwrite", function (st) {
-            data.records.forEach(function (r) {
-              if (r && nsOk(r.ns) && typeof r.key === "string") st.put(r);
-            });
-          }).then(function () {
-            if (opts.mergeLocal && data.localStorage) restoreLocal(data.localStorage);
-            return data.records.length;
+      if (data.records.some(function (r) { return !r || !nsOk(r.ns) || typeof r.key !== "string"; })) {
+        return Promise.reject(new Error("invalid vault record"));
+      }
+      var prefs = opts.mergeLocal && data.localStorage;
+      return Promise.resolve().then(function () {
+        if (!prefs) return [];
+        return global.OmnevumReset.loadMap().then(function (map) {
+          return global.OmnevumReset.importKeys(map, prefs);
+        });
+      }).then(function (keys) {
+        return openDb().then(function (db) {
+          // Keep the old records and metadata intact if any write fails.
+          return new Promise(function (resolve, reject) {
+            var t = db.transaction(opts.replace ? ["records", "meta"] : ["records"], "readwrite");
+            var st = t.objectStore("records");
+            t.onabort = function () { reject(t.error || new Error("aborted")); };
+            t.oncomplete = function () {
+              var counts = keys.length ? global.OmnevumReset.writePreferences(keys, prefs) :
+                { requested: 0, keys: 0, failed: 0 };
+              resolve(opts.report ? Object.assign(counts, { records: data.records.length }) : data.records.length);
+            };
+            try {
+              if (opts.replace) {
+                st.clear();
+                t.objectStore("meta").clear();
+              }
+              data.records.forEach(function (r) { st.put(r); });
+            } catch (e) {
+              t.abort();
+              reject(e);
+            }
           });
         });
       });
@@ -167,17 +183,11 @@
     try {
       for (var i = 0; i < localStorage.length; i++) {
         var k = localStorage.key(i);
+        if (/-key-vault-/i.test(k)) continue;
         out[k] = localStorage.getItem(k);
       }
     } catch (e) {}
     return out;
-  }
-
-  function restoreLocal(map) {
-    if (!map || typeof map !== "object") return;
-    Object.keys(map).forEach(function (k) {
-      try { localStorage.setItem(k, map[k]); } catch (e) {}
-    });
   }
 
   vault.getMeta = function () {

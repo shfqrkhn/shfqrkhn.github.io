@@ -11,6 +11,8 @@ import sys
 HOME = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # True only when this gate prints 0 warnings on main (see test_hidden_display.py).
 HIDDEN_STRICT = True
+sys.path.insert(0, os.path.join(HOME, "builder"))
+from vendor_inline import inline_kit  # noqa: E402  (shared kit stylesheets sit behind /* @@KIT-CSS:<Name>@@ */ markers)
 
 DISPLAY = re.compile(r"\bdisplay\s*:", re.I)
 HIDDEN_GLOBAL = re.compile(r"\[hidden\]\s*\{[^}]*\bdisplay\s*:\s*none\s*!important", re.I | re.S)
@@ -113,7 +115,7 @@ def scan_css_sheet(label, css):
 
 def scan_html_sources(path, rel):
     issues = []
-    html = open(path, encoding="utf-8", errors="replace").read()
+    html = inline_kit(open(path, "rb").read(), path).decode("utf-8", "replace")
     for block in STYLE_BLOCK.findall(html):
         issues.extend(scan_css_sheet(rel + " <style>", block))
     for m in INLINE_HIDDEN_STYLE.finditer(html):
