@@ -784,7 +784,7 @@ header.bar .top{flex-wrap:nowrap;gap:var(--s2);align-items:center}
 header.bar .hdr-tools{display:flex;flex:none;gap:var(--s1);align-items:center;margin-left:auto}
 @media(max-width:420px){.brand b{font-size:1.3rem;letter-spacing:.08em}}
 @media(max-width:360px){header.bar .top{gap:var(--s1)}.brand b{font-size:1.05rem}header.bar .say{font-size:.8rem}}
-.brand b::before{content:"ö";display:inline;margin:0;border:0;width:auto;height:auto;rotate:none;vertical-align:baseline;color:inherit}
+.brand b::before{content:"ō";display:inline;margin:0;border:0;width:auto;height:auto;rotate:none;vertical-align:baseline;color:inherit}
 main.wrap{padding-top:var(--s1)}
 .tile,.card,.omn-today{box-shadow:none;border-color:color-mix(in srgb,var(--line) 70%,transparent)}
 a.tile:hover{border-color:var(--acc)}
@@ -846,7 +846,7 @@ main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .omn-app-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .omn-app-badge{font-size:.75rem;color:var(--acc);white-space:nowrap}
 .omn-about-status{min-height:1.2em;margin:var(--s1) 0;font-size:.85rem;color:var(--acc)}
-/* Keep the ö brand mark static on all displays. */
+/* Keep the ō brand mark static on all displays. */
 @media(forced-colors:active){.brand b::before{color:CanvasText}}
 .omn-desk{align-items:start}
 @media(max-width:999px){.omn-nav{display:none}

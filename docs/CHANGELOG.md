@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-18: Hub brand mark uses ō (ōmnevum) instead of ö.
 - 2026-12-18: StashSensei Help/Licences/Add header actions wired; FIRE calc redirects to NestEggNinja retirement planner (sole FIRE path); clean-room Ageing costs calculator; update harness (`builder/update_harness.py`, `converge/update-manifest.json`). YapYard Help/New harden (view-aware + transcripts help); AuctionAcademy bar Help/Lang proxy in-game controls; header caption `::after` uses `pointer-events: none`. MusingMug Today landing stays hub-like.
 - 2026-12-18: Archive FixtureFortune, StepSleuth, BatteryBingo, MullMatrix, AgendaAnchor, IntelInsight, and TrimTuck. TowerTinkerer charcoal look + charts follow kit tokens. Hub Yours pin reorder uses Move up/down (no HTML5 drag). YapYard defaults to Prompts + Ollama-local; WidgetWhisperer and PlaylistProf use shelf/book library UI; ScrollShed shelf spacing tightened; SourceSifter look tokens align with Core; FlexxFiles FitNotes/StrongLifts import; RiffReady play/sound readiness + dark score colours; hub “Ask browser to keep data” clarifies persist.
 - 2026-12-18: Look bootstrap covers nineteen apps (AuctionAcademy, YapYard, MusingMug, ProjectPopQuiz join via `data-omn-look-chrome` / `__omnLookAfterPaint`). Override-scope: ontology sidecar runbook + fixture; hub `file://` Today skip + gated day fade. Cue tones mute under ink/reduced-motion.
