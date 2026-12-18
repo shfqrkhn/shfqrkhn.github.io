@@ -15,8 +15,8 @@ None open.
 - SourceSifter bookmark folder title stays as is: changing it fails its Verify check.
 - MellowMuffle "My streams" wording stays.
 - No shared CSV, DOM or session-feedback engine: every CSV export already neutralises formula cells (FlexxFiles, TickleTodo, SourceSifter, StashSensei, ChartChomp), app code has no unwaived HTML sink, and the wake-lock and chime code differs per app in sound and lifecycle, so a shared copy would save bytes only.
-- Inline look scripts (13 active apps still set the look before paint) and the 4 drifted OMNEVUM KIT blocks stay per app: each differs in storage key, API or layout, so merging them needs a look-toggle and screenshot check per app; do it when that app is next released.
-- Hub search over app names stays out. `check_sprawl.py` keeps the current navigation.
+- Inline look scripts (13 active apps) still set the look before paint with distinct storage keys (`fifawcsim.look`, `rog.look`, `strengthtracker.look`, … plus `hub.prefs.v1`). A shared look inliner needs a per-app legacy-key parameter and screenshot check; do it when that app is next released.
+- The four drifted KIT blocks (RiffReady, FlexxFiles, MellowMuffle, SourceSifter) now live under `sources/kit/` as `KIT-RiffReady`, `KIT-Flexx`, `KIT-Radio`, and `KIT-Sifter` markers.
 
 ## Standing disclosures
 
