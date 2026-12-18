@@ -2,7 +2,7 @@
 
 Public snapshot only. No private names, handover text, or chat context (O-09, V-01). Refresh when substantive app, builder, or workflow land, or when durable gaps change.
 
-**Updated:** 2026-12-17. **Default branch:** `main`. **Ship path:** squash PR with neutral title and empty or neutral body (V-08, M-11).
+**Updated:** 2026-12-18. **Default branch:** `main`. **Ship path:** squash PR with neutral title and empty or neutral body (V-08, M-11).
 
 **Open PRs:** use `gh pr list` (O-09). This file does not mirror the queue.
 
@@ -12,7 +12,7 @@ Public snapshot only. No private names, handover text, or chat context (O-09, V-
 
 The hub uses the ADR-001 tab/desk shell with a header Look toggle (`paper` or `charcoal`, seeded from system `prefers-color-scheme`), sole visual theme Precision slab, and Vault plus Hub & App Data under Settings; Today is expanded-only, with Yours below the daily Today card. Apps includes `#appFilter` for local name filtering. `check_site.py` enforces a 300000-byte hub shell budget excluding `today.json` and a 170000-byte `today.json` cap; PWA `theme_color` is Paper Day (`#f7f4ee`). Rollback runbook: `docs/STAGE0-ROLLBACK.md`.
 
-Apps: 40 pages in 7 groups (all 40 live, none archived since 2026-12-15). Every app page wears Precision Slab (builder sets `data-omn-theme`; archived pages load `themes.css`) with one captioned header-button shape. All 15 KD 1.6.0 courses share `sources/engine/ENGN-KD-App-1.6.0.css` via `/* @@KD-STYLE App-1.6.0@@ */` with build-time `style-src` hashing; kit markers cover Core/Workbench/KD/Guide/Quiz/Notes/Chat plus RiffReady/Flexx/Radio/Sifter via `/* @@KIT-CSS:<Name>@@ */` (`builder/vendor_inline.py`), and font-free sources pin `font-src 'none'`. MellowMuffle Radio is at 0.3.1, radio only (`sources/mellowmuffle/`). Fragment routes cover all 40 pages (`converge/tests/check_bookmarks.py`), and `check_hidden_display.py` enforces `HIDDEN_STRICT` (`0 missing-global`).
+Apps: 40 pages in 7 groups (all 40 live, none archived since 2026-12-15). Every app page wears Precision Slab (builder sets `data-omn-theme`; archived pages load `themes.css`) with one captioned header-button shape. All 15 KD 1.6.0 courses share `sources/engine/ENGN-KD-App-1.6.0.css` via `/* @@KD-STYLE App-1.6.0@@ */` with build-time `style-src` hashing; kit markers cover Core/Workbench/KD/Guide/Quiz/Notes/Chat plus RiffReady/Flexx/Radio/Sifter via `/* @@KIT-CSS:<Name>@@ */` (`builder/vendor_inline.py`), and font-free sources pin `font-src 'none'`. MellowMuffle Radio is at 0.3.1, radio only (`sources/mellowmuffle/`). TickleTodo delete collapse and checkmark draw, plus StepSleuth step odometer and day-row collapse, respect `prefers-reduced-motion` and the `ink` look. Bundled TickleTodo templates include refreshed One Bag Travel and Road Trip lists (content v2). Fragment routes cover all 40 pages (`converge/tests/check_bookmarks.py`), and `check_hidden_display.py` enforces `HIDDEN_STRICT` (`0 missing-global`).
 
 ## Standing pointers
 
