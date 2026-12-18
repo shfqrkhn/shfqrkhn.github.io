@@ -19,6 +19,7 @@ The retirement planner that PennyPlanner opens from Planning, Retirement. Its or
 | `src/loader.js` | Reads `nf-data.json` into `NF_DATA` before the app starts |
 | `src/bundle/` | The app module, split into 24 ordered parts (table below) |
 | `src/app.css` | The app's own styles |
+| `src/ageing-costs-engine.js`, `src/ageing-costs.js` | Clean-room ageing cost illustration (CES-style bands; Omnevum figures, not NIA). Engine on `globalThis.nfAgeingCosts`; panel can set `annual_spend` via `updateProfile`. |
 | `src/console-quiet.js`, `src/svg-aria.js`, `src/lab.js`, `src/compare.js`, `src/life.js` | Small add-ons: console filter, chart labels for screen readers, the stress test panel, Compare two plans (kept in `localStorage` key `nfire_compare`; opens a kept plan through the store's `importData`), life events, partner and the one-page print summary (`life.js`: writes `profile.events` and `profile.couple` through `updateProfile`; the engine in part 15 reads them, and a plan without them works as before) |
 | `tests/behave.py`, `tests/baseline.json` | Behaviour test and the outputs it recorded from the old embed |
 | `tools/recover.js`, `tools/recover-report.json` | The one-off recovery script and its report |

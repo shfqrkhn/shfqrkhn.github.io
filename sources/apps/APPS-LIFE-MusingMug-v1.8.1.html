@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="MusingMug Journal: A private space for reflection, a clear path for growth.">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xo4R81lSv6WUlg5UcCDO37eszcwkTpqRoVm5yCRh6pY=' 'sha256-sRmaZS2rlEWQnvzSfrxilwetsqNvnFoM7S001Mv93E8=' 'sha256-7GEl2irPxokh2HhVVZ+h+fgAYF0IHLRvTdBaBC5Ca6I=' 'sha256-MehVIPxct+a1u4hJkYzA9KvYyaWTYsbBhDaoN6d8VY4=' 'sha256-vfKap5uelwSJhs4zIHU16j9860Be6ov4GwJf67xL5hM='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; trusted-types dompurify noodlenudge-html">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qIdniTlnSq0OJzZrrb3tixglW1heJ9Ip+EDrCd0Lwlk=' 'sha256-sRmaZS2rlEWQnvzSfrxilwetsqNvnFoM7S001Mv93E8=' 'sha256-7GEl2irPxokh2HhVVZ+h+fgAYF0IHLRvTdBaBC5Ca6I=' 'sha256-MehVIPxct+a1u4hJkYzA9KvYyaWTYsbBhDaoN6d8VY4=' 'sha256-QVfJ5ry4p5YUVBvXWO1HJ+277iWjs/CqAqZ+onU0Xzs='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; trusted-types dompurify noodlenudge-html">
     <meta name="theme-color" content="#faf8f4">
     <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAzMiAzMic+PHJlY3QgeD0nNScgeT0nMycgd2lkdGg9JzIyJyBoZWlnaHQ9JzI2JyByeD0nMicgZmlsbD0nI0ZGRkNGNScgc3Ryb2tlPScjOEI0MTYwJyBzdHJva2Utd2lkdGg9JzInLz48cGF0aCBkPSdNMTIgM3YyNicgc3Ryb2tlPScjOEI0MTYwJyBzdHJva2Utd2lkdGg9JzInLz48L3N2Zz4=">
     <title>MusingMug Journal</title>
@@ -24,6 +24,7 @@
 
 /* NoodleNudge: app colour variables follow the kit tokens (looks and accent hue come from the kit). */
 :root{--surface:var(--card);--ink:var(--fg);--muted:var(--mut);--edge:color-mix(in srgb,var(--fg) 55%,var(--bg));
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--sic-bg-l:90%;
 --accent:var(--acc);--accent-ink:var(--on-acc);--focus:var(--acc);--danger:#A12F26;--success:#2D6A3E;--warning:#845300;
 --fs-s:1rem;--fs-b:1rem;--fs-m:1.25rem;--fs-l:1.75rem;--fs-xl:3.5rem;
 --s6:32px;--s7:48px;--s8:72px;
@@ -92,6 +93,19 @@ h1.nn-title{font-size:var(--fs-l);line-height:1.15}
 .nn-kinds button:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
 .nn-kinds button[aria-pressed=true] span{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:.35em}
 .nn-kinds-h{font-size:var(--fs-s);color:var(--muted)}
+/* today stack (hub-like) */
+.nn-today{display:flex;flex-direction:column;gap:0;max-width:42rem}
+.nn-today-th{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);min-height:44px;margin-bottom:var(--s1)}
+.nn-today-dt{margin-right:auto;font-size:var(--fs-s);font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.nn-today-th .nn-today-ib{padding:var(--s2);min-width:44px}
+.nn-today-th .nn-today-ib span{display:none}
+.nn-today-list{display:flex;flex-direction:column}
+.nn-today-row{display:flex;gap:var(--s3);padding:var(--s2) 0;border-top:1px solid var(--line);align-items:flex-start}
+.nn-today-row>div{min-width:0;flex:1}
+.nn-sic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:.62rem;font-weight:700;font-family:var(--sans);letter-spacing:-.02em;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nn-today-t{margin:0;font-weight:700;font-size:var(--fs-s);font-family:var(--sans);line-height:1.25}
+.nn-today-b{margin:2px 0 0;font-family:var(--serif);font-size:var(--fs-m);line-height:1.45;text-wrap:pretty}
+.nn-today-m{margin:2px 0 0;color:var(--muted);font-size:var(--fs-s);line-height:1.35}
 /* entry */
 .nn-entry{display:flex;flex-direction:column;gap:var(--s5);max-width:38rem;animation:nn-in 160ms ease-out}
 @keyframes nn-in{from{opacity:0}to{opacity:1}}
@@ -969,17 +983,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</script>
             const emptyState = (heading, text, navTarget, navLabel) => { const d = createEl('div', { className: 'nn-empty' }); setSafeHTML(d, `<h2 class="nn-title" style="font-size:var(--fs-m)">${esc(heading)}</h2><p>${esc(text)}</p>`); if (navTarget) d.appendChild(createEl('button', { className: 'nn-btn', textContent: navLabel, 'data-nav': navTarget })); return d; };
 
             const syncLock = () => { const b = document.getElementById('nn-lockbtn'); if (!b) return; const J = NoodleNudge.Journal; b.hidden = !(J.status() === 'open' && J.isEncrypted()); };
-            const KINDS = [['reflection', 'Reflection'], ['quote', 'Quote'], ['meditation', 'Meditation'], ['bias', 'Cognitive bias']];
-            let todayKind = 'reflection', shift = 0, shiftFor = '', focusKey = null;
+            let focusKey = null;
 
             const DashboardView = () => {
                 cleanupSubscriptions(); updateNav('dashboard'); appRoot.textContent = '';
-                const L = NoodleNudge.L10N;
                 const st = NoodleNudge.State.get();
                 const { viewDate } = st;
                 const date = new Date(viewDate);
                 const dateKey = date.toDateString();
-                if (dateKey !== shiftFor) { shift = 0; shiftFor = dateKey; }
                 const isToday = dateKey === new Date().toDateString();
                 const dayIdx = NoodleNudge.Utils.getDayOfYear(date);
                 const { quote, reflection, meditation, bias } = NoodleNudge.Daily.getContentForDay(viewDate);
@@ -987,12 +998,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</script>
                 const dn = date.toLocaleDateString(undefined, { day: 'numeric' });
                 const my = date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
 
-                const head = createEl('h1', { className: 'nn-date', innerHTML: `<span class="nn-wd">${esc(wd)}</span> <span class="nn-day">${esc(dn)}</span> <span class="nn-my">${esc(my)}</span>` });
                 const yearLen = ((y) => (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0)) ? 366 : 365);
                 const folio = createEl('p', { className: 'nn-folio', textContent: `Day ${dayIdx}/${yearLen(date.getFullYear())}` });
-                const turn = createEl('div', { className: 'nn-turn' });
-                setSafeHTML(turn, `<button class="nn-btn" data-action="prev-day" aria-label="Previous day">${IC('<path d="M15 6l-6 6l6 6"/>')}<span>Prev</span></button><button class="nn-btn" data-action="next-day" aria-label="Next day" ${isToday ? 'disabled' : ''}><span>Next</span>${IC('<path d="M9 6l6 6l-6 6"/>')}</button>`);
-                if (!isToday) turn.appendChild(createEl('button', { className: 'nn-btn', textContent: 'Today', 'data-action': 'today' }));
                 const sd = createEl('form', { className: 'nn-showday', novalidate: 'novalidate' });
                 setSafeHTML(sd, `<label for="nn-showday">Day</label><input type="number" id="nn-showday" min="1" max="366" step="1" inputmode="numeric" value="${dayIdx}" data-focus="showday" aria-describedby="nn-showday-h"><button class="nn-btn" type="submit">Go</button><p class="nn-note nn-small" id="nn-showday-h" style="flex-basis:100%">1 to 366</p><p class="nn-jerr" id="nn-showday-e" role="alert"></p>`);
                 sd.addEventListener('submit', (ev) => {
@@ -1005,32 +1012,32 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</script>
                     focusKey = 'showday';
                     NoodleNudge.State.set({ viewDate: new Date(y, 0, n, 12, 0, 0).toISOString() });
                 });
-                const kinds = createEl('nav', { className: 'nn-kindswrap', 'aria-label': 'Read' });
-                setSafeHTML(kinds, '<p class="nn-kinds-h">Read</p>');
-                const kl = createEl('div', { className: 'nn-kinds' });
-                KINDS.forEach(([k, label]) => { const b = createEl('button', { type: 'button', 'aria-pressed': String(k === todayKind), 'data-focus': 'kind-' + k }); setSafeHTML(b, `<span>${label}</span>`); b.addEventListener('click', () => { todayKind = k; focusKey = 'kind-' + k; DashboardView(); }); kl.appendChild(b); });
-                kinds.appendChild(kl);
 
-                const entry = createEl('section', { className: 'nn-entry' });
-                const none = (what) => `<p class="nn-note">No ${what}.</p>`;
-                let acts = null;
-                if (todayKind === 'reflection') {
-                    let r = reflection;
-                    if (shift > 0) { const arr = (st.dailyContent || {}).reflections; if (arr && arr.length) r = arr[((dayIdx - 1 + shift) % 366) + 1] || reflection; }
-                    setSafeHTML(entry, `<h2 class="nn-entry-h">${shift > 0 ? 'Another reflection' : 'Reflection'}</h2>` + (r ? `<p class="nn-prompt">${esc(r.prompt)}</p>` : none('reflection')));
-                    acts = createEl('div', { className: 'nn-acts' });
-                    const more = createEl('button', { className: 'nn-btn', type: 'button', textContent: 'Another reflection', 'data-focus': 'another' });
-                    more.addEventListener('click', () => { shift += 1; focusKey = 'another'; DashboardView(); });
-                    acts.appendChild(more);
-                    if (shift > 0) { const back = createEl('button', { className: 'nn-btn', type: 'button', textContent: 'First one', 'data-focus': 'back' }); back.addEventListener('click', () => { shift = 0; focusKey = 'back'; DashboardView(); }); acts.appendChild(back); }
-                } else if (todayKind === 'quote') {
-                    setSafeHTML(entry, `<h2 class="nn-entry-h">Quote</h2>` + (quote ? `<blockquote class="nn-quote" style="margin:0">${esc(quote.quote)}</blockquote><p class="nn-by">${esc(quote.author)}</p>` : none('quote')));
-                } else if (todayKind === 'meditation') {
-                    setSafeHTML(entry, `<h2 class="nn-entry-h">Meditation</h2>` + (meditation ? `<p class="nn-theme">${esc(meditation.theme)}</p><p class="nn-text">${esc(meditation.instruction)}</p>` : none('meditation')));
-                } else {
-                    setSafeHTML(entry, `<h2 class="nn-entry-h">Cognitive bias</h2>` + (bias ? `<p class="nn-theme">${esc(bias.bias)}</p><p class="nn-text">${esc(bias.summary)}</p>` : none('cognitive bias')));
-                }
-                if (acts) entry.appendChild(acts);
+                const todaySec = createEl('section', { className: 'nn-today', 'aria-label': 'Today' });
+                const th = createEl('div', { className: 'nn-today-th' });
+                th.appendChild(createEl('span', { className: 'nn-today-dt', id: 'nn-today-dt', tabindex: '-1', 'aria-live': 'polite', textContent: `${wd} ${dn} ${my}` }));
+                const prevDay = createEl('button', { className: 'nn-btn nn-today-ib', type: 'button', 'data-action': 'prev-day', 'aria-label': 'Previous day' });
+                setSafeHTML(prevDay, `${IC('<path d="M15 6l-6 6l6 6"/>')}<span>Prev</span>`);
+                const nextDay = createEl('button', { className: 'nn-btn nn-today-ib', type: 'button', 'data-action': 'next-day', 'aria-label': 'Next day' });
+                if (isToday) nextDay.disabled = true;
+                setSafeHTML(nextDay, `<span>Next</span>${IC('<path d="M9 6l6 6l-6 6"/>')}`);
+                th.append(prevDay, nextDay);
+                if (!isToday) th.appendChild(createEl('button', { className: 'nn-btn nn-today-ib', type: 'button', textContent: 'Today', 'data-action': 'today', 'aria-label': 'Return to today' }));
+                const list = createEl('div', { className: 'nn-today-list' });
+                const todayRow = (hue, abbr, label, bodyHtml) => {
+                    const row = createEl('article', { className: 'nn-today-row', style: `--h:${hue}` });
+                    row.appendChild(createEl('span', { className: 'nn-sic', 'aria-hidden': 'true', textContent: abbr }));
+                    const col = createEl('div');
+                    setSafeHTML(col, `<p class="nn-today-t">${esc(label)}</p>${bodyHtml}`);
+                    row.appendChild(col);
+                    return row;
+                };
+                const miss = (what) => `<p class="nn-today-b nn-note">No ${esc(what)}.</p>`;
+                list.appendChild(todayRow(215, 'Q', 'Quote', quote ? `<p class="nn-today-b">${esc(quote.quote)}</p><p class="nn-today-m">${esc(quote.author)}</p>` : miss('quote')));
+                list.appendChild(todayRow(265, 'R', 'Reflection', reflection ? `<p class="nn-today-b">${esc(reflection.prompt)}</p>` : miss('reflection')));
+                list.appendChild(todayRow(160, 'M', 'Meditation', meditation ? `<p class="nn-today-b">${esc(meditation.theme)}</p><p class="nn-today-m">${esc(meditation.instruction)}</p>` : miss('meditation')));
+                list.appendChild(todayRow(25, 'B', 'Cognitive bias', bias ? `<p class="nn-today-b">${esc(bias.bias)}</p><p class="nn-today-m">${esc(bias.summary)}</p>` : miss('cognitive bias')));
+                todaySec.append(th, list);
 
                 const writeBox = createEl('div', { className: 'nn-writebox' });
                 const draftSlot = createEl('div', { className: 'nn-draftslot' });
@@ -1041,7 +1048,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</script>
                 const tier1 = Object.values(st.assessments || {}).filter(a => a.tier === 'Tier 1');
                 const order1 = ["core_profile_v1.0.0", "core_values_v1.0.0", "core_agency_v1.0.0", "work_motivation_v1.0.0"];
                 const todo = tier1.filter(a => !(st.userResults && st.userResults[a.id])).sort((a, b) => { const x = order1.indexOf(a.id), y = order1.indexOf(b.id); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
-                const bodyNodes = [entry];
+                const bodyNodes = [todaySec];
                 if (tier1.length) {
                     const cta = createEl('section', { className: 'nn-next', 'aria-labelledby': 'nn-cta-h' });
                     if (todo.length) {
@@ -1053,7 +1060,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</script>
                     }
                     bodyNodes.push(cta);
                 }
-                appRoot.appendChild(sheet([head, folio, writeBox, turn, sd, kinds], bodyNodes));
+                appRoot.appendChild(sheet([folio, writeBox, sd], bodyNodes));
                 if (focusKey) { const f = appRoot.querySelector(`[data-focus="${focusKey}"]`); if (f) f.focus(); focusKey = null; }
                 const unsub = NoodleNudge.State.subscribe(() => { cleanupSubscriptions(); DashboardView(); });
                 viewSubscriptions.push(unsub);

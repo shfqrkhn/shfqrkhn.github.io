@@ -2,7 +2,7 @@
 <html data-omn-look-chrome="aa" lang="en" data-app data-look="paper">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hwT2HNZ+Cmg5nzRw8Fju728A9+V7du0NTa+u9BUN9Lw=' 'sha256-j501oOnE+vONAzAqdO+Oo6nRB0IkpmUOq5OYzvvzCds=' 'sha256-q279vZD/OufSoI20uH8KTGHp4hb9FUD7xui7m/Y7fX8=' 'sha256-xcdsFUzr8ysP/GVWlW3Odf0R4NYdRfVMFo5/5sL0RPo='; style-src 'sha256-dvipsVqqVOrW0JjC/nf8XbCh688cywkWMTW3F2nucpA='; img-src data:; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hwT2HNZ+Cmg5nzRw8Fju728A9+V7du0NTa+u9BUN9Lw=' 'sha256-j501oOnE+vONAzAqdO+Oo6nRB0IkpmUOq5OYzvvzCds=' 'sha256-q279vZD/OufSoI20uH8KTGHp4hb9FUD7xui7m/Y7fX8=' 'sha256-xcdsFUzr8ysP/GVWlW3Odf0R4NYdRfVMFo5/5sL0RPo=' 'sha256-LtgkkyvoIqkATs/fStnuE4m7DFrOwD/+PeCaN+fMBXg=' 'sha256-07B3Yrcx/HMhq9vPTz115d2L0iGdBYbq7S0fS/50CgE='; style-src 'sha256-dvipsVqqVOrW0JjC/nf8XbCh688cywkWMTW3F2nucpA='; img-src data:; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
@@ -4342,5 +4342,66 @@ new MutationObserver(pass).observe(document.body,{childList:true,subtree:true});
 window.addEventListener("resize",function(){requestAnimationFrame(pass)});
 pass();
 })();</script>
+<script>(function(){
+"use strict";
+function q(id){return document.getElementById(id);}
+function fr(){return /^fr/i.test(document.documentElement.lang||"");}
+function syncBar(){
+  var b=q("bar-lang"),h=q("bar-help"),f=fr();
+  if(b){var lb=f?"Switch to English":"Passer en français";b.setAttribute("aria-label",lb);b.title=lb;}
+  if(h){var hb=f?"Aide":"Help",ht=f?"Aide et à propos":"Help and About";h.setAttribute("aria-label",hb);h.title=ht;}
+}
+function toggleLang(){
+  var c=q("lang-toggle")||document.querySelector("main a.btn[lang]");
+  if(c){c.click();return;}
+  var lang=fr()?"en":"fr",u=new URLSearchParams(window.__aaQS?window.__aaQS():location.search);
+  u.set("lang",lang);
+  var qs="?"+u.toString();
+  if(window.__aaGo)window.__aaGo(qs);else location.search=qs;
+}
+function aboutFallback(opener){
+  var f=fr();
+  var dlg=document.createElement("dialog");
+  var h=document.createElement("h2");
+  h.textContent=f?"À propos de ce jeu":"About this game";
+  var p=document.createElement("p");
+  p.textContent=f?"AuctionAcademy 5.1.3. Valeurs pédagogiques uniquement; aucune connexion réseau.":"AuctionAcademy 5.1.3. Instructional values only; no network connections.";
+  var row=document.createElement("div");
+  row.className="cluster";
+  var close=document.createElement("button");
+  close.type="button";close.className="btn primary";close.textContent=f?"Fermer":"Close";
+  close.addEventListener("click",function(){dlg.close();});
+  row.appendChild(close);
+  dlg.appendChild(h);dlg.appendChild(p);dlg.appendChild(row);
+  dlg.addEventListener("close",function(){dlg.remove();if(opener&&opener.isConnected)opener.focus();});
+  document.body.appendChild(dlg);
+  if(typeof dlg.showModal==="function")dlg.showModal();else dlg.setAttribute("open","");
+  close.focus();
+}
+function openAbout(ev){
+  var opener=ev&&ev.currentTarget||null;
+  var direct=document.querySelector(".hero-panel button.btn.ghost");
+  if(direct){direct.click();return;}
+  var menu=q("menu-button");
+  if(menu){
+    menu.click();
+    requestAnimationFrame(function(){
+      var ab=document.querySelector("dialog[open] button[data-value=about]");
+      if(ab)ab.click();else aboutFallback(opener);
+    });
+    return;
+  }
+  aboutFallback(opener);
+}
+function wire(){
+  syncBar();
+  var lb=q("bar-lang"),hb=q("bar-help");
+  if(lb)lb.addEventListener("click",toggleLang);
+  if(hb)hb.addEventListener("click",openAbout);
+  if(window.MutationObserver)new MutationObserver(syncBar).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wire);else wire();
+})();</script>
+
 </body>
 </html>

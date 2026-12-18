@@ -3,7 +3,7 @@
 Runs completely inside an isolated temporary overlay directory over built site/
 (never mutating production builder/registry.json, site/, or routes).
 Proves:
-  - Full 40-identity portfolio inventory (16 courses + 16 active non-course + 8 archived)
+  - Full 40-identity portfolio inventory (16 courses + active non-course + archived)
   - Modular Library shell across 5 bookshelves with cross-listing by ID (zero cloned books)
   - Independent per-book loading (Library index does not eager-load the 16 course HTMLs)
   - Per-book storage namespace isolation (storage-map.json prefixes) + compatibility deep links
@@ -201,10 +201,10 @@ class TestLibraryPilot(unittest.TestCase):
         inv = classify_portfolio()
         self.assertEqual(inv["total"], 40)
         self.assertEqual(len(inv["courses"]), 16)
-        self.assertEqual(len(inv["activeNonCourse"]), 16)
-        self.assertEqual(len(inv["archived"]), 8)
-        self.assertEqual(inv["topLevelBefore"], 32)
-        self.assertEqual(inv["topLevelWithLibrary"], 17)
+        self.assertEqual(len(inv["activeNonCourse"]), 17)
+        self.assertEqual(len(inv["archived"]), 7)
+        self.assertEqual(inv["topLevelBefore"], 33)
+        self.assertEqual(inv["topLevelWithLibrary"], 18)
 
     def test_t21_library_pilot_overlay_lazy_loading_crosslist_and_isolation(self):
         inv = classify_portfolio()
@@ -323,7 +323,7 @@ class TestLibraryPilot(unittest.TestCase):
                 pg.goto(base, wait_until="load")
                 pg.evaluate("localStorage.setItem('hub.prefs.v1', JSON.stringify({look:'ink', theme:'precision-slab'}))")
                 top_ids = pg.locator(".groups a.tile[data-id]").evaluate_all("(els) => els.map(e => e.dataset.id)")
-                self.assertEqual(len(top_ids), 17)
+                self.assertEqual(len(top_ids), 18)
                 self.assertIn("course-library", top_ids)
 
                 req_urls.clear()

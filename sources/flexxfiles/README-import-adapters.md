@@ -1,16 +1,14 @@
-# FlexxFiles lift CSV adapters (scaffolding)
+# FlexxFiles lift CSV adapters
 
-**Shipped today:** English **Strong** and **Hevy** workout CSV via `parseLiftCsv` in `APPS-LIFE-FlexxFiles-v*.html`.
-
-**Not wired to UI yet:** FitNotes and StrongLifts-shaped exports. Synthetic fixtures and Python adapters below match future JS ports.
+English **Strong**, **Hevy**, **FitNotes**, and **StrongLifts**-shaped workout CSVs import via `parseLiftCsv` in `APPS-LIFE-FlexxFiles-v*.html`.
 
 ## Fixtures (`converge/fixtures/flexx/`)
 
 | File | Role |
 | --- | --- |
-| `synthetic-strong-export.csv` | Same shape as Strong (works with live `parseLiftCsv`) |
-| `synthetic-stronglifts-like.csv` | StrongLifts-style headers (adapter stub) |
-| `synthetic-fitnotes-export.csv` | FitNotes backup shape (adapter stub) |
+| `synthetic-strong-export.csv` | Strong-shaped export (live parser) |
+| `synthetic-stronglifts-like.csv` | StrongLifts-style headers (live parser) |
+| `synthetic-fitnotes-export.csv` | FitNotes backup shape (live parser) |
 
 All rows are **hand-made synthetic**; filenames say so.
 
@@ -22,8 +20,4 @@ All rows are **hand-made synthetic**; filenames say so.
 python -m pytest converge/tests/FlexxFiles/test_lift_import_adapters.py -q
 ```
 
-When promoting to the app, mirror logic beside `parseLiftCsv` and extend History import UI.
-
-## Exercise illustrations
-
-Plan exercise art (inline SVG data-URI) is **not** added here; size and licence need owner picks. See `docs/BACKLOG.md`.
+Python adapters cover the same FitNotes/StrongLifts shapes as `parseLiftCsv` for fixture regression without opening the page. Strong/Hevy stay covered by the Playwright import suite.

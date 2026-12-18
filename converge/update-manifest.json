@@ -1,0 +1,525 @@
+{
+  "schemaVersion": 1,
+  "about": "Updatable content surfaces for autonomous agents. Cadence: monthly | quarterly | as-needed | rare | never. Registry ids match builder/registry.json unless id is platform-only.",
+  "standard_ship": [
+    "Read docs/STATUS.md and docs/BACKLOG.md for open defects and standing disclosures.",
+    "Bump embedded meta (dataVersion, date, or catalogue-version) and record primary sources in the same edit.",
+    "Run: python builder/build.py",
+    "Run surface tests listed below; fix CSP/style hashes if @@KIT@@ or @@KD@@ markers changed.",
+    "Run: python builder/selftest.py (or CI-equivalent gates) before shipping.",
+    "Ship via: python builder/ship.py \"neutral message\" --yes on a feature branch (never push main)."
+  ],
+  "surfaces": [
+    {
+      "id": "hub-today",
+      "registry_id": null,
+      "archived": false,
+      "cadence": "monthly",
+      "paths": ["builder/today_data.json"],
+      "meta_probe": { "file": "json", "fields": ["dataVersion", "date"] },
+      "tests": ["converge/tests/Hub/test_hub_file_today.py", "builder/test_hub_muted_contrast.py"],
+      "notes": "Hub Today card quotes and daily pieces; build inlines snapshot into site/index.html and site/today.json.",
+      "checklist": [
+        "Source: musingmug daily content or owner-authored quotes; keep hub 170000-byte today.json cap (see docs/STATUS.md).",
+        "Edit builder/today_data.json; bump dataVersion and date.",
+        "Run python builder/build.py and Hub tests."
+      ]
+    },
+    {
+      "id": "foss-ledger",
+      "registry_id": null,
+      "archived": false,
+      "cadence": "quarterly",
+      "paths": ["converge/reporadar-ledger.json", "converge/resource-map.json"],
+      "meta_probe": { "file": "json", "fields": ["generated"] },
+      "tests": ["site/scripts/check_ledger.py", "converge/v23_check.py"],
+      "notes": "RepoRadar / FOSS disposition ledger; pair with radar_refresh.py leads before editing rows.",
+      "checklist": [
+        "Run python converge/radar_refresh.py (report only) or review latest scout receipt.",
+        "For each adopted change: add ledger row with disposition, reason, apps; update resource-map.json if needed.",
+        "Run python builder/build.py (deploy cache includes converge/) and site/scripts/check_ledger.py."
+      ]
+    },
+    {
+      "id": "sourcesifter-github-catalogue",
+      "registry_id": "sourcesifter-github-catalogue",
+      "archived": false,
+      "cadence": "quarterly",
+      "paths": ["sources/method/TECH-AINT-GH-SourceSifter-v*.html"],
+      "meta_probe": { "file": "html_meta", "names": ["catalogue-version", "catalogue-schema-version"] },
+      "tests": ["converge/tests/SourceSifter/test_p10_sourcesifter.py", "converge/tests/SourceSifter/smoke_sourcesifter_filters.py"],
+      "notes": "Embedded catalogueData JSON; follow in-file AI governance block. Do not rename bookmark folder title (BACKLOG).",
+      "checklist": [
+        "Vet new repos via README/licence; never install unvetted code.",
+        "Edit script#catalogueData in the SourceSifter source; bump catalogue-version meta tags.",
+        "Run SourceSifter converge tests and full build."
+      ]
+    },
+    {
+      "id": "playlistprof-youtube-channels",
+      "registry_id": "playlistprof-youtube-channels",
+      "archived": false,
+      "cadence": "quarterly",
+      "paths": ["sources/apps/APPS-GUID-PlaylistProf-v*.html"],
+      "meta_probe": { "file": "html_json", "hint": "channels", "fields": ["dataVersion", "date"] },
+      "tests": ["converge/tests/PlaylistProf/test_p10_playlistprof.py", "converge/tests/PlaylistProf/smoke_playlistprof_p2.py"],
+      "notes": "64-channel starter catalogue; verify handles on YouTube; update asOf prose in header.",
+      "checklist": [
+        "Verify channel URLs/handles from public channel pages (no API required).",
+        "Update embedded channels JSON; bump dataVersion and date; refresh snapshot asOf text.",
+        "Run PlaylistProf tests and build."
+      ]
+    },
+    {
+      "id": "yapyard-ai-chat",
+      "registry_id": "yapyard-ai-chat",
+      "archived": false,
+      "cadence": "monthly",
+      "paths": ["sources/apps/APPS-TOOL-YapYard-v*.html"],
+      "meta_probe": { "file": "html_json", "hint": "provider", "fields": ["dataVersion", "date"] },
+      "tests": ["converge/tests/PromptPlayground/test_p10_yapyard.py", "converge/tests/PromptPlayground/test_promptplayground.py"],
+      "notes": "Provider preset list (endpoints/models); prompts are user-local. Check OpenAI-compatible vendor docs.",
+      "checklist": [
+        "Review provider docs for endpoint/model changes.",
+        "Update provider preset JSON block; bump dataVersion and date.",
+        "Run YapYard tests; confirm CSP still allows only declared connect-src targets."
+      ]
+    },
+    {
+      "id": "rootroutine-planting-calendar",
+      "registry_id": "rootroutine-planting-calendar",
+      "archived": false,
+      "cadence": "quarterly",
+      "paths": ["sources/apps/APPS-GUID-RootRoutine-v*.html"],
+      "meta_probe": { "file": "html_json", "hint": "GARDEN_CFG", "fields": ["dataVersion", "date"] },
+      "tests": ["converge/tests/RootRoutine/smoke_rootroutine_p2.py"],
+      "notes": "56 Canadian locales; frost/planting windows from authoritative horticulture sources.",
+      "checklist": [
+        "Cross-check frost dates and planting windows for changed locales.",
+        "Update GARDEN_CFG JSON; bump dataVersion and date.",
+        "Run RootRoutine smoke tests and build."
+      ]
+    },
+    {
+      "id": "towertinkerer-pc-workstation-guide",
+      "registry_id": "towertinkerer-pc-workstation-guide",
+      "archived": false,
+      "cadence": "quarterly",
+      "paths": ["sources/apps/APPS-GUID-TowerTinkerer-v*.html"],
+      "meta_probe": { "file": "html_attr", "hint": "data-final-cost" },
+      "tests": ["converge/tests/TowerTinkerer/test_p10_towertinkerer.py", "converge/tests/TowerTinkerer/smoke_towertinkerer_p2.py"],
+      "notes": "Planning CAD unit prices in data-finalCost attributes; not live quotes.",
+      "checklist": [
+        "Gather retail planning figures (CAD) for listed parts.",
+        "Update input data-finalCost defaults; mention price as-of in page prose if needed.",
+        "Run TowerTinkerer tests and build."
+      ]
+    },
+    {
+      "id": "mellowmuffle-radio",
+      "registry_id": "mellowmuffle-radio",
+      "archived": false,
+      "cadence": "as-needed",
+      "paths": ["sources/apps/APPS-LIFE-MellowMuffle-v*.html", "sources/mellowmuffle/docs/DECISIONS.md"],
+      "meta_probe": { "file": "app_version", "selector": "meta[name=application-version]" },
+      "tests": ["sources/mellowmuffle/tests/run_tests.py"],
+      "notes": "Stations are live via Radio Browser; update EXCLUDED_HOSTS or PURPOSE tag lists when policy changes.",
+      "checklist": [
+        "Review broadcaster opt-out list and tag search config (EXCLUDED_HOSTS, PURPOSES).",
+        "Edit APPS-LIFE-MellowMuffle source; run mellowmuffle test suite.",
+        "Rebuild site page via builder/build.py."
+      ]
+    },
+    {
+      "id": "strength-tracker",
+      "registry_id": "strength-tracker",
+      "archived": false,
+      "cadence": "as-needed",
+      "paths": ["sources/apps/APPS-LIFE-FlexxFiles-v*.html"],
+      "meta_probe": { "file": "html_json", "hint": "CONTENT", "fields": ["dataVersion", "date"] },
+      "tests": ["converge/tests/FlexxFiles/test_lift_import_adapters.py", "converge/tests/FlexxFiles/test_p10_flexxfiles.py"],
+      "notes": "Bundled workout plan and exercise library (CONTENT block).",
+      "checklist": [
+        "Edit PLAN/CONTENT JSON in source; bump dataVersion and date.",
+        "Run FlexxFiles import adapter tests and build."
+      ]
+    },
+    {
+      "id": "done-depot",
+      "registry_id": "done-depot",
+      "archived": false,
+      "cadence": "as-needed",
+      "paths": ["sources/apps/APPS-LIFE-TickleTodo-v*.html"],
+      "meta_probe": { "file": "html_json", "id": "dd-bundled-checklists", "fields": ["dataVersion", "date"] },
+      "tests": ["converge/tests/TickleTodo/test_tickletodo.py", "converge/tests/TickleTodo/test_p10_tickletodo.py"],
+      "notes": "Bundled checklist templates (content v2).",
+      "checklist": [
+        "Edit script#dd-bundled-checklists JSON; bump dataVersion and date.",
+        "Run TickleTodo tests and build."
+      ]
+    },
+    {
+      "id": "pmquiz",
+      "registry_id": "pmquiz",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-WORK-ProjectPopQuiz-v*.html"],
+      "meta_probe": { "file": "html_json", "id": "pmq-banks", "fields": ["dataVersion", "date"] },
+      "tests": ["converge/tests/ProjectPopQuiz/test_projectpopquiz.py", "converge/tests/ProjectPopQuiz/test_p10_projectpopquiz.py"],
+      "notes": "1774-question banks; update when exam blueprint or corrections require.",
+      "checklist": [
+        "Validate new/changed items against current PMP exam outline.",
+        "Update script#pmq-banks; bump dataVersion and date.",
+        "Run ProjectPopQuiz tests and build."
+      ]
+    },
+    {
+      "id": "musingmug-journal",
+      "registry_id": "musingmug-journal",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-LIFE-MusingMug-v*.html"],
+      "meta_probe": { "file": "html_json", "id": "nn-content", "fields": ["_meta.dataVersion", "_meta.date"] },
+      "tests": ["builder/test_library_pilot.py"],
+      "notes": "Embedded assessments and daily reflection content (_meta in nn-content).",
+      "checklist": [
+        "Edit script#nn-content JSON; bump _meta.dataVersion and date.",
+        "Run build and any MusingMug-related gates."
+      ]
+    },
+    {
+      "id": "dicedigest-board-game-guides",
+      "registry_id": "dicedigest-board-game-guides",
+      "archived": false,
+      "cadence": "as-needed",
+      "paths": ["sources/apps/APPS-GUID-DiceDigest-v*.html"],
+      "meta_probe": { "file": "html_json", "hint": "codex-content", "fields": ["dataVersion", "date"] },
+      "tests": ["converge/tests/DiceDigest/test_p10_dicedigest.py"],
+      "notes": "Board game strategy guides in codex-content block.",
+      "checklist": [
+        "Verify rules/strategy against published rulebooks or tested plays.",
+        "Update codex-content; bump dataVersion, date, asOf.",
+        "Run DiceDigest tests and build."
+      ]
+    },
+    {
+      "id": "spoonspool-recipes",
+      "registry_id": "spoonspool-recipes",
+      "archived": false,
+      "cadence": "as-needed",
+      "paths": ["sources/apps/APPS-GUID-SpoonSpool-v*.html"],
+      "meta_probe": { "file": "html_json", "hint": "RECIPES", "fields": ["dataVersion", "date"] },
+      "tests": ["converge/tests/SpoonSpool/test_p10_spoonspool.py", "converge/tests/SpoonSpool/smoke_spoonspool.py"],
+      "notes": "Recipe cards array; each recipe may carry its own dataVersion.",
+      "checklist": [
+        "Kitchen-test changed steps/timers; update recipe JSON.",
+        "Bump catalogue dataVersion and date.",
+        "Run SpoonSpool tests and build."
+      ]
+    },
+    {
+      "id": "levellore-game-guides",
+      "registry_id": "levellore-game-guides",
+      "archived": false,
+      "cadence": "as-needed",
+      "paths": ["sources/apps/APPS-GUID-LevelLore-v*.html"],
+      "meta_probe": { "file": "html_json", "hint": "CONTENT", "fields": ["dataVersion", "date"] },
+      "tests": ["converge/tests/LevelLore/test_p10_levellore.py"],
+      "notes": "Video game build guides (e.g. Hades).",
+      "checklist": [
+        "Verify against current game patch notes.",
+        "Update CONTENT block; bump dataVersion and gameVersion as needed.",
+        "Run LevelLore tests and build."
+      ]
+    },
+    {
+      "id": "widgetwhisperer-care-guides",
+      "registry_id": "widgetwhisperer-care-guides",
+      "archived": false,
+      "cadence": "as-needed",
+      "paths": ["sources/apps/APPS-TECH-WidgetWhisperer-v*.html"],
+      "meta_probe": { "file": "html_attr", "hint": "\"asOf\"" },
+      "tests": ["converge/tests/WidgetWhisperer/test_p10_widgetwhisperer.py"],
+      "notes": "Device care guides; rights notes in BACKLOG disclosures.",
+      "checklist": [
+        "Confirm steps against manufacturer docs.",
+        "Update embedded guide JSON; bump dataVersion and date.",
+        "Run WidgetWhisperer tests and build."
+      ]
+    },
+    {
+      "id": "stashsensei-budget",
+      "registry_id": "stashsensei-budget",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-FINA-StashSensei-v*.html"],
+      "meta_probe": { "file": "html_json", "id": "content-meta", "fields": ["dataVersion", "date"] },
+      "tests": [
+        "converge/tests/StashSensei/test_p10_stashsensei.py",
+        "converge/tests/NestEggNinja/test_ageing_costs.py"
+      ],
+      "notes": "Default category presets and sample data metadata only. Ageing costs calc lives here; FIRE opens NestEggNinja planner.",
+      "checklist": [
+        "Edit script#content-meta and ff-defaults sample if defaults change.",
+        "Keep ageing-costs engine in sync with sources/nesteggninja/src/ageing-costs-engine.js.",
+        "Bump dataVersion and date.",
+        "Run StashSensei and NestEggNinja ageing tests and build."
+      ]
+    },
+    {
+      "id": "riffready-music-practice",
+      "registry_id": "riffready-music-practice",
+      "archived": false,
+      "cadence": "as-needed",
+      "paths": ["sources/apps/APPS-EDUC-RiffReady-v*.html"],
+      "meta_probe": { "file": "app_meta", "note": "Large bundled scores; no single dataVersion field" },
+      "tests": ["converge/tests/RiffReady/test_p10_riffready.py", "converge/tests/RiffReady/smoke_riffready_p2.py"],
+      "notes": "Add/replace bundled practice scores; respect alphaTab attribution (in-file licence).",
+      "checklist": [
+        "Import MusicXML/GP with licence recorded.",
+        "Rebuild RiffReady source; watch big-page size budget.",
+        "Run RiffReady tests and build."
+      ]
+    },
+    {
+      "id": "chartchomp-charts",
+      "registry_id": "chartchomp-charts",
+      "archived": false,
+      "cadence": "never",
+      "paths": ["sources/apps/APPS-TOOL-ChartChomp-v*.html"],
+      "meta_probe": { "file": "html_json", "id": "content-meta", "fields": ["dataVersion", "date"] },
+      "tests": [],
+      "notes": "No bundled dataset; user CSV only."
+    },
+    {
+      "id": "slysolve-puzzle-parlour",
+      "registry_id": "slysolve-puzzle-parlour",
+      "archived": false,
+      "cadence": "never",
+      "paths": ["sources/apps/APPS-GAME-SlySolve-v*.html"],
+      "meta_probe": {},
+      "tests": [],
+      "notes": "Procedural seeds; no editorial catalogue."
+    },
+    {
+      "id": "ratiorodeo-accounting-calculators",
+      "registry_id": "ratiorodeo-accounting-calculators",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-RatioRodeo-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD 1.6.0 study reader; static unless formula corrections."
+    },
+    {
+      "id": "trialtrek-accounting-reader",
+      "registry_id": "trialtrek-accounting-reader",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-TrialTrek-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD study reader."
+    },
+    {
+      "id": "debt-dial",
+      "registry_id": "debt-dial",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-DebtDial-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD study reader."
+    },
+    {
+      "id": "outlieroutpost-data-reader",
+      "registry_id": "outlieroutpost-data-reader",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-OutlierOutpost-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD study reader."
+    },
+    {
+      "id": "scruple-scale-ethics-guide",
+      "registry_id": "scruple-scale-ethics-guide",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-ScrupleScale-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD study reader."
+    },
+    {
+      "id": "packetpicnic-information-systems",
+      "registry_id": "packetpicnic-information-systems",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-PacketPicnic-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD study reader."
+    },
+    {
+      "id": "bargainbout-negotiation-guide",
+      "registry_id": "bargainbout-negotiation-guide",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-BargainBout-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD study reader."
+    },
+    {
+      "id": "batchbrigade-operations-reader",
+      "registry_id": "batchbrigade-operations-reader",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-BatchBrigade-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD study reader."
+    },
+    {
+      "id": "influenceinn-leadership-reader",
+      "registry_id": "influenceinn-leadership-reader",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-InfluenceInn-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD study reader."
+    },
+    {
+      "id": "pivotpassport-strategy-reader",
+      "registry_id": "pivotpassport-strategy-reader",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-PivotPassport-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD study reader."
+    },
+    {
+      "id": "specspinner-requirements-guide",
+      "registry_id": "specspinner-requirements-guide",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-SpecSpinner-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD study reader."
+    },
+    {
+      "id": "changechisel-change-control",
+      "registry_id": "changechisel-change-control",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-ChangeChisel-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD study reader."
+    },
+    {
+      "id": "ampauditor-energy-audit",
+      "registry_id": "ampauditor-energy-audit",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-AmpAuditor-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD study reader."
+    },
+    {
+      "id": "mendmentor-equipment-decisions",
+      "registry_id": "mendmentor-equipment-decisions",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-MendMentor-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD study reader."
+    },
+    {
+      "id": "diagramduel-systems-design",
+      "registry_id": "diagramduel-systems-design",
+      "archived": false,
+      "cadence": "rare",
+      "paths": ["sources/apps/APPS-EDUC-DiagramDuel-v*.html"],
+      "meta_probe": { "file": "kd_course" },
+      "tests": ["converge/tests/KD/test_p10_courses.py"],
+      "notes": "KD study reader."
+    },
+    {
+      "id": "mullmatrix-briefs",
+      "registry_id": "mullmatrix-briefs",
+      "archived": true,
+      "cadence": "never",
+      "paths": ["sources/apps/APPS-WORK-MullMatrix-v*.html"],
+      "meta_probe": {},
+      "tests": [],
+      "notes": "Archived 2026-12-18; user data templates only."
+    },
+    {
+      "id": "agendaanchor-sessions",
+      "registry_id": "agendaanchor-sessions",
+      "archived": true,
+      "cadence": "never",
+      "paths": ["sources/apps/APPS-WORK-AgendaAnchor-v*.html"],
+      "meta_probe": {},
+      "tests": [],
+      "notes": "Archived 2026-12-18."
+    },
+    {
+      "id": "stepsleuth-steps",
+      "registry_id": "stepsleuth-steps",
+      "archived": true,
+      "cadence": "never",
+      "paths": ["sources/apps/APPS-LIFE-StepSleuth-v*.html"],
+      "meta_probe": { "file": "html_json", "fields": ["dataVersion", "date"] },
+      "tests": [],
+      "notes": "Archived 2026-12-18."
+    },
+    {
+      "id": "fixturefortune-predictions",
+      "registry_id": "fixturefortune-predictions",
+      "archived": true,
+      "cadence": "never",
+      "paths": ["sources/apps/APPS-GAME-FixtureFortune-v*.html"],
+      "meta_probe": {},
+      "tests": [],
+      "notes": "Archived; 2026 World Cup snapshot."
+    },
+    {
+      "id": "batterybingo-pc-games",
+      "registry_id": "batterybingo-pc-games",
+      "archived": true,
+      "cadence": "never",
+      "paths": ["sources/apps/APPS-GUID-BatteryBingo-v*.html"],
+      "meta_probe": { "file": "html_json", "id": "content-meta", "fields": ["dataVersion", "date"] },
+      "tests": [],
+      "notes": "Archived; Steam/handheld catalogue frozen at 2026-10 snapshot unless revived."
+    },
+    {
+      "id": "intelinsight-workbench",
+      "registry_id": "intelinsight-workbench",
+      "archived": true,
+      "cadence": "never",
+      "paths": ["sources/apps/APPS-TOOL-IntelInsight-v*.html"],
+      "meta_probe": {},
+      "tests": [],
+      "notes": "Archived 2026-12-18."
+    },
+    {
+      "id": "trimtuck-tools",
+      "registry_id": "trimtuck-tools",
+      "archived": true,
+      "cadence": "never",
+      "paths": ["sources/apps/APPS-TOOL-TrimTuck-v*.html"],
+      "meta_probe": {},
+      "tests": [],
+      "notes": "Archived 2026-12-18."
+    }
+  ]
+}

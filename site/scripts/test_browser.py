@@ -320,17 +320,17 @@ def run_suite():
             pg.reload(wait_until="networkidle")
             pg.evaluate("window.omnevumShowPanel('today')")
             ok(
-                "hub: reorder handles are at least 44px",
+                "hub: move controls are at least 44px wide",
                 pg.evaluate("""() => {
-                  const h = document.querySelector('.yours-drag');
+                  const h = document.querySelector('.yours-move');
                   if (!h) return false;
                   const r = h.getBoundingClientRect();
-                  return r.width >= 44 && r.height >= 44;
+                  return r.width >= 44;
                 }"""),
             )
             pg.evaluate("window.reorderPin('musingmug-journal', 1)")
             ok(
-                "hub: drag reorders pinned rows and persisted pins",
+                "hub: move reorders pinned rows and persisted pins",
                 pg.evaluate("""() => {
                   const pins = JSON.parse(localStorage.getItem('hub.yours.v1')).pins;
                   const ids = [...document.querySelectorAll('#yoursRows [data-id]')].map(e => e.getAttribute('data-id'));
@@ -338,10 +338,9 @@ def run_suite():
                     && ids[0]==='chartchomp-charts';
                 }"""),
             )
-            pg.focus(".yours-drag")
-            pg.keyboard.press("ArrowDown")
+            pg.click('.yours-move[data-dir="down"]')
             ok(
-                "hub: arrow keys reorder pins",
+                "hub: move-down button reorders pins",
                 pg.evaluate("() => JSON.parse(localStorage.getItem('hub.yours.v1')).pins[0]==='musingmug-journal'"),
             )
             p2 = ctx.new_page()

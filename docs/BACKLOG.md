@@ -18,11 +18,11 @@ None open.
 - Shared look bootstrap: nineteen apps use `@@LOOK-BOOTSTRAP:<legacy.key>@@` → `sources/engine/ENGN-Look-Bootstrap.js` (hub.prefs.v1 + legacy key, View Transition wipe, `omnLook.last`, `#look-reset`, optional `data-omn-look-chrome` `bs`/`aa`, `__omnLookAfterPaint`). KD courses still use the shared KD engine look.
 - The four drifted KIT blocks (RiffReady, FlexxFiles, MellowMuffle, SourceSifter) now live under `sources/kit/` as `KIT-RiffReady`, `KIT-Flexx`, `KIT-Radio`, and `KIT-Sifter` markers.
 - StashSensei dashboard `.ff-total` uses a MutationObserver digit odometer outside the React bundle (ink / reduced-motion safe).
-- Environment-blocked (owner checklist): live YapYard provider keys and spot-checks (`docs/YAPYARD-LIVE.md`); physical Safari stream playback (`docs/SAFARI-PLAYBACK.md`). FlexxFiles exercise illustrations (licence/size): stub only; FitNotes/StrongLifts UI import waits on owner validation (synthetic fixtures + adapter stubs: `sources/flexxfiles/README-import-adapters.md`).
 - Hub `file://` day browse: snapshot Today in the built page works; prev/next need `today.json` over HTTP/PWA; hub JS skips fetch on `file:` with status text (`builder/build.py`). See `docs/STATUS.md`.
 - Marketing motions: **gated** micro-motions only (hub Today date opacity on day change; prev/next disabled opacity). No text-decode, tile lift, avatar fan, or swipe libraries. TickleTodo and StepSleuth patterns unchanged; ink and `prefers-reduced-motion` stay zero-motion.
-- Ontology Anything sidecar: owner runbook `docs/ONTOLOGY-SIDECAR.md` + fixture/tests. SourceSifter catalogue add for `gogoymh/ontology-anything` **deferred** until Verify digest tooling can update `omniData` release hashes safely.
-- Walzer WASM: worklet + MIT licence at `sources/vendor/walzer/` (walzerjs 0.2.0); WASM and upstream third-party notice text stay out of tree (privacy). Clean WASM + app CSP pilot still open (`sources/walzer/README.md`, `ENGN-Cue-Walzer-Pilot.js`).
+- Ontology Anything stays a local sidecar (`docs/ONTOLOGY-SIDECAR.md`); no SourceSifter catalogue entry (Verify digest tooling would be required to add one safely).
+- No Walzer WASM cue path: privacy forbids path-bearing wasm and upstream notice emails in-tree; apps keep existing Web Audio beeps.
+- YapYard in-tab multi-GB model runtimes stay out of the single-file page; local inference is OpenAI-compatible localhost (Ollama/LM Studio) first.
 
 ## Standing disclosures
 
