@@ -105,7 +105,7 @@ def _stage_disposable_workspace(tmp_root: Path) -> dict[str, str]:
     if (REPO_ROOT / "docs" / "PRIVACY.md").is_file():
         shutil.copy2(REPO_ROOT / "docs" / "PRIVACY.md", tmp_root / "docs" / "PRIVACY.md")
 
-    for sub in ("engine", "rebuild", "vendor"):
+    for sub in ("engine", "rebuild", "vendor", "kit"):
         if (REPO_ROOT / "sources" / sub).is_dir():
             shutil.copytree(REPO_ROOT / "sources" / sub, tmp_root / "sources" / sub, dirs_exist_ok=True)
     for empty_sub in ("apps", "method", "nesteggninja"):
@@ -185,8 +185,8 @@ class TestPlatformExtensibility(unittest.TestCase):
         reg = json.loads((REPO_ROOT / "builder" / "registry.json").read_text(encoding="utf-8"))
         pages = reg.get("pages", [])
         self.assertEqual(len(pages), 40)
-        self.assertEqual(sum(1 for p in pages if not p.get("archived")), 32)
-        self.assertEqual(sum(1 for p in pages if p.get("archived")), 8)
+        self.assertEqual(sum(1 for p in pages if not p.get("archived")), 33)
+        self.assertEqual(sum(1 for p in pages if p.get("archived")), 7)
         for p in pages:
             c = resolve_target_closure(p["id"])
             self.assertTrue(os.path.exists(c["source"]), p["id"])

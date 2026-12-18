@@ -608,15 +608,18 @@
 }
 :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm)[aria-label]::after {
   content: attr(aria-label);
+  pointer-events: none;
 }
 :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):not([aria-label])[title]::after {
   content: attr(title);
+  pointer-events: none;
 }
 /* One row of header buttons, always: fixed slabs with a one-word caption (personalize.js sets data-omn-cap).
    The title shrinks first and breaks only between words; when it would be crushed, personalize.js sets data-omn-stack
    and the title takes its own line above the buttons. Full-width parts (taglines, tabs) still wrap below. */
 :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm)[data-omn-cap]::after {
   content: attr(data-omn-cap);
+  pointer-events: none;
 }
 :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar):has(> #back-to-hub, > .ib) {
   flex-wrap: wrap;
@@ -667,6 +670,7 @@
 }
 :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub::after {
   content: "Home";
+  pointer-events: none;
 }
 :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub:hover,
 :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title]):hover {

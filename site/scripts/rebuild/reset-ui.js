@@ -100,14 +100,17 @@
     var storageLine = el("p", "omn-about-status");
     storageLine.setAttribute("role", "status");
     storageLine.setAttribute("aria-live", "polite");
-    var btnProtect = el("button", "", "Protect storage");
+    var hint = el("p", "omn-about-status");
+    hint.textContent = "Asks this browser not to erase Omnevum data when disk space is low. It is not a backup — still use Export all data.";
+    var btnProtect = el("button", "", "Ask browser to keep data");
     btnProtect.type = "button";
     btnProtect.id = "protectStorage";
-    block.append(storageLine, btnProtect);
+    btnProtect.title = "Request lasting storage so the browser is less likely to clear this site under storage pressure";
+    block.append(storageLine, hint, btnProtect);
     function refresh() {
       var st = navigator.storage;
       if (!st) {
-        storageLine.textContent = "Persistent storage: not available in this browser.";
+        storageLine.textContent = "Keep-data request: not available in this browser.";
         btnProtect.hidden = true;
         return;
       }
@@ -116,21 +119,28 @@
       var estimateP = st.estimate ? st.estimate().catch(function () { return null; }) : Promise.resolve(null);
       Promise.all([persistedP, estimateP]).then(function (res) {
         var yes = !!res[0];
-        var parts = ["Persistent storage: " + (yes ? "yes" : "no")];
+        var parts = [yes
+          ? "Keep-data request: granted (browser should prefer other sites when clearing space)"
+          : "Keep-data request: not granted (browser may clear this site when storage is low)"];
         if (res[1]) {
           parts.push("Using about " + approxBytes(res[1].usage || 0) + " of " + approxBytes(res[1].quota || 0));
         }
         storageLine.textContent = parts.join(". ");
         btnProtect.disabled = yes || !st.persist;
+        btnProtect.textContent = yes ? "Keep-data request already granted" : "Ask browser to keep data";
       });
     }
     btnProtect.addEventListener("click", function () {
       if (!navigator.storage || !navigator.storage.persist) return;
       navigator.storage.persist().then(function (granted) {
-        if (granted && status) status.textContent = "Storage is now protected from automatic cleanup.";
+        if (status) {
+          status.textContent = granted
+            ? "Browser agreed to prefer keeping Omnevum data when clearing space. Still export backups."
+            : "Browser kept best-effort storage. Export backups regularly.";
+        }
         refresh();
       }).catch(function () {
-        if (status) status.textContent = "Could not request protected storage.";
+        if (status) status.textContent = "Could not ask the browser to keep data.";
       });
     });
     refresh();

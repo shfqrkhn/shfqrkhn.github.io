@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="paper" style="--hue:315">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-N62c4qWrxFjfDK8l3SPuT50vndAawCt7UPos9thmJAk=' 'sha256-ncCw4F5NZHmqYDJ1YF0ePnlGhXp4w+nivg1auH3oZFA=' 'sha256-YZtTlN7Ezev8a0E1nAL86OOKoDNmbNwgiS/Bwg0TRv4='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee https://sponsor.ajay.app; media-src 'self' blob: https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-TQCC1CtjyZT6MFTiWOYPvkT1a8i2KwEUq4F38P7iGzw=' 'sha256-ncCw4F5NZHmqYDJ1YF0ePnlGhXp4w+nivg1auH3oZFA=' 'sha256-700mCoXZGwad7JPQGNu/K8ScUxCiv2s/R4VHdEA+aPo='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee https://sponsor.ajay.app; media-src 'self' blob: https://inv.nadeko.net https://yewtu.be https://invidious.nerdvpn.de https://pipedapi.kavin.rocks https://api.piped.private.coffee; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Single-file build 1.3.0 (offline-first, zero network on load). 1.3.0 adds course time stats, sort by length with a preview, an A to B loop and player keys. 1.2.1 uses the shared Omnevum FSRS-5 engine. 1.2.0 adds deep links for tabs, groups and channels, tab arrow keys and per-page titles. Font embedded as subset woff2 (Newsreader; SIL OFL 1.1, see Licences). No other external dependencies. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf8f4">
@@ -160,15 +160,22 @@ details.more .prose{padding:var(--s3) 0;border-top:0}
 .jump ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4)}
 .jump a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent)}
 
-/* the list */
-#channel-list-container{padding-top:var(--s3)}
-.group{display:block;padding-bottom:var(--s5);scroll-margin-top:var(--s3)}
-.group-head{margin:0 0 var(--s3)}
-.group-head h2{font-family:var(--serif);font-weight:500;font-size:var(--t-head);line-height:1.12;margin:0;text-wrap:balance}
-.group-head p{margin:var(--s1) 0 0;font-family:var(--sans);font-size:var(--t-small);color:var(--muted)}
-.channels{list-style:none;margin:0;padding:0}
+/* the list (ScrollShed-style shelves) */
+#channel-list-container{padding-top:var(--s2)}
+.lib-shelf{display:block;margin:0 0 var(--s4);padding-bottom:var(--s2);scroll-margin-top:var(--s3)}
+.lib-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2);margin:0 0 var(--s2);border-bottom:1px solid var(--line);padding-bottom:var(--s1)}
+.lib-head h2{font-family:var(--serif);font-weight:500;font-size:1.125rem;line-height:1.15;margin:0;text-wrap:balance}
+.lib-head .n{font-family:var(--sans);font-size:.875rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.lib-rows{list-style:none;margin:0;padding:0;display:grid;gap:var(--s1)}
+@media (min-width:640px){.lib-rows{grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))}}
+.lib-book{display:flex;flex-direction:column;gap:var(--s1);min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-control);background:var(--surface);color:var(--ink);text-decoration:none}
+.lib-book:hover{border-color:var(--accent)}
+.lib-book .nm{font-weight:600;font-size:.9375rem;line-height:1.25;color:var(--ink)}
+.lib-book .meta{font-size:.8125rem;color:var(--muted);line-height:1.3}
+.lib-book .book-note{font-size:.8125rem;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lib-tile-actions{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s1)}
 .channel{padding:var(--s3) 0;border-top:1px solid var(--line)}
-.channel.route-hit{outline:3px solid var(--focus);outline-offset:2px}
+.lib-rows li.route-hit{outline:3px solid var(--focus);outline-offset:2px;border-radius:var(--r-control)}
 .panel:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
 .channel:first-child{border-top:0;padding-top:0}
 .channel a.name{display:block;min-height:44px;padding:var(--s2) 0;font-size:var(--t-name);line-height:1.3;color:var(--ink);text-decoration:none}
@@ -200,8 +207,8 @@ details.more .prose{padding:var(--s3) 0;border-top:0}
 .foot dd{margin:0}
 .foot a{display:inline-flex;align-items:center;min-height:44px}
 details.lic summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:.2em}
-#channel-list-container:focus,.group:focus,#help:focus{outline:none}
-#channel-list-container:focus-visible,.group:focus-visible,#help:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+#channel-list-container:focus,.lib-shelf:focus,#help:focus{outline:none}
+#channel-list-container:focus-visible,.lib-shelf:focus-visible,#help:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
 .jump a,.foot a{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.25em}
 details.lic .box{background:var(--surface);padding:var(--s3)}
 details.lic h3{font-family:var(--sans);font-size:var(--t-body);margin:var(--s3) 0 var(--s1)}
@@ -218,8 +225,7 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
 @media (min-width:900px){
  :root{--gutter:48px}
  .mast{padding-top:var(--s5)}
- .group{display:grid;grid-template-columns:15rem minmax(0,1fr);column-gap:var(--s5);padding-bottom:var(--s6)}
- .group-head{position:sticky;top:var(--s3);align-self:start;margin:0}
+ .lib-rows{gap:var(--s2)}
  .channel{display:grid;grid-template-columns:minmax(0,1fr) 9rem;column-gap:var(--s4);align-items:start}
  .channel .body{grid-column:1}
  .subs{grid-column:2;grid-row:1;margin:0;padding-top:var(--s2);text-align:right}
@@ -238,10 +244,10 @@ details.lic pre:focus-visible{outline:3px solid var(--focus)}
  .top h1{font-size:var(--pt-16);margin:0}
  .lede,.figures{font-size:var(--pt-8);margin:0 0 3pt;max-width:none;color:var(--print-ink);line-height:1.3}
  #channel-list-container{padding-top:4pt}
- .group{display:block;padding-bottom:6pt;break-inside:auto}
- .group-head{position:static;margin:0 0 2pt;break-after:avoid;break-inside:avoid}
- .group-head h2{font-size:var(--pt-12)}
- .group-head p{font-size:var(--pt-8);color:var(--print-ink);margin:0}
+ .lib-shelf{display:block;padding-bottom:6pt;break-inside:auto}
+ .lib-head{position:static;margin:0 0 2pt;break-after:avoid;break-inside:avoid}
+ .lib-head h2{font-size:var(--pt-12)}
+ .lib-head .n{font-size:var(--pt-8);color:var(--print-ink)}
  .channels{column-count:2;column-gap:10mm}
  .channel{display:block;padding:2pt 0;border-top:.5pt solid var(--print-rule);break-inside:avoid}
  .channel:first-child{padding-top:2pt;border-top:.5pt solid var(--print-rule)}
@@ -2090,37 +2096,40 @@ function renderChannels(merged, searchTerm = '', sortOrder = 'none', filterCateg
         shown += channels.length;
         const id = 'group-' + slug(category);
 
-        const section = el('section', 'group');
+        const section = el('section', 'lib-shelf');
         section.id = id;
         section.setAttribute('data-group', groupSlug(category));
         section.tabIndex = -1;
         section.setAttribute('aria-labelledby', id + '-h');
-        const head = el('div', 'group-head');
+        const head = el('div', 'lib-head');
         const h2 = el('h2', null, category);
         h2.id = id + '-h';
+        const count = el('span', 'n', String(channels.length));
         head.appendChild(h2);
-        head.appendChild(el('p', null, String(channels.length)));
+        head.appendChild(count);
         section.appendChild(head);
 
-        const ul = el('ul', 'channels');
+        const ul = el('ul', 'lib-rows');
         channels.forEach(channel => {
-            const li = el('li', 'channel');
+            const li = document.createElement('li');
             li.setAttribute('data-channel-key', channel._key);
             if (chSlugs.has(channel._key)) li.setAttribute('data-slug', chSlugs.get(channel._key));
-            const body = el('div', 'body');
-            const a = el('a', 'name');
-            a.href = channel.url;
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            a.appendChild(el('span', 'n', channel.name));
-            if (!channel._shipped) {
-                a.appendChild(el('span', 'tag', channel.source === 'manual' ? 'Added' : 'Imported'));
-            }
-            a.appendChild(el('span', 'ext', /^https:\/\/www\.youtube\.com\//.test(channel.url) ? 'YouTube' : 'External link'));
-            body.appendChild(a);
-            body.appendChild(el('p', 'note', channel.description || 'No description provided.'));
+            const tile = el('a', 'lib-book');
+            tile.href = channel.url;
+            tile.target = '_blank';
+            tile.rel = 'noopener noreferrer';
+            tile.appendChild(el('span', 'nm', channel.name));
+            const meta = el('span', 'meta');
+            const metaBits = [];
+            if (channel.subscribers) metaBits.push(channel.subscribers + ' subs');
+            else if (!channel._shipped) metaBits.push('Local overlay');
+            if (!channel._shipped) metaBits.push(channel.source === 'manual' ? 'Added' : 'Imported');
+            meta.textContent = metaBits.join(' · ');
+            if (meta.textContent) tile.appendChild(meta);
+            if (channel.description) tile.appendChild(el('span', 'book-note', channel.description));
+            li.appendChild(tile);
 
-            const actions = el('div', 'ch-actions');
+            const actions = el('div', 'lib-tile-actions');
             const hideBtn = el('button', 'sm', 'Hide');
             hideBtn.type = 'button';
             hideBtn.setAttribute('aria-label', 'Hide ' + channel.name);
@@ -2145,17 +2154,7 @@ function renderChannels(merged, searchTerm = '', sortOrder = 'none', filterCateg
                 });
                 actions.appendChild(rmBtn);
             }
-            body.appendChild(actions);
-            li.appendChild(body);
-
-            const subs = el('p', 'subs');
-            if (channel.subscribers) {
-                subs.appendChild(el('b', null, channel.subscribers));
-                subs.appendChild(document.createTextNode(' subs'));
-            } else {
-                subs.textContent = channel._shipped ? '' : 'Local overlay';
-            }
-            li.appendChild(subs);
+            li.appendChild(actions);
             ul.appendChild(li);
         });
         section.appendChild(ul);
@@ -4180,7 +4179,7 @@ function applyRoute(first) {
         target = find();
         if (!target) { resetCatalogueFilters(); target = find(); }
         if (target) {
-            const head = target.querySelector('h2 , a.name .n');
+            const head = target.querySelector('h2, .lib-book .nm');
             title = (head ? head.textContent.trim() : key) + ' \u00b7 ' + (m[1] === 'group' ? 'Catalogue \u00b7 ' : '') + APP_NAME;
             if (m[1] === 'channel') target.classList.add('route-hit');
         } else unknown = true;

@@ -33,13 +33,13 @@ ontology-anything extract \
 
 Exact subcommands and flags follow the version you install; pin a release tag when reproducibility matters.
 
-## Optional LLM (owner-gated)
+## Optional LLM
 
-Some pipelines can call a local or remote model for enrichment. That path needs **your** API keys, policy, and network. Omnevum does not ship keys or enable LLM calls from Pages apps. Treat LLM mode as an explicit owner choice documented outside this repo.
+Some pipelines can call a local or remote model for enrichment. That path needs API keys, policy, and network outside Omnevum. Pages apps do not ship keys or enable LLM calls.
 
 ## Catalogue note
 
-Adding `gogoymh/ontology-addition` to SourceSifter `researched_addition` entries requires updating embedded Verify digests in `TECH-AINT-GH-SourceSifter-*.html`. That change is **deferred** until digest tooling is run in CI; see `docs/BACKLOG.md`.
+SourceSifter does **not** list `gogoymh/ontology-anything`. Adding it would require updating embedded Verify digests in `TECH-AINT-GH-SourceSifter-*.html`; that work is out of scope.
 
 ## Fixture and test
 

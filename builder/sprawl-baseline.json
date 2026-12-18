@@ -92,7 +92,10 @@
     "chartchomp-charts",
     "ampauditor-energy-audit",
     "playlistprof-youtube-channels",
-    "riffready-music-practice"
+    "riffready-music-practice",
+    "intelinsight-workbench",
+    "trimtuck-tools",
+    "slysolve-puzzle-parlour"
   ],
   "near_duplicate_jaccard": 0.62,
   "pun_word_pattern": "^[A-Z][a-z]+([A-Z][a-z0-9]+)*$"

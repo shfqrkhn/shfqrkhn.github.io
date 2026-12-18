@@ -23,7 +23,7 @@ def test_fixture_is_synthetic_csv():
 def test_cli_smoke_if_installed():
     exe = shutil.which("ontology-anything")
     if not exe:
-        return  # owner-local; ONTOLOGY-SIDECAR.md documents install
+        return  # binary optional; ONTOLOGY-SIDECAR.md documents install
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "out.json"
         cmd = DOC_CMD.format(input=FIXTURE, output=out).split()

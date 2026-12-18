@@ -2,24 +2,24 @@
 <html lang="en" data-look="paper" data-app>
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yvtukRxC+PDnRC9hW7+XlGtu1PkGryFdGMA1q2mUNcE=' 'sha256-sRmaZS2rlEWQnvzSfrxilwetsqNvnFoM7S001Mv93E8=' 'sha256-ApfAB/1I8CsauiCRwsNjyx+1HMzpllk/BkU1cHvx4iU='; style-src 'sha256-Khx9O0x7h7A5kcxV9LPWYTbVBTAF99bxLSuXyrylAhA='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-sRmaZS2rlEWQnvzSfrxilwetsqNvnFoM7S001Mv93E8=' 'sha256-ffA3VGvGlSxrD4vCoIPdnU/lTiABjmQNfF07EdcfUic='; style-src 'sha256-QdSRRFLd2IzY2B9OT2GUnY3rRbL6rVfiv4c/NthIvy8='; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <!-- Single-file build 1.2.0-single (offline, no network on load). 1.2.0 adds a power supply headroom check to the On-Page Tools. Chart.js 4.6.2 inlined by the build from sources/vendor; Google Fonts removed. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TowerTinkerer PC Workstation Guide</title>
     <style>/* @@KIT-CSS:Core@@ */
 :root[data-app]{--hue:31}
 
-        /* CSS Custom Properties for Themed Styling */
+        /* App tokens track kit look (paper / charcoal / black) via Core tokens */
         :root {
-            --background-color: #F8F9FA;
-            --surface-color: #FFFFFF;
-            --primary-text-color: #212529;
-            --secondary-text-color: #6C757D;
-            --accent-color-1: hsl(var(--hue, 31) 55% 38%);
-            --accent-color-2: #28A745; /* Green */
-            --border-color: #DEE2E6; /* Light Gray Border */
-            --shadow-color: rgba(0, 0, 0, 0.05);
-            --focus-outline-color: hsl(var(--hue, 31) 55% 32%);
+            --background-color: var(--bg, #F8F9FA);
+            --surface-color: var(--card, #FFFFFF);
+            --primary-text-color: var(--fg, #212529);
+            --secondary-text-color: var(--mut, #6C757D);
+            --accent-color-1: var(--acc, hsl(var(--hue, 31) 55% 38%));
+            --accent-color-2: #28A745;
+            --border-color: var(--line, #DEE2E6);
+            --shadow-color: color-mix(in srgb, var(--fg, #212529) 8%, transparent);
+            --focus-outline-color: color-mix(in srgb, var(--accent-color-1) 85%, var(--primary-text-color));
         }
 
         /* Global Styles */
@@ -82,7 +82,7 @@
         button {
             font-family: 'Inter', sans-serif;
             background-color: var(--accent-color-1);
-            color: var(--surface-color);
+            color: var(--on-acc, var(--surface-color));
             border: none;
             padding: 0.75rem 1.25rem;
             border-radius: 8px;
@@ -209,7 +209,7 @@
         }
 
         .interactive-centerpiece details > summary:hover {
-            background-color: #E9ECEF;
+            background-color: color-mix(in srgb, var(--line) 35%, var(--background-color));
         }
 
         .interactive-centerpiece details > summary::-webkit-details-marker {
@@ -317,7 +317,7 @@
         }
 
         .myth-faq details summary:hover {
-            background-color: #E9ECEF;
+            background-color: color-mix(in srgb, var(--line) 35%, var(--background-color));
         }
 
         .myth-faq details summary::-webkit-details-marker {
@@ -391,8 +391,8 @@
             bottom: 0;
             left: 0;
             width: 100%;
-            background-color: var(--primary-text-color); /* Dark background for navbar */
-            color: var(--surface-color);
+            background-color: var(--fg);
+            color: var(--bg);
             box-shadow: 0 -4px 8px var(--shadow-color);
             border-top-left-radius: 12px;
             border-top-right-radius: 12px;
@@ -411,7 +411,7 @@
             left: 50%;
             transform: translateX(-50%);
             background-color: var(--accent-color-1);
-            color: var(--surface-color);
+            color: var(--on-acc, var(--bg));
             border-radius: 50%;
             width: 48px;
             height: 48px;
@@ -420,7 +420,7 @@
             justify-content: center;
             font-size: 1.5rem;
             line-height: 1;
-            border: 3px solid var(--surface-color);
+            border: 3px solid var(--bg);
             box-shadow: 0 -2px 6px rgba(0,0,0,0.2);
             cursor: pointer;
             transition: background-color 0.2s ease-in-out, transform 0.2s ease-in-out;
@@ -446,23 +446,23 @@
         }
 
         .navbar-content .nav-title {
-            color: var(--surface-color);
+            color: var(--bg);
             margin-top: 0;
             margin-bottom: 0.5rem;
             font-size: 1.2rem;
         }
 
         .navbar-tool {
-            background-color: #343A40; /* Slightly lighter dark for tool cards */
+            background-color: color-mix(in srgb, var(--bg) 12%, var(--fg));
             padding: 1rem;
             border-radius: 8px;
-            border: 1px solid #495057;
+            border: 1px solid var(--line);
         }
 
         .navbar-tool label {
             display: block;
             margin-bottom: 0.5rem;
-            color: #ADB5BD;
+            color: color-mix(in srgb, var(--bg) 55%, var(--fg));
             font-size: 0.9rem;
         }
 
@@ -1168,19 +1168,68 @@
             calculateTotalTDP();
         }
 
-        function initializeCharts() {
-            // Helper to get CSS variable values
-            const getCssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        var towerCharts = [];
 
-            const primaryTextColor = getCssVar('--primary-text-color');
-            const accentColor1 = getCssVar('--accent-color-1');
-            const accentColor2 = getCssVar('--accent-color-2');
-            const surfaceColor = getCssVar('--surface-color');
-            const borderColor = getCssVar('--border-color');
+        function towerChartTheme() {
+            const getCssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+            return {
+                primaryTextColor: getCssVar('--primary-text-color'),
+                accentColor1: getCssVar('--accent-color-1'),
+                accentColor2: getCssVar('--accent-color-2'),
+                surfaceColor: getCssVar('--surface-color'),
+                borderColor: getCssVar('--border-color')
+            };
+        }
+
+        function applyTowerChartTheme(chart) {
+            const c = towerChartTheme();
+            const o = chart.options;
+            if (o.plugins) {
+                if (o.plugins.title) o.plugins.title.color = c.primaryTextColor;
+                const tip = o.plugins.tooltip;
+                if (tip) {
+                    tip.titleColor = c.primaryTextColor;
+                    tip.bodyColor = c.primaryTextColor;
+                    tip.backgroundColor = c.surfaceColor;
+                    tip.borderColor = c.borderColor;
+                }
+            }
+            if (o.scales) {
+                ['x', 'y'].forEach(function (axis) {
+                    const s = o.scales[axis];
+                    if (!s) return;
+                    if (s.title) s.title.color = c.primaryTextColor;
+                    if (s.ticks) s.ticks.color = c.primaryTextColor;
+                    if (s.grid) s.grid.color = c.borderColor;
+                });
+            }
+            const ds = chart.data.datasets;
+            if (chart.config.type === 'bar' && ds[0]) {
+                ds[0].backgroundColor = [c.accentColor1, c.accentColor2];
+                ds[0].borderColor = [c.accentColor1, c.accentColor2];
+            } else if (chart.config.type === 'scatter' && ds[0]) {
+                ds[0].backgroundColor = c.accentColor1;
+                ds[0].borderColor = c.accentColor1;
+                ds[0].pointBackgroundColor = c.accentColor1;
+                ds[0].pointBorderColor = c.surfaceColor;
+            }
+            chart.update();
+        }
+
+        function refreshTowerCharts() {
+            towerCharts.forEach(applyTowerChartTheme);
+        }
+
+        window.__omnLookAfterPaint = function () {
+            refreshTowerCharts();
+        };
+
+        function initializeCharts() {
+            const { primaryTextColor, accentColor1, accentColor2, surfaceColor, borderColor } = towerChartTheme();
 
             // Chart 1: Performance-per-Dollar Comparison
             const performanceCtx = document.getElementById('performanceValueChart').getContext('2d');
-            new Chart(performanceCtx, {
+            towerCharts.push(new Chart(performanceCtx, {
                 type: 'bar',
                 data: {
                     labels: ['Dual Xeon E5-2680 v4', 'Modern High-End Consumer CPU'],
@@ -1209,6 +1258,10 @@
                             display: false // Hide legend as there's only one dataset
                         },
                         tooltip: {
+                            titleColor: primaryTextColor,
+                            bodyColor: primaryTextColor,
+                            backgroundColor: surfaceColor,
+                            borderColor: borderColor,
                             callbacks: {
                                 label: function(context) {
                                     return `${context.dataset.label}: ${context.parsed.y}`;
@@ -1241,11 +1294,11 @@
                         }
                     }
                 }
-            });
+            }));
 
             // Chart 2: Undervolting Impact
             const undervoltingCtx = document.getElementById('undervoltingImpactChart').getContext('2d');
-            new Chart(undervoltingCtx, {
+            towerCharts.push(new Chart(undervoltingCtx, {
                 type: 'scatter',
                 data: {
                     datasets: [{
@@ -1282,6 +1335,10 @@
                             display: false
                         },
                         tooltip: {
+                            titleColor: primaryTextColor,
+                            bodyColor: primaryTextColor,
+                            backgroundColor: surfaceColor,
+                            borderColor: borderColor,
                             callbacks: {
                                 label: function(context) {
                                     const point = context.raw;
@@ -1325,7 +1382,7 @@
                         }
                     }
                 }
-            });
+            }));
         }
 
         function initializeNavbarToggle() {
