@@ -1,0 +1,4 @@
+# SYNTHETIC — Omnevum ontology sidecar fixture only; not real user data
+repo,licence,stance,last_push
+example/widgets,MIT,priority_pilot,2026-11-01
+demo/cli-tool,Apache-2.0,needs_source_verification,2025-06-15

@@ -180,7 +180,7 @@ def _name_patterns(name):
     if len(parts) == 2:
         pats.append(re.compile(_WB + fi + r"\.?\s*" + li + r"\.?" + _WB_END, re.I))
     elif len(parts) > 2:
-        mids = r"(?:\s+" + re.escape(p[0]) + r"\.?)?" * (len(parts) - 2)
+        mids = "".join(r"(?:\s+" + re.escape(mid[0]) + r"\.?)?" for mid in parts[1:-1])
         pats.append(re.compile(_WB + fi + r"\.?" + mids + r"\s+" + re.escape(last) + _WB_END, re.I))
     return pats
 

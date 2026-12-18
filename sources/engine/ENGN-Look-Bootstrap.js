@@ -2,7 +2,11 @@
    Build replaces @@LOOK_LEGACY@@ with the app's legacy storage key (or empty).
    data-look always updates synchronously so toggles work when storage is blocked and
    when View Transition callbacks are deferred; wipe still runs when the API cooperates.
-   omnLook.last is true after a successful set()/clear that stuck in storage (LevelLore UX). */
+   omnLook.last is true after a successful set()/clear that stuck in storage (LevelLore UX).
+   Optional html[data-omn-look-chrome]:
+     bs — also set data-bs-theme light/dark (MusingMug / Bootstrap)
+     aa — data-theme light/dark + data-kit look token (AuctionAcademy game chrome)
+   Optional window.__omnLookAfterPaint(look) runs after each paint (URL sync, events). */
 (function () {
   var K = "@@LOOK_LEGACY@@";
   var H = "hub.prefs.v1";
@@ -74,9 +78,21 @@
   function motionOk() {
     return r.getAttribute("data-look") !== "ink" && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
+  function paintChrome(t) {
+    var mode = r.getAttribute("data-omn-look-chrome") || "";
+    if (mode === "aa") {
+      r.setAttribute("data-theme", t === "charcoal" || t === "black" ? "dark" : "light");
+      r.setAttribute("data-kit", t);
+    } else if (mode === "bs") {
+      r.setAttribute("data-theme", t);
+      r.setAttribute("data-bs-theme", t === "charcoal" || t === "black" ? "dark" : "light");
+    } else {
+      r.setAttribute("data-theme", t);
+    }
+  }
   function paint(t) {
-    r.setAttribute("data-theme", t);
     r.setAttribute("data-look", t);
+    paintChrome(t);
     var m = document.querySelectorAll('meta[name="theme-color"]');
     for (var i = 0; i < m.length; i++) {
       if (i === 0) {
@@ -95,6 +111,11 @@
       b.setAttribute("aria-label", "Look: switch to " + nx);
       b.title = "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")";
     }
+    if (typeof window.__omnLookAfterPaint === "function") {
+      try {
+        window.__omnLookAfterPaint(t);
+      } catch (e) {}
+    }
   }
   function apply(l) {
     var t = l || sys();
@@ -108,6 +129,7 @@
       } catch (e) {}
     }
     if (r.getAttribute("data-look") !== t) paint(t);
+    else paintChrome(t);
   }
   apply(get());
   mq && mq.addEventListener && mq.addEventListener("change", function () {
