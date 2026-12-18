@@ -241,7 +241,8 @@ def embed_pages(raw, what=""):
             assert fm, ("a lazy embed needs data-file", what, m.group(2))
             fname = fm.group(1)
             assert re.fullmatch(r"[a-z0-9][a-z0-9.-]{0,62}\.html", fname.decode()), ("bad lazy embed file name", what, fname)
-            g = assemble_page(resolve(m.group(2).decode()))
+            emb = resolve(m.group(2).decode())
+            g = inline_vendor(assemble_page(emb), emb)
             assert len(HUB_LINK.findall(g)) <= 1, ("an embedded page has more than one hub link", what)
             g = HUB_LINK.sub(b"", g)
             g = g.replace(b'href="../"', b'href="../../"')
@@ -252,7 +253,8 @@ def embed_pages(raw, what=""):
             out = out[:m.start()] + b'<template data-kd="embed"' + lean + b' data-href="./' + fname + b'"></template>' + out[m.end():]
             continue
         inline = True
-        g = assemble_page(resolve(m.group(2).decode()))
+        emb = resolve(m.group(2).decode())
+        g = inline_vendor(assemble_page(emb), emb)
         assert len(HUB_LINK.findall(g)) <= 1, ("an embedded page has more than one hub link", what)
         g = HUB_LINK.sub(b"", g)
         csp = re.search(rb'http-equiv="Content-Security-Policy" content="([^"]*)"', g)
@@ -804,8 +806,14 @@ main.wrap .pin{margin:0;box-shadow:none}
 .groups>[data-s=ai-tools] .rows,.groups>[data-s=learning] .rows,.arch .rows,#yoursRows{grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))}}
 @media(min-width:62em){.groups{grid-template-columns:repeat(3,minmax(0,1fr))}
 .groups>[data-s=ai-tools]{grid-column:auto}.groups>[data-s=ai-tools] .rows{grid-template-columns:1fr}}
-/* No decorative movement on the launcher; preserve focus, pressed state and Today controls. */
+/* No decorative movement on the launcher; preserve focus, pressed state and Today slides. */
 main.wrap a.tile,main.wrap .ib,main.wrap .slides>.nudge{transition:none!important}
+/* Marketing motion (gated): hub Today date crossfade on day change; prev/next disabled opacity only. */
+@media (prefers-reduced-motion:no-preference){
+html:not([data-look=ink]) .omn-today .dt{transition:opacity .22s ease}
+html:not([data-look=ink]) .omn-today .dt.omn-dt-fade{opacity:.4}
+html:not([data-look=ink]) .omn-today .th .ib.sm:disabled{opacity:.45;transition:opacity .2s ease}}
+.today-file-hint{font-size:.8rem;color:var(--mut);margin-left:var(--s2)}
 .lib-intro{margin:0 0 var(--s3);color:var(--mut);font-size:.95rem}
 .lib-shelf{margin:0 0 var(--s4)}
 .lib-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2);margin:0 0 var(--s2);border-bottom:1px solid var(--line);padding-bottom:var(--s1)}
@@ -885,21 +893,26 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  function valid(d){if(!d||typeof d!=="object")return false;for(var i=0;i<4;i++){var a=d[TY[i]];if(!Array.isArray(a)||a.length!==366)return false;
   for(var j=0;j<366;j++){var x=a[j];if(!Array.isArray(x)||x.length!==2||typeof x[0]!=="string"||typeof x[1]!=="string"||!x[0].trim())return false}}return true}
  function put(id,t){var el=$(id);el.textContent=t;el.hidden=!t.trim()}
+ function motionOk(){var lk=document.documentElement.getAttribute("data-look");return lk!=="ink"&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
  function paint(){var now=sod(new Date()),fut=shown>now,at=shown.getTime()===now.getTime(),n=doy(shown);
   for(var i=0;i<4;i++){var e=T[TY[i]][n];put(F[i][0],e[0]);put(F[i][1],e[1])}
-  $("dt").textContent=fmt?fmt.format(shown):shown.toDateString();$("nx").disabled=at||fut;$("pv").disabled=fut;$("tr").hidden=at}
- function reconcile(){if(!T)return;var now=sod(new Date());if(follow)shown=now;paint()}
- function armMid(){clearTimeout(mid);var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);mid=setTimeout(function(){reconcile();armMid()},Math.max(1000,t-n+500))}
- function mv(n){shown=new Date(shown.getFullYear(),shown.getMonth(),shown.getDate()+n);follow=shown.getTime()===sod(new Date()).getTime();paint()}
- tdy.classList.add("all");sl.forEach(function(s){s.classList.remove("off");s.removeAttribute("inert")});
- fetch("./today.json").then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
-  if(!valid(d))throw 0;T=d;["pv","nx"].forEach(function(i){$(i).hidden=false});reconcile();armMid();
+  var dt=$("dt");if(dt){if(motionOk()){dt.classList.add("omn-dt-fade");requestAnimationFrame(function(){dt.classList.remove("omn-dt-fade")})}
+   dt.textContent=fmt?fmt.format(shown):shown.toDateString()}$("nx").disabled=at||fut;$("pv").disabled=fut;$("tr").hidden=at}
+ function bindTodayNav(){["pv","nx"].forEach(function(i){$(i).hidden=false});
   $("pv").addEventListener("click",function(){mv(-1)});$("nx").addEventListener("click",function(){mv(1)});
   $("tr").addEventListener("click",function(){shown=sod(new Date());follow=true;paint();$("dt").focus()});
   document.addEventListener("visibilitychange",function(){if(!document.hidden)reconcile()});
   addEventListener("focus",function(){reconcile()});
   addEventListener("pageshow",function(){reconcile();armMid()});
-  addEventListener("pagehide",function(){clearTimeout(mid);mid=0})}).catch(function(){T=null})})();
+  addEventListener("pagehide",function(){clearTimeout(mid);mid=0})}
+ function fileTodayHint(msg){var el=$("todayStatus");if(!el)return;el.textContent=msg;el.classList.remove("vh")}
+ function reconcile(){if(!T)return;var now=sod(new Date());if(follow)shown=now;paint()}
+ function armMid(){clearTimeout(mid);var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);mid=setTimeout(function(){reconcile();armMid()},Math.max(1000,t-n+500))}
+ function mv(n){shown=new Date(shown.getFullYear(),shown.getMonth(),shown.getDate()+n);follow=shown.getTime()===sod(new Date()).getTime();paint()}
+ tdy.classList.add("all");sl.forEach(function(s){s.classList.remove("off");s.removeAttribute("inert")});
+ if(location.protocol==="file:"){fileTodayHint("Day browse needs HTTPS or the installed hub app. Today's built-in snapshot below still works.");return}
+ fetch("./today.json").then(function(r){return r.ok?r.json():Promise.reject()}).then(function(d){
+  if(!valid(d))throw 0;T=d;reconcile();armMid();bindTodayNav()}).catch(function(){fileTodayHint("Could not load day data; today's built-in snapshot below still works.")})})();
 
 /* freshness: a quiet label on a row for 14 UTC calendar days from a published event (age 0 to 13); a future date waits. Checked on load and when the tab returns. */
 (function(){var F;try{F=JSON.parse($("freshData").textContent)}catch(e){return}if(!Array.isArray(F)||!F.length)return;
@@ -1089,6 +1102,7 @@ NUDGES = "".join(
     % (i, h, nm, i + 1, UI(ik), c1, i1, E(today[TYPES[i]][_n][0]), c2, i2, "" if today[TYPES[i]][_n][1].strip() else " hidden", E(today[TYPES[i]][_n][1]))
     for i, (ik, nm, h, i1, c1, i2, c2) in enumerate(TSLIDES))
 TODAY = ('<section class="omn-today all" id="today" aria-label="Today"><div class="th"><span class="td">%s</span><span class="dt" id="dt" tabindex="-1" aria-live="polite">%s</span>'
+         '<span class="today-file-hint vh" id="todayStatus" role="status"></span>'
          '<button class="ib sm" id="pv" type="button" aria-label="Previous day" title="Previous day" hidden>%s</button>'
          '<button class="ib sm" id="nx" type="button" aria-label="Next day" title="Next day" hidden>%s</button>'
          '<button class="ib sm" id="tr" type="button" aria-label="Return to today" title="Return to today" hidden>%s</button></div>'

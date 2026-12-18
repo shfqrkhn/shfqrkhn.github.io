@@ -7,32 +7,8 @@
     <title>ProjectPopQuiz Exams</title>
     <meta name="app-version" content="1.9.0">
     <script>
-(function () {
-    var root = document.documentElement, look = null, dark = false, L = ['paper', 'charcoal'];
-    function norm(v) { return v === 'light' ? 'paper' : v === 'dark' ? 'charcoal' : v === 'oled' ? 'black' : v; }
-    try {
-        var hp = JSON.parse(localStorage.getItem('hub.prefs.v1') || 'null');
-        var hl = hp && !Array.isArray(hp) ? norm(hp.look) : null;
-        if (hl && (L.indexOf(hl) >= 0 || hl === 'black' || hl === 'ink')) look = hl;
-        else {
-            var s = norm(localStorage.getItem('pmquiz.look'));
-            if (L.indexOf(s) >= 0 || s === 'black') look = s;
-            else {
-                var o = localStorage.getItem('pm-cert-quiz-theme');
-                if (o === 'dark') look = 'charcoal'; else if (o === 'light') look = 'paper';
-            }
-        }
-    } catch (e) {}
-    try { dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
-    var th = look || (dark ? 'charcoal' : 'paper');
-    root.setAttribute('data-look', th);
-    var metas = document.querySelectorAll('meta[name="theme-color"]');
-    if (metas.length) {
-        metas[0].content = { paper: '#faf8f4', charcoal: '#26241f', black: '#000000', ink: '#ffffff' }[th] || '#faf8f4';
-        metas[0].removeAttribute('media');
-        for (var i = 1; i < metas.length; i++) metas[i].remove();
-    }
-})();
+@@LOOK-BOOTSTRAP:pmquiz.look@@
+(function(){try{var hub=JSON.parse(localStorage.getItem('hub.prefs.v1')||'null');var has=hub&&!Array.isArray(hub)&&hub.look;if(has)return;if(localStorage.getItem('pmquiz.look'))return;var o=localStorage.getItem('pm-cert-quiz-theme');if(o==='dark')window.omnLook.set('charcoal');else if(o==='light')window.omnLook.set('paper');}catch(e){}})();
 </script>
     <style>
 /* @@KIT-CSS:Quiz@@ */
@@ -3590,69 +3566,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const quiz = new QuizManager();
 });
 
-// --- Look control ---
+// --- Look control (bootstrap) ---
 (function () {
-    const root = document.documentElement;
-    const sel = document.getElementById('look');
-    const META = { paper: '#faf8f4', charcoal: '#26241f', black: '#000000', ink: '#ffffff' };
-    const LOOKS = ['paper', 'charcoal'];
-    const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-    function sys() { return (mq && mq.matches) ? 'charcoal' : 'paper'; }
-    function norm(v) { return v === 'light' ? 'paper' : v === 'dark' ? 'charcoal' : v === 'oled' ? 'black' : v; }
-    function savedLook() {
-        try {
-            const raw = localStorage.getItem('hub.prefs.v1');
-            const p = raw === null ? null : JSON.parse(raw);
-            if (p && typeof p === 'object' && !Array.isArray(p)) {
-                const l = norm(p.look);
-                if (LOOKS.indexOf(l) >= 0 || l === 'black' || l === 'ink') return l;
-            }
-        } catch (e) {}
-        return null;
-    }
-    function apply(look) {
-        const th = look || sys();
-        root.setAttribute('data-look', th);
-        const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = META[th] || '#faf8f4';
-        const isDark = th === 'charcoal' || th === 'black', nx = isDark ? 'Light' : 'Dark';
-        sel.setAttribute('aria-pressed', isDark ? 'true' : 'false');
-        sel.setAttribute('aria-label', 'Look: switch to ' + nx);
-        sel.title = 'Look: ' + (isDark ? 'Dark' : 'Light') + ' (switch to ' + nx + ')';
-    }
-    function save(look, keepKeyOff) {
-        if (!keepKeyOff) { try { if (look === null) localStorage.removeItem('pmquiz.look'); else localStorage.setItem('pmquiz.look', look); } catch (e) {} }
-        try {
-            const raw = localStorage.getItem('hub.prefs.v1');
-            let p = raw === null ? {} : JSON.parse(raw);
-            /* Shared with other pages: never replace a value this app cannot read or one from a newer schema. */
-            if (p && typeof p === 'object' && !Array.isArray(p) && !(typeof p.schemaVersion === 'number' && p.schemaVersion > 1)) {
-                p.schemaVersion = 1; if (look === null) delete p.look; else p.look = look;
-                localStorage.setItem('hub.prefs.v1', JSON.stringify(p));
-            }
-        } catch (e) {}
-    }
-    apply(savedLook() || sys());
-    const forget = document.getElementById('forgetLook');
+    var forget = document.getElementById('forgetLook');
     if (forget) forget.addEventListener('click', function () {
-        let ok = true;
-        try { localStorage.removeItem('pmquiz.look'); localStorage.removeItem('pm-cert-quiz-theme'); if (localStorage.getItem('pmquiz.look') !== null) ok = false; } catch (e) { ok = false; }
-        save(null, ok);
-        apply(sys());
-        const st = document.getElementById('forgetLookStatus');
+        var ok = true;
+        try { localStorage.removeItem('pm-cert-quiz-theme'); } catch (e) { ok = false; }
+        if (window.omnLook) { if (window.omnLook.set(null) === false) ok = false; }
+        var st = document.getElementById('forgetLookStatus');
         if (st) st.textContent = ok ? 'Look cleared. Following device.' : 'Look reset for this page only: this browser refused the change.';
     });
-    sel.addEventListener('click', function () {
-        const cur = root.getAttribute('data-look') || sys();
-        const next = (cur === 'charcoal' || cur === 'black') ? 'paper' : 'charcoal';
-        save(next);
-        apply(next);
-    });
-    window.addEventListener('storage', function (e) { if (e.key === 'hub.prefs.v1' || e.key === null) apply(savedLook() || sys()); });
-    if (mq && mq.addEventListener) mq.addEventListener('change', function () { if (!savedLook()) apply(sys()); });
 })();
 
-
-    </script>
+</script>
 </body>
 </html>

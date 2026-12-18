@@ -1,0 +1,4 @@
+# SYNTHETIC Omnevum fixture — StrongLifts-like column names; not real workouts
+Date,Workout,Exercise,Sets,Reps,Weight,Unit
+2026-01-12,Synthetic SL 5x5,Bench Press,1,5,40,kg
+2026-01-12,Synthetic SL 5x5,Bench Press,2,5,40,kg

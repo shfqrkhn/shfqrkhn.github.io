@@ -2,7 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
-- 2026-12-18: Look bootstrap covers fifteen apps (adds SpoonSpool, TowerTinkerer, LevelLore, RootRoutine). Shared `ENGN-Look-Bootstrap.js` tracks `omnLook.last` for blocked-storage notes and wires `#look-reset`. Cue tones in TickleTodo, SpoonSpool, DiceDigest, and MellowMuffle stay silent under `ink` and `prefers-reduced-motion`. SourceSifter still lists the six research additions (walzer, awesome-gamedev-agent-skills, harness2, Arke, no-slop-ui, locally-uncensored) with no duplicate slugs.
+- 2026-12-18: Look bootstrap covers nineteen apps (AuctionAcademy, YapYard, MusingMug, ProjectPopQuiz join via `data-omn-look-chrome` / `__omnLookAfterPaint`). Override-scope: ontology sidecar runbook + fixture; YapYard/Safari checklists; Flexx FitNotes/StrongLifts adapter stubs + synthetic CSVs; hub `file://` Today skip + gated day fade; Walzer engine vendored (`sources/vendor/walzer/`, CSP pilot open). Cue tones mute under ink/reduced-motion.
 - 2026-12-16: BatteryBingo 16.12.0 adds store badges and an availability filter. Five games have a checked alternate store listing.
 - 2026-12-16: RootRoutine 1.5.0 adds spacing, planting depth and layout guidance for 12 crops and exports sowing dates to an iCalendar file. Adjust the spring frost estimate and use the same shifted dates in the calendar export.
 - 2026-12-16: MusingMug 1.8.1 adds date and untagged filters, snippets, optional anniversary memories, mood labels, templates, pinned prompts and a text summary with missing counts. Quiet writing keeps the open draft and adds a live word count.
