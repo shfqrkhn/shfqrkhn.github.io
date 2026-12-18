@@ -2989,6 +2989,8 @@ const DoneDepot = (() => {
     playTone() {
       try {
         if (!this.tone() || !this.audio) return;
+        if (document.documentElement.getAttribute('data-look') === 'ink') return;
+        if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const ctx = this.audio, t0 = ctx.currentTime;
         [0, 0.7].forEach(off => {
           const o = ctx.createOscillator(), g = ctx.createGain();

@@ -1805,7 +1805,7 @@ const TableTools = () => {
   // Turn timer: off until started, nothing saved, soft chime only if ticked.
   const [tmLen, setTmLen] = useState("60"), [tmChime, setTmChime] = useState(false), [tmLeft, setTmLeft] = useState(null), [tmRun, setTmRun] = useState(false), [tmMsg, setTmMsg] = useState("");
   const tmEnd = useRef(0), tmChimeRef = useRef(false); tmChimeRef.current = tmChime;
-  const chime = () => { try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const ac = new C(), o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = 660; g.gain.value = 0.08; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.35); o.onended = () => { try { ac.close(); } catch (e) {} }; } catch (e) {} };
+  const chime = () => { try { if (document.documentElement.getAttribute("data-look") === "ink") return; if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return; const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const ac = new C(), o = ac.createOscillator(), g = ac.createGain(); o.type = "sine"; o.frequency.value = 660; g.gain.value = 0.08; o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + 0.35); o.onended = () => { try { ac.close(); } catch (e) {} }; } catch (e) {} };
   useEffect(() => {
     if (!tmRun) return;
     const id = setInterval(() => {

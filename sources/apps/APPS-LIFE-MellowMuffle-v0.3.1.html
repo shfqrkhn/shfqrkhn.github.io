@@ -833,6 +833,10 @@ const Chime = {
     } catch (e) { /* chime is optional */ }
   },
   play() {
+    try {
+      if (document.documentElement.getAttribute("data-look") === "ink") return;
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    } catch (e) { /* look/motion checks are best-effort */ }
     this.count++;
     try {
       this.unlock();
