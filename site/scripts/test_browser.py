@@ -135,13 +135,13 @@ def run_suite():
                 and pg.evaluate("document.documentElement.scrollWidth <= innerWidth"),
             )
             ok(
-                "hub: brand mark is ö blended as ömnevum",
+                "hub: brand mark is ō blended as ōmnevum",
                 pg.evaluate("""() => {
                   const b = document.querySelector('.brand b');
                   if (!b) return false;
                   const mark = getComputedStyle(b, '::before').content.replace(/["']/g, '');
                   return b.getAttribute('aria-label') === 'Omnevum'
-                    && mark === 'ö'
+                    && mark === 'ō'
                     && b.textContent.trim().toLowerCase() === 'mnevum';
                 }"""),
             )
