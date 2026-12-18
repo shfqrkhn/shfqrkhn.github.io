@@ -2,7 +2,7 @@
 <html lang="en" data-app data-theme="paper" data-look="paper" style="--hue:73">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SMOrAmDuPNlaZZFwTloYzSj+SmdNFeoY3gafAv4GLCM=' 'sha256-idoDnCsmtH0Q2Go0DH0YNDSztn2JC11gp/H0C3mGP30=' 'sha256-3yqoG/GGURgNsL13ZQLHyLGH10YmYPMLPmPjGPH6EsA=' 'sha256-mrx+PE7nq9nfSNw08Waf82mZn+SBvaotQqQq/bbv5Ps='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SMOrAmDuPNlaZZFwTloYzSj+SmdNFeoY3gafAv4GLCM=' 'sha256-idoDnCsmtH0Q2Go0DH0YNDSztn2JC11gp/H0C3mGP30=' 'sha256-3yqoG/GGURgNsL13ZQLHyLGH10YmYPMLPmPjGPH6EsA=' 'sha256-Xm8HRj8JHigOUFcX/H/q08Nmf3mYvfrGnF7x7bnE+j4='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- StepSleuth 1.3.0. Single file, offline, no network. Fira Sans (SIL OFL 1.1) embedded as subset woff2. Bootstrap and Bootstrap Icons removed in 1.1.0. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#faf8f4">
@@ -129,6 +129,15 @@ select.ctl{padding-right:var(--s7);text-overflow:ellipsis}
 .daylist{list-style:none;padding:0;margin:var(--s3) 0 0}
 .daylist li{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);align-items:center;justify-content:space-between;padding:var(--s2) 0;border-bottom:1px solid var(--line)}
 .daylist .btn{min-height:44px;padding:0 var(--s3)}
+.odo{display:inline-flex;align-items:baseline;gap:0;overflow:hidden;line-height:1.05;vertical-align:bottom}
+.odo-d{display:inline-block;height:1.05em;overflow:hidden;vertical-align:bottom}
+.odo-d>span{display:block;white-space:pre;line-height:1.05em}
+@media (prefers-reduced-motion:no-preference){
+  .odo-d>span{transition:transform .22s ease}
+  .daylist li.item-fading-out{opacity:0;overflow:hidden;pointer-events:none;margin:0;padding-block:0;border-width:0;transition:opacity .15s ease,max-height .18s ease,margin .18s ease,padding .18s ease,border-width .18s ease}
+}
+.daylist li.item-fading-out{opacity:0}
+:root[data-look=ink] .odo-d>span,:root[data-look=ink] .daylist li.item-fading-out{transition:none!important;animation:none!important}
 .stat{margin-top:var(--s3);color:var(--muted)}
 .stat:empty{display:none}
 /* factors table */
@@ -160,7 +169,7 @@ dialog .btn{margin-top:var(--s5)}
   :root{--fs-title:1.75rem;--fs-fig:3rem}
   .slip{padding:var(--s4)}
 }
-@media (prefers-reduced-motion:reduce){.step{animation:none;opacity:1}.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.step{animation:none;opacity:1}.btn{transition:none}.odo-d>span,.daylist li.item-fading-out{transition:none!important}}
 
 @media print{
   html[data-theme]{--bg:#fff;--card:#fff;--surface:#fff;--ink:#000;--muted:#333;--line:#999;--ctl:#666;--accent:#000;--success:#000}
@@ -672,6 +681,59 @@ const UI = {
     speedShown(activity, v) { return activity && activity.unit === 'kph' && Plus.prefs.unit === 'mi' ? convertDistance(v, 'km', 'mi') : v; },
     unitLabel(u, shown) { return u === 'kph' ? Lang.get(shown && Plus.prefs.unit === 'mi' ? 'unitMph' : 'unitKph') : u === 'stairs/min' ? Lang.get('unitStairsMin') : u === 'meters/min' ? Lang.get('unitMetersMin') : u; },
     num(n, d) { try { return n.toLocaleString(Lang.current === 'fr' ? 'fr-CA' : 'en-CA', d === undefined ? {} : { minimumFractionDigits: d, maximumFractionDigits: d }); } catch (e) { return d === undefined ? String(n) : n.toFixed(d); } },
+    motionOk() {
+        return document.documentElement.getAttribute('data-look') !== 'ink'
+            && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    },
+    /* digit roll for whole numbers; separators stay put */
+    rollNumber(el, nextText) {
+        if (!el) return;
+        const prevText = el.dataset.odoText !== undefined ? el.dataset.odoText : el.textContent;
+        el.dataset.odoText = nextText;
+        if (!this.motionOk() || prevText === nextText) {
+            el.textContent = nextText;
+            el.classList.remove('odo');
+            return;
+        }
+        const prevDigits = (prevText.match(/\d/g) || []).join('');
+        const nextDigits = (nextText.match(/\d/g) || []).join('');
+        if (!nextDigits || prevDigits === nextDigits) {
+            el.textContent = nextText;
+            el.classList.remove('odo');
+            return;
+        }
+        el.classList.add('odo');
+        el.replaceChildren();
+        let di = 0;
+        const pad = Math.max(0, nextDigits.length - prevDigits.length);
+        const from = pad > 0 ? ('0'.repeat(pad) + prevDigits).slice(-nextDigits.length) : prevDigits.slice(-nextDigits.length);
+        for (let i = 0; i < nextText.length; i++) {
+            const ch = nextText[i];
+            if (/\d/.test(ch)) {
+                const a = from[di] || '0';
+                const b = nextDigits[di];
+                di++;
+                const wrap = document.createElement('span');
+                wrap.className = 'odo-d';
+                wrap.setAttribute('aria-hidden', 'true');
+                const inner = document.createElement('span');
+                inner.textContent = a + '\n' + b;
+                inner.style.transform = 'translateY(0)';
+                wrap.appendChild(inner);
+                el.appendChild(wrap);
+                requestAnimationFrame(() => { inner.style.transform = 'translateY(-50%)'; });
+            } else {
+                el.appendChild(document.createTextNode(ch));
+            }
+        }
+        el.setAttribute('aria-label', nextText);
+        setTimeout(() => {
+            if (el.dataset.odoText !== nextText) return;
+            el.textContent = nextText;
+            el.removeAttribute('aria-label');
+            el.classList.remove('odo');
+        }, 260);
+    },
     setText(id, key) { const e = document.getElementById(id); (e.querySelector('.t') || e).textContent = Lang.get(key); },
     updateTexts() {
         document.documentElement.lang = Lang.current;
@@ -760,7 +822,7 @@ const UI = {
         }
     },
     displayResults(results) {
-        this.elements.stepsResultP.textContent = this.num(results.estimatedSteps);
+        this.rollNumber(this.elements.stepsResultP, this.num(results.estimatedSteps));
         this.elements.speedResultP.textContent = this.num(results.avgSpeedShown !== undefined ? results.avgSpeedShown : results.avgSpeed, 2);
         setInlineStrongText(this.elements.explanationText, results.explanation);
     },
@@ -1199,16 +1261,29 @@ const Plus = {
         status.textContent = Lang.get('dayAdded') + ' ' + this.storeNote(ok, 'd');
     },
     removeEntry(id) {
-        const i = this.entries.findIndex(e => e.id === id);
-        if (i < 0) return;
-        this.entries.splice(i, 1);
-        const ok = this.saveDay();
-        this.$('day-err').textContent = '';
-        this.renderDay();
-        this.$('day-status').textContent = Lang.get('dayRemoved') + ' ' + this.storeNote(ok, 'd');
-        const next = this.$('day-list').querySelector('button[data-id]');
-        if (next) next.focus();
-        else { const t = this.$('day-title'); t.setAttribute('tabindex', '-1'); t.focus(); }
+        if (this.entries.findIndex(e => e.id === id) < 0) return;
+        const finish = () => {
+            const i = this.entries.findIndex(e => e.id === id);
+            if (i < 0) return;
+            this.entries.splice(i, 1);
+            const ok = this.saveDay();
+            this.$('day-err').textContent = '';
+            this.renderDay();
+            this.$('day-status').textContent = Lang.get('dayRemoved') + ' ' + this.storeNote(ok, 'd');
+            const next = this.$('day-list').querySelector('button[data-id]');
+            if (next) next.focus();
+            else { const t = this.$('day-title'); t.setAttribute('tabindex', '-1'); t.focus(); }
+        };
+        const btn = this.$('day-list').querySelector('button[data-id="' + CSS.escape(String(id)) + '"]');
+        const li = btn && btn.closest('li');
+        if (!li || !UI.motionOk()) { finish(); return; }
+        let done = false;
+        const go = () => { if (done) return; done = true; finish(); };
+        li.style.maxHeight = li.offsetHeight + 'px';
+        li.classList.add('item-fading-out');
+        requestAnimationFrame(() => { li.style.maxHeight = '0'; });
+        li.addEventListener('transitionend', go, { once: true });
+        setTimeout(go, 220);
     },
     clearToday() {
         const today = localDateString();
