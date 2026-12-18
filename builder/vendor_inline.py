@@ -21,7 +21,7 @@ VENDOR_FILES = {  # marker -> file under sources/ (vendored libraries and shared
 }
 VENDOR_MARK = re.compile(rb"<script>(\r?\n@@([A-Z0-9_-]+)@@\r?\n)</script>")
 # Shared OMNEVUM KIT stylesheets: apps whose kit block is byte-identical hold /* @@KIT-CSS:<Name>@@ */ in their <style> instead.
-KIT_FILES = ("Core", "Workbench", "KD", "Guide", "Quiz", "Notes", "Chat")  # sources/kit/KIT-<Name>.css
+KIT_FILES = ("Core", "Workbench", "KD", "Guide", "Quiz", "Notes", "Chat", "RiffReady", "Flexx", "Radio", "Sifter")  # sources/kit/KIT-<Name>.css
 KIT_MARK = re.compile(rb"/\*\s*@@KIT-CSS:([A-Za-z]+)@@\s*\*/")
 _STYLE = re.compile(rb"(<style\b[^>]*>)(.*?)(</style>)", re.S | re.I)
 

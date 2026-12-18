@@ -1,5 +1,5 @@
-"""Sprawl gate: fixed hub groups, frozen topics and kinds, new-page justification, pun names, no hub search.
-
+"""Sprawl gate: fixed hub groups, frozen topics and kinds, new-page justification, pun names.
+Hub Apps may use #appFilter (name filter only); free-form search/filter chrome stays out.
 Run by builder/build.py after the site tree exists. Standard library only."""
 import json
 import os
@@ -91,8 +91,12 @@ else:
 hub = os.path.join(OUT, "index.html")
 if os.path.isfile(hub):
     h = open(hub, encoding="utf-8", errors="replace").read().lower()
-    if 'type="search"' in h or "data-k=" in h or 'id="search"' in h or 'class="search"' in h:
-        errors.append("hub index.html must not add search or filter controls")
+    if "data-k=" in h or 'id="search"' in h or re.search(r'class="[^"]*\bsearch\b', h):
+        errors.append("hub index.html must not add tile search indexes or generic search chrome")
+    if 'type="search"' in h:
+        errors.append("hub index.html must not use type=search; use #appFilter with type=text role=searchbox")
+    if 'id="appfilter"' not in h:
+        errors.append("hub Apps panel must include #appFilter for local name filtering")
 
 if errors:
     print("sprawl gate failed:\n" + "\n".join("  - " + e for e in errors))

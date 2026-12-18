@@ -790,6 +790,8 @@ a.tile:hover{border-color:var(--acc)}
 /* Full-width dense layout: zero wasted side gutters on wide screens, 3 balanced top groups, compact multi-column Yours/Learning/Archive grids. */
 .wrap{max-width:none;padding-inline:clamp(12px,2vw,28px)}
 .omn-today{max-width:none;margin:0 0 var(--s1);padding:var(--s1) var(--s3)}
+.omn-app-filter{display:block;margin:0 0 var(--s2)}
+.omn-app-filter input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit}
 .groups{display:grid;gap:var(--s2);align-items:start}
 .groups>.sec{margin:0;min-width:0}
 .groups .rows,.arch .rows,#yoursRows{gap:var(--s1)}
@@ -1003,6 +1005,24 @@ document.addEventListener("keydown",function(e){
  var cur=document.activeElement,i=match.indexOf(cur),n=i<0?0:(i+1)%match.length;
  e.preventDefault();match[n].focus();
 });
+(function(){
+ var apps=document.getElementById("panel-apps"), inp=document.getElementById("appFilter");
+ if(!apps||!inp)return;
+ function apply(){
+  var q=(inp.value||"").trim().toLowerCase();
+  [].forEach.call(apps.querySelectorAll("li.launch"),function(li){
+   var tile=li.querySelector(".tile"), nm=tile&&tile.querySelector(".nm"), tg=tile&&tile.querySelector(".tg");
+   var hay=((nm&&nm.textContent)||"")+" "+((tg&&tg.textContent)||"")+" "+((tile&&tile.getAttribute("title"))||"");
+   li.hidden=!!q&&hay.toLowerCase().indexOf(q)<0;
+  });
+  [].forEach.call(apps.querySelectorAll(".groups section, .groups details"),function(sec){
+   var any=[].some.call(sec.querySelectorAll("li.launch"),function(li){return !li.hidden});
+   sec.hidden=!!q&&!any;
+  });
+ }
+ inp.addEventListener("input",apply);
+ inp.addEventListener("search",apply);
+})();
 function setWaitingBadge(waiting){try{if(waiting&&navigator.setAppBadge)navigator.setAppBadge(1).catch(function(){});else if(!waiting&&navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})}catch(e){}}
 window.setWaitingBadge=setWaitingBadge;
 /* offline readiness: the worker saves every page in the background; large pages wait for a tap */
@@ -1102,7 +1122,10 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '@@NAV@@\n'
  '<main class="wrap omn-main" id="main" tabindex="-1">\n<h1 class="vh">' + BN + '</h1>\n'
  '<section class="omn-panel" id="panel-today">\n@@TODAY@@\n@@YOURS@@\n</section>\n'
- '<section class="omn-panel" id="panel-apps" hidden>\n<div class="groups">%s</div>\n%s\n</section>\n'
+ '<section class="omn-panel" id="panel-apps" hidden>\n'
+ '<label class="omn-app-filter" for="appFilter"><span class="vh">Filter apps</span>'
+ '<input id="appFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter by name" aria-controls="omnAppGroups"></label>\n'
+ '<div class="groups" id="omnAppGroups">%s</div>\n%s\n</section>\n'
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
  '<div class="omn-settings-block" id="omnVault"><h3 id="omnVaultTitle">Vault</h3>\n@@REBUILD@@</div>\n'
  '<div class="omn-settings-block" id="omnHubDataBlock"><h3 id="omnHubDataTitle" tabindex="-1">Hub &amp; App Data</h3>\n<div id="omnHubData"></div></div>\n'
