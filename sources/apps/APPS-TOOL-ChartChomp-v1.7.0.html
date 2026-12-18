@@ -9,7 +9,9 @@
     <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAACU0lEQVRYCe2Wv2oVQRSH50q4RGIp2KQVBNu0sZPYWkVfIKVgo89gF1uLxE7fIMQyz2BAsIydvUVAr993srO5e3d31ou7kCLh/Ob8nXNmzpm9JKXbv5vUgcVi8UjkMyFvi6l08264LOFJJX+r+KzimY2tp9UD5ELBZ7PZRQjVMrZu2uIBDBgLjHJOrtfgD3jPZS7h6Y5LH9g05huw+Ca1tsArEFQ8ABHOXCAGKYtQWJQFYpCyCIVFWSCmByx3gVTXLY6ANo3yBujkY6o+BafgFzgEQcUDRETPQtLOma6GE7eD7WNK6TkX+g5vUN2KhrVS2Fx6A62ZdsQ3iq/6LTPUgTw/Y8Wy7kx9yV7ink5Q+ylm24+w7S/dvPZjD3JzCF0LGy9E9imLKrkz9QLm2NOmTyiz5xN4iX4OD0Ju5NNoAvk/Yyn5CxJGcmzHJPgM95EtkJ+B2o/cS8UDkHDbnRT6IUe3rfXN0LP/HPkLMb+BbT5hj7bsz/sbOrHln2ICTAZLiQKNBxXGlGo/+k/gl+FI/NRQG/4uXds1KHIgri1XErYd8BU8vLK0V3xz8Ba8AR6kHdRh2eiwhalK4qd2H4Mz3aetre8YXxC+S4R3YC2yXX0bLL6J00d1QoGYKQeLOWJ3LKXfiUG/OXo7gNP5Wtx5CkyDM3WPcRlDejMhtztwJ7f9gDxHtgse4hCbLcY0LvV2oCq49kzXPV7pDQzOkC5N+ga8zNAM/9df/iFiDKP8P+BNxGo+bcURGDA1uh7hLrOdsu4Zncj/9rdGcDZl5dvcN7IDfwHqt1wc6I1t2wAAAABJRU5ErkJggg==" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ChartChomp Charts</title>
-    <script>(function(){try{var r=document.documentElement,norm=function(v){return v==="light"?"paper":v==="dark"?"charcoal":v==="oled"?"black":v},p=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null"),l=p&&!Array.isArray(p)?norm(p.look):null,o=null;if(["paper","charcoal","black","ink"].indexOf(l)<0){l=null;try{o=norm(localStorage.getItem("tsdash.look"))}catch(e){}if(["paper","charcoal","black","ink"].indexOf(o)>=0)l=o}if(!l)l=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"charcoal":"paper";r.setAttribute("data-look",l)}catch(e){}})()</script>
+    <script>
+@@LOOK-BOOTSTRAP:tsdash.look@@
+</script>
     <meta name="description" content="ChartChomp Charts is a local-first, privacy-respecting dashboard for personal time-series data." />
     <meta name="theme-color" content="#faf8f4" />
     <style>

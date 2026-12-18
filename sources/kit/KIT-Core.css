@@ -132,6 +132,11 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 #pp[aria-disabled=true]{opacity:.55;cursor:not-allowed}
 #va .one,.all #va .al{display:none}.all #va .one{display:inline}
 @media(forced-colors:active){.dot{border:1px solid CanvasText}.dot[aria-pressed=true]{outline:2px solid Highlight}}
+@supports (view-transition-name:none){
+@media (prefers-reduced-motion:no-preference){
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
+}
+}
 /* Monochrome e-ink profile (ND-03): pure black/white, crisp borders, 2px solid focus rings, zero motion */
 :root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
 :root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
