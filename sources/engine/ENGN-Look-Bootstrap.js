@@ -1,0 +1,153 @@
+/* Omnevum look bootstrap: hub.prefs.v1 + optional legacy *.look key, before paint.
+   Build replaces @@LOOK_LEGACY@@ with the app's legacy storage key (or empty).
+   data-look always updates synchronously so toggles work when storage is blocked and
+   when View Transition callbacks are deferred; wipe still runs when the API cooperates. */
+(function () {
+  var K = "@@LOOK_LEGACY@@";
+  var H = "hub.prefs.v1";
+  var r = document.documentElement;
+  var mem = null;
+  var mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  function sys() {
+    return mq && mq.matches ? "charcoal" : "paper";
+  }
+  function norm(v) {
+    return v === "light" ? "paper" : v === "dark" ? "charcoal" : v === "oled" ? "black" : v;
+  }
+  function ok(v) {
+    return v === "paper" || v === "charcoal" || v === "black" || v === "ink";
+  }
+  function get() {
+    if (ok(mem)) return mem;
+    try {
+      var p = JSON.parse(localStorage.getItem(H) || "null");
+      var hl = p && !Array.isArray(p) ? norm(p.look) : null;
+      if (ok(hl)) return hl;
+    } catch (e) {}
+    if (K) {
+      try {
+        var v = norm(localStorage.getItem(K));
+        return ok(v) ? v : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    return null;
+  }
+  function put(l) {
+    mem = l;
+    if (K) {
+      try {
+        localStorage.setItem(K, l);
+      } catch (e) {}
+    }
+    try {
+      var q = localStorage.getItem(H),
+        p = null,
+        bad = false;
+      if (q !== null) {
+        try {
+          p = JSON.parse(q);
+        } catch (e) {
+          bad = true;
+        }
+        if (!bad && (!p || typeof p !== "object" || Array.isArray(p) || (typeof p.schemaVersion === "number" && p.schemaVersion > 1)))
+          bad = true;
+      }
+      if (!bad) {
+        if (!p) p = {};
+        p.schemaVersion = 1;
+        p.look = l;
+        localStorage.setItem(H, JSON.stringify(p));
+      }
+    } catch (e) {}
+  }
+  function motionOk() {
+    return r.getAttribute("data-look") !== "ink" && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+  function paint(t) {
+    r.setAttribute("data-theme", t);
+    r.setAttribute("data-look", t);
+    var m = document.querySelectorAll('meta[name="theme-color"]');
+    for (var i = 0; i < m.length; i++) {
+      if (i === 0) {
+        m[i].removeAttribute("media");
+        m[i].setAttribute(
+          "content",
+          ({ paper: "#faf8f4", charcoal: "#26241f", black: "#000000", ink: "#ffffff" })[t] || "#faf8f4"
+        );
+      } else m[i].remove();
+    }
+    var b = document.getElementById("look");
+    if (b) {
+      var d = t === "charcoal" || t === "black",
+        nx = d ? "Light" : "Dark";
+      b.setAttribute("aria-pressed", d ? "true" : "false");
+      b.setAttribute("aria-label", "Look: switch to " + nx);
+      b.title = "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")";
+    }
+  }
+  function apply(l) {
+    var t = l || sys();
+    var prev = r.getAttribute("data-look");
+    mem = t;
+    if (document.startViewTransition && motionOk() && prev && prev !== t) {
+      try {
+        document.startViewTransition(function () {
+          paint(t);
+        });
+      } catch (e) {}
+    }
+    if (r.getAttribute("data-look") !== t) paint(t);
+  }
+  apply(get());
+  mq && mq.addEventListener && mq.addEventListener("change", function () {
+    !get() && apply(null);
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === H || (K && e.key === K) || e.key === null) {
+      mem = null;
+      apply(get());
+    }
+  });
+  function wire() {
+    var b = document.getElementById("look");
+    if (!b) return;
+    apply(get());
+    b.addEventListener("click", function () {
+      var c = mem || r.getAttribute("data-look") || get() || sys(),
+        l = c === "charcoal" || c === "black" ? "paper" : "charcoal";
+      put(l);
+      apply(l);
+    });
+  }
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", wire) : wire();
+  window.omnLook = {
+    get: function () {
+      return get() || sys();
+    },
+    set: function (l) {
+      if (l === null || l === "auto") {
+        mem = null;
+        if (K) {
+          try {
+            localStorage.removeItem(K);
+          } catch (e) {}
+        }
+        try {
+          var p = JSON.parse(localStorage.getItem(H) || "null");
+          if (p && typeof p === "object" && !Array.isArray(p)) {
+            delete p.look;
+            localStorage.setItem(H, JSON.stringify(p));
+          }
+        } catch (e) {}
+        apply(null);
+        return;
+      }
+      var n = norm(l);
+      if (!ok(n)) return;
+      put(n);
+      apply(n);
+    },
+  };
+})();

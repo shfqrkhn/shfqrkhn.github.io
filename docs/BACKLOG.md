@@ -15,9 +15,13 @@ None open.
 - SourceSifter bookmark folder title stays as is: changing it fails its Verify check.
 - MellowMuffle "My streams" wording stays.
 - No shared CSV, DOM or session-feedback engine: every CSV export already neutralises formula cells (FlexxFiles, TickleTodo, SourceSifter, StashSensei, ChartChomp), app code has no unwaived HTML sink, and the wake-lock and chime code differs per app in sound and lifecycle, so a shared copy would save bytes only.
-- Inline look scripts (13 active apps) still set the look before paint with distinct storage keys (`fifawcsim.look`, `rog.look`, `strengthtracker.look`, … plus `hub.prefs.v1`). A shared look inliner needs a per-app legacy-key parameter and screenshot check; do it when that app is next released.
+- Shared look bootstrap: eleven apps use `@@LOOK-BOOTSTRAP:<legacy.key>@@` → `sources/engine/ENGN-Look-Bootstrap.js` (hub.prefs.v1 + legacy key, View Transition wipe when supported). Still custom (leave alone until next app release): AuctionAcademy URL sync, SpoonSpool `omnLook`, LevelLore/RootRoutine dual wire, YapYard dual head scripts, MusingMug/ProjectPopQuiz extras.
 - The four drifted KIT blocks (RiffReady, FlexxFiles, MellowMuffle, SourceSifter) now live under `sources/kit/` as `KIT-RiffReady`, `KIT-Flexx`, `KIT-Radio`, and `KIT-Sifter` markers.
-- StashSensei dashboard totals stay snap-update: the React budget bundle is not a clean place for a digit odometer; calculator results already refresh on input.
+- StashSensei dashboard `.ff-total` uses a MutationObserver digit odometer outside the React bundle (ink / reduced-motion safe).
+- Environment-blocked (no code ship without owner inputs): live YapYard providers and physical Safari playback; FlexxFiles exercise illustrations (licence/size); FitNotes/StrongLifts import adapters (need authentic anonymized fixtures); WebKit `file://` hub day-carousel (snapshot Today still works; sibling `today.json` fetch fails offline).
+- Marketing transitions (text decode, drag-lift, avatar fan, carousel depth, swipe actions) stay out of hub/apps chrome: they fight ink zero-motion, `--shadow:none`, and offline clarity. Look wipe ships via View Transitions in the look bootstrap.
+- Ontology Anything (https://github.com/gogoymh/ontology-anything, Apache-2.0, Rust CLI/HTTP/gRPC): useful as an **optional offline/local extraction sidecar** for owners who want schema-grounded graphs from exports (CSV, chats, PDFs) with provenance. Not a fit to embed in single-file Pages apps (native binary, optional LLM, not browser CSP). Candidates if pursued later: SourceSifter/IntelInsight research pipelines, StashSensei import cleaning. Never required for the 40 offline apps.
+- In-app music without shipping full song WAVs: prefer Walzer (https://github.com/DominikScholz/walzer, MIT) JS scores + ~350KB gzipped WASM player. Instrument samples still ship when used; song text stays tiny. Pilot candidates: soft UI beds/completion cues (not RiffReady score sync, not MellowMuffle live radio). Needs CSP for WASM/AudioWorklet, sample licence pass, and ink/reduced-motion mute.
 
 ## Standing disclosures
 

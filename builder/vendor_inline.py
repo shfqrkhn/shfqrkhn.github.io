@@ -20,6 +20,12 @@ VENDOR_FILES = {  # marker -> file under sources/ (vendored libraries and shared
     "EXIFR": "vendor/exifr-lite.umd.js",  # npm exifr@7.1.3 dist/lite.umd.js (MIT), tarball sha512 matches the registry integrity  # npm dompurify@3.5.0 dist/purify.min.js without its sourceMappingURL line
 }
 VENDOR_MARK = re.compile(rb"<script>(\r?\n@@([A-Z0-9_-]+)@@\r?\n)</script>")
+# Shared look bootstrap: <script>\n@@LOOK-BOOTSTRAP:legacy.key@@\n</script> (legacy key optional: @@LOOK-BOOTSTRAP@@).
+LOOK_BOOT_PATH = "engine/ENGN-Look-Bootstrap.js"
+LOOK_MARK = re.compile(
+    rb"<script>(\r?\n@@LOOK-BOOTSTRAP(?::([A-Za-z0-9._-]+))?@@\r?\n)(.*?)</script>",
+    re.S,
+)
 # Shared OMNEVUM KIT stylesheets: apps whose kit block is byte-identical hold /* @@KIT-CSS:<Name>@@ */ in their <style> instead.
 KIT_FILES = ("Core", "Workbench", "KD", "Guide", "Quiz", "Notes", "Chat", "RiffReady", "Flexx", "Radio", "Sifter")  # sources/kit/KIT-<Name>.css
 KIT_MARK = re.compile(rb"/\*\s*@@KIT-CSS:([A-Za-z]+)@@\s*\*/")
@@ -63,11 +69,66 @@ def inline_kit(raw, what=""):
     return out
 
 
+def inline_look(raw, what=""):
+    """Expand @@LOOK-BOOTSTRAP[:legacy.key]@@ with ENGN-Look-Bootstrap.js and swap that script's script-src pin."""
+    if b"@@LOOK-BOOTSTRAP" not in raw:
+        return raw
+    path = os.path.join(V, *LOOK_BOOT_PATH.split("/"))
+    assert os.path.isfile(path), ("look bootstrap not found", what, path)
+    base = open(path, "rb").read().replace(b"\r\n", b"\n").rstrip(b"\n")
+    assert b"</script" not in base.lower(), ("look bootstrap would end the script early", path)
+    pin_swaps = []
+    parts = []
+    pos = 0
+    for m in LOOK_MARK.finditer(raw):
+        legacy = (m.group(2) or b"").decode()
+        body = base.replace(b"@@LOOK_LEGACY@@", legacy.encode("ascii"))
+        trail = m.group(3) or b""
+        old_inner = (m.group(1) + trail).replace(b"\r\n", b"\n")
+        nl = b"\r\n" if b"\r\n" in m.group(1) else b"\n"
+        new_inner = nl + body + nl + trail
+        pin_swaps.append((_pin(old_inner), _pin(new_inner)))
+        parts.append(raw[pos:m.start()])
+        parts.append(b"<script>" + new_inner + b"</script>")
+        pos = m.end()
+    if b"@@LOOK-BOOTSTRAP" in raw and not pos:
+        raise AssertionError(("malformed LOOK-BOOTSTRAP marker", what))
+    parts.append(raw[pos:])
+    out = b"".join(parts)
+    assert b"@@LOOK-BOOTSTRAP" not in out, ("unexpanded look marker", what)
+    sm = re.search(rb"(?<![\w-])script-src((?:\s+[^;\"]+?)?)(?=\s*;|\")", out)
+    if not sm:
+        return out
+    directive = sm.group(0)
+    recompute = False
+    for old_pin, new_pin in pin_swaps:
+        if old_pin in directive:
+            directive = directive.replace(old_pin, new_pin, 1)
+        elif new_pin not in directive:
+            recompute = True
+            break
+    if recompute:
+        pins = []
+        _, blocks = parse_html(out.decode("utf-8"), capture_tags=("script",))
+        for block in blocks:
+            attrs, text = block["attrs"], block["text"]
+            if "src" in attrs or not text.strip():
+                continue
+            t = (attrs.get("type") or "").split(";", 1)[0].strip().lower()
+            if t and t not in ("module", "text/javascript", "application/javascript"):
+                continue
+            pins.append(_pin(text.encode("utf-8")))
+        keep = [t for t in sm.group(1).split() if not t.startswith(b"'sha256-")]
+        directive = b" ".join([b"script-src"] + keep + pins)
+    return out[: sm.start()] + directive + out[sm.end() :]
+
+
 def inline_vendor(raw, what=""):
     """Shared vendored browser libraries (sources/vendor/) and shared Omnevum engines (sources/engine/) live once and are inlined at build time where an app holds an @@<NAME>@@ marker
     inside a <script> block. The build replaces the marker with the vendored file and updates the matching script-src sha256 pin (or recomputes
     inline script pins if the marker pin was not listed), so source files can use builder/rename.py --repair-csp without duplicating vendor code."""
     raw = inline_kit(raw, what)
+    raw = inline_look(raw, what)
     matches = [m for m in VENDOR_MARK.finditer(raw) if m.group(2).decode() in VENDOR_FILES]
     if not matches:
         for key in VENDOR_FILES:
