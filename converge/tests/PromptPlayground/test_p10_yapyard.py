@@ -33,7 +33,7 @@ def check(page, width):
     page.route("http**", lambda r: r.abort())
     page.route(ORIGIN + "/", lambda r: r.fulfill(path=PAGE, content_type="text/html"))
     page.route(LOCAL + "/**", mock)
-    page.goto(ORIGIN)
+    page.goto(ORIGIN + "#chat")
     page.evaluate("""base => {
         state.providers = ["fast","slow"].map(id => ({id,name:id,type:"openai",baseUrl:base,model:id,noAuth:true}));
         state.settings.stream = true;

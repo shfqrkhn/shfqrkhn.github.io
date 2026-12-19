@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-09",
+ "generated": "2026-12-19",
  "method": "Goals are inferred from each page's registry tagline, blurb and kind. They are working statements for review; success measures are targets to test, not measured results. stable_edge_checks list what to evaluate against primary sources (browser Baseline data, MDN, research) before adopting; nothing is adopted until measured, tested and reversible. Every success measure begins with 'Target to test' because none has been measured.",
  "apps": [
   {
@@ -631,6 +631,54 @@
    "basis": "inferred from registry tagline and blurb: Ambient sound and radio",
    "status": "inferred, owner to confirm",
    "device_priority": "P4_web_primary"
+  },
+  {
+   "id": "slysolve-puzzle-parlour",
+   "title": "SlySolve Puzzle Parlour",
+   "kind": "games",
+   "archived": false,
+   "goal": "Let a player solve replayable Lights and Dials puzzles on-device, with par and a daily streak.",
+   "success": "Target to test: a seed reproduces its board, move counts and undo behave consistently with par, and the daily streak persists locally.",
+   "stable_edge_checks": [
+    "Seeded puzzle generation and replay determinism",
+    "Move validation, par tracking and undo",
+    "Local daily-streak storage and recovery"
+   ],
+   "basis": "inferred from registry tagline and blurb: Lights and Dials, seeded and replayable",
+   "status": "inferred, owner to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "intelinsight-workbench",
+   "title": "IntelInsight Workbench",
+   "kind": "tools",
+   "archived": true,
+   "goal": "Help someone conduct private open-source research by verifying and connecting evidence on-device.",
+   "success": "Target to test: a local case connects evidence references, integrity digests and investigation notes without sending case data to a server.",
+   "stable_edge_checks": [
+    "Client-side digest correctness",
+    "Source URL validation and provenance",
+    "Local case persistence and export"
+   ],
+   "basis": "inferred from registry tagline and blurb: Private open-source research",
+   "status": "inferred, owner to confirm",
+   "device_priority": "P5_archived"
+  },
+  {
+   "id": "trimtuck-tools",
+   "title": "TrimTuck Tools",
+   "kind": "tools",
+   "archived": true,
+   "goal": "Trim and convert images while stripping camera metadata locally.",
+   "success": "Target to test: exported dimensions and format are correct, camera metadata is stripped, and the original image remains unchanged.",
+   "stable_edge_checks": [
+    "Canvas crop and trim behavior",
+    "Format conversion and output quality",
+    "Metadata removal and export privacy"
+   ],
+   "basis": "inferred from registry tagline and blurb: Trim, convert, strip camera data",
+   "status": "inferred, owner to confirm",
+   "device_priority": "P5_archived"
   }
  ]
 }

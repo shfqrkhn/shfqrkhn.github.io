@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-14",
- "scope": "672 ledger rows. Header counts match row dispositions: reject 340, reference 202, study 115, adapt 12, adopt 1, unavailable 2.",
- "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository; 2026-12-09 additions reviewed from public repository metadata and README excerpts",
+ "generated": "2026-12-19",
+ "scope": "676 ledger rows. Header counts match row dispositions: reject 341, reference 205, study 115, adapt 12, adopt 1, unavailable 2.",
+ "method": "live README fetch via GitHub API (first 5,000 characters kept); sonnet review per batch of 39; judgement from the opening of each README, not the full repository; 2026-12-09 additions reviewed from public repository metadata and README excerpts; 2026-12-19 new radar leads reviewed from upstream README and licence pages, and rename destinations checked against current GitHub pages",
  "counts": {
-  "reject": 340,
-  "reference": 202,
+  "reject": 341,
+  "reference": 205,
   "study": 115,
   "adapt": 12,
   "adopt": 1,
@@ -3995,7 +3995,7 @@
     "omni"
    ],
    "reason": "Declare-then-enforce policy with a review gate on widened access echoes Omni kernel rules; the runtime itself is Linux/WSL infrastructure.",
-   "limits": "Apache-2.0; v0.1.x early; needs Linux/WSL2 runtime. Rename upstream to ai-openshell/openshell observed 2026-12-14.",
+   "limits": "Apache-2.0; v0.1.x early; needs Linux/WSL2 runtime. Current upstream destination https://github.com/ai-openshell/openshell confirmed 2026-12-19.",
    "recheck": "2026-12-14"
   },
   {
@@ -4418,7 +4418,7 @@
     "omni"
    ],
    "reason": "Compare its Obsidian-flavoured-markdown skill with the vault's MPES conventions; copy ideas selectively, since flat indexed versioned notes already work.",
-   "limits": "MIT; last push September 2026; tied to Obsidian plugin conventions. Rename upstream to obsidianmd/obsidian-skills observed 2026-12-14.",
+   "limits": "MIT; last push September 2026; tied to Obsidian plugin conventions. Current upstream destination https://github.com/obsidianmd/obsidian-skills confirmed 2026-12-19.",
    "recheck": "2026-12-14"
   },
   {
@@ -6360,7 +6360,7 @@
     "radar"
    ],
    "reason": "Wikilink graph over an index.md resembles the vault index; worth studying for backlink visualisation, but LLM-heavy.",
-   "limits": "MIT; last release July; LLM agents required."
+   "limits": "MIT; last release July; LLM agents required. Current upstream destination https://github.com/KnowifyLab/Understand-Anything confirmed 2026-12-19."
   },
   {
    "id": "f/prompts.chat",
@@ -6685,7 +6685,7 @@
     "quality"
    ],
    "reason": "Record-and-replay of verified agent steps is a possible lighter pattern beside Omnevum's Playwright gate, though the gate is already deterministic.",
-   "limits": "Apache-2.0; v0.0.4 package; many hosted integrations. Rename upstream to e2e-inc/e2e observed 2026-12-14.",
+   "limits": "Apache-2.0; v0.0.4 package; many hosted integrations. Current upstream destination https://github.com/e2e-inc/e2e confirmed 2026-12-19.",
    "recheck": "2026-12-14"
   },
   {
@@ -8859,6 +8859,54 @@
    "reason": "Power-failsafe embedded filesystem under GPL-2.0; BSD-3-Clause littlefs avoids runtime copyleft conflicts.",
    "limits": "GPL-2.0 copyleft; littlefs fits permissively. Metadata observed 2026-12-14: GPL-2.0, 124 stars, pushed 2026-12-04.",
    "date": "2026-12-14"
+  },
+  {
+   "id": "nico3333fr/CSP-useful",
+   "status": "radar_lead",
+   "category": "Content Security Policy tooling",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "applies_to": [
+    "quality"
+   ],
+   "reason": "Its CSP examples can inform manual review and report interpretation; the repository does not replace Omnevum’s existing CSP generation and enforcement gates, and no measured integration gain was found.",
+   "limits": "MIT; last pushed 2026-07-10; examples and scripts only. No installation or integration test."
+  },
+  {
+   "id": "thetahealth/ironm",
+   "status": "radar_lead",
+   "category": "Quantified self and fitness",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "applies_to": [
+    "strength-tracker"
+   ],
+   "reason": "A read-only comparison for workout logging and health-data workflows. Omnevum has no requirement for an AI fitness coach, and its current fitness app does not need the extra health-data and model-service scope.",
+   "limits": "Apache-2.0 source; the online service stores sensitive health content. Uses a configured LLM and a FastAPI/PostgreSQL backend; no installation, privacy audit, or integration test."
+  },
+  {
+   "id": "ACE-Music/ACE-Music-V1-Flash",
+   "status": "radar_lead",
+   "category": "Local LLM runtimes",
+   "disposition": "reference",
+   "evidence": "readme-read",
+   "applies_to": [
+    "riffready-music-practice"
+   ],
+   "reason": "A read-only comparison for local music generation; RiffReady currently supports music practice and has no generation requirement, so there is no measured fit for adoption.",
+   "limits": "Apache-2.0 source code, but model weights have a separate ACE Music v1 Flash Community License. Hardware/runtime prerequisites and weight terms need separate qualification; no installation or integration test."
+  },
+  {
+   "id": "MehaanM/Operation-Phantom32",
+   "status": "radar_lead",
+   "category": "ESP32-C3 constrained firmware",
+   "disposition": "reject",
+   "evidence": "readme-read",
+   "applies_to": [
+    "none"
+   ],
+   "reason": "No current project goal needs wireless-security firmware. The README describes Wi-Fi deauthentication and BLE attack features, so the lead is excluded from runtime trials and adoption.",
+   "limits": "MIT; reference-only lead. No install or execution performed; upstream documentation restricts use to authorized testing."
   }
  ]
 }
