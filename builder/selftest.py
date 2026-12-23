@@ -261,6 +261,8 @@ if shard_on(2):
     ok("private name list tests", r.returncode == 0, r.stdout[-300:])
     r = run([os.path.join(OM, "test_commit_privacy.py")])
     ok("commit privacy gate tests", r.returncode == 0, (r.stdout + r.stderr)[-400:])
+    r = run([os.path.join(OM, "test_history_root.py")])
+    ok("history root gate tests", r.returncode == 0, (r.stdout + r.stderr)[-400:])
     r = run([os.path.join(OM, "test_privacy_bypasses.py")])
     ok("privacy bypass regression tests", r.returncode == 0, (r.stdout + r.stderr)[-400:])
     r = run([os.path.join(OM, "test_dependabot_automerge.py")])
