@@ -30,14 +30,11 @@ Panel ids: `panel-today`, `panel-apps`, `panel-settings`. Settings blocks (`.omn
 | Vault card | `.omn-vault` | Storage summary list inside Settings |
 | Primary action | `.omn-btn` | Teal fill: backup |
 | Secondary | `.omn-btn.omn-ghost` | Outlined: restore |
-| QR row | `.omn-qr` | Sync with another device (phase 5) |
 
 ## Course embed
 
 | Component | Class | Use |
 | --- | --- | --- |
-| Start here | `.omn-start` | Lazy game or large extra |
-| Meta line | `.omn-meta` | Size and offline note |
 | Course Library | `.lib-shelf`, `.lib-xref` | Five shelves on `./courses/` consolidating 16 courses under `ScrollShed` |
 
 ## Rules

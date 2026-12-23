@@ -4,7 +4,7 @@ One package for every rebuilt app. It does **not** impose a uniform Omnevum look
 
 ## Owner rule (floor, not layout)
 
-Each app **maximises its own requirement KPIs and objectives** over conformance to the shared frame. The frame is a **minimal floor**, not a rigid layout: apps may choose their own layout, navigation, and interaction model when that measurably beats the default frame on app KPIs (record the trade-off in `specs/<slug>.md`).
+Each app **maximises its own requirement KPIs and objectives** over conformance to the shared frame. The frame is a **minimal floor**, not a rigid layout: apps may choose their own layout, navigation, and interaction model when that measurably beats the default frame on app KPIs (record the trade-off in `specs/<slug>.md`, from `specs/TEMPLATE.md`).
 
 **Non-negotiables (gates still fail):** obvious link back to the hub (`frame_gate.json` ids), factory reset, isolated demo plus tour (`demo-mode.js`), offline behaviour, square corners, `[hidden]` display rule, accessibility, privacy.
 
@@ -66,4 +66,4 @@ Apps set optional `--omn-frame-*` variables; otherwise the frame reads `--ink`, 
 
 ## Per-app design
 
-Record rationale in `specs/<slug>.md`. See `specs/tickletodo-tasks.md` for the first rebuild.
+Record rationale in `specs/<slug>.md`.
