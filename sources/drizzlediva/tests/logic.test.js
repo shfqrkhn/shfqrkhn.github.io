@@ -295,6 +295,12 @@ test('more serious warnings come first', () => {
   const j = { features: [...ca({ alert_type: 'statement' }).features, ...ca({ alert_type: 'warning' }).features] };
   eq(L.live(L.readAlerts('ca', j), NOW).map(a => a.level), [3, 0]);
 });
+test('Canadian warnings carry the official colour, and the colour ranks first', () => {
+  eq(['yellow', 'Orange', 'RED', 'purple', null, undefined].map(c => L.readAlerts('ca', ca({ risk_colour_en: c }))[0].colour), ['yellow', 'orange', 'red', '', '', '']);
+  eq(L.readAlerts('us', us())[0].colour, '');
+  const j = { features: [['warning', null], ['warning', 'yellow'], ['advisory', 'red'], ['watch', 'orange']].map(([alert_type, risk_colour_en]) => ca({ alert_type, risk_colour_en }).features[0]) };
+  eq(L.live(L.readAlerts('ca', j), NOW).map(a => a.colour), ['red', 'orange', 'yellow', '']);
+});
 test('which warning services cover a place', () => {
   eq(['CA', 'US', 'PR', 'GU', 'VI', 'AS', 'MP', 'JP', null].map(c => L.services({ cc: c })), [['ca'], ['us'], ['us'], ['us'], ['us'], ['us'], ['us'], [], ['ca', 'us']]);
   const loc = (tz, c, u) => L.covered({ cc: null, tz }, c, u);

@@ -32,6 +32,13 @@ a{color:var(--acc)}
 #alerts details{margin:var(--s2) 0;border:2px solid var(--fg)}
 #alerts summary{display:flex;align-items:center;gap:var(--s2);min-height:44px;padding:var(--s1) var(--s3);cursor:pointer;font-weight:700;background:var(--fg);color:var(--bg)}
 #alerts summary small{font-weight:400;margin-left:auto;text-align:right}
+#alerts .lvl{border:1px solid;padding:0 var(--s1);font-size:.875rem}
+/* Environment Canada's alert colours, the same in every look; the word is shown too. */
+#alerts details.yellow{--band:#ffd400;--ink:#000}
+#alerts details.orange{--band:#ff8c00;--ink:#000}
+#alerts details.red{--band:#b3001b;--ink:#fff}
+#alerts details:is(.yellow,.orange,.red){border-color:var(--band)}
+#alerts details:is(.yellow,.orange,.red) summary{background:var(--band);color:var(--ink)}
 #alerts .body{padding:var(--s2) var(--s3)}
 #alerts .txt{white-space:pre-line;overflow-wrap:anywhere}
 #alerts>p{margin:var(--s1) 0;font-size:.875rem;color:var(--mut)}

@@ -153,7 +153,7 @@
     const got = asked.filter(s => d.al[s]), zone = tz || 'UTC', failed = asked.filter(s => fault(p, 'al-' + s)), live = L.live(got.flatMap(s => d.al[s].list), t), at = s => clockAt(d.al[s].taken, zone);
     for (const a of live) {
       const end = has(a.end) ? a.end : a.expires;
-      out.push(h('details', { 'data-id': a.id, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, h('span', null, a.name), has(end) ? h('small', null, 'until ' + (L.zoned(end, zone).date === L.zoned(t, zone).date ? '' : dayName(L.zoned(end, zone).date) + ' ') + clockAt(end, zone)) : null),
+      out.push(h('details', { 'data-id': a.id, class: a.colour, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, a.colour ? h('span', { class: 'lvl' }, a.colour[0].toUpperCase() + a.colour.slice(1)) : null, h('span', null, a.name), has(end) ? h('small', null, 'until ' + (L.zoned(end, zone).date === L.zoned(t, zone).date ? '' : dayName(L.zoned(end, zone).date) + ' ') + clockAt(end, zone)) : null),
         h('div', { class: 'body' }, h('p', null, a.area), h('p', { class: 'txt' }, a.text), h('p', { class: 'mut' }, (a.country === 'ca' ? 'Data Source: ' : 'Issued by ') + a.agency + '. ', link(LINKS[a.country], 'Official warnings')))));
     }
     if (live.length) {
@@ -301,7 +301,7 @@
       fc: { taken: t, d: { tz, current: { t, temp: hours[0].temp, feels: hours[0].feels, code: 3 }, hours, days, feelsHigh: -2 } },
       en: { taken: t, d: { days: days.map((x, i) => ({ date: x.date, hi: [x.hi - i * 0.6, x.hi + i * 0.6], lo: [x.lo - i * 0.5, x.lo + i * 0.5], wet: i % 3 ? 0.1 : 0.7, runs: 90, centres: 3 })), t0: from, runs } },
       mo: { taken: t, d: { days: models } }, hi: past,
-      al: { ca: { taken: t, list: [{ id: 'demo', country: 'ca', name: 'Example snowfall warning', area: 'Example Bay', agency: 'an invented agency', text: 'This is an invented warning. Real ones show the official text here, unchanged.', end: t + 8 * L.HOUR, expires: t + 6 * L.HOUR, level: 3 }] } }
+      al: { ca: { taken: t, list: [{ id: 'demo', country: 'ca', name: 'Example snowfall warning', area: 'Example Bay', agency: 'an invented agency', text: 'This is an invented warning. Real ones show the official text here, unchanged.', end: t + 8 * L.HOUR, expires: t + 6 * L.HOUR, level: 3, colour: 'yellow' }] } }
     };
   }
   const tourSteps = [

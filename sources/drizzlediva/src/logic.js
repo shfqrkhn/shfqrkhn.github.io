@@ -242,7 +242,7 @@
   const when = s => { const t = typeof s === 'string' ? Date.parse(s) : NaN; return isFinite(t) ? t : null; };
   const str = s => (typeof s === 'string' ? s : '');
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const CA_LEVEL = { warning: 3, watch: 2, advisory: 1 }, US_LEVEL = { Extreme: 4, Severe: 3, Moderate: 2, Minor: 1 };
+  const CA_LEVEL = { warning: 3, watch: 2, advisory: 1 }, CA_COLOURS = ['yellow', 'orange', 'red'], US_LEVEL = { Extreme: 4, Severe: 3, Moderate: 2, Minor: 1 };
   const inRing = (x, y, r) => r.reduce((c, [a, b], i) => { const [d, e] = r[(i + 1) % r.length]; return (b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a ? !c : c; }, false);
   // Does a warning's area cover the place? An area that cannot be read counts as covering it.
   function covers(g, p) {
@@ -259,15 +259,17 @@
       const p = x.properties || {};
       if (country === 'ca') {
         if (str(p.status_en).toLowerCase() === 'ended') return null;
-        return { id: str(x.id), country, name: cap(str(p.alert_name_en)) || 'Weather alert', area: (x.nearby ? 'Nearby: ' : '') + str(p.feature_name_en), agency: 'Environment and Climate Change Canada', text: str(p.alert_text_en), end: when(p.event_end_datetime), expires: when(p.expiration_datetime), level: CA_LEVEL[str(p.alert_type)] || 0 };
+        const colour = CA_COLOURS.find(c => c === str(p.risk_colour_en).toLowerCase()) || '';
+        return { id: str(x.id), country, colour, name: cap(str(p.alert_name_en)) || 'Weather alert', area: (x.nearby ? 'Nearby: ' : '') + str(p.feature_name_en), agency: 'Environment and Climate Change Canada', text: str(p.alert_text_en), end: when(p.event_end_datetime), expires: when(p.expiration_datetime), level: CA_LEVEL[str(p.alert_type)] || 0 };
       }
       const codes = ((p.parameters && p.parameters.VTEC) || []).map(v => (/^\/[A-Z]\.([A-Z]{3})\./.exec(v) || [])[1]);
       if (['Test', 'Exercise', 'System', 'Draft'].includes(p.status) || p.messageType === 'Cancel' || p.urgency === 'Past' || (codes.length && codes.every(c => ['UPG', 'CAN', 'EXP'].includes(c)))) return null;
-      return { id: str(p.id || x.id), country, name: str(p.event) || 'Weather alert', area: str(p.areaDesc), agency: str(p.senderName) || 'National Weather Service', text: [p.headline, p.description, p.instruction].map(str).filter(Boolean).join('\n\n'), end: when(p.ends), expires: when(p.expires), level: US_LEVEL[p.severity] || 0 };
+      return { id: str(p.id || x.id), country, colour: '', name: str(p.event) || 'Weather alert', area: str(p.areaDesc), agency: str(p.senderName) || 'National Weather Service', text: [p.headline, p.description, p.instruction].map(str).filter(Boolean).join('\n\n'), end: when(p.ends), expires: when(p.expires), level: US_LEVEL[p.severity] || 0 };
     }).filter(Boolean);
   }
+  const rank = a => CA_COLOURS.indexOf(a.colour);                             // saved and US warnings have no colour and rank last
   const live = (alerts, now) => alerts.filter(a => { const end = has(a.end) ? a.end : a.expires; return !has(end) || now < end; })
-    .map(a => Object.assign({}, a, { mayChange: has(a.expires) && now >= a.expires })).sort((a, b) => b.level - a.level);
+    .map(a => Object.assign({}, a, { mayChange: has(a.expires) && now >= a.expires })).sort((a, b) => rank(b) - rank(a) || b.level - a.level);
 
   /* ---- age, saved state, backup ---- */
   const old = (taken, now) => !has(taken) || now - taken >= OLD_MS;
