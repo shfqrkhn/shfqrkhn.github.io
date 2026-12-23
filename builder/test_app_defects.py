@@ -56,11 +56,11 @@ class FlexxFilesRest(Browser):
 
     def test_rest_timer_survives_reload(self):
         page = self.open(self.PATH)
-        page.wait_for_function("document.body.classList.contains('ready')")
+        page.wait_for_function("() => document.body.classList.contains('ready')")
         page.evaluate("startTimer(120, 'Rest')")
         page.wait_for_timeout(1600)
         page.reload()
-        page.wait_for_function("document.body.classList.contains('ready')")
+        page.wait_for_function("() => document.body.classList.contains('ready')")
         page.wait_for_selector("#timer.show .timer-time")
         clock = page.inner_text("#timer .timer-time")
         minutes, seconds = (int(x) for x in clock.split(":"))
@@ -70,10 +70,10 @@ class FlexxFilesRest(Browser):
 
     def test_stopped_or_finished_timer_is_not_brought_back(self):
         page = self.open(self.PATH)
-        page.wait_for_function("document.body.classList.contains('ready')")
+        page.wait_for_function("() => document.body.classList.contains('ready')")
         page.evaluate("startTimer(60, 'Rest'); stopTimer()")
         page.reload()
-        page.wait_for_function("document.body.classList.contains('ready')")
+        page.wait_for_function("() => document.body.classList.contains('ready')")
         self.assertFalse(page.evaluate("document.getElementById('timer').classList.contains('show')"))
 
 
@@ -138,7 +138,7 @@ class ProjectPopQuizBank(Browser):
 
     def test_anki_headers_and_label(self):
         page = self.open(self.PATH)
-        page.wait_for_function("window.PMQ_API && PMQ_API.exportBank")
+        page.wait_for_function("() => window.PMQ_API && PMQ_API.exportBank")
         text = page.evaluate("PMQ_API.exportBank([{questionText:'Q',choices:['a','b'],correctAnswer:1,explanation:'E'}])")
         lines = text.split("\n")
         self.assertTrue(lines[0].startswith("#"), lines[0])
