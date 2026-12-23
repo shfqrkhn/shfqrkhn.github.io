@@ -28,7 +28,7 @@
       <div id="first-slot"></div>
       <p><button type="button" id="try-demo" class="btn">Try the demo</button></p>
     </section>
-    <section id="today" class="card" aria-label="Today" tabindex="-1" hidden>
+    <section id="today" data-demo-tour class="card" aria-label="Today" tabindex="-1" hidden>
       <div class="where">
         <button type="button" id="place" class="btn quiet" aria-haspopup="dialog"></button>
         <span id="age" class="mut"></span>
@@ -42,24 +42,24 @@
       <ul id="notes" class="notes"></ul>
       <p class="credit" id="credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a></p>
     </section>
-    <section id="hours" class="card" aria-labelledby="hours-h" tabindex="-1" hidden>
+    <section id="hours" data-demo-tour class="card" aria-labelledby="hours-h" tabindex="-1" hidden>
       <h2 id="hours-h">Next 24 hours</h2>
       <p id="share" class="lead"></p>
       <div id="chart" aria-hidden="true"></div>
       <p id="hours-text" class="mut"></p>
     </section>
-    <section id="week" class="card" aria-labelledby="week-h" tabindex="-1" hidden>
+    <section id="week" data-demo-tour class="card" aria-labelledby="week-h" tabindex="-1" hidden>
       <h2 id="week-h">Next 7 days</h2>
       <div id="en-msg" class="msg" role="status" hidden></div>
       <div id="days"></div>
     </section>
-    <section id="years" class="card" aria-labelledby="years-h" tabindex="-1" hidden>
+    <section id="years" data-demo-tour class="card" aria-labelledby="years-h" tabindex="-1" hidden>
       <h2 id="years-h">Feels-like highs, this week in past years</h2>
       <div id="hi-msg" class="msg" role="status" hidden></div>
       <ul id="year-list" class="years"></ul>
       <p id="years-note" class="mut"></p>
     </section>
-    <section id="settings" class="card" aria-labelledby="set-h" tabindex="-1">
+    <section id="settings" data-demo-tour class="card" aria-labelledby="set-h" tabindex="-1">
       <h2 id="set-h">Settings</h2>
       <fieldset><legend>Units</legend><div class="opts">
         <label class="opt"><input type="radio" name="units" id="units-c" value="c"><span>Celsius, km/h</span></label>

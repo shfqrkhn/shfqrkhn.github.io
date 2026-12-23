@@ -1,6 +1,6 @@
 """DrizzleDiva browser journeys on the built page, with invented service answers and no real network.
 Run: python converge/tests/DrizzleDiva/smoke_drizzlediva.py [--only text] [--shard 1/4] [--engine webkit] [--page path/to/index.html]"""
-import argparse, contextlib, datetime as dt, functools, http.server, json, pathlib, re, sys, threading, time, urllib.parse as up
+import argparse, contextlib, datetime as dt, functools, http.server, itertools, json, pathlib, re, sys, threading, time, urllib.parse as up
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright
 
@@ -183,6 +183,7 @@ class Tab:
         return sum(c[0] == s for c in self.m.calls)
 
     def close(self):
+        self.ctx.unroute_all(behavior="ignoreErrors")
         self.ctx.close()
 
 
@@ -436,11 +437,11 @@ def demo(s):
     steps = 0
     while t.p.evaluate("()=>!!document.querySelector('#omnDemoTour[open]')") and steps < 12:
         t.p.locator("#omnDemoTour button").last.click(); steps += 1
-    check("tour reaches its end", 4 <= steps < 12, steps)
+    check("tour reaches its end and leaves nothing outlined", 4 <= steps < 12 and not t.p.locator(".omn-demo-focus").count(), (steps, t.p.locator(".omn-demo-focus").count()))
     check("demo shows every card, labelled as an example", all(t.text(x) for x in ("#now", "#wear", "#hours", "#week", "#years", "#alerts")) and "Example" in t.text("#place"), t.text("#today")); s.shot(t, "demo", full=True)
     t.p.locator("#week summary").first.click(); t.p.click("#refresh"); t.p.click("#place"); t.p.fill("#q", "Oslo"); t.p.press("#q", "Enter"); t.p.wait_for_timeout(200); t.p.click("#places [data-close]")
     check("demo makes no requests", not m.calls, m.calls); t.p.click("#omnExitDemo")
-    check("leaving the demo returns the real place, unchanged", t.has("#place", "Ottawa") and t.p.evaluate("k=>localStorage.getItem(k)", KEY) == before)
+    check("leaving the demo returns the real place, unchanged", t.has("#place", "Ottawa") and t.p.evaluate("k=>localStorage.getItem(k)", KEY) == before, (t.text("#place"), t.saved() == json.loads(before), [c[0] for c in m.calls]))
     check("demo data is wiped", t.p.evaluate("()=>Object.keys(localStorage).filter(k=>k.startsWith('omn.demo')).length") == 0); t.close()
     t = Tab(s, Mock()); t.p.click("#try-demo"); check("first run can start the demo", t.until("()=>!!document.querySelector('#omnDemoTour[open]')")); t.close()
 
@@ -485,6 +486,57 @@ def layout_and_access(s):
     check("policy allows the six services and this site, nothing else", set(hosts) - {"'self'"} == want and "unsafe" not in csp.replace("'unsafe-hashes'", ""), csp[:900])
     t.p.click("#help"); h = t.text("#help-box"); need = ("90 days", "CC BY 4.0", "GeoNames", "ECMWF", "Data Source: Environment and Climate Change Canada", "National Weather Service", "MIT", "values are combined", "Canada's official")
     check("Help covers logs, credits and scales", all(x in h for x in need), [x for x in need if x not in h]); t.close()
+
+
+def pairwise(axes):
+    """Greedy set of rows in which every pair of values from two axes appears at least once."""
+    names = list(axes); rows = []
+    left = {(a, x, b, y) for a, b in itertools.combinations(names, 2) for x in axes[a] for y in axes[b]}
+    every = [dict(zip(names, v)) for v in itertools.product(*axes.values())]
+    covers = lambda r: {(a, r[a], b, r[b]) for a, b in itertools.combinations(names, 2)}
+    while left:
+        best = max(every, key=lambda r: len(covers(r) & left)); rows.append(best); left -= covers(best)
+    return rows
+
+
+def combination(s, c, warn=False):
+    m = Mock(); m.plan.update(ca=lambda r, q: m.json(r, dict(features=[ca_alert(event_end_datetime=iso(m.now + dt.timedelta(hours=9)))])), us=lambda r, q: m.json(r, dict(features=[us_alert(ends=iso(m.now + dt.timedelta(hours=9)))]))) if warn else None
+    down = lambda r, q: r.fulfill(status=500, body="{}", headers={"access-control-allow-origin": "*"})
+    if c["data"] == "partial":
+        m.plan.update(history=down, ensemble=down, models=down)
+    z = ZoneInfo(PLACES[c["place"]]["timezone"]); start = dt.datetime(2026, 1, 15, 10 if c["time"] == "day" else 19, 0, 30, tzinfo=z).astimezone(dt.timezone.utc)
+    t = Tab(s, m, now=start, color_scheme=c["look"], viewport=dict(width=320, height=640)); t.add(c["place"]); t.has("#place", c["place"]); t.idle()
+    t.p.locator("#units-" + c["units"]).check(); t.p.locator("#warm-%d" % c["warmth"]).check()
+    if c["data"] in ("aged", "old"):
+        m.plan.update({k: (lambda r, q: r.abort()) for k in ("forecast", "ensemble", "models", "history", "ca", "us")})
+        t.back(start + dt.timedelta(hours=2 if c["data"] == "aged" else 3, minutes=5))
+    wear, page, bad = t.text("#wear"), t.text("body"), []
+    if c["data"] == "old":
+        bad += ["advice from old data"] if wear or t.text("#notes") or t.text("#now") or "Needs a connection" not in page else []
+    else:
+        bad += ["no advice"] if "coat" not in wear.lower() else []
+        bad += ["wrong window"] if ("Tonight" in wear) != (c["time"] == "evening") else []
+        bad += ["wrong unit"] if ("27\u00b0" if c["units"] == "f" else "-3\u00b0") not in t.text("#now") else []
+    bad += ["unreadable value"] if re.search("NaN|null|undefined|Infinity", page) else []
+    bad += ["sideways scroll"] if t.p.evaluate("()=>document.documentElement.scrollWidth>320") else []
+    alerts = t.text("#alerts")
+    bad += ["warning lost"] if warn and not re.search("snowfall warning|winter storm warning", alerts, re.I) else []
+    bad += ["false all clear"] if c["data"] in ("aged", "old") and c["place"] != "Tokyo" and "No official warnings" in alerts else []
+    bad += t.errors; t.close(); return bad
+
+
+@journey
+def combinations_everyday(s):
+    rows = pairwise(dict(place=["Ottawa", "Buffalo", "Tokyo"], time=["day", "evening"], data=["fresh", "aged", "old", "partial"], units=["c", "f"], warmth=[-1, 0, 1], look=["light", "dark"]))
+    wrong = [(c, b) for c in rows for b in [combination(s, c)] if b]
+    check("%d combinations cover every pair of place, time, data, units, warmth and look" % len(rows), 12 <= len(rows) <= 24 and not wrong, wrong)
+
+
+@journey
+def combinations_old_with_warning(s):
+    rows = [dict(place=p, time=t, data=d, units="c", warmth=0, look="light") for p in ("Ottawa", "Buffalo") for t in ("day", "evening") for d in ("aged", "old")]
+    wrong = [(c, b) for c in rows for b in [combination(s, c, warn=True)] if b]
+    check("a live warning stays with every kind of old forecast", not wrong, wrong)
 
 
 class Suite:

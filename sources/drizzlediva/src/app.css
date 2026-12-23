@@ -1,5 +1,6 @@
 /* @@KIT-CSS:Core@@ */
 /* DrizzleDiva: the clothing line is the headline; everything else stays quiet. */
+:root{--hue:205}
 main>.card{margin:0 0 var(--s3);scroll-margin-top:var(--s2)}
 main>.card:focus{outline:none}
 .card h2,dialog h2{margin:0 0 var(--s2);font-size:1.1rem;line-height:1.3}

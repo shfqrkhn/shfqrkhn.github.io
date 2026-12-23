@@ -515,6 +515,16 @@
       "meta_probe": {},
       "tests": [],
       "notes": "Packed IMDb/TMDB corpus is frozen: the collectors were not carried over, so it cannot be refreshed from this repo. Photos load from the TMDB image CDN when online."
+    },
+    {
+      "id": "drizzlediva-weather",
+      "registry_id": "drizzlediva-weather",
+      "archived": false,
+      "cadence": "never",
+      "paths": ["sources/apps/APPS-APPS-DrizzleDiva-v*.html", "sources/drizzlediva/**"],
+      "meta_probe": {},
+      "tests": [],
+      "notes": "Weather is fetched live by the page. When Open-Meteo, api.weather.gc.ca or api.weather.gov changes its answers, update src/api.js and the fixtures."
     }
   ]
 }

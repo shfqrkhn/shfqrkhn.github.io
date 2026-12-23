@@ -303,7 +303,7 @@
     { title: 'Is this usual?', body: 'The same week in the last five years, from one weather model.', target: '#years' },
     { title: 'Make it yours', body: 'Change units, say if you run cold or warm, and save a copy of your places.', target: '#settings' }
   ];
-  function wipeDemo() { hot = {}; trouble = {}; undo = null; state = null; }
+  function wipeDemo() { put($('days')); put($('alerts')); hot = {}; trouble = {}; undo = null; state = null; }
   function enterDemo() {
     closePlaces(); demo = true; wipeDemo();
     change(s => { Object.assign(s, { places: [{ id: 'demo', name: 'Example Bay', region: '', country: '', cc: 'CA', lat: 0, lon: 0, tz: null }], activeId: 'demo' }); });
