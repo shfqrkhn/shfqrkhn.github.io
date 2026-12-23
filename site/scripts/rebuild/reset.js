@@ -15,6 +15,8 @@
   }
 
   function loadMap() {
+    // A downloaded single file carries the map: fetch cannot read a file beside it.
+    if (global.OMNEVUM_STORAGE_MAP) return Promise.resolve(global.OMNEVUM_STORAGE_MAP);
     return fetch(resolveUrl(MAP_URL)).then(function (r) {
       if (!r.ok) throw new Error("map");
       return r.json();

@@ -34,7 +34,7 @@ if(e.h){show(e.h);return}
 if(e.u){show(e.u);return}
 if(!window.DecompressionStream||!window.Response||!window.Blob||!window.URL){say('This browser cannot open it. Update the browser and try again.');return}
 say('Loading...');try{var b=atob(e.t.content.textContent.replace(/\s+/g,'')),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
-new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(function(x){e.u=URL.createObjectURL(new Blob([x],{type:'text/html'}));show()}).catch(function(){say('It could not be opened. Reload the page and try again.')})}catch(x){say('It could not be opened. Reload the page and try again.')}}
+new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(function(x){e.u=URL.createObjectURL(new Blob([x],{type:'text/html'}));show(e.u)}).catch(function(){say('It could not be opened. Reload the page and try again.')})}catch(x){say('It could not be opened. Reload the page and try again.')}}
 
 var mores=[];document.querySelectorAll('template[data-kd=more]').forEach(function(t){var m=readTpl(t);if(m)mores.push(m)});
 var dupN=0,lastC=Object.create(null);mores.forEach(function(m){var n=Number(m.chunk)||0;if(n>0)lastC[n]=m});mores.sort(function(a,b){return(Number(a.chunk)||0)-(Number(b.chunk)||0)}).forEach(function(m){var n=Number(m.chunk)||0;if(n<1||lastC[n]!==m){dupN++;return}try{merge(D,m.more&&typeof m.more==='object'?m.more:m)}catch(e){dupN++}});
