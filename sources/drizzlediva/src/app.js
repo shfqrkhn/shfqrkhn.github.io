@@ -89,7 +89,7 @@
       const jobs = [];
       if (due(p, 'en', stale(d.en, FRESH.en), byHand)) jobs.push(part(p, 'en', [[A.urls.ensemble(p)]], j => { d.en = { taken: now(), d: L.readEnsemble(j) }; }));
       const feeds = L.services(p).filter(s => due(p, 'al-' + s, stale(d.al[s], byHand ? MIN : FRESH.al), byHand));
-      for (const s of feeds) jobs.push(part(p, 'al-' + s, [[A.urls.alerts(s, p), s]], j => { d.al[s] = { taken: now(), outside: !!j.outside, list: j.outside ? [] : L.readAlerts(s, j) }; }));
+      for (const s of feeds) jobs.push(part(p, 'al-' + s, [[A.urls.alerts(s, p), s]], j => { d.al[s] = { taken: now(), outside: !!j.outside, list: j.outside ? [] : L.readAlerts(s, j, p) }; }));
       await Promise.all(jobs);
       if (!ensOk(d)) await getModels(p, byHand);
       const date = today(p, d), need = yearsNeeded(d, date);

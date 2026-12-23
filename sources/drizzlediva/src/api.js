@@ -15,7 +15,7 @@
       const year = +date.slice(0, 4) - n, c = L.pastDate(date, year);
       return { year, url: 'https://archive-api.open-meteo.com/v1/archive?' + spot(p) + '&models=ecmwf_ifs&daily=apparent_temperature_max&start_date=' + L.addDays(c, -3) + '&end_date=' + L.addDays(c, 10) };
     }),
-    alerts: (service, p) => (service === 'ca' ? 'https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=50&skipGeometry=true&bbox=' + box(p) : 'https://api.weather.gov/alerts/active?point=' + L.coord(p.lat) + ',' + L.coord(p.lon)),
+    alerts: (service, p) => (service === 'ca' ? 'https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=50&bbox=' + box(p) : 'https://api.weather.gov/alerts/active?point=' + L.coord(p.lat) + ',' + L.coord(p.lon)),
     search: text => 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(text) + '&count=8&language=en&format=json'
   };
   const problem = kind => Object.assign(new Error(kind), { kind });
