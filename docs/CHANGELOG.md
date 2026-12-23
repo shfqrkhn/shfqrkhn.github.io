@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-23: The step that labels dependency-update pull requests works again: it creates its three labels when missing and adds them with `gh pr edit`.
 - 2026-12-23: DrizzleDiva: Refresh now fetches the weather and warnings again once the last fetch is a minute old.
 - 2026-12-23: DrizzleDiva 0.1.0 joins as an app: what to wear today, how far about 100 forecast runs agree, how today compares with the last five years, and official Canadian and US warnings. It needs a connection and may contact six named weather services only. Site wording now says most apps work offline. Tests: `converge/tests/DrizzleDiva/`.
 - 2026-12-22: SourceSifter 4.9.0 holds public project records only: import records, the saved-pages list and retired screening rules are gone, and its bookmark download is built from the public list. All 662 projects, filters and comparison stay. RepoRadar reasons and MellowMuffle documents use plain, general wording. Test: `builder/test_no_owner_facts.py`.
