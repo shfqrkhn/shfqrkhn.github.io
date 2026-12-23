@@ -3,6 +3,7 @@
 Newest first. History only: a line here is never a rule.
 
 - 2026-12-23: The "page not found" link is read out with the words on screen.
+- 2026-12-23: The classroom game's footer link reads "Back to hub" in full; the header tile style no longer applies to it there. Test: `builder/test_visible.py`.
 - 2026-12-23: DiagramDuel no longer carries the auction game's lobby code, and its pairing text no longer mentions a QR code it never had. Test: `builder/test_lobby_scope.py`.
 - 2026-12-23: DrizzleDiva: Canadian warnings show Environment Canada's yellow, orange or red level, in words and colour, and the most serious colour comes first.
 - 2026-12-23: Hub spacing is even: Archive has the same gap as other sections, pages line up with the header on phones, the vault block is no longer indented, and Settings shows one line between blocks.
