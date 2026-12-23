@@ -17,7 +17,7 @@
   var audio = { ctx: null, unlocked: false };
   var soundBankReady = false;
   var metro = { on: false, next: 0, timer: null, bpm: 96, tap: [] };
-  var tuner = { stream: null, node: null, anim: 0 };
+  var tuner = { stream: null, node: null, timer: 0 };
   var wake = { sentinel: null };
   var scorePlaying = false;
 
@@ -367,6 +367,66 @@
   byId("pitch").onchange = function () { referencePitch = bounded(this); showTargets(); };
   drawNeck();
 
+  // Chord finder. Shapes are [frets, fingers, baseFret, barres], low E first; a fret above 0 counts from baseFret.
+  var chordData = JSON.parse(byId("rr-chords").textContent);
+  var chordTypes = { major: "major", minor: "minor", "7": "7", m7: "minor 7", maj7: "major 7", sus2: "sus2", sus4: "sus4", dim: "diminished", aug: "augmented" };
+  var openStrings = ["low E", "A", "D", "G", "B", "high E"];
+  var chordIndex = 0;
+  function chordShapes(root, type) {
+    var row = chordData[root];
+    if (!row || !Object.prototype.hasOwnProperty.call(row, type)) return [];
+    return row[type].map(function (s) { return { frets: s[0].slice(), fingers: s[1].slice(), baseFret: s[2], barres: s[3].slice() }; });
+  }
+  function svgNode(tag, attrs, text) {
+    var node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function chordSvg(shape, label) {
+    var rows = Math.max.apply(null, [4].concat(shape.frets));
+    var x = function (i) { return 34 + i * 22; }, y = function (fret) { return 28 + (fret - 0.5) * 30; };
+    var svg = svgNode("svg", { viewBox: "0 0 160 " + (36 + rows * 30), role: "img", "aria-label": label, "class": "chord" });
+    for (var f = 0; f <= rows; f++) svg.append(svgNode("line", { x1: x(0), x2: x(5), y1: 28 + f * 30, y2: 28 + f * 30, "class": f === 0 && shape.baseFret === 1 ? "nut" : "wire" }));
+    for (var i = 0; i < 6; i++) svg.append(svgNode("line", { x1: x(i), x2: x(i), y1: 28, y2: 28 + rows * 30, "class": "wire" }));
+    if (shape.baseFret > 1) svg.append(svgNode("text", { x: 2, y: y(1) + 4 }, shape.baseFret + "fr"));
+    shape.barres.forEach(function (fret) {
+      var first = shape.frets.indexOf(fret), last = shape.frets.lastIndexOf(fret);
+      svg.append(svgNode("rect", { x: x(first) - 9, y: y(fret) - 9, width: x(last) - x(first) + 18, height: 18, rx: 9, "class": "barre" }));
+      svg.append(svgNode("text", { x: x(first), y: y(fret) + 4, "class": "finger" }, shape.fingers[first] || ""));
+    });
+    shape.frets.forEach(function (fret, i) {
+      if (fret <= 0) { svg.append(svgNode("text", { x: x(i), y: 18, "class": "mark" }, fret < 0 ? "\u00d7" : "\u25cb")); return; }
+      if (shape.barres.indexOf(fret) >= 0) return;
+      svg.append(svgNode("circle", { cx: x(i), cy: y(fret), r: 9, "class": "dot" }));
+      svg.append(svgNode("text", { x: x(i), y: y(fret) + 4, "class": "finger" }, shape.fingers[i] || ""));
+    });
+    return svg;
+  }
+  function drawChord() {
+    var root = Number(byId("chord-root").value), type = byId("chord-type").value;
+    var shapes = chordShapes(root, type);
+    chordIndex = Math.max(0, Math.min(chordIndex, shapes.length - 1));
+    var shape = shapes[chordIndex];
+    var frets = shape.frets.map(function (f) { return f > 0 ? f + shape.baseFret - 1 : f; });
+    var name = notes[root] + " " + chordTypes[type];
+    var count = "Shape " + (chordIndex + 1) + " of " + shapes.length + (shape.baseFret > 1 ? ", from fret " + shape.baseFret : "");
+    var spoken = frets.map(function (fret, i) {
+      return openStrings[i] + " string " + (fret < 0 ? "not played" : fret === 0 ? "open" : "fret " + fret + (shape.fingers[i] ? " finger " + shape.fingers[i] : ""));
+    }).join(", ");
+    byId("chord-diagram").replaceChildren(chordSvg(shape, name + ", " + count.toLowerCase() + ": " + spoken + "."));
+    byId("chord-count").textContent = count;
+    byId("chord-frets").textContent = frets.map(function (f) { return f < 0 ? "x" : f; }).join(" ");
+    byId("chord-prev").disabled = chordIndex === 0;
+    byId("chord-next").disabled = chordIndex === shapes.length - 1;
+  }
+  notes.forEach(function (name, index) { byId("chord-root").add(new Option(name, index)); });
+  ["major", "minor", "7", "m7", "maj7", "sus2", "sus4", "dim", "aug"].forEach(function (key) { byId("chord-type").add(new Option(chordTypes[key], key)); });
+  byId("chord-root").onchange = byId("chord-type").onchange = function () { chordIndex = 0; drawChord(); };
+  byId("chord-prev").onclick = function () { chordIndex--; drawChord(); };
+  byId("chord-next").onclick = function () { chordIndex++; drawChord(); };
+  drawChord();
+
   function scheduleMetro() {
     var ctx = ensureCtx();
     var beats = parseInt(byId("meter").value, 10), sub = Number(byId("subdivision").value);
@@ -414,7 +474,7 @@
   function detectPitch(buf, sampleRate) {
     // Normalized correlation avoids mistaking low guitar strings for a short lag.
     var limit = Math.min(buf.length >> 1, Math.ceil(sampleRate / 50));
-    var best = 0.8, bestLag = 0, previous = 0, rising = false;
+    var best = 0.8, bestLag = 0, previous = 0, before = 0, shift = 0, rising = false;
     for (var lag = Math.floor(sampleRate / 1200); lag <= limit; lag++) {
       var sum = 0, energy = 0;
       for (var i = 0; i < limit; i++) {
@@ -426,12 +486,15 @@
       var corr = sum / energy;
       if (rising && corr < previous && previous > best) {
         best = previous; bestLag = lag - 1;
+        // Fit a parabola through the peak and its neighbours: whole samples are too coarse for high notes.
+        shift = 0.5 * (before - corr) / (before - 2 * previous + corr) || 0;
         if (best > 0.96) break;
       }
       rising = corr > previous && lag > Math.floor(sampleRate / 1200);
+      before = previous;
       previous = corr;
     }
-    return bestLag ? sampleRate / bestLag : null;
+    return bestLag ? sampleRate / (bestLag + shift) : null;
   }
 
   function hzToNote(hz) {
@@ -453,20 +516,23 @@
       tuner.stream = stream;
       var ctx = ensureCtx();
       var src = ctx.createMediaStreamSource(stream);
-      var proc = ctx.createScriptProcessor(4096, 1, 1);
-      proc.onaudioprocess = function (e) {
-        var ch = e.inputBuffer.getChannelData(0);
-        var hz = detectPitch(ch, ctx.sampleRate);
+      // Polled AnalyserNode: no deprecated ScriptProcessor, and no worklet module (the page CSP does not allow blob scripts).
+      var analyser = ctx.createAnalyser();
+      analyser.fftSize = 4096;
+      var samples = new Float32Array(analyser.fftSize);
+      src.connect(analyser);
+      tuner.node = src;
+      clearInterval(tuner.timer);
+      tuner.timer = setInterval(function () {
+        analyser.getFloatTimeDomainData(samples);
+        var hz = detectPitch(samples, ctx.sampleRate);
         if (!hz) return;
         var info = hzToNote(hz);
         document.getElementById("tuner-note").textContent = info.name;
         document.getElementById("tuner-cents").textContent = String(info.cents);
         document.getElementById("tuner-hz").textContent = info.hz;
         document.getElementById("tuner-conf").textContent = "ok";
-      };
-      src.connect(proc);
-      proc.connect(ctx.destination);
-      tuner.node = proc;
+      }, Math.round(1000 * analyser.fftSize / ctx.sampleRate));
       document.getElementById("tuner-mic").disabled = true;
       document.getElementById("tuner-stop").disabled = false;
     }).catch(function () { setStatus("Microphone permission denied"); });
@@ -474,6 +540,7 @@
 
   function stopTuner() {
     if (tuner.stream) tuner.stream.getTracks().forEach(function (t) { t.stop(); });
+    clearInterval(tuner.timer);
     if (tuner.node) try { tuner.node.disconnect(); } catch (e) {}
     tuner.stream = null;
     tuner.node = null;
@@ -498,10 +565,10 @@
     if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sysLook(); applyLook(look); } });
   } catch (e) {}
 
-  // Views and deep links: #practice, #tools, #tools/reference-tone, #tools/metronome, #tools/tuner (home = no hash)
+  // Views and deep links: #practice, #tools, #tools/reference-tone, #tools/metronome, #tools/tuner, #tools/chord-finder (home = no hash)
   var APP_NAME = "RiffReady Music Practice";
   var VIEWS = { practice: "Practice", tools: "Tools" };
-  var TOOLS = { "reference-tone": { id: "tool-reference-tone", label: "Reference tone" }, "metronome": { id: "tool-metronome", label: "Metronome" }, "tuner": { id: "tool-tuner", label: "Chromatic tuner" } };
+  var TOOLS = { "reference-tone": { id: "tool-reference-tone", label: "Reference tone" }, "metronome": { id: "tool-metronome", label: "Metronome" }, "tuner": { id: "tool-tuner", label: "Chromatic tuner" }, "chord-finder": { id: "tool-chord-finder", label: "Chord finder" } };
   var lastHash = null;
 
   function showView(name) {
@@ -843,6 +910,8 @@
     parseLrc: parseLrc,
     voiceStyle: voiceStyle,
     mediaTime: mediaTime,
+    detectPitch: detectPitch,
+    chordShapes: chordShapes,
     practiceState: function () {
       var r = atApi ? atApi.playbackRange : null;
       return {

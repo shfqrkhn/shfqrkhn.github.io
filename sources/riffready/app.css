@@ -57,6 +57,15 @@ h1,h2,h3{font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,seri
 #neck .pattern{font-weight:bold;color:var(--fg);background:color-mix(in srgb,var(--acc) 22%,var(--card))}
 #neck .playing,#metro-beat.downbeat{background:var(--acc);color:var(--on-acc);text-decoration:underline}
 #metro-beat{padding:.4rem}
+#chord-diagram svg.chord{display:block;width:min(100%,15rem);height:auto;margin:var(--s3) auto;fill:var(--ink)}
+.chord .wire{stroke:var(--mut);stroke-width:1}
+.chord .nut{stroke:var(--ink);stroke-width:5}
+.chord text{font-size:11px;fill:var(--ink)}
+.chord .mark,.chord .finger{text-anchor:middle}
+.chord .mark{font-size:14px}
+.chord .dot,.chord .barre{fill:var(--acc)}
+.chord .finger{fill:var(--on-acc);font-weight:700}
+#chord-frets{display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:.15em}
 #library .row-actions,#reviews .row-actions{padding:.5rem 0;border-bottom:1px solid var(--line)}
 
 #transport .ctl{flex:1 1 6rem}
