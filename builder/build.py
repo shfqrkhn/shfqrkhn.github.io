@@ -154,6 +154,9 @@ def inline_engine(raw, what=""):
         assert os.path.isfile(path), ("engine file not found", what, path)
         with open(os.path.join(V, "engine", "ENGN-Calendar.js"), "rb") as calendar:
             body = calendar.read() + b"\n" + open(path, "rb").read()
+        if b'id="aa-lobby"' in raw:
+            with open(os.path.join(V, "engine", "ENGN-AuctionLobby-UI.js"), "rb") as lobby:
+                body += b"\n" + lobby.read()
         assert b"</script" not in body.lower(), ("engine text would end the script early", path)
         out = out[:m.start()] + b"<script>\n" + body + b"\n</script>" + out[m.end():]
         assert out.count(b"<script>") == 1 and b"@@KD-ENGINE" not in out, ("a reader must hold one inline script", what)
