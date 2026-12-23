@@ -72,8 +72,8 @@
         bExp.setAttribute("aria-label", "Back up " + app.title + " data");
         bExp.addEventListener("click", function () {
           reset.exportWithAlert(reset.exportAppData(app.id), app.id + "-export.json").then(function (json) {
-            if (statusEl) statusEl.textContent = "Backed up " + app.title + "." +
-              (JSON.parse(json).omittedLocalStorage ? " It is not complete: browser storage could not be read. Try again." : "");
+            var unread = reset.unreadNote(JSON.parse(json));
+            if (statusEl) statusEl.textContent = "Backed up " + app.title + "." + (unread ? " " + unread : "");
           }).catch(function () {
             if (statusEl) statusEl.textContent = "Could not back up " + app.title + ".";
           });
@@ -248,11 +248,11 @@
     });
     btnExport.addEventListener("click", function () {
       reset.exportWithAlert(reset.exportAllData(), "omnevum-export.json").then(function (json) {
-        var file = JSON.parse(json), omitted = file.omittedDatabases;
+        var file = JSON.parse(json), omitted = file.omittedDatabases, unread = reset.unreadNote(file);
         // A backup with a hole in it is not the last full export.
-        if (omitted || file.omittedLocalStorage) {
+        if (omitted || unread) {
           status.textContent = (omitted ? "Backup saved without " + omitted.join(", ") + ". Use that app's own backup." : "Backup saved.") +
-            (file.omittedLocalStorage ? " It is not complete: browser storage could not be read. Try again." : "");
+            (unread ? " " + unread : "");
           return;
         }
         status.textContent = "Backup saved.";

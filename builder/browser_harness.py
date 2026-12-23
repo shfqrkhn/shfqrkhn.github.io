@@ -20,7 +20,7 @@ def serve(route):
     if url.path == "/":
         return route.fulfill(content_type="text/html", body='<script src="scripts/rebuild/reset.js"></script>')
     if url.path not in ("/scripts/rebuild/" + name for name in
-                         ("reset.js", "storage-map.json", "app-manifests.json")):
+                         ("vault.js", "reset.js", "storage-map.json", "app-manifests.json")):
         return route.abort()
     route.fulfill(path=SITE / "scripts/rebuild" / Path(url.path).name)
 

@@ -193,10 +193,11 @@
         }).then(function (json) {
           offerShare(json);
           var file = JSON.parse(json), omitted = file.omittedDatabases;
+          var unread = window.OmnevumReset.unreadNote(file);
           // A backup with a hole in it is not the last backup.
-          if (omitted || file.omittedLocalStorage) {
+          if (omitted || unread) {
             status.textContent = (omitted ? "Backup saved without " + omitted.join(", ") + ". Use that app's own backup." : "Backup saved.") +
-              (file.omittedLocalStorage ? " It is not complete: browser storage could not be read. Try again." : "");
+              (unread ? " " + unread : "");
             return;
           }
           status.textContent = "Backup saved.";

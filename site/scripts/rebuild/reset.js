@@ -437,7 +437,7 @@
     var row = (map.indexedDB || []).find(function (x) { return x.dbName === name; });
     return exportAppData(row.namespace, map).then(function (json) {
       var copy = JSON.parse(json);
-      if (copy.omittedLocalStorage || (copy.omittedDatabases || []).indexOf(name) >= 0) throw new Error("no safety copy");
+      if (unreadNote(copy) || (copy.omittedDatabases || []).indexOf(name) >= 0) throw new Error("no safety copy");
       var file = "omnevum-before-restore-" + name + ".json";
       downloadText(file, json);
       return file;
@@ -561,9 +561,13 @@
           };
           g.onerror = function () { reject(g.error); };
         });
-      }).then(finish, finish);
+      }).then(finish, unread);
     }
-    return finish();
+    return unread();
+    function unread() {
+      snap.omittedVault = true;
+      return finish();
+    }
   }
 
   function exportAllData(map) {
@@ -577,7 +581,10 @@
       }
     } catch (e) { snap.omittedLocalStorage = true; }
     return addDatabases(map, null, snap).then(function () {
-      if (!global.OmnevumVault || !global.OmnevumVault.exportBackup) return JSON.stringify(snap, null, 2);
+      if (!global.OmnevumVault || !global.OmnevumVault.exportBackup) {
+        snap.omittedVault = true;
+        return JSON.stringify(snap, null, 2);
+      }
       return global.OmnevumVault.exportBackup({ includeLocal: false, secretKeys: map.secretKeys }).then(function (vaultJson) {
         var v = JSON.parse(vaultJson);
         ["localStorage", "databases", "omittedSecrets", "omittedDatabases", "omittedLocalStorage", "secretWarning"].forEach(function (k) {
@@ -642,6 +649,12 @@
     URL.revokeObjectURL(a.href);
   }
 
+  /** The parts of an export that could not be read, as a sentence; empty when all were. */
+  function unreadNote(file) {
+    var parts = [file.omittedLocalStorage && "browser storage", file.omittedVault && "the Omnevum vault"].filter(Boolean);
+    return parts.length ? "It is not complete: " + parts.join(" and ") + " could not be read. Try again." : "";
+  }
+
   /** Single download entry: alert when the JSON marks omitted secrets, then save. */
   function exportWithAlert(jsonOrPromise, filename) {
     return Promise.resolve(jsonOrPromise).then(function (json) {
@@ -649,9 +662,8 @@
       try {
         var parsed = JSON.parse(json);
         if (parsed.secretWarning) alert(SECRET_WARN);
-        if (parsed.omittedLocalStorage) {
-          alert("This export could not read browser storage, so saved settings and app data may be missing. Try again.");
-        }
+        var unread = unreadNote(parsed);
+        if (unread) alert(unread);
         if (parsed.omittedDatabases) {
           alert("This export could not include: " + parsed.omittedDatabases.join(", ") +
             ". Use that app's own backup before you reset it.");
@@ -733,6 +745,7 @@
     exportAllData: function () { return loadMap().then(exportAllData); },
     exportVaultComplete: exportVaultComplete,
     exportWithAlert: exportWithAlert,
+    unreadNote: unreadNote,
     importData: importData,
     restoreDatabases: function (list) { return loadMap().then(function (m) { return restoreDatabases(m, list, null); }); },
     downloadText: downloadText,
