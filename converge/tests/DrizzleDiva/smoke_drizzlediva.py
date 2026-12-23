@@ -137,7 +137,7 @@ class Tab:
         self.p = self.ctx.new_page(); self.p.set_default_timeout(4000)
         self.errors = []
         self.p.on("pageerror", lambda e: self.errors.append(str(e)))
-        self.p.on("console", lambda c: self.errors.append(c.text) if c.type == "error" and "Failed to load resource" not in c.text and "ERR_" not in c.text else None)
+        self.p.on("console", lambda c: self.errors.append(c.text) if c.type == "error" and "Failed to load resource" not in c.text and "ERR_" not in c.text and "Cross-Origin Request Blocked" not in c.text else None)  # both engines' wording for a call the mock aborts; stray calls are caught by the mock
         self.time(now)
         self.p.goto(suite.url + url)
 
@@ -386,7 +386,8 @@ def location(s):
     m = Mock(); m.plan["forecast"] = m.plan["ensemble"] = lambda r, q: r.abort(); m.plan["ca"] = lambda r, q: m.json(r, dict(features=[])); m.plan["us"] = lambda r, q: m.json(r, dict(title="Bad Request", detail="Parameter \"point\" is invalid: out of bounds"), 400)
     t = Tab(s, m, geolocation=dict(latitude=45.41117, longitude=-75.69812), permissions=["geolocation"]); t.p.click("#locate"); t.has("#place", "My location"); t.idle()
     check("phone location without a forecast: covered, and times in the phone's zone", t.has("#alerts", "No official warnings here. Checked 10:00"), t.text("#alerts")); t.close()
-    t = Tab(s, Mock()); t.p.click("#locate"); check("a refusal falls back to search", t.has("#find-msg", "Search") and t.p.locator("#q").is_visible(), t.text("#find-msg")); t.close()
+    t = Tab(s, Mock()); t.p.evaluate("()=>{navigator.geolocation.getCurrentPosition=(ok,no)=>no({code:1})}")  # Firefox automation never answers the prompt
+    t.p.click("#locate"); check("a refusal falls back to search", t.has("#find-msg", "Search") and t.p.locator("#q").is_visible(), t.text("#find-msg")); t.close()
 
 
 @journey
@@ -473,7 +474,7 @@ def backup(s):
     t.p.evaluate("k=>localStorage.removeItem(k)", KEY); t.p.reload(); check("after a reset the page is empty", t.p.locator("#q").is_visible())
     up_ = lambda b: t.p.set_input_files("#restore", dict(name="b.json", mimeType="application/json", buffer=b))
     up_(b"{broken"); check("a damaged backup is refused and changes nothing", t.has("#bk-msg", "Nothing was changed") and not t.saved(), t.text("#bk-msg"))
-    up_(data); t.idle(); after = t.saved(); check("restore gives identical places and settings", all(before[k] == after[k] for k in ("places", "activeId", "units", "warmth")), after)
+    up_(data); t.until("k=>!!localStorage.getItem(k)", KEY); t.idle(); after = t.saved(); check("restore gives identical places and settings", all(before[k] == after[k] for k in ("places", "activeId", "units", "warmth")), after)
     check("restored place loads", t.has("#place", "Oslo") and t.has("#wear", "coat")); t.close()
 
 
