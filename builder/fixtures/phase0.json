@@ -65,6 +65,12 @@
     [],
     []
   ],
+  "drizzlediva-weather": [
+    "apps/drizzlediva-weather",
+    false,
+    [],
+    []
+  ],
   "changechisel-change-control": [
     "courses/changechisel-change-control",
     false,

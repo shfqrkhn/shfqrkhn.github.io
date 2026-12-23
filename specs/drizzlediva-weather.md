@@ -1,0 +1,44 @@
+# DrizzleDiva Weather (`specs/drizzlediva-weather.md`)
+
+## Job
+
+Tell someone what to wear today, how far the forecast can be trusted, and whether today is unusual for the date.
+
+## Non-goals
+
+Radar maps, push notifications, hourly detail past 24 hours, a safety service, and working without a connection.
+
+## Group and budget
+
+Apps, topic `home`. Built page under 250 KB, no runtime libraries. First open of a place, with one search and one day detail: at most 10 requests.
+
+## Acceptance criteria
+
+- **AC-1:** The clothing sentence is the headline and is visible without scrolling at 360 x 640. It covers now to 22:00, or tonight and tomorrow from 18:00, by the place's own clock.
+- **AC-2:** Today's feels-like high is compared with the last five years using one model on both sides.
+- **AC-3:** Each of the next 7 days shows a high, a low, a word for how far the forecasts agree, and the share of forecasts with rain or snow. Opening a day lists each model that has data.
+- **AC-4:** Every result shows its age. At 3 hours old, advice is replaced by "Needs a connection".
+- **AC-5:** Official warnings for Canada and the US show the unchanged text, the agency, the required credit and an official link. A failed check is never shown as "no warnings".
+- **AC-6:** If one service fails, the rest of the page still works and that part says why, with Retry.
+- **AC-7:** Location is asked for only on a tap. Coordinates are rounded to 2 decimals before they are sent. No place appears in the address.
+- **AC-8:** The page's policy allows only the six named weather hosts and this site. Service text is inserted as text, never as markup.
+
+## Storage and offline
+
+One key, `omn.apps.drizzlediva-weather.v1`, schema 1: up to 8 places, units, warmth and the last results. A copy holds places and settings only. Every save re-reads the stored data first, so two tabs do not lose each other's places. Live data needs a network by design.
+
+## Accessibility
+
+Native buttons, dialogs and disclosure rows; 44 px controls; 320 px reflow; the chart has a text equivalent; agreement is a word, never colour alone. axe runs in both looks.
+
+## Demo dataset and feature tour
+
+Invented place and weather in the shared demo's own storage, no requests, and a five-step tour that reaches every card.
+
+## Links other apps can use
+
+`#today`, `#week` and `#years` open that part for the active place.
+
+## Tests
+
+`converge/tests/DrizzleDiva/test_drizzlediva.py` (calculations, services, size) and `smoke_drizzlediva.py` (browser journeys with invented service answers).

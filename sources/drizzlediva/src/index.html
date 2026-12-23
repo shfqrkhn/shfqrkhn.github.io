@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper" data-omn-demo="ready" data-busy="0">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{{CSP}}
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf8f4">
+<meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
+<meta name="application-version" content="{{VERSION}}">
+<title>DrizzleDiva Weather</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the weather</a>
+<div class="wrap narrow">
+  <header class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum">@@ICON:home@@</a>
+    <h1>DrizzleDiva</h1>
+    <button class="ib" id="help" type="button" aria-label="Help" title="Help">@@ICON:help-circle@@</button>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look">@@ICON:sun@@</button>
+  </header>
+  <main id="main" tabindex="-1">
+    <p id="store-msg" class="msg" role="status" hidden></p>
+    <section id="first" class="card" aria-labelledby="first-h" hidden>
+      <h2 id="first-h">What should I wear today?</h2>
+      <p>Pick a place to see what to wear, and how far to trust the forecast.</p>
+      <div id="first-slot"></div>
+      <p><button type="button" id="try-demo" class="btn">Try the demo</button></p>
+    </section>
+    <section id="today" data-demo-tour class="card" aria-label="Today" tabindex="-1" hidden>
+      <div class="where">
+        <button type="button" id="place" class="btn quiet" aria-haspopup="dialog"></button>
+        <span id="age" class="mut"></span>
+        <button type="button" id="refresh" class="ib sm" aria-label="Refresh" title="Refresh">@@ICON:refresh@@</button>
+      </div>
+      <div id="fc-msg" class="msg" role="status" hidden></div>
+      <p id="now"></p>
+      <div id="alerts"></div>
+      <div id="wear" aria-live="polite"></div>
+      <p id="usual"></p>
+      <ul id="notes" class="notes"></ul>
+      <p class="credit" id="credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a></p>
+    </section>
+    <section id="hours" data-demo-tour class="card" aria-labelledby="hours-h" tabindex="-1" hidden>
+      <h2 id="hours-h">Next 24 hours</h2>
+      <p id="share" class="lead"></p>
+      <div id="chart" aria-hidden="true"></div>
+      <p id="hours-text" class="mut"></p>
+    </section>
+    <section id="week" data-demo-tour class="card" aria-labelledby="week-h" tabindex="-1" hidden>
+      <h2 id="week-h">Next 7 days</h2>
+      <div id="en-msg" class="msg" role="status" hidden></div>
+      <div id="days"></div>
+    </section>
+    <section id="years" data-demo-tour class="card" aria-labelledby="years-h" tabindex="-1" hidden>
+      <h2 id="years-h">Feels-like highs, this week in past years</h2>
+      <div id="hi-msg" class="msg" role="status" hidden></div>
+      <ul id="year-list" class="years"></ul>
+      <p id="years-note" class="mut"></p>
+    </section>
+    <section id="settings" data-demo-tour class="card" aria-labelledby="set-h" tabindex="-1">
+      <h2 id="set-h">Settings</h2>
+      <fieldset><legend>Units</legend><div class="opts">
+        <label class="opt"><input type="radio" name="units" id="units-c" value="c"><span>Celsius, km/h</span></label>
+        <label class="opt"><input type="radio" name="units" id="units-f" value="f"><span>Fahrenheit, mph</span></label></div></fieldset>
+      <fieldset><legend>Clothing advice</legend><div class="opts">
+        <label class="opt"><input type="radio" name="warmth" id="warm--1" value="-1"><span>I run cold</span></label>
+        <label class="opt"><input type="radio" name="warmth" id="warm-0" value="0"><span>As it is</span></label>
+        <label class="opt"><input type="radio" name="warmth" id="warm-1" value="1"><span>I run warm</span></label></div></fieldset>
+      <p class="row"><button type="button" id="export" class="btn">Save a copy</button><button type="button" id="restore-b" class="btn">Restore a copy</button></p>
+      <input type="file" id="restore" accept="application/json,.json" aria-label="Restore a copy" tabindex="-1" hidden>
+      <p id="bk-msg" class="msg" role="status" hidden></p>
+      <p id="keep" class="msg" hidden>Safari can delete saved places after 7 days without a visit. Add this page to your Home Screen, or save a copy.</p>
+    </section>
+  </main>
+  <footer class="foot">
+    <button type="button" id="omnDemoEntry" class="btn">Demo</button>
+    <button type="button" class="btn" data-omnevum-about>About</button>
+    <button type="button" class="btn" id="factory-reset">Reset app data</button>
+  </footer>
+</div>
+
+<dialog id="places" aria-labelledby="places-h">
+  <div class="dlg-h"><h2 id="places-h">Places</h2><button type="button" class="ib" data-close aria-label="Close" title="Close">@@ICON:x@@</button></div>
+  <ul id="saved" class="saved"></ul>
+  <p id="undo" class="msg" role="status" hidden></p>
+  <div id="dialog-slot"><div id="finder">
+    <form id="find" role="search"><label for="q">City or town</label><div class="row"><input id="q" type="search" autocomplete="off" maxlength="80" enterkeyhint="search"><button type="submit" class="btn main">Search</button></div></form>
+    <p id="find-msg" class="msg" role="status" hidden></p>
+    <ul id="results" class="saved"></ul>
+    <p><button type="button" id="locate" class="btn">@@ICON:map-pin@@<span>Use my location</span></button></p>
+  </div></div>
+</dialog>
+
+<dialog id="help-box" aria-labelledby="help-h">
+  <div class="dlg-h"><h2 id="help-h">Help</h2><button type="button" class="ib" data-close aria-label="Close" title="Close">@@ICON:x@@</button></div>
+  <h3>Reading the page</h3>
+  <p>The clothing line uses the lowest &ldquo;feels like&rdquo; temperature from now until 22:00. From 18:00 it covers tonight and tomorrow. The temperature steps are this app's own judgement, so set &ldquo;I run cold&rdquo; or &ldquo;I run warm&rdquo; if they do not suit you.</p>
+  <p>&ldquo;Sure&rdquo;, &ldquo;fairly sure&rdquo; and &ldquo;unsure&rdquo; describe how far about 100 forecast runs from three weather centres agree. Rain and snow percentages are the share of those runs with at least 1 mm. They are raw counts, not calibrated odds, and one centre (ECMWF) supplies about half the runs.</p>
+  <p>&ldquo;Usual&rdquo; is the average for this week of the year over the last five years, from the same weather model as today's figure. It is not an official climate normal.</p>
+  <p>The wind chill, humidex and UV notes use Canada's official scales for every country. &ldquo;Feels like&rdquo; is a different calculation, so the numbers can differ.</p>
+  <p>This is not a safety service. Follow your official weather service in dangerous weather.</p>
+  <h3>Connection and privacy</h3>
+  <p>The page needs the internet. It keeps the last result for short dropouts and stops giving advice once that is 3 hours old. Your places and settings stay in this browser. There is no account and no tracking.</p>
+  <p>To get the weather, your browser sends the place's coordinates, rounded to about 1 km, and any search text to Open-Meteo. Places in Canada and the United States also go to that country's weather service. Open-Meteo keeps server logs, which may include coordinates, for up to 90 days.</p>
+  <h3>Sources</h3>
+  <ul class="plain">
+    <li><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> weather data, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Changed here: values are combined, rounded and turned into advice.</li>
+    <li>ECMWF model data for past years, CC BY 4.0, through Open-Meteo.</li>
+    <li>Place search uses GeoNames, CC BY 4.0, through Open-Meteo.</li>
+    <li>Canadian warnings. Data Source: Environment and Climate Change Canada, <a href="https://eccc-msc.github.io/open-data/licence/readme_en/" target="_blank" rel="noopener noreferrer">data licence</a>.</li>
+    <li>US warnings: National Weather Service.</li>
+    <li>Icons: Tabler Icons, MIT.</li>
+  </ul>
+  <p>The app's code is under the MIT licence. That covers the code, not the weather service: Open-Meteo's free service is for noncommercial use.</p>
+</dialog>
+{{SCRIPTS}}
+</body>
+</html>

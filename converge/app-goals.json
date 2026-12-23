@@ -695,6 +695,22 @@
    "basis": "accepted app (2026-12-20); registry tagline and blurb",
    "status": "approved (2026-12-20)",
    "device_priority": "P4_web_primary"
+  },
+  {
+   "id": "drizzlediva-weather",
+   "title": "DrizzleDiva Weather",
+   "kind": "apps",
+   "archived": false,
+   "goal": "Know what to wear today, how far to trust the forecast, and whether today is unusual for the date.",
+   "success": "Target to test: a first-time user can say what to wear within 10 seconds of opening a saved place, and no advice ever comes from a forecast 3 hours old or older.",
+   "stable_edge_checks": [
+    "Clothing, certainty and comparison rules at every cut-off",
+    "Official warnings: live, ended, replaced and failed feeds",
+    "Saved places across two tabs, reset and restore"
+   ],
+   "basis": "accepted app (2026-12-23); registry tagline and blurb",
+   "status": "approved (2026-12-23)",
+   "device_priority": "P1_mobile_primary"
   }
  ]
 }

@@ -5,11 +5,11 @@ Pronounced om-nee-VEE-um, like continuum.
 [![deploy](https://github.com/shfqrkhn/shfqrkhn.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/shfqrkhn/shfqrkhn.github.io/actions/workflows/deploy.yml) [![health](https://github.com/shfqrkhn/shfqrkhn.github.io/actions/workflows/health.yml/badge.svg)](https://github.com/shfqrkhn/shfqrkhn.github.io/actions/workflows/health.yml) [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 Local-first apps, tools, games, guides, recipes and courses, published at https://shfqrkhn.github.io.
-Many work offline and install as apps; radio, AI chat and other live features need a network. Your data stays in your browser unless you export it. No account, no tracking.
+Many work offline and install as apps; weather, radio, AI chat and other live features need a network. Your data stays in your browser unless you export it. No account, no tracking.
 
 ## What is on the site
 
-41 pages in 7 groups (16 courses, 8 apps, 5 tools, 4 guides, 4 references, 3 games, 1 recipe book), all published; 10 of them sit in the hub Archive. CastCrumbs Atlas (film and TV cast lookup) joined 2026-12-20. One look everywhere: Precision Slab.
+42 pages in 7 groups (16 courses, 9 apps, 5 tools, 4 guides, 4 references, 3 games, 1 recipe book), all published; 10 of them sit in the hub Archive. Newest: DrizzleDiva (weather and what to wear), 2026-12-23. One look everywhere: Precision Slab.
 
 This repository holds the apps, the builder and the checks. Generated files are never committed: GitHub builds and deploys on every push to `main`.
 
@@ -45,6 +45,7 @@ https://shfqrkhn.github.io
 | `sources/intelinsight/`, `sources/trimtuck/`, `sources/rebuild/` | Third-party notices; `storage-map.json` (saved-data prefix per app) |
 | `sources/nesteggninja/` | NestEggNinja planner source, recovered; the build embeds it in StashSensei |
 | `sources/castcrumbs/` | CastCrumbs Atlas source: template, logic, packed offline corpus, page builder and tests (`scripts/build_page.py` writes the single page in `sources/apps/`) |
+| `sources/drizzlediva/` | DrizzleDiva source, tests and page builder (`scripts/build_page.py`) |
 | `sources/mellowmuffle/` | MellowMuffle spec, decisions and browser tests |
 | `sources/method/` | SourceSifter GitHub Catalogue page |
 | `builder/` | The builder and every tool: build, rename, archive, new app, publish, backup, self-test, icon restore; the registry, icon list, install icons |
