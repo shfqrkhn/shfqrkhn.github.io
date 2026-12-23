@@ -243,12 +243,23 @@
   const str = s => (typeof s === 'string' ? s : '');
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const CA_LEVEL = { warning: 3, watch: 2, advisory: 1 }, US_LEVEL = { Extreme: 4, Severe: 3, Moderate: 2, Minor: 1 };
-  function readAlerts(country, j) {
-    return list(j, 'features').map(x => {
+  const inRing = (x, y, r) => r.reduce((c, [a, b], i) => { const [d, e] = r[(i + 1) % r.length]; return (b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a ? !c : c; }, false);
+  // Does a warning's area cover the place? An area that cannot be read counts as covering it.
+  function covers(g, p) {
+    const polygons = g && g.type === 'Polygon' ? [g.coordinates] : g && g.type === 'MultiPolygon' ? g.coordinates : null;
+    return !polygons || polygons.some(([outer, ...holes]) => inRing(p.lon, p.lat, outer) && !holes.some(h => inRing(p.lon, p.lat, h)));
+  }
+  function readAlerts(country, j, place) {
+    let features = list(j, 'features');
+    if (country === 'ca' && place) {                                        // Canada is asked by box, which reaches into neighbouring areas
+      const here = features.filter(x => covers(x.geometry, place));
+      features = here.length ? here : features.map(x => Object.assign({}, x, { nearby: true }));
+    }
+    return features.map(x => {
       const p = x.properties || {};
       if (country === 'ca') {
         if (str(p.status_en).toLowerCase() === 'ended') return null;
-        return { id: str(x.id), country, name: cap(str(p.alert_name_en)) || 'Weather alert', area: str(p.feature_name_en), agency: 'Environment and Climate Change Canada', text: str(p.alert_text_en), end: when(p.event_end_datetime), expires: when(p.expiration_datetime), level: CA_LEVEL[str(p.alert_type)] || 0 };
+        return { id: str(x.id), country, name: cap(str(p.alert_name_en)) || 'Weather alert', area: (x.nearby ? 'Nearby: ' : '') + str(p.feature_name_en), agency: 'Environment and Climate Change Canada', text: str(p.alert_text_en), end: when(p.event_end_datetime), expires: when(p.expiration_datetime), level: CA_LEVEL[str(p.alert_type)] || 0 };
       }
       const codes = ((p.parameters && p.parameters.VTEC) || []).map(v => (/^\/[A-Z]\.([A-Z]{3})\./.exec(v) || [])[1]);
       if (['Test', 'Exercise', 'System', 'Draft'].includes(p.status) || p.messageType === 'Cancel' || p.urgency === 'Past' || (codes.length && codes.every(c => ['UPG', 'CAN', 'EXP'].includes(c)))) return null;

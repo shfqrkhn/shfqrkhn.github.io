@@ -279,6 +279,18 @@ test('warning text and agency are kept as sent', () => {
   eq([u.name, u.text, u.area, u.agency], ['Winter Storm Warning', 'H\n\nD\nE\n\nI', 'Erie', 'NWS Buffalo NY']);
   assert.throws(() => L.readAlerts('ca', {}));
 });
+test('Canadian warnings for a neighbouring area give way to the ones covering the place', () => {
+  const square = (w, e) => [[[w, 45], [e, 45], [e, 46], [w, 46], [w, 45]]];
+  const f = (area, geometry, id) => Object.assign(ca({ feature_name_en: area }).features[0], { id: id || area, geometry });
+  const here = { lat: 45.5, lon: -75.5 }, mine = { type: 'Polygon', coordinates: square(-76, -75) }, over = { type: 'Polygon', coordinates: square(-75, -74) };
+  const areas = (features, p) => L.readAlerts('ca', { features }, p || here).map(a => a.area);
+  eq(areas([f('Gatineau', over), f('Ottawa', mine)]), ['Ottawa']);
+  eq(areas([f('Gatineau', over)]), ['Nearby: Gatineau']);
+  eq(areas([f('Both', { type: 'MultiPolygon', coordinates: [over.coordinates, mine.coordinates] }), f('Gatineau', over)]), ['Both']);
+  eq(areas([f('Ring', { type: 'Polygon', coordinates: [square(-76, -74)[0], square(-75.6, -75.4)[0]] })]), ['Nearby: Ring']);
+  eq(areas([f('Unknown', null), f('Gatineau', over)]), ['Unknown']);
+  eq(areas([f('Gatineau', over)], { lat: 45.5, lon: -74.5 }), ['Gatineau']);
+});
 test('more serious warnings come first', () => {
   const j = { features: [...ca({ alert_type: 'statement' }).features, ...ca({ alert_type: 'warning' }).features] };
   eq(L.live(L.readAlerts('ca', j), NOW).map(a => a.level), [3, 0]);

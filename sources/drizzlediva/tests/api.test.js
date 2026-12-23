@@ -50,6 +50,7 @@ test('the US service saying out of bounds is an answer, not a failure', async ()
 const P = { lat: 45.41, lon: -75.7, cc: 'CA' };
 test('addresses carry only rounded coordinates and go only to the six named hosts', () => {
   const all = [A.urls.forecast(P), A.urls.ensemble(P), A.urls.models(P), ...A.urls.history(P, '2026-12-23').map(h => h.url), A.urls.alerts('ca', P), A.urls.alerts('us', P), A.urls.search('Sainte-Ad\u00e8le & co')];
+  assert.ok(!/skipGeometry/.test(A.urls.alerts('ca', P)), 'warning areas are needed to tell whether one covers the place');
   eq([...new Set(all.map(u => new URL(u).host))].sort(), [...A.HOSTS].sort()); eq(A.HOSTS.length, 6);
   for (const u of all) { assert.ok(u.startsWith('https://')); for (const n of u.match(/-?\d+\.\d{3,}/g) || []) assert.fail(u + ' ' + n); }
   assert.match(A.urls.forecast(P), /models=best_match,ecmwf_ifs/); assert.match(A.urls.forecast(P), /latitude=45\.41&longitude=-75\.7&/);

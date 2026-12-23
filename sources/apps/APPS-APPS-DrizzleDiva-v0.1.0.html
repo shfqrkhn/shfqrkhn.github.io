@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-8jMASpztGi5akzYPXGInLZKtGMVXpQzZqfaClP+FYIs=' 'sha256-UJC7ZLrVyqSkuDr4xBtv5AWRpLSrjoY9rGSsUntfEGo=' 'sha256-n9TZvkKXyWUWMaM7bS+Mnm8NNfo0W0UJjLQc1KpBsFI='; style-src 'sha256-Na5OyhUqUwO1l7J2maXBfROfciKHCZyINVo83gPKArA='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-kw1bcaP3OCzbE8/Xf6qHhnV+rc/Ub6Q8/sswRVmBljI=' 'sha256-AgTuKj2IM/MWys5/Q4bkvRxVjiuZwAyDsnySvOJEG2g=' 'sha256-8I9DCxM3qfqLxNwRXQRAV8GKyphMxXbsYXjCBPg66rc='; style-src 'sha256-Na5OyhUqUwO1l7J2maXBfROfciKHCZyINVo83gPKArA='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
@@ -450,12 +450,23 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   const str = s => (typeof s === 'string' ? s : '');
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
   const CA_LEVEL = { warning: 3, watch: 2, advisory: 1 }, US_LEVEL = { Extreme: 4, Severe: 3, Moderate: 2, Minor: 1 };
-  function readAlerts(country, j) {
-    return list(j, 'features').map(x => {
+  const inRing = (x, y, r) => r.reduce((c, [a, b], i) => { const [d, e] = r[(i + 1) % r.length]; return (b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a ? !c : c; }, false);
+  // Does a warning's area cover the place? An area that cannot be read counts as covering it.
+  function covers(g, p) {
+    const polygons = g && g.type === 'Polygon' ? [g.coordinates] : g && g.type === 'MultiPolygon' ? g.coordinates : null;
+    return !polygons || polygons.some(([outer, ...holes]) => inRing(p.lon, p.lat, outer) && !holes.some(h => inRing(p.lon, p.lat, h)));
+  }
+  function readAlerts(country, j, place) {
+    let features = list(j, 'features');
+    if (country === 'ca' && place) {                                        // Canada is asked by box, which reaches into neighbouring areas
+      const here = features.filter(x => covers(x.geometry, place));
+      features = here.length ? here : features.map(x => Object.assign({}, x, { nearby: true }));
+    }
+    return features.map(x => {
       const p = x.properties || {};
       if (country === 'ca') {
         if (str(p.status_en).toLowerCase() === 'ended') return null;
-        return { id: str(x.id), country, name: cap(str(p.alert_name_en)) || 'Weather alert', area: str(p.feature_name_en), agency: 'Environment and Climate Change Canada', text: str(p.alert_text_en), end: when(p.event_end_datetime), expires: when(p.expiration_datetime), level: CA_LEVEL[str(p.alert_type)] || 0 };
+        return { id: str(x.id), country, name: cap(str(p.alert_name_en)) || 'Weather alert', area: (x.nearby ? 'Nearby: ' : '') + str(p.feature_name_en), agency: 'Environment and Climate Change Canada', text: str(p.alert_text_en), end: when(p.event_end_datetime), expires: when(p.expiration_datetime), level: CA_LEVEL[str(p.alert_type)] || 0 };
       }
       const codes = ((p.parameters && p.parameters.VTEC) || []).map(v => (/^\/[A-Z]\.([A-Z]{3})\./.exec(v) || [])[1]);
       if (['Test', 'Exercise', 'System', 'Draft'].includes(p.status) || p.messageType === 'Cancel' || p.urgency === 'Past' || (codes.length && codes.every(c => ['UPG', 'CAN', 'EXP'].includes(c)))) return null;
@@ -514,7 +525,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       const year = +date.slice(0, 4) - n, c = L.pastDate(date, year);
       return { year, url: 'https://archive-api.open-meteo.com/v1/archive?' + spot(p) + '&models=ecmwf_ifs&daily=apparent_temperature_max&start_date=' + L.addDays(c, -3) + '&end_date=' + L.addDays(c, 10) };
     }),
-    alerts: (service, p) => (service === 'ca' ? 'https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=50&skipGeometry=true&bbox=' + box(p) : 'https://api.weather.gov/alerts/active?point=' + L.coord(p.lat) + ',' + L.coord(p.lon)),
+    alerts: (service, p) => (service === 'ca' ? 'https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=50&bbox=' + box(p) : 'https://api.weather.gov/alerts/active?point=' + L.coord(p.lat) + ',' + L.coord(p.lon)),
     search: text => 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(text) + '&count=8&language=en&format=json'
   };
   const problem = kind => Object.assign(new Error(kind), { kind });
@@ -641,7 +652,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       const jobs = [];
       if (due(p, 'en', stale(d.en, FRESH.en), byHand)) jobs.push(part(p, 'en', [[A.urls.ensemble(p)]], j => { d.en = { taken: now(), d: L.readEnsemble(j) }; }));
       const feeds = L.services(p).filter(s => due(p, 'al-' + s, stale(d.al[s], byHand ? MIN : FRESH.al), byHand));
-      for (const s of feeds) jobs.push(part(p, 'al-' + s, [[A.urls.alerts(s, p), s]], j => { d.al[s] = { taken: now(), outside: !!j.outside, list: j.outside ? [] : L.readAlerts(s, j) }; }));
+      for (const s of feeds) jobs.push(part(p, 'al-' + s, [[A.urls.alerts(s, p), s]], j => { d.al[s] = { taken: now(), outside: !!j.outside, list: j.outside ? [] : L.readAlerts(s, j, p) }; }));
       await Promise.all(jobs);
       if (!ensOk(d)) await getModels(p, byHand);
       const date = today(p, d), need = yearsNeeded(d, date);
