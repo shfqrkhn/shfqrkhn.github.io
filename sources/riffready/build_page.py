@@ -39,12 +39,6 @@ def _b64(data: bytes) -> str:
     return base64.b64encode(data).decode("ascii")
 
 
-def _kit_css() -> str:
-    raw = open(os.path.join(OUT, "scripts", "ui.css"), encoding="utf-8").read()
-    raw = re.sub(r"/\*.*?\*/", "", raw, flags=re.S)
-    return "/* OMNEVUM KIT:BEGIN */\n" + raw.strip() + "\n/* OMNEVUM KIT:END */"
-
-
 def _tabler_inner(slug: str) -> str:
     p = os.path.join(OM, "icons", "tabler", "outline", slug + ".svg")
     raw = _read(p).decode("utf-8")
@@ -159,7 +153,8 @@ def main() -> int:
     )
 
     extra_css = open(os.path.join(RR, "app.css"), encoding="utf-8").read()
-    style_block = _kit_css() + "\n" + extra_css
+    # The site build expands this marker from sources/kit/KIT-RiffReady.css (builder/vendor_inline.py).
+    style_block = "/* @@KIT-CSS:RiffReady@@ */\n" + extra_css
     at_hash = _sha256_csp(at_js)
     app_hash = _sha256_csp(app_js)
 

@@ -10,10 +10,12 @@
     document.documentElement.setAttribute("data-look", l);
     var b = document.getElementById("look");
     if (b) { var d = l === "charcoal" || l === "black", nx = d ? "Light" : "Dark"; b.setAttribute("aria-pressed", d ? "true" : "false"); b.setAttribute("aria-label", "Look: switch to " + nx); b.title = "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")"; }
+    applyScoreLook();
   }
   var vendor = JSON.parse(document.getElementById("rr-vendor").textContent);
   var atApi = null;
   var audio = { ctx: null, unlocked: false };
+  var soundBankReady = false;
   var metro = { on: false, next: 0, timer: null, bpm: 96, tap: [] };
   var tuner = { stream: null, node: null, anim: 0 };
   var wake = { sentinel: null };
@@ -46,6 +48,41 @@
     return URL.createObjectURL(new Blob([el.textContent], { type: "text/javascript" }));
   }
 
+  function scoreColors(l) {
+    var dark = l === "charcoal" || l === "black";
+    var Color = window.alphaTab && alphaTab.model && alphaTab.model.Color;
+    if (!Color || !Color.fromJson) return null;
+    return {
+      mainGlyphColor: Color.fromJson(dark ? "#e8e4dc" : "#1a1816"),
+      secondaryGlyphColor: Color.fromJson(dark ? "rgba(232,228,220,0.65)" : "rgba(26,24,22,0.45)"),
+      staffLineColor: Color.fromJson(dark ? "#c4bfb4" : "#5a544c"),
+      barSeparatorColor: Color.fromJson(dark ? "#c4bfb4" : "#5a544c"),
+      barNumberColor: Color.fromJson(dark ? "#8bc4b4" : "#2a6358"),
+      scoreInfoColor: Color.fromJson(dark ? "#e8e4dc" : "#1a1816")
+    };
+  }
+  function applyScoreLook() {
+    if (!atApi || !atApi.settings || !atApi.settings.display) return;
+    var colors = scoreColors(document.documentElement.getAttribute("data-look") || look);
+    if (!colors) return;
+    var resources = atApi.settings.display.resources;
+    Object.keys(colors).forEach(function (key) { resources[key] = colors[key]; });
+    atApi.updateSettings();
+    if (atApi.score) atApi.render();
+  }
+  function tryPlayScore() {
+    if (!atApi) return false;
+    if (!soundBankReady || !atApi.isReadyForPlayback) {
+      setStatus("Preparing sound — tap Play again when ready");
+      document.getElementById("audio-hint").hidden = false;
+      return false;
+    }
+    document.getElementById("audio-hint").hidden = true;
+    var started = atApi.play();
+    if (!started) setStatus("Could not start playback");
+    else setStatus("Playing");
+    return !!started;
+  }
   async function loadAlphaTab() {
     var alphaTab = window.alphaTab;
     if (!alphaTab || !alphaTab.AlphaTabApi) throw new Error("alphaTab missing");
@@ -53,6 +90,7 @@
     var workerUrl = blobUrl("rr-worker", "text/javascript");
     var woff = "data:font/woff2;base64," + vendor.woff2;
     var scoreEl = document.getElementById("score");
+    var colors = scoreColors(document.documentElement.getAttribute("data-look") || look) || {};
     var settings = {
       core: {
         fontDirectory: null,
@@ -71,7 +109,7 @@
       display: {
         layoutMode: "horizontal",
         stretchForce: 0.8,
-        resources: { workers: { script: workerUrl } }
+        resources: Object.assign({ workers: { script: workerUrl } }, colors)
       }
     };
     if (alphaTab.Environment) alphaTab.Environment.scriptFile = coreUrl;
@@ -94,13 +132,26 @@
       else if (!metro.on) releaseWakeLock();
     });
     api.renderFinished.on(function () {
-      setStatus("Score ready");
+      setStatus(soundBankReady && api.isReadyForPlayback ? "Ready to play" : "Score drawn · preparing sound…");
       enableTransport(true);
     });
     api.scoreLoaded.on(function () {
       setStatus("Loaded");
       enableTransport(true);
       onScoreForPractice();
+    });
+    api.soundFontLoaded.on(function () {
+      soundBankReady = true;
+      if (api.isReadyForPlayback) {
+        setStatus("Ready to play");
+        document.getElementById("audio-hint").hidden = true;
+      }
+    });
+    api.playerReady.on(function () {
+      if (soundBankReady) {
+        setStatus("Ready to play");
+        document.getElementById("audio-hint").hidden = true;
+      }
     });
     api.activeBeatsChanged.on(followBeat);
     api.playerPositionChanged.on(syncBacking);
@@ -110,7 +161,14 @@
       setStatus(e && e.message ? e.message : "Load failed");
     });
     atApi = api;
-    try { api.loadSoundFont(b64ToBytes(vendor.sf3), false); } catch (e) { setStatus("Sound bank failed to load"); }
+    // The player is created after this point, so an early load is refused: retry when the first tune is ready.
+    var bankTaken = false;
+    function loadBank() {
+      if (bankTaken) return;
+      try { bankTaken = api.loadSoundFont(b64ToBytes(vendor.sf3), false) !== false; } catch (e) { setStatus("Sound bank failed to load"); }
+    }
+    api.midiLoaded.on(loadBank);
+    loadBank();
     api.tex(vendor.demo);
     return api;
   }
@@ -1071,12 +1129,15 @@
   showSelection();
 
   document.getElementById("btn-play").addEventListener("click", function () {
-    unlockAudio().then(function () {
-      document.getElementById("audio-hint").hidden = true;
-      return ensureEngine();
-    }).then(function () {
-      if (atApi) atApi.play();
-    }).catch(function () {});
+    // Keep play() on the user-gesture stack so the Web Audio context can resume.
+    unlockAudio();
+    if (atApi) {
+      tryPlayScore();
+      return;
+    }
+    setStatus("Starting engine — tap Play again when ready");
+    document.getElementById("audio-hint").hidden = false;
+    ensureEngine().catch(function () {});
   });
   document.getElementById("btn-pause").addEventListener("click", function () { if (atApi) atApi.pause(); });
   document.getElementById("btn-stop").addEventListener("click", function () {
