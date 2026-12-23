@@ -991,6 +991,24 @@
    "private": false,
    "archived": false,
    "license": "MIT"
+  },
+  {
+   "id": "drizzlediva-weather",
+   "title": "DrizzleDiva Weather",
+   "kind": "apps",
+   "slug": "drizzlediva-weather",
+   "source": "apps/APPS-APPS-DrizzleDiva-v*.html",
+   "topic": "home",
+   "blurb": "See what to wear today, how sure the forecast is, and how today compares with past years.",
+   "keywords": "drizzlediva weather forecast clothing what to wear rain snow wind chill humidex uv warnings alerts certainty usual temperature",
+   "icon": "drizzlediva-weather",
+   "tagline": "Weather and what to wear",
+   "hue": 205,
+   "new_app_justification": "Owner-approved app. No current page covers daily weather: it answers what to wear, how far the forecast can be trusted, and whether today is warmer or colder than usual for the date. Single page under 250 KB with no runtime libraries and one local key. Needs a network by design, limited by its policy to six named public weather hosts. Checked overlap with every live app; none shows weather.",
+   "lazy": true,
+   "private": false,
+   "archived": false,
+   "license": "MIT"
   }
  ]
 }

@@ -40,7 +40,8 @@
   "slysolve-puzzle-parlour": "games",
   "intelinsight-workbench": "tools",
   "trimtuck-tools": "tools",
-  "castcrumbs-atlas": "library"
+  "castcrumbs-atlas": "library",
+  "drizzlediva-weather": "tools"
  },
  "also": {
   "agendaanchor-sessions": [
