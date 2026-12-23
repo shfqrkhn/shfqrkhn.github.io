@@ -1,0 +1,284 @@
+/* DrizzleDiva calculations: pure functions, no page and no network. Celsius, km/h, millimetres and centimetres inside; converted only for display. */
+(function (root) {
+  'use strict';
+  const HOUR = 3600e3, OLD_MS = 3 * HOUR, MAX_PLACES = 8;
+  const num = v => (typeof v === 'number' && isFinite(v) ? v : null);
+  const has = v => v !== null && v !== undefined;
+  const vals = a => a.filter(has);
+  const min = a => (a.length ? Math.min(...a) : null);
+  const max = a => (a.length ? Math.max(...a) : null);
+  const mean = a => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : null);
+  const round = v => (v < 0 ? -Math.round(-v) : Math.round(v)) || 0;       // halves away from zero, never -0
+  const coord = v => Math.round(v * 100) / 100 || 0;                       // about 1 km
+  const temp = (c, units) => (has(c) ? String(round(units === 'f' ? c * 1.8 + 32 : c)) : '\u2013');
+  const speed = (k, units) => (has(k) ? (units === 'f' ? round(k / 1.609344) + ' mph' : round(k) + ' km/h') : '\u2013');
+
+  /* ---- the place's clock ---- */
+  const formats = {};
+  function zoned(ms, tz) {
+    const f = formats[tz] || (formats[tz] = new Intl.DateTimeFormat('en-CA', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }));
+    const p = {}; for (const x of f.formatToParts(ms)) p[x.type] = x.value;
+    return { date: p.year + '-' + p.month + '-' + p.day, h: +p.hour % 24, m: +p.minute };
+  }
+  const utc = (date, h, m) => Date.parse(date + 'T00:00:00Z') + (h * 60 + (m || 0)) * 60e3;
+  function at(date, h, tz) {                                              // the moment a place's clock shows this date and hour
+    const want = utc(date, h); let t = want;
+    for (let i = 0; i < 3; i++) { const p = zoned(t, tz); t += want - utc(p.date, p.h, p.m); }
+    return t;
+  }
+  const addDays = (date, n) => new Date(utc(date, 24 * n)).toISOString().slice(0, 10);
+  const floorHour = (ms, tz) => ms - zoned(ms, tz).m * 60e3 - (ms % 60e3);
+  function clock(h, m, units) {
+    const mm = String(m).padStart(2, '0');
+    return units === 'f' ? (h % 12 || 12) + (m ? ':' + mm : '') + (h < 12 ? ' AM' : ' PM') : String(h).padStart(2, '0') + ':' + mm;
+  }
+
+  /* ---- readers: one per service answer; each refuses a shape it does not know ---- */
+  const list = (o, k) => { if (!o || !Array.isArray(o[k])) throw new TypeError('missing ' + k); return o[k]; };
+  const cell = (o, k, i) => (o && Array.isArray(o[k]) ? num(o[k][i]) : null);
+  const sum2 = (a, b) => (has(a) || has(b) ? (a || 0) + (b || 0) : null);
+  const dayOf = (sec, offset) => new Date((sec + offset) * 1000).toISOString().slice(0, 10);
+
+  function readForecast(j) {
+    if (!j || j.error || !j.current || typeof j.timezone !== 'string') throw new TypeError('not a forecast');
+    zoned(0, j.timezone);                                                  // throws on an unknown zone
+    const h = j.hourly, d = j.daily, B = '_best_match', off = num(j.utc_offset_seconds) || 0;
+    const time = list(h, 'time'), days = list(d, 'time'); list(h, 'temperature_2m' + B); list(h, 'apparent_temperature' + B); list(d, 'temperature_2m_max' + B);
+    const c = j.current;
+    return {
+      tz: j.timezone,
+      current: { t: num(c.time) * 1000, temp: num(c.temperature_2m), feels: num(c.apparent_temperature), code: num(c.weather_code), day: c.is_day !== 0 },
+      hours: time.map((t, i) => ({
+        t: t * 1000, temp: cell(h, 'temperature_2m' + B, i), feels: cell(h, 'apparent_temperature' + B, i), dew: cell(h, 'dew_point_2m' + B, i),
+        rain: sum2(cell(h, 'rain' + B, i), cell(h, 'showers' + B, i)), snow: cell(h, 'snowfall' + B, i),
+        wind: cell(h, 'wind_speed_10m' + B, i), gust: cell(h, 'wind_gusts_10m' + B, i), code: cell(h, 'weather_code' + B, i), uv: cell(h, 'uv_index' + B, i)
+      })),
+      days: days.map((t, i) => ({
+        date: dayOf(t, off), hi: cell(d, 'temperature_2m_max' + B, i), lo: cell(d, 'temperature_2m_min' + B, i),
+        rain: sum2(cell(d, 'rain_sum' + B, i), cell(d, 'showers_sum' + B, i)), snow: cell(d, 'snowfall_sum' + B, i), code: cell(d, 'weather_code' + B, i)
+      })),
+      feelsHigh: cell(d, 'apparent_temperature_max_ecmwf_ifs', 0)
+    };
+  }
+
+  // Runs are named <field>[_memberNN]_<centre>; the centre names in answers differ from the ones asked for, so only the start is matched.
+  function members(section, field) {
+    const out = [];
+    for (const k of Object.keys(section)) {
+      const m = k.startsWith(field) && /^(?:_member\d+)?_([a-z].*)$/.exec(k.slice(field.length));
+      if (m && Array.isArray(section[k]) && !/^member\d/.test(m[1])) out.push({ centre: m[1], id: k.slice(field.length), v: section[k] });
+    }
+    return out;
+  }
+  function readEnsemble(j) {
+    if (!j || !j.daily || !j.hourly) throw new TypeError('not an ensemble');
+    const off = num(j.utc_offset_seconds) || 0, d = j.daily, time = list(d, 'time'), ht = list(j.hourly, 'time');
+    const hi = members(d, 'temperature_2m_max'), lo = members(d, 'temperature_2m_min'), pr = members(d, 'precipitation_sum'), hp = members(j.hourly, 'precipitation');
+    if (!hi.length || !hp.length) throw new TypeError('no runs');
+    const lows = new Map(lo.map(r => [r.id, r])), centres = [...new Set(hp.map(r => r.centre))];
+    return {
+      days: time.map((t, i) => {
+        const both = hi.filter(r => has(num(r.v[i])) && lows.has(r.id) && has(num(lows.get(r.id).v[i])));
+        const H = both.map(r => r.v[i]), Lo = both.map(r => lows.get(r.id).v[i]), wet = vals(pr.map(r => num(r.v[i])));
+        return { date: dayOf(t, off), hi: [pct(H, 0.1), pct(H, 0.9)], lo: [pct(Lo, 0.1), pct(Lo, 0.9)], wet: wet.length ? wet.filter(v => v >= 1).length / wet.length : null, runs: both.length, centres: new Set(both.map(r => r.centre)).size };
+      }),
+      t0: ht[0] * 1000,
+      runs: hp.map(r => ({ c: centres.indexOf(r.centre), p: r.v.map(v => (has(num(v)) ? Math.round(v * 100) : null)) }))   // hundredths of a millimetre
+    };
+  }
+  const MODELS = [['gem_seamless', 'Canada (GEM)'], ['gfs_seamless', 'United States (GFS)'], ['ecmwf_ifs025', 'Europe (ECMWF)'], ['icon_seamless', 'Germany (ICON)'], ['meteofrance_seamless', 'France (M\u00e9t\u00e9o-France)']];
+  function readModels(j) {
+    if (!j || !j.daily) throw new TypeError('not models');
+    const d = j.daily, off = num(j.utc_offset_seconds) || 0, days = {};
+    list(d, 'time').forEach((t, i) => {
+      days[dayOf(t, off)] = MODELS.map(([id, name]) => ({ model: name, hi: cell(d, 'temperature_2m_max_' + id, i), lo: cell(d, 'temperature_2m_min_' + id, i), pr: cell(d, 'precipitation_sum_' + id, i) }));
+    });
+    return { days };
+  }
+  function readHistory(j) {
+    const d = j && j.daily, off = (j && num(j.utc_offset_seconds)) || 0, out = {};
+    const v = list(d, 'apparent_temperature_max');
+    list(d, 'time').forEach((t, i) => { if (has(num(v[i]))) out[dayOf(t, off)] = v[i]; });
+    return out;
+  }
+
+  /* ---- today against past years (one model on both sides) ---- */
+  const pastDate = (date, year) => { const md = date.slice(5); return year + '-' + (md === '02-29' && !(year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)) ? '02-28' : md); };
+  function usual(history, date) {
+    const y0 = +date.slice(0, 4), years = [];
+    for (let y = y0 - 1; y >= y0 - 5; y--) {
+      const c = pastDate(date, y), v = [];
+      for (let i = -3; i <= 3; i++) { const x = history[addDays(c, i)]; if (has(num(x))) v.push(x); }
+      years.push({ year: y, mean: v.length >= 4 ? mean(v) : null });
+    }
+    const ok = vals(years.map(y => y.mean));
+    return { years, mean: ok.length >= 3 ? mean(ok) : null };
+  }
+  function compare(high, normal, units) {
+    if (!has(high) || !has(normal)) return null;
+    const gap = Math.round((high - normal) * 1e6) / 1e6;
+    if (Math.abs(gap) < 2) return "Today's high feels about normal";
+    return "Today's high feels " + round(Math.abs(gap) * (units === 'f' ? 1.8 : 1)) + (gap < 0 ? ' colder' : ' warmer') + ' than usual';
+  }
+
+  /* ---- how far the forecasts agree ---- */
+  function pct(a, q) {
+    if (!a.length) return null;
+    const s = [...a].sort((x, y) => x - y), i = (s.length - 1) * q, k = Math.floor(i);
+    return k + 1 < s.length ? s[k] + (s[k + 1] - s[k]) * (i - k) : s[k];
+  }
+  const stretch = (r, v) => (has(v) ? [Math.min(r[0], v), Math.max(r[1], v)] : r);
+  function sure(hi, lo) {
+    const w = Math.round(Math.max(hi[1] - hi[0], lo[1] - lo[0]) * 1e6) / 1e6;
+    return w <= 3 ? 'sure' : w <= 6 ? 'fairly sure' : 'unsure';
+  }
+  const enough = (runs, centres) => runs >= 20 && centres >= 2;
+  function share(ens, from, to) {                                         // part of the runs with 1 mm or more in (from, to]
+    if (!ens) return null;
+    const i0 = (from - ens.t0) / HOUR + 1, i1 = (to - ens.t0) / HOUR;
+    if (i0 < 1 || i1 < i0) return null;
+    const got = [];
+    for (const r of ens.runs) {
+      const p = r.p.slice(Math.ceil(i0), Math.floor(i1) + 1);
+      if (Math.floor(i1) < r.p.length && p.length && p.every(has)) got.push([r.c, p.reduce((a, b) => a + b, 0)]);
+    }
+    return enough(got.length, new Set(got.map(g => g[0])).size) ? got.filter(g => g[1] >= 100).length / got.length : null;
+  }
+  const shareText = (kind, s) => (s < 0.05 ? kind + ' unlikely' : s >= 0.95 ? kind + ': nearly all forecasts' : kind + ': ' + round(s * 10 + 1e-9) * 10 + '% of forecasts');
+  const kind = (rain, snow, low) => (snow > 0 ? (rain > 0 ? 'Rain or snow' : 'Snow') : !(rain > 0) && has(low) && low <= 2 ? 'Rain or snow' : 'Rain');
+  const withData = rows => rows.filter(r => has(r.hi) && has(r.lo));
+  const modelCount = rows => withData(rows).length + ' of ' + rows.length + ' models have data';
+  function dayInfo(day, ens, models) {
+    const e = ens && ens.days.find(x => x.date === day.date), what = kind(day.rain, day.snow, day.lo);
+    if (e && enough(e.runs, e.centres)) {
+      const hiRange = stretch(e.hi, day.hi), loRange = stretch(e.lo, day.lo);
+      return { hiRange, loRange, word: sure(hiRange, loRange), note: null, wet: has(e.wet) ? shareText(what, e.wet) : null };
+    }
+    const rows = withData((models && models.days[day.date]) || []);
+    if (!rows.length) return { hiRange: null, loRange: null, word: null, note: null, wet: null };
+    const wet = rows.filter(r => has(r.pr));
+    return {
+      hiRange: stretch([min(rows.map(r => r.hi)), max(rows.map(r => r.hi))], day.hi), loRange: stretch([min(rows.map(r => r.lo)), max(rows.map(r => r.lo))], day.lo),
+      word: null, note: 'range across models', wet: wet.length ? wet.filter(r => r.pr >= 1).length + ' of ' + wet.length + ' models show ' + what.toLowerCase() : null
+    };
+  }
+
+  /* ---- what to wear ---- */
+  function windows(now, tz, units) {
+    const p = zoned(now, tz), next = addDays(p.date, 1), start = floorHour(now, tz);
+    if (p.h >= 18) {
+      const tomorrow = { label: 'Tomorrow', from: at(next, 7, tz), to: at(next, 22, tz) };
+      return { wear: [{ label: 'Tonight', from: start, to: at(next, 0, tz) }, tomorrow], safe: [{ label: 'Tonight', from: start, to: at(next, 7, tz) }, tomorrow] };
+    }
+    const six = at(p.date, 6, tz), end = at(p.date, 22, tz);
+    return { wear: [{ label: now < six ? 'From ' + clock(6, 0, units) : '', from: Math.max(start, six), to: end }], safe: [{ label: '', from: start, to: end }] };
+  }
+  const moments = (hours, w) => hours.filter(h => h.t >= w.from && h.t <= w.to);
+  const spans = (hours, w) => hours.filter(h => h.t > w.from && h.t <= w.to);     // totals and gusts cover the hour before their stamp
+  const ROWS = [[24, 'T-shirt, shorts'], [17, 'T-shirt, light trousers'], [10, 'Long sleeves or light sweater'], [3, 'Sweater and jacket'], [-5, 'Warm coat, hat, gloves'], [-15, 'Heavy coat, hat, gloves'], [-Infinity, 'Heavy coat, base layer, hat, scarf, mitts']];
+  const row = v => ROWS.findIndex(r => round(v) >= r[0]);
+  function wear(f, ens, now, warmth, units) {
+    return windows(now, f.tz, units).wear.map(w => {
+      const m = moments(f.hours, w), s = spans(f.hours, w), feels = vals(m.map(h => h.feels));
+      if (!feels.length) return { label: w.label, text: null };
+      const shift = 3 * warmth, low = row(min(feels) + shift), high = row(max(feels) + shift), air = min(vals(m.map(h => h.temp))), wet = share(ens, w.from, w.to);
+      const items = [ROWS[low][1]];
+      if (s.some(h => h.snow >= 0.1)) items.push('boots');
+      if (s.some(h => h.rain >= 0.2) || (has(wet) && wet >= 0.3 && has(air) && air > 0)) items.push('waterproof or umbrella');
+      if (s.some(h => h.gust >= 40)) items.push('windproof layer');
+      return { label: w.label, text: items.join(', ') + (low - high >= 2 ? (low - row(feels[0] + shift) >= 2 ? '. Warmer at first: ' : '. Warmer later: ') + ROWS[high][1] : '') };
+    });
+  }
+
+  /* ---- safety notes: Environment Canada's wind chill, humidex and UV scales ---- */
+  function windChill(t, v) {
+    if (!has(t) || !has(v) || t > 0) return null;
+    if (v < 5) return t + ((-1.59 + 0.1345 * t) / 5) * v;
+    const p = Math.pow(v, 0.16); return 13.12 + 0.6215 * t - 11.37 * p + 0.3965 * t * p;
+  }
+  const humidex = (t, d) => (has(t) && has(d) ? t + 0.5555 * (6.11 * Math.exp(5417.753 * (1 / 273.16 - 1 / (273.15 + d))) - 10) : null);
+  const COLD = [[-55, 'Exposed skin can freeze in less than 2 minutes'], [-48, 'Exposed skin can freeze in 2 to 5 minutes'], [-40, 'Exposed skin can freeze in 5 to 10 minutes'], [-28, 'Exposed skin can freeze in 10 to 30 minutes']];
+  function cold(hours) {
+    let worst = null, at = null;
+    for (const h of hours) { const c = windChill(h.temp, h.wind); if (has(c) && (!has(worst) || c < worst)) { worst = c; at = h; } }
+    if (!has(worst) || round(worst) > -10) return null;
+    const v = round(worst), band = COLD.find(b => v <= b[0]);
+    return { kind: 'cold', text: 'Wind chill ' + v + '. ' + (band ? band[1] + '.' + (at.wind > 50 ? ' In wind this strong it can be faster.' : '') : 'Frostbite is possible if you are out for long periods without enough cover.') };
+  }
+  function heat(hours, units) {
+    let worst = null, name = null;
+    for (const h of hours) {
+      const x = humidex(h.temp, h.dew), use = has(x) && h.temp >= 20 && x >= h.temp + 1, v = use ? x : h.temp;
+      if (has(v) && (!has(worst) || v > worst)) { worst = v; name = use ? 'Humidex' : 'Air temperature'; }
+    }
+    if (!has(worst) || round(worst) < 30) return null;
+    const v = round(worst), shown = name === 'Humidex' || units !== 'f' ? v : temp(worst, 'f') + ' \u00b0F';
+    return { kind: 'heat', text: name + ' ' + shown + '. ' + (v >= 46 ? 'Dangerous: heat stroke possible. Avoid exertion, drink water and stay in the shade or somewhere cool.' : v >= 40 ? 'Great discomfort: avoid exertion, drink water and stay in the shade.' : 'Some discomfort: drink water, use shade and keep exercise light.') };
+  }
+  function sun(hours) {
+    const v = max(vals(hours.map(h => h.uv)));
+    return has(v) && round(v) >= 3 ? { kind: 'sun', text: 'UV ' + round(v) + ': wear a hat, covering clothes and sunscreen.' } : null;
+  }
+  function safety(f, now, units) {
+    return windows(now, f.tz, units).safe.map(w => {
+      const m = moments(f.hours, w);
+      const notes = vals(m.map(h => h.temp)).length ? [cold(m), heat(m, units), sun(m)].filter(Boolean) : [{ kind: 'gap', text: 'Cold, heat and sun could not be checked.' }];
+      return { label: w.label, notes };
+    });
+  }
+
+  /* ---- official warnings, text unchanged ---- */
+  const US = ['US', 'PR', 'GU', 'VI', 'AS', 'MP'];
+  const services = p => (p.cc === 'CA' ? ['ca'] : US.includes(p.cc) ? ['us'] : p.cc ? [] : ['ca', 'us']);
+  const CA_ZONES = ['Toronto', 'Vancouver', 'Edmonton', 'Winnipeg', 'Halifax', 'St_Johns', 'Regina', 'Montreal', 'Moncton', 'Whitehorse', 'Yellowknife', 'Iqaluit', 'Rankin_Inlet', 'Resolute', 'Cambridge_Bay', 'Inuvik', 'Dawson', 'Dawson_Creek', 'Fort_Nelson', 'Creston', 'Swift_Current', 'Glace_Bay', 'Goose_Bay', 'Atikokan', 'Thunder_Bay', 'Nipigon', 'Rainy_River', 'Pangnirtung', 'Blanc-Sablon', 'Coral_Harbour'].map(z => 'America/' + z);
+  // us is 'ok' or 'out' (the service answers "out of bounds" outside the United States); caCount is how many Canadian warnings came back.
+  const covered = (p, caCount, us) => services(p).length > 0 && (Boolean(p.cc) || us === 'ok' || caCount > 0 || CA_ZONES.includes(p.tz));
+  const when = s => { const t = typeof s === 'string' ? Date.parse(s) : NaN; return isFinite(t) ? t : null; };
+  const str = s => (typeof s === 'string' ? s : '');
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const CA_LEVEL = { warning: 3, watch: 2, advisory: 1 }, US_LEVEL = { Extreme: 4, Severe: 3, Moderate: 2, Minor: 1 };
+  function readAlerts(country, j) {
+    return list(j, 'features').map(x => {
+      const p = x.properties || {};
+      if (country === 'ca') {
+        if (str(p.status_en).toLowerCase() === 'ended') return null;
+        return { id: str(x.id), country, name: cap(str(p.alert_name_en)) || 'Weather alert', area: str(p.feature_name_en), agency: 'Environment and Climate Change Canada', text: str(p.alert_text_en), end: when(p.event_end_datetime), expires: when(p.expiration_datetime), level: CA_LEVEL[str(p.alert_type)] || 0 };
+      }
+      const codes = ((p.parameters && p.parameters.VTEC) || []).map(v => (/^\/[A-Z]\.([A-Z]{3})\./.exec(v) || [])[1]);
+      if (['Test', 'Exercise', 'System', 'Draft'].includes(p.status) || p.messageType === 'Cancel' || p.urgency === 'Past' || (codes.length && codes.every(c => ['UPG', 'CAN', 'EXP'].includes(c)))) return null;
+      return { id: str(p.id || x.id), country, name: str(p.event) || 'Weather alert', area: str(p.areaDesc), agency: str(p.senderName) || 'National Weather Service', text: [p.headline, p.description, p.instruction].map(str).filter(Boolean).join('\n\n'), end: when(p.ends), expires: when(p.expires), level: US_LEVEL[p.severity] || 0 };
+    }).filter(Boolean);
+  }
+  const live = (alerts, now) => alerts.filter(a => { const end = has(a.end) ? a.end : a.expires; return !has(end) || now < end; })
+    .map(a => Object.assign({}, a, { mayChange: has(a.expires) && now >= a.expires })).sort((a, b) => b.level - a.level);
+
+  /* ---- age, saved state, backup ---- */
+  const old = (taken, now) => !has(taken) || now - taken >= OLD_MS;
+  const age = ms => (ms < 60e3 ? 'Updated just now' : ms < HOUR ? 'Updated ' + Math.floor(ms / 60e3) + ' min ago' : ms < 48 * HOUR ? 'Updated ' + Math.floor(ms / HOUR) + ' h ago' : 'Updated ' + Math.floor(ms / (24 * HOUR)) + ' days ago');
+  const firstUnits = lang => (lang === 'en-US' ? 'f' : 'c');
+  function validPlace(p) {
+    if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !p.id || typeof p.name !== 'string' || !p.name || !has(num(p.lat)) || !has(num(p.lon)) || Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180) return false;
+    if ([p.id, p.name, p.region, p.country].some(s => has(s) && (typeof s !== 'string' || s.length > 120)) || !(p.cc === null || (typeof p.cc === 'string' && /^[A-Z]{2}$/.test(p.cc)))) return false;
+    if (p.tz !== null) { try { zoned(0, p.tz); } catch (e) { return false; } }
+    return true;
+  }
+  const place = p => ({ id: p.id, name: p.name, region: p.region || '', country: p.country || '', cc: p.cc, lat: coord(p.lat), lon: coord(p.lon), tz: p.tz });
+  const unique = a => new Set(a.map(p => p.id)).size === a.length;
+  const UNITS = ['c', 'f'], WARMTH = [-1, 0, 1];
+  function readState(text, units) {
+    const s = { schema: 1, places: [], activeId: null, units, warmth: 0, cache: {} };
+    let j = null; try { j = JSON.parse(text); } catch (e) { return s; }
+    if (!j || j.schema !== 1 || !Array.isArray(j.places)) return s;
+    for (const p of j.places) if (s.places.length < MAX_PLACES && validPlace(p) && !s.places.some(q => q.id === p.id)) s.places.push(place(p));
+    s.activeId = s.places.some(p => p.id === j.activeId) ? j.activeId : s.places.length ? s.places[0].id : null;
+    if (UNITS.includes(j.units)) s.units = j.units;
+    if (WARMTH.includes(j.warmth)) s.warmth = j.warmth;
+    if (j.cache && typeof j.cache === 'object' && !Array.isArray(j.cache)) s.cache = j.cache;
+    return s;
+  }
+  const validBackup = b => Boolean(b && b.app === 'drizzlediva-weather' && b.schema === 1 && Array.isArray(b.places) && b.places.length <= MAX_PLACES && b.places.every(validPlace) && unique(b.places) &&
+    UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
+
+  const api = { HOUR, OLD_MS, MAX_PLACES, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, readState, validBackup };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
