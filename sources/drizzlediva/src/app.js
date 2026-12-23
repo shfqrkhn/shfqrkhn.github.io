@@ -85,10 +85,10 @@
     if (!byHand && document.visibilityState === 'hidden') return;
     const d = data(p.id); busy++; root.dataset.busy = String(busy); render();
     try {
-      if (due(p, 'fc', stale(d.fc, FRESH.fc), byHand)) await part(p, 'fc', [[A.urls.forecast(p)]], j => { d.fc = { taken: now(), d: L.readForecast(j) }; });
+      if (due(p, 'fc', stale(d.fc, byHand ? MIN : FRESH.fc), byHand)) await part(p, 'fc', [[A.urls.forecast(p)]], j => { d.fc = { taken: now(), d: L.readForecast(j) }; });
       const jobs = [];
       if (due(p, 'en', stale(d.en, FRESH.en), byHand)) jobs.push(part(p, 'en', [[A.urls.ensemble(p)]], j => { d.en = { taken: now(), d: L.readEnsemble(j) }; }));
-      const feeds = L.services(p).filter(s => due(p, 'al-' + s, stale(d.al[s], FRESH.al), byHand));
+      const feeds = L.services(p).filter(s => due(p, 'al-' + s, stale(d.al[s], byHand ? MIN : FRESH.al), byHand));
       for (const s of feeds) jobs.push(part(p, 'al-' + s, [[A.urls.alerts(s, p), s]], j => { d.al[s] = { taken: now(), outside: !!j.outside, list: j.outside ? [] : L.readAlerts(s, j) }; }));
       await Promise.all(jobs);
       if (!ensOk(d)) await getModels(p, byHand);
