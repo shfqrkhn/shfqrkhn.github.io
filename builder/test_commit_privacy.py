@@ -268,9 +268,44 @@ def test_pr_commit_with_personal_address_fails():
         assert address not in r.stdout
 
 
+def test_pr_commit_by_a_bot_account_passes():
+    # GitHub bot addresses carry "[bot]" before the @.
+    address = "49699333+dependabot[bot]" + "@" + "users.noreply.github.com"
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run(["git", "init", "-b", "main"], cwd=d, capture_output=True, check=True)
+        _git_identity(d)
+        open(os.path.join(d, "README.md"), "w").write("t\n")
+        subprocess.run(["git", "add", "README.md"], cwd=d, check=True)
+        subprocess.run(["git", "commit", "-m", "init"], cwd=d, check=True)
+        fake_origin_main(d)
+        subprocess.run(["git", "checkout", "-b", "feature"], cwd=d, check=True)
+        open(os.path.join(d, "touch.txt"), "w").write("x\n")
+        subprocess.run(["git", "add", "touch.txt"], cwd=d, check=True)
+        env = {**os.environ, "GIT_COMMITTER_NAME": "GitHub", "GIT_COMMITTER_EMAIL": _github_noreply_email()}
+        subprocess.run(["git", "commit", "-m", "chore: touch", "--author", "dependabot[bot] <%s>" % address],
+                       cwd=d, env=env, check=True)
+        ev_path = os.path.join(d, "event.json")
+        json.dump(
+            {"pull_request": {"title": "Neutral", "body": "ok", "user": {"login": "dependabot[bot]"}}},
+            open(ev_path, "w"),
+        )
+        env = {
+            **os.environ,
+            "CI": "true",
+            "PRIVACY_NAMES": "",
+            "GITHUB_EVENT_NAME": "pull_request",
+            "GITHUB_BASE_REF": "main",
+            "GITHUB_SHA": "HEAD",
+            "GITHUB_EVENT_PATH": ev_path,
+        }
+        r = run_pr(d, env)
+        assert r.returncode == 0, r.stdout + r.stderr
+
+
 def main():
     test_clean_commit()
     test_pr_commit_with_personal_address_fails()
+    test_pr_commit_by_a_bot_account_passes()
     test_co_authored_trailer_warn_only()
     test_bad_pr_title()
     test_main_push_profile_display_name_ok()

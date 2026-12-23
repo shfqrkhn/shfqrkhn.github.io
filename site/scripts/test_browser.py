@@ -588,7 +588,7 @@ def run_suite():
                 pg.evaluate("(function(){var s=document.querySelector('.say'),t=s&&s.querySelector('span'),tr=t&&t.getBoundingClientRect(),sr=s&&s.getBoundingClientRect();return !!(s&&t&&t.getClientRects().length===1&&tr.height<44&&sr.height<=48)})()"),
             )
             pg.set_viewport_size({"width": 320, "height": 800})
-            pg.wait_for_function("window.innerWidth === 320", timeout=TEST_TIMEOUT_MS)
+            pg.wait_for_function("() => window.innerWidth === 320", timeout=TEST_TIMEOUT_MS)
             ok(
                 "hub: at 320 px the name never runs under the header buttons",
                 pg.evaluate(
@@ -648,14 +648,14 @@ def run_suite():
                 if rel.endswith("sourcesifter-github-catalogue"):
                     pg.goto(B + rel + "/", wait_until="load", timeout=TEST_TIMEOUT_MS)
                     pg.evaluate("document.getElementById('verify').click()")
-                    pg.wait_for_function("document.getElementById('verifyStatus').textContent.length > 0", timeout=TEST_TIMEOUT_MS)
+                    pg.wait_for_function("() => document.getElementById('verifyStatus').textContent.length > 0", timeout=TEST_TIMEOUT_MS)
                     v = pg.inner_text("#verifyStatus")
                     ok("SourceSifter Verify passes on the built page (%s)" % v[:60], v.startswith("PASS"))
             errs[n404:] = [e for e in errs[n404:] if not e.startswith("404 ") and "Failed to load resource" not in e]
             pg.goto(B, wait_until="load", timeout=TEST_TIMEOUT_MS)
-            pg.wait_for_function("!!navigator.serviceWorker.controller", timeout=TEST_TIMEOUT_MS)
+            pg.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=TEST_TIMEOUT_MS)
             pg.reload(wait_until="load")
-            pg.wait_for_function("!!navigator.serviceWorker.controller", timeout=TEST_TIMEOUT_MS)
+            pg.wait_for_function("() => !!navigator.serviceWorker.controller", timeout=TEST_TIMEOUT_MS)
             ok("offline worker controls the page", pg.evaluate("!!navigator.serviceWorker.controller"))
             pg.evaluate("navigator.serviceWorker.ready.then(function(r){r.active.postMessage({type:'precache',big:true})})")
             precache_wait = 150 if os.environ.get("CI") else 180

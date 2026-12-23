@@ -121,7 +121,7 @@ class Directory(unittest.TestCase):
     def test_missing_title_file_says_so_and_retries(self):
         page = self.open(block="**/titles.json")
         page.fill("#q", "soup")
-        page.wait_for_function("document.getElementById('status').textContent.includes('could not load')")
+        page.wait_for_function("() => document.getElementById('status').textContent.includes('could not load')")
         page.unroute("**/titles.json")
         self.assertTrue(self.search(page, "zucchini"))
 
@@ -301,7 +301,7 @@ class Home(unittest.TestCase):
                 page.wait_for_load_state("load")
                 page.wait_for_timeout(300)
                 page.reload()  # also covers a return with no in-memory copy of the page
-                page.wait_for_function("document.activeElement&&document.activeElement.closest('#omnMore')!==null")
+                page.wait_for_function("() => document.activeElement&&document.activeElement.closest('#omnMore')!==null")
                 self.assertTrue(page.locator("#appFilter").is_visible())
                 self.assertEqual(page.input_value("#appFilter"), "toast")
                 self.assertEqual(self.errors, [])

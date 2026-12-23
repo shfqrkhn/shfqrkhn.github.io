@@ -36,7 +36,7 @@ _ALLOWED_LOGINS = frozenset(
 )
 _GH_NOREPLY_DOMAIN = chr(64) + r"users\.noreply\.github\.com"
 _NOREPLY_RE = re.compile(
-    r"(?i)^\d+\+[\w.-]+" + _GH_NOREPLY_DOMAIN + r"$|^[\w.-]+" + _GH_NOREPLY_DOMAIN + r"$"
+    r"(?i)^(?:\d+\+)?[\w.-]+(?:\[bot\])?" + _GH_NOREPLY_DOMAIN + r"$"
 )
 _GITHUB_WEB_COMMITTER = frozenset({"github", "cursor[bot]"})
 _CO_AUTHOR_RE = re.compile(r"^\s*co-authored-by\s*:", re.I)
