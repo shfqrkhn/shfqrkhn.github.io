@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-kw1bcaP3OCzbE8/Xf6qHhnV+rc/Ub6Q8/sswRVmBljI=' 'sha256-AgTuKj2IM/MWys5/Q4bkvRxVjiuZwAyDsnySvOJEG2g=' 'sha256-8I9DCxM3qfqLxNwRXQRAV8GKyphMxXbsYXjCBPg66rc='; style-src 'sha256-Na5OyhUqUwO1l7J2maXBfROfciKHCZyINVo83gPKArA='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-G9Z4GESGmQTf45ZEIa1Q1YRQdxi4vCQiO/q38w4d2iI=' 'sha256-AgTuKj2IM/MWys5/Q4bkvRxVjiuZwAyDsnySvOJEG2g=' 'sha256-PODVCuNeVq7HpOrU0kR4KZu9oGDskqbnLkdum+tLOwg='; style-src 'sha256-F7YREnqQ0TuBj97G3RhvUiVm3cLtZIybKhOpqQW9sNg='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
@@ -44,6 +44,13 @@ a{color:var(--acc)}
 #alerts details{margin:var(--s2) 0;border:2px solid var(--fg)}
 #alerts summary{display:flex;align-items:center;gap:var(--s2);min-height:44px;padding:var(--s1) var(--s3);cursor:pointer;font-weight:700;background:var(--fg);color:var(--bg)}
 #alerts summary small{font-weight:400;margin-left:auto;text-align:right}
+#alerts .lvl{border:1px solid;padding:0 var(--s1);font-size:.875rem}
+/* Environment Canada's alert colours, the same in every look; the word is shown too. */
+#alerts details.yellow{--band:#ffd400;--ink:#000}
+#alerts details.orange{--band:#ff8c00;--ink:#000}
+#alerts details.red{--band:#b3001b;--ink:#fff}
+#alerts details:is(.yellow,.orange,.red){border-color:var(--band)}
+#alerts details:is(.yellow,.orange,.red) summary{background:var(--band);color:var(--ink)}
 #alerts .body{padding:var(--s2) var(--s3)}
 #alerts .txt{white-space:pre-line;overflow-wrap:anywhere}
 #alerts>p{margin:var(--s1) 0;font-size:.875rem;color:var(--mut)}
@@ -449,7 +456,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   const when = s => { const t = typeof s === 'string' ? Date.parse(s) : NaN; return isFinite(t) ? t : null; };
   const str = s => (typeof s === 'string' ? s : '');
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
-  const CA_LEVEL = { warning: 3, watch: 2, advisory: 1 }, US_LEVEL = { Extreme: 4, Severe: 3, Moderate: 2, Minor: 1 };
+  const CA_LEVEL = { warning: 3, watch: 2, advisory: 1 }, CA_COLOURS = ['yellow', 'orange', 'red'], US_LEVEL = { Extreme: 4, Severe: 3, Moderate: 2, Minor: 1 };
   const inRing = (x, y, r) => r.reduce((c, [a, b], i) => { const [d, e] = r[(i + 1) % r.length]; return (b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a ? !c : c; }, false);
   // Does a warning's area cover the place? An area that cannot be read counts as covering it.
   function covers(g, p) {
@@ -466,15 +473,17 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       const p = x.properties || {};
       if (country === 'ca') {
         if (str(p.status_en).toLowerCase() === 'ended') return null;
-        return { id: str(x.id), country, name: cap(str(p.alert_name_en)) || 'Weather alert', area: (x.nearby ? 'Nearby: ' : '') + str(p.feature_name_en), agency: 'Environment and Climate Change Canada', text: str(p.alert_text_en), end: when(p.event_end_datetime), expires: when(p.expiration_datetime), level: CA_LEVEL[str(p.alert_type)] || 0 };
+        const colour = CA_COLOURS.find(c => c === str(p.risk_colour_en).toLowerCase()) || '';
+        return { id: str(x.id), country, colour, name: cap(str(p.alert_name_en)) || 'Weather alert', area: (x.nearby ? 'Nearby: ' : '') + str(p.feature_name_en), agency: 'Environment and Climate Change Canada', text: str(p.alert_text_en), end: when(p.event_end_datetime), expires: when(p.expiration_datetime), level: CA_LEVEL[str(p.alert_type)] || 0 };
       }
       const codes = ((p.parameters && p.parameters.VTEC) || []).map(v => (/^\/[A-Z]\.([A-Z]{3})\./.exec(v) || [])[1]);
       if (['Test', 'Exercise', 'System', 'Draft'].includes(p.status) || p.messageType === 'Cancel' || p.urgency === 'Past' || (codes.length && codes.every(c => ['UPG', 'CAN', 'EXP'].includes(c)))) return null;
-      return { id: str(p.id || x.id), country, name: str(p.event) || 'Weather alert', area: str(p.areaDesc), agency: str(p.senderName) || 'National Weather Service', text: [p.headline, p.description, p.instruction].map(str).filter(Boolean).join('\n\n'), end: when(p.ends), expires: when(p.expires), level: US_LEVEL[p.severity] || 0 };
+      return { id: str(p.id || x.id), country, colour: '', name: str(p.event) || 'Weather alert', area: str(p.areaDesc), agency: str(p.senderName) || 'National Weather Service', text: [p.headline, p.description, p.instruction].map(str).filter(Boolean).join('\n\n'), end: when(p.ends), expires: when(p.expires), level: US_LEVEL[p.severity] || 0 };
     }).filter(Boolean);
   }
+  const rank = a => CA_COLOURS.indexOf(a.colour);                             // saved and US warnings have no colour and rank last
   const live = (alerts, now) => alerts.filter(a => { const end = has(a.end) ? a.end : a.expires; return !has(end) || now < end; })
-    .map(a => Object.assign({}, a, { mayChange: has(a.expires) && now >= a.expires })).sort((a, b) => b.level - a.level);
+    .map(a => Object.assign({}, a, { mayChange: has(a.expires) && now >= a.expires })).sort((a, b) => rank(b) - rank(a) || b.level - a.level);
 
   /* ---- age, saved state, backup ---- */
   const old = (taken, now) => !has(taken) || now - taken >= OLD_MS;
@@ -716,7 +725,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     const got = asked.filter(s => d.al[s]), zone = tz || 'UTC', failed = asked.filter(s => fault(p, 'al-' + s)), live = L.live(got.flatMap(s => d.al[s].list), t), at = s => clockAt(d.al[s].taken, zone);
     for (const a of live) {
       const end = has(a.end) ? a.end : a.expires;
-      out.push(h('details', { 'data-id': a.id, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, h('span', null, a.name), has(end) ? h('small', null, 'until ' + (L.zoned(end, zone).date === L.zoned(t, zone).date ? '' : dayName(L.zoned(end, zone).date) + ' ') + clockAt(end, zone)) : null),
+      out.push(h('details', { 'data-id': a.id, class: a.colour, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, a.colour ? h('span', { class: 'lvl' }, a.colour[0].toUpperCase() + a.colour.slice(1)) : null, h('span', null, a.name), has(end) ? h('small', null, 'until ' + (L.zoned(end, zone).date === L.zoned(t, zone).date ? '' : dayName(L.zoned(end, zone).date) + ' ') + clockAt(end, zone)) : null),
         h('div', { class: 'body' }, h('p', null, a.area), h('p', { class: 'txt' }, a.text), h('p', { class: 'mut' }, (a.country === 'ca' ? 'Data Source: ' : 'Issued by ') + a.agency + '. ', link(LINKS[a.country], 'Official warnings')))));
     }
     if (live.length) {
@@ -864,7 +873,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       fc: { taken: t, d: { tz, current: { t, temp: hours[0].temp, feels: hours[0].feels, code: 3 }, hours, days, feelsHigh: -2 } },
       en: { taken: t, d: { days: days.map((x, i) => ({ date: x.date, hi: [x.hi - i * 0.6, x.hi + i * 0.6], lo: [x.lo - i * 0.5, x.lo + i * 0.5], wet: i % 3 ? 0.1 : 0.7, runs: 90, centres: 3 })), t0: from, runs } },
       mo: { taken: t, d: { days: models } }, hi: past,
-      al: { ca: { taken: t, list: [{ id: 'demo', country: 'ca', name: 'Example snowfall warning', area: 'Example Bay', agency: 'an invented agency', text: 'This is an invented warning. Real ones show the official text here, unchanged.', end: t + 8 * L.HOUR, expires: t + 6 * L.HOUR, level: 3 }] } }
+      al: { ca: { taken: t, list: [{ id: 'demo', country: 'ca', name: 'Example snowfall warning', area: 'Example Bay', agency: 'an invented agency', text: 'This is an invented warning. Real ones show the official text here, unchanged.', end: t + 8 * L.HOUR, expires: t + 6 * L.HOUR, level: 3, colour: 'yellow' }] } }
     };
   }
   const tourSteps = [

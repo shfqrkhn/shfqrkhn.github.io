@@ -398,6 +398,10 @@ def warnings(s):
     box = t.p.locator("#alerts details").first; box.locator("summary").click()
     check("Canadian warning: name, area, agency, unchanged text, official link, credit", all(x in t.text("#alerts") for x in ("Snowfall warning", "Ottawa North", "Environment and Climate Change Canada", "First line.\n<script>window.pwned=2</script>", "Data Source")) and t.p.locator("#alerts a[href='https://weather.gc.ca/index_e.html']").count() == 1, t.text("#alerts"))
     check("warning sits above the clothing", t.p.evaluate("()=>document.querySelector('#alerts').getBoundingClientRect().top<document.querySelector('#wear').getBoundingClientRect().top"))
+    check("Canadian warning without a colour shows none", not t.p.locator("#alerts .lvl").count())
+    for c in ("yellow", "orange", "red"):
+        m2, t2 = ca(ca_alert(risk_colour_en=c)); chip = t2.p.locator("#alerts summary .lvl")
+        check("Canadian %s warning says its colour in words and on the band" % c, chip.count() == 1 and chip.inner_text() == c.capitalize() and t2.p.locator("#alerts details.%s" % c).count() == 1, t2.text("#alerts")); t2.close()
     m.plan["ca"] = lambda r, q: r.abort(); t.back(NOW + dt.timedelta(hours=2)); check("message expired, event live: still shown with its check time", t.has("#alerts", "Snowfall warning") and t.has("#alerts", "may have changed") and t.has("#alerts", "Checked 10:00"), t.text("#alerts"))
     m.plan["forecast"] = m.plan["ca"]; t.back(NOW + dt.timedelta(hours=5)); check("a live warning outlasts an old forecast", t.has("#alerts", "Snowfall warning") and not t.text("#wear"), t.text("#today"))
     t.back(NOW + dt.timedelta(hours=6, minutes=1)); check("event over: gone, and not called all clear", "Snowfall warning" not in t.text("#alerts") and t.has("#alerts", "Could not check warnings"), t.text("#alerts")); t.close()
