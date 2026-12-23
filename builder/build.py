@@ -1455,13 +1455,13 @@ NF_SCRIPT = (
     '(function(){var m=%s,h=Object.prototype.hasOwnProperty,s=location.pathname.split("/").filter(Boolean),k=s.slice(0,2).join("/"),t=h.call(m,k)?m[k]:h.call(m,s[0])?m[s[0]]:"";if(t)location.replace("/"+t+"/"+location.search+location.hash);'
     'var d=!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches),lk=d?"charcoal":"paper";'
     'try{var st=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null"),nl=st&&typeof st==="object"&&!Array.isArray(st)?(st.look==="light"?"paper":st.look==="dark"?"charcoal":st.look==="oled"?"black":st.look):null;if(["paper","charcoal","black","ink"].indexOf(nl)>=0)lk=nl}catch(e){}document.documentElement.setAttribute("data-look",lk);'
-    'if(navigator.onLine===false){var o="This page is not saved for offline use yet. Open it once while online, or save it in Settings on the home page.";document.getElementById("lostMsg").textContent=o;document.getElementById("lostLink").setAttribute("aria-label",o)}})();'
+    'if(navigator.onLine===false){var o="This page is not saved for offline use yet. Open it once while online, or save it in Settings on the home page.";document.getElementById("lostMsg").textContent=o}})();'
     % json.dumps(FWD, separators=(",", ":"))
 )
 NF = ('<!doctype html>\n<html lang="en" data-look="paper"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'@@SCRIPT_HASH@@\'; style-src \'unsafe-inline\'; img-src \'self\' data:; base-uri \'none\'; form-action \'none\'">'
       '<meta name="robots" content="noindex"><meta name="color-scheme" content="light dark"><title>Page not found</title><link rel="icon" href="/icon.svg" type="image/svg+xml">'
-      '<style>@@CSS@@</style></head><body><main class="lost"><h1 class="vh">Page not found</h1><a href="/" id="lostLink" aria-label="Page not found. Go to @@BN@@ home">@@HOME@@<b>@@BN@@</b><span id="lostMsg">Page not found. Go home.</span></a></main>'
+      '<style>@@CSS@@</style></head><body><main class="lost"><h1 class="vh">Page not found</h1><a href="/" id="lostLink">@@HOME@@<b>@@BN@@</b><span id="lostMsg">Page not found. Go home.</span></a></main>'
       '<script>@@NF_SCRIPT@@</script></body></html>\n')
 NF = NF.replace("@@BN@@", html.escape(BN)).replace("@@CSS@@", CSS).replace("@@HOME@@", UI("home")).replace("@@SCRIPT_HASH@@", sri(NF_SCRIPT)).replace("@@NF_SCRIPT@@", NF_SCRIPT)
 open(os.path.join(OUT, "404.html"), "w", encoding="utf-8", newline="\n").write(NF)
