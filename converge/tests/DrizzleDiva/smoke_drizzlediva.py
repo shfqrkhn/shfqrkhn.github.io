@@ -368,7 +368,7 @@ def places(s):
     check("a trace is not shown as zero", t.has("#share", "a trace of snow"), t.text("#share")); m.plan.clear()
     t.p.locator("#units-c").check(); t.p.locator("#warm--1").check(); check("I run cold shifts the clothing", t.has("#wear", "Heavy coat, hat, gloves"), t.text("#wear"))
     t.p.reload(); t.idle(); check("settings survive a reload", t.p.locator("#warm--1").is_checked() and t.p.locator("#units-c").is_checked()); t.close()
-    t = Tab(s, Mock(), locale="en-US"); t.add("Buffalo"); t.idle(); check("US English starts in Fahrenheit", t.has("#now", "27\u00b0"), t.text("#now")); t.close()
+    t = Tab(s, Mock(), locale="en-US"); t.add("Buffalo"); t.idle(); check("US English starts in Fahrenheit", t.has("#now", "27\u00b0"), t.text("#now")); check("a place on the phone's own clock is not called away", "there" not in t.text("#age"), t.text("#age")); t.close()
     m = Mock(); m.plan["search"] = lambda r, q: m.json(r, dict(results=[dict(PLACES["Oslo"], id=100 + i, name="Oslo %d" % i) for i in range(8)]) if q["name"] == "Oslo" else m.search(q))
     t = Tab(s, m); t.add("Oslo"); t.idle(); m.plan["forecast"] = m.plan["ensemble"] = m.plan["history"] = lambda r, q: r.abort()
     for i in range(1, 8):

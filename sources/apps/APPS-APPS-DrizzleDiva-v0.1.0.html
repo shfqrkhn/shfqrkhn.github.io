@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-8jMASpztGi5akzYPXGInLZKtGMVXpQzZqfaClP+FYIs=' 'sha256-UJC7ZLrVyqSkuDr4xBtv5AWRpLSrjoY9rGSsUntfEGo=' 'sha256-hPKJThTO2UW4y1u8pDOC2kT2FSEXgIcGQ5S0nYKaGtQ='; style-src 'sha256-Na5OyhUqUwO1l7J2maXBfROfciKHCZyINVo83gPKArA='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-8jMASpztGi5akzYPXGInLZKtGMVXpQzZqfaClP+FYIs=' 'sha256-UJC7ZLrVyqSkuDr4xBtv5AWRpLSrjoY9rGSsUntfEGo=' 'sha256-ztnINyCz7yiX82slQwOxnOna92JwWB97q8EIcBo+nd8='; style-src 'sha256-Na5OyhUqUwO1l7J2maXBfROfciKHCZyINVo83gPKArA='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
@@ -678,7 +678,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     drawPlaces(); if (!p) return;
     const usable = d.fc && !L.old(d.fc.taken, t), fc = usable ? d.fc.d : null, tz = (d.fc && d.fc.d.tz) || p.tz || Intl.DateTimeFormat().resolvedOptions().timeZone, en = ensOk(d) ? d.en.d : null, mo = d.mo && !L.old(d.mo.taken, t) ? d.mo.d : null, date = today(p, d);
     calm($('place'), demo ? 'Example: ' + p.name : p.name);
-    const there = tz && tz !== Intl.DateTimeFormat().resolvedOptions().timeZone ? dayName(L.zoned(t, tz).date) + ' ' + clockAt(t, tz) + ' there. ' : '';
+    const stamp = z => dayName(L.zoned(t, z).date) + ' ' + clockAt(t, z), there = stamp(tz) !== stamp(Intl.DateTimeFormat().resolvedOptions().timeZone) ? stamp(tz) + ' there. ' : '';
     $('age').textContent = d.fc ? there + L.age(t - d.fc.taken) : '';
     const bad = fault(p, 'fc');
     say($('fc-msg'), usable ? (bad ? 'Could not refresh. ' + bad : '') : bad ? 'Needs a connection. ' + bad : busy ? 'Loading the forecast\u2026' : 'Needs a connection.', usable && !bad || !bad && busy ? null : 'Retry', again);

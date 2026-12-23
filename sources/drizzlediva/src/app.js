@@ -126,7 +126,7 @@
     drawPlaces(); if (!p) return;
     const usable = d.fc && !L.old(d.fc.taken, t), fc = usable ? d.fc.d : null, tz = (d.fc && d.fc.d.tz) || p.tz || Intl.DateTimeFormat().resolvedOptions().timeZone, en = ensOk(d) ? d.en.d : null, mo = d.mo && !L.old(d.mo.taken, t) ? d.mo.d : null, date = today(p, d);
     calm($('place'), demo ? 'Example: ' + p.name : p.name);
-    const there = tz && tz !== Intl.DateTimeFormat().resolvedOptions().timeZone ? dayName(L.zoned(t, tz).date) + ' ' + clockAt(t, tz) + ' there. ' : '';
+    const stamp = z => dayName(L.zoned(t, z).date) + ' ' + clockAt(t, z), there = stamp(tz) !== stamp(Intl.DateTimeFormat().resolvedOptions().timeZone) ? stamp(tz) + ' there. ' : '';
     $('age').textContent = d.fc ? there + L.age(t - d.fc.taken) : '';
     const bad = fault(p, 'fc');
     say($('fc-msg'), usable ? (bad ? 'Could not refresh. ' + bad : '') : bad ? 'Needs a connection. ' + bad : busy ? 'Loading the forecast\u2026' : 'Needs a connection.', usable && !bad || !bad && busy ? null : 'Retry', again);
