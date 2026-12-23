@@ -29,6 +29,14 @@ def main():
         print("FAIL minor bump should skip with exit 0"); return 1
     if run_title("Bump pkg from 1.0.0 to 1.0.1", created=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")) != 0:
         print("FAIL young PR should skip cooldown with exit 0"); return 1
+    wf = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "workflows", "dependabot-automerge.yml")
+    with open(wf, encoding="utf-8") as f:
+        text = f.read()
+    if "gh pr label" in text:
+        print("FAIL workflow calls gh pr label, which gh does not have"); return 1
+    for name in ("dependencies", "m06-pip-patch-ready", "m06-needs-agent-review"):
+        if "gh label create %s --force" % name not in text:
+            print("FAIL workflow adds a label it never creates: " + name); return 1
     print("OK dependabot automerge titles and cooldown")
     return 0
 

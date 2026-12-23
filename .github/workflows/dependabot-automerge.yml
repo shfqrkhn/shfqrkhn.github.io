@@ -33,10 +33,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           n="${{ github.event.pull_request.number }}"
-          gh pr label "$n" --add dependencies
+          gh label create dependencies --force
+          gh label create m06-pip-patch-ready --force
+          gh label create m06-needs-agent-review --force
+          gh pr edit "$n" --add-label dependencies
           if [ "${{ steps.m06.outputs.eligible }}" = "true" ]; then
-            gh pr label "$n" --add m06-pip-patch-ready
+            gh pr edit "$n" --add-label m06-pip-patch-ready
           else
-            gh pr label "$n" --add m06-needs-agent-review
+            gh pr edit "$n" --add-label m06-needs-agent-review
           fi
           echo "Dependabot classified; merge routine only (no auto-merge)."
