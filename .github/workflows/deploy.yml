@@ -311,7 +311,7 @@ jobs:
         timeout-minutes: 12
         env:
           PYTHONUNBUFFERED: "1"
-        run: python -m unittest builder.test_interfaces builder.test_recipe builder.test_search_index builder.test_offline_packs builder.test_sw_legacy builder.test_library_pilot builder.test_restore_safety builder.test_header_row builder.test_requested_repos builder.test_radio_link builder.test_ai_replies builder.test_reset_truth builder.test_app_defects builder.test_visible builder.test_fsrs_pdflite_shortcuts builder.test_seeded_boards builder.test_route_report builder.test_library_links builder.test_recovery_paths builder.test_vocabulary builder.test_hub_views builder.test_source_rights builder.test_no_owner_facts
+        run: python -m unittest builder.test_interfaces builder.test_recipe builder.test_search_index builder.test_offline_packs builder.test_sw_legacy builder.test_library_pilot builder.test_restore_safety builder.test_header_row builder.test_requested_repos builder.test_radio_link builder.test_ai_replies builder.test_reset_truth builder.test_app_defects builder.test_visible builder.test_fsrs_pdflite_shortcuts builder.test_seeded_boards builder.test_route_report builder.test_library_links builder.test_recovery_paths builder.test_vocabulary builder.test_hub_views builder.test_source_rights builder.test_no_owner_facts builder.test_hub_spacing
       - name: DrizzleDiva journeys (invented service answers, no network)
         if: matrix.shard == 0
         timeout-minutes: 5

@@ -1,7 +1,7 @@
 # ESP32-C3 X3/X4 Native Pilot Qualification Runbook
 
 Status: `NOT_RUN` (no physical X3, X4, or X4 Pro hardware test has been run).
-Reference: `docs/plans/embedded-device-PLAN.md` (`ND-01` through `ND-06`).
+Device qualification order: `ND-01` through `ND-06` (the plan file is not in the repo yet).
 
 This runbook governs local hardware qualification for the ESP32-C3 X3/X4 native pilot. Complete cloud gates, merge, and web deployment before touching physical devices. Simulator runs do not count as hardware qualification.
 

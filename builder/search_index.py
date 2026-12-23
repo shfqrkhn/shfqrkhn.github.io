@@ -17,8 +17,9 @@ from pathlib import Path
 ENGINE = Path(__file__).resolve().parents[1] / "sources" / "engine"
 SCRIPTS = {"search.js": "ENGN-Search.js", "directory.js": "ENGN-Library-Directory.js"}
 TYPES = {"tools": "Tool", "games": "Game", "guides": "Guide", "recipes": "Recipe", "courses": "Course",
-         "references": "Reference", "apps": "App"}
-KINDS = {"recipe": "recipes"}  # a Library record kind -> the type it is listed under
+         "references": "Reference", "apps": "App", "notes": "Note", "userscripts": "Userscript",
+         "bookmarklets": "Bookmarklet"}
+KINDS = {"recipe": "recipes", "note": "notes", "userscript": "userscripts", "bookmarklet": "bookmarklets"}  # a Library record kind -> the type it is listed under
 RECORD_HOME = {"spoonspool-recipes": "recipes/spoonspool-recipes/#recipe/%s"}
 SUBJECT_CHOICES = 60
 LATIN = str.maketrans({"œ": "oe", "æ": "ae", "ø": "o", "ł": "l", "đ": "d", "ß": "ss"})
@@ -32,6 +33,11 @@ def fold(text):
     return " ".join(re.findall(r"[^\W_]+", text))
 
 
+def item_path(record):
+    """A text item's own page, relative to the site root."""
+    return "library/%s/%s/" % (KINDS[record["kind"]], record["id"])
+
+
 def entries(apps, records):
     """(title row, descriptive words) for every public app and record."""
     out = []
@@ -42,8 +48,11 @@ def entries(apps, records):
         words = " ".join(a.get(k) or "" for k in ("blurb", "keywords", "tagline"))
         out.append(([a["title"], a["dir"] + "/", a["kind"], "en", [], old, int(bool(a.get("archived")))], words))
     for r in records:
-        home = next(RECORD_HOME[x["id"]] for x in r["relations"] if x["verb"] == "uses" and x["id"] in RECORD_HOME)
-        row = [r["title"], home % r["id"], KINDS[r["kind"]], r["language"], list(r["subjects"]), [], 0]
+        if r.get("renderer") == "text":
+            href = item_path(r)
+        else:
+            href = next(RECORD_HOME[x["id"]] for x in r["relations"] if x["verb"] == "uses" and x["id"] in RECORD_HOME) % r["id"]
+        row = [r["title"], href, KINDS[r["kind"]], r["language"], list(r["subjects"]), [], 0]
         out.append((row, r["summary"]))
     unfindable = [row[0] for row, _ in out if not fold(row[0])]
     if unfindable:

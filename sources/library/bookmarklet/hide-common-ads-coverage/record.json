@@ -1,0 +1,28 @@
+{
+  "id": "hide-common-ads-coverage",
+  "kind": "bookmarklet",
+  "schemaVersion": 1,
+  "revision": "1.0.0",
+  "title": "Hide common ads: coverage",
+  "language": "en",
+  "summary": "Counts how many boxes on this page each rule of Hide common ads would match. Changes nothing.",
+  "subjects": [
+    "ads",
+    "browser",
+    "diagnostics"
+  ],
+  "relations": [],
+  "renderer": "text",
+  "payload": {
+    "file": "hide-common-ads-coverage.js"
+  },
+  "attribution": "The bookmarklet code is MIT; its rule list is CC BY-SA 3.0, including material from The EasyList authors (https://easylist.to/), selected and narrowed.",
+  "rights": {
+    "basis": "CC-BY-SA-3.0"
+  },
+  "reviewed": "2026-12-23",
+  "freshness": "No dated claim.",
+  "assets": [
+    "LICENSE.txt"
+  ]
+}

@@ -58,7 +58,7 @@ https://shfqrkhn.github.io
 
 ## Work on it
 
-Python 3.12 or newer; CI builds on Ubuntu. A fresh clone builds with nothing else. RepoRadar and scouting run on demand (`update.yml`, or `python converge/omnevum_update.py`). Browser tests need Playwright: `python -m pip install -r requirements.txt` then `python -m playwright install chromium`.
+Python 3.12 or newer; CI builds on Ubuntu. A fresh clone builds with nothing else. RepoRadar runs on demand (`update.yml`, or `python converge/omnevum_update.py`). Browser tests need Playwright: `python -m pip install -r requirements.txt` then `python -m playwright install chromium`.
 
 ```bash
 python builder/build.py                              # build site/ and run every gate
@@ -75,9 +75,9 @@ Privacy rules live in [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## What is not in this repository, on purpose
 
-- Generated pages, the worker and the manifest: the build recreates them.
+- Generated pages, worker and manifest: the build recreates them.
 - Full icon packs: `python builder/fetch_tabler.py` downloads the pinned version.
-- Any private list or secret for the privacy gates: the gates are pattern rules only (V-03).
+- Any private list or secret for the privacy gates (V-03).
 
 ## Contributing
 
@@ -85,4 +85,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Report a vulnerability or a privacy leak
 
 ## Licence
 
-Code and documents are MIT licensed (see `LICENSE`). Each app is MIT unless its `license` field in `builder/registry.json` says otherwise. Tabler Icons are MIT (`site/docs` carries the notice in the published site).
+Code and documents: MIT (see `LICENSE`). Each app is MIT unless its `license` field in `builder/registry.json` says otherwise. Tabler Icons are MIT (`site/docs` carries the notice in the published site).

@@ -1,0 +1,28 @@
+{
+  "id": "improve-writing-prompt",
+  "kind": "note",
+  "schemaVersion": 1,
+  "revision": "1.0.0",
+  "title": "Prompt: improve writing",
+  "language": "en",
+  "summary": "An AI prompt that fixes grammar, clarity and style and keeps your meaning.",
+  "subjects": [
+    "ai",
+    "prompt",
+    "writing"
+  ],
+  "relations": [],
+  "renderer": "text",
+  "payload": {
+    "file": "improve-writing-prompt.md"
+  },
+  "attribution": "From Fabric by Daniel Miessler and contributors, unchanged: https://github.com/danielmiessler/Fabric/blob/eb7dcd30504aefedbfecf35f5f4cd086cf3c7c1c/data/patterns/improve_writing/system.md",
+  "rights": {
+    "basis": "MIT"
+  },
+  "reviewed": "2026-12-23",
+  "freshness": "No dated claim.",
+  "assets": [
+    "LICENSE.txt"
+  ]
+}

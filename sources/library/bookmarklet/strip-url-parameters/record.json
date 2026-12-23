@@ -1,0 +1,28 @@
+{
+  "id": "strip-url-parameters",
+  "kind": "bookmarklet",
+  "schemaVersion": 1,
+  "revision": "1.0.0",
+  "title": "Strip address parameters",
+  "language": "en",
+  "summary": "Reloads the page at its address without the query or fragment, which removes tracking parameters.",
+  "subjects": [
+    "url",
+    "privacy",
+    "browser"
+  ],
+  "relations": [],
+  "renderer": "text",
+  "payload": {
+    "file": "strip-url-parameters.js"
+  },
+  "attribution": "By Thomas Leplus and contributors, unchanged: https://github.com/thomasleplus/bookmarklets/blob/0d29c6f4140c281aba0201bcb060c1603e87c5af/javascripts/DOM%20-%20Strip%20URL%20parameters.js",
+  "rights": {
+    "basis": "Apache-2.0"
+  },
+  "reviewed": "2026-12-23",
+  "freshness": "No dated claim.",
+  "assets": [
+    "LICENSE.txt"
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "copy-selected-links-as-markdown",
+  "kind": "userscript",
+  "schemaVersion": 1,
+  "revision": "1.0.0",
+  "title": "Copy selected links as Markdown",
+  "language": "en",
+  "summary": "Adds a userscript menu command (labelled in Chinese) that copies the links in your selection as a Markdown list.",
+  "subjects": [
+    "markdown",
+    "links",
+    "clipboard"
+  ],
+  "relations": [],
+  "renderer": "text",
+  "payload": {
+    "file": "copy-selected-links-as-markdown.user.js"
+  },
+  "attribution": "By Pipecraft, unchanged: https://github.com/utags/userscripts/blob/5b6c8bbc379fcf8caf8f5e07d3dffe2de80387f9/copy-selected-links-as-markdown/copy-selected-links-as-markdown.user.js",
+  "rights": {
+    "basis": "MIT"
+  },
+  "reviewed": "2026-12-23",
+  "freshness": "No dated claim.",
+  "assets": [
+    "LICENSE.txt"
+  ]
+}

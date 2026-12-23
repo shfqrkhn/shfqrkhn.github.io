@@ -1422,6 +1422,8 @@ if any(x == "library" or x.startswith("library/") for x in [a["dir"] or "" for a
     fail(["a page or alias uses /library/, which is the Library directory"])
 SHELL += ["./library/"] + ["./library/" + f for f in search_index.write(
     os.path.join(OUT, "library"), apps, [r for r, _ in _records], css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS) if f != "index.html"]
+import library_items  # text item pages; left out of SHELL, so they are not saved offline
+library_items.write(os.path.join(OUT, "library"), _records, css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS)
 import rebuild_assets
 rebuild_assets.emit(apps, VERSION)
 _r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_demo_mode_sync.py")], capture_output=True, text=True, cwd=OM)

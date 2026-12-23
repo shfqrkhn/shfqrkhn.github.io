@@ -1,6 +1,6 @@
 # Backlog
 
-Open work and standing disclosures. Queue and merge order: `docs/STATUS.md` (O-09). Fix an item, then delete its line in the same commit. Optional owner enhancements (W-05) never belong here or in STATUS gaps.
+Open work and standing disclosures. Queue and merge order: `gh pr list`. Fix an item, then delete its line in the same commit. Optional owner enhancements (W-05) never belong here or in STATUS gaps.
 
 ## Current status
 

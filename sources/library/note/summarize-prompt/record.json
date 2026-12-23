@@ -1,0 +1,28 @@
+{
+  "id": "summarize-prompt",
+  "kind": "note",
+  "schemaVersion": 1,
+  "revision": "1.0.0",
+  "title": "Prompt: summarize",
+  "language": "en",
+  "summary": "An AI prompt that returns a one-sentence summary, main points and takeaways.",
+  "subjects": [
+    "ai",
+    "prompt",
+    "summary"
+  ],
+  "relations": [],
+  "renderer": "text",
+  "payload": {
+    "file": "summarize-prompt.md"
+  },
+  "attribution": "From Fabric by Daniel Miessler and contributors, unchanged: https://github.com/danielmiessler/Fabric/blob/eb7dcd30504aefedbfecf35f5f4cd086cf3c7c1c/data/patterns/summarize/system.md",
+  "rights": {
+    "basis": "MIT"
+  },
+  "reviewed": "2026-12-23",
+  "freshness": "No dated claim.",
+  "assets": [
+    "LICENSE.txt"
+  ]
+}

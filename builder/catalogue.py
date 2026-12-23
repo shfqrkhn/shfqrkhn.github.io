@@ -20,6 +20,10 @@ NUMBER = r"(\d+(?:\.\d+)?|\d+/\d+)"
 AMOUNT = re.compile(NUMBER + r"(?:-" + NUMBER + r")?")
 MEASURES = ("cup", "teaspoon", "tablespoon", "slice", "dash", "pinch", "g", "kg", "ml", "l", "oz", "lb")  # a counted noun names its plural in "units"
 UNIT = re.compile(r"[a-z][a-z -]{0,39}", re.I)
+# Text items (renderer "text"): one published file each, shown as written and offered for download.
+TEXT_KINDS = {"note": ".md", "userscript": ".user.js", "bookmarklet": ".js"}
+TEXT_LIMIT = 100 * 1024
+LICENCES = ("MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-3.0")
 
 
 def records(library=LIBRARY):
@@ -48,6 +52,39 @@ def payload(record):
     raise ValueError("payload record")
 
 
+def text_file(record, folder):
+    """The item's file beside its record, or None when it is absent or not this kind's file."""
+    ref = record["payload"] if isinstance(record.get("payload"), dict) else {}
+    found = inside(folder, ref.get("file"))
+    return found if found and found.name == record["id"] + TEXT_KINDS.get(record.get("kind"), "?") else None
+
+
+def bookmarklet_code(text):
+    """The script a bookmarklet source holds, without any javascript: prefix."""
+    return re.sub(r"^\s*javascript:", "", text, flags=re.I).strip()
+
+
+def text_problem(record, folder, taken):
+    if record["id"] in taken:
+        return "the id is already a page"
+    rights = record["rights"] if isinstance(record["rights"], dict) else {}
+    if rights.get("basis") not in LICENCES:
+        return "licence %r is not one of %s" % (rights.get("basis"), ", ".join(LICENCES))
+    file = text_file(record, folder)
+    if file is None:
+        return "no file named %s%s" % (record["id"], TEXT_KINDS[record["kind"]])
+    if file.stat().st_size > TEXT_LIMIT:
+        return "file over 100 KiB"
+    text = file.read_text(encoding="utf-8")
+    if record["kind"] == "userscript" and not re.search(r"//\s*==UserScript==.*?//\s*@name\s+\S.*?//\s*==/UserScript==", text, re.S):
+        return "userscript without a metadata block that names it"
+    if record["kind"] == "bookmarklet" and not bookmarklet_code(text):
+        return "empty bookmarklet"
+    if record["kind"] == "note" and not text.strip():
+        return "empty note"
+    return None
+
+
 def _number(text):
     top, _, bottom = text.partition("/")
     return float(top) / float(bottom or 1) if float(bottom or 1) else 0.0
@@ -74,6 +111,15 @@ def quantity_problem(item):
     return None
 
 
+def asset_problems(record, folder):
+    out = []
+    for asset in record["assets"]:
+        file = inside(folder, asset)
+        if file is None or file.suffix.lower() not in ASSETS or file.stat().st_size > ASSET_LIMIT:
+            out.append("unsafe or absent attachment " + asset)
+    return out
+
+
 def registry_ids():
     return {p["id"] for p in json.loads((ROOT / "builder" / "registry.json").read_text(encoding="utf-8"))["pages"]}
 
@@ -83,7 +129,8 @@ def problems(found):
     out = []
     ids = Counter(r.get("id") for r, _ in found)
     out += ["duplicate slug %s" % i for i, n in ids.items() if n > 1]
-    known = set(ids) | registry_ids()
+    pages = registry_ids()
+    known = set(ids) | pages
     for record, folder in found:
         name = record.get("id")
         say = lambda text: out.append("%s: %s" % (name, text))
@@ -93,10 +140,6 @@ def problems(found):
             continue
         if not SLUG.fullmatch(name):
             say("unsafe slug")
-        if not isinstance(record["rights"], dict):
-            say("rights is not an object")
-        elif record["rights"].get("basis") in (None, "", "RIGHTS_UNKNOWN"):
-            say("no redistribution basis")
         relations = record["relations"] if isinstance(record["relations"], list) else None
         if relations is None:
             say("relations is not a list")
@@ -105,10 +148,20 @@ def problems(found):
                 say("relation is not an object %r" % (relation,))
             elif relation.get("verb") not in VERBS or relation.get("id") not in known or relation.get("id") == name:
                 say("broken relation %r" % relation)
-        for asset in record["assets"]:
-            file = inside(folder, asset)
-            if file is None or file.suffix.lower() not in ASSETS or file.stat().st_size > ASSET_LIMIT:
-                say("unsafe or absent attachment " + asset)
+        if record["renderer"] == "text" or record["kind"] in TEXT_KINDS:
+            problem = (text_problem(record, folder, pages) if record["renderer"] == "text" and record["kind"] in TEXT_KINDS
+                       else "kind and renderer do not match")
+            if problem:
+                say(problem)
+            for problem in asset_problems(record, folder):
+                say(problem)
+            continue
+        if not isinstance(record["rights"], dict):
+            say("rights is not an object")
+        elif record["rights"].get("basis") in (None, "", "RIGHTS_UNKNOWN"):
+            say("no redistribution basis")
+        for problem in asset_problems(record, folder):
+            say(problem)
         try:
             items = payload(record).get("ingredients", [])
         except (ValueError, KeyError):

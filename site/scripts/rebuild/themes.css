@@ -478,6 +478,7 @@
 }
 :root[data-omn-theme] .groups {
   gap: var(--s2);
+  margin-bottom: var(--s2); /* the Archive section follows the grid */
 }
 :root[data-omn-theme] .groups > .sec {
   margin: 0;
@@ -533,6 +534,23 @@
 :root[data-omn-theme] .omn-about {
   border-radius: 0;
   box-shadow: var(--omn-theme-card-shadow);
+}
+
+/* Hub only: content lines up with the header and footer (below 1000px the shell adds no side padding of its own),
+   a mounted view inside Settings adds no second inset, and neighbouring Settings blocks share one divider. */
+@media (max-width: 999px) {
+  :root[data-omn-theme] .omn-desk {
+    padding-inline: 0;
+  }
+}
+:root[data-omn-theme] #panel-settings .omn-settings-block .omn-shell {
+  padding: 0;
+}
+:root[data-omn-theme] #panel-settings .omn-vault {
+  padding-left: 0;
+}
+:root[data-omn-theme] #panel-settings .omn-settings-block + .omn-settings-block {
+  border-top: 0;
 }
 
 /* Footer + toasts */
