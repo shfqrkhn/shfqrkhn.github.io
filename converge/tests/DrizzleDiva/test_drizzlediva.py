@@ -36,6 +36,8 @@ class DrizzleDiva(unittest.TestCase):
         self.assertLess(page.stat().st_size, 250_000)
         html = page.read_text(encoding="utf-8")
         self.assertNotRegex(html, r"<script[^>]+src=[\"']https?:")
+        hosts = set(re.search(r"connect-src ([^;\"]*)", html).group(1).split()) - {"'self'"}
+        self.assertEqual(hosts, {"https://" + h for h in ("api.open-meteo.com", "ensemble-api.open-meteo.com", "archive-api.open-meteo.com", "geocoding-api.open-meteo.com", "api.weather.gc.ca", "api.weather.gov")})
         self.assertNotIn("'unsafe-inline'", re.search(r"script-src ([^;]*)", html).group(1))
 
 

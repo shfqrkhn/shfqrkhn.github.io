@@ -325,3 +325,22 @@ test('every mix of place, time, data, units and warmth gives an answer (144 case
   }
   eq(n, 144);
 });
+
+/* found in review */
+test('Fahrenheit users get the wind chill in Fahrenheit, on the same official bands', () => {
+  const f = fc(JAN, () => ({ temp: -30, wind: 0 })), n = L.safety(f, at(JAN, 9), 'f')[0].notes[0].text;
+  assert.match(n, /^Wind chill -22 \u00b0F\. .*10 to 30 minutes/);
+});
+test('warmer at first only when the start itself is the warm part', () => {
+  eq(wear(fc(JAN, (d, h) => ({ feels: h === 9 ? 11 : h === 15 ? 26 : 0 })), 9)[0].text, 'Warm coat, hat, gloves. Warmer later: T-shirt, shorts');
+});
+test('each kind of missing data is said, not taken as none', () => {
+  const says = o => L.safety(fc(JAN, () => o), at(JAN, 9), 'c')[0].notes.map(n => n.text).join(' ');
+  assert.match(says({ temp: -30, wind: null }), /^Wind chill could not be checked\.$/);
+  assert.match(says({ uv: null }), /^UV could not be checked\.$/);
+  assert.match(says({ temp: 33, dew: null }), /Air temperature 33.*Humidex could not be checked\./);
+  assert.match(says({ rain: null }), /^Rain or snow could not be checked\.$/); assert.match(says({ snow: null }), /^Rain or snow could not be checked\.$/);
+  assert.match(says({ gust: null }), /^Wind gusts could not be checked\.$/);
+  assert.match(says({ rain: null, snow: null, gust: null, uv: null }), /^Rain or snow, wind gusts and UV could not be checked\.$/);
+  eq(says({ temp: 10, wind: null }), '');
+});

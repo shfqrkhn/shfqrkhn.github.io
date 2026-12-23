@@ -186,7 +186,7 @@
       if (s.some(h => h.snow >= 0.1)) items.push('boots');
       if (s.some(h => h.rain >= 0.2) || (has(wet) && wet >= 0.3 && has(air) && air > 0)) items.push('waterproof or umbrella');
       if (s.some(h => h.gust >= 40)) items.push('windproof layer');
-      return { label: w.label, text: items.join(', ') + (low - high >= 2 ? (low - row(feels[0] + shift) >= 2 ? '. Warmer at first: ' : '. Warmer later: ') + ROWS[high][1] : '') };
+      return { label: w.label, text: items.join(', ') + (low - high >= 2 ? (row(feels[0] + shift) === high ? '. Warmer at first: ' : '. Warmer later: ') + ROWS[high][1] : '') };
     });
   }
 
@@ -198,12 +198,12 @@
   }
   const humidex = (t, d) => (has(t) && has(d) ? t + 0.5555 * (6.11 * Math.exp(5417.753 * (1 / 273.16 - 1 / (273.15 + d))) - 10) : null);
   const COLD = [[-55, 'Exposed skin can freeze in less than 2 minutes'], [-48, 'Exposed skin can freeze in 2 to 5 minutes'], [-40, 'Exposed skin can freeze in 5 to 10 minutes'], [-28, 'Exposed skin can freeze in 10 to 30 minutes']];
-  function cold(hours) {
+  function cold(hours, units) {
     let worst = null, at = null;
     for (const h of hours) { const c = windChill(h.temp, h.wind); if (has(c) && (!has(worst) || c < worst)) { worst = c; at = h; } }
     if (!has(worst) || round(worst) > -10) return null;
     const v = round(worst), band = COLD.find(b => v <= b[0]);
-    return { kind: 'cold', text: 'Wind chill ' + v + '. ' + (band ? band[1] + '.' + (at.wind > 50 ? ' In wind this strong it can be faster.' : '') : 'Frostbite is possible if you are out for long periods without enough cover.') };
+    return { kind: 'cold', text: 'Wind chill ' + (units === 'f' ? temp(worst, 'f') + ' \u00b0F' : v) + '. ' + (band ? band[1] + '.' + (at.wind > 50 ? ' In wind this strong it can be faster.' : '') : 'Frostbite is possible if you are out for long periods without enough cover.') };
   }
   function heat(hours, units) {
     let worst = null, name = null;
@@ -219,10 +219,16 @@
     const v = max(vals(hours.map(h => h.uv)));
     return has(v) && round(v) >= 3 ? { kind: 'sun', text: 'UV ' + round(v) + ': wear a hat, covering clothes and sunscreen.' } : null;
   }
+  function gaps(m, s) {                                                    // a quantity with no value at all is named, never read as none
+    const none = (hours, k) => hours.length > 0 && !hours.some(h => has(h[k])), freezing = m.filter(h => has(h.temp) && h.temp <= 0), hot = m.filter(h => has(h.temp) && h.temp >= 20);
+    const l = [none(s, 'rain') || none(s, 'snow') ? 'rain or snow' : null, none(s, 'gust') ? 'wind gusts' : null, none(freezing, 'wind') ? 'wind chill' : null, none(hot, 'dew') ? 'humidex' : null, none(m, 'uv') ? 'UV' : null].filter(Boolean);
+    const said = l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0];
+    return said ? { kind: 'gap', text: said.charAt(0).toUpperCase() + said.slice(1) + ' could not be checked.' } : null;
+  }
   function safety(f, now, units) {
     return windows(now, f.tz, units).safe.map(w => {
       const m = moments(f.hours, w);
-      const notes = vals(m.map(h => h.temp)).length ? [cold(m), heat(m, units), sun(m)].filter(Boolean) : [{ kind: 'gap', text: 'Cold, heat and sun could not be checked.' }];
+      const notes = vals(m.map(h => h.temp)).length ? [cold(m, units), heat(m, units), sun(m), gaps(m, spans(f.hours, w))].filter(Boolean) : [{ kind: 'gap', text: 'Cold, heat and sun could not be checked.' }];
       return { label: w.label, notes };
     });
   }

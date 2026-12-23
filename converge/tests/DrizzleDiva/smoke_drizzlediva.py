@@ -2,7 +2,7 @@
 Run: python converge/tests/DrizzleDiva/smoke_drizzlediva.py [--only text] [--shard 1/4] [--engine webkit] [--page path/to/index.html]"""
 import argparse, contextlib, datetime as dt, functools, http.server, itertools, json, pathlib, re, sys, threading, time, urllib.parse as up
 from zoneinfo import ZoneInfo
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error as PlaywrightError, sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "site" / "scripts"))
@@ -148,8 +148,9 @@ class Tab:
     def until(self, js, arg=None, sec=6):
         end = time.time() + sec
         while time.time() < end:
-            if self.p.evaluate(js, arg):
-                return True
+            with contextlib.suppress(PlaywrightError):  # the page may be reloading
+                if self.p.evaluate(js, arg):
+                    return True
             time.sleep(.04)
         return False
 
@@ -271,7 +272,7 @@ def service_failures(s):
     for _ in range(5):
         t.p.evaluate("()=>{const b=document.querySelector('#hi-msg button');b&&b.click()}")
     t.p.wait_for_timeout(300)
-    check("Retry tapped five times sends each year once", len({c[1] for c in m.calls}) == len(m.calls), len(m.calls)); t.close()
+    check("Retry tapped five times sends each year once", len({c[1] for c in m.calls}) == len(m.calls) == 5, len(m.calls)); t.close()
 
     m = Mock(); m.plan["history"] = lambda r, q: m.json(r, {}) if q["start_date"].startswith("2024") else m.json(r, m.history(q))
     t = Tab(s, m); t.add("Ottawa"); t.idle()
@@ -292,7 +293,8 @@ def service_failures(s):
         j["hourly"]["apparent_temperature_best_match"][2:5] = [None] * 3
         m.json(r, j)
     m = Mock(); m.plan["forecast"] = gaps; t = Tab(s, m); t.add("Ottawa"); t.idle()
-    check("missing values never read as numbers", t.has("#wear", "Heavy coat") and not re.search("NaN|null|undefined", t.text("body")) and not t.errors, (t.text("#today"), t.errors)); t.close()
+    check("missing values never read as numbers", t.has("#wear", "Heavy coat") and not re.search("NaN|null|undefined", t.text("body")) and not t.errors, (t.text("#today"), t.errors))
+    check("missing values are named, not shown as none", "Rain or snow, wind chill and UV could not be checked" in t.text("#notes") and "No rain or snow" not in t.text("#hours") and "could not be checked" in t.text("#share"), (t.text("#notes"), t.text("#share"))); t.close()
 
 
 @journey
@@ -362,6 +364,8 @@ def places(s):
     t.p.click("#undo button"); check("undo restores the place", t.has("#saved", "Lima") and len(t.saved()["places"]) == 3)
     t.p.keyboard.press("Escape"); m.calls.clear()
     t.p.locator("#units-f").check(); check("switching units changes the text and calls nothing", t.has("#now", "27\u00b0") and t.has("#usual", "7 colder") and not m.calls, t.text("#now"))
+    m.plan["forecast"] = lambda r, q: (lambda j: (j["hourly"].update(snowfall_best_match=[0, 0, .1] + [0] * (len(j["hourly"]["time"]) - 3)), m.json(r, j)))(m.forecast(q)); t.p.evaluate("k=>{const s=JSON.parse(localStorage.getItem(k));s.cache={};localStorage.setItem(k,JSON.stringify(s))}", KEY); t.p.reload(); t.idle()
+    check("a trace is not shown as zero", t.has("#share", "a trace of snow"), t.text("#share")); m.plan.clear()
     t.p.locator("#units-c").check(); t.p.locator("#warm--1").check(); check("I run cold shifts the clothing", t.has("#wear", "Heavy coat, hat, gloves"), t.text("#wear"))
     t.p.reload(); t.idle(); check("settings survive a reload", t.p.locator("#warm--1").is_checked() and t.p.locator("#units-c").is_checked()); t.close()
     t = Tab(s, Mock(), locale="en-US"); t.add("Buffalo"); t.idle(); check("US English starts in Fahrenheit", t.has("#now", "27\u00b0"), t.text("#now")); t.close()
@@ -379,6 +383,9 @@ def location(s):
     check("location is not asked for on opening", not m.calls); t.p.click("#locate"); t.has("#place", "My location"); t.idle()
     check("location is rounded before sending", t.has("#place", "My location") and any("latitude=45.41&longitude=-75.7&" in c[1] for c in m.calls) and "45.411" not in str(m.calls), m.calls[:1])
     check("a phone location asks both warning services", t.count("ca") == t.count("us") == 1 and len(m.calls) <= 10, [c[0] for c in m.calls]); t.close()
+    m = Mock(); m.plan["forecast"] = m.plan["ensemble"] = lambda r, q: r.abort(); m.plan["ca"] = lambda r, q: m.json(r, dict(features=[])); m.plan["us"] = lambda r, q: m.json(r, dict(title="Bad Request", detail="Parameter \"point\" is invalid: out of bounds"), 400)
+    t = Tab(s, m, geolocation=dict(latitude=45.41117, longitude=-75.69812), permissions=["geolocation"]); t.p.click("#locate"); t.has("#place", "My location"); t.idle()
+    check("phone location without a forecast: covered, and times in the phone's zone", t.has("#alerts", "No official warnings here. Checked 10:00"), t.text("#alerts")); t.close()
     t = Tab(s, Mock()); t.p.click("#locate"); check("a refusal falls back to search", t.has("#find-msg", "Search") and t.p.locator("#q").is_visible(), t.text("#find-msg")); t.close()
 
 
@@ -397,7 +404,9 @@ def warnings(s):
         m, t = ca(ca_alert(status_en=status)); check("Canadian status %s %s" % (status, "shown" if shown else "hidden"), ("Snowfall warning" in t.text("#alerts")) == shown, t.text("#alerts")); t.close()
     for label, a, shown in (("live", {}, True), ("replaced", dict(vtec="UPG"), False), ("test message", dict(status="Test"), False)):
         m = Mock(); m.plan["us"] = lambda r, q, a=a: m.json(r, dict(features=[us_alert(**dict(a))])); t = Tab(s, m); t.add("Buffalo"); t.idle()
-        ok = ("Winter Storm Warning" in t.text("#alerts")) == shown and (not shown or "NWS Buffalo NY" in t.text("#alerts") or t.p.locator("#alerts details").count())
+        if shown:
+            t.p.locator("#alerts summary").first.click()
+        ok = ("Winter Storm Warning" in t.text("#alerts")) == shown and (not shown or all(x in t.text("#alerts") for x in ("Issued by NWS Buffalo NY", "Northern Erie", "WHAT...\nSnow", "Stay in")))
         check("US warning: " + label, ok and t.count("us") == 1 and not t.count("ca"), t.text("#alerts")); t.close()
     m = Mock(); m.plan["ca"] = lambda r, q: r.fulfill(status=500, body="{}", headers={"access-control-allow-origin": "*"}); t = Tab(s, m); t.add("Ottawa"); t.idle()
     check("failed feed says so, with a link and Retry", t.has("#alerts", "Could not check warnings") and t.p.locator("#alerts button").count() == 1 and t.p.locator("#alerts a").count() == 1, t.text("#alerts")); t.close()
@@ -411,7 +420,34 @@ def two_tabs(s):
     check("two tabs: both additions are kept", names == ["Ottawa", "Oslo", "Lima"], names)
     a.p.evaluate("k=>localStorage.removeItem(k)", KEY); hold = m.calls.clear(); b.back(NOW + dt.timedelta(minutes=20))
     check("a tab that refreshes after a reset revives nothing", not (b.saved() or {}).get("places"), b.saved())
+    b.add("Oslo"); b.idle(); hold = []; b.time(NOW + dt.timedelta(minutes=60)); m.plan["forecast"] = lambda r, q: hold.append((r, q)); b.p.click("#refresh"); b.p.wait_for_timeout(150)
+    a.p.evaluate("k=>localStorage.removeItem(k)", KEY); r, q = hold[0]; m.json(r, m.forecast(q)); b.idle(); m.plan.clear()
+    check("a reset during another tab's refresh revives nothing", not (b.saved() or {}).get("places"), b.saved())
     check("that tab returns to first run", b.p.locator("#q").is_visible() and not b.p.locator("#today").is_visible()); a.close()
+
+
+@journey
+def moved_in_another_tab(s):
+    m = Mock(); geo = dict(latitude=45.41117, longitude=-75.69812); a = Tab(s, m, geolocation=geo, permissions=["geolocation"]); a.p.click("#locate"); a.has("#place", "My location"); a.idle()
+    b = Tab(s, m, ctx=a.ctx); b.idle(); a.ctx.set_geolocation(dict(latitude=-12.04, longitude=-77.03)); m.feels = 12; m.calls.clear(); b.p.click("#place"); b.p.click("#locate")
+    check("moving in one tab replaces the old spot's weather in the other", a.has("#wear", "Long sleeves") and b.has("#wear", "Long sleeves"), (a.text("#wear"), b.text("#wear"))); a.close()
+
+
+@journey
+def minute_redraw(s):
+    m = Mock(); m.plan["ca"] = lambda r, q: m.json(r, dict(features=[ca_alert()])); m.plan["history"] = lambda r, q: r.abort(); t = Tab(s, m); t.add("Ottawa"); t.idle()
+    t.p.evaluate("()=>{window.n=0;const o=new MutationObserver(l=>{window.n+=l.length});for(const q of ['#wear','#hi-msg','#alerts','#now','#notes'])o.observe(document.querySelector(q),{childList:true,subtree:true,characterData:true})}")
+    t.p.locator("#hi-msg button").focus(); t.back(NOW + dt.timedelta(minutes=1)); t.back(NOW + dt.timedelta(minutes=2))
+    check("a redraw with nothing new touches nothing a screen reader announces", t.p.evaluate("()=>window.n") == 0 and t.has("#age", "2 min ago"), t.p.evaluate("()=>window.n"))
+    check("focus stays on Retry", t.p.evaluate("()=>!!document.activeElement.closest('#hi-msg')"), t.p.evaluate("()=>document.activeElement.tagName"))
+    t.p.locator("#alerts summary").click(); t.p.locator("#alerts details a").focus(); t.back(NOW + dt.timedelta(minutes=3)); check("focus stays on a link inside an open warning", t.p.evaluate("()=>!!document.activeElement.closest('#alerts details[open]')"))
+    m.plan.clear(); t.p.click("#hi-msg button"); check("Retry still works after redraws", t.has("#years", "2025"), t.text("#years")); t.close()
+
+
+@journey
+def reset_button(s):
+    m = Mock(); t = Tab(s, m); t.add("Ottawa"); t.idle(); t.p.click("#factory-reset"); t.p.locator("dialog.omn-factory-reset input").first.fill("DELETE"); t.p.locator("dialog.omn-factory-reset button.danger").click()
+    check("Reset app data empties this app", t.until("k=>!localStorage.getItem(k)&&!!document.querySelector('#q')&&document.querySelector('#q').getClientRects().length>0", KEY), t.saved()); t.close()
 
 
 @journey
@@ -450,6 +486,7 @@ def demo(s):
 def iphone_note(s):
     ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
     t = Tab(s, Mock(), user_agent=ua); t.add("Ottawa"); t.idle(); check("Safari is told about the seven-day rule", t.has("#keep", "7 days"), t.text("#keep")); t.close()
+    t = Tab(s, Mock(), user_agent=ua); t.p.add_init_script("Object.defineProperty(navigator,'standalone',{value:true})"); t.p.reload(); t.add("Ottawa"); t.idle(); check("nor is the installed app", not t.text("#keep")); t.close()
     t = Tab(s, Mock()); t.add("Ottawa"); t.idle(); check("other browsers are not", not t.text("#keep")); t.close()
 
 

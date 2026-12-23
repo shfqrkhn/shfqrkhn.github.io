@@ -14,7 +14,14 @@
   const link = (href, text) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
   const show = (e, on) => { e.hidden = !on; };
   const put = (e, ...kids) => e.replaceChildren(...kids.filter(has));
-  function say(e, text, action, run) { put(e, ...(text ? [h('span', null, text), action ? h('button', { type: 'button', class: 'btn', on: run }, action) : null] : [])); show(e, !!text); }
+  function calm(e, ...kids) {                                              // the page redraws every minute: leave equal content alone, so focus stays and screen readers stay quiet
+    const t = e.cloneNode(false); t.append(...kids.filter(has)); t.normalize(); const o = e.cloneNode(true); o.normalize();
+    if (!t.isEqualNode(o)) put(e, ...t.childNodes);
+  }
+  function say(e, text, action, run) {
+    calm(e, ...(text ? [h('span', null, text), action ? h('button', { type: 'button', class: 'btn' }, action) : null] : []));
+    const b = e.querySelector('button'); if (b) b.onclick = run; show(e, !!text);
+  }
 
   /* ---- saved state: every change re-reads what is stored, applies only itself, and treats a missing key as empty ---- */
   const key = () => (demo && D ? D.storageKey(APP, KEY) : KEY);
@@ -47,7 +54,8 @@
     }
     return hot[id];
   }
-  function keep(p) { change(s => { if (!s.places.some(q => q.id === p.id)) return false; s.cache[p.id] = data(p.id); }); }
+  const spot = p => p.lat + ',' + p.lon;                                   // "My location" keeps its id when it moves
+  function keep(p) { change(s => { if (!s.places.some(q => q.id === p.id && spot(q) === spot(p))) return false; s.cache[p.id] = data(p.id); }); }
 
   /* ---- fetching: each answer is filed under the place it was asked for, so a late one cannot show elsewhere ---- */
   const stale = (x, max) => !x || now() - x.taken >= max || x.taken > now() + MIN;
@@ -98,7 +106,7 @@
   const deg = v => L.temp(v, state.units) + (has(v) ? '\u00b0' : '');
   const clockAt = (t, tz) => { const z = L.zoned(t, tz); return L.clock(z.h, z.m, state.units); };
   const dayName = (date, style) => new Intl.DateTimeFormat('en', { weekday: style || 'short', timeZone: 'UTC' }).format(new Date(date + 'T12:00Z'));
-  const amount = (mm, cm) => [mm > 0 ? (state.units === 'f' ? (mm / 25.4).toFixed(2) + ' in' : (mm < 10 ? Math.round(mm * 10) / 10 : L.round(mm)) + ' mm') + ' of rain' : null, cm > 0 ? (state.units === 'f' ? (cm / 2.54).toFixed(1) + ' in' : Math.round(cm * 10) / 10 + ' cm') + ' of snow' : null].filter(Boolean).join(' and ');
+  const amount = (mm, cm) => [mm > 0 ? (state.units === 'f' ? (mm / 25.4).toFixed(2) + ' in' : (mm < 10 ? Math.round(mm * 10) / 10 : L.round(mm)) + ' mm').replace(/^0(\.0+)? \S+$/, 'a trace') + ' of rain' : null, cm > 0 ? (state.units === 'f' ? (cm / 2.54).toFixed(1) + ' in' : Math.round(cm * 10) / 10 + ' cm').replace(/^0(\.0+)? \S+$/, 'a trace') + ' of snow' : null].filter(Boolean).join(' and ');
   const total = a => a.reduce((s, v) => s + (v || 0), 0);
   const fault = (p, what) => { const t = trouble[slot(p.id, what)]; return t && !t.wait && t.kind ? WHY[t.kind] : null; };
   const again = () => refresh(true);
@@ -116,8 +124,8 @@
     $('units-' + state.units).checked = true; $('warm-' + state.warmth).checked = true;
     show($('keep'), !!p && !demo && safariTab());
     drawPlaces(); if (!p) return;
-    const usable = d.fc && !L.old(d.fc.taken, t), fc = usable ? d.fc.d : null, tz = (d.fc && d.fc.d.tz) || p.tz, en = ensOk(d) ? d.en.d : null, mo = d.mo && !L.old(d.mo.taken, t) ? d.mo.d : null, date = today(p, d);
-    put($('place'), demo ? 'Example: ' + p.name : p.name);
+    const usable = d.fc && !L.old(d.fc.taken, t), fc = usable ? d.fc.d : null, tz = (d.fc && d.fc.d.tz) || p.tz || Intl.DateTimeFormat().resolvedOptions().timeZone, en = ensOk(d) ? d.en.d : null, mo = d.mo && !L.old(d.mo.taken, t) ? d.mo.d : null, date = today(p, d);
+    calm($('place'), demo ? 'Example: ' + p.name : p.name);
     const there = tz && tz !== Intl.DateTimeFormat().resolvedOptions().timeZone ? dayName(L.zoned(t, tz).date) + ' ' + clockAt(t, tz) + ' there. ' : '';
     $('age').textContent = d.fc ? there + L.age(t - d.fc.taken) : '';
     const bad = fault(p, 'fc');
@@ -128,20 +136,20 @@
   function drawToday(fc, en, d, t, date) {
     if (!fc) { for (const id of ['now', 'wear', 'usual', 'notes']) put($(id)); return; }
     const c = fc.current;
-    put($('now'), h('b', null, deg(c.temp)), 'feels like ' + deg(c.feels) + (CODES[c.code] ? ', ' + CODES[c.code].toLowerCase() : ''));
+    calm($('now'), h('b', null, deg(c.temp)), 'feels like ' + deg(c.feels) + (CODES[c.code] ? ', ' + CODES[c.code].toLowerCase() : ''));
     const w = L.wear(fc, en, t, state.warmth, state.units);
-    put($('wear'), ...w.map(x => (x.text ? h('p', { class: w.length > 1 ? 'two' : null }, x.label ? h('small', null, x.label) : null, x.text + '.') : h('p', { class: 'none' }, (x.label ? x.label + ': ' : '') + 'No clothing advice, because the forecast has a gap.'))));
+    calm($('wear'), ...w.map(x => (x.text ? h('p', { class: w.length > 1 ? 'two' : null }, x.label ? h('small', null, x.label) : null, x.text + '.') : h('p', { class: 'none' }, (x.label ? x.label + ': ' : '') + 'No clothing advice, because the forecast has a gap.'))));
     const same = fc.days[0] && fc.days[0].date === date;
     $('usual').textContent = (same && L.compare(fc.feelsHigh, usualOf(d, date).mean, state.units)) || '';
     if ($('usual').textContent) $('usual').textContent += '.';
-    put($('notes'), ...L.safety(fc, t, state.units).flatMap(s => s.notes.map(n => h('li', null, (s.label ? s.label + ': ' : '') + n.text))));
+    calm($('notes'), ...L.safety(fc, t, state.units).flatMap(s => s.notes.map(n => h('li', null, (s.label ? s.label + ': ' : '') + n.text))));
   }
   const usualOf = (d, date) => L.usual(Object.assign({}, ...Object.values(d.hi).map(x => x.v)), date);
 
   function drawAlerts(p, d, t, tz) {
     const box = $('alerts'), open = new Set([...box.querySelectorAll('details[open]')].map(e => e.dataset.id)), asked = L.services(p), out = [];
     const nowhere = () => [h('p', null, 'Warnings here cover Canada and the US only. ', link(LINKS.world, 'Warnings elsewhere'))];
-    if (!asked.length) return put(box, ...nowhere());
+    if (!asked.length) return calm(box, ...nowhere());
     const got = asked.filter(s => d.al[s]), zone = tz || 'UTC', failed = asked.filter(s => fault(p, 'al-' + s)), live = L.live(got.flatMap(s => d.al[s].list), t), at = s => clockAt(d.al[s].taken, zone);
     for (const a of live) {
       const end = has(a.end) ? a.end : a.expires;
@@ -155,10 +163,10 @@
     if (failed.length) out.push(h('div', { class: 'msg' }, h('span', null, 'Could not check warnings. ', link(LINKS[failed[0]], 'Official warnings')), h('button', { type: 'button', class: 'btn', 'data-k': 'al-retry', on: again }, 'Retry')));
     else if (got.length < asked.length || (!live.length && got.some(s => stale(d.al[s], FRESH.al) && L.old(d.al[s].taken, t)))) out.push(h('p', null, 'Checking official warnings\u2026'));
     else if (!live.length) {
-      if (!L.covered(Object.assign({}, p, { tz }), d.al.ca ? d.al.ca.list.length : 0, d.al.us && !d.al.us.outside ? 'ok' : 'out')) return put(box, ...nowhere());
+      if (!L.covered(Object.assign({}, p, { tz }), d.al.ca ? d.al.ca.list.length : 0, d.al.us && !d.al.us.outside ? 'ok' : 'out')) return calm(box, ...nowhere());
       out.push(h('p', null, 'No official warnings here. Checked ' + at(got[0]) + '.'));
     }
-    put(box, ...out);
+    calm(box, ...out);
   }
 
   const NS = 'http://www.w3.org/2000/svg';
@@ -166,8 +174,8 @@
   function drawHours(fc, en, t) {
     show($('hours'), !!fc); if (!fc) return;
     const from = L.floorHour(t, fc.tz), w = { from, to: from + 24 * L.HOUR }, pts = fc.hours.filter(x => x.t >= w.from && x.t <= w.to && has(x.feels)), span = L.spans(fc.hours, w);
-    const rain = total(span.map(x => x.rain)), snow = total(span.map(x => x.snow)), air = pts.map(x => x.temp).filter(has), what = L.kind(rain, snow, air.length ? Math.min(...air) : null), part = L.share(en, w.from, w.to), how = amount(rain, snow);
-    $('share').textContent = has(part) ? L.shareText(what, part) + (how ? '. Main forecast: ' + how + '.' : '.') : how ? 'Main forecast: ' + how + '.' : 'No rain or snow in the main forecast.';
+    const rain = total(span.map(x => x.rain)), snow = total(span.map(x => x.snow)), air = pts.map(x => x.temp).filter(has), what = L.kind(rain, snow, air.length ? Math.min(...air) : null), part = L.share(en, w.from, w.to), how = amount(rain, snow), known = span.some(x => has(x.rain)) && span.some(x => has(x.snow)), plain = how ? 'Main forecast: ' + how + '.' : known ? '' : 'The main forecast for rain or snow could not be checked.';
+    $('share').textContent = has(part) ? L.shareText(what, part) + '.' + (plain ? ' ' + plain : '') : plain || 'No rain or snow in the main forecast.';
     if (pts.length < 2) { put($('chart')); $('hours-text').textContent = 'The hourly forecast has a gap.'; return; }
     const lo = pts.reduce((a, b) => (b.feels < a.feels ? b : a)), hi = pts.reduce((a, b) => (b.feels > a.feels ? b : a));
     const wet = span.filter(x => x.rain >= 0.1 || x.snow >= 0.1), runs = [];
@@ -326,7 +334,7 @@
   for (const r of document.querySelectorAll('[name=units],[name=warmth]')) r.addEventListener('change', () => { change(s => { s[r.name] = r.name === 'warmth' ? Number(r.value) : r.value; }); render(); });
   const wake = () => { if (document.visibilityState !== 'visible') return; render(); refresh(false); };
   document.addEventListener('visibilitychange', wake); window.addEventListener('pageshow', e => { if (e.persisted) wake(); }); window.addEventListener('online', wake); setInterval(wake, MIN);
-  window.addEventListener('storage', e => { if (e.key !== null && e.key !== key()) return; const mine = state.activeId; state = load(); if (state.places.some(p => p.id === mine)) state.activeId = mine; for (const id in hot) if (!state.places.some(p => p.id === id)) delete hot[id]; render(); });
+  window.addEventListener('storage', e => { if (e.key !== null && e.key !== key()) return; const mine = state.activeId, was = new Map(state.places.map(p => [p.id, spot(p)])); state = load(); if (state.places.some(p => p.id === mine)) state.activeId = mine; for (const id in hot) if (!state.places.some(p => p.id === id && spot(p) === was.get(id))) delete hot[id]; render(); if (state.activeId && !hot[state.activeId].fc) refresh(false); });
 
   state = load(); render();
   if (/^#(today|week|years)$/.test(location.hash)) { const go = () => { const e = $(location.hash.slice(1)); if (e && !e.hidden) e.scrollIntoView(); }; go(); refresh(false).then(go); } else refresh(false);

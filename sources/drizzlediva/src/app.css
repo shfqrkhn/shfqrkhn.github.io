@@ -67,7 +67,7 @@ fieldset{border:0;margin:0 0 var(--s3);padding:0;min-width:0}
 legend{padding:0;font-weight:600;margin-bottom:var(--s1)}
 .opts{display:flex;flex-wrap:wrap;gap:var(--s2)}
 .opt{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;padding:0 var(--s3);border:1px solid var(--line);cursor:pointer}
-.opt:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.opt:has(input:checked){border:2px solid var(--acc);margin:-1px}
 .opt:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
 .opt input{width:20px;height:20px;accent-color:var(--acc);margin:0}
 dialog{width:min(94vw,560px);max-height:88dvh;overflow:auto;padding:var(--s4);border:1px solid var(--line);background:var(--card);color:var(--fg)}
