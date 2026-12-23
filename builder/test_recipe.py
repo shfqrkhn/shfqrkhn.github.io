@@ -4,7 +4,7 @@ import unittest
 from builder import browser_harness as base, catalogue
 from builder.browser_harness import ORIGIN
 
-RECORDS = [record for record, _ in catalogue.records()]
+RECORDS = [record for record, _ in catalogue.records() if record["kind"] == "recipe"]
 RECORD = RECORDS[0]
 HOME = ORIGIN + "/recipes/spoonspool-recipes/#recipe/"
 ROUTE = HOME + RECORD["id"]

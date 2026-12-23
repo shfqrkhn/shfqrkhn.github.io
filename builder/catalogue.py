@@ -140,6 +140,14 @@ def problems(found):
             continue
         if not SLUG.fullmatch(name):
             say("unsafe slug")
+        relations = record["relations"] if isinstance(record["relations"], list) else None
+        if relations is None:
+            say("relations is not a list")
+        for relation in relations or []:
+            if not isinstance(relation, dict):
+                say("relation is not an object %r" % (relation,))
+            elif relation.get("verb") not in VERBS or relation.get("id") not in known or relation.get("id") == name:
+                say("broken relation %r" % relation)
         if record["renderer"] == "text" or record["kind"] in TEXT_KINDS:
             problem = (text_problem(record, folder, pages) if record["renderer"] == "text" and record["kind"] in TEXT_KINDS
                        else "kind and renderer do not match")
@@ -152,14 +160,6 @@ def problems(found):
             say("rights is not an object")
         elif record["rights"].get("basis") in (None, "", "RIGHTS_UNKNOWN"):
             say("no redistribution basis")
-        relations = record["relations"] if isinstance(record["relations"], list) else None
-        if relations is None:
-            say("relations is not a list")
-        for relation in relations or []:
-            if not isinstance(relation, dict):
-                say("relation is not an object %r" % (relation,))
-            elif relation.get("verb") not in VERBS or relation.get("id") not in known or relation.get("id") == name:
-                say("broken relation %r" % relation)
         for problem in asset_problems(record, folder):
             say(problem)
         try:

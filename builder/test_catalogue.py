@@ -4,7 +4,7 @@ import unittest
 
 from builder import catalogue
 
-RECORDS = catalogue.records()
+RECORDS = [(r, folder) for r, folder in catalogue.records() if r["kind"] == "recipe"]
 
 
 class Catalogue(unittest.TestCase):

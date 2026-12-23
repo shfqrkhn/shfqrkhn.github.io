@@ -81,7 +81,7 @@ class FlexxFilesRest(Browser):
 class CatalogueShape(unittest.TestCase):
     def problems(self, change):
         records = copy.deepcopy(catalogue.records())
-        change(records[0][0])
+        change(next(r for r, _ in records if r["id"] == "eggspress-egg-salad"))
         return catalogue.problems(records)
 
     def test_non_object_rights_and_relations_are_named(self):

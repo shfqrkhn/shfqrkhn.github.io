@@ -62,6 +62,14 @@ class Records(unittest.TestCase):
                 self.assertEqual(len(found), 1, found)
                 self.assertTrue(found[0].startswith(one[0]["id"] + ":"), found)
 
+    def test_related_item_links_are_checked_like_any_record(self):
+        for name, value in {"not a list": {"verb": "uses"}, "not an object": ["uses"],
+                            "unknown item": [{"verb": "uses", "id": "no-such-item"}]}.items():
+            with self.subTest(name):
+                found = catalogue.problems([make(self.root, relations=value)])
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("relation", found[0])
+
     def test_share_alike_rule_lists_can_be_published(self):
         self.assertEqual(catalogue.problems([make(self.root, rights={"basis": "CC-BY-SA-3.0"})]), [])
 
