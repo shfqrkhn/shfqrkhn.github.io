@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-8jMASpztGi5akzYPXGInLZKtGMVXpQzZqfaClP+FYIs=' 'sha256-UJC7ZLrVyqSkuDr4xBtv5AWRpLSrjoY9rGSsUntfEGo=' 'sha256-ztnINyCz7yiX82slQwOxnOna92JwWB97q8EIcBo+nd8='; style-src 'sha256-Na5OyhUqUwO1l7J2maXBfROfciKHCZyINVo83gPKArA='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-8jMASpztGi5akzYPXGInLZKtGMVXpQzZqfaClP+FYIs=' 'sha256-UJC7ZLrVyqSkuDr4xBtv5AWRpLSrjoY9rGSsUntfEGo=' 'sha256-n9TZvkKXyWUWMaM7bS+Mnm8NNfo0W0UJjLQc1KpBsFI='; style-src 'sha256-Na5OyhUqUwO1l7J2maXBfROfciKHCZyINVo83gPKArA='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
@@ -637,10 +637,10 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     if (!byHand && document.visibilityState === 'hidden') return;
     const d = data(p.id); busy++; root.dataset.busy = String(busy); render();
     try {
-      if (due(p, 'fc', stale(d.fc, FRESH.fc), byHand)) await part(p, 'fc', [[A.urls.forecast(p)]], j => { d.fc = { taken: now(), d: L.readForecast(j) }; });
+      if (due(p, 'fc', stale(d.fc, byHand ? MIN : FRESH.fc), byHand)) await part(p, 'fc', [[A.urls.forecast(p)]], j => { d.fc = { taken: now(), d: L.readForecast(j) }; });
       const jobs = [];
       if (due(p, 'en', stale(d.en, FRESH.en), byHand)) jobs.push(part(p, 'en', [[A.urls.ensemble(p)]], j => { d.en = { taken: now(), d: L.readEnsemble(j) }; }));
-      const feeds = L.services(p).filter(s => due(p, 'al-' + s, stale(d.al[s], FRESH.al), byHand));
+      const feeds = L.services(p).filter(s => due(p, 'al-' + s, stale(d.al[s], byHand ? MIN : FRESH.al), byHand));
       for (const s of feeds) jobs.push(part(p, 'al-' + s, [[A.urls.alerts(s, p), s]], j => { d.al[s] = { taken: now(), outside: !!j.outside, list: j.outside ? [] : L.readAlerts(s, j) }; }));
       await Promise.all(jobs);
       if (!ensOk(d)) await getModels(p, byHand);

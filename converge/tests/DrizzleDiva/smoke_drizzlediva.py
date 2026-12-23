@@ -434,6 +434,17 @@ def moved_in_another_tab(s):
 
 
 @journey
+def refresh_button(s):
+    m = Mock(); m.plan["ca"] = lambda r, q: m.json(r, dict(features=[])); t = Tab(s, m); t.add("Ottawa"); t.idle()
+    asked = []; t.p.on("request", lambda r: asked.append(r.url) if "api.open-meteo.com/v1/forecast" in r.url or "weather-alerts" in r.url else None)
+    def tap(seconds):
+        asked.clear(); t.time(NOW + dt.timedelta(seconds=seconds)); t.p.click("#refresh"); t.p.wait_for_timeout(300); t.idle()
+        return [u for u in asked if "current=" in u], [u for u in asked if "weather-alerts" in u]
+    fc, al = tap(50); check("Refresh within a minute asks for nothing again", not fc and not al, asked)
+    fc, al = tap(61); check("Refresh after a minute fetches weather and warnings again", len(fc) == 1 and len(al) == 1, asked); t.close()
+
+
+@journey
 def minute_redraw(s):
     m = Mock(); m.plan["ca"] = lambda r, q: m.json(r, dict(features=[ca_alert()])); m.plan["history"] = lambda r, q: r.abort(); t = Tab(s, m); t.add("Ottawa"); t.idle()
     t.p.evaluate("()=>{window.n=0;const o=new MutationObserver(l=>{window.n+=l.length});for(const q of ['#wear','#hi-msg','#alerts','#now','#notes'])o.observe(document.querySelector(q),{childList:true,subtree:true,characterData:true})}")
