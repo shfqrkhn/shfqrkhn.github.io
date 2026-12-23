@@ -38,8 +38,12 @@
       <p id="now"></p>
       <div id="alerts"></div>
       <div id="wear" aria-live="polite"></div>
+      <div id="ahead"></div>
       <p id="usual"></p>
       <ul id="notes" class="notes"></ul>
+      <p id="air"></p>
+      <p><button type="button" id="copy" class="btn" hidden>Copy today&rsquo;s weather</button></p>
+      <p id="copy-msg" class="msg" role="status" hidden></p>
       <p class="credit" id="credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a></p>
     </section>
     <section id="hours" data-demo-tour class="card" aria-labelledby="hours-h" tabindex="-1" hidden>
@@ -58,6 +62,8 @@
       <div id="hi-msg" class="msg" role="status" hidden></div>
       <ul id="year-list" class="years"></ul>
       <p id="years-note" class="mut"></p>
+      <p class="row"><label for="past">Look up a past date</label><input type="date" id="past" min="1940-01-01"></p>
+      <p id="past-out" class="msg" role="status" hidden></p>
     </section>
     <section id="settings" data-demo-tour class="card" aria-labelledby="set-h" tabindex="-1">
       <h2 id="set-h">Settings</h2>
@@ -68,7 +74,7 @@
         <label class="opt"><input type="radio" name="warmth" id="warm--1" value="-1"><span>I run cold</span></label>
         <label class="opt"><input type="radio" name="warmth" id="warm-0" value="0"><span>As it is</span></label>
         <label class="opt"><input type="radio" name="warmth" id="warm-1" value="1"><span>I run warm</span></label></div></fieldset>
-      <p class="row"><button type="button" id="export" class="btn">Save a copy</button><button type="button" id="restore-b" class="btn">Restore a copy</button></p>
+      <p class="row"><button type="button" id="export" class="btn">Save a copy</button><button type="button" id="restore-b" class="btn">Restore a copy</button><button type="button" id="log" class="btn">Save forecast log (CSV)</button></p>
       <input type="file" id="restore" accept="application/json,.json" aria-label="Restore a copy" tabindex="-1" hidden>
       <p id="bk-msg" class="msg" role="status" hidden></p>
       <p id="keep" class="msg" hidden>Safari can delete saved places after 7 days without a visit. Add this page to your Home Screen, or save a copy.</p>
@@ -99,11 +105,13 @@
   <p>The clothing line uses the lowest &ldquo;feels like&rdquo; temperature from now until 22:00. From 18:00 it covers tonight and tomorrow. The temperature steps are this app's own judgement, so set &ldquo;I run cold&rdquo; or &ldquo;I run warm&rdquo; if they do not suit you.</p>
   <p>&ldquo;Sure&rdquo;, &ldquo;fairly sure&rdquo; and &ldquo;unsure&rdquo; describe how far about 100 forecast runs from three weather centres agree. Rain and snow percentages are the share of those runs with at least 1 mm. They are raw counts, not calibrated odds, and one centre (ECMWF) supplies about half the runs.</p>
   <p>&ldquo;Usual&rdquo; is the average for this week of the year over the last five years, from the same weather model as today's figure. It is not an official climate normal.</p>
+  <p>Rain starting soon, the next three hours and frost are shown only when they matter; all three come from the main forecast, hour by hour. Open a day to see what was forecast for it a day earlier.</p>
+  <p>Air quality in Canada is Environment Canada's measured AQHI from a station within 50 km. Elsewhere, and where there is no station, it is a model estimate. A past date is an estimate from a weather archive.</p>
   <p>The wind chill, humidex and UV notes use Canada's official scales for every country. &ldquo;Feels like&rdquo; is a different calculation, so the numbers can differ.</p>
   <p>This is not a safety service. Follow your official weather service in dangerous weather.</p>
   <h3>Connection and privacy</h3>
-  <p>The page needs the internet. It keeps the last result for short dropouts and stops giving advice once that is 3 hours old. Your places and settings stay in this browser. There is no account and no tracking.</p>
-  <p>To get the weather, your browser sends the place's coordinates, rounded to about 1 km, and any search text to Open-Meteo. Places in Canada and the United States also go to that country's weather service. Open-Meteo keeps server logs, which may include coordinates, for up to 90 days.</p>
+  <p>The page needs the internet. It keeps the last result for short dropouts and stops giving advice once that is 3 hours old. Your places, settings and a log of each day's forecast (up to a year, saved as a file only if you ask) stay in this browser. There is no account and no tracking.</p>
+  <p>To get the weather, your browser sends the place's coordinates, rounded to about 1 km, and any search text to Open-Meteo. Places in Canada, the United States, Germany and Norway also go to that country's warning service (for Germany, the Bright Sky service that republishes Deutscher Wetterdienst data). MET Norway logs your IP address with the coordinates. Open-Meteo keeps server logs, which may include coordinates, for up to 90 days.</p>
   <h3>Sources</h3>
   <ul class="plain">
     <li><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> weather data, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Changed here: values are combined, rounded and turned into advice.</li>
@@ -111,6 +119,9 @@
     <li>Place search uses GeoNames, CC BY 4.0, through Open-Meteo.</li>
     <li>Canadian warnings. Data Source: Environment and Climate Change Canada, <a href="https://eccc-msc.github.io/open-data/licence/readme_en/" target="_blank" rel="noopener noreferrer">data licence</a>.</li>
     <li>US warnings: National Weather Service.</li>
+    <li>German warnings: Deutscher Wetterdienst, CC BY 4.0, through <a href="https://brightsky.dev/" target="_blank" rel="noopener noreferrer">Bright Sky</a>.</li>
+    <li>Norwegian warnings: <a href="https://api.met.no/doc/License" target="_blank" rel="noopener noreferrer">MET Norway, CC BY 4.0</a>.</li>
+    <li>Air quality model: CAMS ENSEMBLE data through Open-Meteo, CC BY 4.0. Air quality in Canada: Environment and Climate Change Canada.</li>
     <li>Icons: Tabler Icons, MIT.</li>
   </ul>
   <p>The app's code is under the MIT licence. That covers the code, not the weather service: Open-Meteo's free service is for noncommercial use.</p>

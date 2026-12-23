@@ -25,7 +25,9 @@ a{color:var(--acc)}
 #wear p.two{font-size:clamp(1.2rem,5.6vw,1.6rem)}
 #wear p.none{display:block;padding:0;font-size:1rem;font-weight:400;letter-spacing:0;color:var(--mut)}
 #wear small{display:block;font-size:.95rem;font-weight:600;letter-spacing:0;color:var(--mut)}
+#ahead p{font-weight:600}
 #usual{font-size:1.05rem}
+input[type=date]{min-height:44px;padding:var(--s1) var(--s2);border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:inherit;font:inherit}
 .notes{margin:var(--s2) 0;padding:0;list-style:none;display:grid;gap:6px}
 .notes li{padding-left:var(--s3);border-left:3px solid var(--accent-secondary)}
 .msg{padding:var(--s2) var(--s3);border:1px solid var(--line);background:var(--bg);display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;justify-content:space-between}

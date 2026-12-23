@@ -10,7 +10,7 @@ Radar maps, push notifications, hourly detail past 24 hours, a safety service, a
 
 ## Group and budget
 
-Apps, topic `home`. Built page under 250 KB, no runtime libraries. First open of a place, with one search and one day detail: at most 10 requests.
+Apps, topic `home`. Built page under 250 KB, no runtime libraries. First open of a place, with one search and one day detail: at most 13 requests (at most one of each kind: five past years are five of them; air quality is one or two).
 
 ## Acceptance criteria
 
@@ -18,14 +18,17 @@ Apps, topic `home`. Built page under 250 KB, no runtime libraries. First open of
 - **AC-2:** Today's feels-like high is compared with the last five years using one model on both sides.
 - **AC-3:** Each of the next 7 days shows a high, a low, a word for how far the forecasts agree, and the share of forecasts with rain or snow. Opening a day lists each model that has data.
 - **AC-4:** Every result shows its age. At 3 hours old, advice is replaced by "Needs a connection".
-- **AC-5:** Official warnings for Canada and the US show the unchanged text, the agency, the required credit and an official link. A failed check is never shown as "no warnings".
+- **AC-5:** Official warnings for Canada, the US, Germany and Norway show the unchanged text, the agency, the required credit and an official link. A failed check is never shown as "no warnings".
 - **AC-6:** If one service fails, the rest of the page still works and that part says why, with Retry.
 - **AC-7:** Location is asked for only on a tap. Coordinates are rounded to 2 decimals before they are sent. No place appears in the address.
-- **AC-8:** The page's policy allows only the six named weather hosts and this site. Service text is inserted as text, never as markup.
+- **AC-8:** The page's policy allows only the ten named weather hosts and this site. Service text is inserted as text, never as markup.
+- **AC-9:** Lines below the advice appear only when they matter: rain or snow starting within 3 hours, a change in clothing within 3 hours, and frost on a cold night after a mild day.
+- **AC-10:** Air quality shows Environment Canada's nearest station in Canada, otherwise a named model estimate. No answer means no line.
+- **AC-11:** An opened day says what yesterday's forecast said for it. A past date from 1940 shows as a weather-archive estimate. "Copy today" carries no place name. The forecast log downloads as CSV.
 
 ## Storage and offline
 
-One key, `omn.apps.drizzlediva-weather.v1`, schema 1: up to 8 places, units, warmth and the last results. A copy holds places and settings only. Every save re-reads the stored data first, so two tabs do not lose each other's places. Live data needs a network by design.
+One key, `omn.apps.drizzlediva-weather.v1`, schema 1: up to 8 places, units, warmth, the last results and a forecast log (one row a day per place, at most 366, kept until the place is removed). A copy holds places and settings only. Every save re-reads the stored data first, so two tabs do not lose each other's places. Live data needs a network by design.
 
 ## Accessibility
 
@@ -41,4 +44,4 @@ Invented place and weather in the shared demo's own storage, no requests, and a 
 
 ## Tests
 
-`converge/tests/DrizzleDiva/test_drizzlediva.py` (calculations, services, size) and `smoke_drizzlediva.py` (browser journeys with invented service answers).
+`converge/tests/DrizzleDiva/test_drizzlediva.py` (calculations, services, size) and `smoke_drizzlediva.py` (browser journeys with invented service answers). Calculations for the lines, air quality, past date and log: `sources/drizzlediva/tests/more.test.js`.

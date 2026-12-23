@@ -315,11 +315,11 @@ test('coordinates are rounded to two decimals', () => { eq([L.coord(45.41117), L
 
 const P = (id, x) => Object.assign({ id, name: 'Oslo', region: '', country: 'Norway', cc: 'NO', lat: 59.91, lon: 10.75, tz: 'Europe/Oslo' }, x);
 test('stored state is validated, and damage falls back safely', () => {
-  const good = { schema: 1, places: [P('1')], activeId: '1', units: 'f', warmth: -1, cache: {} };
+  const good = { schema: 1, places: [P('1')], activeId: '1', units: 'f', warmth: -1, cache: {}, log: {} };
   eq(L.readState(JSON.stringify(good), 'c'), good);
-  for (const bad of [null, '', '{', '[]', '{"schema":2}', JSON.stringify({ schema: 1, places: 'x' })]) eq(L.readState(bad, 'c'), { schema: 1, places: [], activeId: null, units: 'c', warmth: 0, cache: {} });
+  for (const bad of [null, '', '{', '[]', '{"schema":2}', JSON.stringify({ schema: 1, places: 'x' })]) eq(L.readState(bad, 'c'), { schema: 1, places: [], activeId: null, units: 'c', warmth: 0, cache: {}, log: {} });
   const mixed = Object.assign({}, good, { places: [P('1'), P('2', { lat: 200 }), P('1'), { id: 'x' }], units: 'k', warmth: 9, activeId: 'gone' });
-  eq(L.readState(JSON.stringify(mixed), 'c'), { schema: 1, places: [P('1')], activeId: '1', units: 'c', warmth: 0, cache: {} });
+  eq(L.readState(JSON.stringify(mixed), 'c'), { schema: 1, places: [P('1')], activeId: '1', units: 'c', warmth: 0, cache: {}, log: {} });
   eq(L.readState(JSON.stringify(Object.assign({}, good, { places: Array.from({ length: 12 }, (_, i) => P('p' + i)) })), 'c').places.length, 8);
 });
 test('a backup is accepted only when whole', () => {
