@@ -153,7 +153,7 @@
     const got = asked.filter(s => d.al[s]), zone = tz || 'UTC', failed = asked.filter(s => fault(p, 'al-' + s)), live = L.live(got.flatMap(s => d.al[s].list), t), at = s => clockAt(d.al[s].taken, zone);
     for (const a of live) {
       const end = has(a.end) ? a.end : a.expires;
-      out.push(h('details', { 'data-id': a.id, class: a.colour, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, a.colour ? h('span', { class: 'lvl' }, a.colour[0].toUpperCase() + a.colour.slice(1)) : null, h('span', null, a.name), has(end) ? h('small', null, 'until ' + (L.zoned(end, zone).date === L.zoned(t, zone).date ? '' : dayName(L.zoned(end, zone).date) + ' ') + clockAt(end, zone)) : null),
+      out.push(h('details', { 'data-id': a.id, class: a.colour, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, a.colour ? h('span', { class: 'lvl' }, a.colour[0].toUpperCase() + a.colour.slice(1)) : null, h('span', null, a.name), has(end) ? h('small', null, 'until ' + L.until(end, t, zone, state.units)) : null),
         h('div', { class: 'body' }, h('p', null, a.area), h('p', { class: 'txt' }, a.text), h('p', { class: 'mut' }, (a.country === 'ca' ? 'Data Source: ' : 'Issued by ') + a.agency + '. ', link(LINKS[a.country], 'Official warnings')))));
     }
     if (live.length) {

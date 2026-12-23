@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-G9Z4GESGmQTf45ZEIa1Q1YRQdxi4vCQiO/q38w4d2iI=' 'sha256-AgTuKj2IM/MWys5/Q4bkvRxVjiuZwAyDsnySvOJEG2g=' 'sha256-PODVCuNeVq7HpOrU0kR4KZu9oGDskqbnLkdum+tLOwg='; style-src 'sha256-F7YREnqQ0TuBj97G3RhvUiVm3cLtZIybKhOpqQW9sNg='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-12WVKo9UZLE0oyNS3oIlodEr7u0YZfJ9WJUTPJhGTUY=' 'sha256-AgTuKj2IM/MWys5/Q4bkvRxVjiuZwAyDsnySvOJEG2g=' 'sha256-DkFdval31W9kBrIZ6PImhaTyNN60Iynv0YHoK2lpr9w='; style-src 'sha256-F7YREnqQ0TuBj97G3RhvUiVm3cLtZIybKhOpqQW9sNg='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
@@ -248,6 +248,12 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   }
 
   /* ---- readers: one per service answer; each refuses a shape it does not know ---- */
+  // Today: the time. Within six days: the weekday too. Later a weekday alone could read as today, so the date is added.
+  function until(end, now, tz, units) {
+    const e = zoned(end, tz), t = zoned(now, tz), days = Math.round((utc(e.date, 0) - utc(t.date, 0)) / (24 * HOUR)), noon = new Date(utc(e.date, 12));
+    const part = o => new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'UTC' }, o)).format(noon);
+    return (days ? part({ weekday: 'short' }) + (days >= 6 ? ' ' + part({ day: 'numeric', month: 'short' }) : '') + ' ' : '') + clock(e.h, e.m, units);
+  }
   const list = (o, k) => { if (!o || !Array.isArray(o[k])) throw new TypeError('missing ' + k); return o[k]; };
   const cell = (o, k, i) => (o && Array.isArray(o[k]) ? num(o[k][i]) : null);
   const sum2 = (a, b) => (has(a) || has(b) ? (a || 0) + (b || 0) : null);
@@ -512,7 +518,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   const validBackup = b => Boolean(b && b.app === 'drizzlediva-weather' && b.schema === 1 && Array.isArray(b.places) && b.places.length <= MAX_PLACES && b.places.every(validPlace) && unique(b.places) &&
     UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
 
-  const api = { HOUR, OLD_MS, MAX_PLACES, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, readState, validBackup };
+  const api = { HOUR, OLD_MS, MAX_PLACES, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, readState, validBackup };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
@@ -725,7 +731,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     const got = asked.filter(s => d.al[s]), zone = tz || 'UTC', failed = asked.filter(s => fault(p, 'al-' + s)), live = L.live(got.flatMap(s => d.al[s].list), t), at = s => clockAt(d.al[s].taken, zone);
     for (const a of live) {
       const end = has(a.end) ? a.end : a.expires;
-      out.push(h('details', { 'data-id': a.id, class: a.colour, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, a.colour ? h('span', { class: 'lvl' }, a.colour[0].toUpperCase() + a.colour.slice(1)) : null, h('span', null, a.name), has(end) ? h('small', null, 'until ' + (L.zoned(end, zone).date === L.zoned(t, zone).date ? '' : dayName(L.zoned(end, zone).date) + ' ') + clockAt(end, zone)) : null),
+      out.push(h('details', { 'data-id': a.id, class: a.colour, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, a.colour ? h('span', { class: 'lvl' }, a.colour[0].toUpperCase() + a.colour.slice(1)) : null, h('span', null, a.name), has(end) ? h('small', null, 'until ' + L.until(end, t, zone, state.units)) : null),
         h('div', { class: 'body' }, h('p', null, a.area), h('p', { class: 'txt' }, a.text), h('p', { class: 'mut' }, (a.country === 'ca' ? 'Data Source: ' : 'Issued by ') + a.agency + '. ', link(LINKS[a.country], 'Official warnings')))));
     }
     if (live.length) {

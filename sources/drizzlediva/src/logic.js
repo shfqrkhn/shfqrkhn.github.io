@@ -34,6 +34,12 @@
   }
 
   /* ---- readers: one per service answer; each refuses a shape it does not know ---- */
+  // Today: the time. Within six days: the weekday too. Later a weekday alone could read as today, so the date is added.
+  function until(end, now, tz, units) {
+    const e = zoned(end, tz), t = zoned(now, tz), days = Math.round((utc(e.date, 0) - utc(t.date, 0)) / (24 * HOUR)), noon = new Date(utc(e.date, 12));
+    const part = o => new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'UTC' }, o)).format(noon);
+    return (days ? part({ weekday: 'short' }) + (days >= 6 ? ' ' + part({ day: 'numeric', month: 'short' }) : '') + ' ' : '') + clock(e.h, e.m, units);
+  }
   const list = (o, k) => { if (!o || !Array.isArray(o[k])) throw new TypeError('missing ' + k); return o[k]; };
   const cell = (o, k, i) => (o && Array.isArray(o[k]) ? num(o[k][i]) : null);
   const sum2 = (a, b) => (has(a) || has(b) ? (a || 0) + (b || 0) : null);
@@ -298,6 +304,6 @@
   const validBackup = b => Boolean(b && b.app === 'drizzlediva-weather' && b.schema === 1 && Array.isArray(b.places) && b.places.length <= MAX_PLACES && b.places.every(validPlace) && unique(b.places) &&
     UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
 
-  const api = { HOUR, OLD_MS, MAX_PLACES, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, readState, validBackup };
+  const api = { HOUR, OLD_MS, MAX_PLACES, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, readState, validBackup };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

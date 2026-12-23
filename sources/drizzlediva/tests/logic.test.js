@@ -362,3 +362,11 @@ test('each kind of missing data is said, not taken as none', () => {
   assert.match(says({ rain: null, snow: null, gust: null, uv: null }), /^Rain or snow, wind gusts and UV could not be checked\.$/);
   eq(says({ temp: 10, wind: null }), '');
 });
+
+test('a warning end a week ahead says the date, so it cannot read as today', () => {
+  const tz = 'America/Vancouver', now = Date.parse('2026-12-23T22:04:00Z'), say = s => L.until(Date.parse(s), now, tz, 'c');
+  assert.equal(say('2026-12-23T23:00:00Z'), '16:00');
+  assert.equal(say('2026-12-24T12:15:00Z'), 'Thu 05:15');
+  assert.equal(say('2026-12-28T21:00:00Z'), 'Mon 14:00');
+  assert.equal(say('2026-12-30T21:00:00Z'), 'Wed 30 Dec 14:00');
+});
