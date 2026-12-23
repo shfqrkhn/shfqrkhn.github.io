@@ -1,0 +1,28 @@
+{
+  "id": "hide-common-ads",
+  "kind": "bookmarklet",
+  "schemaVersion": 1,
+  "revision": "1.0.0",
+  "title": "Hide common ads",
+  "language": "en",
+  "summary": "Hides a short list of recognised ad boxes on the current page; click again to show them. Cosmetic only: ads can still load. Not for payment or sign-in pages.",
+  "subjects": [
+    "ads",
+    "browser",
+    "privacy"
+  ],
+  "relations": [],
+  "renderer": "text",
+  "payload": {
+    "file": "hide-common-ads.js"
+  },
+  "attribution": "The bookmarklet code is MIT; its rule list is CC BY-SA 3.0, including material from The EasyList authors (https://easylist.to/), selected and narrowed.",
+  "rights": {
+    "basis": "CC-BY-SA-3.0"
+  },
+  "reviewed": "2026-12-23",
+  "freshness": "No dated claim.",
+  "assets": [
+    "LICENSE.txt"
+  ]
+}

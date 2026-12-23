@@ -1,0 +1,28 @@
+{
+  "id": "hide-common-ads-status",
+  "kind": "bookmarklet",
+  "schemaVersion": 1,
+  "revision": "1.0.0",
+  "title": "Hide common ads: status",
+  "language": "en",
+  "summary": "Says whether Hide common ads is on for this page and how many boxes it matched and hid. Changes nothing.",
+  "subjects": [
+    "ads",
+    "browser",
+    "diagnostics"
+  ],
+  "relations": [],
+  "renderer": "text",
+  "payload": {
+    "file": "hide-common-ads-status.js"
+  },
+  "attribution": "Written for Omnevum.",
+  "rights": {
+    "basis": "MIT"
+  },
+  "reviewed": "2026-12-23",
+  "freshness": "No dated claim.",
+  "assets": [
+    "LICENSE.txt"
+  ]
+}

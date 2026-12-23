@@ -31,7 +31,7 @@ scripts by the site, no Markdown rendering (the text is shown as written).
   to drag to the bookmarks bar.
 - **AC-5:** Item text is escaped: markup inside a note never becomes part of the page.
 - **AC-6:** The build stops on: no reuse licence (allowed: MIT, Apache-2.0, BSD-2-Clause,
-  BSD-3-Clause, CC0-1.0, CC-BY-4.0), a missing or oversized file (over 100 KiB), a userscript without
+  BSD-3-Clause, CC0-1.0, CC-BY-4.0, CC-BY-SA-3.0), a missing or oversized file (over 100 KiB), a userscript without
   a metadata block naming it, or an empty bookmarklet.
 - **AC-7:** Content is a small curated set, each file read in full before it is added, plus items the
   owner hands over, each checked for personal details first.

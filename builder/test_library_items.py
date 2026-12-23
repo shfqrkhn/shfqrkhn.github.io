@@ -62,6 +62,9 @@ class Records(unittest.TestCase):
                 self.assertEqual(len(found), 1, found)
                 self.assertTrue(found[0].startswith(one[0]["id"] + ":"), found)
 
+    def test_share_alike_rule_lists_can_be_published(self):
+        self.assertEqual(catalogue.problems([make(self.root, rights={"basis": "CC-BY-SA-3.0"})]), [])
+
     def test_attachments_are_checked_like_any_record(self):
         good, folder = make(self.root, item="kept", assets=["LICENSE.txt"])
         (folder / "LICENSE.txt").write_bytes(b"MIT License\n")

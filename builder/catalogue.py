@@ -23,7 +23,7 @@ UNIT = re.compile(r"[a-z][a-z -]{0,39}", re.I)
 # Text items (renderer "text"): one published file each, shown as written and offered for download.
 TEXT_KINDS = {"note": ".md", "userscript": ".user.js", "bookmarklet": ".js"}
 TEXT_LIMIT = 100 * 1024
-LICENCES = ("MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0")
+LICENCES = ("MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-3.0")
 
 
 def records(library=LIBRARY):
