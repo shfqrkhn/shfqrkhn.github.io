@@ -156,8 +156,8 @@
     calm($('now'), h('b', null, deg(c.temp)), 'feels like ' + deg(c.feels) + (CODES[c.code] ? ', ' + CODES[c.code].toLowerCase() : ''));
     const w = L.wear(fc, en, t, state.warmth, state.units);
     calm($('wear'), ...w.map(x => (x.text ? h('p', { class: w.length > 1 ? 'two' : null }, x.label ? h('small', null, x.label) : null, x.text + '.') : h('p', { class: 'none' }, (x.label ? x.label + ': ' : '') + 'No clothing advice, because the forecast has a gap.'))));
-    calm($('ahead'), ...[L.wetSoon(fc, t, state.units), L.soon(fc, en, t, state.warmth, state.units), L.frost(fc.days, t, fc.tz, state.units)].filter(Boolean).map(x => h('p', null, x)));
-    const p = place(), air = d.air && !L.old(d.air.taken, t) ? d.air.d : null, cc = p.cc || (L.services(Object.assign({}, p, { tz: fc.tz })).length === 2 ? 'US' : null);
+    calm($('ahead'), ...[L.wetSoon(fc, t, state.units), L.soon(fc, en, t, state.warmth, state.units), L.frost(fc, t, state.units)].filter(Boolean).map(x => h('p', null, x)));
+    const p = place(), air = d.air && !L.old(d.air.taken, t) ? d.air.d : null, cc = L.airCountry(p, fc.tz, d.al);
     $('air').textContent = (air && L.airText(air, cc)) || '';
     const same = fc.days[0] && fc.days[0].date === date;
     $('usual').textContent = (same && L.compare(fc.feelsHigh, usualOf(d, date).mean, state.units)) || '';
@@ -173,7 +173,7 @@
     const got = asked.filter(s => d.al[s]), zone = tz || 'UTC', failed = asked.filter(s => fault(p, 'al-' + s)), live = L.live(got.flatMap(s => d.al[s].list), t), at = s => clockAt(d.al[s].taken, zone);
     for (const a of live) {
       const end = has(a.end) ? a.end : a.expires;
-      out.push(h('details', { 'data-id': a.id, class: a.colour, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, a.colour ? h('span', { class: 'lvl' }, a.colour[0].toUpperCase() + a.colour.slice(1)) : null, h('span', null, a.name), has(end) ? h('small', null, 'until ' + L.until(end, t, zone, state.units)) : null),
+      out.push(h('details', { 'data-id': a.id, class: a.colour, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, a.colour ? h('span', { class: 'lvl' }, a.colour[0].toUpperCase() + a.colour.slice(1)) : null, h('span', null, a.name), has(end) ? h('small', null, (has(a.start) && a.start > t ? 'from ' + L.until(a.start, t, zone, state.units) + ' ' : '') + 'until ' + L.until(end, t, zone, state.units)) : null),
         h('div', { class: 'body' }, h('p', null, a.area), h('p', { class: 'txt' }, a.text), h('p', { class: 'mut' }, (a.country === 'ca' ? 'Data Source: ' : 'Issued by ') + a.agency + '. ', link(LINKS[a.country], 'Official warnings')))));
     }
     if (live.length) {
@@ -183,6 +183,7 @@
     if (failed.length) out.push(h('div', { class: 'msg' }, h('span', null, 'Could not check warnings. ', link(LINKS[failed[0]], 'Official warnings')), h('button', { type: 'button', class: 'btn', 'data-k': 'al-retry', on: again }, 'Retry')));
     else if (got.length < asked.length || (!live.length && got.some(s => stale(d.al[s], FRESH.al) && L.old(d.al[s].taken, t)))) out.push(h('p', null, 'Checking official warnings\u2026'));
     else if (!live.length) {
+      if (d.al.de && d.al.de.outside && asked.includes('de')) return calm(box, h('p', null, 'Could not check German warnings for this spot. ', link(LINKS.de, 'Official warnings')));
       if (!L.covered(Object.assign({}, p, { tz }), d.al.ca ? d.al.ca.list.length : 0, d.al.us && !d.al.us.outside ? 'ok' : 'out')) return calm(box, ...nowhere());
       out.push(h('p', null, 'No official warnings here. Checked ' + at(got[0]) + '.'));
     }
@@ -265,10 +266,10 @@
     put($('saved'), ...state.places.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', 'data-k': 'go' + p.id, 'aria-current': p.id === state.activeId ? 'true' : null, on: () => pick(p.id) }, label(p)), h('button', { type: 'button', class: 'btn del', 'data-k': 'del' + p.id, 'aria-label': 'Remove ' + p.name, on: () => remove(p.id) }, 'Remove'))));
     say($('undo'), undo ? 'Removed ' + undo.p.name + '.' : '', 'Undo', putBack);
   }
-  function pick(id) { undo = null; change(s => { s.activeId = id; }); state.activeId = id; closePlaces(); render(); refresh(false); scrollTo(0, 0); }
+  function pick(id) { undo = null; say($('copy-msg'), ''); change(s => { s.activeId = id; }); state.activeId = id; closePlaces(); render(); refresh(false); scrollTo(0, 0); }
   function add(p) {
     let full = false;
-    change(s => { const i = s.places.findIndex(q => q.id === p.id); if (i >= 0) { if (p.id === 'here') { delete s.cache.here; if (spot(s.places[i]) !== spot(p)) delete s.log.here; } s.places[i] = p; } else if (s.places.length >= L.MAX_PLACES) { full = true; return false; } else s.places.push(p); s.activeId = p.id; });
+    change(s => { const i = s.places.findIndex(q => q.id === p.id); if (i >= 0) { if (p.id === 'here') { delete s.cache.here; if (L.moved(s.places[i], p)) delete s.log.here; } s.places[i] = p; } else if (s.places.length >= L.MAX_PLACES) { full = true; return false; } else s.places.push(p); s.activeId = p.id; });
     if (full) return say($('find-msg'), 'You can keep 8 places. Remove one first.');
     if (p.id === 'here') delete hot.here;
     put($('results')); $('q').value = ''; say($('find-msg'), ''); pick(p.id); $('place').focus({ preventScroll: true });
@@ -276,6 +277,7 @@
   function remove(id) {
     const i = state.places.findIndex(p => p.id === id); if (i < 0) return;
     undo = { p: state.places[i], i, active: state.activeId === id, log: state.log[id] };
+    say($('copy-msg'), '');
     change(s => { s.places = s.places.filter(p => p.id !== id); delete s.cache[id]; delete s.log[id]; if (s.activeId === id) s.activeId = s.places.length ? s.places[0].id : null; });
     if (undo.active) state.activeId = state.places.length ? state.places[0].id : null;
     render(); const b = $('undo').querySelector('button'); if (b) b.focus(); refresh(false);
@@ -333,7 +335,7 @@
     try {
       if (file.size > 1e5) throw new RangeError('too large');
       const b = window.OmnBackup.prepare(await file.text(), 1e5, L.validBackup, 0).value, before = load();
-      const set = x => { hot = {}; trouble = {}; undo = null; state = null; change(s => { s.places = x.places; s.activeId = x.activeId; s.units = x.units; s.warmth = x.warmth; s.cache = {}; }); render(); refresh(false); };
+      const set = x => { hot = {}; trouble = {}; undo = null; state = null; change(s => { s.places = x.places; s.activeId = x.activeId; s.units = x.units; s.warmth = x.warmth; s.cache = {}; if (x.log) s.log = x.log; }); render(); refresh(false); };
       set(Object.assign({}, b, { places: b.places.map(L.place) }));
       say($('bk-msg'), 'Restored ' + b.places.length + (b.places.length === 1 ? ' place' : ' places') + ' and your settings.', 'Undo', () => { set(before); say($('bk-msg'), 'Put back what you had before.'); });
     } catch (e) { say($('bk-msg'), 'That file is not a DrizzleDiva copy. Nothing was changed.'); }

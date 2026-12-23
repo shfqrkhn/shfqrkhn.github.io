@@ -17,13 +17,14 @@ function fc(over, days) {
 const day = (date, hi, lo, rain, snow) => ({ date, hi, lo, rain: rain || 0, snow: snow || 0, code: 1 });
 
 test('frost is named for the coming night only when days are mild', () => {
-  const days = [day(DAY, 14, 6), day('2026-05-11', 13, 1.2)];
-  eq(L.frost(days, at(DAY, 15), TZ, 'c'), 'Frost possible early Monday: low 1°. Cover tender plants.');
-  eq(L.frost(days, at(DAY, 15), TZ, 'f'), 'Frost possible early Monday: low 34°. Cover tender plants.');
-  eq(L.frost([day(DAY, 14, 1), days[1]], at(DAY, 5), TZ, 'c'), 'Frost possible early today: low 1°. Cover tender plants.');
-  eq(L.frost([days[0], day('2026-05-11', 2, -6)], at(DAY, 15), TZ, 'c'), null);
-  eq(L.frost([days[0], day('2026-05-11', 14, 5)], at(DAY, 15), TZ, 'c'), null);
-  eq(L.frost([], at(DAY, 15), TZ, 'c'), null);
+  const cold = (lo, date, hours) => fc((d, h) => (d === (date || '2026-05-11') && (hours || [5]).includes(h) ? { temp: lo } : null), [day(DAY, 14, 6), day('2026-05-11', 13, lo)]);
+  eq(L.frost(cold(1.2), at(DAY, 15), 'c'), 'Frost possible early Monday: low 1°. Cover tender plants.');
+  eq(L.frost(cold(1.2), at(DAY, 15), 'f'), 'Frost possible early Monday: low 34°. Cover tender plants.');
+  eq(L.frost(fc((d, h) => (d === DAY && h === 6 ? { temp: 1 } : null), [day(DAY, 14, 1)]), at(DAY, 5), 'c'), 'Frost possible early today: low 1°. Cover tender plants.');
+  eq(L.frost(cold(-1, null, [23]), at(DAY, 15), 'c'), null);        // a cold front late in the day is not an early frost
+  eq(L.frost(fc(null, [day('2026-05-11', 2, -6)]), at(DAY, 15), 'c'), null);
+  eq(L.frost(cold(5), at(DAY, 15), 'c'), null);
+  eq(L.frost(fc(), at(DAY, 15), 'c'), null);
 });
 
 test('rain or snow starting within three hours is named, and not while it already falls', () => {
@@ -110,18 +111,31 @@ test('German and Norwegian places are asked of their own services', () => {
 
 test('German warnings are read with their English text', () => {
   const j = { location: { name: 'Berl. - Mitte' }, alerts: [
-    { alert_id: 7, status: 'actual', event_en: 'heavy persistent rain', headline_en: 'Headline', description_en: 'Text', instruction_en: null, expires: '2026-12-26T07:00:00+00:00', severity: 'severe' },
+    { alert_id: 7, status: 'actual', event_en: 'heavy persistent rain', onset: '2026-12-25T00:00:00+00:00', headline_en: 'Headline', description_en: 'Text', instruction_en: null, expires: '2026-12-26T07:00:00+00:00', severity: 'severe' },
     { alert_id: 8, status: 'test', event_en: 'x' }] };
-  eq(L.readAlerts('de', j), [{ id: '7', country: 'de', colour: '', name: 'Heavy persistent rain', area: 'Berl. - Mitte', agency: 'Deutscher Wetterdienst', text: 'Headline\n\nText', end: Date.parse('2026-12-26T07:00:00Z'), expires: null, level: 3 }]);
+  eq(L.readAlerts('de', j), [{ id: '7', country: 'de', colour: '', name: 'Heavy persistent rain', area: 'Berl. - Mitte', agency: 'Deutscher Wetterdienst', text: 'Headline\n\nText', start: Date.parse('2026-12-25T00:00:00Z'), end: Date.parse('2026-12-26T07:00:00Z'), expires: null, level: 3 }]);
 });
 
 test('Norwegian warnings keep their official colour', () => {
   const p = { id: 'n1', status: 'Actual', type: 'Alert', eventAwarenessName: 'Gale', area: 'Coast', description: 'Windy.', instruction: 'Stay in.', riskMatrixColor: 'Orange', severity: 'Severe' };
   const j = { features: [{ properties: p, when: { interval: ['2026-12-24T00:00:00+00:00', '2026-12-25T00:00:00+00:00'] } }, { properties: Object.assign({}, p, { id: 'n2', type: 'Cancel' }) }] };
-  eq(L.readAlerts('no', j), [{ id: 'n1', country: 'no', colour: 'orange', name: 'Gale', area: 'Coast', agency: 'MET Norway', text: 'Windy.\n\nStay in.', end: Date.parse('2026-12-25T00:00:00Z'), expires: null, level: 3 }]);
+  eq(L.readAlerts('no', j), [{ id: 'n1', country: 'no', colour: 'orange', name: 'Gale', area: 'Coast', agency: 'MET Norway', text: 'Windy.\n\nStay in.', start: Date.parse('2026-12-24T00:00:00Z'), end: Date.parse('2026-12-25T00:00:00Z'), expires: null, level: 3 }]);
 });
 
 test('outside Germany the German service is read as no coverage, not a fault', async () => {
   const c = A.client({ fetch: async () => ({ ok: false, status: 404, headers: { get: () => null }, json: async () => ({ title: '404 Not Found' }) }) });
   eq(await c.get(A.urls.alerts('de', { lat: 1, lon: 1 })), { outside: true });
+});
+
+test('the US air index is for places the US or Canada answers for', () => {
+  const lost = { us: { outside: true, list: [] }, ca: { outside: false, list: [] } };
+  eq(L.airCountry({ cc: 'FR' }, 'Europe/Paris', {}), 'FR');
+  eq(L.airCountry({ cc: null }, 'Europe/London', lost), null);
+  eq(L.airCountry({ cc: null }, 'America/Toronto', lost), 'US');
+  eq(L.airCountry({ cc: null }, 'America/Chicago', { us: { outside: false, list: [] } }), 'US');
+});
+
+test('a small drift of the phone keeps the forecast log, a move does not', () => {
+  assert.ok(!L.moved({ lat: 45.42, lon: -75.69 }, { lat: 45.43, lon: -75.71 }));
+  assert.ok(L.moved({ lat: 45.42, lon: -75.69 }, { lat: 45.5, lon: -73.57 }));
 });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-Er3JHkW6vUnSLyVdg+lxgfZBLF7mGUNNxSdfAOsOs8E=' 'sha256-Td4zAcKJPcs2EsEhirD6R6ZorOlk3ZLPNS3PWL/Dxzw=' 'sha256-PUr+lB6q7am8NbQw4XLiGz5f/T8Z4CGQ6fm87fnvn1o='; style-src 'sha256-4bO0Lfh7FKKNbPsL+FkoSEFFmvbSyBuVMqIyTzOJ6nI='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-qPnM6p43UicnYWAV+dVNoeHnECRKF6z/uhy3cdPmkTY=' 'sha256-Td4zAcKJPcs2EsEhirD6R6ZorOlk3ZLPNS3PWL/Dxzw=' 'sha256-00KPAADFfYZsxmxSeUHEN6OFGMRq231bSXEYTU8d4j4='; style-src 'sha256-4bO0Lfh7FKKNbPsL+FkoSEFFmvbSyBuVMqIyTzOJ6nI='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
@@ -436,10 +436,12 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     return (h.snow >= 0.1 ? 'Snow' : 'Rain') + ' starts around ' + clock(z.h, z.m, units) + '.';
   }
   // Mild days with a cold night are when frost is news; in winter it is not said.
-  function frost(days, now, tz, units) {
-    const p = zoned(now, tz), date = p.h < 9 ? p.date : addDays(p.date, 1), d = days.find(x => x.date === date);
-    if (!d || !has(d.lo) || !has(d.hi) || d.lo > 2 || d.hi < 8) return null;
-    return 'Frost possible early ' + (date === p.date ? 'today' : dateText(date, { weekday: 'long' })) + ': low ' + temp(d.lo, units) + '\u00b0. Cover tender plants.';
+  function frost(f, now, units) {
+    const p = zoned(now, f.tz), date = p.h < 9 ? p.date : addDays(p.date, 1), d = f.days.find(x => x.date === date);
+    const early = f.hours.filter(h => { const z = zoned(h.t, f.tz); return z.date === date && z.h < 9 && has(h.temp); }).map(h => h.temp);
+    const lo = early.length ? Math.min(...early) : null;
+    if (!d || !has(lo) || !has(d.hi) || lo > 2 || d.hi < 8) return null;
+    return 'Frost possible early ' + (date === p.date ? 'today' : dateText(date, { weekday: 'long' })) + ': low ' + temp(lo, units) + '\u00b0. Cover tender plants.';
   }
   const dateText = (date, style) => new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'UTC' }, style)).format(new Date(utc(date, 12))).replace(',', '');
   const trace = s => s.replace(/^0(\.0+)? \S+$/, 'a trace');
@@ -553,6 +555,12 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   const CA_ZONES = ['Toronto', 'Vancouver', 'Edmonton', 'Winnipeg', 'Halifax', 'St_Johns', 'Regina', 'Montreal', 'Moncton', 'Whitehorse', 'Yellowknife', 'Iqaluit', 'Rankin_Inlet', 'Resolute', 'Cambridge_Bay', 'Inuvik', 'Dawson', 'Dawson_Creek', 'Fort_Nelson', 'Creston', 'Swift_Current', 'Glace_Bay', 'Goose_Bay', 'Atikokan', 'Thunder_Bay', 'Nipigon', 'Rainy_River', 'Pangnirtung', 'Blanc-Sablon', 'Coral_Harbour'].map(z => 'America/' + z);
   // us is 'ok' or 'out' (the service answers "out of bounds" outside the United States); caCount is how many Canadian warnings came back.
   const covered = (p, caCount, us) => services(p).length > 0 && (Boolean(p.cc) || /^(de|no)$/.test(services(p)[0]) || us === 'ok' || caCount > 0 || CA_ZONES.includes(p.tz));
+  // Which air quality scale a spot gets: its country, or the US one when the US or Canada answers for a phone location.
+  function airCountry(p, tz, al) {
+    const q = Object.assign({}, p, { tz });
+    return p.cc || (services(q).includes('ca') && covered(q, al.ca ? al.ca.list.length : 0, al.us && !al.us.outside ? 'ok' : 'out') ? 'US' : null);
+  }
+  const moved = (a, b) => Math.abs(a.lat - b.lat) > 0.2 || Math.abs(a.lon - b.lon) > 0.3;   // about 20 km; less is the phone drifting
   const when = s => { const t = typeof s === 'string' ? Date.parse(s) : NaN; return isFinite(t) ? t : null; };
   const str = s => (typeof s === 'string' ? s : '');
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -568,14 +576,14 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   const severity = s => US_LEVEL[cap(str(s).toLowerCase())] || 0;
   function readDE(j) {
     const area = str(j.location && j.location.name);
-    return list(j, 'alerts').filter(a => a.status === 'actual').map(a => ({ id: String(a.alert_id), country: 'de', colour: '', name: cap(str(a.event_en)) || 'Weather alert', area, agency: 'Deutscher Wetterdienst', text: join([a.headline_en, a.description_en, a.instruction_en]), end: when(a.expires), expires: null, level: severity(a.severity) }));
+    return list(j, 'alerts').filter(a => a.status === 'actual').map(a => ({ id: String(a.alert_id), country: 'de', colour: '', name: cap(str(a.event_en)) || 'Weather alert', area, agency: 'Deutscher Wetterdienst', text: join([a.headline_en, a.description_en, a.instruction_en]), start: when(a.onset), end: when(a.expires), expires: null, level: severity(a.severity) }));
   }
   function readNO(j) {
     return list(j, 'features').map(x => {
       const p = x.properties || {};
       if (p.status !== 'Actual' || p.type === 'Cancel') return null;
       const colour = CA_COLOURS.find(c => c === str(p.riskMatrixColor).toLowerCase()) || '';
-      return { id: str(p.id), country: 'no', colour, name: cap(str(p.eventAwarenessName)) || 'Weather alert', area: str(p.area), agency: 'MET Norway', text: join([p.description, p.consequences, p.instruction]), end: when(x.when && x.when.interval && x.when.interval[1]), expires: null, level: severity(p.severity) };
+      return { id: str(p.id), country: 'no', colour, name: cap(str(p.eventAwarenessName)) || 'Weather alert', area: str(p.area), agency: 'MET Norway', text: join([p.description, p.consequences, p.instruction]), start: when(x.when && x.when.interval && x.when.interval[0]), end: when(x.when && x.when.interval && x.when.interval[1]), expires: null, level: severity(p.severity) };
     }).filter(Boolean);
   }
   function readAlerts(country, j, place) {
@@ -631,7 +639,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
 
   const api = { HOUR, OLD_MS, MAX_PLACES, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, readState, validBackup,
-    soon, wetSoon, frost, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
+    soon, wetSoon, frost, airCountry, moved, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
@@ -859,8 +867,8 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     calm($('now'), h('b', null, deg(c.temp)), 'feels like ' + deg(c.feels) + (CODES[c.code] ? ', ' + CODES[c.code].toLowerCase() : ''));
     const w = L.wear(fc, en, t, state.warmth, state.units);
     calm($('wear'), ...w.map(x => (x.text ? h('p', { class: w.length > 1 ? 'two' : null }, x.label ? h('small', null, x.label) : null, x.text + '.') : h('p', { class: 'none' }, (x.label ? x.label + ': ' : '') + 'No clothing advice, because the forecast has a gap.'))));
-    calm($('ahead'), ...[L.wetSoon(fc, t, state.units), L.soon(fc, en, t, state.warmth, state.units), L.frost(fc.days, t, fc.tz, state.units)].filter(Boolean).map(x => h('p', null, x)));
-    const p = place(), air = d.air && !L.old(d.air.taken, t) ? d.air.d : null, cc = p.cc || (L.services(Object.assign({}, p, { tz: fc.tz })).length === 2 ? 'US' : null);
+    calm($('ahead'), ...[L.wetSoon(fc, t, state.units), L.soon(fc, en, t, state.warmth, state.units), L.frost(fc, t, state.units)].filter(Boolean).map(x => h('p', null, x)));
+    const p = place(), air = d.air && !L.old(d.air.taken, t) ? d.air.d : null, cc = L.airCountry(p, fc.tz, d.al);
     $('air').textContent = (air && L.airText(air, cc)) || '';
     const same = fc.days[0] && fc.days[0].date === date;
     $('usual').textContent = (same && L.compare(fc.feelsHigh, usualOf(d, date).mean, state.units)) || '';
@@ -876,7 +884,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     const got = asked.filter(s => d.al[s]), zone = tz || 'UTC', failed = asked.filter(s => fault(p, 'al-' + s)), live = L.live(got.flatMap(s => d.al[s].list), t), at = s => clockAt(d.al[s].taken, zone);
     for (const a of live) {
       const end = has(a.end) ? a.end : a.expires;
-      out.push(h('details', { 'data-id': a.id, class: a.colour, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, a.colour ? h('span', { class: 'lvl' }, a.colour[0].toUpperCase() + a.colour.slice(1)) : null, h('span', null, a.name), has(end) ? h('small', null, 'until ' + L.until(end, t, zone, state.units)) : null),
+      out.push(h('details', { 'data-id': a.id, class: a.colour, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, a.colour ? h('span', { class: 'lvl' }, a.colour[0].toUpperCase() + a.colour.slice(1)) : null, h('span', null, a.name), has(end) ? h('small', null, (has(a.start) && a.start > t ? 'from ' + L.until(a.start, t, zone, state.units) + ' ' : '') + 'until ' + L.until(end, t, zone, state.units)) : null),
         h('div', { class: 'body' }, h('p', null, a.area), h('p', { class: 'txt' }, a.text), h('p', { class: 'mut' }, (a.country === 'ca' ? 'Data Source: ' : 'Issued by ') + a.agency + '. ', link(LINKS[a.country], 'Official warnings')))));
     }
     if (live.length) {
@@ -886,6 +894,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     if (failed.length) out.push(h('div', { class: 'msg' }, h('span', null, 'Could not check warnings. ', link(LINKS[failed[0]], 'Official warnings')), h('button', { type: 'button', class: 'btn', 'data-k': 'al-retry', on: again }, 'Retry')));
     else if (got.length < asked.length || (!live.length && got.some(s => stale(d.al[s], FRESH.al) && L.old(d.al[s].taken, t)))) out.push(h('p', null, 'Checking official warnings\u2026'));
     else if (!live.length) {
+      if (d.al.de && d.al.de.outside && asked.includes('de')) return calm(box, h('p', null, 'Could not check German warnings for this spot. ', link(LINKS.de, 'Official warnings')));
       if (!L.covered(Object.assign({}, p, { tz }), d.al.ca ? d.al.ca.list.length : 0, d.al.us && !d.al.us.outside ? 'ok' : 'out')) return calm(box, ...nowhere());
       out.push(h('p', null, 'No official warnings here. Checked ' + at(got[0]) + '.'));
     }
@@ -968,10 +977,10 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     put($('saved'), ...state.places.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', 'data-k': 'go' + p.id, 'aria-current': p.id === state.activeId ? 'true' : null, on: () => pick(p.id) }, label(p)), h('button', { type: 'button', class: 'btn del', 'data-k': 'del' + p.id, 'aria-label': 'Remove ' + p.name, on: () => remove(p.id) }, 'Remove'))));
     say($('undo'), undo ? 'Removed ' + undo.p.name + '.' : '', 'Undo', putBack);
   }
-  function pick(id) { undo = null; change(s => { s.activeId = id; }); state.activeId = id; closePlaces(); render(); refresh(false); scrollTo(0, 0); }
+  function pick(id) { undo = null; say($('copy-msg'), ''); change(s => { s.activeId = id; }); state.activeId = id; closePlaces(); render(); refresh(false); scrollTo(0, 0); }
   function add(p) {
     let full = false;
-    change(s => { const i = s.places.findIndex(q => q.id === p.id); if (i >= 0) { if (p.id === 'here') { delete s.cache.here; if (spot(s.places[i]) !== spot(p)) delete s.log.here; } s.places[i] = p; } else if (s.places.length >= L.MAX_PLACES) { full = true; return false; } else s.places.push(p); s.activeId = p.id; });
+    change(s => { const i = s.places.findIndex(q => q.id === p.id); if (i >= 0) { if (p.id === 'here') { delete s.cache.here; if (L.moved(s.places[i], p)) delete s.log.here; } s.places[i] = p; } else if (s.places.length >= L.MAX_PLACES) { full = true; return false; } else s.places.push(p); s.activeId = p.id; });
     if (full) return say($('find-msg'), 'You can keep 8 places. Remove one first.');
     if (p.id === 'here') delete hot.here;
     put($('results')); $('q').value = ''; say($('find-msg'), ''); pick(p.id); $('place').focus({ preventScroll: true });
@@ -979,6 +988,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   function remove(id) {
     const i = state.places.findIndex(p => p.id === id); if (i < 0) return;
     undo = { p: state.places[i], i, active: state.activeId === id, log: state.log[id] };
+    say($('copy-msg'), '');
     change(s => { s.places = s.places.filter(p => p.id !== id); delete s.cache[id]; delete s.log[id]; if (s.activeId === id) s.activeId = s.places.length ? s.places[0].id : null; });
     if (undo.active) state.activeId = state.places.length ? state.places[0].id : null;
     render(); const b = $('undo').querySelector('button'); if (b) b.focus(); refresh(false);
@@ -1036,7 +1046,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     try {
       if (file.size > 1e5) throw new RangeError('too large');
       const b = window.OmnBackup.prepare(await file.text(), 1e5, L.validBackup, 0).value, before = load();
-      const set = x => { hot = {}; trouble = {}; undo = null; state = null; change(s => { s.places = x.places; s.activeId = x.activeId; s.units = x.units; s.warmth = x.warmth; s.cache = {}; }); render(); refresh(false); };
+      const set = x => { hot = {}; trouble = {}; undo = null; state = null; change(s => { s.places = x.places; s.activeId = x.activeId; s.units = x.units; s.warmth = x.warmth; s.cache = {}; if (x.log) s.log = x.log; }); render(); refresh(false); };
       set(Object.assign({}, b, { places: b.places.map(L.place) }));
       say($('bk-msg'), 'Restored ' + b.places.length + (b.places.length === 1 ? ' place' : ' places') + ' and your settings.', 'Undo', () => { set(before); say($('bk-msg'), 'Put back what you had before.'); });
     } catch (e) { say($('bk-msg'), 'That file is not a DrizzleDiva copy. Nothing was changed.'); }

@@ -244,7 +244,8 @@ def first_run(s):
     check("first open with search and one day detail is at most 13 requests", len(t.m.calls) <= 13 and len(t.m.calls) == n + 2, [c[0] for c in t.m.calls])
     check("forecast is asked before history", [c[0] for c in t.m.calls].index("forecast") < [c[0] for c in t.m.calls].index("history"))
     check("only rounded coordinates leave the device", not re.search(r"45\.411|75\.698", " ".join(c[1] for c in t.m.calls)))
-    check("the address shows no place", "45" not in t.p.url and "ttawa" not in t.p.url)
+    rest = t.p.url.split("/", 3)[-1]   # path, query and fragment: the test server port is random
+    check("the address shows no place", "45" not in rest and "ttawa" not in rest, t.p.url)
     t.p.reload(); t.idle()
     check("a reload keeps the place and asks for nothing again", t.has("#place", "Ottawa") and t.has("#wear", "Heavy coat") and len(t.m.calls) == n + 2, len(t.m.calls) - n)
     check("no page errors or blocked calls", not t.errors and not t.m.stray, (t.errors, t.m.stray))
@@ -384,6 +385,11 @@ def germany_and_norway(s):
     m = Mock(); m.plan["de"] = lambda r, q: m.json(r, dict(location=dict(name="Berlin Mitte"), alerts=[alert])); t = Tab(s, m); t.add("Berlin"); t.idle()
     check("German warning with its source and link", t.has("#alerts", "Storm") and t.has("#alerts", "until") and not t.count("ca") and not t.count("us"), t.text("#alerts"))
     t.p.locator("#alerts summary").first.click(); check("says who issued it", t.has("#alerts", "Issued by Deutscher Wetterdienst") and t.p.locator("#alerts a[href^='https://www.dwd.de/']").count() == 1, t.text("#alerts")); t.close()
+    later = dict(alert, onset=iso(NOW + dt.timedelta(hours=3)))
+    m = Mock(); m.plan["de"] = lambda r, q: m.json(r, dict(location=dict(name="Berlin Mitte"), alerts=[later])); t = Tab(s, m); t.add("Berlin"); t.idle()
+    check("a warning not yet in force says when it starts", t.has("#alerts summary", "from ") and t.has("#alerts summary", "until "), t.text("#alerts")); t.close()
+    m = Mock(); m.plan["de"] = lambda r, q: m.json(r, dict(title="404 Not Found"), 404); t = Tab(s, m); t.add("Berlin"); t.idle()
+    check("no German coverage is never shown as no warnings", t.has("#alerts", "Could not check German warnings") and "No official warnings" not in t.text("#alerts"), t.text("#alerts")); t.close()
     feature = dict(properties=dict(id="n1", status="Actual", type="Alert", riskMatrixColor="Orange", eventAwarenessName="Gale", area="Oslofjord", description="Strong wind", severity="Severe"), when=dict(interval=[iso(NOW), iso(NOW + dt.timedelta(hours=6))]))
     m = Mock(); m.plan["no"] = lambda r, q: m.json(r, dict(features=[feature])); t = Tab(s, m); t.add("Oslo"); t.idle()
     check("Norwegian warning with its colour", t.has("#alerts", "Gale") and t.p.locator("#alerts details.orange .lvl").count() == 1, t.text("#alerts"))
@@ -401,7 +407,13 @@ def copy_past_and_log(s):
     with t.p.expect_download() as d:
         t.p.click("#log")
     rows = pathlib.Path(d.value.path()).read_text(encoding="utf-8").splitlines()
-    check("forecast log downloads as CSV", rows[0] == "date,high_c,low_c,rain_mm,snow_cm" and rows[1].startswith("2026-01-15,-3,-9"), rows); t.close()
+    check("forecast log downloads as CSV", rows[0] == "date,high_c,low_c,rain_mm,snow_cm" and rows[1].startswith("2026-01-15,-3,-9"), rows)
+    t.add("Lima"); t.idle(); check("the copy message does not follow to another place", not t.text("#copy-msg"), t.text("#copy-msg"))
+    before = t.saved()["log"]
+    backup = dict(app="drizzlediva-weather", schema=1, places=[x for x in t.saved()["places"] if x["name"] == "Lima"], units="c", warmth=0); backup["activeId"] = backup["places"][0]["id"]
+    t.p.set_input_files("#restore", dict(name="b.json", mimeType="application/json", buffer=json.dumps(backup).encode())); t.until("k=>JSON.parse(localStorage.getItem(k)).places.length===1", KEY)
+    t.p.click("#bk-msg button"); t.until("k=>JSON.parse(localStorage.getItem(k)).places.length===2", KEY)
+    check("undoing a restore brings the forecast logs back", all(k in t.saved()["log"] for k in before), (list(before), list(t.saved()["log"]))); t.close()
 
 
 @journey

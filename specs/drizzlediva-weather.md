@@ -18,7 +18,7 @@ Apps, topic `home`. Built page under 250 KB, no runtime libraries. First open of
 - **AC-2:** Today's feels-like high is compared with the last five years using one model on both sides.
 - **AC-3:** Each of the next 7 days shows a high, a low, a word for how far the forecasts agree, and the share of forecasts with rain or snow. Opening a day lists each model that has data.
 - **AC-4:** Every result shows its age. At 3 hours old, advice is replaced by "Needs a connection".
-- **AC-5:** Official warnings for Canada, the US, Germany and Norway show the unchanged text, the agency, the required credit and an official link. A failed check is never shown as "no warnings".
+- **AC-5:** Official warnings for Canada, the US, Germany and Norway show the unchanged text, the agency, the required credit and an official link. A failed or uncovered check is never shown as "no warnings", and a warning not yet in force says when it starts.
 - **AC-6:** If one service fails, the rest of the page still works and that part says why, with Retry.
 - **AC-7:** Location is asked for only on a tap. Coordinates are rounded to 2 decimals before they are sent. No place appears in the address.
 - **AC-8:** The page's policy allows only the ten named weather hosts and this site. Service text is inserted as text, never as markup.
@@ -28,7 +28,7 @@ Apps, topic `home`. Built page under 250 KB, no runtime libraries. First open of
 
 ## Storage and offline
 
-One key, `omn.apps.drizzlediva-weather.v1`, schema 1: up to 8 places, units, warmth, the last results and a forecast log (one row a day per place, at most 366, kept until the place is removed). A copy holds places and settings only. Every save re-reads the stored data first, so two tabs do not lose each other's places. Live data needs a network by design.
+One key, `omn.apps.drizzlediva-weather.v1`, schema 1: up to 8 places, units, warmth, the last results and a forecast log (one row a day per place, at most 366, kept until the place is removed, or for My location until the phone moves about 20 km). A copy holds places and settings only. Every save re-reads the stored data first, so two tabs do not lose each other's places. Live data needs a network by design.
 
 ## Accessibility
 

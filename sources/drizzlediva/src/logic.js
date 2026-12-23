@@ -209,10 +209,12 @@
     return (h.snow >= 0.1 ? 'Snow' : 'Rain') + ' starts around ' + clock(z.h, z.m, units) + '.';
   }
   // Mild days with a cold night are when frost is news; in winter it is not said.
-  function frost(days, now, tz, units) {
-    const p = zoned(now, tz), date = p.h < 9 ? p.date : addDays(p.date, 1), d = days.find(x => x.date === date);
-    if (!d || !has(d.lo) || !has(d.hi) || d.lo > 2 || d.hi < 8) return null;
-    return 'Frost possible early ' + (date === p.date ? 'today' : dateText(date, { weekday: 'long' })) + ': low ' + temp(d.lo, units) + '\u00b0. Cover tender plants.';
+  function frost(f, now, units) {
+    const p = zoned(now, f.tz), date = p.h < 9 ? p.date : addDays(p.date, 1), d = f.days.find(x => x.date === date);
+    const early = f.hours.filter(h => { const z = zoned(h.t, f.tz); return z.date === date && z.h < 9 && has(h.temp); }).map(h => h.temp);
+    const lo = early.length ? Math.min(...early) : null;
+    if (!d || !has(lo) || !has(d.hi) || lo > 2 || d.hi < 8) return null;
+    return 'Frost possible early ' + (date === p.date ? 'today' : dateText(date, { weekday: 'long' })) + ': low ' + temp(lo, units) + '\u00b0. Cover tender plants.';
   }
   const dateText = (date, style) => new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'UTC' }, style)).format(new Date(utc(date, 12))).replace(',', '');
   const trace = s => s.replace(/^0(\.0+)? \S+$/, 'a trace');
@@ -326,6 +328,12 @@
   const CA_ZONES = ['Toronto', 'Vancouver', 'Edmonton', 'Winnipeg', 'Halifax', 'St_Johns', 'Regina', 'Montreal', 'Moncton', 'Whitehorse', 'Yellowknife', 'Iqaluit', 'Rankin_Inlet', 'Resolute', 'Cambridge_Bay', 'Inuvik', 'Dawson', 'Dawson_Creek', 'Fort_Nelson', 'Creston', 'Swift_Current', 'Glace_Bay', 'Goose_Bay', 'Atikokan', 'Thunder_Bay', 'Nipigon', 'Rainy_River', 'Pangnirtung', 'Blanc-Sablon', 'Coral_Harbour'].map(z => 'America/' + z);
   // us is 'ok' or 'out' (the service answers "out of bounds" outside the United States); caCount is how many Canadian warnings came back.
   const covered = (p, caCount, us) => services(p).length > 0 && (Boolean(p.cc) || /^(de|no)$/.test(services(p)[0]) || us === 'ok' || caCount > 0 || CA_ZONES.includes(p.tz));
+  // Which air quality scale a spot gets: its country, or the US one when the US or Canada answers for a phone location.
+  function airCountry(p, tz, al) {
+    const q = Object.assign({}, p, { tz });
+    return p.cc || (services(q).includes('ca') && covered(q, al.ca ? al.ca.list.length : 0, al.us && !al.us.outside ? 'ok' : 'out') ? 'US' : null);
+  }
+  const moved = (a, b) => Math.abs(a.lat - b.lat) > 0.2 || Math.abs(a.lon - b.lon) > 0.3;   // about 20 km; less is the phone drifting
   const when = s => { const t = typeof s === 'string' ? Date.parse(s) : NaN; return isFinite(t) ? t : null; };
   const str = s => (typeof s === 'string' ? s : '');
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -341,14 +349,14 @@
   const severity = s => US_LEVEL[cap(str(s).toLowerCase())] || 0;
   function readDE(j) {
     const area = str(j.location && j.location.name);
-    return list(j, 'alerts').filter(a => a.status === 'actual').map(a => ({ id: String(a.alert_id), country: 'de', colour: '', name: cap(str(a.event_en)) || 'Weather alert', area, agency: 'Deutscher Wetterdienst', text: join([a.headline_en, a.description_en, a.instruction_en]), end: when(a.expires), expires: null, level: severity(a.severity) }));
+    return list(j, 'alerts').filter(a => a.status === 'actual').map(a => ({ id: String(a.alert_id), country: 'de', colour: '', name: cap(str(a.event_en)) || 'Weather alert', area, agency: 'Deutscher Wetterdienst', text: join([a.headline_en, a.description_en, a.instruction_en]), start: when(a.onset), end: when(a.expires), expires: null, level: severity(a.severity) }));
   }
   function readNO(j) {
     return list(j, 'features').map(x => {
       const p = x.properties || {};
       if (p.status !== 'Actual' || p.type === 'Cancel') return null;
       const colour = CA_COLOURS.find(c => c === str(p.riskMatrixColor).toLowerCase()) || '';
-      return { id: str(p.id), country: 'no', colour, name: cap(str(p.eventAwarenessName)) || 'Weather alert', area: str(p.area), agency: 'MET Norway', text: join([p.description, p.consequences, p.instruction]), end: when(x.when && x.when.interval && x.when.interval[1]), expires: null, level: severity(p.severity) };
+      return { id: str(p.id), country: 'no', colour, name: cap(str(p.eventAwarenessName)) || 'Weather alert', area: str(p.area), agency: 'MET Norway', text: join([p.description, p.consequences, p.instruction]), start: when(x.when && x.when.interval && x.when.interval[0]), end: when(x.when && x.when.interval && x.when.interval[1]), expires: null, level: severity(p.severity) };
     }).filter(Boolean);
   }
   function readAlerts(country, j, place) {
@@ -404,6 +412,6 @@
     UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
 
   const api = { HOUR, OLD_MS, MAX_PLACES, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, readState, validBackup,
-    soon, wetSoon, frost, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
+    soon, wetSoon, frost, airCountry, moved, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
