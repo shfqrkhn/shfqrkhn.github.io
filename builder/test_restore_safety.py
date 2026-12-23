@@ -214,6 +214,36 @@ class RestoreSafety(OfflineFiles):
                 self.assertIsNone(p.evaluate("OmnevumShellLoader.boot().then(s => s.vault.getMeta())"
                                              ".then(m => (m && m.lastBackup) || null)"))
 
+    BLOCK = """() => { localStorage.setItem('synthetic', '1');
+      Storage.prototype.key = () => { throw new DOMException('blocked', 'SecurityError'); }; }"""
+
+    def test_no_rebuild_when_the_safety_copy_cannot_read_storage(self):
+        p = self.page()
+        p.evaluate(self.BLOCK)
+        result = p.evaluate(RESTORE, backup(1, *OLDER))
+        self.assertEqual((1, "partial"), (result["failedDatabases"], result["result"]))
+        p.wait_for_timeout(200)
+        self.assertEqual([], self.downloads)
+        now = p.evaluate(READ, DB)
+        self.assertEqual(2, now["version"])
+        self.assertEqual([{"id": 1, "name": "now"}], now["stores"]["accounts"])
+
+    def test_one_app_back_up_says_storage_was_not_read(self):
+        p = self.tab(hub=True)
+        said = []
+        p.on("dialog", lambda d: (said.append(d.message), d.accept()))
+        self.wait(p, "!!window.omnevumShowPanel && !!window.omnevumRestorePreflight")
+        p.evaluate("window.omnevumShowPanel('settings')")
+        button = p.locator("#omnAppList button[aria-label^='Back up ']").first
+        button.wait_for()
+        p.evaluate(self.BLOCK)
+        with p.expect_download():
+            button.click()
+        status = "#omnHubDataStatus"
+        self.wait(p, "document.querySelector('%s').textContent.startsWith('Backed up')" % status)
+        self.assertIn("browser storage", p.locator(status).inner_text())
+        self.assertIn("browser storage", " ".join(said))
+
 
 if __name__ == "__main__":
     unittest.main()

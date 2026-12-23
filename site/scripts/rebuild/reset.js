@@ -436,7 +436,8 @@
   function safetyCopy(map, name) {
     var row = (map.indexedDB || []).find(function (x) { return x.dbName === name; });
     return exportAppData(row.namespace, map).then(function (json) {
-      if ((JSON.parse(json).omittedDatabases || []).indexOf(name) >= 0) throw new Error("no safety copy");
+      var copy = JSON.parse(json);
+      if (copy.omittedLocalStorage || (copy.omittedDatabases || []).indexOf(name) >= 0) throw new Error("no safety copy");
       var file = "omnevum-before-restore-" + name + ".json";
       downloadText(file, json);
       return file;
@@ -534,7 +535,7 @@
         }
         keep(snap, k, localStorage.getItem(k));
       }
-    } catch (e) {}
+    } catch (e) { snap.omittedLocalStorage = true; }
     if (snap.omittedSecrets.length) snap.secretWarning = SECRET_WARN;
     return snap;
   }

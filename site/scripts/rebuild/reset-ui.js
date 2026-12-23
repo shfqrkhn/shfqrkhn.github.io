@@ -43,7 +43,7 @@
 
   function renderHubApps(container) {
     var listEl = container.querySelector("#omnAppList");
-    var statusEl = container.querySelector(".omn-about-status");
+    var statusEl = container.querySelector("#omnHubDataStatus");
     if (!listEl) return;
     var apps = getCatalogApps();
     if (!apps.length) { listEl.hidden = true; return; }
@@ -71,8 +71,9 @@
         bExp.type = "button";
         bExp.setAttribute("aria-label", "Back up " + app.title + " data");
         bExp.addEventListener("click", function () {
-          reset.exportWithAlert(reset.exportAppData(app.id), app.id + "-export.json").then(function () {
-            if (statusEl) statusEl.textContent = "Backed up " + app.title + ".";
+          reset.exportWithAlert(reset.exportAppData(app.id), app.id + "-export.json").then(function (json) {
+            if (statusEl) statusEl.textContent = "Backed up " + app.title + "." +
+              (JSON.parse(json).omittedLocalStorage ? " It is not complete: browser storage could not be read. Try again." : "");
           }).catch(function () {
             if (statusEl) statusEl.textContent = "Could not back up " + app.title + ".";
           });
