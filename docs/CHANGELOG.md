@@ -6,6 +6,7 @@ Newest first. History only: a line here is never a rule.
 - 2026-12-23: DrizzleDiva: Canadian warnings show Environment Canada's yellow, orange or red level, in words and colour, and the most serious colour comes first.
 - 2026-12-23: Hub spacing is even: Archive has the same gap as other sections, pages line up with the header on phones, the vault block is no longer indented, and Settings shows one line between blocks.
 - 2026-12-23: "Back up all apps" no longer records a full export when a database was left out, and says which. Searching "rotate photo" finds TrimTuck. Each built-page test module in CI now has its own 180s limit. Tests: `builder/test_restore_safety.py`, `test_search_index.py`, `test_ci_shell_pipefail.py`.
+- 2026-12-23: "Back up all apps" no longer records a full export when a database was left out or browser storage could not be read, and says so. Searching "rotate photo" finds TrimTuck. Each built-page test module in CI now has its own 180s limit. Tests: `builder/test_restore_safety.py`, `test_search_index.py`, `test_ci_shell_pipefail.py`.
 - 2026-12-23: The step that labels dependency-update pull requests works again: it creates its three labels when missing and adds them with `gh pr edit`.
 - 2026-12-23: DrizzleDiva: Canadian warnings show only when their area covers the place; if none does, nearby ones are marked Nearby. Before, a neighbouring area's copy could appear twice.
 - 2026-12-23: DrizzleDiva: Refresh now fetches the weather and warnings again once the last fetch is a minute old.

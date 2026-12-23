@@ -574,12 +574,12 @@
         if (isSecret(map, k)) { snap.omittedSecrets.push(k); continue; }
         keep(snap, k, localStorage.getItem(k));
       }
-    } catch (e) {}
+    } catch (e) { snap.omittedLocalStorage = true; }
     return addDatabases(map, null, snap).then(function () {
       if (!global.OmnevumVault || !global.OmnevumVault.exportBackup) return JSON.stringify(snap, null, 2);
       return global.OmnevumVault.exportBackup({ includeLocal: false, secretKeys: map.secretKeys }).then(function (vaultJson) {
         var v = JSON.parse(vaultJson);
-        ["localStorage", "databases", "omittedSecrets", "omittedDatabases", "secretWarning"].forEach(function (k) {
+        ["localStorage", "databases", "omittedSecrets", "omittedDatabases", "omittedLocalStorage", "secretWarning"].forEach(function (k) {
           if (snap[k] !== undefined) v[k] = snap[k];
         });
         return JSON.stringify(v, null, 2);
@@ -648,6 +648,9 @@
       try {
         var parsed = JSON.parse(json);
         if (parsed.secretWarning) alert(SECRET_WARN);
+        if (parsed.omittedLocalStorage) {
+          alert("This export could not read browser storage, so saved settings and app data may be missing. Try again.");
+        }
         if (parsed.omittedDatabases) {
           alert("This export could not include: " + parsed.omittedDatabases.join(", ") +
             ". Use that app's own backup before you reset it.");

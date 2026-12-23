@@ -193,6 +193,27 @@ class RestoreSafety(OfflineFiles):
         self.assertIsNotNone(p.evaluate("localStorage.getItem('hub.lastexport.v1')"))
         self.assertIn("(today)", p.locator("#omnLastExport").inner_text())
 
+    def test_unreadable_browser_storage_is_not_a_full_backup(self):
+        for button, line in (("Back up all apps", "#omnHubDataStatus"), ("Back up", "#rebuildVaultStatus")):
+            with self.subTest(button):
+                p = self.tab(hub=True)
+                said = []
+                p.on("dialog", lambda d: (said.append(d.message), d.accept()))
+                self.wait(p, "!!window.omnevumShowPanel && !!window.omnevumRestorePreflight")
+                p.evaluate("window.omnevumShowPanel('settings')")
+                p.evaluate("""() => { localStorage.setItem('synthetic', '1');
+                  globalThis.realKey = Storage.prototype.key;
+                  Storage.prototype.key = () => { throw new DOMException('blocked', 'SecurityError'); }; }""")
+                with p.expect_download():
+                    p.get_by_role("button", name=button, exact=True).click()
+                self.wait(p, "document.querySelector('%s').textContent.startsWith('Backup saved')" % line)
+                self.assertIn("browser storage", p.locator(line).inner_text())
+                self.assertIn("browser storage", " ".join(said))
+                p.evaluate("() => { Storage.prototype.key = realKey; }")
+                self.assertIsNone(p.evaluate("localStorage.getItem('hub.lastexport.v1')"))
+                self.assertIsNone(p.evaluate("OmnevumShellLoader.boot().then(s => s.vault.getMeta())"
+                                             ".then(m => (m && m.lastBackup) || null)"))
+
 
 if __name__ == "__main__":
     unittest.main()

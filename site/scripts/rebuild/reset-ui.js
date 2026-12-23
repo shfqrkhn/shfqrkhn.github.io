@@ -247,10 +247,11 @@
     });
     btnExport.addEventListener("click", function () {
       reset.exportWithAlert(reset.exportAllData(), "omnevum-export.json").then(function (json) {
-        var omitted = JSON.parse(json).omittedDatabases;
+        var file = JSON.parse(json), omitted = file.omittedDatabases;
         // A backup with a hole in it is not the last full export.
-        if (omitted) {
-          status.textContent = "Backup saved without " + omitted.join(", ") + ". Use that app's own backup.";
+        if (omitted || file.omittedLocalStorage) {
+          status.textContent = (omitted ? "Backup saved without " + omitted.join(", ") + ". Use that app's own backup." : "Backup saved.") +
+            (file.omittedLocalStorage ? " It is not complete: browser storage could not be read. Try again." : "");
           return;
         }
         status.textContent = "Backup saved.";
