@@ -275,6 +275,8 @@ def main():
             rel_path = os.path.relpath(os.path.join(dp, f), ROOT)
             parts = rel_path.replace("\\", "/").split("/")
             if len(parts) == 3 and parts[0] in KINDS and f.endswith(".html") and f not in ("index.html", "404.html"):
+                text = open(os.path.join(dp, f), "rb").read().decode("utf-8", "replace")
+                errors.extend("/".join(parts) + ": " + g for g in csp_gaps(text))  # its own document, so its own policy
                 continue  # a lazy embed sidecar beside index.html is opened by its host, not listed in the catalog
             if (f != "index.html" and f != "404.html") or classify(rel_path)[0] is None:
                 extra_files(os.path.join(dp, f), rel_path)
