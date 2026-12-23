@@ -70,6 +70,16 @@ def main():
     if "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba" not in step:
         print("FAIL: gitleaks install must pin the official v8.21.2 linux_x64 SHA-256")
         return 1
+    # A hung built-page module must be named and stopped before the job limit does it silently.
+    start = next((i for i, line in enumerate(lines) if line.strip().startswith("- name: Built-page tests")), None)
+    if start is None:
+        print("FAIL: deploy.yml has no 'Built-page tests' step")
+        return 1
+    end = next((i for i in range(start + 1, len(lines)) if lines[i].lstrip().startswith("- ")), len(lines))
+    step = "\n".join(lines[start:end])
+    if 'timeout --kill-after=10 180 python -m unittest "builder.$module"' not in step:
+        print("FAIL: each built-page test module needs its own timeout")
+        return 1
     print("OK ci shell pipefail")
     return 0
 

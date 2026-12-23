@@ -166,6 +166,33 @@ class RestoreSafety(OfflineFiles):
         self.assertIsNone(p.evaluate("OmnevumShellLoader.boot().then(s => s.vault.getMeta())"
                                      ".then(m => (m && m.lastBackup) || null)"))
 
+    def back_up_all(self, unreadable):
+        p = self.tab(hub=True)
+        p.on("dialog", lambda d: d.accept())
+        value = "new Map()" if unreadable else "{id: 1}"
+        p.evaluate("""name => new Promise(resolve => {
+          const r = indexedDB.open(name, 1);
+          r.onupgradeneeded = () => r.result.createObjectStore('s').put(%s, 1);
+          r.onsuccess = () => { r.result.close(); resolve(); };
+        })""" % value, DB)
+        self.wait(p, "!!window.omnevumShowPanel && !!window.omnevumRestorePreflight")
+        p.evaluate("window.omnevumShowPanel('settings')")
+        with p.expect_download():
+            p.get_by_role("button", name="Back up all apps", exact=True).click()
+        self.wait(p, "document.querySelector('#omnHubDataStatus').textContent.startsWith('Backup saved')")
+        return p
+
+    def test_back_up_all_with_omitted_database_is_not_a_full_export(self):
+        p = self.back_up_all(unreadable=True)
+        self.assertIn(DB, p.locator("#omnHubDataStatus").inner_text())
+        self.assertIsNone(p.evaluate("localStorage.getItem('hub.lastexport.v1')"))
+        self.assertIn("none on this device", p.locator("#omnLastExport").inner_text())
+
+    def test_complete_back_up_all_is_recorded(self):
+        p = self.back_up_all(unreadable=False)
+        self.assertIsNotNone(p.evaluate("localStorage.getItem('hub.lastexport.v1')"))
+        self.assertIn("(today)", p.locator("#omnLastExport").inner_text())
+
 
 if __name__ == "__main__":
     unittest.main()

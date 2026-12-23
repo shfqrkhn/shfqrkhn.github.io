@@ -963,7 +963,7 @@
    "source": "apps/APPS-TOOL-TrimTuck-v*.html",
    "topic": "ai",
    "blurb": "Trim, convert and strip camera data from images on this device.",
-   "keywords": "trim crop convert image exif metadata strip photo png jpeg webp checksum",
+   "keywords": "trim crop rotate convert image exif metadata strip photo png jpeg webp checksum",
    "icon": "trimtuck-tools",
    "tagline": "Trim, convert, strip camera data",
    "lazy": true,

@@ -246,7 +246,14 @@
       status.textContent = "Cleared pinned and recent apps in Yours.";
     });
     btnExport.addEventListener("click", function () {
-      reset.exportWithAlert(reset.exportAllData(), "omnevum-export.json").then(function () {
+      reset.exportWithAlert(reset.exportAllData(), "omnevum-export.json").then(function (json) {
+        var omitted = JSON.parse(json).omittedDatabases;
+        // A backup with a hole in it is not the last full export.
+        if (omitted) {
+          status.textContent = "Backup saved without " + omitted.join(", ") + ". Use that app's own backup.";
+          return;
+        }
+        status.textContent = "Backup saved.";
         saveLastExport();
         renderLastExport(lastLine);
       }).catch(function () {
