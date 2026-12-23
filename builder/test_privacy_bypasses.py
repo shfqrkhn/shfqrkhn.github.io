@@ -63,6 +63,16 @@ def main():
         c = run("guides/a.md", v)
         bad += c != 0
         print(("PASS" if c == 0 else "FALSE-POSITIVE") + " allows " + k)
+    head = "// ==UserScript==\n// @name Demo\n// @match *://*/*\n// @grant none\n"
+    c = run("guides/a.user.js", head + "// ==/UserScript==\n")
+    bad += c != 0
+    print(("PASS" if c == 0 else "FALSE-POSITIVE") + " allows userscript header keys")
+    for label, text in (("after the header", head + "// ==/UserScript==\n// @demo_person\n"),
+                        ("in a header value", head + "// @author @demo_person\n// ==/UserScript==\n"),
+                        ("in a comment with no header", "// @demo_person\n")):
+        c = run("guides/a.user.js", text)
+        bad += c == 0
+        print(("PASS" if c else "MISS") + " blocks a handle " + label)
     old_argv = sys.argv
     try:
         sys.argv = [GATE]

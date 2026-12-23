@@ -240,6 +240,14 @@ _POLICY = frozenset({
 })
 
 
+def _userscript_key(text, mstart):
+    """True for the key of a userscript header line ("// @match ..."), which is syntax, not a handle."""
+    line = text[text.rfind("\n", 0, mstart) + 1:mstart]
+    # an item page shows the script inside markup, so the header's first line may follow a tag
+    return bool(re.search(r"(?:^|>)[ \t]*//[ \t]*$", line)) and \
+        text.rfind("==UserScript==", 0, mstart) > text.rfind("==/UserScript==", 0, mstart)
+
+
 def skip_hit(kind, hit, text, mstart, rel):
     low = hit.lower()
     window = text[max(0, mstart - 50):mstart + len(hit) + 50].lower()
@@ -282,6 +290,8 @@ def skip_hit(kind, hit, text, mstart, rel):
         or hit.startswith(("@@", "@media", "@keyframes", "@container"))
         or (mstart + len(hit) + 1 < len(text) and text[mstart + len(hit)] in "/.-" and text[mstart + len(hit) + 1].isalnum())
     ):
+        return True
+    if kind == "handle" and _userscript_key(text, mstart):
         return True
     if kind == "name-mark" and (ROLE.search(hit) or "omnevum" in low or re.search(r"\d{4}\s*,?\s*the\s|\bthe\s+[a-z]+$|platforms|licen[cs]e|\bmit\b|\bofl\b|apache|\bsil\b|\(c\)", low + " " + window)
                                or re.search(r"\bcontributors\b", window)
