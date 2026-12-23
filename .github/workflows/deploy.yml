@@ -48,6 +48,8 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements.txt
+      - name: Only the published history
+        run: python site/scripts/check_history_root.py
       - name: Forbidden tracked paths and sensitive URL query fields
         run: python site/scripts/check_secrets.py --root .
       - name: Install gitleaks
