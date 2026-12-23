@@ -1,0 +1,810 @@
+/* Omnevum visual theme: Precision slab only. Compose on look tokens; do not redefine Paper Day / Soft Night hex. */
+:root {
+  --omn-theme-radius: var(--r, 8px);
+  --omn-theme-radius-ctl: 50%;
+  --omn-theme-pad: var(--s3, 12px);
+  --omn-theme-gap: var(--s2, 8px);
+  --omn-theme-border: 1px solid var(--line);
+  --omn-theme-card-shadow: none;
+  --omn-theme-skew: 0deg;
+  --omn-theme-lift: 0;
+}
+
+/* Shared chrome hooks — hub surfaces share theme tokens */
+.ib,
+.pin,
+.omn-tab,
+.omn-btn,
+.omn-btn.omn-ghost,
+.tile,
+.omn-today,
+.card,
+.omn-about,
+.omn-app-list,
+.omn-appear-choice,
+.omn-appear-theme,
+.omn-appear-actions button,
+.omn-about-actions button,
+.omn-app-row button,
+.omn-storage-durability button,
+.sec > summary,
+#panel-settings .omn-settings-block,
+#rebuildPrev,
+.upd-toast,
+#toast {
+  border-radius: var(--omn-theme-radius);
+}
+.ib,
+.pin,
+.dot {
+  border-radius: var(--omn-theme-radius-ctl);
+  border: var(--omn-theme-border);
+  box-shadow: var(--omn-theme-card-shadow);
+}
+.omn-today,
+.tile,
+.card,
+.omn-app-list {
+  box-shadow: var(--omn-theme-card-shadow);
+  border: var(--omn-theme-border);
+}
+.omn-bar {
+  border-radius: var(--omn-theme-radius);
+}
+
+/* Settings: one block chrome for Appearance, Vault, Hub & App Data */
+#panel-settings .omn-settings-block {
+  margin: 0 0 var(--s5);
+  padding: var(--omn-theme-pad);
+  border: var(--omn-theme-border);
+  border-radius: var(--omn-theme-radius);
+  background: var(--card);
+  box-shadow: var(--omn-theme-card-shadow);
+}
+#panel-settings .omn-settings-block > :is(h2, h3) {
+  margin: 0 0 var(--s3);
+  font-size: 1.05rem;
+}
+#panel-settings .omn-title {
+  margin: 0 0 var(--s4);
+}
+#panel-settings #rebuildPrev {
+  margin: 0;
+}
+
+/* Appearance form (lives inside .omn-settings-block) */
+.omn-appear fieldset {
+  border: 0;
+  margin: 0 0 var(--s4);
+  padding: 0;
+}
+.omn-appear legend {
+  font-weight: 600;
+  margin-bottom: var(--s2);
+  padding: 0;
+}
+.omn-appear-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--omn-theme-gap);
+}
+.omn-appear-choice,
+.omn-appear-opt {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.omn-appear-choice {
+  flex: 1 1 9rem;
+  padding: 6px 10px;
+  border: var(--omn-theme-border);
+  border-radius: var(--omn-theme-radius);
+  background: var(--bg);
+}
+.omn-appear-choice:has(input:checked) {
+  border-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 12%, var(--card));
+}
+.omn-appear-choice input,
+.omn-appear-opt input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--acc);
+  flex: none;
+}
+.omn-appear-msg {
+  min-height: 1.2em;
+  margin: 0 0 var(--s2);
+  font-size: 0.85rem;
+  color: var(--acc);
+}
+.omn-appear-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  justify-content: flex-end;
+}
+.omn-appear-actions button {
+  min-height: 44px;
+  padding: 0 var(--s4);
+  border: var(--omn-theme-border);
+  border-radius: var(--omn-theme-radius);
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/*
+  Precision slab (sole theme)
+  Hybrid of isometric + flat-square + instrument + quiet-type + compact-chrome.
+  Flat zero-radius slabs, hard offset lift, mono instrument chrome, quiet flush
+  type bands, compact header — applied across hub shell surfaces.
+*/
+:root[data-omn-theme] {
+  --omn-theme-radius: 0;
+  --omn-theme-radius-ctl: 0;
+  --omn-theme-pad: var(--s2);
+  --omn-theme-gap: 4px;
+  --omn-theme-border: 1px solid var(--line);
+  --omn-theme-card-shadow: 2px 2px 0 color-mix(in srgb, var(--fg) 16%, transparent);
+  --omn-theme-skew: 0deg;
+  --omn-theme-lift: 2px;
+  --shell-gap: var(--s1);
+  --shell-radius: 0;
+  --r: 0;
+}
+/* Unified semantic palette across all Precision Slab apps (neutralizes decorative per-app hues; literal fallbacks prevent cycles). */
+:root[data-omn-theme][data-app] {
+  --acc: var(--omn-teal, #2a6358);
+  --on-acc: var(--omn-teal-on, #ffffff);
+}
+:root[data-omn-theme][data-app][data-look="charcoal"] {
+  --acc: var(--omn-teal, #8bc4b4);
+  --on-acc: var(--omn-teal-on, #12110e);
+}
+:root[data-omn-theme][data-app][data-look="black"] {
+  --acc: var(--omn-teal, #7ab8a8);
+  --on-acc: var(--omn-teal-on, #000000);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-omn-theme][data-app][data-look="auto"] {
+    --acc: var(--omn-teal, #8bc4b4);
+    --on-acc: var(--omn-teal-on, #12110e);
+  }
+}
+:root[data-omn-theme][data-look="ink"] {
+  --bg: #ffffff;
+  --fg: #000000;
+  --ink: #000000;
+  --mut: #000000;
+  --card: #ffffff;
+  --line: #000000;
+  --acc: #000000;
+  --on-acc: #ffffff;
+  --paper: #ffffff;
+  --surface: #ffffff;
+  --muted: #000000;
+  --border: #000000;
+}
+:root[data-omn-theme][data-look="ink"] body {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+:root[data-omn-theme][data-look="ink"],
+:root[data-omn-theme][data-look="ink"] *,
+:root[data-omn-theme][data-look="ink"] *::before,
+:root[data-omn-theme][data-look="ink"] *::after {
+  box-shadow: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+:root[data-omn-theme][data-app][data-look="ink"] {
+  --acc: #000000;
+  --on-acc: #ffffff;
+}
+:root[data-omn-theme][data-omnevum-app="hub"] :is(.ic, .sic, .nic) {
+  color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 10%, var(--card));
+  border: 1px solid var(--line);
+}
+:root[data-omn-theme][data-omnevum-app="hub"][data-look="ink"] :is(.ic, .sic, .nic) {
+  color: #000000;
+  background: #ffffff;
+  border: 1px solid #000000;
+}
+:root[data-omn-theme][data-omnevum-app="hub"] {
+  --font-display: ui-monospace, "Cascadia Code", "Segoe UI Mono", "SF Mono", monospace;
+}
+
+/* Header — compact chrome + quiet letter-spacing */
+:root[data-omn-theme] header.bar {
+  padding-top: var(--s1);
+  padding-bottom: 0;
+  border-bottom: var(--omn-theme-border);
+}
+:root[data-omn-theme] header.bar .top {
+  flex-wrap: nowrap;
+  gap: 4px;
+  align-items: center;
+}
+:root[data-omn-theme] header.bar .hdr-tools {
+  gap: 4px;
+}
+:root[data-omn-theme] .brand b {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 500;
+  font-size: 1.05rem;
+  letter-spacing: 0.18em;
+  text-transform: lowercase;
+}
+:root[data-omn-theme] .brand b::before {
+  border: 0;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+}
+:root[data-omn-theme] header.bar .say {
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-family: var(--font-display, ui-monospace, monospace);
+  color: var(--mut);
+}
+:root[data-omn-theme] .pin {
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-omn-theme] .ib {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-omn-theme] .ib.sm {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+:root[data-omn-theme] #off.omn-pill {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: 0;
+  padding-inline: 8px;
+}
+
+/* Tabs / desk nav — instrument readout */
+:root[data-omn-theme] .omn-tabs {
+  gap: 0;
+  padding: 0 max(var(--s2), env(safe-area-inset-bottom)) max(var(--s2), env(safe-area-inset-bottom));
+  border-top: 2px solid var(--line);
+  background: var(--card);
+}
+:root[data-omn-theme] .omn-tab {
+  border-radius: 0;
+  border: 0;
+  border-top: 2px solid transparent;
+  margin-top: -2px;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  gap: 0;
+  max-width: none;
+}
+:root[data-omn-theme] .omn-tab[aria-current="page"] {
+  color: var(--fg);
+  border-top-color: var(--acc);
+  background: color-mix(in srgb, var(--acc) 8%, var(--card));
+}
+:root[data-omn-theme] .omn-nav {
+  gap: 0;
+  border: var(--omn-theme-border);
+  box-shadow: var(--omn-theme-card-shadow);
+  background: var(--card);
+  padding: 0;
+}
+:root[data-omn-theme] .omn-nav .omn-tab {
+  margin: 0;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--line);
+  justify-content: flex-start;
+  padding: var(--s2) var(--s3);
+  font-size: 0.72rem;
+}
+:root[data-omn-theme] .omn-nav .omn-tab:last-child {
+  border-bottom: 0;
+}
+:root[data-omn-theme] .omn-nav .omn-tab[aria-current="page"] {
+  border-left-color: var(--acc);
+  border-top-color: transparent;
+  background: color-mix(in srgb, var(--acc) 10%, var(--card));
+}
+@media (min-width: 1000px) {
+  :root[data-omn-theme] .omn-desk {
+    max-width: none;
+    padding-inline: clamp(12px, 2vw, 28px);
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: var(--s4);
+  }
+}
+
+/* Main / titles */
+:root[data-omn-theme] main.wrap {
+  padding-top: var(--s2);
+}
+:root[data-omn-theme] .omn-title,
+:root[data-omn-theme] .omn-shell h2,
+:root[data-omn-theme] .omn-shell h3,
+:root[data-omn-theme] #panel-settings .omn-settings-block > :is(h2, h3),
+:root[data-omn-theme] .sec h2 {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-weight: 600;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+:root[data-omn-theme] .omn-appear legend {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Today — quiet flush band + instrument edge + slab lift on inner card */
+:root[data-omn-theme] .omn-today {
+  margin: 0 0 var(--s3);
+  padding: var(--s2) 0;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-top: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-omn-theme] .omn-today .th {
+  gap: 4px;
+  min-height: 44px;
+  margin-bottom: var(--s1);
+}
+:root[data-omn-theme] .omn-today .td,
+:root[data-omn-theme] .omn-today .dt {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root[data-omn-theme] .omn-today .nudge {
+  border-top-color: color-mix(in srgb, var(--line) 80%, transparent);
+  padding: var(--s2) 0;
+  gap: var(--s2);
+}
+@media (max-width: 600px) {
+  :root[data-omn-theme] .omn-today .nudge {
+    padding: 6px 0;
+  }
+}
+:root[data-omn-theme] .omn-today .nic {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mut);
+}
+:root[data-omn-theme][data-omnevum-app="hub"] .omn-bar {
+  height: 3px;
+  border-radius: 0;
+}
+
+/* Yours + topic sections — flush band for Yours, modular slabs inside */
+:root[data-omn-theme] .yours {
+  margin: 0 0 var(--s3);
+  padding: var(--s2) 0;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-top: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-omn-theme] .sec:not(.yours) {
+  margin: 0 0 var(--s2);
+}
+:root[data-omn-theme] .yours-head {
+  gap: var(--s2);
+  min-height: 44px;
+  margin-bottom: var(--s1);
+}
+:root[data-omn-theme] .yours-head .sic {
+  width: 32px;
+  height: 32px;
+}
+:root[data-omn-theme] .sec > summary {
+  min-height: 44px;
+  gap: var(--s2);
+  padding: 4px 0;
+  border-radius: 0;
+}
+:root[data-omn-theme] .sec .n {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+}
+:root[data-omn-theme] .yours-head .yclear {
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 0;
+  min-height: 44px;
+  padding: 4px 12px;
+}
+:root[data-omn-theme] #yoursRows .tile {
+  box-shadow: none;
+}
+
+/* App tiles — extruded flat squares */
+:root[data-omn-theme] .tile {
+  border-radius: 0;
+  min-height: 44px;
+  padding: 6px var(--s2);
+  gap: var(--s2);
+  box-shadow: var(--omn-theme-card-shadow);
+}
+:root[data-omn-theme] a.tile:hover,
+:root[data-omn-theme] a.tile:focus-visible {
+  border-color: var(--acc);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--acc) 35%, transparent);
+  transform: none;
+}
+:root[data-omn-theme] .tile .ic {
+  border-radius: 0;
+  border: var(--omn-theme-border);
+}
+:root[data-omn-theme] .groups {
+  gap: var(--s2);
+}
+:root[data-omn-theme] .groups > .sec {
+  margin: 0;
+}
+
+/* Settings — quiet flush outer + slab controls */
+:root[data-omn-theme] #panel-settings .omn-settings-block {
+  margin: 0 0 var(--s4);
+  padding: var(--s3) 0;
+  border-radius: 0;
+  border-left: 0;
+  border-right: 0;
+  border-top: 2px solid var(--line);
+  border-bottom: 2px solid var(--line);
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-omn-theme] .omn-appear-choice,
+:root[data-omn-theme] .omn-appear-actions button {
+  border-radius: 0;
+  box-shadow: var(--omn-theme-card-shadow);
+  background: var(--card);
+}
+:root[data-omn-theme] .omn-appear-choice:has(input:checked) {
+  border-color: var(--acc);
+  box-shadow: inset 2px 0 0 var(--acc), 2px 2px 0 color-mix(in srgb, var(--fg) 12%, transparent);
+  background: color-mix(in srgb, var(--acc) 8%, var(--card));
+}
+:root[data-omn-theme] .omn-btn,
+:root[data-omn-theme] .omn-btn.omn-ghost,
+:root[data-omn-theme] .omn-about-actions button,
+:root[data-omn-theme] .omn-app-row button,
+:root[data-omn-theme] .omn-storage-durability button {
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 0;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: var(--omn-theme-card-shadow);
+}
+:root[data-omn-theme] .omn-app-list {
+  border-radius: 0;
+  box-shadow: var(--omn-theme-card-shadow);
+}
+:root[data-omn-theme] .omn-app-row {
+  padding: 4px 8px;
+}
+:root[data-omn-theme] .omn-vault li {
+  border-bottom-color: color-mix(in srgb, var(--line) 85%, transparent);
+}
+:root[data-omn-theme] .omn-about {
+  border-radius: 0;
+  box-shadow: var(--omn-theme-card-shadow);
+}
+
+/* Footer + toasts */
+:root[data-omn-theme] footer.wrap {
+  padding-top: var(--s3);
+  border-top: var(--omn-theme-border);
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root[data-omn-theme] #toast,
+:root[data-omn-theme] .upd-toast {
+  border-radius: 0;
+  font-family: var(--font-display, ui-monospace, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--fg) 25%, transparent);
+}
+
+/* Apps framed by hub: keep slabs, soften mono slightly */
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) {
+  --omn-theme-card-shadow: 2px 2px 0 color-mix(in srgb, var(--line) 70%, transparent);
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) .omn-frame-kit {
+  border-radius: 0;
+  font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Apps: kit icons are outline paths; without this they fill in as blobs */
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) svg.tb {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Apps: one header button everywhere. Square slab, outline icon over a caption taken from its accessible name */
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub:not([hidden]),
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title], :has(> .t), :has(> select)) {
+  display: inline-grid;
+  grid-auto-flow: row;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  width: clamp(3rem, 14.5vw, 3.5rem);
+  height: auto;
+  min-width: clamp(3rem, 14.5vw, 3.5rem);
+  max-width: clamp(3rem, 14.5vw, 3.5rem);
+  min-height: 52px;
+  padding: 4px 2px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--card);
+  color: var(--fg);
+  box-shadow: var(--omn-theme-card-shadow);
+  text-decoration: none;
+  text-align: center;
+  font: 600 0.6rem/1.15 ui-monospace, "Cascadia Code", "Segoe UI Mono", "SF Mono", monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub svg,
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title], :has(> .t), :has(> select)) svg {
+  width: 20px;
+  height: 20px;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm)[aria-label]::after {
+  content: attr(aria-label);
+  pointer-events: none;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):not([aria-label])[title]::after {
+  content: attr(title);
+  pointer-events: none;
+}
+/* One row of header buttons, always: fixed slabs with a one-word caption (personalize.js sets data-omn-cap).
+   The title shrinks first and breaks only between words; when it would be crushed, personalize.js sets data-omn-stack
+   and the title takes its own line above the buttons. Full-width parts (taglines, tabs) still wrap below. */
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm)[data-omn-cap]::after {
+  content: attr(data-omn-cap);
+  pointer-events: none;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar):has(> #back-to-hub, > .ib) {
+  flex-wrap: wrap;
+  column-gap: 6px;
+  row-gap: 6px;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) > :is(h1, .ttl, .brand, .title, [data-omn-title]) {
+  flex: 100 1 0;
+  min-width: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+  font-size: clamp(0.78rem, 3.6vw, 1rem);
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) [data-omn-title],
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) [data-omn-title] * {
+  font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", "SF Mono", monospace;
+  font-weight: 600;
+  font-size: clamp(0.78rem, 3.6vw, 1rem);
+  line-height: 1.25;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar)[data-omn-stack] > [data-omn-title] {
+  flex-basis: 100%;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar):has(> [data-omn-title]) > :not(.ib, #back-to-hub, [data-omn-title], svg, .appic, a[href], button, select) {
+  order: 1;
+}
+/* Home is always first; a stacked title sits above it. The app icon follows Home, then the title. */
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) > #back-to-hub {
+  order: -2;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) > :is(svg.appic, .appic) {
+  order: -1;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar):not([data-omn-stack]) > [data-omn-title] {
+  order: -1;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar)[data-omn-stack] > [data-omn-title] {
+  order: -3;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):has(> select) {
+  position: relative;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm) > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):has(> select:focus-visible) {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar)[data-omn-stack] > :is(svg, .appic) {
+  display: none;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub::after {
+  content: "Home";
+  pointer-events: none;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub:hover,
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title]):hover {
+  border-color: var(--acc);
+}
+/* Phones: the bar shows the short name on one line (the descriptor stays in the heading for screen readers), the app
+   icon steps aside, and a crowded bar squeezes its slabs to 44 px (personalize.js sets data-omn-tight) instead of wrapping */
+@media (max-width: 600px) {
+  :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) > [data-omn-title] {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) > [data-omn-title] * {
+    white-space: nowrap;
+  }
+  /* SourceSifter's bar also carries a version stamp (shown again in the page footer and About); on phones the name needs the room */
+  :root[data-omn-theme][data-omnevum-app="sourcesifter-github-catalogue"] .topbar > .topmeta > span {
+    display: none;
+  }
+  :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) [data-omn-title] .omn-desc {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) > :is(svg, .appic) {
+    display: none;
+  }
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar)[data-omn-tight] > :is(#back-to-hub, .ib:not(.sm)) {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  max-width: 2.75rem;
+  font-size: 0.5rem;
+  letter-spacing: 0;
+}
+/* The course readers' Menu button wears the same slab; its changing words stay for screen readers, the slab says Menu */
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib#menu {
+  position: relative;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib#menu > #mt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib#menu[aria-expanded="true"] {
+  border-color: var(--acc);
+}
+@media (min-width: 50em) {
+  :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm)#menu {
+    display: none;
+  }
+}
+/* Apps: square slabs for controls and panels; checkboxes, radios and sliders keep their shape */
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(button, .btn, select, textarea, dialog, .card, .chip, .pill, .tag, .badge, .banner, .toast, #toast),
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) {
+  border-radius: 0;
+}
+/* Apps: enforce WCAG 44px touch targets on summary disclosures, nav tabs, and action buttons */
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) summary:not([hidden]) {
+  min-height: 44px;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(.navtab, .btn, button.primary, button.sm) {
+  min-height: 44px;
+}
+:root[data-omn-theme][data-omnevum-app="sourcesifter-github-catalogue"] :is(button, .navtab, .primary, .ghost, .lookup, .detail-close, input:not([type="checkbox"]):not([type="radio"]), select) {
+  min-height: 44px;
+  min-width: 44px;
+}
+:root[data-omn-theme][data-omnevum-app="musingmug-journal"] .nn-strip .ph {
+  padding-block: var(--s1);
+}
+:root[data-omn-theme][data-omnevum-app="musingmug-journal"] .nn-strip .nn-nav a {
+  min-height: 44px;
+  padding-block: 0;
+}
+:root[data-omn-theme][data-omnevum-app="riffready-music-practice"] .ph .tag {
+  display: none;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header.ph, header.top, header:has(> .strip), .nn-strip .ph) {
+  padding-block: var(--s2);
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) header > .strip {
+  margin: 0;
+  gap: 4px 8px;
+}
+/* Apps: titles and tabs read like the hub */
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(.ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) h1 {
+  font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", "SF Mono", monospace;
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is([role="tab"], nav.tabs button, .tabs button) {
+  font-family: ui-monospace, "Cascadia Code", "Segoe UI Mono", "SF Mono", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+@media (forced-colors: active) {
+  :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub,
+  :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title]) {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}
+/* Apps whose header buttons carry their name in a hidden span show that span as the caption */
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm) > .t {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+[hidden]{display:none!important}

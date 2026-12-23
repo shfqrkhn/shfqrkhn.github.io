@@ -1,0 +1,971 @@
+{
+  "aliases_registry": [
+    {
+      "from": "/apps/noodlenudge/",
+      "to": "/apps/musingmug-journal/"
+    },
+    {
+      "from": "/apps/noodlenudge-journal/",
+      "to": "/apps/musingmug-journal/"
+    },
+    {
+      "from": "/tools/tsdash/",
+      "to": "/tools/chartchomp-charts/"
+    },
+    {
+      "from": "/tools/trendtinker/",
+      "to": "/tools/chartchomp-charts/"
+    },
+    {
+      "from": "/tools/trendtracker/",
+      "to": "/tools/chartchomp-charts/"
+    },
+    {
+      "from": "/tools/trendtracker-charts/",
+      "to": "/tools/chartchomp-charts/"
+    },
+    {
+      "from": "/courses/pmquiz/",
+      "to": "/courses/projectpopquiz-exams/"
+    },
+    {
+      "from": "/courses/projectpopquiz/",
+      "to": "/courses/projectpopquiz-exams/"
+    },
+    {
+      "from": "/apps/strengthtracker/",
+      "to": "/apps/flexxfiles-workout-log/"
+    },
+    {
+      "from": "/apps/gainzgoblin/",
+      "to": "/apps/flexxfiles-workout-log/"
+    },
+    {
+      "from": "/apps/liftledger/",
+      "to": "/apps/flexxfiles-workout-log/"
+    },
+    {
+      "from": "/apps/flexxfiles/",
+      "to": "/apps/flexxfiles-workout-log/"
+    },
+    {
+      "from": "/apps/ledgersuite/",
+      "to": "/apps/mullmatrix-briefs/"
+    },
+    {
+      "from": "/apps/ponderpad/",
+      "to": "/apps/mullmatrix-briefs/"
+    },
+    {
+      "from": "/apps/decisiondesk/",
+      "to": "/apps/mullmatrix-briefs/"
+    },
+    {
+      "from": "/apps/decisiondesk-briefs/",
+      "to": "/apps/mullmatrix-briefs/"
+    },
+    {
+      "from": "/apps/commonground/",
+      "to": "/apps/agendaanchor-sessions/"
+    },
+    {
+      "from": "/apps/huddlehub/",
+      "to": "/apps/agendaanchor-sessions/"
+    },
+    {
+      "from": "/apps/meetingmediator/",
+      "to": "/apps/agendaanchor-sessions/"
+    },
+    {
+      "from": "/apps/meetingmediator-sessions/",
+      "to": "/apps/agendaanchor-sessions/"
+    },
+    {
+      "from": "/apps/donedepot/",
+      "to": "/apps/tickletodo-tasks/"
+    },
+    {
+      "from": "/apps/tickletodo/",
+      "to": "/apps/tickletodo-tasks/"
+    },
+    {
+      "from": "/apps/frugalferret/",
+      "to": "/apps/stashsensei-budget/"
+    },
+    {
+      "from": "/apps/pennypounce/",
+      "to": "/apps/stashsensei-budget/"
+    },
+    {
+      "from": "/apps/pennyplanner/",
+      "to": "/apps/stashsensei-budget/"
+    },
+    {
+      "from": "/apps/nesteggninja-retirement/",
+      "to": "/apps/stashsensei-budget/"
+    },
+    {
+      "from": "/apps/nfire/",
+      "to": "/apps/stashsensei-budget/"
+    },
+    {
+      "from": "/apps/nesteggninja/",
+      "to": "/apps/stashsensei-budget/"
+    },
+    {
+      "from": "/apps/pennyplanner-budget/",
+      "to": "/apps/stashsensei-budget/"
+    },
+    {
+      "from": "/tools/modeltab/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/tools/promptplayground/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/apps/promptpantry-library/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/tools/transcripttidy-ai-exports/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/tools/aistudiocleaner/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/tools/chatterchomp/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/tools/transcripttidy/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/tools/promptplayground-ai-chat/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/tools/stepsleuth/",
+      "to": "/tools/stepsleuth-step-counter/"
+    },
+    {
+      "from": "/games/fifawcsim/",
+      "to": "/games/fixturefortune-predictions/"
+    },
+    {
+      "from": "/games/goalguru/",
+      "to": "/games/fixturefortune-predictions/"
+    },
+    {
+      "from": "/games/worldcupwizard/",
+      "to": "/games/fixturefortune-predictions/"
+    },
+    {
+      "from": "/games/worldcupwizard-predictions/",
+      "to": "/games/fixturefortune-predictions/"
+    },
+    {
+      "from": "/references/roggamefinder/",
+      "to": "/references/batterybingo-pc-games/"
+    },
+    {
+      "from": "/references/handheldhunter/",
+      "to": "/references/batterybingo-pc-games/"
+    },
+    {
+      "from": "/references/handheldhunter-pc-games/",
+      "to": "/references/batterybingo-pc-games/"
+    },
+    {
+      "from": "/games/codexludus/",
+      "to": "/games/dicedigest-board-game-guides/"
+    },
+    {
+      "from": "/games/meeplementor/",
+      "to": "/games/dicedigest-board-game-guides/"
+    },
+    {
+      "from": "/games/meeplementor-board-game-rules/",
+      "to": "/games/dicedigest-board-game-guides/"
+    },
+    {
+      "from": "/games/meeplementor-board-game-guides/",
+      "to": "/games/dicedigest-board-game-guides/"
+    },
+    {
+      "from": "/recipes/apexeggsalad/",
+      "to": "/recipes/spoonspool-recipes/"
+    },
+    {
+      "from": "/recipes/eggspresseats/",
+      "to": "/recipes/spoonspool-recipes/"
+    },
+    {
+      "from": "/recipes/eggspress-egg-salad/",
+      "to": "/recipes/spoonspool-recipes/"
+    },
+    {
+      "from": "/recipes/reciperolodex-recipes/",
+      "to": "/recipes/spoonspool-recipes/"
+    },
+    {
+      "from": "/guides/hadeserisprotocol/",
+      "to": "/guides/levellore-game-guides/"
+    },
+    {
+      "from": "/guides/tartarustactics/",
+      "to": "/guides/levellore-game-guides/"
+    },
+    {
+      "from": "/guides/boonbuilder/",
+      "to": "/guides/levellore-game-guides/"
+    },
+    {
+      "from": "/guides/boonbuilder-hades-ii-guide/",
+      "to": "/guides/levellore-game-guides/"
+    },
+    {
+      "from": "/guides/boonbuilder-hades-guide/",
+      "to": "/guides/levellore-game-guides/"
+    },
+    {
+      "from": "/guides/walkthroughwizard-game-guides/",
+      "to": "/guides/levellore-game-guides/"
+    },
+    {
+      "from": "/references/youtubesubscriptions/",
+      "to": "/references/playlistprof-youtube-channels/"
+    },
+    {
+      "from": "/references/bingebrain/",
+      "to": "/references/playlistprof-youtube-channels/"
+    },
+    {
+      "from": "/references/streamscholar/",
+      "to": "/references/playlistprof-youtube-channels/"
+    },
+    {
+      "from": "/references/streamscholar-youtube-channels/",
+      "to": "/references/playlistprof-youtube-channels/"
+    },
+    {
+      "from": "/guides/canadianecogarden/",
+      "to": "/guides/rootroutine-planting-calendar/"
+    },
+    {
+      "from": "/guides/sproutscheduler/",
+      "to": "/guides/rootroutine-planting-calendar/"
+    },
+    {
+      "from": "/guides/sproutscheduler-planting-calendar/",
+      "to": "/guides/rootroutine-planting-calendar/"
+    },
+    {
+      "from": "/courses/cashcrunch-accounting/",
+      "to": "/courses/ratiorodeo-accounting-calculators/"
+    },
+    {
+      "from": "/courses/balancebuddy-accounting/",
+      "to": "/courses/trialtrek-accounting-reader/"
+    },
+    {
+      "from": "/courses/statsafari-data/",
+      "to": "/courses/outlieroutpost-data-reader/"
+    },
+    {
+      "from": "/courses/moralmap-ethics/",
+      "to": "/courses/scruple-scale-ethics-guide/"
+    },
+    {
+      "from": "/courses/systemsage-info-systems/",
+      "to": "/courses/packetpicnic-information-systems/"
+    },
+    {
+      "from": "/courses/dealdojo-negotiation/",
+      "to": "/courses/bargainbout-negotiation-guide/"
+    },
+    {
+      "from": "/courses/processpilot-operations/",
+      "to": "/courses/batchbrigade-operations-reader/"
+    },
+    {
+      "from": "/courses/leadlantern-leadership/",
+      "to": "/courses/influenceinn-leadership-reader/"
+    },
+    {
+      "from": "/courses/globalgambit-strategy/",
+      "to": "/courses/pivotpassport-strategy-reader/"
+    },
+    {
+      "from": "/courses/scopescribe-requirements/",
+      "to": "/courses/specspinner-requirements-guide/"
+    },
+    {
+      "from": "/guides/setupsherpa-devices/",
+      "to": "/guides/widgetwhisperer-care-guides/"
+    },
+    {
+      "from": "/guides/allyace-handheld/",
+      "to": "/guides/widgetwhisperer-care-guides/"
+    },
+    {
+      "from": "/references/drumdeck-kit/",
+      "to": "/guides/widgetwhisperer-care-guides/"
+    },
+    {
+      "from": "/guides/gearguardian-care/",
+      "to": "/guides/widgetwhisperer-care-guides/"
+    },
+    {
+      "from": "/courses/configcompass-change/",
+      "to": "/courses/changechisel-change-control/"
+    },
+    {
+      "from": "/courses/wattwatcher-energy/",
+      "to": "/courses/ampauditor-energy-audit/"
+    },
+    {
+      "from": "/courses/supportscout-equipment/",
+      "to": "/courses/mendmentor-equipment-decisions/"
+    },
+    {
+      "from": "/courses/auctionacademy-game/",
+      "to": "/courses/diagramduel-systems-design/"
+    },
+    {
+      "from": "/games/auctionacademy-game/",
+      "to": "/courses/diagramduel-systems-design/"
+    },
+    {
+      "from": "/courses/blueprintbuddy-systems/",
+      "to": "/courses/diagramduel-systems-design/"
+    },
+    {
+      "from": "/guides/buildboss-workstation/",
+      "to": "/guides/towertinkerer-pc-workstation-guide/"
+    },
+    {
+      "from": "/references/reporadar-github/",
+      "to": "/references/sourcesifter-github-catalogue/"
+    },
+    {
+      "from": "/apps/humhaven-radio/",
+      "to": "/apps/mellowmuffle-radio/"
+    }
+  ],
+  "forward_404": [
+    {
+      "from": "/apps/noodlenudge/",
+      "to": "/apps/musingmug-journal/"
+    },
+    {
+      "from": "/apps/noodlenudge-journal/",
+      "to": "/apps/musingmug-journal/"
+    },
+    {
+      "from": "/tools/tsdash/",
+      "to": "/tools/chartchomp-charts/"
+    },
+    {
+      "from": "/tools/trendtinker/",
+      "to": "/tools/chartchomp-charts/"
+    },
+    {
+      "from": "/tools/trendtracker/",
+      "to": "/tools/chartchomp-charts/"
+    },
+    {
+      "from": "/tools/trendtracker-charts/",
+      "to": "/tools/chartchomp-charts/"
+    },
+    {
+      "from": "/courses/pmquiz/",
+      "to": "/courses/projectpopquiz-exams/"
+    },
+    {
+      "from": "/courses/projectpopquiz/",
+      "to": "/courses/projectpopquiz-exams/"
+    },
+    {
+      "from": "/apps/strengthtracker/",
+      "to": "/apps/flexxfiles-workout-log/"
+    },
+    {
+      "from": "/apps/gainzgoblin/",
+      "to": "/apps/flexxfiles-workout-log/"
+    },
+    {
+      "from": "/apps/liftledger/",
+      "to": "/apps/flexxfiles-workout-log/"
+    },
+    {
+      "from": "/apps/flexxfiles/",
+      "to": "/apps/flexxfiles-workout-log/"
+    },
+    {
+      "from": "/apps/ledgersuite/",
+      "to": "/apps/mullmatrix-briefs/"
+    },
+    {
+      "from": "/apps/ponderpad/",
+      "to": "/apps/mullmatrix-briefs/"
+    },
+    {
+      "from": "/apps/decisiondesk/",
+      "to": "/apps/mullmatrix-briefs/"
+    },
+    {
+      "from": "/apps/decisiondesk-briefs/",
+      "to": "/apps/mullmatrix-briefs/"
+    },
+    {
+      "from": "/apps/commonground/",
+      "to": "/apps/agendaanchor-sessions/"
+    },
+    {
+      "from": "/apps/huddlehub/",
+      "to": "/apps/agendaanchor-sessions/"
+    },
+    {
+      "from": "/apps/meetingmediator/",
+      "to": "/apps/agendaanchor-sessions/"
+    },
+    {
+      "from": "/apps/meetingmediator-sessions/",
+      "to": "/apps/agendaanchor-sessions/"
+    },
+    {
+      "from": "/apps/donedepot/",
+      "to": "/apps/tickletodo-tasks/"
+    },
+    {
+      "from": "/apps/tickletodo/",
+      "to": "/apps/tickletodo-tasks/"
+    },
+    {
+      "from": "/apps/frugalferret/",
+      "to": "/apps/stashsensei-budget/"
+    },
+    {
+      "from": "/apps/pennypounce/",
+      "to": "/apps/stashsensei-budget/"
+    },
+    {
+      "from": "/apps/pennyplanner/",
+      "to": "/apps/stashsensei-budget/"
+    },
+    {
+      "from": "/apps/nesteggninja-retirement/",
+      "to": "/apps/stashsensei-budget/"
+    },
+    {
+      "from": "/apps/nfire/",
+      "to": "/apps/stashsensei-budget/"
+    },
+    {
+      "from": "/apps/nesteggninja/",
+      "to": "/apps/stashsensei-budget/"
+    },
+    {
+      "from": "/apps/pennyplanner-budget/",
+      "to": "/apps/stashsensei-budget/"
+    },
+    {
+      "from": "/tools/modeltab/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/tools/promptplayground/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/apps/promptpantry-library/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/tools/transcripttidy-ai-exports/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/tools/aistudiocleaner/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/tools/chatterchomp/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/tools/transcripttidy/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/tools/promptplayground-ai-chat/",
+      "to": "/tools/yapyard-ai-chat/"
+    },
+    {
+      "from": "/tools/stepsleuth/",
+      "to": "/tools/stepsleuth-step-counter/"
+    },
+    {
+      "from": "/games/fifawcsim/",
+      "to": "/games/fixturefortune-predictions/"
+    },
+    {
+      "from": "/games/goalguru/",
+      "to": "/games/fixturefortune-predictions/"
+    },
+    {
+      "from": "/games/worldcupwizard/",
+      "to": "/games/fixturefortune-predictions/"
+    },
+    {
+      "from": "/games/worldcupwizard-predictions/",
+      "to": "/games/fixturefortune-predictions/"
+    },
+    {
+      "from": "/references/roggamefinder/",
+      "to": "/references/batterybingo-pc-games/"
+    },
+    {
+      "from": "/references/handheldhunter/",
+      "to": "/references/batterybingo-pc-games/"
+    },
+    {
+      "from": "/references/handheldhunter-pc-games/",
+      "to": "/references/batterybingo-pc-games/"
+    },
+    {
+      "from": "/games/codexludus/",
+      "to": "/games/dicedigest-board-game-guides/"
+    },
+    {
+      "from": "/games/meeplementor/",
+      "to": "/games/dicedigest-board-game-guides/"
+    },
+    {
+      "from": "/games/meeplementor-board-game-rules/",
+      "to": "/games/dicedigest-board-game-guides/"
+    },
+    {
+      "from": "/games/meeplementor-board-game-guides/",
+      "to": "/games/dicedigest-board-game-guides/"
+    },
+    {
+      "from": "/recipes/apexeggsalad/",
+      "to": "/recipes/spoonspool-recipes/"
+    },
+    {
+      "from": "/recipes/eggspresseats/",
+      "to": "/recipes/spoonspool-recipes/"
+    },
+    {
+      "from": "/recipes/eggspress-egg-salad/",
+      "to": "/recipes/spoonspool-recipes/"
+    },
+    {
+      "from": "/recipes/reciperolodex-recipes/",
+      "to": "/recipes/spoonspool-recipes/"
+    },
+    {
+      "from": "/guides/hadeserisprotocol/",
+      "to": "/guides/levellore-game-guides/"
+    },
+    {
+      "from": "/guides/tartarustactics/",
+      "to": "/guides/levellore-game-guides/"
+    },
+    {
+      "from": "/guides/boonbuilder/",
+      "to": "/guides/levellore-game-guides/"
+    },
+    {
+      "from": "/guides/boonbuilder-hades-ii-guide/",
+      "to": "/guides/levellore-game-guides/"
+    },
+    {
+      "from": "/guides/boonbuilder-hades-guide/",
+      "to": "/guides/levellore-game-guides/"
+    },
+    {
+      "from": "/guides/walkthroughwizard-game-guides/",
+      "to": "/guides/levellore-game-guides/"
+    },
+    {
+      "from": "/references/youtubesubscriptions/",
+      "to": "/references/playlistprof-youtube-channels/"
+    },
+    {
+      "from": "/references/bingebrain/",
+      "to": "/references/playlistprof-youtube-channels/"
+    },
+    {
+      "from": "/references/streamscholar/",
+      "to": "/references/playlistprof-youtube-channels/"
+    },
+    {
+      "from": "/references/streamscholar-youtube-channels/",
+      "to": "/references/playlistprof-youtube-channels/"
+    },
+    {
+      "from": "/guides/canadianecogarden/",
+      "to": "/guides/rootroutine-planting-calendar/"
+    },
+    {
+      "from": "/guides/sproutscheduler/",
+      "to": "/guides/rootroutine-planting-calendar/"
+    },
+    {
+      "from": "/guides/sproutscheduler-planting-calendar/",
+      "to": "/guides/rootroutine-planting-calendar/"
+    },
+    {
+      "from": "/courses/cashcrunch-accounting/",
+      "to": "/courses/ratiorodeo-accounting-calculators/"
+    },
+    {
+      "from": "/courses/balancebuddy-accounting/",
+      "to": "/courses/trialtrek-accounting-reader/"
+    },
+    {
+      "from": "/courses/statsafari-data/",
+      "to": "/courses/outlieroutpost-data-reader/"
+    },
+    {
+      "from": "/courses/moralmap-ethics/",
+      "to": "/courses/scruple-scale-ethics-guide/"
+    },
+    {
+      "from": "/courses/systemsage-info-systems/",
+      "to": "/courses/packetpicnic-information-systems/"
+    },
+    {
+      "from": "/courses/dealdojo-negotiation/",
+      "to": "/courses/bargainbout-negotiation-guide/"
+    },
+    {
+      "from": "/courses/processpilot-operations/",
+      "to": "/courses/batchbrigade-operations-reader/"
+    },
+    {
+      "from": "/courses/leadlantern-leadership/",
+      "to": "/courses/influenceinn-leadership-reader/"
+    },
+    {
+      "from": "/courses/globalgambit-strategy/",
+      "to": "/courses/pivotpassport-strategy-reader/"
+    },
+    {
+      "from": "/courses/scopescribe-requirements/",
+      "to": "/courses/specspinner-requirements-guide/"
+    },
+    {
+      "from": "/guides/setupsherpa-devices/",
+      "to": "/guides/widgetwhisperer-care-guides/"
+    },
+    {
+      "from": "/guides/allyace-handheld/",
+      "to": "/guides/widgetwhisperer-care-guides/"
+    },
+    {
+      "from": "/references/drumdeck-kit/",
+      "to": "/guides/widgetwhisperer-care-guides/"
+    },
+    {
+      "from": "/guides/gearguardian-care/",
+      "to": "/guides/widgetwhisperer-care-guides/"
+    },
+    {
+      "from": "/courses/configcompass-change/",
+      "to": "/courses/changechisel-change-control/"
+    },
+    {
+      "from": "/courses/wattwatcher-energy/",
+      "to": "/courses/ampauditor-energy-audit/"
+    },
+    {
+      "from": "/courses/supportscout-equipment/",
+      "to": "/courses/mendmentor-equipment-decisions/"
+    },
+    {
+      "from": "/courses/auctionacademy-game/",
+      "to": "/courses/diagramduel-systems-design/"
+    },
+    {
+      "from": "/games/auctionacademy-game/",
+      "to": "/courses/diagramduel-systems-design/"
+    },
+    {
+      "from": "/courses/blueprintbuddy-systems/",
+      "to": "/courses/diagramduel-systems-design/"
+    },
+    {
+      "from": "/guides/buildboss-workstation/",
+      "to": "/guides/towertinkerer-pc-workstation-guide/"
+    },
+    {
+      "from": "/references/reporadar-github/",
+      "to": "/references/sourcesifter-github-catalogue/"
+    },
+    {
+      "from": "/apps/humhaven-radio/",
+      "to": "/apps/mellowmuffle-radio/"
+    }
+  ],
+  "hub": {
+    "hub_sha256": "db8b28be9ccc0d8d04400bc4d0178d05d9bcc7e7efb02e118733feb1f5bc4baa",
+    "hub_version": "1.4.3",
+    "inventory_fingerprint": null
+  },
+  "hub_local_storage_keys": [
+    "hub.prefs.v1",
+    "hub.today.v1"
+  ],
+  "indexed_db_names": [
+    "FrugalFerretDB",
+    "NoodleNudgeDB",
+    "nFireDB",
+    "strength_tracker_v2"
+  ],
+  "local_storage_keys": [
+    "__st_probe",
+    "commonground.resume",
+    "eggs.awake",
+    "ff_gen",
+    "fifawcsim.look",
+    "ghOmniTheme",
+    "hades-eris-protocol.probe",
+    "hades-eris-protocol.spoilers",
+    "hub.prefs.v1",
+    "humhaven:",
+    "modeltab-look",
+    "nfire_plan_backup_",
+    "nfire_unreadable_plan_copy",
+    "nfire_welcome_seen",
+    "nn.jlock",
+    "nn.jprompt",
+    "nn.look",
+    "pennyplanner.tz",
+    "pm-cert-quiz-theme",
+    "pmquiz.look",
+    "pmquiz.save",
+    "tsdash.lastDataset",
+    "tsdash.look",
+    "wc26_data",
+    "wc26_probe"
+  ],
+  "manifest": {
+    "display": "standalone",
+    "id": "./",
+    "name": "Omnevum",
+    "scope": "./",
+    "start_url": "./"
+  },
+  "production_url": "https://shfqrkhn.github.io/",
+  "recorded_from_commit": "fa3ccb674c156dce622c7f5e937a06bda53a84a9",
+  "recorded_from_tree": "b9b777c137fb106c66b32d5dfba19db4bed341ed",
+  "routes": [
+    {
+      "address": "/apps/musingmug-journal/",
+      "form": "single",
+      "id": "musingmug-journal"
+    },
+    {
+      "address": "/tools/chartchomp-charts/",
+      "form": "single",
+      "id": "chartchomp-charts"
+    },
+    {
+      "address": "/courses/projectpopquiz-exams/",
+      "form": "single",
+      "id": "pmquiz"
+    },
+    {
+      "address": "/apps/flexxfiles-workout-log/",
+      "form": "single",
+      "id": "strength-tracker"
+    },
+    {
+      "address": "/apps/mullmatrix-briefs/",
+      "form": "single",
+      "id": "mullmatrix-briefs"
+    },
+    {
+      "address": "/apps/agendaanchor-sessions/",
+      "form": "single",
+      "id": "agendaanchor-sessions"
+    },
+    {
+      "address": "/apps/tickletodo-tasks/",
+      "form": "single",
+      "id": "done-depot"
+    },
+    {
+      "address": "/apps/stashsensei-budget/",
+      "form": "single",
+      "id": "stashsensei-budget"
+    },
+    {
+      "address": "/tools/yapyard-ai-chat/",
+      "form": "single",
+      "id": "yapyard-ai-chat"
+    },
+    {
+      "address": "/tools/stepsleuth-step-counter/",
+      "form": "single",
+      "id": "stepsleuth-steps"
+    },
+    {
+      "address": "/games/fixturefortune-predictions/",
+      "form": "single",
+      "id": "fixturefortune-predictions"
+    },
+    {
+      "address": "/references/batterybingo-pc-games/",
+      "form": "single",
+      "id": "batterybingo-pc-games"
+    },
+    {
+      "address": "/games/dicedigest-board-game-guides/",
+      "form": "single",
+      "id": "dicedigest-board-game-guides"
+    },
+    {
+      "address": "/recipes/spoonspool-recipes/",
+      "form": "single",
+      "id": "spoonspool-recipes"
+    },
+    {
+      "address": "/guides/levellore-game-guides/",
+      "form": "single",
+      "id": "levellore-game-guides"
+    },
+    {
+      "address": "/references/playlistprof-youtube-channels/",
+      "form": "single",
+      "id": "playlistprof-youtube-channels"
+    },
+    {
+      "address": "/guides/rootroutine-planting-calendar/",
+      "form": "single",
+      "id": "rootroutine-planting-calendar"
+    },
+    {
+      "address": "/courses/ratiorodeo-accounting-calculators/",
+      "form": "single",
+      "id": "ratiorodeo-accounting-calculators"
+    },
+    {
+      "address": "/courses/trialtrek-accounting-reader/",
+      "form": "single",
+      "id": "trialtrek-accounting-reader"
+    },
+    {
+      "address": "/courses/debtdial-capital/",
+      "form": "single",
+      "id": "debt-dial"
+    },
+    {
+      "address": "/courses/outlieroutpost-data-reader/",
+      "form": "single",
+      "id": "outlieroutpost-data-reader"
+    },
+    {
+      "address": "/courses/scruple-scale-ethics-guide/",
+      "form": "single",
+      "id": "scruple-scale-ethics-guide"
+    },
+    {
+      "address": "/courses/packetpicnic-information-systems/",
+      "form": "single",
+      "id": "packetpicnic-information-systems"
+    },
+    {
+      "address": "/courses/bargainbout-negotiation-guide/",
+      "form": "single",
+      "id": "bargainbout-negotiation-guide"
+    },
+    {
+      "address": "/courses/batchbrigade-operations-reader/",
+      "form": "single",
+      "id": "batchbrigade-operations-reader"
+    },
+    {
+      "address": "/courses/influenceinn-leadership-reader/",
+      "form": "single",
+      "id": "influenceinn-leadership-reader"
+    },
+    {
+      "address": "/courses/pivotpassport-strategy-reader/",
+      "form": "single",
+      "id": "pivotpassport-strategy-reader"
+    },
+    {
+      "address": "/courses/specspinner-requirements-guide/",
+      "form": "single",
+      "id": "specspinner-requirements-guide"
+    },
+    {
+      "address": "/guides/widgetwhisperer-care-guides/",
+      "form": "single",
+      "id": "widgetwhisperer-care-guides"
+    },
+    {
+      "address": "/courses/changechisel-change-control/",
+      "form": "single",
+      "id": "changechisel-change-control"
+    },
+    {
+      "address": "/courses/ampauditor-energy-audit/",
+      "form": "single",
+      "id": "ampauditor-energy-audit"
+    },
+    {
+      "address": "/courses/mendmentor-equipment-decisions/",
+      "form": "single",
+      "id": "mendmentor-equipment-decisions"
+    },
+    {
+      "address": "/courses/diagramduel-systems-design/",
+      "form": "single",
+      "id": "diagramduel-systems-design"
+    },
+    {
+      "address": "/guides/towertinkerer-pc-workstation-guide/",
+      "form": "single",
+      "id": "towertinkerer-pc-workstation-guide"
+    },
+    {
+      "address": "/references/sourcesifter-github-catalogue/",
+      "form": "single",
+      "id": "sourcesifter-github-catalogue"
+    },
+    {
+      "address": "/apps/mellowmuffle-radio/",
+      "form": "single",
+      "id": "mellowmuffle-radio"
+    },
+    {
+      "address": "/apps/riffready-music-practice/",
+      "form": "single",
+      "id": "riffready-music-practice"
+    }
+  ],
+  "routes_live_count": 37,
+  "stage": "0",
+  "worker": {
+    "cache_name_pattern": "hub-shell-v* and app-<slug>-v<version>-<hash8>",
+    "cache_names_sample": [
+      "hub-shell-v1.4.3-46ab7ccfdda4",
+      "app-agendaanchor-sessions-v0.5.3-3340a678",
+      "app-ampauditor-energy-audit-v1.6.0-86b802ed",
+      "app-bargainbout-negotiation-guide-v1.6.0-d959e02f",
+      "app-batchbrigade-operations-reader-v1.6.0-e1951fc7"
+    ],
+    "hub_shell_cache": "hub-shell-v1.4.3-46ab7ccfdda4",
+    "page_cache_count": 37
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "optional_paths": [
+    "builder/privacy_names.txt",
+    "site/scripts/demo-rollout.json",
+    "converge/private-skip.txt",
+    "converge/receipts"
+  ],
+  "scan_globs": [
+    "site/scripts/check_*.py",
+    "builder/*.py"
+  ]
+}

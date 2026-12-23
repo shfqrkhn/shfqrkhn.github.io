@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "protected_threshold_policy": "Raises to doc budgets, gate thresholds, or action allowlists are protected-path changes: independent review vs main (review_protected_paths.py) and owner notice.",
+  "build_gates": [
+    "check_naming.py",
+    "check_docs.py",
+    "check_contrast.py",
+    "check_pages.py",
+    "check_pwa.py",
+    "check_kit.py",
+    "check_js.py",
+    "check_site.py",
+    "check_icons.py",
+    "check_app_copy.py",
+    "check_design_slop.py",
+    "check_hidden_display.py",
+    "check_guardrails.py",
+    "check_config_paths.py",
+    "check_app_frame.py",
+    "check_registry_hub.py",
+    "check_access_policy.py",
+    "check_sprawl.py"
+  ],
+  "required_ci_commands": [
+    "python builder/build.py",
+    "python site/scripts/check_secrets.py",
+    "python site/scripts/check_merge_conflict_markers.py",
+    "gitleaks detect"
+  ],
+  "workflow_permissions_ceiling": {
+    ".github/workflows/deploy.yml": {
+      "workflow": {"contents": "read"},
+      "job:deploy": {"pages": "write", "id-token": "write"}
+    },
+    ".github/workflows/health.yml": {
+      "workflow": {"contents": "read"}
+    },
+    ".github/workflows/radar.yml": {
+      "workflow": {"contents": "read"},
+      "job:refresh": {"contents": "read"}
+    },
+    ".github/workflows/update.yml": {
+      "workflow": {"contents": "read"},
+      "job:update": {"contents": "read"}
+    },
+    ".github/workflows/dependabot-automerge.yml": {
+      "workflow": {"contents": "read", "pull-requests": "write"}
+    }
+  }
+}

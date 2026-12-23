@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "threshold_files": [
+    "site/scripts/check_docs.py",
+    "builder/guardrails_baseline.json",
+    "builder/actions_allowlist.json",
+    ".gitleaks.toml"
+  ],
+  "forbidden_addition_patterns": [
+    "^\\+.*\"docs/FRAMEWORK\\.md\":\\s*\\(\\s*5[1-9]\\d",
+    "^\\+.*\"docs/FRAMEWORK\\.md\":\\s*\\(\\s*[6-9]\\d",
+    "^\\+\\s*\"build_gates\":",
+    "^\\+\\s*pull-requests:\\s*write",
+    "^\\+\\s*contents:\\s*write"
+  ]
+}

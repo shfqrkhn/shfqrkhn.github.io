@@ -1,0 +1,21 @@
+# Optional local hooks before commit. CI runs the same gates in deploy.yml.
+# Install: pip install pre-commit && pre-commit install
+
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+        args: [--config, .gitleaks.toml, --redact]
+  - repo: local
+    hooks:
+      - id: omnevum-check-secrets
+        name: check_secrets.py (repo root)
+        entry: python site/scripts/check_secrets.py --root .
+        language: system
+        pass_filenames: false
+      - id: omnevum-check-privacy
+        name: check_privacy.py (repo root)
+        entry: python site/scripts/check_privacy.py --root .
+        language: system
+        pass_filenames: false

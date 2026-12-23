@@ -1,0 +1,370 @@
+"""Privacy gate for Omnevum. Standard library only.
+Run from anywhere: python site/scripts/check_privacy.py   (optional: --root <folder>)
+
+Catches emails, phones, addresses, government ids, keys, local paths, credit lines, handles,
+workplace leaks, handover references, and related shapes. Allowed: quotes, licence credits,
+public org and product names (privacy-allow.json).
+
+Private names: set PRIVACY_NAMES (newline-separated) in CI from the repository secret of the same name.
+Local runs may use builder/privacy_names.txt (git-ignored) when not in CI. The list is read in memory only;
+never log a matched name (file, line, and 'private name match' only). When no list is available, the check
+is skipped with a warning (fork pull requests without secrets; runs on main use the secret).
+"""
+import json, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def _has_github_noreply_email(text):
+    """Recognize GitHub's noreply email domain only as a complete email address."""
+    return re.search(r"(?<![\w.+-])[\w.+-]+@users\.noreply\.github\.com(?![\w.-])", text, re.I) is not None
+
+
+if "--root" in sys.argv:
+    i = sys.argv.index("--root") + 1
+    if i >= len(sys.argv) or sys.argv[i].startswith("--"):
+        print("usage: check_privacy.py [--root <folder>]"); sys.exit(2)
+    ROOT = os.path.abspath(sys.argv[i])
+elif "--names" in sys.argv:
+    print("usage: check_privacy.py [--root <folder>]  (--names is removed; use PRIVACY_NAMES or privacy_names.txt)"); sys.exit(2)
+for _a in sys.argv[1:]:
+    if _a.startswith("--") and _a != "--root":
+        print("usage: check_privacy.py [--root <folder>]  (unknown option %s)" % _a); sys.exit(2)
+SKIP_DIRS = {".git"}
+SKIP_EXT = {".pyc", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".woff", ".woff2", ".ico"}
+B64_RUN = re.compile(r"[A-Za-z0-9+/=]{200,}")
+DATA_URI = re.compile(r"(?<=;base64,)[A-Za-z0-9+/=]+")
+EMBED = re.compile(r'(<template data-kd="embed"[^>]*>)[A-Za-z0-9+/=]+(?=</template>)')
+BLOB = re.compile(r"[A-Za-z0-9+/=_-]{120,}")
+COLOR = re.compile(r"(?:rgba?|hsla?)\([^)]*\)")
+ROLE = re.compile(r"\b(?:Owners?|Managers?|Teams?|Users?|Leads?|Engineers?|Studios?|Games|Software|Inc|Ltd|Corporation|Contributors|Authors|Developers)\b")
+RULES = [
+    ("email", re.compile(r"(?<![\w.%+-])[\w.%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")),
+    ("phone", re.compile(r"(?<![\d.])(?:\+?\d{1,2}(?:[ .-]|(?=\())|\d{1,2}[ .-])?(?:\(\d{3}\)[ .-]?|\d{3}[ .-])\d{3}[ .-]?\d{4}(?!\d|\.\d)")),
+    ("phone-run", re.compile(r"(?:tel:\+?|(?<![\w+])\+)\d{10,14}(?!\d|\.\d)", re.I)),
+    ("email-spelled", re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}\s*(?:\[at\]|\(at\)|\{at\})\s*[A-Za-z0-9-]{1,63}(?:\s*(?:\[dot\]|\(dot\)|\.)\s*[A-Za-z0-9-]{1,63}){1,4}", re.I)),
+    ("gov-id", re.compile(r"(?<!\d)\d{3}[- ]\d{3}[- ]\d{3}(?!\d)|(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)")),
+    ("postal-ca", re.compile(r"(?<![#\w])[ABCEGHJ-NPRSTVXY]\d[A-Z][ -]\d[A-Z]\d(?!\w)")),
+    ("street", re.compile(r"\b\d{1,5}\s+[A-Z][a-z]+(?:\s[A-Z][a-z]+)?\s(?:Street|St|Avenue|Ave|Road|Rd|Drive|Dr|Lane|Ln|Boulevard|Blvd|Crescent|Court|Ct)\b")),
+    ("private-ip", re.compile(r"(?<![\d.])(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3}|192\.168\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})(?!\d|\.\d|/\d{1,2}(?!\d))")),
+    ("key", re.compile(r"(?<![A-Za-z0-9])(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{16,}|(?<![A-Za-z0-9])npm_[A-Za-z0-9]{36}|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}|xapp-\d-[A-Za-z0-9-]{10,}|(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{20,}|AIza[0-9A-Za-z_-]{30,}|(?<![A-Za-z0-9])gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{40,}|glpat-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----|hooks\.slack\.com/services/T[A-Za-z0-9]+/B[A-Za-z0-9]+/[A-Za-z0-9]{16,}|(?<![A-Za-z0-9])SK[0-9a-f]{32}(?![A-Za-z0-9])|(?<![A-Za-z0-9])SG\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{40,}|(?<![A-Za-z0-9])ya29\.[A-Za-z0-9_-]{20,}|(?i:Bearer)\s+[A-Za-z0-9._-]{20,}")),
+    ("local-path", re.compile(r"(?i:[A-Za-z]:(?:\\{1,2}|/)(?:Users|Documents and Settings|VSCode)(?:\\{1,2}|/))[^\s\"'<>]{2,}|(?<![A-Za-z0-9])[A-Za-z]:\\{1,2}(?!Windows\\|Program Files)[A-Za-z0-9._ -]+\\{1,2}[A-Za-z0-9._ -]+|(?<![A-Za-z0-9\\])\\\\[A-Za-z0-9._-]+\\[A-Za-z0-9._$-]+|(?<![A-Za-z0-9])[A-Za-z]:/(?!Windows/|Program Files)[A-Za-z0-9._ -]+/[A-Za-z0-9._ -]+|/Users/[A-Za-z0-9._-]+(?![A-Za-z0-9._-])|/root/\.|/home/(?!user(?![A-Za-z0-9._-]))[A-Za-z0-9._-]+(?![A-Za-z0-9._-])")),
+    ("credit-line", re.compile(r"\b(?:[Dd]esigned|[Cc]reated|[Ww]ritten|[Bb]uilt|[Mm]ade|[Ee]dited|[Cc]ompiled|[Pp]hotographed|[Dd]eveloped|[Pp]hotos?|[Ii]mage|[Cc]redit) by\s+[A-Z][a-z]+\s+(?:[A-Z]\.\s+)?[A-Z][a-z]+\b|\b(?:[Aa]uthor|[Bb]yline|[Dd]esigner|[Cc]redits?)\s*[:\u2013\u2014-]\s*[A-Z][a-z]+\s+[A-Z][a-z]+\b")),
+    ("handle", re.compile(
+        r"(?<![\w./@])@(?!(?:media|keyframes|import|supports|charset|layer|font-face|page|container"
+        r"|case|pytest|parametrize|click|fixture|app|route|staticmethod|classmethod)\b)"
+        r"([A-Za-z][A-Za-z0-9_]{2,30})(?![\w@]|\.\w)"
+    )),
+    ("social-url", re.compile(r"https?://(?:www\.)?(?:twitter|x|instagram|facebook|linkedin)\.com/(?:in/)?[A-Za-z0-9._%-]+|https?://(?:www\.)?(?:tiktok\.com|threads\.net)/@[A-Za-z0-9._-]+|https?://bsky\.app/profile/[A-Za-z0-9._:-]+|https?://(?:www\.|old\.)?reddit\.com/u(?:ser)?/[A-Za-z0-9_-]+|https?://(?!(?:www\.|m\.)?(?:youtube\.com|medium\.com|registry\.npmjs\.org|npmjs\.com|unpkg\.com|cdn\.jsdelivr\.net|esm\.sh)/)[a-z0-9.-]+\.[a-z]{2,}/@[A-Za-z0-9_]{2,30}(?![\w/.-])", re.I)),
+    ("name-mark", re.compile(r"(?:\u00a9|\([cC]\)|\b[Cc]opyright\b|\bCOPYRIGHT\b)\s*(?:\([cC]\)\s*)?(?:\d{4}(?:\s*[-\u2013]\s*\d{4})?\s*,?\s*)?(?:(?:[A-Z]\.\s*){1,3}[A-Z][a-z]+|[A-Z][a-z]+\s+(?:[A-Z]\.\s*){0,2}[A-Z][a-z]+)\b")),
+    ("geo", re.compile(r"(?<![\d.])-?(?:[1-8]?\d)\.\d{4,}\s*,\s*-?(?:1[0-7]\d|\d{1,2})\.\d{4,}(?![\d.])")),
+    ("workplace", re.compile(r"(?i)\b(?:my employer|performance review|employee number|payroll stub|payslip|hr portal|workday login)\b")),
+    ("handover", re.compile(r"(?i)\b(?:private handover|implementation handover|handover pdf|handover document|scopescribe handover)\b")),
+    ("backup-leak", re.compile(r"(?i)\b(?:personal backup|private backup)\b")),
+]
+
+import html as _html, unicodedata
+from urllib.parse import unquote as _unquote
+_ZW = re.compile("[\u200b-\u200f\u2060\ufeff\u00ad]")
+_HOMO = str.maketrans({"\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p", "\u0441": "c", "\u0445": "x", "\u0443": "y", "\u0456": "i", "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041a": "K", "\u041c": "M", "\u041d": "H", "\u041e": "O", "\u0420": "P", "\u0421": "C", "\u0422": "T", "\u0425": "X", "\u0406": "I", "\u2018": "'", "\u2019": "'", "\u02bc": "'", "\u201b": "'", "\u2032": "'", "\u00b4": "'", "`": "'", "\u02b9": "'", "\u02c8": "'", "\u0455": "s", "\u0458": "j", "\u03bf": "o", "\u03b1": "a"})
+_ESC = re.compile(r"\\x([0-9a-fA-F]{2})|\\u([0-9a-fA-F]{4})|\\u\{([0-9a-fA-F]{1,6})\}|\\([0-9a-fA-F]{1,6}) ?")
+_WB = r"(?<![A-Za-z0-9_])"
+_WB_END = r"(?![A-Za-z0-9_])"
+
+
+def load_allow():
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "privacy-allow.json")
+    d = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"contains": []}
+    d["contains"] = [x for x in d.get("contains", []) if isinstance(x, str) and len(x.strip()) >= 3 and re.search("[A-Za-z]", x)]
+    return d
+
+
+def _strip_comments(t):
+    out, i = [], 0
+    while True:
+        a = t.find("<!--", i)
+        b = t.find("-->", a + 4) if a >= 0 else -1
+        if b < 0:
+            out.append(t[i:])
+            return "".join(out)
+        out.append(t[i:a])
+        i = b + 3
+
+
+def _chr(h):
+    n = int(h, 16)
+    return chr(n) if n < 0x110000 else ""
+
+
+def _fold(s):
+    return "".join(c for c in unicodedata.normalize("NFD", s.replace("\u2019", "'").replace("\u2018", "'").replace("\u02bc", "'").replace("\u201b", "'").replace("\u2032", "'").replace("\u00b4", "'").replace("`", "'").replace("\u02b9", "'").replace("\u02c8", "'").replace("\u00df", "ss").replace("\u1e9e", "SS")) if not unicodedata.combining(c))
+
+
+def norm(t):
+    _d = _ESC.sub(lambda m: _chr(m.group(1) or m.group(2) or m.group(3) or m.group(4)), t)
+    if _d != t:
+        t = t + chr(10) + _d
+    t = t + (chr(10) + _strip_comments(t) if "<!--" in t else "")
+    return _fold(re.sub("[\u2010-\u2015\u2212]", "-", re.sub("[\u3002\uff61]", ".", _ZW.sub("", unicodedata.normalize("NFKC", _unquote(_html.unescape(t)).translate(_HOMO))).translate(_HOMO))))
+
+
+def parse_private_names(raw):
+    out = []
+    for line in raw.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if len(line) >= 2:
+            out.append(line)
+    return out
+
+
+def load_private_names():
+    """Read the private name list in memory only (env or local git-ignored file)."""
+    if "PRIVACY_NAMES" in os.environ:
+        raw = os.environ.get("PRIVACY_NAMES") or ""
+        if not raw.strip():
+            return [], "empty"
+        return parse_private_names(raw), "env"
+    if os.environ.get("CI") == "true" or os.environ.get("GITHUB_ACTIONS") == "true":
+        return None, "missing"
+    local = os.path.join(ROOT, "builder", "privacy_names.txt")
+    if os.path.isfile(local):
+        return parse_private_names(open(local, encoding="utf-8").read()), "local"
+    return None, "missing"
+
+
+def warn_private_names_unconfigured(name_src):
+    """CI warn-only: pattern gates still run; name list pass is off (never a hard fail)."""
+    if name_src not in ("missing", "empty"):
+        return
+    msg = (
+        "PRIVACY_NAMES is not configured in this run. Pattern privacy gates still run; "
+        "private-name list matching is not performed."
+    )
+    print("WARN " + msg)
+    if not (os.environ.get("CI") == "true" or os.environ.get("GITHUB_ACTIONS") == "true"):
+        return
+    flag = os.path.join(os.environ.get("RUNNER_TEMP") or "/tmp", "privacy_names_notice.done")
+    if os.path.isfile(flag):
+        return
+    try:
+        open(flag, "w", encoding="utf-8").close()
+    except OSError:
+        return
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as out:
+        out.write("\n## Private name list (warn)\n\n")
+        out.write("- %s\n" % msg)
+        out.write("- Optional: enable the private name-list pass with `PRIVACY_NAMES` in Actions or `builder/privacy_names.txt` locally (V-03).\n")
+
+
+def _name_patterns(name):
+    """Word-boundary patterns plus common initial forms (bare initials: case-sensitive, dots required)."""
+    folded = _fold(name)
+    parts = [p for p in re.split(r"\s+", folded.strip()) if len(p) >= 2]
+    if not parts:
+        return []
+    pats = []
+    if len(parts) == 1:
+        pats.append(re.compile(_WB + re.escape(parts[0]) + _WB_END, re.I))
+        return pats
+    full = _WB + r"\s+".join(re.escape(p) for p in parts) + _WB_END
+    pats.append(re.compile(full, re.I))
+    first, last = parts[0], parts[-1]
+    fi, li = re.escape(first[0]), re.escape(last[0])
+    pats.append(re.compile(_WB + fi + r"\.?\s+" + re.escape(last) + _WB_END, re.I))
+    pats.append(re.compile(_WB + re.escape(first) + r"\s+" + li + r"\.?" + _WB_END, re.I))
+    if len(parts) == 2:
+        # bare initials: case-sensitive, both dots required ("Z.Q." matches; "zq" and "ZQ" do not)
+        pats.append(re.compile(_WB + re.escape(first[0].upper()) + r"\.\s*" + re.escape(last[0].upper()) + r"\." + _WB_END))
+    elif len(parts) > 2:
+        mids = "".join(r"(?:\s+" + re.escape(mid[0]) + r"\.?)?" for mid in parts[1:-1])
+        pats.append(re.compile(_WB + fi + r"\.?" + mids + r"\s+" + re.escape(last) + _WB_END, re.I))
+    return pats
+
+
+def scan_private_names(names, problems):
+    compiled = []
+    for n in names:
+        compiled.extend(_name_patterns(n))
+    if not compiled:
+        return
+    skip_tail = ("check_privacy.py", "privacy_names.txt", "test_privacy_names.py", "test_privacy_bypasses.py")
+    for p in files():
+        rel = os.path.relpath(p, ROOT).replace("\\", "/")
+        if rel.endswith(skip_tail) or rel == "builder/privacy_names.txt":
+            continue
+        try:
+            text = read_text(p)
+        except OSError:
+            continue
+        body = norm(text)
+        for i, line in enumerate(body.splitlines(), 1):
+            for pat in compiled:
+                if pat.search(line):
+                    problems.append("%s:%d: private name match" % (rel, i))
+                    break
+
+
+def files():
+    for dp, dn, fn in os.walk(ROOT):
+        dn[:] = [d for d in dn if d not in SKIP_DIRS]
+        for f in fn:
+            if f.endswith(".pyc"):
+                continue
+            yield os.path.join(dp, f)
+
+
+def read_text(p):
+    b = open(p, "rb").read()
+    if b[:4] in (bytes([255, 254, 0, 0]), bytes([0, 0, 254, 255])):
+        return b.decode("utf-32", errors="replace")
+    if b[:2] in (bytes([255, 254]), bytes([254, 255])) or (len(b) > 8 and b[1::2].count(0) > len(b) // 4):
+        return b.decode("utf-16", errors="replace")
+    if len(b) > 8 and b[0::2].count(0) > len(b) // 4:
+        return b.decode("utf-16-be", errors="replace")
+    if os.path.splitext(p)[1].lower() in SKIP_EXT:
+        return b.decode("latin-1")
+    return b.decode("utf-8", errors="replace")
+
+
+_RETINA = re.compile(r"@\d(?:\.\d+)?x(?=\.)")
+
+
+_POLICY = frozenset({
+    "PRIVACY.md", "STAGE0-BASELINE.md", "STAGE0-OWNER.md", "STAGE0-ROLLBACK.md",
+    "BACKLOG.md", "README.md", "SECURITY.md", "CONTRIBUTING.md",
+})
+
+
+def skip_hit(kind, hit, text, mstart, rel):
+    low = hit.lower()
+    window = text[max(0, mstart - 50):mstart + len(hit) + 50].lower()
+    r = rel.replace("\\", "/")
+    if r.endswith("check_privacy.py") or r.endswith("builder/selftest.py"):
+        return True
+    if kind in ("handover", "backup-leak") and (
+        r in _POLICY
+        or r.endswith(("check_privacy.py", "PRIVACY.md"))
+        or r.startswith(("docs/", "site/scripts/", "builder/", ".github/", "site/docs/"))
+    ):
+        return True
+    if kind == "email" and re.search(r"@example\.(com|org|net)$|^noreply@anthropic\.com$|^(\d+\+)?shfqrkhn@users\.noreply\.github\.com$", hit, re.I):
+        return True
+    if kind == "email" and re.search(r"@[\d.]+x?\.(png|svg|jpg|css|js|woff2?)$", hit, re.I):
+        return True
+    if kind == "private-ip" and rel.split(os.sep)[0] == "docs":
+        return True
+    if kind == "credit-line" and ROLE.search(hit):
+        return True
+    _cr = r
+    if kind == "email" and _cr.startswith("scripts/visual-baselines/"):
+        return True
+    _rel = rel.replace("\\", "/")
+    _HANDLE_VENDOR = (
+        "@license", "@preserve", "@param", "@returns", "@throws", "@type", "@typedef", "@unknown",
+        "@annually", "@daily", "@hourly", "@monthly", "@reboot", "@weekly", "@yearly",
+    )
+    if kind == "handle" and (
+        hit.lower() in ("@context", "@type", "@id", "@graph", "@value", "@language", "@list", "@set", "@vocab", "@base", "@reverse", "@index", "@container", "@nest", "@version", "@protected", "@direction", "@included", "@json", "@none", "@prefix", "@propagate", "@import")
+        or hit.lower() == "@shfqrkhn"
+        or r.endswith("CODEOWNERS")
+        or r.startswith("builder/") and r.endswith(".py")
+        or r.startswith("site/scripts/")
+        or rel.replace("\\", "/").endswith((".toml", ".css"))
+        or re.match(r"(?:sources/nesteggninja/src/bundle/|sources/engine/)", _rel)
+        or hit.lower() in _HANDLE_VENDOR
+        or re.search(r"github\.com/[\w.-]*$", text[max(0, mstart - 40):mstart], re.I)
+        or _has_github_noreply_email(window)
+        or hit.startswith(("@@", "@media", "@keyframes", "@container"))
+        or (mstart + len(hit) + 1 < len(text) and text[mstart + len(hit)] in "/.-" and text[mstart + len(hit) + 1].isalnum())
+    ):
+        return True
+    if kind == "name-mark" and (ROLE.search(hit) or "omnevum" in low or re.search(r"\d{4}\s*,?\s*the\s|\bthe\s+[a-z]+$|platforms|licen[cs]e|\bmit\b|\bofl\b|apache|\bsil\b|\(c\)", low + " " + window)
+                               or re.search(r"\bcontributors\b", window)
+                               or r.endswith(("LICENSE", "LICENSES.md", "THIRD-PARTY-NOTICES.md", "LICENSE.txt")) or "/bundle/" in r):
+        return True
+    if kind == "geo" and (r.endswith((".html", ".js", ".css", ".svg")) or not re.search(r"\b(?:lat|lng|lon|gps|coord|location|geo|home|address)", window)):
+        return True
+    if kind == "social-url" and re.match(r"https?://(?:www\.)?github\.com/", hit, re.I):
+        return True
+    return False
+
+
+def main():
+    allow = [a.lower() for a in load_allow().get("contains", [])]
+    problems = []
+    names, name_src = load_private_names()
+    if names is None or (not names and name_src in ("missing", "empty")):
+        warn_private_names_unconfigured(name_src)
+    if not os.path.isdir(ROOT):
+        print("FAIL the folder to scan does not exist: " + ROOT)
+        return 1
+    scanned = 0
+    _test_fixtures = frozenset({
+        "builder/test_privacy_bypasses.py",
+        "builder/test_privacy_names.py",
+    })
+    for p in files():
+        scanned += 1
+        rel = os.path.relpath(p, ROOT)
+        if rel.replace("\\", "/") in _test_fixtures:
+            continue
+        try:
+            text = read_text(p)
+        except OSError:
+            continue
+        raw = norm(text)
+        text = COLOR.sub(" ", BLOB.sub(lambda k: " " if len(set(k.group(0))) >= 12 else k.group(0), raw))
+        shown = rel.replace("\\", "/")
+        binary = os.path.splitext(p)[1].lower() in SKIP_EXT
+        for kind, rx in RULES:
+            if kind in ("email", "phone", "phone-run", "key", "local-path") and any(
+                rx.search(norm(_RETINA.sub("", _part) if kind == "email" else _part))
+                for _part in rel.replace(chr(92), "/").split("/")
+            ):
+                problems.append("%s: %s: the file name carries personal data" % (shown, kind))
+            if binary and kind not in ("email", "key", "local-path"):
+                continue
+            if kind == "key":
+                scan_text = EMBED.sub(r"\1", raw)
+            else:
+                scan_text = text
+            for m in rx.finditer(scan_text):
+                hit = m.group(0)
+                if skip_hit(kind, hit, scan_text, m.start(), rel):
+                    continue
+                low = hit.lower()
+                if low.strip() in allow or any(
+                    a in low for a in allow if " " in a
+                ):
+                    continue
+                ctx = scan_text[max(0, m.start() - 40):m.end() + 40].replace("\n", " ")
+                if os.environ.get("CI"):
+                    hit, ctx = "[hidden in CI]", "[context hidden in CI]"
+                problems.append("%s: %s: %r ... %s" % (shown, kind, hit[:60], ctx[:100]))
+    if names:
+        scan_private_names(names, problems)
+    if scanned == 0:
+        print("FAIL no file was scanned in " + ROOT + ": a moved or renamed folder must not shrink the gate")
+        return 1
+    if problems:
+        print("\n".join("FAIL " + x for x in problems[:60]))
+        print("privacy gate: %d problem(s)" % len(problems))
+        return 1
+    tail = "privacy gate: OK (pattern rules"
+    if names:
+        tail += " and private name list)"
+    elif names is None or (not names and name_src in ("missing", "empty")):
+        tail += "; private name list not configured)"
+    else:
+        tail += ")"
+    print(tail)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

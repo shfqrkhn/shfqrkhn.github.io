@@ -1,0 +1,373 @@
+{
+  "schemaVersion": 2,
+  "description": "Maps localStorage, sessionStorage and IndexedDB to vault namespaces for migration and per-app factory reset.",
+  "hubKeys": [
+    "hub.prefs.v1",
+    "hub.yours.v1",
+    "hub.today.v1",
+    "hub.lastexport.v1",
+    "omnevum.shell.preview",
+    "omnevum.vault.migrated.v1"
+  ],
+  "indexedDB": [
+    {
+      "dbName": "FrugalFerretDB",
+      "namespace": "stashsensei-budget",
+      "legacyAppId": "frugal-ferret"
+    },
+    {
+      "dbName": "NoodleNudgeDB",
+      "namespace": "musingmug-journal",
+      "legacyAppId": "noodle-nudge"
+    },
+    {
+      "dbName": "nFireDB",
+      "namespace": "stashsensei-budget",
+      "legacyAppId": "frugal-ferret",
+      "note": "Legacy planner IndexedDB merged into the budget app namespace"
+    },
+    {
+      "dbName": "strength_tracker_v2",
+      "namespace": "strength-tracker",
+      "legacyAppId": "strength-tracker"
+    },
+    {
+      "dbName": "ledger-suite",
+      "namespace": "mullmatrix-briefs",
+      "legacyAppId": "ledgersuite"
+    },
+    {
+      "dbName": "commonground-suite",
+      "namespace": "agendaanchor-sessions",
+      "legacyAppId": "commonground"
+    },
+    {
+      "dbName": "TSDashDB",
+      "namespace": "chartchomp-charts"
+    },
+    {
+      "dbName": "mellowmuffle",
+      "namespace": "mellowmuffle-radio"
+    },
+    {
+      "dbName": "humhaven",
+      "namespace": "mellowmuffle-radio"
+    }
+  ],
+  "opfs": [
+    {
+      "dir": "ledger-suite-exports",
+      "namespace": "mullmatrix-briefs",
+      "note": "Export copies MullMatrix writes to the origin-private file system"
+    },
+    {
+      "dir": "commonground",
+      "namespace": "agendaanchor-sessions",
+      "note": "Session export copies AgendaAnchor writes to the origin-private file system"
+    }
+  ],
+  "rescueDatabases": [
+    {
+      "dbName": "strength_tracker_rescue_v1",
+      "namespace": "strength-tracker",
+      "marker": "strength_tracker_rescue_declined_v1",
+      "label": "FlexxFiles' safety copy of your workouts",
+      "keptNote": "FlexxFiles also keeps a safety copy of your workouts in this browser. Reset does not delete it and the app does not restore from it. Reset everything on the hub deletes it.",
+      "note": "Left out of backup and restore on purpose. Reset keeps it, writes the marker, and FlexxFiles skips it while the marker is set."
+    }
+  ],
+  "prefixRules": [
+    {
+      "prefix": "mellowmuffle:",
+      "namespace": "mellowmuffle-radio"
+    },
+    {
+      "prefix": "humhaven:",
+      "namespace": "mellowmuffle-radio"
+    },
+    {
+      "prefix": "Done-Depot_",
+      "namespace": "done-depot"
+    },
+    {
+      "prefix": "strength_tracker_",
+      "namespace": "strength-tracker"
+    },
+    {
+      "prefix": "cg.",
+      "namespace": "agendaanchor-sessions"
+    },
+    {
+      "prefix": "byoai_",
+      "namespace": "agendaanchor-sessions"
+    },
+    {
+      "prefix": "rog.",
+      "namespace": "batterybingo-pc-games"
+    },
+    {
+      "prefix": "garden.",
+      "namespace": "rootroutine-planting-calendar"
+    },
+    {
+      "prefix": "playlistprof.",
+      "namespace": "playlistprof-youtube-channels"
+    },
+    {
+      "prefix": "spoon.",
+      "namespace": "spoonspool-recipes"
+    },
+    {
+      "prefix": "cea-energy-audit-16a9.",
+      "namespace": "ampauditor-energy-audit"
+    },
+    {
+      "prefix": "negotiation-guide-38e6.",
+      "namespace": "bargainbout-negotiation-guide"
+    },
+    {
+      "prefix": "ops-projects-reader-4d9b.",
+      "namespace": "batchbrigade-operations-reader"
+    },
+    {
+      "prefix": "cmg-bdbb.",
+      "namespace": "changechisel-change-control"
+    },
+    {
+      "prefix": "capital-structure-calc-5c7e.",
+      "namespace": "debt-dial"
+    },
+    {
+      "prefix": "sea-awareness-51c6.",
+      "namespace": "diagramduel-systems-design"
+    },
+    {
+      "prefix": "orgbehaviour-lead-reader-6b1f.",
+      "namespace": "influenceinn-leadership-reader"
+    },
+    {
+      "prefix": "equipment-support-d8a4.",
+      "namespace": "mendmentor-equipment-decisions"
+    },
+    {
+      "prefix": "data-stats-reader-cda5.",
+      "namespace": "outlieroutpost-data-reader"
+    },
+    {
+      "prefix": "infosystems-reader-5f9d.",
+      "namespace": "packetpicnic-information-systems"
+    },
+    {
+      "prefix": "strategy-mktg-intl-reader-4d9e.",
+      "namespace": "pivotpassport-strategy-reader"
+    },
+    {
+      "prefix": "accounting-calculators-526c.",
+      "namespace": "ratiorodeo-accounting-calculators"
+    },
+    {
+      "prefix": "ethics-career-guide-7c3a.",
+      "namespace": "scruple-scale-ethics-guide"
+    },
+    {
+      "prefix": "sow-guide-5a1d.",
+      "namespace": "specspinner-requirements-guide"
+    },
+    {
+      "prefix": "accounting-reader-dcce.",
+      "namespace": "trialtrek-accounting-reader"
+    },
+    {
+      "prefix": "gear-and-care-guides-9a25.",
+      "namespace": "widgetwhisperer-care-guides"
+    },
+    {
+      "prefix": "modeltab-state-v1_backup_",
+      "namespace": "yapyard-ai-chat"
+    }
+  ],
+  "exactKeys": {
+    "towertinkerer.builds.v1": "towertinkerer-pc-workstation-guide",
+    "hub.prefs.v1": "hub",
+    "hub.yours.v1": "hub",
+    "hub.today.v1": "hub",
+    "hub.lastexport.v1": "hub",
+    "omnevum.shell.preview": "hub",
+    "omnevum.vault.migrated.v1": "hub",
+    "pmquiz.save": "pmquiz",
+    "pmquiz.look": "pmquiz",
+    "pm-cert-quiz-theme": "pmquiz",
+    "pmquiz.reviewlog": "pmquiz",
+    "tsdash.look": "chartchomp-charts",
+    "tsdash.lastDataset": "chartchomp-charts",
+    "modeltab-look": "yapyard-ai-chat",
+    "nn.look": "musingmug-journal",
+    "nn.jprompt": "musingmug-journal",
+    "nn.jlock": "musingmug-journal",
+    "pennyplanner.tz": "stashsensei-budget",
+    "pennyplanner.calc.v1": "stashsensei-budget",
+    "fifawcsim.look": "fixturefortune-predictions",
+    "cc-recent": "castcrumbs-atlas",
+    "cc-look": "castcrumbs-atlas",
+    "wc26_data": "fixturefortune-predictions",
+    "wc26_picks": "fixturefortune-predictions",
+    "egg-salad-batch": "spoonspool-recipes",
+    "egg-salad-steps-done": "spoonspool-recipes",
+    "egg-salad-user-notes": "spoonspool-recipes",
+    "egg-salad-units": "spoonspool-recipes",
+    "eggs.awake": "spoonspool-recipes",
+    "eggs.sound": "spoonspool-recipes",
+    "hades-eris-protocol.look": "levellore-game-guides",
+    "hades-eris-protocol.spoilers": "levellore-game-guides",
+    "commonground.resume": "agendaanchor-sessions",
+    "commonground.look": "agendaanchor-sessions",
+    "cg.notice.postReload": "agendaanchor-sessions",
+    "byoai_config": "agendaanchor-sessions",
+    "byoai_draft": "agendaanchor-sessions",
+    "ghOmniTheme": "sourcesifter-github-catalogue",
+    "ff_gen": "hub",
+    "strength_tracker_v1": "strength-tracker",
+    "strength_tracker_v2_fallback": "strength-tracker",
+    "strength_tracker_rescue_declined_v1": "strength-tracker",
+    "strength_tracker_v2_rest": "strength-tracker",
+    "strength_tracker_rescue_v1": "strength-tracker",
+    "byok-chat-key-vault-v1": "yapyard-ai-chat",
+    "byok-chat-state-v1": "yapyard-ai-chat",
+    "modeltab-key-vault-v1": "yapyard-ai-chat",
+    "modeltab-state-v1": "yapyard-ai-chat",
+    "modeltab-state-premigration-v1": "yapyard-ai-chat",
+    "modeltab-state-recovery-v1": "yapyard-ai-chat",
+    "omn.apps.promptpantry-library.v1": "yapyard-ai-chat",
+    "omn.apps.riffready-music-practice.v1": "riffready-music-practice",
+    "omn.games.slysolve-puzzle-parlour.v1": "slysolve-puzzle-parlour",
+    "omn.tools.intelinsight-workbench.v1": "intelinsight-workbench",
+    "codex_save_v7": "dicedigest-board-game-guides",
+    "codex_save_v7_recovery": "dicedigest-board-game-guides",
+    "codex.look": "dicedigest-board-game-guides",
+    "rog.shortlist.v1": "batterybingo-pc-games",
+    "rog.views": "batterybingo-pc-games",
+    "rog.look": "batterybingo-pc-games",
+    "garden.look": "rootroutine-planting-calendar",
+    "garden.zone": "rootroutine-planting-calendar",
+    "donedepot.look": "done-depot",
+    "eggsalad.look": "spoonspool-recipes",
+    "ledgersuite.look": "mullmatrix-briefs",
+    "stepsleuth.look": "stepsleuth-steps",
+    "stepsleuth.prefs.v1": "stepsleuth-steps",
+    "stepsleuth.day.v1": "stepsleuth-steps",
+    "strengthtracker.look": "strength-tracker",
+    "ytsubs.look": "playlistprof-youtube-channels",
+    "playlistprof.prefs.v1": "playlistprof-youtube-channels",
+    "playlistprof.library.v1": "playlistprof-youtube-channels",
+    "playlistprof.notes.v1": "playlistprof-youtube-channels",
+    "playlistprof.progress.v1": "playlistprof-youtube-channels",
+    "playlistprof.review.v1": "playlistprof-youtube-channels",
+    "playlistprof.instances.v1": "playlistprof-youtube-channels",
+    "playlistprof.activity.v1": "playlistprof-youtube-channels",
+    "frugalferret.look": "stashsensei-budget",
+    "sealearning.look": "diagramduel-systems-design",
+    "__st_probe": "strength-tracker",
+    "hades-eris-protocol.probe": "levellore-game-guides",
+    "wc26_probe": "fixturefortune-predictions",
+    "dicedigest.playlog.v1": "dicedigest-board-game-guides",
+    "dicedigest.scorepad.v1": "dicedigest-board-game-guides",
+    "dicedigest.setup.v1": "dicedigest-board-game-guides",
+    "hades-eris-protocol.runs.v1": "levellore-game-guides",
+    "hades-eris-protocol.presets.v1": "levellore-game-guides",
+    "hades-eris-protocol.ticks": "levellore-game-guides",
+    "hades-eris-protocol.stamp": "levellore-game-guides",
+    "hades-eris-protocol.schema": "levellore-game-guides",
+    "egg-salad-pantry": "spoonspool-recipes",
+    "egg-salad-timers": "spoonspool-recipes",
+    "egg-salad-restore-pending": "spoonspool-recipes",
+    "egg-salad-before-restore": "spoonspool-recipes",
+    "egg-salad-user-notes_backup": "spoonspool-recipes",
+    "pmquiz.reviewday": "pmquiz",
+    "pmquiz.dailycap": "pmquiz",
+    "pmquiz.retention": "pmquiz",
+    "nn.jmem": "musingmug-journal",
+    "nn.jpins": "musingmug-journal",
+    "pmquiz.notes": "pmquiz",
+    "spoon.favs": "spoonspool-recipes",
+    "spoon.cooklog": "spoonspool-recipes",
+    "sbca-3fad.progress": "mendmentor-equipment-decisions",
+    "cc.view.v1": "chartchomp-charts",
+    "modeltab-view": "yapyard-ai-chat",
+    "wc26_annex_c": "fixturefortune-predictions",
+    "wc26_weather": "fixturefortune-predictions",
+    "omn.tools.intelinsight-workbench.v1.previous": "intelinsight-workbench"
+  },
+  "patternKeys": [
+    {
+      "pattern": "^hades-eris-protocol[.]ticks_backup_",
+      "namespace": "levellore-game-guides"
+    },
+    {
+      "pattern": "^nfire_",
+      "namespace": "stashsensei-budget"
+    },
+    {
+      "pattern": "^kd:",
+      "namespace": "study-engine"
+    },
+    {
+      "pattern": "^wc26_data_backup_",
+      "namespace": "fixturefortune-predictions"
+    },
+    {
+      "pattern": "^pmquiz\\.reviewlog_backup_",
+      "namespace": "pmquiz"
+    },
+    {
+      "pattern": "^aa\\.embed\\.",
+      "namespace": "diagramduel-systems-design"
+    },
+    {
+      "pattern": "^ingredient-\\d+-checked$",
+      "namespace": "spoonspool-recipes"
+    }
+  ],
+  "sessionKeys": {
+    "omn.tools.intelinsight-workbench.v1": "intelinsight-workbench",
+    "nn.flash": "musingmug-journal",
+    "tsdash.range": "chartchomp-charts",
+    "tsdash.sel": "chartchomp-charts",
+    "aa.embed.query": "diagramduel-systems-design"
+  },
+  "secretKeys": [
+    "byok-chat-key-vault-v1",
+    "modeltab-key-vault-v1"
+  ],
+  "courseLocalPrefixes": [
+    "balance-buddy",
+    "blueprint-buddy",
+    "cash-crunch",
+    "config-compass",
+    "deal-dojo",
+    "debt-dial",
+    "global-gambit",
+    "lead-lantern",
+    "moral-map",
+    "process-pilot",
+    "scope-scribe",
+    "stat-safari",
+    "support-scout",
+    "system-sage",
+    "watt-watcher",
+    "pmquiz",
+    "diagramduel-systems-design",
+    "ampauditor-energy-audit",
+    "bargainbout-negotiation-guide",
+    "batchbrigade-operations-reader",
+    "changechisel-change-control",
+    "influenceinn-leadership-reader",
+    "mendmentor-equipment-decisions",
+    "outlieroutpost-data-reader",
+    "packetpicnic-information-systems",
+    "pivotpassport-strategy-reader",
+    "ratiorodeo-accounting-calculators",
+    "scruple-scale-ethics-guide",
+    "specspinner-requirements-guide",
+    "trialtrek-accounting-reader"
+  ]
+}

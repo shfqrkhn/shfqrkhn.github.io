@@ -1,0 +1,1 @@
+export { default } from "@coderline/alphatab/dist/alphaTab.core.min.mjs";

@@ -1,0 +1,70 @@
+{
+ "primary": {
+  "musingmug-journal": "workspace",
+  "chartchomp-charts": "tools",
+  "pmquiz": "library",
+  "strength-tracker": "fitness",
+  "mullmatrix-briefs": "library",
+  "agendaanchor-sessions": "workspace",
+  "done-depot": "workspace",
+  "stashsensei-budget": "finance",
+  "yapyard-ai-chat": "ai",
+  "stepsleuth-steps": "tools",
+  "fixturefortune-predictions": "library",
+  "batterybingo-pc-games": "library",
+  "dicedigest-board-game-guides": "library",
+  "spoonspool-recipes": "library",
+  "levellore-game-guides": "library",
+  "playlistprof-youtube-channels": "library",
+  "rootroutine-planting-calendar": "library",
+  "ratiorodeo-accounting-calculators": "library",
+  "trialtrek-accounting-reader": "library",
+  "debt-dial": "library",
+  "outlieroutpost-data-reader": "library",
+  "scruple-scale-ethics-guide": "library",
+  "packetpicnic-information-systems": "library",
+  "bargainbout-negotiation-guide": "library",
+  "batchbrigade-operations-reader": "library",
+  "influenceinn-leadership-reader": "library",
+  "pivotpassport-strategy-reader": "library",
+  "specspinner-requirements-guide": "library",
+  "widgetwhisperer-care-guides": "library",
+  "changechisel-change-control": "library",
+  "ampauditor-energy-audit": "library",
+  "mendmentor-equipment-decisions": "library",
+  "diagramduel-systems-design": "library",
+  "towertinkerer-pc-workstation-guide": "library",
+  "sourcesifter-github-catalogue": "library",
+  "mellowmuffle-radio": "radio",
+  "riffready-music-practice": "music",
+  "slysolve-puzzle-parlour": "games",
+  "intelinsight-workbench": "tools",
+  "trimtuck-tools": "tools",
+  "castcrumbs-atlas": "library"
+ },
+ "also": {
+  "agendaanchor-sessions": [
+   "library"
+  ],
+  "mullmatrix-briefs": [
+   "workspace",
+   "tools"
+  ],
+  "rootroutine-planting-calendar": [
+   "tools"
+  ],
+  "towertinkerer-pc-workstation-guide": [
+   "tools"
+  ],
+  "intelinsight-workbench": [
+   "library"
+  ],
+  "stepsleuth-steps": [
+   "fitness"
+  ],
+  "dicedigest-board-game-guides": [
+   "tools",
+   "games"
+  ]
+ }
+}

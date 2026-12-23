@@ -1,0 +1,700 @@
+{
+ "generated": "2026-12-19",
+ "method": "Goals are inferred from each page's registry tagline, blurb and kind. They are working statements for review; success measures are targets to test, not measured results. stable_edge_checks list what to evaluate against primary sources (browser Baseline data, MDN, research) before adopting; nothing is adopted until measured, tested and reversible. Every success measure begins with 'Target to test' because none has been measured.",
+ "apps": [
+  {
+   "id": "musingmug-journal",
+   "title": "MusingMug Journal",
+   "kind": "apps",
+   "archived": false,
+   "goal": "Help a person reflect each day and notice change over time, privately.",
+   "success": "Target to test: A daily entry takes under a minute; trends are visible; data never leaves the device and can be exported and restored.",
+   "stable_edge_checks": [
+    "Local-first storage durability (persistent storage)",
+    "export and restore",
+    "structured prompts from reflection research"
+   ],
+   "basis": "inferred from registry tagline and blurb: Daily reflection journal",
+   "status": "inferred, to confirm",
+   "device_priority": "P3_adapted"
+  },
+  {
+   "id": "chartchomp-charts",
+   "title": "ChartChomp Charts",
+   "kind": "tools",
+   "archived": false,
+   "goal": "Let anyone see patterns in their own CSV time series without uploading it.",
+   "success": "Target to test: A large CSV (target 100k rows, unverified) charts in seconds on a mid phone; nothing is sent anywhere; the chart is readable and exportable.",
+   "stable_edge_checks": [
+    "Off-main-thread parsing (Worker)",
+    "streaming parse",
+    "canvas versus SVG cost",
+    "accessible chart summaries"
+   ],
+   "basis": "inferred from registry tagline and blurb: Chart your own CSV data",
+   "status": "inferred, to confirm",
+   "device_priority": "P4_web_primary"
+  },
+  {
+   "id": "pmquiz",
+   "title": "ProjectPopQuiz Exams",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Prepare a learner to pass a project management certification exam.",
+   "success": "Target to test: mastery by topic is measured, weak topics are repeated, and a timed exam mode exists (fit to the real exam format is to be checked against the published format).",
+   "stable_edge_checks": [
+    "Spaced and interleaved retrieval",
+    "item analysis",
+    "adaptive weak-topic review",
+    "question-bank integrity checks"
+   ],
+   "basis": "inferred from registry tagline and blurb: Project management practice exams",
+   "status": "inferred, to confirm",
+   "device_priority": "P1_native"
+  },
+  {
+   "id": "strength-tracker",
+   "title": "FlexxFiles Workout Log",
+   "kind": "apps",
+   "archived": false,
+   "goal": "Record each set fast at the gym and show what plates to load.",
+   "success": "Target to test: A set logs in two taps; plate math is always correct; works offline with gloves and sweat.",
+   "stable_edge_checks": [
+    "Large tap targets",
+    "wake lock during a session",
+    "progression models",
+    "export"
+   ],
+   "basis": "inferred from registry tagline and blurb: Workout and plate log",
+   "status": "inferred, to confirm",
+   "device_priority": "P1_native"
+  },
+  {
+   "id": "mullmatrix-briefs",
+   "title": "MullMatrix Briefs",
+   "kind": "apps",
+   "archived": true,
+   "goal": "Turn a decision into a clear brief with options, evidence and a review date.",
+   "success": "Target to test: A decision is fully written in one sitting and can be revisited on its review date.",
+   "stable_edge_checks": [
+    "Structured decision methods",
+    "printable brief",
+    "reminders without a server"
+   ],
+   "basis": "inferred from registry tagline and blurb: Write up a decision",
+   "status": "inferred, to confirm",
+   "device_priority": "P5_archived"
+  },
+  {
+   "id": "agendaanchor-sessions",
+   "title": "AgendaAnchor Sessions",
+   "kind": "apps",
+   "archived": true,
+   "goal": "Help a facilitator run a fair session and capture agreements.",
+   "success": "Target to test: every participant is heard, issues and agreements are recorded, and the record is shareable offline.",
+   "stable_edge_checks": [
+    "Turn-taking structures",
+    "export",
+    "accessible live timers"
+   ],
+   "basis": "inferred from registry tagline and blurb: Run fair group sessions",
+   "status": "inferred, to confirm",
+   "device_priority": "P5_archived"
+  },
+  {
+   "id": "done-depot",
+   "title": "TickleTodo Tasks",
+   "kind": "apps",
+   "archived": false,
+   "goal": "Keep tasks and focus time in one simple place.",
+   "success": "Target to test: capture in one tap; an Overdue view and count exist; the focus timer survives a reload (survival with the screen off is a target to test).",
+   "stable_edge_checks": [
+    "Notifications and badging where stable",
+    "wake lock",
+    "recurring-task models"
+   ],
+   "basis": "inferred from registry tagline and blurb: Tasks with a focus timer",
+   "status": "inferred, to confirm",
+   "device_priority": "P1_native"
+  },
+  {
+   "id": "stashsensei-budget",
+   "title": "StashSensei Budget",
+   "kind": "apps",
+   "archived": false,
+   "goal": "Show where money goes, keep spending within budgets, and explore when a person can stop working, all on the device.",
+   "success": "Target to test: balances reconcile exactly (integer cents); a budget shows Over budget once exceeded (an early warning before overspend is a target to add); backup and restore exist; every retirement result states its assumptions and its math is checked against known cases; side-by-side scenario comparison is a candidate.",
+   "stable_edge_checks": [
+    "Integer money math",
+    "import of bank CSVs",
+    "local encryption options",
+    "Monte Carlo and historical sequence methods",
+    "inflation and tax assumptions with dated sources"
+   ],
+   "basis": "inferred from registry tagline and blurb: Budgets and retirement plans; merged nfire goal rows on 2026-11-21; un-archived 2026-12-22 to match builder/registry.json, which ships it",
+   "status": "inferred, to confirm",
+   "device_priority": "P3_adapted"
+  },
+  {
+   "id": "yapyard-ai-chat",
+   "title": "YapYard AI Chat",
+   "kind": "tools",
+   "archived": false,
+   "goal": "Chat with an AI model on the user's own key, keep and reuse prompts, and turn AI chat exports into clean Markdown, privately.",
+   "success": "Target to test: the key never leaves the device except to the chosen endpoint; cost is shown for models the user prices in Settings, computed exactly and labelled as from the user's figures; a saved prompt's blanks fill in and preview before copy, and prompts can be backed up and restored; AI Studio JSON exports convert to Markdown with no loss of text, oversized files are refused with a message, and nothing is uploaded.",
+   "stable_edge_checks": [
+    "Streaming responses",
+    "current model price data",
+    "key storage safety",
+    "CSP connect rules",
+    "Local-first storage durability (persistent storage)",
+    "backup and restore",
+    "template blanks filled safely",
+    "Streaming file reads",
+    "File and drag-drop APIs",
+    "Markdown standards"
+   ],
+   "basis": "inferred from registry tagline and blurb: AI chat, prompts and transcripts; merged promptpantry-library, ai-studio-cleaner goal rows on 2026-11-21",
+   "status": "inferred, to confirm",
+   "device_priority": "P4_web_primary"
+  },
+  {
+   "id": "stepsleuth-steps",
+   "title": "StepSleuth Step Counter",
+   "kind": "tools",
+   "archived": true,
+   "goal": "Estimate steps from distance and time, in English or French.",
+   "success": "Target to test: estimates come with a stated error range (target: the app does not state one yet), checked against measured steps; the English and French switch is complete.",
+   "stable_edge_checks": [
+    "Stride models from published research",
+    "locale APIs",
+    "unit handling"
+   ],
+   "basis": "inferred from registry tagline and blurb: Steps from distance and time",
+   "status": "inferred, to confirm",
+   "device_priority": "P5_archived"
+  },
+  {
+   "id": "fixturefortune-predictions",
+   "title": "FixtureFortune Predictions",
+   "kind": "games",
+   "archived": true,
+   "goal": "Show each team's chances in the 2026 World Cup by repeated simulation.",
+   "success": "Target to test: results stabilize with stated simulation count; ratings source is dated and cited.",
+   "stable_edge_checks": [
+    "Seeded PRNG for reproducibility",
+    "Worker-based simulation",
+    "rating models"
+   ],
+   "basis": "inferred from registry tagline and blurb: World Cup predictions",
+   "status": "inferred, to confirm",
+   "device_priority": "P5_archived"
+  },
+  {
+   "id": "batterybingo-pc-games",
+   "title": "BatteryBingo PC Games",
+   "kind": "references",
+   "archived": true,
+   "goal": "Help a handheld owner choose games that run well and compare them.",
+   "success": "Target to test: each pick is an estimate from trial profiles, labelled as not benchmarked; the app shows dates and sources for its data; measured handheld results are a watch-list item.",
+   "stable_edge_checks": [
+    "Structured data refresh",
+    "accessible comparison tables",
+    "data freshness checks"
+   ],
+   "basis": "inferred from registry tagline and blurb: PC games for handhelds",
+   "status": "inferred, to confirm",
+   "device_priority": "P5_archived"
+  },
+  {
+   "id": "dicedigest-board-game-guides",
+   "title": "DiceDigest Board Game Guides",
+   "kind": "games",
+   "archived": false,
+   "goal": "Teach board game rules, hiding strategy until asked.",
+   "success": "Target to test: A new player can start from the rules alone; strategy never spoils unprompted.",
+   "stable_edge_checks": [
+    "Progressive disclosure patterns",
+    "printable quick reference",
+    "rules verified against publisher text"
+   ],
+   "basis": "inferred from registry tagline and blurb: Board game rules",
+   "status": "inferred, to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "spoonspool-recipes",
+   "title": "SpoonSpool Recipes",
+   "kind": "recipes",
+   "archived": false,
+   "goal": "Make egg salad in an Instant Pot with correct servings and timing.",
+   "success": "Target to test: scaled quantities and times are correct; usable one-handed in a kitchen.",
+   "stable_edge_checks": [
+    "Wake lock",
+    "timers that survive screen off",
+    "food-safety timing from primary sources"
+   ],
+   "basis": "inferred from registry tagline and blurb: Instant Pot egg salad",
+   "status": "inferred, to confirm",
+   "device_priority": "P1_native"
+  },
+  {
+   "id": "levellore-game-guides",
+   "title": "LevelLore Game Guides",
+   "kind": "guides",
+   "archived": false,
+   "goal": "Guide a player through one Hades build in order.",
+   "success": "Target to test: build order and boon choices carry a game-version stamp (none present yet) so they can be checked against the current version.",
+   "stable_edge_checks": [
+    "Version tagging of game patches",
+    "quick-glance layout"
+   ],
+   "basis": "inferred from registry tagline and blurb: Hades build guide",
+   "status": "inferred, to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "playlistprof-youtube-channels",
+   "title": "PlaylistProf YouTube Channels",
+   "kind": "references",
+   "archived": false,
+   "goal": "Point learners to good video channels by subject.",
+   "success": "Target to test: each channel entry is current, described accurately and grouped by what it teaches.",
+   "stable_edge_checks": [
+    "Link health checks (offline list)",
+    "dated entries"
+   ],
+   "basis": "inferred from registry tagline and blurb: Learning video channels",
+   "status": "inferred, to confirm",
+   "device_priority": "P4_web_primary"
+  },
+  {
+   "id": "rootroutine-planting-calendar",
+   "title": "RootRoutine Planting Calendar",
+   "kind": "guides",
+   "archived": true,
+   "goal": "Tell a Canadian gardener what to plant when, and lay out beds.",
+   "success": "Target to test: dates match local frost data for each of 56 places; printable layout works.",
+   "stable_edge_checks": [
+    "Climate data refresh from public sources",
+    "print stylesheets"
+   ],
+   "basis": "inferred from registry tagline and blurb: Canadian planting calendar",
+   "status": "inferred, to confirm",
+   "device_priority": "P5_archived"
+  },
+  {
+   "id": "ratiorodeo-accounting-calculators",
+   "title": "RatioRodeo Accounting Calculators",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Teach accounting ratios through worked calculators.",
+   "success": "Target to test: every formula is correct and shown stepwise; practice numbers check themselves.",
+   "stable_edge_checks": [
+    "Formula test suite",
+    "accessible math rendering"
+   ],
+   "basis": "inferred from registry tagline and blurb: Accounting ratio calculators",
+   "status": "inferred, to confirm",
+   "device_priority": "P3_adapted"
+  },
+  {
+   "id": "trialtrek-accounting-reader",
+   "title": "TrialTrek Accounting Reader",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Teach accounting basics with examples and checks.",
+   "success": "Target to test: the learner can pass the chapter checks after reading; misconceptions are addressed.",
+   "stable_edge_checks": [
+    "Retrieval practice",
+    "worked-example fading",
+    "shared engine inheritance"
+   ],
+   "basis": "inferred from registry tagline and blurb: Accounting study reader",
+   "status": "inferred, to confirm",
+   "device_priority": "P1_native"
+  },
+  {
+   "id": "debt-dial",
+   "title": "DebtDial Capital Structure",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Let a learner see how debt and equity mix changes cost of capital.",
+   "success": "Target to test: the model matches textbook results and shows the trade-off visually.",
+   "stable_edge_checks": [
+    "Interactive visualization with accessible text equivalent"
+   ],
+   "basis": "inferred from registry tagline and blurb: Debt and equity mix calculator",
+   "status": "inferred, to confirm",
+   "device_priority": "P3_adapted"
+  },
+  {
+   "id": "outlieroutpost-data-reader",
+   "title": "OutlierOutpost Data Reader",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Teach statistics and business intelligence concepts with checks.",
+   "success": "Target to test: the learner can interpret a result and choose a method after the course.",
+   "stable_edge_checks": [
+    "Interactive simulations",
+    "retrieval practice",
+    "error-aware explanations"
+   ],
+   "basis": "inferred from registry tagline and blurb: Statistics and BI reader",
+   "status": "inferred, to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "scruple-scale-ethics-guide",
+   "title": "ScrupleScale Ethics Guide",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Prepare learners to reason about business ethics and career choices.",
+   "success": "Target to test: the learner can apply a framework to a new case and justify a choice.",
+   "stable_edge_checks": [
+    "Case-based learning",
+    "reflection prompts",
+    "retrieval practice"
+   ],
+   "basis": "inferred from registry tagline and blurb: Business ethics and career guide",
+   "status": "inferred, to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "packetpicnic-information-systems",
+   "title": "PacketPicnic Information Systems",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Teach how firms manage information systems.",
+   "success": "Target to test: the learner can explain and apply core concepts to a described firm.",
+   "stable_edge_checks": [
+    "Retrieval practice",
+    "case application",
+    "shared engine inheritance"
+   ],
+   "basis": "inferred from registry tagline and blurb: Information systems reader",
+   "status": "inferred, to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "bargainbout-negotiation-guide",
+   "title": "BargainBout Negotiation Guide",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Prepare a person for a negotiation and let them practise.",
+   "success": "Target to test: A prepared plan with goals, limits and tactics; practice rounds give useful feedback.",
+   "stable_edge_checks": [
+    "Scenario practice",
+    "feedback on choices",
+    "deliberate practice loops"
+   ],
+   "basis": "inferred from registry tagline and blurb: Plan and practise negotiations",
+   "status": "inferred, to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "batchbrigade-operations-reader",
+   "title": "BatchBrigade Operations Reader",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Teach operations, processes and project management.",
+   "success": "Target to test: the learner can map and improve a process and plan a project.",
+   "stable_edge_checks": [
+    "Worked examples",
+    "practice scenarios",
+    "retrieval practice"
+   ],
+   "basis": "inferred from registry tagline and blurb: Operations and projects reader",
+   "status": "inferred, to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "influenceinn-leadership-reader",
+   "title": "InfluenceInn Leadership Reader",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Teach perception, communication and leadership skills.",
+   "success": "Target to test: the learner can apply concepts to realistic situations.",
+   "stable_edge_checks": [
+    "Scenario practice",
+    "spaced retrieval",
+    "reflection"
+   ],
+   "basis": "inferred from registry tagline and blurb: Leadership and communication reader",
+   "status": "inferred, to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "pivotpassport-strategy-reader",
+   "title": "PivotPassport Strategy Reader",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Teach strategy, marketing and international business.",
+   "success": "Target to test: the learner can analyse a company and propose a justified strategy.",
+   "stable_edge_checks": [
+    "Case analysis",
+    "interleaved practice",
+    "retrieval"
+   ],
+   "basis": "inferred from registry tagline and blurb: Strategy and marketing reader",
+   "status": "inferred, to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "specspinner-requirements-guide",
+   "title": "SpecSpinner Requirements Guide",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Help someone turn real needs into clear, testable requirements, then write a clear statement of work and evaluation criteria.",
+   "success": "Target to test: output is complete, unambiguous and checkable against a checklist.",
+   "stable_edge_checks": [
+    "plain-language checks"
+   ],
+   "not_in_scope": [
+    {
+     "item": "Template validation",
+     "reason": "Reader app: it has no template or form to validate; the page only teaches how to write requirements."
+    },
+    {
+     "item": "export to document",
+     "reason": "Reader app: the only export is the progress file; there is no export to a document."
+    }
+   ],
+   "basis": "inferred from registry tagline and blurb: Write clear requirements",
+   "status": "inferred, to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "widgetwhisperer-care-guides",
+   "title": "WidgetWhisperer Care Guides",
+   "kind": "guides",
+   "archived": true,
+   "goal": "Get a person through setting up and caring for everyday gear (car, camera, espresso machine, VR headset, streamer, handheld PC, drum kit) with clear steps.",
+   "success": "Target to test: a first-time user completes a setup without outside help; instructions and settings match current manufacturer guidance and firmware and are dated; any setting is found in a few taps.",
+   "stable_edge_checks": [
+    "source citations",
+    "Step state saved offline",
+    "device-specific variants",
+    "tested screenshots-free steps",
+    "Version tagging",
+    "tested settings tables",
+    "Quick search",
+    "offline use",
+    "verified against the maker's documentation"
+   ],
+   "not_in_scope": [
+    {
+     "item": "Maintenance reminders without a server",
+     "reason": "Reader app with no server and no scheduler or notification code; the page cannot send reminders."
+    }
+   ],
+   "basis": "inferred from registry tagline and blurb: Device setup, care and handheld games; merged setup-sherpa, ally-ace, drum-deck goal rows on 2026-11-21",
+   "status": "inferred, to confirm",
+   "device_priority": "P5_archived"
+  },
+  {
+   "id": "changechisel-change-control",
+   "title": "ChangeChisel Change Control",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Teach and support configuration management and change control.",
+   "success": "Target to test: A team can run a change request using the toolkit.",
+   "stable_edge_checks": [
+    "Templates and checklists",
+    "retrieval practice for concepts"
+   ],
+   "basis": "inferred from registry tagline and blurb: Configuration management toolkit",
+   "status": "inferred, to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "ampauditor-energy-audit",
+   "title": "AmpAuditor Energy Audit",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Help someone audit energy use and find savings.",
+   "success": "Target to test: A completed audit lists measured use and ranked savings.",
+   "stable_edge_checks": [
+    "Current efficiency data",
+    "printable checklists"
+   ],
+   "not_in_scope": [
+    {
+     "item": "tariffs with dates",
+     "reason": "Reader app: tariff rules are excluded by design and the page holds no dated tariff data."
+    }
+   ],
+   "basis": "inferred from registry tagline and blurb: Energy audit field guide",
+   "status": "inferred, to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "mendmentor-equipment-decisions",
+   "title": "MendMentor Equipment Decisions",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Help decide how to support equipment (repair, replace, contract).",
+   "success": "Target to test: the decision is justified with cost and risk shown.",
+   "stable_edge_checks": [
+    "Decision analysis methods"
+   ],
+   "not_in_scope": [
+    {
+     "item": "sensitivity display",
+     "reason": "Reader app: no sensitivity chart or table exists; sensitivity appears only as a change-log note."
+    }
+   ],
+   "basis": "inferred from registry tagline and blurb: Decide how to support equipment",
+   "status": "inferred, to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "diagramduel-systems-design",
+   "title": "DiagramDuel Systems Design",
+   "kind": "courses",
+   "archived": false,
+   "goal": "Teach systems design through a lab with templates, and let a class practise the ideas in an auction game.",
+   "success": "Target to test: the learner produces a sound design for a described problem; a teacher can run the auction game with little setup and players can explain the ideas after a round.",
+   "stable_edge_checks": [
+    "Worked examples",
+    "templates",
+    "critique checklists",
+    "accessible game controls",
+    "debrief prompts"
+   ],
+   "basis": "inferred from registry tagline and blurb: Systems design lab and class game; merged auction-academy goal rows on 2026-11-21",
+   "status": "inferred, to confirm",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "towertinkerer-pc-workstation-guide",
+   "title": "TowerTinkerer PC Workstation Guide",
+   "kind": "guides",
+   "archived": true,
+   "goal": "Help plan a high-throughput PC workstation build.",
+   "success": "Target to test: the plan's parts are compatible and fit the goal, with dated prices and sources.",
+   "stable_edge_checks": [
+    "Compatibility rules as data",
+    "dated references",
+    "power and thermal checks"
+   ],
+   "basis": "inferred from registry tagline and blurb: Plan a workstation build",
+   "status": "inferred, to confirm",
+   "device_priority": "P5_archived"
+  },
+  {
+   "id": "riffready-music-practice",
+   "title": "RiffReady Music Practice",
+   "kind": "apps",
+   "archived": false,
+   "goal": "Let a musician practise offline with tab playback, a metronome, a tuner and local score import.",
+   "success": "Target to test: demo alphaTex plays with sound and cursor; GP or MusicXML import works locally; metronome and tuner run without network; exported alphaTex round-trips; phone audio is verified on a real phone.",
+   "stable_edge_checks": [
+    "alphaTab 1.9.0 (MPL-2.0) with worker blob URLs",
+    "Web Audio and AudioWorklet playback",
+    "SONiVOX sf3 soundfont size versus quality",
+    "single-file offline open from disk",
+    "documented big and lazy hub exception"
+   ],
+   "basis": "inferred from registry tagline and blurb: Play, practise and master songs offline",
+   "status": "inferred, to confirm",
+   "device_priority": "P4_web_primary"
+  },
+  {
+   "id": "sourcesifter-github-catalogue",
+   "title": "SourceSifter GitHub Catalogue",
+   "kind": "references",
+   "archived": false,
+   "goal": "Give builders a trustworthy, searchable map of useful open projects.",
+   "success": "Target to test: each entry has a verified role, licence and limits; the catalogue stays current.",
+   "stable_edge_checks": [
+    "Weekly refresh report (radar.yml)",
+    "checksum-pinned data",
+    "search relevance tests"
+   ],
+   "basis": "inferred from registry tagline and blurb: GitHub projects for AI builders",
+   "status": "inferred, to confirm",
+   "device_priority": "P0_helper"
+  },
+  {
+   "id": "mellowmuffle-radio",
+   "title": "MellowMuffle Radio",
+   "kind": "apps",
+   "archived": false,
+   "goal": "Provide offline ambient sound, focus music and timers, with optional user-started internet radio.",
+   "success": "Target to test: Local ambient audio, mixer and timers work offline; internet radio starts only by choice; playback state and saved mixes remain recoverable.",
+   "stable_edge_checks": [
+    "Web Audio and background playback on physical phones",
+    "Offline audio and opt-in streaming",
+    "Local persistence and export"
+   ],
+   "basis": "inferred from registry tagline and blurb: Ambient sound and radio",
+   "status": "inferred, to confirm",
+   "device_priority": "P4_web_primary"
+  },
+  {
+   "id": "slysolve-puzzle-parlour",
+   "title": "SlySolve Puzzle Parlour",
+   "kind": "games",
+   "archived": false,
+   "goal": "Let a player solve replayable Lights and Dials puzzles on-device, with par and a daily streak.",
+   "success": "Target to test: a seed reproduces its board, move counts and undo behave consistently with par, and the daily streak persists locally.",
+   "stable_edge_checks": [
+    "Seeded puzzle generation and replay determinism",
+    "Move validation, par tracking and undo",
+    "Local daily-streak storage and recovery"
+   ],
+   "basis": "inferred from registry tagline and blurb: Lights and Dials, seeded and replayable",
+   "status": "approved (2026-12-20)",
+   "device_priority": "P2_native_expansion"
+  },
+  {
+   "id": "intelinsight-workbench",
+   "title": "IntelInsight Workbench",
+   "kind": "tools",
+   "archived": true,
+   "goal": "Help someone conduct private open-source research by verifying and connecting evidence on-device.",
+   "success": "Target to test: a local case connects evidence references, integrity digests and investigation notes without sending case data to a server.",
+   "stable_edge_checks": [
+    "Client-side digest correctness",
+    "Source URL validation and provenance",
+    "Local case persistence and export"
+   ],
+   "basis": "inferred from registry tagline and blurb: Private open-source research",
+   "status": "approved (2026-12-20)",
+   "device_priority": "P5_archived"
+  },
+  {
+   "id": "trimtuck-tools",
+   "title": "TrimTuck Tools",
+   "kind": "tools",
+   "archived": true,
+   "goal": "Trim and convert images while stripping camera metadata locally.",
+   "success": "Target to test: exported dimensions and format are correct, camera metadata is stripped, and the original image remains unchanged.",
+   "stable_edge_checks": [
+    "Canvas crop and trim behavior",
+    "Format conversion and output quality",
+    "Metadata removal and export privacy"
+   ],
+   "basis": "inferred from registry tagline and blurb: Trim, convert, strip camera data",
+   "status": "approved (2026-12-20)",
+   "device_priority": "P5_archived"
+  },
+  {
+   "id": "castcrumbs-atlas",
+   "title": "CastCrumbs Atlas",
+   "kind": "references",
+   "archived": false,
+   "goal": "Look up who is in a film or show, season by season, and see which cast and co-stars connect titles.",
+   "success": "Target to test: the cast, seasons and co-star links shown match the packed corpus, and every view works offline.",
+   "stable_edge_checks": [
+    "Packed corpus decoding and search",
+    "Co-star graph and overlap results",
+    "Deep links and back/forward routing"
+   ],
+   "basis": "accepted app (2026-12-20); registry tagline and blurb",
+   "status": "approved (2026-12-20)",
+   "device_priority": "P4_web_primary"
+  }
+ ]
+}

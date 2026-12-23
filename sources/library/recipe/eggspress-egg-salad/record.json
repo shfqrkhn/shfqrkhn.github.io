@@ -1,0 +1,18 @@
+{
+ "id": "eggspress-egg-salad",
+ "kind": "recipe",
+ "schemaVersion": 1,
+ "revision": "1.2.0",
+ "title": "Instant Pot Egg Salad",
+ "language": "en",
+ "summary": "Creamy egg salad with eggs cooked in an Instant Pot.",
+ "subjects": ["cooking", "eggs", "lunch"],
+ "relations": [{"verb": "uses", "id": "spoonspool-recipes"}],
+ "renderer": "recipe",
+ "payload": {"source": "sources/apps/APPS-GUID-SpoonSpool-v1.6.0.html", "block": "recipe-content", "id": "eggspress-egg-salad"},
+ "attribution": "Editorial recipe summary shipped with SpoonSpool. Food-safety times follow Health Canada / CFIA and USDA FSIS guidance.",
+ "rights": {"basis": "MIT", "statedBy": "owner", "statedOn": "2026-12-21"},
+ "reviewed": "2026-12-10",
+ "freshness": "Recheck food-safety guidance yearly.",
+ "assets": []
+}

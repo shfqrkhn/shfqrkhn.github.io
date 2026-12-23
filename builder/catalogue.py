@@ -1,0 +1,121 @@
+"""Validate proposed Library records (sources/library/<type>/<id>/record.json).
+
+A record holds metadata only. Its payload stays in the app source that already owns it, so each
+field has one editable copy. build.py stops on any problem found here.
+"""
+import json
+import re
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+LIBRARY = ROOT / "sources" / "library"
+REQUIRED = ("id", "kind", "schemaVersion", "revision", "title", "language", "summary", "subjects",
+            "relations", "renderer", "payload", "attribution", "rights", "reviewed", "freshness", "assets")
+VERBS = ("demonstrates", "uses", "variant-of", "requires")
+ASSETS = (".png", ".jpg", ".jpeg", ".webp", ".vtt", ".txt", ".md")
+ASSET_LIMIT = 2 * 1024 * 1024
+SLUG = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+NUMBER = r"(\d+(?:\.\d+)?|\d+/\d+)"
+AMOUNT = re.compile(NUMBER + r"(?:-" + NUMBER + r")?")
+MEASURES = ("cup", "teaspoon", "tablespoon", "slice", "dash", "pinch", "g", "kg", "ml", "l", "oz", "lb")  # a counted noun names its plural in "units"
+UNIT = re.compile(r"[a-z][a-z -]{0,39}", re.I)
+
+
+def records(library=LIBRARY):
+    return [(json.loads(p.read_text(encoding="utf-8")), p.parent) for p in sorted(library.glob("*/*/record.json"))]
+
+
+def inside(base, relative):
+    """The file a relative reference names, or None when it is not a plain path under base."""
+    if not relative or ":" in relative or "\\" in relative or relative.startswith("/"):
+        return None
+    found = (base / relative).resolve()
+    return found if found.is_relative_to(base.resolve()) and found.is_file() else None
+
+
+def payload(record):
+    ref = record["payload"]
+    source = inside(ROOT, ref["source"])
+    if source is None:
+        raise ValueError("payload source")
+    block = re.search(r'<script type="application/json" id="%s">(.*?)</script>' % re.escape(ref["block"]),
+                      source.read_text(encoding="utf-8"), re.S)
+    if block:
+        for row in json.loads(block.group(1)):
+            if row.get("id") == ref["id"]:
+                return row
+    raise ValueError("payload record")
+
+
+def _number(text):
+    top, _, bottom = text.partition("/")
+    return float(top) / float(bottom or 1) if float(bottom or 1) else 0.0
+
+
+def quantity_problem(item):
+    amount = item.get("amt")
+    if amount is None:
+        return None
+    if item.get("kind") == "taste":
+        return "a to-taste item has an amount"
+    match = AMOUNT.fullmatch(amount)
+    values = [_number(g) for g in match.groups() if g] if match else []
+    if not values or values[0] <= 0 or values != sorted(set(values)):
+        return "amount " + repr(amount)
+    unit = item.get("unit")
+    if not unit:
+        return "amount without a unit"
+    plural = item.get("units")
+    if not isinstance(unit, str) or not UNIT.fullmatch(unit) or (plural is not None and not (isinstance(plural, str) and UNIT.fullmatch(plural))):
+        return "unit " + repr(unit)
+    if unit.lower() not in MEASURES and not plural:
+        return "unknown unit " + repr(unit)
+    return None
+
+
+def registry_ids():
+    return {p["id"] for p in json.loads((ROOT / "builder" / "registry.json").read_text(encoding="utf-8"))["pages"]}
+
+
+def problems(found):
+    """Every reason these records cannot be published; empty when none."""
+    out = []
+    ids = Counter(r.get("id") for r, _ in found)
+    out += ["duplicate slug %s" % i for i, n in ids.items() if n > 1]
+    known = set(ids) | registry_ids()
+    for record, folder in found:
+        name = record.get("id")
+        say = lambda text: out.append("%s: %s" % (name, text))
+        missing = [k for k in REQUIRED if record.get(k) in (None, "")]
+        if missing:
+            say("missing " + ", ".join(missing))
+            continue
+        if not SLUG.fullmatch(name):
+            say("unsafe slug")
+        if not isinstance(record["rights"], dict):
+            say("rights is not an object")
+        elif record["rights"].get("basis") in (None, "", "RIGHTS_UNKNOWN"):
+            say("no redistribution basis")
+        relations = record["relations"] if isinstance(record["relations"], list) else None
+        if relations is None:
+            say("relations is not a list")
+        for relation in relations or []:
+            if not isinstance(relation, dict):
+                say("relation is not an object %r" % (relation,))
+            elif relation.get("verb") not in VERBS or relation.get("id") not in known or relation.get("id") == name:
+                say("broken relation %r" % relation)
+        for asset in record["assets"]:
+            file = inside(folder, asset)
+            if file is None or file.suffix.lower() not in ASSETS or file.stat().st_size > ASSET_LIMIT:
+                say("unsafe or absent attachment " + asset)
+        try:
+            items = payload(record).get("ingredients", [])
+        except (ValueError, KeyError):
+            say("payload not found")
+            continue
+        for item in items + record.get("quantities", []):
+            problem = quantity_problem(item)
+            if problem:
+                say("%s: %s" % (item.get("id"), problem))
+    return out

@@ -1,0 +1,497 @@
+{
+  "agendaanchor-sessions": [
+    "apps/agendaanchor-sessions",
+    true,
+    [
+      "apps/commonground",
+      "apps/huddlehub",
+      "apps/meetingmediator",
+      "apps/meetingmediator-sessions"
+    ],
+    [
+      "CommonGround",
+      "HuddleHub",
+      "MeetingMediator",
+      "MeetingMediator Sessions"
+    ]
+  ],
+  "ampauditor-energy-audit": [
+    "courses/ampauditor-energy-audit",
+    false,
+    [
+      "courses/wattwatcher-energy"
+    ],
+    [
+      "WattWatcher Energy Audit"
+    ]
+  ],
+  "bargainbout-negotiation-guide": [
+    "courses/bargainbout-negotiation-guide",
+    false,
+    [
+      "courses/dealdojo-negotiation"
+    ],
+    [
+      "DealDojo Negotiation Guide"
+    ]
+  ],
+  "batchbrigade-operations-reader": [
+    "courses/batchbrigade-operations-reader",
+    false,
+    [
+      "courses/processpilot-operations"
+    ],
+    [
+      "ProcessPilot Operations Reader"
+    ]
+  ],
+  "batterybingo-pc-games": [
+    "references/batterybingo-pc-games",
+    true,
+    [
+      "references/roggamefinder",
+      "references/handheldhunter",
+      "references/handheldhunter-pc-games"
+    ],
+    [
+      "ROG Games Database",
+      "HandheldHunter",
+      "HandheldHunter PC Games"
+    ]
+  ],
+  "castcrumbs-atlas": [
+    "references/castcrumbs-atlas",
+    false,
+    [],
+    []
+  ],
+  "changechisel-change-control": [
+    "courses/changechisel-change-control",
+    false,
+    [
+      "courses/configcompass-change"
+    ],
+    [
+      "ConfigCompass Change Control"
+    ]
+  ],
+  "chartchomp-charts": [
+    "tools/chartchomp-charts",
+    false,
+    [
+      "tools/tsdash",
+      "tools/trendtinker",
+      "tools/trendtracker",
+      "tools/trendtracker-charts"
+    ],
+    [
+      "TS-Dash",
+      "TrendTinker",
+      "TrendTracker",
+      "TrendTracker Charts"
+    ]
+  ],
+  "debt-dial": [
+    "courses/debtdial-capital",
+    false,
+    [],
+    []
+  ],
+  "diagramduel-systems-design": [
+    "courses/diagramduel-systems-design",
+    false,
+    [
+      "courses/auctionacademy-game",
+      "games/auctionacademy-game",
+      "courses/blueprintbuddy-systems"
+    ],
+    [
+      "AuctionAcademy Classroom Game",
+      "AuctionAcademy",
+      "BlueprintBuddy Systems Design"
+    ]
+  ],
+  "dicedigest-board-game-guides": [
+    "games/dicedigest-board-game-guides",
+    false,
+    [
+      "games/codexludus",
+      "games/meeplementor",
+      "games/meeplementor-board-game-rules",
+      "games/meeplementor-board-game-guides"
+    ],
+    [
+      "Codex Ludus",
+      "MeepleMentor",
+      "MeepleMentor Board Game Rules",
+      "MeepleMentor Board Game Guides"
+    ]
+  ],
+  "done-depot": [
+    "apps/tickletodo-tasks",
+    false,
+    [
+      "apps/donedepot",
+      "apps/tickletodo"
+    ],
+    [
+      "Done Depot",
+      "TickleTodo"
+    ]
+  ],
+  "fixturefortune-predictions": [
+    "games/fixturefortune-predictions",
+    true,
+    [
+      "games/fifawcsim",
+      "games/goalguru",
+      "games/worldcupwizard",
+      "games/worldcupwizard-predictions"
+    ],
+    [
+      "FIFA World Cup Sim",
+      "GoalGuru",
+      "WorldCupWizard",
+      "WorldCupWizard Predictions"
+    ]
+  ],
+  "influenceinn-leadership-reader": [
+    "courses/influenceinn-leadership-reader",
+    false,
+    [
+      "courses/leadlantern-leadership"
+    ],
+    [
+      "LeadLantern Leadership Reader"
+    ]
+  ],
+  "intelinsight-workbench": [
+    "tools/intelinsight-workbench",
+    true,
+    [],
+    []
+  ],
+  "levellore-game-guides": [
+    "guides/levellore-game-guides",
+    false,
+    [
+      "guides/hadeserisprotocol",
+      "guides/tartarustactics",
+      "guides/boonbuilder",
+      "guides/boonbuilder-hades-ii-guide",
+      "guides/boonbuilder-hades-guide",
+      "guides/walkthroughwizard-game-guides"
+    ],
+    [
+      "Hades Eris Protocol",
+      "TartarusTactics",
+      "BoonBuilder",
+      "BoonBuilder Hades II Guide",
+      "BoonBuilder Hades Guide",
+      "WalkthroughWizard Game Guides"
+    ]
+  ],
+  "mellowmuffle-radio": [
+    "apps/mellowmuffle-radio",
+    false,
+    [
+      "apps/humhaven-radio"
+    ],
+    [
+      "HumHaven Radio"
+    ]
+  ],
+  "mendmentor-equipment-decisions": [
+    "courses/mendmentor-equipment-decisions",
+    false,
+    [
+      "courses/supportscout-equipment"
+    ],
+    [
+      "SupportScout Equipment Decisions"
+    ]
+  ],
+  "mullmatrix-briefs": [
+    "apps/mullmatrix-briefs",
+    true,
+    [
+      "apps/ledgersuite",
+      "apps/ponderpad",
+      "apps/decisiondesk",
+      "apps/decisiondesk-briefs"
+    ],
+    [
+      "LedgerSuite",
+      "PonderPad",
+      "DecisionDesk",
+      "DecisionDesk Briefs"
+    ]
+  ],
+  "musingmug-journal": [
+    "apps/musingmug-journal",
+    false,
+    [
+      "apps/noodlenudge",
+      "apps/noodlenudge-journal"
+    ],
+    [
+      "NoodleNudge",
+      "NoodleNudge Journal"
+    ]
+  ],
+  "outlieroutpost-data-reader": [
+    "courses/outlieroutpost-data-reader",
+    false,
+    [
+      "courses/statsafari-data"
+    ],
+    [
+      "StatSafari Data Reader"
+    ]
+  ],
+  "packetpicnic-information-systems": [
+    "courses/packetpicnic-information-systems",
+    false,
+    [
+      "courses/systemsage-info-systems"
+    ],
+    [
+      "SystemSage Information Systems"
+    ]
+  ],
+  "pivotpassport-strategy-reader": [
+    "courses/pivotpassport-strategy-reader",
+    false,
+    [
+      "courses/globalgambit-strategy"
+    ],
+    [
+      "GlobalGambit Strategy Reader"
+    ]
+  ],
+  "playlistprof-youtube-channels": [
+    "references/playlistprof-youtube-channels",
+    false,
+    [
+      "references/youtubesubscriptions",
+      "references/bingebrain",
+      "references/streamscholar",
+      "references/streamscholar-youtube-channels"
+    ],
+    [
+      "YouTube Subscriptions",
+      "BingeBrain",
+      "StreamScholar",
+      "StreamScholar YouTube Channels"
+    ]
+  ],
+  "pmquiz": [
+    "courses/projectpopquiz-exams",
+    false,
+    [
+      "courses/pmquiz",
+      "courses/projectpopquiz"
+    ],
+    [
+      "PMQuiz",
+      "ProjectPopQuiz"
+    ]
+  ],
+  "ratiorodeo-accounting-calculators": [
+    "courses/ratiorodeo-accounting-calculators",
+    false,
+    [
+      "courses/cashcrunch-accounting"
+    ],
+    [
+      "CashCrunch Accounting Calculators"
+    ]
+  ],
+  "riffready-music-practice": [
+    "apps/riffready-music-practice",
+    false,
+    [],
+    []
+  ],
+  "rootroutine-planting-calendar": [
+    "guides/rootroutine-planting-calendar",
+    true,
+    [
+      "guides/canadianecogarden",
+      "guides/sproutscheduler",
+      "guides/sproutscheduler-planting-calendar"
+    ],
+    [
+      "Canadian Eco Garden",
+      "SproutScheduler",
+      "SproutScheduler Planting Calendar"
+    ]
+  ],
+  "scruple-scale-ethics-guide": [
+    "courses/scruple-scale-ethics-guide",
+    false,
+    [
+      "courses/moralmap-ethics"
+    ],
+    [
+      "MoralMap Ethics Guide"
+    ]
+  ],
+  "slysolve-puzzle-parlour": [
+    "games/slysolve-puzzle-parlour",
+    false,
+    [],
+    []
+  ],
+  "sourcesifter-github-catalogue": [
+    "references/sourcesifter-github-catalogue",
+    false,
+    [
+      "references/reporadar-github"
+    ],
+    [
+      "GitHub Omni Resource Catalogue",
+      "RepoRadar GitHub Catalogue"
+    ]
+  ],
+  "specspinner-requirements-guide": [
+    "courses/specspinner-requirements-guide",
+    false,
+    [
+      "courses/scopescribe-requirements"
+    ],
+    [
+      "ScopeScribe Requirements Guide"
+    ]
+  ],
+  "spoonspool-recipes": [
+    "recipes/spoonspool-recipes",
+    false,
+    [
+      "recipes/apexeggsalad",
+      "recipes/eggspresseats",
+      "recipes/eggspress-egg-salad",
+      "recipes/reciperolodex-recipes"
+    ],
+    [
+      "Apex Egg Salad",
+      "EggspressEats",
+      "Eggspress Egg Salad",
+      "RecipeRolodex Recipes"
+    ]
+  ],
+  "stashsensei-budget": [
+    "apps/stashsensei-budget",
+    false,
+    [
+      "apps/frugalferret",
+      "apps/pennypounce",
+      "apps/pennyplanner",
+      "apps/nesteggninja-retirement",
+      "apps/nfire",
+      "apps/nesteggninja",
+      "apps/pennyplanner-budget"
+    ],
+    [
+      "Frugal Ferret",
+      "PennyPounce",
+      "PennyPlanner",
+      "NestEggNinja Retirement",
+      "nFIRE",
+      "NestEggNinja",
+      "PennyPlanner Budget"
+    ]
+  ],
+  "stepsleuth-steps": [
+    "tools/stepsleuth-step-counter",
+    true,
+    [
+      "tools/stepsleuth"
+    ],
+    [
+      "StepSleuth"
+    ]
+  ],
+  "strength-tracker": [
+    "apps/flexxfiles-workout-log",
+    false,
+    [
+      "apps/strengthtracker",
+      "apps/gainzgoblin",
+      "apps/liftledger",
+      "apps/flexxfiles"
+    ],
+    [
+      "Strength Tracker",
+      "GainzGoblin",
+      "LiftLedger",
+      "FlexxFiles"
+    ]
+  ],
+  "towertinkerer-pc-workstation-guide": [
+    "guides/towertinkerer-pc-workstation-guide",
+    true,
+    [
+      "guides/buildboss-workstation"
+    ],
+    [
+      "BuildBoss PC Workstation Guide"
+    ]
+  ],
+  "trialtrek-accounting-reader": [
+    "courses/trialtrek-accounting-reader",
+    false,
+    [
+      "courses/balancebuddy-accounting"
+    ],
+    [
+      "BalanceBuddy Accounting Reader"
+    ]
+  ],
+  "trimtuck-tools": [
+    "tools/trimtuck-tools",
+    true,
+    [],
+    []
+  ],
+  "widgetwhisperer-care-guides": [
+    "guides/widgetwhisperer-care-guides",
+    true,
+    [
+      "guides/setupsherpa-devices",
+      "guides/allyace-handheld",
+      "references/drumdeck-kit",
+      "guides/gearguardian-care"
+    ],
+    [
+      "SetupSherpa Device Guides",
+      "AllyAce Handheld Guide",
+      "DrumDeck Kit Reference",
+      "GearGuardian Care Guides"
+    ]
+  ],
+  "yapyard-ai-chat": [
+    "tools/yapyard-ai-chat",
+    false,
+    [
+      "tools/modeltab",
+      "tools/promptplayground",
+      "apps/promptpantry-library",
+      "tools/transcripttidy-ai-exports",
+      "tools/aistudiocleaner",
+      "tools/chatterchomp",
+      "tools/transcripttidy",
+      "tools/promptplayground-ai-chat"
+    ],
+    [
+      "ModelTab",
+      "PromptPlayground",
+      "PromptPantry Library",
+      "AI Studio Cleaner",
+      "ChatterChomp",
+      "TranscriptTidy",
+      "TranscriptTidy AI Exports",
+      "PromptPlayground AI Chat"
+    ]
+  ]
+}

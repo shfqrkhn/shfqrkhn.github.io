@@ -1,0 +1,102 @@
+{
+  "note": "Frozen hub shape for the sprawl gate. Raise page_ids only when a PR adds a page and carries new_app_justification in the registry.",
+  "hub_groups": [
+    {
+      "id": "health-habits",
+      "title": "Health and Habits",
+      "topics": [
+        "health",
+        "food"
+      ]
+    },
+    {
+      "id": "home-gear",
+      "title": "Home and Gear",
+      "topics": [
+        "home",
+        "money",
+        "games"
+      ]
+    },
+    {
+      "id": "ai-tools",
+      "title": "AI and Tools",
+      "topics": [
+        "ai"
+      ]
+    },
+    {
+      "id": "learning",
+      "title": "Learning",
+      "topics": [
+        "learning"
+      ]
+    }
+  ],
+  "topics_frozen": [
+    "money",
+    "health",
+    "home",
+    "food",
+    "games",
+    "learning",
+    "work",
+    "travel",
+    "local",
+    "music",
+    "ai"
+  ],
+  "kinds_frozen": [
+    "apps",
+    "tools",
+    "games",
+    "guides",
+    "recipes",
+    "courses",
+    "references"
+  ],
+  "page_ids": [
+    "spoonspool-recipes",
+    "trialtrek-accounting-reader",
+    "diagramduel-systems-design",
+    "towertinkerer-pc-workstation-guide",
+    "rootroutine-planting-calendar",
+    "ratiorodeo-accounting-calculators",
+    "dicedigest-board-game-guides",
+    "agendaanchor-sessions",
+    "changechisel-change-control",
+    "bargainbout-negotiation-guide",
+    "debt-dial",
+    "done-depot",
+    "fixturefortune-predictions",
+    "stashsensei-budget",
+    "widgetwhisperer-care-guides",
+    "pivotpassport-strategy-reader",
+    "levellore-game-guides",
+    "mellowmuffle-radio",
+    "influenceinn-leadership-reader",
+    "mullmatrix-briefs",
+    "yapyard-ai-chat",
+    "scruple-scale-ethics-guide",
+    "musingmug-journal",
+    "pmquiz",
+    "batchbrigade-operations-reader",
+    "sourcesifter-github-catalogue",
+    "batterybingo-pc-games",
+    "specspinner-requirements-guide",
+    "outlieroutpost-data-reader",
+    "stepsleuth-steps",
+    "strength-tracker",
+    "mendmentor-equipment-decisions",
+    "packetpicnic-information-systems",
+    "chartchomp-charts",
+    "ampauditor-energy-audit",
+    "playlistprof-youtube-channels",
+    "riffready-music-practice",
+    "intelinsight-workbench",
+    "trimtuck-tools",
+    "slysolve-puzzle-parlour"
+  ],
+  "near_duplicate_jaccard": 0.62,
+  "pun_word_pattern": "^[A-Z][a-z]+([A-Z][a-z0-9]+)*$"
+}

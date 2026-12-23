@@ -1,0 +1,18 @@
+{
+ "id": "quick-toast",
+ "kind": "recipe",
+ "schemaVersion": 1,
+ "revision": "1.0.0",
+ "title": "Quick toast",
+ "language": "en",
+ "summary": "Bread, heat, butter.",
+ "subjects": ["cooking", "bread", "breakfast"],
+ "relations": [{"verb": "uses", "id": "spoonspool-recipes"}],
+ "renderer": "recipe",
+ "payload": {"source": "sources/apps/APPS-GUID-SpoonSpool-v1.6.0.html", "block": "recipe-content", "id": "quick-toast"},
+ "attribution": "Recipe shipped with SpoonSpool.",
+ "rights": {"basis": "MIT", "statedBy": "owner", "statedOn": "2026-12-21"},
+ "reviewed": "2026-12-16",
+ "freshness": "No dated safety claim.",
+ "assets": []
+}

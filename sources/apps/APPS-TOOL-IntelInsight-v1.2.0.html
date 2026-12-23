@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-g4y/K5o3SR9gjP4z1E2LY6ouhHMMEsqJcOPq+ehejhw=' 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-vV8yZr3jCgh0JtdIzf/GLy1+AtTNfvs+4dB/gqDwXgY=' 'sha256-t/XOiwLtV2EiBRk2AmFdf/Rm4K9ruMYYEKFFEyYjFrw='; style-src 'sha256-0TTBUvDuLMUfsYq37zobcI/CqHMj4OilEssRAbFUXEY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Research, verify and connect open evidence on this device.">
+<meta name="application-version" content="1.2.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>IntelInsight Workbench</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* @@KIT-CSS:Workbench@@ */
+/* IntelInsight Workbench styles (app-specific; the kit block above is copied from site/scripts/ui.css) */
+:root{--hue:204}
+.sub{margin:0 0 var(--s3);color:var(--mut);font-size:.95rem}
+.tabs{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s3)}
+.tab{min-height:44px;padding:0 var(--s4);border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer;box-shadow:var(--shadow)}
+.tab[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.panel{margin:0 0 var(--s4)}
+.panel[hidden]{display:none}
+.panel h2{margin:var(--s4) 0 var(--s2);font-size:1.05rem}
+.panel h2:first-child{margin-top:0}
+.field{display:grid;gap:4px;margin:0 0 var(--s2);font-size:.85rem;color:var(--mut)}
+.field input,.field select,.field textarea{min-width:0;padding:var(--s2);border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:inherit}
+.field input,.field select{min-height:44px}
+.field textarea{min-height:88px;resize:vertical}
+.check{display:flex;align-items:center;gap:var(--s2);min-height:44px;margin:0 0 var(--s2)}
+.check input{width:22px;height:22px;accent-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s2)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s3);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);cursor:pointer;box-shadow:var(--shadow)}
+.btn:hover{border-color:var(--acc)}
+.btn:disabled{opacity:.5;cursor:default}
+.out{margin:var(--s2) 0;padding:var(--s2) var(--s3);border:1px dashed var(--line);border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85rem;color:var(--fg);min-height:2.2em}
+.out:empty{display:none}
+.list{margin:var(--s1) 0 var(--s3);padding-left:1.4em}
+.list li{margin:0 0 var(--s2);overflow-wrap:anywhere}
+.list small{color:var(--mut);display:block}
+.msg{min-height:1.5em;margin:var(--s2) 0;font-weight:600}
+.find{margin:var(--s2) 0}
+.hint{color:var(--mut);font-size:.9rem;margin:0 0 var(--s2)}
+.warn{font-weight:600}
+.viz-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:var(--s2);margin:var(--s2) 0}
+.viz-svg{display:block;max-width:100%;height:auto}
+.tbl{width:100%;border-collapse:collapse;margin:var(--s2) 0;font-size:.9rem}
+.tbl th,.tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+.notices{margin:var(--s4) 0;font-size:.9rem;color:var(--mut)}
+@media (max-width:520px){.grid2,.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network; no personal data; home link first; short words plus icons; works offline.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
+<div class="wrap">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1 id="h1" tabindex="-1">IntelInsight Workbench</h1>
+    <button class="ib" id="export" type="button" aria-label="Save a copy of the case" title="Save a copy of the case"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <p class="sub">Check, hash and keep evidence on this device. Nothing is sent anywhere. Hashes prove that bytes match. They do not prove that a claim is true.</p>
+  <div class="tabs" role="group" aria-label="Mode">
+    <button class="tab" id="tabTools" type="button" aria-pressed="true" data-panel="tools">Tools</button>
+    <button class="tab" id="tabCase" type="button" aria-pressed="false" data-panel="case">Case</button>
+    <button class="tab" id="tabAnalysis" type="button" aria-pressed="false" data-panel="analysis">Analysis</button>
+    <button class="tab" id="tabReports" type="button" aria-pressed="false" data-panel="reports">Reports</button>
+    <button class="tab" id="tabAcademy" type="button" aria-pressed="false" data-panel="academy">Academy</button>
+  </div>
+  <main id="main" tabindex="-1">
+
+    <section id="tools" class="card panel">
+      <h2>Hash text</h2>
+      <label class="field">Text
+        <textarea id="hashIn" maxlength="20000" spellcheck="false"></textarea>
+      </label>
+      <div class="row"><button class="btn" id="hashGo" type="button">Hash text (SHA-256, SHA-1, SHA-384, SHA-512)</button></div>
+      <output id="hashOut" class="out" aria-live="polite"></output>
+
+      <h2>Hash a file</h2>
+      <p class="hint">The file stays on this device. Only its size and digests are kept, up to 50 MB. SHA-256 is the case digest; SHA-1, SHA-384 and SHA-512 are shown to match other tools.</p>
+      <label class="field">File
+        <input id="hashFile" type="file">
+      </label>
+      <output id="fileOut" class="out" aria-live="polite"></output>
+      <div class="row"><button class="btn" id="fileAdd" type="button" disabled>Add file to case</button></div>
+
+      <h2>Check a link</h2>
+      <label class="field">Web address
+        <input id="urlIn" type="url" placeholder="https://example.org/page" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="row"><button class="btn" id="urlGo" type="button">Read this address</button><button class="btn" id="urlAdd" type="button" disabled>Add link to case</button></div>
+      <output id="urlOut" class="out" aria-live="polite"></output>
+
+      <h2>Convert a time</h2>
+      <label class="field">Date and time with offset
+        <input id="timeIn" type="text" placeholder="2026-12-10T18:00:00-05:00" autocomplete="off" spellcheck="false">
+      </label>
+      <div class="row"><button class="btn" id="timeGo" type="button">Convert</button></div>
+      <output id="timeOut" class="out" aria-live="polite"></output>
+
+      <h2>Encode text</h2>
+      <label class="field">Text
+        <textarea id="encIn" maxlength="20000" spellcheck="false"></textarea>
+      </label>
+      <div class="row"><button class="btn" id="hexGo" type="button">As hex</button><button class="btn" id="b64Go" type="button">As Base64</button></div>
+      <output id="encOut" class="out" aria-live="polite"></output>
+
+      <h2>Find indicators</h2>
+      <p class="hint">Finds web addresses, domains, IPv4 and email addresses, MD5, SHA-1 and SHA-256 hashes and CVE ids. Defanged text (hxxp, [.], [@]) is read too. Results are shown defanged, so they cannot be opened by accident.</p>
+      <label class="field">Text
+        <textarea id="iocIn" maxlength="200000" spellcheck="false"></textarea>
+      </label>
+      <div class="row"><button class="btn" id="iocGo" type="button">Find indicators</button><button class="btn" id="iocDefang" type="button">Defang text</button><button class="btn" id="iocRefang" type="button">Refang text</button></div>
+      <output id="iocOut" class="out" aria-live="polite"></output>
+
+      <h2>Extract PDF text (inert)</h2>
+      <p class="hint">Reads PDF content-stream text operators and the document information (title, author, creator, producer, dates) locally, without running scripts or loading external resources.</p>
+      <label class="field">PDF file
+        <input id="pdfIn" type="file" accept="application/pdf,.pdf">
+      </label>
+      <output id="pdfOut" class="out" aria-live="polite"></output>
+      <div class="row"><button class="btn" id="pdfAdd" type="button" disabled>Add extracted PDF text to case</button></div>
+
+      <h2>Read photo metadata</h2>
+      <p class="hint">Reads camera, time and GPS tags from a JPEG or HEIC photo on this device; nothing is sent. Many sites strip these tags on upload, so a missing tag proves nothing.</p>
+      <label class="field">Photo
+        <input id="exifIn" type="file" accept="image/jpeg,image/heic,image/heif,.jpg,.jpeg,.heic,.heif">
+      </label>
+      <output id="exifOut" class="out" aria-live="polite"></output>
+      <div class="row"><button class="btn" id="exifPlace" type="button" disabled>Add photo place to map</button></div>
+    </section>
+
+    <section id="case" class="card panel" hidden>
+      <h2>Case</h2>
+      <label class="field">Title
+        <input id="caseTitle" type="text" maxlength="200" autocomplete="off">
+      </label>
+      <label class="field">Question
+        <textarea id="caseQuestion" maxlength="2000"></textarea>
+      </label>
+      <div class="row"><button class="btn" id="caseSave" type="button">Save case details</button></div>
+      <label class="check"><input id="sessionOnly" type="checkbox"><span>Keep this case for this tab only (cleared when the tab closes)</span></label>
+
+      <h2>Add evidence or an observation</h2>
+      <label class="check"><input id="person" type="checkbox"><span>This step involves a person</span></label>
+      <label class="field">Purpose (required when a person is involved)
+        <textarea id="purpose" maxlength="2000" placeholder="Why this step is needed, in your own words"></textarea>
+      </label>
+      <label class="field">Label
+        <input id="evLabel" type="text" maxlength="300" autocomplete="off">
+      </label>
+      <label class="field">Source (address or description)
+        <input id="evSource" type="text" maxlength="2000" autocomplete="off">
+      </label>
+      <label class="field">Note (optional)
+        <textarea id="evText" maxlength="20000"></textarea>
+      </label>
+      <div class="row"><button class="btn" id="evAdd" type="button">Add note or link</button></div>
+      <label class="field">Observation
+        <textarea id="obsIn" maxlength="20000"></textarea>
+      </label>
+      <div class="row"><button class="btn" id="obsAdd" type="button">Add observation</button></div>
+      <p id="caseMsg" class="msg" aria-live="polite"></p>
+
+      <h2>Find</h2>
+      <label class="field find">Search this case
+        <input id="find" type="search" autocomplete="off">
+      </label>
+      <p id="findCount" class="hint"></p>
+
+      <h2>Evidence</h2>
+      <ol id="recList" class="list"></ol>
+      <p id="recNone" class="hint" hidden>No evidence yet.</p>
+
+      <h2>Observations</h2>
+      <ol id="obsList" class="list"></ol>
+      <p id="obsNone" class="hint" hidden>No observations yet.</p>
+
+      <h2>Purpose log</h2>
+      <ol id="purList" class="list"></ol>
+      <p id="purNone" class="hint" hidden>No purpose entries yet.</p>
+
+      <h2>Custody log</h2>
+      <p class="hint">Each change adds one entry. Each entry includes a hash of the one before it.</p>
+      <div class="row"><button class="btn" id="verify" type="button">Check the custody log</button></div>
+      <ol id="custList" class="list"></ol>
+      <p id="custNone" class="hint" hidden>No custody entries yet.</p>
+
+      <h2>Save and restore</h2>
+      <div class="row"><button class="btn" id="saveCase" type="button">Back up</button></div>
+      <label class="field">Restore backup
+        <input id="restoreFile" type="file" accept="application/json,.json">
+      </label>
+      <div class="row"><button class="btn" id="restoreGo" type="button">Restore and replace this case</button><button class="btn" id="newCase" type="button">Start a new case</button><button class="btn" id="prevCase" type="button" hidden>Bring back the previous case</button></div>
+    </section>
+
+    <section id="academy" class="card panel" hidden>
+      <h2>Method in five steps</h2>
+      <ol class="list">
+        <li>Write the question and the limits of the search before you collect anything.</li>
+        <li>Collect only what you need. Record where each item came from and when.</li>
+        <li>Hash every file and keep the digest. Note any step that touches a person and why.</li>
+        <li>Check each claim against more than one independent source. Say where sources depend on each other.</li>
+        <li>Report what you found, what you could not confirm, and how you checked it.</li>
+      </ol>
+      <h2>References to read</h2>
+      <label class="field" for="refCat">Show category<select id="refCat"></select></label>
+      <ul class="list" id="refList" aria-live="polite"></ul>
+      <p class="hint">These links open in a new page when you choose them. The app never fetches them.</p>
+    </section>
+
+    <section id="analysis" class="card panel" hidden>
+      <h2>Entity &amp; link graph</h2>
+      <p class="hint">Evidence-backed entities and links. A graph shows recorded links; it does not prove intent or causation.</p>
+      <div class="grid3">
+        <label class="field">Entity label<input id="entLabel" type="text" maxlength="120" autocomplete="off"></label>
+        <label class="field">Type
+          <select id="entType">
+            <option value="Organization">Organization</option>
+            <option value="Person">Person</option>
+            <option value="Domain">Domain</option>
+            <option value="Account">Account</option>
+            <option value="Document">Document</option>
+            <option value="Location">Location</option>
+            <option value="Event">Event</option>
+          </select>
+        </label>
+        <label class="field">Evidence ID(s)<input id="entEv" type="text" maxlength="120" placeholder="r1" autocomplete="off"></label>
+      </div>
+      <div class="row"><button class="btn" id="entAdd" type="button">Add entity</button></div>
+      <div class="grid3">
+        <label class="field">From entity<select id="lnkFrom"></select></label>
+        <label class="field">Relation<input id="lnkRel" type="text" maxlength="80" placeholder="owns" autocomplete="off"></label>
+        <label class="field">To entity<select id="lnkTo"></select></label>
+      </div>
+      <div class="row"><button class="btn" id="lnkAdd" type="button">Add link</button></div>
+      <div class="viz-wrap"><svg id="graphSvg" class="viz-svg" viewBox="0 0 640 300" width="640" height="300" role="img" aria-label="Entity and link graph"></svg></div>
+      <table id="graphTable" class="tbl" aria-label="Graph table alternative"><thead><tr><th>Entity / Link</th><th>Type / Relation</th><th>Evidence</th></tr></thead><tbody></tbody></table>
+
+      <h2>Timeline</h2>
+      <p class="hint">Original date strings and uncertainty are preserved verbatim.</p>
+      <div class="grid3">
+        <label class="field">Original date string<input id="tlDate" type="text" maxlength="80" placeholder="circa 2025-06" autocomplete="off"></label>
+        <label class="field">Uncertainty
+          <select id="tlUnc">
+            <option value="exact">Exact</option>
+            <option value="approximate">Approximate</option>
+            <option value="range">Range</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </label>
+        <label class="field">Event label<input id="tlLabel" type="text" maxlength="300" autocomplete="off"></label>
+      </div>
+      <div class="row"><button class="btn" id="tlAdd" type="button">Add timeline event</button></div>
+      <div class="viz-wrap"><svg id="tlSvg" class="viz-svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-label="Case timeline"></svg></div>
+      <table id="tlTable" class="tbl" aria-label="Timeline table alternative"><thead><tr><th>Original date</th><th>Uncertainty</th><th>Event</th></tr></thead><tbody></tbody></table>
+
+      <h2>Offline map</h2>
+      <p class="hint">Offline world land outline (no live tiles, zero background requests). OpenStreetMap links open only when clicked.</p>
+      <div class="grid3">
+        <label class="field">Place label<input id="mapLabel" type="text" maxlength="120" autocomplete="off"></label>
+        <label class="field">Latitude (-90 to 90)<input id="mapLat" type="number" step="any" min="-90" max="90"></label>
+        <label class="field">Longitude (-180 to 180)<input id="mapLon" type="number" step="any" min="-180" max="180"></label>
+      </div>
+      <div class="row"><button class="btn" id="mapAdd" type="button">Add place</button></div>
+      <div class="viz-wrap"><svg id="mapSvg" class="viz-svg" viewBox="0 0 640 320" width="640" height="320" role="img" aria-label="Offline world map"></svg></div>
+      <table id="mapTable" class="tbl" aria-label="Map coordinates table alternative"><thead><tr><th>Place</th><th>Coordinates</th><th>External map</th></tr></thead><tbody></tbody></table>
+      <div class="row">
+        <button class="btn" id="mapGeo" type="button">Save GeoJSON</button>
+        <button class="btn" id="mapKml" type="button">Save KML</button>
+        <button class="btn" id="mapCsv" type="button">Save CSV</button>
+      </div>
+    </section>
+
+    <section id="reports" class="card panel" hidden>
+      <h2>Reports &amp; redaction preview</h2>
+      <p class="hint">Redaction creates a derived copy for sharing and never overwrites original case records.</p>
+      <label class="field">Terms to redact (comma-separated)
+        <input id="redactTerms" type="text" maxlength="500" placeholder="Jane Doe, internal-id" autocomplete="off">
+      </label>
+      <div class="row">
+        <button class="btn" id="repPreview" type="button">Preview report</button>
+        <button class="btn" id="repMd" type="button">Save Markdown</button>
+        <button class="btn" id="repHtml" type="button">Save inert HTML</button>
+        <button class="btn" id="repPrint" type="button">Print / PDF</button>
+        <button class="btn" id="repStix" type="button">Export STIX 2.1</button>
+      </div>
+      <output id="repOut" class="out" aria-live="polite"></output>
+    </section>
+  </main>
+  <p id="status" class="msg" role="status" aria-live="polite"></p>
+  <details class="notices">
+    <summary>Third-party notices</summary>
+    <p>Offline map land outline derived from public-domain Natural Earth 110m vectors (CC0 / Public Domain). See sources/intelinsight/THIRD-PARTY-NOTICES.md.</p>
+    <p>Photo metadata reader: exifr 7.1.3 (lite build), MIT licence, Copyright (c) 2020 Mike Kovařík, Mutiny.cz.</p>
+    <p class="hint">Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
+  </details>
+</div>
+<script>
+@@EXIFR@@
+</script>
+<script>
+@@PDFLITE@@
+</script>
+<script>
+@@INTELINSIGHT-CORE@@
+</script>
+<script>
+(function () {
+  "use strict";
+  var KEY = "omn.tools.intelinsight-workbench.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
+  function sysLook() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function normLook(v) { return v === "light" ? "paper" : v === "dark" ? "charcoal" : v === "oled" ? "black" : v; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = normLook(p.look); return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  function applyLook(l) {
+    root.setAttribute("data-look", l);
+    var b = $("look");
+    if (b) { var d = l === "charcoal" || l === "black", nx = d ? "Light" : "Dark"; b.setAttribute("aria-pressed", d ? "true" : "false"); b.setAttribute("aria-label", "Look: switch to " + nx); b.title = "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")"; }
+  }
+  var LIMIT = { title: 200, question: 2000, label: 300, source: 2000, text: 20000, records: 2000, observations: 2000, purposes: 2000, custody: 4000, file: 52428800 };
+  var enc = new TextEncoder();
+  function $(id) { return document.getElementById(id); }
+  function read(k, store) { try { return JSON.parse((store || localStorage).getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v, store) { try { (store || localStorage).setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function say(t) { $("status").textContent = t; }
+  function caseSay(t) { $("caseMsg").textContent = t; }
+  function newId(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  // Crypto and rules live once in sources/engine/ENGN-IntelInsight-Core.js; the build inlines it in the script block above.
+  var Core = window.OmnevumIntelInsight;
+  var sha256Text = Core.sha256Hex, sha256Bytes = Core.sha256HexBytes, appendCustody = Core.appendCustody, verifyCustody = Core.verifyCustodyChain;
+  function purposeOk(person, purpose) {
+    if (!person) return "";
+    var t = String(purpose || "").trim();
+    return t.length >= 10 ? "" : "Steps involving a person need a purpose of at least 10 characters.";
+  }
+  function isStr(v, max) { return typeof v === "string" && v.length <= max; }
+  function validatePackage(pkg) { return Core.validateCasePackage(pkg).errors; }
+
+  // State: one case, kept under one key. Session-only puts the same record in sessionStorage.
+  function emptyCase() { return { title: "", question: "", records: [], observations: [], purposes: [], entities: [], links: [], events: [], places: [] }; }
+  function normCase(c) {
+    c.entities = Array.isArray(c.entities) ? c.entities : [];
+    c.links = Array.isArray(c.links) ? c.links : [];
+    c.events = Array.isArray(c.events) ? c.events : [];
+    c.places = Array.isArray(c.places) ? c.places : [];
+    return c;
+  }
+  var state = { c: emptyCase(), custody: [], failed: [] }, sessionOnly = false, queue = Promise.resolve(), lastFile = null;
+  applyLook(readLook() || sysLook());
+
+  var persistAsked = false;                            // ask the browser once to keep the case safe from clean-up
+  var PREV = KEY + ".previous";                         // one recovery copy, written before a restore or a new case replaces the case
+  function keepPrevious() {
+    var has = state.c && (state.c.records.length || state.c.observations.length || state.c.purposes.length || state.c.title);
+    if (!has) return;
+    var ok = write(PREV, { schema: 1, at: new Date().toISOString(), case: state.c, custody: state.custody, custodyUnverified: state.failed }, sessionOnly ? sessionStorage : localStorage);
+    if (!ok) caseSay("No room for a recovery copy of the old case. Back up first if you need it.");
+    showPrev();
+  }
+  function showPrev() { var b = $("prevCase"); if (b) b.hidden = !read(PREV, sessionOnly ? sessionStorage : localStorage); }
+  function save() {
+    var store = sessionOnly ? sessionStorage : localStorage;
+    var ok = write(KEY, { schema: 1, case: state.c, custody: state.custody, custodyUnverified: state.failed }, store);
+    if (!ok) say("This device blocked saving. Back up now so no work is lost.");
+    if (ok && !sessionOnly && !persistAsked) { persistAsked = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { }); } catch (e) { } }
+    return ok;
+  }
+  function logAction(action, digest) {
+    queue = queue.then(function () {
+      if (state.custody.length >= LIMIT.custody) { say("The custody log is full. Save a copy and start a new case."); return; }
+      return appendCustody(state.custody, action, digest).then(function (list) { state.custody = list; save(); renderCustody(); });
+    }).catch(function () { say("Could not write the custody log."); });
+    return queue;
+  }
+
+  // Rendering (all user text through textContent)
+  function item(parts) {
+    var li = document.createElement("li");
+    parts.forEach(function (p) {
+      var el = document.createElement(p.tag || "span");
+      el.textContent = p.text;
+      li.appendChild(el);
+    });
+    return li;
+  }
+  function renderCase() {
+    var q = $("find").value.trim().toLowerCase();
+    function hit(s) { return !q || String(s || "").toLowerCase().indexOf(q) >= 0; }
+    var recs = state.c.records.filter(function (r) { return hit(r.label) || hit(r.source) || hit(r.text) || hit(r.digest); });
+    var obs = state.c.observations.filter(function (o) { return hit(o.text); });
+    var pur = state.c.purposes.filter(function (p) { return hit(p.purpose); });
+    var rl = $("recList"); rl.textContent = "";
+    recs.forEach(function (r) {
+      rl.appendChild(item([{ tag: "strong", text: r.label }, { text: r.kind + (r.size ? ", " + r.size + " bytes" : "") }, { text: "SHA-256 " + (r.digest ? r.digest.slice(0, 16) + "..." : "none") }, r.source ? { text: r.source } : null, r.text ? { text: r.text.length > 300 ? r.text.slice(0, 300) + "..." : r.text } : null].filter(Boolean)));
+    });
+    var ol = $("obsList"); ol.textContent = "";
+    obs.forEach(function (o) { ol.appendChild(item([{ text: o.text }])); });
+    var pl = $("purList"); pl.textContent = "";
+    pur.forEach(function (p) { pl.appendChild(item([{ text: p.purpose }, { text: "For " + p.relates + " on " + p.at.slice(0, 10) }])); });
+    $("recNone").hidden = recs.length > 0; $("obsNone").hidden = obs.length > 0; $("purNone").hidden = pur.length > 0;
+    $("findCount").textContent = q ? (recs.length + obs.length + pur.length) + " matches" : "";
+  }
+  function fillCaseFields() { $("caseTitle").value = state.c.title; $("caseQuestion").value = state.c.question; }
+  function renderCustody() {
+    var cl = $("custList"); cl.textContent = "";
+    state.custody.slice(-200).forEach(function (e) {
+      cl.appendChild(item([{ tag: "strong", text: e.seq + ". " + e.action }, { text: e.time }, { text: "hash " + e.hash.slice(0, 16) + "..." }]));
+    });
+    $("custNone").hidden = state.custody.length > 0;
+  }
+
+  // Tools
+  function fmtDigests(d) { return ["SHA-256", "SHA-1", "SHA-384", "SHA-512"].map(function (k) { return k + ": " + d[k]; }).join("\n"); }
+  function fmtFile(f, d) { return "Name: " + f.name + "\nSize: " + f.size + " bytes\nType: " + (f.type || "unknown") + "\n" + fmtDigests(d); }
+  function readUrl(raw) {
+    var u;
+    try { u = new URL(raw); } catch (e) { return null; }
+    var lines = ["Scheme: " + u.protocol, "Host: " + u.hostname, "Path: " + u.pathname, "Query fields: " + Array.from(u.searchParams.keys()).length];
+    if (u.username || u.password) lines.push("Warning: this address has login details. Remove them before you share it.");
+    if (u.protocol !== "https:" && u.protocol !== "http:") lines.push("Warning: only http and https addresses can be opened from here.");
+    var clean = new URL(u.href); clean.username = ""; clean.password = "";
+    return { text: lines.join("\n"), href: clean.href, host: u.hostname, ok: u.protocol === "https:" || u.protocol === "http:" };
+  }
+
+  // Record actions (used by both Tools and Case panels)
+  function addRecord(kind, label, source, text, digest, size, mediaType) {
+    var purposeErr = purposeOk($("person").checked, $("purpose").value);
+    if (purposeErr) { caseSay(purposeErr); return Promise.resolve(false); }
+    if (!label.trim()) { caseSay("Give this item a label."); return Promise.resolve(false); }
+    if (state.c.records.length >= LIMIT.records) { caseSay("This case has reached its evidence limit. Start a new case or save a copy."); return Promise.resolve(false); }
+    var id = newId("r");
+    state.c.records.push({ id: id, kind: kind, label: label.trim().slice(0, LIMIT.label), source: (source || "").slice(0, LIMIT.source), text: (text || "").slice(0, LIMIT.text), digest: digest, size: size || 0, mediaType: mediaType || "" });
+    if ($("person").checked) state.c.purposes.push({ id: newId("p"), relates: id, purpose: $("purpose").value.trim().slice(0, LIMIT.text), at: new Date().toISOString() });
+    save(); renderCase(); caseSay("Added " + label.trim() + ".");
+    return logAction("add_" + kind, digest).then(function () { return true; });
+  }
+  function clearEvidenceForm() { $("evLabel").value = ""; $("evSource").value = ""; $("evText").value = ""; }
+
+  // References: a fixed local list by category. referencesFor(category) filters it and drops repeated addresses; links are only shown, never fetched.
+  var REFS = [
+    { cat: "Method and ethics", title: "Berkeley Protocol on Digital Open Source Investigations (read the current edition from the United Nations human rights office).", url: "" },
+    { cat: "Method and ethics", title: "Verification Handbook", url: "https://verificationhandbook.com/" },
+    { cat: "Method and ethics", title: "Bellingcat online investigations toolkit", url: "https://bellingcat.gitbook.io/toolkit" },
+    { cat: "Source directories", title: "OSINT Framework", url: "https://osintframework.com/" },
+    { cat: "Source directories", title: "Bellingcat resources", url: "https://www.bellingcat.com/resources/" },
+    { cat: "Images and places", title: "ExifTool, the reference for image metadata", url: "https://exiftool.org/" },
+    { cat: "Images and places", title: "OpenStreetMap", url: "https://www.openstreetmap.org/" },
+    { cat: "Images and places", title: "GeoJSON specification (RFC 7946)", url: "https://datatracker.ietf.org/doc/html/rfc7946" },
+    { cat: "Archives", title: "Internet Archive Wayback Machine", url: "https://web.archive.org/" },
+    { cat: "Archives", title: "Internet Archive", url: "https://archive.org/" },
+    { cat: "Indicators and sharing", title: "STIX 2.1 documentation", url: "https://oasis-open.github.io/cti-documentation/" },
+    { cat: "Indicators and sharing", title: "MISP project", url: "https://www.misp-project.org/" },
+    { cat: "Indicators and sharing", title: "Traffic Light Protocol", url: "https://www.first.org/tlp/" }
+  ];
+  function refKey(u) { return u.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/#.*$/, "").replace(/\/+$/, ""); }
+  function referencesFor(category) {
+    var seen = Object.create(null), out = [];
+    REFS.forEach(function (r) {
+      if (category && category !== "All" && r.cat !== category) return;
+      var k = r.url ? refKey(r.url) : "text:" + r.title;
+      if (seen[k]) return;
+      seen[k] = 1; out.push(r);
+    });
+    return out;
+  }
+  function renderRefs() {
+    var cat = $("refCat").value, ul = $("refList");
+    ul.textContent = "";
+    referencesFor(cat).forEach(function (r) {
+      var li = document.createElement("li");
+      if (r.url) {
+        var a = document.createElement("a"); a.href = r.url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = r.title; li.appendChild(a);
+      } else li.textContent = r.title;
+      if (cat === "All") { var sm = document.createElement("small"); sm.textContent = r.cat; li.appendChild(sm); }
+      ul.appendChild(li);
+    });
+  }
+  (function () {
+    var sel = $("refCat"), cats = ["All"];
+    REFS.forEach(function (r) { if (cats.indexOf(r.cat) < 0) cats.push(r.cat); });
+    cats.forEach(function (c) { var o = document.createElement("option"); o.value = c; o.textContent = c === "All" ? "All categories" : c; sel.appendChild(o); });
+    sel.addEventListener("change", function () { renderRefs(); say("Showing " + referencesFor(sel.value).length + " reference(s)."); });
+    renderRefs();
+  })();
+
+  // Wire up
+  var panels = ["tools", "case", "analysis", "reports", "academy"];
+  var APP = "IntelInsight Workbench", TABNAME = { tools: "Tools", "case": "Case", analysis: "Analysis", reports: "Reports", academy: "Academy" };
+  var currentPanel = "tools";
+  // Every section heading inside a panel gets an id, so #<panel>/<section> (for example #tools/hash-text) opens and scrolls to it.
+  function slug(t) { return t.toLowerCase().replace(/&/g, " ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+  var sections = {};
+  panels.forEach(function (p) {
+    sections[p] = Object.create(null);
+    $(p).querySelectorAll("h2").forEach(function (h) {
+      var k = slug(h.textContent), n = 2, base = k;
+      while (sections[p][k]) k = base + "-" + n++;
+      sections[p][k] = h; h.id = "sec-" + p + "-" + k; h.tabIndex = -1;
+    });
+  });
+  function showPanel(target) {
+    currentPanel = target;
+    panels.forEach(function (p) { $(p).hidden = p !== target; });
+    document.querySelectorAll(".tab").forEach(function (t) { t.setAttribute("aria-pressed", t.getAttribute("data-panel") === target ? "true" : "false"); });
+    if (target === "analysis") renderAnalysis();
+    if (target === "reports") renderReportPreview();
+  }
+  function routeTo(panel, sec, nav, focus) {          // nav: "push" for a user page change, "replace" for corrections, "" for none
+    var h = "#" + panel + (sec ? "/" + sec : "");
+    showPanel(panel);
+    var head = sec && sections[panel][sec] ? sections[panel][sec] : $(panel).querySelector("h2");
+    document.title = (sec && sections[panel][sec] ? sections[panel][sec].textContent + " \u00b7 " : "") + TABNAME[panel] + " \u00b7 " + APP;
+    if (nav && location.hash !== h) { try { history[nav === "push" ? "pushState" : "replaceState"](null, "", h); } catch (e) {} }
+    if (focus && head) { head.focus(); if (sec) head.scrollIntoView({ block: "start" }); }
+  }
+  function applyHash(first) {
+    var raw = ""; try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) { raw = "?"; }
+    if (!raw) { routeTo("tools", "", "", !first); return; }
+    var parts = raw.split("/"), panel = parts[0], sec = parts[1] || "";
+    if (parts.length <= 2 && panels.indexOf(panel) >= 0 && (!sec || sections[panel][sec])) { routeTo(panel, sec, "replace", !first); return; }
+    if (parts.length === 1 && document.getElementById(raw)) return;   // an in-page anchor such as #main: leave it alone
+    if (parts.length <= 2 && panels.indexOf(panel) >= 0) { routeTo(panel, "", "replace", !first); say("That section was not found. Showing " + TABNAME[panel] + "."); return; }
+    routeTo(currentPanel, "", "replace", false); say("That link was not found. Showing " + TABNAME[currentPanel] + ".");
+  }
+  document.querySelectorAll(".tab").forEach(function (b) {
+    b.addEventListener("click", function () { routeTo(b.getAttribute("data-panel"), "", "push", true); });
+  });
+  window.addEventListener("popstate", function () { applyHash(false); });
+  window.addEventListener("hashchange", function () { applyHash(false); });
+  $("hashGo").addEventListener("click", function () {
+    var t = $("hashIn").value;
+    var b = enc.encode(t);
+    Core.allDigests(b).then(function (d) { $("hashOut").textContent = fmtDigests(d) + "\nLength: " + b.length + " bytes"; })
+      .catch(function () { $("hashOut").textContent = "Hashing is not available in this browser."; });
+  });
+  var fileDigest = null;
+  $("hashFile").addEventListener("change", function () {
+    var f = this.files[0]; lastFile = null; fileDigest = null; $("fileAdd").disabled = true;
+    if (!f) { $("fileOut").textContent = ""; return; }
+    if (f.size > LIMIT.file) { $("fileOut").textContent = "That file is larger than 50 MB. Hash a smaller file."; return; }
+    $("fileOut").textContent = "Reading the file...";
+    f.arrayBuffer().then(function (buf) { return Core.allDigests(new Uint8Array(buf)); }).then(function (all) {
+      var d = all["SHA-256"];
+      lastFile = { name: f.name, size: f.size, type: f.type, digest: d }; fileDigest = d;
+      $("fileOut").textContent = fmtFile(f, all); $("fileAdd").disabled = false;
+    }).catch(function () { $("fileOut").textContent = "Could not read that file."; });
+  });
+  $("fileAdd").addEventListener("click", function () {
+    if (!lastFile) return;
+    var f = lastFile;
+    addRecord("file", f.name, "", "", f.digest, f.size, f.type);
+  });
+  var lastUrl = null;
+  $("urlGo").addEventListener("click", function () {
+    var r = readUrl($("urlIn").value.trim());
+    lastUrl = r;
+    $("urlAdd").disabled = !(r && r.ok);
+    $("urlOut").textContent = r ? r.text : "That is not a full web address. Include https://";
+  });
+  $("urlAdd").addEventListener("click", function () {
+    if (!lastUrl || !lastUrl.ok) return;
+    sha256Text(lastUrl.href).then(function (d) { return addRecord("reference", lastUrl.host, lastUrl.href, "", d, 0, ""); });
+  });
+  $("timeGo").addEventListener("click", function () {
+    var raw = $("timeIn").value.trim(), d = new Date(raw);
+    $("timeOut").textContent = (!raw || isNaN(d.getTime())) ? "Use a date and time with an offset, like 2026-12-10T18:00:00-05:00." :
+      "UTC: " + d.toISOString() + "\nYour time: " + d.toLocaleString(undefined, { timeZoneName: "short" }) + "\nUnix seconds: " + Math.floor(d.getTime() / 1000);
+  });
+  function bytesToB64(u8) { var s = ""; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); }
+  $("hexGo").addEventListener("click", function () {
+    $("encOut").textContent = Array.from(enc.encode($("encIn").value)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join(" ");
+  });
+  $("b64Go").addEventListener("click", function () { $("encOut").textContent = bytesToB64(enc.encode($("encIn").value)); });
+
+  $("caseSave").addEventListener("click", function () {
+    state.c.title = $("caseTitle").value.trim().slice(0, LIMIT.title);
+    state.c.question = $("caseQuestion").value.slice(0, LIMIT.question);
+    save(); caseSay("Saved case details.");
+    sha256Text(state.c.title + "\n" + state.c.question).then(function (d) { return logAction("edit_case", d); });
+  });
+  $("sessionOnly").addEventListener("change", function () {
+    sessionOnly = this.checked;
+    if (sessionOnly) { write(KEY, { schema: 1, case: state.c, custody: state.custody, custodyUnverified: state.failed }, sessionStorage); try { localStorage.removeItem(KEY); } catch (e) { } }
+    else { write(KEY, { schema: 1, case: state.c, custody: state.custody, custodyUnverified: state.failed }, localStorage); try { sessionStorage.removeItem(KEY); } catch (e) { } }
+    caseSay(sessionOnly ? "This case now lives only in this tab." : "This case is kept on this device.");
+  });
+  $("evAdd").addEventListener("click", function () {
+    var label = $("evLabel").value, source = $("evSource").value.trim(), text = $("evText").value;
+    if (!label.trim()) { caseSay("Give this item a label."); return; }
+    var kind = text.trim() ? "note" : "reference";
+    sha256Text(text + "\n" + source).then(function (d) { return addRecord(kind, label, source, text, d, 0, ""); }).then(function (ok) { if (ok) clearEvidenceForm(); });
+  });
+  $("obsAdd").addEventListener("click", function () {
+    var t = $("obsIn").value.trim();
+    if (!t) { caseSay("Write the observation first."); return; }
+    if (purposeOk($("person").checked, $("purpose").value)) { caseSay(purposeOk($("person").checked, $("purpose").value)); return; }
+    if (state.c.observations.length >= LIMIT.observations) { caseSay("This case has reached its observation limit."); return; }
+    var id = newId("o");
+    state.c.observations.push({ id: id, text: t.slice(0, LIMIT.text), at: new Date().toISOString() });
+    if ($("person").checked) state.c.purposes.push({ id: newId("p"), relates: id, purpose: $("purpose").value.trim().slice(0, LIMIT.text), at: new Date().toISOString() });
+    $("obsIn").value = ""; save(); renderCase(); caseSay("Added observation.");
+    sha256Text(t).then(function (d) { return logAction("add_observation", d); });
+  });
+  $("find").addEventListener("input", renderCase);
+  $("verify").addEventListener("click", function () {
+    verifyCustody(state.custody).then(function (ok) {
+      say(ok ? "Custody log checks out: " + state.custody.length + " entries." : "The custody log does not match. Something changed outside the app.");
+    });
+  });
+  function caseFile() {
+    return { format: "intelinsight-case", version: 1, exportedAt: new Date().toISOString(), case: state.c, custody: state.custody, custodyUnverified: state.failed };
+  }
+  function download(obj, name) {
+    var a = document.createElement("a"); a.download = name;
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" })); a.click(); URL.revokeObjectURL(a.href);
+  }
+  $("saveCase").addEventListener("click", function () { download(caseFile(), "intelinsight-case.json"); });
+  $("export").addEventListener("click", function () { download(caseFile(), "intelinsight-case.json"); });
+  $("restoreGo").addEventListener("click", function () {
+    var f = $("restoreFile").files[0];
+    if (!f) { caseSay("Choose a case file first."); return; }
+    if (f.size > LIMIT.file) { caseSay("That case file is too large to restore here."); return; }
+    f.text().then(function (txt) {
+      var pkg; try { pkg = JSON.parse(txt); } catch (e) { caseSay("That file is not valid JSON."); return; }
+      var errs = validatePackage(pkg);
+      if (errs.length) { caseSay(errs.slice(0, 3).join(" ")); return; }
+      if (!confirm("Replace the case on this device with this file? The current case is kept once, so you can bring it back.")) return;
+      keepPrevious();
+      var chain = Array.isArray(pkg.custody) ? pkg.custody : [];
+      return verifyCustody(chain).then(function (ok) {
+        state.c = normCase({
+          title: pkg.case.title, question: pkg.case.question,
+          records: pkg.case.records.map(function (r) { return { id: r.id, kind: r.kind, label: r.label, source: r.source, text: r.text, digest: r.digest || "", size: r.size || 0, mediaType: r.mediaType || "" }; }),
+          observations: pkg.case.observations.map(function (o) { return { id: String(o.id || newId("o")), text: o.text, at: o.at || "" }; }),
+          purposes: pkg.case.purposes.map(function (p) { return { id: String(p.id || newId("p")), relates: String(p.relates || ""), purpose: p.purpose, at: p.at || "" }; }),
+          entities: Array.isArray(pkg.case.entities) ? pkg.case.entities : [],
+          links: Array.isArray(pkg.case.links) ? pkg.case.links : [],
+          events: Array.isArray(pkg.case.events) ? pkg.case.events : [],
+          places: Array.isArray(pkg.case.places) ? pkg.case.places : []
+        });
+        // A log that fails its check is kept aside, not thrown away, so it can still be inspected.
+        var carried = Array.isArray(pkg.custodyUnverified) ? pkg.custodyUnverified : [];
+        state.custody = ok ? chain.slice() : [];
+        state.failed = (ok ? carried : carried.concat(chain)).slice(0, LIMIT.custody);
+        save(); fillCaseFields(); renderCase(); renderCustody(); renderAnalysis();
+        caseSay(ok ? "Case restored." : "Case restored, but its custody log did not check out, so a new log was started.");
+        return logAction(ok ? "restore" : "restore_unverified", "");
+      });
+    }).catch(function () { caseSay("Could not read that file."); });
+  });
+  $("prevCase").addEventListener("click", function () {
+    var p = read(PREV, sessionOnly ? sessionStorage : localStorage);
+    if (!p || !p.case || !Array.isArray(p.case.records)) { caseSay("There is no previous case to bring back."); showPrev(); return; }
+    if (!confirm("Bring back the previous case? The case on screen is kept once in its place.")) return;
+    var cur = { schema: 1, at: new Date().toISOString(), case: state.c, custody: state.custody, custodyUnverified: state.failed };
+    state.c = normCase(p.case); state.custody = Array.isArray(p.custody) ? p.custody : []; state.failed = Array.isArray(p.custodyUnverified) ? p.custodyUnverified : [];
+    write(PREV, cur, sessionOnly ? sessionStorage : localStorage);
+    save(); fillCaseFields(); renderCase(); renderCustody(); renderAnalysis(); showPrev();
+    caseSay("Previous case brought back.");
+  });
+  $("newCase").addEventListener("click", function () {
+    if (!confirm("Start a new case? The current case is kept once, so you can bring it back. Save a copy first if you need it for good.")) return;
+    keepPrevious();
+    state.c = emptyCase(); state.custody = []; state.failed = []; save(); fillCaseFields(); renderCase(); renderCustody(); caseSay("Started a new case.");
+    logAction("new_case", "");
+  });
+  $("look").addEventListener("click", function () {
+    var cur = root.getAttribute("data-look") || sysLook();
+    var next = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal";
+    applyLook(next);
+    var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 };
+    p.schemaVersion = 1; p.look = next; write(HUB, p);
+  });
+  window.addEventListener("storage", function (e) { if (e.key === HUB || e.key === null) applyLook(readLook() || sysLook()); });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) applyLook(sysLook()); }); } catch (e) {}
+
+  // Load (session-only wins when present)
+  var fromSession = read(KEY, sessionStorage), fromLocal = read(KEY, localStorage);
+  var saved = fromSession || fromLocal;
+  sessionOnly = !!fromSession;
+  $("sessionOnly").checked = sessionOnly;
+  if (saved && saved.schema === 1 && saved.case) {
+    var errs = validatePackage({ format: "intelinsight-case", version: 1, case: saved.case, custody: saved.custody || [] });
+    if (!errs.length) { state.c = normCase(saved.case); state.custody = Array.isArray(saved.custody) ? saved.custody : []; state.failed = Array.isArray(saved.custodyUnverified) ? saved.custodyUnverified.slice(0, LIMIT.custody) : []; }
+    else { say("The saved case could not be read. Restore backup to continue."); }
+  }
+
+  // ---- 1.0: Inert PDF text extraction ----
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var lastPdf = null;
+  var extractPdfInert = window.OmnevumPdfLite.extractText;  // inert PDF text lives once in sources/engine/ENGN-PdfLite.js
+  $("pdfIn").addEventListener("change", function () {
+    var f = this.files && this.files[0]; lastPdf = null; $("pdfAdd").disabled = true;
+    if (!f) { $("pdfOut").textContent = ""; return; }
+    if (f.size > LIMIT.file) { $("pdfOut").textContent = "That PDF is over 50 MB."; return; }
+    f.arrayBuffer().then(function (buf) {
+      return Promise.all([sha256Bytes(new Uint8Array(buf)), extractPdfInert(buf)]).then(function (res) {
+        var info = pdfInfoText(Core.pdfInfo(new Uint8Array(buf)));
+        lastPdf = { file: f, digest: res[0], text: info + "\n\n" + (res[1] || "") };
+        $("pdfOut").textContent = "File: " + f.name + "\nSHA-256: " + res[0] + "\n" + info + "\nText: " + (res[1] || "(no extractable text operators)");
+        $("pdfAdd").disabled = false;
+      });
+    }).catch(function () { $("pdfOut").textContent = "Could not read that PDF."; });
+  });
+  var INFO_LABEL = { Title: "Title", Author: "Author", Subject: "Subject", Keywords: "Keywords", Creator: "Made with", Producer: "PDF producer", CreationDate: "Created", ModDate: "Changed" };
+  function pdfInfoText(r) {
+    if (!r.isPdf) return "Document information: this file does not start like a PDF.";
+    var keys = Object.keys(r.info), lines = ["Document information (PDF " + r.version + (r.pages ? ", about " + r.pages + " page(s)" : "") + (r.encrypted ? ", encrypted" : "") + "):"];
+    keys.forEach(function (k) { lines.push("  " + INFO_LABEL[k] + ": " + r.info[k]); });
+    if (!keys.length) lines.push(r.objectStreams || r.encrypted ? "  None in plain text. It may sit in a compressed or encrypted object, which this inert reader does not open." : "  None.");
+    if (r.xmp) lines.push("  The file also holds an XMP metadata packet.");
+    return lines.join("\n");
+  }
+  $("pdfAdd").addEventListener("click", function () {
+    if (!lastPdf) return;
+    addRecord("file", lastPdf.file.name, "", lastPdf.text.slice(0, LIMIT.text), lastPdf.digest, lastPdf.file.size, "application/pdf")
+      .then(function (ok) { if (ok) say("Added extracted PDF text and SHA-256 to case."); });
+  });
+
+  // ---- 1.2: Indicators (rules live in the shared core) ----
+  var IOC_NAMES = { url: "Web addresses", domain: "Domains", ipv4: "IPv4 addresses", email: "Email addresses", md5: "MD5", sha1: "SHA-1", sha256: "SHA-256", cve: "CVE ids" };
+  $("iocGo").addEventListener("click", function () {
+    var found = Core.extractIndicators($("iocIn").value), parts = [];
+    Core.IOC_KINDS.forEach(function (k) {
+      if (found[k].length) parts.push(IOC_NAMES[k] + " (" + found[k].length + ")\n" + found[k].map(function (v) { return "  " + Core.defang(v); }).join("\n"));
+    });
+    $("iocOut").textContent = parts.length ? parts.join("\n\n") : "No indicators found.";
+  });
+  $("iocDefang").addEventListener("click", function () { $("iocOut").textContent = Core.defang($("iocIn").value); });
+  $("iocRefang").addEventListener("click", function () { $("iocOut").textContent = Core.refang($("iocIn").value); });
+
+  // ---- 1.2: Photo metadata (exifr 7.1.3 lite, vendored; read only, nothing leaves the device) ----
+  var lastExif = null;
+  function exifLine(k, v) { return v === undefined || v === null || v === "" ? "" : k + ": " + v + "\n"; }
+  $("exifIn").addEventListener("change", function () {
+    var f = this.files && this.files[0]; lastExif = null; $("exifPlace").disabled = true;
+    if (!f) { $("exifOut").textContent = ""; return; }
+    if (f.size > LIMIT.file) { $("exifOut").textContent = "That photo is over 50 MB."; return; }
+    if (!window.exifr) { $("exifOut").textContent = "The metadata reader did not load."; return; }
+    f.arrayBuffer().then(function (buf) {
+      return window.exifr.parse(buf, { tiff: true, exif: true, gps: true, ifd1: false, xmp: false, icc: false, iptc: false, jfif: false, ihdr: false, reviveValues: false, translateValues: true });
+    }).then(function (m) {
+      if (!m) { $("exifOut").textContent = "File: " + f.name + "\nNo EXIF metadata found."; return; }
+      var lat = Number(m.latitude), lon = Number(m.longitude);
+      var hasGps = m.latitude != null && m.longitude != null && isFinite(lat) && isFinite(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180 && !(lat === 0 && lon === 0);
+      var ref = typeof m.GPSAltitudeRef === "number" ? m.GPSAltitudeRef : (m.GPSAltitudeRef && m.GPSAltitudeRef[0]);
+      var alt = typeof m.GPSAltitude === "number" && isFinite(m.GPSAltitude) ? Math.round((ref === 1 ? -1 : 1) * m.GPSAltitude * 10) / 10 : null;
+      var when = m.DateTimeOriginal || m.CreateDate || m.ModifyDate || "";
+      $("exifOut").textContent = "File: " + f.name + "\n"
+        + exifLine("Camera", [m.Make, m.Model].filter(Boolean).join(" "))
+        + exifLine("Lens", m.LensModel)
+        + exifLine("Taken (as recorded)", when ? String(when) + (m.OffsetTimeOriginal ? " " + m.OffsetTimeOriginal : " (no time zone recorded)") : "")
+        + exifLine("Software", m.Software)
+        + exifLine("Orientation", m.Orientation)
+        + (hasGps ? "GPS: " + lat.toFixed(6) + ", " + lon.toFixed(6) + (alt !== null ? " (altitude " + alt + " m)" : "") + "\n" : "GPS: none\n")
+        + "Tags read: " + Object.keys(m).length;
+      if (hasGps) { lastExif = { name: f.name, lat: Number(lat.toFixed(6)), lon: Number(lon.toFixed(6)) }; $("exifPlace").disabled = false; }
+    }).catch(function () { $("exifOut").textContent = "Could not read metadata from that file."; });
+  });
+  $("exifPlace").addEventListener("click", function () {
+    if (!lastExif) return;
+    var label = ("Photo: " + lastExif.name).slice(0, 120);
+    state.c.places.push({ id: newId("m"), label: label, lat: lastExif.lat, lon: lastExif.lon, evidenceIds: [] });
+    save(); renderMap();
+    sha256Text(label + "@" + lastExif.lat + "," + lastExif.lon).then(function (d) { logAction("add_place", d); });
+    say("Photo place added to the offline map.");
+  });
+
+  // ---- 1.0: Graph, Timeline, and Offline Map (each with table alternative) ----
+  function svgEl(tag, attrs, text) {
+    var el = document.createElementNS(SVG_NS, tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { el.setAttribute(k, String(attrs[k])); });
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+  function addRow(tbody, cells) {
+    var tr = document.createElement("tr");
+    cells.forEach(function (c) {
+      var td = document.createElement("td");
+      if (c && c.nodeType) td.appendChild(c);
+      else td.textContent = String(c == null ? "" : c);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  }
+  function parseTlSortKey(raw) {
+    var m = /(\d{4})(?:-(\d{1,2})(?:-(\d{1,2})(?:[T\s](\d{1,2}):(\d{2}))?)?)?/.exec(String(raw || "").trim());
+    if (!m) return "9999-99-99T99:99";
+    return m[1] + "-" + (m[2] || "01").padStart(2, "0") + "-" + (m[3] || "01").padStart(2, "0") + "T" + (m[4] || "00").padStart(2, "0") + ":" + (m[5] || "00").padStart(2, "0");
+  }
+  // Simplified coarse continent polygons (public domain Natural Earth 110m inspired, equirectangular 640x320)
+  var LAND_POLYS = [
+    "46,45 128,38 192,64 176,122 140,148 110,136 86,102",
+    "176,154 218,162 246,204 220,278 192,262 178,200",
+    "292,50 374,44 388,88 334,104 294,88",
+    "288,112 366,112 396,170 364,250 330,248 296,170",
+    "384,42 548,46 576,106 516,154 440,152 394,106",
+    "492,198 566,200 578,248 532,262 496,240"
+  ];
+  function renderGraph() {
+    var svg = $("graphSvg"), tb = $("graphTable").querySelector("tbody");
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    tb.textContent = "";
+    var ents = state.c.entities, lnks = state.c.links;
+    var fSel = $("lnkFrom"), tSel = $("lnkTo");
+    fSel.textContent = ""; tSel.textContent = "";
+    ents.forEach(function (e) {
+      [fSel, tSel].forEach(function (sel) {
+        var o = document.createElement("option"); o.value = e.id; o.textContent = e.label + " (" + e.type + ")"; sel.appendChild(o);
+      });
+    });
+    var n = ents.length, cx = 320, cy = 150, rx = Math.min(220, 80 + n * 24), ry = Math.min(105, 50 + n * 12);
+    var pos = Object.create(null);
+    ents.forEach(function (e, i) {
+      var ang = n <= 1 ? 0 : (2 * Math.PI * i) / n - Math.PI / 2;
+      pos[e.id] = { x: Math.round(n <= 1 ? cx : cx + rx * Math.cos(ang)), y: Math.round(n <= 1 ? cy : cy + ry * Math.sin(ang)), e: e };
+      addRow(tb, [e.label, e.type, (e.evidenceIds || []).join(", ")]);
+    });
+    lnks.forEach(function (l) {
+      var a = pos[l.from], b = pos[l.to]; if (!a || !b) return;
+      svg.appendChild(svgEl("line", { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: "currentColor", "stroke-width": 2 }));
+      svg.appendChild(svgEl("text", { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - 6, "text-anchor": "middle", "font-size": 11, fill: "currentColor" }, l.relation));
+      addRow(tb, [a.e.label + " -> " + b.e.label, l.relation, (l.evidenceIds || []).join(", ")]);
+    });
+    ents.forEach(function (e) {
+      var p = pos[e.id];
+      svg.appendChild(svgEl("circle", { cx: p.x, cy: p.y, r: 22, fill: "var(--card)", stroke: "var(--acc)", "stroke-width": 2 }));
+      svg.appendChild(svgEl("text", { x: p.x, y: p.y + 4, "text-anchor": "middle", "font-size": 11, fill: "currentColor" }, e.label.slice(0, 14)));
+    });
+  }
+  function renderTimeline() {
+    var svg = $("tlSvg"), tb = $("tlTable").querySelector("tbody");
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    tb.textContent = "";
+    var evs = state.c.events.slice().sort(function (a, b) {
+      var ka = parseTlSortKey(a.rawDate), kb = parseTlSortKey(b.rawDate);
+      return ka < kb ? -1 : ka > kb ? 1 : 0;
+    });
+    svg.appendChild(svgEl("line", { x1: 30, y1: 80, x2: 610, y2: 80, stroke: "var(--line)", "stroke-width": 3 }));
+    evs.forEach(function (ev, i) {
+      var x = evs.length <= 1 ? 320 : 50 + Math.round((540 * i) / (evs.length - 1));
+      svg.appendChild(svgEl("circle", { cx: x, cy: 80, r: 7, fill: "var(--acc)" }));
+      svg.appendChild(svgEl("text", { x: x, y: 60, "text-anchor": "middle", "font-size": 11, fill: "currentColor" }, ev.rawDate.slice(0, 16)));
+      svg.appendChild(svgEl("text", { x: x, y: 105, "text-anchor": "middle", "font-size": 11, fill: "currentColor" }, ev.label.slice(0, 18)));
+      addRow(tb, [ev.rawDate, ev.uncertainty, ev.label]);
+    });
+  }
+  function renderMap() {
+    var svg = $("mapSvg"), tb = $("mapTable").querySelector("tbody");
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    tb.textContent = "";
+    svg.appendChild(svgEl("rect", { x: 0, y: 0, width: 640, height: 320, fill: "var(--bg)" }));
+    LAND_POLYS.forEach(function (pts) {
+      svg.appendChild(svgEl("polygon", { points: pts, fill: "var(--line)", stroke: "var(--mut)", "stroke-width": 1 }));
+    });
+    state.c.places.forEach(function (p) {
+      var x = Math.round(((Number(p.lon) + 180) / 360) * 640 * 10) / 10;
+      var y = Math.round(((90 - Number(p.lat)) / 180) * 320 * 10) / 10;
+      svg.appendChild(svgEl("circle", { cx: x, cy: y, r: 6, fill: "var(--acc)" }));
+      svg.appendChild(svgEl("text", { x: x + 8, y: y + 4, "font-size": 11, fill: "currentColor" }, p.label.slice(0, 18)));
+      var a = document.createElement("a");
+      a.href = "https://www.openstreetmap.org/?mlat=" + encodeURIComponent(p.lat) + "&mlon=" + encodeURIComponent(p.lon) + "#map=10/" + encodeURIComponent(p.lat) + "/" + encodeURIComponent(p.lon);
+      a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "OpenStreetMap";
+      addRow(tb, [p.label, p.lat + ", " + p.lon, a]);
+    });
+  }
+  function renderAnalysis() { renderGraph(); renderTimeline(); renderMap(); }
+
+  $("entAdd").addEventListener("click", function () {
+    var label = $("entLabel").value.trim(); if (!label) { say("Enter an entity label."); return; }
+    var evs = $("entEv").value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+    state.c.entities.push({ id: newId("e"), label: label, type: $("entType").value, evidenceIds: evs });
+    save(); renderAnalysis(); $("entLabel").value = ""; $("entEv").value = "";
+    sha256Text(label).then(function (d) { logAction("add_entity", d); });
+    say("Entity added.");
+  });
+  $("lnkAdd").addEventListener("click", function () {
+    var f = $("lnkFrom").value, t = $("lnkTo").value, rel = $("lnkRel").value.trim() || "related_to";
+    if (!f || !t) { say("Add at least two entities first."); return; }
+    state.c.links.push({ id: newId("l"), from: f, to: t, relation: rel, evidenceIds: [] });
+    save(); renderAnalysis(); $("lnkRel").value = "";
+    sha256Text(f + "->" + t + ":" + rel).then(function (d) { logAction("add_link", d); });
+    say("Link added.");
+  });
+  $("tlAdd").addEventListener("click", function () {
+    var rawDate = $("tlDate").value.trim(), label = $("tlLabel").value.trim();
+    if (!rawDate || !label) { say("Enter both original date string and event label."); return; }
+    state.c.events.push({ id: newId("t"), rawDate: rawDate, uncertainty: $("tlUnc").value, label: label, evidenceIds: [] });
+    save(); renderTimeline(); $("tlDate").value = ""; $("tlLabel").value = "";
+    sha256Text(rawDate + ":" + label).then(function (d) { logAction("add_event", d); });
+    say("Timeline event added.");
+  });
+  $("mapAdd").addEventListener("click", function () {
+    var label = $("mapLabel").value.trim(), lat = Number($("mapLat").value), lon = Number($("mapLon").value);
+    if (!label || !isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+      say("Enter a place label, latitude (-90..90), and longitude (-180..180)."); return;
+    }
+    state.c.places.push({ id: newId("m"), label: label, lat: lat, lon: lon, evidenceIds: [] });
+    save(); renderMap(); $("mapLabel").value = ""; $("mapLat").value = ""; $("mapLon").value = "";
+    sha256Text(label + "@" + lat + "," + lon).then(function (d) { logAction("add_place", d); });
+    say("Place added to offline map.");
+  });
+
+  // ---- 1.0: Reports (non-destructive redaction preview, Markdown, inert HTML, STIX 2.1) ----
+  function applyRedactions(text, rawTerms) {
+    var out = String(text || "");
+    String(rawTerms || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean)
+      .sort(function (a, b) { return b.length - a.length; })
+      .forEach(function (term) {
+        out = out.replace(new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "[REDACTED]");
+      });
+    return out;
+  }
+  function escHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function buildMd(terms) {
+    var r = function (s) { return applyRedactions(s, terms); };
+    var lines = ["# " + (r(state.c.title) || "Untitled Case"), "", "**Question:** " + (r(state.c.question) || "(none)"), ""];
+    lines.push("## Evidence (" + state.c.records.length + ")");
+    state.c.records.forEach(function (x) {
+      lines.push("- **" + r(x.label) + "** (" + x.kind + ")" + (x.source ? " — source: " + r(x.source) : "") + (x.digest ? " — SHA-256 `" + x.digest + "`" : ""));
+      if (x.text) lines.push("  > " + r(x.text).replace(/\r?\n/g, " "));
+    });
+    lines.push("", "## Entities (" + state.c.entities.length + ") & Links (" + state.c.links.length + ")");
+    state.c.entities.forEach(function (e) { lines.push("- [" + e.type + "] " + r(e.label)); });
+    state.c.links.forEach(function (l) { lines.push("- " + l.from + " --(" + r(l.relation) + ")--> " + l.to); });
+    lines.push("", "## Timeline (" + state.c.events.length + ")");
+    state.c.events.slice().sort(function (a, b) { var ka = parseTlSortKey(a.rawDate), kb = parseTlSortKey(b.rawDate); return ka < kb ? -1 : ka > kb ? 1 : 0; }).forEach(function (ev) { lines.push("- " + r(ev.rawDate) + " [" + ev.uncertainty + "]: " + r(ev.label)); });
+    lines.push("", "## Places (" + state.c.places.length + ")");
+    state.c.places.forEach(function (p) { lines.push("- " + r(p.label) + " (" + p.lat + ", " + p.lon + ")"); });
+    lines.push("", "## Observations (" + state.c.observations.length + ")");
+    state.c.observations.forEach(function (o) { lines.push("- " + r(o.text)); });
+    lines.push("", "## Custody log", "- Entries: " + state.custody.length);
+    if (state.failed.length) lines.push("- Unverified entries kept aside: " + state.failed.length);
+    return lines.join("\n") + "\n";
+  }
+  function buildInertHtml(terms) {
+    var md = buildMd(terms), title = escHtml(applyRedactions(state.c.title || "IntelInsight Report", terms));
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">\n<title>' + title + '</title>\n<sty' + 'le>body{font:16px/1.6 system-ui,sans-serif;max-width:780px;margin:2rem auto;padding:0 1rem;color:#1f1c19;background:#faf8f4}pre{white-space:pre-wrap;overflow-wrap:anywhere}</sty' + 'le>\n</head>\n<body>\n<h1>' + title + '</h1>\n<pre>' + escHtml(md) + '</pre>\n</body>\n</html>\n';
+  }
+  function stixUuid(seed) {
+    var h = 2166136261, s = String(seed || "0");
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    var hex = (h.toString(16).padStart(8, "0") + s.length.toString(16).padStart(4, "0")).repeat(4).slice(0, 32);
+    return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-4" + hex.slice(13, 16) + "-a" + hex.slice(17, 20) + "-" + hex.slice(20, 32);
+  }
+  function buildStix() {
+    var ts = new Date().toISOString(), objs = [], idMap = Object.create(null);
+    state.c.records.forEach(function (r, idx) {
+      var oid = "observed-data--" + stixUuid("rec:" + (r.id || idx)); idMap[r.id || ("r" + idx)] = oid;
+      objs.push({ type: "observed-data", spec_version: "2.1", id: oid, created: ts, modified: ts, first_observed: ts, last_observed: ts, number_observed: 1, objects: { "0": { type: "artifact", mime_type: r.mediaType || "text/plain", hashes: r.digest ? { "SHA-256": r.digest } : {} } } });
+    });
+    state.c.entities.forEach(function (e, idx) {
+      var iid = "indicator--" + stixUuid("ent:" + (e.id || idx)); idMap[e.id] = iid;
+      objs.push({ type: "indicator", spec_version: "2.1", id: iid, created: ts, modified: ts, name: e.label, indicator_types: [String(e.type || "unknown").toLowerCase()], pattern_type: "stix", pattern: "[x-intelinsight:label = '" + String(e.label).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "']", valid_from: ts });
+    });
+    state.c.links.forEach(function (l, idx) {
+      if (!idMap[l.from] || !idMap[l.to]) return;
+      objs.push({ type: "relationship", spec_version: "2.1", id: "relationship--" + stixUuid("lnk:" + (l.id || idx)), created: ts, modified: ts, relationship_type: String(l.relation || "related-to").toLowerCase().replace(/[^a-z0-9-]+/g, "-"), source_ref: idMap[l.from], target_ref: idMap[l.to] });
+    });
+    return { type: "bundle", id: "bundle--" + stixUuid("case:" + (state.c.title || "untitled")), objects: objs };
+  }
+  function downloadText(text, name, mime) {
+    var a = document.createElement("a"); a.download = name;
+    var u = URL.createObjectURL(new Blob([text], { type: mime }));
+    a.href = u; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
+  }
+  function renderReportPreview() { $("repOut").textContent = buildMd($("redactTerms").value); }
+  $("repPreview").addEventListener("click", function () { renderReportPreview(); say("Report preview updated (originals unchanged)."); });
+  $("repMd").addEventListener("click", function () { downloadText(buildMd($("redactTerms").value), "intelinsight-report.md", "text/markdown;charset=utf-8"); say("Saved Markdown report."); });
+  $("repHtml").addEventListener("click", function () { downloadText(buildInertHtml($("redactTerms").value), "intelinsight-report.html", "text/html;charset=utf-8"); say("Saved inert HTML report."); });
+  $("repPrint").addEventListener("click", function () { renderReportPreview(); window.print(); });
+  function savePlaces(kind) {
+    var pl = state.c.places;
+    if (!pl.length) { say("Add a place first."); return; }
+    if (kind === "geo") downloadText(JSON.stringify(Core.placesGeoJson(pl), null, 2) + "\n", "intelinsight-places.geojson", "application/geo+json");
+    if (kind === "kml") downloadText(Core.placesKml(pl, state.c.title || "IntelInsight places"), "intelinsight-places.kml", "application/vnd.google-earth.kml+xml");
+    if (kind === "csv") downloadText(Core.placesCsv(pl), "intelinsight-places.csv", "text/csv;charset=utf-8");
+    say("Saved " + pl.length + " place(s) as " + { geo: "GeoJSON", kml: "KML", csv: "CSV" }[kind] + ".");
+  }
+  $("mapGeo").addEventListener("click", function () { savePlaces("geo"); });
+  $("mapKml").addEventListener("click", function () { savePlaces("kml"); });
+  $("mapCsv").addEventListener("click", function () { savePlaces("csv"); });
+  $("repStix").addEventListener("click", function () { download(buildStix(), "intelinsight-stix-2.1.json"); say("Exported STIX 2.1 bundle."); });
+
+  fillCaseFields(); renderCase(); renderCustody(); renderAnalysis(); showPrev();
+  applyHash(true);
+})();
+</script>
+</body>
+</html>

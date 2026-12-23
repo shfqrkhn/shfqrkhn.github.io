@@ -1,0 +1,60 @@
+"""B1: one proposed Library recipe record, its typed relations and what the validator refuses."""
+import copy
+import unittest
+
+from builder import catalogue
+
+RECORDS = catalogue.records()
+
+
+class Catalogue(unittest.TestCase):
+    def test_the_real_record_is_valid(self):
+        self.assertEqual([r["id"] for r, _ in RECORDS], ["eggspress-egg-salad", "quick-toast"])
+        self.assertEqual(catalogue.problems(RECORDS), [])
+        ingredients = catalogue.payload(RECORDS[0][0])["ingredients"]
+        self.assertEqual(ingredients[0]["id"], "eggs")
+
+    def broken(self, change):
+        records = copy.deepcopy(RECORDS)
+        change(records[0][0], records)
+        return catalogue.problems(records)
+
+    def test_refused(self):
+        def attach(path):
+            return lambda r, a: r.update(assets=[path])
+
+        def amount(value, **more):
+            return lambda r, a: r.update(quantities=[dict({"id": "x", "amt": value, "unit": "cup"}, **more)])
+
+        cases = {
+            "script attachment": attach("run.js"),
+            "html attachment": attach("page.html"),
+            "attachment outside": attach("../../../builder/registry.json"),
+            "remote attachment": attach("https://example.com/a.png"),
+            "absolute attachment": attach("C:/a.png"),
+            "absent attachment": attach("nothing.png"),
+            "no rights": lambda r, a: r.pop("rights"),
+            "unknown rights": lambda r, a: r["rights"].update(basis="RIGHTS_UNKNOWN"),
+            "no attribution": lambda r, a: r.update(attribution=""),
+            "broken reference": lambda r, a: r.update(relations=[{"verb": "uses", "id": "nothing"}]),
+            "unknown verb": lambda r, a: r.update(relations=[{"verb": "likes", "id": "spoonspool-recipes"}]),
+            "points at itself": lambda r, a: r.update(relations=[{"verb": "requires", "id": r["id"]}]),
+            "duplicate slug": lambda r, a: a.append(copy.deepcopy(a[0])),
+            "unsafe slug": lambda r, a: r.update(id="Egg Salad"),
+            "broken payload": lambda r, a: r.update(payload={"source": r["payload"]["source"], "block": "recipe-content", "id": "gone"}),
+            "payload outside": lambda r, a: r["payload"].update(source="../x.html"),
+            "negative amount": amount("-1"),
+            "zero amount": amount("0"),
+            "zero denominator": amount("1/0"),
+            "words as amount": amount("some"),
+            "backwards range": amount("3-2"),
+            "amount without unit": amount("1", unit=""),
+            "amount to taste": amount("1", kind="taste"),
+        }
+        for name, change in cases.items():
+            with self.subTest(name):
+                self.assertNotEqual(self.broken(change), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en" data-app data-theme="paper" data-look="paper" style="--hue:73">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SMOrAmDuPNlaZZFwTloYzSj+SmdNFeoY3gafAv4GLCM=' 'sha256-idoDnCsmtH0Q2Go0DH0YNDSztn2JC11gp/H0C3mGP30=' 'sha256-3yqoG/GGURgNsL13ZQLHyLGH10YmYPMLPmPjGPH6EsA=' 'sha256-Xm8HRj8JHigOUFcX/H/q08Nmf3mYvfrGnF7x7bnE+j4='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- StepSleuth 1.3.0. Single file, offline, no network. Fira Sans (SIL OFL 1.1) embedded as subset woff2. Bootstrap and Bootstrap Icons removed in 1.1.0. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#faf8f4">
+<meta name="application-version" content="1.3.0">
+<meta name="description" content="StepSleuth Step Counter: turn an activity and its duration into an estimated step count.">
+<title>StepSleuth Step Counter</title>
+<script>
+@@LOOK-BOOTSTRAP:stepsleuth.look@@
+</script>
+<style>
+/* @@KIT-CSS:Core@@ */
+
+/* App colour variables follow the kit tokens (looks and accent hue come from the kit). */
+:root{--surface:var(--card);--ink:var(--fg);--muted:var(--mut);--ctl:color-mix(in srgb,var(--fg) 55%,var(--bg));
+  --accent:var(--acc);--accent-ink:var(--on-acc);--focus:var(--acc);--success:var(--acc);
+  --danger:#A02A22;--warning:#7A5200;--scrim:rgba(31,41,51,.55)}
+html[data-theme="charcoal"],html[data-theme="black"]{--danger:#F08A80;--warning:#E3B55B;--scrim:rgba(0,0,0,.7)}
+:root{
+  --s7:48px;--s8:64px;--s6:32px;
+  --r-ctl:8px;--r-slip:var(--r);
+  --fs-body:1rem;--fs-fig-sm:2rem;--bw-fig:4px;--bw-fig-sm:3px;--fs-lead:1.125rem;--fs-step:1.5rem;--fs-title:2rem;--fs-fig:3.5rem;
+  --t-fast:150ms;--ease:cubic-bezier(.2,.7,.2,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:var(--fs-body);line-height:1.5;font-variant-numeric:tabular-nums;min-height:100dvh;display:flex;flex-direction:column;overflow-wrap:anywhere}
+h1,h2,h3,p,dl,dd,ol,ul{margin:0}
+h1,h2,h3{font-weight:600;line-height:1.15;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+
+.ic{width:1.25em;height:1.25em;flex:none;fill:currentColor}
+.btn,.views button{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2)}
+footer button{display:inline-flex;align-items:center;gap:var(--s2)}
+/* page chrome */
+.top-bar{padding-top:var(--s1)}
+.ph .ib .t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ph .aic{width:28px;height:28px}
+.ph{flex-wrap:wrap}
+@media (max-width:419px){.ph{gap:var(--s1)}}
+@media (max-width:359px){.ph .aic{display:none}.ph h1{font-size:1.1rem}}
+.wrap{width:100%;max-width:70rem;margin:0 auto;padding:0 var(--s4)}
+header.top{padding-top:var(--s4);display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--s4)}
+header.top .titles{flex:1 1 18rem}
+#main-subtitle{margin-top:var(--s2);font-size:var(--fs-lead);color:var(--muted);max-width:40rem}
+.lang{display:inline-flex}
+.lang button{min-width:44px;min-height:44px;background:var(--surface);border:2px solid var(--ctl);cursor:pointer;font-weight:400}
+.lang button:first-child{border-radius:var(--r-ctl) 0 0 var(--r-ctl)}
+.lang button:last-child{border-radius:0 var(--r-ctl) var(--r-ctl) 0;margin-left:-2px}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600;border-color:var(--ink)}
+.lang button:focus-visible{outline-offset:-3px}
+
+.views{display:flex;gap:var(--s5);margin-top:var(--s6);border-bottom:1px solid var(--line)}
+.views button{min-height:44px;padding:0 var(--s1);background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;color:var(--muted);font-weight:400;margin-bottom:-1px}
+.views button:hover{color:var(--ink)}
+.views button[aria-current="page"]{color:var(--ink);font-weight:600;border-bottom-color:var(--accent)}
+
+main.wrap{flex:1 0 auto;padding-top:var(--s6);padding-bottom:var(--s8)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s7)}
+@media (min-width:56rem){.layout{grid-template-columns:minmax(0,36rem) minmax(16rem,22rem);gap:var(--s8);align-items:start}.slip-col{position:sticky;top:var(--s5)}}
+
+/* rail */
+.rail{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}
+.rail button{width:100%;min-height:44px;background:none;border:0;border-top:6px solid var(--ctl);padding:var(--s2) 0 0;text-align:left;color:var(--muted);cursor:pointer}
+.rail button[data-state="done"]{border-top-color:var(--success);color:var(--ink)}
+.rail button[data-state="current"]{border-top-color:var(--accent);color:var(--ink);font-weight:600}
+.rail button[aria-disabled="true"]{cursor:default;text-decoration:underline dotted;text-underline-offset:4px}
+.rail-hint{margin:0 0 var(--s2)}
+#step-title{font-size:var(--fs-step);margin-top:var(--s6);outline-offset:6px}
+.step{margin-top:var(--s5);animation:in var(--t-fast) var(--ease)}
+.step[hidden]{display:none}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.lead{font-size:var(--fs-lead);max-width:34rem}
+.field{margin-top:var(--s5)}
+.field[hidden]{display:none}
+.field label{display:block;font-weight:600;margin-bottom:var(--s1)}
+.hint{color:var(--muted);margin-bottom:var(--s2);font-size:1rem}
+.ctl{width:100%;min-height:52px;padding:0 var(--s4);background:var(--surface);border:2px solid var(--ctl);border-radius:var(--r-ctl);appearance:none;-webkit-appearance:none}
+.ctl:hover{border-color:var(--ink)}
+.ctl[aria-invalid="true"]{border-color:var(--danger)}
+.selwrap{position:relative}
+.selwrap::after{content:"";position:absolute;right:var(--s4);top:50%;width:8px;height:8px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+select.ctl{padding-right:var(--s7);text-overflow:ellipsis}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s4)}
+.pair .field{display:flex;flex-direction:column}
+.pair .hint{flex:1 0 auto}
+.err{color:var(--danger);margin-top:var(--s2);font-weight:600}
+.err:empty{display:none}
+.note{margin-top:var(--s4);color:var(--warning);font-weight:600}
+.note:empty{display:none}
+.factor{margin-top:var(--s4);color:var(--muted)}
+.nav{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s6)}
+.btn{min-height:48px;min-width:44px;padding:0 var(--s5);border-radius:var(--r-ctl);border:2px solid var(--ctl);background:none;cursor:pointer;font-weight:600;transition:background-color var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.primary:hover{border-color:var(--ink)}
+.btn[hidden]{display:none}
+
+/* result */
+.fig-label{color:var(--muted)}
+.fig,.slip dd{font-family:"Fira Sans",system-ui,"Segoe UI",sans-serif}
+.fig{font-size:var(--fs-fig);font-weight:600;line-height:1;letter-spacing:-.02em;display:inline-block;padding-bottom:var(--s2);border-bottom:var(--bw-fig) solid var(--accent);margin-top:var(--s1)}
+.speed{margin-top:var(--s5)}
+.speed .fig{font-size:var(--fs-fig-sm);border-bottom-width:var(--bw-fig-sm)}
+.speed[hidden]{display:none}
+.explain{margin-top:var(--s6);max-width:34rem}
+.explain h3{font-size:var(--fs-lead);margin-bottom:var(--s2)}
+.explain p{color:var(--muted)}
+.explain strong{color:var(--ink);font-weight:600}
+
+/* slip: the one surface */
+.slip{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s5);box-shadow:var(--shadow)}
+.slip h2{font-size:var(--fs-lead);margin-bottom:var(--s4)}
+.slip .row{display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--s2);padding:var(--s2) 0}
+.slip dt{flex:0 0 auto;color:var(--muted)}
+.slip .lead-dots{flex:1 1 var(--s5);min-width:var(--s4);border-bottom:2px dotted var(--ctl);transform:translateY(-4px)}
+.slip dd{flex:0 1 auto;text-align:right;font-weight:600;max-width:60%;overflow-wrap:anywhere}
+.slip dd.pending{font-weight:400;color:var(--muted)}
+.slip .row[hidden]{display:none}
+
+/* settings and day list */
+.more{margin-top:var(--s6);border-top:1px solid var(--line);padding-top:var(--s4)}
+.more summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.more h3{font-size:var(--fs-lead);margin-bottom:var(--s2)}
+.more .field{margin-top:var(--s4)}
+.more .nav{margin-top:var(--s4)}
+.daylist{list-style:none;padding:0;margin:var(--s3) 0 0}
+.daylist li{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);align-items:center;justify-content:space-between;padding:var(--s2) 0;border-bottom:1px solid var(--line)}
+.daylist .btn{min-height:44px;padding:0 var(--s3)}
+.odo{display:inline-flex;align-items:baseline;gap:0;overflow:hidden;line-height:1.05;vertical-align:bottom}
+.odo-d{display:inline-block;height:1.05em;overflow:hidden;vertical-align:bottom}
+.odo-d>span{display:block;white-space:pre;line-height:1.05em}
+@media (prefers-reduced-motion:no-preference){
+  .odo-d>span{transition:transform .22s ease}
+  .daylist li.item-fading-out{opacity:0;overflow:hidden;pointer-events:none;margin:0;padding-block:0;border-width:0;transition:opacity .15s ease,max-height .18s ease,margin .18s ease,padding .18s ease,border-width .18s ease}
+}
+.daylist li.item-fading-out{opacity:0}
+:root[data-look=ink] .odo-d>span,:root[data-look=ink] .daylist li.item-fading-out{transition:none!important;animation:none!important}
+.stat{margin-top:var(--s3);color:var(--muted)}
+.stat:empty{display:none}
+/* factors table */
+.factors{max-width:44rem}
+.factors h2{font-size:var(--fs-step)}
+.factors .lead{margin-top:var(--s2);color:var(--muted)}
+.tablewrap{margin-top:var(--s5);overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:var(--s3) var(--s3) var(--s3) 0;border-bottom:1px solid var(--line)}
+th{font-weight:600;border-bottom:2px solid var(--ink);color:var(--ink)}
+td:last-child,th:last-child{padding-right:0}
+#view-factors[hidden],#view-estimate[hidden]{display:none}
+
+/* footer and dialogs */
+footer{border-top:1px solid var(--line);padding:var(--s5) 0 var(--s7);color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:var(--s3) var(--s5);align-items:center}
+footer p{max-width:44rem}
+footer button{min-height:44px;min-width:44px;padding:0 var(--s3);background:none;border:1px solid var(--ctl);border-radius:var(--r-ctl);cursor:pointer;color:var(--ink)}
+footer button:hover{border-color:var(--ink)}
+footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:var(--ink);text-decoration:underline}
+dialog{max-width:36rem;width:calc(100% - 2*var(--s4));max-height:calc(100dvh - 2*var(--s4));overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:var(--r);padding:var(--s5)}
+dialog::backdrop{background:var(--scrim)}
+dialog h2{font-size:var(--fs-step)}
+dialog h3{font-size:var(--fs-lead);margin-top:var(--s5)}
+dialog p{margin-top:var(--s2)}
+dialog .btn{margin-top:var(--s5)}
+
+@media (max-width:30rem){
+  :root{--fs-title:1.75rem;--fs-fig:3rem}
+  .slip{padding:var(--s4)}
+}
+@media (prefers-reduced-motion:reduce){.step{animation:none;opacity:1}.btn{transition:none}.odo-d>span,.daylist li.item-fading-out{transition:none!important}}
+
+@media print{
+  html[data-theme]{--bg:#fff;--card:#fff;--surface:#fff;--ink:#000;--muted:#333;--line:#999;--ctl:#666;--accent:#000;--success:#000}
+  .ph,.skip,.lang,.views,.rail,.nav,footer,#step-title,.step,#main-subtitle,dialog,.more{display:none!important}
+  body{background:#fff;color:#000;font-size:12pt}
+  main.wrap{padding:0}
+  .layout{display:block}
+  .slip{border:1px solid #000;padding:12pt;border-radius:0}
+  .slip-col{position:static}
+  header.top{padding-top:0}
+  .tablewrap{overflow:visible}
+  tr{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skip-link">Skip</a>
+<div class="wrap top-bar"><div class="ph">
+  <a class="ib" href="../" id="back-to-hub" aria-label="Omnevum home"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+  <svg class="tb aic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M7 21l3 -4"/><path d="M16 21l-2 -4l-3 -3l1 -6"/><path d="M6 12l2 -3l4 -1l3 3l3 1"/></svg>
+  <h1 id="main-title">StepSleuth Step Counter</h1>
+  <button type="button" class="ib" id="open-help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg><span class="t">Help</span></button>
+  <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+</div></div>
+
+<div class="wrap">
+<header class="top">
+  <div class="titles">
+    <p id="main-subtitle">Activity to steps. Every stride leaves a clue.</p>
+  </div>
+  <div class="lang" role="group" id="lang-group" aria-label="Language">
+    <button type="button" id="lang-en" class="lang-btn active" aria-pressed="true" lang="en">EN</button>
+    <button type="button" id="lang-fr" class="lang-btn" aria-pressed="false" lang="fr">FR</button>
+  </div>
+</header>
+
+<div class="views" role="group" id="views-group" aria-label="Views">
+  <button type="button" id="tab-estimate" aria-current="page"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M7 21l3 -4"/><path d="M16 21l-2 -4l-3 -3l1 -6"/><path d="M6 12l2 -3l4 -1l3 3l3 1"/></svg><span class="t">Estimate</span></button>
+  <button type="button" id="tab-factors"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l11 0"/><path d="M9 12l11 0"/><path d="M9 18l11 0"/><path d="M5 6l0 .01"/><path d="M5 12l0 .01"/><path d="M5 18l0 .01"/></svg><span class="t">Factors</span></button>
+</div>
+</div>
+
+<main id="main" class="wrap" tabindex="-1">
+<p class="err" id="content-err" role="alert" hidden></p>
+<div id="view-estimate">
+ <div class="layout">
+  <div class="stepcol">
+    <ol class="rail" id="rail">
+      <li><button type="button" id="rail-1" data-step="1">Activity</button></li>
+      <li><button type="button" id="rail-2" data-step="2" aria-describedby="rail-hint">Time</button></li>
+      <li><button type="button" id="rail-3" data-step="3" aria-describedby="rail-hint">Result</button></li>
+    </ol>
+    <p class="hint rail-hint" id="rail-hint" hidden>Tap Next to unlock.</p>
+    <h2 id="step-title" tabindex="-1">1/3 Activity</h2>
+
+    <section class="step" id="step-1" aria-labelledby="step-title">
+      <p class="lead" id="instr-1"></p>
+      <div class="field">
+        <label for="activity" id="activity-label">Activity</label>
+        <div class="selwrap"><select id="activity" class="ctl"></select></div>
+        <p class="factor" id="factor-hint"></p>
+      </div>
+    </section>
+
+    <section class="step" id="step-2" aria-labelledby="step-title" hidden>
+      <p class="lead" id="instr-2"></p>
+      <p class="hint" id="example-note"></p>
+      <div class="field" id="distance-container" hidden>
+        <label for="distance" id="distance-label-text">Distance (km)</label>
+        <p class="hint" id="distance-hint"></p>
+        <input type="number" id="distance" value="5" min="0" step="any" class="ctl" placeholder="5" aria-describedby="distance-hint distance-err" inputmode="decimal">
+        <p class="err" id="distance-err" role="alert"></p>
+      </div>
+      <div class="pair">
+        <div class="field" id="minutes-container">
+          <label for="minutes" id="minutes-label">Minutes</label>
+          <p class="hint" id="minutes-hint"></p>
+          <input type="text" id="minutes" value="35" class="ctl" placeholder="35" aria-describedby="minutes-hint time-err" inputmode="numeric" autocomplete="off">
+        </div>
+        <div class="field" id="seconds-container">
+          <label for="seconds" id="seconds-label">Seconds</label>
+          <p class="hint" id="seconds-hint"></p>
+          <input type="text" id="seconds" value="32" class="ctl" placeholder="32" aria-describedby="seconds-hint time-err" inputmode="numeric" autocomplete="off">
+        </div>
+      </div>
+      <p class="err" id="time-err" role="alert"></p>
+    </section>
+
+    <section class="step" id="step-3" aria-labelledby="step-title" hidden>
+      <div id="result" aria-live="polite">
+        <div id="result-grid">
+          <div id="steps-result-container">
+            <p id="steps-label" class="fig-label">Estimated steps</p>
+            <p id="stepsResult" class="fig">0</p>
+          </div>
+          <div id="speed-result-container" class="speed" hidden>
+            <p id="speed-label" class="fig-label">Speed</p>
+            <p id="speedResult" class="fig">0.00</p>
+          </div>
+        </div>
+        <p class="note" id="range-note"></p>
+        <p class="factor" id="stride-dist" hidden></p>
+        <p class="factor" id="stride-steps" hidden></p>
+        <div class="explain">
+          <h3 id="explanation-title">Why</h3>
+          <p id="explanation-text"></p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav">
+      <button type="button" class="btn" id="btn-back" hidden><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l14 0"/><path d="M5 12l6 6"/><path d="M5 12l6 -6"/></svg><span class="t">Back</span></button>
+      <button type="button" class="btn primary" id="btn-next"><span class="t">Next</span><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l14 0"/><path d="M13 18l6 -6"/><path d="M13 6l6 6"/></svg></button>
+      <button type="button" class="btn primary" id="btn-print" hidden><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2"/><path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4"/><path d="M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2l0 -4"/></svg><span class="t">Print</span></button>
+      <button type="button" class="btn" id="btn-change" hidden><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.95 11a8 8 0 1 0 -.5 4m.5 5v-5h-5"/></svg><span class="t">Change</span></button>
+      <button type="button" class="btn" id="btn-add-day" hidden><span class="t">Add to today</span></button>
+    </div>
+
+    <section class="more" id="day" aria-labelledby="day-title">
+      <h3 id="day-title">Today</h3>
+      <p id="day-total" aria-live="polite"></p>
+      <ul class="daylist" id="day-list"></ul>
+      <p class="stat" id="day-status" role="status"></p>
+      <p class="err" id="day-err" role="alert"></p>
+      <div class="nav"><button type="button" class="btn" id="btn-day-clear" hidden>Clear today</button></div>
+    </section>
+
+    <details class="more" id="prefs">
+      <summary id="prefs-sum">My settings</summary>
+      <div class="field">
+        <p class="hint" id="unit-label">Distance unit</p>
+        <div class="lang" role="group" id="unit-group" aria-labelledby="unit-label">
+          <button type="button" id="unit-km" aria-pressed="true">km</button>
+          <button type="button" id="unit-mi" aria-pressed="false">mi</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="height" id="height-label">Height (cm)</label>
+        <p class="hint" id="height-hint">Optional. 50 to 250.</p>
+        <input type="text" id="height" class="ctl" inputmode="decimal" autocomplete="off" aria-describedby="height-hint prefs-err">
+      </div>
+      <div class="field">
+        <label for="stride" id="stride-label">Stride (m)</label>
+        <p class="hint" id="stride-hint">One step, 0.2 to 2. Blank uses height.</p>
+        <input type="text" id="stride" class="ctl" inputmode="decimal" autocomplete="off" aria-describedby="stride-hint prefs-err">
+      </div>
+      <p class="err" id="prefs-err" role="alert"></p>
+      <p class="stat" id="prefs-status" role="status"></p>
+      <div class="nav">
+        <button type="button" class="btn primary" id="btn-prefs-save">Save</button>
+        <button type="button" class="btn" id="btn-prefs-clear">Clear</button>
+      </div>
+    </details>
+  </div>
+
+  <aside class="slip-col" aria-labelledby="slip-title">
+    <div class="slip" id="slip">
+      <h2 id="slip-title">Slip</h2>
+      <dl>
+        <div class="row"><dt id="slip-activity-k">Activity</dt><span class="lead-dots" aria-hidden="true"></span><dd id="slip-activity-v"></dd></div>
+        <div class="row" id="slip-distance-row" hidden><dt id="slip-distance-k">Distance</dt><span class="lead-dots" aria-hidden="true"></span><dd id="slip-distance-v"></dd></div>
+        <div class="row"><dt id="slip-time-k">Time</dt><span class="lead-dots" aria-hidden="true"></span><dd id="slip-time-v"></dd></div>
+        <div class="row" id="slip-speed-row" hidden><dt id="slip-speed-k">Speed</dt><span class="lead-dots" aria-hidden="true"></span><dd id="slip-speed-v"></dd></div>
+        <div class="row"><dt id="slip-rate-k">Steps/min</dt><span class="lead-dots" aria-hidden="true"></span><dd id="slip-rate-v"></dd></div>
+        <div class="row"><dt id="slip-steps-k">Estimated steps</dt><span class="lead-dots" aria-hidden="true"></span><dd id="slip-steps-v"></dd></div>
+      </dl>
+    </div>
+  </aside>
+ </div>
+</div>
+
+<div id="view-factors" class="factors" hidden>
+  <h2 id="summary-title">Factors</h2>
+  <p class="lead" id="factors-lead"></p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th scope="col" id="summary-activity-header">Activity</th><th scope="col" id="summary-factor-header">Steps/min</th></tr></thead>
+      <tbody id="summary-table-body"></tbody>
+    </table>
+  </div>
+  <div class="nav"><button type="button" class="btn primary" id="btn-print-factors"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M17 17h2a2 2 0 0 0 2 -2v-4a2 2 0 0 0 -2 -2h-14a2 2 0 0 0 -2 2v4a2 2 0 0 0 2 2h2"/><path d="M17 9v-4a2 2 0 0 0 -2 -2h-6a2 2 0 0 0 -2 2v4"/><path d="M7 15a2 2 0 0 1 2 -2h6a2 2 0 0 1 2 2v4a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2l0 -4"/></svg><span class="t">Print</span></button></div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p id="foot-text"></p>
+    <a href="https://shfqrkhn.github.io/" id="foot-source" rel="noopener">shfqrkhn.github.io</a>
+    <button type="button" id="open-licences"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 9h.01"/><path d="M11 12h1v4h1"/></svg><span class="t">Licences</span></button>
+  </div>
+</footer>
+
+<dialog id="dlg-help" aria-labelledby="help-title">
+  <h2 id="help-title">Help</h2>
+  <div id="help-body"></div>
+  <button type="button" class="btn primary" id="close-help"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg><span class="t">Close</span></button>
+</dialog>
+<dialog id="dlg-lic" aria-labelledby="lic-title" lang="en">
+  <h2 id="lic-title">Licences</h2>
+  <h3>Fira Sans 4.106 (Regular and SemiBold)</h3>
+  <p>SPDX: OFL-1.1. Copyright: Digitized data copyright (c) 2012-2015, The Mozilla Foundation and Telefonica S.A. Source: github.com/mozilla/Fira. Embedded as a Latin subset in woff2.</p>
+  <p>Licensed under the SIL Open Font License 1.1, openfontlicense.org. Bundled with this page, not sold by itself.</p>
+  <button type="button" class="btn primary" id="close-lic"><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg><span class="t">Close</span></button>
+</dialog>
+
+<script type="application/json" id="ss-content">
+{
+"dataVersion": "1.0.0",
+"date": "2026-10-31",
+"source": "Steps-per-minute conversion factors (English and French activity names) as shipped in app version 1.2.1; verified unchanged when moved into this block in 1.2.2.",
+"activities": [
+{"id": "aerobics_high", "name": {"en": "Aerobics, high intensity", "fr": "A\u00e9robie, haute intensit\u00e9"}, "steps": 190, "type": "simple"},
+{"id": "aerobics_low", "name": {"en": "Aerobics, low intensity", "fr": "A\u00e9robie, basse intensit\u00e9"}, "steps": 115, "type": "simple"},
+{"id": "aerobics_step", "name": {"en": "Aerobics, step", "fr": "A\u00e9robie, step"}, "steps": 145, "type": "simple"},
+{"id": "badminton_game", "name": {"en": "Badminton, game", "fr": "Badminton, match"}, "steps": 150, "type": "simple"},
+{"id": "badminton_rec", "name": {"en": "Badminton, recreational", "fr": "Badminton, r\u00e9cr\u00e9atif"}, "steps": 98, "type": "simple"},
+{"id": "basketball_game", "name": {"en": "Basketball, game", "fr": "Basketball, match"}, "steps": 220, "type": "simple"},
+{"id": "basketball_rec", "name": {"en": "Basketball, recreational", "fr": "Basketball, r\u00e9cr\u00e9atif"}, "steps": 130, "type": "simple"},
+{"id": "boxing_comp", "name": {"en": "Boxing, competitive, in a ring", "fr": "Boxe, comp\u00e9tition, sur un ring"}, "steps": 213, "type": "simple"},
+{"id": "boxing_noncomp", "name": {"en": "Boxing, non-competitive", "fr": "Boxe, sans comp\u00e9tition"}, "steps": 131, "type": "simple"},
+{"id": "canoeing", "name": {"en": "Canoeing, leisurely (4 kmph)", "fr": "Canotage, tranquille (4 km/h)"}, "steps": 70, "type": "simple"},
+{"id": "cycling", "name": {"en": "Cycling", "fr": "Cyclisme"}, "type": "speed_based", "points": [{"speed": 8, "steps": 55}, {"speed": 16, "steps": 93}, {"speed": 24, "steps": 160}, {"speed": 32, "steps": 200}], "unit": "kph"},
+{"id": "dancing_fast", "name": {"en": "Dancing, fast", "fr": "Danse, rapide"}, "steps": 175, "type": "simple"},
+{"id": "dancing_slow", "name": {"en": "Dancing, slow", "fr": "Danse, lente"}, "steps": 55, "type": "simple"},
+{"id": "dancing_social", "name": {"en": "Dancing, socially (rock, disco, etc)", "fr": "Danse, sociale (rock, disco, etc.)"}, "steps": 100, "type": "simple"},
+{"id": "elliptical_fast", "name": {"en": "Elliptical trainer, fast", "fr": "V\u00e9lo elliptique, rapide"}, "steps": 270, "type": "simple"},
+{"id": "elliptical_medium", "name": {"en": "Elliptical trainer, medium", "fr": "V\u00e9lo elliptique, moyen"}, "steps": 200, "type": "simple"},
+{"id": "firewood_carrying", "name": {"en": "Firewood, carrying", "fr": "Bois de chauffage, transport"}, "steps": 176, "type": "simple"},
+{"id": "firewood_chopping", "name": {"en": "Firewood, chopping", "fr": "Bois de chauffage, coupe"}, "steps": 300, "type": "simple"},
+{"id": "firewood_sawing", "name": {"en": "Firewood, sawing with handsaw", "fr": "Bois de chauffage, sciage \u00e0 la main"}, "steps": 113, "type": "simple"},
+{"id": "firewood_stacking", "name": {"en": "Firewood, stacking", "fr": "Bois de chauffage, empilage"}, "steps": 89, "type": "simple"},
+{"id": "gardening_heavy", "name": {"en": "Gardening, heavy", "fr": "Jardinage, intense"}, "steps": 155, "type": "simple"},
+{"id": "gardening_hoeing", "name": {"en": "Gardening, hoeing, moderate", "fr": "Jardinage, binage, mod\u00e9r\u00e9"}, "steps": 93, "type": "simple"},
+{"id": "gardening_weeding", "name": {"en": "Gardening, weeding, (seated/kneeling)", "fr": "Jardinage, d\u00e9sherbage (assis/\u00e0 genoux)"}, "steps": 73, "type": "simple"},
+{"id": "golf_walk", "name": {"en": "Golfing, walking, no cart", "fr": "Golf, marche, sans voiturette"}, "steps": 100, "type": "simple"},
+{"id": "golf_cart", "name": {"en": "Golfing, with a cart", "fr": "Golf, avec voiturette"}, "steps": 70, "type": "simple"},
+{"id": "handball_comp", "name": {"en": "Handball, competitive", "fr": "Handball, comp\u00e9tition"}, "steps": 230, "type": "simple"},
+{"id": "handball_rec", "name": {"en": "Handball, recreational", "fr": "Handball, r\u00e9cr\u00e9atif"}, "steps": 142, "type": "simple"},
+{"id": "hiking", "name": {"en": "Hiking", "fr": "Randonn\u00e9e"}, "steps": 155, "type": "simple"},
+{"id": "hiking_10lb", "name": {"en": "Hiking, 10 lb load (4.5 kg)", "fr": "Randonn\u00e9e, charge de 10 lb (4,5 kg)"}, "steps": 180, "type": "simple"},
+{"id": "hiking_30lb", "name": {"en": "Hiking, 30 lb load (13.6 kg)", "fr": "Randonn\u00e9e, charge de 30 lb (13,6 kg)"}, "steps": 235, "type": "simple"},
+{"id": "horse_leisure", "name": {"en": "Horseback riding, leisurely", "fr": "\u00c9quitation, tranquille"}, "steps": 31, "type": "simple"},
+{"id": "horse_trot", "name": {"en": "Horseback riding, trotting", "fr": "\u00c9quitation, trot"}, "steps": 102, "type": "simple"},
+{"id": "house_vacuum", "name": {"en": "Housework, general, vacuuming", "fr": "M\u00e9nage, g\u00e9n\u00e9ral, aspirateur"}, "steps": 90, "type": "simple"},
+{"id": "house_mop", "name": {"en": "Housework, mopping floors", "fr": "M\u00e9nage, laver les sols"}, "steps": 85, "type": "simple"},
+{"id": "house_scrub", "name": {"en": "Housework, scrubbing the floor", "fr": "M\u00e9nage, frotter le sol"}, "steps": 140, "type": "simple"},
+{"id": "pickleball_double", "name": {"en": "Pickleball (Doubles)", "fr": "Pickleball (Doubles)"}, "steps": 140, "type": "simple"},
+{"id": "pickleball_single", "name": {"en": "Pickleball (Singles)", "fr": "Pickleball (Simples)"}, "steps": 156, "type": "simple"},
+{"id": "pilates", "name": {"en": "Pilates (Moderate)", "fr": "Pilates (Mod\u00e9r\u00e9)"}, "steps": 103, "type": "simple"},
+{"id": "running", "name": {"en": "Running", "fr": "Course \u00e0 pied"}, "type": "speed_based", "points": [{"speed": 8, "steps": 185}, {"speed": 10, "steps": 230}, {"speed": 13, "steps": 305}, {"speed": 16, "steps": 350}], "unit": "kph"},
+{"id": "scuba", "name": {"en": "Scuba diving", "fr": "Plong\u00e9e sous-marine"}, "steps": 190, "type": "simple"},
+{"id": "shopping", "name": {"en": "Shopping for groceries", "fr": "Faire l'\u00e9picerie"}, "steps": 60, "type": "simple"},
+{"id": "ski_xc_intense", "name": {"en": "Skiing, cross country, intense", "fr": "Ski de fond, intense"}, "steps": 330, "type": "simple"},
+{"id": "ski_xc_mod", "name": {"en": "Skiing, cross country, moderate", "fr": "Ski de fond, mod\u00e9r\u00e9"}, "steps": 220, "type": "simple"},
+{"id": "ski_xc_slow", "name": {"en": "Skiing, cross country, slowly", "fr": "Ski de fond, lent"}, "steps": 110, "type": "simple"},
+{"id": "ski_downhill", "name": {"en": "Skiing, downhill, slowly", "fr": "Ski alpin, lent"}, "steps": 130, "type": "simple"},
+{"id": "ski_water", "name": {"en": "Skiing, water", "fr": "Ski nautique"}, "steps": 160, "type": "simple"},
+{"id": "skip_fast", "name": {"en": "Skipping rope, fast", "fr": "Corde \u00e0 sauter, rapide"}, "steps": 285, "type": "simple"},
+{"id": "skip_mod", "name": {"en": "Skipping rope, moderate", "fr": "Corde \u00e0 sauter, mod\u00e9r\u00e9"}, "steps": 167, "type": "simple"},
+{"id": "snowshoe", "name": {"en": "Snowshoeing", "fr": "Raquette"}, "steps": 156, "type": "simple"},
+{"id": "snow_shovel", "name": {"en": "Snow shoveling", "fr": "Pelleter la neige"}, "steps": 195, "type": "simple"},
+{"id": "snow_shovel_heavy", "name": {"en": "Snow shoveling, heavy", "fr": "Pelleter la neige, intense"}, "steps": 278, "type": "simple"},
+{"id": "soccer_comp", "name": {"en": "Soccer, competitive", "fr": "Soccer, comp\u00e9tition"}, "steps": 195, "type": "simple"},
+{"id": "soccer_rec", "name": {"en": "Soccer, recreational", "fr": "Soccer, r\u00e9cr\u00e9atif"}, "steps": 144, "type": "simple"},
+{"id": "squash", "name": {"en": "Squash", "fr": "Squash"}, "steps": 205, "type": "simple"},
+{"id": "stair_machine", "name": {"en": "Stair climbing machine", "fr": "Stairmaster"}, "steps": 160, "type": "simple"},
+{"id": "stair_climb", "name": {"en": "Stair climbing", "fr": "Monter les escaliers"}, "type": "speed_based", "points": [{"speed": 26, "steps": 89}, {"speed": 39, "steps": 133}, {"speed": 52, "steps": 180}, {"speed": 78, "steps": 267}, {"speed": 91, "steps": 309}, {"speed": 100, "steps": 311}], "unit": "stairs/min"},
+{"id": "swim_general", "name": {"en": "Swimming", "fr": "Natation"}, "type": "speed_based", "points": [{"speed": 23, "steps": 120}, {"speed": 46, "steps": 225}, {"speed": 69, "steps": 290}], "unit": "meters/min"},
+{"id": "swim_back", "name": {"en": "Swimming, back stroke", "fr": "Natation, dos"}, "type": "speed_based", "points": [{"speed": 1.6, "steps": 111}, {"speed": 3.2, "steps": 196}], "unit": "kph"},
+{"id": "swim_breast", "name": {"en": "Swimming, breast stroke", "fr": "Natation, brasse"}, "type": "speed_based", "points": [{"speed": 1.6, "steps": 89}, {"speed": 3.2, "steps": 178}], "unit": "kph"},
+{"id": "swim_crawl", "name": {"en": "Swimming, crawl stroke", "fr": "Natation, crawl"}, "type": "speed_based", "points": [{"speed": 1.6, "steps": 91}, {"speed": 3.2, "steps": 156}], "unit": "kph"},
+{"id": "swim_tread", "name": {"en": "Swimming, treading water", "fr": "Natation, sur place"}, "steps": 98, "type": "simple"},
+{"id": "taichi", "name": {"en": "Tai Chi", "fr": "Tai Chi"}, "steps": 8, "type": "simple"},
+{"id": "tennis_double", "name": {"en": "Tennis, doubles", "fr": "Tennis, double"}, "steps": 110, "type": "simple"},
+{"id": "tennis_single", "name": {"en": "Tennis, singles", "fr": "Tennis, simple"}, "steps": 160, "type": "simple"},
+{"id": "weightlift", "name": {"en": "Weightlifting or Strength Training", "fr": "Halt\u00e9rophilie ou musculation"}, "steps": 110, "type": "simple"},
+{"id": "yoga_hot", "name": {"en": "Yoga (Hot/Vigorous)", "fr": "Yoga (Chaud/Vigoureux)"}, "steps": 120, "type": "simple"},
+{"id": "yoga_restorative", "name": {"en": "Yoga (Restorative/Stretching)", "fr": "Yoga (R\u00e9parateur/\u00c9tirements)"}, "steps": 50, "type": "simple"}
+]
+}
+</script>
+<script>
+        const Lang = {
+            current: 'en',
+            set(lang) {
+                this.current = lang;
+                App.render();
+            },
+            get(key) {
+                return this.translations[this.current][key] || key;
+            },
+            translations: {
+                en: {
+                    mainTitle: "StepSleuth",
+                    mainSubtitle: "Activity to steps. Every stride leaves a clue.",
+                    activityLabel: "Activity",
+                    distanceLabel: "Distance",
+                    minutesLabel: "Minutes",
+                    secondsLabel: "Seconds",
+                    stepsLabel: "Estimated steps", stepsWord: "steps",
+                    speedLabel: "Speed",
+                    explanationTitle: "Why",
+                    summaryTitle: "Factors",
+                    summaryActivityHeader: "Activity",
+                    summaryFactorHeader: "Steps/min",
+                    explanationSimple: "<strong>{stepsPerMinute} steps/min</strong> for this activity.",
+                    explanationSpeed: "<strong>{avgSpeed} {unit}</strong> is about <strong>{stepsPerMinute} steps/min</strong>.",
+                    explanationInvalid: "Check the time.",
+                    unitKph: "km/h", unitStairsMin: "stairs/min", unitMetersMin: "m/min"
+                },
+                fr: {
+                    mainTitle: "StepSleuth",
+                    mainSubtitle: "Activité en pas. Chaque foulée laisse un indice.",
+                    activityLabel: "Activité",
+                    distanceLabel: "Distance",
+                    minutesLabel: "Minutes",
+                    secondsLabel: "Secondes",
+                    stepsLabel: "Pas estimés", stepsWord: "pas",
+                    speedLabel: "Vitesse",
+                    explanationTitle: "Pourquoi",
+                    summaryTitle: "Facteurs",
+                    summaryActivityHeader: "Activité",
+                    summaryFactorHeader: "Pas/min",
+                    explanationSimple: "<strong>{stepsPerMinute} pas/min</strong> pour cette activité.",
+                    explanationSpeed: "<strong>{avgSpeed} {unit}</strong> vaut environ <strong>{stepsPerMinute} pas/min</strong>.",
+                    explanationInvalid: "Vérifiez la durée.",
+                    unitKph: "km/h", unitStairsMin: "marches/min", unitMetersMin: "m/min"
+                }
+            }
+        };
+
+        let Content;
+        try {
+            Content = JSON.parse(document.getElementById('ss-content').textContent);
+            if (!Content || !Array.isArray(Content.activities) || !Content.activities.length) throw new Error('no activities');
+        } catch (e) {
+            Content = { dataVersion: '?', date: '?', source: '', activities: [], broken: true };
+        }
+        const Data = {
+            activities: Content.activities,
+            getActivity(id) {
+                return this.activities.find(a => a.id === id);
+            }
+        };
+    
+</script>
+<script>
+        const Calculator = {
+            getInterpolatedSteps(speed, points) {
+                points.sort((a, b) => a.speed - b.speed);
+                if (speed <= points[0].speed) return points[0].steps;
+                if (speed >= points[points.length - 1].speed) return points[points.length - 1].steps;
+                let lowerPoint, upperPoint;
+                for (let i = 0; i < points.length; i++) {
+                    if (points[i].speed >= speed) {
+                        upperPoint = points[i];
+                        lowerPoint = points[i - 1];
+                        break;
+                    }
+                }
+                const speedRange = upperPoint.speed - lowerPoint.speed;
+                if (speedRange === 0) return lowerPoint.steps;
+                const stepRange = upperPoint.steps - lowerPoint.steps;
+                const speedOffset = speed - lowerPoint.speed;
+                return lowerPoint.steps + (speedOffset / speedRange) * stepRange;
+            },
+            calculateMetrics(activity, inputs) {
+                const { distance, minutes, seconds } = inputs;
+                const totalTimeInMinutes = minutes + (seconds / 60);
+                let results = { estimatedSteps: 0, avgSpeed: 0, stepsPerMinute: 0, explanation: '' };
+                if (totalTimeInMinutes <= 0) return results;
+                if (activity.type === 'simple') {
+                    results.stepsPerMinute = activity.steps;
+                    results.estimatedSteps = Math.round(results.stepsPerMinute * totalTimeInMinutes);
+                    results.explanation = Lang.get('explanationSimple').replace('{stepsPerMinute}', `<strong>${results.stepsPerMinute}</strong>`);
+                } else if (activity.type === 'speed_based' && distance > 0) {
+                    if (activity.unit === 'kph') {
+                        const totalTimeInHours = totalTimeInMinutes / 60;
+                        results.avgSpeed = distance / totalTimeInHours;
+                    } else {
+                        results.avgSpeed = distance / totalTimeInMinutes;
+                    }
+                    results.stepsPerMinute = this.getInterpolatedSteps(results.avgSpeed, activity.points);
+                    results.estimatedSteps = Math.round(results.stepsPerMinute * totalTimeInMinutes);
+                    results.explanation = Lang.get('explanationSpeed')
+                        .replace('{avgSpeed}', `<strong>${UI.num(UI.speedShown(activity, results.avgSpeed), 2)}</strong>`)
+                        .replace('{unit}', UI.unitLabel(activity.unit, true))
+                        .replace('{stepsPerMinute}', `<strong>${Math.round(results.stepsPerMinute)}</strong>`);
+                }
+                return results;
+            }
+        };
+    
+</script>
+<script>
+Object.assign(Lang.translations.en, {
+    lookLabel: "Look", helpBtn: "Help", licencesBtn: "Licences", skip: "Skip", backHub: "Omnevum home",
+    langGroup: "Language", viewsGroup: "Views", unitStairs: "stairs", unitMeters: "meters",
+    zeroTime: "Time is 0.", zeroDist: "Distance is 0.",
+    tabEstimate: "Estimate", tabFactors: "Factors",
+    stepOf: "{n}/3 {name}",
+    stepActivity: "Activity", stepTime: "Time", stepResult: "Result", railHint: "Tap Next to unlock.",
+    instr1: "Pick one.",
+    instr2: "How long?",
+    factorSimple: "{n} steps/min",
+    factorSpeed: "Steps/min by speed:",
+    distanceHint: "Total for this time.",
+    minutesHint: "0 to 1440", exampleNote: "Example, edit.",
+    timeMin: "Minutes: 0 to 1440.", timeFrac: "Whole minutes only.", timeSec: "Seconds: 0 to 59.", timeMax: "Max 24 hours.",
+    secondsHint: "0 to 59",
+    contentVer: "Data {v}, {d}.", contentErr: "Activity list unreadable. Get a fresh copy of this file.",
+    needDistance: "Distance: 0 or more.",
+    outOfRange: "Outside {min} to {max} {unit}: nearest factor used.",
+    btnBack: "Back", btnNextTime: "Next", btnNextResult: "Next", btnPrint: "Print", btnChange: "Change",
+    slipTitle: "Slip", slipDistance: "Distance", slipTime: "Time", slipRate: "Steps/min", notYet: "-",
+    timeFmt: "{m} min {s} s",
+    factorsLead: "Steps per minute.",
+    closeHelp: "Close", closeLic: "Close",
+    footText: "v1.3.0. Only Look, your settings and today's list are saved, on this device.",
+    helpTitle: "Help",
+    unitMph: "mph", unitGroup: "Distance unit",
+    prefsTitle: "My settings", heightLabel: "Height (cm)", heightHint: "Optional. 50 to 250.",
+    strideLabel: "Stride (m)", strideHint: "One step, 0.2 to 2. Blank uses height.",
+    prefsSave: "Save", prefsClear: "Clear", errHeight: "Height: 50 to 250 cm.", errStride: "Stride: 0.2 to 2 m.",
+    prefsSaved: "Saved.", prefsSavedFromHeight: "Saved. Stride from height: {s} m.", prefsCleared: "Cleared.",
+    noStore: "Not saved here: this browser blocks storage. It lasts until you close the page.",
+    lockedStore: "Saved data is unreadable or newer. It is left as it is.",
+    strideDist: "At your stride ({s} m): about {d} {u}.", strideSteps: "At your stride ({s} m), this distance is about {n} steps.",
+    dayTitle: "Today", dayNone: "Nothing added yet.", dayTotalText: "Today: {n} steps ({k} added).", dayAdd: "Add to today", dayAdded: "Added to today.",
+    dayRemove: "Remove", dayRemoved: "Removed.", dayClear: "Clear today", dayCleared: "Cleared today.", dayFull: "The list is full (100). Remove one first.",
+    dayRow: "{a}, {m} min {s} s: {n} steps", dayRemoveLabel: "Remove {a}, {n} steps",
+    helpBody: "<ol><li>Pick an activity, tap Next.</li><li>Enter time (and distance if asked), tap Next.</li><li>Read the steps. Print saves a copy.</li></ol><p>These are estimates; real counts vary with stride and pace. Factors lists every rate. Only Look, your settings and today's list are saved, on this device.</p>"
+});
+Object.assign(Lang.translations.fr, {
+    lookLabel: "Look", helpBtn: "Aide", licencesBtn: "Licences", skip: "Passer", backHub: "Accueil Omnevum",
+    langGroup: "Langue", viewsGroup: "Vues", unitStairs: "marches", unitMeters: "mètres",
+    zeroTime: "Durée 0.", zeroDist: "Distance 0.",
+    tabEstimate: "Estimer", tabFactors: "Facteurs",
+    stepOf: "{n}/3 {name}",
+    stepActivity: "Activité", stepTime: "Durée", stepResult: "Résultat", railHint: "Appuyez sur Suivant.",
+    instr1: "Choisissez.",
+    instr2: "Combien de temps?",
+    factorSimple: "{n} pas/min",
+    factorSpeed: "Pas/min selon la vitesse :",
+    distanceHint: "Total pour cette durée.",
+    minutesHint: "0 à 1440", exampleNote: "Exemple, modifiez.",
+    timeMin: "Minutes : 0 à 1440.", timeFrac: "Minutes entières.", timeSec: "Secondes : 0 à 59.", timeMax: "Maximum 24 heures.",
+    secondsHint: "0 à 59",
+    contentVer: "Données {v}, {d}.", contentErr: "Liste illisible. Obtenez une copie neuve du fichier.",
+    needDistance: "Distance : 0 ou plus.",
+    outOfRange: "Hors de {min} à {max} {unit} : facteur le plus proche.",
+    btnBack: "Retour", btnNextTime: "Suivant", btnNextResult: "Suivant", btnPrint: "Imprimer", btnChange: "Changer",
+    slipTitle: "Fiche", slipDistance: "Distance", slipTime: "Durée", slipRate: "Pas/min", notYet: "-",
+    timeFmt: "{m} min {s} s",
+    factorsLead: "Pas par minute.",
+    closeHelp: "Fermer", closeLic: "Fermer",
+    footText: "v1.3.0. Seuls Look, vos réglages et la liste du jour sont enregistrés, sur cet appareil.",
+    helpTitle: "Aide",
+    unitMph: "mi/h", unitGroup: "Unité de distance",
+    prefsTitle: "Mes réglages", heightLabel: "Taille (cm)", heightHint: "Facultatif. 50 à 250.",
+    strideLabel: "Foulée (m)", strideHint: "Un pas, 0,2 à 2. Vide : d'après la taille.",
+    prefsSave: "Enregistrer", prefsClear: "Effacer", errHeight: "Taille : 50 à 250 cm.", errStride: "Foulée : 0,2 à 2 m.",
+    prefsSaved: "Enregistré.", prefsSavedFromHeight: "Enregistré. Foulée d'après la taille : {s} m.", prefsCleared: "Effacé.",
+    noStore: "Non enregistré : ce navigateur bloque le stockage. Valable jusqu'à la fermeture de la page.",
+    lockedStore: "Données illisibles ou plus récentes. Elles restent telles quelles.",
+    strideDist: "Avec votre foulée ({s} m) : environ {d} {u}.", strideSteps: "Avec votre foulée ({s} m), cette distance fait environ {n} pas.",
+    dayTitle: "Aujourd'hui", dayNone: "Rien d'ajouté.", dayTotalText: "Aujourd'hui : {n} pas ({k} ajoutés).", dayAdd: "Ajouter à aujourd'hui", dayAdded: "Ajouté à aujourd'hui.",
+    dayRemove: "Retirer", dayRemoved: "Retiré.", dayClear: "Vider aujourd'hui", dayCleared: "Aujourd'hui vidé.", dayFull: "La liste est pleine (100). Retirez-en un.",
+    dayRow: "{a}, {m} min {s} s : {n} pas", dayRemoveLabel: "Retirer {a}, {n} pas",
+    helpBody: "<ol><li>Choisissez une activité, appuyez sur Suivant.</li><li>Entrez la durée (et la distance si demandée), appuyez sur Suivant.</li><li>Lisez les pas. Imprimer garde une copie.</li></ol><p>Ce sont des estimations ; le nombre réel varie selon la foulée et l'allure. Facteurs liste tous les taux. Seuls Look, vos réglages et la liste du jour sont enregistrés, sur cet appareil.</p>"
+});
+
+function setInlineStrongText(target, value) {
+    const text = String(value || '');
+    const fragment = document.createDocumentFragment();
+    const strongPattern = /<strong>([\s\S]*?)<\/strong>/gi;
+    let cursor = 0, match;
+    while ((match = strongPattern.exec(text))) {
+        fragment.appendChild(document.createTextNode(text.slice(cursor, match.index)));
+        const strong = document.createElement('strong');
+        strong.textContent = match[1];
+        fragment.appendChild(strong);
+        cursor = strongPattern.lastIndex;
+    }
+    fragment.appendChild(document.createTextNode(text.slice(cursor)));
+    target.replaceChildren(fragment);
+}
+
+const UI = {
+    elements: {
+        activitySelect: document.getElementById('activity'),
+        distanceContainer: document.getElementById('distance-container'),
+        distanceInput: document.getElementById('distance'),
+        distanceLabelText: document.getElementById('distance-label-text'),
+        minutesContainer: document.getElementById('minutes-container'),
+        minutesInput: document.getElementById('minutes'),
+        secondsContainer: document.getElementById('seconds-container'),
+        secondsInput: document.getElementById('seconds'),
+        stepsResultContainer: document.getElementById('steps-result-container'),
+        stepsResultP: document.getElementById('stepsResult'),
+        speedResultContainer: document.getElementById('speed-result-container'),
+        speedResultP: document.getElementById('speedResult'),
+        speedLabel: document.getElementById('speed-label'),
+        explanationText: document.getElementById('explanation-text'),
+        summaryTableBody: document.getElementById('summary-table-body'),
+        langEnBtn: document.getElementById('lang-en'),
+        langFrBtn: document.getElementById('lang-fr'),
+    },
+    speedShown(activity, v) { return activity && activity.unit === 'kph' && Plus.prefs.unit === 'mi' ? convertDistance(v, 'km', 'mi') : v; },
+    unitLabel(u, shown) { return u === 'kph' ? Lang.get(shown && Plus.prefs.unit === 'mi' ? 'unitMph' : 'unitKph') : u === 'stairs/min' ? Lang.get('unitStairsMin') : u === 'meters/min' ? Lang.get('unitMetersMin') : u; },
+    num(n, d) { try { return n.toLocaleString(Lang.current === 'fr' ? 'fr-CA' : 'en-CA', d === undefined ? {} : { minimumFractionDigits: d, maximumFractionDigits: d }); } catch (e) { return d === undefined ? String(n) : n.toFixed(d); } },
+    motionOk() {
+        return document.documentElement.getAttribute('data-look') !== 'ink'
+            && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    },
+    /* digit roll for whole numbers; separators stay put */
+    rollNumber(el, nextText) {
+        if (!el) return;
+        const prevText = el.dataset.odoText !== undefined ? el.dataset.odoText : el.textContent;
+        el.dataset.odoText = nextText;
+        if (!this.motionOk() || prevText === nextText) {
+            el.textContent = nextText;
+            el.classList.remove('odo');
+            return;
+        }
+        const prevDigits = (prevText.match(/\d/g) || []).join('');
+        const nextDigits = (nextText.match(/\d/g) || []).join('');
+        if (!nextDigits || prevDigits === nextDigits) {
+            el.textContent = nextText;
+            el.classList.remove('odo');
+            return;
+        }
+        el.classList.add('odo');
+        el.replaceChildren();
+        let di = 0;
+        const pad = Math.max(0, nextDigits.length - prevDigits.length);
+        const from = pad > 0 ? ('0'.repeat(pad) + prevDigits).slice(-nextDigits.length) : prevDigits.slice(-nextDigits.length);
+        for (let i = 0; i < nextText.length; i++) {
+            const ch = nextText[i];
+            if (/\d/.test(ch)) {
+                const a = from[di] || '0';
+                const b = nextDigits[di];
+                di++;
+                const wrap = document.createElement('span');
+                wrap.className = 'odo-d';
+                wrap.setAttribute('aria-hidden', 'true');
+                const inner = document.createElement('span');
+                inner.textContent = a + '\n' + b;
+                inner.style.transform = 'translateY(0)';
+                wrap.appendChild(inner);
+                el.appendChild(wrap);
+                requestAnimationFrame(() => { inner.style.transform = 'translateY(-50%)'; });
+            } else {
+                el.appendChild(document.createTextNode(ch));
+            }
+        }
+        el.setAttribute('aria-label', nextText);
+        setTimeout(() => {
+            if (el.dataset.odoText !== nextText) return;
+            el.textContent = nextText;
+            el.removeAttribute('aria-label');
+            el.classList.remove('odo');
+        }, 260);
+    },
+    setText(id, key) { const e = document.getElementById(id); (e.querySelector('.t') || e).textContent = Lang.get(key); },
+    updateTexts() {
+        document.documentElement.lang = Lang.current;
+        const t = (id, key) => this.setText(id, key);
+        t('main-title', 'mainTitle'); t('main-subtitle', 'mainSubtitle');
+        t('activity-label', 'activityLabel'); t('minutes-label', 'minutesLabel'); t('seconds-label', 'secondsLabel');
+        t('steps-label', 'stepsLabel'); t('explanation-title', 'explanationTitle');
+        t('summary-title', 'summaryTitle'); t('summary-activity-header', 'summaryActivityHeader'); t('summary-factor-header', 'summaryFactorHeader');
+        t('skip-link', 'skip'); document.getElementById('back-to-hub').setAttribute('aria-label', Lang.get('backHub')); document.getElementById('look').setAttribute('aria-label', Lang.get('lookLabel'));
+        t('open-help', 'helpBtn'); t('open-licences', 'licencesBtn');
+        t('tab-estimate', 'tabEstimate'); t('tab-factors', 'tabFactors');
+        t('rail-hint', 'railHint'); t('rail-1', 'stepActivity'); t('rail-2', 'stepTime'); t('rail-3', 'stepResult');
+        t('instr-1', 'instr1'); t('instr-2', 'instr2');
+        t('distance-hint', 'distanceHint'); t('minutes-hint', 'minutesHint'); t('example-note', 'exampleNote'); t('seconds-hint', 'secondsHint');
+        t('btn-back', 'btnBack'); t('btn-print', 'btnPrint'); t('btn-print-factors', 'btnPrint'); t('btn-change', 'btnChange');
+        t('slip-title', 'slipTitle'); t('slip-activity-k', 'stepActivity'); t('slip-distance-k', 'slipDistance'); t('slip-time-k', 'slipTime');
+        t('slip-speed-k', 'speedLabel'); t('slip-rate-k', 'slipRate'); t('slip-steps-k', 'stepsLabel');
+        t('factors-lead', 'factorsLead');
+        document.getElementById('foot-text').textContent = Lang.get('footText') + ' ' + Lang.get('contentVer').replace('{v}', Content.dataVersion).replace('{d}', Content.date);
+        document.getElementById('content-err').hidden = !Content.broken; document.getElementById('content-err').textContent = Lang.get('contentErr');
+        t('help-title', 'helpTitle'); t('close-help', 'closeHelp'); t('close-lic', 'closeLic');
+        const hb = document.getElementById('help-body');
+        if (Lang.current === 'fr') hb.innerHTML = "<ol><li>Choisissez une activité, appuyez sur Suivant.</li><li>Entrez la durée (et la distance si demandée), appuyez sur Suivant.</li><li>Lisez les pas. Imprimer garde une copie.</li></ol><p>Ce sont des estimations ; le nombre réel varie selon la foulée et l'allure. Facteurs liste tous les taux. Seuls Look, vos réglages et la liste du jour sont enregistrés, sur cet appareil.</p>";
+        else hb.innerHTML = "<ol><li>Pick an activity, tap Next.</li><li>Enter time (and distance if asked), tap Next.</li><li>Read the steps. Print saves a copy.</li></ol><p>These are estimates; real counts vary with stride and pace. Factors lists every rate. Only Look, your settings and today's list are saved, on this device.</p>";
+        Plus.texts();
+        document.getElementById('lang-group').setAttribute('aria-label', Lang.get('langGroup'));
+        document.getElementById('views-group').setAttribute('aria-label', Lang.get('viewsGroup'));
+        const en = Lang.current === 'en';
+        this.elements.langEnBtn.classList.toggle('active', en);
+        this.elements.langFrBtn.classList.toggle('active', !en);
+        this.elements.langEnBtn.setAttribute('aria-pressed', String(en));
+        this.elements.langFrBtn.setAttribute('aria-pressed', String(!en));
+    },
+    populateActivities(activities) {
+        this.elements.activitySelect.innerHTML = '';
+        activities.sort((a, b) => a.name[Lang.current].localeCompare(b.name[Lang.current], Lang.current === 'fr' ? 'fr-CA' : 'en-CA'));
+        activities.forEach(activity => {
+            const option = document.createElement('option');
+            option.value = activity.id;
+            option.textContent = activity.name[Lang.current];
+            this.elements.activitySelect.appendChild(option);
+        });
+    },
+    populateSummaryTable(activities) {
+        const tableBody = this.elements.summaryTableBody;
+        tableBody.innerHTML = '';
+        activities.sort((a, b) => a.name[Lang.current].localeCompare(b.name[Lang.current], Lang.current === 'fr' ? 'fr-CA' : 'en-CA'));
+        activities.forEach(activity => {
+            const row = tableBody.insertRow();
+            const cell1 = row.insertCell();
+            const cell2 = row.insertCell();
+            cell1.textContent = activity.name[Lang.current];
+            if (activity.type === 'simple') {
+                cell2.textContent = activity.steps;
+            } else if (activity.type === 'speed_based') {
+                const rows = [];
+                activity.points.forEach((point, index) => {
+                    if (index) rows.push(document.createElement('br'));
+                    rows.push(document.createTextNode(`${point.speed} ${UI.unitLabel(activity.unit)}: ${point.steps} ${Lang.get('stepsWord')}`));
+                });
+                cell2.replaceChildren(...rows);
+            }
+        });
+    },
+    updateForActivity(activity) {
+        const speed = activity.type === 'speed_based';
+        this.elements.distanceContainer.hidden = !speed;
+        this.elements.speedResultContainer.hidden = !speed;
+        document.getElementById('slip-distance-row').hidden = !speed;
+        document.getElementById('slip-speed-row').hidden = !speed;
+        if (speed) {
+            let unit = activity.unit || 'km';
+            let speedUnit = activity.unit;
+            if (unit === 'kph') unit = Plus.prefs.unit;
+            else if (unit === 'stairs/min') unit = Lang.get('unitStairs');
+            else if (unit === 'meters/min') unit = Lang.get('unitMeters');
+            this.distanceUnit = unit;
+            this.elements.distanceLabelText.textContent = `${Lang.get('distanceLabel')} (${unit})`;
+            this.elements.speedLabel.textContent = `${Lang.get('speedLabel')} (${this.unitLabel(speedUnit, true)})`;
+        }
+        const hint = document.getElementById('factor-hint');
+        if (speed) {
+            hint.textContent = Lang.get('factorSpeed') + ' ' + activity.points.map(p => `${p.speed} ${this.unitLabel(activity.unit)}: ${p.steps}`).join('; ');
+        } else {
+            hint.textContent = Lang.get('factorSimple').replace('{n}', activity.steps);
+        }
+    },
+    displayResults(results) {
+        this.rollNumber(this.elements.stepsResultP, this.num(results.estimatedSteps));
+        this.elements.speedResultP.textContent = this.num(results.avgSpeedShown !== undefined ? results.avgSpeedShown : results.avgSpeed, 2);
+        setInlineStrongText(this.elements.explanationText, results.explanation);
+    },
+    getInputs() {
+        const ms = this.elements.minutesInput.value.trim();
+        const ss = this.elements.secondsInput.value.trim();
+        let err = null, field = null;
+        if (!/^[0-9]+$/.test(ms)) {
+            err = /^[0-9]*[.,][0-9]*$/.test(ms) && /[0-9]/.test(ms) ? 'timeFrac' : 'timeMin';
+            field = this.elements.minutesInput;
+        } else if (Number(ms) > 1440) {
+            err = 'timeMin'; field = this.elements.minutesInput;
+        } else if (ss !== '' && (!/^[0-9]+$/.test(ss) || Number(ss) > 59)) {
+            err = 'timeSec'; field = this.elements.secondsInput;
+        } else if (Number(ms) === 1440 && Number(ss || 0) > 0) {
+            err = 'timeMax'; field = this.elements.secondsInput;
+        }
+        const rawDistance = parseFloat(this.elements.distanceInput.value) || 0;
+        const factor = Plus.distanceFactor(Data.getActivity(this.elements.activitySelect.value));
+        const canonical = factor !== 1 && Plus.distCanon !== null && this.elements.distanceInput.value === Plus.distShown ? Plus.distCanon : rawDistance * factor;
+        return {
+            distance: canonical,
+            distanceRaw: rawDistance,
+            minutes: err ? 0 : Number(ms),
+            seconds: err ? 0 : Number(ss || 0),
+            err: err,
+            field: field
+        };
+    }
+};
+
+const App = {
+    step: 1,
+    reached: 1,
+    last: null,
+    init() {
+        Plus.init();
+        this.addEventListeners();
+        this.setDefaultActivity();
+        this.render();
+    },
+    addEventListeners() {
+        UI.elements.langEnBtn.addEventListener('click', () => Lang.set('en'));
+        UI.elements.langFrBtn.addEventListener('click', () => Lang.set('fr'));
+        UI.elements.activitySelect.addEventListener('change', () => this.render());
+        [UI.elements.distanceInput, UI.elements.minutesInput, UI.elements.secondsInput].forEach(input => {
+            input.addEventListener('input', () => { this.clearErrors(); this.calculateAndDisplay(); this.updateExample(); });
+        });
+        document.getElementById('btn-next').addEventListener('click', () => this.next());
+        document.getElementById('btn-back').addEventListener('click', () => this.goTo(this.step - 1));
+        document.getElementById('btn-change').addEventListener('click', () => this.goTo(1));
+        document.getElementById('btn-print').addEventListener('click', () => this.print());
+        document.getElementById('btn-print-factors').addEventListener('click', () => this.print());
+        document.querySelectorAll('#rail button').forEach(b => b.addEventListener('click', () => {
+            const n = Number(b.dataset.step);
+            if (n <= this.reached) this.goTo(n);
+        }));
+        document.getElementById('tab-estimate').addEventListener('click', () => this.showView('estimate'));
+        document.getElementById('tab-factors').addEventListener('click', () => this.showView('factors'));
+        const dlg = (openId, dialogId, closeId) => {
+            const d = document.getElementById(dialogId);
+            document.getElementById(openId).addEventListener('click', () => {
+                d.showModal();
+                const h = d.querySelector('h2'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); d.scrollTop = 0;
+            });
+            document.getElementById(closeId).addEventListener('click', () => d.close());
+        };
+        dlg('open-help', 'dlg-help', 'close-help');
+        dlg('open-licences', 'dlg-lic', 'close-lic');
+    },
+    print() {
+        if (this.printing) return;
+        this.printing = true;
+        const done = () => { this.printing = false; };
+        window.addEventListener('afterprint', done, { once: true });
+        setTimeout(done, 1500);
+        window.print();
+    },
+    showView(name) {
+        const est = name === 'estimate';
+        document.getElementById('view-estimate').hidden = !est;
+        document.getElementById('view-factors').hidden = est;
+        const a = document.getElementById('tab-estimate'), b = document.getElementById('tab-factors');
+        if (est) { a.setAttribute('aria-current', 'page'); b.removeAttribute('aria-current'); }
+        else { b.setAttribute('aria-current', 'page'); a.removeAttribute('aria-current'); }
+    },
+    updateExample() {
+        const U = UI.elements;
+        const speed = !document.getElementById('distance-container').hidden;
+        const same = U.minutesInput.value === '35' || U.secondsInput.value === '32' || (speed && U.distanceInput.value === '5');
+        document.getElementById('example-note').hidden = !same;
+    },
+    clearErrors() {
+        ['distance-err', 'time-err'].forEach(id => { document.getElementById(id).textContent = ''; });
+        [UI.elements.distanceInput, UI.elements.minutesInput, UI.elements.secondsInput].forEach(i => i.removeAttribute('aria-invalid'));
+    },
+    validateTime() {
+        this.clearErrors();
+        const m = UI.elements.minutesInput, s = UI.elements.secondsInput, d = UI.elements.distanceInput;
+        const activity = Data.getActivity(UI.elements.activitySelect.value);
+        const inp = UI.getInputs();
+        if (inp.err) {
+            document.getElementById('time-err').textContent = Lang.get(inp.err);
+            inp.field.setAttribute('aria-invalid', 'true');
+            inp.field.focus();
+            return false;
+        }
+        if (activity && activity.type === 'speed_based' && !d.checkValidity()) {
+            document.getElementById('distance-err').textContent = Lang.get('needDistance');
+            d.setAttribute('aria-invalid', 'true');
+            d.focus();
+            return false;
+        }
+        return true;
+    },
+    next() {
+        if (this.step === 2 && !this.validateTime()) return;
+        this.goTo(this.step + 1);
+    },
+    goTo(n) {
+        if (n < 1 || n > 3) return;
+        this.step = n;
+        this.reached = Math.max(this.reached, n);
+        this.updateStep();
+        document.getElementById('step-title').focus({ preventScroll: false });
+    },
+    updateStep() {
+        const names = [Lang.get('stepActivity'), Lang.get('stepTime'), Lang.get('stepResult')];
+        document.getElementById('step-title').textContent = Lang.get('stepOf').replace('{n}', this.step).replace('{name}', names[this.step - 1]);
+        for (let i = 1; i <= 3; i++) {
+            document.getElementById('step-' + i).hidden = i !== this.step;
+            const r = document.getElementById('rail-' + i);
+            r.dataset.state = i === this.step ? 'current' : (i < this.step || i <= this.reached ? 'done' : 'todo');
+            r.removeAttribute('disabled');
+            if (i > this.reached) r.setAttribute('aria-disabled', 'true'); else r.removeAttribute('aria-disabled');
+            if (i === this.step) r.setAttribute('aria-current', 'step'); else r.removeAttribute('aria-current');
+        }
+        document.getElementById('rail-hint').hidden = this.reached >= 3;
+        document.getElementById('btn-back').hidden = this.step === 1;
+        const nx = document.getElementById('btn-next');
+        nx.hidden = this.step === 3;
+        nx.querySelector('.t').textContent = Lang.get(this.step === 1 ? 'btnNextTime' : 'btnNextResult');
+        document.getElementById('btn-print').hidden = this.step !== 3;
+        document.getElementById('btn-change').hidden = this.step !== 3;
+        this.updateSlip();
+    },
+    updateSlip() {
+        Plus.sync();
+        const activity = Data.getActivity(UI.elements.activitySelect.value);
+        const set = (id, text, pending) => {
+            const el = document.getElementById(id);
+            el.textContent = text;
+            el.className = pending ? 'pending' : '';
+        };
+        const no = Lang.get('notYet');
+        if (!activity) return;
+        set('slip-activity-v', activity.name[Lang.current]);
+        const inp = UI.getInputs();
+        const inpOk = !inp.err;
+        const timeOk = this.reached >= 2 && inpOk;
+        const resOk = this.reached >= 3 && inpOk;
+        const speed = activity.type === 'speed_based';
+        if (speed) set('slip-distance-v', timeOk ? `${inp.distanceRaw} ${UI.distanceUnit}` : no, !timeOk);
+        set('slip-time-v', timeOk ? Lang.get('timeFmt').replace('{m}', inp.minutes).replace('{s}', inp.seconds) : no, !timeOk);
+        const r = this.last;
+        const have = resOk && !!r;
+        if (speed) set('slip-speed-v', have ? `${UI.num(r.avgSpeedShown !== undefined ? r.avgSpeedShown : r.avgSpeed, 2)} ${UI.unitLabel(activity.unit, true)}` : no, !have);
+        set('slip-rate-v', have ? String(Math.round(r.stepsPerMinute)) : no, !have);
+        set('slip-steps-v', have ? UI.num(r.estimatedSteps) : no, !have);
+    },
+    updateRangeNote(activity, results) {
+        const el = document.getElementById('range-note');
+        el.textContent = '';
+        if (activity && results && results.estimatedSteps === 0) {
+            const inp = UI.getInputs();
+            if (inp.minutes + inp.seconds / 60 <= 0) el.textContent = Lang.get('zeroTime');
+            else if (activity.type === 'speed_based') el.textContent = Lang.get(parseFloat(UI.elements.distanceInput.value) < 0 ? 'needDistance' : 'zeroDist');
+        }
+        if (activity && activity.type === 'speed_based' && results.avgSpeed > 0) {
+            const sp = activity.points.map(p => p.speed);
+            const min = Math.min(...sp), max = Math.max(...sp);
+            if (results.avgSpeed < min || results.avgSpeed > max) {
+                el.textContent = Lang.get('outOfRange').replace('{min}', min).replace('{max}', max).replace('{unit}', UI.unitLabel(activity.unit));
+            }
+        }
+    },
+    calculateAndDisplay() {
+        const activityId = UI.elements.activitySelect.value;
+        const activity = Data.getActivity(activityId);
+        if (!activity || UI.getInputs().err) {
+            this.last = null;
+            UI.displayResults({ estimatedSteps: 0, avgSpeed: 0, explanation: Lang.get('explanationInvalid') });
+            this.updateRangeNote(null, null);
+            this.updateSlip();
+            return;
+        };
+        const inputs = UI.getInputs();
+        const results = Calculator.calculateMetrics(activity, inputs);
+        results.avgSpeedShown = UI.speedShown(activity, results.avgSpeed);
+        this.last = results;
+        UI.displayResults(results);
+        this.updateRangeNote(activity, results);
+        this.updateSlip();
+    },
+    setDefaultActivity() {
+        UI.elements.activitySelect.value = "running";
+    },
+    render() {
+        const selectedActivityId = UI.elements.activitySelect.value || 'running';
+        UI.updateTexts();
+        UI.populateActivities(Data.activities);
+        UI.populateSummaryTable(Data.activities);
+        UI.elements.activitySelect.value = selectedActivityId;
+        const activity = Data.getActivity(selectedActivityId);
+        if (activity) {
+            UI.updateForActivity(activity);
+            this.clearErrors();
+            this.calculateAndDisplay();
+        }
+        this.updateStep();
+        this.updateExample();
+    }
+};
+
+
+/* ---- 1.3.0: units, stride, day list. Pure helpers first (global, tested directly). ---- */
+const KM_PER_MILE = 1.609344;
+function convertDistance(value, from, to) {
+    const per = { km: 1, mi: KM_PER_MILE, m: 0.001 };
+    const v = Number(value);
+    if (!per[from] || !per[to] || value === '' || value === null || !Number.isFinite(v)) return NaN;
+    return v * per[from] / per[to];
+}
+function distanceForSteps(count, strideMetres) {
+    const n = Number(count), st = Number(strideMetres);
+    if (!(st > 0) || !Number.isFinite(st) || !(n >= 0) || !Number.isFinite(n)) return NaN;
+    return n * st;
+}
+function stepsForDistance(metres, strideMetres) {
+    const d = Number(metres), st = Number(strideMetres);
+    if (!(st > 0) || !Number.isFinite(st) || !(d >= 0) || !Number.isFinite(d)) return NaN;
+    return Math.round(d / st);
+}
+function strideFromHeight(cm) {
+    const h = Number(cm);
+    return h >= 50 && h <= 250 ? h * 0.415 / 100 : NaN;
+}
+function dayTotal(activities, localDate) {
+    const seen = new Set();
+    let total = 0;
+    (Array.isArray(activities) ? activities : []).forEach(e => {
+        if (!e || e.date !== localDate || seen.has(e.id)) return;
+        seen.add(e.id);
+        total += Number(e.steps) || 0;
+    });
+    return total;
+}
+function localDateString(d) {
+    const t = d || new Date();
+    return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+}
+
+const Plus = {
+    KEY_P: 'stepsleuth.prefs.v1', KEY_D: 'stepsleuth.day.v1',
+    prefs: { unit: 'km', strideM: null, heightCm: null },
+    entries: [],
+    lock: { p: false, d: false },
+    noStore: false,
+    distCanon: null, distShown: null,
+    $(id) { return document.getElementById(id); },
+    read(key) {
+        try {
+            const raw = localStorage.getItem(key);
+            if (raw === null) return { state: 'none' };
+            const v = JSON.parse(raw);
+            if (!v || typeof v !== 'object' || Array.isArray(v) || v.v !== 1) return { state: 'bad' };
+            return { state: 'ok', value: v };
+        } catch (e) { return { state: 'bad' }; }
+    },
+    write(key, obj, lockKey) {
+        if (this.lock[lockKey]) return false;
+        try { localStorage.setItem(key, JSON.stringify(obj)); return true; } catch (e) { return false; }
+    },
+    load() {
+        const p = this.read(this.KEY_P);
+        if (p.state === 'bad') this.lock.p = true;
+        if (p.state === 'ok') {
+            const v = p.value;
+            this.prefs.unit = v.unit === 'mi' ? 'mi' : 'km';
+            this.prefs.strideM = typeof v.strideM === 'number' && v.strideM >= 0.2 && v.strideM <= 2 ? v.strideM : null;
+            this.prefs.heightCm = typeof v.heightCm === 'number' && v.heightCm >= 50 && v.heightCm <= 250 ? v.heightCm : null;
+        }
+        const d = this.read(this.KEY_D);
+        if (d.state === 'bad') this.lock.d = true;
+        if (d.state === 'ok' && Array.isArray(d.value.entries)) {
+            const cutoff = localDateString(new Date(Date.now() - 14 * 86400000));
+            const seen = new Set();
+            d.value.entries.forEach(e => {
+                if (!e || typeof e !== 'object' || this.entries.length >= 100) return;
+                const ok = typeof e.id === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(e.id) && !seen.has(e.id)
+                    && typeof e.date === 'string' && /^\d{4}-\d\d-\d\d$/.test(e.date) && e.date >= cutoff
+                    && typeof e.act === 'string' && e.act.length > 0 && e.act.length <= 80
+                    && Number.isInteger(e.steps) && e.steps >= 0 && e.steps <= 5000000
+                    && Number.isInteger(e.min) && e.min >= 0 && e.min <= 1440 && Number.isInteger(e.sec) && e.sec >= 0 && e.sec <= 59;
+                if (!ok) return;
+                seen.add(e.id);
+                this.entries.push({ id: e.id, date: e.date, act: e.act, steps: e.steps, min: e.min, sec: e.sec });
+            });
+        }
+    },
+    savePrefs() { return this.write(this.KEY_P, { v: 1, unit: this.prefs.unit, strideM: this.prefs.strideM, heightCm: this.prefs.heightCm }, 'p'); },
+    saveDay() { return this.write(this.KEY_D, { v: 1, entries: this.entries }, 'd'); },
+    storeNote(ok, lockKey) {
+        if (this.lock[lockKey]) return Lang.get('lockedStore');
+        return ok ? '' : Lang.get('noStore');
+    },
+    distanceFactor(activity) { return activity && activity.unit === 'kph' && this.prefs.unit === 'mi' ? KM_PER_MILE : 1; },
+    init() {
+        this.load();
+        const u = this.$('unit-km'), m = this.$('unit-mi');
+        u.addEventListener('click', () => this.setUnit('km'));
+        m.addEventListener('click', () => this.setUnit('mi'));
+        this.$('btn-prefs-save').addEventListener('click', () => this.savePrefsForm());
+        this.$('btn-prefs-clear').addEventListener('click', () => this.clearPrefs());
+        this.$('btn-add-day').addEventListener('click', () => this.addToday());
+        this.$('btn-day-clear').addEventListener('click', () => this.clearToday());
+        this.$('day-list').addEventListener('click', ev => {
+            const b = ev.target.closest('button[data-id]');
+            if (b) this.removeEntry(b.dataset.id);
+        });
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') this.renderDay(); });
+        this.fillForm();
+        if (this.lock.p || this.lock.d) this.$('prefs-status').textContent = Lang.get('lockedStore');
+    },
+    fillForm() {
+        this.$('height').value = this.prefs.heightCm === null ? '' : String(this.prefs.heightCm);
+        this.$('stride').value = this.prefs.strideM === null ? '' : String(Math.round(this.prefs.strideM * 1000) / 1000);
+    },
+    texts() {
+        const t = (id, key) => { this.$(id).textContent = Lang.get(key); };
+        t('prefs-sum', 'prefsTitle'); t('unit-label', 'unitGroup'); t('height-label', 'heightLabel'); t('height-hint', 'heightHint');
+        t('stride-label', 'strideLabel'); t('stride-hint', 'strideHint'); t('btn-prefs-save', 'prefsSave'); t('btn-prefs-clear', 'prefsClear');
+        t('day-title', 'dayTitle'); t('btn-add-day', 'dayAdd'); t('btn-day-clear', 'dayClear');
+        this.$('unit-group').setAttribute('aria-label', Lang.get('unitGroup'));
+        const mi = this.prefs.unit === 'mi';
+        this.$('unit-km').setAttribute('aria-pressed', String(!mi));
+        this.$('unit-mi').setAttribute('aria-pressed', String(mi));
+    },
+    setUnit(unit) {
+        if (unit === this.prefs.unit) return;
+        const select = UI.elements.activitySelect, input = UI.elements.distanceInput;
+        const activity = Data.getActivity(select.value);
+        let km = null;
+        if (activity && activity.unit === 'kph') {
+            const old = UI.getInputs();
+            km = old.distance;
+        }
+        this.prefs.unit = unit;
+        const ok = this.savePrefs();
+        if (km !== null && input.value.trim() !== '' && Number.isFinite(km)) {
+            const shown = String(Math.round(convertDistance(km, 'km', unit) * 10000) / 10000);
+            this.distCanon = km; this.distShown = shown; input.value = shown;
+        }
+        App.render();
+        this.$('prefs-status').textContent = this.storeNote(ok, 'p');
+    },
+    parseDecimal(text) {
+        const t = String(text).trim();
+        if (t === '') return null;
+        return /^\d{1,4}([.,]\d{1,4})?$/.test(t) ? Number(t.replace(',', '.')) : NaN;
+    },
+    savePrefsForm() {
+        const err = this.$('prefs-err'), status = this.$('prefs-status');
+        err.textContent = ''; status.textContent = '';
+        this.$('height').removeAttribute('aria-invalid'); this.$('stride').removeAttribute('aria-invalid');
+        const h = this.parseDecimal(this.$('height').value), sv = this.parseDecimal(this.$('stride').value);
+        if (h !== null && !(h >= 50 && h <= 250)) { err.textContent = Lang.get('errHeight'); this.$('height').setAttribute('aria-invalid', 'true'); this.$('height').focus(); return; }
+        if (sv !== null && !(sv >= 0.2 && sv <= 2)) { err.textContent = Lang.get('errStride'); this.$('stride').setAttribute('aria-invalid', 'true'); this.$('stride').focus(); return; }
+        let stride = sv, msg = 'prefsSaved';
+        if (stride === null && h !== null) { stride = strideFromHeight(h); msg = 'prefsSavedFromHeight'; }
+        this.prefs.heightCm = h; this.prefs.strideM = stride;
+        const ok = this.savePrefs();
+        this.fillForm();
+        status.textContent = (Lang.get(msg).replace('{s}', stride === null ? '' : UI.num(Math.round(stride * 1000) / 1000, 3))) + ' ' + this.storeNote(ok, 'p');
+        App.calculateAndDisplay();
+    },
+    clearPrefs() {
+        this.$('prefs-err').textContent = '';
+        this.prefs.heightCm = null; this.prefs.strideM = null;
+        const ok = this.savePrefs();
+        this.fillForm();
+        this.$('prefs-status').textContent = Lang.get('prefsCleared') + ' ' + this.storeNote(ok, 'p');
+        App.calculateAndDisplay();
+    },
+    sync() {
+        this.updateStride();
+        const r = App.last;
+        this.$('btn-add-day').hidden = !(App.step === 3 && r && r.estimatedSteps > 0);
+        this.renderDay();
+    },
+    updateStride() {
+        const d = this.$('stride-dist'), s = this.$('stride-steps');
+        d.hidden = true; s.hidden = true; d.textContent = ''; s.textContent = '';
+        const stride = this.prefs.strideM, r = App.last;
+        if (!stride || !r || !(r.estimatedSteps > 0)) return;
+        const metres = distanceForSteps(r.estimatedSteps, stride);
+        if (!Number.isFinite(metres)) return;
+        const strideText = UI.num(Math.round(stride * 100) / 100, 2);
+        const shown = convertDistance(metres / 1000, 'km', this.prefs.unit);
+        d.textContent = Lang.get('strideDist').replace('{s}', strideText).replace('{d}', UI.num(shown, 2)).replace('{u}', this.prefs.unit);
+        d.hidden = false;
+        const activity = Data.getActivity(UI.elements.activitySelect.value);
+        if (activity && activity.unit === 'kph') {
+            const inp = UI.getInputs();
+            const n = inp.distance > 0 ? stepsForDistance(inp.distance * 1000, stride) : NaN;
+            if (Number.isFinite(n) && n > 0) {
+                s.textContent = Lang.get('strideSteps').replace('{s}', strideText).replace('{n}', UI.num(n));
+                s.hidden = false;
+            }
+        }
+    },
+    newId() {
+        try { if (crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) { /* fall through */ }
+        return 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    },
+    addToday() {
+        const r = App.last, activity = Data.getActivity(UI.elements.activitySelect.value);
+        const err = this.$('day-err'), status = this.$('day-status');
+        err.textContent = ''; status.textContent = '';
+        if (!r || !activity || !(r.estimatedSteps > 0)) return;
+        if (this.entries.length >= 100) { err.textContent = Lang.get('dayFull'); return; }
+        const inp = UI.getInputs();
+        this.entries.push({ id: this.newId(), date: localDateString(), act: activity.id, steps: Math.round(r.estimatedSteps), min: inp.minutes, sec: inp.seconds });
+        const ok = this.saveDay();
+        this.renderDay();
+        status.textContent = Lang.get('dayAdded') + ' ' + this.storeNote(ok, 'd');
+    },
+    removeEntry(id) {
+        if (this.entries.findIndex(e => e.id === id) < 0) return;
+        const finish = () => {
+            const i = this.entries.findIndex(e => e.id === id);
+            if (i < 0) return;
+            this.entries.splice(i, 1);
+            const ok = this.saveDay();
+            this.$('day-err').textContent = '';
+            this.renderDay();
+            this.$('day-status').textContent = Lang.get('dayRemoved') + ' ' + this.storeNote(ok, 'd');
+            const next = this.$('day-list').querySelector('button[data-id]');
+            if (next) next.focus();
+            else { const t = this.$('day-title'); t.setAttribute('tabindex', '-1'); t.focus(); }
+        };
+        const btn = this.$('day-list').querySelector('button[data-id="' + CSS.escape(String(id)) + '"]');
+        const li = btn && btn.closest('li');
+        if (!li || !UI.motionOk()) { finish(); return; }
+        let done = false;
+        const go = () => { if (done) return; done = true; finish(); };
+        li.style.maxHeight = li.offsetHeight + 'px';
+        li.classList.add('item-fading-out');
+        requestAnimationFrame(() => { li.style.maxHeight = '0'; });
+        li.addEventListener('transitionend', go, { once: true });
+        setTimeout(go, 220);
+    },
+    clearToday() {
+        const today = localDateString();
+        this.entries = this.entries.filter(e => e.date !== today);
+        const ok = this.saveDay();
+        this.$('day-err').textContent = '';
+        this.renderDay();
+        this.$('day-status').textContent = Lang.get('dayCleared') + ' ' + this.storeNote(ok, 'd');
+        const t = this.$('day-title'); t.setAttribute('tabindex', '-1'); t.focus();
+    },
+    renderDay() {
+        const today = localDateString();
+        const list = this.$('day-list');
+        const rows = this.entries.filter(e => e.date === today);
+        const total = dayTotal(this.entries, today);
+        this.$('day-total').textContent = rows.length ? Lang.get('dayTotalText').replace('{n}', UI.num(total)).replace('{k}', rows.length) : Lang.get('dayNone');
+        const nodes = rows.map(e => {
+            const a = Data.getActivity(e.act);
+            const name = a ? a.name[Lang.current] : e.act;
+            const li = document.createElement('li');
+            const span = document.createElement('span');
+            span.textContent = Lang.get('dayRow').replace('{a}', name).replace('{m}', e.min).replace('{s}', e.sec).replace('{n}', UI.num(e.steps));
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'btn'; b.dataset.id = e.id;
+            b.textContent = Lang.get('dayRemove');
+            b.setAttribute('aria-label', Lang.get('dayRemoveLabel').replace('{a}', name).replace('{n}', UI.num(e.steps)));
+            li.append(span, b);
+            return li;
+        });
+        list.replaceChildren(...nodes);
+        this.$('btn-day-clear').hidden = rows.length === 0;
+    }
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    App.init();
+    const select = UI.elements.activitySelect;
+    function restoreActivity() {
+        const hash = location.hash;
+        if (hash === '#factors') { App.showView('factors'); return; }
+        if (hash && hash !== '#estimate' && !hash.startsWith('#activity/')) {
+            if (document.getElementById(hash.slice(1))) return;
+            try { history.replaceState(null, '', '#estimate'); } catch (_) {}
+        }
+        App.showView('estimate');
+        const id = hash.startsWith('#activity/') ? hash.slice('#activity/'.length) : '';
+        const known = Array.from(select.options).some(o => o.value === id);
+        select.value = known ? id : 'running';
+        if (id && !known) {
+            try { history.replaceState(null, '', '#activity/running'); } catch (_) {}
+        }
+        App.render();
+    }
+    function navigate(hash) {
+        if (location.hash !== hash) {
+            try { history.pushState(null, '', hash); } catch (_) {}
+        }
+    }
+    select.addEventListener('change', () => navigate('#activity/' + select.value));
+    document.getElementById('tab-factors').addEventListener('click', () => navigate('#factors'));
+    document.getElementById('tab-estimate').addEventListener('click', () => navigate('#activity/' + select.value));
+    window.addEventListener('hashchange', restoreActivity);
+    if (location.hash) restoreActivity();
+});
+
+</script>
+</body>
+</html>

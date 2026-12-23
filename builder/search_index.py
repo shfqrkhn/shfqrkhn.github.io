@@ -1,0 +1,114 @@
+"""Library directory and public search files (plan: a compact title index plus lazy shards).
+
+Only the fields named here reach a file, so answers, notes and private apps stay out.
+titles.json rows: [title, href, type, language, subjects, former names, archived].
+words-<type>-<language>.json: {href: descriptive words}.
+"""
+import base64
+import hashlib
+import html
+import json
+import re
+import shutil
+import unicodedata
+from collections import Counter
+from pathlib import Path
+
+ENGINE = Path(__file__).resolve().parents[1] / "sources" / "engine"
+SCRIPTS = {"search.js": "ENGN-Search.js", "directory.js": "ENGN-Library-Directory.js"}
+TYPES = {"tools": "Tool", "games": "Game", "guides": "Guide", "recipes": "Recipe", "courses": "Course",
+         "references": "Reference", "apps": "App"}
+KINDS = {"recipe": "recipes"}  # a Library record kind -> the type it is listed under
+RECORD_HOME = {"spoonspool-recipes": "recipes/spoonspool-recipes/#recipe/%s"}
+SUBJECT_CHOICES = 60
+LATIN = str.maketrans({"œ": "oe", "æ": "ae", "ø": "o", "ł": "l", "đ": "d", "ß": "ss"})
+
+
+def fold(text):
+    """Search key: lower case, Latin ligatures spelled out, accents removed, letters and digits of any script only.
+    Mirrors fold() in sources/engine/ENGN-Search.js; test_search_index checks that the two agree."""
+    text = str(text).lower().translate(LATIN)
+    text = re.sub("[\u0300-\u036f]", "", unicodedata.normalize("NFD", text))
+    return " ".join(re.findall(r"[^\W_]+", text))
+
+
+def entries(apps, records):
+    """(title row, descriptive words) for every public app and record."""
+    out = []
+    for a in apps:
+        if a.get("sensitive") or not a.get("dir"):
+            continue
+        old = list(a.get("former_names") or []) + [x.split("/")[-1] for x in a.get("aliases") or []]
+        words = " ".join(a.get(k) or "" for k in ("blurb", "keywords", "tagline"))
+        out.append(([a["title"], a["dir"] + "/", a["kind"], "en", [], old, int(bool(a.get("archived")))], words))
+    for r in records:
+        home = next(RECORD_HOME[x["id"]] for x in r["relations"] if x["verb"] == "uses" and x["id"] in RECORD_HOME)
+        row = [r["title"], home % r["id"], KINDS[r["kind"]], r["language"], list(r["subjects"]), [], 0]
+        out.append((row, r["summary"]))
+    unfindable = [row[0] for row, _ in out if not fold(row[0])]
+    if unfindable:
+        raise ValueError("no search can find these titles, they have no letters or digits: " + ", ".join(map(repr, unfindable)))
+    hrefs = Counter(row[1] for row, _ in out)
+    repeated = [h for h, n in hrefs.items() if n > 1]
+    if repeated:
+        raise ValueError("two entries open the same address: " + ", ".join(repeated))
+    return out
+
+
+def _json(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+
+
+def _page(found, css, home_icon, look_icon, look_js):
+    types = Counter(row[2] for row, _ in found)
+    subjects = Counter(s for row, _ in found for s in row[4])
+    data = {"types": {t: TYPES[t] for t in types}}
+    options = "".join('<option value="%s">%ss (%d)</option>' % (t, TYPES[t], types[t]) for t in TYPES if t in types)
+    subject_options = "".join('<option value="{0}">{0} ({1})</option>'.format(html.escape(s), n)
+                              for s, n in sorted(subjects.most_common(SUBJECT_CHOICES)))
+    browse = "".join("<li><b>%ss</b> <span>%d</span></li>" % (TYPES[t], types[t]) for t in TYPES if t in types)
+    sri = "sha256-" + base64.b64encode(hashlib.sha256(look_js.encode()).digest()).decode()
+    style = (".lib-find{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.lib-find input,.lib-find select{font:inherit;"
+             "min-height:44px;padding:0 10px;border:1px solid currentColor;border-radius:0;background:transparent;color:inherit}"
+             ".lib-find input{flex:1 1 100%}.lib-find select{flex:1 1 140px;min-width:0}.lib-list{list-style:none;padding:0}"
+             ".lib-list li{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px}"
+             ".lib-list a{overflow-wrap:anywhere}.lib-list span{opacity:.75;white-space:nowrap}")
+    return ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="precision-slab"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\' \'%s\'; '
+            'style-src \'unsafe-inline\'; img-src \'self\' data:; connect-src \'self\'; base-uri \'none\'; form-action \'none\'">'
+            '<meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">'
+            '<meta name="description" content="Find a guide, recipe, tool or game."><title>Library - ōmnevum</title>'
+            '<link rel="icon" href="../icon.svg" type="image/svg+xml"><style>%s%s</style></head><body>'
+            '<main class="wrap"><div class="ph"><a class="ib" href="../" aria-label="ōmnevum home" title="ōmnevum">%s</a>'
+            '<h1>Library</h1><button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button></div>'
+            '<p><a href="../courses/">ScrollShed: browse the courses by shelf</a></p>'
+            '<form class="lib-find" id="find" role="search" hidden>'
+            '<input id="q" type="search" aria-label="Search by name or topic" placeholder="Name or topic" autocomplete="off" spellcheck="false">'
+            '<select id="type" aria-label="Type"><option value="">All types</option>%s</select>'
+            '<select id="subject" aria-label="Subject"><option value="">All subjects</option>%s</select></form>'
+            '<p id="status" role="status"></p><ul class="lib-list" id="results"></ul><ul class="lib-list" id="browse">%s</ul>'
+            '<noscript><p>Search needs scripts. Every app is listed on the home page.</p></noscript></main>'
+            '<script type="application/json" id="libraryData">%s</script>'
+            '<script src="search.js"></script><script src="directory.js"></script><script>%s</script></body></html>\n'
+            ) % (sri, css, style, home_icon, look_icon, options, subject_options, browse,
+                 _json(data).replace("<", "\\u003c"), look_js)
+
+
+def write(out, apps, records, css, home_icon, look_icon, look_js):
+    """Replace folder `out` with the directory; returns the files it holds, relative to it."""
+    out = Path(out)
+    found = entries(apps, records)
+    shutil.rmtree(out, ignore_errors=True)
+    (out / "index").mkdir(parents=True)
+    groups = {}
+    for row, words in found:
+        groups.setdefault((row[2], row[3]), {})[row[1]] = words
+    shards = [{"file": "words-%s-%s.json" % key, "type": key[0]} for key in sorted(groups)]
+    texts = {"index/titles.json": _json([row for row, _ in found]), "index/shards.json": _json(shards)}
+    texts.update({"index/words-%s-%s.json" % key: _json(words) for key, words in groups.items()})
+    texts.update({name: (ENGINE / source).read_text(encoding="utf-8") for name, source in SCRIPTS.items()})
+    texts["index.html"] = _page(found, css, home_icon, look_icon, look_js)
+    for name, text in texts.items():
+        (out / name).write_text(text, encoding="utf-8", newline="\n")
+    return sorted(texts)

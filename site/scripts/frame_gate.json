@@ -1,0 +1,7 @@
+{
+  "element_ids": {
+    "back_to_hub": "back-to-hub",
+    "factory_reset": "factory-reset"
+  },
+  "notes": "Canonical ids from the app frame package (PR #49 reset-ui.js and app-frame.js)."
+}

@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "jobs": {
+    "site": 65,
+    "secrets": 10,
+    "protected-path": 10,
+    "browser": 14,
+    "selftest": 55
+  },
+  "warn_ratio": 0.8
+}

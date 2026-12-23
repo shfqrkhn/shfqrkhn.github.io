@@ -1,0 +1,26 @@
+{
+  "alphatab_version": "1.9.0",
+  "raw_bytes": {
+    "core_js": 1205548,
+    "worker_js": 1451,
+    "worklet_js": 1457,
+    "soundfont_sf3": 977208,
+    "font_woff2": 313348
+  },
+  "base64_payload_bytes": {
+    "soundfont_sf3": 1302944,
+    "font_woff2": 417800
+  },
+  "published_source_html_bytes": 3491359,
+  "app_budget_bytes_soft": 3000000,
+  "hub_tile_budget_bytes": 307200,
+  "registry_big": true,
+  "registry_lazy": true,
+  "fits_soft_budget": false,
+  "under_per_file_ceiling_25mb": true,
+  "license_engine": "MPL-2.0",
+  "license_soundfont": "Apache-2.0",
+  "license_notation_font": "OFL-1.1",
+  "measured_at": "2026-12-01",
+  "notes": "Full engine (esbuild IIFE), Bravura, SONiVOX sf3, native tone/metronome/tuner shell. See SIZE.md."
+}
