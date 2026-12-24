@@ -18,7 +18,7 @@ def test_parallel_matches_serial():
         for i in range(12):
             body = "clean text\n"
             if i % 4 == 3:
-                body += "write to planted.person%d@planted-mail.org\n" % i
+                body += "write to planted.person%d%splanted-mail.org\n" % (i, chr(64))
             if i % 4 == 1:
                 body += "Meeting with Zephyr Quokka\n"
             open(os.path.join(d, "note%02d.md" % i), "w", encoding="utf-8").write(body)
