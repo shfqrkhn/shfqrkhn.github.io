@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-24: DrizzleDiva status notes that the 360 x 640 live checks passed. The page itself is unchanged.
 - 2026-12-24: DrizzleDiva keeps a typed airport code only on the first airport in that search, so a later airport does not get the PlanePeeper link. Test: `logic.test.js` search stories, `smoke_drizzlediva.py` `search_airport`.
 - 2026-12-24: DrizzleDiva search labels two hits apart when they share a name, region and country; a postal miss asks for the town; a three-letter airport search lists the airport first and keeps the PlanePeeper link. Test: `logic.test.js` search stories, `smoke_drizzlediva.py` `search_apart`, `search_postal`, `search_airport`.
 - 2026-12-24: DrizzleDiva place search asks for up to 20 matches, and a province, state or country after the name keeps only those matches, so a shared name such as Hope BC can be found. Saved places stay capped at 8. Test: `logic.test.js` search, `smoke_drizzlediva.py` `search_region`.
