@@ -494,7 +494,7 @@ if not _args.no_playwright:
         r = run([os.path.join(OM, "..", "converge", "tests", "DrizzleDiva", "smoke_drizzlediva.py")], timeout=600)
         ok("DrizzleDiva browser journeys pass", r.returncode == 0, "\n".join(x for x in r.stdout.splitlines() if x.startswith("FAIL"))[-900:])
         for name in ("interfaces", "recipe", "search_index", "offline_packs", "sw_legacy", "library_pilot", "restore_safety", "header_row",
-                     "requested_repos", "radio_link", "ai_replies", "reset_truth", "app_defects", "visible", "fsrs_pdflite_shortcuts", "seeded_boards", "route_report", "library_links", "recovery_paths", "vocabulary", "hub_views", "source_rights", "no_owner_facts", "library_items", "sidecar_csp", "lobby_scope"):
+                     "requested_repos", "radio_link", "ai_replies", "reset_truth", "app_defects", "visible", "fsrs_pdflite_shortcuts", "seeded_boards", "route_report", "library_links", "recovery_paths", "vocabulary", "hub_views", "source_rights", "no_owner_facts", "library_items", "sidecar_csp", "lobby_scope", "vendor_versions"):
             r = run(["-m", "unittest", "builder.test_" + name], cwd=os.path.dirname(OM), timeout=600)
             ok("built-page tests: " + name, r.returncode == 0, (r.stdout + r.stderr)[-600:])
     except ImportError:

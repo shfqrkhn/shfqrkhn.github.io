@@ -129,7 +129,7 @@ def run(url):
         rendered = A.evaluate("""hostile=>{const run=simulate('xss-render');run.champion=hostile;run.final.teamA=hostile;renderResult(run);
           return {text:document.querySelector('#path').textContent,images:document.querySelectorAll('#path img').length,ran:!!window.__worldCupXss}}""", hostile)
         r.ok(hostile in rendered['text'] and rendered['images'] == 0 and not rendered['ran'], 'hostile champion stays text', rendered)
-        # FOSS Audit #6 (DOMPurify 3.5.0 + Trusted Types) and FOSS Audit #9 (offline CC0-1.0 openfootball snapshot)
+        # FOSS Audit #6 (DOMPurify 3.5.1 + Trusted Types) and FOSS Audit #9 (offline CC0-1.0 openfootball snapshot)
         A.evaluate("resetAppState(); refresh('audit-check');")
         A.wait_for_timeout(300)
         A.evaluate("document.getElementById('runs').value='80'; document.getElementById('mcBtn').click();")
@@ -158,11 +158,11 @@ def run(url):
             auditOk: rep.ok, auditIssues: rep.issues, auditStartsOk: auditText.startsWith('STATUS: OK'),
             probRows, heatCells, playSvg, topScorers,
             hasCC0: (document.getElementById('helpDlg')?.textContent || '').includes('CC0-1.0') && (document.getElementById('helpDlg')?.textContent || '').includes('2026-12-10') && (document.getElementById('helpDlg')?.textContent || '').includes('openfootball/worldcup.json'),
-            hasApache: (document.getElementById('helpDlg')?.textContent || '').includes('DOMPurify 3.5.0') && (document.getElementById('helpDlg')?.textContent || '').includes('Apache-2.0'),
+            hasApache: (document.getElementById('helpDlg')?.textContent || '').includes('DOMPurify 3.5.1') && (document.getElementById('helpDlg')?.textContent || '').includes('Apache-2.0'),
             cspViols: window.__cspViolations || []
           };
         }""")
-        r.ok(audit['dpVersion'] == '3.5.0', 'DOMPurify 3.5.0 vendored and loaded', audit['dpVersion'])
+        r.ok(audit['dpVersion'] == '3.5.1', 'DOMPurify 3.5.1 vendored and loaded', audit['dpVersion'])
         r.ok(audit['ttIsTrusted'] and '<b>ok</b>' in audit['ttStr'] and 'onerror' not in audit['ttStr'] and '<script' not in audit['ttStr'] and not audit['dompXss'],
              'Trusted Types policy worldcupwizard-html + DOMPurify strips XSS', (audit['ttIsTrusted'], audit['ttStr']))
         r.ok(audit['snapLicense'] == 'CC0-1.0' and audit['snapDate'] == '2026-12-10' and audit['snapMatches'] == 104,
