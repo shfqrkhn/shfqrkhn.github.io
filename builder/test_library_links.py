@@ -18,19 +18,41 @@ class LibraryLinks(OfflineFiles):
         p.wait_for_timeout(300)
         return p, seen
 
-    def test_shelf_links_to_the_library_and_back(self):
-        p, _ = self.open("courses/")
-        self.assertEqual(1, p.locator('a[href="../library/"]').count())
-        p.locator('a[href="../library/"]').click()
-        p.wait_for_url(ORIGIN + "/library/")
-        self.assertEqual(1, p.locator('a[href="../courses/"]').count())
+    def test_old_shelf_addresses_land_in_the_library_without_a_bounce(self):
+        for old, new in (("courses/", "library/#courses"), ("courses/#shelf-data-systems", "library/#shelf-data-systems"),
+                         ("courses/#nonsense", "library/#courses")):
+            with self.subTest(old):
+                p = self.tab(hub=True)
+                p.goto(ORIGIN + "/" + old)
+                p.wait_for_url(ORIGIN + "/" + new)
+                self.assertEqual(1, p.locator(new[new.index("#"):]).count())
+                p.go_back()
+                self.assertEqual(ORIGIN + "/", p.url)
+
+    def test_the_old_shelf_address_links_to_the_library_without_scripts(self):
+        text = (SITE / "courses/index.html").read_text("utf-8")
+        self.assertIn('<a href="../library/#courses">', text)
+
+    def test_every_old_course_address_opens_and_a_lesson_link_opens_its_lesson(self):
+        courses = json.loads((SITE / "library/index/courses.json").read_text("utf-8"))
+        self.assertEqual(16, len(courses))
+        for c in courses:
+            with self.subTest(c["id"]):
+                p = self.tab(hub=True)
+                self.assertTrue(p.goto(ORIGIN + "/" + c["href"]).ok)
+                if c["lessons"]:
+                    lesson, title = c["lessons"][-1]
+                    p.goto(ORIGIN + "/" + c["href"] + "#c-" + lesson)
+                    self.wait(p, "location.hash === %s && !!document.body && document.body.innerText.includes(%s)"
+                              % (json.dumps("#c-" + lesson), json.dumps(title)))
+                p.context.close()
 
     def test_trialtrek_opens_from_the_shelf_without_enrolment_and_back_returns(self):
-        p, _ = self.open("courses/")
-        p.locator('a.tile[href="./%s/"]' % TRIALTREK).click()
+        p, _ = self.open("library/")
+        p.locator('#courses a[href="../courses/%s/"]' % TRIALTREK).click()
         p.wait_for_url(ORIGIN + "/courses/%s/" % TRIALTREK)
         p.go_back()
-        p.wait_for_url(ORIGIN + "/courses/")
+        p.wait_for_url(ORIGIN + "/library/")
 
     def test_library_lists_every_course_and_castcrumbs(self):
         rows = json.loads((SITE / "library/index/titles.json").read_text("utf-8"))
@@ -44,7 +66,8 @@ class LibraryLinks(OfflineFiles):
             _, seen = self.open(route)
             lessons = [u for u in seen if u.startswith("/courses/") and u != "/courses/"]
             self.assertEqual([], lessons, route)
-            self.assertEqual([], route_report.foreign(SITE, route.strip("/"), seen), route)
+            # The old shelf address moves on to the Library, so both are judged as the Library.
+            self.assertEqual([], route_report.foreign(SITE, "library", [u for u in seen if u != "/courses/"]), route)
 
 
 if __name__ == "__main__":

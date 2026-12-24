@@ -90,6 +90,7 @@ function cleanExtras(n,o){
   var i=o.steps&&o.steps[c._id];
   if(Number.isInteger(i)&&i>=0&&i<=objs(c.steps).length)n.steps[c._id]=i
  });
+ if(validTime(o.at))n.at=o.at;
  cleanPaths(n,o);cleanExam(n,o)
 }
 var NODEID=/^[\w-]{1,20}$/,EXM=[5,10,15,20,30,45,60,90];
@@ -100,7 +101,7 @@ function clean(o){if(!o||typeof o!=='object'||(o.v!==1&&o.v!==2)||typeof o.first
 pick(o.done,n.done,function(v){return v===true?true:undefined});pick(o.act,n.act,function(v){return v===true?true:undefined});
 pick(o.q,n.q,function(v){return v==='got'||v==='review'?v:undefined});
 pick(o.qd,n.qd,function(v){if(!v||typeof v!=='object'||!Number.isInteger(v.b)||v.b<1||v.b>5||typeof v.d!=='string'||!validDate(v.d))return undefined;var r={b:v.b,d:v.d};if(typeof v.s==='number'&&isFinite(v.s)&&v.s>0&&v.s<=36500)r.s=Math.round(v.s*100)/100;if(typeof v.diff==='number'&&isFinite(v.diff)&&v.diff>=1&&v.diff<=10)r.diff=Math.round(v.diff*100)/100;if(Number.isInteger(v.reps)&&v.reps>=0&&v.reps<=99999)r.reps=v.reps;if(Number.isInteger(v.lapses)&&v.lapses>=0&&v.lapses<=99999)r.lapses=v.lapses;if(typeof v.last==='string'&&validDate(v.last))r.last=v.last;if(validTime(v.at))r.at=v.at;return r});
-Object.keys(n.q).forEach(function(k){if(n.q[k]==='got'&&!n.qd[k])n.qd[k]={b:2,d:addDays(n.first,3)}});
+Object.keys(n.q).forEach(function(k){if(n.q[k]==='got'&&!n.qd[k])n.qd[k]=OmnevumKdDue.legacyCard(n.first)});
 n.rev=arr(o.rev).filter(function(d,i,a){return(d===1||d===3||d===7||d===21)&&a.indexOf(d)===i});if(Number.isInteger(o.xp)&&o.xp>=0&&o.xp<=99999999)n.xp=o.xp;n.days=Array.from(new Set(arr(o.days).filter(function(d){return typeof d==='string'&&validDate(d)}))).sort().slice(-400);pick(o.stars,n.stars,function(v){return Number.isInteger(v)&&v>=1&&v<=3?v:undefined});if(o.dx&&typeof o.dx==='object'&&typeof o.dx.d==='string'&&validDate(o.dx.d)&&Number.isInteger(o.dx.x)&&o.dx.x>=0&&o.dx.x<=999999)n.dx={d:o.dx.d,x:o.dx.x};cleanExtras(n,o);return n}
 var S=null,loadNote='',damaged=typeof sread(PK+'.damaged')==='string',holdW=false,TD=Object.create(null),holdRep=false,bkOK=null,PM=Object.create(null),volatile=false,noWrite=false,persist='not asked yet';
 
@@ -125,6 +126,7 @@ function combineExtras(b,m,restore){
  Object.keys(m.steps).forEach(function(id){b.steps[id]=restore?Math.max(b.steps[id]||0,m.steps[id]):m.steps[id]});
  Object.keys(m.care).forEach(function(id){if(!restore||!b.care[id]||m.care[id].last>b.care[id].last)b.care[id]=m.care[id]});
  Object.keys(m.paths||{}).forEach(function(id){var k=Object.create(null);b.paths[id]=(b.paths[id]||[]).concat(m.paths[id]).filter(function(p){var q=p[0]+'>'+p[1];return k[q]?false:(k[q]=1)}).slice(0,80)});
+ if(m.at>(b.at||0))b.at=m.at;
  if(m.exam&&(!b.exam||m.exam.t0>b.exam.t0||(m.exam.t0===b.exam.t0&&(restore?(m.exam.done&&!b.exam.done):true))))b.exam=m.exam;
  if(!restore){var defaults=blank();['target','spacing','size'].forEach(function(k){if(m[k]!==defaults[k])b[k]=m[k]})}
 }
@@ -210,7 +212,7 @@ function num(v){return typeof v==='number'?v:(typeof v==='string'&&v.trim()!==''
 function c01(n){return Math.max(0,Math.min(100,n))}
 function nice(n){var a=Math.abs(n);return a>=1e15?n.toPrecision(3):(a>0&&a<0.01?n.toPrecision(2):String(Math.round(n*100)/100))}
 function ax(x,d){return str(x)||d}
-function far(o,t){if(!o)return false;if(o.s&&o.last)return o.d>addDays(t,365);var mx=typeof o.s==='number'&&isFinite(o.s)&&o.s>0?Math.max(1,Math.min(365,Math.round(o.s))):([1,3,7,21,60][o.b-1]||60);return o.d>addDays(t,mx)}
+function far(o,t){return OmnevumKdDue.far(o,t)}
 function fitText(f){f.querySelectorAll('text[data-mx]').forEach(function(t){try{var w=t.getComputedTextLength(),mx=Number(t.getAttribute('data-mx'));if(w>mx){t.setAttribute('textLength',String(mx));t.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}})}
 function wrap(s,n,mx){var out=[],cur='',n2=NOSP.test(s)?Math.max(4,Math.floor(n/2)):n;str(s).trim().split(/\s+/).forEach(function(w){var cs=Array.from(w);while(cs.length>n2){if(cur){out.push(cur);cur=''}out.push(cs.slice(0,n2).join(''));cs=cs.slice(n2)}w=cs.join('');if(cur&&Array.from(cur+' '+w).length>n2){out.push(cur);cur=w}else cur=cur?cur+' '+w:w});if(cur)out.push(cur);if(out.length>mx){out=out.slice(0,mx);out[mx-1]=Array.from(out[mx-1]).slice(0,Math.max(0,n2-3)).join('')+'...'}return out.length?out:['']}
 function arrowDown(g,x,y1,y2){g.append(sv('line',{x1:x,y1:y1,x2:x,y2:y2-6,'class':'va'}),sv('polygon',{points:x+','+y2+' '+(x-6)+','+(y2-9)+' '+(x+6)+','+(y2-9),'class':'vh'}))}
@@ -244,11 +246,11 @@ var ac=ACT.filter(function(a){return a.claims.some(function(k){return k.split(':
 if(c._q.length){m.append(h('h2',{id:'cy-'+c._id.replace(/[^\w-]/g,'_'),text:'Check yourself'}));c._q.forEach(function(q){m.append(quiz(q))});var ms=h('p',{'class':'mu mast',role:'status'});ms._f=function(){var g=0,r=0,n=c._q.length;c._q.forEach(function(q){var v=S.q[q.id];if(v==='got')g++;else if(v==='review')r++});if(!g&&!r)return'';if(g+r<n)return g+' of '+n+' marked got it so far.';if(g===n)return'Mastered: all '+n+' marked got it. They come back on their review dates.';return g*5>=n*4?'Nearly there: '+g+' of '+n+' got it. Look again at the '+r+' you marked, then move on.':g+' of '+n+' got it. Reread the explanation and the common mistakes, then try the '+r+' again.'};ms.textContent=ms._f();m.append(ms)}
 if(strs(c.src).length)m.append(h('p',{'class':'mu',text:'Sources: '+strs(c.src).map(function(id){var so=objs(D.sources).filter(function(x){return str(x.id)===id})[0];return so&&str(so.title)?id+' ('+str(so.title)+')':id}).join(', ')}));
 var done=h('button',{type:'button','data-c':c._id,'aria-pressed':String(!!S.done[c._id]),text:S.done[c._id]?'Chapter done. Select to undo':'Mark done and stay here'}),dst=h('span',{'class':'mu',role:'status',text:S.done[c._id]?'Marked done.':''});
-done.addEventListener('click',function(){if(done.getAttribute('aria-pressed')==='true'){delete S.done[c._id];if(holdW){TD.done=TD.done||Object.create(null);TD.done[c._id]=1}}else S.done[c._id]=true;var sok=save();done.setAttribute('aria-pressed',String(!!S.done[c._id]));done.textContent=S.done[c._id]?'Chapter done. Select to undo':'Mark done and stay here';dst.textContent=(S.done[c._id]?'Marked done':'Marked not done')+(sok?'.':' on this page only. This browser would not save it. Use Save progress file.');if(!sok)poSet(dst,(S.done[c._id]?'Marked done':'Marked not done')+'. Now saved in this browser.');drawNav('c-'+c._id)});
+done.addEventListener('click',function(){if(done.getAttribute('aria-pressed')==='true'){delete S.done[c._id];if(holdW){TD.done=TD.done||Object.create(null);TD.done[c._id]=1}}else S.done[c._id]=true,S.at=Date.now();var sok=save();done.setAttribute('aria-pressed',String(!!S.done[c._id]));done.textContent=S.done[c._id]?'Chapter done. Select to undo':'Mark done and stay here';dst.textContent=(S.done[c._id]?'Marked done':'Marked not done')+(sok?'.':' on this page only. This browser would not save it. Use Save progress file.');if(!sok)poSet(dst,(S.done[c._id]?'Marked done':'Marked not done')+'. Now saved in this browser.');drawNav('c-'+c._id)});
 ACT.filter(function(a){return a.type==='plan'&&a.claims.some(function(z){return z.split(':')[0]===c._id})}).forEach(function(a){m.append(h('p',null,[h('a',{'class':'btn',href:'#a-'+a.id,text:'Use this in '+a.title.charAt(0).toLowerCase()+a.title.slice(1)})]))});
 var i=CH.indexOf(c),row=h('div',{'class':'row navrow'},[done,dst]);
 if(i>0)row.prepend(h('a',{'class':'btn',href:'#r-'+CH[i-1]._id,text:'Previous chapter'}));var nl=null;if(i<CH.length-1)nl=h('a',{'class':'btn primary',href:'#r-'+CH[i+1]._id,text:'Next chapter'});else if(QS.length)nl=h('a',{'class':'btn primary',href:'#test',text:'Take the Self-Test'});else if(D.next)nl=h('a',{'class':'btn primary',href:'#next',text:'What To Do Next'});
-if(nl){nl.addEventListener('click',function(){if(!S.done[c._id]){S.done[c._id]=true;var sk=save();loadNote='Chapter marked done: '+str(c.title)+(sk?'.':'. Kept on this page only. This browser would not save it. Use Save progress file.')}});row.append(nl)}m.append(row);if(nl)m.append(h('p',{'class':'mu',text:'The next button also marks this chapter done.'}))}
+if(nl){nl.addEventListener('click',function(){if(!S.done[c._id]){S.done[c._id]=true,S.at=Date.now();var sk=save();loadNote='Chapter marked done: '+str(c.title)+(sk?'.':'. Kept on this page only. This browser would not save it. Use Save progress file.')}});row.append(nl)}m.append(row);if(nl)m.append(h('p',{'class':'mu',text:'The next button also marks this chapter done.'}))}
 function ib(n,t,a){a=a||{};a.type='button';return h('button',a,[t])}
 var AT={grid:['Two-by-two grid','squares-four'],sim:['Simulation','sliders-horizontal'],match:['Matching','arrows-left-right'],sort:['Sorting','squares-four'],order:['Put in order','list-numbers'],scenario:['Choose a path','git-fork'],estimate:['Estimate','ruler'],plan:['Plan worksheet','note-pencil'],gantt:['Schedule','list-numbers'],sample:['Sample summary','chart-dots']};
 var FN=Object.create(null);FN.min=[2,4,Math.min];FN.max=[2,4,Math.max];FN.abs=[1,1,Math.abs];FN.sqrt=[1,1,Math.sqrt];FN.ln=[1,1,Math.log];FN.exp=[1,1,Math.exp];FN.round=[1,2,function(x,d){var p=Math.pow(10,Math.max(0,Math.min(6,Math.floor(d||0))));return Math.round(x*p)/p}];
@@ -702,7 +704,7 @@ function reviewStats(m){
  QS.concat(glQs()).forEach(function(q){
   names[q.id]=q.q;
   if(!S.q[q.id])return;
-  var o=S.qd[q.id],due=S.q[q.id]==='review'||!o||o.d<now||far(o,now)?now:o.d;
+  var o=S.qd[q.id],due=OmnevumKdDue.dueDay(S.q[q.id],o,now);
   forecast[due]=(forecast[due]||0)+1
  });
  var box=h('details',{id:'review-stats'},[h('summary',{text:'Review history and forecast'}),h('p',{text:'Last '+LOG_LIMIT+' answers, including glossary cards. The forecast counts current due dates only. Today includes overdue cards.'})]);
@@ -889,7 +891,7 @@ else{next.disabled=true;if(oq){stage.append(h('p',{'class':'mu',text:'Pick one. 
 else{var fb=h('p',{'class':'ofb',role:'status'}),fr=h('div',{'class':'rv'}),kn=h('button',{type:'button','class':'btn primary',text:'I knew it'}),nt=h('button',{type:'button','class':'btn',text:'Not yet'});fr.append(expl,h('p',{'class':'mu',text:'Be honest: did your answer match?'}),h('div',{'class':'row'},[kn,nt]),fb);stage.append(h('p',{'class':'mu',text:'Say your answer out loud or in your head, then flip the card.'}),revealBtn('Flip the card',fr,function(){kn.focus()}),fr);
 function self(r){kn.remove();nt.remove();fb.textContent=r?'Great recall!':'No problem. Seeing it again helps it stick.';fb.className='ofb'+(r?' good':'');ans(cd,r,fb,r?(tried[q.id]?3:5):1)}kn.addEventListener('click',function(){self(true)});nt.addEventListener('click',function(){self(false)})}}}
 if(focus){window.scrollTo(0,0);try{hd.focus({preventScroll:true})}catch(e){hd.focus()}}}
-function finish(){KEYS=null;var nf=0;c._q.forEach(function(q){if(first[q.id])nf++});var st=qn?(nf===qn?3:(nf*3>=qn*2?2:1)):3;S.done[c._id]=true;S.stars[c._id]=Math.max(S.stars[c._id]||0,st);var bonus=20+(st===3?10:0),hit=award(bonus);gain+=bonus;var sok=save();joyChip();try{drawNav('c-'+c._id)}catch(e){}
+function finish(){KEYS=null;var nf=0;c._q.forEach(function(q){if(first[q.id])nf++});var st=qn?(nf===qn?3:(nf*3>=qn*2?2:1)):3;S.done[c._id]=true,S.at=Date.now();S.stars[c._id]=Math.max(S.stars[c._id]||0,st);var bonus=20+(st===3?10:0),hit=award(bonus);gain+=bonus;var sok=save();joyChip();try{drawNav('c-'+c._id)}catch(e){}
 top.remove();nav.remove();stage.replaceChildren();var hd=h('h2',{id:'lph',tabindex:'-1',text:st===3?'Perfect lesson!':(st===2?'Lesson complete!':'Lesson complete. Practice will make it stick.')});
 stage.append(h('p',{'class':'kick',text:'Lesson '+(ci+1)+' done'}),hd,h('div',{'class':'bigstars',role:'img','aria-label':st+' of 3 stars'},[1,2,3].map(function(k){return ico('star',k<=st?'on':'off')})),facts([['Right first time',qn?nf+' of '+qn:'No questions in this lesson'],['Points earned',String(gain)],['Day streak',String(streak())+(streak()===1?' day':' days')],['Today',Math.min(todayX(),GOAL)+' of '+GOAL+' points for your daily goal']]));
 if(st<3&&qn)stage.append(h('p',{'class':'mu',text:'Missed questions come back in Practice What You Missed. Play the lesson again any time to earn more stars.'}));

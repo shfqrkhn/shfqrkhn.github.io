@@ -153,7 +153,7 @@ def inline_engine(raw, what=""):
         path = os.path.join(V, "engine", "ENGN-KD-" + m.group(1).decode() + ".js")
         assert os.path.isfile(path), ("engine file not found", what, path)
         with open(os.path.join(V, "engine", "ENGN-Calendar.js"), "rb") as calendar:
-            body = calendar.read() + b"\n" + open(path, "rb").read()
+            body = calendar.read() + b"\n" + open(os.path.join(V, "engine", "ENGN-KD-Due.js"), "rb").read() + b"\n" + open(path, "rb").read()
         if b'id="aa-lobby"' in raw:
             with open(os.path.join(V, "engine", "ENGN-AuctionLobby-UI.js"), "rb") as lobby:
                 body += b"\n" + lobby.read()
@@ -695,18 +695,18 @@ for gid, gtitle, gtopics, gic in GROUPS:
     )
     rows_html = "".join(tile(a) for a in items)
     if gid == "learning" and courses_live:
-        lib_blurb = "ScrollShed course library: 16 self-paced courses and calculators packed across 5 shelves"
+        lib_blurb = "Library: courses, guides and text to use again (was ScrollShed)"
         lib_ico = tsvg(TMAP["apps"].get("course-library", TMAP["groups"]["learning"]))
         lib_pin = (
-            '<button type="button" class="pin" aria-label="Pin ScrollShed 16 courses, 5 shelves" '
-            'title="Pin" data-pin-title="ScrollShed 16 courses, 5 shelves" data-id="course-library" '
+            '<button type="button" class="pin" aria-label="Pin Library" '
+            'title="Pin" data-pin-title="Library" data-id="course-library" '
             'aria-pressed="false"><span class="pi" aria-hidden="true">%s</span>'
             '<span class="po" aria-hidden="true">%s</span></button>' % (PIN_OFF, PIN_ON)
         )
         rows_html += (
-            '<li class="launch"><a class="tile" href="./courses/" style="--h:%d" title="%s" '
+            '<li class="launch"><a class="tile" href="./library/" style="--h:%d" title="%s" '
             'data-id="course-library"><span class="ic">%s</span>'
-            '<span class="tx"><span class="nm">ScrollShed</span> '
+            '<span class="tx"><span class="nm">Library</span> '
             '<span class="tg">%d courses across %d shelves</span></span></a>%s</li>'
             % (HUE["learning"], E(lib_blurb), lib_ico, len(courses_live), 5, lib_pin)
         )
@@ -1379,37 +1379,20 @@ for k, t, ic in present:
     key = lambda x: x["title"].lower()
     live_list = sorted((a for a in items if not a["archived"]), key=key)
     old = [a for a in sorted(items, key=key) if a["archived"]]
-    if k == "courses" and live_list:
-        by_cid = {a["id"]: a for a in live_list}
-        assigned = set()
-        shelves_html = ['<p class="lib-intro">Course library: %d self-paced study modules organized across %d bookshelves. Each module loads on demand and keeps isolated local progress.</p><p><a class="lib-xref" href="../library/">Search the whole Library</a></p>' % (len(live_list), len(COURSE_SHELVES))]
-        for sid, stitle, cids in COURSE_SHELVES:
-            shelf_items = [by_cid[cid] for cid in cids if cid in by_cid]
-            assigned.update(a["id"] for a in shelf_items)
-            xref_ids = [cid for cid in COURSE_XREF.get(sid, ()) if cid in by_cid]
-            xref_html = "".join(
-                '<p><a class="lib-xref" href="%s/" data-book-id="%s">Also relevant here: %s</a></p>'
-                % (E(by_cid[cid]["folder"]), E(cid), E(by_cid[cid]["title"]))
-                for cid in xref_ids
-            )
-            if shelf_items or xref_html:
-                shelves_html.append(
-                    '<section class="lib-shelf" id="shelf-%s"><div class="lib-head"><h2>%s</h2><span class="n">%d</span></div>'
-                    '<ul class="rows" role="list">%s</ul>%s</section>'
-                    % (E(sid), E(stitle), len(shelf_items) + len(xref_ids), "".join(tile(a, True) for a in shelf_items), xref_html)
-                )
-        extra_courses = [a for a in live_list if a["id"] not in assigned]
-        if extra_courses:
-            shelves_html.append(
-                '<section class="lib-shelf" id="shelf-more"><div class="lib-head"><h2>Additional Modules</h2><span class="n">%d</span></div>'
-                '<ul class="rows" role="list">%s</ul></section>' % (len(extra_courses), "".join(tile(a, True) for a in extra_courses))
-            )
-        body = "".join(shelves_html)
-        page_title = "ScrollShed"
-    else:
-        live = "".join(tile(a, True) for a in live_list)
-        body = '<ul class="rows" role="list">%s</ul>' % live if live else ""
-        page_title = t
+    if k == "courses":
+        # The shelf is the Library now. Old addresses of this page, and of its shelves, land there.
+        go = ('location.replace("../library/"+(/^#shelf-[\\w-]+$/.test(location.hash)?location.hash:"#courses"))')
+        rp = ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
+              '<meta name="viewport" content="width=device-width, initial-scale=1">'
+              '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'%s\'; img-src \'self\'; base-uri \'none\'; form-action \'none\'">'
+              '<meta name="color-scheme" content="light dark"><meta name="description" content="The courses are in the Library"><title>Library - ' + BN + '</title>'
+              '<link rel="icon" href="../icon.svg" type="image/svg+xml"></head><body>'
+              '<h1>Library</h1><p><a href="../library/#courses">The courses are in the Library</a></p><script>%s</script></body></html>\n') % (sri(go), go)
+        open(os.path.join(OUT, k, "index.html"), "w", encoding="utf-8", newline="\n").write(rp)
+        continue
+    live = "".join(tile(a, True) for a in live_list)
+    body = '<ul class="rows" role="list">%s</ul>' % live if live else ""
+    page_title = t
     if old:
         body += ('<details class="sec arch"><summary><span class="sic" style="--h:220">%s</span><h2>Archive <span class="n">(%d)</span></h2>%s</summary>'
                  '<ul class="rows" role="list">%s</ul></details>' % (ARCH_IC, len(old), CHEV, "".join(tile(a, True) for a in old)))
@@ -1453,8 +1436,16 @@ if _problems:
     fail(["Library records: " + p for p in _problems])
 if any(x == "library" or x.startswith("library/") for x in [a["dir"] or "" for a in apps] + [al for a in apps for al in a.get("aliases", [])]):
     fail(["a page or alias uses /library/, which is the Library directory"])
+import course_index
+_courses, _lessons = course_index.build(apps, COURSE_SHELVES)
+# The lesson words are asked for on the first search; they are saved offline with the rest of the Library.
 SHELL += ["./library/"] + ["./library/" + f for f in search_index.write(
-    os.path.join(OUT, "library"), apps, [r for r, _ in _records], css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS) if f != "index.html"]
+    os.path.join(OUT, "library"),
+    # The Library is found in search by the name its course shelf had.
+    apps + [{"title": "Library", "dir": "library", "kind": "apps", "former_names": ["ScrollShed"], "aliases": [],
+             "blurb": "Courses, guides and text to use again.", "keywords": "courses lessons shelf", "tagline": "",
+             "archived": False, "sensitive": False}], [r for r, _ in _records], css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS, courses=_courses, lessons=_lessons,
+    shelves=COURSE_SHELVES, xref=COURSE_XREF) if f != "index.html"]
 import library_items  # text item pages; left out of SHELL, so they are not saved offline
 library_items.write(os.path.join(OUT, "library"), _records, css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS)
 import rebuild_assets

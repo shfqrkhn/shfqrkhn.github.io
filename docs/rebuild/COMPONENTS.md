@@ -35,7 +35,7 @@ Panel ids: `panel-today`, `panel-apps`, `panel-settings`. Settings blocks (`.omn
 
 | Component | Class | Use |
 | --- | --- | --- |
-| Course Library | `.lib-shelf`, `.lib-xref` | Five shelves on `./courses/` consolidating 16 courses under `ScrollShed` |
+| Course shelves | `#courses`, `#shelf-*` | The 16 courses on `./library/`, under Continue and Reviews due today; `./courses/` moves on to it |
 
 ## Rules
 

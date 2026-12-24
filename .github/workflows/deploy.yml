@@ -315,7 +315,7 @@ jobs:
         # One process and one limit per module, so a hang is named well before the job limit cancels it.
         run: |
           failed=0
-          for module in test_interfaces test_recipe test_search_index test_offline_packs test_sw_legacy test_library_pilot test_restore_safety test_header_row test_requested_repos test_radio_link test_ai_replies test_reset_truth test_app_defects test_visible test_fsrs_pdflite_shortcuts test_seeded_boards test_route_report test_library_links test_recovery_paths test_vocabulary test_hub_views test_source_rights test_no_owner_facts test_hub_spacing; do
+          for module in test_interfaces test_recipe test_search_index test_offline_packs test_sw_legacy test_library_pilot test_restore_safety test_header_row test_requested_repos test_radio_link test_ai_replies test_reset_truth test_app_defects test_visible test_fsrs_pdflite_shortcuts test_seeded_boards test_route_report test_library_links test_recovery_paths test_vocabulary test_hub_views test_source_rights test_no_owner_facts test_hub_spacing test_review_rules test_course_index test_library_shelf; do
             echo "== builder.$module"
             status=0
             timeout --kill-after=10 180 python -m unittest "builder.$module" || status=$?

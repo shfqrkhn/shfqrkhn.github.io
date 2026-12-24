@@ -15,7 +15,8 @@ from collections import Counter
 from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parents[1] / "sources" / "engine"
-SCRIPTS = {"search.js": "ENGN-Search.js", "directory.js": "ENGN-Library-Directory.js"}
+SCRIPTS = {"search.js": "ENGN-Search.js", "directory.js": "ENGN-Library-Directory.js", "shelf.js": "ENGN-Library-Shelf.js",
+           "kd-due.js": "ENGN-KD-Due.js", "fsrs.js": "ENGN-FSRS-5.js"}
 TYPES = {"tools": "Tool", "games": "Game", "guides": "Guide", "recipes": "Recipe", "courses": "Course",
          "references": "Reference", "apps": "App", "notes": "Note", "userscripts": "Userscript",
          "bookmarklets": "Bookmarklet"}
@@ -69,20 +70,67 @@ def _json(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 
 
-def _page(found, css, home_icon, look_icon, look_js):
+SECTIONS = (("guides", "Guides", ("guides",)), ("prompts", "Prompts and notes", ("notes",)),
+            ("scripts", "Scripts and bookmarklets", ("userscripts", "bookmarklets")), ("recipes", "Recipes", ("recipes",)))
+
+
+def _link(href, title, note="", language="en"):
+    outside = href.startswith("https:")  # hosted elsewhere
+    return '<li><a href="%s"%s%s>%s</a>%s</li>' % (
+        html.escape(href if outside else "../" + href), ' target="_blank" rel="noopener noreferrer"' if outside else "",
+        ' lang="%s"' % html.escape(language) if language != "en" else "", html.escape(title),
+        "<span>%s</span>" % html.escape(note) if note else "")
+
+
+def _heading(ident, title, body):
+    return '<section id="%s"><h2>%s</h2>%s</section>' % (ident, title, body)
+
+
+def _shelves(found, courses, shelves, xref):
+    """Courses by shelf, then the other things to read. Recipe records stay search-only: there can be thousands."""
+    out = []
+    if courses:
+        by_id = {c["id"]: c for c in courses}
+        parts = []
+        for ident, title, ids in shelves:
+            links = [_link(by_id[i]["href"], by_id[i]["title"]) for i in ids if i in by_id]
+            links += [_link(by_id[i]["href"], by_id[i]["title"], "also relevant") for i in xref.get(ident, ()) if i in by_id]
+            if links:
+                parts.append('<section id="shelf-%s"><h3>%s</h3><ul class="lib-list">%s</ul></section>'
+                             % (ident, html.escape(title), "".join(links)))
+        shelved = {c["href"] for c in courses}
+        more = [_link(r[1], r[0], "archived" if r[6] else "") for r, _ in found if r[2] == "courses" and r[1] not in shelved]
+        if more:
+            parts.append('<section id="shelf-more"><h3>More</h3><ul class="lib-list">%s</ul></section>' % "".join(more))
+        out.append(_heading("courses", "Courses", "".join(parts)))
+    for ident, title, types in SECTIONS:
+        rows = sorted((r for r, _ in found if r[2] in types and "#" not in r[1]), key=lambda r: (r[6], fold(r[0])))
+        if rows:
+            out.append(_heading(ident, title, '<ul class="lib-list">%s</ul>'
+                                % "".join(_link(r[1], r[0], "archived" if r[6] else "", r[3]) for r in rows)))
+    return "".join(out)
+
+
+def _page(found, css, home_icon, look_icon, look_js, courses=None, shelves=(), xref=None, lessons=None):
     types = Counter(row[2] for row, _ in found)
     subjects = Counter(s for row, _ in found for s in row[4])
     data = {"types": {t: TYPES[t] for t in types}}
     options = "".join('<option value="%s">%ss (%d)</option>' % (t, TYPES[t], types[t]) for t in TYPES if t in types)
+    if lessons:  # their text is fetched on the first search
+        data["types"]["lessons"], data["lessons"] = "Lesson", True
+        options += '<option value="lessons">Lessons (%d)</option>' % len(lessons)
     subject_options = "".join('<option value="{0}">{0} ({1})</option>'.format(html.escape(s), n)
                               for s, n in sorted(subjects.most_common(SUBJECT_CHOICES)))
-    browse = "".join("<li><b>%ss</b> <span>%d</span></li>" % (TYPES[t], types[t]) for t in TYPES if t in types)
     sri = "sha256-" + base64.b64encode(hashlib.sha256(look_js.encode()).digest()).decode()
     style = (".lib-find{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.lib-find input,.lib-find select{font:inherit;"
              "min-height:44px;padding:0 10px;border:1px solid currentColor;border-radius:0;background:transparent;color:inherit}"
              ".lib-find input{flex:1 1 100%}.lib-find select{flex:1 1 140px;min-width:0}.lib-list{list-style:none;padding:0}"
              ".lib-list li{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px}"
-             ".lib-list a{overflow-wrap:anywhere}.lib-list span{opacity:.75;white-space:nowrap}")
+             ".lib-list a{overflow-wrap:anywhere}.lib-list span{opacity:.75;white-space:nowrap}"
+             ".lib-list li.lesson span{white-space:normal;text-align:right;max-width:45%}@media(max-width:480px){.lib-list li.lesson{flex-direction:column;align-items:flex-start;gap:2px;padding:8px 0}.lib-list li.lesson span{text-align:left;max-width:none}}"
+             "#continue a,#reviews a{display:inline-flex;align-items:center;min-height:44px}"
+             "#example{font:inherit;min-height:44px;padding:0 14px;border:1px solid currentColor;border-radius:0;"
+             "background:transparent;color:inherit}")
     return ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="precision-slab"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\' \'%s\'; '
@@ -92,20 +140,23 @@ def _page(found, css, home_icon, look_icon, look_js):
             '<link rel="icon" href="../icon.svg" type="image/svg+xml"><style>%s%s</style></head><body>'
             '<main class="wrap"><div class="ph"><a class="ib" href="../" aria-label="ōmnevum home" title="ōmnevum">%s</a>'
             '<h1>Library</h1><button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button></div>'
-            '<p><a href="../courses/">ScrollShed: browse the courses by shelf</a></p>'
             '<form class="lib-find" id="find" role="search" hidden>'
-            '<input id="q" type="search" aria-label="Search by name or topic" placeholder="Name or topic" autocomplete="off" spellcheck="false">'
+            '<input id="q" type="search" aria-label="Ask the Library" placeholder="Ask the Library" autocomplete="off" spellcheck="false">'
             '<select id="type" aria-label="Type"><option value="">All types</option>%s</select>'
             '<select id="subject" aria-label="Subject"><option value="">All subjects</option>%s</select></form>'
-            '<p id="status" role="status"></p><ul class="lib-list" id="results"></ul><ul class="lib-list" id="browse">%s</ul>'
+            '<p id="status" role="status"></p><ul class="lib-list" id="results"></ul><div id="browse">'
+            '<section id="continue" hidden><h2>Continue</h2><p><a></a></p></section>'
+            '<section id="reviews" hidden><h2>Reviews due today</h2><p></p><ul class="lib-list"></ul></section>'
+            '<p><button id="example" type="button" hidden>See an example</button></p>%s</div>'
             '<noscript><p>Search needs scripts. Every app is listed on the home page.</p></noscript></main>'
             '<script type="application/json" id="libraryData">%s</script>'
-            '<script src="search.js"></script><script src="directory.js"></script><script>%s</script></body></html>\n'
-            ) % (sri, css, style, home_icon, look_icon, options, subject_options, browse,
+            '<script src="search.js"></script><script src="kd-due.js"></script><script src="fsrs.js"></script>'
+            '<script src="shelf.js"></script><script src="directory.js"></script><script>%s</script></body></html>\n'
+            ) % (sri, css, style, home_icon, look_icon, options, subject_options, _shelves(found, courses, shelves, xref or {}),
                  _json(data).replace("<", "\\u003c"), look_js)
 
 
-def write(out, apps, records, css, home_icon, look_icon, look_js):
+def write(out, apps, records, css, home_icon, look_icon, look_js, courses=None, lessons=None, shelves=(), xref=None):
     """Replace folder `out` with the directory; returns the files it holds, relative to it."""
     out = Path(out)
     found = entries(apps, records)
@@ -118,7 +169,9 @@ def write(out, apps, records, css, home_icon, look_icon, look_js):
     texts = {"index/titles.json": _json([row for row, _ in found]), "index/shards.json": _json(shards)}
     texts.update({"index/words-%s-%s.json" % key: _json(words) for key, words in groups.items()})
     texts.update({name: (ENGINE / source).read_text(encoding="utf-8") for name, source in SCRIPTS.items()})
-    texts["index.html"] = _page(found, css, home_icon, look_icon, look_js)
+    if courses is not None:
+        texts.update({"index/courses.json": _json(courses), "index/lessons.json": _json(lessons)})
+    texts["index.html"] = _page(found, css, home_icon, look_icon, look_js, courses, shelves, xref, lessons)
     for name, text in texts.items():
         (out / name).write_text(text, encoding="utf-8", newline="\n")
     return sorted(texts)

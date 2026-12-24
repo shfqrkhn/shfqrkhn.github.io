@@ -222,6 +222,19 @@
     return cards;
   }
 
+  // A ProjectPopQuiz review-log event. Here so the app and the Library accept exactly the same ones.
+  const LOG_KEYS = ["q", "d", "t", "ok", "r"];
+  function validLogEvent(e) {
+    return !!e && typeof e === "object" && !Array.isArray(e)
+      && Object.keys(e).every(k => LOG_KEYS.includes(k))
+      && typeof e.q === "string" && /^[1-8]:[0-9a-f]{8}$/.test(e.q)
+      && Number.isInteger(e.d) && e.d >= 1 && e.d <= 8 && e.q.charAt(0) === String(e.d)
+      && Number.isSafeInteger(e.t) && e.t > 0 && e.t < 4102444800000
+      && (e.ok === undefined || e.ok === 0 || e.ok === 1)
+      && (e.r === undefined || e.r === 1 || e.r === 2 || e.r === 3 || e.r === 4)
+      && (e.ok !== undefined || e.r !== undefined);
+  }
+
   function dueList(events, now, targetRetention) {
     var t = typeof now === "number" && Number.isFinite(now) ? now : Date.now();
     return Array.from(replay(events, targetRetention).values())
@@ -241,7 +254,8 @@
     scheduleCard: scheduleCard,
     migrateLadderState: migrateLadderState,
     replay: replay,
-    dueList: dueList
+    dueList: dueList,
+    validLogEvent: validLogEvent
   });
 
   if (global && typeof global === "object") {

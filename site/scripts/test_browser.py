@@ -621,6 +621,12 @@ def run_suite():
             ok("hub: a toast names the Light look", pg.inner_text("#toast").startswith("Look: Light"))
             for k in kinds:
                 pg.goto(B + k + "/", wait_until="load", timeout=TEST_TIMEOUT_MS)
+                if k == "courses":
+                    # The course shelf is part of the Library; its old address moves on there.
+                    pg.wait_for_url(B + "library/#courses", timeout=TEST_TIMEOUT_MS)
+                    n = pg.evaluate("new Set([...document.querySelectorAll('#courses a[href*=\\'courses/\\']')].map(a => a.href.split('#')[0])).size")
+                    ok("group %s lists %d in the Library and has header Look toggle" % (k, n), n == sum(1 for a in cat["apps"] if a["kind"] == k and not a["sensitive"]) and pg.get_attribute("a.ib", "href") == "../" and pg.locator("#look").count() == 1)
+                    continue
                 n = pg.locator("a.tile").count()
                 ok("group %s lists %d and has header Look toggle" % (k, n), n == sum(1 for a in cat["apps"] if a["kind"] == k and not a["sensitive"]) and pg.get_attribute("a.ib", "href") == "../" and pg.locator("#look").count() == 1)
 
