@@ -3,6 +3,7 @@
 Newest first. History only: a line here is never a rule.
 
 - 2026-12-23: The "page not found" link is read out with the words on screen.
+- 2026-12-23: The privacy gate scans files in several processes and reports the same findings; on this PC one pass over the built site fell from 263 to 32 seconds. Test: `builder/test_privacy_parallel.py`.
 - 2026-12-23: The classroom game's footer link reads "Back to hub" in full; the header tile style no longer applies to it there. Test: `builder/test_visible.py`.
 - 2026-12-23: DiagramDuel no longer carries the auction game's lobby code, and its pairing text no longer mentions a QR code it never had. Test: `builder/test_lobby_scope.py`.
 - 2026-12-23: DrizzleDiva: Canadian warnings show Environment Canada's yellow, orange or red level, in words and colour, and the most serious colour comes first.
