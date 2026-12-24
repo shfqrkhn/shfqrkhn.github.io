@@ -444,7 +444,7 @@ const Store = {
         try { req = idb.open("mellowmuffle", 1); } catch (e) { rej(e); return; }
         const t = setTimeout(function () { rej(new Error("open timeout")); }, 4000);
         req.onupgradeneeded = function () { req.result.createObjectStore("kv"); };
-        req.onsuccess = function () { clearTimeout(t); req.result.onversionchange = function () { try { req.result.close(); } catch (e) { /* ignore */ } }; res(req.result); };
+        req.onsuccess = function () { clearTimeout(t); req.result.onversionchange = function () { try { req.result.close(); } catch (e) { /* ignore */ } toast("This app was updated in another tab. Reload this page before you save."); clearTimeout(toastTimer); }; res(req.result); };
         req.onerror = function () { clearTimeout(t); rej(req.error || new Error("open failed")); };
         req.onblocked = function () { clearTimeout(t); rej(new Error("blocked")); };
       });

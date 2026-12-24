@@ -142,6 +142,8 @@ with sync_playwright() as p:
     pg.click("[data-action=remove-custom-ex]"); confirm_yes(pg)
     check("own exercise removed", not stored(pg)["prefs"].get("customEx"))
     pg.screenshot(path=str(pathlib.Path(TMP) / "flexxfiles-p2.png"), full_page=True)
+    pg.evaluate("async n => new Promise((res, rej) => { const r = indexedDB.open(n, 2); r.onsuccess = () => { r.result.close(); res(); }; r.onerror = () => rej(r.error); })", pg.evaluate("APP.dbName")); pg.wait_for_timeout(300)
+    check("another tab's upgrade asks for a reload", "Reload this page" in pg.inner_text("#toast"))
     b.close()
 check("no page errors", not errors); print(errors)
 n = sum(1 for _, c in ok if c); print(f"{n}/{len(ok)} PASS"); sys.exit(0 if n == len(ok) else 1)

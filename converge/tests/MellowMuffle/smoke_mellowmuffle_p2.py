@@ -65,6 +65,8 @@ with sync_playwright() as pw:
     check('empty state',True)
 
     check('phone width', pg.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+    pg.evaluate("async n => new Promise((res, rej) => { const r = indexedDB.open(n, 2); r.onsuccess = () => { r.result.close(); res(); }; r.onerror = () => rej(r.error); })", 'mellowmuffle'); pg.wait_for_timeout(300)
+    check("another tab's upgrade asks for a reload", 'Reload this page' in q('#toast-text').text_content())
     check('no uncaught errors', not errors)
     if errors: print(errors)
     b.close()
