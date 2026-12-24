@@ -87,7 +87,7 @@ test('elsewhere the model index is shown with its own scale words', () => {
   eq(L.airText(a, 'FR'), 'Air quality: fair (European index 34, model estimate).');
   eq(L.airText({ us: null, eu: null }, 'FR'), null);
   assert.throws(() => L.readAirModel({}));
-  assert.ok(A.HOSTS.includes('air-quality-api.open-meteo.com'));
+  assert.ok(A.HOSTS.some(h => h === 'air-quality-api.open-meteo.com'));
 });
 
 test("yesterday's forecast is compared day by day, only where every hour is there", () => {
@@ -98,7 +98,7 @@ test("yesterday's forecast is compared day by day, only where every hour is ther
   eq(L.sinceYesterday(p[DAY], 'c'), "Yesterday's forecast for this day: high 14°, low 14°. Now: high 10°, low 10°.");
   eq(L.sinceYesterday(p['2026-05-11'], 'c'), "Much the same as yesterday's forecast.");
   eq(L.sinceYesterday(undefined, 'c'), null);
-  assert.ok(A.HOSTS.includes('previous-runs-api.open-meteo.com'));
+  assert.ok(A.HOSTS.some(h => h === 'previous-runs-api.open-meteo.com'));
 });
 
 test('German and Norwegian places are asked of their own services', () => {
