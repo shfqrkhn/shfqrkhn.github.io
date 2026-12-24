@@ -111,11 +111,14 @@ def _shelves(found, courses, shelves, xref):
     return "".join(out)
 
 
-def _page(found, css, home_icon, look_icon, look_js, courses=None, shelves=(), xref=None):
+def _page(found, css, home_icon, look_icon, look_js, courses=None, shelves=(), xref=None, lessons=None):
     types = Counter(row[2] for row, _ in found)
     subjects = Counter(s for row, _ in found for s in row[4])
     data = {"types": {t: TYPES[t] for t in types}}
     options = "".join('<option value="%s">%ss (%d)</option>' % (t, TYPES[t], types[t]) for t in TYPES if t in types)
+    if lessons:  # their text is fetched on the first search
+        data["types"]["lessons"], data["lessons"] = "Lesson", True
+        options += '<option value="lessons">Lessons (%d)</option>' % len(lessons)
     subject_options = "".join('<option value="{0}">{0} ({1})</option>'.format(html.escape(s), n)
                               for s, n in sorted(subjects.most_common(SUBJECT_CHOICES)))
     sri = "sha256-" + base64.b64encode(hashlib.sha256(look_js.encode()).digest()).decode()
@@ -124,6 +127,7 @@ def _page(found, css, home_icon, look_icon, look_js, courses=None, shelves=(), x
              ".lib-find input{flex:1 1 100%}.lib-find select{flex:1 1 140px;min-width:0}.lib-list{list-style:none;padding:0}"
              ".lib-list li{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px}"
              ".lib-list a{overflow-wrap:anywhere}.lib-list span{opacity:.75;white-space:nowrap}"
+             ".lib-list li.lesson span{white-space:normal;text-align:right;max-width:45%}"
              "#continue a,#reviews a{display:inline-flex;align-items:center;min-height:44px}"
              "#example{font:inherit;min-height:44px;padding:0 14px;border:1px solid currentColor;border-radius:0;"
              "background:transparent;color:inherit}")
@@ -167,7 +171,7 @@ def write(out, apps, records, css, home_icon, look_icon, look_js, courses=None, 
     texts.update({name: (ENGINE / source).read_text(encoding="utf-8") for name, source in SCRIPTS.items()})
     if courses is not None:
         texts.update({"index/courses.json": _json(courses), "index/lessons.json": _json(lessons)})
-    texts["index.html"] = _page(found, css, home_icon, look_icon, look_js, courses, shelves, xref)
+    texts["index.html"] = _page(found, css, home_icon, look_icon, look_js, courses, shelves, xref, lessons)
     for name, text in texts.items():
         (out / name).write_text(text, encoding="utf-8", newline="\n")
     return sorted(texts)

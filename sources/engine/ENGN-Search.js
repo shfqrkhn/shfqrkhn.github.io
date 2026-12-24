@@ -52,13 +52,15 @@
     });
     pool.forEach(function (e) {
       var rank = q ? tier(e, q, tokens) : 4;
-      if (rank >= 0) found.push({ e: e, rank: rank + (e.archived ? 0.5 : 0) });
+      // Within one kind of match, a title of the Library comes before a lesson.
+      if (rank >= 0) found.push({ e: e, rank: rank + (e.archived ? 0.5 : 0) + (e.type === "lessons" ? 0.25 : 0) });
     });
     // Nothing matched: allow one typo in each word of four letters or more.
     if (!found.length && q) {
       var memo = tokens.map(function () { return new Map(); });
       pool.forEach(function (e) {
-        var words = e.head.split(" ");
+        // A lesson is found by its text too, so a typo is allowed there as well.
+        var words = (e.type === "lessons" ? e.head + " " + e.words : e.head).split(" ");
         var ok = tokens.every(function (t, i) {
           return words.some(function (w) {
             var hit = memo[i].get(w);
@@ -66,7 +68,7 @@
             return hit;
           });
         });
-        if (ok) found.push({ e: e, rank: 5 });
+        if (ok) found.push({ e: e, rank: e.type === "lessons" ? 5.25 : 5 });
       });
     }
     found.sort(order);
@@ -80,7 +82,7 @@
   // The files under `base`. Titles are needed; descriptions are extra, so a description file that fails is reported
   // and asked for again next time.
   function index(base) {
-    var titles = null, list = null, words = {};
+    var titles = null, list = null, words = {}, lessons = null;
     var self = { entries: [] };
     function loadTitles() {
       if (!titles) titles = json(base + "titles.json").then(function (rows) {
@@ -103,6 +105,16 @@
         })).then(function () { return missing; });
       });
     }
+    // The text of every lesson, fetched once when first asked for. Resolves to true when it could not be read.
+    self.loadLessons = function () {
+      if (!lessons) lessons = loadTitles().then(function () { return json(base + "lessons.json"); }).then(function (rows) {
+        rows.forEach(function (r) {
+          self.entries.push(prepare({ type: "lessons", href: r[0], title: r[1], course: r[2], words: r[3], subjects: [] }));
+        });
+        return false;
+      }).catch(function () { lessons = null; return true; });
+      return lessons;
+    };
     // Resolves to true when some descriptions are missing; rejects when the titles themselves cannot be read.
     self.load = function (type) { return loadTitles().then(function () { return loadWords(type); }); };
     return self;

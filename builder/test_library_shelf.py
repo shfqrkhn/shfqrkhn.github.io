@@ -82,7 +82,7 @@ class Shelf(OfflineFiles):
         self.assertEqual((a["title"], a["lessons"][1][1]), (nxt["title"], nxt["lesson"]))
         self.assertEqual(a["href"] + "#c-" + a["lessons"][1][0], nxt["href"])
         p.goto(ORIGIN + "/" + nxt["href"])
-        self.wait(p, "document.querySelector('main').innerText.includes(%s)" % json.dumps(a["lessons"][1][1]))
+        self.wait(p, "document.body.innerText.includes(%s)" % json.dumps(a["lessons"][1][1]))
 
     def test_finished_and_empty(self):
         p = self.library()
@@ -200,6 +200,99 @@ class Page(OfflineFiles):
         self.wait(p, "document.body.dataset.done === 'accounting'")
         self.assertFalse(p.is_visible("#courses"))
         self.assertEqual([], errors)
+
+
+class Lessons(OfflineFiles):
+    """Search inside lessons."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        index = SITE / "library/index"
+        cls.rows = json.loads((index / "lessons.json").read_text("utf-8"))
+        others = " ".join(f.read_text("utf-8").lower() for f in index.glob("*.json") if f.name != "lessons.json")
+        texts = [" " + r[1].lower() + " " + r[3] + " " for r in cls.rows]
+        everything = " ".join(texts)
+        cls.found = []
+        for n, row in enumerate(cls.rows):
+            for w in row[3].split():
+                if len(w) >= 8 and w.isascii() and w.isalpha() and w not in others and everything.count(w) == 1 \
+                        and w not in row[1].lower():
+                    cls.found.append((w, row))
+                    break
+            if len(cls.found) == 2:
+                break
+
+    def library(self, block=False, hold=None):
+        p = self.tab(hub=True)
+        self.asked = []
+        p.on("request", lambda r: self.asked.append(r.url))
+        if block:
+            p.route("**/lessons.json", lambda route: route.abort())
+        if hold is not None:
+            p.route("**/lessons.json", lambda route: hold.append(route))
+        p.goto(ORIGIN + "/library/")
+        self.wait(p, "!document.getElementById('find').hidden")
+        return p
+
+    def lessons_asked(self):
+        return len([u for u in self.asked if u.endswith("lessons.json")])
+
+    def search(self, p, query):
+        p.fill("#q", query)
+        self.wait(p, "document.body.dataset.done === %s" % json.dumps(query))
+        return p.inner_text("#results")
+
+    def test_a_word_in_one_lesson_finds_it_and_opens_it(self):
+        word, row = self.found[0]
+        p = self.library()
+        self.assertEqual(0, self.lessons_asked())
+        out = self.search(p, word)
+        self.assertIn(row[1], out)
+        self.assertIn(row[2], out)
+        self.assertEqual(1, p.locator("#results a").count())
+        self.assertEqual("../" + row[0], p.get_attribute("#results a", "href"))
+        wrong = word[:3] + ("q" if word[3] != "q" else "z") + word[4:]
+        self.assertIn(row[1], self.search(p, wrong))
+        self.assertEqual(1, self.lessons_asked())
+        self.search(p, "zzqqxx")
+        self.assertEqual("Not in the Library", p.inner_text("#status"))
+        p.select_option("#type", "lessons")
+        self.search(p, word)
+        self.assertEqual(1, p.locator("#results a").count())
+        p.click("#results a")
+        self.wait(p, "location.hash === %s && !!document.body && document.body.innerText.includes(%s)"
+                  % (json.dumps("#" + row[0].split("#")[1]), json.dumps(row[1])))
+
+    def test_blocked_lessons_say_so_and_are_asked_again(self):
+        p = self.library(block=True)
+        self.assertTrue(self.search(p, "accounting"))
+        self.assertIn("Lessons could not load", p.inner_text("#status"))
+        self.search(p, "accountin")
+        self.assertEqual(2, self.lessons_asked())
+
+    def test_the_latest_query_wins_while_lessons_load(self):
+        (first, _), (second, row) = self.found
+        held = []
+        p = self.library(hold=held)
+        p.fill("#q", first)
+        p.fill("#q", second)
+        self.wait(p, "true")
+        p.wait_for_timeout(500)
+        self.assertEqual(1, len(held))
+        held[0].fallback()
+        self.wait(p, "document.body.dataset.done === %s" % json.dumps(second))
+        p.wait_for_timeout(300)
+        self.assertEqual(["../" + row[0]], p.eval_on_selector_all("#results a", "a => a.map(x => x.getAttribute('href'))"))
+
+    def test_home_search_does_not_fetch_lessons(self):
+        p = self.tab(hub=True)
+        self.asked = []
+        p.on("request", lambda r: self.asked.append(r.url))
+        p.locator('[data-omn-panel-target="apps"]:visible').first.click()
+        p.fill("#appFilter", "accounting")
+        self.wait(p, "document.getElementById('omnMore').dataset.done === 'accounting'")
+        self.assertEqual(0, self.lessons_asked())
 
 
 if __name__ == "__main__":

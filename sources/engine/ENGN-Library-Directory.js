@@ -14,11 +14,13 @@
       else a.href = "../" + e.href;
       a.textContent = e.title;
       if (e.language && e.language !== "en") a.lang = e.language;
-      span.textContent = info.types[e.type] + (e.archived ? ", archived" : "");
+      span.textContent = info.types[e.type] + (e.course ? ", " + e.course : "") + (e.archived ? ", archived" : "");
+      if (e.course) li.className = "lesson";
       li.append(a, span);
       list.append(li);
     });
     $("browse").hidden = filtered;
+    if (filtered && !found.total) return "Not in the Library";
     return found.total === found.shown.length ? found.total + (found.total === 1 ? " result" : " results")
       : "Showing " + found.shown.length + " of " + found.total;
   }
@@ -31,10 +33,12 @@
       document.body.dataset.done = q;
       return;
     }
-    library.load(filter.type).then(function (missing) {
+    Promise.all([library.load(filter.type), info.lessons ? library.loadLessons() : false]).then(function (got) {
       if (mine !== turn) return;
+      var missing = got[0], lost = got[1];
       var count = show(search.find(library.entries, q, filter), true);
-      $("status").textContent = count + (missing ? ". Some descriptions could not load; searching titles for those." : "");
+      $("status").textContent = count + (missing ? ". Some descriptions could not load; searching titles for those." : "")
+        + (lost ? ". Lessons could not load; titles are still searched." : "");
       document.body.dataset.done = q;
     }).catch(function () {
       if (mine === turn) $("status").textContent = "The list could not load. Check the connection, then type again.";
