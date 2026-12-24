@@ -294,6 +294,23 @@ class Lessons(OfflineFiles):
         self.wait(p, "document.getElementById('omnMore').dataset.done === 'accounting'")
         self.assertEqual(0, self.lessons_asked())
 
+    def test_home_has_one_library_tile_found_by_its_old_name_and_a_pin_survives(self):
+        p = self.tab(hub=True)
+        p.locator('[data-omn-panel-target="apps"]:visible').first.click()
+        tile = p.locator('.groups a.tile[data-id="course-library"]')
+        self.assertEqual(("Library", "./library/"), (tile.locator(".nm").inner_text().strip(), tile.get_attribute("href")))
+        p.locator('.groups button.pin[data-id="course-library"]').click()
+        p.reload()
+        p.locator('[data-omn-panel-target="apps"]:visible').first.click()
+        self.assertEqual("true", p.locator('.groups button.pin[data-id="course-library"]').get_attribute("aria-pressed"))
+        p.fill("#appFilter", "ScrollShed")
+        self.wait(p, "document.getElementById('omnMore').dataset.done === 'ScrollShed' || !!document.querySelector('.groups a.tile[data-id=course-library]').offsetParent")
+        p.wait_for_timeout(1000)
+        self.assertTrue(p.locator('.groups a.tile[data-id="course-library"]').is_visible()
+                        or p.locator('#omnMore a[href="./library/"], #omnMore a[href="library/"]').count())
+        rows = json.loads((SITE / "library/index/titles.json").read_text("utf-8"))
+        self.assertEqual([["Library", "library/", ["ScrollShed"]]], [[r[0], r[1], r[5]] for r in rows if r[1] == "library/"])
+
 
 if __name__ == "__main__":
     unittest.main()

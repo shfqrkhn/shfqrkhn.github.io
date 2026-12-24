@@ -59,6 +59,10 @@ class FirstOpen(OfflineFiles):
             p.on("request", lambda r: seen.append(r.url[len(ORIGIN):]) if r.url.startswith(ORIGIN) else None)
             p.goto(ORIGIN + "/" + route + "/")
             p.wait_for_timeout(300)
+            if route == "courses":
+                # The old shelf address moves on to the Library, so it is judged as the Library.
+                seen = [u for u in seen if u != "/courses/"]
+                route = "library"
             self.assertEqual([], route_report.foreign(SITE, route, seen), route)
             p.context.close()
 
