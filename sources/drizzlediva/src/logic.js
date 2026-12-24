@@ -441,7 +441,13 @@
   const rankSearch = (places, query) => codeQuery(query) ? places.slice().sort((a, b) => (b.kind === 'AIRP') - (a.kind === 'AIRP')) : places;
   const withSearchCode = (places, query) => {
     const code = fold(query).toLowerCase();
-    return codeQuery(query) ? places.map(p => p.kind === 'AIRP' ? Object.assign({}, p, { iata: code }) : p) : places;
+    if (!codeQuery(query)) return places;
+    let first = true;
+    return places.map(p => {
+      if (p.kind !== 'AIRP' || !first) return p;
+      first = false;
+      return Object.assign({}, p, { iata: code });
+    });
   };
   // A place another app put in the address: #at=lat,lon&name=...&cc=CA&iata=yyz. Anyone can write an address, so every part is checked.
   function fromLink(hash) {

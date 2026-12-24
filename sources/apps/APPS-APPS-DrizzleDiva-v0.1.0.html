@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-F65mlfmTro8h3u9PlEoYDyPkC3X1QmTqNJy8vWOxg/Q=' 'sha256-Oxb8wloJ1IzqErWRRZGpFKBcCVYf1PuYfEa16sLl018=' 'sha256-kymmWXu3/WymDDhYxgRXxJ3WUV3MhroehnWp9QfCHY4='; style-src 'sha256-4bO0Lfh7FKKNbPsL+FkoSEFFmvbSyBuVMqIyTzOJ6nI='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-6m8ZE0NUk9CTNpimqj1CApTXT2dWJJJqKKeue1Xr4uk=' 'sha256-Oxb8wloJ1IzqErWRRZGpFKBcCVYf1PuYfEa16sLl018=' 'sha256-kymmWXu3/WymDDhYxgRXxJ3WUV3MhroehnWp9QfCHY4='; style-src 'sha256-4bO0Lfh7FKKNbPsL+FkoSEFFmvbSyBuVMqIyTzOJ6nI='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
@@ -669,7 +669,13 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   const rankSearch = (places, query) => codeQuery(query) ? places.slice().sort((a, b) => (b.kind === 'AIRP') - (a.kind === 'AIRP')) : places;
   const withSearchCode = (places, query) => {
     const code = fold(query).toLowerCase();
-    return codeQuery(query) ? places.map(p => p.kind === 'AIRP' ? Object.assign({}, p, { iata: code }) : p) : places;
+    if (!codeQuery(query)) return places;
+    let first = true;
+    return places.map(p => {
+      if (p.kind !== 'AIRP' || !first) return p;
+      first = false;
+      return Object.assign({}, p, { iata: code });
+    });
   };
   // A place another app put in the address: #at=lat,lon&name=...&cc=CA&iata=yyz. Anyone can write an address, so every part is checked.
   function fromLink(hash) {
