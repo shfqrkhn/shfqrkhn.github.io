@@ -2,7 +2,7 @@
 Chromium against the BUILT page (site/*/stepsleuth-step-counter/index.html), external requests blocked.
 Usage: python test_p10_stepsleuth.py   (build first). Synthetic data only."""
 import sys, os, glob, json, math
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 PAGE = [os.environ["P10_PAGE"]] if os.environ.get("P10_PAGE") else glob.glob(os.path.join(ROOT, "site", "*", "stepsleuth-step-counter", "index.html"))
@@ -95,6 +95,7 @@ def run(b, w, h):
     pg.reload(); pg.wait_for_timeout(400)
     check(tag + "day list survives reload", pg.locator("#day-list li").count() == 2)
     pg.locator("#day-list button").first.click()
+    expect(pg.locator("#day-list li")).to_have_count(1)  # the row fades out first
     check(tag + "removed entry leaves the total", pg.locator("#day-list li").count() == 1 and "(1 added)" in pg.inner_text("#day-total"))
     check(tag + "focus lands on a control after remove", pg.evaluate("document.activeElement && document.activeElement.id!=='' || document.activeElement.tagName==='BUTTON'"))
     day = json.loads(ls(pg, "stepsleuth.day.v1"))

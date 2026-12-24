@@ -354,14 +354,14 @@ with sync_playwright() as pw:
     for label, route, params in views:
         A.evaluate("([r,p])=>NoodleNudge.App.navigate(r,p)", [route, params])
         A.wait_for_timeout(150)
-        h1_n = A.evaluate("()=>document.querySelectorAll('h1').length")
+        h1_n = A.evaluate("""()=>document.querySelectorAll('h1,[role=heading][aria-level="1"]').length""")
         check('exactly one h1 on ' + label, h1_n == 1, h1_n)
     A.evaluate("()=>NoodleNudge.App.navigate('journal',{})")
     A.wait_for_timeout(200)
     for tab_label in ('Entries', 'Calendar', 'Backup and encryption'):
         A.locator('.nn-kinds button', has_text=tab_label).click()
         A.wait_for_timeout(150)
-        h1_n = A.evaluate("()=>document.querySelectorAll('h1').length")
+        h1_n = A.evaluate("""()=>document.querySelectorAll('h1,[role=heading][aria-level="1"]').length""")
         check('exactly one h1 on journal ' + tab_label, h1_n == 1, h1_n)
     ctx.close()
 

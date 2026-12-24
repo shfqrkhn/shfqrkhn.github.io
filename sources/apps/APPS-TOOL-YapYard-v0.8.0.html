@@ -11400,7 +11400,7 @@ function isHttpLikePage() {
     document.title = titleOf(r);
     if (c.k === "anchor" || h === cur) return;
     var user = Date.now() - lastUser < 1500;
-    if (cur === "" && /^chat(\/|$)/.test(r) && !user) return;
+    if (cur === "" && /^(chat(\/|$)|prompts$)/.test(r) && !user) return;
     var prev = cur === "" ? "chat" : cur.slice(1), u = location.pathname + location.search + h;
     try {
       if (isOv(prev) && !isOv(r) && history.state && history.state.ypOv) { applying++; history.back(); setTimeout(function () { applying--; sync(); }, 150); return; }
@@ -11459,7 +11459,7 @@ function isHttpLikePage() {
       applying--;
       if (my === gen) {
         var rr = read(), h = "#" + rr;
-        if (parse(location.hash).k !== "anchor" && h !== location.hash && !(raw === "" && /^chat(\/|$)/.test(rr))) { try { history.replaceState(history.state, "", location.pathname + location.search + h); } catch (e) {} }
+        if (parse(location.hash).k !== "anchor" && h !== location.hash && !(raw === "" && /^(chat(\/|$)|prompts$)/.test(rr))) { try { history.replaceState(history.state, "", location.pathname + location.search + h); } catch (e) {} }
         document.title = titleOf(read());
       }
     }

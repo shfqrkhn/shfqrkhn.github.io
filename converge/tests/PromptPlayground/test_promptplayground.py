@@ -594,7 +594,7 @@ def deep_link_cases(browser, url):
     p.goto(base)
     p.wait_for_function("typeof state === 'object' && window.__ypView")
     p.wait_for_timeout(300)
-    check("deep: first load leaves the URL alone", p.evaluate("location.hash") == "")
+    check("deep: first load leaves the URL alone", p.evaluate("location.hash") == "", p.evaluate("location.hash"))
     for h, view, title in [("#prompts", "prompts", "Prompt library"), ("#transcripts", "transcripts", "Transcripts"), ("#chat", "chat", "Chat")]:
         p.goto(base + h)
         p.wait_for_timeout(250)
