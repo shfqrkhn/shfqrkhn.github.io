@@ -17,7 +17,8 @@ VENDOR_FILES = {  # marker -> file under sources/ (vendored libraries and shared
     "DOMPURIFY": "vendor/purify.min.js",
     "ZIPSTORE": "engine/ENGN-ZipStore.js",
     "PICA": "vendor/pica-main.js",  # npm pica@10.0.3 dist/pica_main.js (MIT) without its sourceMappingURL line; tarball sha512 matches the registry
-    "EXIFR": "vendor/exifr-lite.umd.js",  # npm exifr@7.1.3 dist/lite.umd.js (MIT), tarball sha512 matches the registry integrity  # npm dompurify@3.5.0 dist/purify.min.js without its sourceMappingURL line
+    "FLEXX-PICS": "vendor/flexxfiles-pics.js",  # written by builder/make_flexx_pics.py (CC BY-SA 4.0 art, credit in the app)
+    "EXIFR": "vendor/exifr-lite.umd.js",  # npm exifr@7.1.3 dist/lite.umd.js (MIT), tarball sha512 matches the registry integrity  # npm dompurify@3.5.1 dist/purify.min.js without its sourceMappingURL line
 }
 VENDOR_MARK = re.compile(rb"<script>(\r?\n@@([A-Z0-9_-]+)@@\r?\n)</script>")
 # Shared look bootstrap: <script>\n@@LOOK-BOOTSTRAP:legacy.key@@\n</script> (legacy key optional: @@LOOK-BOOTSTRAP@@).

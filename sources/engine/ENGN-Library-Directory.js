@@ -10,7 +10,8 @@
     list.textContent = "";
     found.shown.forEach(function (e) {
       var li = document.createElement("li"), a = document.createElement("a"), span = document.createElement("span");
-      a.href = "../" + e.href;
+      if (/^https:/.test(e.href)) { a.href = e.href; a.target = "_blank"; a.rel = "noopener noreferrer"; }  // hosted elsewhere
+      else a.href = "../" + e.href;
       a.textContent = e.title;
       if (e.language && e.language !== "en") a.lang = e.language;
       span.textContent = info.types[e.type] + (e.archived ? ", archived" : "");

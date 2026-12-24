@@ -2,8 +2,13 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-23: The home page lists PlanePeeper, a live flight map hosted in its own repository under AGPL-3.0, as a link that opens another site. It is the first external entry.
+- 2026-12-23: FlexxFiles shows start and end drawings in "Technique, warm-up, setup" for 90 exercises (Bryl Lim and Everkinetic, CC BY-SA 4.0, credit in the app). Test: `builder/test_exercise_pictures.py`.
+- 2026-12-23: FlexxFiles and MellowMuffle now say to reload when another tab upgrades their storage, as MullMatrix does, instead of silently no longer saving.
+- 2026-12-23: FlexxFiles imported workouts and the exercise name report show a middle dot between parts instead of a stray question mark, and its old tests match the current screens again.
 - 2026-12-23: The home page's Today panel shows the weather DrizzleDiva last fetched, when it is under three hours old.
 - 2026-12-23: The "page not found" link is read out with the words on screen.
+- 2026-12-23: The HTML sanitiser DOMPurify is now 3.5.1 in every app that carries it. Test: `builder/test_vendor_versions.py`.
 - 2026-12-23: The privacy gate scans files in several processes and reports the same findings; on this PC one pass over the built site fell from 263 to 32 seconds. Test: `builder/test_privacy_parallel.py`.
 - 2026-12-23: The classroom game's footer link reads "Back to hub" in full; the header tile style no longer applies to it there. Test: `builder/test_visible.py`.
 - 2026-12-23: DiagramDuel no longer carries the auction game's lobby code, and its pairing text no longer mentions a QR code it never had. Test: `builder/test_lobby_scope.py`.
