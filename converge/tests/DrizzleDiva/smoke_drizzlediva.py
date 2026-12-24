@@ -277,6 +277,7 @@ def search_airport(s):
     hits = [
         dict(id=501, name="Vancouver", latitude=49.25, longitude=-123.12, country_code="CA", timezone="America/Vancouver", country="Canada", admin1="British Columbia", feature_code="PPL"),
         dict(id=502, name="Vancouver International Airport", latitude=49.19, longitude=-123.18, country_code="CA", timezone="America/Vancouver", country="Canada", admin1="British Columbia", feature_code="AIRP"),
+        dict(id=505, name="Victoria River Downs Airport", latitude=-16.4, longitude=131.0, country_code="AU", timezone="Australia/Darwin", country="Australia", admin1="Northern Territory", feature_code="AIRP"),
     ]
     m = Mock(); m.plan["search"] = lambda r, q: m.json(r, dict(results=hits if q["name"].upper() == "YVR" else m.search(q).get("results", [])))
     t = Tab(s, m)
@@ -285,6 +286,11 @@ def search_airport(s):
     check("YVR lists the airport before the city", names[0].startswith("Vancouver International Airport"), names)
     t.p.locator("#results button").first.click(); t.idle()
     check("picking the YVR airport keeps the flights link", t.p.locator('#flights[href="https://shfqrkhn.github.io/planepeeper/?city=yvr"]').is_visible())
+    t.close()
+    t = Tab(s, m)
+    t.p.fill("#q", "YVR"); t.p.press("#q", "Enter"); t.has("#results", "Victoria River")
+    t.p.locator("#results button").nth(1).click(); t.idle()
+    check("picking another airport from a YVR search does not keep YVR", not t.p.locator("#flights").is_visible(), t.text("#place"))
     t.close()
     dam = [
         dict(id=503, name="John F. Kennedy International Airport", latitude=40.64, longitude=-73.78, country_code="US", timezone="America/New_York", country="United States", admin1="New York", feature_code="AIRP"),

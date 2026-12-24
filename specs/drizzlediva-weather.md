@@ -29,7 +29,7 @@ Apps, topic `home`. Built page under 250 KB, no runtime libraries. First open of
 - **AC-13:** Place search asks for up to 20 matches, so a shared name can reach a later one. A province, state or country after the name is sent after a comma, which is how the place service narrows the list, and only those matches are shown. Saved places stay capped at 8.
 - **AC-14:** Two search hits with the same name, region and country are labelled apart, using a district when that differs. Hope Peak twice in British Columbia shows Columbia-Shuswap and Kitimat-Stikine.
 - **AC-15:** A postal search that finds nothing says to try the city or town. A US ZIP that the place service knows still returns places. A three-letter airport code is not treated as a postal code.
-- **AC-16:** A three-letter search lists airports first. Picking that airport keeps the code and shows the PlanePeeper link. Picking a dam or a city does not.
+- **AC-16:** A three-letter search lists airports first. Picking the first airport keeps the typed code and shows the PlanePeeper link. Picking another airport, a dam or a city does not.
 
 ## Storage and offline
 

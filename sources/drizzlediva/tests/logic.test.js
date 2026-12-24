@@ -365,6 +365,11 @@ test('a three-letter search puts the airport first and keeps its code', () => {
   const coded = L.withSearchCode(L.rankSearch(hits, 'YVR'), 'YVR');
   eq(coded.map(p => p.iata || ''), ['yvr', '', '']);
   eq(L.withSearchCode([{ id: 'g4', name: 'John F. Kennedy International Airport', region: 'New York', country: 'United States', cc: 'US', lat: 40.64, lon: -73.78, tz: null, kind: 'AIRP' }, hits[2]], 'JFK').map(p => p.iata || ''), ['jfk', '']);
+  const twoAirports = L.withSearchCode(L.rankSearch(hits.concat([
+    { id: 'g6', name: 'Victoria River Downs Airport', region: 'Northern Territory', country: 'Australia', cc: 'AU', lat: -16.4, lon: 131.0, tz: null, kind: 'AIRP' }
+  ]), 'YVR'), 'YVR');
+  eq(twoAirports.map(p => p.name), ['Vancouver International Airport', 'Victoria River Downs Airport', 'Vancouver', 'JFK Dam']);
+  eq(twoAirports.map(p => p.iata || ''), ['yvr', '', '', '']);
   eq(L.readState(JSON.stringify({ schema: 1, places: [Object.assign({}, coded[0], { tz: 'America/Vancouver' })], activeId: 'g2', units: 'c', warmth: 0 }), 'c').places[0].iata, 'yvr');
 });
 
