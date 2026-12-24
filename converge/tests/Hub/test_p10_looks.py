@@ -66,11 +66,12 @@ def exercise(page, url):
 
 
 def main():
-    active = [entry for entry in REG if not entry.get("archived")]
+    # remote entries (form "remote") link elsewhere and have no built page
+    active = [entry for entry in REG if not entry.get("archived") and entry.get("form") != "remote"]
     # the count comes from the registry; every live page must be built, so none is skipped quietly
     missing = [entry["id"] for entry in active if not page_path(entry).is_file()]
     assert active and not missing, ("pages not built (run builder/build.py)", missing)
-    print("registry: %d live pages (%d archived)" % (len(active), len(REG) - len(active)))
+    print("registry: %d live pages (%d archived)" % (len(active), sum(1 for e in REG if e.get("archived"))))
     passed = total = 0
     inventory = []
     with sync_playwright() as pw:

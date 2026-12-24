@@ -262,7 +262,10 @@ with sync_playwright() as p:
     A.fill("#modal-factory-reset-phrase", "DELETE"); A.click("[data-action=modal-confirm-factory-reset]"); W(A, 1500)
     check("reset in A: done", "deleted" in notice(A).lower(), notice(A))
     W(B, 800)
-    check("reset: other tab goes to create workspace with message", B.query_selector("#ws-name") is not None and "deleted in another tab" in notice(B), notice(B))
+    alert = "Your saved data was reset or replaced in another tab"
+    check("reset: other tab is told to reload", alert in B.inner_text("body"), B.inner_text("body")[-200:])
+    B.reload(); W(B, 1000)
+    check("reset: after reload other tab shows create workspace", B.query_selector("#ws-name") is not None, notice(B))
     B.fill("#ws-name", "WS2"); B.fill("#ws-owner", "F2"); B.click("text=Create Workspace"); W(B, 800)
     A.reload(); W(A, 1000)
     check("reset: B can start again, one workspace", len(rows(A, "workspaces")) == 1 and len(rows(A, "issueNodes")) == 0)
@@ -277,7 +280,8 @@ with sync_playwright() as p:
     check("reset then stale edit: honest message, text kept", "Not saved" in notice(B) and modal_open(B) and B.input_value("#modal-issue-notes") == "keep me", notice(B))
     check("reset then stale edit: nothing recreated", len(rows(B, "issueNodes")) == 0 and len(rows(B, "matters")) == 0)
     B.click("[data-action=modal-cancel]"); W(B, 800)
-    check("reset: after cancel B shows create workspace", B.query_selector("#ws-name") is not None, notice(B))
+    B.reload(); W(B, 1000)
+    check("reset: after cancel and reload B shows create workspace", B.query_selector("#ws-name") is not None, notice(B))
     check("no page errors", not errs, errs[:2]); c.close()
 
     # 13 two tabs on create workspace: no duplicate workspace
