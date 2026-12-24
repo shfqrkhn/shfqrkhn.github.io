@@ -1,6 +1,6 @@
 # Library merge: one shelf, and a place to carry on studying
 
-Status: approved by the owner 2026-12-24. Approach picked by the owner 2026-12-24.
+Status: built 2026-12-24, not yet published. Approved and approach picked by the owner 2026-12-24.
 
 ## Job
 
@@ -87,3 +87,16 @@ Reviews can be seen. It never reads or writes real progress.
 
 Page layout within AC-2, the index format, how the review rule is shared with the course engine
 (one copy, not two), and the order of work.
+
+## Changes made while building
+
+1. ProjectPopQuiz has no lessons and saves a review log: it counts in Reviews, can be Continue (without
+   a lesson name) and is found by title and description only.
+2. A course with every lesson done is never the Continue course.
+3. A "See an example" button replaces the demo mode: the invented record lives in memory, so real
+   storage is never touched.
+4. Recipe records stay search-only; the type sections list apps and text items.
+5. The lesson index is saved for offline use with the Library (about 110 KB more on first install), and
+   the first search waits for it.
+6. Bare three-digit numbers are left out of the lesson index (the privacy gate reads digit runs).
+7. The old /courses/ address is a small page that moves on to the Library.

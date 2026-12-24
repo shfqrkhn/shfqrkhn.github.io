@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-24: The two shelves are one Library. It shows where you left off and the reviews due today across the 16 courses, lists every shelf, and its search reads the text of lessons. Saved progress is only read; old shelf links still open. ScrollShed is found under Library. Tests: `builder/test_library_shelf.py`, `test_course_index.py`, `test_review_rules.py`.
 - 2026-12-24: SpoonSpool has a dough calculator on its recipe list: pieces, weight and baker's percentages give grams of flour, water, salt and yeast. Test: `converge/tests/SpoonSpool/test_dough.py`.
 - 2026-12-24: TrimTuck can lock a file with a passphrase (AES-256-GCM, on this device) and open it again. Test: `converge/tests/TrimTuck/test_lock.py`.
 - 2026-12-24: StashSensei has two more calculators: the price of something as hours of work, and what is safe to spend each day until payday, both from figures you type. Test: `converge/tests/PennyPlanner/test_calculators.py`.
