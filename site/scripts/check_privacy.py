@@ -10,7 +10,8 @@ Local runs may use builder/privacy_names.txt (git-ignored) when not in CI. The l
 never log a matched name (file, line, and 'private name match' only). When no list is available, the check
 is skipped with a warning (fork pull requests without secrets; runs on main use the secret).
 """
-import json, os, re, sys
+import functools, json, os, re, sys
+from concurrent.futures import ProcessPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -27,8 +28,14 @@ if "--root" in sys.argv:
     ROOT = os.path.abspath(sys.argv[i])
 elif "--names" in sys.argv:
     print("usage: check_privacy.py [--root <folder>]  (--names is removed; use PRIVACY_NAMES or privacy_names.txt)"); sys.exit(2)
+JOBS = min(os.cpu_count() or 1, 8)
+if "--jobs" in sys.argv:
+    i = sys.argv.index("--jobs") + 1
+    if i >= len(sys.argv) or not sys.argv[i].isdigit():
+        print("usage: check_privacy.py [--jobs <count>]"); sys.exit(2)
+    JOBS = min(max(int(sys.argv[i]), 1), 60)
 for _a in sys.argv[1:]:
-    if _a.startswith("--") and _a != "--root":
+    if _a.startswith("--") and _a not in ("--root", "--jobs"):
         print("usage: check_privacy.py [--root <folder>]  (unknown option %s)" % _a); sys.exit(2)
 SKIP_DIRS = {".git"}
 SKIP_EXT = {".pyc", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".woff", ".woff2", ".ico"}
@@ -186,27 +193,37 @@ def _name_patterns(name):
     return pats
 
 
-def scan_private_names(names, problems):
+def _compile_names(names):
     compiled = []
     for n in names:
         compiled.extend(_name_patterns(n))
+    return compiled
+
+
+def name_hits(compiled, p):
+    rel = os.path.relpath(p, ROOT).replace("\\", "/")
+    skip_tail = ("check_privacy.py", "privacy_names.txt", "test_privacy_names.py", "test_privacy_bypasses.py")
+    if rel.endswith(skip_tail) or rel == "builder/privacy_names.txt":
+        return []
+    try:
+        text = read_text(p)
+    except OSError:
+        return []
+    problems = []
+    for i, line in enumerate(norm(text).splitlines(), 1):
+        for pat in compiled:
+            if pat.search(line):
+                problems.append("%s:%d: private name match" % (rel, i))
+                break
+    return problems
+
+
+def scan_private_names(names, problems, each=map):
+    compiled = _compile_names(names)
     if not compiled:
         return
-    skip_tail = ("check_privacy.py", "privacy_names.txt", "test_privacy_names.py", "test_privacy_bypasses.py")
-    for p in files():
-        rel = os.path.relpath(p, ROOT).replace("\\", "/")
-        if rel.endswith(skip_tail) or rel == "builder/privacy_names.txt":
-            continue
-        try:
-            text = read_text(p)
-        except OSError:
-            continue
-        body = norm(text)
-        for i, line in enumerate(body.splitlines(), 1):
-            for pat in compiled:
-                if pat.search(line):
-                    problems.append("%s:%d: private name match" % (rel, i))
-                    break
+    for hits in each(functools.partial(name_hits, compiled), list(files())):
+        problems.extend(hits)
 
 
 def files():
@@ -304,7 +321,73 @@ def skip_hit(kind, hit, text, mstart, rel):
     return False
 
 
-def main():
+_TEST_FIXTURES = frozenset({
+    "builder/test_privacy_bypasses.py",
+    "builder/test_privacy_names.py",
+})
+
+
+def pattern_hits(allow, p):
+    problems = []
+    rel = os.path.relpath(p, ROOT)
+    if rel.replace("\\", "/") in _TEST_FIXTURES:
+        return problems
+    try:
+        text = read_text(p)
+    except OSError:
+        return problems
+    raw = norm(text)
+    text = COLOR.sub(" ", BLOB.sub(lambda k: " " if len(set(k.group(0))) >= 12 else k.group(0), raw))
+    shown = rel.replace("\\", "/")
+    binary = os.path.splitext(p)[1].lower() in SKIP_EXT
+    for kind, rx in RULES:
+        if kind in ("email", "phone", "phone-run", "key", "local-path") and any(
+            rx.search(norm(_RETINA.sub("", _part) if kind == "email" else _part))
+            for _part in rel.replace(chr(92), "/").split("/")
+        ):
+            problems.append("%s: %s: the file name carries personal data" % (shown, kind))
+        if binary and kind not in ("email", "key", "local-path"):
+            continue
+        if kind == "key":
+            scan_text = EMBED.sub(r"\1", raw)
+        else:
+            scan_text = text
+        for m in rx.finditer(scan_text):
+            hit = m.group(0)
+            if skip_hit(kind, hit, scan_text, m.start(), rel):
+                continue
+            low = hit.lower()
+            if low.strip() in allow or any(
+                a in low for a in allow if " " in a
+            ):
+                continue
+            ctx = scan_text[max(0, m.start() - 40):m.end() + 40].replace("\n", " ")
+            if os.environ.get("CI"):
+                hit, ctx = "[hidden in CI]", "[context hidden in CI]"
+            problems.append("%s: %s: %r ... %s" % (shown, kind, hit[:60], ctx[:100]))
+    return problems
+
+
+def _set_root(root):
+    global ROOT
+    ROOT = root
+
+
+class _mapper:
+    """An ordered map over files: in this process, or spread over jobs processes."""
+
+    def __init__(self, jobs):
+        self.pool = ProcessPoolExecutor(jobs, initializer=_set_root, initargs=(ROOT,)) if jobs > 1 else None
+
+    def __enter__(self):
+        return self.pool.map if self.pool else map
+
+    def __exit__(self, *exc):
+        if self.pool:
+            self.pool.shutdown()
+
+
+def main(jobs=1):
     allow = [a.lower() for a in load_allow().get("contains", [])]
     problems = []
     names, name_src = load_private_names()
@@ -313,51 +396,13 @@ def main():
     if not os.path.isdir(ROOT):
         print("FAIL the folder to scan does not exist: " + ROOT)
         return 1
-    scanned = 0
-    _test_fixtures = frozenset({
-        "builder/test_privacy_bypasses.py",
-        "builder/test_privacy_names.py",
-    })
-    for p in files():
-        scanned += 1
-        rel = os.path.relpath(p, ROOT)
-        if rel.replace("\\", "/") in _test_fixtures:
-            continue
-        try:
-            text = read_text(p)
-        except OSError:
-            continue
-        raw = norm(text)
-        text = COLOR.sub(" ", BLOB.sub(lambda k: " " if len(set(k.group(0))) >= 12 else k.group(0), raw))
-        shown = rel.replace("\\", "/")
-        binary = os.path.splitext(p)[1].lower() in SKIP_EXT
-        for kind, rx in RULES:
-            if kind in ("email", "phone", "phone-run", "key", "local-path") and any(
-                rx.search(norm(_RETINA.sub("", _part) if kind == "email" else _part))
-                for _part in rel.replace(chr(92), "/").split("/")
-            ):
-                problems.append("%s: %s: the file name carries personal data" % (shown, kind))
-            if binary and kind not in ("email", "key", "local-path"):
-                continue
-            if kind == "key":
-                scan_text = EMBED.sub(r"\1", raw)
-            else:
-                scan_text = text
-            for m in rx.finditer(scan_text):
-                hit = m.group(0)
-                if skip_hit(kind, hit, scan_text, m.start(), rel):
-                    continue
-                low = hit.lower()
-                if low.strip() in allow or any(
-                    a in low for a in allow if " " in a
-                ):
-                    continue
-                ctx = scan_text[max(0, m.start() - 40):m.end() + 40].replace("\n", " ")
-                if os.environ.get("CI"):
-                    hit, ctx = "[hidden in CI]", "[context hidden in CI]"
-                problems.append("%s: %s: %r ... %s" % (shown, kind, hit[:60], ctx[:100]))
-    if names:
-        scan_private_names(names, problems)
+    found = list(files())
+    scanned = len(found)
+    with _mapper(jobs) as each:
+        for hits in each(functools.partial(pattern_hits, allow), found):
+            problems.extend(hits)
+        if names:
+            scan_private_names(names, problems, each)
     if scanned == 0:
         print("FAIL no file was scanned in " + ROOT + ": a moved or renamed folder must not shrink the gate")
         return 1
@@ -377,4 +422,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(JOBS))

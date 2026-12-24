@@ -15,6 +15,8 @@
   }
 
   function loadMap() {
+    // A downloaded single file carries the map: fetch cannot read a file beside it.
+    if (global.OMNEVUM_STORAGE_MAP) return Promise.resolve(global.OMNEVUM_STORAGE_MAP);
     return fetch(resolveUrl(MAP_URL)).then(function (r) {
       if (!r.ok) throw new Error("map");
       return r.json();
@@ -436,7 +438,8 @@
   function safetyCopy(map, name) {
     var row = (map.indexedDB || []).find(function (x) { return x.dbName === name; });
     return exportAppData(row.namespace, map).then(function (json) {
-      if ((JSON.parse(json).omittedDatabases || []).indexOf(name) >= 0) throw new Error("no safety copy");
+      var copy = JSON.parse(json);
+      if (unreadNote(copy) || (copy.omittedDatabases || []).indexOf(name) >= 0) throw new Error("no safety copy");
       var file = "omnevum-before-restore-" + name + ".json";
       downloadText(file, json);
       return file;
@@ -534,7 +537,7 @@
         }
         keep(snap, k, localStorage.getItem(k));
       }
-    } catch (e) {}
+    } catch (e) { snap.omittedLocalStorage = true; }
     if (snap.omittedSecrets.length) snap.secretWarning = SECRET_WARN;
     return snap;
   }
@@ -560,9 +563,13 @@
           };
           g.onerror = function () { reject(g.error); };
         });
-      }).then(finish, finish);
+      }).then(finish, unread);
     }
-    return finish();
+    return unread();
+    function unread() {
+      snap.omittedVault = true;
+      return finish();
+    }
   }
 
   function exportAllData(map) {
@@ -574,12 +581,15 @@
         if (isSecret(map, k)) { snap.omittedSecrets.push(k); continue; }
         keep(snap, k, localStorage.getItem(k));
       }
-    } catch (e) {}
+    } catch (e) { snap.omittedLocalStorage = true; }
     return addDatabases(map, null, snap).then(function () {
-      if (!global.OmnevumVault || !global.OmnevumVault.exportBackup) return JSON.stringify(snap, null, 2);
+      if (!global.OmnevumVault || !global.OmnevumVault.exportBackup) {
+        snap.omittedVault = true;
+        return JSON.stringify(snap, null, 2);
+      }
       return global.OmnevumVault.exportBackup({ includeLocal: false, secretKeys: map.secretKeys }).then(function (vaultJson) {
         var v = JSON.parse(vaultJson);
-        ["localStorage", "databases", "omittedSecrets", "omittedDatabases", "secretWarning"].forEach(function (k) {
+        ["localStorage", "databases", "omittedSecrets", "omittedDatabases", "omittedLocalStorage", "secretWarning"].forEach(function (k) {
           if (snap[k] !== undefined) v[k] = snap[k];
         });
         return JSON.stringify(v, null, 2);
@@ -641,6 +651,12 @@
     URL.revokeObjectURL(a.href);
   }
 
+  /** The parts of an export that could not be read, as a sentence; empty when all were. */
+  function unreadNote(file) {
+    var parts = [file.omittedLocalStorage && "browser storage", file.omittedVault && "the Omnevum vault"].filter(Boolean);
+    return parts.length ? "It is not complete: " + parts.join(" and ") + " could not be read. Try again." : "";
+  }
+
   /** Single download entry: alert when the JSON marks omitted secrets, then save. */
   function exportWithAlert(jsonOrPromise, filename) {
     return Promise.resolve(jsonOrPromise).then(function (json) {
@@ -648,6 +664,8 @@
       try {
         var parsed = JSON.parse(json);
         if (parsed.secretWarning) alert(SECRET_WARN);
+        var unread = unreadNote(parsed);
+        if (unread) alert(unread);
         if (parsed.omittedDatabases) {
           alert("This export could not include: " + parsed.omittedDatabases.join(", ") +
             ". Use that app's own backup before you reset it.");
@@ -729,6 +747,7 @@
     exportAllData: function () { return loadMap().then(exportAllData); },
     exportVaultComplete: exportVaultComplete,
     exportWithAlert: exportWithAlert,
+    unreadNote: unreadNote,
     importData: importData,
     restoreDatabases: function (list) { return loadMap().then(function (m) { return restoreDatabases(m, list, null); }); },
     downloadText: downloadText,

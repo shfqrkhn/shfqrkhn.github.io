@@ -192,10 +192,12 @@
           return window.OmnevumReset.exportWithAlert(json, "omnevum-vault.json");
         }).then(function (json) {
           offerShare(json);
-          var omitted = JSON.parse(json).omittedDatabases;
+          var file = JSON.parse(json), omitted = file.omittedDatabases;
+          var unread = window.OmnevumReset.unreadNote(file);
           // A backup with a hole in it is not the last backup.
-          if (omitted) {
-            status.textContent = "Backup saved without " + omitted.join(", ") + ". Use that app's own backup.";
+          if (omitted || unread) {
+            status.textContent = (omitted ? "Backup saved without " + omitted.join(", ") + ". Use that app's own backup." : "Backup saved.") +
+              (unread ? " " + unread : "");
             return;
           }
           status.textContent = "Backup saved.";

@@ -306,6 +306,12 @@ class Home(unittest.TestCase):
                 self.assertEqual(page.input_value("#appFilter"), "toast")
                 self.assertEqual(self.errors, [])
 
+    def test_rotate_photo_finds_the_image_tool(self):
+        page = self.apps()
+        self.search(page, "rotate photo")
+        top = page.evaluate("""OmnevumSearch.find(window.omnevumEntries,'rotate photo',{}).shown.slice(0,3).map(e=>e.title)""")
+        self.assertIn("TrimTuck Tools", top)
+
     def test_thirty_queries(self):
         page = self.apps()
         cases = [c.split("=") for line in QUERIES.splitlines() for c in line.split("|")]

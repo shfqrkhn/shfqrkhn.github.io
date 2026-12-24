@@ -181,13 +181,15 @@
       opts = opts || {};
       return openDb().then(function (db) {
         return Promise.all([req(db, "records"), req(db, "meta")]).then(function (parts) {
+          var local = opts.includeLocal ? snapshotLocal(opts.secretKeys) : undefined;
           var snap = {
             format: "omnevum-vault",
             schemaVersion: VER,
             exportedAt: new Date().toISOString(),
             records: parts[0].filter(function (r) { return !isSecretRecord(r, opts.secretKeys); }).map(scrub),
             meta: parts[1],
-            localStorage: opts.includeLocal ? snapshotLocal(opts.secretKeys) : undefined
+            localStorage: local || undefined,
+            omittedLocalStorage: local === null || undefined
           };
           return JSON.stringify(snap);
         });
@@ -278,7 +280,7 @@
         if (isSecretRecord({ key: "ls:" + k }, secretKeys)) continue;
         out[k] = scrub(localStorage.getItem(k));
       }
-    } catch (e) {}
+    } catch (e) { return null; }
     return out;
   }
 

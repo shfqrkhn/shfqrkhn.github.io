@@ -258,7 +258,7 @@
       "cadence": "as-needed",
       "paths": ["sources/apps/APPS-EDUC-RiffReady-v*.html"],
       "meta_probe": { "file": "app_meta", "note": "Large bundled scores; no single dataVersion field" },
-      "tests": ["converge/tests/RiffReady/test_p10_riffready.py", "converge/tests/RiffReady/smoke_riffready_p2.py"],
+      "tests": ["converge/tests/RiffReady/test_p10_riffready.py", "converge/tests/RiffReady/smoke_riffready_p2.py", "converge/tests/RiffReady/test_riffready_tuner_chords.py"],
       "notes": "Add/replace bundled practice scores; respect alphaTab attribution (in-file licence).",
       "checklist": [
         "Import MusicXML/GP with licence recorded.",

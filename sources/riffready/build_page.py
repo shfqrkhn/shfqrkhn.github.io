@@ -39,12 +39,6 @@ def _b64(data: bytes) -> str:
     return base64.b64encode(data).decode("ascii")
 
 
-def _kit_css() -> str:
-    raw = open(os.path.join(OUT, "scripts", "ui.css"), encoding="utf-8").read()
-    raw = re.sub(r"/\*.*?\*/", "", raw, flags=re.S)
-    return "/* OMNEVUM KIT:BEGIN */\n" + raw.strip() + "\n/* OMNEVUM KIT:END */"
-
-
 def _tabler_inner(slug: str) -> str:
     p = os.path.join(OM, "icons", "tabler", "outline", slug + ".svg")
     raw = _read(p).decode("utf-8")
@@ -150,6 +144,7 @@ def main() -> int:
         sf3_b64 = _b64(_read(os.path.join(DIST, "soundfont", "sonivox.sf3")))
         woff2_b64 = _b64(_read(os.path.join(DIST, "font", "Bravura.woff2")))
     demo = _demo_tex()
+    chords = json.dumps(json.load(open(os.path.join(RR, "chords.json"), encoding="utf-8")), separators=(",", ":"))
     app_js = _app_script()
     at_js = re.sub(
         r"^.*@coderline/alphatab.*\n",
@@ -159,7 +154,8 @@ def main() -> int:
     )
 
     extra_css = open(os.path.join(RR, "app.css"), encoding="utf-8").read()
-    style_block = _kit_css() + "\n" + extra_css
+    # The site build expands this marker from sources/kit/KIT-RiffReady.css (builder/vendor_inline.py).
+    style_block = "/* @@KIT-CSS:RiffReady@@ */\n" + extra_css
     at_hash = _sha256_csp(at_js)
     app_hash = _sha256_csp(app_js)
 
@@ -347,6 +343,20 @@ def main() -> int:
           <div><dt>Confidence</dt><dd id="tuner-conf">--</dd></div>
         </dl>
       </div>
+      <div class="card">
+        <h3 id="tool-chord-finder">Chord finder</h3>
+        <p class="hint">Guitar in standard tuning, low E on the left. Numbers are fingers; × means do not play, ○ means open.</p>
+        <div class="row-actions">
+          <label class="ctl">Root<select id="chord-root"></select></label>
+          <label class="ctl">Type<select id="chord-type"></select></label>
+        </div>
+        <div id="chord-diagram"></div>
+        <p role="status"><span id="chord-count"></span> · Frets <span id="chord-frets"></span></p>
+        <div class="row-actions">
+          <button type="button" class="btn" id="chord-prev">Previous shape</button>
+          <button type="button" class="btn" id="chord-next">Next shape</button>
+        </div>
+      </div>
     </section>
   </main>
   <details class="card notices" id="notices">
@@ -356,10 +366,12 @@ def main() -> int:
       <li>SONiVOX soundfont: Apache License 2.0.</li>
       <li>Bravura notation font: SIL Open Font License 1.1.</li>
       <li>Tabler Icons (outline): MIT.</li>
+      <li>Chord shapes from chords-db (tombatossals/chords-db, commit df06fa7b425c): MIT License. Copyright (c) 2016 David Rubert. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</li>
     </ul>
   </details>
 </div>
 <script type="application/json" id="rr-vendor">{vend}</script>
+<script type="application/json" id="rr-chords">{chords}</script>
 <script type="text/plain" id="rr-worker">{worker.replace("</script>", "<\\/script>")}</script>
 <script type="text/plain" id="rr-worklet">{worklet.replace("</script>", "<\\/script>")}</script>
 <script id="rr-engine">

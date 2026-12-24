@@ -43,7 +43,7 @@
 
   function renderHubApps(container) {
     var listEl = container.querySelector("#omnAppList");
-    var statusEl = container.querySelector(".omn-about-status");
+    var statusEl = container.querySelector("#omnHubDataStatus");
     if (!listEl) return;
     var apps = getCatalogApps();
     if (!apps.length) { listEl.hidden = true; return; }
@@ -71,8 +71,9 @@
         bExp.type = "button";
         bExp.setAttribute("aria-label", "Back up " + app.title + " data");
         bExp.addEventListener("click", function () {
-          reset.exportWithAlert(reset.exportAppData(app.id), app.id + "-export.json").then(function () {
-            if (statusEl) statusEl.textContent = "Backed up " + app.title + ".";
+          reset.exportWithAlert(reset.exportAppData(app.id), app.id + "-export.json").then(function (json) {
+            var unread = reset.unreadNote(JSON.parse(json));
+            if (statusEl) statusEl.textContent = "Backed up " + app.title + "." + (unread ? " " + unread : "");
           }).catch(function () {
             if (statusEl) statusEl.textContent = "Could not back up " + app.title + ".";
           });
@@ -246,7 +247,15 @@
       status.textContent = "Cleared pinned and recent apps in Yours.";
     });
     btnExport.addEventListener("click", function () {
-      reset.exportWithAlert(reset.exportAllData(), "omnevum-export.json").then(function () {
+      reset.exportWithAlert(reset.exportAllData(), "omnevum-export.json").then(function (json) {
+        var file = JSON.parse(json), omitted = file.omittedDatabases, unread = reset.unreadNote(file);
+        // A backup with a hole in it is not the last full export.
+        if (omitted || unread) {
+          status.textContent = (omitted ? "Backup saved without " + omitted.join(", ") + ". Use that app's own backup." : "Backup saved.") +
+            (unread ? " " + unread : "");
+          return;
+        }
+        status.textContent = "Backup saved.";
         saveLastExport();
         renderLastExport(lastLine);
       }).catch(function () {

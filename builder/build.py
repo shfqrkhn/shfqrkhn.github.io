@@ -154,6 +154,9 @@ def inline_engine(raw, what=""):
         assert os.path.isfile(path), ("engine file not found", what, path)
         with open(os.path.join(V, "engine", "ENGN-Calendar.js"), "rb") as calendar:
             body = calendar.read() + b"\n" + open(path, "rb").read()
+        if b'id="aa-lobby"' in raw:
+            with open(os.path.join(V, "engine", "ENGN-AuctionLobby-UI.js"), "rb") as lobby:
+                body += b"\n" + lobby.read()
         assert b"</script" not in body.lower(), ("engine text would end the script early", path)
         out = out[:m.start()] + b"<script>\n" + body + b"\n</script>" + out[m.end():]
         assert out.count(b"<script>") == 1 and b"@@KD-ENGINE" not in out, ("a reader must hold one inline script", what)
@@ -181,6 +184,7 @@ def inline_engine(raw, what=""):
     return out[:stm.start()] + shead + out[stm.end():]
 
 
+import single_file  # noqa: E402
 from vendor_inline import VENDOR_FILES, VENDOR_MARK, inline_vendor  # noqa: E402,F401
 
 
@@ -223,7 +227,7 @@ HUB_LINK = re.compile(rb'<a class="ib" href="\.\./" id="back-to-hub"[^>]*>.*?</a
 SIDE_CARS = {}  # source path -> [(file name, html bytes), ...] for data-lazy="fetch" embeds
 
 
-def embed_pages(raw, what=""):
+def embed_pages(raw, what="", inline_all=False):
     """A reader can carry another page whole (a page merged into it). The source holds an empty template with data-src naming that page's source;
     the build fills it with the page, gzip and base64, drops the page's hub link (the reader's Close replaces it), and adds the page's script and
     style pins and frame-src blob: to the reader's policy, because the page opens in a blob: frame that inherits it. The merged page stays an editable source.
@@ -236,7 +240,7 @@ def embed_pages(raw, what=""):
     inline = False
     for m in reversed(found):
         attrs = m.group(1) + m.group(3)
-        if LAZY_EMBED.search(attrs):
+        if LAZY_EMBED.search(attrs) and not inline_all:
             fm = EMBED_FILE.search(attrs)
             assert fm, ("a lazy embed needs data-file", what, m.group(2))
             fname = fm.group(1)
@@ -263,7 +267,8 @@ def embed_pages(raw, what=""):
             dm = re.search(rb"(?<![\w-])" + d + rb"\s+([^;]*)", csp.group(1))
             pins[d] += [t for t in (dm.group(1).split() if dm else []) if t.startswith(b"'sha256-") and t not in pins[d]]
         body = base64.b64encode(gzip.compress(g.replace(b"\r\n", b"\n"), 9, mtime=0))
-        out = out[:m.start()] + b'<template data-kd="embed"' + m.group(1) + m.group(3) + b">" + body + b"</template>" + out[m.end():]
+        keep = re.sub(rb'\s*data-(?:lazy|file)="[^"]*"', b"", m.group(1)), re.sub(rb'\s*data-(?:lazy|file)="[^"]*"', b"", m.group(3))
+        out = out[:m.start()] + b'<template data-kd="embed"' + keep[0] + keep[1] + b">" + body + b"</template>" + out[m.end():]
     if not inline and not sidecars:
         return out, sidecars
     pm = re.search(rb'(http-equiv="Content-Security-Policy" content=")([^"]*)"', out)
@@ -591,28 +596,38 @@ def personalize(raw, blurb="", app_id=None, frame=True, worker_self=False, title
 assert set(KIND) == set(ids), set(KIND) ^ set(ids)
 KINDS = [("apps", "Apps", None), ("tools", "Tools", None), ("games", "Games", None), ("guides", "Guides", None),
          ("recipes", "Recipes", None), ("courses", "Courses", None), ("references", "References", None)]
+def framed(a, raw):
+    """A source page as it is published: home link, personalisation, icon and frame."""
+    assert raw.count(b'href="../"') == 1, ("expected exactly one home link", a["id"])
+    _big = bool(a.get("big"))
+    _archived = bool(a.get("archived"))
+    body = personalize(
+        raw.replace(b'href="../"', b'href="../../"'),
+        a["blurb"],
+        a["id"],
+        frame=not _archived and not _big,
+        worker_self=not _archived and _big,
+        title=a["title"],
+    )
+    # a page without its own icon wears its hub icon, so browsers stop asking for /favicon.ico
+    body = ensure_favicon(body, tinner(TMAP["apps"].get(a["id"], TMAP["ui"]["fallback"])).encode("utf-8"),
+                          a.get("hue") if a.get("hue") is not None else HUE[a["topic"]])
+    if not _archived:
+        body = inject_frame_scripts(body, big=_big)
+        body = inject_frame_chrome(body)
+    return body
+
+
+def add_link(a, body):
+    return body if a["id"] in single_file.NO_DOWNLOAD else single_file.add_link(body, a["folder"])
+
+
 for a in apps:
     a["kind"] = KIND[a["id"]]; a["dir"] = None if a["form"] == "remote" else a["kind"] + "/" + a["folder"]
     if a["form"] == "single":
         # the apps link home with href="../"; one folder deeper in the site, home is "../../". Sources stay untouched (flat use in the sources).
-        raw = read_source(a["path"])
-        assert raw.count(b'href="../"') == 1, ("expected exactly one home link", a["id"])
-        _big = bool(a.get("big"))
-        _archived = bool(a.get("archived"))
-        body = personalize(
-            raw.replace(b'href="../"', b'href="../../"'),
-            a["blurb"],
-            a["id"],
-            frame=not _archived and not _big,
-            worker_self=not _archived and _big,
-            title=a["title"],
-        )
-        # a page without its own icon wears its hub icon, so browsers stop asking for /favicon.ico
-        body = ensure_favicon(body, tinner(TMAP["apps"].get(a["id"], TMAP["ui"]["fallback"])).encode("utf-8"),
-                              a.get("hue") if a.get("hue") is not None else HUE[a["topic"]])
-        if not _archived:
-            body = inject_frame_scripts(body, big=_big)
-            body = inject_frame_chrome(body)
+        body = framed(a, read_source(a["path"]))
+        body = add_link(a, body)
         a["bytes"] = body
         a["sha256"] = hashlib.sha256(a["bytes"]).hexdigest(); a["size"] = len(a["bytes"])
         a["cache"] = (a["version"] if a["version"] != "unversioned" else "20261030") + "-" + a["sha256"][:8]
@@ -631,7 +646,7 @@ except (ValueError, TypeError, KeyError) as _e:
     fail(["content page: %s" % _e])
 for d in _content:
     pid = d["kind"] + "-" + d["slug"]
-    raw = inject_frame_chrome(personalize(d["html"], d["blurb"], pid, title=d["title"])); sha = hashlib.sha256(raw).hexdigest()
+    raw = add_link(dict(id=pid, folder=d["slug"]), inject_frame_chrome(personalize(d["html"], d["blurb"], pid, title=d["title"]))); sha = hashlib.sha256(raw).hexdigest()
     assert pid not in KIND, ("duplicate id", pid)
     apps.append(dict(id=pid, title=d["title"], folder=d["slug"], version=d["version"], path=None, cache=d["version"] + "-" + sha[:8], lazy=True, sensitive=False,
                      archived=d["archived"], topic=d["topic"], blurb=d["blurb"], keywords=d["keywords"], sha256=sha, size=len(raw), kind=d["kind"], form="single", license=d.get("license", "MIT"), own_pwa=False, url=None, aliases=[], hue=d.get("hue"), former_names=[], tagline=d.get("tagline", ""),
@@ -1267,6 +1282,7 @@ for name in os.listdir(OUT):  # remove the old flat app folders and stale group 
     full = os.path.join(OUT, name)
     if os.path.isdir(full) and name not in KEEP_ROOT:
         shutil.rmtree(full)
+folders = {a["folder"]: a["kind"] for a in ship}
 for a in ship:
     d = os.path.join(OUT, a["kind"], a["folder"]); os.makedirs(d, exist_ok=True)
     if a.get("form", "single") == "bundle":
@@ -1281,6 +1297,12 @@ for a in ship:
                 shutil.copyfile(full, dest)
     else:
         open(os.path.join(d, "index.html"), "wb").write(a["bytes"])
+        if a["id"] not in single_file.NO_DOWNLOAD:  # one self-contained file to keep
+            one = a["bytes"]
+            if a.get("sidecars"):  # a file opened from disk has nothing beside it, so lazy pages are carried inside
+                whole = embed_pages(inline_vendor(inline_engine(open(a["path"], "rb").read(), a["path"]), a["path"]), a["path"], inline_all=True)[0]
+                one = framed(a, whole)
+            open(os.path.join(d, single_file.file_name(a["folder"])), "wb").write(single_file.standalone(one, BRAND["site_url"], folders))
         for name, body in a.get("sidecars") or ():
             body = body.replace(b'href="../"', b'href="../../"') if name.endswith(".html") else body
             out = personalize(body, a["blurb"], a["id"], title=a["title"])
@@ -1550,7 +1572,7 @@ for _chk in _POST_BUILD:
     print(_hide("%s -> %s" % (_chk, (_out.splitlines() or ["no output"])[-1])))
     if _r.returncode: fail([_chk + " failed: " + _out[-1500:].replace("\n", " | ")])
 _gate_env = {**os.environ, "OMNEVUM_BUILDER": OM}
-for _t in ("test_reporadar_hidden.py", "test_reporadar_frame_csp.py", "test_hub_muted_contrast.py", "test_csp_connect_favicon.py"):
+for _t in ("test_reporadar_hidden.py", "test_reporadar_frame_csp.py", "test_hub_muted_contrast.py", "test_csp_connect_favicon.py", "test_single_file.py"):
     _r = subprocess.run([sys.executable, "-B", os.path.join(OM, _t)], capture_output=True, text=True, cwd=HOME, env=_gate_env)
     _tout = (_r.stdout + _r.stderr).strip()
     print(_hide("%s -> %s" % (_t, (_tout.splitlines() or ["no output"])[-1])))

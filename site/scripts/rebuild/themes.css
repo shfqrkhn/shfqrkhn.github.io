@@ -592,7 +592,7 @@
   stroke-linejoin: round;
 }
 /* Apps: one header button everywhere. Square slab, outline icon over a caption taken from its accessible name */
-:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub:not([hidden]),
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub:not(.omn-frame-kit > a):not([hidden]),
 :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar) .ib:not(.sm):is([aria-label], [title], :has(> .t), :has(> select)) {
   display: inline-grid;
   grid-auto-flow: row;
@@ -698,7 +698,7 @@
 :root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) :is(header, .ph, .top, .omni-bar, .omn-bar, .strip, .topbar, .lfa-bar)[data-omn-stack] > :is(svg, .appic) {
   display: none;
 }
-:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub::after {
+:root[data-omn-theme][data-omnevum-app]:not([data-omnevum-app="hub"]) #back-to-hub:not(.omn-frame-kit > a)::after {
   content: "Home";
   pointer-events: none;
 }

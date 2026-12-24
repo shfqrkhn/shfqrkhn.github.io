@@ -22,6 +22,15 @@ class Visible(OfflineFiles):
             return !t || !b.contains(t)}).map(b=>b.textContent.trim())""")
         self.assertEqual(covered, [])
 
+    def test_footer_hub_link_is_not_clipped(self):
+        ctx = self.browser.new_context(viewport={"width": 390, "height": 720}, offline=True)
+        page = ctx.new_page()
+        page.goto((SITE / "courses/diagramduel-systems-design/auctionacademy-classroom-game.html").as_uri())
+        page.wait_for_selector(".omn-frame-kit #back-to-hub")
+        look = page.evaluate("""()=>{const e=document.querySelector('#back-to-hub');
+            return [e.scrollWidth<=e.clientWidth, getComputedStyle(e,'::after').content]}""")
+        self.assertEqual(look, [True, "none"])
+
     def test_content_h1_keeps_its_case(self):
         for route in ("games/dicedigest-board-game-guides", "guides/rootroutine-planting-calendar",
                       "guides/towertinkerer-pc-workstation-guide"):

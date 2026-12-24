@@ -3,8 +3,14 @@
 Newest first. History only: a line here is never a rule.
 
 - 2026-12-23: The "page not found" link is read out with the words on screen.
+- 2026-12-23: The privacy gate scans files in several processes and reports the same findings; on this PC one pass over the built site fell from 263 to 32 seconds. Test: `builder/test_privacy_parallel.py`.
+- 2026-12-23: The classroom game's footer link reads "Back to hub" in full; the header tile style no longer applies to it there. Test: `builder/test_visible.py`.
+- 2026-12-23: DiagramDuel no longer carries the auction game's lobby code, and its pairing text no longer mentions a QR code it never had. Test: `builder/test_lobby_scope.py`.
 - 2026-12-23: DrizzleDiva: Canadian warnings show Environment Canada's yellow, orange or red level, in words and colour, and the most serious colour comes first.
 - 2026-12-23: Hub spacing is even: Archive has the same gap as other sections, pages line up with the header on phones, the vault block is no longer indented, and Settings shows one line between blocks.
+- 2026-12-23: "Back up all apps" no longer records a full export when a database was left out or browser storage or the vault could not be read, and says so. An older database is not rebuilt without a complete safety copy, and a single app's backup message shows on the status line. Searching "rotate photo" finds TrimTuck. Each built-page test module in CI now has its own 180s limit. Tests: `builder/test_restore_safety.py`, `test_search_index.py`, `test_ci_shell_pipefail.py`.
+- 2026-12-23: RiffReady: new guitar chord finder in Tools (data from chords-db, MIT). The tuner now reads the mic without a deprecated browser feature and is more exact on high notes.
+- 2026-12-23: Each app page offers itself as one HTML file that opens from disk (made at build; site data stays on the site). Embedded pages carried inside a reader now open: the engine never set the frame address.
 - 2026-12-23: The step that labels dependency-update pull requests works again: it creates its three labels when missing and adds them with `gh pr edit`.
 - 2026-12-23: DrizzleDiva: Canadian warnings show only when their area covers the place; if none does, nearby ones are marked Nearby. Before, a neighbouring area's copy could appear twice.
 - 2026-12-23: DrizzleDiva: Refresh now fetches the weather and warnings again once the last fetch is a minute old.
