@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-G9Z4GESGmQTf45ZEIa1Q1YRQdxi4vCQiO/q38w4d2iI=' 'sha256-AgTuKj2IM/MWys5/Q4bkvRxVjiuZwAyDsnySvOJEG2g=' 'sha256-PODVCuNeVq7HpOrU0kR4KZu9oGDskqbnLkdum+tLOwg='; style-src 'sha256-F7YREnqQ0TuBj97G3RhvUiVm3cLtZIybKhOpqQW9sNg='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-qPnM6p43UicnYWAV+dVNoeHnECRKF6z/uhy3cdPmkTY=' 'sha256-Td4zAcKJPcs2EsEhirD6R6ZorOlk3ZLPNS3PWL/Dxzw=' 'sha256-00KPAADFfYZsxmxSeUHEN6OFGMRq231bSXEYTU8d4j4='; style-src 'sha256-4bO0Lfh7FKKNbPsL+FkoSEFFmvbSyBuVMqIyTzOJ6nI='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
@@ -37,7 +37,9 @@ a{color:var(--acc)}
 #wear p.two{font-size:clamp(1.2rem,5.6vw,1.6rem)}
 #wear p.none{display:block;padding:0;font-size:1rem;font-weight:400;letter-spacing:0;color:var(--mut)}
 #wear small{display:block;font-size:.95rem;font-weight:600;letter-spacing:0;color:var(--mut)}
+#ahead p{font-weight:600}
 #usual{font-size:1.05rem}
+input[type=date]{min-height:44px;padding:var(--s1) var(--s2);border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:inherit;font:inherit}
 .notes{margin:var(--s2) 0;padding:0;list-style:none;display:grid;gap:6px}
 .notes li{padding-left:var(--s3);border-left:3px solid var(--accent-secondary)}
 .msg{padding:var(--s2) var(--s3);border:1px solid var(--line);background:var(--bg);display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;justify-content:space-between}
@@ -128,8 +130,12 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       <p id="now"></p>
       <div id="alerts"></div>
       <div id="wear" aria-live="polite"></div>
+      <div id="ahead"></div>
       <p id="usual"></p>
       <ul id="notes" class="notes"></ul>
+      <p id="air"></p>
+      <p><button type="button" id="copy" class="btn" hidden>Copy today&rsquo;s weather</button></p>
+      <p id="copy-msg" class="msg" role="status" hidden></p>
       <p class="credit" id="credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a></p>
     </section>
     <section id="hours" data-demo-tour class="card" aria-labelledby="hours-h" tabindex="-1" hidden>
@@ -148,6 +154,8 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       <div id="hi-msg" class="msg" role="status" hidden></div>
       <ul id="year-list" class="years"></ul>
       <p id="years-note" class="mut"></p>
+      <p class="row"><label for="past">Look up a past date</label><input type="date" id="past" min="1940-01-01"></p>
+      <p id="past-out" class="msg" role="status" hidden></p>
     </section>
     <section id="settings" data-demo-tour class="card" aria-labelledby="set-h" tabindex="-1">
       <h2 id="set-h">Settings</h2>
@@ -158,7 +166,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
         <label class="opt"><input type="radio" name="warmth" id="warm--1" value="-1"><span>I run cold</span></label>
         <label class="opt"><input type="radio" name="warmth" id="warm-0" value="0"><span>As it is</span></label>
         <label class="opt"><input type="radio" name="warmth" id="warm-1" value="1"><span>I run warm</span></label></div></fieldset>
-      <p class="row"><button type="button" id="export" class="btn">Save a copy</button><button type="button" id="restore-b" class="btn">Restore a copy</button></p>
+      <p class="row"><button type="button" id="export" class="btn">Save a copy</button><button type="button" id="restore-b" class="btn">Restore a copy</button><button type="button" id="log" class="btn">Save forecast log (CSV)</button></p>
       <input type="file" id="restore" accept="application/json,.json" aria-label="Restore a copy" tabindex="-1" hidden>
       <p id="bk-msg" class="msg" role="status" hidden></p>
       <p id="keep" class="msg" hidden>Safari can delete saved places after 7 days without a visit. Add this page to your Home Screen, or save a copy.</p>
@@ -189,11 +197,13 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   <p>The clothing line uses the lowest &ldquo;feels like&rdquo; temperature from now until 22:00. From 18:00 it covers tonight and tomorrow. The temperature steps are this app's own judgement, so set &ldquo;I run cold&rdquo; or &ldquo;I run warm&rdquo; if they do not suit you.</p>
   <p>&ldquo;Sure&rdquo;, &ldquo;fairly sure&rdquo; and &ldquo;unsure&rdquo; describe how far about 100 forecast runs from three weather centres agree. Rain and snow percentages are the share of those runs with at least 1 mm. They are raw counts, not calibrated odds, and one centre (ECMWF) supplies about half the runs.</p>
   <p>&ldquo;Usual&rdquo; is the average for this week of the year over the last five years, from the same weather model as today's figure. It is not an official climate normal.</p>
+  <p>Rain starting soon, the next three hours and frost are shown only when they matter; all three come from the main forecast, hour by hour. Open a day to see what was forecast for it a day earlier.</p>
+  <p>Air quality in Canada is Environment Canada's measured AQHI from a station within 50 km. Elsewhere, and where there is no station, it is a model estimate. A past date is an estimate from a weather archive.</p>
   <p>The wind chill, humidex and UV notes use Canada's official scales for every country. &ldquo;Feels like&rdquo; is a different calculation, so the numbers can differ.</p>
   <p>This is not a safety service. Follow your official weather service in dangerous weather.</p>
   <h3>Connection and privacy</h3>
-  <p>The page needs the internet. It keeps the last result for short dropouts and stops giving advice once that is 3 hours old. Your places and settings stay in this browser. There is no account and no tracking.</p>
-  <p>To get the weather, your browser sends the place's coordinates, rounded to about 1 km, and any search text to Open-Meteo. Places in Canada and the United States also go to that country's weather service. Open-Meteo keeps server logs, which may include coordinates, for up to 90 days.</p>
+  <p>The page needs the internet. It keeps the last result for short dropouts and stops giving advice once that is 3 hours old. Your places, settings and a log of each day's forecast (up to a year, saved as a file only if you ask) stay in this browser. There is no account and no tracking.</p>
+  <p>To get the weather, your browser sends the place's coordinates, rounded to about 1 km, and any search text to Open-Meteo. Places in Canada, the United States, Germany and Norway also go to that country's warning service (for Germany, the Bright Sky service that republishes Deutscher Wetterdienst data). MET Norway logs your IP address with the coordinates. Open-Meteo keeps server logs, which may include coordinates, for up to 90 days.</p>
   <h3>Sources</h3>
   <ul class="plain">
     <li><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> weather data, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Changed here: values are combined, rounded and turned into advice.</li>
@@ -201,6 +211,9 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     <li>Place search uses GeoNames, CC BY 4.0, through Open-Meteo.</li>
     <li>Canadian warnings. Data Source: Environment and Climate Change Canada, <a href="https://eccc-msc.github.io/open-data/licence/readme_en/" target="_blank" rel="noopener noreferrer">data licence</a>.</li>
     <li>US warnings: National Weather Service.</li>
+    <li>German warnings: Deutscher Wetterdienst, CC BY 4.0, through <a href="https://brightsky.dev/" target="_blank" rel="noopener noreferrer">Bright Sky</a>.</li>
+    <li>Norwegian warnings: <a href="https://api.met.no/doc/License" target="_blank" rel="noopener noreferrer">MET Norway, CC BY 4.0</a>.</li>
+    <li>Air quality model: CAMS ENSEMBLE data through Open-Meteo, CC BY 4.0. Air quality in Canada: Environment and Climate Change Canada.</li>
     <li>Icons: Tabler Icons, MIT.</li>
   </ul>
   <p>The app's code is under the MIT licence. That covers the code, not the weather service: Open-Meteo's free service is for noncommercial use.</p>
@@ -248,6 +261,12 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   }
 
   /* ---- readers: one per service answer; each refuses a shape it does not know ---- */
+  // Today: the time. Within six days: the weekday too. Later a weekday alone could read as today, so the date is added.
+  function until(end, now, tz, units) {
+    const e = zoned(end, tz), t = zoned(now, tz), days = Math.round((utc(e.date, 0) - utc(t.date, 0)) / (24 * HOUR)), noon = new Date(utc(e.date, 12));
+    const part = o => new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'UTC' }, o)).format(noon);
+    return (days ? part({ weekday: 'short' }) + (days >= 6 ? ' ' + part({ day: 'numeric', month: 'short' }) : '') + ' ' : '') + clock(e.h, e.m, units);
+  }
   const list = (o, k) => { if (!o || !Array.isArray(o[k])) throw new TypeError('missing ' + k); return o[k]; };
   const cell = (o, k, i) => (o && Array.isArray(o[k]) ? num(o[k][i]) : null);
   const sum2 = (a, b) => (has(a) || has(b) ? (a || 0) + (b || 0) : null);
@@ -391,17 +410,99 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   const spans = (hours, w) => hours.filter(h => h.t > w.from && h.t <= w.to);     // totals and gusts cover the hour before their stamp
   const ROWS = [[24, 'T-shirt, shorts'], [17, 'T-shirt, light trousers'], [10, 'Long sleeves or light sweater'], [3, 'Sweater and jacket'], [-5, 'Warm coat, hat, gloves'], [-15, 'Heavy coat, hat, gloves'], [-Infinity, 'Heavy coat, base layer, hat, scarf, mitts']];
   const row = v => ROWS.findIndex(r => round(v) >= r[0]);
-  function wear(f, ens, now, warmth, units) {
-    return windows(now, f.tz, units).wear.map(w => {
+  function advice(f, ens, w, warmth) {
       const m = moments(f.hours, w), s = spans(f.hours, w), feels = vals(m.map(h => h.feels));
-      if (!feels.length) return { label: w.label, text: null };
+      if (!feels.length) return { label: w.label, text: null, items: null };
       const shift = 3 * warmth, low = row(min(feels) + shift), high = row(max(feels) + shift), air = min(vals(m.map(h => h.temp))), wet = share(ens, w.from, w.to);
       const items = [ROWS[low][1]];
       if (s.some(h => h.snow >= 0.1)) items.push('boots');
       if (s.some(h => h.rain >= 0.2) || (has(wet) && wet >= 0.3 && has(air) && air > 0)) items.push('waterproof or umbrella');
       if (s.some(h => h.gust >= 40)) items.push('windproof layer');
-      return { label: w.label, text: items.join(', ') + (low - high >= 2 ? (row(feels[0] + shift) === high ? '. Warmer at first: ' : '. Warmer later: ') + ROWS[high][1] : '') };
+      return { label: w.label, items: items.join(', '), text: items.join(', ') + (low - high >= 2 ? (row(feels[0] + shift) === high ? '. Warmer at first: ' : '. Warmer later: ') + ROWS[high][1] : '') };
+  }
+  const wear = (f, ens, now, warmth, units) => windows(now, f.tz, units).wear.map(w => { const a = advice(f, ens, w, warmth); return { label: a.label, text: a.text }; });
+  // The next three hours, only when they call for something else than the day's line.
+  function soon(f, ens, now, warmth, units) {
+    const from = floorHour(now, f.tz), next = advice(f, ens, { label: '', from, to: from + 3 * HOUR }, warmth), main = advice(f, ens, windows(now, f.tz, units).wear[0], warmth);
+    return next.items && main.items && next.items !== main.items ? 'Next 3 hours: ' + next.items + '.' : null;
+  }
+  const wetHour = h => h.rain >= 0.2 || h.snow >= 0.1;                   // a total is stamped at the end of its hour
+  function wetSoon(f, now, units) {
+    const ahead = f.hours.filter(h => h.t > now);
+    if (!ahead.length || wetHour(ahead[0])) return null;
+    const h = ahead.find(x => wetHour(x) && x.t - HOUR <= now + 3 * HOUR);
+    if (!h) return null;
+    const z = zoned(h.t - HOUR, f.tz);
+    return (h.snow >= 0.1 ? 'Snow' : 'Rain') + ' starts around ' + clock(z.h, z.m, units) + '.';
+  }
+  // Mild days with a cold night are when frost is news; in winter it is not said.
+  function frost(f, now, units) {
+    const p = zoned(now, f.tz), date = p.h < 9 ? p.date : addDays(p.date, 1), d = f.days.find(x => x.date === date);
+    const early = f.hours.filter(h => { const z = zoned(h.t, f.tz); return z.date === date && z.h < 9 && has(h.temp); }).map(h => h.temp);
+    const lo = early.length ? Math.min(...early) : null;
+    if (!d || !has(lo) || !has(d.hi) || lo > 2 || d.hi < 8) return null;
+    return 'Frost possible early ' + (date === p.date ? 'today' : dateText(date, { weekday: 'long' })) + ': low ' + temp(lo, units) + '\u00b0. Cover tender plants.';
+  }
+  const dateText = (date, style) => new Intl.DateTimeFormat('en-GB', Object.assign({ timeZone: 'UTC' }, style)).format(new Date(utc(date, 12))).replace(',', '');
+  const trace = s => s.replace(/^0(\.0+)? \S+$/, 'a trace');
+  const water = (mm, units) => trace(units === 'f' ? (mm / 25.4).toFixed(2) + ' in' : (mm < 10 ? Math.round(mm * 10) / 10 : round(mm)) + ' mm');
+  const amount = (mm, cm, units) => [mm > 0 ? water(mm, units) + ' of rain' : null, cm > 0 ? trace(units === 'f' ? (cm / 2.54).toFixed(1) + ' in' : Math.round(cm * 10) / 10 + ' cm') + ' of snow' : null].filter(Boolean).join(' and ');
+  // Today's weather as one line to paste elsewhere. It never names the place.
+  function dayText(f, ens, now, warmth, units) {
+    const date = zoned(now, f.tz).date, d = f.days.find(x => x.date === date);
+    if (!d || !has(d.hi) || !has(d.lo)) return null;
+    const deg = v => temp(v, units) + (units === 'f' ? ' \u00b0F' : ' \u00b0C'), sky = amount(d.rain, d.snow, units);
+    const clothes = wear(f, ens, now, warmth, units).filter(w => w.text).map(w => (w.label && !/^From /.test(w.label) ? w.label + ': ' : '') + w.text + '.');
+    return [dateText(date, { weekday: 'long', day: 'numeric', month: 'long' }) + ': high ' + deg(d.hi) + ', low ' + deg(d.lo) + (sky ? ', ' + sky : '') + '.', ...clothes].join(' ');
+  }
+
+  /* ---- the forecast log: the first forecast seen for each day, kept on this device ---- */
+  const LOG_DAYS = 366, tenth = v => (has(v) ? Math.round(v * 10) / 10 : null);
+  const logDay = (rows, d) => (rows.some(r => r[0] === d.date) ? rows : [...rows, [d.date, tenth(d.hi), tenth(d.lo), tenth(d.rain) || 0, tenth(d.snow) || 0]].slice(-LOG_DAYS));
+  const csv = rows => ['date,high_c,low_c,rain_mm,snow_cm', ...rows.map(r => r.map(v => (has(v) ? v : '')).join(','))].join('\r\n') + '\r\n';
+  const validRow = r => Array.isArray(r) && r.length === 5 && /^\d{4}-\d\d-\d\d$/.test(r[0]) && r.slice(1).every(v => v === null || has(num(v)));
+
+  /* ---- a past date, air quality, and what yesterday's forecast said ---- */
+  function pastText(j, date, units) {
+    const d = j && j.daily, hi = cell(d, 'temperature_2m_max', 0), lo = cell(d, 'temperature_2m_min', 0), pr = cell(d, 'precipitation_sum', 0), name = dateText(date, { day: 'numeric', month: 'long', year: 'numeric' });
+    if (!has(hi) || !has(lo)) return 'No data for ' + name + '.';
+    return name + ': high ' + temp(hi, units) + '\u00b0, low ' + temp(lo, units) + '\u00b0, ' + (!has(pr) ? 'rain or snow unknown' : pr > 0 ? water(pr, units) + ' of rain or snow as water' : 'no rain or snow') + '.';
+  }
+  const km = (a, b, c, d) => Math.hypot((c - a) * 111.2, (d - b) * 111.2 * Math.cos((a + c) * Math.PI / 360));
+  function readAqhi(j, p, now) {
+    const got = list(j, 'features').map(x => {
+      const q = x.properties || {}, at = x.geometry && x.geometry.coordinates, t = when(q.observation_datetime);
+      return at && has(num(q.aqhi)) && has(t) && now - t < OLD_MS ? { d: km(p.lat, p.lon, at[1], at[0]), aqhi: Math.max(1, round(q.aqhi)), station: str(q.location_name_en), t } : null;
+    }).filter(x => x && x.d <= 50).sort((a, b) => a.d - b.d)[0];
+    return got ? { aqhi: got.aqhi, station: got.station, t: got.t } : null;
+  }
+  function readAirModel(j) {
+    if (!j || !j.current) throw new TypeError('not air quality');
+    return { us: num(j.current.us_aqi), eu: num(j.current.european_aqi) };
+  }
+  const band = (v, steps) => steps.find(s => v <= s[0])[1];
+  const US_AIR = [[50, 'good'], [100, 'moderate'], [150, 'unhealthy for sensitive people'], [200, 'unhealthy'], [300, 'very unhealthy'], [Infinity, 'hazardous']];
+  const EU_AIR = [[20, 'good'], [40, 'fair'], [60, 'moderate'], [80, 'poor'], [100, 'very poor'], [Infinity, 'extremely poor']];
+  function airText(a, cc) {
+    if (has(a.aqhi)) return 'Air quality: ' + band(a.aqhi, [[3, 'low'], [6, 'moderate'], [10, 'high'], [Infinity, 'very high']]) + ' health risk (AQHI ' + (a.aqhi > 10 ? '10+' : a.aqhi) + ', ' + a.station + ').';
+    const us = cc === 'US' || cc === 'CA', v = us ? a.us : a.eu;
+    return has(v) ? 'Air quality: ' + band(v, us ? US_AIR : EU_AIR) + ' (' + (us ? 'US' : 'European') + ' index ' + round(v) + ', model estimate).' : null;
+  }
+  // One answer holds today's run and the run of a day earlier, so both sides are the same model.
+  function readPrevious(j) {
+    const h = j && j.hourly, off = (j && num(j.utc_offset_seconds)) || 0, days = {}, out = {};
+    list(h, 'time').forEach((t, i) => {
+      const a = cell(h, 'temperature_2m', i), b = cell(h, 'temperature_2m_previous_day1', i);
+      if (has(a) && has(b)) (days[dayOf(t, off)] = days[dayOf(t, off)] || []).push([a, b]);
     });
+    for (const k in days) if (days[k].length >= 23) out[k] = { hi: max(days[k].map(v => v[0])), lo: min(days[k].map(v => v[0])), wasHi: max(days[k].map(v => v[1])), wasLo: min(days[k].map(v => v[1])) };
+    return out;
+  }
+  function sinceYesterday(x, units) {
+    if (!x) return null;
+    if (Math.abs(x.hi - x.wasHi) < 2 && Math.abs(x.lo - x.wasLo) < 2) return "Much the same as yesterday's forecast.";
+    const two = (hi, lo) => 'high ' + temp(hi, units) + '\u00b0, low ' + temp(lo, units) + '\u00b0';
+    return "Yesterday's forecast for this day: " + two(x.wasHi, x.wasLo) + '. Now: ' + two(x.hi, x.lo) + '.';
   }
 
   /* ---- safety notes: Environment Canada's wind chill, humidex and UV scales ---- */
@@ -449,10 +550,17 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 
   /* ---- official warnings, text unchanged ---- */
   const US = ['US', 'PR', 'GU', 'VI', 'AS', 'MP'];
-  const services = p => (p.cc === 'CA' ? ['ca'] : US.includes(p.cc) ? ['us'] : p.cc ? [] : ['ca', 'us']);
+  const services = p => (p.cc === 'CA' ? ['ca'] : US.includes(p.cc) ? ['us'] : p.cc === 'DE' ? ['de'] : p.cc === 'NO' || p.cc === 'SJ' ? ['no'] : p.cc ? []
+    : p.tz === 'Europe/Berlin' ? ['de'] : p.tz === 'Europe/Oslo' || p.tz === 'Arctic/Longyearbyen' ? ['no'] : ['ca', 'us']);
   const CA_ZONES = ['Toronto', 'Vancouver', 'Edmonton', 'Winnipeg', 'Halifax', 'St_Johns', 'Regina', 'Montreal', 'Moncton', 'Whitehorse', 'Yellowknife', 'Iqaluit', 'Rankin_Inlet', 'Resolute', 'Cambridge_Bay', 'Inuvik', 'Dawson', 'Dawson_Creek', 'Fort_Nelson', 'Creston', 'Swift_Current', 'Glace_Bay', 'Goose_Bay', 'Atikokan', 'Thunder_Bay', 'Nipigon', 'Rainy_River', 'Pangnirtung', 'Blanc-Sablon', 'Coral_Harbour'].map(z => 'America/' + z);
   // us is 'ok' or 'out' (the service answers "out of bounds" outside the United States); caCount is how many Canadian warnings came back.
-  const covered = (p, caCount, us) => services(p).length > 0 && (Boolean(p.cc) || us === 'ok' || caCount > 0 || CA_ZONES.includes(p.tz));
+  const covered = (p, caCount, us) => services(p).length > 0 && (Boolean(p.cc) || /^(de|no)$/.test(services(p)[0]) || us === 'ok' || caCount > 0 || CA_ZONES.includes(p.tz));
+  // Which air quality scale a spot gets: its country, or the US one when the US or Canada answers for a phone location.
+  function airCountry(p, tz, al) {
+    const q = Object.assign({}, p, { tz });
+    return p.cc || (services(q).includes('ca') && covered(q, al.ca ? al.ca.list.length : 0, al.us && !al.us.outside ? 'ok' : 'out') ? 'US' : null);
+  }
+  const moved = (a, b) => Math.abs(a.lat - b.lat) > 0.2 || Math.abs(a.lon - b.lon) > 0.3;   // about 20 km; less is the phone drifting
   const when = s => { const t = typeof s === 'string' ? Date.parse(s) : NaN; return isFinite(t) ? t : null; };
   const str = s => (typeof s === 'string' ? s : '');
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -463,7 +571,24 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     const polygons = g && g.type === 'Polygon' ? [g.coordinates] : g && g.type === 'MultiPolygon' ? g.coordinates : null;
     return !polygons || polygons.some(([outer, ...holes]) => inRing(p.lon, p.lat, outer) && !holes.some(h => inRing(p.lon, p.lat, h)));
   }
+  // Germany (DWD through Bright Sky) and Norway (MET Norway), English text where the service writes it.
+  const join = parts => parts.map(str).filter(Boolean).join('\n\n');
+  const severity = s => US_LEVEL[cap(str(s).toLowerCase())] || 0;
+  function readDE(j) {
+    const area = str(j.location && j.location.name);
+    return list(j, 'alerts').filter(a => a.status === 'actual').map(a => ({ id: String(a.alert_id), country: 'de', colour: '', name: cap(str(a.event_en)) || 'Weather alert', area, agency: 'Deutscher Wetterdienst', text: join([a.headline_en, a.description_en, a.instruction_en]), start: when(a.onset), end: when(a.expires), expires: null, level: severity(a.severity) }));
+  }
+  function readNO(j) {
+    return list(j, 'features').map(x => {
+      const p = x.properties || {};
+      if (p.status !== 'Actual' || p.type === 'Cancel') return null;
+      const colour = CA_COLOURS.find(c => c === str(p.riskMatrixColor).toLowerCase()) || '';
+      return { id: str(p.id), country: 'no', colour, name: cap(str(p.eventAwarenessName)) || 'Weather alert', area: str(p.area), agency: 'MET Norway', text: join([p.description, p.consequences, p.instruction]), start: when(x.when && x.when.interval && x.when.interval[0]), end: when(x.when && x.when.interval && x.when.interval[1]), expires: null, level: severity(p.severity) };
+    }).filter(Boolean);
+  }
   function readAlerts(country, j, place) {
+    if (country === 'de') return readDE(j);
+    if (country === 'no') return readNO(j);
     let features = list(j, 'features');
     if (country === 'ca' && place) {                                        // Canada is asked by box, which reaches into neighbouring areas
       const here = features.filter(x => covers(x.geometry, place));
@@ -499,7 +624,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   const unique = a => new Set(a.map(p => p.id)).size === a.length;
   const UNITS = ['c', 'f'], WARMTH = [-1, 0, 1];
   function readState(text, units) {
-    const s = { schema: 1, places: [], activeId: null, units, warmth: 0, cache: {} };
+    const s = { schema: 1, places: [], activeId: null, units, warmth: 0, cache: {}, log: {} };
     let j = null; try { j = JSON.parse(text); } catch (e) { return s; }
     if (!j || j.schema !== 1 || !Array.isArray(j.places)) return s;
     for (const p of j.places) if (s.places.length < MAX_PLACES && validPlace(p) && !s.places.some(q => q.id === p.id)) s.places.push(place(p));
@@ -507,12 +632,14 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     if (UNITS.includes(j.units)) s.units = j.units;
     if (WARMTH.includes(j.warmth)) s.warmth = j.warmth;
     if (j.cache && typeof j.cache === 'object' && !Array.isArray(j.cache)) s.cache = j.cache;
+    for (const p of s.places) { const rows = j.log && Array.isArray(j.log[p.id]) ? j.log[p.id].filter(validRow) : []; if (rows.length) s.log[p.id] = rows.slice(-LOG_DAYS); }
     return s;
   }
   const validBackup = b => Boolean(b && b.app === 'drizzlediva-weather' && b.schema === 1 && Array.isArray(b.places) && b.places.length <= MAX_PLACES && b.places.every(validPlace) && unique(b.places) &&
     UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
 
-  const api = { HOUR, OLD_MS, MAX_PLACES, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, readState, validBackup };
+  const api = { HOUR, OLD_MS, MAX_PLACES, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, readState, validBackup,
+    soon, wetSoon, frost, airCountry, moved, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 </script>
@@ -521,7 +648,8 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 (function (root) {
   'use strict';
   const L = typeof module !== 'undefined' && module.exports ? require('./logic.js') : root.DDLogic;
-  const HOSTS = ['api.open-meteo.com', 'ensemble-api.open-meteo.com', 'archive-api.open-meteo.com', 'geocoding-api.open-meteo.com', 'api.weather.gc.ca', 'api.weather.gov'];
+  const HOSTS = ['api.open-meteo.com', 'ensemble-api.open-meteo.com', 'archive-api.open-meteo.com', 'geocoding-api.open-meteo.com', 'api.weather.gc.ca', 'api.weather.gov',
+    'air-quality-api.open-meteo.com', 'previous-runs-api.open-meteo.com', 'api.brightsky.dev', 'api.met.no'];
   const spot = p => 'latitude=' + L.coord(p.lat) + '&longitude=' + L.coord(p.lon) + '&timezone=auto&timeformat=unixtime';
   const box = p => [p.lon - 0.05, p.lat - 0.05, p.lon + 0.05, p.lat + 0.05].map(L.coord).join(',');
   const urls = {
@@ -534,7 +662,17 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       const year = +date.slice(0, 4) - n, c = L.pastDate(date, year);
       return { year, url: 'https://archive-api.open-meteo.com/v1/archive?' + spot(p) + '&models=ecmwf_ifs&daily=apparent_temperature_max&start_date=' + L.addDays(c, -3) + '&end_date=' + L.addDays(c, 10) };
     }),
-    alerts: (service, p) => (service === 'ca' ? 'https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=50&bbox=' + box(p) : 'https://api.weather.gov/alerts/active?point=' + L.coord(p.lat) + ',' + L.coord(p.lon)),
+    alerts: (service, p) => {
+      const lat = L.coord(p.lat), lon = L.coord(p.lon);
+      if (service === 'ca') return 'https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=50&bbox=' + box(p);
+      if (service === 'de') return 'https://api.brightsky.dev/alerts?lat=' + lat + '&lon=' + lon;
+      if (service === 'no') return 'https://api.met.no/weatherapi/metalerts/2.0/current.json?lat=' + lat + '&lon=' + lon + '&lang=en';
+      return 'https://api.weather.gov/alerts/active?point=' + lat + ',' + lon;
+    },
+    aqhi: p => 'https://api.weather.gc.ca/collections/aqhi-observations-realtime/items?f=json&latest=true&limit=100&bbox=' + [p.lon - 0.7, p.lat - 0.5, p.lon + 0.7, p.lat + 0.5].map(L.coord).join(','),
+    air: p => 'https://air-quality-api.open-meteo.com/v1/air-quality?' + spot(p) + '&current=us_aqi,european_aqi',
+    previous: p => 'https://previous-runs-api.open-meteo.com/v1/forecast?' + spot(p) + '&hourly=temperature_2m,temperature_2m_previous_day1&forecast_days=8',
+    past: (p, date) => 'https://archive-api.open-meteo.com/v1/archive?' + spot(p) + '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&start_date=' + date + '&end_date=' + date,
     search: text => 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(text) + '&count=8&language=en&format=json'
   };
   const problem = kind => Object.assign(new Error(kind), { kind });
@@ -546,6 +684,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       try {
         const r = await o.fetch(url, { signal: stop.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
         if (r.status === 429) { const s = Number(r.headers.get('retry-after')); paused[new URL(url).host] = now() + Math.max(60, s > 0 ? Math.min(s, 3600) : 0) * 1000; throw problem('busy'); }
+        if (r.status === 404 && new URL(url).host === 'api.brightsky.dev') return { outside: true };   // it answers this outside Germany
         if (r.status >= 500) throw problem('server-now');
         let body; try { body = await r.json(); } catch (e) { throw problem(stop.signal.aborted ? 'slow' : r.ok ? 'bad' : 'server'); }
         if (r.status === 400 && /out of bounds/.test(String(body && body.detail))) return { outside: true };
@@ -574,7 +713,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 (function () {
   'use strict';
   const L = window.DDLogic, A = window.DDApi, D = window.OmnevumDemo, APP = 'drizzlediva-weather', KEY = 'omn.apps.drizzlediva-weather.v1';
-  const MIN = 60e3, FRESH = { fc: 15 * MIN, en: 60 * MIN, mo: 60 * MIN, al: 10 * MIN }, LINKS = { ca: 'https://weather.gc.ca/index_e.html', us: 'https://www.weather.gov/alerts', world: 'https://severeweather.wmo.int/' };
+  const MIN = 60e3, FRESH = { fc: 15 * MIN, en: 60 * MIN, mo: 60 * MIN, al: 10 * MIN, air: 60 * MIN, pv: 60 * MIN }, LINKS = { ca: 'https://weather.gc.ca/index_e.html', us: 'https://www.weather.gov/alerts', de: 'https://www.dwd.de/EN/weather/warnings/warnings_node.html', no: 'https://www.yr.no/en/weather-warnings', world: 'https://severeweather.wmo.int/' };
   const $ = id => document.getElementById(id), now = () => Date.now(), has = v => v !== null && v !== undefined;
   let demo = false, client = A.client({ fetch: (u, o) => fetch(u, o) }), blocked = false, memory = null, state = null, hot = {}, trouble = {}, busy = 0, undo = null;
 
@@ -620,14 +759,29 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
         if (isMap(c.fc) && isMap(c.fc.d) && Array.isArray(c.fc.d.hours) && Array.isArray(c.fc.d.days) && isMap(c.fc.d.current)) d.fc = c.fc;
         if (isMap(c.en) && isMap(c.en.d) && Array.isArray(c.en.d.days) && Array.isArray(c.en.d.runs)) d.en = c.en;
         if (isMap(c.mo) && isMap(c.mo.d) && isMap(c.mo.d.days)) d.mo = c.mo;
+        if (isMap(c.air) && isMap(c.air.d)) d.air = c.air;
+        if (isMap(c.pv) && isMap(c.pv.d)) d.pv = c.pv;
         if (isMap(c.hi)) for (const y in c.hi) if (isMap(c.hi[y]) && isMap(c.hi[y].v)) d.hi[y] = c.hi[y];
-        if (isMap(c.al)) for (const s of ['ca', 'us']) if (isMap(c.al[s]) && Array.isArray(c.al[s].list)) d.al[s] = c.al[s];
+        if (isMap(c.al)) for (const s of ['ca', 'us', 'de', 'no']) if (isMap(c.al[s]) && Array.isArray(c.al[s].list)) d.al[s] = c.al[s];
       }
     }
     return hot[id];
   }
   const spot = p => p.lat + ',' + p.lon;                                   // "My location" keeps its id when it moves
   function keep(p) { change(s => { if (!s.places.some(q => q.id === p.id && spot(q) === spot(p))) return false; s.cache[p.id] = data(p.id); }); }
+
+  function note(p, d) {                                                    // the first forecast seen for each day is logged for the CSV file
+    const day = d.fc.d.days.find(x => x.date === today(p, d)); if (!day) return;
+    change(s => { if (!s.places.some(q => q.id === p.id && spot(q) === spot(p))) return false; const rows = s.log[p.id] || [], next = L.logDay(rows, day); if (next === rows) return false; s.log[p.id] = next; });
+  }
+  async function getAir(p, hand) {
+    const d = data(p.id); if (!due(p, 'air', stale(d.air, FRESH.air), hand)) return;
+    let near = null;                                                       // in Canada (or a phone location in a Canadian time zone) the station measurement first, else the model
+    if (L.services(p).includes('ca') && L.covered(p, 0)) { try { near = L.readAqhi(await client.get(A.urls.aqhi(p)), p, now()); } catch (e) { /* the model answers instead */ } }
+    if (near) { d.air = { taken: now(), d: near }; keep(p); if (state.activeId === p.id) render(); return; }
+    await part(p, 'air', [[A.urls.air(p)]], j => { d.air = { taken: now(), d: L.readAirModel(j) }; });
+  }
+  const getPrevious = (p, hand) => { const d = data(p.id); return due(p, 'pv', stale(d.pv, FRESH.pv), hand) ? part(p, 'pv', [[A.urls.previous(p)]], j => { d.pv = { taken: now(), d: L.readPrevious(j) }; }) : null; };
 
   /* ---- fetching: each answer is filed under the place it was asked for, so a late one cannot show elsewhere ---- */
   const stale = (x, max) => !x || now() - x.taken >= max || x.taken > now() + MIN;
@@ -657,10 +811,12 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     if (!byHand && document.visibilityState === 'hidden') return;
     const d = data(p.id); busy++; root.dataset.busy = String(busy); render();
     try {
-      if (due(p, 'fc', stale(d.fc, byHand ? MIN : FRESH.fc), byHand)) await part(p, 'fc', [[A.urls.forecast(p)]], j => { d.fc = { taken: now(), d: L.readForecast(j) }; });
+      if (due(p, 'fc', stale(d.fc, byHand ? MIN : FRESH.fc), byHand)) await part(p, 'fc', [[A.urls.forecast(p)]], j => { d.fc = { taken: now(), d: L.readForecast(j) }; note(p, d); });
       const jobs = [];
       if (due(p, 'en', stale(d.en, FRESH.en), byHand)) jobs.push(part(p, 'en', [[A.urls.ensemble(p)]], j => { d.en = { taken: now(), d: L.readEnsemble(j) }; }));
-      const feeds = L.services(p).filter(s => due(p, 'al-' + s, stale(d.al[s], byHand ? MIN : FRESH.al), byHand));
+      const here = Object.assign({}, p, { tz: (d.fc && d.fc.d.tz) || p.tz });
+      jobs.push(getAir(here, byHand));
+      const feeds = L.services(here).filter(s => due(p, 'al-' + s, stale(d.al[s], byHand ? MIN : FRESH.al), byHand));
       for (const s of feeds) jobs.push(part(p, 'al-' + s, [[A.urls.alerts(s, p), s]], j => { d.al[s] = { taken: now(), outside: !!j.outside, list: j.outside ? [] : L.readAlerts(s, j, p) }; }));
       await Promise.all(jobs);
       if (!ensOk(d)) await getModels(p, byHand);
@@ -678,7 +834,6 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   const deg = v => L.temp(v, state.units) + (has(v) ? '\u00b0' : '');
   const clockAt = (t, tz) => { const z = L.zoned(t, tz); return L.clock(z.h, z.m, state.units); };
   const dayName = (date, style) => new Intl.DateTimeFormat('en', { weekday: style || 'short', timeZone: 'UTC' }).format(new Date(date + 'T12:00Z'));
-  const amount = (mm, cm) => [mm > 0 ? (state.units === 'f' ? (mm / 25.4).toFixed(2) + ' in' : (mm < 10 ? Math.round(mm * 10) / 10 : L.round(mm)) + ' mm').replace(/^0(\.0+)? \S+$/, 'a trace') + ' of rain' : null, cm > 0 ? (state.units === 'f' ? (cm / 2.54).toFixed(1) + ' in' : Math.round(cm * 10) / 10 + ' cm').replace(/^0(\.0+)? \S+$/, 'a trace') + ' of snow' : null].filter(Boolean).join(' and ');
   const total = a => a.reduce((s, v) => s + (v || 0), 0);
   const fault = (p, what) => { const t = trouble[slot(p.id, what)]; return t && !t.wait && t.kind ? WHY[t.kind] : null; };
   const again = () => refresh(true);
@@ -703,14 +858,18 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     const bad = fault(p, 'fc');
     say($('fc-msg'), usable ? (bad ? 'Could not refresh. ' + bad : '') : bad ? 'Needs a connection. ' + bad : busy ? 'Loading the forecast\u2026' : 'Needs a connection.', usable && !bad || !bad && busy ? null : 'Retry', again);
     drawAlerts(p, d, t, tz);
-    drawToday(fc, en, d, t, date); drawHours(fc, en, t); drawWeek(p, fc, en, mo, date); drawYears(p, d, fc, date);
+    drawToday(fc, en, d, t, date); drawHours(fc, en, t); drawWeek(p, fc, en, mo, d.pv && !L.old(d.pv.taken, t) ? d.pv.d : null, date); drawYears(p, d, fc, date); drawPast(p, date);
   }
   function drawToday(fc, en, d, t, date) {
-    if (!fc) { for (const id of ['now', 'wear', 'usual', 'notes']) put($(id)); return; }
+    show($('copy'), !!fc);
+    if (!fc) { for (const id of ['now', 'wear', 'ahead', 'usual', 'notes', 'air']) put($(id)); return; }
     const c = fc.current;
     calm($('now'), h('b', null, deg(c.temp)), 'feels like ' + deg(c.feels) + (CODES[c.code] ? ', ' + CODES[c.code].toLowerCase() : ''));
     const w = L.wear(fc, en, t, state.warmth, state.units);
     calm($('wear'), ...w.map(x => (x.text ? h('p', { class: w.length > 1 ? 'two' : null }, x.label ? h('small', null, x.label) : null, x.text + '.') : h('p', { class: 'none' }, (x.label ? x.label + ': ' : '') + 'No clothing advice, because the forecast has a gap.'))));
+    calm($('ahead'), ...[L.wetSoon(fc, t, state.units), L.soon(fc, en, t, state.warmth, state.units), L.frost(fc, t, state.units)].filter(Boolean).map(x => h('p', null, x)));
+    const p = place(), air = d.air && !L.old(d.air.taken, t) ? d.air.d : null, cc = L.airCountry(p, fc.tz, d.al);
+    $('air').textContent = (air && L.airText(air, cc)) || '';
     const same = fc.days[0] && fc.days[0].date === date;
     $('usual').textContent = (same && L.compare(fc.feelsHigh, usualOf(d, date).mean, state.units)) || '';
     if ($('usual').textContent) $('usual').textContent += '.';
@@ -719,13 +878,13 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   const usualOf = (d, date) => L.usual(Object.assign({}, ...Object.values(d.hi).map(x => x.v)), date);
 
   function drawAlerts(p, d, t, tz) {
-    const box = $('alerts'), open = new Set([...box.querySelectorAll('details[open]')].map(e => e.dataset.id)), asked = L.services(p), out = [];
-    const nowhere = () => [h('p', null, 'Warnings here cover Canada and the US only. ', link(LINKS.world, 'Warnings elsewhere'))];
+    const box = $('alerts'), open = new Set([...box.querySelectorAll('details[open]')].map(e => e.dataset.id)), asked = L.services(Object.assign({}, p, { tz })), out = [];
+    const nowhere = () => [h('p', null, 'Warnings here cover Canada, the US, Germany and Norway only. ', link(LINKS.world, 'Warnings elsewhere'))];
     if (!asked.length) return calm(box, ...nowhere());
     const got = asked.filter(s => d.al[s]), zone = tz || 'UTC', failed = asked.filter(s => fault(p, 'al-' + s)), live = L.live(got.flatMap(s => d.al[s].list), t), at = s => clockAt(d.al[s].taken, zone);
     for (const a of live) {
       const end = has(a.end) ? a.end : a.expires;
-      out.push(h('details', { 'data-id': a.id, class: a.colour, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, a.colour ? h('span', { class: 'lvl' }, a.colour[0].toUpperCase() + a.colour.slice(1)) : null, h('span', null, a.name), has(end) ? h('small', null, 'until ' + (L.zoned(end, zone).date === L.zoned(t, zone).date ? '' : dayName(L.zoned(end, zone).date) + ' ') + clockAt(end, zone)) : null),
+      out.push(h('details', { 'data-id': a.id, class: a.colour, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, a.colour ? h('span', { class: 'lvl' }, a.colour[0].toUpperCase() + a.colour.slice(1)) : null, h('span', null, a.name), has(end) ? h('small', null, (has(a.start) && a.start > t ? 'from ' + L.until(a.start, t, zone, state.units) + ' ' : '') + 'until ' + L.until(end, t, zone, state.units)) : null),
         h('div', { class: 'body' }, h('p', null, a.area), h('p', { class: 'txt' }, a.text), h('p', { class: 'mut' }, (a.country === 'ca' ? 'Data Source: ' : 'Issued by ') + a.agency + '. ', link(LINKS[a.country], 'Official warnings')))));
     }
     if (live.length) {
@@ -735,6 +894,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     if (failed.length) out.push(h('div', { class: 'msg' }, h('span', null, 'Could not check warnings. ', link(LINKS[failed[0]], 'Official warnings')), h('button', { type: 'button', class: 'btn', 'data-k': 'al-retry', on: again }, 'Retry')));
     else if (got.length < asked.length || (!live.length && got.some(s => stale(d.al[s], FRESH.al) && L.old(d.al[s].taken, t)))) out.push(h('p', null, 'Checking official warnings\u2026'));
     else if (!live.length) {
+      if (d.al.de && d.al.de.outside && asked.includes('de')) return calm(box, h('p', null, 'Could not check German warnings for this spot. ', link(LINKS.de, 'Official warnings')));
       if (!L.covered(Object.assign({}, p, { tz }), d.al.ca ? d.al.ca.list.length : 0, d.al.us && !d.al.us.outside ? 'ok' : 'out')) return calm(box, ...nowhere());
       out.push(h('p', null, 'No official warnings here. Checked ' + at(got[0]) + '.'));
     }
@@ -746,7 +906,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   function drawHours(fc, en, t) {
     show($('hours'), !!fc); if (!fc) return;
     const from = L.floorHour(t, fc.tz), w = { from, to: from + 24 * L.HOUR }, pts = fc.hours.filter(x => x.t >= w.from && x.t <= w.to && has(x.feels)), span = L.spans(fc.hours, w);
-    const rain = total(span.map(x => x.rain)), snow = total(span.map(x => x.snow)), air = pts.map(x => x.temp).filter(has), what = L.kind(rain, snow, air.length ? Math.min(...air) : null), part = L.share(en, w.from, w.to), how = amount(rain, snow), known = span.some(x => has(x.rain)) && span.some(x => has(x.snow)), plain = how ? 'Main forecast: ' + how + '.' : known ? '' : 'The main forecast for rain or snow could not be checked.';
+    const rain = total(span.map(x => x.rain)), snow = total(span.map(x => x.snow)), air = pts.map(x => x.temp).filter(has), what = L.kind(rain, snow, air.length ? Math.min(...air) : null), part = L.share(en, w.from, w.to), how = L.amount(rain, snow, state.units), known = span.some(x => has(x.rain)) && span.some(x => has(x.snow)), plain = how ? 'Main forecast: ' + how + '.' : known ? '' : 'The main forecast for rain or snow could not be checked.';
     $('share').textContent = has(part) ? L.shareText(what, part) + '.' + (plain ? ' ' + plain : '') : plain || 'No rain or snow in the main forecast.';
     if (pts.length < 2) { put($('chart')); $('hours-text').textContent = 'The hourly forecast has a gap.'; return; }
     const lo = pts.reduce((a, b) => (b.feels < a.feels ? b : a)), hi = pts.reduce((a, b) => (b.feels > a.feels ? b : a));
@@ -762,7 +922,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     put($('chart'), g);
   }
 
-  function drawWeek(p, fc, en, mo, date) {
+  function drawWeek(p, fc, en, mo, pv, date) {
     show($('week'), !!fc); if (!fc) return;
     const box = $('days'), open = new Set([...box.querySelectorAll('details[open]')].map(e => e.dataset.id)), days = fc.days.filter(x => x.date > date && has(x.hi) && has(x.lo));
     const bad = !en && fault(p, 'en'), noModels = !en && !mo && fault(p, 'mo');
@@ -772,14 +932,18 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       const i = L.dayInfo(x, en, mo), bar = h('span', { class: 'bar' }); bar.style.left = pos(x.lo) + '%'; bar.style.width = pos(x.hi) - pos(x.lo) + '%';
       const el = h('details', { 'data-id': x.date, open: open.has(x.date) }, h('summary', { 'data-k': 'd' + x.date }, h('span', { class: 'd' }, dayName(x.date)), h('span', { class: 't' }, h('span', { class: 'vh' }, 'low '), deg(x.lo)), h('span', { class: 'track', 'aria-hidden': 'true' }, bar), h('span', { class: 't hi' }, h('span', { class: 'vh' }, 'high '), deg(x.hi)), h('span', { class: 'w' }, i.word || ''),
         i.wet || i.note ? h('span', { class: 'wetline' }, [i.wet, i.note].filter(Boolean).join('; ')) : null), h('div', { class: 'more' }));
-      const more = el.lastChild, fill = () => fillDay(more, p, x, i, mo); if (el.open) fill();
-      el.addEventListener('toggle', () => { if (!el.open) return; fill(); if (!mo && !demo) { const job = getModels(p, false); if (job) { busy++; root.dataset.busy = String(busy); job.finally(() => { busy--; root.dataset.busy = String(busy); }); } } });
+      const more = el.lastChild, fill = () => fillDay(more, p, x, i, mo, pv); if (el.open) fill();
+      el.addEventListener('toggle', () => {
+        if (!el.open) return; fill(); if (demo) return;
+        for (const job of [!mo && getModels(p, false), !pv && getPrevious(p, false)]) if (job) { busy++; root.dataset.busy = String(busy); job.finally(() => { busy--; root.dataset.busy = String(busy); }); }
+      });
       return el;
     }));
   }
-  function fillDay(more, p, x, i, mo) {
+  function fillDay(more, p, x, i, mo, pv) {
     const r = (a, v) => deg(v) + (a ? ', likely ' + deg(a[0]) + ' to ' + deg(a[1]) : ''), rows = mo && mo.days[x.date], bad = fault(p, 'mo');
-    put(more, h('p', null, 'High ' + r(i.hiRange, x.hi) + '. Low ' + r(i.loRange, x.lo) + '.'),
+    const since = pv && L.sinceYesterday(pv[x.date], state.units);
+    put(more, h('p', null, 'High ' + r(i.hiRange, x.hi) + '. Low ' + r(i.loRange, x.lo) + '.'), since ? h('p', null, since) : null,
       rows ? h('table', null, h('caption', { class: 'vh' }, 'Each model for ' + dayName(x.date, 'long')), h('thead', null, h('tr', null, ...['Model', 'High', 'Low', 'Rain or snow'].map(c => h('th', { scope: 'col' }, c)))), h('tbody', null, ...rows.map(m => h('tr', null, h('td', null, m.model), h('td', null, deg(m.hi)), h('td', null, deg(m.lo)), h('td', null, !has(m.pr) ? '\u2013' : state.units === 'f' ? (m.pr / 25.4).toFixed(2) + ' in' : Math.round(m.pr * 10) / 10 + ' mm'))))) : null,
       h('p', { class: 'mut' }, rows ? L.modelCount(rows) + '. Rain or snow is counted as melted water.' : bad ? 'Each model could not be loaded. ' + bad : 'Loading each model\u2026'), !rows && bad ? h('button', { type: 'button', class: 'btn', 'data-k': 'mo-retry', on: () => getModels(p, true) }, 'Retry') : null);
   }
@@ -792,30 +956,46 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     $('years-note').textContent = any ? 'Average for the 7 days around this date, from the ECMWF model.' + (has(mine) ? ' Today uses the same model, so it can differ from the figures above.' : '') : bad ? '' : t || busy ? 'Loading past years\u2026' : 'Needs a connection.';
   }
 
+  let past = null;                                                        // the looked-up day, for one place
+  function drawPast(p, date) {
+    $('past').max = L.addDays(date, -6);                                    // the archive is some days behind
+    if (past && past.id !== p.id) { past = null; $('past').value = ''; say($('past-out'), ''); return; }
+    if (past && past.j) say($('past-out'), L.pastText(past.j, past.date, state.units) + ' Estimate from a weather archive, not a station reading.');
+  }
+  async function lookUp() {
+    const p = place(), day = $('past').value; past = null; say($('past-out'), ''); if (!p || !day) return;
+    if (demo) return say($('past-out'), 'Past dates are off in the demo.');
+    if (day < $('past').min || day > $('past').max) return say($('past-out'), 'Choose a date from 1940 up to a week ago.');
+    const mine = past = { id: p.id, date: day, j: null }; say($('past-out'), 'Looking it up\u2026');
+    try { const j = await client.get(A.urls.past(p, day)); if (past === mine) { mine.j = j; render(); } }
+    catch (e) { if (past === mine) say($('past-out'), 'That day could not be loaded. ' + (WHY[e.kind] || WHY.bad), 'Retry', lookUp); }
+  }
+
   /* ---- places ---- */
   const label = p => [p.name, p.region, p.country].filter(Boolean).join(', ');
   function drawPlaces() {
     put($('saved'), ...state.places.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', 'data-k': 'go' + p.id, 'aria-current': p.id === state.activeId ? 'true' : null, on: () => pick(p.id) }, label(p)), h('button', { type: 'button', class: 'btn del', 'data-k': 'del' + p.id, 'aria-label': 'Remove ' + p.name, on: () => remove(p.id) }, 'Remove'))));
     say($('undo'), undo ? 'Removed ' + undo.p.name + '.' : '', 'Undo', putBack);
   }
-  function pick(id) { undo = null; change(s => { s.activeId = id; }); state.activeId = id; closePlaces(); render(); refresh(false); scrollTo(0, 0); }
+  function pick(id) { undo = null; say($('copy-msg'), ''); change(s => { s.activeId = id; }); state.activeId = id; closePlaces(); render(); refresh(false); scrollTo(0, 0); }
   function add(p) {
     let full = false;
-    change(s => { const i = s.places.findIndex(q => q.id === p.id); if (i >= 0) { s.places[i] = p; if (p.id === 'here') delete s.cache.here; } else if (s.places.length >= L.MAX_PLACES) { full = true; return false; } else s.places.push(p); s.activeId = p.id; });
+    change(s => { const i = s.places.findIndex(q => q.id === p.id); if (i >= 0) { if (p.id === 'here') { delete s.cache.here; if (L.moved(s.places[i], p)) delete s.log.here; } s.places[i] = p; } else if (s.places.length >= L.MAX_PLACES) { full = true; return false; } else s.places.push(p); s.activeId = p.id; });
     if (full) return say($('find-msg'), 'You can keep 8 places. Remove one first.');
     if (p.id === 'here') delete hot.here;
     put($('results')); $('q').value = ''; say($('find-msg'), ''); pick(p.id); $('place').focus({ preventScroll: true });
   }
   function remove(id) {
     const i = state.places.findIndex(p => p.id === id); if (i < 0) return;
-    undo = { p: state.places[i], i, active: state.activeId === id };
-    change(s => { s.places = s.places.filter(p => p.id !== id); delete s.cache[id]; if (s.activeId === id) s.activeId = s.places.length ? s.places[0].id : null; });
+    undo = { p: state.places[i], i, active: state.activeId === id, log: state.log[id] };
+    say($('copy-msg'), '');
+    change(s => { s.places = s.places.filter(p => p.id !== id); delete s.cache[id]; delete s.log[id]; if (s.activeId === id) s.activeId = s.places.length ? s.places[0].id : null; });
     if (undo.active) state.activeId = state.places.length ? state.places[0].id : null;
     render(); const b = $('undo').querySelector('button'); if (b) b.focus(); refresh(false);
   }
   function putBack() {
     const u = undo; undo = null; if (!u) return;
-    change(s => { if (s.places.some(p => p.id === u.p.id) || s.places.length >= L.MAX_PLACES) return false; s.places.splice(Math.min(u.i, s.places.length), 0, u.p); if (u.active) s.activeId = u.p.id; });
+    change(s => { if (s.places.some(p => p.id === u.p.id) || s.places.length >= L.MAX_PLACES) return false; s.places.splice(Math.min(u.i, s.places.length), 0, u.p); if (u.active) s.activeId = u.p.id; if (u.log) s.log[u.p.id] = u.log; });
     if (u.active) state.activeId = u.p.id;
     render(); const b = document.querySelector('[data-k="' + CSS.escape('go' + u.p.id) + '"]'); if (b) b.focus(); refresh(false);
   }
@@ -842,15 +1022,31 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   /* ---- backup ---- */
   function save() {
     const s = load(), b = { app: APP, schema: 1, places: s.places, activeId: s.activeId, units: s.units, warmth: s.warmth };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(b, null, 1)], { type: 'application/json' })), a = h('a', { href: url, download: 'drizzlediva-backup.json' });
-    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); say($('bk-msg'), 'Saved a copy of your places and settings.');
+    download('drizzlediva-backup.json', 'application/json', JSON.stringify(b, null, 1)); say($('bk-msg'), 'Saved a copy of your places and settings.');
+  }
+  function download(name, type, text) {
+    const url = URL.createObjectURL(new Blob([text], { type })), a = h('a', { href: url, download: name });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function saveLog() {
+    const p = place(), rows = p && load().log[p.id];
+    if (demo) return say($('bk-msg'), 'The forecast log is off in the demo.');
+    if (!rows) return say($('bk-msg'), 'No forecast log yet. A row is added for each day you open the page.');
+    download('drizzlediva-forecast-log.csv', 'text/csv', L.csv(rows)); say($('bk-msg'), 'Saved ' + rows.length + (rows.length === 1 ? ' day' : ' days') + ' of forecasts for ' + p.name + '.');
+  }
+  async function copyToday() {
+    const p = place(), d = p && data(p.id); if (!d || !d.fc) return;
+    const text = L.dayText(d.fc.d, ensOk(d) ? d.en.d : null, now(), state.warmth, state.units);
+    if (!text) return say($('copy-msg'), 'There is not enough forecast to copy.');
+    try { await navigator.clipboard.writeText(text); say($('copy-msg'), 'Copied, without the place name.'); }
+    catch (e) { say($('copy-msg'), 'Copying is not allowed here. ' + text); }
   }
   async function restore(file) {
     if (!file) return;
     try {
       if (file.size > 1e5) throw new RangeError('too large');
       const b = window.OmnBackup.prepare(await file.text(), 1e5, L.validBackup, 0).value, before = load();
-      const set = x => { hot = {}; trouble = {}; undo = null; state = null; change(s => { s.places = x.places; s.activeId = x.activeId; s.units = x.units; s.warmth = x.warmth; s.cache = {}; }); render(); refresh(false); };
+      const set = x => { hot = {}; trouble = {}; undo = null; state = null; change(s => { s.places = x.places; s.activeId = x.activeId; s.units = x.units; s.warmth = x.warmth; s.cache = {}; if (x.log) s.log = x.log; }); render(); refresh(false); };
       set(Object.assign({}, b, { places: b.places.map(L.place) }));
       say($('bk-msg'), 'Restored ' + b.places.length + (b.places.length === 1 ? ' place' : ' places') + ' and your settings.', 'Undo', () => { set(before); say($('bk-msg'), 'Put back what you had before.'); });
     } catch (e) { say($('bk-msg'), 'That file is not a DrizzleDiva copy. Nothing was changed.'); }
@@ -872,7 +1068,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     return {
       fc: { taken: t, d: { tz, current: { t, temp: hours[0].temp, feels: hours[0].feels, code: 3 }, hours, days, feelsHigh: -2 } },
       en: { taken: t, d: { days: days.map((x, i) => ({ date: x.date, hi: [x.hi - i * 0.6, x.hi + i * 0.6], lo: [x.lo - i * 0.5, x.lo + i * 0.5], wet: i % 3 ? 0.1 : 0.7, runs: 90, centres: 3 })), t0: from, runs } },
-      mo: { taken: t, d: { days: models } }, hi: past,
+      mo: { taken: t, d: { days: models } }, hi: past, air: { taken: t, d: { aqhi: 2, station: 'Example Bay' } },
       al: { ca: { taken: t, list: [{ id: 'demo', country: 'ca', name: 'Example snowfall warning', area: 'Example Bay', agency: 'an invented agency', text: 'This is an invented warning. Real ones show the official text here, unchanged.', end: t + 8 * L.HOUR, expires: t + 6 * L.HOUR, level: 3, colour: 'yellow' }] } }
     };
   }
@@ -901,7 +1097,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => b.closest('dialog').close());
   $('find').addEventListener('submit', e => { e.preventDefault(); find(); });
   $('locate').addEventListener('click', locate); $('refresh').addEventListener('click', again);
-  $('export').addEventListener('click', save); $('restore-b').addEventListener('click', () => $('restore').click());
+  $('export').addEventListener('click', save); $('log').addEventListener('click', saveLog); $('copy').addEventListener('click', copyToday); $('past').addEventListener('change', lookUp); $('restore-b').addEventListener('click', () => $('restore').click());
   $('restore').addEventListener('change', e => { restore(e.target.files[0]); e.target.value = ''; });
   for (const r of document.querySelectorAll('[name=units],[name=warmth]')) r.addEventListener('change', () => { change(s => { s[r.name] = r.name === 'warmth' ? Number(r.value) : r.value; }); render(); });
   const wake = () => { if (document.visibilityState !== 'visible') return; render(); refresh(false); };

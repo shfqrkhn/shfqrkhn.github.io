@@ -1004,7 +1004,7 @@
    "icon": "drizzlediva-weather",
    "tagline": "Weather and what to wear",
    "hue": 205,
-   "new_app_justification": "Owner-approved app. No current page covers daily weather: it answers what to wear, how far the forecast can be trusted, and whether today is warmer or colder than usual for the date. Single page under 250 KB with no runtime libraries and one local key. Needs a network by design, limited by its policy to six named public weather hosts. Checked overlap with every live app; none shows weather.",
+   "new_app_justification": "Owner-approved app. No current page covers daily weather: it answers what to wear, how far the forecast can be trusted, and whether today is warmer or colder than usual for the date. Single page under 250 KB with no runtime libraries and one local key. Needs a network by design, limited by its policy to ten named public weather hosts. Checked overlap with every live app; none shows weather.",
    "lazy": true,
    "private": false,
    "archived": false,

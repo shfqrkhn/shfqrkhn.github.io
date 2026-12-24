@@ -315,11 +315,11 @@ test('coordinates are rounded to two decimals', () => { eq([L.coord(45.41117), L
 
 const P = (id, x) => Object.assign({ id, name: 'Oslo', region: '', country: 'Norway', cc: 'NO', lat: 59.91, lon: 10.75, tz: 'Europe/Oslo' }, x);
 test('stored state is validated, and damage falls back safely', () => {
-  const good = { schema: 1, places: [P('1')], activeId: '1', units: 'f', warmth: -1, cache: {} };
+  const good = { schema: 1, places: [P('1')], activeId: '1', units: 'f', warmth: -1, cache: {}, log: {} };
   eq(L.readState(JSON.stringify(good), 'c'), good);
-  for (const bad of [null, '', '{', '[]', '{"schema":2}', JSON.stringify({ schema: 1, places: 'x' })]) eq(L.readState(bad, 'c'), { schema: 1, places: [], activeId: null, units: 'c', warmth: 0, cache: {} });
+  for (const bad of [null, '', '{', '[]', '{"schema":2}', JSON.stringify({ schema: 1, places: 'x' })]) eq(L.readState(bad, 'c'), { schema: 1, places: [], activeId: null, units: 'c', warmth: 0, cache: {}, log: {} });
   const mixed = Object.assign({}, good, { places: [P('1'), P('2', { lat: 200 }), P('1'), { id: 'x' }], units: 'k', warmth: 9, activeId: 'gone' });
-  eq(L.readState(JSON.stringify(mixed), 'c'), { schema: 1, places: [P('1')], activeId: '1', units: 'c', warmth: 0, cache: {} });
+  eq(L.readState(JSON.stringify(mixed), 'c'), { schema: 1, places: [P('1')], activeId: '1', units: 'c', warmth: 0, cache: {}, log: {} });
   eq(L.readState(JSON.stringify(Object.assign({}, good, { places: Array.from({ length: 12 }, (_, i) => P('p' + i)) })), 'c').places.length, 8);
 });
 test('a backup is accepted only when whole', () => {
@@ -361,4 +361,12 @@ test('each kind of missing data is said, not taken as none', () => {
   assert.match(says({ gust: null }), /^Wind gusts could not be checked\.$/);
   assert.match(says({ rain: null, snow: null, gust: null, uv: null }), /^Rain or snow, wind gusts and UV could not be checked\.$/);
   eq(says({ temp: 10, wind: null }), '');
+});
+
+test('a warning end a week ahead says the date, so it cannot read as today', () => {
+  const tz = 'America/Vancouver', now = Date.parse('2026-12-23T22:04:00Z'), say = s => L.until(Date.parse(s), now, tz, 'c');
+  assert.equal(say('2026-12-23T23:00:00Z'), '16:00');
+  assert.equal(say('2026-12-24T12:15:00Z'), 'Thu 05:15');
+  assert.equal(say('2026-12-28T21:00:00Z'), 'Mon 14:00');
+  assert.equal(say('2026-12-30T21:00:00Z'), 'Wed 30 Dec 14:00');
 });

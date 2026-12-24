@@ -16,7 +16,7 @@ class DrizzleDiva(unittest.TestCase):
         if not node:
             raise unittest.SkipTest("Node.js is not installed")
         files = sorted(str(p) for p in (SRC / "tests").glob("*.test.js"))
-        self.assertEqual(len(files), 2)
+        self.assertEqual(len(files), 3)
         r = subprocess.run([node, "--test", *files], capture_output=True, text=True, encoding="utf-8", check=False)
         self.assertEqual(r.returncode, 0, (r.stdout + r.stderr)[-2500:])
 
@@ -37,7 +37,7 @@ class DrizzleDiva(unittest.TestCase):
         html = page.read_text(encoding="utf-8")
         self.assertNotRegex(html, r"<script[^>]+src=[\"']https?:")
         hosts = set(re.search(r"connect-src ([^;\"]*)", html).group(1).split()) - {"'self'"}
-        self.assertEqual(hosts, {"https://" + h for h in ("api.open-meteo.com", "ensemble-api.open-meteo.com", "archive-api.open-meteo.com", "geocoding-api.open-meteo.com", "api.weather.gc.ca", "api.weather.gov")})
+        self.assertEqual(hosts, {"https://" + h for h in ("api.open-meteo.com", "ensemble-api.open-meteo.com", "archive-api.open-meteo.com", "geocoding-api.open-meteo.com", "api.weather.gc.ca", "api.weather.gov", "air-quality-api.open-meteo.com", "previous-runs-api.open-meteo.com", "api.brightsky.dev", "api.met.no")})
         self.assertNotIn("'unsafe-inline'", re.search(r"script-src ([^;]*)", html).group(1))
 
 

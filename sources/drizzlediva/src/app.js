@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const L = window.DDLogic, A = window.DDApi, D = window.OmnevumDemo, APP = 'drizzlediva-weather', KEY = 'omn.apps.drizzlediva-weather.v1';
-  const MIN = 60e3, FRESH = { fc: 15 * MIN, en: 60 * MIN, mo: 60 * MIN, al: 10 * MIN }, LINKS = { ca: 'https://weather.gc.ca/index_e.html', us: 'https://www.weather.gov/alerts', world: 'https://severeweather.wmo.int/' };
+  const MIN = 60e3, FRESH = { fc: 15 * MIN, en: 60 * MIN, mo: 60 * MIN, al: 10 * MIN, air: 60 * MIN, pv: 60 * MIN }, LINKS = { ca: 'https://weather.gc.ca/index_e.html', us: 'https://www.weather.gov/alerts', de: 'https://www.dwd.de/EN/weather/warnings/warnings_node.html', no: 'https://www.yr.no/en/weather-warnings', world: 'https://severeweather.wmo.int/' };
   const $ = id => document.getElementById(id), now = () => Date.now(), has = v => v !== null && v !== undefined;
   let demo = false, client = A.client({ fetch: (u, o) => fetch(u, o) }), blocked = false, memory = null, state = null, hot = {}, trouble = {}, busy = 0, undo = null;
 
@@ -48,14 +48,29 @@
         if (isMap(c.fc) && isMap(c.fc.d) && Array.isArray(c.fc.d.hours) && Array.isArray(c.fc.d.days) && isMap(c.fc.d.current)) d.fc = c.fc;
         if (isMap(c.en) && isMap(c.en.d) && Array.isArray(c.en.d.days) && Array.isArray(c.en.d.runs)) d.en = c.en;
         if (isMap(c.mo) && isMap(c.mo.d) && isMap(c.mo.d.days)) d.mo = c.mo;
+        if (isMap(c.air) && isMap(c.air.d)) d.air = c.air;
+        if (isMap(c.pv) && isMap(c.pv.d)) d.pv = c.pv;
         if (isMap(c.hi)) for (const y in c.hi) if (isMap(c.hi[y]) && isMap(c.hi[y].v)) d.hi[y] = c.hi[y];
-        if (isMap(c.al)) for (const s of ['ca', 'us']) if (isMap(c.al[s]) && Array.isArray(c.al[s].list)) d.al[s] = c.al[s];
+        if (isMap(c.al)) for (const s of ['ca', 'us', 'de', 'no']) if (isMap(c.al[s]) && Array.isArray(c.al[s].list)) d.al[s] = c.al[s];
       }
     }
     return hot[id];
   }
   const spot = p => p.lat + ',' + p.lon;                                   // "My location" keeps its id when it moves
   function keep(p) { change(s => { if (!s.places.some(q => q.id === p.id && spot(q) === spot(p))) return false; s.cache[p.id] = data(p.id); }); }
+
+  function note(p, d) {                                                    // the first forecast seen for each day is logged for the CSV file
+    const day = d.fc.d.days.find(x => x.date === today(p, d)); if (!day) return;
+    change(s => { if (!s.places.some(q => q.id === p.id && spot(q) === spot(p))) return false; const rows = s.log[p.id] || [], next = L.logDay(rows, day); if (next === rows) return false; s.log[p.id] = next; });
+  }
+  async function getAir(p, hand) {
+    const d = data(p.id); if (!due(p, 'air', stale(d.air, FRESH.air), hand)) return;
+    let near = null;                                                       // in Canada (or a phone location in a Canadian time zone) the station measurement first, else the model
+    if (L.services(p).includes('ca') && L.covered(p, 0)) { try { near = L.readAqhi(await client.get(A.urls.aqhi(p)), p, now()); } catch (e) { /* the model answers instead */ } }
+    if (near) { d.air = { taken: now(), d: near }; keep(p); if (state.activeId === p.id) render(); return; }
+    await part(p, 'air', [[A.urls.air(p)]], j => { d.air = { taken: now(), d: L.readAirModel(j) }; });
+  }
+  const getPrevious = (p, hand) => { const d = data(p.id); return due(p, 'pv', stale(d.pv, FRESH.pv), hand) ? part(p, 'pv', [[A.urls.previous(p)]], j => { d.pv = { taken: now(), d: L.readPrevious(j) }; }) : null; };
 
   /* ---- fetching: each answer is filed under the place it was asked for, so a late one cannot show elsewhere ---- */
   const stale = (x, max) => !x || now() - x.taken >= max || x.taken > now() + MIN;
@@ -85,10 +100,12 @@
     if (!byHand && document.visibilityState === 'hidden') return;
     const d = data(p.id); busy++; root.dataset.busy = String(busy); render();
     try {
-      if (due(p, 'fc', stale(d.fc, byHand ? MIN : FRESH.fc), byHand)) await part(p, 'fc', [[A.urls.forecast(p)]], j => { d.fc = { taken: now(), d: L.readForecast(j) }; });
+      if (due(p, 'fc', stale(d.fc, byHand ? MIN : FRESH.fc), byHand)) await part(p, 'fc', [[A.urls.forecast(p)]], j => { d.fc = { taken: now(), d: L.readForecast(j) }; note(p, d); });
       const jobs = [];
       if (due(p, 'en', stale(d.en, FRESH.en), byHand)) jobs.push(part(p, 'en', [[A.urls.ensemble(p)]], j => { d.en = { taken: now(), d: L.readEnsemble(j) }; }));
-      const feeds = L.services(p).filter(s => due(p, 'al-' + s, stale(d.al[s], byHand ? MIN : FRESH.al), byHand));
+      const here = Object.assign({}, p, { tz: (d.fc && d.fc.d.tz) || p.tz });
+      jobs.push(getAir(here, byHand));
+      const feeds = L.services(here).filter(s => due(p, 'al-' + s, stale(d.al[s], byHand ? MIN : FRESH.al), byHand));
       for (const s of feeds) jobs.push(part(p, 'al-' + s, [[A.urls.alerts(s, p), s]], j => { d.al[s] = { taken: now(), outside: !!j.outside, list: j.outside ? [] : L.readAlerts(s, j, p) }; }));
       await Promise.all(jobs);
       if (!ensOk(d)) await getModels(p, byHand);
@@ -106,7 +123,6 @@
   const deg = v => L.temp(v, state.units) + (has(v) ? '\u00b0' : '');
   const clockAt = (t, tz) => { const z = L.zoned(t, tz); return L.clock(z.h, z.m, state.units); };
   const dayName = (date, style) => new Intl.DateTimeFormat('en', { weekday: style || 'short', timeZone: 'UTC' }).format(new Date(date + 'T12:00Z'));
-  const amount = (mm, cm) => [mm > 0 ? (state.units === 'f' ? (mm / 25.4).toFixed(2) + ' in' : (mm < 10 ? Math.round(mm * 10) / 10 : L.round(mm)) + ' mm').replace(/^0(\.0+)? \S+$/, 'a trace') + ' of rain' : null, cm > 0 ? (state.units === 'f' ? (cm / 2.54).toFixed(1) + ' in' : Math.round(cm * 10) / 10 + ' cm').replace(/^0(\.0+)? \S+$/, 'a trace') + ' of snow' : null].filter(Boolean).join(' and ');
   const total = a => a.reduce((s, v) => s + (v || 0), 0);
   const fault = (p, what) => { const t = trouble[slot(p.id, what)]; return t && !t.wait && t.kind ? WHY[t.kind] : null; };
   const again = () => refresh(true);
@@ -131,14 +147,18 @@
     const bad = fault(p, 'fc');
     say($('fc-msg'), usable ? (bad ? 'Could not refresh. ' + bad : '') : bad ? 'Needs a connection. ' + bad : busy ? 'Loading the forecast\u2026' : 'Needs a connection.', usable && !bad || !bad && busy ? null : 'Retry', again);
     drawAlerts(p, d, t, tz);
-    drawToday(fc, en, d, t, date); drawHours(fc, en, t); drawWeek(p, fc, en, mo, date); drawYears(p, d, fc, date);
+    drawToday(fc, en, d, t, date); drawHours(fc, en, t); drawWeek(p, fc, en, mo, d.pv && !L.old(d.pv.taken, t) ? d.pv.d : null, date); drawYears(p, d, fc, date); drawPast(p, date);
   }
   function drawToday(fc, en, d, t, date) {
-    if (!fc) { for (const id of ['now', 'wear', 'usual', 'notes']) put($(id)); return; }
+    show($('copy'), !!fc);
+    if (!fc) { for (const id of ['now', 'wear', 'ahead', 'usual', 'notes', 'air']) put($(id)); return; }
     const c = fc.current;
     calm($('now'), h('b', null, deg(c.temp)), 'feels like ' + deg(c.feels) + (CODES[c.code] ? ', ' + CODES[c.code].toLowerCase() : ''));
     const w = L.wear(fc, en, t, state.warmth, state.units);
     calm($('wear'), ...w.map(x => (x.text ? h('p', { class: w.length > 1 ? 'two' : null }, x.label ? h('small', null, x.label) : null, x.text + '.') : h('p', { class: 'none' }, (x.label ? x.label + ': ' : '') + 'No clothing advice, because the forecast has a gap.'))));
+    calm($('ahead'), ...[L.wetSoon(fc, t, state.units), L.soon(fc, en, t, state.warmth, state.units), L.frost(fc, t, state.units)].filter(Boolean).map(x => h('p', null, x)));
+    const p = place(), air = d.air && !L.old(d.air.taken, t) ? d.air.d : null, cc = L.airCountry(p, fc.tz, d.al);
+    $('air').textContent = (air && L.airText(air, cc)) || '';
     const same = fc.days[0] && fc.days[0].date === date;
     $('usual').textContent = (same && L.compare(fc.feelsHigh, usualOf(d, date).mean, state.units)) || '';
     if ($('usual').textContent) $('usual').textContent += '.';
@@ -147,13 +167,13 @@
   const usualOf = (d, date) => L.usual(Object.assign({}, ...Object.values(d.hi).map(x => x.v)), date);
 
   function drawAlerts(p, d, t, tz) {
-    const box = $('alerts'), open = new Set([...box.querySelectorAll('details[open]')].map(e => e.dataset.id)), asked = L.services(p), out = [];
-    const nowhere = () => [h('p', null, 'Warnings here cover Canada and the US only. ', link(LINKS.world, 'Warnings elsewhere'))];
+    const box = $('alerts'), open = new Set([...box.querySelectorAll('details[open]')].map(e => e.dataset.id)), asked = L.services(Object.assign({}, p, { tz })), out = [];
+    const nowhere = () => [h('p', null, 'Warnings here cover Canada, the US, Germany and Norway only. ', link(LINKS.world, 'Warnings elsewhere'))];
     if (!asked.length) return calm(box, ...nowhere());
     const got = asked.filter(s => d.al[s]), zone = tz || 'UTC', failed = asked.filter(s => fault(p, 'al-' + s)), live = L.live(got.flatMap(s => d.al[s].list), t), at = s => clockAt(d.al[s].taken, zone);
     for (const a of live) {
       const end = has(a.end) ? a.end : a.expires;
-      out.push(h('details', { 'data-id': a.id, class: a.colour, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, a.colour ? h('span', { class: 'lvl' }, a.colour[0].toUpperCase() + a.colour.slice(1)) : null, h('span', null, a.name), has(end) ? h('small', null, 'until ' + (L.zoned(end, zone).date === L.zoned(t, zone).date ? '' : dayName(L.zoned(end, zone).date) + ' ') + clockAt(end, zone)) : null),
+      out.push(h('details', { 'data-id': a.id, class: a.colour, open: open.has(a.id) }, h('summary', { 'data-k': 'al' + a.id }, a.colour ? h('span', { class: 'lvl' }, a.colour[0].toUpperCase() + a.colour.slice(1)) : null, h('span', null, a.name), has(end) ? h('small', null, (has(a.start) && a.start > t ? 'from ' + L.until(a.start, t, zone, state.units) + ' ' : '') + 'until ' + L.until(end, t, zone, state.units)) : null),
         h('div', { class: 'body' }, h('p', null, a.area), h('p', { class: 'txt' }, a.text), h('p', { class: 'mut' }, (a.country === 'ca' ? 'Data Source: ' : 'Issued by ') + a.agency + '. ', link(LINKS[a.country], 'Official warnings')))));
     }
     if (live.length) {
@@ -163,6 +183,7 @@
     if (failed.length) out.push(h('div', { class: 'msg' }, h('span', null, 'Could not check warnings. ', link(LINKS[failed[0]], 'Official warnings')), h('button', { type: 'button', class: 'btn', 'data-k': 'al-retry', on: again }, 'Retry')));
     else if (got.length < asked.length || (!live.length && got.some(s => stale(d.al[s], FRESH.al) && L.old(d.al[s].taken, t)))) out.push(h('p', null, 'Checking official warnings\u2026'));
     else if (!live.length) {
+      if (d.al.de && d.al.de.outside && asked.includes('de')) return calm(box, h('p', null, 'Could not check German warnings for this spot. ', link(LINKS.de, 'Official warnings')));
       if (!L.covered(Object.assign({}, p, { tz }), d.al.ca ? d.al.ca.list.length : 0, d.al.us && !d.al.us.outside ? 'ok' : 'out')) return calm(box, ...nowhere());
       out.push(h('p', null, 'No official warnings here. Checked ' + at(got[0]) + '.'));
     }
@@ -174,7 +195,7 @@
   function drawHours(fc, en, t) {
     show($('hours'), !!fc); if (!fc) return;
     const from = L.floorHour(t, fc.tz), w = { from, to: from + 24 * L.HOUR }, pts = fc.hours.filter(x => x.t >= w.from && x.t <= w.to && has(x.feels)), span = L.spans(fc.hours, w);
-    const rain = total(span.map(x => x.rain)), snow = total(span.map(x => x.snow)), air = pts.map(x => x.temp).filter(has), what = L.kind(rain, snow, air.length ? Math.min(...air) : null), part = L.share(en, w.from, w.to), how = amount(rain, snow), known = span.some(x => has(x.rain)) && span.some(x => has(x.snow)), plain = how ? 'Main forecast: ' + how + '.' : known ? '' : 'The main forecast for rain or snow could not be checked.';
+    const rain = total(span.map(x => x.rain)), snow = total(span.map(x => x.snow)), air = pts.map(x => x.temp).filter(has), what = L.kind(rain, snow, air.length ? Math.min(...air) : null), part = L.share(en, w.from, w.to), how = L.amount(rain, snow, state.units), known = span.some(x => has(x.rain)) && span.some(x => has(x.snow)), plain = how ? 'Main forecast: ' + how + '.' : known ? '' : 'The main forecast for rain or snow could not be checked.';
     $('share').textContent = has(part) ? L.shareText(what, part) + '.' + (plain ? ' ' + plain : '') : plain || 'No rain or snow in the main forecast.';
     if (pts.length < 2) { put($('chart')); $('hours-text').textContent = 'The hourly forecast has a gap.'; return; }
     const lo = pts.reduce((a, b) => (b.feels < a.feels ? b : a)), hi = pts.reduce((a, b) => (b.feels > a.feels ? b : a));
@@ -190,7 +211,7 @@
     put($('chart'), g);
   }
 
-  function drawWeek(p, fc, en, mo, date) {
+  function drawWeek(p, fc, en, mo, pv, date) {
     show($('week'), !!fc); if (!fc) return;
     const box = $('days'), open = new Set([...box.querySelectorAll('details[open]')].map(e => e.dataset.id)), days = fc.days.filter(x => x.date > date && has(x.hi) && has(x.lo));
     const bad = !en && fault(p, 'en'), noModels = !en && !mo && fault(p, 'mo');
@@ -200,14 +221,18 @@
       const i = L.dayInfo(x, en, mo), bar = h('span', { class: 'bar' }); bar.style.left = pos(x.lo) + '%'; bar.style.width = pos(x.hi) - pos(x.lo) + '%';
       const el = h('details', { 'data-id': x.date, open: open.has(x.date) }, h('summary', { 'data-k': 'd' + x.date }, h('span', { class: 'd' }, dayName(x.date)), h('span', { class: 't' }, h('span', { class: 'vh' }, 'low '), deg(x.lo)), h('span', { class: 'track', 'aria-hidden': 'true' }, bar), h('span', { class: 't hi' }, h('span', { class: 'vh' }, 'high '), deg(x.hi)), h('span', { class: 'w' }, i.word || ''),
         i.wet || i.note ? h('span', { class: 'wetline' }, [i.wet, i.note].filter(Boolean).join('; ')) : null), h('div', { class: 'more' }));
-      const more = el.lastChild, fill = () => fillDay(more, p, x, i, mo); if (el.open) fill();
-      el.addEventListener('toggle', () => { if (!el.open) return; fill(); if (!mo && !demo) { const job = getModels(p, false); if (job) { busy++; root.dataset.busy = String(busy); job.finally(() => { busy--; root.dataset.busy = String(busy); }); } } });
+      const more = el.lastChild, fill = () => fillDay(more, p, x, i, mo, pv); if (el.open) fill();
+      el.addEventListener('toggle', () => {
+        if (!el.open) return; fill(); if (demo) return;
+        for (const job of [!mo && getModels(p, false), !pv && getPrevious(p, false)]) if (job) { busy++; root.dataset.busy = String(busy); job.finally(() => { busy--; root.dataset.busy = String(busy); }); }
+      });
       return el;
     }));
   }
-  function fillDay(more, p, x, i, mo) {
+  function fillDay(more, p, x, i, mo, pv) {
     const r = (a, v) => deg(v) + (a ? ', likely ' + deg(a[0]) + ' to ' + deg(a[1]) : ''), rows = mo && mo.days[x.date], bad = fault(p, 'mo');
-    put(more, h('p', null, 'High ' + r(i.hiRange, x.hi) + '. Low ' + r(i.loRange, x.lo) + '.'),
+    const since = pv && L.sinceYesterday(pv[x.date], state.units);
+    put(more, h('p', null, 'High ' + r(i.hiRange, x.hi) + '. Low ' + r(i.loRange, x.lo) + '.'), since ? h('p', null, since) : null,
       rows ? h('table', null, h('caption', { class: 'vh' }, 'Each model for ' + dayName(x.date, 'long')), h('thead', null, h('tr', null, ...['Model', 'High', 'Low', 'Rain or snow'].map(c => h('th', { scope: 'col' }, c)))), h('tbody', null, ...rows.map(m => h('tr', null, h('td', null, m.model), h('td', null, deg(m.hi)), h('td', null, deg(m.lo)), h('td', null, !has(m.pr) ? '\u2013' : state.units === 'f' ? (m.pr / 25.4).toFixed(2) + ' in' : Math.round(m.pr * 10) / 10 + ' mm'))))) : null,
       h('p', { class: 'mut' }, rows ? L.modelCount(rows) + '. Rain or snow is counted as melted water.' : bad ? 'Each model could not be loaded. ' + bad : 'Loading each model\u2026'), !rows && bad ? h('button', { type: 'button', class: 'btn', 'data-k': 'mo-retry', on: () => getModels(p, true) }, 'Retry') : null);
   }
@@ -220,30 +245,46 @@
     $('years-note').textContent = any ? 'Average for the 7 days around this date, from the ECMWF model.' + (has(mine) ? ' Today uses the same model, so it can differ from the figures above.' : '') : bad ? '' : t || busy ? 'Loading past years\u2026' : 'Needs a connection.';
   }
 
+  let past = null;                                                        // the looked-up day, for one place
+  function drawPast(p, date) {
+    $('past').max = L.addDays(date, -6);                                    // the archive is some days behind
+    if (past && past.id !== p.id) { past = null; $('past').value = ''; say($('past-out'), ''); return; }
+    if (past && past.j) say($('past-out'), L.pastText(past.j, past.date, state.units) + ' Estimate from a weather archive, not a station reading.');
+  }
+  async function lookUp() {
+    const p = place(), day = $('past').value; past = null; say($('past-out'), ''); if (!p || !day) return;
+    if (demo) return say($('past-out'), 'Past dates are off in the demo.');
+    if (day < $('past').min || day > $('past').max) return say($('past-out'), 'Choose a date from 1940 up to a week ago.');
+    const mine = past = { id: p.id, date: day, j: null }; say($('past-out'), 'Looking it up\u2026');
+    try { const j = await client.get(A.urls.past(p, day)); if (past === mine) { mine.j = j; render(); } }
+    catch (e) { if (past === mine) say($('past-out'), 'That day could not be loaded. ' + (WHY[e.kind] || WHY.bad), 'Retry', lookUp); }
+  }
+
   /* ---- places ---- */
   const label = p => [p.name, p.region, p.country].filter(Boolean).join(', ');
   function drawPlaces() {
     put($('saved'), ...state.places.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', 'data-k': 'go' + p.id, 'aria-current': p.id === state.activeId ? 'true' : null, on: () => pick(p.id) }, label(p)), h('button', { type: 'button', class: 'btn del', 'data-k': 'del' + p.id, 'aria-label': 'Remove ' + p.name, on: () => remove(p.id) }, 'Remove'))));
     say($('undo'), undo ? 'Removed ' + undo.p.name + '.' : '', 'Undo', putBack);
   }
-  function pick(id) { undo = null; change(s => { s.activeId = id; }); state.activeId = id; closePlaces(); render(); refresh(false); scrollTo(0, 0); }
+  function pick(id) { undo = null; say($('copy-msg'), ''); change(s => { s.activeId = id; }); state.activeId = id; closePlaces(); render(); refresh(false); scrollTo(0, 0); }
   function add(p) {
     let full = false;
-    change(s => { const i = s.places.findIndex(q => q.id === p.id); if (i >= 0) { s.places[i] = p; if (p.id === 'here') delete s.cache.here; } else if (s.places.length >= L.MAX_PLACES) { full = true; return false; } else s.places.push(p); s.activeId = p.id; });
+    change(s => { const i = s.places.findIndex(q => q.id === p.id); if (i >= 0) { if (p.id === 'here') { delete s.cache.here; if (L.moved(s.places[i], p)) delete s.log.here; } s.places[i] = p; } else if (s.places.length >= L.MAX_PLACES) { full = true; return false; } else s.places.push(p); s.activeId = p.id; });
     if (full) return say($('find-msg'), 'You can keep 8 places. Remove one first.');
     if (p.id === 'here') delete hot.here;
     put($('results')); $('q').value = ''; say($('find-msg'), ''); pick(p.id); $('place').focus({ preventScroll: true });
   }
   function remove(id) {
     const i = state.places.findIndex(p => p.id === id); if (i < 0) return;
-    undo = { p: state.places[i], i, active: state.activeId === id };
-    change(s => { s.places = s.places.filter(p => p.id !== id); delete s.cache[id]; if (s.activeId === id) s.activeId = s.places.length ? s.places[0].id : null; });
+    undo = { p: state.places[i], i, active: state.activeId === id, log: state.log[id] };
+    say($('copy-msg'), '');
+    change(s => { s.places = s.places.filter(p => p.id !== id); delete s.cache[id]; delete s.log[id]; if (s.activeId === id) s.activeId = s.places.length ? s.places[0].id : null; });
     if (undo.active) state.activeId = state.places.length ? state.places[0].id : null;
     render(); const b = $('undo').querySelector('button'); if (b) b.focus(); refresh(false);
   }
   function putBack() {
     const u = undo; undo = null; if (!u) return;
-    change(s => { if (s.places.some(p => p.id === u.p.id) || s.places.length >= L.MAX_PLACES) return false; s.places.splice(Math.min(u.i, s.places.length), 0, u.p); if (u.active) s.activeId = u.p.id; });
+    change(s => { if (s.places.some(p => p.id === u.p.id) || s.places.length >= L.MAX_PLACES) return false; s.places.splice(Math.min(u.i, s.places.length), 0, u.p); if (u.active) s.activeId = u.p.id; if (u.log) s.log[u.p.id] = u.log; });
     if (u.active) state.activeId = u.p.id;
     render(); const b = document.querySelector('[data-k="' + CSS.escape('go' + u.p.id) + '"]'); if (b) b.focus(); refresh(false);
   }
@@ -270,15 +311,31 @@
   /* ---- backup ---- */
   function save() {
     const s = load(), b = { app: APP, schema: 1, places: s.places, activeId: s.activeId, units: s.units, warmth: s.warmth };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(b, null, 1)], { type: 'application/json' })), a = h('a', { href: url, download: 'drizzlediva-backup.json' });
-    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); say($('bk-msg'), 'Saved a copy of your places and settings.');
+    download('drizzlediva-backup.json', 'application/json', JSON.stringify(b, null, 1)); say($('bk-msg'), 'Saved a copy of your places and settings.');
+  }
+  function download(name, type, text) {
+    const url = URL.createObjectURL(new Blob([text], { type })), a = h('a', { href: url, download: name });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function saveLog() {
+    const p = place(), rows = p && load().log[p.id];
+    if (demo) return say($('bk-msg'), 'The forecast log is off in the demo.');
+    if (!rows) return say($('bk-msg'), 'No forecast log yet. A row is added for each day you open the page.');
+    download('drizzlediva-forecast-log.csv', 'text/csv', L.csv(rows)); say($('bk-msg'), 'Saved ' + rows.length + (rows.length === 1 ? ' day' : ' days') + ' of forecasts for ' + p.name + '.');
+  }
+  async function copyToday() {
+    const p = place(), d = p && data(p.id); if (!d || !d.fc) return;
+    const text = L.dayText(d.fc.d, ensOk(d) ? d.en.d : null, now(), state.warmth, state.units);
+    if (!text) return say($('copy-msg'), 'There is not enough forecast to copy.');
+    try { await navigator.clipboard.writeText(text); say($('copy-msg'), 'Copied, without the place name.'); }
+    catch (e) { say($('copy-msg'), 'Copying is not allowed here. ' + text); }
   }
   async function restore(file) {
     if (!file) return;
     try {
       if (file.size > 1e5) throw new RangeError('too large');
       const b = window.OmnBackup.prepare(await file.text(), 1e5, L.validBackup, 0).value, before = load();
-      const set = x => { hot = {}; trouble = {}; undo = null; state = null; change(s => { s.places = x.places; s.activeId = x.activeId; s.units = x.units; s.warmth = x.warmth; s.cache = {}; }); render(); refresh(false); };
+      const set = x => { hot = {}; trouble = {}; undo = null; state = null; change(s => { s.places = x.places; s.activeId = x.activeId; s.units = x.units; s.warmth = x.warmth; s.cache = {}; if (x.log) s.log = x.log; }); render(); refresh(false); };
       set(Object.assign({}, b, { places: b.places.map(L.place) }));
       say($('bk-msg'), 'Restored ' + b.places.length + (b.places.length === 1 ? ' place' : ' places') + ' and your settings.', 'Undo', () => { set(before); say($('bk-msg'), 'Put back what you had before.'); });
     } catch (e) { say($('bk-msg'), 'That file is not a DrizzleDiva copy. Nothing was changed.'); }
@@ -300,7 +357,7 @@
     return {
       fc: { taken: t, d: { tz, current: { t, temp: hours[0].temp, feels: hours[0].feels, code: 3 }, hours, days, feelsHigh: -2 } },
       en: { taken: t, d: { days: days.map((x, i) => ({ date: x.date, hi: [x.hi - i * 0.6, x.hi + i * 0.6], lo: [x.lo - i * 0.5, x.lo + i * 0.5], wet: i % 3 ? 0.1 : 0.7, runs: 90, centres: 3 })), t0: from, runs } },
-      mo: { taken: t, d: { days: models } }, hi: past,
+      mo: { taken: t, d: { days: models } }, hi: past, air: { taken: t, d: { aqhi: 2, station: 'Example Bay' } },
       al: { ca: { taken: t, list: [{ id: 'demo', country: 'ca', name: 'Example snowfall warning', area: 'Example Bay', agency: 'an invented agency', text: 'This is an invented warning. Real ones show the official text here, unchanged.', end: t + 8 * L.HOUR, expires: t + 6 * L.HOUR, level: 3, colour: 'yellow' }] } }
     };
   }
@@ -329,7 +386,7 @@
   for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => b.closest('dialog').close());
   $('find').addEventListener('submit', e => { e.preventDefault(); find(); });
   $('locate').addEventListener('click', locate); $('refresh').addEventListener('click', again);
-  $('export').addEventListener('click', save); $('restore-b').addEventListener('click', () => $('restore').click());
+  $('export').addEventListener('click', save); $('log').addEventListener('click', saveLog); $('copy').addEventListener('click', copyToday); $('past').addEventListener('change', lookUp); $('restore-b').addEventListener('click', () => $('restore').click());
   $('restore').addEventListener('change', e => { restore(e.target.files[0]); e.target.value = ''; });
   for (const r of document.querySelectorAll('[name=units],[name=warmth]')) r.addEventListener('change', () => { change(s => { s[r.name] = r.name === 'warmth' ? Number(r.value) : r.value; }); render(); });
   const wake = () => { if (document.visibilityState !== 'visible') return; render(); refresh(false); };

@@ -14,6 +14,7 @@ PLACES = {
     "Tokyo": dict(id=3, name="Tokyo", latitude=35.6895, longitude=139.69171, country_code="JP", timezone="Asia/Tokyo", country="Japan", admin1="Tokyo"),
     "Oslo": dict(id=4, name="Oslo", latitude=59.91273, longitude=10.74609, country_code="NO", timezone="Europe/Oslo", country="Norway", admin1="Oslo"),
     "Lima": dict(id=5, name="Lima", latitude=-12.04318, longitude=-77.02824, country_code="PE", timezone="America/Lima", country="Peru", admin1="Lima"),
+    "Berlin": dict(id=7, name="Berlin", latitude=52.52437, longitude=13.41053, country_code="DE", timezone="Europe/Berlin", country="Germany", admin1="Berlin"),
     "Hostile": dict(id=6, name="<img src=x onerror=window.pwned=1>", latitude=1.0, longitude=1.0, country_code="NO", timezone="Europe/Oslo", country="<b>x</b>", admin1="'\"&"),
 }
 ZONES = {(round(p["latitude"], 2), round(p["longitude"], 2)): p["timezone"] for p in PLACES.values()}
@@ -26,15 +27,20 @@ def check(name, cond, info=""):
 
 
 class Mock:
-    """Answers for the six services. `plan` maps a service to a callable(route, query) that replaces the usual answer."""
+    """Answers for the services. `plan` maps a service to a callable(route, query) that replaces the usual answer."""
     def __init__(self):
         self.now, self.calls, self.plan, self.stray, self.feels = NOW, [], {}, [], -12
 
     def service(self, url):
         h, p = url.hostname, url.path
+        if h == "api.weather.gc.ca" and "aqhi" in p:
+            return "aqhi"
+        if h == "archive-api.open-meteo.com" and "precipitation_sum" in url.query:
+            return "past"
         if h == "api.open-meteo.com":
             return "models" if "gem_seamless" in url.query else "forecast"
-        return {"ensemble-api.open-meteo.com": "ensemble", "archive-api.open-meteo.com": "history", "geocoding-api.open-meteo.com": "search", "api.weather.gc.ca": "ca", "api.weather.gov": "us"}.get(h)
+        return {"ensemble-api.open-meteo.com": "ensemble", "archive-api.open-meteo.com": "history", "geocoding-api.open-meteo.com": "search", "api.weather.gc.ca": "ca", "api.weather.gov": "us",
+                "air-quality-api.open-meteo.com": "air", "previous-runs-api.open-meteo.com": "previous", "api.brightsky.dev": "de", "api.met.no": "no"}.get(h)
 
     def handle(self, route):
         url = up.urlsplit(route.request.url)
@@ -104,6 +110,28 @@ class Mock:
 
     def search(self, q):
         return dict(results=[p for k, p in PLACES.items() if k.lower().startswith(q["name"].lower())])
+
+    def aqhi(self, q):
+        near = dict(geometry=dict(coordinates=[-75.7, 45.42]), properties=dict(aqhi=2.2, location_name_en="Ottawa Downtown", observation_datetime=iso(self.now)))
+        west, south, east, north = map(float, q["bbox"].split(","))
+        return dict(features=[near] if west < -75.7 < east and south < 45.42 < north else [])
+
+    def air(self, q):
+        return dict(current=dict(us_aqi=42, european_aqi=25))
+
+    def previous(self, q):
+        out, day0, _ = self.base(q)
+        times = [day0 + 3600 * i for i in range(8 * 24)]
+        return dict(out, hourly=dict(time=times, temperature_2m=[-5] * len(times), temperature_2m_previous_day1=[-9] * len(times)))
+
+    def past(self, q):
+        return dict(daily=dict(time=[0], temperature_2m_max=[21], temperature_2m_min=[9], precipitation_sum=[4]))
+
+    def de(self, q):
+        return dict(alerts=[])
+
+    def no(self, q):
+        return dict(features=[])
 
     def ca(self, q):
         return dict(type="FeatureCollection", features=[])
@@ -212,13 +240,14 @@ def first_run(s):
     check("answer fits above the fold at 360 x 640", t.p.evaluate("()=>['#now','#wear','#usual'].every(q=>document.querySelector(q).getBoundingClientRect().bottom<=innerHeight)"), t.p.evaluate("()=>['#now','#wear','#usual'].map(q=>document.querySelector(q).getBoundingClientRect().bottom)"))
     check("credit sits beside the data", "Weather data by Open-Meteo.com" in t.text("#today") and t.p.locator("#today a[href^='https://open-meteo.com']").count() == 1)
     n = len(t.m.calls)
-    t.p.locator("#week summary").first.click(); t.has("#week", "models have data"); t.idle()
-    check("first open with search and one day detail is at most 10 requests", len(t.m.calls) <= 10 and len(t.m.calls) == n + 1, [c[0] for c in t.m.calls])
+    t.p.locator("#week summary").first.click(); t.has("#week", "models have data"); t.has("#week", "Yesterday's forecast"); t.idle()
+    check("first open with search and one day detail is at most 13 requests", len(t.m.calls) <= 13 and len(t.m.calls) == n + 2, [c[0] for c in t.m.calls])
     check("forecast is asked before history", [c[0] for c in t.m.calls].index("forecast") < [c[0] for c in t.m.calls].index("history"))
     check("only rounded coordinates leave the device", not re.search(r"45\.411|75\.698", " ".join(c[1] for c in t.m.calls)))
-    check("the address shows no place", "45" not in t.p.url and "ttawa" not in t.p.url)
+    rest = t.p.url.split("/", 3)[-1]   # path, query and fragment: the test server port is random
+    check("the address shows no place", "45" not in rest and "ttawa" not in rest, t.p.url)
     t.p.reload(); t.idle()
-    check("a reload keeps the place and asks for nothing again", t.has("#place", "Ottawa") and t.has("#wear", "Heavy coat") and len(t.m.calls) == n + 1, len(t.m.calls) - n)
+    check("a reload keeps the place and asks for nothing again", t.has("#place", "Ottawa") and t.has("#wear", "Heavy coat") and len(t.m.calls) == n + 2, len(t.m.calls) - n)
     check("no page errors or blocked calls", not t.errors and not t.m.stray, (t.errors, t.m.stray))
     s.shot(t, "verdict"); t.close()
 
@@ -327,7 +356,7 @@ def evening_and_midnight(s):
 def place_clock(s):
     m = Mock(); t = Tab(s, m); t.add("Tokyo"); t.idle()   # Friday 00:00 in Tokyo, Thursday 10:00 on the phone
     check("the place's day is used, not the phone's", t.has("#place", "Tokyo") and "00:00" in t.text("#today") and "Sat" in t.text("#week")[:30], t.text("#week")[:60])
-    check("uncovered place says what warnings cover, with the world link", t.has("#alerts", "Warnings here cover Canada and the US only") and t.p.locator("#alerts a[href='https://severeweather.wmo.int/']").count() == 1 and not t.count("ca") and not t.count("us"), t.text("#alerts")); t.close()
+    check("uncovered place says what warnings cover, with the world link", t.has("#alerts", "Warnings here cover Canada, the US, Germany and Norway only") and t.p.locator("#alerts a[href='https://severeweather.wmo.int/']").count() == 1 and not t.count("ca") and not t.count("us"), t.text("#alerts")); t.close()
 
 
 @journey
@@ -335,6 +364,56 @@ def late_answer(s):
     m = Mock(); hold = []; m.plan["forecast"] = lambda r, q: hold.append((r, q)); t = Tab(s, m); t.add("Ottawa"); t.p.wait_for_timeout(150)
     m.plan.clear(); m.feels = 12; t.add("Lima"); t.idle(); m.feels = -20; r, q = hold[0]; m.json(r, m.forecast(q)); t.p.wait_for_timeout(300)
     check("a late answer never shows under another place", t.has("#place", "Lima") and "Long sleeves" in t.text("#wear"), t.text("#today")); t.close()
+
+
+@journey
+def air_and_lines(s):
+    m = Mock(); t = Tab(s, m); t.add("Ottawa"); t.idle()
+    check("air quality from the nearest Canadian station", t.has("#air", "low health risk (AQHI 2, Ottawa Downtown)") and not t.count("air"), (t.text("#air"), [c[0] for c in m.calls]))
+    check("snow that starts soon is said", "Snow" in t.text("#ahead"), t.text("#ahead"))
+    t.p.locator("#week summary").first.click(); check("a day says what yesterday's forecast said", t.has("#week", "Yesterday's forecast for this day: high -9"), t.text("#week details[open]"))
+    t.add("Tokyo"); t.idle(); check("elsewhere the air quality is a named model estimate", t.has("#air", "European index 25, model estimate"), t.text("#air")); t.close()
+    m = Mock(); t = Tab(s, m, geolocation=dict(latitude=45.41117, longitude=-75.69812), permissions=["geolocation"]); t.p.click("#locate"); t.has("#place", "My location"); t.idle()
+    check("a Canadian phone location uses the station too", t.has("#air", "Ottawa Downtown"), (t.text("#air"), [c[0] for c in m.calls])); t.close()
+    m = Mock(); m.plan["air"] = m.plan["previous"] = lambda r, q: r.abort(); t = Tab(s, m); t.add("Tokyo"); t.idle()
+    check("no air quality answer leaves no line and keeps the forecast", not t.text("#air") and t.has("#wear", "Heavy coat"), t.text("#today")); t.close()
+
+
+@journey
+def germany_and_norway(s):
+    alert = dict(alert_id=1, status="actual", event_en="storm", headline_en="Storm warning", description_en="Gusts", instruction_en="Stay in", severity="severe", expires=iso(NOW + dt.timedelta(hours=6)))
+    m = Mock(); m.plan["de"] = lambda r, q: m.json(r, dict(location=dict(name="Berlin Mitte"), alerts=[alert])); t = Tab(s, m); t.add("Berlin"); t.idle()
+    check("German warning with its source and link", t.has("#alerts", "Storm") and t.has("#alerts", "until") and not t.count("ca") and not t.count("us"), t.text("#alerts"))
+    t.p.locator("#alerts summary").first.click(); check("says who issued it", t.has("#alerts", "Issued by Deutscher Wetterdienst") and t.p.locator("#alerts a[href^='https://www.dwd.de/']").count() == 1, t.text("#alerts")); t.close()
+    later = dict(alert, onset=iso(NOW + dt.timedelta(hours=3)))
+    m = Mock(); m.plan["de"] = lambda r, q: m.json(r, dict(location=dict(name="Berlin Mitte"), alerts=[later])); t = Tab(s, m); t.add("Berlin"); t.idle()
+    check("a warning not yet in force says when it starts", t.has("#alerts summary", "from ") and t.has("#alerts summary", "until "), t.text("#alerts")); t.close()
+    m = Mock(); m.plan["de"] = lambda r, q: m.json(r, dict(title="404 Not Found"), 404); t = Tab(s, m); t.add("Berlin"); t.idle()
+    check("no German coverage is never shown as no warnings", t.has("#alerts", "Could not check German warnings") and "No official warnings" not in t.text("#alerts"), t.text("#alerts")); t.close()
+    feature = dict(properties=dict(id="n1", status="Actual", type="Alert", riskMatrixColor="Orange", eventAwarenessName="Gale", area="Oslofjord", description="Strong wind", severity="Severe"), when=dict(interval=[iso(NOW), iso(NOW + dt.timedelta(hours=6))]))
+    m = Mock(); m.plan["no"] = lambda r, q: m.json(r, dict(features=[feature])); t = Tab(s, m); t.add("Oslo"); t.idle()
+    check("Norwegian warning with its colour", t.has("#alerts", "Gale") and t.p.locator("#alerts details.orange .lvl").count() == 1, t.text("#alerts"))
+    t.p.locator("#alerts summary").first.click(); check("says MET Norway", t.has("#alerts", "Issued by MET Norway") and t.p.locator("#alerts a[href^='https://www.yr.no/']").count() == 1, t.text("#alerts")); t.close()
+
+
+@journey
+def copy_past_and_log(s):
+    m = Mock(); t = Tab(s, m); t.add("Ottawa"); t.idle()
+    t.p.evaluate("()=>{navigator.clipboard.writeText=x=>{window.copied=x;return Promise.resolve()}}"); t.p.click("#copy")
+    copied = t.p.evaluate("()=>window.copied||''")
+    check("copy gives today in words without the place", "high -3" in copied and "Ottawa" not in copied and t.has("#copy-msg", "Copied"), (copied, t.text("#copy-msg")))
+    m.calls.clear(); t.p.fill("#past", "2001-07-04"); t.p.press("#past", "Tab")   # where a date box is a plain text box (desktop WebKit), leaving it sends the value
+    check("a past date is one request and says it is an estimate", t.has("#past-out", "high 21") and t.has("#past-out", "weather archive") and t.count("past") == 1 == len(m.calls), (t.text("#past-out"), [c[0] for c in m.calls]))
+    with t.p.expect_download() as d:
+        t.p.click("#log")
+    rows = pathlib.Path(d.value.path()).read_text(encoding="utf-8").splitlines()
+    check("forecast log downloads as CSV", rows[0] == "date,high_c,low_c,rain_mm,snow_cm" and rows[1].startswith("2026-01-15,-3,-9"), rows)
+    t.add("Lima"); t.idle(); check("the copy message does not follow to another place", not t.text("#copy-msg"), t.text("#copy-msg"))
+    before = t.saved()["log"]
+    backup = dict(app="drizzlediva-weather", schema=1, places=[x for x in t.saved()["places"] if x["name"] == "Lima"], units="c", warmth=0); backup["activeId"] = backup["places"][0]["id"]
+    t.p.set_input_files("#restore", dict(name="b.json", mimeType="application/json", buffer=json.dumps(backup).encode())); t.until("k=>JSON.parse(localStorage.getItem(k)).places.length===1", KEY)
+    t.p.click("#bk-msg button"); t.until("k=>JSON.parse(localStorage.getItem(k)).places.length===2", KEY)
+    check("undoing a restore brings the forecast logs back", all(k in t.saved()["log"] for k in before), (list(before), list(t.saved()["log"]))); t.close()
 
 
 @journey
@@ -382,7 +461,7 @@ def location(s):
     m = Mock(); t = Tab(s, m, geolocation=dict(latitude=45.41117, longitude=-75.69812), permissions=["geolocation"])
     check("location is not asked for on opening", not m.calls); t.p.click("#locate"); t.has("#place", "My location"); t.idle()
     check("location is rounded before sending", t.has("#place", "My location") and any("latitude=45.41&longitude=-75.7&" in c[1] for c in m.calls) and "45.411" not in str(m.calls), m.calls[:1])
-    check("a phone location asks both warning services", t.count("ca") == t.count("us") == 1 and len(m.calls) <= 10, [c[0] for c in m.calls]); t.close()
+    check("a phone location asks both warning services", t.count("ca") == t.count("us") == 1 and len(m.calls) <= 13, [c[0] for c in m.calls]); t.close()
     m = Mock(); m.plan["forecast"] = m.plan["ensemble"] = lambda r, q: r.abort(); m.plan["ca"] = lambda r, q: m.json(r, dict(features=[])); m.plan["us"] = lambda r, q: m.json(r, dict(title="Bad Request", detail="Parameter \"point\" is invalid: out of bounds"), 400)
     t = Tab(s, m, geolocation=dict(latitude=45.41117, longitude=-75.69812), permissions=["geolocation"]); t.p.click("#locate"); t.has("#place", "My location"); t.idle()
     check("phone location without a forecast: covered, and times in the phone's zone", t.has("#alerts", "No official warnings here. Checked 10:00"), t.text("#alerts")); t.close()
@@ -535,9 +614,10 @@ def layout_and_access(s):
             check("%s: axe finds nothing%s" % (look, ", places open" if opened else ""), not v, v)
         t.close()
     t = Tab(s, Mock()); csp = t.p.evaluate("()=>document.querySelector('meta[http-equiv]').content"); hosts = re.search(r"connect-src ([^;]*)", csp).group(1).split()
-    want = {"https://" + h for h in ("api.open-meteo.com", "ensemble-api.open-meteo.com", "archive-api.open-meteo.com", "geocoding-api.open-meteo.com", "api.weather.gc.ca", "api.weather.gov")}
-    check("policy allows the six services and this site, nothing else", set(hosts) - {"'self'"} == want and "unsafe" not in csp.replace("'unsafe-hashes'", ""), csp[:900])
-    t.p.click("#help"); h = t.text("#help-box"); need = ("90 days", "CC BY 4.0", "GeoNames", "ECMWF", "Data Source: Environment and Climate Change Canada", "National Weather Service", "MIT", "values are combined", "Canada's official")
+    want = {"https://" + h for h in ("api.open-meteo.com", "ensemble-api.open-meteo.com", "archive-api.open-meteo.com", "geocoding-api.open-meteo.com", "api.weather.gc.ca", "api.weather.gov",
+                                  "air-quality-api.open-meteo.com", "previous-runs-api.open-meteo.com", "api.brightsky.dev", "api.met.no")}
+    check("policy allows the ten services and this site, nothing else", set(hosts) - {"'self'"} == want and "unsafe" not in csp.replace("'unsafe-hashes'", ""), csp[:900])
+    t.p.click("#help"); h = t.text("#help-box"); need = ("90 days", "CC BY 4.0", "GeoNames", "ECMWF", "Data Source: Environment and Climate Change Canada", "National Weather Service", "MIT", "values are combined", "Canada's official", "Deutscher Wetterdienst", "MET Norway", "CAMS")
     check("Help covers logs, credits and scales", all(x in h for x in need), [x for x in need if x not in h]); t.close()
 
 
