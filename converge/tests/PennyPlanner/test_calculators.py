@@ -60,6 +60,15 @@ class CalculatorTests(unittest.TestCase):
                 expect(self.page.locator(".fc-kv")).to_be_visible()
                 self.assertTrue(self.page.url.endswith("#calc/" + slug))
 
+    def test_price_as_hours_of_work(self):
+        self.assertEqual(self.calc("price-in-hours", price=300, wage=24, day=8), ["12.5 hours", "1.6 work days"])
+
+    def test_safe_to_spend_until_payday(self):
+        self.assertEqual(self.calc("safe-to-spend", cash=1000, bills=350, save=100, days=11), ["50.00", "550.00"])
+        v = self.calc("safe-to-spend", cash=100, bills=350, save=0, days=5)
+        self.assertEqual(v, ["0.00", "-250.00"])
+        self.assertIn("short by 250.00", self.page.locator(".fc-warn").inner_text())
+
     def test_canadian_reference(self):
         # Financial Consumer Agency of Canada, Interest on mortgages, Figure 1.
         # https://www.canada.ca/en/financial-consumer-agency/services/mortgages/interest-on-mortgages.html

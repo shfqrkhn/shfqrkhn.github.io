@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-30QRMj4FKQliYClLeKR83f5T8962AFJo7Uf/XtbTCLM=' 'sha256-N6M2tX/5EF+9LEvHXpIjvdaeXygU5D22L4BAvkzk9d0=' 'sha256-g4y/K5o3SR9gjP4z1E2LY6ouhHMMEsqJcOPq+ehejhw=' 'sha256-MbWoJ9DeHqVWsFEJFX3/G9u9NGmU5fOCVDCSA+C2uxI=' 'sha256-ZTyG4/8EPT6lxOoXE1z4oZfK+ty8xF42w4GsoFKjDAM='; style-src 'sha256-K2XHloyWl9xU/T6hsQnbNjZvOzSZCOEpKTq+RBMpvmc='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-30QRMj4FKQliYClLeKR83f5T8962AFJo7Uf/XtbTCLM=' 'sha256-N6M2tX/5EF+9LEvHXpIjvdaeXygU5D22L4BAvkzk9d0=' 'sha256-g4y/K5o3SR9gjP4z1E2LY6ouhHMMEsqJcOPq+ehejhw=' 'sha256-MbWoJ9DeHqVWsFEJFX3/G9u9NGmU5fOCVDCSA+C2uxI=' 'sha256-J5z24PJy1GKmlAB/QVfoFtYkuZX+ODRWnQ5ihe6Lsuk='; style-src 'sha256-K2XHloyWl9xU/T6hsQnbNjZvOzSZCOEpKTq+RBMpvmc='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Trim, convert and strip camera data from images on this device.">
 <meta name="application-version" content="1.2.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -66,12 +66,13 @@
     <button class="ib" id="manifest" type="button" aria-label="Save a checksum manifest" title="Save a checksum manifest"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
   </div>
-  <p class="sub">Trim, resize, turn and mirror images, make one PDF from them, check camera data, merge, split, reorder or rotate PDF pages, sketch diagrams, and remove camera data. Files stay on this device, and a checksum manifest lists the SHA-256 of every file you save.</p>
+  <p class="sub">Trim, resize, turn and mirror images, make one PDF from them, check camera data, merge, split, reorder or rotate PDF pages, sketch diagrams, remove camera data, and lock a file with a passphrase. Files stay on this device, and a checksum manifest lists the SHA-256 of every file you save.</p>
   <div class="tabs" role="tablist" aria-label="TrimTuck workspaces">
     <button class="tab" id="tab-images" type="button" role="tab" aria-selected="true" aria-controls="panel-images">Images</button>
     <button class="tab" id="tab-pdf" type="button" role="tab" aria-selected="false" aria-controls="panel-pdf">PDF</button>
     <button class="tab" id="tab-diagram" type="button" role="tab" aria-selected="false" aria-controls="panel-diagram">Diagrams</button>
     <button class="tab" id="tab-ocr" type="button" role="tab" aria-selected="false" aria-controls="panel-ocr">OCR</button>
+    <button class="tab" id="tab-lock" type="button" role="tab" aria-selected="false" aria-controls="panel-lock">Lock</button>
   </div>
   <main id="main" tabindex="-1">
     <div id="panel-images" role="tabpanel" aria-labelledby="tab-images">
@@ -201,6 +202,25 @@ C -> D(Save Manifest)</textarea>
           <input id="ocrProbe" type="file" accept="image/*">
         </label>
         <p id="ocrBudgetMsg" class="hint" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <div id="panel-lock" role="tabpanel" aria-labelledby="tab-lock" hidden>
+      <section class="card panel">
+        <h2>Lock a file</h2>
+        <p class="hint">Encrypts one file on this device with your passphrase (AES-256-GCM). If you forget the passphrase, nobody can open the file, so keep the original until you have tried it. Up to 25 MB.</p>
+        <label class="field">File to lock <input id="lockFile" type="file"></label>
+        <label class="field">Passphrase <input id="lockPass" type="password" autocomplete="new-password"></label>
+        <label class="field">Passphrase again <input id="lockPass2" type="password" autocomplete="new-password"></label>
+        <div class="row"><button class="btn" id="lockGo" type="button">Lock file</button></div>
+        <p id="lockMsg" class="hint" role="status"></p>
+      </section>
+      <section class="card panel">
+        <h2>Open a locked file</h2>
+        <label class="field">Locked file <input id="unlockFile" type="file"></label>
+        <label class="field">Passphrase <input id="unlockPass" type="password" autocomplete="current-password"></label>
+        <div class="row"><button class="btn" id="unlockGo" type="button">Open file</button></div>
+        <p id="unlockMsg" class="hint" role="status"></p>
       </section>
     </div>
 
@@ -604,8 +624,8 @@ var rough=function(){"use strict";function t(t,e,s){if(t&&t.length){const[n,o]=e
 
   // Tabs (Images / PDF / Diagrams / OCR) with deep links: #tool/<slug>
   var APP = "TrimTuck Tools";
-  var tabNames = ["images", "pdf", "diagram", "ocr"];
-  var TAB_LABEL = { images: "Images", pdf: "PDF", diagram: "Diagrams", ocr: "OCR" };
+  var tabNames = ["images", "pdf", "diagram", "ocr", "lock"];
+  var TAB_LABEL = { images: "Images", pdf: "PDF", diagram: "Diagrams", ocr: "OCR", lock: "Lock" };
   // slug -> tab and the control to focus. The first four are the canonical tab URLs; the rest are single tools.
   var ROUTES = {
     "images": { tab: "images", focus: "panel-images" },
@@ -618,9 +638,10 @@ var rough=function(){"use strict";function t(t,e,s){if(t&&t.length){const[n,o]=e
     "pdf-extract-pages": { tab: "pdf", focus: "pdfSplit", name: "Extract PDF pages" },
     "pdf-extract-text": { tab: "pdf", focus: "pdfExtractText", name: "Extract PDF text" },
     "sketch-diagrams": { tab: "diagram", focus: "diagRender", name: "Sketch diagrams" },
-    "ocr-budget": { tab: "ocr", focus: "ocrProbe", name: "OCR file-size check" }
+    "ocr-budget": { tab: "ocr", focus: "ocrProbe", name: "OCR file-size check" },
+    "lock-file": { tab: "lock", focus: "lockFile", name: "Lock a file" }
   };
-  var TAB_SLUG = { images: "images", pdf: "pdf", diagram: "diagrams", ocr: "ocr" };
+  var TAB_SLUG = { images: "images", pdf: "pdf", diagram: "diagrams", ocr: "ocr", lock: "lock-file" };
   var firstRoute = true;
   function showTab(name) {
     tabNames.forEach(function (t) {
@@ -694,6 +715,59 @@ var rough=function(){"use strict";function t(t,e,s){if(t&&t.length){const[n,o]=e
       return digest;
     });
   }
+
+  // Lock a file: "OMNLOCK1" + 16-byte salt + 12-byte IV + AES-256-GCM of (name length, name, bytes).
+  var LOCK_MAGIC = "OMNLOCK1", LOCK_ROUNDS = 600000;
+  function lockKey(pass, salt, use) {
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(pass.normalize("NFC")), "PBKDF2", false, ["deriveKey"]).then(function (base) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: LOCK_ROUNDS }, base, { name: "AES-GCM", length: 256 }, false, [use]);
+    });
+  }
+  function lockFail(id, text) { $(id).textContent = text; }
+  $("lockGo").addEventListener("click", function () {
+    var f = $("lockFile").files[0], pass = $("lockPass").value;
+    if (!f) return lockFail("lockMsg", "Choose a file first.");
+    if (f.size > MAX_BYTES) return lockFail("lockMsg", f.name + " is larger than 25 MB.");
+    if (pass.length < 8) return lockFail("lockMsg", "Use a passphrase of at least 8 characters.");
+    if (pass !== $("lockPass2").value) return lockFail("lockMsg", "The two passphrases do not match.");
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    var nameBytes = new TextEncoder().encode(f.name), magic = new TextEncoder().encode(LOCK_MAGIC);
+    $("lockGo").disabled = true; lockFail("lockMsg", "Locking\u2026");
+    Promise.all([f.arrayBuffer(), lockKey(pass, salt, "encrypt")]).then(function (got) {
+      var plain = new Uint8Array(4 + nameBytes.length + got[0].byteLength);
+      new DataView(plain.buffer).setUint32(0, nameBytes.length);
+      plain.set(nameBytes, 4); plain.set(new Uint8Array(got[0]), 4 + nameBytes.length);
+      return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: magic }, got[1], plain);
+    }).then(function (sealed) {
+      return pushResult(f.name + ".locked", new Blob([magic, salt, iv, sealed], { type: "application/octet-stream" }));
+    }).then(function () {
+      $("lockPass").value = ""; $("lockPass2").value = "";
+      lockFail("lockMsg", "Locked. Save it from Results below.");
+    }).catch(function (e) { lockFail("lockMsg", "Could not lock the file: " + (e && e.message || e)); })
+      .then(function () { $("lockGo").disabled = false; });
+  });
+  $("unlockGo").addEventListener("click", function () {
+    var f = $("unlockFile").files[0], pass = $("unlockPass").value;
+    if (!f) return lockFail("unlockMsg", "Choose a locked file first.");
+    if (f.size > MAX_BYTES + 4096) return lockFail("unlockMsg", f.name + " is too large.");
+    $("unlockGo").disabled = true; lockFail("unlockMsg", "Opening\u2026");
+    f.arrayBuffer().then(function (buf) {
+      var all = new Uint8Array(buf);
+      if (all.length < 52 || new TextDecoder().decode(all.subarray(0, 8)) !== LOCK_MAGIC) throw new Error("That is not a locked file made here.");
+      return lockKey(pass, all.subarray(8, 24), "decrypt").then(function (key) {
+        return crypto.subtle.decrypt({ name: "AES-GCM", iv: all.subarray(24, 36), additionalData: all.subarray(0, 8) }, key, all.subarray(36))
+          .catch(function () { throw new Error("Wrong passphrase, or the file is damaged."); });
+      });
+    }).then(function (plain) {
+      var n = new DataView(plain).getUint32(0);
+      var name = new TextDecoder().decode(new Uint8Array(plain, 4, n)).replace(/[\\/\u0000-\u001f]/g, "_") || "opened-file";
+      return pushResult(name, new Blob([new Uint8Array(plain, 4 + n)], { type: "application/octet-stream" })).then(function () {
+        $("unlockPass").value = "";
+        lockFail("unlockMsg", "Opened " + name + ". Save it from Results below.");
+      });
+    }).catch(function (e) { lockFail("unlockMsg", e && e.message || String(e)); })
+      .then(function () { $("unlockGo").disabled = false; });
+  });
 
   // Batch B: Offline PDF merge, split, and content-stream text extraction
   var pdfItems = [];

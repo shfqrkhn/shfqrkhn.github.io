@@ -27,6 +27,14 @@ with sync_playwright() as pw:
     q('#store').select_option('all')
     check('all', q('#results .store-tag').count()>1)
 
+    block = "id => document.getElementById(id).textContent.trim()"
+    check('page ships one copy of the game data', pg.evaluate(block, 'directory-backup') == '' and pg.evaluate(block, 'directory-data') != '')
+    check('no damaged-snapshot note', 'recovery snapshot was damaged' not in pg.inner_text('body'))
+    with pg.expect_download() as saved:
+        pg.evaluate("document.getElementById('save-html').click()")
+    text = Path(saved.value.path()).read_text(encoding='utf-8')
+    body = text.split('id="directory-backup"', 1)[1].split('>', 1)[1].split('</script>', 1)[0]
+    check('saved copy carries a recovery snapshot', len(body.strip()) > 1000)
     check('phone width', pg.evaluate('document.documentElement.scrollWidth <= innerWidth'))
     check('no uncaught errors', not errors)
     if errors: print(errors)
