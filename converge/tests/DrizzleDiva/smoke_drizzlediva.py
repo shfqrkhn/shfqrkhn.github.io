@@ -389,6 +389,41 @@ def reopened(s):
 
 
 @journey
+def hidden_first_load(s):
+    m = Mock()
+    ctx = s.browser.new_context(viewport=dict(width=360, height=640), locale="en-CA", timezone_id="America/Toronto", accept_downloads=True, service_workers="block")
+    ctx.route("**/*", m.handle)
+    ctx.add_init_script("window.__vis='hidden';Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>window.__vis});")
+    t = Tab(s, m, ctx=ctx, url="#at=43.6777,-79.6248&name=Toronto%20Pearson&cc=CA&iata=yyz")
+    t.p.wait_for_timeout(150)
+    check("hidden first load calls nothing and does not claim no connection", not m.calls and t.has("#fc-msg", "Loading the forecast") and not t.p.locator("#fc-msg button").is_visible() and t.has("#years-note", "Loading past years"), (m.calls, t.text("#fc-msg"), t.text("#years-note")))
+    t.p.evaluate("()=>{window.__vis='visible';document.dispatchEvent(new Event('visibilitychange'))}")
+    t.idle()
+    check("becoming visible loads the forecast without Retry", t.has("#place", "Toronto Pearson") and t.has("#wear", "Heavy coat") and not t.text("#fc-msg") and "2025" in t.text("#years"), (t.text("#today"), t.text("#years")))
+    t.close()
+    m = Mock()
+    ctx = s.browser.new_context(viewport=dict(width=360, height=640), locale="en-CA", timezone_id="America/Toronto", accept_downloads=True, service_workers="block")
+    ctx.route("**/*", m.handle)
+    saved = json.dumps({"schema": 1, "places": [{"id": "g1", "name": "Ottawa", "region": "Ontario", "country": "Canada", "cc": "CA", "lat": 45.41, "lon": -75.7, "tz": "America/Toronto"}], "activeId": "g1", "units": "c", "warmth": 0})
+    ctx.add_init_script("const k=%s,v=%s;if(!localStorage.getItem(k))localStorage.setItem(k,v);window.__vis='hidden';Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>window.__vis});" % (json.dumps(KEY), json.dumps(saved)))
+    t = Tab(s, m, ctx=ctx, url="#week")
+    t.p.wait_for_timeout(150)
+    check("hidden saved place without cache says loading", not m.calls and t.has("#fc-msg", "Loading the forecast") and not t.p.locator("#fc-msg button").is_visible(), (m.calls, t.text("#fc-msg")))
+    t.p.evaluate("()=>{window.__vis='visible';document.dispatchEvent(new Event('visibilitychange'))}")
+    t.idle(); t.p.wait_for_timeout(150)
+    top = t.p.evaluate("()=>document.getElementById('week').getBoundingClientRect().top")
+    check("becoming visible loads the saved place and opens #week", t.has("#place", "Ottawa") and t.has("#wear", "Heavy coat") and not t.text("#fc-msg") and -5 <= top < 640, (top, t.text("#today")))
+    t.p.evaluate("()=>{window.__vis='hidden'}")
+    t.time(NOW + dt.timedelta(minutes=40)); m.feels = -20; m.calls.clear()
+    t.p.reload(); t.p.wait_for_timeout(150)
+    check("hidden reload with recent cache keeps last result and calls nothing", not m.calls and t.has("#wear", "Heavy coat, hat, gloves") and t.has("#age", "40 min") and not t.text("#fc-msg"), (m.calls, t.text("#today")))
+    t.p.evaluate("()=>{window.__vis='visible';document.dispatchEvent(new Event('visibilitychange'))}")
+    t.idle()
+    check("becoming visible refreshes cached place", t.has("#wear", "base layer") and len(m.calls) > 0, (t.text("#wear"), len(m.calls)))
+    t.close()
+
+
+@journey
 def service_failures(s):
     m = Mock(); m.plan["history"] = lambda r, q: r.fulfill(status=500, body="{}", headers={"access-control-allow-origin": "*"})
     t = Tab(s, m); t.add("Ottawa"); t.idle()
