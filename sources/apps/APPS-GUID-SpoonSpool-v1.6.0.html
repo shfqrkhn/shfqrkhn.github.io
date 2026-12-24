@@ -360,6 +360,18 @@ body.cooking .step p{font-size:1.25rem}
     <label class="field-label" for="recipe-search">Search recipes</label>
     <input id="recipe-search" type="search" autocomplete="off">
     <ul class="rr-list" id="index-list" aria-label="Recipes"></ul>
+    <details id="dough">
+      <summary>Dough calculator</summary>
+      <div class="free">
+        <label>Pieces<input type="number" id="dough-n" value="4" min="1" max="100" inputmode="numeric"></label>
+        <label>Grams each<input type="number" id="dough-g" value="250" min="1" max="5000" inputmode="numeric"></label>
+        <label>Water %<input type="number" id="dough-water" value="65" min="30" max="120" step="0.5" inputmode="decimal"></label>
+        <label>Salt %<input type="number" id="dough-salt" value="2.8" min="0" max="10" step="0.1" inputmode="decimal"></label>
+        <label>Yeast %<input type="number" id="dough-yeast" value="0.4" min="0" max="10" step="0.1" inputmode="decimal"></label>
+      </div>
+      <p id="dough-out" role="status"></p>
+      <p class="note">Percentages are of the flour weight. Yeast means instant dry yeast.</p>
+    </details>
   </section>
   <div id="recipe-view" hidden>
   <p class="rr-back"><a href="#index" id="back-index">All recipes</a></p>
@@ -1538,6 +1550,18 @@ function showView(first){
   if(!first){var hd=inRecipe?$('#app-title'):$('#index-title');if(hd){hd.focus({preventScroll:true});}}
   onScroll();
 }
+(function(){
+  var ids=['n','g','water','salt','yeast'];
+  function paint(){
+    var v=ids.map(function(k){var s=$('#dough-'+k).value;return s===''?NaN:Number(s);});
+    if(!v.every(function(x){return x>=0;})||!v[0]||!v[1]){$('#dough-out').textContent='Enter a number in every box.';return;}
+    var flour=v[0]*v[1]/(1+(v[2]+v[3]+v[4])/100);
+    function g(x){return (x<100?Math.round(x*10)/10:Math.round(x))+' g';}
+    $('#dough-out').textContent='Flour '+g(flour)+', Water '+g(flour*v[2]/100)+', Salt '+g(flour*v[3]/100)+', Yeast '+g(flour*v[4]/100);
+  }
+  ids.forEach(function(k){$('#dough-'+k).addEventListener('input',paint);});
+  paint();
+})();
 window.addEventListener('hashchange',function(){showView(false);});
 (function(){
   function paintCook(){
