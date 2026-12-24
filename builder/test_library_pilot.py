@@ -208,12 +208,12 @@ class TestLibraryPilot(unittest.TestCase):
         reviewed = reviewed_identities()
         self.assertEqual({p["id"] for p in inv["courses"] + inv["activeNonCourse"] + inv["archived"]}, set(reviewed))
         self.assertEqual({p["id"] for p in inv["archived"]}, {i for i, row in reviewed.items() if row[1]})
-        self.assertEqual(inv["total"], 42)
+        self.assertEqual(inv["total"], 43)
         self.assertEqual(len(inv["courses"]), 16)
-        self.assertEqual(len(inv["activeNonCourse"]), 16)
+        self.assertEqual(len(inv["activeNonCourse"]), 17)
         self.assertEqual(len(inv["archived"]), 10)
-        self.assertEqual(inv["topLevelBefore"], 32)
-        self.assertEqual(inv["topLevelWithLibrary"], 17)
+        self.assertEqual(inv["topLevelBefore"], 33)
+        self.assertEqual(inv["topLevelWithLibrary"], 18)
 
     def test_t21_library_pilot_overlay_lazy_loading_crosslist_and_isolation(self):
         inv = classify_portfolio()

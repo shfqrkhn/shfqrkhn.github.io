@@ -275,6 +275,12 @@
       "GlobalGambit Strategy Reader"
     ]
   ],
+  "planepeeper-flight-map": [
+    "apps/planepeeper-flight-map",
+    false,
+    [],
+    []
+  ],
   "playlistprof-youtube-channels": [
     "references/playlistprof-youtube-channels",
     false,

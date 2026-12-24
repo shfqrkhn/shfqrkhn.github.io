@@ -1010,6 +1010,25 @@
    "archived": false,
    "license": "MIT"
   },
-  {"id": "planepeeper-flight-map", "title": "PlanePeeper Flight Map", "kind": "apps", "slug": "planepeeper-flight-map", "form": "remote", "url": "https://shfqrkhn.github.io/planepeeper/", "host": "GitHub Pages", "version": "0.8.9", "topic": "home", "blurb": "Watch live flights on a map. Unofficial single-file build of Aeris. Needs a network.", "keywords": "planepeeper flights planes aircraft live map aeris tracker radar airport", "icon": "planepeeper-flight-map", "tagline": "Live flight map", "hue": 220, "new_app_justification": "Owner-approved app, hosted in its own repository under AGPL-3.0 and listed here as an external link. No current page shows live flights, so there is no host app to extend. It adds no page weight or storage here and duplicates no existing app.", "private": false, "archived": false, "license": "AGPL-3.0-only"}
+  {
+   "id": "planepeeper-flight-map",
+   "title": "PlanePeeper Flight Map",
+   "kind": "apps",
+   "slug": "planepeeper-flight-map",
+   "form": "remote",
+   "url": "https://shfqrkhn.github.io/planepeeper/",
+   "host": "GitHub Pages",
+   "version": "0.8.9",
+   "topic": "home",
+   "blurb": "Watch live flights on a map. Unofficial single-file build of Aeris. Needs a network.",
+   "keywords": "planepeeper flights planes aircraft live map aeris tracker radar airport",
+   "icon": "planepeeper-flight-map",
+   "tagline": "Live flight map",
+   "hue": 220,
+   "new_app_justification": "Owner-approved app, hosted in its own repository under AGPL-3.0 and listed here as an external link. No current page shows live flights, so there is no host app to extend. It adds no page weight or storage here and duplicates no existing app.",
+   "private": false,
+   "archived": false,
+   "license": "AGPL-3.0-only"
+  }
  ]
 }

@@ -221,6 +221,12 @@ class BuiltSite(unittest.TestCase):
             missed = page.evaluate("""asked=>asked.filter(([title,name])=>!OmnevumSearch
                 .find(OmnevumLibrary.entries,name,{}).shown.slice(0,3).some(e=>e.title===title))""", asked)
             self.assertEqual(missed, [])
+            for p in pages:
+                if p.get("form") == "remote":  # an app hosted elsewhere opens at its own address, marked as leaving
+                    page.fill("#q", p["title"])
+                    page.wait_for_selector('body[data-done="%s"]' % p["title"])
+                    link = page.locator("#results a").first
+                    self.assertEqual((link.get_attribute("href"), link.get_attribute("target")), (p["url"], "_blank"))
             self.assertEqual(page.locator("#status").inner_text().count("could not"), 0)
             page.fill("#q", "Quick toast")
             page.wait_for_selector('body[data-done="Quick toast"]')

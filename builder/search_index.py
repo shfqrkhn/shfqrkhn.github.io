@@ -42,11 +42,12 @@ def entries(apps, records):
     """(title row, descriptive words) for every public app and record."""
     out = []
     for a in apps:
-        if a.get("sensitive") or not a.get("dir"):
+        address = a.get("url") if a.get("form") == "remote" else a["dir"] + "/" if a.get("dir") else None
+        if a.get("sensitive") or not address:
             continue
         old = list(a.get("former_names") or []) + [x.split("/")[-1] for x in a.get("aliases") or []]
         words = " ".join(a.get(k) or "" for k in ("blurb", "keywords", "tagline"))
-        out.append(([a["title"], a["dir"] + "/", a["kind"], "en", [], old, int(bool(a.get("archived")))], words))
+        out.append(([a["title"], address, a["kind"], "en", [], old, int(bool(a.get("archived")))], words))
     for r in records:
         if r.get("renderer") == "text":
             href = item_path(r)

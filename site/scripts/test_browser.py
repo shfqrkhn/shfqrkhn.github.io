@@ -147,11 +147,11 @@ def run_suite():
             )
             pg.wait_for_selector("#today:not([hidden])", timeout=TEST_TIMEOUT_MS)
             expected_active = sorted(
-                [a["id"] for a in cat["apps"] if not a["archived"] and not a["sensitive"] and a.get("form") != "remote" and a.get("kind") != "courses"]
+                [a["id"] for a in cat["apps"] if not a["archived"] and not a["sensitive"] and a.get("kind") != "courses"]
                 + (["course-library"] if any(a.get("kind") == "courses" and not a["archived"] and not a["sensitive"] for a in cat["apps"]) else [])
             )
             actual_active = sorted(pg.locator(".groups a.tile[data-id]").evaluate_all("(els) => els.map(e => e.dataset.id)"))
-            expected_arch = sorted(a["id"] for a in cat["apps"] if a["archived"] and not a["sensitive"] and a.get("form") != "remote")
+            expected_arch = sorted(a["id"] for a in cat["apps"] if a["archived"] and not a["sensitive"])
             actual_arch = sorted(pg.locator(".arch a.tile[data-id]").evaluate_all("(els) => els.map(e => e.dataset.id)"))
             ok(
                 "hub: consolidated ScrollShed tile replaces course flood, no search box and no filter chips",
@@ -622,7 +622,7 @@ def run_suite():
             for k in kinds:
                 pg.goto(B + k + "/", wait_until="load", timeout=TEST_TIMEOUT_MS)
                 n = pg.locator("a.tile").count()
-                ok("group %s lists %d and has header Look toggle" % (k, n), n == sum(1 for x, _, _ in all_pages if x == k) and pg.get_attribute("a.ib", "href") == "../" and pg.locator("#look").count() == 1)
+                ok("group %s lists %d and has header Look toggle" % (k, n), n == sum(1 for a in cat["apps"] if a["kind"] == k and not a["sensitive"]) and pg.get_attribute("a.ib", "href") == "../" and pg.locator("#look").count() == 1)
 
             shard_visit = visit if shards > 1 else all_pages
             visit_pages(ctx, "every page: 200, no errors, home link", shard_visit)

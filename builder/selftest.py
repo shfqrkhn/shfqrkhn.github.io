@@ -218,7 +218,7 @@ if shard_on(1):
         wasm_ok = os.path.isfile(os.path.join(OUT, "tools", "zzwasm", "pkg", "m.wasm"))
         ok(
             "bundle with WebAssembly builds and verifies",
-            r.returncode == 0 and wasm_ok and re.search(r"(?<!\d)1 remote", r.stdout) is not None,
+            r.returncode == 0 and wasm_ok and re.search(r"(?<!\d)%d remote" % sum(p.get("form") == "remote" for p in reg["pages"]), r.stdout) is not None,
             (r.stdout + r.stderr)[-400:],
         )
         ok(
