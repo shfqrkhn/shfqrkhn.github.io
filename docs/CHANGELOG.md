@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-24: The home page lists PlanePeeper as version 0.9.0-single.3, matching the live flight map. Test: `builder/test_hub_external.py`.
 - 2026-12-24: SpoonSpool has a dough calculator on its recipe list: pieces, weight and baker's percentages give grams of flour, water, salt and yeast. Test: `converge/tests/SpoonSpool/test_dough.py`.
 - 2026-12-24: TrimTuck can lock a file with a passphrase (AES-256-GCM, on this device) and open it again. Test: `converge/tests/TrimTuck/test_lock.py`.
 - 2026-12-24: StashSensei has two more calculators: the price of something as hours of work, and what is safe to spend each day until payday, both from figures you type. Test: `converge/tests/PennyPlanner/test_calculators.py`.

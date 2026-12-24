@@ -1,10 +1,12 @@
 """The home page lists an app hosted elsewhere as a marked external link that keeps its licence in the catalog."""
+import json
 import pathlib
 import unittest
 from playwright.sync_api import sync_playwright
 
 SITE = pathlib.Path(__file__).resolve().parents[1] / "site"
 URL = "https://shfqrkhn.github.io/planepeeper/"
+VERSION = "0.9.0-single.3"
 
 
 class HubExternal(unittest.TestCase):
@@ -19,7 +21,11 @@ class HubExternal(unittest.TestCase):
             tile.wait_for(state="attached", timeout=5000)
             self.assertEqual((tile.get_attribute("href"), tile.get_attribute("target")), (URL, "_blank"))
             self.assertIn("opens another site", tile.get_attribute("title"))
-            self.assertIn("AGPL-3.0", (SITE / "index.html").read_text(encoding="utf-8"))
+            html = (SITE / "index.html").read_text(encoding="utf-8")
+            self.assertIn("AGPL-3.0", html)
+            catalog = json.loads(pg.locator("#catalogData").inner_text())
+            entry = next(a for a in catalog["apps"] if a["id"] == "planepeeper-flight-map")
+            self.assertEqual((entry["version"], entry["address"], entry["license"]), (VERSION, URL, "AGPL-3.0-only"))
             pg.evaluate("const p=document.getElementById('panel-apps');p.hidden=false;p.style.display='block'")
             tile.scroll_into_view_if_needed()
             self.assertEqual(tile.locator(".tg").inner_text(), "Flight Map")
