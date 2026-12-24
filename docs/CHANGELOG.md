@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-23: FlexxFiles shows start and end drawings in "Technique, warm-up, setup" for 90 exercises (Bryl Lim and Everkinetic, CC BY-SA 4.0, credit in the app). Test: `builder/test_exercise_pictures.py`.
 - 2026-12-23: FlexxFiles and MellowMuffle now say to reload when another tab upgrades their storage, as MullMatrix does, instead of silently no longer saving.
 - 2026-12-23: FlexxFiles imported workouts and the exercise name report show a middle dot between parts instead of a stray question mark, and its old tests match the current screens again.
 - 2026-12-23: The home page's Today panel shows the weather DrizzleDiva last fetched, when it is under three hours old.

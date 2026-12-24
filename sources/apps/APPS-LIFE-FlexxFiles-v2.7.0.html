@@ -133,6 +133,7 @@ details>summary{list-style-position:inside}
 .toolbar{display:flex;gap:var(--sp-8);flex-wrap:wrap}
 .toolbar .btn,.toolbar button.pill{flex:1 1 auto}
 .current-card{padding:var(--sp-16) var(--sp-16) var(--sp-20);border-color:var(--line)}
+.expics{margin:0 0 var(--sp-12)}.expics-row{display:flex;gap:8px}.expics img{width:100%;max-width:192px;height:auto;min-width:0;background:#202124;border-radius:8px}
 .current-exercise{font-size:var(--t-l);font-weight:700;line-height:1.1;margin:var(--sp-2) 0 var(--sp-4);overflow-wrap:anywhere}
 .current-set{display:grid;gap:var(--sp-10);margin:var(--sp-12) 0 0}
 .big-field{display:grid;gap:var(--sp-4)}
@@ -355,6 +356,10 @@ el.addEventListener("change",function(){defaults(el.value==="kg");run()});
 var rs=$("pm-reset");if(rs)rs.addEventListener("click",function(){var u=$("pm-unit").value;standard(u==="kg");$("pm-saved").textContent="Standard plates restored.";if(window.__plateSave)window.__plateSave({unit:u,reset:true});run()})}
 document.readyState==="loading"?document.addEventListener("DOMContentLoaded",wire):wire()})();</script>
 <footer class="foot"><p><strong>FlexxFiles Workout Log 2.7.0</strong>, build 2026-12-16-a, schema 7</p><p><span id="foot-content"></span></p><p>Data stays in this browser. Files are not encrypted.</p><p><a href="https://shfqrkhn.github.io/" rel="noopener noreferrer">shfqrkhn.github.io</a></p><div class="row"><button class="linkbtn" type="button" data-action="show-help">Help</button><button class="linkbtn" type="button" data-action="show-licences">Licences</button></div></footer><template id="licences-src">DOMPurify, version 3.5.1, SPDX Apache-2.0 (dual-licensed Apache-2.0 OR MPL-2.0; bundled under Apache-2.0).
+Exercise drawings: Bryl Lim (https://github.com/bryllim/workout-guide), adapted from Everkinetic (https://github.com/everkinetic/data).
+Licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Changed: first and last frame only, resized to 192 px.
+The resized drawings in this app are shared under the same licence.
+
 Copyright (c) Cure53 and other contributors (https://github.com/cure53/DOMPurify)
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
@@ -1011,6 +1016,9 @@ This is free and unencumbered software released into the public domain. Anyone i
 @@DOMPURIFY@@
 </script>
 <script>
+@@FLEXX-PICS@@
+</script>
+<script>
 @@BACKUP-CORE@@
 </script>
 <script>'use strict';
@@ -1499,7 +1507,8 @@ function setChip(e,i){return`<span class="set-chip ${e.sets[i]?.done?'done':''}"
 function guideIdForName(n){for(const p of Object.values(PLAN))for(const x of [...p.pairs.flatMap(q=>q.ex),p.core])if(x.name===n&&GUIDES[x.id])return x.id;for(const k of Object.keys(GUIDES))if(GUIDES[k].name===n)return k;return null}
 function baseGuide(def,variant){let gid=guideIdForName(variant);if(!gid&&variant===def.name&&GUIDES[def.id])gid=def.id;const g=gid&&GUIDES[gid];if(g)return{equipment:g.equipment,setup:g.setup,steps:g.do,mistake:g.avoid};const LX=libIndex().get(variant);if(LX)return{equipment:LX.equipment||'Not listed',setup:'Use a stable setup and a comfortable range of motion. Primary muscles: '+((LX.primaryMuscles||[]).join(', ')||'not listed')+'.',steps:'Move under control. This exercise comes from the built-in exercise list, which has no form cues; use the form search for a demonstration.',mistake:'Do not assume the original exercise setup applies to this substitute.'};return{equipment:'Varies by selected substitute',setup:'Use the selected variation normal stable setup and a comfortable range.',steps:'Move under control; use the external form search when variant-specific demonstration is needed.',mistake:'Do not assume the original exercise setup applies to this substitute.'}}
 function noteKey(id,v){return id+'|'+v}function getExerciseNote(id,v){return db.prefs.exerciseNotes?.[noteKey(id,v)]||''}
-function exerciseGuideHtml(def,e){const x=baseGuide(def,e.variant);return`<div class="guide-grid"><p><strong>Setup:</strong> ${esc(x.setup)}</p><p><strong>Do:</strong> ${esc(x.steps)}</p><p><strong>Avoid:</strong> ${esc(x.mistake)}</p><p class="tiny muted"><strong>Equipment:</strong> ${esc(x.equipment)}<br><strong>Load convention:</strong> ${esc(loadConvention(e.variant,e.loadMode))}</p></div>`}
+function exercisePicsHtml(name){const slug=FLEXX_PICS.names[String(name).toLowerCase()];if(!slug)return'';return`<figure class="expics"><div class="expics-row">${FLEXX_PICS.pictures[slug].map((d,i)=>`<img src="data:image/webp;base64,${d}" width="192" height="192" alt="${esc(name)}, ${i?'end':'start'} position">`).join('')}</div><figcaption class="tiny muted">Drawings: Bryl Lim and Everkinetic, CC BY-SA 4.0, resized.</figcaption></figure>`}
+function exerciseGuideHtml(def,e){const x=baseGuide(def,e.variant);return`${exercisePicsHtml(e.variant)}<div class="guide-grid"><p><strong>Setup:</strong> ${esc(x.setup)}</p><p><strong>Do:</strong> ${esc(x.steps)}</p><p><strong>Avoid:</strong> ${esc(x.mistake)}</p><p class="tiny muted"><strong>Equipment:</strong> ${esc(x.equipment)}<br><strong>Load convention:</strong> ${esc(loadConvention(e.variant,e.loadMode))}</p></div>`}
 function primerHtml(e){const p=e.primer;return`<details class="primer"><summary>Optional warm-up set ${p.done?'(logged)':''}</summary><p class="tiny muted">Not counted as a working set or progression evidence.</p>${rampHtml(e)}<div class="setrow"><label>W</label><input aria-label="Warm-up load" data-input="primer-load" data-id="${esc(e.id)}" inputmode="decimal" placeholder="${esc(unit())}" value="${esc(p.load)}"><input aria-label="Warm-up reps" data-input="primer-reps" data-id="${esc(e.id)}" inputmode="numeric" placeholder="reps" value="${esc(p.reps)}"><button class="check ${p.done?'done':''}" data-action="toggle-primer" data-id="${esc(e.id)}" aria-label="Mark warm-up set ${p.done?'not complete':'complete'}">${p.done?'Done':'Log'}</button></div></details>`}
 const ICON_MINUS='<svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l14 0"/></svg>',ICON_PLUS='<svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg>';
 function stepField(field,label,e,x,value,base,placeholder){const common=`data-id="${esc(e.id)}" data-index="${x.setIndex}"`,name=field==='load'?'load':'reps';return`<div class="big-field"><label for="f-${field}">${esc(label)}</label><div class="stepper"><button class="step" type="button" data-action="step" data-field="${field}" data-dir="-1" data-base="${esc(base)}" ${common} aria-label="Decrease ${name}">${ICON_MINUS}</button><input id="f-${field}" aria-label="${esc(label)}" data-input="set-${field}" ${common} inputmode="${field==='load'?'decimal':'numeric'}" value="${esc(value)}" placeholder="${esc(placeholder)}"><button class="step" type="button" data-action="step" data-field="${field}" data-dir="1" data-base="${esc(base)}" ${common} aria-label="Increase ${name}">${ICON_PLUS}</button></div></div>`}
