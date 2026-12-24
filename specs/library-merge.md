@@ -1,6 +1,6 @@
 # Library merge: one shelf, and a place to carry on studying
 
-Status: waiting for the owner's approval. Approach picked by the owner 2026-12-24.
+Status: approved by the owner 2026-12-24. Approach picked by the owner 2026-12-24.
 
 ## Job
 
