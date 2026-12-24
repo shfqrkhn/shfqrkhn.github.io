@@ -20,11 +20,12 @@ Apps, topic `home`. Built page under 250 KB, no runtime libraries. First open of
 - **AC-4:** Every result shows its age. At 3 hours old, advice is replaced by "Needs a connection".
 - **AC-5:** Official warnings for Canada, the US, Germany and Norway show the unchanged text, the agency, the required credit and an official link. A failed or uncovered check is never shown as "no warnings", and a warning not yet in force says when it starts.
 - **AC-6:** If one service fails, the rest of the page still works and that part says why, with Retry.
-- **AC-7:** Location is asked for only on a tap. Coordinates are rounded to 2 decimals before they are sent. No place appears in the address.
+- **AC-7:** Location is asked for only on a tap. Coordinates are rounded to 2 decimals before they are sent. The app puts no place in the address; a linked airport that arrives there is removed once read.
 - **AC-8:** The page's policy allows only the ten named weather hosts and this site. Service text is inserted as text, never as markup.
 - **AC-9:** Lines below the advice appear only when they matter: rain or snow starting within 3 hours, a change in clothing within 3 hours, and frost on a cold night after a mild day.
 - **AC-10:** Air quality shows Environment Canada's nearest station in Canada, otherwise a named model estimate. No answer means no line.
 - **AC-11:** An opened day says what yesterday's forecast said for it. A past date from 1940 shows as a weather-archive estimate. "Copy today" carries no place name. The forecast log downloads as CSV.
+- **AC-12:** A link may name an airport (see below). The app opens it in one "linked airport" place, replaced by the next link. Every part of the address is checked; anything odd is ignored, and with 8 places saved the app says so.
 
 ## Storage and offline
 
@@ -41,6 +42,8 @@ Invented place and weather in the shared demo's own storage, no requests, and a 
 ## Links other apps can use
 
 `#today`, `#week` and `#years` open that part for the active place.
+
+`#at=<lat>,<lon>&name=<airport name>&cc=<ISO country>&iata=<code>` opens an airport. `at` and `name` are required; without `cc`, official warnings are tried for Canada and the US only. It is for public airport coordinates, never a home position. Ignored in the demo. With `iata`, the app links to `https://shfqrkhn.github.io/planepeeper/?city=<code>`.
 
 ## Tests
 

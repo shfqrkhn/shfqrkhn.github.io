@@ -393,7 +393,16 @@
     if (p.tz !== null) { try { zoned(0, p.tz); } catch (e) { return false; } }
     return true;
   }
-  const place = p => ({ id: p.id, name: p.name, region: p.region || '', country: p.country || '', cc: p.cc, lat: coord(p.lat), lon: coord(p.lon), tz: p.tz });
+  const place = p => ({ id: p.id, name: p.name, region: p.region || '', country: p.country || '', cc: p.cc, lat: coord(p.lat), lon: coord(p.lon), tz: p.tz, ...(/^[a-z]{3}$/.test(p.iata) ? { iata: p.iata } : null) });
+  // A place another app put in the address: #at=lat,lon&name=...&cc=CA&iata=yyz. Anyone can write an address, so every part is checked.
+  function fromLink(hash) {
+    const q = new URLSearchParams(String(hash).slice(1));
+    const at = /^(-?\d{1,2}(?:\.\d{1,8})?),(-?\d{1,3}(?:\.\d{1,8})?)$/.exec(q.get('at') || '');
+    const name = (q.get('name') || '').replace(/[\p{Cc}\p{Cf}]/gu, '').trim().slice(0, 80), cc = q.get('cc') || '', iata = (q.get('iata') || '').toLowerCase();
+    if (!at) return null;
+    const p = { id: 'airport', name, region: '', country: '', cc: /^[A-Z]{2}$/.test(cc) ? cc : null, lat: Number(at[1]), lon: Number(at[2]), tz: null, iata };
+    return validPlace(p) ? place(p) : null;
+  }
   const unique = a => new Set(a.map(p => p.id)).size === a.length;
   const UNITS = ['c', 'f'], WARMTH = [-1, 0, 1];
   function readState(text, units) {
@@ -411,7 +420,7 @@
   const validBackup = b => Boolean(b && b.app === 'drizzlediva-weather' && b.schema === 1 && Array.isArray(b.places) && b.places.length <= MAX_PLACES && b.places.every(validPlace) && unique(b.places) &&
     UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
 
-  const api = { HOUR, OLD_MS, MAX_PLACES, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, readState, validBackup,
+  const api = { HOUR, OLD_MS, MAX_PLACES, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, fromLink, readState, validBackup,
     soon, wetSoon, frost, airCountry, moved, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

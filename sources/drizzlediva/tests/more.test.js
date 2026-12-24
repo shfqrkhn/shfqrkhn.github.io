@@ -139,3 +139,16 @@ test('a small drift of the phone keeps the forecast log, a move does not', () =>
   assert.ok(!L.moved({ lat: 45.42, lon: -75.69 }, { lat: 45.43, lon: -75.71 }));
   assert.ok(L.moved({ lat: 45.42, lon: -75.69 }, { lat: 45.5, lon: -73.57 }));
 });
+
+test('a linked airport is read from the address, and anything odd is refused', () => {
+  const p = L.fromLink('#at=43.6777,-79.6248&name=Toronto%20Pearson&cc=CA&iata=YYZ');
+  assert.deepEqual(p, { id: 'airport', name: 'Toronto Pearson', region: '', country: '', cc: 'CA', lat: 43.68, lon: -79.62, tz: null, iata: 'yyz' });
+  assert.equal(L.fromLink('#at=1,2&name=X').cc, null);
+  assert.equal('iata' in L.fromLink('#at=1,2&name=X&iata=toolong'), false);
+  for (const bad of ['', '#today', '#at=1,2', '#name=X', '#at=91,0&name=X', '#at=0,181&name=X', '#at=a,b&name=X', '#at=1,2,3&name=X', '#at=1,2&name=%20'])
+    assert.equal(L.fromLink(bad), null, bad);
+  assert.equal(L.fromLink('#at=1,2&name=' + 'a'.repeat(300)).name.length, 80);
+  const saved = L.readState(JSON.stringify({ schema: 1, places: [p], activeId: 'airport' }), 'c').places[0];
+  assert.equal(saved.iata, 'yyz');
+  assert.equal('iata' in L.readState(JSON.stringify({ schema: 1, places: [Object.assign({}, p, { iata: '"><x' })] }), 'c').places[0], false);
+});
