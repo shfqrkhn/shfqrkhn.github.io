@@ -507,6 +507,9 @@ await new Promise(res=>{const t=r.transaction('state','readwrite');t.objectStore
         pg.wait_for_timeout(300)
         pg.set_input_files("#lift-csv", files=[{"name": "hevy.csv", "mimeType": "text/csv", "buffer": text.encode()}])
         pg.wait_for_timeout(500)
+        if pg.is_visible('[data-action="lift-map-go"]'):  # unknown exercise names are matched first
+            pg.click('[data-action="lift-map-go"]')
+            pg.wait_for_timeout(500)
         if modal_open(pg):
             confirm_yes(pg)
 

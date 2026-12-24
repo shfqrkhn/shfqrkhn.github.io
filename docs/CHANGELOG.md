@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-23: FlexxFiles imported workouts and the exercise name report show a middle dot between parts instead of a stray question mark, and its old tests match the current screens again.
 - 2026-12-23: The home page's Today panel shows the weather DrizzleDiva last fetched, when it is under three hours old.
 - 2026-12-23: The "page not found" link is read out with the words on screen.
 - 2026-12-23: The HTML sanitiser DOMPurify is now 3.5.1 in every app that carries it. Test: `builder/test_vendor_versions.py`.

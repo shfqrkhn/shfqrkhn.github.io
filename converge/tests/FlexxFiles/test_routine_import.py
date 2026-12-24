@@ -48,6 +48,9 @@ def run():
             page.select_option("#csv-unit", "lb")
             upload(text)
             page.wait_for_selector("#modal.show")
+            if page.is_visible('[data-action="lift-map-go"]'):  # unknown exercise names are matched first
+                page.click('[data-action="lift-map-go"]')
+                page.wait_for_selector('[data-action="confirm-yes"]')
             assert js("(db.liftHistory||[]).length") == i
             page.click('[data-action="confirm-yes"]')
             page.wait_for_selector("#view-log:visible")

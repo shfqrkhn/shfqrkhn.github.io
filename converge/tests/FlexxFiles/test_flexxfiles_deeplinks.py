@@ -184,6 +184,7 @@ with sync_playwright() as p:
         pg.set_viewport_size({"width": 1280, "height": 900})
     first = pg.inner_text(".lib-item strong >> nth=0")
     pg.click(".lib-item >> nth=0")
+    pg.click("[data-action=confirm-yes]")
     pg.wait_for_timeout(300)
     r = pg.evaluate(f"(()=>{{const e=db.draft.exercises.find(x=>x.id==='{slot}');return{{v:e.variant,lib:e.lib,m:e.loadMode,ok:validateDB(db)}}}})()")
     check("library pick becomes the slot's variant", r["v"] == first and r["lib"] is True and r["ok"], r)

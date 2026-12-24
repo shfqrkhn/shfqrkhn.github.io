@@ -7,7 +7,7 @@
 <meta name="description" content="FlexxFiles Workout Log: a single-file, local-first strength training log. Quick set logging, large numerals, offline.">
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#1E1E1E">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; trusted-types dompurify flexxfiles-html; script-src 'sha256-c7ngMvZcaQusnl8MO4u4U6yeXM7yt3TdM/qAjpc50Lw=' 'sha256-ipUR++XUBje3Xx+9mih5bIP0DYACKqWh9OIwo7iA6ho=' 'sha256-MehVIPxct+a1u4hJkYzA9KvYyaWTYsbBhDaoN6d8VY4=' 'sha256-ifNSb5tbNeGPFGobFgM0VkuIDc9+UvkZYwJG+a82I0k=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; font-src 'none'; media-src 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; trusted-types dompurify flexxfiles-html; script-src 'sha256-c7ngMvZcaQusnl8MO4u4U6yeXM7yt3TdM/qAjpc50Lw=' 'sha256-ipUR++XUBje3Xx+9mih5bIP0DYACKqWh9OIwo7iA6ho=' 'sha256-MehVIPxct+a1u4hJkYzA9KvYyaWTYsbBhDaoN6d8VY4=' 'sha256-E/YcaiAen4CpezngHYaalZutfN3+VrZ53dIZZOAuqEg=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4='; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'self'; font-src 'none'; media-src 'none'; object-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <script>
 @@LOOK-BOOTSTRAP:strengthtracker.look@@
 </script>
@@ -1096,8 +1096,8 @@ function routinesHtml(){
   const rows=db.prefs.routines||[];
   return `<section class="card"><h2>My routines</h2>
     <p class="muted tiny">Start A or B. Swap exercises, skip slots or change set counts in the overview, then save your routine. Each start uses fresh sets.</p>
-    ${rows.map(r=>`<details><summary>${esc(r.name)} ? ${r.workout}</summary>
-      <ul>${r.lifts.filter(l=>!l.skip).map(l=>`<li>${esc(l.variant)} ? ${l.count}</li>`).join('')}</ul>
+    ${rows.map(r=>`<details><summary>${esc(r.name)} · ${r.workout}</summary>
+      <ul>${r.lifts.filter(l=>!l.skip).map(l=>`<li>${esc(l.variant)} · ${l.count}</li>`).join('')}</ul>
       <div class="row wrap"><button class="btn primary" data-action="run-routine" data-id="${esc(r.id)}">Start routine</button>
       <button class="btn" data-action="delete-routine" data-id="${esc(r.id)}">Delete</button></div></details>`).join('')}
     <div class="row wrap">${['A','B'].map(w=>`<button class="btn" data-action="choose-workout" data-id="${w}">Start ${w}</button>`).join('')}</div>
@@ -1296,7 +1296,7 @@ function liftHistoryHtml(){
   const rows=(db.liftHistory||[]).filter(s=>(!logDay||s.civilDate===logDay)&&(logSource==='all'||logSource===s.source)).sort((a,b)=>b.civilDate.localeCompare(a.civilDate));
   if(!rows.length)return '';
   return `<section class="card"><h2>Imported lift history</h2>
-    ${rows.slice(0,logLimit).map(s=>`<details class="log-item"><summary>${esc(s.civilDate)} ? ${esc(s.name)} ? ${s.source}</summary>
+    ${rows.slice(0,logLimit).map(s=>`<details class="log-item"><summary>${esc(s.civilDate)} · ${esc(s.name)} · ${s.source}</summary>
       ${s.sets.map(z=>`<p><strong>${esc(z.exercise)}</strong><br>${esc(liftSummary(z))}</p>`).join('')}</details>`).join('')}
     ${rows.length>logLimit?'<button class="btn" data-action="log-more">Show more imported workouts</button>':''}</section>`;
 }

@@ -110,9 +110,11 @@ with sync_playwright() as p:
     check("source counts", opts == ["All sources (3)", "Workout log (1)", "Strong (0)", "Hevy (2)", "Flexx Files (0)"], opts)
     check("note about progression", "do not change progression" in pg.inner_text("#view-log"))
     pg.select_option("#log-source", "Hevy"); pg.wait_for_timeout(300)
-    t = pg.inner_text("#view-log"); check("hevy filter hides own workouts", "Strong and Hevy history" in t and "Zercher" not in t and "partial" not in t.lower(), t[:300])
+    t = pg.inner_text("#view-log"); check("hevy filter hides own workouts", "Imported lift history" in t and "Zercher" not in t and "partial" not in t.lower(), t[:300])
+    sm = pg.locator("#view-log .log-item summary").first.inner_text()
+    check("imported row parts are separated by a middle dot", " \u00b7 Push A \u00b7 Hevy" in sm, sm)
     pg.select_option("#log-source", "log"); pg.wait_for_timeout(300)
-    check("own filter hides imports", "Strong and Hevy history" not in pg.inner_text("#view-log"))
+    check("own filter hides imports", "Imported lift history" not in pg.inner_text("#view-log"))
     check("filter keeps focus", pg.evaluate("document.activeElement.id") == "log-source")
     check("log fits 390px", no_overflow(pg))
 
