@@ -78,7 +78,11 @@ def tuner_reads_tones_without_script_processor(page):
     for hz, note in ((82.41, "E2"), (110.0, "A2"), (196.0, "G3"), (440.0, "A4")):
         page.evaluate("hz => { window.fake.hz = hz; }", hz)
         page.click("#tuner-mic")
-        page.wait_for_function("n => document.querySelector('#tuner-note').textContent === n", arg=note, timeout=8000)
+        # the first frame can cover a half-filled buffer, so wait for the reading to settle
+        page.wait_for_function(
+            "([n, hz]) => { const t = s => document.querySelector(s).textContent; return t('#tuner-note') === n"
+            " && Math.abs(parseInt(t('#tuner-cents'), 10)) <= 8 && Math.abs(parseFloat(t('#tuner-hz')) - hz) < 1.5; }",
+            arg=[note, hz], timeout=8000)
         assert abs(int(page.inner_text("#tuner-cents"))) <= 8, (note, page.inner_text("#tuner-cents"))
         assert abs(float(page.inner_text("#tuner-hz")) - hz) < 1.5, (note, page.inner_text("#tuner-hz"))
         page.click("#tuner-stop")
