@@ -1384,7 +1384,7 @@ for k, t, ic in present:
         go = ('location.replace("../library/"+(/^#shelf-[\\w-]+$/.test(location.hash)?location.hash:"#courses"))')
         rp = ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
               '<meta name="viewport" content="width=device-width, initial-scale=1">'
-              '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'%s\'; base-uri \'none\'; form-action \'none\'">'
+              '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'%s\'; img-src \'self\'; base-uri \'none\'; form-action \'none\'">'
               '<meta name="color-scheme" content="light dark"><meta name="description" content="The courses are in the Library"><title>Library - ' + BN + '</title>'
               '<link rel="icon" href="../icon.svg" type="image/svg+xml"></head><body>'
               '<h1>Library</h1><p><a href="../library/#courses">The courses are in the Library</a></p><script>%s</script></body></html>\n') % (sri(go), go)
