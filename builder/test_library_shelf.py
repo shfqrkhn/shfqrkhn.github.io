@@ -352,6 +352,17 @@ class Lessons(OfflineFiles):
         self.assertGreaterEqual(s["y"], a["y"] + a["height"] - 1)
         self.assertLessEqual(s["x"], a["x"] + 1)
 
+    def test_on_a_phone_each_result_stands_apart(self):
+        p = self.library()
+        p.set_viewport_size({"width": 320, "height": 700})
+        self.search(p, "stakeholder")
+        rows = p.locator("#results li.lesson")
+        self.assertGreater(rows.count(), 1)
+        a, s = rows.nth(0).locator("a").bounding_box(), rows.nth(0).locator("span").bounding_box()
+        b = rows.nth(1).locator("a").bounding_box()
+        within, between = s["y"] - (a["y"] + a["height"]), b["y"] - (s["y"] + s["height"])
+        self.assertGreaterEqual(between, within + 8)
+
     def test_home_search_does_not_fetch_lessons(self):
         p = self.tab(hub=True)
         self.asked = []
