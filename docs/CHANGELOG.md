@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-23: The "page not found" link is read out with the words on screen.
 - 2026-12-23: DrizzleDiva: Canadian warnings show Environment Canada's yellow, orange or red level, in words and colour, and the most serious colour comes first.
 - 2026-12-23: Hub spacing is even: Archive has the same gap as other sections, pages line up with the header on phones, the vault block is no longer indented, and Settings shows one line between blocks.
 - 2026-12-23: The step that labels dependency-update pull requests works again: it creates its three labels when missing and adds them with `gh pr edit`.
