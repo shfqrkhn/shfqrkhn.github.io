@@ -6,6 +6,7 @@
  "commit": "b017fb60d39cdbbbac76cf318feb8b91cd9452df",
  "license_blob": "3e82379dab3fe93d9ee22251949604ed63ddea39",
  "apps": {
+  "planepeeper-flight-map": "plane-tilt",
   "strength-tracker": "barbell",
   "humhaven-radio": "radio",
   "noodle-nudge": "book",

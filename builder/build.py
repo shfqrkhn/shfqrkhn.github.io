@@ -673,7 +673,7 @@ def tile(a, sect=False):
         return ('<li class="launch"><span class="tile held" role="img" aria-label="%s, private" style="--h:%d"><span class="ic">%s<span class="lock">%s</span></span>%s</span></li>'
                 % (E(a["title"]), hue, ico, UI("lock"), tx))
     if a["form"] == "remote":
-        return ('<li class="launch"><a class="tile ext" href="%s" target="_blank" rel="noopener noreferrer" style="--h:%d" title="%s" data-id="%s"><span class="ic">%s<span class="lock">%s</span></span>%s</a></li>'
+        return ('<li class="launch"><a class="tile ext" href="%s" target="_blank" rel="noopener noreferrer" style="--h:%d" title="%s" data-id="%s"><span class="ic">%s<span class="lock">%s</span></span>%s</a><span class="pin" aria-hidden="true" style="visibility:hidden"></span></li>'
                 % (E(a["url"]), hue, E(a["blurb"] + " (opens another site)"), E(a["id"]), ico, UI("external"), tx))
     pin = ('<button type="button" class="pin" aria-label="Pin %s" title="Pin" data-pin-title="%s" data-id="%s" aria-pressed="false">'
            '<span class="pi" aria-hidden="true">%s</span><span class="po" aria-hidden="true">%s</span></button>'
