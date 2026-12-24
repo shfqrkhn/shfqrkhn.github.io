@@ -153,7 +153,7 @@ def inline_engine(raw, what=""):
         path = os.path.join(V, "engine", "ENGN-KD-" + m.group(1).decode() + ".js")
         assert os.path.isfile(path), ("engine file not found", what, path)
         with open(os.path.join(V, "engine", "ENGN-Calendar.js"), "rb") as calendar:
-            body = calendar.read() + b"\n" + open(path, "rb").read()
+            body = calendar.read() + b"\n" + open(os.path.join(V, "engine", "ENGN-KD-Due.js"), "rb").read() + b"\n" + open(path, "rb").read()
         if b'id="aa-lobby"' in raw:
             with open(os.path.join(V, "engine", "ENGN-AuctionLobby-UI.js"), "rb") as lobby:
                 body += b"\n" + lobby.read()

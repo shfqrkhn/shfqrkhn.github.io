@@ -100,7 +100,7 @@ function clean(o){if(!o||typeof o!=='object'||(o.v!==1&&o.v!==2)||typeof o.first
 pick(o.done,n.done,function(v){return v===true?true:undefined});pick(o.act,n.act,function(v){return v===true?true:undefined});
 pick(o.q,n.q,function(v){return v==='got'||v==='review'?v:undefined});
 pick(o.qd,n.qd,function(v){if(!v||typeof v!=='object'||!Number.isInteger(v.b)||v.b<1||v.b>5||typeof v.d!=='string'||!validDate(v.d))return undefined;var r={b:v.b,d:v.d};if(typeof v.s==='number'&&isFinite(v.s)&&v.s>0&&v.s<=36500)r.s=Math.round(v.s*100)/100;if(typeof v.diff==='number'&&isFinite(v.diff)&&v.diff>=1&&v.diff<=10)r.diff=Math.round(v.diff*100)/100;if(Number.isInteger(v.reps)&&v.reps>=0&&v.reps<=99999)r.reps=v.reps;if(Number.isInteger(v.lapses)&&v.lapses>=0&&v.lapses<=99999)r.lapses=v.lapses;if(typeof v.last==='string'&&validDate(v.last))r.last=v.last;if(validTime(v.at))r.at=v.at;return r});
-Object.keys(n.q).forEach(function(k){if(n.q[k]==='got'&&!n.qd[k])n.qd[k]={b:2,d:addDays(n.first,3)}});
+Object.keys(n.q).forEach(function(k){if(n.q[k]==='got'&&!n.qd[k])n.qd[k]=OmnevumKdDue.legacyCard(n.first)});
 n.rev=arr(o.rev).filter(function(d,i,a){return(d===1||d===3||d===7||d===21)&&a.indexOf(d)===i});if(Number.isInteger(o.xp)&&o.xp>=0&&o.xp<=99999999)n.xp=o.xp;n.days=Array.from(new Set(arr(o.days).filter(function(d){return typeof d==='string'&&validDate(d)}))).sort().slice(-400);pick(o.stars,n.stars,function(v){return Number.isInteger(v)&&v>=1&&v<=3?v:undefined});if(o.dx&&typeof o.dx==='object'&&typeof o.dx.d==='string'&&validDate(o.dx.d)&&Number.isInteger(o.dx.x)&&o.dx.x>=0&&o.dx.x<=999999)n.dx={d:o.dx.d,x:o.dx.x};cleanExtras(n,o);return n}
 var S=null,loadNote='',damaged=typeof sread(PK+'.damaged')==='string',holdW=false,TD=Object.create(null),holdRep=false,bkOK=null,PM=Object.create(null),volatile=false,noWrite=false,persist='not asked yet';
 
@@ -210,7 +210,7 @@ function num(v){return typeof v==='number'?v:(typeof v==='string'&&v.trim()!==''
 function c01(n){return Math.max(0,Math.min(100,n))}
 function nice(n){var a=Math.abs(n);return a>=1e15?n.toPrecision(3):(a>0&&a<0.01?n.toPrecision(2):String(Math.round(n*100)/100))}
 function ax(x,d){return str(x)||d}
-function far(o,t){if(!o)return false;if(o.s&&o.last)return o.d>addDays(t,365);var mx=typeof o.s==='number'&&isFinite(o.s)&&o.s>0?Math.max(1,Math.min(365,Math.round(o.s))):([1,3,7,21,60][o.b-1]||60);return o.d>addDays(t,mx)}
+function far(o,t){return OmnevumKdDue.far(o,t)}
 function fitText(f){f.querySelectorAll('text[data-mx]').forEach(function(t){try{var w=t.getComputedTextLength(),mx=Number(t.getAttribute('data-mx'));if(w>mx){t.setAttribute('textLength',String(mx));t.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}})}
 function wrap(s,n,mx){var out=[],cur='',n2=NOSP.test(s)?Math.max(4,Math.floor(n/2)):n;str(s).trim().split(/\s+/).forEach(function(w){var cs=Array.from(w);while(cs.length>n2){if(cur){out.push(cur);cur=''}out.push(cs.slice(0,n2).join(''));cs=cs.slice(n2)}w=cs.join('');if(cur&&Array.from(cur+' '+w).length>n2){out.push(cur);cur=w}else cur=cur?cur+' '+w:w});if(cur)out.push(cur);if(out.length>mx){out=out.slice(0,mx);out[mx-1]=Array.from(out[mx-1]).slice(0,Math.max(0,n2-3)).join('')+'...'}return out.length?out:['']}
 function arrowDown(g,x,y1,y2){g.append(sv('line',{x1:x,y1:y1,x2:x,y2:y2-6,'class':'va'}),sv('polygon',{points:x+','+y2+' '+(x-6)+','+(y2-9)+' '+(x+6)+','+(y2-9),'class':'vh'}))}
@@ -702,7 +702,7 @@ function reviewStats(m){
  QS.concat(glQs()).forEach(function(q){
   names[q.id]=q.q;
   if(!S.q[q.id])return;
-  var o=S.qd[q.id],due=S.q[q.id]==='review'||!o||o.d<now||far(o,now)?now:o.d;
+  var o=S.qd[q.id],due=OmnevumKdDue.dueDay(S.q[q.id],o,now);
   forecast[due]=(forecast[due]||0)+1
  });
  var box=h('details',{id:'review-stats'},[h('summary',{text:'Review history and forecast'}),h('p',{text:'Last '+LOG_LIMIT+' answers, including glossary cards. The forecast counts current due dates only. Today includes overdue cards.'})]);
