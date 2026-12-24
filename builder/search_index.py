@@ -105,7 +105,7 @@ def _page(found, css, home_icon, look_icon, look_js):
                  _json(data).replace("<", "\\u003c"), look_js)
 
 
-def write(out, apps, records, css, home_icon, look_icon, look_js):
+def write(out, apps, records, css, home_icon, look_icon, look_js, courses=None, lessons=None):
     """Replace folder `out` with the directory; returns the files it holds, relative to it."""
     out = Path(out)
     found = entries(apps, records)
@@ -118,6 +118,8 @@ def write(out, apps, records, css, home_icon, look_icon, look_js):
     texts = {"index/titles.json": _json([row for row, _ in found]), "index/shards.json": _json(shards)}
     texts.update({"index/words-%s-%s.json" % key: _json(words) for key, words in groups.items()})
     texts.update({name: (ENGINE / source).read_text(encoding="utf-8") for name, source in SCRIPTS.items()})
+    if courses is not None:
+        texts.update({"index/courses.json": _json(courses), "index/lessons.json": _json(lessons)})
     texts["index.html"] = _page(found, css, home_icon, look_icon, look_js)
     for name, text in texts.items():
         (out / name).write_text(text, encoding="utf-8", newline="\n")
