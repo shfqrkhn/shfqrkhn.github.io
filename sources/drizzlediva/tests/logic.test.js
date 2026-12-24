@@ -312,6 +312,27 @@ test('age text and the three-hour limit', () => {
   eq([L.old(0, 3 * H - 1), L.old(0, 3 * H), L.old(null, 5)], [false, true, true]);
 });
 test('coordinates are rounded to two decimals', () => { eq([L.coord(45.41117), L.coord(-75.69812), L.coord(-0.001)], [45.41, -75.7, 0]); });
+test('a search can name the town, then a region or country', () => {
+  eq(L.parseSearch('Hope'), { name: 'Hope', hint: '' });
+  eq(L.parseSearch('Hope BC'), { name: 'Hope', hint: 'BC' });
+  eq(L.parseSearch('Hope, British Columbia'), { name: 'Hope', hint: 'British Columbia' });
+  eq(L.parseSearch('Hope Canada'), { name: 'Hope', hint: 'Canada' });
+  eq(L.parseSearch('New York'), { name: 'New York', hint: '' });
+  eq(L.parseSearch('Sainte-Adèle'), { name: 'Sainte-Adèle', hint: '' });
+  eq(L.searchQuery('Hope BC'), 'Hope, BC');
+  eq(L.searchQuery('Hope Canada'), 'Hope, Canada');
+  eq(L.searchQuery('New York'), 'New York');
+  const hopes = [
+    { id: 'g1', name: 'Hope', region: 'Arkansas', country: 'United States', cc: 'US', lat: 33.67, lon: -93.59, tz: null },
+    { id: 'g2', name: 'Hope', region: 'British Columbia', country: 'Canada', cc: 'CA', lat: 49.38, lon: -121.44, tz: null },
+    { id: 'g3', name: 'Hope', region: 'California', country: 'United States', cc: 'US', lat: 34.0, lon: -118.0, tz: null }
+  ];
+  eq(L.filterSearch(hopes, 'BC').map(p => p.region), ['British Columbia']);
+  eq(L.filterSearch(hopes, 'CA').map(p => p.region), ['California']);
+  eq(L.filterSearch(hopes, 'Canada').map(p => p.region), ['British Columbia']);
+  eq(L.filterSearch(hopes, '').map(p => p.region), ['Arkansas', 'British Columbia', 'California']);
+  eq(L.readSearch(hopes.concat(Array.from({ length: 20 }, (_, i) => ({ id: 'x' + i, name: 'Hope', region: 'R' + i, country: 'Canada', cc: 'CA', lat: 49, lon: -121, tz: null })))).length, 20);
+});
 
 const P = (id, x) => Object.assign({ id, name: 'Oslo', region: '', country: 'Norway', cc: 'NO', lat: 59.91, lon: 10.75, tz: 'Europe/Oslo' }, x);
 test('stored state is validated, and damage falls back safely', () => {

@@ -55,6 +55,7 @@ test('addresses carry only rounded coordinates and go only to the named hosts', 
   for (const u of all) { assert.ok(u.startsWith('https://')); for (const n of u.match(/-?\d+\.\d{3,}/g) || []) assert.fail(u + ' ' + n); }
   assert.match(A.urls.forecast(P), /models=best_match,ecmwf_ifs/); assert.match(A.urls.forecast(P), /latitude=45\.41&longitude=-75\.7&/);
   eq(new URL(A.urls.search('Sainte-Ad\u00e8le & co')).searchParams.get('name'), 'Sainte-Ad\u00e8le & co');
+  eq(new URL(A.urls.search('Hope')).searchParams.get('count'), '20');
 });
 test('history asks for five blocks of fourteen days', () => {
   const h = A.urls.history(P, '2026-12-23');

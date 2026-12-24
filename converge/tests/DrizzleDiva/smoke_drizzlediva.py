@@ -225,6 +225,22 @@ def journey(f):
 
 
 @journey
+def search_region(s):
+    hopes = [dict(id=200 + i, name="Hope", latitude=33.67, longitude=-93.59, country_code="US", timezone="America/Chicago", country="United States", admin1=region) for i, region in enumerate(["Arkansas", "Indiana", "Maine", "Kansas", "North Dakota", "New Jersey", "Alaska", "Idaho", "Kentucky", "Michigan", "Minnesota", "Rhode Island", "Missouri", "Louisiana", "Ohio"])]
+    hopes.append(dict(id=300, name="Hope", latitude=49.38299, longitude=-121.44144, country_code="CA", timezone="America/Vancouver", country="Canada", admin1="British Columbia"))
+    m = Mock(); m.plan["search"] = lambda r, q: m.json(r, dict(results=hopes[: int(q.get("count") or 8)]))
+    t = Tab(s, m)
+    t.p.fill("#q", "Hope"); t.p.press("#q", "Enter"); t.has("#results", "British Columbia")
+    check("searching Hope can reach Hope, British Columbia", t.has("#results", "Hope, British Columbia, Canada"), t.text("#results"))
+    t.p.fill("#q", "Hope BC"); t.p.press("#q", "Enter"); t.has("#results", "British Columbia")
+    names = t.p.locator("#results button").all_inner_texts()
+    asked = [up.parse_qs(up.urlsplit(u).query).get("name", [""])[0] for s, u in m.calls if s == "search"]
+    check("Hope BC keeps only the British Columbia match", names == ["Hope, British Columbia, Canada"], names)
+    check("Hope BC is sent as Hope, BC", asked[-1] == "Hope, BC", asked)
+    t.close()
+
+
+@journey
 def linked_airport(s):
     link = "#at=43.6777,-79.6248&name=Toronto%20Pearson&cc=CA&iata=yyz"
     t = Tab(s, Mock(), url=link)

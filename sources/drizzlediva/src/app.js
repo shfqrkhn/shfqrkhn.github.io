@@ -303,8 +303,9 @@
     if (demo) return say($('find-msg'), 'Search is off in the demo.');
     say($('find-msg'), 'Searching\u2026');
     try {
-      const j = await client.get(A.urls.search(q)), all = (Array.isArray(j.results) ? j.results : []).map(r => ({ id: 'g' + r.id, name: String(r.name || '').slice(0, 120), region: String(r.admin1 || '').slice(0, 120), country: String(r.country || '').slice(0, 120), cc: /^[A-Z]{2}$/.test(r.country_code) ? r.country_code : 'XX', lat: L.coord(r.latitude), lon: L.coord(r.longitude), tz: typeof r.timezone === 'string' ? r.timezone : null }));
-      const ok = L.readState(JSON.stringify({ schema: 1, places: all }), 'c').places;
+      const look = L.parseSearch(q);
+      const j = await client.get(A.urls.search(L.searchQuery(q))), all = (Array.isArray(j.results) ? j.results : []).map(r => ({ id: 'g' + r.id, name: String(r.name || '').slice(0, 120), region: String(r.admin1 || '').slice(0, 120), country: String(r.country || '').slice(0, 120), cc: /^[A-Z]{2}$/.test(r.country_code) ? r.country_code : 'XX', lat: L.coord(r.latitude), lon: L.coord(r.longitude), tz: typeof r.timezone === 'string' ? r.timezone : null }));
+      const ok = L.readSearch(L.filterSearch(all, look.hint));
       say($('find-msg'), ok.length ? 'Choose a place:' : 'No place found. Check the spelling, or try a larger town nearby.');
       put($('results'), ...ok.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', on: () => add(p) }, label(p)))));
     } catch (e) { say($('find-msg'), (e.kind === 'offline' || e.kind === 'slow' ? 'Needs a connection. ' : 'Search did not work. ') + (WHY[e.kind] || WHY.bad), 'Retry', find); }

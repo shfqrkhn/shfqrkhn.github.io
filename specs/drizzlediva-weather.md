@@ -26,6 +26,7 @@ Apps, topic `home`. Built page under 250 KB, no runtime libraries. First open of
 - **AC-10:** Air quality shows Environment Canada's nearest station in Canada, otherwise a named model estimate. No answer means no line.
 - **AC-11:** An opened day says what yesterday's forecast said for it. A past date from 1940 shows as a weather-archive estimate. "Copy today" carries no place name. The forecast log downloads as CSV.
 - **AC-12:** A link may name an airport (see below). The app opens it in one "linked airport" place, replaced by the next link. Every part of the address is checked; anything odd is ignored, and with 8 places saved the app says so.
+- **AC-13:** Place search asks for up to 20 matches, so a shared name can reach a later one. A province, state or country after the name is sent after a comma, which is how the place service narrows the list, and only those matches are shown. Saved places stay capped at 8.
 
 ## Storage and offline
 
