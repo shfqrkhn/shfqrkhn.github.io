@@ -2,7 +2,7 @@
   "id": "youtube-playlist-sorter",
   "kind": "userscript",
   "schemaVersion": 1,
-  "revision": "1.0.0",
+  "revision": "2.1.1",
   "title": "YouTube playlist sorter",
   "language": "en",
   "summary": "Sorts a YouTube playlist by length, title or channel after a preview and your confirmation, with undo. It uses your signed-in session and YouTube's unpublished web interface, so it changes your real playlist and can stop working when YouTube changes.",
@@ -20,7 +20,7 @@
   "rights": {
     "basis": "MIT"
   },
-  "reviewed": "2026-12-23",
+  "reviewed": "2026-12-24",
   "freshness": "No dated claim.",
   "assets": [
     "LICENSE.txt"
