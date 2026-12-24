@@ -1457,7 +1457,8 @@ import course_index
 _courses, _lessons = course_index.build(apps, COURSE_SHELVES)
 # The lesson words are fetched on the first search, so they are left out of SHELL like the item pages.
 SHELL += ["./library/"] + ["./library/" + f for f in search_index.write(
-    os.path.join(OUT, "library"), apps, [r for r, _ in _records], css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS, courses=_courses, lessons=_lessons) if f not in ("index.html", "index/lessons.json")]
+    os.path.join(OUT, "library"), apps, [r for r, _ in _records], css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS, courses=_courses, lessons=_lessons,
+    shelves=COURSE_SHELVES, xref=COURSE_XREF) if f not in ("index.html", "index/lessons.json")]
 import library_items  # text item pages; left out of SHELL, so they are not saved offline
 library_items.write(os.path.join(OUT, "library"), _records, css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS)
 import rebuild_assets

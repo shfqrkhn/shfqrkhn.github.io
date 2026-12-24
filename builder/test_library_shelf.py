@@ -119,5 +119,88 @@ class Shelf(OfflineFiles):
         self.assertEqual((c["title"], next(t for i, t in c["lessons"] if i != new), 1), (out["next"]["title"], out["next"]["lesson"], out["due"]["total"]))
 
 
+class Page(OfflineFiles):
+    def setUp(self):
+        super().setUp()
+        self.courses = json.loads((SITE / "library/index/courses.json").read_text("utf-8"))
+
+    def open_library(self, seed=None, width=None):
+        p = self.tab(hub=True)
+        if width:
+            p.set_viewport_size({"width": width, "height": 800})
+        p.goto(ORIGIN + "/library/")
+        if seed:
+            p.evaluate(SEED, seed)
+            p.reload()
+        self.wait(p, "!document.getElementById('example').hidden")
+        return p
+
+    def test_order_and_label(self):
+        p = self.open_library()
+        ids = p.evaluate("""[...document.querySelectorAll('main [id]')].map(e => e.id).filter(i =>
+            ['q', 'continue', 'reviews', 'courses', 'guides', 'prompts', 'scripts', 'recipes'].includes(i))""")
+        want = ["q", "continue", "reviews", "courses", "guides", "prompts", "scripts", "recipes"]
+        self.assertEqual([i for i in want if i in ids], ids)
+        self.assertTrue({"q", "continue", "reviews", "courses", "prompts", "scripts"} <= set(ids))
+        self.assertEqual("Ask the Library", p.get_attribute("#q", "aria-label"))
+        for c in self.courses:
+            self.assertEqual(1, p.locator('#shelf-%s a[href="../%s"]' % (c["shelf"], c["href"])).count(), c["id"])
+        self.assertNotIn("ScrollShed: browse", p.inner_text("main"))
+
+    def test_continue_and_reviews_show_only_with_saved_progress(self):
+        p = self.open_library()
+        self.assertFalse(p.is_visible("#continue") or p.is_visible("#reviews"))
+        a, b = [c for c in self.courses if c["kind"] == "kd"][:2]
+        p.evaluate(SEED, [a, {"ago": 1}])
+        p.evaluate(SEED, [b, {"ago": 5}])
+        p.reload()
+        self.wait(p, "!document.getElementById('continue').hidden")
+        self.assertIn(a["title"], p.inner_text("#continue"))
+        self.assertIn(a["lessons"][1][1], p.inner_text("#continue"))
+        self.assertRegex(p.inner_text("#reviews"), r"\d+ \(from 2 courses\)")
+        self.assertEqual(2, p.locator("#reviews li a").count())
+
+    def test_example_is_invented_and_stores_nothing(self):
+        p = self.open_library()
+        p.click("#example")
+        self.wait(p, "!document.getElementById('continue').hidden && !document.getElementById('reviews').hidden")
+        self.assertEqual("Exit example", p.inner_text("#example"))
+        self.assertIn("(from 2 courses)", p.inner_text("#reviews"))
+        p.click("#example")
+        self.assertFalse(p.is_visible("#continue") or p.is_visible("#reviews"))
+        self.assertEqual("[]", p.evaluate(ALL))
+
+    def test_opening_fetches_no_course_and_back_returns(self):
+        p = self.tab(hub=True)
+        seen = []
+        p.on("request", lambda r: seen.append(r.url))
+        p.goto(ORIGIN + "/library/")
+        self.wait(p, "!document.getElementById('example').hidden")
+        self.assertEqual([], [u for u in seen if "/courses/" in u.replace("index/courses.json", "") or "lessons.json" in u])
+        p.click('#courses a[href="../%s"]' % self.courses[0]["href"])
+        p.wait_for_url("**/" + self.courses[0]["href"])
+        p.go_back()
+        self.assertEqual(ORIGIN + "/library/", p.url)
+
+    def test_narrow_screen_has_no_sideways_scroll(self):
+        p = self.open_library(width=320)
+        p.click("#example")
+        self.wait(p, "!document.getElementById('continue').hidden")
+        self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), 320)
+
+    def test_searching_hides_the_shelf_and_blocked_storage_is_quiet(self):
+        p = self.tab(hub=True)
+        errors = []
+        p.on("pageerror", lambda e: errors.append(str(e)))
+        p.add_init_script("Object.defineProperty(window, 'localStorage', {get() { throw new Error('blocked') }})")
+        p.goto(ORIGIN + "/library/")
+        self.wait(p, "!document.getElementById('example').hidden")
+        self.assertFalse(p.is_visible("#continue") or p.is_visible("#reviews"))
+        p.fill("#q", "accounting")
+        self.wait(p, "document.body.dataset.done === 'accounting'")
+        self.assertFalse(p.is_visible("#courses"))
+        self.assertEqual([], errors)
+
+
 if __name__ == "__main__":
     unittest.main()

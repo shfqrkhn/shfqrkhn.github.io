@@ -23,7 +23,7 @@ class LibraryLinks(OfflineFiles):
         self.assertEqual(1, p.locator('a[href="../library/"]').count())
         p.locator('a[href="../library/"]').click()
         p.wait_for_url(ORIGIN + "/library/")
-        self.assertEqual(1, p.locator('a[href="../courses/"]').count())
+        self.assertEqual(1, p.locator("#courses").count())  # the Library is the shelf now
 
     def test_trialtrek_opens_from_the_shelf_without_enrolment_and_back_returns(self):
         p, _ = self.open("courses/")

@@ -41,6 +41,58 @@
     });
   }
 
+  // Continue and reviews, from the progress each course saved in this browser.
+  var courses = [], loading = null, example = false;
+
+  function saved() {
+    try { return Object.keys(localStorage).some(function (k) { return /\.progress$/.test(k) || k === "pmquiz.reviewlog"; }); }
+    catch (e) { return false; }
+  }
+
+  function invented() {
+    var p = function (n) { return (n < 10 ? "0" : "") + n; };
+    var day = function (ago) { var d = new Date(Date.now() - ago * 864e5); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); };
+    var saved = {};
+    courses.filter(function (c) { return c.kind === "kd" && c.lessons.length > 1 && c.cards.length > 2; }).slice(0, 2)
+      .forEach(function (c, i) {
+        var done = {}, q = {};
+        done[c.lessons[0][0]] = true;
+        c.cards.slice(0, 3 - i).forEach(function (id) { q[id] = "review"; });
+        saved[c.key + ".progress"] = JSON.stringify({ v: 2, first: day(9), done: done, q: q, days: [day(i + 1)] });
+      });
+    return function (key) { return Object.prototype.hasOwnProperty.call(saved, key) ? saved[key] : null; };
+  }
+
+  function link(a, href, text) { a.href = "../" + href; a.textContent = text; return a; }
+
+  function progress() {
+    var found = window.OmnevumShelf.summary(courses, example ? invented() : function (key) { return localStorage.getItem(key); }, new Date());
+    var next = found.next, due = found.due, list = $("reviews").querySelector("ul");
+    $("continue").hidden = !next;
+    if (next) link($("continue").querySelector("a"), next.href, next.lesson ? next.title + ": " + next.lesson : next.title);
+    $("reviews").hidden = !due.total;
+    $("reviews").querySelector("p").textContent = due.total + " (from " + due.courses.length + (due.courses.length === 1 ? " course)" : " courses)");
+    list.textContent = "";
+    due.courses.forEach(function (c) {
+      var li = document.createElement("li"), span = document.createElement("span");
+      span.textContent = c.n + " due";
+      li.append(link(document.createElement("a"), c.href, c.title), span);
+      list.append(li);
+    });
+    $("example").textContent = example ? "Exit example" : "See an example";
+    $("example").setAttribute("aria-pressed", String(example));
+  }
+
+  // The course list is fetched only when there is progress to read, or the example is asked for.
+  function withCourses() {
+    loading = loading || fetch("index/courses.json").then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (found) { courses = found; });
+    return loading.then(progress).catch(function () { loading = null; });  // the shelves and search still work
+  }
+  $("example").hidden = false;
+  $("example").addEventListener("click", function () { example = !example; withCourses(); });
+  window.addEventListener("pageshow", function () { if (courses.length || saved()) withCourses(); });  // also back from a course
+
   ["q", "type", "subject"].forEach(function (id) { $(id).addEventListener("input", run); });
   $("find").addEventListener("submit", function (e) { e.preventDefault(); run(); });
   $("find").hidden = false;
