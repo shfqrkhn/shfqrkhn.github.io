@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-23: The home page's Today panel shows the weather DrizzleDiva last fetched, when it is under three hours old.
 - 2026-12-23: The "page not found" link is read out with the words on screen.
 - 2026-12-23: The privacy gate scans files in several processes and reports the same findings; on this PC one pass over the built site fell from 263 to 32 seconds. Test: `builder/test_privacy_parallel.py`.
 - 2026-12-23: The classroom game's footer link reads "Back to hub" in full; the header tile style no longer applies to it there. Test: `builder/test_visible.py`.

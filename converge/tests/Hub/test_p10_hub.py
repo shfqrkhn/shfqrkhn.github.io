@@ -184,6 +184,35 @@ def test_hub_5(page, folder):
     fits(page)
 
 
+def test_hub_weather_line(page, folder):
+    line = page.locator("#wx")
+    assert line.count() == 1 and not line.is_visible(), "no saved weather, no line"
+
+    def seen(age_hours, units="c"):
+        page.evaluate("""([age, units]) => {
+          const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'UTC' }).format(new Date());
+          localStorage.setItem('omn.apps.drizzlediva-weather.v1', JSON.stringify({ schema: 1, units, activeId: 'g1',
+            places: [{ id: 'g1', name: '<b>Ottawa</b>' }],
+            cache: { g1: { fc: { taken: Date.now() - age * 3600000, d: { tz: 'UTC', current: { temp: 3.4 }, days: [{ date: day, hi: 5, lo: -1.2 }] } } } } }));
+        }""", [age_hours, units])
+        page.reload()
+
+    seen(1)
+    assert line.is_visible()
+    assert line.inner_text() == "<b>Ottawa</b>: 3\u00b0 when last checked, high 5\u00b0, low -1\u00b0", line.inner_text()
+    link = line.locator("a")
+    assert link.get_attribute("href") == "./apps/drizzlediva-weather/"
+    assert link.bounding_box()["height"] >= 44
+    fits(page)
+    seen(1, "f")
+    assert "38\u00b0 when last checked, high 41\u00b0, low 30\u00b0" in line.inner_text(), line.inner_text()
+    seen(4)
+    assert not line.is_visible(), "older than three hours"
+    page.evaluate("localStorage.setItem('omn.apps.drizzlediva-weather.v1', '{\"places\":7')")
+    page.reload()
+    assert not line.is_visible()
+
+
 def main():
     srv = start_server()
     folder = tempfile.mkdtemp(prefix="hubp10_")
@@ -195,6 +224,7 @@ def main():
         ("test_hub_4", test_hub_4),
         ("test_hub_5", test_hub_5),
         ("test_hub_vault_export", test_hub_vault_export),
+        ("test_hub_weather_line", test_hub_weather_line),
     ]
     try:
         with sync_playwright() as pw:

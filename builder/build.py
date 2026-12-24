@@ -811,6 +811,7 @@ a.tile:hover{border-color:var(--acc)}
 /* Full-width dense layout: zero wasted side gutters on wide screens, 3 balanced top groups, compact multi-column Yours/Learning/Archive grids. */
 .wrap{max-width:none;padding-inline:clamp(12px,2vw,28px)}
 .omn-today{max-width:none;margin:0 0 var(--s1);padding:var(--s1) var(--s3)}
+.omn-today .wx{margin:0}.omn-today .wx[hidden]{display:none}.omn-today .wx a{display:flex;align-items:center;min-height:44px;color:inherit;overflow-wrap:anywhere}
 .omn-app-filter{display:block;margin:0 0 var(--s2)}
 #omnOfflineRows{list-style:none;margin:0;padding:0}#omnOfflineRows li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}#omnOfflineRows span{flex:1 1 12rem}#omnOfflineRows button{min-height:44px;min-width:44px;padding:0 12px}
 .omn-more{margin:0 0 var(--s2)}.omn-more p{margin:0;color:var(--mut,inherit)}.omn-more ul{list-style:none;margin:0;padding:0}.omn-more a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
@@ -948,6 +949,15 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
   [].forEach.call(document.querySelectorAll("a.tile[data-id]"),function(r){var e=best[r.getAttribute("data-id")],f=r.querySelector(".fr");
    if(!e){if(f)f.parentNode.removeChild(f);return}if(!f){f=document.createElement("span");f.className="fr";r.querySelector(".tx").appendChild(f)}f.textContent=L[e[1]];f.title=e[3]})}
  mark();document.addEventListener("visibilitychange",function(){if(!document.hidden)mark()})})();
+/* weather: DrizzleDiva's own saved forecast for its chosen place, shown only while under three hours old; nothing is fetched */
+(function(){var p=$("wx");if(!p||typeof localStorage==="undefined")return;
+ function show(){var line="";try{var s=JSON.parse(localStorage.getItem("omn.apps.drizzlediva-weather.v1")),at=s.places.filter(function(x){return x.id===s.activeId})[0],
+   fc=s.cache[at.id].fc,age=Date.now()-fc.taken,day=new Intl.DateTimeFormat("en-CA",{timeZone:fc.d.tz}).format(new Date()),
+   d=fc.d.days.filter(function(x){return x.date===day})[0],
+   t=function(c){return typeof c==="number"?Math.round(s.units==="f"?c*1.8+32:c)+"\u00b0":""},now=t(fc.d.current.temp);
+   if(age>=0&&age<108e5&&at.name&&now){line=at.name+": "+now+" when last checked";if(d&&t(d.hi)&&t(d.lo))line+=", high "+t(d.hi)+", low "+t(d.lo)}}catch(e){line=""}
+  if(line){var a=p.firstChild||p.appendChild(document.createElement("a"));a.href="./apps/drizzlediva-weather/";a.textContent=line}p.hidden=!line}
+ show();document.addEventListener("visibilitychange",function(){if(!document.hidden)show()});window.addEventListener("pageshow",show)})();
 /* yours: pins and recent opens stay on this device; the full catalogue always stays below */
 (function(){var YK="hub.yours.v1",MAX=12,sec=$("yours"),rows=$("yoursRows");if(!sec||!rows||typeof localStorage==="undefined")return;
  function qpin(id){return document.querySelector('button.pin[data-id="'+id+'"]')}
@@ -1190,6 +1200,7 @@ TODAY = ('<section class="omn-today all" id="today" aria-label="Today"><div clas
          '<button class="ib sm" id="pv" type="button" aria-label="Previous day" title="Previous day" hidden>%s</button>'
          '<button class="ib sm" id="nx" type="button" aria-label="Next day" title="Next day" hidden>%s</button>'
          '<button class="ib sm" id="tr" type="button" aria-label="Return to today" title="Return to today" hidden>%s</button></div>'
+         '<p class="wx" id="wx" hidden></p>'
          '<div class="slides" id="slides">%s</div></section>') % (
     UI("today"), SNAP_DATE, UI("prev"), UI("next"), UI("today-return"), NUDGES)
 page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="precision-slab" data-omnevum-app="hub">\n<head>\n<meta charset="utf-8">\n'
