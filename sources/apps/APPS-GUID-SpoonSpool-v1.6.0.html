@@ -1316,7 +1316,7 @@ var dc=$('#del-confirm');
 $('#del-open').addEventListener('click',function(){ic.hidden=true;impData=null;dc.hidden=false;$('#del-no').focus();});
 $('#del-no').addEventListener('click',function(){dc.hidden=true;$('#del-open').focus();});
 $('#del-yes').addEventListener('click',function(){
-  var f0=failN;allKeys().forEach(sdel);notesBase='';wlOff=false;if(wlBtn&&!wlBtn.hidden){wlGet();}
+  var f0=failN;delete document.documentElement.dataset.restorePending;allKeys().forEach(sdel);notesBase='';wlOff=false;if(wlBtn&&!wlBtn.hidden){wlGet();}
   ingBoxes.forEach(function(b){b.checked=false;});stepBoxes.forEach(function(b){b.checked=false;});paintSteps();
   notes.value='';halves=2;metric=false;paintUnits();omnLook.set(null);applyBatchNoSave();
   pantry=[];paintPantry();timers.forEach(function(t){t.reset();});exitCook(true);

@@ -18,6 +18,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "converge" / "tests"))
+from _serve import expanded_copy  # noqa: E402  the source page as the build would ship it
 SOURCE_DIR = ROOT / "sources" / "apps"
 SOURCE_NAME = "APPS-FINA-StashSensei-v1.6.0.html"
 
@@ -492,7 +494,8 @@ def _source_server():
         def log_message(self, *args):
             pass
 
-    handler = functools.partial(QuietHandler, directory=str(SOURCE_DIR))
+    page = Path(expanded_copy(str(SOURCE_DIR / SOURCE_NAME), SOURCE_NAME))
+    handler = functools.partial(QuietHandler, directory=str(page.parent))
     httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
     port = httpd.server_address[1]
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)

@@ -245,9 +245,9 @@ with sync_playwright() as p:
     C = open_app(ctx)
     huge = "date,metric," + "v" * 400 + ",unit\n2026-01-01," + "m" * 300 + ",1e999,kg\n2026-01-02," + "m" * 300 + ",2,kg\n+275760-09-14,x,3,kg\n99999-01-01,x,4,kg\n2026-02-30,x,5,kg\n"
     start_import(C, csvfile("huge.csv", huge))
-    C.locator("select").nth(1).select_option("date")
-    C.locator("select").nth(2).select_option("v" * 400)
-    C.locator("select").nth(3).select_option("metric")
+    C.locator("select").nth(0).select_option("date")
+    C.locator("select").nth(1).select_option("v" * 400)
+    C.locator("select").nth(2).select_option("metric")
     C.click("text=Confirm & Import")
     C.wait_for_timeout(1500)
     d = db(C)

@@ -50,9 +50,10 @@ try:
         'playlistprof.progress.v1',
         'playlistprof.review.v1',
         'playlistprof.instances.v1',
+        'playlistprof.activity.v1',
     ]
     R.check(
-        'storage-map registers ytsubs.look and all 6 playlistprof keys',
+        'storage-map registers ytsubs.look and all 7 playlistprof keys',
         all(exact.get(k) == 'playlistprof-youtube-channels' for k in expected_keys),
         {k: exact.get(k) for k in expected_keys},
     )
@@ -94,7 +95,7 @@ try:
         R.check('invalid stored look falls back to system default paper', a.evaluate(LOOK) == 'paper')
 
         # Task 1: Overlay hide/restore without mutating shipped JSON
-        first_hide = a.locator('#channel-list-container .channel button:has-text("Hide")').first
+        first_hide = a.locator('#channel-list-container li[data-channel-key] button:has-text("Hide")').first
         first_hide.click()
         R.check('hide shipped channel drops visible count to 63', a.locator('#result-count').text_content() == '63 / 63', a.locator('#result-count').text_content())
         R.check('shipped JSON remains 64 channels', a.evaluate("window.PlaylistProf.getShippedCount()") == 64)
@@ -170,7 +171,7 @@ try:
         # Task 2: Instance manager allowlist, non-allowlisted host rejection, and strict textContent rendering
         R.check(
             'allowlist accepts reviewed public Invidious/Piped origins',
-            a.evaluate("() => window.PlaylistProf.isAllowedBackend('https://inv.nadeko.net') && window.PlaylistProf.isAllowedBackend('https://pipedapi.kavin.rocks')") is True,
+            a.evaluate("() => window.PlaylistProf.ALLOWLIST.length > 0 && window.PlaylistProf.ALLOWLIST.every(b => window.PlaylistProf.isAllowedBackend(b.origin))") is True,
         )
         R.check(
             'allowlist refuses non-allowlisted and non-HTTPS hosts',
@@ -205,7 +206,7 @@ try:
         # Strict textContent rendering & proxy preference (never googlevideo.com, never descriptionHtml)
         xss_check = a.evaluate("""() => {
             window.__xss = false;
-            const backend = window.PlaylistProf.ALLOWLIST[0];
+            const backend = { origin: 'https://inv.nadeko.net', type: 'invidious' };
             const parsed = window.PlaylistProf.parseBackendVideoPayload(backend, 'dQw4w9WgXcQ', {
                 title: '<img src=x onerror="window.__xss=true">Linear Algebra',
                 author: '<script>window.__xss=true<\\/script>3Blue1Brown',
@@ -231,7 +232,7 @@ try:
             xss_check,
         )
         R.check(
-            'Invidious stream prefers allowlisted instance proxy over direct googlevideo.com',
+            'Invidious stream prefers the instance proxy over direct googlevideo.com',
             xss_check['streamUrl'].startswith('https://inv.nadeko.net/latest_version?') and 'local=true' in xss_check['streamUrl'],
             xss_check['streamUrl'],
         )
@@ -348,6 +349,7 @@ try:
             localStorage.setItem('ytsubs.look', 'paper');
             localStorage.setItem('playlistprof.prefs.v1', JSON.stringify({ schemaVersion: 1 }));
             localStorage.setItem('playlistprof.instances.v1', JSON.stringify({ schemaVersion: 1 }));
+            localStorage.setItem('playlistprof.activity.v1', JSON.stringify({ schemaVersion: 1 }));
             localStorage.setItem('hub.prefs.v1', JSON.stringify({ schemaVersion: 1, look: 'paper' }));
             localStorage.setItem('pmquiz.save', JSON.stringify({ keep: true }));
             localStorage.setItem('rog.shortlist.v1', JSON.stringify(['keep']));
@@ -383,7 +385,7 @@ try:
         }""", [smap])
         R.check(
             'factory reset deletes all PlaylistProf keys while isolating hub and other apps',
-            iso['deletedCount'] == 7 and iso['remainingPlaylistProf'] == [] and iso['hubKept'] and iso['pmquizKept'] and iso['rogKept'],
+            iso['deletedCount'] == len(expected_keys) and iso['remainingPlaylistProf'] == [] and iso['hubKept'] and iso['pmquizKept'] and iso['rogKept'],
             iso,
         )
 

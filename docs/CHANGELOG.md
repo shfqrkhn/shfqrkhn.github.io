@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-24: A failed restore now puts back every setting it can instead of stopping at the first one that refuses, and keeps its journal until all are back. SpoonSpool's delete-all no longer says "Deleted." when it deleted nothing after such a failure. YapYard no longer adds `#prompts` to the address on first load. Old app tests match the current screens again; harnesses for two retired apps are gone. Test: `converge/tests/test_backup_core.py`.
 - 2026-12-23: DrizzleDiva opens an airport named in the address (for links from PlanePeeper) and links back to flights near it. Test: `smoke_drizzlediva.py` `linked_airport`.
 - 2026-12-23: The home page lists PlanePeeper, a live flight map hosted in its own repository under AGPL-3.0, as a link that opens another site. It is the first external entry.
 - 2026-12-23: FlexxFiles shows start and end drawings in "Technique, warm-up, setup" for 90 exercises (Bryl Lim and Everkinetic, CC BY-SA 4.0, credit in the app). Test: `builder/test_exercise_pictures.py`.
