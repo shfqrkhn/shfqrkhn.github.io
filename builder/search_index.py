@@ -15,7 +15,8 @@ from collections import Counter
 from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parents[1] / "sources" / "engine"
-SCRIPTS = {"search.js": "ENGN-Search.js", "directory.js": "ENGN-Library-Directory.js"}
+SCRIPTS = {"search.js": "ENGN-Search.js", "directory.js": "ENGN-Library-Directory.js", "shelf.js": "ENGN-Library-Shelf.js",
+           "kd-due.js": "ENGN-KD-Due.js", "fsrs.js": "ENGN-FSRS-5.js"}
 TYPES = {"tools": "Tool", "games": "Game", "guides": "Guide", "recipes": "Recipe", "courses": "Course",
          "references": "Reference", "apps": "App", "notes": "Note", "userscripts": "Userscript",
          "bookmarklets": "Bookmarklet"}
