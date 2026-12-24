@@ -216,6 +216,24 @@ with sync_playwright() as p:
     check("print heading hidden on screen", not pg.is_visible("#printHead"))
     pg.fill("#searchInput", "")
 
+    # item links: web addresses and pages next to this one can be tapped, nothing else becomes a link
+    ctx3 = browser.new_context(viewport={"width": 390, "height": 844})   # its own storage: the checks below reload the first page
+    pg3 = ctx3.new_page()
+    pg3.on("pageerror", lambda e: errors.append(str(e)))
+    pg3.goto(url)
+    seed(pg3, [task("l1", "With links", references=["https://example.org/rules/", "../drizzlediva-weather/#today", "spec_v1.doc", "javascript:alert(1)", "//evil.example"])])
+    pg3.reload()
+    hrefs = pg3.evaluate("Array.from(document.querySelectorAll('.task a')).map(a=>a.getAttribute('href'))")
+    check("only web and neighbouring-page links are tappable", hrefs == ["https://example.org/rules/", "../drizzlediva-weather/#today"])
+    check("link names are readable", pg3.locator(".task a").all_inner_texts() == ["example.org/rules", "drizzlediva-weather"])
+    check("links open safely", pg3.get_attribute(".task a >> nth=0", "rel") == "noopener noreferrer" and pg3.get_attribute(".task a >> nth=0", "target") == "_blank")
+    box = pg3.locator(".task a >> nth=0").bounding_box()
+    check("link is easy to tap", bool(box) and box["height"] >= 44 and no_overflow(pg3))
+    tpl = json.loads(pg3.evaluate("document.getElementById('dd-bundled-checklists').textContent"))
+    step = next(i for i in tpl["dji-mini-3-pro-flight-checklist"]["items"] if i["text"].startswith("Check Weather"))
+    check("weather step links to DrizzleDiva", step["references"] == ["../drizzlediva-weather/#today"])
+    ctx3.close()
+
     # offline reload, desktop width
     ctx.set_offline(True)
     pg.reload()
