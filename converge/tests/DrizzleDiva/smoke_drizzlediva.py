@@ -241,6 +241,64 @@ def search_region(s):
 
 
 @journey
+def search_apart(s):
+    peaks = [
+        dict(id=401, name="Hope Peak", latitude=51.07, longitude=-117.64, country_code="CA", timezone="America/Vancouver", country="Canada", admin1="British Columbia", admin2="Columbia-Shuswap Regional District", feature_code="PK"),
+        dict(id=402, name="Hope Peak", latitude=54.15, longitude=-127.89, country_code="CA", timezone="America/Vancouver", country="Canada", admin1="British Columbia", admin2="Regional District of Kitimat-Stikine", feature_code="PK"),
+    ]
+    m = Mock(); m.plan["search"] = lambda r, q: m.json(r, dict(results=peaks))
+    t = Tab(s, m)
+    t.p.fill("#q", "Hope Peak"); t.p.press("#q", "Enter"); t.has("#results", "Hope Peak")
+    names = t.p.locator("#results button").all_inner_texts()
+    check("two Hope Peak hits are labelled apart", names == ["Hope Peak, British Columbia, Canada, Columbia-Shuswap Regional District", "Hope Peak, British Columbia, Canada, Regional District of Kitimat-Stikine"], names)
+    t.p.locator("#results button").nth(1).click(); t.has("#place", "Hope Peak")
+    t.p.click("#place"); t.p.fill("#q", "Hope Peak"); t.p.press("#q", "Enter"); t.has("#results", "Hope Peak")
+    t.p.locator("#results button").first.click(); t.has("#place", "Hope Peak")
+    t.p.click("#place"); t.has("#saved", "Kitimat-Stikine")
+    saved = t.p.locator("#saved button.go").all_inner_texts()
+    check("two saved Hope Peaks stay labelled apart", saved == ["Hope Peak, British Columbia, Canada, Columbia-Shuswap Regional District", "Hope Peak, British Columbia, Canada, Regional District of Kitimat-Stikine"] or saved == ["Hope Peak, British Columbia, Canada, Regional District of Kitimat-Stikine", "Hope Peak, British Columbia, Canada, Columbia-Shuswap Regional District"], saved)
+    t.close()
+
+
+@journey
+def search_postal(s):
+    m = Mock()
+    m.plan["search"] = lambda r, q: m.json(r, dict(results=[] if q["name"].upper().startswith("M5V") else [dict(id=10001, name="New York", latitude=40.71, longitude=-74.01, country_code="US", timezone="America/New_York", country="United States", admin1="New York")]))
+    t = Tab(s, m)
+    t.p.fill("#q", "M5V 2T6"); t.p.press("#q", "Enter"); t.has("#find-msg", "postal")
+    check("a Canadian postal miss asks for the town", t.has("#find-msg", "No place found for that postal code. Try the city or town name."), t.text("#find-msg"))
+    t.p.fill("#q", "10001"); t.p.press("#q", "Enter"); t.has("#results", "New York")
+    check("a US ZIP that the place service knows still returns a place", t.has("#results", "New York, New York, United States"), t.text("#results"))
+    t.close()
+
+
+@journey
+def search_airport(s):
+    hits = [
+        dict(id=501, name="Vancouver", latitude=49.25, longitude=-123.12, country_code="CA", timezone="America/Vancouver", country="Canada", admin1="British Columbia", feature_code="PPL"),
+        dict(id=502, name="Vancouver International Airport", latitude=49.19, longitude=-123.18, country_code="CA", timezone="America/Vancouver", country="Canada", admin1="British Columbia", feature_code="AIRP"),
+    ]
+    m = Mock(); m.plan["search"] = lambda r, q: m.json(r, dict(results=hits if q["name"].upper() == "YVR" else m.search(q).get("results", [])))
+    t = Tab(s, m)
+    t.p.fill("#q", "YVR"); t.p.press("#q", "Enter"); t.has("#results", "Vancouver")
+    names = t.p.locator("#results button").all_inner_texts()
+    check("YVR lists the airport before the city", names[0].startswith("Vancouver International Airport"), names)
+    t.p.locator("#results button").first.click(); t.idle()
+    check("picking the YVR airport keeps the flights link", t.p.locator('#flights[href="https://shfqrkhn.github.io/planepeeper/?city=yvr"]').is_visible())
+    t.close()
+    dam = [
+        dict(id=503, name="John F. Kennedy International Airport", latitude=40.64, longitude=-73.78, country_code="US", timezone="America/New_York", country="United States", admin1="New York", feature_code="AIRP"),
+        dict(id=504, name="JFK Dam", latitude=48.24, longitude=-108.26, country_code="US", timezone="America/Denver", country="United States", admin1="Montana", feature_code="DAM"),
+    ]
+    m = Mock(); m.plan["search"] = lambda r, q: m.json(r, dict(results=dam))
+    t = Tab(s, m)
+    t.p.fill("#q", "JFK"); t.p.press("#q", "Enter"); t.has("#results", "JFK Dam")
+    t.p.locator("#results button").nth(1).click(); t.idle()
+    check("picking JFK Dam does not add a flights link", not t.p.locator("#flights").is_visible(), t.text("#place"))
+    t.close()
+
+
+@journey
 def linked_airport(s):
     link = "#at=43.6777,-79.6248&name=Toronto%20Pearson&cc=CA&iata=yyz"
     t = Tab(s, Mock(), url=link)

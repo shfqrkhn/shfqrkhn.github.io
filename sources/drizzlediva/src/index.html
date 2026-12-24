@@ -93,7 +93,7 @@
   <ul id="saved" class="saved"></ul>
   <p id="undo" class="msg" role="status" hidden></p>
   <div id="dialog-slot"><div id="finder">
-    <form id="find" role="search"><label for="q">City or town</label><div class="row"><input id="q" type="search" autocomplete="off" maxlength="80" enterkeyhint="search"><button type="submit" class="btn main">Search</button></div></form>
+    <form id="find" role="search"><label for="q">City, town or postal code</label><div class="row"><input id="q" type="search" autocomplete="off" maxlength="80" enterkeyhint="search"><button type="submit" class="btn main">Search</button></div></form>
     <p id="find-msg" class="msg" role="status" hidden></p>
     <ul id="results" class="saved"></ul>
     <p><button type="button" id="locate" class="btn">@@ICON:map-pin@@<span>Use my location</span></button></p>
@@ -112,7 +112,7 @@
   <p>This is not a safety service. Follow your official weather service in dangerous weather.</p>
   <h3>Connection and privacy</h3>
   <p>The page needs the internet. It keeps the last result for short dropouts and stops giving advice once that is 3 hours old. Your places, settings and a log of each day's forecast (up to a year, saved as a file only if you ask) stay in this browser. There is no account and no tracking.</p>
-  <p>Search sends the city or town name. If several places share it, add a province, state or country after the name, such as Hope BC. To get the weather, your browser sends the place's coordinates, rounded to about 1 km, and that search text to Open-Meteo. Places in Canada, the United States, Germany and Norway also go to that country's warning service (for Germany, the Bright Sky service that republishes Deutscher Wetterdienst data). MET Norway logs your IP address with the coordinates. Open-Meteo keeps server logs, which may include coordinates, for up to 90 days.</p>
+  <p>Search sends the city, town or postal code. A US ZIP often works. Canadian postal codes are not in this search; try the town. If several places share a name, add a province, state or country after the name, such as Hope BC. A three-letter airport code such as YYZ can find that airport. To get the weather, your browser sends the place's coordinates, rounded to about 1 km, and that search text to Open-Meteo. Places in Canada, the United States, Germany and Norway also go to that country's warning service (for Germany, the Bright Sky service that republishes Deutscher Wetterdienst data). MET Norway logs your IP address with the coordinates. Open-Meteo keeps server logs, which may include coordinates, for up to 90 days.</p>
   <h3>Sources</h3>
   <ul class="plain">
     <li><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> weather data, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Changed here: values are combined, rounded and turned into advice.</li>
