@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-Q4UFSTBAX1DiiBdiDEK1eqJ6etyqmeD2OVt5Mmz7OcQ=' 'sha256-Oxb8wloJ1IzqErWRRZGpFKBcCVYf1PuYfEa16sLl018=' 'sha256-4eVHyOzzhVKB+9dAxTpv4S6wEqzSjY4iXERT6ZCQJts='; style-src 'sha256-4bO0Lfh7FKKNbPsL+FkoSEFFmvbSyBuVMqIyTzOJ6nI='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-F65mlfmTro8h3u9PlEoYDyPkC3X1QmTqNJy8vWOxg/Q=' 'sha256-Oxb8wloJ1IzqErWRRZGpFKBcCVYf1PuYfEa16sLl018=' 'sha256-kymmWXu3/WymDDhYxgRXxJ3WUV3MhroehnWp9QfCHY4='; style-src 'sha256-4bO0Lfh7FKKNbPsL+FkoSEFFmvbSyBuVMqIyTzOJ6nI='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
@@ -185,7 +185,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   <ul id="saved" class="saved"></ul>
   <p id="undo" class="msg" role="status" hidden></p>
   <div id="dialog-slot"><div id="finder">
-    <form id="find" role="search"><label for="q">City or town</label><div class="row"><input id="q" type="search" autocomplete="off" maxlength="80" enterkeyhint="search"><button type="submit" class="btn main">Search</button></div></form>
+    <form id="find" role="search"><label for="q">City, town or postal code</label><div class="row"><input id="q" type="search" autocomplete="off" maxlength="80" enterkeyhint="search"><button type="submit" class="btn main">Search</button></div></form>
     <p id="find-msg" class="msg" role="status" hidden></p>
     <ul id="results" class="saved"></ul>
     <p><button type="button" id="locate" class="btn"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"/><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0"/></svg><span>Use my location</span></button></p>
@@ -204,7 +204,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   <p>This is not a safety service. Follow your official weather service in dangerous weather.</p>
   <h3>Connection and privacy</h3>
   <p>The page needs the internet. It keeps the last result for short dropouts and stops giving advice once that is 3 hours old. Your places, settings and a log of each day's forecast (up to a year, saved as a file only if you ask) stay in this browser. There is no account and no tracking.</p>
-  <p>Search sends the city or town name. If several places share it, add a province, state or country after the name, such as Hope BC. To get the weather, your browser sends the place's coordinates, rounded to about 1 km, and that search text to Open-Meteo. Places in Canada, the United States, Germany and Norway also go to that country's warning service (for Germany, the Bright Sky service that republishes Deutscher Wetterdienst data). MET Norway logs your IP address with the coordinates. Open-Meteo keeps server logs, which may include coordinates, for up to 90 days.</p>
+  <p>Search sends the city, town or postal code. A US ZIP often works. Canadian postal codes are not in this search; try the town. If several places share a name, add a province, state or country after the name, such as Hope BC. A three-letter airport code such as YYZ can find that airport. To get the weather, your browser sends the place's coordinates, rounded to about 1 km, and that search text to Open-Meteo. Places in Canada, the United States, Germany and Norway also go to that country's warning service (for Germany, the Bright Sky service that republishes Deutscher Wetterdienst data). MET Norway logs your IP address with the coordinates. Open-Meteo keeps server logs, which may include coordinates, for up to 90 days.</p>
   <h3>Sources</h3>
   <ul class="plain">
     <li><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> weather data, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Changed here: values are combined, rounded and turned into advice.</li>
@@ -621,11 +621,11 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   const firstUnits = lang => (lang === 'en-US' ? 'f' : 'c');
   function validPlace(p) {
     if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !p.id || typeof p.name !== 'string' || !p.name || !has(num(p.lat)) || !has(num(p.lon)) || Math.abs(p.lat) > 90 || Math.abs(p.lon) > 180) return false;
-    if ([p.id, p.name, p.region, p.country].some(s => has(s) && (typeof s !== 'string' || s.length > 120)) || !(p.cc === null || (typeof p.cc === 'string' && /^[A-Z]{2}$/.test(p.cc)))) return false;
+    if ([p.id, p.name, p.region, p.country, p.admin2, p.admin3, p.admin4, p.kind].some(s => has(s) && (typeof s !== 'string' || s.length > 120)) || !(p.cc === null || (typeof p.cc === 'string' && /^[A-Z]{2}$/.test(p.cc)))) return false;
     if (p.tz !== null) { try { zoned(0, p.tz); } catch (e) { return false; } }
     return true;
   }
-  const place = p => ({ id: p.id, name: p.name, region: p.region || '', country: p.country || '', cc: p.cc, lat: coord(p.lat), lon: coord(p.lon), tz: p.tz, ...(/^[a-z]{3}$/.test(p.iata) ? { iata: p.iata } : null) });
+  const place = p => Object.assign({ id: p.id, name: p.name, region: p.region || '', country: p.country || '', cc: p.cc, lat: coord(p.lat), lon: coord(p.lon), tz: p.tz }, ...['admin2', 'admin3', 'admin4', 'kind'].map(k => p[k] ? { [k]: String(p[k]).slice(0, 120) } : null), /^[a-z]{3}$/.test(p.iata) ? { iata: p.iata } : null);
   const fold = s => String(s || '').trim().replace(/\s+/g, ' ');
   const hintOf = s => HINT[fold(s).toLowerCase()] || '';
   function parseSearch(q) {
@@ -649,6 +649,28 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     for (const p of list) if (out.length < SEARCH_MAX && validPlace(p) && !out.some(q => q.id === p.id)) out.push(place(p));
     return out;
   }
+  const KIND = { PK: 'peak', AIRP: 'airport', AIRH: 'heliport', DAM: 'dam', PRK: 'park', PPL: 'town', PPLA: 'town', PPLA2: 'town', PPLA3: 'town', PPLC: 'town' };
+  const baseLabel = p => [p.name, p.region, p.country].filter(Boolean).join(', ');
+  function placeLabel(p, list) {
+    const base = baseLabel(p), same = (list || []).filter(q => baseLabel(q) === base);
+    if (same.length < 2) return base;
+    for (const k of ['admin2', 'admin3', 'admin4']) {
+      if (new Set(same.map(q => q[k] || '')).size > 1 && p[k]) return base + ', ' + p[k];
+    }
+    if (new Set(same.map(q => q.kind || '')).size > 1 && p.kind) return base + ', ' + (KIND[p.kind] || String(p.kind).toLowerCase());
+    return base + ', ' + coord(p.lat) + ', ' + coord(p.lon);
+  }
+  const looksPostal = q => {
+    const s = fold(q).toUpperCase();
+    return /^\d{5}(?:-\d{4})?$/.test(s) || /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z](?: ?\d[ABCEGHJ-NPRSTV-Z]\d)?$/.test(s);
+  };
+  const searchMiss = q => looksPostal(q) ? 'No place found for that postal code. Try the city or town name.' : 'No place found. Check the spelling, or try a larger town nearby.';
+  const codeQuery = q => /^[A-Za-z]{3}$/.test(fold(q));
+  const rankSearch = (places, query) => codeQuery(query) ? places.slice().sort((a, b) => (b.kind === 'AIRP') - (a.kind === 'AIRP')) : places;
+  const withSearchCode = (places, query) => {
+    const code = fold(query).toLowerCase();
+    return codeQuery(query) ? places.map(p => p.kind === 'AIRP' ? Object.assign({}, p, { iata: code }) : p) : places;
+  };
   // A place another app put in the address: #at=lat,lon&name=...&cc=CA&iata=yyz. Anyone can write an address, so every part is checked.
   function fromLink(hash) {
     const q = new URLSearchParams(String(hash).slice(1));
@@ -675,7 +697,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   const validBackup = b => Boolean(b && b.app === 'drizzlediva-weather' && b.schema === 1 && Array.isArray(b.places) && b.places.length <= MAX_PLACES && b.places.every(validPlace) && unique(b.places) &&
     UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
 
-  const api = { HOUR, OLD_MS, MAX_PLACES, SEARCH_MAX, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, parseSearch, searchQuery, filterSearch, readSearch, fromLink, readState, validBackup,
+  const api = { HOUR, OLD_MS, MAX_PLACES, SEARCH_MAX, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, parseSearch, searchQuery, filterSearch, readSearch, placeLabel, looksPostal, searchMiss, rankSearch, withSearchCode, fromLink, readState, validBackup,
     soon, wetSoon, frost, airCountry, moved, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1010,9 +1032,8 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   }
 
   /* ---- places ---- */
-  const label = p => [p.name, p.region, p.country].filter(Boolean).join(', ');
   function drawPlaces() {
-    put($('saved'), ...state.places.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', 'data-k': 'go' + p.id, 'aria-current': p.id === state.activeId ? 'true' : null, on: () => pick(p.id) }, label(p)), h('button', { type: 'button', class: 'btn del', 'data-k': 'del' + p.id, 'aria-label': 'Remove ' + p.name, on: () => remove(p.id) }, 'Remove'))));
+    put($('saved'), ...state.places.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', 'data-k': 'go' + p.id, 'aria-current': p.id === state.activeId ? 'true' : null, on: () => pick(p.id) }, L.placeLabel(p, state.places)), h('button', { type: 'button', class: 'btn del', 'data-k': 'del' + p.id, 'aria-label': 'Remove ' + p.name, on: () => remove(p.id) }, 'Remove'))));
     say($('undo'), undo ? 'Removed ' + undo.p.name + '.' : '', 'Undo', putBack);
   }
   function pick(id) { undo = null; say($('copy-msg'), ''); change(s => { s.activeId = id; }); state.activeId = id; closePlaces(); render(); refresh(false); scrollTo(0, 0); }
@@ -1052,10 +1073,10 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     say($('find-msg'), 'Searching\u2026');
     try {
       const look = L.parseSearch(q);
-      const j = await client.get(A.urls.search(L.searchQuery(q))), all = (Array.isArray(j.results) ? j.results : []).map(r => ({ id: 'g' + r.id, name: String(r.name || '').slice(0, 120), region: String(r.admin1 || '').slice(0, 120), country: String(r.country || '').slice(0, 120), cc: /^[A-Z]{2}$/.test(r.country_code) ? r.country_code : 'XX', lat: L.coord(r.latitude), lon: L.coord(r.longitude), tz: typeof r.timezone === 'string' ? r.timezone : null }));
-      const ok = L.readSearch(L.filterSearch(all, look.hint));
-      say($('find-msg'), ok.length ? 'Choose a place:' : 'No place found. Check the spelling, or try a larger town nearby.');
-      put($('results'), ...ok.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', on: () => add(p) }, label(p)))));
+      const j = await client.get(A.urls.search(L.searchQuery(q))), all = (Array.isArray(j.results) ? j.results : []).map(r => ({ id: 'g' + r.id, name: String(r.name || '').slice(0, 120), region: String(r.admin1 || '').slice(0, 120), country: String(r.country || '').slice(0, 120), cc: /^[A-Z]{2}$/.test(r.country_code) ? r.country_code : 'XX', lat: L.coord(r.latitude), lon: L.coord(r.longitude), tz: typeof r.timezone === 'string' ? r.timezone : null, admin2: String(r.admin2 || '').slice(0, 120), admin3: String(r.admin3 || '').slice(0, 120), admin4: String(r.admin4 || '').slice(0, 120), kind: /^[A-Z0-9]{2,8}$/.test(r.feature_code) ? r.feature_code : '' }));
+      const ok = L.withSearchCode(L.readSearch(L.rankSearch(L.filterSearch(all, look.hint), q)), q);
+      say($('find-msg'), ok.length ? 'Choose a place:' : L.searchMiss(q));
+      put($('results'), ...ok.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', on: () => add(p) }, L.placeLabel(p, ok)))));
     } catch (e) { say($('find-msg'), (e.kind === 'offline' || e.kind === 'slow' ? 'Needs a connection. ' : 'Search did not work. ') + (WHY[e.kind] || WHY.bad), 'Retry', find); }
   }
   function locate() {

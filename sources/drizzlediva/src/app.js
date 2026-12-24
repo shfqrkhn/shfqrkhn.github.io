@@ -262,9 +262,8 @@
   }
 
   /* ---- places ---- */
-  const label = p => [p.name, p.region, p.country].filter(Boolean).join(', ');
   function drawPlaces() {
-    put($('saved'), ...state.places.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', 'data-k': 'go' + p.id, 'aria-current': p.id === state.activeId ? 'true' : null, on: () => pick(p.id) }, label(p)), h('button', { type: 'button', class: 'btn del', 'data-k': 'del' + p.id, 'aria-label': 'Remove ' + p.name, on: () => remove(p.id) }, 'Remove'))));
+    put($('saved'), ...state.places.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', 'data-k': 'go' + p.id, 'aria-current': p.id === state.activeId ? 'true' : null, on: () => pick(p.id) }, L.placeLabel(p, state.places)), h('button', { type: 'button', class: 'btn del', 'data-k': 'del' + p.id, 'aria-label': 'Remove ' + p.name, on: () => remove(p.id) }, 'Remove'))));
     say($('undo'), undo ? 'Removed ' + undo.p.name + '.' : '', 'Undo', putBack);
   }
   function pick(id) { undo = null; say($('copy-msg'), ''); change(s => { s.activeId = id; }); state.activeId = id; closePlaces(); render(); refresh(false); scrollTo(0, 0); }
@@ -304,10 +303,10 @@
     say($('find-msg'), 'Searching\u2026');
     try {
       const look = L.parseSearch(q);
-      const j = await client.get(A.urls.search(L.searchQuery(q))), all = (Array.isArray(j.results) ? j.results : []).map(r => ({ id: 'g' + r.id, name: String(r.name || '').slice(0, 120), region: String(r.admin1 || '').slice(0, 120), country: String(r.country || '').slice(0, 120), cc: /^[A-Z]{2}$/.test(r.country_code) ? r.country_code : 'XX', lat: L.coord(r.latitude), lon: L.coord(r.longitude), tz: typeof r.timezone === 'string' ? r.timezone : null }));
-      const ok = L.readSearch(L.filterSearch(all, look.hint));
-      say($('find-msg'), ok.length ? 'Choose a place:' : 'No place found. Check the spelling, or try a larger town nearby.');
-      put($('results'), ...ok.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', on: () => add(p) }, label(p)))));
+      const j = await client.get(A.urls.search(L.searchQuery(q))), all = (Array.isArray(j.results) ? j.results : []).map(r => ({ id: 'g' + r.id, name: String(r.name || '').slice(0, 120), region: String(r.admin1 || '').slice(0, 120), country: String(r.country || '').slice(0, 120), cc: /^[A-Z]{2}$/.test(r.country_code) ? r.country_code : 'XX', lat: L.coord(r.latitude), lon: L.coord(r.longitude), tz: typeof r.timezone === 'string' ? r.timezone : null, admin2: String(r.admin2 || '').slice(0, 120), admin3: String(r.admin3 || '').slice(0, 120), admin4: String(r.admin4 || '').slice(0, 120), kind: /^[A-Z0-9]{2,8}$/.test(r.feature_code) ? r.feature_code : '' }));
+      const ok = L.withSearchCode(L.readSearch(L.rankSearch(L.filterSearch(all, look.hint), q)), q);
+      say($('find-msg'), ok.length ? 'Choose a place:' : L.searchMiss(q));
+      put($('results'), ...ok.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', on: () => add(p) }, L.placeLabel(p, ok)))));
     } catch (e) { say($('find-msg'), (e.kind === 'offline' || e.kind === 'slow' ? 'Needs a connection. ' : 'Search did not work. ') + (WHY[e.kind] || WHY.bad), 'Retry', find); }
   }
   function locate() {
