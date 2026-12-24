@@ -140,6 +140,7 @@
     $('units-' + state.units).checked = true; $('warm-' + state.warmth).checked = true;
     show($('keep'), !!p && !demo && safariTab());
     drawPlaces(); if (!p) return;
+    show($('flights'), !!p.iata); if (p.iata) $('flights').href = 'https://shfqrkhn.github.io/planepeeper/?city=' + p.iata;
     const usable = d.fc && !L.old(d.fc.taken, t), fc = usable ? d.fc.d : null, tz = (d.fc && d.fc.d.tz) || p.tz || Intl.DateTimeFormat().resolvedOptions().timeZone, en = ensOk(d) ? d.en.d : null, mo = d.mo && !L.old(d.mo.taken, t) ? d.mo.d : null, date = today(p, d);
     calm($('place'), demo ? 'Example: ' + p.name : p.name);
     const stamp = z => dayName(L.zoned(t, z).date) + ' ' + clockAt(t, z), there = stamp(tz) !== stamp(Intl.DateTimeFormat().resolvedOptions().timeZone) ? stamp(tz) + ' there. ' : '';
@@ -268,11 +269,19 @@
   }
   function pick(id) { undo = null; say($('copy-msg'), ''); change(s => { s.activeId = id; }); state.activeId = id; closePlaces(); render(); refresh(false); scrollTo(0, 0); }
   function add(p) {
-    let full = false;
-    change(s => { const i = s.places.findIndex(q => q.id === p.id); if (i >= 0) { if (p.id === 'here') { delete s.cache.here; if (L.moved(s.places[i], p)) delete s.log.here; } s.places[i] = p; } else if (s.places.length >= L.MAX_PLACES) { full = true; return false; } else s.places.push(p); s.activeId = p.id; });
+    let full = false; const slot = p.id === 'here' || p.id === 'airport';
+    change(s => { const i = s.places.findIndex(q => q.id === p.id); if (i >= 0) { if (slot) { delete s.cache[p.id]; if (L.moved(s.places[i], p)) delete s.log[p.id]; } s.places[i] = p; } else if (s.places.length >= L.MAX_PLACES) { full = true; return false; } else s.places.push(p); s.activeId = p.id; });
     if (full) return say($('find-msg'), 'You can keep 8 places. Remove one first.');
-    if (p.id === 'here') delete hot.here;
+    if (slot) delete hot[p.id];
     put($('results')); $('q').value = ''; say($('find-msg'), ''); pick(p.id); $('place').focus({ preventScroll: true });
+  }
+  // Another app can name a place in the address. It is read once, then taken out so no place stays in it.
+  function linked() {
+    const p = L.fromLink(location.hash); if (!p || demo) return false;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    add(p);
+    if (state.activeId !== p.id) { $('places').showModal(); render(); say($('find-msg'), 'You can keep 8 places. Remove one first.'); }
+    return true;
   }
   function remove(id) {
     const i = state.places.findIndex(p => p.id === id); if (i < 0) return;
@@ -393,6 +402,8 @@
   document.addEventListener('visibilitychange', wake); window.addEventListener('pageshow', e => { if (e.persisted) wake(); }); window.addEventListener('online', wake); setInterval(wake, MIN);
   window.addEventListener('storage', e => { if (e.key !== null && e.key !== key()) return; const mine = state.activeId, was = new Map(state.places.map(p => [p.id, spot(p)])); state = load(); if (state.places.some(p => p.id === mine)) state.activeId = mine; for (const id in hot) if (!state.places.some(p => p.id === id && spot(p) === was.get(id))) delete hot[id]; render(); if (state.activeId && !hot[state.activeId].fc) refresh(false); });
 
+  window.addEventListener('hashchange', linked);
   state = load(); render();
-  if (/^#(today|week|years)$/.test(location.hash)) { const go = () => { const e = $(location.hash.slice(1)); if (e && !e.hidden) e.scrollIntoView(); }; go(); refresh(false).then(go); } else refresh(false);
+  if (linked()) { if (state.activeId !== 'airport') refresh(false); }
+  else if (/^#(today|week|years)$/.test(location.hash)) { const go = () => { const e = $(location.hash.slice(1)); if (e && !e.hidden) e.scrollIntoView(); }; go(); refresh(false).then(go); } else refresh(false);
 })();

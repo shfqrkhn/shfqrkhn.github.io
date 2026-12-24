@@ -225,6 +225,22 @@ def journey(f):
 
 
 @journey
+def linked_airport(s):
+    link = "#at=43.6777,-79.6248&name=Toronto%20Pearson&cc=CA&iata=yyz"
+    t = Tab(s, Mock(), url=link)
+    check("a linked airport opens", t.has("#place", "Toronto Pearson"), t.text("#place"))
+    check("the address is cleared once read", t.p.evaluate("location.hash") == "", t.p.evaluate("location.hash"))
+    check("it links to flights near that airport", t.p.locator('#flights[href="https://shfqrkhn.github.io/planepeeper/?city=yyz"]').is_visible())
+    t.p.evaluate("h => { location.hash = h }", "#at=49.19,-123.18&name=Vancouver%20International&cc=CA")
+    check("the next link replaces the linked airport", t.has("#place", "Vancouver International") and [p["name"] for p in t.saved()["places"]] == ["Vancouver International"], t.saved()["places"])
+    check("no flights link without a code", not t.p.locator("#flights").is_visible())
+    full = {"schema": 1, "places": [{"id": "p%d" % i, "name": "Town %d" % i, "cc": None, "lat": i, "lon": i, "tz": None} for i in range(8)], "activeId": "p0"}
+    t.p.evaluate("([k,v,h])=>{localStorage.setItem(k,v);location.hash=h}", [KEY, json.dumps(full), link])
+    check("with 8 places a link says why it was not added", t.has("#places[open] #find-msg", "You can keep 8 places") and len(t.saved()["places"]) == 8, t.text("#find-msg"))
+    t.close()
+
+
+@journey
 def first_run(s):
     t = Tab(s, Mock())
     check("first run offers search, location and demo, and calls nothing", t.p.locator("#q").is_visible() and t.p.locator("#locate").is_visible() and t.p.locator("#try-demo").is_visible() and not t.m.calls, t.m.calls)
