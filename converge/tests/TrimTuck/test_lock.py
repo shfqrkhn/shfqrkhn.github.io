@@ -22,8 +22,8 @@ def saved(pg, name):
     return d.value.suggested_filename, out.read_bytes()
 
 
-secret = b"meet at noon\n" * 50 + bytes(range(256))
-src = tmp / "plans.txt"; src.write_bytes(secret)
+original = b"meet at noon\n" * 50 + bytes(range(256))
+src = tmp / "plans.txt"; src.write_bytes(original)
 
 with sync_playwright() as p:
     b = p.chromium.launch()
@@ -63,7 +63,7 @@ with sync_playwright() as p:
             pg.locator("#results a").nth(i).click()
         if d.value.suggested_filename == "plans.txt":
             out = tmp / "opened.bin"; d.value.save_as(out); name, opened = "plans.txt", out.read_bytes()
-    check("opening gives back the same bytes and name", name == "plans.txt" and opened == secret, name)
+    check("opening gives back the same bytes and name", name == "plans.txt" and opened == original, name)
 
     lp.write_bytes(locked[:-1] + bytes([locked[-1] ^ 1]))
     pg.locator("#unlockFile").set_input_files(str(lp))
