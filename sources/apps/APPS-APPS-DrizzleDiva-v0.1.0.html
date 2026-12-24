@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-M9qdG2CiLKXrcw8Cf4MLAUxw9EdQ3lVDoyRVsguKYKA=' 'sha256-Td4zAcKJPcs2EsEhirD6R6ZorOlk3ZLPNS3PWL/Dxzw=' 'sha256-9S90uhkCfFB0nTvnhbgUDG8ixe0iHu6g9AekdwxCcp8='; style-src 'sha256-4bO0Lfh7FKKNbPsL+FkoSEFFmvbSyBuVMqIyTzOJ6nI='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-Q4UFSTBAX1DiiBdiDEK1eqJ6etyqmeD2OVt5Mmz7OcQ=' 'sha256-Oxb8wloJ1IzqErWRRZGpFKBcCVYf1PuYfEa16sLl018=' 'sha256-4eVHyOzzhVKB+9dAxTpv4S6wEqzSjY4iXERT6ZCQJts='; style-src 'sha256-4bO0Lfh7FKKNbPsL+FkoSEFFmvbSyBuVMqIyTzOJ6nI='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
@@ -204,7 +204,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   <p>This is not a safety service. Follow your official weather service in dangerous weather.</p>
   <h3>Connection and privacy</h3>
   <p>The page needs the internet. It keeps the last result for short dropouts and stops giving advice once that is 3 hours old. Your places, settings and a log of each day's forecast (up to a year, saved as a file only if you ask) stay in this browser. There is no account and no tracking.</p>
-  <p>To get the weather, your browser sends the place's coordinates, rounded to about 1 km, and any search text to Open-Meteo. Places in Canada, the United States, Germany and Norway also go to that country's warning service (for Germany, the Bright Sky service that republishes Deutscher Wetterdienst data). MET Norway logs your IP address with the coordinates. Open-Meteo keeps server logs, which may include coordinates, for up to 90 days.</p>
+  <p>Search sends the city or town name. If several places share it, add a province, state or country after the name, such as Hope BC. To get the weather, your browser sends the place's coordinates, rounded to about 1 km, and that search text to Open-Meteo. Places in Canada, the United States, Germany and Norway also go to that country's warning service (for Germany, the Bright Sky service that republishes Deutscher Wetterdienst data). MET Norway logs your IP address with the coordinates. Open-Meteo keeps server logs, which may include coordinates, for up to 90 days.</p>
   <h3>Sources</h3>
   <ul class="plain">
     <li><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> weather data, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Changed here: values are combined, rounded and turned into advice.</li>
@@ -229,7 +229,11 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 /* DrizzleDiva calculations: pure functions, no page and no network. Celsius, km/h, millimetres and centimetres inside; converted only for display. */
 (function (root) {
   'use strict';
-  const HOUR = 3600e3, OLD_MS = 3 * HOUR, MAX_PLACES = 8;
+  const HOUR = 3600e3, OLD_MS = 3 * HOUR, MAX_PLACES = 8, SEARCH_MAX = 20;
+  const HINT = { canada: 'canada', usa: 'united states', us: 'united states', uk: 'united kingdom', 'united states': 'united states', 'united kingdom': 'united kingdom',
+    ab: 'alberta', bc: 'british columbia', mb: 'manitoba', nb: 'new brunswick', nl: 'newfoundland and labrador', ns: 'nova scotia', nt: 'northwest territories', nu: 'nunavut', on: 'ontario', pe: 'prince edward island', qc: 'quebec', sk: 'saskatchewan', yt: 'yukon',
+    al: 'alabama', ak: 'alaska', az: 'arizona', ar: 'arkansas', ca: 'california', co: 'colorado', ct: 'connecticut', de: 'delaware', dc: 'district of columbia', fl: 'florida', ga: 'georgia', hi: 'hawaii', ia: 'iowa', id: 'idaho', il: 'illinois', in: 'indiana', ks: 'kansas', ky: 'kentucky', la: 'louisiana', ma: 'massachusetts', md: 'maryland', me: 'maine', mi: 'michigan', mn: 'minnesota', mo: 'missouri', ms: 'mississippi', mt: 'montana', nc: 'north carolina', nd: 'north dakota', ne: 'nebraska', nh: 'new hampshire', nj: 'new jersey', nm: 'new mexico', nv: 'nevada', ny: 'new york', oh: 'ohio', ok: 'oklahoma', or: 'oregon', pa: 'pennsylvania', ri: 'rhode island', sc: 'south carolina', sd: 'south dakota', tn: 'tennessee', tx: 'texas', ut: 'utah', va: 'virginia', vt: 'vermont', wa: 'washington', wi: 'wisconsin', wv: 'west virginia', wy: 'wyoming' };
+  for (const v of Object.values(HINT)) HINT[v] = v;
   const num = v => (typeof v === 'number' && isFinite(v) ? v : null);
   const has = v => v !== null && v !== undefined;
   const vals = a => a.filter(has);
@@ -622,6 +626,29 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     return true;
   }
   const place = p => ({ id: p.id, name: p.name, region: p.region || '', country: p.country || '', cc: p.cc, lat: coord(p.lat), lon: coord(p.lon), tz: p.tz, ...(/^[a-z]{3}$/.test(p.iata) ? { iata: p.iata } : null) });
+  const fold = s => String(s || '').trim().replace(/\s+/g, ' ');
+  const hintOf = s => HINT[fold(s).toLowerCase()] || '';
+  function parseSearch(q) {
+    const raw = fold(q).slice(0, 80), comma = raw.indexOf(',');
+    if (comma > 0) return { name: fold(raw.slice(0, comma)), hint: fold(raw.slice(comma + 1)) };
+    const parts = raw.split(' ');
+    if (parts.length >= 3 && hintOf(parts.slice(-2).join(' '))) return { name: parts.slice(0, -2).join(' '), hint: parts.slice(-2).join(' ') };
+    if (parts.length >= 2 && hintOf(parts[parts.length - 1])) return { name: parts.slice(0, -1).join(' '), hint: parts[parts.length - 1] };
+    return { name: raw, hint: '' };
+  }
+  const searchQuery = q => { const look = parseSearch(q); return look.hint ? look.name + ', ' + look.hint : look.name; };
+  function filterSearch(places, hint) {
+    const bits = fold(hint).split(',').map(fold).filter(Boolean); if (!bits.length) return places;
+    return places.filter(p => bits.every(bit => {
+      const want = hintOf(bit) || bit.toLowerCase();
+      return [p.region, p.country].some(v => { const s = fold(v).toLowerCase(); return s === want || s === bit.toLowerCase(); });
+    }));
+  }
+  function readSearch(list) {
+    const out = [];
+    for (const p of list) if (out.length < SEARCH_MAX && validPlace(p) && !out.some(q => q.id === p.id)) out.push(place(p));
+    return out;
+  }
   // A place another app put in the address: #at=lat,lon&name=...&cc=CA&iata=yyz. Anyone can write an address, so every part is checked.
   function fromLink(hash) {
     const q = new URLSearchParams(String(hash).slice(1));
@@ -648,7 +675,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   const validBackup = b => Boolean(b && b.app === 'drizzlediva-weather' && b.schema === 1 && Array.isArray(b.places) && b.places.length <= MAX_PLACES && b.places.every(validPlace) && unique(b.places) &&
     UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
 
-  const api = { HOUR, OLD_MS, MAX_PLACES, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, fromLink, readState, validBackup,
+  const api = { HOUR, OLD_MS, MAX_PLACES, SEARCH_MAX, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, parseSearch, searchQuery, filterSearch, readSearch, fromLink, readState, validBackup,
     soon, wetSoon, frost, airCountry, moved, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -683,7 +710,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     air: p => 'https://air-quality-api.open-meteo.com/v1/air-quality?' + spot(p) + '&current=us_aqi,european_aqi',
     previous: p => 'https://previous-runs-api.open-meteo.com/v1/forecast?' + spot(p) + '&hourly=temperature_2m,temperature_2m_previous_day1&forecast_days=8',
     past: (p, date) => 'https://archive-api.open-meteo.com/v1/archive?' + spot(p) + '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&start_date=' + date + '&end_date=' + date,
-    search: text => 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(text) + '&count=8&language=en&format=json'
+    search: text => 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(text) + '&count=20&language=en&format=json'
   };
   const problem = kind => Object.assign(new Error(kind), { kind });
 
@@ -1024,8 +1051,9 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     if (demo) return say($('find-msg'), 'Search is off in the demo.');
     say($('find-msg'), 'Searching\u2026');
     try {
-      const j = await client.get(A.urls.search(q)), all = (Array.isArray(j.results) ? j.results : []).map(r => ({ id: 'g' + r.id, name: String(r.name || '').slice(0, 120), region: String(r.admin1 || '').slice(0, 120), country: String(r.country || '').slice(0, 120), cc: /^[A-Z]{2}$/.test(r.country_code) ? r.country_code : 'XX', lat: L.coord(r.latitude), lon: L.coord(r.longitude), tz: typeof r.timezone === 'string' ? r.timezone : null }));
-      const ok = L.readState(JSON.stringify({ schema: 1, places: all }), 'c').places;
+      const look = L.parseSearch(q);
+      const j = await client.get(A.urls.search(L.searchQuery(q))), all = (Array.isArray(j.results) ? j.results : []).map(r => ({ id: 'g' + r.id, name: String(r.name || '').slice(0, 120), region: String(r.admin1 || '').slice(0, 120), country: String(r.country || '').slice(0, 120), cc: /^[A-Z]{2}$/.test(r.country_code) ? r.country_code : 'XX', lat: L.coord(r.latitude), lon: L.coord(r.longitude), tz: typeof r.timezone === 'string' ? r.timezone : null }));
+      const ok = L.readSearch(L.filterSearch(all, look.hint));
       say($('find-msg'), ok.length ? 'Choose a place:' : 'No place found. Check the spelling, or try a larger town nearby.');
       put($('results'), ...ok.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', on: () => add(p) }, label(p)))));
     } catch (e) { say($('find-msg'), (e.kind === 'offline' || e.kind === 'slow' ? 'Needs a connection. ' : 'Search did not work. ') + (WHY[e.kind] || WHY.bad), 'Retry', find); }

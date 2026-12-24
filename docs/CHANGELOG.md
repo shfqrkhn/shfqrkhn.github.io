@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-24: DrizzleDiva place search asks for up to 20 matches, and a province, state or country after the name keeps only those matches, so a shared name such as Hope BC can be found. Saved places stay capped at 8. Test: `logic.test.js` search, `smoke_drizzlediva.py` `search_region`.
 - 2026-12-24: The home page lists PlanePeeper as version 0.9.0-single.3, matching the live flight map. Test: `builder/test_hub_external.py`.
 - 2026-12-24: SpoonSpool has a dough calculator on its recipe list: pieces, weight and baker's percentages give grams of flour, water, salt and yeast. Test: `converge/tests/SpoonSpool/test_dough.py`.
 - 2026-12-24: TrimTuck can lock a file with a passphrase (AES-256-GCM, on this device) and open it again. Test: `converge/tests/TrimTuck/test_lock.py`.

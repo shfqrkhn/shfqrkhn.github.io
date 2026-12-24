@@ -1,7 +1,11 @@
 /* DrizzleDiva calculations: pure functions, no page and no network. Celsius, km/h, millimetres and centimetres inside; converted only for display. */
 (function (root) {
   'use strict';
-  const HOUR = 3600e3, OLD_MS = 3 * HOUR, MAX_PLACES = 8;
+  const HOUR = 3600e3, OLD_MS = 3 * HOUR, MAX_PLACES = 8, SEARCH_MAX = 20;
+  const HINT = { canada: 'canada', usa: 'united states', us: 'united states', uk: 'united kingdom', 'united states': 'united states', 'united kingdom': 'united kingdom',
+    ab: 'alberta', bc: 'british columbia', mb: 'manitoba', nb: 'new brunswick', nl: 'newfoundland and labrador', ns: 'nova scotia', nt: 'northwest territories', nu: 'nunavut', on: 'ontario', pe: 'prince edward island', qc: 'quebec', sk: 'saskatchewan', yt: 'yukon',
+    al: 'alabama', ak: 'alaska', az: 'arizona', ar: 'arkansas', ca: 'california', co: 'colorado', ct: 'connecticut', de: 'delaware', dc: 'district of columbia', fl: 'florida', ga: 'georgia', hi: 'hawaii', ia: 'iowa', id: 'idaho', il: 'illinois', in: 'indiana', ks: 'kansas', ky: 'kentucky', la: 'louisiana', ma: 'massachusetts', md: 'maryland', me: 'maine', mi: 'michigan', mn: 'minnesota', mo: 'missouri', ms: 'mississippi', mt: 'montana', nc: 'north carolina', nd: 'north dakota', ne: 'nebraska', nh: 'new hampshire', nj: 'new jersey', nm: 'new mexico', nv: 'nevada', ny: 'new york', oh: 'ohio', ok: 'oklahoma', or: 'oregon', pa: 'pennsylvania', ri: 'rhode island', sc: 'south carolina', sd: 'south dakota', tn: 'tennessee', tx: 'texas', ut: 'utah', va: 'virginia', vt: 'vermont', wa: 'washington', wi: 'wisconsin', wv: 'west virginia', wy: 'wyoming' };
+  for (const v of Object.values(HINT)) HINT[v] = v;
   const num = v => (typeof v === 'number' && isFinite(v) ? v : null);
   const has = v => v !== null && v !== undefined;
   const vals = a => a.filter(has);
@@ -394,6 +398,29 @@
     return true;
   }
   const place = p => ({ id: p.id, name: p.name, region: p.region || '', country: p.country || '', cc: p.cc, lat: coord(p.lat), lon: coord(p.lon), tz: p.tz, ...(/^[a-z]{3}$/.test(p.iata) ? { iata: p.iata } : null) });
+  const fold = s => String(s || '').trim().replace(/\s+/g, ' ');
+  const hintOf = s => HINT[fold(s).toLowerCase()] || '';
+  function parseSearch(q) {
+    const raw = fold(q).slice(0, 80), comma = raw.indexOf(',');
+    if (comma > 0) return { name: fold(raw.slice(0, comma)), hint: fold(raw.slice(comma + 1)) };
+    const parts = raw.split(' ');
+    if (parts.length >= 3 && hintOf(parts.slice(-2).join(' '))) return { name: parts.slice(0, -2).join(' '), hint: parts.slice(-2).join(' ') };
+    if (parts.length >= 2 && hintOf(parts[parts.length - 1])) return { name: parts.slice(0, -1).join(' '), hint: parts[parts.length - 1] };
+    return { name: raw, hint: '' };
+  }
+  const searchQuery = q => { const look = parseSearch(q); return look.hint ? look.name + ', ' + look.hint : look.name; };
+  function filterSearch(places, hint) {
+    const bits = fold(hint).split(',').map(fold).filter(Boolean); if (!bits.length) return places;
+    return places.filter(p => bits.every(bit => {
+      const want = hintOf(bit) || bit.toLowerCase();
+      return [p.region, p.country].some(v => { const s = fold(v).toLowerCase(); return s === want || s === bit.toLowerCase(); });
+    }));
+  }
+  function readSearch(list) {
+    const out = [];
+    for (const p of list) if (out.length < SEARCH_MAX && validPlace(p) && !out.some(q => q.id === p.id)) out.push(place(p));
+    return out;
+  }
   // A place another app put in the address: #at=lat,lon&name=...&cc=CA&iata=yyz. Anyone can write an address, so every part is checked.
   function fromLink(hash) {
     const q = new URLSearchParams(String(hash).slice(1));
@@ -420,7 +447,7 @@
   const validBackup = b => Boolean(b && b.app === 'drizzlediva-weather' && b.schema === 1 && Array.isArray(b.places) && b.places.length <= MAX_PLACES && b.places.every(validPlace) && unique(b.places) &&
     UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
 
-  const api = { HOUR, OLD_MS, MAX_PLACES, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, fromLink, readState, validBackup,
+  const api = { HOUR, OLD_MS, MAX_PLACES, SEARCH_MAX, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, parseSearch, searchQuery, filterSearch, readSearch, fromLink, readState, validBackup,
     soon, wetSoon, frost, airCountry, moved, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
