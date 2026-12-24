@@ -1,10 +1,14 @@
 """Independent calculator checks. Run python converge/tests/PennyPlanner/test_calculators.py."""
 import math
+import sys
 import unittest
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
-SOURCE = next((Path(__file__).resolve().parents[3] / "sources/apps").glob("*-StashSensei-v*.html"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from _serve import expanded_copy  # noqa: E402  the source page as the build would ship it
+
+SOURCE = Path(expanded_copy(str(next((Path(__file__).resolve().parents[3] / "sources/apps").glob("*-StashSensei-v*.html")))))
 
 
 class CalculatorTests(unittest.TestCase):
@@ -43,7 +47,11 @@ class CalculatorTests(unittest.TestCase):
         return self.page.locator(".fc-kv dd").all_text_contents()
 
     def test_all_routes_and_valid_examples(self):
-        for slug in self.page.evaluate("ffCalc.list"):
+        # "fire" has no form of its own: it opens the retirement planner, the one FIRE planner.
+        self.page.goto(SOURCE.as_uri() + "#calc/fire")
+        expect(self.page.locator("#ff-retire")).to_have_attribute("open", "")
+        self.assertTrue(self.page.url.endswith("#calc/retirement-planner"))
+        for slug in self.page.evaluate("ffCalc.list.filter(s => s !== 'fire')"):
             with self.subTest(slug=slug):
                 self.assertTrue(self.calc(slug))
                 self.assertFalse(self.page.locator(".fc-warn").count())
@@ -87,7 +95,6 @@ class CalculatorTests(unittest.TestCase):
         self.assertEqual(self.calc("savings-goal", goal=1000, have=0, years=1, rate=0)[0], "83.34")
         self.assertEqual(self.calc("savings-goal", have=1000, goal=2000, rate=-12, save=20)[-1], "never")
         self.assertEqual(self.calc("emergency-fund", have=0, save=2800)[-1], "6 months")
-        self.assertEqual(self.calc("fire", have=0, ret=0, save=1000, spend=4800)[-1], "10 years")
         self.assertEqual(self.calc("inflation", years=1, rate=10, ret=21)[-1], "10.00%")
 
     def test_debt_and_card(self):

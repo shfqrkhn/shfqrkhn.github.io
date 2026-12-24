@@ -30,10 +30,16 @@
     if (!Array.isArray(pending) || pending.some(row => !Array.isArray(row) ||
         row.length !== 2 || !allowedKeys.includes(row[0]) ||
         (row[1] !== null && typeof row[1] !== 'string'))) throw TypeError('Invalid restore journal');
+    // Put back every key that changed, even when one refuses; the journal stays until all are back.
+    let failure = null;
     for (const [key, oldValue] of pending) {
-      if (oldValue === null) store.removeItem(key);
-      else store.setItem(key, oldValue);
+      try {
+        if (store.getItem(key) === oldValue) continue;
+        if (oldValue === null) store.removeItem(key);
+        else store.setItem(key, oldValue);
+      } catch (error) { failure = error; }
     }
+    if (failure) throw failure;
     store.removeItem(journalKey);
     return true;
   }

@@ -1,11 +1,12 @@
 import sys, os, json
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from _common import *
+from _serve import expanded_copy
 
 import glob
 _root = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 _src = sorted(glob.glob(os.path.join(_root, 'sources', 'apps', 'APPS-GUID-SpoonSpool-v*.html')))[-1]
-BASE = 'file:///' + _src.replace('\\', '/')
+BASE = 'file:///' + expanded_copy(_src).replace('\\', '/')
 DEFAULT = BASE + '#recipe/eggspress-egg-salad'
 A = args(DEFAULT)
 R = Rep()
