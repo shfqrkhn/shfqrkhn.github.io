@@ -127,7 +127,7 @@ def _page(found, css, home_icon, look_icon, look_js, courses=None, shelves=(), x
              ".lib-find input{flex:1 1 100%}.lib-find select{flex:1 1 140px;min-width:0}.lib-list{list-style:none;padding:0}"
              ".lib-list li{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px}"
              ".lib-list a{overflow-wrap:anywhere}.lib-list span{opacity:.75;white-space:nowrap}"
-             ".lib-list li.lesson span{white-space:normal;text-align:right;max-width:45%}"
+             ".lib-list li.lesson span{white-space:normal;text-align:right;max-width:45%}@media(max-width:480px){.lib-list li.lesson{flex-direction:column;align-items:flex-start;gap:2px}.lib-list li.lesson span{text-align:left;max-width:none}}"
              "#continue a,#reviews a{display:inline-flex;align-items:center;min-height:44px}"
              "#example{font:inherit;min-height:44px;padding:0 14px;border:1px solid currentColor;border-radius:0;"
              "background:transparent;color:inherit}")

@@ -5,7 +5,7 @@
   var info = JSON.parse($("libraryData").textContent), search = window.OmnevumSearch;
   var library = window.OmnevumLibrary = search.index("index/"), turn = 0;
 
-  function show(found, filtered) {
+  function show(found, filtered, none) {
     var list = $("results");
     list.textContent = "";
     found.shown.forEach(function (e) {
@@ -20,7 +20,7 @@
       list.append(li);
     });
     $("browse").hidden = filtered;
-    if (filtered && !found.total) return "Not in the Library";
+    if (filtered && !found.total) return none;
     return found.total === found.shown.length ? found.total + (found.total === 1 ? " result" : " results")
       : "Showing " + found.shown.length + " of " + found.total;
   }
@@ -28,21 +28,29 @@
   function run() {
     var mine = ++turn, q = $("q").value, filter = { type: $("type").value, subject: $("subject").value };
     if (!search.fold(q) && !filter.type && !filter.subject) {
-      show({ total: 0, shown: [] }, false);
+      show({ total: 0, shown: [] }, false, "");
       $("status").textContent = "";
       document.body.dataset.done = q;
       return;
     }
-    Promise.all([library.load(filter.type), info.lessons ? library.loadLessons() : false]).then(function (got) {
-      if (mine !== turn) return;
-      var missing = got[0], lost = got[1];
-      var count = show(search.find(library.entries, q, filter), true);
+    // Titles show as soon as they are read; the lesson text, a larger file, may follow.
+    function draw(missing, lost, waiting) {
+      var none = waiting ? "" : lost ? "No title matches" : "Not in the Library";
+      var count = show(search.find(library.entries, q, filter), true, none);
       $("status").textContent = count + (missing ? ". Some descriptions could not load; searching titles for those." : "")
-        + (lost ? ". Lessons could not load; titles are still searched." : "");
-      document.body.dataset.done = q;
-    }).catch(function () {
+        + (lost ? ". Lessons could not load; titles are still searched." : "")
+        + (waiting ? (count ? ". " : "") + "Searching lessons\u2026" : "");
+      if (!waiting) document.body.dataset.done = q;
+    }
+    function failed() {
       if (mine === turn) $("status").textContent = "The list could not load. Check the connection, then type again.";
-    });
+    }
+    library.load(filter.type).then(function (missing) {
+      if (mine !== turn) return;
+      var wanted = info.lessons && (!filter.type || filter.type === "lessons");
+      draw(missing, false, wanted);
+      if (wanted) return library.loadLessons().then(function (lost) { if (mine === turn) draw(missing, lost, false); });
+    }).catch(failed);
   }
 
   // Continue and reviews, from the progress each course saved in this browser.

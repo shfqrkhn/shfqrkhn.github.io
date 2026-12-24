@@ -57,7 +57,8 @@ Ready-made replacements (H5P, Adapt, LiaScript, mdBook, Kolibri) were rejected i
 - **AC-6:** The Library only reads course records. A damaged or unreadable record is skipped, left
   untouched, and the other courses still show. A record saved under a course's earlier id counts.
 - **AC-7:** Search matches lesson text as well as titles. A lesson result names its course and opens
-  that lesson. A word with one wrong letter still finds it. No match shows "Not in the Library".
+  that lesson. A word with one wrong letter still finds it. No match shows "Not in the Library" (or "No title matches" when lesson text
+  could not load).
 - **AC-8:** Opening the Library fetches no course page and no lesson index. The lesson index loads on
   the first search, stays under 300 KB compressed, and a failed load says so and still searches titles.
 - **AC-9:** Back from a course opened in the Library returns to the Library.
@@ -66,8 +67,10 @@ Ready-made replacements (H5P, Adapt, LiaScript, mdBook, Kolibri) were rejected i
 
 ## Storage and offline
 
-No new keys and no migration. Reads `<course id>.progress` (and the earlier id's). The lesson index is
-built from the course sources at build time. Offline behaviour of the Library and courses is unchanged.
+No new keys and no migration. Reads `<course id>.progress` (and the earlier id's). A course record also
+holds `at`, the time a chapter was last finished, so Continue follows normal reading; older records
+without it still load. A date later than now is ignored when choosing Continue. The lesson index is built
+from the course sources at build time and is saved for offline use with the Library.
 
 ## Accessibility
 
@@ -80,8 +83,8 @@ Learning group. The Library page grows only by the Continue, reviews and shelf m
 
 ## Demo dataset and feature tour
 
-The demo mode shows invented progress for two courses in its own storage namespace, so Continue and
-Reviews can be seen. It never reads or writes real progress.
+"See an example" shows invented progress for two courses, held in memory, so Continue and Reviews can
+be seen. It never reads or writes real progress.
 
 ## Left to the builder
 
@@ -97,6 +100,6 @@ Page layout within AC-2, the index format, how the review rule is shared with th
    storage is never touched.
 4. Recipe records stay search-only; the type sections list apps and text items.
 5. The lesson index is saved for offline use with the Library (about 110 KB more on first install), and
-   the first search waits for it.
+   titles show while it loads.
 6. Bare three-digit numbers are left out of the lesson index (the privacy gate reads digit runs).
 7. The old /courses/ address is a small page that moves on to the Library.

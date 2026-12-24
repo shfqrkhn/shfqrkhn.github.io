@@ -66,14 +66,17 @@
         ? saved : g.OmnevumKdDue.legacyCard(o.first);
       if (g.OmnevumKdDue.dueDay(rating, card, today) <= today) due++;
     });
-    list(o.days).forEach(function (d) { last = Math.max(last, dayMs(d)); });
-    list(o.log).forEach(function (e) { if (Number.isSafeInteger(obj(e).at)) last = Math.max(last, e.at); });
+    // A time still to come (the clock was wrong) says nothing about which course was studied last.
+    var when = function (t) { if (t <= now.getTime() + 60000) last = Math.max(last, t); };
+    list(o.days).forEach(function (d) { when(dayMs(d)); });
+    list(o.log).forEach(function (e) { if (Number.isSafeInteger(obj(e).at)) when(e.at); });
+    if (Number.isSafeInteger(o.at)) when(o.at);  // a chapter finished by reading
     var next = null;
     list(course.lessons).forEach(function (lesson) {
       if (own(done, lesson[0]) && done[lesson[0]] === true) started = true;
       else if (!next) next = lesson;
     });
-    if (started) last = Math.max(last, dayMs(o.first));
+    if (started) when(dayMs(o.first));
     return { due: due, last: last, next: next && { title: course.title, lesson: next[1], href: course.href + "#c-" + next[0] } };
   }
 
@@ -90,7 +93,7 @@
       if (own(seen, key)) return;
       seen[key] = true;
       events.push(e);
-      last = Math.max(last, e.t);
+      if (e.t <= now.getTime() + 60000) last = Math.max(last, e.t);
     });
     if (!events.length) return null;
     if ([0.8, 0.85, 0.9, 0.95].indexOf(retention) < 0) retention = 0.9;

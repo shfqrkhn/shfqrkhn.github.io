@@ -118,6 +118,46 @@ class Shelf(OfflineFiles):
         out = self.summary(p)
         self.assertEqual((c["title"], next(t for i, t in c["lessons"] if i != new), 1), (out["next"]["title"], out["next"]["lesson"], out["due"]["total"]))
 
+    def test_a_future_date_does_not_hold_continue(self):
+        p = self.library()
+        a, b, c = self.kd[0], self.kd[1], next(x for x in self.courses if x["kind"] == "pmq")
+        p.evaluate(SEED, [a, {"ago": 1}])
+        p.evaluate("""k => localStorage.setItem(k, JSON.stringify({v: 2, first: '2099-01-01', done: {x: true},
+            days: ['2099-01-02'], log: [{id: 'a', g: 3, at: 4e12}], at: 4e12}))""", b["key"] + ".progress")
+        p.evaluate("""() => localStorage.setItem('pmquiz.reviewlog', JSON.stringify(
+            {v: 1, events: [{q: '1:00000001', d: 1, t: 4e12, ok: 1, r: 3}]}))""")
+        self.assertEqual(a["title"], self.summary(p)["next"]["title"])
+
+    def test_finishing_a_chapter_by_reading_counts_as_studying(self):
+        a, b = self.kd[0], self.kd[1]
+        for button in ('button[data-c]', 'a.btn.primary:has-text("Next chapter")'):
+            with self.subTest(button):
+                p = self.library()
+                p.evaluate(SEED, [a, {"ago": 9}])
+                p.evaluate(SEED, [b, {"ago": 1}])
+                self.assertEqual(b["title"], self.summary(p)["next"]["title"])
+                p.goto(ORIGIN + "/" + a["href"] + "#r-" + a["lessons"][1][0])
+                p.click(button)
+                p.goto(ORIGIN + "/" + a["href"])            # a fresh load reads and saves the record again
+                p.wait_for_timeout(300)
+                p.goto(ORIGIN + "/library/")
+                for name in ("kd-due.js", "fsrs.js", "shelf.js"):
+                    p.add_script_tag(url=ORIGIN + "/library/" + name)
+                self.assertEqual(a["title"], self.summary(p)["next"]["title"])
+                p.context.close()
+
+
+    def test_the_reading_date_survives_reopening_and_saving(self):
+        a = self.kd[0]
+        p = self.library()
+        p.evaluate(SEED, [a, {}])
+        key = a["key"] + ".progress"
+        p.evaluate("k => { const o = JSON.parse(localStorage.getItem(k)); o.at = 1760000000000; localStorage.setItem(k, JSON.stringify(o)) }", key)
+        p.goto(ORIGIN + "/" + a["href"] + "#r-" + a["lessons"][2][0])
+        p.locator('button[aria-controls]:has-text("Show answer")').first.click()
+        p.locator('button.gr:visible').first.click()
+        self.assertEqual(1760000000000, p.evaluate("k => JSON.parse(localStorage.getItem(k)).at", key))
+
 
 class Page(OfflineFiles):
     def setUp(self):
@@ -284,6 +324,33 @@ class Lessons(OfflineFiles):
         self.wait(p, "document.body.dataset.done === %s" % json.dumps(second))
         p.wait_for_timeout(300)
         self.assertEqual(["../" + row[0]], p.eval_on_selector_all("#results a", "a => a.map(x => x.getAttribute('href'))"))
+
+    def test_titles_show_while_lessons_are_still_loading(self):
+        held = []
+        p = self.library(hold=held)
+        p.fill("#q", "accounting")
+        self.wait(p, "document.querySelectorAll('#results a').length > 0")
+        self.assertIn("Searching lessons", p.inner_text("#status"))
+        p.fill("#q", "zzqqxx")
+        self.wait(p, "!document.querySelector('#results a')")
+        self.assertNotIn("Not in the Library", p.inner_text("#status"))
+        held[0].fallback()
+        self.wait(p, "document.body.dataset.done === 'zzqqxx'")
+        self.assertEqual("Not in the Library", p.inner_text("#status"))
+
+    def test_no_match_without_lesson_text_does_not_claim_absence(self):
+        p = self.library(block=True)
+        self.search(p, "zzqqxx")
+        self.assertNotIn("Not in the Library", p.inner_text("#status"))
+        self.assertIn("No title matches", p.inner_text("#status"))
+
+    def test_on_a_phone_the_course_name_sits_under_the_lesson(self):
+        p = self.library()
+        p.set_viewport_size({"width": 320, "height": 700})
+        self.search(p, self.found[0][0])
+        a, s = p.locator("#results li.lesson a").bounding_box(), p.locator("#results li.lesson span").bounding_box()
+        self.assertGreaterEqual(s["y"], a["y"] + a["height"] - 1)
+        self.assertLessEqual(s["x"], a["x"] + 1)
 
     def test_home_search_does_not_fetch_lessons(self):
         p = self.tab(hub=True)
