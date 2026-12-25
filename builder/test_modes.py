@@ -1,0 +1,182 @@
+"""P3.0: a mode is a page inside its host, built from a source page, with no registry entry and no home tile.
+The built-site tests need a finished build."""
+import contextlib
+import functools
+import http.server
+import io
+import json
+import re
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from builder import modes
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "site"
+ADDRESS = "library/game-guides"
+OLD_PAGE = "guides/levellore-game-guides"
+APP = "levellore-game-guides"
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def policy(path):
+    text = path.read_text(encoding="utf-8")
+    found = re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', text)
+    return {part.split()[0]: sorted(part.split()[1:]) for part in found.group(1).split(";") if part.strip()}
+
+
+def body(text):
+    """The page without its home link and download link: what the mode and the old page must share."""
+    text = re.sub(r'<a\b[^>]*id="back-to-hub"[^>]*>', "", text)
+    text = re.sub(r' data-omnevum-title="[^"]*"', "", text)  # the name differs: the mode drops "Game Guides"
+    return re.sub(r'\s*<a\b[^>]*\bdownload\b[^>]*>.*?</a>', "", text, flags=re.S)
+
+
+def entry(**more):
+    return dict({"host": "library", "source": "apps/APPS-GUID-LevelLore-v*.html", "title": "LevelLore", "keys": APP,
+                 "kind": "guides", "topic": "games", "blurb": "Guides."}, **more)
+
+
+class Table(unittest.TestCase):
+    def test_problems(self):
+        hosts = ["library", "apps/tickletodo-tasks"]
+        self.assertEqual(modes.problems({"library/game-guides": entry()}, hosts, ROOT / "sources"), [])
+        for table, word in (({"library/game-guides": entry(source="apps/NONE-v*.html")}, "source"),
+                            ({"attic/game-guides": entry(host="attic")}, "host"),
+                            ({"library/guides": entry()}, "collides"),
+                            ({"other/game-guides": entry()}, "address")):
+            found = modes.problems(table, hosts, ROOT / "sources")
+            self.assertEqual(len(found), 1, found)
+            self.assertIn(word, found[0])
+
+    def test_a_missing_field_is_reported(self):
+        short = entry()
+        del short["keys"]
+        self.assertIn("keys", modes.problems({ADDRESS: short}, ["library"], ROOT / "sources")[0])
+
+    def test_a_name_no_other_page_or_mode_uses(self):
+        for table, taken in (({ADDRESS: entry()}, ["guides/game-guides"]),
+                             ({ADDRESS: entry(), "apps/x/game-guides": entry(host="apps/x")}, [])):
+            found = modes.problems(table, ["library", "apps/x"], ROOT / "sources", taken)
+            self.assertTrue(found and all("name" in f for f in found), found)
+
+    def test_a_source_a_mode_builds_from_is_in_use(self):
+        table = {ADDRESS: entry()}
+        source = next((ROOT / "sources" / "apps").glob("APPS-GUID-LevelLore-v*.html"))
+        other = next((ROOT / "sources" / "apps").glob("APPS-GUID-SpoonSpool-v*.html"))
+        self.assertTrue(modes.uses(table, source, ROOT / "sources"))
+        self.assertFalse(modes.uses(table, other, ROOT / "sources"))
+
+
+class Removal(unittest.TestCase):
+    def test_removing_a_page_keeps_the_source_its_mode_builds_from(self):
+        from builder import archive
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            (tmp / "apps").mkdir()
+            source = tmp / "apps" / "APPS-GUID-LevelLore-v1.0.0.html"
+            source.write_text("kept", encoding="utf-8")
+            reg = {"pages": [{"id": APP, "slug": APP, "title": "Old", "kind": "guides", "source": "apps/APPS-GUID-LevelLore-v*.html"}]}
+            pages = [dict(src="registry", data=reg["pages"][0], id=APP, slug=APP, title="Old", kind="guides")]
+            with mock.patch.multiple(archive, REG=str(tmp / "registry.json"), SOURCES=str(tmp), SUP=str(tmp / "history")), \
+                    mock.patch.object(archive.moved, "load", return_value={OLD_PAGE: {}}), \
+                    mock.patch.object(sys, "argv", ["archive.py", "remove", APP, "--yes"]), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(archive.remove(reg, pages, [APP], False), 0)
+            self.assertEqual(source.read_text(encoding="utf-8"), "kept")
+            self.assertTrue((tmp / "history" / source.name).is_file())
+
+
+class Built(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from playwright.sync_api import sync_playwright
+        play = sync_playwright().start()
+        cls.addClassCleanup(play.stop)
+        cls.browser = play.chromium.launch()
+        cls.addClassCleanup(cls.browser.close)
+
+    def serve(self):
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(SITE)))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        return server, "http://127.0.0.1:%d/" % server.server_address[1]
+
+    def page(self, **options):
+        context = self.browser.new_context(viewport={"width": 390, "height": 640}, **options)
+        self.addCleanup(context.close)
+        page = context.new_page()
+        self.errors = []
+        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        page.set_default_timeout(20000)
+        return page
+
+    def test_mode_built(self):
+        built = SITE / ADDRESS / "index.html"
+        text = built.read_text(encoding="utf-8")
+        self.assertIn('data-omnevum-app="%s"' % APP, text)
+        back = re.search(r'<a\b[^>]*id="back-to-hub"[^>]*>', text).group(0)
+        self.assertIn('href="../"', back)
+        self.assertIn('aria-label="Back to Library"', back)
+        self.assertEqual(policy(built), policy(SITE / OLD_PAGE / "index.html"))
+        self.assertEqual(body(text), body((SITE / OLD_PAGE / "index.html").read_text(encoding="utf-8")))
+        self.assertIn('href="../library/game-guides/"', (SITE / "library" / "index.html").read_text(encoding="utf-8"))
+        _, url = self.serve()
+        page = self.page(service_workers="block")
+        page.goto(url + ADDRESS + "/")
+        page.wait_for_selector('a.gw-card[href="#guide/boonbuilder-hades"]')
+        page.goto(url + ADDRESS + "/#guide/boonbuilder-hades/faq")
+        page.wait_for_selector("#faq", state="visible")
+        page.locator("#back-to-hub").click()
+        page.wait_for_url(url + "library/")
+        self.assertEqual(self.errors, [])
+
+    def test_mode_offline(self):
+        server, url = self.serve()
+        page = self.page()
+        page.goto(url)
+        page.evaluate("()=>navigator.serviceWorker.ready.then(()=>1)")
+        page.wait_for_function("()=>!!navigator.serviceWorker.controller")
+        page.goto(url + ADDRESS + "/")
+        page.wait_for_function("u=>caches.match(u).then(r=>!!r)", arg=url + ADDRESS + "/")
+        server.shutdown()
+        server.server_close()
+        page.reload()
+        page.wait_for_selector('a.gw-card[href="#guide/boonbuilder-hades"]')
+
+    def test_mode_in_search(self):
+        rows = json.loads((SITE / "library" / "index" / "titles.json").read_text(encoding="utf-8"))
+        self.assertIn(ADDRESS + "/", [row[1] for row in rows])
+        _, url = self.serve()
+        page = self.page(service_workers="block")
+        page.goto(url + "library/")
+        page.fill("#q", "hades")
+        page.wait_for_selector('body[data-done="hades"]')
+        self.assertIn("../%s/" % ADDRESS, page.eval_on_selector_all("#results a", "a=>a.map(x=>x.getAttribute('href'))"))
+
+    def test_keys_listed(self):
+        table = modes.load()
+        rules = json.loads((SITE / "scripts" / "rebuild" / "storage-map.json").read_text(encoding="utf-8"))
+        known = set(rules["exactKeys"].values()) | {r["namespace"] for r in rules["prefixRules"] + rules["patternKeys"]}
+        self.assertEqual([a for a, e in table.items() if e["keys"] not in known], [])
+        _, url = self.serve()
+        page = self.page(service_workers="block")
+        page.goto(url + ADDRESS + "/")
+        page.wait_for_function("()=>!!window.OmnevumReset")
+        page.evaluate("()=>localStorage.setItem('hades-eris-protocol.ticks','[\"kept\"]')")
+        self.assertIn("kept", page.evaluate("app=>OmnevumReset.exportAppData(app)", APP))
+        page.evaluate("app=>OmnevumReset.resetApp(app)", APP)
+        self.assertIsNone(page.evaluate("()=>localStorage.getItem('hades-eris-protocol.ticks')"))
+
+
+if __name__ == "__main__":
+    unittest.main()

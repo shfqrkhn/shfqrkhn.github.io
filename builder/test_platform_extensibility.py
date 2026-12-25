@@ -115,6 +115,7 @@ def _stage_disposable_workspace(tmp_root: Path) -> dict[str, str]:
             (d / "placeholder.txt").write_text("ok\n", encoding="utf-8")
 
     (tmp_root / "builder" / "moved.json").write_text("{}", encoding="utf-8")   # forwards need the whole Library; test_moved owns them
+    (tmp_root / "builder" / "modes.json").write_text("{}", encoding="utf-8")   # modes need their sources; test_modes owns them
 
     # Keep a minimal 2-app real subset plus synthetic app so isolated builds stay fast.
     reg_path = tmp_root / "builder" / "registry.json"

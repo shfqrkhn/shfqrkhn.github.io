@@ -1,0 +1,14 @@
+{
+  "library/game-guides": {
+    "host": "library",
+    "source": "apps/APPS-GUID-LevelLore-v*.html",
+    "title": "LevelLore",
+    "keys": "levellore-game-guides",
+    "kind": "guides",
+    "topic": "games",
+    "hue": 178,
+    "blurb": "Video game guides with build orders, checklists and resources, starting with a Hades build.",
+    "keywords": "hades eris video game guide boons build walkthrough roguelike adamant rail underworld",
+    "former_names": ["LevelLore Game Guides"]
+  }
+}

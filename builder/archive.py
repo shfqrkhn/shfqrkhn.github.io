@@ -13,6 +13,7 @@ OM = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OM)
 from paths import OUT as SITE, SUP, V as SOURCES
 import moved
+import modes
 REG = os.path.join(OM, "registry.json")
 
 
@@ -72,7 +73,7 @@ def remove(reg, pages, words, build):
             d = p["data"]
             if d.get("form", "single") == "single" and not os.path.isabs(d["source"]):
                 for f in glob.glob(os.path.join(glob.escape(SOURCES), d["source"].replace("/", os.sep))):
-                    if keep(f):
+                    if keep(f) and not modes.uses(modes.load(), f, SOURCES):  # a mode still builds from it
                         os.remove(f)
             elif d.get("form", "single") != "remote":
                 print("Note: %s is a bundle or an absolute path, so its source was not moved (remove it by hand)" % d.get("source", ""))

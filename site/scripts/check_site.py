@@ -104,7 +104,7 @@ if total > FAIL_SITE:
 elif total > WARN_SITE:
     print("WARN site is %d MB, over the %d MB target%s" % (total // 1_000_000, WARN_SITE // 1_000_000, JUSTIFY_SIZE))
 
-for stale in sw_keys - {k + "/" + f for k, v in expected.items() for f in v}:
+for stale in sw_keys - {k + "/" + f for k, v in expected.items() for f in v} - set(catalog.get("modes") or []):
     fail("sw.js lists a page that does not exist: " + stale)
 
 for name in sorted(os.listdir(ROOT)):

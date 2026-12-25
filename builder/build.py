@@ -187,6 +187,8 @@ def inline_engine(raw, what=""):
 import single_file  # noqa: E402
 import moved  # noqa: E402
 MOVES = moved.load()
+import modes  # pages inside a host: no tile, no registry entry
+MODES = modes.load()
 from vendor_inline import VENDOR_FILES, VENDOR_MARK, inline_vendor  # noqa: E402,F401
 
 
@@ -361,7 +363,7 @@ if os.path.isdir(os.path.join(V, "vendor")):
 import tempfile, shutil
 _stage = tempfile.mkdtemp()
 _root = HOME
-_staged = ["builder/registry.json", "builder/icons.json", "builder/topics.json", "builder/today_data.json", "builder/app-starter.html", "README.md", "LICENSE",
+_staged = ["builder/registry.json", "builder/modes.json", "builder/icons.json", "builder/topics.json", "builder/today_data.json", "builder/app-starter.html", "README.md", "LICENSE",
            "CONTRIBUTING.md", "SECURITY.md", "requirements.txt", ".gitignore", ".gitleaks.toml", "site/scripts/check_secrets.py", ".github/pull_request_template.md", ".github/dependabot.yml", ".gitattributes", "builder/brand.json", "builder/sw.template.js", "builder/freshness.json"]
 _staged += [".github/workflows/" + _f for _f in sorted(os.listdir(os.path.join(_root, ".github", "workflows")))] if os.path.isdir(os.path.join(_root, ".github", "workflows")) else []
 _staged += ["converge/" + _f for _f in sorted(os.listdir(os.path.join(_root, "converge"))) if _f.endswith((".py", ".json", ".md"))] if os.path.isdir(os.path.join(_root, "converge")) else []
@@ -765,7 +767,7 @@ tj = json.dumps({k: today[k] for k in ("quotes", "reflections", "meditations", "
 catalog = [dict(id=a["id"], title=a["title"], tagline=a.get("tagline", ""), kind=a["kind"], form=a.get("form", "single"), license=a.get("license", "MIT"), own_pwa=bool(a.get("own_pwa")),
                 address=(a["url"] if a.get("form") == "remote" else "./%s/" % a["dir"]), version=a["version"], sha256=a["sha256"], size=a["size"],
                 topic=a["topic"], sensitive=a["sensitive"], archived=a["archived"], hue=a.get("hue")) for a in apps]
-cj = json.dumps(dict(version=VERSION, apps=catalog), ensure_ascii=False, indent=1).replace("<", "\\u003c")  # no < at all, so no title can open a tag or comment inside the script
+cj = json.dumps(dict(version=VERSION, apps=catalog, modes=sorted(MODES)), ensure_ascii=False, indent=1).replace("<", "\\u003c")  # no < at all, so no title can open a tag or comment inside the script
 # freshness: one authored ledger of meaningful published events (builder/freshness.json), never file times or automated scans.
 # Each event: id (immutable, unique), page (an active, public page id), type (content, course or software), date (UTC publication, YYYY-MM-DD), summary.
 # The hub marks a row for 14 UTC calendar days including the publication day; a future date is not shown until it arrives.
@@ -1332,6 +1334,7 @@ if any(a.get("form", "single") == "bundle" for a in ship):
     _cj = json.dumps(
         dict(
             version=VERSION,
+            modes=sorted(MODES),
             apps=[
                 dict(
                     id=a["id"],
@@ -1442,16 +1445,34 @@ if any(x == "library" or x.startswith("library/") for x in [a["dir"] or "" for a
     fail(["a page or alias uses /library/, which is the Library directory"])
 import course_index
 _courses, _lessons = course_index.build(apps, COURSE_SHELVES)
+_problems = modes.problems(MODES, ["library"] + [a["dir"] for a in apps if a["dir"] and not a.get("archived")], V,
+                           taken=[a["dir"] for a in apps if a["dir"]])
+if _problems:
+    fail(["modes.json: " + p for p in _problems])
 # The lesson words are asked for on the first search; they are saved offline with the rest of the Library.
 SHELL += ["./library/"] + ["./library/" + f for f in search_index.write(
     os.path.join(OUT, "library"),
     # The Library is found in search by the name its course shelf had.
     apps + [{"title": "Library", "dir": "library", "kind": "apps", "former_names": ["ScrollShed"], "aliases": [],
              "blurb": "Courses, guides and text to use again.", "keywords": "courses lessons shelf", "tagline": "",
-             "archived": False, "sensitive": False}], [r for r, _ in _records], css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS, courses=_courses, lessons=_lessons,
+             "archived": False, "sensitive": False}] + modes.rows(MODES), [r for r, _ in _records], css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS, courses=_courses, lessons=_lessons,
     shelves=COURSE_SHELVES, xref=COURSE_XREF) if f != "index.html"]
 import library_items  # text item pages; left out of SHELL, so they are not saved offline
 library_items.write(os.path.join(OUT, "library"), _records, css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS)
+# after the Library directory, which starts its folder from empty
+for _address, _mode in MODES.items():
+    # deeper addresses need the worker's segOf and app-frame.js's site root changed first
+    assert _address.count("/") == 1, ("a mode deeper than two levels is not supported yet", _address)
+    _source = resolve(_mode["source"])
+    _body = framed(dict(_mode, id=_mode["keys"]), read_source(_source))
+    assert _source not in SIDE_CARS, ("a mode with side files is not supported yet", _address)
+    _body = modes.home_link(_body, "Library")
+    os.makedirs(os.path.join(OUT, *_address.split("/")), exist_ok=True)
+    with open(os.path.join(OUT, *_address.split("/"), "index.html"), "wb") as _fh:
+        _fh.write(_body)
+    # one word before the first "-", so the worker never mistakes another page's cache for an older copy of this one
+    _cache = "app-%s-v%s" % (_address.replace("/", "_").replace("-", "_"), hashlib.sha256(_body).hexdigest()[:8])
+    PAGES[_address] = {"cache": _cache, "start": "./%s/" % _address, "bytes": len(_body)}
 import rebuild_assets
 rebuild_assets.emit(apps, VERSION)
 _r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_demo_mode_sync.py")], capture_output=True, text=True, cwd=OM)
