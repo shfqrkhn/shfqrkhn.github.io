@@ -19,9 +19,9 @@ SCRIPTS = {"search.js": "ENGN-Search.js", "directory.js": "ENGN-Library-Director
            "kd-due.js": "ENGN-KD-Due.js", "fsrs.js": "ENGN-FSRS-5.js"}
 TYPES = {"tools": "Tool", "games": "Game", "guides": "Guide", "recipes": "Recipe", "courses": "Course",
          "references": "Reference", "apps": "App", "notes": "Note", "userscripts": "Userscript",
-         "bookmarklets": "Bookmarklet", "quizzes": "Quiz"}
+         "bookmarklets": "Bookmarklet", "quizzes": "Quiz", "tables": "Table"}
 KINDS = {"recipe": "recipes", "note": "notes", "userscript": "userscripts", "bookmarklet": "bookmarklets",
-         "guide": "guides", "quiz": "quizzes"}  # a Library record kind -> the type it is listed under
+         "guide": "guides", "quiz": "quizzes", "table": "tables"}  # a Library record kind -> the type it is listed under
 RECORD_HOME = {"spoonspool-recipes": "recipes/spoonspool-recipes/#recipe/%s"}
 SUBJECT_CHOICES = 60
 LATIN = str.maketrans({"œ": "oe", "æ": "ae", "ø": "o", "ł": "l", "đ": "d", "ß": "ss"})
@@ -54,6 +54,13 @@ def record_words(record, folder=None):
     if record["kind"] == "guide":
         for section in data["sections"]:
             words += [section["title"], section["text"]]
+        words += [source["title"] for source in data.get("sources") or []]
+    elif record["kind"] == "table":  # column names and row names, not every cell
+        words += [column["title"] for column in data["columns"]]
+        key = next((i for i, c in enumerate(data["columns"]) if c.get("key")), None)
+        name = next((i for i, c in enumerate(data["columns"]) if c.get("list")), key)
+        if name is not None:
+            words += [row[name] for row in data["rows"] if isinstance(row[name], str)]
         words += [source["title"] for source in data.get("sources") or []]
     else:
         for question in data["questions"]:
@@ -93,7 +100,7 @@ def _json(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 
 
-SECTIONS = (("guides", "Guides", ("guides", "quizzes")), ("prompts", "Prompts and notes", ("notes",)),
+SECTIONS = (("guides", "Guides", ("guides", "quizzes", "tables")), ("prompts", "Prompts and notes", ("notes",)),
             ("scripts", "Scripts and bookmarklets", ("userscripts", "bookmarklets")), ("recipes", "Recipes", ("recipes",)))
 
 

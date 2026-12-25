@@ -10,6 +10,8 @@ Local runs may use builder/privacy_names.txt (git-ignored) when not in CI. The l
 never log a matched name (file, line, and 'private name match' only). When no list is available, the check
 is skipped with a warning (fork pull requests without secrets; runs on main use the secret).
 """
+import gzip
+import zlib
 import functools, json, os, re, sys
 from concurrent.futures import ProcessPoolExecutor
 
@@ -237,6 +239,11 @@ def files():
 
 def read_text(p):
     b = open(p, "rb").read()
+    if b[:2] == bytes([31, 139]):  # gzip: scan what it holds
+        try:
+            b = gzip.decompress(b)
+        except (OSError, EOFError, zlib.error):
+            pass
     if b[:4] in (bytes([255, 254, 0, 0]), bytes([0, 0, 254, 255])):
         return b.decode("utf-32", errors="replace")
     if b[:2] in (bytes([255, 254]), bytes([254, 255])) or (len(b) > 8 and b[1::2].count(0) > len(b) // 4):

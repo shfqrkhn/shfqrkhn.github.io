@@ -119,5 +119,15 @@
    "drum-scn-nosound": "library/quizzes/electronic-drum-care-check",
    "drum-scn-hihat": "library/quizzes/electronic-drum-care-check"
   }
+ },
+ "references/batterybingo-pc-games": {
+  "id": "batterybingo-pc-games",
+  "pin": "course-library",
+  "aliases": [
+   "references/roggamefinder",
+   "references/handheldhunter",
+   "references/handheldhunter-pc-games"
+  ],
+  "to": "library/tables/handheld-pc-games"
  }
 }

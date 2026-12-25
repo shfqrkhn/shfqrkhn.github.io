@@ -1,8 +1,10 @@
 """Library guide and quiz packs: data only, checked by the build (specs/pack-format.md)."""
 import functools
+import gzip
 import html
 import http.server
 import json
+import os
 import tempfile
 import threading
 import unittest
@@ -52,6 +54,24 @@ def make(root, kind="guide", item="demo-pack", data=None, **change):
     return record, folder
 
 
+TABLE = {
+    "schemaVersion": 1,
+    "columns": [{"id": "name", "title": "Name", "type": "text", "filter": True, "list": True, "key": True},
+                {"id": "link", "title": "Link", "type": "link", "filter": False},
+                {"id": "seen", "title": "Seen", "type": "date", "filter": False},
+                {"id": "n", "title": "Count", "type": "number", "filter": False}],
+    "rows": [["One", "https://example.com/a", "2026-12-25", [1, None]], ["Two", None, None, 2]],
+    "details": {"notes": {"One": ["A note."]}},
+    "sources": [{"title": "Example source", "href": "https://example.com/t"}],
+}
+
+
+def make_table(root, item="demo-table", data=TABLE):
+    record, folder = make(root, "table", item, data={}, payload={"file": item + ".json.gz"})
+    (folder / (item + ".json.gz")).write_bytes(gzip.compress(json.dumps(data).encode(), mtime=0))
+    return record, folder
+
+
 class Records(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -88,6 +108,29 @@ class Records(unittest.TestCase):
                 found = catalogue.problems([one])
                 self.assertTrue(found, name)
                 self.assertTrue(found[0].startswith(one[0]["id"] + ":") or found[0].startswith("duplicate"), found)
+
+    def test_table_rules(self):
+        self.assertEqual([], catalogue.problems([make_table(self.root)]))
+
+        def refused(item, data):
+            found = catalogue.problems([make_table(self.root, item, data)])
+            self.assertEqual(1, len(found), item)
+            return found[0]
+
+        def change(**new):
+            return dict(TABLE, **new)
+
+        self.assertIn("row 1", refused("short", change(rows=[["One"]])))
+        for item, row in (("script", ["One", "javascript:alert(1)", None, 1]), ("date", ["One", None, "soon", 1]),
+                          ("number", ["One", None, None, "1"]), ("nested", [{"a": 1}, None, None, 1])):
+            self.assertIn("row 1", refused(item, change(rows=[row])))
+        self.assertIn("link", refused("script-link", change(rows=[["One", "javascript:alert(1)", None, 1]])))
+        self.assertIn("column", refused("code", change(columns=[dict(TABLE["columns"][0], run="x")])))
+        self.assertIn("key", refused("extra", change(script="alert(1)")))
+        noise = change(rows=[["One", None, None, 1]], details={"blob": os.urandom(1200 * 1024).hex()})
+        self.assertIn("1 MiB", refused("over", noise))
+        unpacked = change(details={"blob": "x" * (17 * 1024 * 1024)})
+        self.assertIn("unpacked", refused("bomb", unpacked))
 
     def test_live_records_stay_valid(self):
         self.assertEqual(catalogue.problems(catalogue.records()), [])
