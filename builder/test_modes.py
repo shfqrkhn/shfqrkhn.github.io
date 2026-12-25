@@ -30,6 +30,8 @@ CASES = (
      'li[data-slug="pbs-eons"]', "#channel/pbs-eons", 'li[data-slug="pbs-eons"].route-hit', "playlistprof.notes.v1"),
     ("apps/flexxfiles-workout-log/stepsleuth", "tools/stepsleuth-step-counter", "stepsleuth-steps", "#rail",
      "#activity/badminton_game", "#view-estimate", "stepsleuth.day.v1"),
+    ("apps/tickletodo-tasks/rootroutine", "guides/rootroutine-planting-calendar", "rootroutine-planting-calendar",
+     "#garden-plan", "#frost-calendar", "#frost-calendar", "garden.city"),
 )
 
 

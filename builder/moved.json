@@ -1,4 +1,14 @@
 {
+ "guides/rootroutine-planting-calendar": {
+  "id": "rootroutine-planting-calendar",
+  "pin": "done-depot",
+  "aliases": [
+   "guides/canadianecogarden",
+   "guides/sproutscheduler",
+   "guides/sproutscheduler-planting-calendar"
+  ],
+  "to": "apps/tickletodo-tasks/rootroutine"
+ },
  "tools/stepsleuth-step-counter": {
   "id": "stepsleuth-steps",
   "pin": "strength-tracker",

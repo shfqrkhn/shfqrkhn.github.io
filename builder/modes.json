@@ -47,5 +47,18 @@
     "blurb": "Estimates your steps from an activity's distance and time, in English or French.",
     "keywords": "steps step count conversion activity distance time speed walk run km pace fitness stride french",
     "former_names": ["StepSleuth Step Counter"]
+  },
+  "apps/tickletodo-tasks/rootroutine": {
+    "host": "apps/tickletodo-tasks",
+    "back": "TickleTodo",
+    "source": "apps/APPS-GUID-RootRoutine-v*.html",
+    "title": "RootRoutine",
+    "keys": "rootroutine-planting-calendar",
+    "kind": "guides",
+    "topic": "home",
+    "hue": 93,
+    "blurb": "A planting calendar for 56 Canadian places, with a bed layout you can print.",
+    "keywords": "garden plant planting vegetables frost calendar beds crops canada hardiness zone yard grow seeds spring fall",
+    "former_names": ["RootRoutine Planting Calendar", "Canadian Eco Garden", "SproutScheduler", "SproutScheduler Planting Calendar"]
   }
 }
