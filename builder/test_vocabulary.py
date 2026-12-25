@@ -25,7 +25,6 @@ LABELS = [
      ['"Export backup"', '"Import backup"', '"Erase all data"', "<h3>Erase</h3>"],
      ['"Back up"', '"Restore backup"', '"Reset app data"', "<h3>Reset app data</h3>"]),
     ("APPS-GAME-AuctionAcademy-*.html", ['"Export backup"', '"Import backup"'], ['"Back up"', '"Restore backup"']),
-    ("APPS-GAME-SlySolve-*.html", ['aria-label="Save a copy"'], ['aria-label="Back up"']),
     ("APPS-GUID-PlaylistProf-*.html", [">Export JSON backup<", ">Restore JSON backup<"], [">Back up<", ">Restore backup<"]),
     ("APPS-GUID-RootRoutine-*.html", ["<h3>Backup</h3>", "Restore from file</label>", "Delete saved data</button>"],
      ["<h3>Back up</h3>", "Restore backup</label>", "Reset app data</button>"]),
@@ -37,8 +36,6 @@ LABELS = [
      ["<span>Back up</span>", 'settingsTitle: "Back up"']),
     ("APPS-TOOL-ChartChomp-*.html", ['children:"Clear All Data"'], ['children:"Reset app data"']),
     ("APPS-TOOL-IntelInsight-*.html", [">Save case file<"], [">Back up<"]),
-    ("APPS-TOOL-YapYard-*.html", [">Wipe all<", "Restore a copy", "Save a copy"],
-     [">Reset app data<", "Restore backup", 'aria-label="Back up"']),
     ("APPS-WORK-MullMatrix-*.html", ["<li><a href=\"#copies\">Backup</a></li>", "<h2 id=\"copies-h\">Backup</h2>"],
      ["<li><a href=\"#copies\">Back up</a></li>", "<h2 id=\"copies-h\">Back up</h2>"]),
 ]

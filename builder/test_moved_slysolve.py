@@ -108,9 +108,9 @@ class Play(Browser):
         self.assertEqual("slysolve-backup.json", download.value.suggested_filename)
         self.assertEqual(BACKUP, json.loads(download.value.path().read_text("utf-8")))
 
-    def test_both_pages_open_keep_each_others_wins(self):  # one saved record, two live pages
+    def test_a_move_keeps_wins_another_tab_saved(self):
         other = {"family": "lights", "seed": "other-tab", "size": 3, "moves": 4, "at": 5}
-        for address in (HOST + "/#lights/5/omnevum-1", OLD + "/#lights/5/omnevum-1"):
+        for address in (HOST + "/#lights/5/omnevum-1",):
             page = self.open(address)
             page.wait_for_selector("#board button")
             page.evaluate("([k, r]) => localStorage.setItem(k, JSON.stringify({schema: 2, rulesVersion: 0, game: null,"

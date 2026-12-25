@@ -76,7 +76,7 @@ class ResetTruth(OfflineFiles):
 
     def test_stale_agenda_tab_does_not_reopen_its_database(self):
         stale = self.tab()
-        stale.goto(ORIGIN + "/apps/agendaanchor-sessions/")
+        stale.goto(ORIGIN + "/apps/tickletodo-tasks/agendaanchor/")
         stale.wait_for_timeout(1500)
         name = stale.evaluate("indexedDB.databases().then(r => r.map(x => x.name).find(n => n === 'commonground-suite'))")
         self.assertEqual('commonground-suite', name)

@@ -1,20 +1,4 @@
 {
-  "agendaanchor-sessions": [
-    "apps/agendaanchor-sessions",
-    true,
-    [
-      "apps/commonground",
-      "apps/huddlehub",
-      "apps/meetingmediator",
-      "apps/meetingmediator-sessions"
-    ],
-    [
-      "CommonGround",
-      "HuddleHub",
-      "MeetingMediator",
-      "MeetingMediator Sessions"
-    ]
-  ],
   "ampauditor-energy-audit": [
     "courses/ampauditor-energy-audit",
     false,
@@ -45,26 +29,6 @@
       "ProcessPilot Operations Reader"
     ]
   ],
-  "batterybingo-pc-games": [
-    "references/batterybingo-pc-games",
-    true,
-    [
-      "references/roggamefinder",
-      "references/handheldhunter",
-      "references/handheldhunter-pc-games"
-    ],
-    [
-      "ROG Games Database",
-      "HandheldHunter",
-      "HandheldHunter PC Games"
-    ]
-  ],
-  "castcrumbs-atlas": [
-    "references/castcrumbs-atlas",
-    false,
-    [],
-    []
-  ],
   "drizzlediva-weather": [
     "apps/drizzlediva-weather",
     false,
@@ -79,22 +43,6 @@
     ],
     [
       "ConfigCompass Change Control"
-    ]
-  ],
-  "chartchomp-charts": [
-    "tools/chartchomp-charts",
-    false,
-    [
-      "tools/tsdash",
-      "tools/trendtinker",
-      "tools/trendtracker",
-      "tools/trendtracker-charts"
-    ],
-    [
-      "TS-Dash",
-      "TrendTinker",
-      "TrendTracker",
-      "TrendTracker Charts"
     ]
   ],
   "debt-dial": [
@@ -145,22 +93,6 @@
       "TickleTodo"
     ]
   ],
-  "fixturefortune-predictions": [
-    "games/fixturefortune-predictions",
-    true,
-    [
-      "games/fifawcsim",
-      "games/goalguru",
-      "games/worldcupwizard",
-      "games/worldcupwizard-predictions"
-    ],
-    [
-      "FIFA World Cup Sim",
-      "GoalGuru",
-      "WorldCupWizard",
-      "WorldCupWizard Predictions"
-    ]
-  ],
   "influenceinn-leadership-reader": [
     "courses/influenceinn-leadership-reader",
     false,
@@ -169,32 +101,6 @@
     ],
     [
       "LeadLantern Leadership Reader"
-    ]
-  ],
-  "intelinsight-workbench": [
-    "tools/intelinsight-workbench",
-    true,
-    [],
-    []
-  ],
-  "levellore-game-guides": [
-    "guides/levellore-game-guides",
-    false,
-    [
-      "guides/hadeserisprotocol",
-      "guides/tartarustactics",
-      "guides/boonbuilder",
-      "guides/boonbuilder-hades-ii-guide",
-      "guides/boonbuilder-hades-guide",
-      "guides/walkthroughwizard-game-guides"
-    ],
-    [
-      "Hades Eris Protocol",
-      "TartarusTactics",
-      "BoonBuilder",
-      "BoonBuilder Hades II Guide",
-      "BoonBuilder Hades Guide",
-      "WalkthroughWizard Game Guides"
     ]
   ],
   "mellowmuffle-radio": [
@@ -215,22 +121,6 @@
     ],
     [
       "SupportScout Equipment Decisions"
-    ]
-  ],
-  "mullmatrix-briefs": [
-    "apps/mullmatrix-briefs",
-    true,
-    [
-      "apps/ledgersuite",
-      "apps/ponderpad",
-      "apps/decisiondesk",
-      "apps/decisiondesk-briefs"
-    ],
-    [
-      "LedgerSuite",
-      "PonderPad",
-      "DecisionDesk",
-      "DecisionDesk Briefs"
     ]
   ],
   "musingmug-journal": [
@@ -281,22 +171,6 @@
     [],
     []
   ],
-  "playlistprof-youtube-channels": [
-    "references/playlistprof-youtube-channels",
-    false,
-    [
-      "references/youtubesubscriptions",
-      "references/bingebrain",
-      "references/streamscholar",
-      "references/streamscholar-youtube-channels"
-    ],
-    [
-      "YouTube Subscriptions",
-      "BingeBrain",
-      "StreamScholar",
-      "StreamScholar YouTube Channels"
-    ]
-  ],
   "pmquiz": [
     "courses/projectpopquiz-exams",
     false,
@@ -325,20 +199,6 @@
     [],
     []
   ],
-  "rootroutine-planting-calendar": [
-    "guides/rootroutine-planting-calendar",
-    true,
-    [
-      "guides/canadianecogarden",
-      "guides/sproutscheduler",
-      "guides/sproutscheduler-planting-calendar"
-    ],
-    [
-      "Canadian Eco Garden",
-      "SproutScheduler",
-      "SproutScheduler Planting Calendar"
-    ]
-  ],
   "scruple-scale-ethics-guide": [
     "courses/scruple-scale-ethics-guide",
     false,
@@ -349,23 +209,6 @@
       "MoralMap Ethics Guide"
     ]
   ],
-  "slysolve-puzzle-parlour": [
-    "games/slysolve-puzzle-parlour",
-    false,
-    [],
-    []
-  ],
-  "sourcesifter-github-catalogue": [
-    "references/sourcesifter-github-catalogue",
-    false,
-    [
-      "references/reporadar-github"
-    ],
-    [
-      "GitHub Omni Resource Catalogue",
-      "RepoRadar GitHub Catalogue"
-    ]
-  ],
   "specspinner-requirements-guide": [
     "courses/specspinner-requirements-guide",
     false,
@@ -374,22 +217,6 @@
     ],
     [
       "ScopeScribe Requirements Guide"
-    ]
-  ],
-  "spoonspool-recipes": [
-    "recipes/spoonspool-recipes",
-    false,
-    [
-      "recipes/apexeggsalad",
-      "recipes/eggspresseats",
-      "recipes/eggspress-egg-salad",
-      "recipes/reciperolodex-recipes"
-    ],
-    [
-      "Apex Egg Salad",
-      "EggspressEats",
-      "Eggspress Egg Salad",
-      "RecipeRolodex Recipes"
     ]
   ],
   "stashsensei-budget": [
@@ -414,16 +241,6 @@
       "PennyPlanner Budget"
     ]
   ],
-  "stepsleuth-steps": [
-    "tools/stepsleuth-step-counter",
-    true,
-    [
-      "tools/stepsleuth"
-    ],
-    [
-      "StepSleuth"
-    ]
-  ],
   "strength-tracker": [
     "apps/flexxfiles-workout-log",
     false,
@@ -438,16 +255,6 @@
       "GainzGoblin",
       "LiftLedger",
       "FlexxFiles"
-    ]
-  ],
-  "towertinkerer-pc-workstation-guide": [
-    "guides/towertinkerer-pc-workstation-guide",
-    true,
-    [
-      "guides/buildboss-workstation"
-    ],
-    [
-      "BuildBoss PC Workstation Guide"
     ]
   ],
   "trialtrek-accounting-reader": [
@@ -465,45 +272,5 @@
     false,
     [],
     []
-  ],
-  "widgetwhisperer-care-guides": [
-    "guides/widgetwhisperer-care-guides",
-    true,
-    [
-      "guides/setupsherpa-devices",
-      "guides/allyace-handheld",
-      "references/drumdeck-kit",
-      "guides/gearguardian-care"
-    ],
-    [
-      "SetupSherpa Device Guides",
-      "AllyAce Handheld Guide",
-      "DrumDeck Kit Reference",
-      "GearGuardian Care Guides"
-    ]
-  ],
-  "yapyard-ai-chat": [
-    "tools/yapyard-ai-chat",
-    false,
-    [
-      "tools/modeltab",
-      "tools/promptplayground",
-      "apps/promptpantry-library",
-      "tools/transcripttidy-ai-exports",
-      "tools/aistudiocleaner",
-      "tools/chatterchomp",
-      "tools/transcripttidy",
-      "tools/promptplayground-ai-chat"
-    ],
-    [
-      "ModelTab",
-      "PromptPlayground",
-      "PromptPantry Library",
-      "AI Studio Cleaner",
-      "ChatterChomp",
-      "TranscriptTidy",
-      "TranscriptTidy AI Exports",
-      "PromptPlayground AI Chat"
-    ]
   ]
 }

@@ -43,7 +43,7 @@ class HubSpacing(OfflineFiles):
             with self.subTest(width=width):
                 gaps = self.measure(width)["gaps"]
                 self.assertEqual(gaps, [8] * len(gaps))
-                self.assertGreaterEqual(len(gaps), 2)  # wide screens put three groups in the first row
+                self.assertGreaterEqual(len(gaps), 1)  # four groups: three share the first row on wide screens, one sits below
 
     def test_content_lines_up_with_the_header(self):
         for width in WIDTHS[:3]:  # from 1000px the side menu takes the left edge

@@ -257,12 +257,12 @@ class PersistAfterSave(Browser):
         self.assertEqual(self.page.evaluate("window.__persist"), 1)
 
     def test_agendaanchor_does_not_ask_on_open(self):
-        self.assertEqual(self.asks_on_open("apps/agendaanchor-sessions/"), 0)
+        self.assertEqual(self.asks_on_open("apps/tickletodo-tasks/agendaanchor/"), 0)
 
 
 # ROW intel
 class IntelInsightCustody(Browser):
-    PATH = "tools/intelinsight-workbench/"
+    PATH = "tools/trimtuck-tools/intelinsight/"
     CASE = {
         "format": "intelinsight-case", "version": 1, "exportedAt": "2026-12-22T00:00:00.000Z",
         "case": {

@@ -59,7 +59,7 @@ class LibraryLinks(OfflineFiles):
         courses = [r for r in rows if r[2] == "courses" and not r[6]]
         self.assertEqual(16, len(courses))
         self.assertEqual(16, len({r[1] for r in courses}))
-        self.assertIn(["CastCrumbs Atlas", "references/castcrumbs-atlas/"], [r[:2] for r in rows])
+        self.assertIn(["CastCrumbs Atlas", "apps/mellowmuffle-radio/castcrumbs/"], [r[:2] for r in rows])
 
     def test_opening_the_library_or_the_shelf_fetches_no_lesson_file(self):
         for route in ("library/", "courses/"):

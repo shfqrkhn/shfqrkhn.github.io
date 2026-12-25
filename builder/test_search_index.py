@@ -254,9 +254,9 @@ class BuiltSite(unittest.TestCase):
 QUERIES = """egg salad=SpoonSpool,Instant Pot|recipe=SpoonSpool|breakfast=Quick toast|toast=Quick toast|lunch=Instant Pot
 GainzGoblin=FlexxFiles|workout=FlexxFiles|budget=StashSensei|retirement=StashSensei|journal=MusingMug
 todo list=TickleTodo|pomodoro=TickleTodo|csv chart=ChartChomp|radio=MellowMuffle|metronome=RiffReady
-puzzle=SlySolve|board game rules=DiceDigest|planting=RootRoutine|negotiation=BargainBout|ethics=Scruple
+puzzle=DiceDigest|board game rules=DiceDigest|planting=RootRoutine|negotiation=BargainBout|ethics=Scruple
 pmp exam=ProjectPopQuiz|github=SourceSifter|youtube=PlaylistProf|rotate photo=TrimTuck|meeting minutes=AgendaAnchor
-decision=MullMatrix|ai chat=YapYard|PromptPantry=YapYard|world cup=FixtureFortune|wacc=DebtDial
+decision=MullMatrix|ai chat=PromptPantry|PromptPantry=PromptPantry|world cup=FixtureFortune|wacc=DebtDial
 hades=LevelLore|trendtracker=ChartChomp"""
 
 

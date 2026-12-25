@@ -42,7 +42,7 @@ class HubBackupIsTheRecoveryPath(OfflineFiles):
 
 class AgendaAnchorSaysSo(unittest.TestCase):
     def help(self):
-        html = (SITE / "apps/agendaanchor-sessions/index.html").read_text("utf-8")
+        html = (SITE / "apps/tickletodo-tasks/agendaanchor/index.html").read_text("utf-8")
         return re.search(r'<dialog id="help-dialog".*?</dialog>', html, re.S).group(0)
 
     def test_help_names_the_hub_backup_as_the_exact_path(self):

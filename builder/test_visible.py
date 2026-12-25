@@ -32,8 +32,8 @@ class Visible(OfflineFiles):
         self.assertEqual(look, [True, "none"])
 
     def test_content_h1_keeps_its_case(self):
-        for route in ("games/dicedigest-board-game-guides", "guides/rootroutine-planting-calendar",
-                      "guides/towertinkerer-pc-workstation-guide"):
+        for route in ("games/dicedigest-board-game-guides", "apps/tickletodo-tasks/rootroutine",
+                      "library/guides/pc-workstation"):
             page = self.page(route)
             shouted = page.evaluate("""()=>[...document.querySelectorAll('h1')].filter(h=>
                 getComputedStyle(h).textTransform==='uppercase'&&!h.closest('[data-omn-title],.omn-bar,.omni-bar'))

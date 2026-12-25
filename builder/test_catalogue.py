@@ -4,6 +4,7 @@ import re
 import json
 import copy
 import gzip
+import hashlib
 import unittest
 
 from builder import catalogue
@@ -61,23 +62,14 @@ class Catalogue(unittest.TestCase):
 
 
 class Method(unittest.TestCase):
-    def test_the_fixturefortune_table_holds_every_match_the_app_carries(self):
-        """The app's own data block is the source; this pack is what stays when the page goes."""
-        text = next((Path(__file__).resolve().parents[1] / "sources" / "apps").glob("APPS-GAME-FixtureFortune-v*.html")).read_text(encoding="utf-8")
-        start = text.index('id="fifa-content">') + len('id="fifa-content">')
-        data = json.loads(text[start:text.index("</script>", start)])["content"]
+    def test_the_world_cup_table_stays_as_proven_against_the_retired_app(self):
+        """FixtureFortune is removed; all 104 rows were compared with its data block on that day, and this pins them."""
+        root = Path(__file__).resolve().parents[1] / "sources" / "library" / "table"
         record = next(r for r, _ in catalogue.records() if r["id"] == "world-cup-2026-results")
-        table = json.loads(gzip.decompress((Path(__file__).resolve().parents[1] / "sources" / "library" / "table"
-                                            / record["id"] / record["payload"]["file"]).read_bytes()))
-        rows = [dict(zip([c["id"] for c in table["columns"]], row)) for row in table["rows"]]
-        self.assertEqual([r["match"] for r in rows], list(range(1, 105)))
-        self.assertEqual(len({r[side] for r in rows for side in ("home", "away")}), 48)
-        names = {t["id"]: t["name"] for t in data["teams"]}
-        for m, row in zip(sorted(data["matches"] + data["knockout"], key=lambda m: m["no"]), rows):
-            self.assertEqual((row["home"], row["away"], row["score"], row["date"], row["venue"]),
-                             (names[m["teamAId"]], names[m["teamBId"]], "%d-%d" % (m["scoreA"], m["scoreB"]),
-                              m["date"][:10], m["venue"]))
-            self.assertEqual(row["winner"], names.get(m.get("winnerId"), ""))
+        table = json.loads(gzip.decompress((root / record["id"] / record["payload"]["file"]).read_bytes()))
+        self.assertEqual(len(table["rows"]), 104)
+        self.assertEqual(hashlib.sha256(json.dumps(table["rows"], ensure_ascii=False).encode()).hexdigest(),
+                         "3480142913569f7b74bf5416aae528a088e33e8d55978edc044825133a439397")
 
     def test_the_proofpointers_pack_holds_the_five_steps_intelinsight_teaches(self):
         root = Path(__file__).resolve().parents[1] / "sources"

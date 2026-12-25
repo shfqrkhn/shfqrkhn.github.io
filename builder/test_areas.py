@@ -16,8 +16,8 @@ class Areas(unittest.TestCase):
         listed = [i for rows in view.values() for i in rows]
         self.assertEqual(sorted(listed), sorted(p["id"] for p in PAGES if not p.get("archived")))
         self.assertEqual({a: len(v) for a, v in view.items()},
-                         {"library": 22, "tools": 4, "workspace": 2, "ai": 1, "finance": 1,
-                          "fitness": 1, "music": 1, "games": 1, "radio": 1})
+                         {"library": 17, "tools": 3, "workspace": 2, "ai": 0, "finance": 1,
+                          "fitness": 1, "music": 1, "games": 0, "radio": 1})
         self.assertEqual(view["radio"], ["mellowmuffle-radio"])
 
     def test_identities_and_paths_stay_as_reviewed(self):
