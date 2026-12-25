@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2kES2ExQC55WNaOv7VLtSOeRSrF5308zLwpj2RnlUb8='; style-src 'sha256-Nd8FN6VxdrGPNUUI9CRjZUle1SIGHeoFodnGm47nZPA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Open and tidy files on your own device. Nothing is uploaded.">
+<meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>FileFalcon</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;min-height:44px;display:inline-flex;align-items:center;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:44px;height:44px;border:0;background:none;box-shadow:none}
+.ib.sm svg{width:1.15em;height:1.15em}
+.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.omn-today{padding:var(--s1) var(--s4) var(--s2)}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
+/* OMNEVUM KIT:END */
+select,input[type=number]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
+.page h2{margin-top:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:var(--s2);align-items:end;margin:var(--s2) 0}
+.fields label{display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin:var(--s2) 0}
+.note{color:var(--mut);font-size:.9rem}
+dl{margin:0}dt{color:var(--mut);font-size:.9rem}dd{margin:0 0 var(--s2);overflow-wrap:anywhere}
+#hash{font-family:ui-monospace,monospace;font-size:.9rem}
+pre{margin:var(--s2) 0;padding:var(--s2);max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:10px;font:.82rem/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+pre.hex{white-space:pre;overflow-wrap:normal}
+.tw{max-height:60vh;overflow:auto;margin:var(--s2) 0}
+td{white-space:pre-wrap;min-width:5em;overflow-wrap:anywhere}
+#photo{display:block;max-width:100%;max-height:70vh;margin:var(--s2) auto;border:1px solid var(--line)}
+#photo.drawing{touch-action:none;cursor:crosshair}
+#boxes{list-style:none;margin:var(--s2) 0;padding:0;display:grid;gap:6px}
+#boxes li{display:flex;gap:var(--s2);align-items:center;justify-content:space-between}
+#msg{min-height:1.5em;margin:var(--s2) 0}
+input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:inherit}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network unless the app needs it; no personal data; home link first; short words plus icons; offline only where it suits the app.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder.
+     Every file is hostile: text reaches the page through textContent only, and nothing from a file is kept. -->
+<div class="wrap narrow">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>FileFalcon</h1>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <main id="main" tabindex="-1" class="page">
+    <section class="card">
+      <h2>Open a file</h2>
+      <p class="note">Open and tidy files on your own device. Nothing is uploaded or saved.</p>
+      <label>Choose a file <input id="file" type="file"></label>
+      <p id="msg" role="status"></p>
+    </section>
+
+    <div id="report" hidden>
+      <section class="card">
+        <h2>What it is</h2>
+        <dl>
+          <dt>Name</dt><dd id="name"></dd>
+          <dt>Size</dt><dd id="size"></dd>
+          <dt>Content looks like</dt><dd id="kind"></dd>
+          <dt>Name check</dt><dd id="match"></dd>
+          <dt>SHA-256</dt><dd id="hash"></dd>
+        </dl>
+      </section>
+
+      <section class="card" id="details" hidden>
+        <h2>Photo details</h2>
+        <ul class="plain" id="exif"></ul>
+      </section>
+
+      <section class="card" id="editor" hidden>
+        <h2>Cover parts of the picture</h2>
+        <p class="note">Black out is safest for words and numbers: a blur can sometimes be worked back. Drag on the picture, or type a box as percentages of it.</p>
+        <div class="row"><button class="btn" type="button" id="draw" aria-pressed="false">Drag to draw</button></div>
+        <canvas id="photo" role="img" aria-label="The picture, with your boxes"></canvas>
+        <div class="fields">
+          <label>Cover with <select id="how"><option value="blur">Blur</option><option value="black">Black out</option></select></label>
+          <label>From left (%) <input id="boxX" type="number" min="0" max="100" step="any" value="25" inputmode="decimal"></label>
+          <label>From top (%) <input id="boxY" type="number" min="0" max="100" step="any" value="40" inputmode="decimal"></label>
+          <label>Width (%) <input id="boxW" type="number" min="0" max="100" step="any" value="50" inputmode="decimal"></label>
+          <label>Height (%) <input id="boxH" type="number" min="0" max="100" step="any" value="20" inputmode="decimal"></label>
+          <button class="btn" type="button" id="boxAdd">Add box</button>
+        </div>
+        <ul id="boxes"></ul>
+        <button class="btn main" type="button" id="save">Save a tidy copy</button>
+        <p class="note">The copy is made again from the picture alone, so the date, camera, location and other hidden details are left out. Your original file is not changed. A moving picture is saved as one still frame. Look at the copy before you share it.</p>
+      </section>
+
+      <section class="card">
+        <h2>Contents</h2>
+        <div id="view"></div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
+  var MAX_FILE = 50 * 1024 * 1024, MAX_PIXELS = 40e6, MAX_READ = 1024 * 1024, MAX_SHOWN = 200000;
+  var MAX_ROWS = 500, MAX_COLS = 50, MAX_CELL = 1000, MAX_HEX = 4096, MAX_BOXES = 100;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }  // storage can be blocked: never crash
+  function say(t) { $("msg").textContent = t; if (t) $("msg").scrollIntoView({ block: "nearest" }); }
+
+  // ----- look -----
+  function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  var look = readLook() || sys();
+  function paintLook() {
+    root.setAttribute("data-look", look);
+    var lb = $("look"), d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark";
+    lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
+  }
+
+  // ----- bytes -----
+  function ascii(b, at, n) { var s = ""; for (var i = at; i < at + n && i < b.length; i++) s += String.fromCharCode(b[i]); return s; }
+  function starts(b, sig, at) { at = at || 0; for (var i = 0; i < sig.length; i++) if (b[at + i] !== sig.charCodeAt(i)) return false; return true; }
+  function view(b) { return new DataView(b.buffer, b.byteOffset, b.byteLength); }
+
+  // ----- what the content is: [label, extensions that fit, how to show] -----
+  var MAGIC = [
+    ["\xff\xd8\xff", "JPEG image", "jpg jpeg jfif", "image"], ["\x89PNG\r\n\x1a\n", "PNG image", "png apng", "image"],
+    ["GIF87a", "GIF image", "gif", "image"], ["GIF89a", "GIF image", "gif", "image"],
+    ["II*\x00", "TIFF image", "tif tiff dng nef cr2 arw", "tiff"], ["MM\x00*", "TIFF image", "tif tiff dng nef", "tiff"],
+    ["\x00\x00\x01\x00", "Windows icon", "ico", ""], ["%PDF-", "PDF document (not opened in this version)", "pdf ai", ""],
+    ["PK\x03\x04", "ZIP archive (Office files and apps are ZIPs too)", "zip docx xlsx pptx odt ods odp epub jar apk kmz cbz", ""],
+    ["\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", "Old Office file or installer", "doc xls ppt msi msg", ""],
+    ["\x1f\x8b", "Gzip archive", "gz tgz", ""], ["7z\xbc\xaf\x27\x1c", "7-Zip archive", "7z", ""], ["Rar!\x1a\x07", "RAR archive", "rar cbr", ""],
+    ["MZ", "Windows program or library", "exe dll sys scr com", ""], ["\x7fELF", "Linux program or library", "so elf bin o", ""],
+    ["SQLite format 3\x00", "SQLite database", "db sqlite sqlite3", ""],
+    ["ID3", "MP3 audio", "mp3", ""], ["fLaC", "FLAC audio", "flac", ""], ["OggS", "Ogg audio or video", "ogg oga ogv opus", ""],
+    ["\x1a\x45\xdf\xa3", "Matroska or WebM video", "mkv webm mka", ""]
+  ];
+  function textOf(bytes) {   // null: not text
+    var enc = starts(bytes, "\xff\xfe") ? "utf-16le" : starts(bytes, "\xfe\xff") ? "utf-16be" : "utf-8", s;
+    try { s = new TextDecoder(enc, { fatal: true }).decode(bytes, { stream: true }); } catch (e) { return null; }
+    return /[\x00-\x08\x0b\x0e-\x1a\x1c-\x1f]/.test(s) ? null : s;
+  }
+  function detect(b, ext) {
+    function r(label, exts, show) { return { label: label, ext: exts.split(" "), show: show }; }
+    if (!b.length) return r("Empty file", "", "");
+    for (var i = 0; i < MAGIC.length; i++) if (starts(b, MAGIC[i][0])) return r(MAGIC[i][1], MAGIC[i][2], MAGIC[i][3]);
+    if (starts(b, "RIFF")) {
+      if (starts(b, "WEBP", 8)) return r("WebP image", "webp", "image");
+      if (starts(b, "WAVE", 8)) return r("WAV audio", "wav", "");
+      if (starts(b, "AVI ", 8)) return r("AVI video", "avi", "");
+    }
+    if (starts(b, "ftyp", 4)) {
+      var brand = ascii(b, 8, 4);
+      if (/^avi[fs]/.test(brand)) return r("AVIF image", "avif", "image");
+      if (/^(hei|hev|mif|msf)/.test(brand)) return r("HEIC or HEIF image (not opened in this version)", "heic heif", "");
+      return r("MP4 or QuickTime media", "mp4 m4a m4v mov 3gp", "");
+    }
+    if (starts(b, "BM") && b.length > 26 && b[6] === 0 && b[7] === 0 && b[8] === 0 && b[9] === 0) return r("BMP image", "bmp dib", "image");
+    var s = textOf(b.subarray(0, MAX_READ));
+    if (s === null) return r("Unknown binary data", "", "");
+    var head = s.slice(0, 2000).replace(/^\s+/, "").toLowerCase();
+    if (/^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*(<!doctype svg[^>]*>\s*)?<svg[\s>]/.test(head)) return r("SVG drawing (shown as text, never drawn)", "svg", "text");
+    if (/^<(!doctype html|html|head|body|script)[\s>]/.test(head)) return r("HTML page (shown as text, never run)", "html htm xhtml", "text");
+    if (/^<\?xml/.test(head)) return r("XML text", "xml gpx kml rss plist", "text");
+    if (ext === "csv" || ext === "tsv") return r("Text, read as a table", "csv tsv", "csv");
+    if (ext === "json" || ext === "geojson" || head[0] === "{" || head[0] === "[") return r("Text" + (head[0] === "{" || head[0] === "[" ? " that looks like JSON" : ""), "json geojson txt log ini toml md", "json");
+    var other = "txt text log md markdown ini cfg conf yaml yml toml js mjs ts css py sh ps1 bat c h cpp java go rs sql srt vtt ics vcf eml tex";
+    return r("Text", other + (ext ? "" : " "), "text");
+  }
+
+  // ----- picture size from the header, so a huge one is never decoded -----
+  function dimensions(b) {
+    var v = view(b), w = 0, h = 0;
+    try {
+      if (starts(b, "\x89PNG")) { w = v.getUint32(16); h = v.getUint32(20); }
+      else if (starts(b, "GIF8")) { w = v.getUint16(6, true); h = v.getUint16(8, true); }
+      else if (starts(b, "BM")) { w = Math.abs(v.getInt32(18, true)); h = Math.abs(v.getInt32(22, true)); }
+      else if (starts(b, "WEBP", 8)) {
+        if (starts(b, "VP8X", 12)) { w = 1 + (v.getUint32(24, true) & 0xffffff); h = 1 + (v.getUint32(26, true) >>> 8); }
+        else if (starts(b, "VP8L", 12)) { var n = v.getUint32(21, true); w = 1 + (n & 0x3fff); h = 1 + ((n >>> 14) & 0x3fff); }
+        else { w = v.getUint16(26, true) & 0x3fff; h = v.getUint16(28, true) & 0x3fff; }
+      } else if (starts(b, "\xff\xd8")) {
+        for (var at = 2; at + 9 < b.length;) {
+          if (b[at] !== 0xff) break;
+          var m = b[at + 1];
+          if (m === 0xff) { at++; continue; }
+          if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) { h = v.getUint16(at + 5); w = v.getUint16(at + 7); break; }
+          at += (m === 0x01 || (m >= 0xd0 && m <= 0xd8)) ? 2 : 2 + v.getUint16(at + 2);
+        }
+      }
+    } catch (e) {}
+    return [w, h];
+  }
+
+  // ----- EXIF: date, camera, place -----
+  function exifStart(b) {   // offset of the TIFF header, or -1
+    var v = view(b), at, size;
+    if (starts(b, "II*\x00") || starts(b, "MM\x00*")) return 0;
+    if (starts(b, "\xff\xd8")) {
+      for (at = 2; at + 10 < b.length && b[at] === 0xff && b[at + 1] !== 0xda; at += 2 + v.getUint16(at + 2))
+        if (b[at + 1] === 0xe1 && starts(b, "Exif\x00\x00", at + 4)) return at + 10;
+    } else if (starts(b, "\x89PNG")) {
+      for (at = 8; at + 8 < b.length; at += 12 + size) { size = v.getUint32(at); if (starts(b, "eXIf", at + 4)) return at + 8; }
+    } else if (starts(b, "WEBP", 8)) {
+      for (at = 12; at + 8 < b.length; at += 8 + size + (size % 2)) {
+        size = v.getUint32(at + 4, true);
+        if (starts(b, "EXIF", at)) return starts(b, "Exif\x00\x00", at + 8) ? at + 14 : at + 8;
+      }
+    }
+    return -1;
+  }
+  function exif(b) {
+    var out = [];
+    try {
+      var base = exifStart(b); if (base < 0) return out;
+      var t = b.subarray(base), v = view(t), le = t[0] === 0x49;
+      var u16 = function (o) { return v.getUint16(o, le); }, u32 = function (o) { return v.getUint32(o, le); };
+      var ifd = function (at) {
+        var tags = {};
+        try {
+          for (var i = 0, n = Math.min(u16(at), 300); i < n; i++) {
+            var e = at + 2 + 12 * i; tags[u16(e)] = { type: u16(e + 2), count: u32(e + 4), at: e + 8 };
+          }
+        } catch (x) {}
+        return tags;
+      };
+      var str = function (e) {
+        if (!e || e.type !== 2) return "";
+        var at = e.count > 4 ? u32(e.at) : e.at;
+        return ascii(t, at, Math.min(e.count, 100)).split("\x00")[0].trim();
+      };
+      var angle = function (e) {
+        if (!e || e.type !== 5 || e.count !== 3) return NaN;
+        var at = u32(e.at), sum = 0;
+        for (var i = 0; i < 3; i++) sum += u32(at + 8 * i) / u32(at + 8 * i + 4) / Math.pow(60, i);
+        return sum;
+      };
+      var main = ifd(u32(4)), sub = main[0x8769] ? ifd(u32(main[0x8769].at)) : {}, gps = main[0x8825] ? ifd(u32(main[0x8825].at)) : {};
+      var when = str(sub[0x9003]) || str(main[0x132]), camera = (str(main[0x10f]) + " " + str(main[0x110])).trim();
+      if (when) out.push("Date taken: " + when);
+      if (camera) out.push("Camera: " + camera);
+      try {
+        var lat = angle(gps[2]) * (str(gps[1]) === "S" ? -1 : 1), lon = angle(gps[4]) * (str(gps[3]) === "W" ? -1 : 1);
+        if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) out.push("Location (latitude, longitude): " + lat.toFixed(6) + ", " + lon.toFixed(6));
+      } catch (x) {}
+    } catch (e) {}
+    return out;
+  }
+
+  // ----- showing contents -----
+  function note(t) { $("view").appendChild(el("p", t, "note")); }
+  function block(text, cls) { var p = el("pre", text, cls); p.tabIndex = 0; p.setAttribute("aria-label", "File contents"); $("view").appendChild(p); }
+  function showHex(b) {
+    var lines = [], n = Math.min(b.length, MAX_HEX);
+    for (var at = 0; at < n; at += 16) {
+      var hex = [], txt = "";
+      for (var i = at; i < at + 16; i++) {
+        if (i < n) { hex.push((b[i] < 16 ? "0" : "") + b[i].toString(16)); txt += b[i] > 31 && b[i] < 127 ? String.fromCharCode(b[i]) : "."; }
+        else hex.push("  ");
+      }
+      lines.push(("0000000" + at.toString(16)).slice(-8) + "  " + hex.join(" ") + "  " + txt);
+    }
+    note(b.length > n ? "The first " + n + " bytes, in hex." : "All " + n + " bytes, in hex.");
+    block(lines.join("\n"), "hex");
+  }
+  // Re-indents valid JSON by changing only the space between parts, so numbers and repeated keys stay as written.
+  function indent(s) {
+    var out = "", depth = 0, i = 0;
+    var line = function () { return "\n" + "  ".repeat(Math.min(depth, 40)); };
+    var skip = function () { while (i < s.length && " \t\r\n".indexOf(s[i]) >= 0) i++; };
+    while (i < s.length && out.length <= MAX_SHOWN) {
+      var c = s[i++];
+      if (c === '"') { var from = i - 1; while (i < s.length && s[i] !== '"') i += s[i] === "\\" ? 2 : 1; out += s.slice(from, ++i); }
+      else if (c === "{" || c === "[") { out += c; skip(); if (s[i] === "}" || s[i] === "]") out += s[i++]; else { depth++; out += line(); } }
+      else if (c === "}" || c === "]") { depth--; out += line() + c; }
+      else if (c === ",") out += c + line();
+      else if (c === ":") out += ": ";
+      else if (" \t\r\n".indexOf(c) < 0) out += c;
+    }
+    return out;
+  }
+  function showText(s, partial) {
+    if (partial || s.length > MAX_SHOWN) note("Only the start is shown (up to " + MAX_SHOWN.toLocaleString("en-GB") + " characters).");
+    block(s.slice(0, MAX_SHOWN));
+  }
+  function showJson(s, partial) {
+    if (partial) { note("Too large to indent (over 1 MB), so shown as it is."); showText(s, true); return; }
+    try { JSON.parse(s); } catch (e) { note("This is not valid JSON, so it is shown as it is."); showText(s, false); return; }
+    var out = indent(s); note("JSON, indented for reading."); showText(out, out.length > MAX_SHOWN);
+  }
+  function parseCsv(s, sep) {
+    var rows = [], row = [], cell = "", quoted = false, cut = false;
+    function endCell() { if (row.length < MAX_COLS) row.push(cell.slice(0, MAX_CELL)); else cut = true; if (cell.length > MAX_CELL) cut = true; cell = ""; }
+    for (var i = 0; i < s.length; i++) {
+      var c = s[i];
+      if (quoted) { if (c !== '"') cell += c; else if (s[i + 1] === '"') { cell += c; i++; } else quoted = false; }
+      else if (c === '"' && !cell) quoted = true;
+      else if (c === sep) endCell();
+      else if (c === "\n" || c === "\r") {
+        if (c === "\r" && s[i + 1] === "\n") i++;
+        endCell(); rows.push(row); row = [];
+        if (rows.length >= MAX_ROWS) return { rows: rows, more: i < s.length - 1, cut: cut };
+      } else cell += c;
+    }
+    if (cell || row.length) { endCell(); rows.push(row); }
+    return { rows: rows, more: false, cut: cut };
+  }
+  function showCsv(s, ext, partial) {
+    var first = s.slice(0, 2000).split(/[\r\n]/)[0], sep = "\t";
+    if (ext !== "tsv") [",", ";", "\t"].reduce(function (best, c) { var n = first.split(c).length; if (n > best) { sep = c; return n; } return best; }, 0);
+    var got = parseCsv(s, sep), wrap = el("div", null, "tw"), table = el("table"), body = el("tbody");
+    if (got.more || partial) note("Only the start is shown: the first " + got.rows.length + " rows.");
+    if (got.cut) note("Some columns or long cells are cut (limit " + MAX_COLS + " columns, " + MAX_CELL + " characters a cell).");
+    got.rows.forEach(function (r) { var tr = el("tr"); r.forEach(function (c) { tr.appendChild(el("td", c)); }); body.appendChild(tr); });
+    wrap.tabIndex = 0; wrap.setAttribute("role", "region"); wrap.setAttribute("aria-label", "Table");
+    table.appendChild(body); wrap.appendChild(table); $("view").appendChild(wrap);
+  }
+
+  // ----- picture and cover boxes -----
+  var picture = null, boxes = [], drag = null, turn = 0;
+  function cover(g, box) {
+    var c = $("photo"), x = Math.floor(box.x * c.width / 100), y = Math.floor(box.y * c.height / 100);
+    var w = Math.min(c.width, Math.ceil((box.x + box.w) * c.width / 100)) - x, h = Math.min(c.height, Math.ceil((box.y + box.h) * c.height / 100)) - y;
+    if (w < 1 || h < 1) return;
+    g.fillStyle = "#000"; g.fillRect(x, y, w, h);   // also the fallback if the blur below cannot run
+    if (box.how !== "blur") return;
+    // Blur: average into a few large blocks, then stretch them smoothly. At most 6 blocks on the short side.
+    var block = Math.max(8, Math.ceil(Math.min(w, h) / 6), Math.ceil(Math.max(w, h) / 24));
+    var cols = Math.max(1, Math.round(w / block)), rows = Math.max(1, Math.round(h / block));
+    var small = document.createElement("canvas"); small.width = cols; small.height = rows;
+    var sg = small.getContext("2d"), out = sg.createImageData(cols, rows);
+    var src = document.createElement("canvas"); src.width = w; src.height = h;
+    var from = src.getContext("2d", { willReadFrequently: true }); from.drawImage(picture, x, y, w, h, 0, 0, w, h);
+    var px = from.getImageData(0, 0, w, h).data;
+    for (var r = 0; r < rows; r++) for (var k = 0; k < cols; k++) {
+      var sum = [0, 0, 0, 0], n = 0;
+      for (var j = Math.floor(r * h / rows); j < Math.floor((r + 1) * h / rows); j++)
+        for (var i = Math.floor(k * w / cols); i < Math.floor((k + 1) * w / cols); i++, n++)
+          for (var q = 0; q < 4; q++) sum[q] += px[4 * (j * w + i) + q];
+      for (var p = 0; p < 4; p++) out.data[4 * (r * cols + k) + p] = p === 3 ? 255 : sum[p] / (n || 1);
+    }
+    sg.putImageData(out, 0, 0); g.drawImage(small, x, y, w, h);
+  }
+  function paintPicture() {
+    var g = $("photo").getContext("2d", { willReadFrequently: true });
+    g.clearRect(0, 0, $("photo").width, $("photo").height); g.drawImage(picture, 0, 0);
+    boxes.filter(function (b) { return b.how !== "black"; }).concat(boxes.filter(function (b) { return b.how === "black"; }))
+      .forEach(function (b) { cover(g, b); });   // black-outs go on last, so no blur can bring back what they hide
+  }
+  function paintBoxes() {
+    var list = $("boxes"); list.textContent = "";
+    boxes.forEach(function (b, i) {
+      var li = el("li"), x = el("button", "Remove", "btn"), r = Math.round;
+      x.type = "button"; x.setAttribute("aria-label", "Remove box " + (i + 1));
+      x.addEventListener("click", function () { boxes.splice(i, 1); paintBoxes(); paintPicture(); $("boxAdd").focus(); });
+      li.appendChild(el("span", "Box " + (i + 1) + ": " + (b.how === "blur" ? "blur" : "black out") + ", left " + r(b.x) + "%, top " + r(b.y) + "%, " + r(b.w) + "% by " + r(b.h) + "%"));
+      li.appendChild(x); list.appendChild(li);
+    });
+  }
+  function addBox(x, y, w, h) {
+    if (!picture) return;
+    if (!(x >= 0 && x < 100 && y >= 0 && y < 100 && w > 0 && w <= 100 && h > 0 && h <= 100)) { say("Use 0 to 100 for the box, with a width and height above 0."); return; }
+    if (boxes.length >= MAX_BOXES) { say("That is the most boxes (" + MAX_BOXES + "). Save the copy first."); return; }
+    boxes.push({ x: x, y: y, w: Math.min(w, 100 - x), h: Math.min(h, 100 - y), how: $("how").value });
+    say("Box " + boxes.length + " added."); paintBoxes(); paintPicture();
+  }
+  function at(e) {
+    var r = $("photo").getBoundingClientRect(), f = function (v) { return Math.min(100, Math.max(0, v * 100)); };
+    return { x: f((e.clientX - r.left) / r.width), y: f((e.clientY - r.top) / r.height) };
+  }
+  function setDrawing(on) { $("draw").setAttribute("aria-pressed", on ? "true" : "false"); $("photo").classList.toggle("drawing", on); }
+
+  async function showPicture(file, bytes, mine) {
+    var size = dimensions(bytes), tooBig = function (w, h) { return w * h > MAX_PIXELS; };
+    var huge = "This picture is too large to open here (over 40 million dots).";
+    if (tooBig(size[0], size[1])) { note(huge); return; }
+    var bitmap;
+    try { bitmap = await createImageBitmap(file); }
+    catch (e) { if (mine === turn) { note("This picture could not be opened. It may be damaged, or this browser cannot read it."); showHex(bytes); } return; }
+    if (mine !== turn || tooBig(bitmap.width, bitmap.height)) { bitmap.close(); if (mine === turn) note(huge); return; }
+    picture = bitmap;
+    $("photo").width = bitmap.width; $("photo").height = bitmap.height;
+    paintPicture(); $("editor").hidden = false;
+    note("A picture, " + bitmap.width + " by " + bitmap.height + " dots. It is shown above.");
+  }
+
+  // ----- opening -----
+  function sizeText(n) { return n < 1024 ? n + " bytes" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB"; }
+  async function hash(bytes, mine) {
+    if (!window.crypto || !crypto.subtle) { $("hash").textContent = "Not worked out: this browser needs a secure (https) page."; return; }
+    var d = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+    if (mine === turn) $("hash").textContent = Array.prototype.map.call(d, function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join("");
+  }
+  async function open(file) {
+    var mine = ++turn, big = file.size > MAX_FILE, report = $("report");
+    if (picture) { picture.close(); picture = null; }
+    boxes = []; drag = null; paintBoxes(); $("photo").width = $("photo").height = 0;
+    report.hidden = true; report.removeAttribute("data-done"); $("editor").hidden = $("details").hidden = true;
+    $("view").textContent = ""; $("exif").textContent = ""; $("hash").textContent = "Working..."; say("Reading...");
+    var bytes = new Uint8Array(await (big ? file.slice(0, MAX_READ) : file).arrayBuffer());
+    if (mine !== turn) return;
+    var dot = file.name.lastIndexOf("."), ext = dot < 0 ? "" : file.name.slice(dot + 1).toLowerCase(), kind = detect(bytes, ext);
+    $("name").textContent = file.name; $("size").textContent = sizeText(file.size); $("kind").textContent = kind.label;
+    $("match").textContent = !kind.ext[0] ? "Cannot tell from the content."
+      : !ext ? "The name has no ending, so there is nothing to compare."
+      : kind.ext.indexOf(ext) >= 0 ? "The name fits: ." + ext
+      : "The name does not match: it ends ." + ext + " but the content is usually ." + kind.ext.filter(Boolean)[0] + ". Take care before opening it elsewhere.";
+    report.hidden = false;
+    if (big) { $("hash").textContent = "Not worked out: the file is over 50 MB."; note("This file is over 50 MB, so only its start was checked and it is not shown."); }
+    else {
+      hash(bytes, mine).catch(function () { if (mine === turn) $("hash").textContent = "Could not be worked out."; });
+      if (kind.show === "image" || kind.show === "tiff" || /^HEIC/.test(kind.label)) {
+        var facts = exif(bytes);
+        (facts.length ? facts : [/^HEIC/.test(kind.label) ? "Details in this format are not read in this version." : "No EXIF date, camera or location found. The file may hold other hidden details."])
+          .forEach(function (t) { $("exif").appendChild(el("li", t)); });
+        $("details").hidden = false;
+      }
+      var text = kind.show === "text" || kind.show === "json" || kind.show === "csv" ? textOf(bytes.subarray(0, MAX_READ)) : null;
+      var partial = bytes.length > MAX_READ;
+      // textOf has only checked the first part of a long file; anything odd further on is simply not shown.
+      if (text !== null && kind.show === "csv") showCsv(text, ext, partial);
+      else if (text !== null && kind.show === "json") showJson(text, partial);
+      else if (text !== null) showText(text, partial);
+      else if (kind.show === "image") await showPicture(file, bytes, mine);
+      else if (bytes.length) showHex(bytes);
+      else note("There is nothing in this file.");
+    }
+    if (mine !== turn) return;
+    report.setAttribute("data-done", ""); say("");
+  }
+
+  // ----- controls -----
+  $("file").addEventListener("change", function () {
+    var file = $("file").files[0]; if (!file) return;
+    open(file).catch(function () { say("That file could not be read."); });
+    $("file").value = "";
+  });
+  function typed() { var n = function (id) { return $(id).value === "" ? NaN : Number($(id).value); }; addBox(n("boxX"), n("boxY"), n("boxW"), n("boxH")); }
+  $("boxAdd").addEventListener("click", typed);
+  ["boxX", "boxY", "boxW", "boxH"].forEach(function (id) { $(id).addEventListener("keydown", function (e) { if (e.key === "Enter") typed(); }); });
+  $("draw").addEventListener("click", function () { setDrawing($("draw").getAttribute("aria-pressed") !== "true"); });
+  $("photo").addEventListener("pointerdown", function (e) {
+    if (!$("photo").classList.contains("drawing") || e.button) return;
+    e.preventDefault(); drag = at(e); $("photo").setPointerCapture(e.pointerId);
+  });
+  $("photo").addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    var p = at(e), c = $("photo"), g = c.getContext("2d");
+    paintPicture(); g.strokeStyle = "#f0f"; g.lineWidth = Math.max(1, c.width / 200);
+    g.strokeRect(drag.x * c.width / 100, drag.y * c.height / 100, (p.x - drag.x) * c.width / 100, (p.y - drag.y) * c.height / 100);
+  });
+  $("photo").addEventListener("pointerup", function (e) {
+    if (!drag) return;
+    var a = drag, b = at(e); drag = null;
+    if (Math.abs(a.x - b.x) < 1 || Math.abs(a.y - b.y) < 1) paintPicture();
+    else addBox(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+  });
+  $("photo").addEventListener("pointercancel", function () { if (drag) { drag = null; paintPicture(); } });
+  $("save").addEventListener("click", function () {
+    if (!picture) return;
+    var jpeg = $("kind").textContent === "JPEG image", name = "picture";   // the old name can carry a date or a place
+    paintPicture();
+    $("photo").toBlob(function (blob) {
+      if (!blob) { say("This browser could not make the copy. The picture may be too large for it."); return; }
+      var a = document.createElement("a"), url = URL.createObjectURL(blob);
+      a.download = name + "-tidy." + (jpeg ? "jpg" : "png"); a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      say("Copy saved: " + a.download);
+    }, jpeg ? "image/jpeg" : "image/png", 0.92);
+  });
+  $("look").addEventListener("click", function () {
+    var cur = root.getAttribute("data-look") || look;
+    look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; write(HUB, p); paintLook();
+  });
+  window.addEventListener("storage", function (e) { if (e.key === HUB || e.key === null) { look = readLook() || sys(); paintLook(); } });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paintLook(); } }); } catch (e) {}
+  setDrawing(!!(window.matchMedia && matchMedia("(pointer: fine)").matches));
+  paintLook();
+})();
+</script>
+</body>
+</html>

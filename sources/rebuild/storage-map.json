@@ -199,6 +199,10 @@
     }
   ],
   "exactKeys": {
+    "omn.references.pantrypanda.v1": "pantrypanda",
+    "omn.apps.memoirmarmot.v1": "memoirmarmot",
+    "omn.games.cluecaboodle.v1": "cluecaboodle",
+    "omn.games.yarnyeti.v1": "yarnyeti",
     "omn.games.buzzerbeaver.v1": "buzzerbeaver",
     "omn.games.puzzleplatypus.v1": "puzzleplatypus",
     "omn.games.doodledandy.v1": "doodledandy",
