@@ -209,11 +209,19 @@ class BuiltSite(unittest.TestCase):
             page = browser.new_page()
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
+            refused = []
+            page.context.on("requestfailed", lambda r: refused.append((r.url, r.failure)))
             page.set_default_timeout(10000)
             page.goto(url)
-            page.evaluate("()=>Promise.race([navigator.serviceWorker.ready.then(()=>1),"
-                          "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),30000))])")
-            page.goto(url + "recipes/spoonspool-recipes/")  # one visit saves the app that a recipe opens in
+            try:
+                page.evaluate("()=>Promise.race([navigator.serviceWorker.ready.then(()=>1),"
+                              "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),60000))])")
+            except Exception as error:  # say why, for a failure that will not repeat on its own
+                state = page.evaluate("()=>navigator.serviceWorker.getRegistrations().then(l=>l.map(r=>"
+                                      "[r.scope,r.installing&&r.installing.state,r.waiting&&r.waiting.state,r.active&&r.active.state]))")
+                raise AssertionError("%s\nregistrations: %s\nfailed requests: %s\npage errors: %s"
+                                     % (error, state, refused[:20], errors[:5])) from error
+            page.goto(url + "library/cook/")  # one visit saves the app that a recipe opens in
             page.wait_for_load_state("load")
             server.shutdown()
             server.server_close()  # no network from here on

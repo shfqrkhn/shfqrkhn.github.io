@@ -1,0 +1,26 @@
+{
+ "id": "handheld-pc-games",
+ "kind": "table",
+ "schemaVersion": 1,
+ "revision": "1.0.0",
+ "title": "Handheld PC games",
+ "language": "en",
+ "summary": "739 PC games with ratings, prices, tested handheld settings and the evidence behind them.",
+ "subjects": [
+  "games",
+  "handheld",
+  "pc games"
+ ],
+ "relations": [],
+ "renderer": "pack",
+ "payload": {
+  "file": "handheld-pc-games.json.gz"
+ },
+ "attribution": "Facts recorded from Steam, Metacritic and ROG Ally Life pages, each linked; not affiliated with them.",
+ "rights": {
+  "basis": "MIT"
+ },
+ "reviewed": "2026-12-23",
+ "freshness": "Ratings seen 2026-10-03; prices and details seen 2026-10-04 (store.steampowered.com, metacritic.com, rogallylife.com). Recheck before buying.",
+ "assets": []
+}

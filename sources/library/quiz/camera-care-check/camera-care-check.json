@@ -1,0 +1,255 @@
+{
+ "schemaVersion": 1,
+ "questions": [
+  {
+   "id": "canon-boundary-1",
+   "type": "open",
+   "prompt": "What does the guide say about its own testing?",
+   "answer": "It is historical, not device-tested or independently validated."
+  },
+  {
+   "id": "canon-boundary-2",
+   "type": "open",
+   "prompt": "When should the DJI Mini 3 Pro be packed?",
+   "answer": "Only when the itinerary has lawful, practical, high-value flights and the batteries fit airline rules."
+  },
+  {
+   "id": "canon-boundary-3",
+   "type": "open",
+   "prompt": "What applies to drones in Canadian national parks?",
+   "answer": "They are restricted without a permit; check Transport Canada and the park authority."
+  },
+  {
+   "id": "canon-boundary-4",
+   "type": "open",
+   "prompt": "When should price and compatibility be rechecked?",
+   "answer": "At a real purchase trigger."
+  },
+  {
+   "id": "canon-kit-1",
+   "type": "open",
+   "prompt": "Is the full set meant for every trip?",
+   "answer": "No. Trip-specific subtraction decides the packed subset."
+  },
+  {
+   "id": "canon-kit-2",
+   "type": "open",
+   "prompt": "What is in the minimum everyday carry?",
+   "answer": "Body, mounted 18-150mm, and filters as needed."
+  },
+  {
+   "id": "canon-kit-3",
+   "type": "open",
+   "prompt": "When does the 70-300mm join the bag?",
+   "answer": "When wildlife, planes, sports or distant subjects are possible."
+  },
+  {
+   "id": "canon-kit-4",
+   "type": "open",
+   "prompt": "When is a dedicated macro lens worth adding?",
+   "answer": "Only if close-up filters keep limiting you."
+  },
+  {
+   "id": "canon-lenses-1",
+   "type": "open",
+   "prompt": "Which thread size does the EF-M 18-150mm take?",
+   "answer": "55mm, so the Neewer kit fits directly."
+  },
+  {
+   "id": "canon-lenses-2",
+   "type": "open",
+   "prompt": "What does the 15-45mm kit lens need for the 55mm filters?",
+   "answer": "A 49 to 55mm step-up ring."
+  },
+  {
+   "id": "canon-lenses-3",
+   "type": "open",
+   "prompt": "Why not buy a 55 to 67mm step-up ring for the 70-300mm?",
+   "answer": "A smaller filter cannot properly cover a 67mm lens."
+  },
+  {
+   "id": "canon-lenses-4",
+   "type": "open",
+   "prompt": "What should a proper adapter preserve?",
+   "answer": "Autofocus, image stabilization, aperture control and EXIF and lens data."
+  },
+  {
+   "id": "canon-lenses-5",
+   "type": "open",
+   "prompt": "What is the approximate equivalent view of the 18-150mm?",
+   "answer": "About 29 to 240mm."
+  },
+  {
+   "id": "canon-skip-1",
+   "type": "open",
+   "prompt": "When is the 15-45mm worth carrying despite the 18-150mm?",
+   "answer": "When its wider 15mm end or smaller size matters."
+  },
+  {
+   "id": "canon-skip-2",
+   "type": "open",
+   "prompt": "What triggers adding the 11-22mm?",
+   "answer": "Repeatedly finding 18mm not wide enough."
+  },
+  {
+   "id": "canon-skip-3",
+   "type": "open",
+   "prompt": "What is the main drawback of the EF 75-300mm III?",
+   "answer": "It lacks optical image stabilization."
+  },
+  {
+   "id": "canon-skip-4",
+   "type": "open",
+   "prompt": "When might a dedicated macro lens be worth it?",
+   "answer": "When macro becomes a primary activity."
+  },
+  {
+   "id": "canon-field-1",
+   "type": "open",
+   "prompt": "Which close-up strengths should you try first?",
+   "answer": "+1 or +2."
+  },
+  {
+   "id": "canon-field-2",
+   "type": "open",
+   "prompt": "Why avoid stacking close-up filters?",
+   "answer": "It can reduce sharpness and contrast."
+  },
+  {
+   "id": "canon-field-3",
+   "type": "open",
+   "prompt": "How do you adjust a CPL?",
+   "answer": "Rotate it while watching the screen or viewfinder until reflections reduce."
+  },
+  {
+   "id": "canon-field-4",
+   "type": "open",
+   "prompt": "Where should the left hand support a telephoto?",
+   "answer": "Near the lens barrel and adapter area, to reduce mount strain."
+  },
+  {
+   "id": "canon-field-5",
+   "type": "open",
+   "prompt": "Are ND2, ND4 and ND8 enough for heavy waterfall blur in daylight?",
+   "answer": "Often not; they are mild."
+  },
+  {
+   "id": "canon-status-1",
+   "type": "open",
+   "prompt": "Do you need the 70-300mm from the start?",
+   "answer": "No. Add it only when a lack of reach keeps limiting you."
+  },
+  {
+   "id": "canon-status-2",
+   "type": "open",
+   "prompt": "What does Canon's support page say about EF lenses?",
+   "answer": "They work through the EF-EOS M mount adapter; EF-M lenses work natively."
+  },
+  {
+   "id": "canon-status-3",
+   "type": "open",
+   "prompt": "When were the manufacturer references checked?",
+   "answer": "2026-10-21."
+  },
+  {
+   "id": "match-filter-1",
+   "type": "choice",
+   "prompt": "Filter fit: what goes with “EF-M 18-150mm (55mm)”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Fits directly"
+    },
+    {
+     "id": "o2",
+     "text": "49 to 55mm step-up ring"
+    },
+    {
+     "id": "o3",
+     "text": "43 to 55mm step-up ring"
+    },
+    {
+     "id": "o4",
+     "text": "Does not fit; use a 67mm CPL"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Same thread size."
+  },
+  {
+   "id": "match-filter-2",
+   "type": "choice",
+   "prompt": "Filter fit: what goes with “EF-M 15-45mm (49mm)”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Fits directly"
+    },
+    {
+     "id": "o2",
+     "text": "49 to 55mm step-up ring"
+    },
+    {
+     "id": "o3",
+     "text": "43 to 55mm step-up ring"
+    },
+    {
+     "id": "o4",
+     "text": "Does not fit; use a 67mm CPL"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "Thread is smaller."
+  },
+  {
+   "id": "match-filter-3",
+   "type": "choice",
+   "prompt": "Filter fit: what goes with “EF-M 22mm f/2 (43mm)”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Fits directly"
+    },
+    {
+     "id": "o2",
+     "text": "49 to 55mm step-up ring"
+    },
+    {
+     "id": "o3",
+     "text": "43 to 55mm step-up ring"
+    },
+    {
+     "id": "o4",
+     "text": "Does not fit; use a 67mm CPL"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "Thread is smaller."
+  },
+  {
+   "id": "match-filter-4",
+   "type": "choice",
+   "prompt": "Filter fit: what goes with “EF 70-300mm (67mm)”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Fits directly"
+    },
+    {
+     "id": "o2",
+     "text": "49 to 55mm step-up ring"
+    },
+    {
+     "id": "o3",
+     "text": "43 to 55mm step-up ring"
+    },
+    {
+     "id": "o4",
+     "text": "Does not fit; use a 67mm CPL"
+    }
+   ],
+   "answer": "o4",
+   "explanation": "Thread is larger."
+  }
+ ]
+}

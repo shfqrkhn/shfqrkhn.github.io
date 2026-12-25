@@ -6,7 +6,7 @@ from builder.browser_harness import ORIGIN
 
 RECORDS = [record for record, _ in catalogue.records() if record["kind"] == "recipe"]
 RECORD = RECORDS[0]
-HOME = ORIGIN + "/recipes/spoonspool-recipes/#recipe/"
+HOME = ORIGIN + "/library/cook/#recipe/"
 ROUTE = HOME + RECORD["id"]
 
 

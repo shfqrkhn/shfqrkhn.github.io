@@ -256,6 +256,19 @@ class RestoreSafety(OfflineFiles):
         p.locator("#omnAppList button[aria-label^='Back up ']").first.wait_for()
         return p
 
+    def test_the_saved_data_list_shows_every_app_name_on_a_phone(self):
+        p = self.hub_settings()
+        for width in (360, 412):
+            p.set_viewport_size({"width": width, "height": 800})
+            p.evaluate("window.omnevumShowPanel('settings')")
+            p.locator("#omnAppList .omn-app-name").first.wait_for()
+            cut = p.evaluate("() => [...document.querySelectorAll('#omnAppList .omn-app-name')]"
+                             ".filter(n => n.clientWidth < n.scrollWidth || n.clientWidth < 100).map(n => n.textContent)")
+            self.assertEqual(cut, [], width)
+            tall = p.evaluate("() => [...document.querySelectorAll('#omnAppList button')]"
+                              ".filter(b => b.offsetHeight > 48).map(b => b.textContent)")
+            self.assertEqual(tall, [], width)
+
     def told(self, p, button, start):
         with p.expect_download() as got:
             button.click()

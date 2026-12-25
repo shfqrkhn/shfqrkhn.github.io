@@ -160,8 +160,9 @@ if not _cm:
     print("FAIL the hub has no catalog (id=catalogData)"); sys.exit(1)
 catalog = json.loads(_cm.group(1).replace("<" + chr(92) + "/", "</"))
 want = {_rel(a["address"]) for a in catalog["apps"] if a.get("form", "single") != "remote" and not a.get("sensitive") and not a.get("own_pwa")}
-if want != set(pages):
-    fail("worker page table differs from the catalog: %s" % sorted(want ^ set(pages))[:5])
+modes = set(catalog.get("modes") or [])  # pages inside a host, with no tile
+if want | modes != set(pages):
+    fail("worker page table differs from the catalog: %s" % sorted((want | modes) ^ set(pages))[:5])
 def _bundle(f):
     """A bundle entry is a published path under the site root (a folder entry ends in a slash)."""
     if not isinstance(f, str) or f.startswith(("/", chr(92))) or not f.strip("/. ") or ".." in f.replace(chr(92), "/").split("/") or os.path.isabs(f) or ":" in f.split("/")[0]:
@@ -177,7 +178,10 @@ for k, v in pages.items():
         fail("worker lists a page that is not published: " + k)
     if _rel(v["start"]).rstrip("/") != k:
         fail("worker start for %s points at %s" % (k, v["start"]))
-    if not isinstance(v.get("cache"), str) or not v["cache"].startswith("app-" + k.split("/")[-1] + "-") or v["cache"] == "app-" + k.split("/")[-1] + "-":
+    slug = k.split("/")[-1]
+    if k in modes:  # one word, so the worker never takes it for an older copy of another page
+        slug = k.replace("/", "_").replace("-", "_")
+    if not isinstance(v.get("cache"), str) or not v["cache"].startswith("app-" + slug + "-") or v["cache"] == "app-" + slug + "-":
         fail("worker cache name for %s does not carry the page slug" % k)
     fl = v.get("files") or []
     if not isinstance(fl, list):

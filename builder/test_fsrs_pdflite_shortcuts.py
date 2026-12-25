@@ -111,7 +111,7 @@ class PdfLite(unittest.TestCase):
 
 
 class ManifestShortcuts(unittest.TestCase):
-    WANT = [("Tasks", "tickletodo-tasks"), ("Workout", "flexxfiles-workout-log"), ("Recipes", "spoonspool-recipes"), ("Radio", "mellowmuffle-radio")]
+    WANT = [("Tasks", "tickletodo-tasks"), ("Workout", "flexxfiles-workout-log"), ("Recipes", "cook"), ("Radio", "mellowmuffle-radio")]  # cook is the Library mode
 
     def test_shortcuts_open_the_four_apps(self):
         mf = json.loads((SITE / "manifest.webmanifest").read_text(encoding="utf-8"))

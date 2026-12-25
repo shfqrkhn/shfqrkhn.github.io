@@ -77,6 +77,9 @@ for a in catalog["apps"]:
         if len(data) != a["size"]:
             fail("size differs from catalog: " + rel)
         extra = set(os.listdir(os.path.join(ROOT, rel))) - {"index.html", folder + ".html"} - _heavy_ok.get(rel, set())  # folder.html is the single-file download
+        # a page built inside this one (builder/modes.json) is its own folder, holding nothing else
+        extra -= {m.rsplit("/", 1)[1] for m in catalog.get("modes") or [] if m.rsplit("/", 1)[0] == rel
+                  and os.listdir(os.path.join(ROOT, m)) == ["index.html"]}
         if extra:
             fail(rel + " has extra files: " + ", ".join(sorted(extra)))
     if not a.get("own_pwa") and rel not in sw_keys:
@@ -104,14 +107,15 @@ if total > FAIL_SITE:
 elif total > WARN_SITE:
     print("WARN site is %d MB, over the %d MB target%s" % (total // 1_000_000, WARN_SITE // 1_000_000, JUSTIFY_SIZE))
 
-for stale in sw_keys - {k + "/" + f for k, v in expected.items() for f in v}:
+for stale in sw_keys - {k + "/" + f for k, v in expected.items() for f in v} - set(catalog.get("modes") or []):
     fail("sw.js lists a page that does not exist: " + stale)
 
+stubs = catalog.get("stubs") or []  # forwarding pages left at a retired address
 for name in sorted(os.listdir(ROOT)):
     full = os.path.join(ROOT, name)
     if os.path.isdir(full):
         if name in expected:
-            allowed = expected[name] | {"index.html"}
+            allowed = expected[name] | {"index.html"} | {s.split("/")[1] for s in stubs if s.split("/")[0] == name}
             for sub in sorted(os.listdir(full)):
                 if sub not in allowed:
                     fail("unlisted entry in " + name + "/: " + sub)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-laAuaxbXhh+SziPvrCYth4VWOZpjsvX0lhANrWwmoFE='; style-src 'sha256-T0TUg2o6qviGYsrvjK+m37woIj7w3RaUZYvLPrn0D1Q='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-laAuaxbXhh+SziPvrCYth4VWOZpjsvX0lhANrWwmoFE='; style-src 'sha256-6K5SVkmYvUHDXAhixpkQ8AAPpsjLglsxgAWiZJbnMKs='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="application-version" content="0.3.1">
@@ -65,6 +65,7 @@ ul.list>li.is-playing{border-color:var(--accent)}
 .timer-display{font-size:2.2rem;font-weight:700;font-variant-numeric:tabular-nums;margin:4px 0}
 .grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
 footer.foot{color:var(--muted);font-size:.95rem;padding:16px 0 32px}
+.modes a{display:inline-flex;align-items:center;min-height:44px;color:inherit}
 #player{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--border);box-shadow:0 -2px 8px rgba(0,0,0,.12);z-index:10}
 #player .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
 #player .np{flex:1 1 200px;min-width:0}
@@ -220,7 +221,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
       </div>
       <h3>Delete data</h3>
       <div class="card">
-        <p class="note">Removes favorites, your streams, settings, recently played and timers from this browser. Export a backup first if you may want them back.</p>
+        <p class="note">Removes favorites, your streams, settings, recently played and timers from this browser. A backup holds only favorites, streams and settings; export one first if you may want those back.</p>
         <button type="button" class="danger" id="clear-all">Delete all saved data</button>
       </div>
     </section>
@@ -265,6 +266,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
   </main>
   <footer class="foot">
     <p>Everything you save stays in this browser. No account, no ads, no tracking. Radio search contacts the Radio Browser directory, and a playing station contacts its broadcaster. Radio needs an internet connection. Timers contact nothing. <button type="button" id="open-about-2">Read more</button></p>
+    <p class="modes"><a href="../mellowmuffle-radio/castcrumbs/">CastCrumbs cast lookup</a></p>
   </footer>
 </div>
 

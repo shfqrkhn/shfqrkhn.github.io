@@ -356,7 +356,7 @@ if shard_on(2):
             shutil.copytree(OUT, os.path.join(t, "site"), ignore=shutil.ignore_patterns("__pycache__"))
             # The design checker also imports the kit inliner and its path configuration.
             os.makedirs(os.path.join(t, "builder"), exist_ok=True)
-            for helper in ("html_tools.py", "vendor_inline.py", "paths.py"):
+            for helper in ("html_tools.py", "vendor_inline.py", "paths.py", "modes.json"):
                 shutil.copy2(os.path.join(OM, helper), os.path.join(t, "builder", helper))
             if docs:
                 for d in ("README.md", "CONTRIBUTING.md", "SECURITY.md", "docs"):
@@ -488,13 +488,17 @@ if not _args.no_playwright:
         r = run([os.path.join(OUT, "scripts", "test_kd_hidden_reveal.py")], cwd=OUT, timeout=600)
         ok("KD reveal content hidden until action", r.returncode == 0, r.stdout[-600:])
         r = run([os.path.join(OUT, "scripts", "test_vault.py")], cwd=OUT, timeout=600)
-        ok("vault backups keep secrets out", r.returncode == 0, r.stdout[-600:])
+        ok("vault backups keep secrets out", r.returncode == 0, (r.stdout + r.stderr)[-600:])
         r = run([os.path.join(OM, "..", "converge", "tests", "NestEggNinja", "test_tax_year.py")], timeout=600)
         ok("planner states a past tax year", r.returncode == 0, (r.stdout + r.stderr)[-600:])
         r = run([os.path.join(OM, "..", "converge", "tests", "DrizzleDiva", "smoke_drizzlediva.py")], timeout=600)
         ok("DrizzleDiva browser journeys pass", r.returncode == 0, "\n".join(x for x in r.stdout.splitlines() if x.startswith("FAIL"))[-900:])
+        r = run([os.path.join(OM, "..", "converge", "tests", "SpoonSpool", "test_p10_spoonspool.py")], timeout=600)
+        ok("SpoonSpool backup and delete cover every saved item", r.returncode == 0, (r.stdout + r.stderr)[-600:])
+        r = run([os.path.join(OM, "..", "converge", "tests", "ProjectPopQuiz", "test_p10_projectpopquiz.py")], timeout=600)
+        ok("ProjectPopQuiz study limits and notes export", r.returncode == 0, (r.stdout + r.stderr)[-600:])
         for name in ("interfaces", "recipe", "search_index", "offline_packs", "sw_legacy", "library_pilot", "restore_safety", "header_row",
-                     "requested_repos", "radio_link", "ai_replies", "reset_truth", "app_defects", "visible", "fsrs_pdflite_shortcuts", "seeded_boards", "route_report", "library_links", "recovery_paths", "vocabulary", "hub_views", "source_rights", "no_owner_facts", "library_items", "sidecar_csp", "lobby_scope", "vendor_versions", "exercise_pictures", "hub_external", "review_rules", "course_index", "library_shelf", "packs", "practice"):
+                     "requested_repos", "radio_link", "ai_replies", "reset_truth", "app_defects", "visible", "fsrs_pdflite_shortcuts", "seeded_boards", "route_report", "library_links", "recovery_paths", "vocabulary", "hub_views", "source_rights", "no_owner_facts", "library_items", "sidecar_csp", "lobby_scope", "vendor_versions", "exercise_pictures", "hub_external", "review_rules", "course_index", "library_shelf", "packs", "practice", "moved", "modes", "retired_saves", "moved_widgetwhisperer", "moved_batterybingo", "moved_towertinkerer", "moved_slysolve", "portfolio_count", "platform_extensibility"):
             r = run(["-m", "unittest", "builder.test_" + name], cwd=os.path.dirname(OM), timeout=600)
             ok("built-page tests: " + name, r.returncode == 0, (r.stdout + r.stderr)[-600:])
     except ImportError:

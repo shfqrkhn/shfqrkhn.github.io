@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NH8tjWzkgaFPMGgO0nbfuDcXh5ct8boB8ijOh2kJTH4=' 'sha256-FD8x/N96uUtICR0yJyzGWtyuf4BfYYoU5sX/BD9zGNE='; style-src 'sha256-4JHDXrlryOPeNYzyOQMUJf4N43QbnX7G/poapgPzOa8='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NH8tjWzkgaFPMGgO0nbfuDcXh5ct8boB8ijOh2kJTH4=' 'sha256-w7+kLlb48TW7Irlg16fUBwamZFY2lNqceh8OEicYxB4='; style-src 'sha256-4JHDXrlryOPeNYzyOQMUJf4N43QbnX7G/poapgPzOa8='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Seed-replayable logic puzzles, solved on this device.">
 <meta name="application-version" content="1.3.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -203,7 +203,17 @@
     $("histTable").hidden = !rows.length; $("histNone").hidden = !!rows.length;
   }
   function copyGame(g) { return { family: g.family, seed: g.seed, size: g.size, log: g.log.slice(), won: g.won === true }; }
-  function save() { data.game = game; data.rulesVersion = RULES; write(KEY, data); }
+  function save(replace) {   // another open tab or the other puzzle page shares this record: keep its wins unless a backup replaces them
+    var kept = replace ? null : upgrade(read(KEY));
+    if (kept) {
+      var seen = {};
+      data.solved = (Array.isArray(kept.solved) ? kept.solved.filter(validRecord) : []).concat(data.solved)
+        .filter(function (r) { var k = [r.family, r.size, r.seed, r.at].join("/"); return seen[k] ? false : (seen[k] = true); })
+        .sort(function (a, b) { return a.at - b.at; }).slice(-MAX_SOLVED);
+      data.dailies = cleanDailies(data.dailies.concat(cleanDailies(kept.dailies)));
+    }
+    data.game = game; data.rulesVersion = RULES; write(KEY, data);
+  }
   function newGame(family, seed, size, nav) { game = { family: family, seed: seed, size: size, log: [], won: false }; hintAt = -1; save(); render(); sync(nav === undefined ? "push" : nav); }
   // Deep links: #<family>/<size>/<seed> (for example #lights/5/daily-2026-12-13), #daily (today's puzzle of the current family) and
   // #daily/<family>. Links from version 1.1, #puzzle/<size>/<seed>, open Lights. No hash means the saved puzzle.
@@ -421,7 +431,7 @@
       data.solved = Array.isArray(o.solved) ? o.solved.filter(validRecord).slice(-MAX_SOLVED) : [];
       data.dailies = cleanDailies(o.dailies);
       if ((o.rulesVersion === undefined || o.rulesVersion === RULES) && validGame(o.game)) game = copyGame(o.game);
-      hintAt = -1; save(); render(); sync("push"); say("Backup restored.");
+      hintAt = -1; save(true); render(); sync("push"); say("Backup restored.");
     }).catch(function () { say("Could not read that file."); });
   });
   $("look").addEventListener("click", function () {

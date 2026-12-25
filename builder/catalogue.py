@@ -3,10 +3,18 @@
 A record holds metadata only. Its payload stays in the app source that already owns it, so each
 field has one editable copy. build.py stops on any problem found here.
 """
+import gzip
+import io
 import json
 import re
+import zlib
 from collections import Counter
 from pathlib import Path
+
+try:
+    from builder import modes
+except ImportError:  # build.py runs with builder/ on the path
+    import modes
 
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = ROOT / "sources" / "library"
@@ -23,9 +31,11 @@ UNIT = re.compile(r"[a-z][a-z -]{0,39}", re.I)
 # Text items (renderer "text"): one published file each, shown as written and offered for download.
 TEXT_KINDS = {"note": ".md", "userscript": ".user.js", "bookmarklet": ".js"}
 TEXT_LIMIT = 100 * 1024
-PACK_KINDS = {"guide": ".json", "quiz": ".json"}
+PACK_KINDS = {"guide": ".json", "quiz": ".json", "table": ".json.gz"}
 PACK_LIMIT = 200 * 1024
-LICENCES = ("MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-3.0")
+TABLE_LIMIT = 1024 * 1024  # of the gzipped file a table page downloads
+TABLE_UNPACKED = 16 * 1024 * 1024
+LICENCES = ("MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0", "OGL-Canada-2.0")
 
 
 def records(library=LIBRARY):
@@ -80,12 +90,18 @@ def pack_data(record, folder):
     """The pack JSON, or ValueError with a short reason the build can print."""
     file = pack_file(record, folder)
     if file is None:
-        raise ValueError("no file named %s.json" % record["id"])
-    if file.stat().st_size > PACK_LIMIT:
-        raise ValueError("file over 200 KiB")
+        raise ValueError("no file named %s%s" % (record["id"], PACK_KINDS.get(record.get("kind"), ".json")))
+    table = record.get("kind") == "table"
+    if file.stat().st_size > (TABLE_LIMIT if table else PACK_LIMIT):
+        raise ValueError("file over 1 MiB" if table else "file over 200 KiB")
     try:
-        data = json.loads(file.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raw = file.read_bytes()
+        if table:
+            raw = gzip.GzipFile(fileobj=io.BytesIO(raw)).read(TABLE_UNPACKED + 1)
+            if len(raw) > TABLE_UNPACKED:
+                raise ValueError("unpacked table over 16 MiB")
+        data = json.loads(raw.decode("utf-8"))
+    except (OSError, EOFError, zlib.error, UnicodeError, json.JSONDecodeError) as error:
         raise ValueError("pack is not JSON") from error
     if not isinstance(data, dict) or data.get("schemaVersion") != 1:
         raise ValueError("pack schema")
@@ -115,6 +131,8 @@ def pack_data(record, folder):
             if href is not None and not (isinstance(href, str) and href.startswith("https://")):
                 raise ValueError("bad source")
         return data
+    if table:
+        return table_data(data)
     if record["kind"] != "quiz":
         raise ValueError("kind and renderer do not match")
     extra = set(data) - {"schemaVersion", "questions"}
@@ -153,6 +171,64 @@ def pack_data(record, folder):
             raise ValueError("bad question")
         if "explanation" in question and not _plain(question["explanation"]):
             raise ValueError("bad question")
+    return data
+
+
+def _cell(value, kind):
+    """One table cell: empty, a plain value of the column's type, or a list of those."""
+    if isinstance(value, list):
+        return all(not isinstance(v, list) and _cell(v, kind) for v in value)
+    if value is None:
+        return True
+    if kind == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if kind == "text":
+        return isinstance(value, (str, bool))
+    if kind == "date":
+        return isinstance(value, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) is not None
+    return isinstance(value, str) and value.startswith("https://")
+
+
+def table_data(data):
+    """{schemaVersion, columns, rows, details?, sources?}; see specs/pack-format.md."""
+    if set(data) - {"schemaVersion", "columns", "rows", "details", "sources"}:
+        raise ValueError("unknown key")
+    columns, rows = data.get("columns"), data.get("rows")
+    if not isinstance(columns, list) or not columns or not isinstance(rows, list) or not rows:
+        raise ValueError("table needs columns and rows")
+    seen = set()
+    for column in columns:
+        if (not _closed(column, ("id", "title", "type", "filter", "list", "key", "group", "order", "sum"), ("id", "title", "type"))
+                or column["type"] not in ("text", "number", "date", "link") or not _plain(column["title"])
+                or not isinstance(column["id"], str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", column["id"])
+                or column["id"] in seen or not isinstance(column.get("filter"), bool)
+                or any(not isinstance(column.get(k, False), bool) for k in ("list", "key", "sum"))
+                or not isinstance(column.get("group", ""), str) or not isinstance(column.get("order", []), list)
+                or not all(isinstance(v, str) for v in column.get("order", []))):
+            raise ValueError("bad column")
+        seen.add(column["id"])
+    if sum(c.get("key", False) for c in columns) > 1:
+        raise ValueError("bad column: one key column at most")
+    summed = [c for c in columns if c.get("sum")]
+    if summed and (len(summed) > 1 or summed[0]["type"] != "number"
+                   or not any(c["id"] == "qty" and c["type"] == "number" for c in columns)):
+        raise ValueError("bad column: one summed number column, beside a number column named qty")
+    for number, row in enumerate(rows, 1):
+        if not isinstance(row, list) or len(row) != len(columns):
+            raise ValueError("row %d needs %d cells" % (number, len(columns)))
+        for value, column in zip(row, columns):
+            if not _cell(value, column["type"]):
+                raise ValueError("row %d: bad %s cell in %s" % (number, column["type"], column["id"]))
+    if not isinstance(data.get("details", {}), dict):
+        raise ValueError("bad details")
+    sources = data.get("sources", [])
+    if not isinstance(sources, list):
+        raise ValueError("bad source")
+    for source in sources:
+        href = source.get("href") if isinstance(source, dict) else None
+        if not _closed(source, ("title", "href"), ("title",)) or href is not None and not (
+                isinstance(href, str) and href.startswith("https://")):
+            raise ValueError("bad source")
     return data
 
 
@@ -240,6 +316,7 @@ def problems(found):
     ids = Counter(r.get("id") for r, _ in found)
     out += ["duplicate slug %s" % i for i, n in ids.items() if n > 1]
     pages = registry_ids()
+    pages |= {m["keys"] for m in modes.load().values()}  # a retired page's records and relations live on in its mode
     known = set(ids) | pages
     for record, folder in found:
         name = record.get("id")

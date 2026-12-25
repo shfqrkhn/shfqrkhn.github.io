@@ -17,7 +17,7 @@ PAGES = [p for p in json.load(open(OM + "/registry.json", encoding="utf-8"))["pa
 WIDTHS = (390, 360)
 # Active pages whose bar has no Help control because the page has no help content to open (reported, not invented).
 NO_HELP = {"sourcesifter-github-catalogue", "mellowmuffle-radio", "riffready-music-practice",
-           "slysolve-puzzle-parlour", "castcrumbs-atlas"}
+           "slysolve-puzzle-parlour", "castcrumbs-atlas", "trimtuck-tools"}
 
 MEASURE = """()=>{
   const home = document.querySelector('#back-to-hub');

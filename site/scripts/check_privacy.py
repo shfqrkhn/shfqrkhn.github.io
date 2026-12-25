@@ -10,6 +10,8 @@ Local runs may use builder/privacy_names.txt (git-ignored) when not in CI. The l
 never log a matched name (file, line, and 'private name match' only). When no list is available, the check
 is skipped with a warning (fork pull requests without secrets; runs on main use the secret).
 """
+import gzip
+import zlib
 import functools, json, os, re, sys
 from concurrent.futures import ProcessPoolExecutor
 
@@ -207,7 +209,7 @@ def name_hits(compiled, p):
         return []
     try:
         text = read_text(p)
-    except OSError:
+    except (OSError, ValueError):   # pattern_hits reports the damaged file
         return []
     problems = []
     for i, line in enumerate(norm(text).splitlines(), 1):
@@ -237,6 +239,11 @@ def files():
 
 def read_text(p):
     b = open(p, "rb").read()
+    if b[:2] == bytes([31, 139]):  # gzip: scan what it holds
+        try:
+            b = gzip.decompress(b)
+        except (OSError, EOFError, zlib.error):
+            raise ValueError("damaged gzip")
     if b[:4] in (bytes([255, 254, 0, 0]), bytes([0, 0, 254, 255])):
         return b.decode("utf-32", errors="replace")
     if b[:2] in (bytes([255, 254]), bytes([254, 255])) or (len(b) > 8 and b[1::2].count(0) > len(b) // 4):
@@ -336,6 +343,8 @@ def pattern_hits(allow, p):
         text = read_text(p)
     except OSError:
         return problems
+    except ValueError:
+        return ["%s: a gzip file that cannot be unpacked cannot be checked" % rel.replace("\\", "/")]
     raw = norm(text)
     text = COLOR.sub(" ", BLOB.sub(lambda k: " " if len(set(k.group(0))) >= 12 else k.group(0), raw))
     shown = rel.replace("\\", "/")

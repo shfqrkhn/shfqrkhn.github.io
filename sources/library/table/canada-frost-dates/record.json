@@ -1,0 +1,27 @@
+{
+ "id": "canada-frost-dates",
+ "kind": "table",
+ "schemaVersion": 1,
+ "revision": "1.0.0",
+ "title": "FrostFox frost dates",
+ "language": "en",
+ "summary": "Average last spring frost and first fall frost for 56 Canadian places. A blank means the source has no fall value.",
+ "subjects": [
+  "garden",
+  "frost",
+  "weather",
+  "canada"
+ ],
+ "relations": [],
+ "renderer": "pack",
+ "payload": {
+  "file": "canada-frost-dates.json.gz"
+ },
+ "attribution": "Contains information licensed under the Open Government Licence - Canada (Agriculture and Agri-Food Canada). Place coordinates: Natural Earth populated places (public domain).",
+ "rights": {
+  "basis": "OGL-Canada-2.0"
+ },
+ "reviewed": "2026-12-25",
+ "freshness": "1991-2020 normals, files read 2026-10-30 and 2026-10-31 (agriculture.canada.ca). Averages, not a forecast.",
+ "assets": []
+}

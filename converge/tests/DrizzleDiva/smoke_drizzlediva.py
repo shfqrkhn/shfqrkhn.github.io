@@ -684,7 +684,7 @@ def backup(s):
     t.p.locator("#warm-1").check(); before = t.saved()
     with t.p.expect_download() as d:
         t.p.click("#export")
-    data = pathlib.Path(d.value.path()).read_bytes(); check("backup holds places and settings, no forecasts", b"Oslo" in data and b"cache" not in data)
+    data = pathlib.Path(d.value.path()).read_bytes(); check("backup holds places, settings and the log, no forecasts", b"Oslo" in data and b"cache" not in data)
     t.p.evaluate("k=>localStorage.removeItem(k)", KEY); t.p.reload(); check("after a reset the page is empty", t.p.locator("#q").is_visible())
     up_ = lambda b: t.p.set_input_files("#restore", dict(name="b.json", mimeType="application/json", buffer=b))
     up_(b"{broken"); check("a damaged backup is refused and changes nothing", t.has("#bk-msg", "Nothing was changed") and not t.saved(), t.text("#bk-msg"))

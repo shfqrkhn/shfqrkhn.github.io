@@ -12,6 +12,8 @@ sys.dont_write_bytecode = True
 OM = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, OM)
 from paths import OUT as SITE, SUP, V as SOURCES
+import moved
+import modes
 REG = os.path.join(OM, "registry.json")
 
 
@@ -52,6 +54,9 @@ def remove(reg, pages, words, build):
             problems.append('"%s": %s' % (word, "no page has that id, address or name" if not hits else "matches several (%s); use the id" % ", ".join(h["id"] for h in hits))); continue
         if hits[0] not in gone:
             gone.append(hits[0])
+    table = moved.load()
+    problems += ['"%s": no forward in builder/moved.json, so old links would break' % p["title"]
+                 for p in gone if "%s/%s" % (p["kind"], p["slug"]) not in table]
     if problems:
         print("Nothing changed.\n  " + "\n  ".join(problems)); return 1
     sup = SUP; os.makedirs(sup, exist_ok=True)
@@ -68,7 +73,7 @@ def remove(reg, pages, words, build):
             d = p["data"]
             if d.get("form", "single") == "single" and not os.path.isabs(d["source"]):
                 for f in glob.glob(os.path.join(glob.escape(SOURCES), d["source"].replace("/", os.sep))):
-                    if keep(f):
+                    if keep(f) and not modes.uses(modes.load(), f, SOURCES):  # a mode still builds from it
                         os.remove(f)
             elif d.get("form", "single") != "remote":
                 print("Note: %s is a bundle or an absolute path, so its source was not moved (remove it by hand)" % d.get("source", ""))

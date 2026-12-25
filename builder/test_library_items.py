@@ -71,7 +71,9 @@ class Records(unittest.TestCase):
                 self.assertIn("relation", found[0])
 
     def test_share_alike_rule_lists_can_be_published(self):
-        self.assertEqual(catalogue.problems([make(self.root, rights={"basis": "CC-BY-SA-3.0"})]), [])
+        for i, basis in enumerate(("CC-BY-SA-3.0", "CC-BY-SA-4.0", "OGL-Canada-2.0")):
+            with self.subTest(basis):
+                self.assertEqual(catalogue.problems([make(self.root, item="open-%d" % i, rights={"basis": basis})]), [])
 
     def test_attachments_are_checked_like_any_record(self):
         good, folder = make(self.root, item="kept", assets=["LICENSE.txt"])

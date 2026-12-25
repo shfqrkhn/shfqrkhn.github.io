@@ -1,4 +1,5 @@
 """Offline Phase 10 checks for levellore."""
+import json
 import sys
 from pathlib import Path
 
@@ -25,5 +26,21 @@ def test_levellore_baseline(page):
     assert page.evaluate("localStorage.getItem('hades-eris-protocol.runs.v1')") is None
 
 
+def test_levellore_backup_holds_the_spoiler_choice(page):
+    spoilers = "()=>document.documentElement.getAttribute('data-spoilers')"
+    toggle = "()=>document.querySelector('.js-spoiler-toggle').click()"
+    if page.evaluate(spoilers) != "shown":
+        page.evaluate(toggle)
+    with page.expect_download() as download:
+        page.evaluate("()=>document.getElementById('export-ticks').click()")
+    saved = Path(download.value.path()).read_bytes()
+    assert json.loads(saved)["spoilers"] == "shown", saved
+    page.evaluate(toggle)
+    assert page.evaluate(spoilers) == "hidden"
+    page.set_input_files("#import-file", files=[{"name": "t.json", "mimeType": "application/json", "buffer": saved}])
+    page.wait_for_function("()=>document.documentElement.getAttribute('data-spoilers')==='shown'")
+    assert page.evaluate("localStorage.getItem('hades-eris-protocol.spoilers')") == "shown"
+
+
 if __name__ == "__main__":
-    run_local("guides/levellore-game-guides/index.html", test_levellore_baseline)
+    run_local("library/game-guides/index.html", test_levellore_baseline, test_levellore_backup_holds_the_spoiler_choice)

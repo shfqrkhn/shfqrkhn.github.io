@@ -1,5 +1,5 @@
 """PlaylistProf Phase 10 rows: course CSV export (L4), daily goal and streak (L8), review heat map (L9).
-Drives the built page (site/references/playlistprof-youtube-channels/index.html) at 390 and 1280 wide.
+Drives the built page (site/library/watch-and-learn/index.html) at 390 and 1280 wide.
 Exit 0 only if all checks pass. Synthetic data only; external requests are blocked."""
 import csv, io, json, re, sys
 from datetime import datetime, timedelta
@@ -7,7 +7,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
-url = (ROOT / "site/references/playlistprof-youtube-channels/index.html").as_uri()
+url = (ROOT / "site/library/watch-and-learn/index.html").as_uri()
 ok_, errors = [], []
 
 

@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="paper" data-theme="paper" data-spoilers="hidden" style="--hue:178">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CRpq+CcvlU6uosah/AOy581sxeAIu3w8R6Y3ep1mn3w=' 'sha256-2qLr3OosvB0fyOx6jSeYQt6+ikIvFBhST2Bc8AlDIYw='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t/iFN3g77GTPFE/7yCPU8rbH+3/dGZ0vEeYaTipf4aw=' 'sha256-I9PfURniOrm4QvJgWht6eq6/zplVszR0uIxPe1fvtSM='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#F6F1E7">
 <meta name="app-version" content="1.4.0">
@@ -1501,7 +1501,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
         var TICK_FILE = 'levellore-ticks', MAX_TICK_FILE = 262144;
         document.getElementById('export-ticks').addEventListener('click', function () {
             var st = document.getElementById('checklist-status');
-            var ids = Object.keys(snapTicks()), data = { format: TICK_FILE, schema: SCHEMA, saved: new Date().toISOString().slice(0, 10), ticks: ids, runs: loadRuns() };
+            var ids = Object.keys(snapTicks()), data = { format: TICK_FILE, schema: SCHEMA, saved: new Date().toISOString().slice(0, 10), ticks: ids, runs: loadRuns(), spoilers: currentSpoilers() };
             if(!data.runs){st.textContent="Run log unreadable. Export stopped.";return;}
             var presetsOut = loadPresets(); if (!presetsOut) { st.textContent = 'Presets unreadable. Export stopped.'; return; }
             if (presetsOut.length) { data.presets = presetsOut; }
@@ -1547,6 +1547,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre></details>
                 var ok = saveTicks(null, null, true, true);
                 if(!ok && d.runs!==undefined) putRuns(previousRuns);
                 if (ok && d.presets !== undefined) { putPresets(d.presets); }
+                if (ok && (d.spoilers === 'shown' || d.spoilers === 'hidden')) { lsSet(KS, d.spoilers); applySpoilers(d.spoilers); }
                 st.textContent = 'Loaded ' + kept + (kept === 1 ? ' tick' : ' ticks') + (dropped ? ', skipped ' + dropped + ' not in this guide' : '') + '.' + (ok ? note : notKept());
                 if (ok) { askPersist(); }
             };

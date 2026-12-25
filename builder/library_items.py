@@ -16,12 +16,22 @@ COPY_JS = """(function(){var b=document.getElementById("copy"),s=document.getEle
 b.hidden=false;b.addEventListener("click",function(){var t=document.getElementById("text").textContent;
 navigator.clipboard.writeText(t).then(function(){s.textContent="Copied"},function(){s.textContent="Could not copy. Select the text instead."})})})();"""
 STYLE = (".item pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid currentColor;padding:12px;"
-         "font-size:.875rem;line-height:1.5}.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}"
+         "font-size:.875rem;line-height:1.5}.item pre[id]{scroll-margin-top:7rem}.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}"
          ".acts a,.acts button,.prac button,.prac label{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;"
          "border:1px solid currentColor;border-radius:0;background:transparent;color:inherit;font:inherit;cursor:pointer}"
          ".acts [hidden],.prac [hidden]{display:none}.item .src{color:var(--mut);font-size:.875rem;overflow-wrap:anywhere}"
          ".prac{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.prac input[type=text]{min-height:44px;font:inherit;flex:1 1 12rem}"
          ".prac label{gap:8px;padding:0 10px}")
+TABLE_STYLE = (".item [type=search]{box-sizing:border-box;width:100%;min-height:44px;font:inherit;padding:0 10px;"
+               "border:1px solid currentColor;border-radius:0;background:transparent;color:inherit}"
+               ".tablebox{overflow-x:auto}.item table{width:100%;border-collapse:collapse;font-size:.8125rem}"
+               ".item td input{width:5.5em;min-height:44px;font:inherit;background:transparent;color:inherit;border:1px solid currentColor;border-radius:0}"
+               "#totals strong{display:inline-block;margin-right:1em}"
+               ".item th,.item td{text-align:left;vertical-align:top;padding:4px 3px;border-bottom:1px solid currentColor}"
+               ".item th button,.item td button{font:inherit;color:inherit;background:transparent;border:0;padding:0;"
+               "min-height:44px;text-align:left;cursor:pointer}.item th button{font-weight:700}"
+               ".item td button{text-decoration:underline}.item tr.open td{overflow-wrap:anywhere}"
+               ".item dt{font-weight:700}.item dd{margin:0 0 4px 12px}.item ul ul,.item td ul{padding-left:16px}")
 ENGINE = Path(__file__).resolve().parents[1] / "sources" / "engine"
 
 
@@ -68,6 +78,15 @@ def _page(record, name, text, css, home_icon, look_icon, look_js):
 
 def _pack_body(record, data):
     esc = html.escape
+    if record["kind"] == "table":
+        name = record["payload"]["file"]
+        links = "".join('<li><a href="%s">%s</a></li>' % (esc(s["href"]), esc(s["title"])) if s.get("href")
+                        else "<li>%s</li>" % esc(s["title"]) for s in data.get("sources") or [])
+        return ('<p><input id="filter" type="search" aria-label="Filter the table" placeholder="Filter" autocomplete="off" hidden></p>'
+                '<p id="count" role="status">Loading</p><div class="tablebox"><table id="table" data-file="%s"></table></div>'
+                '<section id="about"><h2>About this table</h2>%s<p><a href="%s" download>Download the data</a></p></section>'
+                '<noscript><p>The table needs scripts.</p></noscript>') % (
+                    esc(name), "<ul>%s</ul>" % links if links else "", esc(name))
     if record["kind"] == "guide":
         parts = []
         for section in data["sections"]:
@@ -122,10 +141,16 @@ def _pack_page(record, data, css, home_icon, look_icon, look_js):
         payload = body.split('id="packPractice">', 1)[1].split("</script>", 1)[0]
         scripts.extend((fsrs, practice))
         hashes.extend((_sri(fsrs), _sri(practice), _sri(payload)))
+    connect, style = "", STYLE
+    if record["kind"] == "table":  # the one pack kind whose page reads its own file
+        table = (ENGINE / "ENGN-Pack-Table.js").read_text(encoding="utf-8")
+        scripts.append(table)
+        hashes.append(_sri(table))
+        connect, style = " connect-src 'self';", STYLE + TABLE_STYLE
     return ('<!doctype html>\n<html lang="%s" data-look="paper" data-omn-theme="precision-slab"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
             '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src %s; '
-            'style-src \'unsafe-inline\'; img-src \'self\' data:; base-uri \'none\'; form-action \'none\'">'
+            'style-src \'unsafe-inline\'; img-src \'self\' data:;%s base-uri \'none\'; form-action \'none\'">'
             '<meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">'
             '<meta name="description" content="%s"><title>%s - ōmnevum</title>'
             '<link rel="icon" href="../../../icon.svg" type="image/svg+xml"><style>%s%s</style></head><body>'
@@ -133,8 +158,8 @@ def _pack_page(record, data, css, home_icon, look_icon, look_js):
             '<h1>%s</h1><button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button></div>'
             '<p><a href="../../">Library</a></p><p>%s</p>'
             '<p class="src">%s. %s Licence: %s.%s</p>%s</main>%s</body></html>\n'
-            ) % (esc(record["language"]), " ".join(hashes), esc(record["summary"]), esc(record["title"]),
-                 css, STYLE, home_icon, esc(record["title"]), look_icon, esc(record["summary"]), kind,
+            ) % (esc(record["language"]), " ".join(hashes), connect, esc(record["summary"]), esc(record["title"]),
+                 css, style, home_icon, esc(record["title"]), look_icon, esc(record["summary"]), kind,
                  esc(record["attribution"]), esc(record["rights"]["basis"]),
                  "".join(' <a href="%s">%s</a>' % (esc(a), esc(a)) for a in record["assets"]),
                  body, "".join("<script>%s</script>" % script for script in scripts))

@@ -1,0 +1,41 @@
+{
+ "schemaVersion": 1,
+ "questions": [
+  {
+   "id": "hh-read-1",
+   "type": "open",
+   "prompt": "What do the three parts of a settings profile mean?",
+   "answer": "Power limit in watts, render resolution and VRAM."
+  },
+  {
+   "id": "hh-read-2",
+   "type": "open",
+   "prompt": "Does a full controller label prove good couch controls?",
+   "answer": "No. It is a store label only."
+  },
+  {
+   "id": "hh-read-3",
+   "type": "open",
+   "prompt": "Where are the filters and compare view now?",
+   "answer": "In the archived HandheldHunter app."
+  },
+  {
+   "id": "hh-pick-1",
+   "type": "open",
+   "prompt": "Which tables do you start with?",
+   "answer": "Excellent and Good."
+  },
+  {
+   "id": "hh-pick-2",
+   "type": "open",
+   "prompt": "A game was rated at 25W. What should you expect at 15W on battery?",
+   "answer": "It may run worse; the rating does not cover that profile."
+  },
+  {
+   "id": "hh-pick-3",
+   "type": "open",
+   "prompt": "Does a settings change fix an Unplayable rating?",
+   "answer": "No. It is not a demonstrated fix."
+  }
+ ]
+}

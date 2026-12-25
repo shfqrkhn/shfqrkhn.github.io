@@ -658,7 +658,7 @@ Explanation: The charter formally authorizes the project.</pre>
             <h3>Saved here</h3>
             <p>Answers and flags stay in this tab and end on close or reload. Look is saved as <code>pmquiz.look</code>. The Save progress tick is saved as <code>pmquiz.save</code>, Target recall as <code>pmquiz.retention</code>, Daily cap as <code>pmquiz.dailycap</code> and today's review count as <code>pmquiz.reviewday</code>. Readiness, the 14-day forecast and the days map are worked out from the log (the map shows the last 12 weeks; the log holds up to 50,000 entries). A review log is saved as <code>pmquiz.reviewlog</code> only if you tick Save progress. If a saved log cannot be read, a copy is kept first as <code>pmquiz.reviewlog_backup_</code> plus a time (the newest 3 stay). The shared Look is also kept in <code>hub.prefs.v1</code>. It holds question codes, times, results and ratings, never question text. Nothing is sent.</p>
             <h3>Export</h3>
-            <p>Export on the start screen downloads the log as JSON. Import reads it back (needs Save progress ticked). A bad file is refused whole. Print the review sheet to keep a result.</p>
+            <p>Export on the start screen downloads the log and your question notes as JSON. Import reads it back (needs Save progress ticked). A bad file is refused whole. Print the review sheet to keep a result.</p>
             <h3>Delete</h3>
             <p>Delete log on the start screen asks for a second tap. This clears the Look choice:</p>
             <p><button type="button" class="btn secondary" id="forgetLook" aria-label="Clear Look"><svg class="tb ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 7l16 0"/><path d="M10 11l0 6"/><path d="M14 11l0 6"/><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12"/><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"/></svg><span>Clear Look</span></button></p>
@@ -1774,8 +1774,9 @@ class QuizManager {
         PMQ_LOG.pull();
         const events = PMQ_LOG.all();
         this._refreshStudyPanel();
-        if (!events.length) { st.textContent = 'Log is empty.'; return; }
-        const env = { app: 'pm-certification-quiz', appVersion: PMQ_APP_VERSION, schemaVersion: PMQ_SCHEMA, exportedAt: new Date(nowMs()).toISOString(), data: { events } };
+        const notes = loadQuestionNotes();
+        if (!events.length && !Object.keys(notes).length) { st.textContent = 'Log is empty.'; return; }
+        const env = { app: 'pm-certification-quiz', appVersion: PMQ_APP_VERSION, schemaVersion: PMQ_SCHEMA, exportedAt: new Date(nowMs()).toISOString(), data: { events, notes } };
         const blob = new Blob([JSON.stringify(env, null, 1)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
@@ -1808,6 +1809,11 @@ class QuizManager {
         const bad = data.events.findIndex(e => unsafe(e) || !PMQ_LOG.valid(e));
         if (bad !== -1) { fail(`Entry ${bad + 1} is not valid.`); return; }
         const res = PMQ_LOG.merge(data.events);
+        // Notes already on this device win over the file's copy.
+        if (data.notes && typeof data.notes === 'object' && !Array.isArray(data.notes) && !unsafe(data.notes)) {
+            const have = loadQuestionNotes();
+            for (const [id, text] of Object.entries(data.notes)) if (typeof text === 'string' && !own(have, id)) saveQuestionNote(id, text);
+        }
         st.textContent = PMQ_LOG.persist() ? `Imported ${res.added}; ${res.dup} already present.${res.skipped ? ` ${res.skipped} not added: the log is full.` : ''}` : `Imported ${res.added} for this tab only: browser storage is full or blocked, so nothing was saved.`;
         this._refreshStudyPanel();
     }

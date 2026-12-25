@@ -29,12 +29,13 @@
     });
   }
 
-  function getCatalogApps() {
+  function getCatalogApps(field) {
     try {
       var node = document.getElementById("catalogData");
       if (!node) return [];
       var data = JSON.parse(node.textContent || "[]");
-      var list = Array.isArray(data) ? data : (Array.isArray(data.apps) ? data.apps : []);
+      var list = field ? (Array.isArray(data[field]) ? data[field] : [])
+        : Array.isArray(data) ? data : (Array.isArray(data.apps) ? data.apps : []);
       return list.filter(function (a) { return a && a.id && a.title; });
     } catch (e) {
       return [];
@@ -49,6 +50,15 @@
     if (!apps.length) { listEl.hidden = true; return; }
     listEl.hidden = false;
     reset.loadMap().catch(function () { return {}; }).then(function (map) {
+      var retired = getCatalogApps("retired"); // pages since removed: listed only while their data is here
+      return Promise.all(retired.map(function (a) {
+        return reset.holdsData(map, a.id).catch(function () { return true; });
+      })).then(function (held) {
+        fill(map, apps.concat(retired.filter(function (a, i) { return held[i]; })));
+      });
+    });
+
+    function fill(map, apps) {
       listEl.textContent = "";
       var usage;
       try { usage = reset.storageUsage(map); } catch (e) {}
@@ -98,7 +108,7 @@
         li.append(bExp, bRes);
         listEl.appendChild(li);
       });
-    });
+    }
   }
 
   function approxBytes(n) {

@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="paper" data-theme="paper" style="--hue:263">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OLNfksGYPjVX5y0W1pFbufKgoryX6DM4I1eTsNoJR24=' 'sha256-K8dW/+QCuWpnVMMIaTf5Ml0TL1crfVXT8+Bf4nKjjKA=' 'sha256-uIMug5v5y3ucel82aYJkq+/hlUfnOJ0Su/DfNq41nwQ=' 'sha256-/S3gTQKvdF2cyISRGzmMcKeeVBf/ia/BF2s6p58xR3U=' 'sha256-6FFnlUUz+0u+Gw+HwGHfIwjcjXtDoa0c6GJwJMXWypk=' 'sha256-Ws1NaKX021mL5fgmrSeFhbo/E9Q4vANRuDWi9dAMWyw='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NH8tjWzkgaFPMGgO0nbfuDcXh5ct8boB8ijOh2kJTH4=' 'sha256-OLNfksGYPjVX5y0W1pFbufKgoryX6DM4I1eTsNoJR24=' 'sha256-1Icu3yZrMXRfAnSRLHaDHHlcpQqZJARDZ4x4z5FRqsw=' 'sha256-qqT9XuPLjpbMZi4eucBEWObk8CPToymYM6Mdv5PijQk=' 'sha256-/S3gTQKvdF2cyISRGzmMcKeeVBf/ia/BF2s6p58xR3U=' 'sha256-6FFnlUUz+0u+Gw+HwGHfIwjcjXtDoa0c6GJwJMXWypk=' 'sha256-hDOtChbbDC3so3x6BliKTqa/lLm/TbTlvu1hxWTXgK8='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- MeepleMentor 14.7.0 (formerly Codex Ludus). Interface rebuild over the 14.3.0 data and logic. React 18.3.1 UMD (MIT). Source Serif 4 and Barlow Condensed subsets (OFL-1.1), embedded. No network requests. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F6F1E7">
@@ -212,6 +212,35 @@ h1,.index h1,.text h1,.doc h1{font-size:var(--p-h1);margin-bottom:6pt}
 .cmp-t th,.cmp-t td{padding:var(--s2);border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;min-width:10rem}
 .cmp-t th[scope="row"]{min-width:6rem;color:var(--muted);font-family:var(--cond)}
 @media(forced-colors:active){.btn,.card,.seal{border:1px solid ButtonText}}
+/* SlySolve puzzles */
+.slysolve{display:block;max-width:40rem}
+.slysolve .note{margin:0 0 var(--s3);color:var(--mut);font-size:.95rem}
+.slysolve .ctl{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s3);align-items:flex-end;margin:0 0 var(--s3)}
+.slysolve .ctl label{display:grid;gap:4px;font-size:.85rem;color:var(--mut)}
+.slysolve .ctl select,.slysolve .ctl input{min-height:44px;min-width:0;padding:0 var(--s2);border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
+.slysolve .ctl input{width:12em}
+.slysolve .acts{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s3)}
+.slysolve .board{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:6px;width:100%;max-width:420px;margin:var(--s3) auto}
+.slysolve .cell{aspect-ratio:1;min-width:0;min-height:44px;padding:0;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:600 1.1rem var(--cond);cursor:pointer;touch-action:manipulation}
+.slysolve .cell[aria-pressed=true],.slysolve .cell.replay-on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+@media (forced-colors:active){.slysolve .cell[aria-pressed=true],.slysolve .cell.replay-on{forced-color-adjust:none;background:Highlight;border-color:Highlight;color:HighlightText}}
+.slysolve .cell.hint{outline:3px dashed var(--acc);outline-offset:2px}
+.slysolve .cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.slysolve .msg{min-height:1.5em;margin:var(--s2) 0;font-weight:600}
+.slysolve .stat{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);color:var(--mut);font-size:.9rem;margin:0}
+.slysolve .month{display:grid;grid-template-columns:repeat(7,minmax(0,2.4rem));gap:4px;margin:var(--s3) 0 0;padding:0;list-style:none}
+.slysolve .month li{display:grid;place-items:center;min-height:2rem;border:1px solid var(--line);border-radius:8px;font-size:.8rem;color:var(--mut)}
+.slysolve .month li.is-done{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:700}
+.slysolve .month li.is-today{outline:2px solid var(--acc);outline-offset:1px}
+.slysolve .month-h{margin:var(--s3) 0 0;font-size:.9rem;color:var(--mut)}
+.slysolve .lvl{display:flex;flex-wrap:wrap;gap:var(--s2);margin:0 0 var(--s3)}
+.slysolve .lvl .btn[aria-pressed=true]{border-color:var(--acc);background:var(--acc);color:var(--on-acc)}
+.slysolve .link-out{width:100%;min-height:44px;padding:0 var(--s2);border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
+.slysolve .hist{margin:var(--s3) 0 0}
+.slysolve .hist summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.slysolve .hist table{width:100%;border-collapse:collapse;font-size:.9rem}
+.slysolve .hist th,.slysolve .hist td{padding:4px var(--s2);border-bottom:1px solid var(--line);text-align:left}
+.slysolve .hist td.n{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -540,6 +569,60 @@ var d=null!=c&&c.hydratedSources||null,e=!1,f="",g=aj;null!==c&&void 0!==c&&(!0=
 function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmountComponentAtNode=function(a){if(!Vd(a))throw Error(m(40));return a._reactRootContainer?(yb(function(){Wd(null,null,a,!1,function(){a._reactRootContainer=null;a[Ja]=null})}),!0):!1};Q.unstable_batchedUpdates=Tf;Q.unstable_renderSubtreeIntoContainer=function(a,b,c,d){if(!Vd(c))throw Error(m(200));if(null==a||void 0===a._reactInternals)throw Error(m(38));return Wd(a,b,c,!1,d)};Q.version="18.3.1-next-f1338f8080-20240426"});
 })();
     </script>
+<template id="slysolve-tpl">
+      <p class="note" id="rules">Press a square to flip it and the squares next to it. Turn every light off to win. The same seed always gives the same puzzle.</p>
+      <div class="ctl">
+        <label for="family">Puzzle
+          <select id="family"></select>
+        </label>
+        <label for="size">Board
+          <select id="size"></select>
+        </label>
+        <label for="seed">Seed
+          <input id="seed" type="text" maxlength="40" autocomplete="off" spellcheck="false">
+        </label>
+      </div>
+      <div class="lvl" role="group" aria-label="Difficulty">
+        <button class="btn" id="lvl-easy" type="button" data-lvl="0" aria-pressed="false">Easy</button>
+        <button class="btn" id="lvl-medium" type="button" data-lvl="1" aria-pressed="false">Medium</button>
+        <button class="btn" id="lvl-hard" type="button" data-lvl="2" aria-pressed="false">Hard</button>
+      </div>
+      <div class="acts">
+        <button class="btn" id="new" type="button"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4"/><path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg><span>New</span></button>
+        <button class="btn" id="daily" type="button"><span id="dailyLabel">Daily 5 by 5</span></button>
+        <button class="btn" id="undo" type="button"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14l-4 -4l4 -4"/><path d="M5 10h11a4 4 0 1 1 0 8h-1"/></svg><span>Undo</span></button>
+        <button class="btn" id="hint" type="button"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7"/><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3"/><path d="M9.7 17l4.6 0"/></svg><span>Hint</span></button>
+        <button class="btn" id="replay" type="button">Review moves</button>
+        <button class="btn" id="restart" type="button"><span>Restart</span></button>
+        <button class="btn" id="copyLink" type="button"><span>Copy puzzle link</span></button>
+        <button class="btn" id="export" type="button"><span>Back up</span></button>
+        <button class="btn" id="import" type="button"><span>Restore backup</span></button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden aria-label="Backup file to restore">
+      </div>
+      <p id="linkBox" hidden><label for="linkOut">Puzzle link (select and copy)</label><input id="linkOut" class="link-out" type="text" readonly></p>
+      <div id="board" class="board" role="group" aria-label="Puzzle board"></div>
+      <dialog id="replay-dialog" aria-labelledby="replay-title">
+        <h2 id="replay-title">Review moves</h2>
+        <div id="replayBoard" class="board" role="group" aria-label="Earlier board"></div>
+        <p id="replayPosition" role="status"></p>
+        <div class="acts">
+          <button class="btn" id="replayPrev" type="button">Previous move</button>
+          <button class="btn" id="replayNext" type="button">Next move</button>
+          <form method="dialog"><button class="btn">Close</button></form>
+        </div>
+      </dialog>
+      <p id="msg" class="msg" aria-live="polite"></p>
+      <p class="stat"><span id="moves">Moves 0</span><span id="par">Par 0</span><span id="solved">Solved 0</span><span id="streak">Daily streak 0</span></p>
+      <p class="month-h" id="monthH">Dailies solved this month</p>
+      <ol id="month" class="month" aria-labelledby="monthH"></ol>
+      <details class="hist" id="hist"><summary>Best results by puzzle and board</summary>
+        <p class="note" id="histNone">Solve a puzzle to see your best here.</p>
+        <table id="histTable" hidden><thead><tr><th scope="col">Puzzle</th><th scope="col">Board</th><th scope="col">Solved</th><th scope="col">Best moves</th></tr></thead><tbody id="histBody"></tbody></table>
+      </details>
+</template>
+<script>
+@@SLYSOLVE-CORE@@
+</script>
 <script type="application/json" id="codex-content">
 {
  "dataVersion": 2,
@@ -1617,12 +1700,340 @@ const LicencesView = ({ onBack }) => h("div", { className: "doc fade" },
   h("pre", { className: "licence" }, FONT_OFL));
 
 // ---- Routes (deep links). #game/<name-slug>[/<chapter>] | #shelf | #help | #licences | no hash = all games. ----
+// SlySolve puzzles. The rules live once in sources/engine/ENGN-SlySolve-Core.js. The program below drives its own
+// copy of the #slysolve-tpl markup and returns a function that shows whatever the address asks for.
+const mountPuzzles = (el) => {
+  var KEY = "omn.games.slysolve-puzzle-parlour.v1";
+  var MAX_LOG = 2000, MAX_SOLVED = 60, MAX_DAILIES = 800, DAY_RE = /^\d{4}-\d\d-\d\d$/;
+  var data = { schema: 2, rulesVersion: 0, game: null, solved: [], dailies: [] };  // dailies: YYYY-MM-DD of each Daily solved on its own day    // everything the player does lives here, on this device only
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }  // storage can be blocked: never crash
+  function $(id) { return el.querySelector("#" + id); }
+  var boardEl = $("board"), msgEl = $("msg"), movesEl = $("moves"), solvedEl = $("solved"), sizeEl = $("size"), seedEl = $("seed"), familyEl = $("family"), rulesEl = $("rules");
+
+  // Puzzle families and their rules live once in sources/engine/ENGN-SlySolve-Core.js; the build inlines it in the script block above.
+  var Core = window.OmnevumSlySolve, RULES = Core.RULES_VERSION, FAMILIES = Core.FAMILIES, ORDER = Core.ORDER, boardOf = Core.boardOf;
+
+  // State
+  var game = null, hintAt = -1;
+  function fam(id) { return typeof id === "string" && Object.prototype.hasOwnProperty.call(FAMILIES, id) ? FAMILIES[id] : null; }
+  function validSeed(s) { return typeof s === "string" && /^[A-Za-z0-9_-]{1,40}$/.test(s); }
+  function validGame(g) {
+    var f = g && fam(g.family);
+    return !!f && validSeed(g.seed) && f.sizes.indexOf(g.size) >= 0 && Array.isArray(g.log) && g.log.length <= MAX_LOG &&
+      g.log.every(function (i) { return Number.isInteger(i) && i >= 0 && i < g.size * g.size; });
+  }
+  function validRecord(r) { var f = r && fam(r.family); return !!f && validSeed(r.seed) && f.sizes.indexOf(r.size) >= 0 && Number.isInteger(r.moves) && r.moves >= 0 && typeof r.at === "number"; }
+  function upgrade(o) {                                // schema 1 (version 1.1 and earlier) held Lights only: tag its game and records with that family
+    if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+    if (o.schema === 1) {
+      if (o.game && typeof o.game === "object") o.game.family = "lights";
+      if (Array.isArray(o.solved)) o.solved.forEach(function (r) { if (r && typeof r === "object") r.family = "lights"; });
+      o.schema = 2;
+    }
+    return o.schema === 2 ? o : null;
+  }
+  function cleanDailies(a) { var o = {}; (Array.isArray(a) ? a : []).forEach(function (d) { if (typeof d === "string" && DAY_RE.test(d)) o[d] = 1; }); return Object.keys(o).sort().slice(-MAX_DAILIES); }
+  function ymdOf(t) { var d = new Date(t), m = d.getMonth() + 1, day = d.getDate(); return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day; }
+  function dailySet() {                               // stored dailies, plus older wins (version 1.2 and before) solved on their own day
+    var o = {}; data.dailies.forEach(function (d) { o[d] = 1; });
+    data.solved.forEach(function (r) { var m = /^daily-(\d{4}-\d\d-\d\d)$/.exec(r.seed); if (m && ymdOf(r.at) === m[1]) o[m[1]] = 1; });
+    return o;
+  }
+  function streak(set) {                              // days in a row up to today; a streak stays alive until today's Daily is missed
+    var d = new Date(), n = 0; d.setHours(12, 0, 0, 0);
+    if (!set[ymdOf(d.getTime())]) d.setDate(d.getDate() - 1);
+    while (set[ymdOf(d.getTime())]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function drawMonth(set) {
+    var el = $("month"), now = new Date(), y = now.getFullYear(), mo = now.getMonth(), last = new Date(y, mo + 1, 0).getDate(), today = now.getDate(), got = 0;
+    el.textContent = "";
+    for (var i = 1; i <= last; i++) {
+      var li = document.createElement("li"), key = ymdOf(new Date(y, mo, i, 12).getTime()), done = !!set[key];
+      li.textContent = String(i); if (done) { li.className = "is-done"; got++; } if (i === today) li.classList.add("is-today");
+      li.setAttribute("aria-label", i + (done ? ", solved" : i > today ? "" : ", not solved"));
+      el.appendChild(li);
+    }
+    $("monthH").textContent = "Dailies solved this month: " + got;
+  }
+  var parCache = {};
+  function parOf(g) { var k = g.family + "/" + g.size + "/" + g.seed; if (!(k in parCache)) parCache[k] = FAMILIES[g.family].par(g.seed, g.size); return parCache[k]; }
+  // Difficulty presets pick a board from the family's sizes: Easy the smallest, Medium the default, Hard the largest.
+  function lvlSizes(f) { return [f.sizes[0], f.size, f.sizes[f.sizes.length - 1]]; }
+  var LVL_NAMES = ["Easy", "Medium", "Hard"];
+  function bestRows() {                               // best moves for each family and board from the kept records
+    var o = {}, keys = [];
+    data.solved.forEach(function (r) {
+      var k = r.family + "/" + r.size;
+      if (!o[k]) { o[k] = { family: r.family, size: r.size, n: 0, best: r.moves }; keys.push(k); }
+      o[k].n++; if (r.moves < o[k].best) o[k].best = r.moves;
+    });
+    return keys.map(function (k) { return o[k]; }).sort(function (a, b) { return ORDER.indexOf(a.family) - ORDER.indexOf(b.family) || a.size - b.size; });
+  }
+  function drawHist() {
+    var rows = bestRows(), body = $("histBody"); body.textContent = "";
+    rows.forEach(function (r) {
+      var tr = document.createElement("tr");
+      [FAMILIES[r.family].name, r.size + " by " + r.size, String(r.n), String(r.best)].forEach(function (t, i) {
+        var td = document.createElement("td"); td.textContent = t; if (i >= 2) td.className = "n"; tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    $("histTable").hidden = !rows.length; $("histNone").hidden = !!rows.length;
+  }
+  function copyGame(g) { return { family: g.family, seed: g.seed, size: g.size, log: g.log.slice(), won: g.won === true }; }
+  function save(replace) {   // another open tab or the other puzzle page shares this record: keep its wins unless a backup replaces them
+    var kept = replace ? null : upgrade(read(KEY));
+    if (kept) {
+      var seen = {};
+      data.solved = (Array.isArray(kept.solved) ? kept.solved.filter(validRecord) : []).concat(data.solved)
+        .filter(function (r) { var k = [r.family, r.size, r.seed, r.at].join("/"); return seen[k] ? false : (seen[k] = true); })
+        .sort(function (a, b) { return a.at - b.at; }).slice(-MAX_SOLVED);
+      data.dailies = cleanDailies(data.dailies.concat(cleanDailies(kept.dailies)));
+    }
+    data.game = game; data.rulesVersion = RULES; write(KEY, data);
+  }
+  function newGame(family, seed, size, nav) { game = { family: family, seed: seed, size: size, log: [], won: false }; hintAt = -1; save(); render(); sync(nav === undefined ? "push" : nav); }
+  // Deep links: #<family>/<size>/<seed> (for example #lights/5/daily-2026-12-13), #daily (today's puzzle of the current family) and
+  // #daily/<family>. Links from version 1.1, #puzzle/<size>/<seed>, open Lights. No hash means the saved puzzle.
+  var APP = "DiceDigest";
+  function routeHash() { return "#" + game.family + "/" + game.size + "/" + game.seed; }
+  function sync(nav) {                                 // nav: "push" for a real page change, "replace" for a correction, "" for title only
+    var h = routeHash();
+    if (nav) { try { (nav === "push" ? pushHash : replaceHash)(h); } catch (e) {} }
+    document.title = FAMILIES[game.family].name + " " + game.size + " by " + game.size + " \u00b7 " + game.seed + " \u00b7 " + APP;
+  }
+  function applyHash(first) {
+    var raw = ""; try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) { raw = "?"; }
+    if (!raw || raw === "puzzles") { sync(""); return; }
+    var m = /^([a-z]{1,20})\/([0-9]{1,2})\/([A-Za-z0-9_-]{1,40})$/.exec(raw), d = /^daily(?:\/([a-z]{1,20}))?$/.exec(raw), f = null, seed, size;
+    if (m) { f = fam(m[1] === "puzzle" ? "lights" : m[1]); size = +m[2]; if (f && f.sizes.indexOf(size) >= 0) seed = m[3]; }
+    else if (d) { f = fam(d[1] || game.family); if (f) { size = f.daily; seed = "daily-" + ymd(); } }
+    if (seed) {
+      if (game.family !== f.id || game.seed !== seed || game.size !== size) newGame(f.id, seed, size, "replace"); else sync("replace");
+      say(d ? "Today's " + f.name + " puzzle, " + size + " by " + size + "." : "Puzzle opened from a link.");
+    } else {
+      sync("replace"); say("That link was not found. Showing your puzzle.");
+    }
+    if (!first) { var t = document.getElementById("view-title"); if (t) t.focus(); }
+  }
+  function say(t) { msgEl.textContent = t; }
+  function ymd() { var d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day; }
+
+  var saved = upgrade(read(KEY));
+  if (saved) {
+    // A save made under other rules (no stamp means version 1) keeps its score and days, but its move log is not replayed on boards it was not made for.
+    var sameRules = saved.rulesVersion === undefined || saved.rulesVersion === RULES;
+    if (sameRules && validGame(saved.game)) game = copyGame(saved.game);
+    if (Array.isArray(saved.solved)) data.solved = saved.solved.filter(validRecord).slice(-MAX_SOLVED);
+    data.dailies = cleanDailies(saved.dailies);
+  }
+  if (!game) game = { family: ORDER[0], seed: "omnevum-1", size: FAMILIES[ORDER[0]].size, log: [], won: false };
+  ORDER.forEach(function (id) { var o = document.createElement("option"); o.value = id; o.textContent = FAMILIES[id].name; familyEl.appendChild(o); });
+
+  // Rendering (cells are built with createElement; no innerHTML)
+  function ensureBoard(n) {
+    if (boardEl.getAttribute("data-n") === String(n)) return;
+    boardEl.textContent = "";
+    boardEl.setAttribute("data-n", String(n));
+    boardEl.style.setProperty("--n", String(n));
+    for (var i = 0; i < n * n; i++) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "cell"; b.setAttribute("data-i", String(i));
+      b.setAttribute("aria-label", "Row " + (Math.floor(i / n) + 1) + ", column " + (i % n + 1));
+      boardEl.appendChild(b);
+    }
+  }
+  function fillSizes(f) {                             // the Board list holds the sizes of the current family
+    if (sizeEl.getAttribute("data-f") === f.id) return;
+    sizeEl.textContent = ""; sizeEl.setAttribute("data-f", f.id);
+    f.sizes.forEach(function (n) { var o = document.createElement("option"); o.value = String(n); o.textContent = n + " by " + n; sizeEl.appendChild(o); });
+  }
+  function render() {
+    var f = FAMILIES[game.family], n = game.size, cells = boardOf(f, game);
+    fillSizes(f); ensureBoard(n);
+    var nodes = boardEl.children;
+    for (var i = 0; i < nodes.length; i++) {
+      var v = f.view(cells, n, i);
+      nodes[i].setAttribute("aria-pressed", v.on ? "true" : "false");
+      if (nodes[i].textContent !== v.text) nodes[i].textContent = v.text;
+      nodes[i].classList.toggle("hint", i === hintAt);
+    }
+    familyEl.value = f.id; sizeEl.value = String(n); seedEl.value = game.seed;
+    rulesEl.textContent = f.rules + " The same seed always gives the same puzzle.";
+    $("dailyLabel").textContent = "Daily " + f.daily + " by " + f.daily;
+    movesEl.textContent = "Moves " + game.log.length;
+    solvedEl.textContent = "Solved " + data.solved.length;
+    $("par").textContent = "Par " + parOf(game);
+    var ds = dailySet(); $("streak").textContent = "Daily streak " + streak(ds); drawMonth(ds);
+    $("undo").disabled = game.log.length === 0;
+    var ls = lvlSizes(f);
+    for (var k = 0; k < 3; k++) $(["lvl-easy", "lvl-medium", "lvl-hard"][k]).setAttribute("aria-pressed", ls[k] === n && ls.indexOf(n) === k ? "true" : "false");
+    drawHist();
+  }
+
+  // Review a snapshot so navigating the move log never changes the live game.
+  var replayGame = null, replayIndex = 0;
+  function showReplay() {
+    const family = FAMILIES[replayGame.family], n = replayGame.size;
+    const cells = boardOf(family, {...replayGame, log: replayGame.log.slice(0, replayIndex)});
+    const board = $("replayBoard");
+    board.replaceChildren();
+    board.style.setProperty("--n", String(n));
+    for (let i = 0; i < n * n; i++) {
+      const value = family.view(cells, n, i);
+      const cell = document.createElement("span");
+      cell.className = value.on ? "cell replay-on" : "cell";
+      cell.textContent = value.text || (value.on ? "On" : "Off");
+      board.append(cell);
+    }
+    $("replayPosition").textContent = "Move " + replayIndex + " of " + replayGame.log.length;
+    $("replayPrev").disabled = replayIndex === 0;
+    $("replayNext").disabled = replayIndex === replayGame.log.length;
+  }
+  $("replay").addEventListener("click", function () {
+    replayGame = {...game, log: game.log.slice()};
+    replayIndex = replayGame.log.length;
+    showReplay();
+    $("replay-dialog").showModal();
+  });
+  $("replayPrev").addEventListener("click", function () {
+    if (replayIndex > 0) { replayIndex--; showReplay(); }
+  });
+  $("replayNext").addEventListener("click", function () {
+    if (replayIndex < replayGame.log.length) { replayIndex++; showReplay(); }
+  });
+
+  // Actions
+  function press1(i) {
+    if (game.log.length >= MAX_LOG) { say("Move limit reached. Press Restart to start over."); return; }
+    game.log.push(i); hintAt = -1;
+    var f = FAMILIES[game.family], solved = f.solved(boardOf(f, game), game.size);
+    if (solved && !game.won) {
+      game.won = true; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
+      data.solved.push({ family: game.family, seed: game.seed, size: game.size, moves: game.log.length, at: Date.now() });
+      data.solved = data.solved.slice(-MAX_SOLVED);
+      var par = parOf(game), over = game.log.length - par, dm = /^daily-(\d{4}-\d\d-\d\d)$/.exec(game.seed);
+      if (dm && dm[1] === ymd()) data.dailies = cleanDailies(data.dailies.concat([dm[1]]));
+      say(over <= 0 ? "Solved in par: " + game.log.length + " moves." : "Solved in " + game.log.length + " moves, " + over + " over par.");
+    } else if (!solved) {
+      say("");
+    }
+    save(); render();
+  }
+  boardEl.addEventListener("click", function (e) {
+    var t = e.target.closest ? e.target.closest(".cell") : null;
+    if (t) press1(+t.getAttribute("data-i"));
+  });
+  boardEl.addEventListener("keydown", function (e) {   // arrow keys move focus between squares; Enter and Space press (native buttons)
+    var t = e.target, n = game.size;
+    if (!t.classList || !t.classList.contains("cell")) return;
+    var i = +t.getAttribute("data-i"), r = Math.floor(i / n), c = i % n;
+    var dr = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
+    var dc = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+    if (!dr && !dc) return;
+    e.preventDefault();
+    var nr = r + dr, nc = c + dc;
+    if (nr >= 0 && nr < n && nc >= 0 && nc < n) boardEl.children[nr * n + nc].focus();
+  });
+  $("undo").addEventListener("click", function () {
+    if (!game.log.length) return;
+    game.log.pop(); hintAt = -1; say(""); save(); render();
+  });
+  $("restart").addEventListener("click", function () {
+    game.log = []; game.won = false; hintAt = -1; say("Back to the start."); save(); render();
+  });
+  $("hint").addEventListener("click", function () {
+    var f = FAMILIES[game.family];
+    if (f.solved(boardOf(f, game), game.size)) { say("Already solved."); return; }
+    var h = f.hint(game.seed, game.size, game.log); hintAt = h;
+    say(h < 0 ? "No hint available." : "Press the outlined square: row " + (Math.floor(h / game.size) + 1) + ", column " + (h % game.size + 1) + ".");
+    render();
+  });
+  $("new").addEventListener("click", function () {
+    var seed = "k" + Math.random().toString(36).slice(2, 8);
+    newGame(game.family, seed, +sizeEl.value); say("New puzzle. Seed " + seed + ".");
+  });
+  $("daily").addEventListener("click", function () {
+    var f = FAMILIES[game.family], seed = "daily-" + ymd();
+    if (game.seed === seed && game.size === f.daily) { say("You are already on today's puzzle."); return; }
+    newGame(f.id, seed, f.daily); say("Today's " + f.name + " puzzle, " + f.daily + " by " + f.daily + ".");
+  });
+  seedEl.addEventListener("change", function () {
+    var s = seedEl.value.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+    if (!s) { seedEl.value = game.seed; say("Seeds use letters, digits, dash or underscore."); return; }
+    newGame(game.family, s, game.size); say("Seed " + s + " loaded.");
+  });
+  sizeEl.addEventListener("change", function () {
+    newGame(game.family, game.seed, +sizeEl.value); say("Board " + sizeEl.value + " by " + sizeEl.value + ".");
+  });
+  familyEl.addEventListener("change", function () {   // keep the seed; keep the size when the new family offers it
+    var f = fam(familyEl.value); if (!f) return;
+    newGame(f.id, game.seed, f.sizes.indexOf(game.size) >= 0 ? game.size : f.size); say(f.name + ". " + f.rules);
+  });
+  $("export").addEventListener("click", function () {   // always give the player their data back
+    save();
+    var a = document.createElement("a"); a.download = "slysolve-backup.json";
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.click(); URL.revokeObjectURL(a.href);
+  });
+  ["lvl-easy", "lvl-medium", "lvl-hard"].forEach(function (id, k) {
+    $(id).addEventListener("click", function () {
+      var f = FAMILIES[game.family], n = lvlSizes(f)[k];
+      if (game.size === n) { say(LVL_NAMES[k] + " is already on: " + n + " by " + n + "."); return; }
+      newGame(f.id, game.seed, n); say(LVL_NAMES[k] + ": " + f.name + " " + n + " by " + n + ".");
+    });
+  });
+  function linkUrl() { return location.href.split("#")[0] + routeHash(); }
+  function showLink(u, why) { var box = $("linkBox"), inp = $("linkOut"); box.hidden = false; inp.value = u; inp.focus(); inp.select(); say(why); }
+  $("copyLink").addEventListener("click", function () {   // the link opens this exact puzzle; if the clipboard is blocked, show it to copy by hand
+    var u = linkUrl();
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+        navigator.clipboard.writeText(u).then(function () { $("linkBox").hidden = true; say("Puzzle link copied."); }, function () { showLink(u, "Copying was blocked. Select the link below and copy it."); });
+        return;
+      }
+    } catch (e) {}
+    showLink(u, "Select the link below and copy it.");
+  });
+  $("import").addEventListener("click", function () { $("importFile").click(); });
+  $("importFile").addEventListener("change", function () {   // checked like saved data; the puzzle on screen is only replaced after a valid file
+    var f = this.files[0]; this.value = "";
+    if (!f) return;
+    if (f.size > 1048576) { say("That file is too large to be a SlySolve backup."); return; }
+    f.text().then(function (txt) {
+      var o; try { o = upgrade(JSON.parse(txt)); } catch (e) { say("That file is not valid JSON."); return; }
+      if (!o || (!validGame(o.game) && !Array.isArray(o.solved))) { say("That is not a SlySolve backup."); return; }
+      if (!confirm("Restore this backup? It replaces the puzzle and records on this device.")) return;
+      data.solved = Array.isArray(o.solved) ? o.solved.filter(validRecord).slice(-MAX_SOLVED) : [];
+      data.dailies = cleanDailies(o.dailies);
+      if ((o.rulesVersion === undefined || o.rulesVersion === RULES) && validGame(o.game)) game = copyGame(o.game);
+      hintAt = -1; save(true); render(); sync("push"); say("Backup restored.");
+    }).catch(function () { say("Could not read that file."); });
+  });
+  render();
+  return applyHash;
+};
+const PuzzleView = ({ tick, onBack }) => {
+  const box = useRef(null), show = useRef(null), first = useRef(true);
+  useEffect(() => {
+    const el = box.current;
+    el.appendChild(document.getElementById("slysolve-tpl").content.cloneNode(true));
+    show.current = mountPuzzles(el);
+    return () => { el.textContent = ""; };
+  }, []);
+  useEffect(() => { show.current(first.current); first.current = false; }, [tick]);
+  return h("div", { className: "doc fade" },
+    h("button", { className: "btn quiet", onClick: onBack }, h(Icon, { name: "back" }), "Back"),
+    h("h1", { id: "view-title", tabIndex: -1 }, "SlySolve puzzles"),
+    h("div", { className: "slysolve", ref: box }));
+};
 const slugOf = (t) => String(t).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "game";
 const GAME_SLUG = Object.create(null), SLUG_GAME = Object.create(null);
 DATABASE.forEach((g) => { let s = slugOf(g.name), n = 2; while (SLUG_GAME[s]) s = slugOf(g.name) + "-" + (n++); GAME_SLUG[g.id] = s; SLUG_GAME[s] = g.id; });
 const CHAPTER_IDS = CHAPTERS.map((c) => c.id);
 const TITLE_BASE = "DiceDigest";
-const hashFor = (v, id, ch, shelf) => v === "game" && GAME_SLUG[id] ? "#game/" + GAME_SLUG[id] + (ch ? "/" + ch : "") : v === "help" ? "#help" : v === "licences" ? "#licences" : v === "index" && shelf ? "#shelf" : "";
+const hashFor = (v, id, ch, shelf) => v === "game" && GAME_SLUG[id] ? "#game/" + GAME_SLUG[id] + (ch ? "/" + ch : "") : v === "help" ? "#help" : v === "licences" ? "#licences" : v === "puzzle" ? "#puzzles" : v === "index" && shelf ? "#shelf" : "";
 // Reads location.hash. Older or loose forms are accepted (a game id, a bare slug); the caller rewrites the address to the tidy form.
 const parseRoute = () => {
   let h = location.hash.replace(/^#/, "");
@@ -1637,6 +2048,8 @@ const parseRoute = () => {
     const ch = p[2] ? p[2].toLowerCase() : "";
     return { view: "game", id, ch: CHAPTER_IDS.indexOf(ch) >= 0 ? ch : "", badCh: !!p[2] && CHAPTER_IDS.indexOf(ch) < 0 };
   }
+  // Puzzle addresses, old and new; the puzzle view reads the rest of the address itself.
+  if (h === "puzzles" || /^(lights|dials|puzzle|daily)(\/|$)/.test(h)) return { view: "puzzle" };
   if (document.getElementById(h)) return { view: "index", ignore: true };
   return { view: "index", bad: true };
 };
@@ -1946,7 +2359,7 @@ const App = () => {
     return () => { window.removeEventListener("popstate", on); window.removeEventListener("hashchange", on); };
   }, []);
   // A first visit with a loose or bad address is rewritten to the tidy form once.
-  useEffect(() => { if (INITIAL_ROUTE.ignore) return; replaceHash(INITIAL_ROUTE.bad ? "" : hashFor(INITIAL_ROUTE.view, INITIAL_ROUTE.id, INITIAL_ROUTE.ch, INITIAL_ROUTE.shelf)); }, []);
+  useEffect(() => { if (INITIAL_ROUTE.ignore || INITIAL_ROUTE.view === "puzzle") return; replaceHash(INITIAL_ROUTE.bad ? "" : hashFor(INITIAL_ROUTE.view, INITIAL_ROUTE.id, INITIAL_ROUTE.ch, INITIAL_ROUTE.shelf)); }, []);
   useEffect(() => {
     const on = (e) => { if (e.detail === "help" || e.detail === "licences") goto(e.detail); };
     window.addEventListener("codex-view", on);
@@ -1954,6 +2367,7 @@ const App = () => {
   });
   const gameNow = activeId && DATABASE.find((g) => g.id === activeId);
   useEffect(() => {
+    if (view === "puzzle") return; // the puzzle view names its own tab
     document.title = (view === "game" && gameNow ? gameNow.name : view === "help" ? "Help" : view === "licences" ? "Licences" : filter === "SAVED" ? "Shelf" : "Board games") + " \u00b7 " + TITLE_BASE;
   }, [view, activeId, filter]);
   useEffect(() => {
@@ -1999,6 +2413,7 @@ const App = () => {
   if (view === "game" && game) body = h(GameView, { game, isSaved: saved.includes(game.id), toggleSave, onBack: toIndex, sealOpen, setSealOpen, onChapter: chapterHash, onCopyLink: copyLink, plays, setPlays, playFail });
   else if (view === "help") body = h(HelpView, { saved: shelfIds, plays, onBack: toIndex, exportShelf, clearShelf, applyImport, saveFailed, onLicences: () => goto("licences"), onRecoveryGone: () => setRecov("") });
   else if (view === "licences") body = h(LicencesView, { onBack: toIndex });
+  else if (view === "puzzle") body = h(PuzzleView, { tick, onBack: () => goto("index") });
   else body = h("div", { className: "index fade" },
     h("header", { className: "margin" },
       h("h1", { id: "view-title" }, "Board games"),
@@ -2017,6 +2432,7 @@ const App = () => {
       h(Picker, { saved: shelfIds, onOpen: (id) => goto("game", id, "") }),
       h(TableTools, null),
       h(Compare, { onOpen: (id) => goto("game", id, "") }),
+      h("button", { className: "btn", onClick: () => goto("puzzle") }, "SlySolve puzzles"),
       h("p", { className: "notice thin", id: "provenance-notice" }, h("strong", null, "Provenance (asOf " + CONTENT_ASOF + "): "), "Independent quick-reference aids referencing official publisher rulebooks — not official publisher rules. Check each publisher's rulebook before play.")),
     h("div", { className: "contents" },
       h("h2", { className: "sr" }, "Contents"),

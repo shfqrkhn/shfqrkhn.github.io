@@ -1,0 +1,381 @@
+{
+ "source": "APPS-GUID-TowerTinkerer-v1.2.0.html, frozen 2026-12-25",
+ "asOf": "2026-12-10",
+ "blocks": {
+  "header": [
+   "High performance from used server parts",
+   "A two-stage blueprint for a workstation built from used server parts: AI and ML, 4K play, virtualization, and media serving, with efficiency and quiet cooling.",
+   "Reference snapshot (asOf: 2026-12-10): Workstation build tiers (MVP and Final), CAD pricing estimates, and compatibility guidance are point-in-time editorial reference snapshots, not live retailer quotes or vendor certifications. Technical claims cite official component vendor spec sheets and interface standards (Intel, AMD, NVIDIA, Supermicro, JEDEC DDR4 ECC, PCI-SIG PCIe 3.0/4.0, and storage, cooling, and PSU vendors listed in Sources & Provenance). Re-verify current pricing, stock, BIOS/QVL compatibility, and chassis/power clearances before purchase."
+  ],
+  "thesis": [
+   "Achieve elite performance for AI/ML, 4K gaming, virtualization, and media serving by buying used enterprise hardware, ensuring a quiet, efficient, and upgradeable system."
+  ],
+  "outcome": [
+   "Users will learn that high-performance computing doesn't always require brand-new, expensive components; sourcing used enterprise hardware can achieve superior performance-per-dollar, enabling powerful systems for a fraction of the cost."
+  ],
+  "xeon": [
+   "Platform Analysis: The Strategic Advantage of Intel's Broadwell-EP (Xeon E5 v4)",
+   "The Intel Xeon E5-2600 v3/v4 \"Broadwell-EP\" platform (LGA2011-3) is chosen for its exceptional value. These high-core-count CPUs are available on the secondary market for a fraction of their original cost. Its use of affordable DDR4 ECC Registered DIMMs (RDIMMs) further reduces total platform cost compared to modern DDR5 server platforms.",
+   "Cost-Effectiveness: Used Xeon E5 v4 CPUs and ECC RDIMMs give very good performance per dollar.",
+   "Scalability: Dual-CPU configuration provides 28 cores/56 threads (E5-2680 v4), exceeding 24-core minimum.",
+   "I/O Abundance: 80 PCIe 3.0 lanes (40 per CPU) ensure ample bandwidth for dual GPUs, HBA, and 10GbE NIC without bottlenecks.",
+   "Compatibility: Supermicro X10DRi motherboard supports dual LGA2011-3 sockets, 16 DIMM slots (up to 1TB ECC), and Square ILM CPU cooler mounting."
+  ],
+  "gpu": [
+   "GPU Strategy: The Unmatched Versatility of the NVIDIA GeForce RTX 3090 with NVLink",
+   "The NVIDIA GeForce RTX 3090 is uniquely suited for this build, balancing high-fidelity 4K gaming with serious AI/ML capabilities, primarily due to its 24GB GDDR6X VRAM and NVLink support.",
+   "Unified VRAM: NVLink allows two RTX 3090s to be bridged, so software that supports it can share work and memory across both 24GB cards; most AI tools still see two separate cards.",
+   "Performance: Top-tier for 4K gaming and formidable for AI/deep learning, especially with NVLink for model parallelism.",
+   "Thermal Management: Blower-style RTX 3090s are recommended to exhaust hot air directly out of the chassis, preventing thermal throttling in multi-GPU setups.",
+   "Undervolting: Software-level optimization (e.g., MSI Afterburner) can significantly reduce power consumption, heat, and noise without major performance loss."
+  ],
+  "storage": [
+   "Storage Architecture: A Three-Tiered Approach for Performance and Resilience",
+   "A tiered storage layout keeps performance steady for different workloads and absolute data integrity, crucial for a workstation serving multiple roles.",
+   "Tier 0 (OS & Apps): Two 1TB NVMe SSDs (Samsung 980 Pro) in RAID 1 for fast, redundant OS and application loading.",
+   "Tier 1 (Active Data): One 2TB NVMe SSD (Samsung 980 Pro) for high-speed VM images, AI datasets, and application caches.",
+   "Tier 2 (Bulk Storage): Six 16TB enterprise HDDs (Seagate Exos X18) in ZFS RAIDZ2 for massive capacity, two-drive fault tolerance, and data integrity.",
+   "HBA: An LSI 9207-8i (IT Mode) HBA provides direct, unmanaged access to physical drives for ZFS."
+  ],
+  "cooling": [
+   "Thermal Management: A Quiet, High-Performance Air-Cooling Strategy",
+   "Achieving acoustic discretion while managing significant thermal loads is a core design goal, realized through careful component selection and fan configuration.",
+   "CPU Coolers: Two Noctua NH-U12S redux coolers (with NM-i2011 kits) provide excellent, quiet cooling for the 120W TDP CPUs.",
+   "Case Fans: Fractal Design Define 7 XL's sound-dampened design, combined with additional Fractal Dynamic X2 GP-14 fans, creates optimal, quiet airflow.",
+   "PSU: Seasonic PRIME TX-1300 Titanium PSU offers 80 PLUS Titanium efficiency and a silent fanless mode under low loads, minimizing heat and noise."
+  ],
+  "myths": [
+   "Myth: Older enterprise hardware is always slow/outdated.",
+   "Debunked: While individual core clock speeds of older enterprise CPUs like the Xeon E5 v4 might be lower than modern consumer CPUs, their high core and thread counts (e.g., 28 cores/56 threads for dual E5-2680 v4) offer immense aggregate throughput. For workloads like AI/ML training, virtualization, and media serving, which are throughput-bound and benefit from parallel processing, these older platforms provide exceptional performance-per-dollar that is unattainable with new consumer-grade components at a similar price point. The focus is on total system capability rather than single-core speed.",
+   "Myth: PCIe 3.0 bottlenecks modern GPUs like the RTX 3090.",
+   "Debunked: While the RTX 3090 is a PCIe 4.0 device, running it in a PCIe 3.0 x16 slot has a negligible real-world performance impact for the vast majority of gaming and compute workloads. Benchmarks consistently show only a few percentage points difference, if any, between PCIe 3.0 x16 and PCIe 4.0 x16 for even high-end GPUs. The Broadwell-EP platform's generous 80 PCIe 3.0 lanes (40 per CPU) ensure that dual GPUs can operate at their full x16 bandwidth without compromise, making it a non-bottleneck for this multi-role system.",
+   "Myth: High-end workstations require liquid cooling for thermal management.",
+   "Debunked: This build demonstrates that a high-performance, quiet system can be achieved with an all-air-cooling strategy. The key is careful component selection: choosing CPUs with a manageable Thermal Design Power (TDP) like the 120W E5-2680 v4, utilizing high-performance, quiet air coolers (Noctua NH-U12S redux), and opting for blower-style GPUs (RTX 3090) that exhaust heat directly out of the case. Furthermore, software optimizations like GPU undervolting significantly reduce heat output, allowing fans to run slower and quieter, enabling acoustic discretion.",
+   "FAQ: Why is ECC RDIMM memory a non-negotiable requirement for this build?",
+   "Answer: ECC (Error-Correcting Code) memory is crucial for a system with server-level responsibilities such as virtualization, ZFS file serving, and hosting large AI models. It actively detects and corrects single-bit memory errors that could otherwise lead to system crashes, data corruption, or silent data loss. For critical workloads where data integrity is paramount, ECC RDIMM (Registered DIMM) provides the stability and reliability that standard consumer RAM cannot.",
+   "FAQ: What is \"IT Mode\" for a Host Bus Adapter (HBA) and why is it critical for ZFS?",
+   "Answer: \"IT Mode\" (Initiator Target Mode) firmware on a Host Bus Adapter (HBA) transforms the card into a simple pass-through device, presenting the raw physical storage drives directly to the operating system without any onboard RAID logic. This is critical for ZFS (Zettabyte File System) because ZFS manages its own software RAID, data integrity, and error correction at the file system level. If an HBA were in \"IR Mode\" (Integrated RAID) or had its own RAID controller, it would interfere with ZFS's ability to directly control and monitor the health of individual drives, undermining ZFS's core features like checksumming and self-healing. An IT Mode HBA ensures ZFS has full, unmanaged access to the drives.",
+   "FAQ: How does GPU undervolting contribute to the system's goals?",
+   "Answer: GPU undervolting is a software-level optimization that involves reducing the voltage supplied to the GPU core while maintaining or slightly adjusting its clock speed. This technique directly addresses the goals of acoustic discretion and power efficiency. By reducing the voltage, the GPU consumes significantly less power, which in turn lowers its heat output. Less heat means the cooling fans can run at slower, quieter speeds, contributing to the \"acoustically discrete\" mandate. In many cases, performance can even be maintained or slightly improved, as the GPU can sustain its target boost clock more consistently within a lower thermal and power envelope, preventing thermal throttling."
+  ],
+  "plan": [
+   "A tiered approach to building your Wishlist Machine.",
+   "Foundational Steps",
+   "Research & Sourcing: Begin by researching used enterprise hardware markets (eBay.ca, Canada Server Store, Reddit communities) for the Intel Xeon E5 v4 CPUs, Supermicro X10DRi motherboard, and DDR4 ECC RDIMM.",
+   "Acquire Core Platform: Purchase the motherboard, one CPU, one CPU cooler (with mounting kit), and the initial 128GB (4x 32GB) of matched ECC RDIMM.",
+   "Initial Assembly & OS: Assemble the core platform, install the OS (e.g., Linux with ZFS support), and configure the RAID 1 mirror for the OS drives.",
+   "Intermediate Challenges",
+   "Storage Setup: Install the active data NVMe SSD and the bulk storage HDDs. Configure the ZFS RAIDZ2 pool using the IT Mode HBA.",
+   "Initial GPU Integration: Install the first RTX 3090 (blower style) and ensure drivers are correctly installed and functional for your primary workloads (gaming, AI/ML testing).",
+   "Basic Workload Testing: Begin running your primary workloads to ensure stability and performance of the initial MVP build.",
+   "Advanced Optimization",
+   "Second CPU & RAM Upgrade: Acquire the second identical Xeon E5-2680 v4 CPU and the second set of 128GB (4x 32GB) matched ECC RDIMM. Install them, ensuring proper DIMM slot population for quad-channel performance.",
+   "Second GPU & NVLink: Purchase the second identical blower-style RTX 3090 and the 4-slot NVLink bridge. Install the GPU and connect it via NVLink.",
+   "Thermal & Power Tuning: Implement GPU undervolting using tools like MSI Afterburner to optimize power consumption, reduce heat, and achieve desired acoustic discretion. Optimize case fan curves.",
+   "Network Integration: Install and configure the 10GbE NIC for high-speed network transfers and server roles."
+  ],
+  "sourcesNote": [
+   "Snapshot verified asOf 2026-12-10: Workstation build tiers, estimated CAD costs, and compatibility guidance are point-in-time editorial summaries citing official component vendor spec sheets and industry standards (Intel ARK Xeon E5 v4 specifications, AMD consumer CPU comparison figures, NVIDIA GeForce RTX 3090 / NVLink documentation, Supermicro X10DRi manual, JEDEC DDR4 ECC RDIMM standards, PCI-SIG PCIe 3.0/4.0 specifications, and the storage, case, cooling, networking, and PSU vendor references below) alongside third-party reviews. Always re-verify specifications, BIOS/QVL support, and current market pricing before buying."
+  ]
+ },
+ "links": [
+  {
+   "title": "Intel Xeon E5 v4 Platform Guide (Google Search)",
+   "href": "https://www.google.com/search?q=Intel+Xeon+E5+v4+platform+guide"
+  },
+  {
+   "title": "RTX 3090 Undervolting Guide (Google Search)",
+   "href": "https://www.google.com/search?q=RTX+3090+undervolting+guide"
+  },
+  {
+   "title": "ZFS RAIDZ2 Configuration Guide (Google Search)",
+   "href": "https://www.google.com/search?q=ZFS+RAIDZ2+configuration+guide"
+  },
+  {
+   "title": "Supermicro X10DRi Manual (Google Search)",
+   "href": "https://www.google.com/search?q=Supermicro+X10DRi+manual"
+  },
+  {
+   "title": "Supermicro X10DRi Manuals",
+   "href": "https://www.supermicro.com/manuals/motherboard/C606_602/MNL-1491.pdf"
+  },
+  {
+   "title": "ServeTheHome - Supermicro X10DRi Review",
+   "href": "https://www.servethehome.com/supermicro-x10dri-review-intel-xeon-e5-2600-v4-support/"
+  },
+  {
+   "title": "Intel® Xeon® Processor E5 v4 Family Specifications",
+   "href": "https://www.intel.com/content/www/us/en/ark/products/series/91287/intel-xeon-processor-e5-v4-family.html"
+  },
+  {
+   "title": "Intel Xeon E5-2680 v4 Product Specifications",
+   "href": "https://www.intel.com/content/www/us/en/products/sku/91754/intel-xeon-processor-e52680-v4-35m-cache-2-40-ghz/specifications.html"
+  },
+  {
+   "title": "CPU Benchmark - Intel Xeon E5-2680 v4",
+   "href": "https://www.cpubenchmark.net/cpu.php?cpu=Intel+Xeon+E5-2680+v4+%402.40GHz&id=2779"
+  },
+  {
+   "title": "FiberMall - NVLink Compatible Cards",
+   "href": "https://www.fibermall.com/blog/nvlink-compatible-cards.htm"
+  },
+  {
+   "title": "HotHardware - NVIDIA GeForce RTX 3090 Review",
+   "href": "https://hothardware.com/reviews/nvidia-geforce-rtx-3090-bfgpu-review"
+  },
+  {
+   "title": "Medium - Understanding GPU Choices for Large AI Models",
+   "href": "https://medium.com/@vvekthkr/understanding-gpu-choices-for-large-ai-models-4090-vs-ada-6000-vs-nvlinked-dual-rtx-3090-7ff82f5a45ce"
+  },
+  {
+   "title": "Windows Central - Nvidia kills off NVLink on RTX 4090",
+   "href": "https://www.windowscentral.com/hardware/computers-desktops/nvidia-kills-off-nvlink-on-rtx-4090"
+  },
+  {
+   "title": "Tom's Hardware - Gigabyte's RTX 4090 has Traces of NVLink",
+   "href": "https://www.tomshardware.com/news/gigabyte-leaves-nvlink-traces-on-geforce-rtx-4090"
+  },
+  {
+   "title": "Himesh's Blog - VLLM Performance Benchmarks 4x RTX 3090",
+   "href": "https://himeshp.blogspot.com/2025/03/vllm-performance-benchmarks-4x-rtx-3090.html"
+  },
+  {
+   "title": "Cherry Servers - Top 10 Best GPUs for Machine Learning",
+   "href": "https://www.cherryservers.com/blog/best-gpus-for-machine-learning"
+  },
+  {
+   "title": "Samsung 980 Pro SSD Specifications (various retailers)",
+   "href": "https://www.pc-canada.com/item/samsung-980-pro-mz-v8p1t0cw-1-tb-solid-state-drive/mz-v8p1t0cw"
+  },
+  {
+   "title": "Seagate Exos X18 Specifications (various retailers)",
+   "href": "https://www.pc-canada.com/item/seagate-exos-x18-st16000nm000j-16-tb-hard-drive/st16000nm000j"
+  },
+  {
+   "title": "LSI SAS 9207-8i (IT Mode) Sourcing (various retailers)",
+   "href": "https://storagetekpro.com/products/Isi00301_9207-8i_sgl"
+  },
+  {
+   "title": "Fractal Design Define 7 XL Specifications",
+   "href": "https://www.fractal-design.com/products/cases/define/define-7-xl/black-tg-dark-tint/"
+  },
+  {
+   "title": "Noctua NH-U12S redux Specifications",
+   "href": "https://noctua.at/en/nh-u12s-redux"
+  },
+  {
+   "title": "Seasonic PRIME TX-1300 Titanium PSU Specifications",
+   "href": "https://www.pc-canada.com/item/seasonic-prime-atx-3-0-tx-1300-1300w-80-titanium-full-modula/ssr-1300tr2"
+  },
+  {
+   "title": "ASUS XG-C100F 10GbE NIC",
+   "href": "https://www.asus.com/ca-en/networking-iot-servers/wired-networking/all-series/xg-c100f/"
+  }
+ ],
+ "parts": [
+  {
+   "id": "cpu-qty",
+   "name": "Intel Xeon E5-2680 v4 (Used)",
+   "group": "CPUs & Motherboard",
+   "qty": 2,
+   "max": 2,
+   "price": 60,
+   "note": ""
+  },
+  {
+   "id": "motherboard-qty",
+   "name": "Supermicro X10DRi (Used)",
+   "group": "CPUs & Motherboard",
+   "qty": 1,
+   "max": 1,
+   "price": 200,
+   "note": ""
+  },
+  {
+   "id": "cpu-cooler-qty",
+   "name": "Noctua NH-U12S redux (New)",
+   "group": "CPUs & Motherboard",
+   "qty": 2,
+   "max": 2,
+   "price": 115,
+   "note": ""
+  },
+  {
+   "id": "cooler-mount-qty",
+   "name": "Noctua NM-i2011 Kit (New)",
+   "group": "CPUs & Motherboard",
+   "qty": 2,
+   "max": 2,
+   "price": 15,
+   "note": ""
+  },
+  {
+   "id": "ram-qty",
+   "name": "32GB DDR4 ECC RDIMM (Used)",
+   "group": "System Memory",
+   "qty": 8,
+   "max": 8,
+   "price": 60,
+   "note": "(4 modules = 128GB, 8 modules = 256GB)"
+  },
+  {
+   "id": "gpu-qty",
+   "name": "NVIDIA GeForce RTX 3090 Blower (Used)",
+   "group": "Graphics & Interconnect",
+   "qty": 2,
+   "max": 2,
+   "price": 900,
+   "note": ""
+  },
+  {
+   "id": "nvlink-qty",
+   "name": "RTX 3090 NVLink Bridge (Used/New)",
+   "group": "Graphics & Interconnect",
+   "qty": 1,
+   "max": 1,
+   "price": 100,
+   "note": "(Optional, only with 2 GPUs)"
+  },
+  {
+   "id": "os-ssd-qty",
+   "name": "Samsung 980 Pro 1TB NVMe SSD (New) - OS RAID 1",
+   "group": "Storage Hierarchy",
+   "qty": 2,
+   "max": 2,
+   "price": 150,
+   "note": ""
+  },
+  {
+   "id": "active-ssd-qty",
+   "name": "Samsung 980 Pro 2TB NVMe SSD (New) - Active Data",
+   "group": "Storage Hierarchy",
+   "qty": 1,
+   "max": 1,
+   "price": 280,
+   "note": ""
+  },
+  {
+   "id": "hdd-qty",
+   "name": "Seagate Exos X18 16TB HDD (New) - Bulk Storage",
+   "group": "Storage Hierarchy",
+   "qty": 6,
+   "max": 18,
+   "price": 430,
+   "note": ""
+  },
+  {
+   "id": "hba-qty",
+   "name": "LSI 9207-8i HBA (IT Mode) (Used)",
+   "group": "Storage Hierarchy",
+   "qty": 1,
+   "max": 1,
+   "price": 50,
+   "note": ""
+  },
+  {
+   "id": "chassis-qty",
+   "name": "Fractal Design Define 7 XL (New)",
+   "group": "Chassis & Power",
+   "qty": 1,
+   "max": 1,
+   "price": 330,
+   "note": ""
+  },
+  {
+   "id": "case-fan-qty",
+   "name": "Fractal Design Dynamic X2 GP-14 PWM (New)",
+   "group": "Chassis & Power",
+   "qty": 6,
+   "max": 9,
+   "price": 20,
+   "note": "(3 included with case, 3 more recommended for optimal airflow)"
+  },
+  {
+   "id": "psu-qty",
+   "name": "Seasonic PRIME TX-1300 Titanium (New)",
+   "group": "Chassis & Power",
+   "qty": 1,
+   "max": 1,
+   "price": 640,
+   "note": ""
+  },
+  {
+   "id": "nic-qty",
+   "name": "10GbE Network Card (Used Intel/Mellanox)",
+   "group": "Chassis & Power",
+   "qty": 1,
+   "max": 1,
+   "price": 40,
+   "note": ""
+  }
+ ],
+ "routes": [
+  "section/thesis-statement",
+  "section/component-selector-cost-estimator",
+  "section/core-learning-outcome",
+  "section/deep-dive-modules",
+  "section/interactive-data-visualizations",
+  "section/mythbusting-advanced-faq",
+  "section/graduated-action-plan",
+  "section/curated-resources",
+  "section/sources-provenance",
+  "part/cpus-motherboard",
+  "part/system-memory",
+  "part/graphics-interconnect",
+  "part/storage-hierarchy",
+  "part/chassis-power",
+  "guide/platform-analysis",
+  "guide/gpu-strategy",
+  "guide/storage-architecture",
+  "guide/thermal-management",
+  "chart/multi-core-performance-value-comparison",
+  "chart/gpu-undervolting-impact",
+  "myth/older-enterprise-hardware-is-always-slow-outdated",
+  "myth/pcie-3-0-bottlenecks-modern-gpus-like-the-rtx-3090",
+  "myth/high-end-workstations-require-liquid-cooling-for",
+  "faq/why-is-ecc-rdimm-memory-a-non-negotiable",
+  "faq/what-is-it-mode-for-a-host-bus-adapter-hba-and",
+  "faq/how-does-gpu-undervolting-contribute-to-the",
+  "plan/foundational-steps",
+  "plan/intermediate-challenges",
+  "plan/advanced-optimization"
+ ],
+ "partsNotes": [
+  "Set the quantities for your final build; both totals follow them. The MVP total counts at most 1 CPU, cooler, mount and GPU, 4 RAM modules, no NVLink bridge and only the 3 fans included with the case. Prices are approximate planning figures in CAD entered by the author, not live quotes, and no price date is guaranteed. Check current prices at your retailer before buying.",
+  "Price date",
+  "Enter unit prices in CAD from 0 to 1,000,000. Changes last until you reload. Three case fans are included. The bridge needs two GPUs."
+ ],
+ "totals": [
+  {
+   "set": {},
+   "starter": 5750,
+   "final": 7240
+  },
+  {
+   "set": {
+    "gpu-qty": 1,
+    "case-fan-qty": 2,
+    "ram-qty": 3
+   },
+   "starter": 5690,
+   "final": 5880
+  },
+  {
+   "set": {
+    "cpu-qty": 0,
+    "hdd-qty": 18,
+    "case-fan-qty": 9
+   },
+   "starter": 10850,
+   "final": 12340
+  },
+  {
+   "set": {
+    "gpu-qty": 1,
+    "nvlink-qty": 1
+   },
+   "starter": 5750,
+   "final": 6240
+  }
+ ]
+}

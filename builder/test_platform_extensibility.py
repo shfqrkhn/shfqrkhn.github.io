@@ -114,6 +114,9 @@ def _stage_disposable_workspace(tmp_root: Path) -> dict[str, str]:
         if empty_sub in ("method", "nesteggninja"):
             (d / "placeholder.txt").write_text("ok\n", encoding="utf-8")
 
+    (tmp_root / "builder" / "moved.json").write_text("{}", encoding="utf-8")   # forwards need the whole Library; test_moved owns them
+    (tmp_root / "builder" / "modes.json").write_text("{}", encoding="utf-8")   # modes need their sources; test_modes owns them
+
     # Keep a minimal 2-app real subset plus synthetic app so isolated builds stay fast.
     reg_path = tmp_root / "builder" / "registry.json"
     reg = json.loads(reg_path.read_text(encoding="utf-8"))
@@ -184,10 +187,12 @@ class TestPlatformExtensibility(unittest.TestCase):
     def test_t13_agent_target_resolver_and_dependency_closure(self):
         reg = json.loads((REPO_ROOT / "builder" / "registry.json").read_text(encoding="utf-8"))
         pages = reg.get("pages", [])
-        self.assertEqual(len(pages), 40)
-        self.assertEqual(sum(1 for p in pages if not p.get("archived")), 33)
-        self.assertEqual(sum(1 for p in pages if p.get("archived")), 7)
+        self.assertEqual(len(pages), 43)
+        self.assertEqual(sum(1 for p in pages if not p.get("archived")), 34)
+        self.assertEqual(sum(1 for p in pages if p.get("archived")), 9)
         for p in pages:
+            if p.get("url"):   # hosted in its own repository, so it has no source here
+                continue
             c = resolve_target_closure(p["id"])
             self.assertTrue(os.path.exists(c["source"]), p["id"])
             if c["tablerSlug"]:

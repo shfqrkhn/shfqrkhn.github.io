@@ -320,8 +320,8 @@
 
   /* ---- backup ---- */
   function save() {
-    const s = load(), b = { app: APP, schema: 1, places: s.places, activeId: s.activeId, units: s.units, warmth: s.warmth };
-    download('drizzlediva-backup.json', 'application/json', JSON.stringify(b, null, 1)); say($('bk-msg'), 'Saved a copy of your places and settings.');
+    const s = load(), b = { app: APP, schema: 1, places: s.places, activeId: s.activeId, units: s.units, warmth: s.warmth, log: s.log };
+    download('drizzlediva-backup.json', 'application/json', JSON.stringify(b, null, 1)); say($('bk-msg'), 'Saved a copy of your places, settings and forecast log.');
   }
   function download(name, type, text) {
     const url = URL.createObjectURL(new Blob([text], { type })), a = h('a', { href: url, download: name });
@@ -343,10 +343,11 @@
   async function restore(file) {
     if (!file) return;
     try {
-      if (file.size > 1e5) throw new RangeError('too large');
-      const b = window.OmnBackup.prepare(await file.text(), 1e5, L.validBackup, 0).value, before = load();
+      if (file.size > 5e5) throw new RangeError('too large');
+      const b = window.OmnBackup.prepare(await file.text(), 5e5, L.validBackup, 0).value, before = load();
       const set = x => { hot = {}; trouble = {}; undo = null; state = null; change(s => { s.places = x.places; s.activeId = x.activeId; s.units = x.units; s.warmth = x.warmth; s.cache = {}; if (x.log) s.log = x.log; }); render(); refresh(false); };
-      set(Object.assign({}, b, { places: b.places.map(L.place) }));
+      const places = b.places.map(L.place);
+      set(Object.assign({}, b, { places, log: b.log && L.cleanLog(places, b.log) }));   // a copy without a log leaves the log as it is
       say($('bk-msg'), 'Restored ' + b.places.length + (b.places.length === 1 ? ' place' : ' places') + ' and your settings.', 'Undo', () => { set(before); say($('bk-msg'), 'Put back what you had before.'); });
     } catch (e) { say($('bk-msg'), 'That file is not a DrizzleDiva copy. Nothing was changed.'); }
   }

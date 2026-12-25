@@ -4,7 +4,7 @@ import os, pathlib, sys, tempfile
 from playwright.sync_api import sync_playwright
 
 here = pathlib.Path(__file__).resolve().parent
-built = next((here.parents[2] / "site").glob("*/levellore-game-guides/index.html"))
+built = next((here.parents[2] / "site").glob("library/game-guides/index.html"))
 html = built.read_text(encoding="utf-8")
 extra = ('<section data-guide="second-test" data-title="Second Test Guide" data-blurb="A second guide added as content only." '
          'data-asof="2026-12-16" hidden><p class="gw-all"><a href="#index">All guides</a></p><h2>Second Test Guide</h2></section>\n')

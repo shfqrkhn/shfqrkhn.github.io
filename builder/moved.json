@@ -1,0 +1,326 @@
+{
+ "guides/rootroutine-planting-calendar": {
+  "title": "RootRoutine Planting Calendar", "id": "rootroutine-planting-calendar",
+  "pin": "done-depot",
+  "aliases": [
+   "guides/canadianecogarden",
+   "guides/sproutscheduler",
+   "guides/sproutscheduler-planting-calendar"
+  ],
+  "to": "apps/tickletodo-tasks/rootroutine"
+ },
+ "apps/mullmatrix-briefs": {
+  "title": "MullMatrix Briefs", "id": "mullmatrix-briefs",
+  "pin": "done-depot",
+  "aliases": [
+   "apps/ledgersuite",
+   "apps/ponderpad",
+   "apps/decisiondesk",
+   "apps/decisiondesk-briefs"
+  ],
+  "to": "apps/tickletodo-tasks/mullmatrix"
+ },
+ "apps/agendaanchor-sessions": {
+  "title": "AgendaAnchor Sessions", "id": "agendaanchor-sessions",
+  "pin": "done-depot",
+  "aliases": [
+   "apps/commonground",
+   "apps/huddlehub",
+   "apps/meetingmediator",
+   "apps/meetingmediator-sessions"
+  ],
+  "to": "apps/tickletodo-tasks/agendaanchor"
+ },
+ "tools/stepsleuth-step-counter": {
+  "title": "StepSleuth Step Counter", "id": "stepsleuth-steps",
+  "pin": "strength-tracker",
+  "aliases": [
+   "tools/stepsleuth"
+  ],
+  "to": "apps/flexxfiles-workout-log/stepsleuth"
+ },
+ "guides/widgetwhisperer-care-guides": {
+  "title": "WidgetWhisperer Care Guides", "id": "widgetwhisperer-care-guides",
+  "pin": "course-library",
+  "aliases": [
+   "guides/setupsherpa-devices",
+   "guides/allyace-handheld",
+   "references/drumdeck-kit",
+   "guides/gearguardian-care"
+  ],
+  "to": "library",
+  "hash": {
+   "1": "library/guides/car-battery-care",
+   "rav-decision": "library/guides/car-battery-care",
+   "rav-confirm": "library/guides/car-battery-care",
+   "rav-fitment": "library/guides/car-battery-care",
+   "rav-options": "library/guides/car-battery-care",
+   "rav-buy": "library/guides/car-battery-care",
+   "rav-age": "library/guides/car-battery-care",
+   "rav-sources": "library/guides/car-battery-care",
+   "match-rating": "library/quizzes/car-battery-care-check#check-match-rating-1",
+   "sort-test": "library/quizzes/car-battery-care-check#check-sort-test-1",
+   "scenario-battery": "library/quizzes/car-battery-care-check#check-scenario-battery-n1",
+   "annual-cost": "library/quizzes/car-battery-care-check#check-annual-cost-1",
+   "2": "library/guides/camera-care",
+   "canon-boundary": "library/guides/camera-care",
+   "canon-kit": "library/guides/camera-care",
+   "canon-lenses": "library/guides/camera-care",
+   "canon-skip": "library/guides/camera-care",
+   "canon-field": "library/guides/camera-care",
+   "canon-status": "library/guides/camera-care",
+   "match-filter": "library/quizzes/camera-care-check#check-match-filter-1",
+   "3": "library/guides/espresso-machine-care",
+   "latte-schedule": "library/guides/espresso-machine-care",
+   "latte-care": "library/guides/espresso-machine-care",
+   "sort-cleaning": "library/quizzes/espresso-machine-care-check#check-sort-cleaning-1",
+   "4": "library/guides/quest-headset-setup",
+   "quest-boundary": "library/guides/quest-headset-setup",
+   "quest-devmode": "library/guides/quest-headset-setup",
+   "quest-adb": "library/guides/quest-headset-setup",
+   "quest-install": "library/guides/quest-headset-setup",
+   "quest-trouble": "library/guides/quest-headset-setup",
+   "quest-extras": "library/guides/quest-headset-setup",
+   "sort-quest": "library/quizzes/quest-headset-setup-check#check-sort-quest-1",
+   "order-quest": "library/quizzes/quest-headset-setup-check#check-order-quest-1",
+   "5": "library/guides/chromecast-setup",
+   "cast-principles": "library/guides/chromecast-setup",
+   "cast-setup": "library/guides/chromecast-setup",
+   "cast-legal": "library/guides/chromecast-setup",
+   "cast-stremio": "library/guides/chromecast-setup",
+   "cast-bootstrap": "library/guides/chromecast-setup",
+   "cast-iptv": "library/guides/chromecast-setup",
+   "cast-games": "library/guides/chromecast-setup",
+   "cast-extras": "library/guides/chromecast-setup",
+   "cast-maint": "library/guides/chromecast-setup",
+   "match-cast-apps": "library/quizzes/chromecast-setup-check#check-match-cast-apps-1",
+   "6": "library/guides/music-sync-setup",
+   "sync-architecture": "library/guides/music-sync-setup",
+   "sync-release": "library/guides/music-sync-setup",
+   "sync-mixplorer": "library/guides/music-sync-setup",
+   "sync-windows": "library/guides/music-sync-setup",
+   "sync-sambalite": "library/guides/music-sync-setup",
+   "sync-accept": "library/guides/music-sync-setup",
+   "sync-trouble": "library/guides/music-sync-setup",
+   "sync-mirror": "library/guides/music-sync-setup",
+   "sync-alternatives": "library/guides/music-sync-setup",
+   "order-sync": "library/quizzes/music-sync-setup-check#check-order-sync-1",
+   "sort-sync": "library/quizzes/music-sync-setup-check#check-sort-sync-1",
+   "scenario-sync": "library/quizzes/music-sync-setup-check#check-scenario-sync-n1",
+   "7": "library/guides/rog-ally-care",
+   "ally-scope-safety": "library/guides/rog-ally-care",
+   "ally-service-limits": "library/guides/rog-ally-care",
+   "ally-roadmap": "library/guides/rog-ally-care",
+   "ally-update-sequence": "library/guides/rog-ally-care",
+   "ally-hardware-audit": "library/guides/rog-ally-care",
+   "ally-first-tweaks": "library/guides/rog-ally-care",
+   "ally-local-account": "library/guides/rog-ally-care",
+   "ally-playnite-library": "library/guides/rog-ally-care",
+   "ally-couch-control": "library/guides/rog-ally-care",
+   "ally-power-fps": "library/guides/rog-ally-care",
+   "ally-home-travel": "library/guides/rog-ally-care",
+   "ally-controls-shortcuts": "library/guides/rog-ally-care",
+   "ally-troubleshoot": "library/guides/rog-ally-care",
+   "ally-upgrade-record": "library/guides/rog-ally-care",
+   "ally-build-data": "library/guides/rog-ally-care",
+   "ally-stay-current": "library/guides/rog-ally-care",
+   "ally-match-modes": "library/quizzes/rog-ally-care-check#check-ally-match-modes-1",
+   "ally-sort-service": "library/quizzes/rog-ally-care-check#check-ally-sort-service-1",
+   "ally-order-updates": "library/quizzes/rog-ally-care-check#check-ally-order-updates-1",
+   "ally-order-fps": "library/quizzes/rog-ally-care-check#check-ally-order-fps-1",
+   "ally-scenario-tv": "library/quizzes/rog-ally-care-check#check-ally-scenario-tv-n1",
+   "8": "library/guides/handheld-game-settings",
+   "hh-read": "library/guides/handheld-game-settings",
+   "hh-pick": "library/guides/handheld-game-settings",
+   "9": "library/guides/electronic-drum-care",
+   "drum-overview": "library/guides/electronic-drum-care",
+   "drum-safety": "library/guides/electronic-drum-care",
+   "drum-setup": "library/guides/electronic-drum-care",
+   "drum-panel": "library/guides/electronic-drum-care",
+   "drum-quick-fix": "library/guides/electronic-drum-care",
+   "drum-service": "library/guides/electronic-drum-care",
+   "drum-menus": "library/guides/electronic-drum-care",
+   "drum-kits": "library/guides/electronic-drum-care",
+   "drum-pads": "library/guides/electronic-drum-care",
+   "drum-fix-triggers": "library/guides/electronic-drum-care",
+   "drum-hihat": "library/guides/electronic-drum-care",
+   "drum-expand": "library/guides/electronic-drum-care",
+   "drum-click-rec-midi": "library/guides/electronic-drum-care",
+   "drum-coach": "library/guides/electronic-drum-care",
+   "drum-latency": "library/guides/electronic-drum-care",
+   "drum-care": "library/guides/electronic-drum-care",
+   "drum-reset": "library/guides/electronic-drum-care",
+   "drum-checklists": "library/guides/electronic-drum-care",
+   "drum-basis": "library/guides/electronic-drum-care",
+   "drum-match-menus": "library/quizzes/electronic-drum-care-check#check-drum-match-menus-1",
+   "drum-sort-fixes": "library/quizzes/electronic-drum-care-check#check-drum-sort-fixes-1",
+   "drum-order-power": "library/quizzes/electronic-drum-care-check#check-drum-order-power-1",
+   "drum-order-hihat": "library/quizzes/electronic-drum-care-check#check-drum-order-hihat-1",
+   "drum-scn-nosound": "library/quizzes/electronic-drum-care-check#check-drum-scn-nosound-n1",
+   "drum-scn-hihat": "library/quizzes/electronic-drum-care-check#check-drum-scn-hihat-h1"
+  }
+ },
+ "references/batterybingo-pc-games": {
+  "title": "BatteryBingo PC Games", "id": "batterybingo-pc-games",
+  "pin": "course-library",
+  "aliases": [
+   "references/roggamefinder",
+   "references/handheldhunter",
+   "references/handheldhunter-pc-games"
+  ],
+  "to": "library/tables/handheld-pc-games"
+ },
+ "guides/towertinkerer-pc-workstation-guide": {
+  "title": "TowerTinkerer PC Workstation Guide", "id": "towertinkerer-pc-workstation-guide",
+  "pin": "course-library",
+  "aliases": [
+   "guides/buildboss-workstation"
+  ],
+  "to": "library/guides/pc-workstation",
+  "hash": {
+   "sources": "library/guides/pc-workstation#resources",
+   "thesis-statement": "library/guides/pc-workstation#thesis",
+   "component-selector-cost-estimator": "library/tables/pc-workstation-parts",
+   "core-learning-outcome": "library/guides/pc-workstation#thesis",
+   "deep-dive-modules": "library/guides/pc-workstation#xeon",
+   "interactive-data-visualizations": "library/guides/pc-workstation#xeon",
+   "mythbusting-advanced-faq": "library/guides/pc-workstation#myths",
+   "graduated-action-plan": "library/guides/pc-workstation#action-plan",
+   "curated-resources": "library/guides/pc-workstation#resources",
+   "sources-provenance": "library/guides/pc-workstation#resources",
+   "cpus-motherboard": "library/tables/pc-workstation-parts",
+   "system-memory": "library/tables/pc-workstation-parts",
+   "graphics-interconnect": "library/tables/pc-workstation-parts",
+   "storage-hierarchy": "library/tables/pc-workstation-parts",
+   "chassis-power": "library/tables/pc-workstation-parts",
+   "platform-analysis": "library/guides/pc-workstation#xeon",
+   "gpu-strategy": "library/guides/pc-workstation#gpu",
+   "storage-architecture": "library/guides/pc-workstation#storage",
+   "thermal-management": "library/guides/pc-workstation#cooling",
+   "multi-core-performance-value-comparison": "library/guides/pc-workstation#xeon",
+   "gpu-undervolting-impact": "library/guides/pc-workstation#gpu",
+   "older-enterprise-hardware-is-always-slow-outdated": "library/guides/pc-workstation#myths",
+   "pcie-3-0-bottlenecks-modern-gpus-like-the-rtx-3090": "library/guides/pc-workstation#myths",
+   "high-end-workstations-require-liquid-cooling-for": "library/guides/pc-workstation#myths",
+   "why-is-ecc-rdimm-memory-a-non-negotiable": "library/guides/pc-workstation#myths",
+   "what-is-it-mode-for-a-host-bus-adapter-hba-and": "library/guides/pc-workstation#myths",
+   "how-does-gpu-undervolting-contribute-to-the": "library/guides/pc-workstation#myths",
+   "foundational-steps": "library/guides/pc-workstation#action-plan",
+   "intermediate-challenges": "library/guides/pc-workstation#action-plan",
+   "advanced-optimization": "library/guides/pc-workstation#action-plan"
+  }
+ },
+ "games/slysolve-puzzle-parlour": {
+  "title": "SlySolve Puzzle Parlour", "id": "slysolve-puzzle-parlour",
+  "pin": "dicedigest-board-game-guides",
+  "aliases": [],
+  "to": "games/dicedigest-board-game-guides",
+  "hash": {},
+  "fragment": "puzzles"
+ },
+ "guides/levellore-game-guides": {
+  "title": "LevelLore Game Guides", "id": "levellore-game-guides",
+  "pin": "course-library",
+  "aliases": [
+   "guides/hadeserisprotocol",
+   "guides/tartarustactics",
+   "guides/boonbuilder",
+   "guides/boonbuilder-hades-ii-guide",
+   "guides/boonbuilder-hades-guide",
+   "guides/walkthroughwizard-game-guides"
+  ],
+  "to": "library/game-guides",
+  "hash": {}
+ },
+ "recipes/spoonspool-recipes": {
+  "title": "SpoonSpool Recipes", "id": "spoonspool-recipes",
+  "pin": "course-library",
+  "aliases": [
+   "recipes/apexeggsalad",
+   "recipes/eggspresseats",
+   "recipes/eggspress-egg-salad",
+   "recipes/reciperolodex-recipes"
+  ],
+  "to": "library/cook",
+  "hash": {}
+ },
+ "references/playlistprof-youtube-channels": {
+  "title": "PlaylistProf YouTube Channels", "id": "playlistprof-youtube-channels",
+  "pin": "course-library",
+  "aliases": [
+   "references/youtubesubscriptions",
+   "references/bingebrain",
+   "references/streamscholar",
+   "references/streamscholar-youtube-channels"
+  ],
+  "to": "library/watch-and-learn",
+  "hash": {}
+ },
+ "tools/intelinsight-workbench": {
+  "title": "IntelInsight Workbench", "id": "intelinsight-workbench",
+  "pin": "trimtuck-tools",
+  "aliases": [],
+  "to": "tools/trimtuck-tools/intelinsight",
+  "hash": {}
+ },
+ "tools/chartchomp-charts": {
+  "title": "ChartChomp Charts", "id": "chartchomp-charts",
+  "pin": "trimtuck-tools",
+  "aliases": [
+   "tools/tsdash",
+   "tools/trendtinker",
+   "tools/trendtracker",
+   "tools/trendtracker-charts"
+  ],
+  "to": "tools/trimtuck-tools/chartchomp",
+  "hash": {}
+ },
+ "references/castcrumbs-atlas": {
+  "title": "CastCrumbs Atlas", "id": "castcrumbs-atlas",
+  "pin": "mellowmuffle-radio",
+  "aliases": [],
+  "to": "apps/mellowmuffle-radio/castcrumbs",
+  "hash": {}
+ },
+ "games/fixturefortune-predictions": {
+  "title": "FixtureFortune Predictions", "id": "fixturefortune-predictions",
+  "pin": "course-library",
+  "aliases": [
+   "games/fifawcsim",
+   "games/goalguru",
+   "games/worldcupwizard",
+   "games/worldcupwizard-predictions"
+  ],
+  "to": "library/tables/world-cup-2026-results",
+  "hash": {}
+ },
+ "tools/yapyard-ai-chat": {
+  "title": "PromptPantry (formerly YapYard)", "id": "yapyard-ai-chat",
+  "pin": "course-library",
+  "aliases": [
+   "tools/modeltab",
+   "tools/promptplayground",
+   "apps/promptpantry-library",
+   "tools/transcripttidy-ai-exports",
+   "tools/aistudiocleaner",
+   "tools/chatterchomp",
+   "tools/transcripttidy",
+   "tools/promptplayground-ai-chat"
+  ],
+  "to": "library/promptpantry",
+  "hash": {
+   "transcripts": "tools/trimtuck-tools/transcripttidy",
+   "transcripts/help": "tools/trimtuck-tools/transcripttidy",
+   "transcripts/licences": "tools/trimtuck-tools/transcripttidy"
+  }
+ },
+ "references/sourcesifter-github-catalogue": {
+  "stub": true, "title": "SourceSifter GitHub Catalogue", "id": "sourcesifter-github-catalogue",
+  "pin": "course-library",
+  "aliases": [
+   "references/reporadar-github"
+  ],
+  "to": "library/free-apps",
+  "hash": {}
+ }
+}

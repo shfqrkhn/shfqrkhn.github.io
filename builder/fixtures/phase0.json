@@ -462,7 +462,7 @@
   ],
   "trimtuck-tools": [
     "tools/trimtuck-tools",
-    true,
+    false,
     [],
     []
   ],

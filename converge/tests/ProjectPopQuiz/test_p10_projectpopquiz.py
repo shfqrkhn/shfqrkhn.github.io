@@ -111,10 +111,27 @@ def test_projectpopquiz_4(page):
     fits(page)
 
 
+def test_projectpopquiz_notes_in_export(page):
+    """Typed question notes travel in the log export and come back on import."""
+    open_quiz(page)
+    page.evaluate("() => { PMQ_API.saveQuestionNote('q-one', 'alpha'); PMQ_API.saveQuestionNote('q-two', 'beta'); }")
+    with page.expect_download() as got:
+        page.evaluate("() => document.getElementById('exportLogBtn').click()")
+    env = json.loads(Path(got.value.path()).read_text(encoding="utf-8"))
+    assert env["data"]["notes"] == {"q-one": "alpha", "q-two": "beta"}
+    page.evaluate("() => { localStorage.removeItem('pmquiz.notes'); PMQ_API.saveQuestionNote('q-two', 'newer'); }")
+    env["data"]["notes"]["bad"] = 7
+    page.set_input_files("#importLog", files=[{"name": "log.json", "mimeType": "application/json", "buffer": json.dumps(env).encode()}])
+    page.wait_for_function("() => document.getElementById('logStatus').textContent.startsWith('Imported')")
+    assert page.evaluate("() => PMQ_API.loadQuestionNotes()") == {"q-one": "alpha", "q-two": "newer"}
+    fits(page)
+
+
 if __name__ == "__main__":
     run([
         ("test_projectpopquiz_baseline", test_projectpopquiz_baseline),
         ("test_projectpopquiz_2", test_projectpopquiz_2),
         ("test_projectpopquiz_3", test_projectpopquiz_3),
         ("test_projectpopquiz_4", test_projectpopquiz_4),
+        ("test_projectpopquiz_notes_in_export", test_projectpopquiz_notes_in_export),
     ])

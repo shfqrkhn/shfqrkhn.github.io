@@ -60,9 +60,9 @@
 <script>
 (function(){
   const pendingKey = 'egg-salad-restore-pending';
-  const base = ['egg-salad-before-restore','egg-salad-steps-done','egg-salad-user-notes','egg-salad-batch','egg-salad-pantry'];
+  const base = ['egg-salad-before-restore','egg-salad-steps-done','egg-salad-user-notes','egg-salad-batch','egg-salad-pantry','egg-salad-units','egg-salad-user-notes_backup'];
   for (let i = 0; i < 100; i++) base.push('ingredient-' + i + '-checked');
-  const keys = base.slice();
+  const keys = base.concat('spoon.favs', 'spoon.cooklog');
   try {
     const recipes = JSON.parse(document.getElementById('recipe-content').textContent);
     (Array.isArray(recipes) ? recipes : []).forEach(function(recipe){
@@ -914,7 +914,7 @@ renderRecipe();
 var halves=2;
 var unitsBtn=$('#units');
 function paintUnits(){unitsBtn.setAttribute('aria-pressed',metric?'true':'false');unitsBtn.lastChild.textContent=metric?'US units':'Metric';unitsBtn.setAttribute('aria-label',metric?'Showing metric. Switch to US units':'Showing US units. Switch to metric');}
-try{metric=localStorage.getItem('egg-salad-units')==='metric';}catch(e){}
+metric=sget('egg-salad-units')==='metric';
 function applyBatch(){
   var mult=frac(halves+'/2');
   $$('.q').forEach(function(el){el.textContent=qText(el,mult);});
@@ -1301,12 +1301,28 @@ function migrate(o){
 window.__eggSchema={SCHEMA:SCHEMA,migrate:migrate};
 var KEYS=['egg-salad-batch','egg-salad-steps-done','egg-salad-user-notes','egg-salad-units','eggsalad.look','egg-salad-pantry','egg-salad-timers'];
 /* every key this page owns: the fixed ones, plus any stored key with its prefixes (step backups, notes backup, wake lock choice) */
-var OWN=/^(egg-salad-|eggsalad\.|eggs\.|ingredient-\d+-checked$)/;
+var OWN=/^(egg-salad-|eggsalad\.|eggs\.|spoon\.|ingredient-\d+-checked$)/;
 function allKeys(){var k=KEYS.slice(),i,n;for(i=0;i<60;i++){k.push('ingredient-'+i+'-checked');}k.push(NK+'_backup','eggs.awake','eggs.sound');
   try{for(i=0;i<localStorage.length;i++){n=localStorage.key(i);if(n&&OWN.test(n)&&k.indexOf(n)<0){k.push(n);}}}catch(e){}
   Object.keys(mem).forEach(function(m){if(k.indexOf(m)<0){k.push(m);}});return k;}
+/* Saved items outside the open recipe's own fields: favourites, cook log, units and every other recipe. */
+var FIELDS=['egg-salad-steps-done','egg-salad-user-notes','egg-salad-batch','egg-salad-pantry'],EXTRA=['egg-salad-units','egg-salad-user-notes_backup'];
+for(var fi=0;fi<100;fi++){FIELDS.push('ingredient-'+fi+'-checked');}
+function savedKeys(){
+  var k=['spoon.favs','spoon.cooklog'],open=FIELDS.map(storeKey);
+  DATA.forEach(function(r){
+    if(!r||typeof r.id!=='string'){return;}
+    var pre=r.id==='eggspress-egg-salad'?'':'spoon.'+r.id+'.';
+    FIELDS.concat(EXTRA).forEach(function(f){if(open.indexOf(pre+f)<0){k.push(pre+f);}});
+  });
+  return k;
+}
+function savedItems(){var o={};savedKeys().forEach(function(k){var v=null;try{v=localStorage.getItem(k);}catch(e){}if(v!==null){o[k]=v;}});return o;}
+function repaintSaved(){document.dispatchEvent(new Event('spoon:saved'));}
 function buildExport(){
   return {app:'apex-egg-salad',appVersion:APP_VERSION,schemaVersion:SCHEMA,exportedAt:new Date().toISOString(),data:{
+    recipeId:cur?cur.id:undefined,
+    saved:savedItems(),
     batchHalves:halves,
     ingredientsChecked:ingBoxes.map(function(b){return b.checked;}),
     stepsDone:stepBoxes.map(function(b){return b.checked;}),
@@ -1331,7 +1347,7 @@ $('#del-yes').addEventListener('click',function(){
   var f0=failN;delete document.documentElement.dataset.restorePending;allKeys().forEach(sdel);notesBase='';wlOff=false;if(wlBtn&&!wlBtn.hidden){wlGet();}
   ingBoxes.forEach(function(b){b.checked=false;});stepBoxes.forEach(function(b){b.checked=false;});paintSteps();
   notes.value='';halves=2;metric=false;paintUnits();omnLook.set(null);applyBatchNoSave();
-  pantry=[];paintPantry();timers.forEach(function(t){t.reset();});exitCook(true);
+  pantry=[];paintPantry();repaintSaved();timers.forEach(function(t){t.reset();});exitCook(true);
   dc.hidden=true;$('#help-status').textContent=(failN===f0?'Deleted.':'Not saved: this browser blocked storage. Deleted on this page only.');
 });
 /* ---------- restore from backup: validate, preview, confirm, then commit ---------- */
@@ -1339,6 +1355,7 @@ var impData=null,impRevision=null,ic=$('#imp-confirm'),ifile=$('#imp-file'),hst=
 var restoreKey='egg-salad-restore-pending';
 var restoreKeys=['egg-salad-before-restore',SK,NK,'egg-salad-batch',PK].concat(
   ingBoxes.map(function(_,i){return 'ingredient-'+i+'-checked';})).map(storeKey);
+savedKeys().forEach(function(k){if(restoreKeys.indexOf(k)<0){restoreKeys.push(k);}});
 function restoreRevision(){
   return JSON.stringify(restoreKeys.map(function(key){return [key,localStorage.getItem(key)];}));
 }
@@ -1369,6 +1386,17 @@ function checkBackup(o){
   if(typeof d.notes!=='string'||d.notes.length>100000){return 'Bad notes.';}
   if(d.look!==undefined&&typeof d.look!=='string'){return 'Bad colour.';}
   if(d.pantry!==undefined&&!(Array.isArray(d.pantry)&&d.pantry.length<=PMAX&&d.pantry.every(function(x){return typeof x==='string'&&x.length<=PLEN;}))){return 'Bad pantry.';}
+  if(d.recipeId!==undefined&&cur&&d.recipeId!==cur.id){return 'Made on another recipe. Open that recipe, then restore.';}
+  if(d.saved!==undefined){
+    if(!d.saved||typeof d.saved!=='object'||Array.isArray(d.saved)){return 'Bad saved items.';}
+    var known=savedKeys();
+    for(var k in d.saved){
+      if(known.indexOf(k)<0){continue;}
+      var v=d.saved[k];
+      if(typeof v!=='string'||v.length>100000){return 'Bad saved items.';}
+      if(k==='spoon.favs'||k==='spoon.cooklog'){var list=null;try{list=JSON.parse(v);}catch(e){}if(!Array.isArray(list)){return 'Bad saved items.';}}
+    }
+  }
   return null;
 }
 var LOOKS=['auto','paper','charcoal','black'];
@@ -1395,7 +1423,7 @@ ifile.addEventListener('change',function(){
     }
     impData=o.data;
     var n=impData.stepsDone.filter(Boolean).length;
-    $('#imp-msg').textContent='Backup: batch '+fmtFrac(frac(impData.batchHalves+'/2'))+'x, '+n+' step'+(n===1?'':'s')+' done, notes '+(impData.notes?'yes':'no')+'. Replace current ticks, batch, notes, pantry and look?';
+    $('#imp-msg').textContent='Backup: batch '+fmtFrac(frac(impData.batchHalves+'/2'))+'x, '+n+' step'+(n===1?'':'s')+' done, notes '+(impData.notes?'yes':'no')+'. Replace current ticks, batch, notes, pantry'+(Object.keys(impData.saved||{}).length?', look, favourites, cook log and other recipes?':' and look?');
     hst.textContent='Confirm or cancel.';
     ic.hidden=false;$('#imp-no').focus();
   };
@@ -1409,6 +1437,8 @@ $('#imp-yes').addEventListener('click',function(){
   ingBoxes.forEach(function(b,i){plan.push([storeKey('ingredient-'+i+'-checked'),String(!!d.ingredientsChecked[i])]);});
   plan.push([storeKey(SK),JSON.stringify(steps)],[storeKey(NK),d.notes],[storeKey('egg-salad-batch'),String(d.batchHalves)]);
   if(Array.isArray(d.pantry)){plan.push([storeKey(PK),JSON.stringify(pClean(d.pantry))]);}
+  var known=savedKeys();
+  Object.keys(d.saved||{}).forEach(function(k){if(known.indexOf(k)>-1){plan.push([k,d.saved[k]]);}});
   var r;
   try { r=OmnBackup.replacePreferences(localStorage,restoreKey,restoreKeys,plan,impRevision); }
   catch (_) { r='failed'; }
@@ -1432,6 +1462,7 @@ $('#imp-yes').addEventListener('click',function(){
   if(Array.isArray(d.pantry)){pantry=pClean(d.pantry);paintPantry();}
   halves=d.batchHalves;applyBatchNoSave();
   if(d.look&&LOOKS.indexOf(d.look)>-1){omnLook.set(d.look);}
+  repaintSaved();metric=sget('egg-salad-units')==='metric';paintUnits();applyBatchNoSave();
   hst.textContent='Restored. The previous state is kept in this browser as a recovery copy.';
   $('#imp-open').focus();
 });
@@ -1504,6 +1535,7 @@ var inRecipe=false,appTitle='Recipes \u00b7 SpoonSpool',pushedModal=false,lastVi
     if(!ul.children.length){ul.appendChild(E('li',null,'No recipes.'));}
   }
   if($('#recipe-search'))$('#recipe-search').addEventListener('input',paintIndex);
+  document.addEventListener('spoon:saved',paintIndex);
   paintIndex();
 })();
 function setHash(h,push){var u=location.pathname+location.search+(h?'#'+h:'');if(push){history.pushState(null,'',u);}else{history.replaceState(null,'',u);}}
@@ -1582,6 +1614,7 @@ window.addEventListener('hashchange',function(){showView(false);});
     $('#cook-state').textContent=rec?'Cook saved.':'Cook not saved.';
     paintCook();
   });
+  document.addEventListener('spoon:saved',paintCook);
   paintCook();
   if($('#recipe-preview'))$('#recipe-preview').addEventListener('click',function(){
     var prev=previewRecipe($('#recipe-text').value),box=$('#recipe-preview-out');box.textContent='';

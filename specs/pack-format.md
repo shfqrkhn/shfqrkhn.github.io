@@ -56,6 +56,18 @@ The change has failed, even if it works, if a pack can run script, if a quiz ans
 - **AC-7:** With no pack records present, the built Library, search files and existing item pages are unchanged.
 - **AC-8:** A test writes a fixture guide and a fixture quiz, builds their pages, checks AC-3 to AC-6, and checks that markup in pack text stays text.
 
+## Table packs
+
+Added 2026-12-25 for the handheld game list. A record of kind `table` is listed at `library/tables/<id>/`. Its payload file is `<id>.json.gz`, at most 1 MiB gzipped (16 MiB unpacked):
+
+`{schemaVersion: 1, columns: [{id, title, type, filter, list?, key?, group?, order?, sum?}], rows: [[...]], details?: {}, sources?: [{title, href}]}`
+
+- `type` is `text`, `number`, `date` (`YYYY-MM-DD`) or `link` (`https://` only). A cell is empty (`null`), one value, or a list of values. A row has one cell per column.
+- `list` columns form the grid; the rest show when a row is opened. The filter box searches the `filter` columns. `order` sorts a text column by rank instead of spelling. Columns that share a `group` hold matching lists and are shown together.
+- One number column may set `sum`; the table then also needs a number column `qty`. Both become inputs, and the page totals quantity × price over all rows. These optional columns shape the totals: `max` (largest quantity), `cap` (largest quantity in the starter total, which appears only if a row has one), `included` (quantity that costs nothing), and `needs` with `needsQty` (the row counts only when the row named in `needs` has at least that quantity). Edits are not stored.
+- A part of `details` keyed by the values of the `key` column is shown with its row. Any other part is shown once, under About this table.
+- The page fetches its file when opened and needs `connect-src 'self'`; other pack pages do not. Search reads the column names, row names and source titles. Nothing is stored.
+
 ## Storage and offline
 
 No new storage keys. Pack pages are not added to the offline cache in this slice, matching Library text items.

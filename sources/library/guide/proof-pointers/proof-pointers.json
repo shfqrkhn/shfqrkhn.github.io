@@ -1,0 +1,40 @@
+{
+ "schemaVersion": 1,
+ "sections": [
+  {
+   "id": "ask-first",
+   "title": "Ask first",
+   "text": "Write the question and the limits of the search before you collect anything."
+  },
+  {
+   "id": "collect",
+   "title": "Collect only what you need",
+   "text": "Collect only what you need. Record where each item came from and when."
+  },
+  {
+   "id": "hash-and-note",
+   "title": "Hash and note",
+   "text": "Hash every file and keep the digest. Note any step that touches a person and why."
+  },
+  {
+   "id": "check",
+   "title": "Check independently",
+   "text": "Check each claim against more than one independent source. Say where sources depend on each other."
+  },
+  {
+   "id": "report",
+   "title": "Report honestly",
+   "text": "Report what you found, what you could not confirm, and how you checked it."
+  }
+ ],
+ "sources": [
+  {
+   "title": "Verification Handbook",
+   "href": "https://verificationhandbook.com/"
+  },
+  {
+   "title": "Bellingcat online investigations toolkit",
+   "href": "https://bellingcat.gitbook.io/toolkit"
+  }
+ ]
+}

@@ -460,6 +460,11 @@
   }
   const unique = a => new Set(a.map(p => p.id)).size === a.length;
   const UNITS = ['c', 'f'], WARMTH = [-1, 0, 1];
+  function cleanLog(places, log) {
+    const out = {};
+    for (const p of places) { const rows = log && Array.isArray(log[p.id]) ? log[p.id].filter(validRow) : []; if (rows.length) out[p.id] = rows.slice(-LOG_DAYS); }
+    return out;
+  }
   function readState(text, units) {
     const s = { schema: 1, places: [], activeId: null, units, warmth: 0, cache: {}, log: {} };
     let j = null; try { j = JSON.parse(text); } catch (e) { return s; }
@@ -469,13 +474,13 @@
     if (UNITS.includes(j.units)) s.units = j.units;
     if (WARMTH.includes(j.warmth)) s.warmth = j.warmth;
     if (j.cache && typeof j.cache === 'object' && !Array.isArray(j.cache)) s.cache = j.cache;
-    for (const p of s.places) { const rows = j.log && Array.isArray(j.log[p.id]) ? j.log[p.id].filter(validRow) : []; if (rows.length) s.log[p.id] = rows.slice(-LOG_DAYS); }
+    s.log = cleanLog(s.places, j.log);
     return s;
   }
   const validBackup = b => Boolean(b && b.app === 'drizzlediva-weather' && b.schema === 1 && Array.isArray(b.places) && b.places.length <= MAX_PLACES && b.places.every(validPlace) && unique(b.places) &&
     UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
 
-  const api = { HOUR, OLD_MS, MAX_PLACES, SEARCH_MAX, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, parseSearch, searchQuery, filterSearch, readSearch, placeLabel, looksPostal, searchMiss, rankSearch, withSearchCode, fromLink, readState, validBackup,
+  const api = { HOUR, OLD_MS, MAX_PLACES, SEARCH_MAX, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, parseSearch, searchQuery, filterSearch, readSearch, placeLabel, looksPostal, searchMiss, rankSearch, withSearchCode, fromLink, readState, cleanLog, validBackup,
     soon, wetSoon, frost, airCountry, moved, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

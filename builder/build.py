@@ -185,6 +185,10 @@ def inline_engine(raw, what=""):
 
 
 import single_file  # noqa: E402
+import moved  # noqa: E402
+MOVES = moved.load()
+import modes  # pages inside a host: no tile, no registry entry
+MODES = modes.load()
 from vendor_inline import VENDOR_FILES, VENDOR_MARK, inline_vendor  # noqa: E402,F401
 
 
@@ -359,7 +363,7 @@ if os.path.isdir(os.path.join(V, "vendor")):
 import tempfile, shutil
 _stage = tempfile.mkdtemp()
 _root = HOME
-_staged = ["builder/registry.json", "builder/icons.json", "builder/topics.json", "builder/today_data.json", "builder/app-starter.html", "README.md", "LICENSE",
+_staged = ["builder/registry.json", "builder/modes.json", "builder/icons.json", "builder/topics.json", "builder/today_data.json", "builder/app-starter.html", "README.md", "LICENSE",
            "CONTRIBUTING.md", "SECURITY.md", "requirements.txt", ".gitignore", ".gitleaks.toml", "site/scripts/check_secrets.py", ".github/pull_request_template.md", ".github/dependabot.yml", ".gitattributes", "builder/brand.json", "builder/sw.template.js", "builder/freshness.json"]
 _staged += [".github/workflows/" + _f for _f in sorted(os.listdir(os.path.join(_root, ".github", "workflows")))] if os.path.isdir(os.path.join(_root, ".github", "workflows")) else []
 _staged += ["converge/" + _f for _f in sorted(os.listdir(os.path.join(_root, "converge"))) if _f.endswith((".py", ".json", ".md"))] if os.path.isdir(os.path.join(_root, "converge")) else []
@@ -763,7 +767,7 @@ tj = json.dumps({k: today[k] for k in ("quotes", "reflections", "meditations", "
 catalog = [dict(id=a["id"], title=a["title"], tagline=a.get("tagline", ""), kind=a["kind"], form=a.get("form", "single"), license=a.get("license", "MIT"), own_pwa=bool(a.get("own_pwa")),
                 address=(a["url"] if a.get("form") == "remote" else "./%s/" % a["dir"]), version=a["version"], sha256=a["sha256"], size=a["size"],
                 topic=a["topic"], sensitive=a["sensitive"], archived=a["archived"], hue=a.get("hue")) for a in apps]
-cj = json.dumps(dict(version=VERSION, apps=catalog), ensure_ascii=False, indent=1).replace("<", "\\u003c")  # no < at all, so no title can open a tag or comment inside the script
+cj = json.dumps(dict(version=VERSION, apps=catalog, modes=sorted(MODES), stubs=sorted(moved.stubs(MOVES, {a["dir"] for a in apps if a["dir"]})), retired=moved.retired_rows(MOVES, {a["dir"] for a in apps if a["dir"]})), ensure_ascii=False, indent=1).replace("<", "\\u003c")  # no < at all, so no title can open a tag or comment inside the script
 # freshness: one authored ledger of meaningful published events (builder/freshness.json), never file times or automated scans.
 # Each event: id (immutable, unique), page (an active, public page id), type (content, course or software), date (UTC publication, YYYY-MM-DD), summary.
 # The hub marks a row for 14 UTC calendar days including the publication day; a future date is not shown until it arrives.
@@ -867,6 +871,8 @@ main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .omn-app-row:last-child{border-bottom:none}
 .omn-app-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .omn-app-badge{font-size:.75rem;color:var(--acc);white-space:nowrap}
+@media(max-width:600px){.omn-app-row{flex-wrap:wrap}.omn-app-name,.omn-app-badge{flex:1 0 100%;white-space:normal}.omn-app-list{max-height:60vh}}
+.omn-app-row button{white-space:nowrap}
 .omn-about-status{min-height:1.2em;margin:var(--s1) 0;font-size:.85rem;color:var(--acc)}
 /* Keep the ō brand mark static on all displays. */
 @media(forced-colors:active){.brand b::before{color:CanvasText}}
@@ -958,6 +964,7 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
    if(age>=0&&age<108e5&&at.name&&now){line=at.name+": "+now+" when last checked";if(d&&t(d.hi)&&t(d.lo))line+=", high "+t(d.hi)+", low "+t(d.lo)}}catch(e){line=""}
   if(line){var a=p.firstChild||p.appendChild(document.createElement("a"));a.href="./apps/drizzlediva-weather/";a.textContent=line}p.hidden=!line}
  show();document.addEventListener("visibilitychange",function(){if(!document.hidden)show()});window.addEventListener("pageshow",show)})();
+@@MOVED_PINS@@
 /* yours: pins and recent opens stay on this device; the full catalogue always stays below */
 (function(){var YK="hub.yours.v1",MAX=12,sec=$("yours"),rows=$("yoursRows");if(!sec||!rows||typeof localStorage==="undefined")return;
  function qpin(id){return document.querySelector('button.pin[data-id="'+id+'"]')}
@@ -1178,6 +1185,7 @@ if("serviceWorker" in navigator){
 
 GJS = """(function(){var L=["paper","charcoal"],K="hub.prefs.v1",R=document.documentElement;function dark(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}function sys(){return dark()?"charcoal":"paper"}function norm(v){if(v==="light")return"paper";if(v==="dark")return"charcoal";if(v==="oled")return"black";return v}function read(){try{var s=JSON.parse(localStorage.getItem(K)||"null");if(s&&typeof s==="object"&&!Array.isArray(s)){var l=norm(s.look);if(L.indexOf(l)>=0||l==="black"||l==="ink")return l}}catch(e){}return null}function cur(){return read()||sys()}function apply(l){R.setAttribute("data-look",l);R.setAttribute("data-omn-theme","precision-slab");var b=document.getElementById("look");if(b){var d=l==="charcoal"||l==="black",nx=d?"Light":"Dark";b.setAttribute("aria-pressed",d?"true":"false");b.setAttribute("aria-label","Look: switch to "+nx);b.setAttribute("title","Look: "+(d?"Dark":"Light")+" (switch to "+nx+")")}}function save(l){try{var raw=JSON.parse(localStorage.getItem(K)||"null");var c=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{schemaVersion:1};c.schemaVersion=1;c.look=l;localStorage.setItem(K,JSON.stringify(c))}catch(e){}}apply(cur());var b=document.getElementById("look");if(b)b.addEventListener("click",function(){var c=R.getAttribute("data-look")||cur(),n=c==="charcoal"||c==="black"?"paper":"charcoal";apply(n);save(n)});window.addEventListener("storage",function(e){if(e.key===K||e.key===null)apply(cur())});try{var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(mq&&mq.addEventListener)mq.addEventListener("change",function(){if(!read())apply(sys())})}catch(e){}})();"""
 def sri(s): return "sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
+JS = JS.replace("@@MOVED_PINS@@", moved.pin_script(moved.pins(MOVES, {a["dir"] for a in apps if a["dir"]})))
 csp = "default-src 'none'; script-src 'self' '%s'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" % sri(JS)
 # Today: a dated snapshot of the source date's four pieces is in the page, so it reads in full with no script, in print and if today.json fails.
 # The script then follows the reader's date (same year-day index as here) and turns the four into a controlled carousel.
@@ -1328,6 +1336,9 @@ if any(a.get("form", "single") == "bundle" for a in ship):
     _cj = json.dumps(
         dict(
             version=VERSION,
+            modes=sorted(MODES),
+            stubs=sorted(moved.stubs(MOVES, {a["dir"] for a in apps if a["dir"]})),
+            retired=moved.retired_rows(MOVES, {a["dir"] for a in apps if a["dir"]}),
             apps=[
                 dict(
                     id=a["id"],
@@ -1438,16 +1449,34 @@ if any(x == "library" or x.startswith("library/") for x in [a["dir"] or "" for a
     fail(["a page or alias uses /library/, which is the Library directory"])
 import course_index
 _courses, _lessons = course_index.build(apps, COURSE_SHELVES)
+_problems = modes.problems(MODES, ["library"] + [a["dir"] for a in apps if a["dir"] and not a.get("archived")], V,
+                           taken=[a["dir"] for a in apps if a["dir"]])
+if _problems:
+    fail(["modes.json: " + p for p in _problems])
 # The lesson words are asked for on the first search; they are saved offline with the rest of the Library.
 SHELL += ["./library/"] + ["./library/" + f for f in search_index.write(
     os.path.join(OUT, "library"),
     # The Library is found in search by the name its course shelf had.
     apps + [{"title": "Library", "dir": "library", "kind": "apps", "former_names": ["ScrollShed"], "aliases": [],
              "blurb": "Courses, guides and text to use again.", "keywords": "courses lessons shelf", "tagline": "",
-             "archived": False, "sensitive": False}], [r for r, _ in _records], css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS, courses=_courses, lessons=_lessons,
+             "archived": False, "sensitive": False}] + modes.rows(MODES), [r for r, _ in _records], css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS, courses=_courses, lessons=_lessons,
     shelves=COURSE_SHELVES, xref=COURSE_XREF) if f != "index.html"]
 import library_items  # text item pages; left out of SHELL, so they are not saved offline
 library_items.write(os.path.join(OUT, "library"), _records, css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS)
+# after the Library directory, which starts its folder from empty
+for _address, _mode in MODES.items():
+    _source = resolve(_mode["source"])
+    _body = framed(dict(_mode, id=_mode["keys"]), read_source(_source))
+    assert _source not in SIDE_CARS, ("a mode with side files is not supported yet", _address)
+    _body = modes.home_link(_body, _mode.get("back", "Library"))
+    _body = modes.deepen(_body, _address.count("/") - 1)
+    os.makedirs(os.path.join(OUT, *_address.split("/")), exist_ok=True)
+    with open(os.path.join(OUT, *_address.split("/"), "index.html"), "wb") as _fh:
+        _fh.write(_body)
+    # one word before the first "-", so the worker never mistakes another page's cache for an older copy of this one;
+    # -v<n>-<hash> is the shape the worker reads to find older copies of a page
+    _cache = "app-%s-v1-%s" % (_address.replace("/", "_").replace("-", "_"), hashlib.sha256(_body).hexdigest()[:8])
+    PAGES[_address] = {"cache": _cache, "start": "./%s/" % _address, "bytes": len(_body)}
 import rebuild_assets
 rebuild_assets.emit(apps, VERSION)
 _r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_demo_mode_sync.py")], capture_output=True, text=True, cwd=OM)
@@ -1461,26 +1490,38 @@ for _f in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch
     shutil.copyfile(os.path.join(OM, "pwa-icons", _f), os.path.join(OUT, "icons", _f))
 shutil.copyfile(os.path.join(OM, "pwa-icons", "favicon.svg"), os.path.join(OUT, "icon.svg"))
 SHORTCUT_APPS = [("Tasks", "tickletodo-tasks"), ("Workout", "flexxfiles-workout-log"), ("Recipes", "spoonspool-recipes"), ("Radio", "mellowmuffle-radio")]  # long-press the installed icon
+_shortcut_to = {a["folder"]: a["dir"] for a in apps if a["dir"] and not a["sensitive"]}
+_shortcut_to.update({m["keys"]: address for address, m in MODES.items()})  # a page that moved opens in its host
 manifest = dict(
     id="./", name=BN, short_name=BN, description=BRAND["manifest_description"], lang="en", dir="ltr",
     start_url="./", scope="./", display="standalone", display_override=["standalone", "minimal-ui"], orientation="any",
     background_color="#faf8f4", theme_color="#f7f4ee", categories=["productivity", "utilities", "lifestyle"], prefer_related_applications=False,
     icons=[dict(src="./icons/icon-192.png", sizes="192x192", type="image/png", purpose="any"), dict(src="./icons/icon-512.png", sizes="512x512", type="image/png", purpose="any"),
            dict(src="./icons/icon-maskable-512.png", sizes="512x512", type="image/png", purpose="maskable"), dict(src="./icon.svg", sizes="any", type="image/svg+xml", purpose="any")],
-    shortcuts=[dict(name=t, short_name=t, url="./%s/" % a["dir"], icons=[dict(src="./icons/icon-192.png", sizes="192x192", type="image/png")])
-               for t, f in SHORTCUT_APPS for a in apps if a["folder"] == f and a["dir"] and not a["sensitive"]])
+    shortcuts=[dict(name=t, short_name=t, url="./%s/" % _shortcut_to[f], icons=[dict(src="./icons/icon-192.png", sizes="192x192", type="image/png")])
+               for t, f in SHORTCUT_APPS if f in _shortcut_to])
 open(os.path.join(OUT, "manifest.webmanifest"), "w", encoding="utf-8", newline="\n").write(json.dumps(manifest, indent=1) + "\n")
 FWD = {a["folder"]: a["dir"] for a in apps if a["dir"]}  # the first flat address, from before pages were grouped
 for a in apps:
     for al in a.get("aliases", []):
         if a["dir"]:
             FWD[al] = a["dir"]; FWD.setdefault(al.split("/")[-1], a["dir"])
-NF_SCRIPT = (
-    '(function(){var m=%s,h=Object.prototype.hasOwnProperty,s=location.pathname.split("/").filter(Boolean),k=s.slice(0,2).join("/"),t=h.call(m,k)?m[k]:h.call(m,s[0])?m[s[0]]:"";if(t)location.replace("/"+t+"/"+location.search+location.hash);'
-    'var d=!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches),lk=d?"charcoal":"paper";'
+_live = {a["dir"] for a in apps if a["dir"]}
+_dests = [d for e in MOVES.values() for d in [e.get("to", "")] + list(e.get("hash", {}).values())]
+_anchors = {}
+for _page in {d.split("#")[0] for d in _dests}:
+    _file = os.path.join(OUT, *_page.split("/"), "index.html")
+    if os.path.isfile(_file):
+        with open(_file, encoding="utf-8") as _fh:
+            _anchors[_page] = set(re.findall(r'\sid="([^"]+)"', _fh.read()))
+_bad = moved.problems(MOVES, _live, set(_anchors), _anchors)
+if _bad:
+    fail(["moved.json: " + "; ".join(_bad)])
+FWD.update(moved.forwards(MOVES, _live))
+NF_SCRIPT = moved.nf_script(FWD) + (
+    '(function(){var d=!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches),lk=d?"charcoal":"paper";'
     'try{var st=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null"),nl=st&&typeof st==="object"&&!Array.isArray(st)?(st.look==="light"?"paper":st.look==="dark"?"charcoal":st.look==="oled"?"black":st.look):null;if(["paper","charcoal","black","ink"].indexOf(nl)>=0)lk=nl}catch(e){}document.documentElement.setAttribute("data-look",lk);'
     'if(navigator.onLine===false){var o="This page is not saved for offline use yet. Open it once while online, or save it in Settings on the home page.";document.getElementById("lostMsg").textContent=o}})();'
-    % json.dumps(FWD, separators=(",", ":"))
 )
 NF = ('<!doctype html>\n<html lang="en" data-look="paper"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'@@SCRIPT_HASH@@\'; style-src \'unsafe-inline\'; img-src \'self\' data:; base-uri \'none\'; form-action \'none\'">'
@@ -1489,6 +1530,10 @@ NF = ('<!doctype html>\n<html lang="en" data-look="paper"><head><meta charset="u
       '<script>@@NF_SCRIPT@@</script></body></html>\n')
 NF = NF.replace("@@BN@@", html.escape(BN)).replace("@@CSS@@", CSS).replace("@@HOME@@", UI("home")).replace("@@SCRIPT_HASH@@", sri(NF_SCRIPT)).replace("@@NF_SCRIPT@@", NF_SCRIPT)
 open(os.path.join(OUT, "404.html"), "w", encoding="utf-8", newline="\n").write(NF)
+for _old, _to in moved.stubs(MOVES, _live).items():
+    os.makedirs(os.path.join(OUT, *_old.split("/")), exist_ok=True)
+    with open(os.path.join(OUT, *_old.split("/"), "index.html"), "w", encoding="utf-8", newline="\n") as _fh:
+        _fh.write(moved.stub_page(_to, NF_SCRIPT, sri(NF_SCRIPT)))
 # the worker last, once every shell file is written: its shell cache is named by a hash of the page list, the shell list and the shell's bytes,
 # so any change to the hub shell installs a new cache even when the hub version number stays the same
 def _shell_file(u):
@@ -1502,14 +1547,16 @@ for _p in PAGES.values():
     _p["digests"] = {u: _digest(u) for u in list(_p.get("files") or [_p["start"]]) + list(_p.get("heavy") or [])}
 _shell_digests = {u: _digest(u) for u in SHELL}
 _swt = open(os.path.join(OM, "sw.template.js"), encoding="utf-8").read()
-_rel = hashlib.sha256(json.dumps([SHELL, PAGES], sort_keys=True).encode() + b"\0" + _swt.encode())  # the worker's own code too: a new worker never shares a shell cache name with the old one
+_retired = moved.retired(MOVES, {a["dir"] for a in apps if a["dir"]})
+_rel = hashlib.sha256(json.dumps([SHELL, PAGES, _retired], sort_keys=True).encode() + b"\0" + _swt.encode())  # the worker's own code too: a new worker never shares a shell cache name with the old one
 for _u in SHELL:
     _rel.update(_u.encode() + b"\0" + open(_shell_file(_u), "rb").read())
 _hub_name = "hub-shell-v" + VERSION + "-" + _rel.hexdigest()[:12]
 _prev_path = os.path.join(OM, "sw-release.json")
 sw = (_swt.replace("@@VERSION@@", VERSION + "-" + _rel.hexdigest()[:12])
       .replace("@@SHELL_DIGESTS@@", json.dumps(_shell_digests))
-      .replace("@@SHELL@@", json.dumps(SHELL)).replace("@@PAGES@@", json.dumps(PAGES, indent=1)))
+      .replace("@@SHELL@@", json.dumps(SHELL)).replace("@@PAGES@@", json.dumps(PAGES, indent=1))
+      .replace("/*@@RETIRED@@*/", ",".join(json.dumps(s) for s in _retired)))
 open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8", newline="\n").write(sw)
 _fp = _rel.hexdigest()
 _rel_payload = dict(hub=_hub_name, shellFingerprint=_fp, updated=__import__("datetime").date.today().isoformat())

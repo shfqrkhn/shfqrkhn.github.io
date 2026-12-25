@@ -5,6 +5,8 @@ This gate does not load the private name list (that runs in check_privacy.py whe
 see docs/PRIVACY.md. Personal-data patterns and credentials in file bodies are handled by
 check_privacy.py in the build (sources, generated output, and staged root files).
 """
+import gzip
+import zlib
 import os
 import re
 import subprocess
@@ -46,6 +48,7 @@ SKIP_REL_SEGMENTS = (
     "sources/nesteggninja/src/bundle/",
 )
 TEXT_EXT = {
+    ".gz",
     ".html", ".js", ".json", ".md", ".txt", ".py", ".css", ".xml", ".yml", ".yaml", ".toml", ".sh", ".svg",
 }
 
@@ -116,9 +119,16 @@ def main():
                 "forbidden path or file name: %s (local-only or private material must not be committed)" % rel
             )
         try:
-            text = open(path, encoding="utf-8", errors="replace").read()
+            raw = open(path, "rb").read()
         except OSError:
             continue
+        if raw[:2] == bytes([31, 139]):  # gzip: scan what it holds
+            try:
+                raw = gzip.decompress(raw)
+            except (OSError, EOFError, zlib.error):
+                problems.append("%s: a gzip file that cannot be unpacked cannot be checked" % rel)
+                continue
+        text = raw.decode("utf-8", errors="replace")
         for um in URL.finditer(text):
             u = um.group(0)
             if SENSITIVE_QUERY.search(u):

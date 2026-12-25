@@ -340,7 +340,7 @@
    "source": "apps/APPS-GUID-DiceDigest-v*.html",
    "topic": "games",
    "blurb": "Board game guides with hidden strategy, a game-night picker and a score pad. Not a rulebook.",
-   "keywords": "board games rules strategy shelf tabletop game night how to play rulebook cards dice picker what to play score pad scoresheet",
+   "keywords": "board games rules strategy shelf tabletop game night how to play rulebook cards dice picker what to play score pad scoresheet slysolve puzzle parlour lights out dials seed puzzle logic daily streak par game",
    "icon": "dicedigest-board-game-guides",
    "lazy": true,
    "private": false,
@@ -968,7 +968,7 @@
    "tagline": "Trim, convert, strip camera data",
    "lazy": true,
    "private": false,
-   "archived": true,
+   "archived": false,
    "license": "MIT",
    "hue": 26,
    "new_app_justification": "Approved in the expansion survey as TrimTuck batch A (L-068) under the slug trimtuck-tools, and listed as unchanged on main. No current app trims borders, converts formats, or removes camera metadata. The page is one lazy tools tile that uses canvas re-encoding and does no network I/O. Checked overlap with TrendTracker and PromptPlayground; neither edits images."

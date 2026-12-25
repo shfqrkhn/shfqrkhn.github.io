@@ -1,0 +1,967 @@
+{
+ "schemaVersion": 1,
+ "questions": [
+  {
+   "id": "ally-scope-safety-1",
+   "type": "open",
+   "prompt": "Which Ally models does this guide cover, and which one does it exclude?",
+   "answer": "It covers the original RC71L in Z1 Extreme and Z1 variants. It excludes the Ally X, model RC72LA."
+  },
+  {
+   "id": "ally-scope-safety-2",
+   "type": "open",
+   "prompt": "Whose instructions win when a tip in this guide differs from ASUS guidance?",
+   "answer": "ASUS guidance for your exact model wins. Treat this guide as a checklist, not as an authority."
+  },
+  {
+   "id": "ally-scope-safety-3",
+   "type": "open",
+   "prompt": "Inferred: A forum post gives a repair shortcut that skips the ASUS service steps. What do you do?",
+   "answer": "Follow the ASUS model-specific steps or use qualified service. A forum shortcut does not outrank the manufacturer."
+  },
+  {
+   "id": "ally-service-limits-1",
+   "type": "open",
+   "prompt": "Name four actions the stop conditions forbid.",
+   "answer": "Cutting supports, adding conductive shims near circuitry, installing unapproved batteries, and installing unapproved SSD adapters."
+  },
+  {
+   "id": "ally-service-limits-2",
+   "type": "open",
+   "prompt": "What must exist before you service storage?",
+   "answer": "Independent file backups, recovery media, encryption recovery keys and a rollback path. A restore point alone is not enough."
+  },
+  {
+   "id": "ally-service-limits-3",
+   "type": "open",
+   "prompt": "Does the microSD reader problem affect every RC71L?",
+   "answer": "No. ASUS documented failures on some units. Keep backups, watch for errors, and stop using a failing reader."
+  },
+  {
+   "id": "ally-service-limits-4",
+   "type": "open",
+   "prompt": "Inferred: A new part will not fit unless you bend a bracket. What next?",
+   "answer": "Stop. Do not force it. Check compatibility for your exact revision and ASUS guidance, or seek qualified service."
+  },
+  {
+   "id": "ally-roadmap-1",
+   "type": "open",
+   "prompt": "How many setup areas does the roadmap list, and which comes first?",
+   "answer": "Six. The first is initial setup: the update sequence and a hardware health check."
+  },
+  {
+   "id": "ally-roadmap-2",
+   "type": "open",
+   "prompt": "Which roadmap area covers Armoury Crate profiles?",
+   "answer": "System tuning: custom power profiles for different scenarios."
+  },
+  {
+   "id": "ally-roadmap-3",
+   "type": "open",
+   "prompt": "Is the roadmap order mandatory?",
+   "answer": "No. It is a checklist; confirm model, versions and ASUS instructions before each step."
+  },
+  {
+   "id": "ally-update-sequence-1",
+   "type": "open",
+   "prompt": "How many update sources does the Ally have, and what are they?",
+   "answer": "Four: Armoury Crate SE, MyAsus, Windows Update and the Microsoft Store."
+  },
+  {
+   "id": "ally-update-sequence-2",
+   "type": "open",
+   "prompt": "What must be connected before a firmware or BIOS update?",
+   "answer": "The manufacturer-approved power adapter."
+  },
+  {
+   "id": "ally-update-sequence-3",
+   "type": "open",
+   "prompt": "Should you install every optional driver Windows offers?",
+   "answer": "No. Review optional driver and firmware updates one by one against ASUS guidance."
+  },
+  {
+   "id": "ally-update-sequence-4",
+   "type": "open",
+   "prompt": "Why recheck the sources after finishing?",
+   "answer": "New updates can appear once earlier ones install."
+  },
+  {
+   "id": "ally-hardware-audit-1",
+   "type": "open",
+   "prompt": "Which command gives the battery report?",
+   "answer": "powercfg /batteryreport, run in Command Prompt as administrator."
+  },
+  {
+   "id": "ally-hardware-audit-2",
+   "type": "open",
+   "prompt": "Is the battery report a safety test?",
+   "answer": "No. It is a rough indicator that compares full-charge and design capacity."
+  },
+  {
+   "id": "ally-hardware-audit-3",
+   "type": "open",
+   "prompt": "Which Wi-Fi band does the audit suggest testing?",
+   "answer": "5 GHz, plus a Bluetooth device."
+  },
+  {
+   "id": "ally-first-tweaks-1",
+   "type": "open",
+   "prompt": "Does a restore point replace a file backup?",
+   "answer": "No. It is neither a file backup nor a substitute for tested recovery media."
+  },
+  {
+   "id": "ally-first-tweaks-2",
+   "type": "open",
+   "prompt": "Which two apps must you not remove?",
+   "answer": "Armoury Crate and MyAsus."
+  },
+  {
+   "id": "ally-first-tweaks-3",
+   "type": "open",
+   "prompt": "When may you change Core Isolation?",
+   "answer": "Only to diagnose a verified incompatibility; record the original and restore it after."
+  },
+  {
+   "id": "ally-first-tweaks-4",
+   "type": "open",
+   "prompt": "Where do you set up fingerprint sign-in?",
+   "answer": "Settings, Accounts, Sign-in options."
+  },
+  {
+   "id": "ally-local-account-1",
+   "type": "open",
+   "prompt": "Does a local account delete cloud copies or licences?",
+   "answer": "No. It only changes the sign-in identity; verify data and accounts separately."
+  },
+  {
+   "id": "ally-local-account-2",
+   "type": "open",
+   "prompt": "Why change one tweak at a time?",
+   "answer": "Tweaks can affect usability, accessibility or performance; one change at a time lets you reverse the cause."
+  },
+  {
+   "id": "ally-local-account-3",
+   "type": "open",
+   "prompt": "What must remain before you delete a Windows account?",
+   "answer": "Backups of files, recovery keys, licences and cloud-sync data, plus a working administrator account."
+  },
+  {
+   "id": "ally-local-account-4",
+   "type": "open",
+   "prompt": "Which Playnite options launch a console-style start?",
+   "answer": "Launch Playnite when you start your computer, and Launch in Fullscreen Mode."
+  },
+  {
+   "id": "ally-playnite-library-1",
+   "type": "open",
+   "prompt": "What must be true of any ROMs and BIOS files you use?",
+   "answer": "You must be legally entitled to use them."
+  },
+  {
+   "id": "ally-playnite-library-2",
+   "type": "open",
+   "prompt": "Which add-on shows campaign completion times?",
+   "answer": "HowLongToBeat."
+  },
+  {
+   "id": "ally-playnite-library-3",
+   "type": "open",
+   "prompt": "Which key switches Playnite to Fullscreen Mode?",
+   "answer": "F11."
+  },
+  {
+   "id": "ally-playnite-library-4",
+   "type": "open",
+   "prompt": "How do you add emulated games?",
+   "answer": "Main menu, Add Games, Emulated Games, then point to the EmuDeck ROMs folder."
+  },
+  {
+   "id": "ally-couch-control-1",
+   "type": "open",
+   "prompt": "Must Steam be running for the layout to work?",
+   "answer": "Yes, in the background; it can be minimized."
+  },
+  {
+   "id": "ally-couch-control-2",
+   "type": "open",
+   "prompt": "Which mapped button shows the on-screen keyboard?",
+   "answer": "The View (Back) button."
+  },
+  {
+   "id": "ally-couch-control-3",
+   "type": "open",
+   "prompt": "Where do you find the Desktop Layout button?",
+   "answer": "Main Steam window, Steam, Settings, Controller tab."
+  },
+  {
+   "id": "ally-power-fps-1",
+   "type": "open",
+   "prompt": "Which power mode suits light tasks, and at how many watts?",
+   "answer": "Silent, 10 W."
+  },
+  {
+   "id": "ally-power-fps-2",
+   "type": "open",
+   "prompt": "Is the 18 W manual profile the best setting?",
+   "answer": "No. It is a historical suggestion; test each game."
+  },
+  {
+   "id": "ally-power-fps-3",
+   "type": "open",
+   "prompt": "Which pyramid step is the last resort?",
+   "answer": "Frame generation with FSR 3 or AFMF."
+  },
+  {
+   "id": "ally-power-fps-4",
+   "type": "open",
+   "prompt": "Why not set GPU memory to 6 GB for everything?",
+   "answer": "It is not universally best and reduces RAM left for Windows."
+  },
+  {
+   "id": "ally-power-fps-5",
+   "type": "open",
+   "prompt": "Are frame-generated frame rates equal to native FPS?",
+   "answer": "No. They are not equivalent; check latency and artifacts."
+  },
+  {
+   "id": "ally-home-travel-1",
+   "type": "open",
+   "prompt": "What must be OFF in Command Center for TV play with external pads?",
+   "answer": "Embedded Controller."
+  },
+  {
+   "id": "ally-home-travel-2",
+   "type": "open",
+   "prompt": "Which display option makes the TV the only monitor?",
+   "answer": "Show only on 2."
+  },
+  {
+   "id": "ally-home-travel-3",
+   "type": "open",
+   "prompt": "What must you do with each game before going offline?",
+   "answer": "Launch it at least once while online, then test it offline."
+  },
+  {
+   "id": "ally-home-travel-4",
+   "type": "open",
+   "prompt": "Is there a universal Offline Permissions setting?",
+   "answer": "No. Check each launcher's offline, DRM and licence rules."
+  },
+  {
+   "id": "ally-controls-shortcuts-1",
+   "type": "open",
+   "prompt": "Which shortcut opens Task Manager directly on a keyboard?",
+   "answer": "Ctrl + Shift + Esc."
+  },
+  {
+   "id": "ally-controls-shortcuts-2",
+   "type": "open",
+   "prompt": "Which M1/M2 combination is flagged as unverified for screen recording?",
+   "answer": "M1/M2 + B is unverified; the ASUS article lists Y for recording."
+  },
+  {
+   "id": "ally-controls-shortcuts-3",
+   "type": "open",
+   "prompt": "Where are Control Mode and Desktop Mode set?",
+   "answer": "Inside Command Center."
+  },
+  {
+   "id": "ally-troubleshoot-1",
+   "type": "open",
+   "prompt": "What do you do first when the Ally will not turn on?",
+   "answer": "Check the approved power supply and normal charging indicators."
+  },
+  {
+   "id": "ally-troubleshoot-2",
+   "type": "open",
+   "prompt": "Is draining a battery to shutdown a routine calibration?",
+   "answer": "No. Check compatibility, health diagnostics and ASUS support instead."
+  },
+  {
+   "id": "ally-troubleshoot-3",
+   "type": "open",
+   "prompt": "Inferred: Wi-Fi fails after you opened the case. What now?",
+   "answer": "Stop and use qualified service to check antenna or connector damage; do not assume a loose cable."
+  },
+  {
+   "id": "ally-upgrade-record-1",
+   "type": "open",
+   "prompt": "Does ASUS approve the modification recorded in this chapter?",
+   "answer": "No. It is an unverified community account of one unit; the stop conditions take precedence."
+  },
+  {
+   "id": "ally-upgrade-record-2",
+   "type": "open",
+   "prompt": "Which parts of the author's build conflict with the stop conditions?",
+   "answer": "Trimming plastic standoffs, the larger unapproved battery, the SSD extension adapter, and copper shims near circuitry."
+  },
+  {
+   "id": "ally-upgrade-record-3",
+   "type": "open",
+   "prompt": "What does the account say about Hall Effect joysticks?",
+   "answer": "Not recommended on the original Ally: trigger magnets interfere with joystick magnets."
+  },
+  {
+   "id": "ally-upgrade-record-4",
+   "type": "open",
+   "prompt": "What is the Kapton tape for in the cooling layers?",
+   "answer": "It is the electrical insulator between the copper shims and the battery."
+  },
+  {
+   "id": "ally-build-data-1",
+   "type": "open",
+   "prompt": "Do the benchmark numbers describe a stock Ally?",
+   "answer": "No. They describe one modified unit."
+  },
+  {
+   "id": "ally-build-data-2",
+   "type": "open",
+   "prompt": "Are the recorded benchmarks dated?",
+   "answer": "No. Treat them as one unit's results."
+  },
+  {
+   "id": "ally-stay-current-1",
+   "type": "open",
+   "prompt": "What should you keep before trying a community setting?",
+   "answer": "A reversible baseline."
+  },
+  {
+   "id": "ally-stay-current-2",
+   "type": "open",
+   "prompt": "Which sources outrank community posts?",
+   "answer": "ASUS and game developer documentation."
+  },
+  {
+   "id": "ally-match-modes-1",
+   "type": "choice",
+   "prompt": "Power mode and job: what goes with “10 W”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Silent"
+    },
+    {
+     "id": "o2",
+     "text": "Performance"
+    },
+    {
+     "id": "o3",
+     "text": "Turbo"
+    },
+    {
+     "id": "o4",
+     "text": "Historical profile"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Light tasks."
+  },
+  {
+   "id": "ally-match-modes-2",
+   "type": "choice",
+   "prompt": "Power mode and job: what goes with “15 W”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Silent"
+    },
+    {
+     "id": "o2",
+     "text": "Performance"
+    },
+    {
+     "id": "o3",
+     "text": "Turbo"
+    },
+    {
+     "id": "o4",
+     "text": "Historical profile"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "The gaming baseline."
+  },
+  {
+   "id": "ally-match-modes-3",
+   "type": "choice",
+   "prompt": "Power mode and job: what goes with “25 W or more”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Silent"
+    },
+    {
+     "id": "o2",
+     "text": "Performance"
+    },
+    {
+     "id": "o3",
+     "text": "Turbo"
+    },
+    {
+     "id": "o4",
+     "text": "Historical profile"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "Demanding games when plugged in."
+  },
+  {
+   "id": "ally-match-modes-4",
+   "type": "choice",
+   "prompt": "Power mode and job: what goes with “18 W manual”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Silent"
+    },
+    {
+     "id": "o2",
+     "text": "Performance"
+    },
+    {
+     "id": "o3",
+     "text": "Turbo"
+    },
+    {
+     "id": "o4",
+     "text": "Historical profile"
+    }
+   ],
+   "answer": "o4",
+   "explanation": "A tuning suggestion, not a best setting."
+  },
+  {
+   "id": "ally-sort-service-1",
+   "type": "choice",
+   "prompt": "Stop or proceed?: where does “Cut supports to fit a bigger battery” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Stop condition"
+    },
+    {
+     "id": "o2",
+     "text": "Acceptable with care"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Cutting supports is forbidden."
+  },
+  {
+   "id": "ally-sort-service-2",
+   "type": "choice",
+   "prompt": "Stop or proceed?: where does “Install an unapproved SSD adapter” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Stop condition"
+    },
+    {
+     "id": "o2",
+     "text": "Acceptable with care"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Unapproved adapters are forbidden."
+  },
+  {
+   "id": "ally-sort-service-3",
+   "type": "choice",
+   "prompt": "Stop or proceed?: where does “Add copper shims near circuitry” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Stop condition"
+    },
+    {
+     "id": "o2",
+     "text": "Acceptable with care"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Conductive shims near circuitry are forbidden."
+  },
+  {
+   "id": "ally-sort-service-4",
+   "type": "choice",
+   "prompt": "Stop or proceed?: where does “Create a restore point before tweaks” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Stop condition"
+    },
+    {
+     "id": "o2",
+     "text": "Acceptable with care"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "It is a safe first step, though not a backup."
+  },
+  {
+   "id": "ally-sort-service-5",
+   "type": "choice",
+   "prompt": "Stop or proceed?: where does “Review optional driver updates one by one” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Stop condition"
+    },
+    {
+     "id": "o2",
+     "text": "Acceptable with care"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "This matches ASUS guidance."
+  },
+  {
+   "id": "ally-sort-service-6",
+   "type": "choice",
+   "prompt": "Stop or proceed?: where does “Back up files and keys before storage service” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Stop condition"
+    },
+    {
+     "id": "o2",
+     "text": "Acceptable with care"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "Required preparation."
+  },
+  {
+   "id": "ally-order-updates-1",
+   "type": "choice",
+   "prompt": "Update sequence order: what comes first?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Apply the screen protector"
+    },
+    {
+     "id": "o2",
+     "text": "Armoury Crate SE update center"
+    },
+    {
+     "id": "o3",
+     "text": "Microsoft Store updates"
+    },
+    {
+     "id": "o4",
+     "text": "MyAsus LiveUpdate"
+    },
+    {
+     "id": "o5",
+     "text": "Recheck all four sources"
+    },
+    {
+     "id": "o6",
+     "text": "Windows Update"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Clean new screen is easiest."
+  },
+  {
+   "id": "ally-order-updates-2",
+   "type": "choice",
+   "prompt": "Update sequence order: what comes after “Apply the screen protector”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Apply the screen protector"
+    },
+    {
+     "id": "o2",
+     "text": "Armoury Crate SE update center"
+    },
+    {
+     "id": "o3",
+     "text": "Microsoft Store updates"
+    },
+    {
+     "id": "o4",
+     "text": "MyAsus LiveUpdate"
+    },
+    {
+     "id": "o5",
+     "text": "Recheck all four sources"
+    },
+    {
+     "id": "o6",
+     "text": "Windows Update"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "ASUS software and controls."
+  },
+  {
+   "id": "ally-order-updates-3",
+   "type": "choice",
+   "prompt": "Update sequence order: what comes after “Armoury Crate SE update center”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Apply the screen protector"
+    },
+    {
+     "id": "o2",
+     "text": "Armoury Crate SE update center"
+    },
+    {
+     "id": "o3",
+     "text": "Microsoft Store updates"
+    },
+    {
+     "id": "o4",
+     "text": "MyAsus LiveUpdate"
+    },
+    {
+     "id": "o5",
+     "text": "Recheck all four sources"
+    },
+    {
+     "id": "o6",
+     "text": "Windows Update"
+    }
+   ],
+   "answer": "o4",
+   "explanation": "Device-matched firmware and BIOS."
+  },
+  {
+   "id": "ally-order-updates-4",
+   "type": "choice",
+   "prompt": "Update sequence order: what comes after “MyAsus LiveUpdate”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Apply the screen protector"
+    },
+    {
+     "id": "o2",
+     "text": "Armoury Crate SE update center"
+    },
+    {
+     "id": "o3",
+     "text": "Microsoft Store updates"
+    },
+    {
+     "id": "o4",
+     "text": "MyAsus LiveUpdate"
+    },
+    {
+     "id": "o5",
+     "text": "Recheck all four sources"
+    },
+    {
+     "id": "o6",
+     "text": "Windows Update"
+    }
+   ],
+   "answer": "o6",
+   "explanation": "Security and required updates."
+  },
+  {
+   "id": "ally-order-updates-5",
+   "type": "choice",
+   "prompt": "Update sequence order: what comes after “Windows Update”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Apply the screen protector"
+    },
+    {
+     "id": "o2",
+     "text": "Armoury Crate SE update center"
+    },
+    {
+     "id": "o3",
+     "text": "Microsoft Store updates"
+    },
+    {
+     "id": "o4",
+     "text": "MyAsus LiveUpdate"
+    },
+    {
+     "id": "o5",
+     "text": "Recheck all four sources"
+    },
+    {
+     "id": "o6",
+     "text": "Windows Update"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "Apps."
+  },
+  {
+   "id": "ally-order-updates-6",
+   "type": "choice",
+   "prompt": "Update sequence order: what comes after “Microsoft Store updates”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Apply the screen protector"
+    },
+    {
+     "id": "o2",
+     "text": "Armoury Crate SE update center"
+    },
+    {
+     "id": "o3",
+     "text": "Microsoft Store updates"
+    },
+    {
+     "id": "o4",
+     "text": "MyAsus LiveUpdate"
+    },
+    {
+     "id": "o5",
+     "text": "Recheck all four sources"
+    },
+    {
+     "id": "o6",
+     "text": "Windows Update"
+    }
+   ],
+   "answer": "o5",
+   "explanation": "New updates may appear."
+  },
+  {
+   "id": "ally-order-fps-1",
+   "type": "choice",
+   "prompt": "FPS pyramid order: what comes first?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Lower in-game graphics"
+    },
+    {
+     "id": "o2",
+     "text": "Lower resolution"
+    },
+    {
+     "id": "o3",
+     "text": "Raise the power mode"
+    },
+    {
+     "id": "o4",
+     "text": "Review GPU memory allocation"
+    },
+    {
+     "id": "o5",
+     "text": "Use FSR or RSR"
+    },
+    {
+     "id": "o6",
+     "text": "Use frame generation"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "Simple first step."
+  },
+  {
+   "id": "ally-order-fps-2",
+   "type": "choice",
+   "prompt": "FPS pyramid order: what comes after “Raise the power mode”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Lower in-game graphics"
+    },
+    {
+     "id": "o2",
+     "text": "Lower resolution"
+    },
+    {
+     "id": "o3",
+     "text": "Raise the power mode"
+    },
+    {
+     "id": "o4",
+     "text": "Review GPU memory allocation"
+    },
+    {
+     "id": "o5",
+     "text": "Use FSR or RSR"
+    },
+    {
+     "id": "o6",
+     "text": "Use frame generation"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Medium impact."
+  },
+  {
+   "id": "ally-order-fps-3",
+   "type": "choice",
+   "prompt": "FPS pyramid order: what comes after “Lower in-game graphics”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Lower in-game graphics"
+    },
+    {
+     "id": "o2",
+     "text": "Lower resolution"
+    },
+    {
+     "id": "o3",
+     "text": "Raise the power mode"
+    },
+    {
+     "id": "o4",
+     "text": "Review GPU memory allocation"
+    },
+    {
+     "id": "o5",
+     "text": "Use FSR or RSR"
+    },
+    {
+     "id": "o6",
+     "text": "Use frame generation"
+    }
+   ],
+   "answer": "o4",
+   "explanation": "Keep default unless a game benefits."
+  },
+  {
+   "id": "ally-order-fps-4",
+   "type": "choice",
+   "prompt": "FPS pyramid order: what comes after “Review GPU memory allocation”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Lower in-game graphics"
+    },
+    {
+     "id": "o2",
+     "text": "Lower resolution"
+    },
+    {
+     "id": "o3",
+     "text": "Raise the power mode"
+    },
+    {
+     "id": "o4",
+     "text": "Review GPU memory allocation"
+    },
+    {
+     "id": "o5",
+     "text": "Use FSR or RSR"
+    },
+    {
+     "id": "o6",
+     "text": "Use frame generation"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "High impact."
+  },
+  {
+   "id": "ally-order-fps-5",
+   "type": "choice",
+   "prompt": "FPS pyramid order: what comes after “Lower resolution”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Lower in-game graphics"
+    },
+    {
+     "id": "o2",
+     "text": "Lower resolution"
+    },
+    {
+     "id": "o3",
+     "text": "Raise the power mode"
+    },
+    {
+     "id": "o4",
+     "text": "Review GPU memory allocation"
+    },
+    {
+     "id": "o5",
+     "text": "Use FSR or RSR"
+    },
+    {
+     "id": "o6",
+     "text": "Use frame generation"
+    }
+   ],
+   "answer": "o5",
+   "explanation": "Compare quality first."
+  },
+  {
+   "id": "ally-order-fps-6",
+   "type": "choice",
+   "prompt": "FPS pyramid order: what comes after “Use FSR or RSR”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Lower in-game graphics"
+    },
+    {
+     "id": "o2",
+     "text": "Lower resolution"
+    },
+    {
+     "id": "o3",
+     "text": "Raise the power mode"
+    },
+    {
+     "id": "o4",
+     "text": "Review GPU memory allocation"
+    },
+    {
+     "id": "o5",
+     "text": "Use FSR or RSR"
+    },
+    {
+     "id": "o6",
+     "text": "Use frame generation"
+    }
+   ],
+   "answer": "o6",
+   "explanation": "Last resort."
+  },
+  {
+   "id": "ally-scenario-tv-n1",
+   "type": "choice",
+   "prompt": "Inferred: You dock the Ally to a TV and your Xbox controller makes double inputs. What do you check first?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Disable Windows security features."
+    },
+    {
+     "id": "o2",
+     "text": "Turn Embedded Controller OFF in Command Center."
+    }
+   ],
+   "answer": "o2",
+   "explanation": "“Turn Embedded Controller OFF in Command Center.”: Correct. This toggle stops conflicts with external gamepads. “Disable Windows security features.”: This is unrelated and weakens protection. Result: The real cause stays and security is weaker. Lesson: Check the Embedded Controller toggle before touching security features."
+  },
+  {
+   "id": "ally-scenario-tv-n2",
+   "type": "choice",
+   "prompt": "Inferred: Next week you travel. What do you do with each game?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Pause security updates so Wi-Fi stays free."
+    },
+    {
+     "id": "o2",
+     "text": "Launch each game once while online and test it offline."
+    }
+   ],
+   "answer": "o2",
+   "explanation": "“Launch each game once while online and test it offline.”: Correct. Offline play needs a prior online launch and a test. Result: You travel with games that you verified offline. Lesson: Run online once, then test offline. “Pause security updates so Wi-Fi stays free.”: Pausing security updates is not a routine fix. Result: The device stays exposed for a Wi-Fi inconvenience. Lesson: Install updates on a trusted connection before the trip."
+  }
+ ]
+}

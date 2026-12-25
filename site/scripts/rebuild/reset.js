@@ -422,6 +422,27 @@
     return appId ? names : names.concat(rescueRows(map).map(function (r) { return r.dbName; }));
   }
 
+  /** Whether this device still holds anything of appId: saved items, a database or a private folder. */
+  function holdsData(map, appId) {
+    var usage = storageUsage(map)[appId];
+    if (usage && usage.count) return Promise.resolve(true);
+    var names = databaseNames(map, appId);
+    var dbs = !names.length ? Promise.resolve(false)
+      : !(global.indexedDB && indexedDB.databases) ? Promise.resolve(true) // cannot ask: offer the row
+      : indexedDB.databases().then(function (list) {
+          return list.some(function (d) { return names.indexOf(d.name) >= 0; });
+        }).catch(function () { return true; });
+    return dbs.then(function (found) {
+      var rows = (map.opfs || []).filter(function (r) { return r.namespace === appId; });
+      if (found || !rows.length || !(global.navigator && navigator.storage && navigator.storage.getDirectory)) return found;
+      return navigator.storage.getDirectory().then(function (root) {
+        return Promise.all(rows.map(function (r) {
+          return root.getDirectoryHandle(r.dir).then(function () { return true; }, function () { return false; });
+        })).then(function (hits) { return hits.indexOf(true) >= 0; });
+      }, function () { return false; });
+    });
+  }
+
   function blockedResult(held, pending, failed) {
     return { blocked: held.concat(pending, failed), held: held, pending: pending };
   }
@@ -741,6 +762,7 @@
     importKeys: importKeys,
     nsForKey: nsForKey,
     storageUsage: storageUsage,
+    holdsData: holdsData,
     writePreferences: writePreferences,
     restoreSummary: restoreSummary,
     exportAppData: function (appId) { return loadMap().then(function (m) { return exportAppData(appId, m); }); },

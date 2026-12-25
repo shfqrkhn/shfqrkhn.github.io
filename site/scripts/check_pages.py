@@ -236,6 +236,15 @@ def _data_block_attrs(attrs):
     )
 
 
+def modes():
+    """Addresses of the pages builder/modes.json builds inside a host; none without the builder folder."""
+    try:
+        with open(os.path.join(ROOT, "..", "builder", "modes.json"), encoding="utf-8") as f:
+            return set(json.load(f))
+    except OSError:
+        return set()
+
+
 def classify(rel):
     p = rel.replace("\\", "/")
     if p == "index.html": return "hub", True
@@ -245,6 +254,8 @@ def classify(rel):
     if len(parts) == 3 and parts[0] in KINDS:
         gen = os.path.exists(os.path.join(ROOT, "content", parts[0], parts[1] + ".json"))
         return ("generated" if gen else "app"), gen
+    if p[:-len("/index.html")] in modes():  # a page inside its host, not a side file of it
+        return "app", False
     return None, False
 
 

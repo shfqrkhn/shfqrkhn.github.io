@@ -1,0 +1,318 @@
+{
+ "schemaVersion": 1,
+ "questions": [
+  {
+   "id": "cast-principles-1",
+   "type": "open",
+   "prompt": "How is this guidance labelled?",
+   "answer": "Historical guidance; verify current compatibility and safety with the manufacturer."
+  },
+  {
+   "id": "cast-principles-2",
+   "type": "open",
+   "prompt": "Name the three principles.",
+   "answer": "Stream everything, be ruthlessly efficient, and prioritize personal media."
+  },
+  {
+   "id": "cast-principles-3",
+   "type": "open",
+   "prompt": "Which toolkit apps are sideloaded?",
+   "answer": "SmartTube and RetroArch, both through Downloader."
+  },
+  {
+   "id": "cast-setup-1",
+   "type": "open",
+   "prompt": "When do you enable Developer Mode on the Chromecast?",
+   "answer": "Only if you will use ADB."
+  },
+  {
+   "id": "cast-setup-2",
+   "type": "open",
+   "prompt": "How do you turn it on?",
+   "answer": "Click Android TV OS build 7 to 8 times in Settings, System, About."
+  },
+  {
+   "id": "cast-setup-3",
+   "type": "open",
+   "prompt": "When should the unknown-sources permission be on?",
+   "answer": "Only for the required installer while sideloading an authorized app, then off again."
+  },
+  {
+   "id": "cast-setup-4",
+   "type": "open",
+   "prompt": "Inferred: Your file manager only transfers files. Does it need install rights?",
+   "answer": "No. File transfer alone does not require installation rights."
+  },
+  {
+   "id": "cast-legal-1",
+   "type": "open",
+   "prompt": "When are torrent-based sources lawful, per the guide?",
+   "answer": "Only for public-domain or licensed content in your jurisdiction."
+  },
+  {
+   "id": "cast-legal-2",
+   "type": "open",
+   "prompt": "How should a debrid API key be treated?",
+   "answer": "As a credential: share it only with a verified provider and revoke it if exposed."
+  },
+  {
+   "id": "cast-legal-3",
+   "type": "open",
+   "prompt": "Is Better xCloud an official Xbox app?",
+   "answer": "No. It is a third-party beta client; download from its developer's releases only."
+  },
+  {
+   "id": "cast-legal-4",
+   "type": "open",
+   "prompt": "Does a short link or code from a forum prove an installer is genuine?",
+   "answer": "No. Such links and codes are unverified and must not be trusted."
+  },
+  {
+   "id": "cast-legal-5",
+   "type": "open",
+   "prompt": "Does a debrid service guarantee privacy or buffering-free playback?",
+   "answer": "No. It guarantees neither."
+  },
+  {
+   "id": "cast-iptv-1",
+   "type": "open",
+   "prompt": "What does an IPTV service provide?",
+   "answer": "A channel list as an M3U URL or Xtream Codes login."
+  },
+  {
+   "id": "cast-iptv-2",
+   "type": "open",
+   "prompt": "Name two IPTV player apps from the guide.",
+   "answer": "Televizo and TiviMate."
+  },
+  {
+   "id": "cast-iptv-3",
+   "type": "open",
+   "prompt": "Why use a phone remote app?",
+   "answer": "To paste long URLs accurately."
+  },
+  {
+   "id": "cast-games-1",
+   "type": "open",
+   "prompt": "Where do you pair a Bluetooth controller?",
+   "answer": "Settings, Remotes and Accessories, Pair remote or accessory."
+  },
+  {
+   "id": "cast-games-2",
+   "type": "open",
+   "prompt": "Roughly how many PS1 games fit per gigabyte?",
+   "answer": "About 2, at about 500 MB each."
+  },
+  {
+   "id": "cast-games-3",
+   "type": "open",
+   "prompt": "What must the BIOS folder be called, and where?",
+   "answer": "system, inside the main RetroArch folder, with exact case-sensitive file names."
+  },
+  {
+   "id": "cast-games-4",
+   "type": "open",
+   "prompt": "How should you treat file-transfer sharing in CX File Explorer?",
+   "answer": "Check authentication and encryption, use a trusted network, and stop sharing when done."
+  },
+  {
+   "id": "cast-games-5",
+   "type": "open",
+   "prompt": "Which RetroArch updater items should you refresh first?",
+   "answer": "Core Info Files, Assets, Controller Profiles and Databases."
+  },
+  {
+   "id": "cast-extras-1",
+   "type": "open",
+   "prompt": "Must the official YouTube app be removed for SmartTube?",
+   "answer": "No."
+  },
+  {
+   "id": "cast-extras-2",
+   "type": "open",
+   "prompt": "What should you do with the Accessibility permission if you stop using Projectivy?",
+   "answer": "Revoke it."
+  },
+  {
+   "id": "cast-extras-3",
+   "type": "open",
+   "prompt": "Is disabling the stock launcher with ADB a routine step?",
+   "answer": "No. It can impair navigation or recovery."
+  },
+  {
+   "id": "cast-maint-1",
+   "type": "open",
+   "prompt": "Is clearing cached data the same as clearing app data?",
+   "answer": "No. App data may erase settings, credentials or downloaded content."
+  },
+  {
+   "id": "cast-maint-2",
+   "type": "open",
+   "prompt": "Should Disable HW overlays be enabled routinely?",
+   "answer": "No. It changes rendering and may raise power use or cause display problems."
+  },
+  {
+   "id": "cast-maint-3",
+   "type": "open",
+   "prompt": "What is the order for an unresponsive remote?",
+   "answer": "Replace batteries, reboot the Chromecast, then re-pair."
+  },
+  {
+   "id": "cast-maint-4",
+   "type": "open",
+   "prompt": "When should you rotate a debrid API key?",
+   "answer": "Only after a leak, a revocation, or a provider demand."
+  },
+  {
+   "id": "cast-maint-5",
+   "type": "open",
+   "prompt": "What should you back up before a factory reset?",
+   "answer": "Irreplaceable local files."
+  },
+  {
+   "id": "match-cast-apps-1",
+   "type": "choice",
+   "prompt": "Chromecast app jobs: what goes with “Downloader”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Sideloading installer"
+    },
+    {
+     "id": "o2",
+     "text": "File manager and Wi-Fi transfer"
+    },
+    {
+     "id": "o3",
+     "text": "Live TV player"
+    },
+    {
+     "id": "o4",
+     "text": "Retro emulator"
+    },
+    {
+     "id": "o5",
+     "text": "Minimal home screen"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Needs the unknown-sources permission only while used."
+  },
+  {
+   "id": "match-cast-apps-2",
+   "type": "choice",
+   "prompt": "Chromecast app jobs: what goes with “CX File Explorer”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Sideloading installer"
+    },
+    {
+     "id": "o2",
+     "text": "File manager and Wi-Fi transfer"
+    },
+    {
+     "id": "o3",
+     "text": "Live TV player"
+    },
+    {
+     "id": "o4",
+     "text": "Retro emulator"
+    },
+    {
+     "id": "o5",
+     "text": "Minimal home screen"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "Stop sharing when done."
+  },
+  {
+   "id": "match-cast-apps-3",
+   "type": "choice",
+   "prompt": "Chromecast app jobs: what goes with “Televizo or TiviMate”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Sideloading installer"
+    },
+    {
+     "id": "o2",
+     "text": "File manager and Wi-Fi transfer"
+    },
+    {
+     "id": "o3",
+     "text": "Live TV player"
+    },
+    {
+     "id": "o4",
+     "text": "Retro emulator"
+    },
+    {
+     "id": "o5",
+     "text": "Minimal home screen"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "Takes an M3U playlist."
+  },
+  {
+   "id": "match-cast-apps-4",
+   "type": "choice",
+   "prompt": "Chromecast app jobs: what goes with “RetroArch”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Sideloading installer"
+    },
+    {
+     "id": "o2",
+     "text": "File manager and Wi-Fi transfer"
+    },
+    {
+     "id": "o3",
+     "text": "Live TV player"
+    },
+    {
+     "id": "o4",
+     "text": "Retro emulator"
+    },
+    {
+     "id": "o5",
+     "text": "Minimal home screen"
+    }
+   ],
+   "answer": "o4",
+   "explanation": "Needs a system folder for BIOS files."
+  },
+  {
+   "id": "match-cast-apps-5",
+   "type": "choice",
+   "prompt": "Chromecast app jobs: what goes with “Projectivy Launcher”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Sideloading installer"
+    },
+    {
+     "id": "o2",
+     "text": "File manager and Wi-Fi transfer"
+    },
+    {
+     "id": "o3",
+     "text": "Live TV player"
+    },
+    {
+     "id": "o4",
+     "text": "Retro emulator"
+    },
+    {
+     "id": "o5",
+     "text": "Minimal home screen"
+    }
+   ],
+   "answer": "o5",
+   "explanation": "Review the Accessibility permission."
+  }
+ ]
+}

@@ -1,0 +1,26 @@
+{
+ "id": "electronic-drum-care-check",
+ "kind": "quiz",
+ "schemaVersion": 1,
+ "revision": "1.0.0",
+ "title": "Electronic drum module care: check yourself",
+ "language": "en",
+ "summary": "Questions and practice for the guide “Electronic drum module care”.",
+ "subjects": [
+  "drums",
+  "music",
+  "troubleshooting"
+ ],
+ "relations": [],
+ "renderer": "pack",
+ "payload": {
+  "file": "electronic-drum-care-check.json"
+ },
+ "attribution": "Own wording from the public sources listed in the guide; not a manufacturer publication.",
+ "rights": {
+  "basis": "MIT"
+ },
+ "reviewed": "2026-12-22",
+ "freshness": "Sources last checked 2026-11-07. Recheck prices, rules, versions and menus before acting.",
+ "assets": []
+}

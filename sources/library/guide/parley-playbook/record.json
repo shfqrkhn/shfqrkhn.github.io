@@ -1,0 +1,26 @@
+{
+  "id": "parley-playbook",
+  "kind": "guide",
+  "schemaVersion": 1,
+  "revision": "1.0.0",
+  "title": "ParleyPlaybook meeting methods",
+  "language": "en",
+  "summary": "Five ways to run a fair meeting, with timed steps and words to read aloud.",
+  "subjects": [
+    "meeting",
+    "facilitation",
+    "teamwork"
+  ],
+  "relations": [],
+  "renderer": "pack",
+  "payload": {
+    "file": "parley-playbook.json"
+  },
+  "attribution": "Own wording based on Wikipedia contributors, Liberating Structures and Sociocracy 3.0 pages, each credited in its method; shared on the same CC BY-SA 4.0 terms.",
+  "rights": {
+    "basis": "CC-BY-SA-4.0"
+  },
+  "reviewed": "2026-10-30",
+  "freshness": "Sources read 2026-10-30.",
+  "assets": []
+}

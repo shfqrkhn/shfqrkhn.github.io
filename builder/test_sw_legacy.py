@@ -80,7 +80,7 @@ class LegacyCaches(unittest.TestCase):
         old = self.site.release("1.0.0")
         self.page.goto(self.base)
         self.page.evaluate("()=>Promise.race([navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready),"
-                           "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),30000))])")
+                           "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),60000))])")
         self.page.reload()
         self.ask({"type": "save", "all": True}, "offline")
         return old

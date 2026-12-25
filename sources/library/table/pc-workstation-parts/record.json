@@ -1,0 +1,26 @@
+{
+ "id": "pc-workstation-parts",
+ "kind": "table",
+ "schemaVersion": 1,
+ "revision": "1.0.0",
+ "title": "Workstation parts and cost",
+ "language": "en",
+ "summary": "The parts list with editable quantities and prices and two totals.",
+ "subjects": [
+  "computer",
+  "workstation",
+  "cost"
+ ],
+ "relations": [],
+ "renderer": "pack",
+ "payload": {
+  "file": "pc-workstation-parts.json.gz"
+ },
+ "assets": [],
+ "attribution": "Own editorial reference; vendor pages and reviews are linked, not copied.",
+ "rights": {
+  "basis": "MIT"
+ },
+ "reviewed": "2026-12-10",
+ "freshness": "Prices and compatibility as of 2026-12-10. Check current prices, firmware and clearances before buying."
+}

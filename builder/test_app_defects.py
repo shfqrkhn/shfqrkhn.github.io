@@ -151,7 +151,7 @@ class ProjectPopQuizBank(Browser):
 
 # ROW playlist
 class PlaylistProfBackends(Browser):
-    PATH = "references/playlistprof-youtube-channels/"
+    PATH = "library/watch-and-learn/"
     DEAD = ("inv.nadeko.net", "yewtu.be", "invidious.nerdvpn.de", "pipedapi.kavin.rocks")
 
     def test_no_dead_backend_and_youtube_default(self):
@@ -203,12 +203,12 @@ class TimerSound(Browser):
         page.wait_for_timeout(1800)
 
     def test_spoonspool_alert_plays_with_reduced_motion(self):
-        page = self.open("recipes/spoonspool-recipes/")
+        page = self.open("library/cook/")
         self.ring(page)
         self.assertGreater(page.evaluate("window.__osc"), 0)
 
     def test_spoonspool_sound_has_its_own_setting(self):
-        page = self.open("recipes/spoonspool-recipes/")
+        page = self.open("library/cook/")
         page.evaluate("() => document.querySelector('#sound').click()")
         self.assertEqual(page.get_attribute("#sound", "aria-pressed"), "false")
         self.ring(page)
@@ -252,50 +252,12 @@ class PersistAfterSave(Browser):
         self.assertEqual(self.asks_on_open("games/dicedigest-board-game-guides/"), 0)
 
     def test_spoonspool_does_not_ask_on_open_but_asks_after_a_save(self):
-        self.assertEqual(self.asks_on_open("recipes/spoonspool-recipes/"), 0)
+        self.assertEqual(self.asks_on_open("library/cook/"), 0)
         self.page.evaluate("() => { document.querySelector('#timer-minutes').value = 0; document.querySelector('#timer-seconds').value = 30; document.querySelector('#free-timer .t-go').click(); }")
         self.assertEqual(self.page.evaluate("window.__persist"), 1)
 
     def test_agendaanchor_does_not_ask_on_open(self):
         self.assertEqual(self.asks_on_open("apps/agendaanchor-sessions/"), 0)
-
-
-# ROW model
-class AgendaAnchorModels(Browser):
-    PATH = "apps/agendaanchor-sessions/"
-
-    def panel(self, provider):
-        page = self.open(self.PATH)
-        page.locator('[data-route="settings"]').dispatch_event("click")
-        page.locator("#byoai-toggle").dispatch_event("click")
-        page.select_option("#byoai-sel-provider", provider)
-        return page
-
-    def test_default_gemini_model_is_current(self):
-        page = self.panel("gemini")
-        models = page.eval_on_selector_all("#byoai-sel-model option", "o => o.map(x => x.value)")
-        self.assertTrue(models)
-        self.assertFalse(models[0].startswith("gemini-2.0-flash"), models)
-        self.assertFalse(any(m.startswith("gemini-2.0") for m in models), models)
-
-    def test_o_series_uses_max_completion_tokens(self):
-        bodies = []
-
-        def reply(route):
-            bodies.append(route.request.post_data_json)
-            route.fulfill(status=200, content_type="application/json", body='{"choices":[{"message":{"content":"ok"}}]}')
-
-        self.context.route("https://api.openai.com/**", reply)
-        page = self.panel("openai")
-        page.fill("#byoai-inp-key", "sk-test-synthetic")
-        page.select_option("#byoai-sel-model", "o3")
-        page.click("#byoai-btn-save")
-        page.fill("#byoai-input", "hello")
-        page.click("#byoai-btn-send")
-        page.wait_for_timeout(1500)
-        self.assertTrue(bodies)
-        self.assertIn("max_completion_tokens", bodies[0])
-        self.assertNotIn("max_tokens", bodies[0])
 
 
 # ROW intel

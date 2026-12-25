@@ -1,5 +1,5 @@
 """Each line was a bypass of the old privacy gate. All must FAIL now; the control lines must stay OK."""
-import os, shutil, subprocess, sys, tempfile
+import gzip, os, shutil, subprocess, sys, tempfile
 import importlib.util
 
 GATE = os.environ.get(
@@ -30,7 +30,7 @@ OK = {
 def run(rel, text, allow=None):
     d = tempfile.mkdtemp()
     os.makedirs(os.path.join(d, os.path.dirname(rel)), exist_ok=True)
-    open(os.path.join(d, rel), "w").write(text)
+    open(os.path.join(d, rel), "wb" if isinstance(text, bytes) else "w").write(text)
     g = os.path.join(d, "scripts")
     os.makedirs(g)
     shutil.copy(GATE, os.path.join(g, "check_privacy.py"))
@@ -73,6 +73,33 @@ def main():
         c = run("guides/a.user.js", text)
         bad += c == 0
         print(("PASS" if c else "MISS") + " blocks a handle " + label)
+    # a compressed file is scanned as what it holds, not as its packed bytes
+    c = run("library/tables/x/x.json.gz", gzip.compress(b'{"note": "ping @janedoe10 today"}'))
+    bad += c == 0
+    print(("PASS" if c else "MISS") + " blocks a handle inside a gzip file")
+    c = run("library/tables/x/x.json.gz", gzip.compress(('{"rows": "%s"}' % ("ordinary words " * 20000)).encode()))
+    bad += c != 0
+    print(("PASS" if c == 0 else "FALSE-POSITIVE") + " allows an ordinary gzip file")
+    # the secret gate reads inside a gzip file too
+    d = tempfile.mkdtemp()
+    uri = "postgres://admin:" + "hunter2secret@db.internal/prod"
+    open(os.path.join(d, "x.json.gz"), "wb").write(gzip.compress(uri.encode()))
+    secrets = os.path.join(os.path.dirname(GATE), "check_secrets.py")
+    c = subprocess.run([sys.executable, "-B", secrets, "--root", d], capture_output=True).returncode
+    shutil.rmtree(d)
+    bad += c == 0
+    print(("PASS" if c else "MISS") + " secret gate blocks a connection URI inside a gzip file")
+    # a gzip file that cannot be unpacked cannot be checked, so both gates fail it
+    broken = gzip.compress(b'{"note": "ordinary words"}') + b"trailing junk"
+    c = run("library/tables/x/x.json.gz", broken)
+    bad += c == 0
+    print(("PASS" if c else "MISS") + " privacy gate blocks a damaged gzip file")
+    d = tempfile.mkdtemp()
+    open(os.path.join(d, "x.json.gz"), "wb").write(broken)
+    c = subprocess.run([sys.executable, "-B", secrets, "--root", d], capture_output=True).returncode
+    shutil.rmtree(d)
+    bad += c == 0
+    print(("PASS" if c else "MISS") + " secret gate blocks a damaged gzip file")
     old_argv = sys.argv
     try:
         sys.argv = [GATE]

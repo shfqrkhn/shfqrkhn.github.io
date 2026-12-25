@@ -1,0 +1,26 @@
+{
+ "id": "espresso-machine-care-check",
+ "kind": "quiz",
+ "schemaVersion": 1,
+ "revision": "1.0.0",
+ "title": "Espresso machine care: check yourself",
+ "language": "en",
+ "summary": "Questions and practice for the guide “Espresso machine care”.",
+ "subjects": [
+  "coffee",
+  "espresso",
+  "cleaning"
+ ],
+ "relations": [],
+ "renderer": "pack",
+ "payload": {
+  "file": "espresso-machine-care-check.json"
+ },
+ "attribution": "Own wording from the public sources listed in the guide; not a manufacturer publication.",
+ "rights": {
+  "basis": "MIT"
+ },
+ "reviewed": "2026-12-22",
+ "freshness": "Sources last checked 2026-10-21. Recheck prices, rules, versions and menus before acting.",
+ "assets": []
+}

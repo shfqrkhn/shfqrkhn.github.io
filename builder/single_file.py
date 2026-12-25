@@ -111,6 +111,7 @@ def standalone(page: bytes, site_url: str, folders: dict[str, str]) -> bytes:
     page = re.sub(rb"""(?<=["'])\.\./([a-z0-9-]+)/""",
                   lambda m: site + b"/" + folders[m[1].decode()].encode() + b"/" + m[1] + b"/" if m[1].decode() in folders else m[0], page)
     page = re.sub(rb"""<a\b[^<>]*\bid=["']back-to-hub["'][^<>]*>""", lambda m: re.sub(rb"""\s+href=["']\.\./\.\./["']""", b"", m[0]), page)
+    page = re.sub(rb"""\bhref=(["'])\.\./\.\./(library/)""", lambda m: b"href=" + m[1] + site + b"/" + m[2], page)
     page = re.sub(rb"""\bhref=(["'])\.\./\.\./\1""", lambda m: b"href=" + m[1] + site + b"/" + m[1], page)
 
     page = STYLE_TAG.sub(lambda m: _block("style", _asset(m[1].decode())), page)

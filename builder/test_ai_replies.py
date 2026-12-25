@@ -51,22 +51,11 @@ class YapYardReplies(OfflineFiles):
                     self.assertIn(expected, self.reply(kind, body, stream))
 
 
-class AgendaAnchorReplies(OfflineFiles):
-    def test_empty_replies_throw_the_reason(self):
+class AgendaAnchorHasNoOnlineAI(unittest.TestCase):
+    def test_the_removed_helper_stays_removed(self):
         source = next((ROOT / "sources/apps").glob("APPS-WORK-AgendaAnchor-v*.html")).read_text(encoding="utf-8")
-        code = source[source.index("  function noReplyReason("):source.index("  async function callAI(")]
-        p = self.tab()
-        p.goto(ORIGIN + "/")
-        for kind, body, expected in CASES:
-            with self.subTest(kind=kind, expected=expected):
-                got = p.evaluate("""async ([code, kind, body]) => {
-                    window.fetch = async () => new Response(JSON.stringify(body), {status: 200});
-                    const call = new Function("runtimeApiKey", code + "return " + (kind === "gemini" ? "callGemini" : "callOpenAI"))("k");
-                    try { return "text:" + await call({model: "m"}, [{role: "user", content: "hi"}]); }
-                    catch (e) { return "error:" + e.message; }
-                }""", [code, kind, body])
-                self.assertIn(expected, got)
-                self.assertNotIn("(no response)", got)
+        for gone in ("api.openai.com", "generativelanguage.googleapis.com", "byoai-toggle", "function callAI("):
+            self.assertNotIn(gone, source)
 
 
 if __name__ == "__main__":
