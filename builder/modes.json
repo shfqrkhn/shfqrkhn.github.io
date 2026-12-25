@@ -299,5 +299,65 @@
     "hue": 280,
     "blurb": "Drafts complaint and cancel letters, a rental report and a noise diary.",
     "keywords": "complaint refund cancel letter delete my data rental move in out report noise diary"
+  },
+  "games/dicedigest-board-game-guides/buzzerbeaver": {
+    "host": "games/dicedigest-board-game-guides",
+    "back": "DiceDigest",
+    "source": "apps/APPS-GAME-BuzzerBeaver-v*.html",
+    "title": "BuzzerBeaver",
+    "keys": "buzzerbeaver",
+    "kind": "games",
+    "topic": "games",
+    "hue": 15,
+    "blurb": "Runs a bracket, a poker blind timer, a fair name picker, a word game and bingo cards.",
+    "keywords": "party tournament bracket poker blinds timer random name picker word game bingo"
+  },
+  "games/dicedigest-board-game-guides/puzzleplatypus": {
+    "host": "games/dicedigest-board-game-guides",
+    "back": "DiceDigest",
+    "source": "apps/APPS-GAME-PuzzlePlatypus-v*.html",
+    "title": "PuzzlePlatypus",
+    "keys": "puzzleplatypus",
+    "kind": "games",
+    "topic": "games",
+    "hue": 265,
+    "blurb": "Sudoku, Reversi, nonograms, a memory match and word search.",
+    "keywords": "sudoku reversi othello nonogram memory match word search puzzle"
+  },
+  "games/dicedigest-board-game-guides/doodledandy": {
+    "host": "games/dicedigest-board-game-guides",
+    "back": "DiceDigest",
+    "source": "apps/APPS-GAME-DoodleDandy-v*.html",
+    "title": "DoodleDandy",
+    "keys": "doodledandy",
+    "kind": "games",
+    "topic": "games",
+    "hue": 320,
+    "blurb": "Draw, make mandalas and pixel art, colour pictures and mix paints.",
+    "keywords": "drawing colouring mandala pixel art paint mixing doodle"
+  },
+  "apps/flexxfiles-workout-log/squatsquirrel": {
+    "host": "apps/flexxfiles-workout-log",
+    "back": "FlexxFiles",
+    "source": "apps/APPS-APPS-SquatSquirrel-v*.html",
+    "title": "SquatSquirrel",
+    "keys": "squatsquirrel",
+    "kind": "apps",
+    "topic": "health",
+    "hue": 130,
+    "blurb": "Running plans, a food diary and a private health log.",
+    "keywords": "running plan 5k marathon food diary calories protein health log"
+  },
+  "library/drilldingo": {
+    "host": "library",
+    "back": "Library",
+    "source": "apps/APPS-APPS-DrillDingo-v*.html",
+    "title": "DrillDingo",
+    "keys": "drilldingo",
+    "kind": "references",
+    "topic": "learning",
+    "hue": 35,
+    "blurb": "Drills times tables, alphabets, clock reading, sums and your own questions.",
+    "keywords": "times tables nato phonetic morse greek capitals quiz flashcards analog clock mental maths"
   }
 }

@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GHFltNaD0gMLjENSEXuHU4oVobtY9uXK2TcmeNl5zQ0='; style-src 'sha256-CduOClmtUzlikwnxaiqYpysFal8m9COBMFGvtjTgyFE='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="A puzzle box that stays on your device.">
+<meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>PuzzlePlatypus</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;min-height:44px;display:inline-flex;align-items:center;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:44px;height:44px;border:0;background:none;box-shadow:none}
+.ib.sm svg{width:1.15em;height:1.15em}
+.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.omn-today{padding:var(--s1) var(--s4) var(--s2)}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
+/* OMNEVUM KIT:END */
+select,textarea{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:var(--s2) 0}
+.page h2{margin-top:0}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:end;margin:var(--s2) 0}
+.row>label{flex:1 1 140px}
+.row>label,.field{display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:var(--s2) 0}
+.note{color:var(--mut);font-size:.9rem}
+#msg,.status{min-height:1.5em;margin:var(--s2) 0}
+.board{display:grid;width:100%;max-width:450px;margin:var(--s2) auto;user-select:none}
+.cell{display:grid;place-items:center;aspect-ratio:1;width:100%;min-width:0;min-height:0;padding:0;margin:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--fg);font:600 1.05rem/1 var(--type-ui);cursor:pointer;overflow:hidden}
+.cell:focus-visible{outline-offset:-3px;border-radius:0}
+#su-board .cell{color:var(--acc)}
+#su-board .cell.given{color:var(--fg);background:var(--bg)}
+#su-board .cell.marks{font-weight:400;font-size:.6rem;color:var(--mut);word-spacing:-1px;text-align:center;line-height:1.1}
+#su-board .cell.right{border-right:2px solid var(--fg)}
+#su-board .cell.under{border-bottom:2px solid var(--fg)}
+.cell.on,#su-board .cell.on{outline:3px solid var(--acc);outline-offset:-3px}
+.cell.hit,#su-board .cell.hit{background:var(--acc);color:var(--on-acc)}
+.disc{width:76%;height:76%;border-radius:50%;border:2px solid #777}
+.disc.b{background:#111}.disc.w{background:#fff}
+.dot{width:26%;height:26%;border-radius:50%;background:var(--mut)}
+.clue{display:flex;align-items:center;justify-content:flex-end;gap:3px;padding:2px;font-size:.75rem;line-height:1.1;min-width:0}
+.clue.col{flex-direction:column;justify-content:flex-end}
+#ng-board .cell.fill{background:var(--fg)}
+#me-board{gap:6px;max-width:340px}
+#me-board .cell{border-radius:10px}
+#me-board svg{width:60%;height:60%}
+input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
+@media(forced-colors:active){.disc.b,#ng-board .cell.fill{background:CanvasText}.cell.hit,.cell.on{outline:3px solid Highlight;outline-offset:-3px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network; no personal data; home link first.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
+<div class="wrap narrow">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>PuzzlePlatypus</h1>
+    <button class="ib" id="export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <main id="main" tabindex="-1" class="page">
+    <p class="note">A puzzle box. Saved on this device only.</p>
+    <nav class="modes" aria-label="Puzzles">
+      <button class="btn" type="button" data-tab="sudoku">Sudoku</button>
+      <button class="btn" type="button" data-tab="reversi">Reversi</button>
+      <button class="btn" type="button" data-tab="nono">Nonogram</button>
+      <button class="btn" type="button" data-tab="memory">Memory</button>
+      <button class="btn" type="button" data-tab="words">Words</button>
+    </nav>
+    <p id="msg" role="status"></p>
+
+    <section id="tab-sudoku">
+      <h2>Sneaky Sudoku</h2>
+      <div class="row"><label>Level <select id="level"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label><button class="btn main" type="button" id="su-new">New sudoku</button></div>
+      <p class="status" id="sudoku-status" role="status"></p>
+      <div class="board" id="su-board" role="group" aria-label="Sudoku grid. Arrow keys move, digits fill, Delete clears, N toggles pencil."></div>
+      <div class="pad" id="su-pad"></div>
+      <div class="row"><button class="btn" type="button" id="pencil" aria-pressed="false">Pencil</button><button class="btn" type="button" id="undo">Undo</button></div>
+    </section>
+
+    <section id="tab-reversi" hidden>
+      <h2>Rival Reversi</h2>
+      <div class="row"><label>Players <select id="rv-mode"><option value="cpu">Against the computer (you are black)</option><option value="two">Two players</option></select></label><button class="btn main" type="button" id="rv-new">New game</button></div>
+      <p class="status" id="reversi-status" role="status"></p>
+      <div class="board" id="rv-board" role="group" aria-label="Reversi board. Arrow keys move."></div>
+      <p class="note">Trap a line of the other colour between two of yours to turn it. A dot marks a legal move. A side with no move is skipped. Most discs wins.</p>
+    </section>
+
+    <section id="tab-nono" hidden>
+      <h2>Nibbled Nonograms</h2>
+      <div class="row"><label>Size <select id="ng-size"><option value="5">5 by 5</option><option value="10">10 by 10</option></select></label><button class="btn main" type="button" id="ng-new">New nonogram</button></div>
+      <p class="status" id="nono-status" role="status"></p>
+      <div class="board" id="ng-board" role="group" aria-label="Nonogram grid. Arrow keys move."></div>
+      <p class="note">The numbers are the lengths of the filled blocks in each row and column, in order. Tap once to fill, twice to cross out, three times to clear.</p>
+    </section>
+
+    <section id="tab-memory" hidden>
+      <h2>Mudbank Memory</h2>
+      <div class="row"><button class="btn main" type="button" id="me-new">Deal cards</button></div>
+      <p class="status" id="memory-status" role="status"></p>
+      <div class="board" id="me-board" role="group" aria-label="Memory cards. Arrow keys move."></div>
+    </section>
+
+    <section id="tab-words" hidden>
+      <h2>Waddling Word Search</h2>
+      <label class="field">Your words, 3 to 12 letters A to Z, up to 12 words. Leave empty for the built-in list. <textarea id="ws-words" rows="3" maxlength="1000"></textarea></label>
+      <div class="row"><button class="btn main" type="button" id="ws-new">New word search</button></div>
+      <p class="status" id="words-status" role="status"></p>
+      <div class="board" id="ws-board" role="group" aria-label="Letter grid. Choose the first and then the last letter of a word. Arrow keys move."></div>
+      <ul class="plain" id="ws-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Your data</h2>
+      <label class="field">Restore from a copy <input id="restore" type="file" accept=".json,application/json"></label>
+      <div class="row"><button class="btn" type="button" id="wipe">Delete all</button></div>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var STORE = "omn.games.puzzleplatypus.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
+  var SVG = "http://www.w3.org/2000/svg";
+  var CLUES = { easy: 40, medium: 32, hard: 25 };
+  var SHAPES = [
+    ["circle", "M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0"], ["square", "M5 5h14v14h-14z"], ["triangle", "M12 4l9 16h-18z"],
+    ["diamond", "M12 3l8 9l-8 9l-8 -9z"], ["plus", "M12 4v16M4 12h16"], ["star", "M12 3l2.5 6h6.5l-5 4l2 7l-6 -4l-6 4l2 -7l-5 -4h6.5z"],
+    ["waves", "M3 9q4.5 -5 9 0t9 0M3 16q4.5 -5 9 0t9 0"], ["moon", "M15 3a9 9 0 1 0 6 12a7 7 0 0 1 -6 -12z"]
+  ];
+  var BUILT_IN = ["PLATYPUS", "PUDDLE", "BURROW", "RIVER", "PEBBLE", "OTTER", "BEAVER", "HERON", "REEDS", "PADDLE", "WEBBED", "SPLASH", "MUDBANK", "MINNOW", "NEWT", "TADPOLE", "LILY", "WILLOW", "RIPPLE", "SNOUT", "PUZZLE", "RIDDLE", "CLUE", "LAGOON"];
+
+  function $(id) { return document.getElementById(id); }
+  function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+  function rand(n) { return Math.floor(Math.random() * n); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = rand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function say(t) { $("msg").textContent = t; if (t) $("msg").scrollIntoView({ block: "nearest" }); }
+
+  // ----- sudoku -----
+  var PEERS = range(81).map(function (i) {
+    var r = Math.floor(i / 9), c = i % 9;
+    return range(81).filter(function (j) {
+      var r2 = Math.floor(j / 9), c2 = j % 9;
+      return j !== i && (r === r2 || c === c2 || (Math.floor(r / 3) === Math.floor(r2 / 3) && Math.floor(c / 3) === Math.floor(c2 / 3)));
+    });
+  });
+  // Counts completions of g (numbers, 0 is empty), stopping at limit. With random set, the first completion is left in g.
+  function solve(g, limit, random) {
+    var best = -1, options = null, i, k;
+    for (i = 0; i < 81; i++) {
+      if (g[i]) continue;
+      var used = 0, p = PEERS[i], o = [];
+      for (k = 0; k < p.length; k++) used |= 1 << g[p[k]];
+      for (k = 1; k <= 9; k++) if (!(used & (1 << k))) o.push(k);
+      if (!options || o.length < options.length) { best = i; options = o; if (o.length < 2) break; }
+    }
+    if (best < 0) return 1;
+    if (random) shuffle(options);
+    var found = 0;
+    for (k = 0; k < options.length; k++) {
+      g[best] = options[k];
+      found += solve(g, limit - found, random);
+      if (found >= limit) { if (random) return found; break; }
+    }
+    g[best] = 0;
+    return found;
+  }
+  function newSudoku(level) {
+    var full = range(81).map(function () { return 0; });
+    solve(full, 1, true);
+    var given = full.slice(), left = 81, order = shuffle(range(81));
+    for (var k = 0; k < 81 && left > CLUES[level]; k++) {
+      var i = order[k], v = given[i];
+      given[i] = 0;
+      if (solve(given.slice(), 2) === 1) left--; else given[i] = v;   // keep exactly one solution
+    }
+    return { level: level, given: given.join(""), solution: full.join(""), cells: given.join(""), marks: range(81).map(function () { return 0; }), undo: [] };
+  }
+  function validFull(s) {
+    return /^[1-9]{81}$/.test(s) && range(81).every(function (i) { return PEERS[i].every(function (j) { return s[i] !== s[j]; }); });
+  }
+  function swap(s, i, v) { return s.slice(0, i) + v + s.slice(i + 1); }
+
+  // ----- reversi -----
+  function flips(board, i, me) {
+    if (board[i] !== ".") return [];
+    var out = [], r = Math.floor(i / 8), c = i % 8;
+    for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      var run = [], y = r + dr, x = c + dc;
+      while (y >= 0 && y < 8 && x >= 0 && x < 8 && board[y * 8 + x] !== "." && board[y * 8 + x] !== me) { run.push(y * 8 + x); y += dr; x += dc; }
+      if (run.length && y >= 0 && y < 8 && x >= 0 && x < 8 && board[y * 8 + x] === me) out = out.concat(run);
+    }
+    return out;
+  }
+  function legal(board, me) { return range(64).filter(function (i) { return flips(board, i, me).length; }); }
+  function other(s) { return s === "B" ? "W" : "B"; }
+  function place(game, i) {
+    var f = flips(game.board, i, game.turn); if (!f.length) return false;
+    f.concat(i).forEach(function (j) { game.board = swap(game.board, j, game.turn); });
+    game.turn = other(game.turn);
+    return true;
+  }
+  // Skips a side with no move, and lets the computer (white) play. It takes the most discs, preferring corners.
+  function settle(game) {
+    if (!game) return;
+    for (;;) {
+      var moves = legal(game.board, game.turn);
+      if (!moves.length) { if (!legal(game.board, other(game.turn)).length) return; game.turn = other(game.turn); continue; }
+      if (game.mode !== "cpu" || game.turn !== "W") return;
+      var score = function (i) { return flips(game.board, i, "W").length + ([0, 7, 56, 63].indexOf(i) >= 0 ? 100 : 0); };
+      place(game, moves.reduce(function (a, b) { return score(b) > score(a) ? b : a; }));
+    }
+  }
+
+  // ----- nonogram -----
+  function runs(line) { return line.split(/[^1]+/).filter(Boolean).map(function (x) { return x.length; }); }
+  function column(s, n, c) { return range(n).map(function (r) { return s[r * n + c]; }).join(""); }
+  function row(s, n, r) { return s.slice(r * n, (r + 1) * n); }
+  function cluesOf(s, n) { return range(n).map(function (r) { return runs(row(s, n, r)).join(" "); }).concat(range(n).map(function (c) { return runs(column(s, n, c)).join(" "); })); }
+  // True only when line-by-line logic settles every cell, which proves there is exactly one solution.
+  function lineSolvable(solution, n) {
+    var every = range(1 << n).map(function (v) { return (v + (1 << n)).toString(2).slice(1); });
+    var lines = range(n).map(function (r) { return range(n).map(function (c) { return r * n + c; }); })
+      .concat(range(n).map(function (c) { return range(n).map(function (r) { return r * n + c; }); }));
+    var clues = cluesOf(solution, n), known = [], progress = true;
+    var options = clues.map(function (k) { return every.filter(function (x) { return runs(x).join(" ") === k; }); });
+    while (progress) {
+      progress = false;
+      lines.forEach(function (cells, l) {
+        options[l] = options[l].filter(function (x) { return cells.every(function (i, p) { return known[i] === undefined || known[i] === x[p]; }); });
+        cells.forEach(function (i, p) {
+          if (known[i] !== undefined) return;
+          if (options[l].every(function (x) { return x[p] === options[l][0][p]; })) { known[i] = options[l][0][p]; progress = true; }
+        });
+      });
+    }
+    return range(n * n).every(function (i) { return known[i] !== undefined; });
+  }
+  function newNono(n) {
+    var s;
+    do { s = range(n * n).map(function () { return Math.random() < 0.58 ? "1" : "0"; }).join(""); }
+    while (s.indexOf("1") < 0 || !lineSolvable(s, n));
+    return { size: n, solution: s, cells: range(n * n).map(function () { return "0"; }).join("") };
+  }
+  function nonoDone(g) { return cluesOf(g.cells, g.size).join("|") === cluesOf(g.solution, g.size).join("|"); }
+
+  // ----- word search -----
+  function lineCells(size, a, b) {   // cells from a to b, or null when not straight
+    var r = Math.floor(a / size), c = a % size, dr = Math.floor(b / size) - r, dc = b % size - c;
+    var len = Math.max(Math.abs(dr), Math.abs(dc));
+    if (!len || (dr && dc && Math.abs(dr) !== Math.abs(dc))) return null;
+    return range(len + 1).map(function (k) { return (r + Math.sign(dr) * k) * size + c + Math.sign(dc) * k; });
+  }
+  function newSearch(words) {
+    var sorted = words.slice().sort(function (a, b) { return b.length - a.length; });
+    var size = Math.max(10, sorted[0].length), grid, placed;
+    for (var attempt = 0; attempt < 60; attempt++) {
+      grid = []; placed = [];
+      sorted.forEach(function (w) {
+        for (var t = 0; t < 300; t++) {
+          var dr = rand(3) - 1, dc = rand(3) - 1, r = rand(size), c = rand(size);
+          var er = r + dr * (w.length - 1), ec = c + dc * (w.length - 1);
+          if ((!dr && !dc) || er < 0 || er >= size || ec < 0 || ec >= size) continue;
+          var cells = range(w.length).map(function (k) { return (r + dr * k) * size + c + dc * k; });
+          if (!cells.every(function (i, k) { return !grid[i] || grid[i] === w[k]; })) continue;
+          cells.forEach(function (i, k) { grid[i] = w[k]; });
+          placed.push(w);
+          return;
+        }
+      });
+      if (placed.length === words.length) break;
+    }
+    var text = range(size * size).map(function (i) { return grid[i] || String.fromCharCode(65 + rand(26)); }).join("");
+    return { size: size, grid: text, start: -1, list: words.filter(function (w) { return placed.indexOf(w) >= 0; }).map(function (w) { return { w: w, found: false, at: -1, to: -1 }; }) };
+  }
+
+  // ----- stored data: one validator for storage and restore; returns a clean copy or throws -----
+  function fresh() { return { app: "puzzleplatypus", schema: 1, myWords: "", sudoku: null, reversi: null, nono: null, memory: null, words: null }; }
+  function need(ok) { if (!ok) throw new Error("bad data"); }
+  function obj(v) { need(v && typeof v === "object" && !Array.isArray(v)); return v; }
+  function str(v, re) { need(typeof v === "string" && re.test(v)); return v; }
+  function int(v, lo, hi) { need(Number.isInteger(v) && v >= lo && v <= hi); return v; }
+  function arr(v, max, fn) { need(Array.isArray(v) && v.length <= max); return v.map(fn); }
+  function unique(a) { return a.every(function (x, i) { return a.indexOf(x) === i; }); }
+  function mask(v) { int(v, 0, 1022); need(!(v & 1)); return v; }
+  function maybe(v, fn) { return v === null ? null : fn(obj(v)); }
+  function clean(v) {
+    obj(v); need(v.app === "puzzleplatypus" && v.schema === 1 && typeof v.myWords === "string" && v.myWords.length <= 1000);
+    return { app: "puzzleplatypus", schema: 1, myWords: v.myWords,
+      sudoku: maybe(v.sudoku, function (s) {
+        need(Object.prototype.hasOwnProperty.call(CLUES, s.level));
+        var digits = /^[0-9]{81}$/;
+        need(typeof s.solution === "string" && validFull(s.solution));
+        str(s.given, digits); str(s.cells, digits);
+        need(range(81).every(function (i) { return s.given[i] === "0" || (s.given[i] === s.solution[i] && s.cells[i] === s.given[i]); }));
+        var marks = arr(s.marks, 81, mask); need(marks.length === 81);
+        return { level: s.level, given: s.given, solution: s.solution, cells: s.cells, marks: marks,
+          undo: arr(s.undo, 500, function (u) { need(Array.isArray(u) && u.length === 3); var i = int(u[0], 0, 80); need(s.given[i] === "0"); return [i, str(u[1], /^[0-9]$/), mask(u[2])]; }) };
+      }),
+      reversi: maybe(v.reversi, function (g) {
+        need((g.mode === "cpu" || g.mode === "two") && (g.turn === "B" || g.turn === "W"));
+        return { mode: g.mode, turn: g.turn, board: str(g.board, /^[.BW]{64}$/) };
+      }),
+      nono: maybe(v.nono, function (g) {
+        need(g.size === 5 || g.size === 10);
+        str(g.solution, /^[01]+$/); str(g.cells, /^[012]+$/);
+        need(g.solution.length === g.size * g.size && g.cells.length === g.solution.length && lineSolvable(g.solution, g.size));
+        return { size: g.size, solution: g.solution, cells: g.cells };
+      }),
+      memory: maybe(v.memory, function (g) {
+        var deck = arr(g.deck, 16, function (x) { return int(x, 0, 7); });
+        need(deck.length === 16 && range(8).every(function (f) { return deck.filter(function (x) { return x === f; }).length === 2; }));
+        var found = arr(g.found, 8, function (x) { return int(x, 0, 7); }), open = arr(g.open, 2, function (x) { return int(x, 0, 15); });
+        need(unique(found) && unique(open) && open.every(function (i) { return found.indexOf(deck[i]) < 0; }));
+        need(open.length < 2 || deck[open[0]] !== deck[open[1]]);
+        return { deck: deck, found: found, open: open, moves: int(g.moves, 0, 1000000) };
+      }),
+      words: maybe(v.words, function (g) {
+        var size = int(g.size, 10, 12), cells = size * size;
+        str(g.grid, /^[A-Z]+$/); need(g.grid.length === cells);
+        var list = arr(g.list, 24, function (x) {
+          obj(x); need(typeof x.found === "boolean");
+          var item = { w: str(x.w, /^[A-Z]{3,12}$/), found: x.found, at: int(x.at, -1, cells - 1), to: int(x.to, -1, cells - 1) };
+          need(!item.found || (item.at >= 0 && item.to >= 0 && lineCells(size, item.at, item.to)));
+          return item;
+        });
+        need(list.length);
+        return { size: size, grid: g.grid, start: int(g.start, -1, cells - 1), list: list };
+      }) };
+  }
+
+  // ----- storage -----
+  var data = fresh(), seen = null;   // seen: the stored text this tab last read or wrote
+  var held = false;                  // true: unreadable data has no safe copy, so nothing may overwrite it
+  function stored() { try { return localStorage.getItem(STORE); } catch (e) { return null; } }
+  function load() {
+    var raw = stored(); seen = raw; held = false;
+    if (raw === null) return fresh();
+    try { return clean(JSON.parse(raw)); } catch (e) {}
+    try {
+      var kept = localStorage.getItem(STORE + ".unread");
+      if (kept === null) localStorage.setItem(STORE + ".unread", raw); else if (kept !== raw) held = true;
+    } catch (e) { held = true; }
+    say(held ? "Saved data could not be read, and there is no room for a second copy. It will not be overwritten. Delete all starts again."
+      : "Saved data could not be read. The original is kept on this device as " + STORE + ".unread until Delete all.");
+    return fresh();
+  }
+  function save() {
+    if (stored() !== seen) { data = load(); settle(data.reversi); say("The data changed in another tab. Showing the newer copy; do that again if you like."); return false; }
+    var raw = JSON.stringify(data);
+    if (!held) { try { localStorage.setItem(STORE, raw); seen = raw; return true; } catch (e) {} }
+    say("Could not save on this device. Use Save a copy.");
+    return false;
+  }
+  function commit() { var ok = save(); paint(); return ok; }
+
+  // ----- boards: buttons built once, one tab stop, arrow keys move -----
+  function cells(box, cols, count, press, before) {
+    var list = Array.prototype.slice.call(box.querySelectorAll(".cell"));
+    if (list.length === count && box.getAttribute("data-cols") === String(cols)) return list;
+    box.textContent = ""; box.setAttribute("data-cols", cols); box.style.gridTemplateColumns = "repeat(" + cols + ",minmax(0,1fr))";
+    list = range(count).map(function (i) {
+      var b = el("button", null, "cell");
+      b.type = "button"; b.setAttribute("data-i", i); b.tabIndex = i ? -1 : 0;
+      b.addEventListener("click", function () { press(i); });
+      b.addEventListener("focus", function () { list.forEach(function (x) { x.tabIndex = x === b ? 0 : -1; }); });
+      b.addEventListener("keydown", function (e) {
+        var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cols, ArrowDown: cols }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        var j = i + step;
+        if (j < 0 || j >= count || (Math.abs(step) === 1 && Math.floor(j / cols) !== Math.floor(i / cols))) return;
+        list[j].focus();
+      });
+      if (before) before(i);
+      box.appendChild(b);
+      return b;
+    });
+    return list;
+  }
+  function where(i, cols) { return "Row " + (Math.floor(i / cols) + 1) + " column " + (i % cols + 1); }
+  function mayReplace(game, done) { return !game || done || confirm("Replace the game you have now?"); }
+
+  // sudoku view
+  var sel = 0, pencil = false;
+  function solved() { return data.sudoku && data.sudoku.cells === data.sudoku.solution; }
+  function paintSudoku() {
+    var g = data.sudoku, box = $("su-board");
+    $("su-pad").hidden = !g; $("pencil").disabled = !g; $("undo").disabled = !g || !g.undo.length || solved();
+    if (!g) { box.textContent = ""; box.removeAttribute("data-cols"); $("sudoku-status").textContent = "Pick a level and start."; return; }
+    $("level").value = g.level;
+    cells(box, 9, 81, function (i) { sel = i; paintSudoku(); }).forEach(function (b, i) {
+      var v = g.cells[i], notes = range(10).filter(function (d) { return g.marks[i] & (1 << d); }).join(" "), given = g.given[i] !== "0";
+      b.textContent = v !== "0" ? v : notes;
+      b.className = "cell" + (given ? " given" : "") + (v === "0" && notes ? " marks" : "") + (i === sel ? " on" : "")
+        + (i % 9 === 2 || i % 9 === 5 ? " right" : "") + (Math.floor(i / 9) === 2 || Math.floor(i / 9) === 5 ? " under" : "");
+      b.setAttribute("aria-label", where(i, 9) + ", " + (v !== "0" ? v + (given ? ", given" : "") : notes ? "notes " + notes : "empty"));
+      b.setAttribute("aria-pressed", i === sel ? "true" : "false");
+    });
+    var clash = range(81).some(function (i) { return g.cells[i] !== "0" && PEERS[i].some(function (j) { return g.cells[i] === g.cells[j]; }); });
+    $("sudoku-status").textContent = solved() ? "Solved. Well done." : clash ? "A digit repeats in a row, column or box." : g.cells.split("0").length - 1 + " cells to fill.";
+  }
+  function digit(d) {   // 0 erases
+    var g = data.sudoku, i = sel;
+    if (!g || solved() || g.given[i] !== "0") return;
+    var v = g.cells[i], m = g.marks[i], nv = String(d), nm = 0;
+    if (pencil && d) { if (v !== "0") return; nv = "0"; nm = m ^ (1 << d); }
+    if (nv === v && nm === m) return;
+    g.undo.push([i, v, m]); if (g.undo.length > 500) g.undo.shift();
+    g.cells = swap(g.cells, i, nv); g.marks[i] = nm;
+    commit();
+  }
+  function setPencil(on) { pencil = on; $("pencil").setAttribute("aria-pressed", on ? "true" : "false"); }
+  range(10).forEach(function (k) {
+    var d = k === 9 ? 0 : k + 1, b = el("button", d ? String(d) : "Erase", "btn");
+    b.type = "button"; b.setAttribute("aria-label", d ? "Digit " + d : "Erase");
+    b.addEventListener("click", function () { digit(d); });
+    $("su-pad").appendChild(b);
+  });
+  $("su-board").addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target.getAttribute("data-i"); if (t === null) return;
+    if (/^[0-9]$/.test(e.key)) { sel = Number(t); digit(Number(e.key)); }
+    else if (e.key === "Backspace" || e.key === "Delete") { sel = Number(t); digit(0); }
+    else if (e.key === "n" || e.key === "N") setPencil(!pencil);
+    else return;
+    e.preventDefault();
+  });
+  $("pencil").addEventListener("click", function () { setPencil(!pencil); });
+  $("undo").addEventListener("click", function () {
+    var g = data.sudoku; if (!g || !g.undo.length) return;
+    var u = g.undo.pop(); sel = u[0]; g.cells = swap(g.cells, u[0], u[1]); g.marks[u[0]] = u[2]; commit();
+  });
+  $("su-new").addEventListener("click", function () {
+    if (!mayReplace(data.sudoku, solved())) return;
+    say(""); data.sudoku = newSudoku($("level").value); sel = Math.max(0, data.sudoku.cells.indexOf("0")); commit();
+  });
+
+  // reversi view
+  function reversiOver(g) { return !legal(g.board, "B").length && !legal(g.board, "W").length; }
+  function paintReversi() {
+    var g = data.reversi, box = $("rv-board");
+    if (!g) { box.textContent = ""; box.removeAttribute("data-cols"); $("reversi-status").textContent = "Start a new game."; return; }
+    $("rv-mode").value = g.mode;
+    var moves = legal(g.board, g.turn);
+    cells(box, 8, 64, function (i) {
+      var now = data.reversi;
+      if (!now || !place(now, i)) return;
+      settle(now); commit();
+    }).forEach(function (b, i) {
+      var v = g.board[i], can = moves.indexOf(i) >= 0;
+      b.textContent = "";
+      if (v !== ".") b.appendChild(el("span", null, "disc " + v.toLowerCase())); else if (can) b.appendChild(el("span", null, "dot"));
+      if (can) b.setAttribute("data-legal", ""); else b.removeAttribute("data-legal");
+      b.setAttribute("aria-label", where(i, 8) + ", " + (v === "B" ? "black" : v === "W" ? "white" : can ? "empty, legal move" : "empty"));
+    });
+    var black = g.board.split("B").length - 1, white = g.board.split("W").length - 1, score = "Black " + black + ", white " + white + ". ";
+    $("reversi-status").textContent = reversiOver(g)
+      ? (black === white ? "Draw, " + black + " each." : (black > white ? "Black" : "White") + " wins " + Math.max(black, white) + " to " + Math.min(black, white) + ".")
+      : score + (g.turn === "B" ? "Black" : "White") + " to move.";
+  }
+  $("rv-new").addEventListener("click", function () {
+    var g = data.reversi;
+    if (!mayReplace(g, g && reversiOver(g))) return;
+    var board = range(64).map(function () { return "."; }).join("");
+    [[27, "W"], [28, "B"], [35, "B"], [36, "W"]].forEach(function (p) { board = swap(board, p[0], p[1]); });
+    say(""); data.reversi = { mode: $("rv-mode").value, turn: "B", board: board }; commit();
+  });
+
+  // nonogram view
+  function paintNono() {
+    var g = data.nono, box = $("ng-board");
+    if (!g) { box.textContent = ""; box.removeAttribute("data-cols"); $("nono-status").textContent = "Pick a size and start."; return; }
+    var n = g.size, clues = cluesOf(g.solution, n), done = nonoDone(g);
+    $("ng-size").value = String(n);
+    var list = cells(box, n, n * n, function (i) {
+      var now = data.nono;
+      if (!now || nonoDone(now)) return;
+      now.cells = swap(now.cells, i, String((Number(now.cells[i]) + 1) % 3)); commit();
+    }, function (i) {
+      if (i % n) return;
+      var r = i / n;
+      if (!r) {
+        box.appendChild(el("span"));
+        range(n).forEach(function (c) { var h = el("span", null, "clue col"); h.setAttribute("data-clue", n + c); box.appendChild(h); });
+      }
+      var h = el("span", null, "clue"); h.setAttribute("data-clue", r); box.appendChild(h);
+    });
+    box.style.gridTemplateColumns = "minmax(52px,max-content) repeat(" + n + ",minmax(0,1fr))";
+    Array.prototype.forEach.call(box.querySelectorAll("[data-clue]"), function (h) {
+      var k = Number(h.getAttribute("data-clue"));
+      h.textContent = ""; h.setAttribute("aria-hidden", "true");
+      (clues[k] || "0").split(" ").forEach(function (x) { h.appendChild(el("span", x)); });
+    });
+    list.forEach(function (b, i) {
+      var v = g.cells[i], r = Math.floor(i / n), c = i % n;
+      b.textContent = v === "2" ? "×" : "";
+      b.className = "cell" + (v === "1" ? " fill" : "");
+      b.setAttribute("aria-label", where(i, n) + ", " + (v === "1" ? "filled" : v === "2" ? "crossed out" : "blank")
+        + ". Row clue " + (clues[r] || "0") + ", column clue " + (clues[n + c] || "0"));
+    });
+    $("nono-status").textContent = done ? "Solved. Well done." : "Fill the blocks to match the numbers.";
+  }
+  $("ng-new").addEventListener("click", function () {
+    var g = data.nono;
+    if (!mayReplace(g, g && nonoDone(g))) return;
+    say(""); data.nono = newNono(Number($("ng-size").value)); commit();
+  });
+
+  // memory view
+  function icon(path) {
+    var s = document.createElementNS(SVG, "svg"), p = document.createElementNS(SVG, "path");
+    s.setAttribute("class", "tb"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", path); s.appendChild(p); return s;
+  }
+  function flip(i) {
+    var g = data.memory; if (!g || g.found.indexOf(g.deck[i]) >= 0) return;
+    if (g.open.length === 2) g.open = []; else if (g.open[0] === i) return;
+    g.open.push(i);
+    if (g.open.length === 2) {
+      g.moves++;
+      if (g.deck[g.open[0]] === g.deck[g.open[1]]) { g.found.push(g.deck[i]); g.open = []; }
+    }
+    commit();
+  }
+  function paintMemory() {
+    var g = data.memory, box = $("me-board");
+    if (!g) { box.textContent = ""; box.removeAttribute("data-cols"); $("memory-status").textContent = "Deal the cards to start."; return; }
+    cells(box, 4, 16, flip).forEach(function (b, i) {
+      var matched = g.found.indexOf(g.deck[i]) >= 0, up = matched || g.open.indexOf(i) >= 0, shape = SHAPES[g.deck[i]];
+      b.textContent = ""; b.className = "cell" + (matched ? " hit" : up ? " on" : "");
+      if (up) b.appendChild(icon(shape[1])); else b.textContent = "?";
+      b.setAttribute("aria-label", "Card " + (i + 1) + ", " + (up ? shape[0] + (matched ? ", matched" : "") : "face down"));
+    });
+    var last = g.open.length === 2 ? "Not a pair. Tap any card to go on." : g.found.length + " of 8 pairs, " + g.moves + " moves.";
+    $("memory-status").textContent = g.found.length === 8 ? "All pairs found in " + g.moves + " moves." : last;
+  }
+  $("me-new").addEventListener("click", function () {
+    var g = data.memory;
+    if (!mayReplace(g, g && g.found.length === 8)) return;
+    say(""); data.memory = { deck: shuffle(range(16).map(function (i) { return i % 8; })), found: [], open: [], moves: 0 }; commit();
+  });
+
+  // word search view
+  function allFound(g) { return g.list.every(function (x) { return x.found; }); }
+  function pick(i) {
+    var g = data.words; if (!g || allFound(g)) return;
+    say("");
+    if (g.start < 0) g.start = i;
+    else if (g.start === i) g.start = -1;
+    else {
+      var line = lineCells(g.size, g.start, i);
+      var text = line ? line.map(function (k) { return g.grid[k]; }).join("") : "", back = text.split("").reverse().join("");
+      var hit = g.list.filter(function (x) { return !x.found && (x.w === text || x.w === back); })[0];
+      if (hit) { hit.found = true; hit.at = g.start; hit.to = i; } else say("Not a word on the list.");
+      g.start = -1;
+    }
+    commit();
+  }
+  function paintWords() {
+    var g = data.words, box = $("ws-board"), list = $("ws-list");
+    if (document.activeElement !== $("ws-words")) $("ws-words").value = data.myWords;
+    list.textContent = "";
+    if (!g) { box.textContent = ""; box.removeAttribute("data-cols"); $("words-status").textContent = "Start a word search."; return; }
+    var hit = {};
+    g.list.forEach(function (x) { if (x.found) lineCells(g.size, x.at, x.to).forEach(function (i) { hit[i] = true; }); });
+    cells(box, g.size, g.size * g.size, pick).forEach(function (b, i) {
+      b.textContent = g.grid[i];
+      b.className = "cell" + (hit[i] ? " hit" : "") + (i === g.start ? " on" : "");
+      b.setAttribute("aria-label", where(i, g.size) + ", " + g.grid[i] + (hit[i] ? ", found" : "") + (i === g.start ? ", first letter chosen" : ""));
+    });
+    g.list.forEach(function (x) {
+      var li = el("li"), w = el(x.found ? "s" : "span", x.w);
+      li.appendChild(w); if (x.found) li.appendChild(el("span", " found", "vh")); list.appendChild(li);
+    });
+    var left = g.list.filter(function (x) { return !x.found; }).length;
+    $("words-status").textContent = left ? left + " words to find." : "All words found. Well done.";
+  }
+  $("ws-words").addEventListener("input", function () { data.myWords = $("ws-words").value.slice(0, 1000); save(); });
+  $("ws-new").addEventListener("click", function () {
+    var g = data.words;
+    if (!mayReplace(g, g && allFound(g))) return;
+    var typed = $("ws-words").value.split(/[\s,;]+/).filter(Boolean).map(function (w) { return w.toUpperCase(); });
+    var good = typed.filter(function (w, i) { return /^[A-Z]{3,12}$/.test(w) && typed.indexOf(w) === i; }).slice(0, 12);
+    var bad = typed.filter(function (w, i) { return good.indexOf(w) < 0 && typed.indexOf(w) === i; });
+    if (typed.length && !good.length) { say("None of those words can be used. Use 3 to 12 letters A to Z."); return; }
+    var words = typed.length ? good : shuffle(BUILT_IN.slice()).slice(0, 10);
+    var next = newSearch(words);
+    words.forEach(function (w) { if (!next.list.some(function (x) { return x.w === w; })) bad.push(w); });
+    say(bad.length ? "Left out: " + bad.slice(0, 12).join(", ") : "");
+    data.words = next; data.myWords = $("ws-words").value.slice(0, 1000); commit();
+  });
+
+  // ----- look and controls -----
+  function sys() { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "charcoal" : "paper"; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  var look = readLook() || sys();
+  function paintLook() {
+    root.setAttribute("data-look", look);
+    var lb = $("look"), d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark";
+    lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
+  }
+  function show(name) {
+    all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
+  }
+  all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
+  function paint() { paintSudoku(); paintReversi(); paintNono(); paintMemory(); paintWords(); }
+  function reload() { data = load(); settle(data.reversi); paint(); }
+
+  $("export").addEventListener("click", function () {
+    var a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = "puzzleplatypus-copy.json"; a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+  $("restore").addEventListener("change", function () {
+    var file = $("restore").files[0]; if (!file) return;
+    var fail = function () { say("That file is not a PuzzlePlatypus copy, so it was not restored."); };
+    var done = function (text) {
+      var next; try { next = clean(JSON.parse(text.replace(/^\uFEFF/, ""))); } catch (e) { fail(); return; }
+      if (!confirm("Replace everything here with this copy?")) return;
+      data = next; settle(data.reversi); sel = 0; if (commit()) say("Copy restored.");
+    };
+    if (file.size > 2000000) fail(); else file.text().then(done, fail);
+    $("restore").value = "";
+  });
+  $("wipe").addEventListener("click", function () {
+    if (!confirm("Delete all PuzzlePlatypus data on this device?")) return;
+    try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) { say("Could not delete on this device."); return; }
+    held = false; seen = null; data = fresh(); sel = 0; paint(); say("All deleted.");
+  });
+  $("look").addEventListener("click", function () {
+    var cur = root.getAttribute("data-look") || look;
+    look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; write(HUB, p); paintLook();
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === HUB || e.key === null) { look = readLook() || sys(); paintLook(); }
+    if (e.key === STORE || e.key === null) reload();
+  });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paintLook(); } }); } catch (e) {}
+  paintLook(); show("sudoku"); reload();
+})();
+</script>
+</body>
+</html>
