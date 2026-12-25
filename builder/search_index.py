@@ -19,8 +19,9 @@ SCRIPTS = {"search.js": "ENGN-Search.js", "directory.js": "ENGN-Library-Director
            "kd-due.js": "ENGN-KD-Due.js", "fsrs.js": "ENGN-FSRS-5.js"}
 TYPES = {"tools": "Tool", "games": "Game", "guides": "Guide", "recipes": "Recipe", "courses": "Course",
          "references": "Reference", "apps": "App", "notes": "Note", "userscripts": "Userscript",
-         "bookmarklets": "Bookmarklet"}
-KINDS = {"recipe": "recipes", "note": "notes", "userscript": "userscripts", "bookmarklet": "bookmarklets"}  # a Library record kind -> the type it is listed under
+         "bookmarklets": "Bookmarklet", "quizzes": "Quiz"}
+KINDS = {"recipe": "recipes", "note": "notes", "userscript": "userscripts", "bookmarklet": "bookmarklets",
+         "guide": "guides", "quiz": "quizzes"}  # a Library record kind -> the type it is listed under
 RECORD_HOME = {"spoonspool-recipes": "recipes/spoonspool-recipes/#recipe/%s"}
 SUBJECT_CHOICES = 60
 LATIN = str.maketrans({"œ": "oe", "æ": "ae", "ø": "o", "ł": "l", "đ": "d", "ß": "ss"})
@@ -39,6 +40,28 @@ def item_path(record):
     return "library/%s/%s/" % (KINDS[record["kind"]], record["id"])
 
 
+def record_words(record, folder=None):
+    """Descriptive words for a Library record. Quiz answers and explanations stay out."""
+    words = [record.get("summary") or ""]
+    if record.get("renderer") != "pack":
+        return " ".join(words)
+    import catalogue
+    folder = Path(folder) if folder is not None else catalogue.LIBRARY / record["kind"] / record["id"]
+    try:
+        data = catalogue.pack_data(record, folder)
+    except ValueError:
+        return " ".join(words)
+    if record["kind"] == "guide":
+        for section in data["sections"]:
+            words += [section["title"], section["text"]]
+        words += [source["title"] for source in data.get("sources") or []]
+    else:
+        for question in data["questions"]:
+            words.append(question["prompt"])
+            words += [option["text"] for option in question.get("options") or []]
+    return " ".join(words)
+
+
 def entries(apps, records):
     """(title row, descriptive words) for every public app and record."""
     out = []
@@ -50,12 +73,12 @@ def entries(apps, records):
         words = " ".join(a.get(k) or "" for k in ("blurb", "keywords", "tagline"))
         out.append(([a["title"], address, a["kind"], "en", [], old, int(bool(a.get("archived")))], words))
     for r in records:
-        if r.get("renderer") == "text":
+        if r.get("renderer") in ("text", "pack"):
             href = item_path(r)
         else:
             href = next(RECORD_HOME[x["id"]] for x in r["relations"] if x["verb"] == "uses" and x["id"] in RECORD_HOME) % r["id"]
         row = [r["title"], href, KINDS[r["kind"]], r["language"], list(r["subjects"]), [], 0]
-        out.append((row, r["summary"]))
+        out.append((row, record_words(r)))
     unfindable = [row[0] for row, _ in out if not fold(row[0])]
     if unfindable:
         raise ValueError("no search can find these titles, they have no letters or digits: " + ", ".join(map(repr, unfindable)))
@@ -70,7 +93,7 @@ def _json(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
 
 
-SECTIONS = (("guides", "Guides", ("guides",)), ("prompts", "Prompts and notes", ("notes",)),
+SECTIONS = (("guides", "Guides", ("guides", "quizzes")), ("prompts", "Prompts and notes", ("notes",)),
             ("scripts", "Scripts and bookmarklets", ("userscripts", "bookmarklets")), ("recipes", "Recipes", ("recipes",)))
 
 
@@ -171,6 +194,14 @@ def write(out, apps, records, css, home_icon, look_icon, look_js, courses=None, 
     texts.update({name: (ENGINE / source).read_text(encoding="utf-8") for name, source in SCRIPTS.items()})
     if courses is not None:
         texts.update({"index/courses.json": _json(courses), "index/lessons.json": _json(lessons)})
+        quizzes = []
+        import catalogue
+        for record, folder in catalogue.records():
+            if record.get("renderer") == "pack" and record.get("kind") == "quiz":
+                data = catalogue.pack_data(record, folder)
+                quizzes.append({"id": record["id"], "kind": "quiz", "title": record["title"],
+                                "href": item_path(record), "questions": [q["id"] for q in data["questions"]]})
+        texts["index/quizzes.json"] = _json(quizzes)
     texts["index.html"] = _page(found, css, home_icon, look_icon, look_js, courses, shelves, xref, lessons)
     for name, text in texts.items():
         (out / name).write_text(text, encoding="utf-8", newline="\n")

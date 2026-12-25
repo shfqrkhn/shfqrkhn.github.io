@@ -77,7 +77,17 @@
       else if (!next) next = lesson;
     });
     if (started) when(dayMs(o.first));
-    return { due: due, last: last, next: next && { title: course.title, lesson: next[1], href: course.href + "#c-" + next[0] } };
+    return { due: due, last: last, dueHref: course.href + "#drill",
+      next: next && { title: course.title, lesson: next[1], href: course.href + "#c-" + next[0] } };
+  }
+
+  function fsrsQ(id) {
+    var h = 2166136261;
+    for (var i = 0; i < id.length; i++) {
+      h ^= id.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return "1:" + ("00000000" + (h >>> 0).toString(16)).slice(-8);
   }
 
   function pmq(course, read, now) {
@@ -97,18 +107,39 @@
     });
     if (!events.length) return null;
     if ([0.8, 0.85, 0.9, 0.95].indexOf(retention) < 0) retention = 0.9;
-    return { due: g.OmnevumFSRS.dueList(events, now.getTime(), retention).length, last: last,
+    return { due: g.OmnevumFSRS.dueList(events, now.getTime(), retention).length, last: last, dueHref: course.href + "#review",
       next: { title: course.title, lesson: null, href: course.href } };
+  }
+
+  function pack(item, read, now) {
+    var log;
+    try { log = JSON.parse(stored(read, "packquiz." + item.id + ".reviewlog")); }
+    catch (e) { return null; }
+    var seen = {}, events = [], last = 0, known = {};
+    list(item.questions).forEach(function (id) { known[fsrsQ(id)] = true; });
+    list(obj(log).events).forEach(function (e) {
+      if (!g.OmnevumFSRS.validLogEvent(e) || (item.questions && !known[e.q])) return;
+      var key = e.q + "|" + e.t + "|" + e.ok + "|" + e.r;
+      if (own(seen, key)) return;
+      seen[key] = true;
+      events.push(e);
+      if (e.t <= now.getTime() + 60000) last = Math.max(last, e.t);
+    });
+    if (!events.length) return null;
+    return { due: g.OmnevumFSRS.dueList(events, now.getTime(), 0.9).length, last: last,
+      dueHref: item.href + "#practice",
+      next: { title: item.title, lesson: null, href: item.href } };
   }
 
   function summary(courses, read, now) {
     var due = { total: 0, courses: [] }, next = null, latest = 0;
     list(courses).forEach(function (course) {
-      var found = (course.kind === "pmq" ? pmq : kd)(course, read, now);
+      var found = course.kind === "quiz" ? pack(course, read, now)
+        : (course.kind === "pmq" ? pmq : kd)(course, read, now);
       if (!found) return;
       if (found.due) {
         due.total += found.due;
-        due.courses.push({ title: course.title, href: course.href, n: found.due });
+        due.courses.push({ title: course.title, href: found.dueHref || course.href, n: found.due, kind: course.kind });
       }
       if (found.next && found.last > latest) { latest = found.last; next = found.next; }
     });

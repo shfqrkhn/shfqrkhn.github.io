@@ -51,16 +51,18 @@ class Offline(unittest.TestCase):
         browser = self.browser = play.chromium.launch()
         self.addCleanup(browser.close)
         self.page = browser.new_page(viewport={"width": 390, "height": 720})
+        self.page.set_default_timeout(10000)
         self.errors = []
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
         self.page.goto(self.base)
-        self.page.evaluate("navigator.serviceWorker.ready.then(()=>1)")
+        self.page.evaluate("()=>Promise.race([navigator.serviceWorker.ready.then(()=>1),"
+                           "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),10000))])")
         self.page.reload()
         self.settled()
 
     def settled(self):
         """The hub asks for the state as it opens; let those answers arrive before asking for more."""
-        self.page.wait_for_selector('#off[data-s="idle"]')
+        self.page.wait_for_selector('#off[data-s="idle"]', timeout=10000)
         time.sleep(0.5)
 
     def stop(self):

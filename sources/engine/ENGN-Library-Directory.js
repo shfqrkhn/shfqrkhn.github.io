@@ -57,7 +57,9 @@
   var courses = [], loading = null, example = false;
 
   function saved() {
-    try { return Object.keys(localStorage).some(function (k) { return /\.progress$/.test(k) || k === "pmquiz.reviewlog"; }); }
+    try { return Object.keys(localStorage).some(function (k) {
+      return /\.progress$/.test(k) || k === "pmquiz.reviewlog" || /^packquiz\..+\.reviewlog$/.test(k);
+    }); }
     catch (e) { return false; }
   }
 
@@ -83,7 +85,9 @@
     $("continue").hidden = !next;
     if (next) link($("continue").querySelector("a"), next.href, next.lesson ? next.title + ": " + next.lesson : next.title);
     $("reviews").hidden = !due.total;
-    $("reviews").querySelector("p").textContent = due.total + " (from " + due.courses.length + (due.courses.length === 1 ? " course)" : " courses)");
+    var quizzes = due.courses.some(function (c) { return c.kind === "quiz"; });
+    $("reviews").querySelector("p").textContent = due.total + " (from " + due.courses.length + (due.courses.length === 1
+      ? (quizzes ? " quiz)" : " course)") : (quizzes ? " courses and quizzes)" : " courses)"));
     list.textContent = "";
     due.courses.forEach(function (c) {
       var li = document.createElement("li"), span = document.createElement("span");
@@ -97,8 +101,10 @@
 
   // The course list is fetched only when there is progress to read, or the example is asked for.
   function withCourses() {
-    loading = loading || fetch("index/courses.json").then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
-      .then(function (found) { courses = found; });
+    loading = loading || Promise.all([
+      fetch("index/courses.json").then(function (r) { if (!r.ok) throw new Error(); return r.json(); }),
+      fetch("index/quizzes.json").then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+    ]).then(function (found) { courses = found[0].concat(found[1]); });
     return loading.then(progress).catch(function () { loading = null; });  // the shelves and search still work
   }
   $("example").hidden = false;

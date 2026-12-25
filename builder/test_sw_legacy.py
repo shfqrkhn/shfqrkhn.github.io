@@ -77,7 +77,8 @@ class LegacyCaches(unittest.TestCase):
     def install_first_release(self):
         old = self.site.release("1.0.0")
         self.page.goto(self.base)
-        self.page.evaluate("()=>navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)")
+        self.page.evaluate("()=>Promise.race([navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready),"
+                           "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),10000))])")
         self.page.reload()
         self.ask({"type": "save", "all": True}, "offline")
         return old

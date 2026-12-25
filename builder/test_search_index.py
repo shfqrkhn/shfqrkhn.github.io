@@ -207,8 +207,10 @@ class BuiltSite(unittest.TestCase):
             page = browser.new_page()
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
+            page.set_default_timeout(10000)
             page.goto(url)
-            page.evaluate("navigator.serviceWorker.ready.then(()=>1)")
+            page.evaluate("()=>Promise.race([navigator.serviceWorker.ready.then(()=>1),"
+                          "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),10000))])")
             page.goto(url + "recipes/spoonspool-recipes/")  # one visit saves the app that a recipe opens in
             page.wait_for_load_state("load")
             server.shutdown()

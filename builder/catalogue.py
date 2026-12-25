@@ -23,6 +23,8 @@ UNIT = re.compile(r"[a-z][a-z -]{0,39}", re.I)
 # Text items (renderer "text"): one published file each, shown as written and offered for download.
 TEXT_KINDS = {"note": ".md", "userscript": ".user.js", "bookmarklet": ".js"}
 TEXT_LIMIT = 100 * 1024
+PACK_KINDS = {"guide": ".json", "quiz": ".json"}
+PACK_LIMIT = 200 * 1024
 LICENCES = ("MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-3.0")
 
 
@@ -57,6 +59,114 @@ def text_file(record, folder):
     ref = record["payload"] if isinstance(record.get("payload"), dict) else {}
     found = inside(folder, ref.get("file"))
     return found if found and found.name == record["id"] + TEXT_KINDS.get(record.get("kind"), "?") else None
+
+
+def pack_file(record, folder):
+    """The pack's JSON file beside its record, or None when it is absent or not named for the id."""
+    ref = record["payload"] if isinstance(record.get("payload"), dict) else {}
+    found = inside(folder, ref.get("file"))
+    return found if found and found.name == record["id"] + PACK_KINDS.get(record.get("kind"), "?") else None
+
+
+def _closed(row, allowed, required):
+    return isinstance(row, dict) and set(row) <= set(allowed) and all(row.get(k) not in (None, "") for k in required)
+
+
+def _plain(value):
+    return isinstance(value, str) and value.strip() != ""
+
+
+def pack_data(record, folder):
+    """The pack JSON, or ValueError with a short reason the build can print."""
+    file = pack_file(record, folder)
+    if file is None:
+        raise ValueError("no file named %s.json" % record["id"])
+    if file.stat().st_size > PACK_LIMIT:
+        raise ValueError("file over 200 KiB")
+    try:
+        data = json.loads(file.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        raise ValueError("pack is not JSON") from error
+    if not isinstance(data, dict) or data.get("schemaVersion") != 1:
+        raise ValueError("pack schema")
+    if record["kind"] == "guide":
+        extra = set(data) - {"schemaVersion", "sections", "sources"}
+        if extra:
+            raise ValueError("unknown key")
+        sections = data.get("sections")
+        if not isinstance(sections, list) or not sections:
+            raise ValueError("guide needs sections")
+        seen = set()
+        for section in sections:
+            if not _closed(section, ("id", "title", "text"), ("id", "title", "text")):
+                raise ValueError("bad section")
+            if not SLUG.fullmatch(section["id"]) or section["id"] in seen or not _plain(section["title"]) or not _plain(section["text"]):
+                raise ValueError("bad section")
+            seen.add(section["id"])
+        sources = data.get("sources", [])
+        if sources is None:
+            sources = []
+        if not isinstance(sources, list):
+            raise ValueError("bad source")
+        for source in sources:
+            if not _closed(source, ("title", "href"), ("title",)):
+                raise ValueError("bad source")
+            href = source.get("href")
+            if href is not None and not (isinstance(href, str) and href.startswith("https://")):
+                raise ValueError("bad source")
+        return data
+    if record["kind"] != "quiz":
+        raise ValueError("kind and renderer do not match")
+    extra = set(data) - {"schemaVersion", "questions"}
+    if extra:
+        raise ValueError("unknown key")
+    questions = data.get("questions")
+    if not isinstance(questions, list) or not questions:
+        raise ValueError("quiz needs questions")
+    seen = set()
+    for question in questions:
+        if not isinstance(question, dict) or question.get("id") in seen or not SLUG.fullmatch(str(question.get("id") or "")):
+            raise ValueError("bad question")
+        seen.add(question["id"])
+        kind = question.get("type")
+        if kind == "choice":
+            if not _closed(question, ("id", "type", "prompt", "options", "answer", "explanation"),
+                           ("id", "type", "prompt", "options", "answer")):
+                raise ValueError("bad question")
+            options = question["options"]
+            if not isinstance(options, list) or len(options) < 2:
+                raise ValueError("bad question")
+            ids = []
+            for option in options:
+                if not _closed(option, ("id", "text"), ("id", "text")) or not SLUG.fullmatch(option["id"]) or not _plain(option["text"]):
+                    raise ValueError("bad question")
+                ids.append(option["id"])
+            if len(ids) != len(set(ids)) or question["answer"] not in ids or not _plain(question["prompt"]):
+                raise ValueError("bad question")
+        elif kind == "open":
+            if not _closed(question, ("id", "type", "prompt", "answer", "explanation"),
+                           ("id", "type", "prompt", "answer")):
+                raise ValueError("bad question")
+            if not _plain(question["prompt"]) or not _plain(question["answer"]):
+                raise ValueError("bad question")
+        else:
+            raise ValueError("bad question")
+        if "explanation" in question and not _plain(question["explanation"]):
+            raise ValueError("bad question")
+    return data
+
+
+def pack_problem(record, folder, taken):
+    if record["id"] in taken:
+        return "the id is already a page"
+    rights = record["rights"] if isinstance(record["rights"], dict) else {}
+    if rights.get("basis") not in LICENCES:
+        return "licence %r is not one of %s" % (rights.get("basis"), ", ".join(LICENCES))
+    try:
+        pack_data(record, folder)
+    except ValueError as error:
+        return str(error)
+    return None
 
 
 def bookmarklet_code(text):
@@ -150,6 +260,14 @@ def problems(found):
                 say("broken relation %r" % relation)
         if record["renderer"] == "text" or record["kind"] in TEXT_KINDS:
             problem = (text_problem(record, folder, pages) if record["renderer"] == "text" and record["kind"] in TEXT_KINDS
+                       else "kind and renderer do not match")
+            if problem:
+                say(problem)
+            for problem in asset_problems(record, folder):
+                say(problem)
+            continue
+        if record["renderer"] == "pack" or record["kind"] in PACK_KINDS:
+            problem = (pack_problem(record, folder, pages) if record["renderer"] == "pack" and record["kind"] in PACK_KINDS
                        else "kind and renderer do not match")
             if problem:
                 say(problem)
