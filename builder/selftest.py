@@ -441,6 +441,7 @@ if shard_on(2):
         )
         ok("radar Reddit fixture tests", _rt.returncode == 0, (_rt.stdout + _rt.stderr)[-300:])
         for _d, _p in (("", "test_fsrs_engine.py"), ("", "test_engine_properties.py"), ("SlySolve", "test_slysolve.py"),
+                       ("ElementalEon", "test_elementaleon.py"),
                        ("TrimTuck", "test_trimtuck.py"), ("IntelInsight", "test_intelinsight.py"), ("DrizzleDiva", "test_drizzlediva.py")):  # shared engine unit and property tests (Node, seconds)
             _et = run(["-m", "unittest", "discover", "-s", os.path.join(_conv, "tests", _d), "-p", _p], cwd=os.path.dirname(_conv))
             ok("engine tests " + _p, _et.returncode == 0, (_et.stdout + _et.stderr)[-300:])
@@ -493,6 +494,8 @@ if not _args.no_playwright:
         ok("planner states a past tax year", r.returncode == 0, (r.stdout + r.stderr)[-600:])
         r = run([os.path.join(OM, "..", "converge", "tests", "DrizzleDiva", "smoke_drizzlediva.py")], timeout=600)
         ok("DrizzleDiva browser journeys pass", r.returncode == 0, "\n".join(x for x in r.stdout.splitlines() if x.startswith("FAIL"))[-900:])
+        r = run([os.path.join(OM, "..", "converge", "tests", "ElementalEon", "smoke_elementaleon.py")], timeout=600)
+        ok("ElementalEon browser and offline journeys pass", r.returncode == 0, (r.stdout + r.stderr)[-600:])
         r = run([os.path.join(OM, "..", "converge", "tests", "SpoonSpool", "test_p10_spoonspool.py")], timeout=600)
         ok("SpoonSpool backup and delete cover every saved item", r.returncode == 0, (r.stdout + r.stderr)[-600:])
         r = run([os.path.join(OM, "..", "converge", "tests", "ProjectPopQuiz", "test_p10_projectpopquiz.py")], timeout=600)

@@ -52,6 +52,10 @@
     {
       "dbName": "humhaven",
       "namespace": "mellowmuffle-radio"
+    },
+    {
+      "dbName": "ElementalEonDB",
+      "namespace": "elementaleon"
     }
   ],
   "opfs": [
@@ -188,6 +192,10 @@
     {
       "prefix": "omn.apps.promptpantry-library.v1_backup_",
       "namespace": "yapyard-ai-chat"
+    },
+    {
+      "prefix": "elementaleon.",
+      "namespace": "elementaleon"
     }
   ],
   "exactKeys": {
