@@ -356,7 +356,7 @@ if shard_on(2):
             shutil.copytree(OUT, os.path.join(t, "site"), ignore=shutil.ignore_patterns("__pycache__"))
             # The design checker also imports the kit inliner and its path configuration.
             os.makedirs(os.path.join(t, "builder"), exist_ok=True)
-            for helper in ("html_tools.py", "vendor_inline.py", "paths.py"):
+            for helper in ("html_tools.py", "vendor_inline.py", "paths.py", "modes.json"):
                 shutil.copy2(os.path.join(OM, helper), os.path.join(t, "builder", helper))
             if docs:
                 for d in ("README.md", "CONTRIBUTING.md", "SECURITY.md", "docs"):
