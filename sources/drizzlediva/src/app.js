@@ -4,7 +4,7 @@
   const L = window.DDLogic, A = window.DDApi, D = window.OmnevumDemo, APP = 'drizzlediva-weather', KEY = 'omn.apps.drizzlediva-weather.v1';
   const MIN = 60e3, FRESH = { fc: 15 * MIN, en: 60 * MIN, mo: 60 * MIN, al: 10 * MIN, air: 60 * MIN, pv: 60 * MIN }, LINKS = { ca: 'https://weather.gc.ca/index_e.html', us: 'https://www.weather.gov/alerts', de: 'https://www.dwd.de/EN/weather/warnings/warnings_node.html', no: 'https://www.yr.no/en/weather-warnings', world: 'https://severeweather.wmo.int/' };
   const $ = id => document.getElementById(id), now = () => Date.now(), has = v => v !== null && v !== undefined;
-  let demo = false, client = A.client({ fetch: (u, o) => fetch(u, o) }), blocked = false, memory = null, state = null, hot = {}, trouble = {}, busy = 0, undo = null;
+  let demo = false, client = A.client({ fetch: (u, o) => fetch(u, o) }), blocked = false, memory = null, state = null, hot = {}, trouble = {}, busy = 0, undo = null, want = '';
 
   function h(tag, attrs, ...kids) {
     const e = document.createElement(tag);
@@ -131,6 +131,7 @@
     const focus = document.activeElement && document.activeElement.closest('[data-k]'), k = focus && focus.dataset.k;
     draw();
     if (k && !document.contains(focus)) { const e = document.querySelector('[data-k="' + CSS.escape(k) + '"]'); if (e) e.focus({ preventScroll: true }); }
+    if (want) { const e = $(want); if (e && !e.hidden) { e.scrollIntoView(); want = ''; } }
   }
   function draw() {
     const p = place(), d = p && data(p.id), t = now();
@@ -145,8 +146,8 @@
     calm($('place'), demo ? 'Example: ' + p.name : p.name);
     const stamp = z => dayName(L.zoned(t, z).date) + ' ' + clockAt(t, z), there = stamp(tz) !== stamp(Intl.DateTimeFormat().resolvedOptions().timeZone) ? stamp(tz) + ' there. ' : '';
     $('age').textContent = d.fc ? there + L.age(t - d.fc.taken) : '';
-    const bad = fault(p, 'fc');
-    say($('fc-msg'), usable ? (bad ? 'Could not refresh. ' + bad : '') : bad ? 'Needs a connection. ' + bad : busy ? 'Loading the forecast\u2026' : 'Needs a connection.', usable && !bad || !bad && busy ? null : 'Retry', again);
+    const bad = fault(p, 'fc'), wait = busy || document.visibilityState === 'hidden';
+    say($('fc-msg'), usable ? (bad ? 'Could not refresh. ' + bad : '') : bad ? 'Needs a connection. ' + bad : wait ? 'Loading the forecast\u2026' : 'Needs a connection.', usable && !bad || !bad && wait ? null : 'Retry', again);
     drawAlerts(p, d, t, tz);
     drawToday(fc, en, d, t, date); drawHours(fc, en, t); drawWeek(p, fc, en, mo, d.pv && !L.old(d.pv.taken, t) ? d.pv.d : null, date); drawYears(p, d, fc, date); drawPast(p, date);
   }
@@ -243,7 +244,7 @@
     say($('hi-msg'), bad ? (any ? 'Some past years could not be loaded. ' : 'Past years could not be loaded. ') + bad : '', 'Retry', again);
     const mine = fc && fc.days[0] && fc.days[0].date === date && has(fc.feelsHigh) ? fc.feelsHigh : null;
     put($('year-list'), ...(any ? [has(mine) ? h('li', { class: 'this' }, h('span', null, 'Today'), h('b', null, deg(mine))) : null, ...u.years.map(y => h('li', null, h('span', null, String(y.year)), has(y.mean) ? h('b', null, deg(y.mean)) : h('span', null, 'No data')))] : []).filter(Boolean));
-    $('years-note').textContent = any ? 'Average for the 7 days around this date, from the ECMWF model.' + (has(mine) ? ' Today uses the same model, so it can differ from the figures above.' : '') : bad ? '' : t || busy ? 'Loading past years\u2026' : 'Needs a connection.';
+    $('years-note').textContent = any ? 'Average for the 7 days around this date, from the ECMWF model.' + (has(mine) ? ' Today uses the same model, so it can differ from the figures above.' : '') : bad ? '' : t || busy || document.visibilityState === 'hidden' ? 'Loading past years\u2026' : 'Needs a connection.';
   }
 
   let past = null;                                                        // the looked-up day, for one place
@@ -266,7 +267,7 @@
     put($('saved'), ...state.places.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', 'data-k': 'go' + p.id, 'aria-current': p.id === state.activeId ? 'true' : null, on: () => pick(p.id) }, L.placeLabel(p, state.places)), h('button', { type: 'button', class: 'btn del', 'data-k': 'del' + p.id, 'aria-label': 'Remove ' + p.name, on: () => remove(p.id) }, 'Remove'))));
     say($('undo'), undo ? 'Removed ' + undo.p.name + '.' : '', 'Undo', putBack);
   }
-  function pick(id) { undo = null; say($('copy-msg'), ''); change(s => { s.activeId = id; }); state.activeId = id; closePlaces(); render(); refresh(false); scrollTo(0, 0); }
+  function pick(id) { want = ''; undo = null; say($('copy-msg'), ''); change(s => { s.activeId = id; }); state.activeId = id; closePlaces(); render(); refresh(false); scrollTo(0, 0); }
   function add(p) {
     let full = false; const slot = p.id === 'here' || p.id === 'airport';
     change(s => { const i = s.places.findIndex(q => q.id === p.id); if (i >= 0) { if (slot) { delete s.cache[p.id]; if (L.moved(s.places[i], p)) delete s.log[p.id]; } s.places[i] = p; } else if (s.places.length >= L.MAX_PLACES) { full = true; return false; } else s.places.push(p); s.activeId = p.id; });
@@ -398,12 +399,12 @@
   $('export').addEventListener('click', save); $('log').addEventListener('click', saveLog); $('copy').addEventListener('click', copyToday); $('past').addEventListener('change', lookUp); $('restore-b').addEventListener('click', () => $('restore').click());
   $('restore').addEventListener('change', e => { restore(e.target.files[0]); e.target.value = ''; });
   for (const r of document.querySelectorAll('[name=units],[name=warmth]')) r.addEventListener('change', () => { change(s => { s[r.name] = r.name === 'warmth' ? Number(r.value) : r.value; }); render(); });
-  const wake = () => { if (document.visibilityState !== 'visible') return; render(); refresh(false); };
+  const wake = () => { if (document.visibilityState !== 'visible') return; if (place() && !demo) refresh(false); else render(); };
   document.addEventListener('visibilitychange', wake); window.addEventListener('pageshow', e => { if (e.persisted) wake(); }); window.addEventListener('online', wake); setInterval(wake, MIN);
   window.addEventListener('storage', e => { if (e.key !== null && e.key !== key()) return; const mine = state.activeId, was = new Map(state.places.map(p => [p.id, spot(p)])); state = load(); if (state.places.some(p => p.id === mine)) state.activeId = mine; for (const id in hot) if (!state.places.some(p => p.id === id && spot(p) === was.get(id))) delete hot[id]; render(); if (state.activeId && !hot[state.activeId].fc) refresh(false); });
 
   window.addEventListener('hashchange', linked);
   state = load(); render();
   if (linked()) { if (state.activeId !== 'airport') refresh(false); }
-  else if (/^#(today|week|years)$/.test(location.hash)) { const go = () => { const e = $(location.hash.slice(1)); if (e && !e.hidden) e.scrollIntoView(); }; go(); refresh(false).then(go); } else refresh(false);
+  else { want = /^#(today|week|years)$/.test(location.hash) ? location.hash.slice(1) : ''; render(); refresh(false); }
 })();
