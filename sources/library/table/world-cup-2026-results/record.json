@@ -1,0 +1,26 @@
+{
+ "id": "world-cup-2026-results",
+ "kind": "table",
+ "schemaVersion": 1,
+ "revision": "1.0.0",
+ "title": "FixtureFortune full-time results, World Cup 2026",
+ "language": "en",
+ "summary": "All 104 matches of the 48-team World Cup 2026: round, date, teams, score and venue.",
+ "subjects": [
+  "games",
+  "football",
+  "world cup"
+ ],
+ "relations": [],
+ "renderer": "pack",
+ "payload": {
+  "file": "world-cup-2026-results.json.gz"
+ },
+ "attribution": "openfootball/worldcup.json (CC0 1.0)",
+ "rights": {
+  "basis": "CC0-1.0"
+ },
+ "reviewed": "2026-12-25",
+ "freshness": "Snapshot of 2026-12-10, upstream commit 80111f3af1dc. Not updated.",
+ "assets": []
+}
