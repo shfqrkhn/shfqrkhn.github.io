@@ -40,6 +40,8 @@ CASES = (
      "#case/custody-log", "#verify", "omn.tools.intelinsight-workbench.v1"),
     ("tools/trimtuck-tools/chartchomp", "tools/chartchomp-charts", "chartchomp-charts", "#help-top", "#help",
      "#help-dlg", "tsdash.lastDataset"),
+    ("apps/mellowmuffle-radio/castcrumbs", "references/castcrumbs-atlas", "castcrumbs-atlas", "#about-credits",
+     "#/data", "#main", "cc-recent"),
 )
 
 
@@ -363,6 +365,15 @@ class Built(unittest.TestCase):
         fresh.wait_for_selector("text=Imported 2 datasets.")
         self.assertEqual(fresh.evaluate(count), [2, 4])
         self.assertEqual(self.errors, [])
+
+    def test_the_radio_page_does_not_fetch_castcrumbs_until_it_is_opened(self):
+        _, url = self.serve()
+        page = self.page(service_workers="block")
+        asked = []
+        page.on("request", lambda r: asked.append(r.url))
+        page.goto(url + "apps/mellowmuffle-radio/", wait_until="networkidle")
+        self.assertEqual([u for u in asked if "castcrumbs" in u], [])
+        self.assertTrue(page.locator('a[href$="/castcrumbs/"]').is_visible())
 
     def test_the_cook_mode_is_where_recipes_open(self):
         rows = json.loads((SITE / "library" / "index" / "titles.json").read_text(encoding="utf-8"))

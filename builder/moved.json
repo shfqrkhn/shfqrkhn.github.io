@@ -274,5 +274,12 @@
   ],
   "to": "tools/trimtuck-tools/chartchomp",
   "hash": {}
+ },
+ "references/castcrumbs-atlas": {
+  "id": "castcrumbs-atlas",
+  "pin": "mellowmuffle-radio",
+  "aliases": [],
+  "to": "apps/mellowmuffle-radio/castcrumbs",
+  "hash": {}
  }
 }

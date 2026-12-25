@@ -112,5 +112,18 @@
     "blurb": "Charts your own time-series data from CSV files without uploading it anywhere.",
     "keywords": "csv chart graph data time series trends dashboard analytics spreadsheet plot numbers over time paste csv drag and drop multiple columns series",
     "former_names": ["ChartChomp Charts", "TS-Dash", "TrendTinker", "TrendTracker", "TrendTracker Charts"]
+  },
+  "apps/mellowmuffle-radio/castcrumbs": {
+    "host": "apps/mellowmuffle-radio",
+    "back": "MellowMuffle",
+    "source": "apps/APPS-REFE-CastCrumbs-v*.html",
+    "title": "CastCrumbs Atlas",
+    "keys": "castcrumbs-atlas",
+    "big": true,
+    "kind": "references",
+    "topic": "learning",
+    "hue": 332,
+    "blurb": "Look up who is in a film or show, season by season, and see which cast and co-stars connect titles.",
+    "keywords": "castcrumbs atlas cast actors film tv show season co-stars"
   }
 }
