@@ -1,0 +1,191 @@
+{
+ "schemaVersion": 1,
+ "questions": [
+  {
+   "id": "latte-schedule-1",
+   "type": "open",
+   "prompt": "Which machine code does the guide use, and what must you check?",
+   "answer": "EP4444/90, from Philips support; check the code on your own machine's label."
+  },
+  {
+   "id": "latte-schedule-2",
+   "type": "open",
+   "prompt": "What must you do before cleaning?",
+   "answer": "Unplug the machine."
+  },
+  {
+   "id": "latte-schedule-3",
+   "type": "open",
+   "prompt": "May the brew group go in the dishwasher or be washed with soap?",
+   "answer": "No."
+  },
+  {
+   "id": "latte-schedule-4",
+   "type": "open",
+   "prompt": "How often is the brew group lubricated?",
+   "answer": "Every 2 months, per the manual."
+  },
+  {
+   "id": "latte-schedule-5",
+   "type": "open",
+   "prompt": "Is the spoon-handle method routine?",
+   "answer": "No. It only clears a blocked funnel."
+  },
+  {
+   "id": "latte-care-1",
+   "type": "open",
+   "prompt": "Does a LatteGo unit have a separate milk tube or carafe?",
+   "answer": "Not by implication; do not assume one."
+  },
+  {
+   "id": "latte-care-2",
+   "type": "open",
+   "prompt": "Are CA6704 tablets a descaler?",
+   "answer": "No."
+  },
+  {
+   "id": "latte-care-3",
+   "type": "open",
+   "prompt": "Which part number is the AquaClean filter?",
+   "answer": "CA6903, replaced per machine instructions."
+  },
+  {
+   "id": "latte-care-4",
+   "type": "open",
+   "prompt": "When is CA6705 used?",
+   "answer": "Only if the exact manual calls for it."
+  },
+  {
+   "id": "latte-care-5",
+   "type": "open",
+   "prompt": "When should the references be rechecked?",
+   "answer": "Whenever the unit variant or instructions change."
+  },
+  {
+   "id": "sort-cleaning-1",
+   "type": "choice",
+   "prompt": "Cleaning frequency: where does “Rinse the LatteGo milk system” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "After each use or daily"
+    },
+    {
+     "id": "o2",
+     "text": "Weekly"
+    },
+    {
+     "id": "o3",
+     "text": "Monthly or longer"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "After each use."
+  },
+  {
+   "id": "sort-cleaning-2",
+   "type": "choice",
+   "prompt": "Cleaning frequency: where does “Empty the drip tray” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "After each use or daily"
+    },
+    {
+     "id": "o2",
+     "text": "Weekly"
+    },
+    {
+     "id": "o3",
+     "text": "Monthly or longer"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Daily."
+  },
+  {
+   "id": "sort-cleaning-3",
+   "type": "choice",
+   "prompt": "Cleaning frequency: where does “Rinse the brew group” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "After each use or daily"
+    },
+    {
+     "id": "o2",
+     "text": "Weekly"
+    },
+    {
+     "id": "o3",
+     "text": "Monthly or longer"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "Weekly in lukewarm water."
+  },
+  {
+   "id": "sort-cleaning-4",
+   "type": "choice",
+   "prompt": "Cleaning frequency: where does “Clean the water tank” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "After each use or daily"
+    },
+    {
+     "id": "o2",
+     "text": "Weekly"
+    },
+    {
+     "id": "o3",
+     "text": "Monthly or longer"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "Weekly."
+  },
+  {
+   "id": "sort-cleaning-5",
+   "type": "choice",
+   "prompt": "Cleaning frequency: where does “Oil remover tablets on the brew group” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "After each use or daily"
+    },
+    {
+     "id": "o2",
+     "text": "Weekly"
+    },
+    {
+     "id": "o3",
+     "text": "Monthly or longer"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "Monthly."
+  },
+  {
+   "id": "sort-cleaning-6",
+   "type": "choice",
+   "prompt": "Cleaning frequency: where does “Grease the brew group” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "After each use or daily"
+    },
+    {
+     "id": "o2",
+     "text": "Weekly"
+    },
+    {
+     "id": "o3",
+     "text": "Monthly or longer"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "Every 2 months."
+  }
+ ]
+}

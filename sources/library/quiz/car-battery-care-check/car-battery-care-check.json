@@ -1,0 +1,430 @@
+{
+ "schemaVersion": 1,
+ "questions": [
+  {
+   "id": "rav-decision-1",
+   "type": "open",
+   "prompt": "What is the cautious replacement choice?",
+   "answer": "An application-confirmed H6/LN3 EFB."
+  },
+  {
+   "id": "rav-decision-2",
+   "type": "open",
+   "prompt": "Is Costco's H6 AGM a verified fit for this vehicle?",
+   "answer": "No. It is a plausible alternative, not a fully verified fit."
+  },
+  {
+   "id": "rav-decision-3",
+   "type": "open",
+   "prompt": "Does this guide cover the RAV4 Hybrid or Prime?",
+   "answer": "No."
+  },
+  {
+   "id": "rav-decision-4",
+   "type": "open",
+   "prompt": "Should a small price saving decide between battery options?",
+   "answer": "No. Application, capacity, mounting and charging requirements come first."
+  },
+  {
+   "id": "rav-confirm-1",
+   "type": "open",
+   "prompt": "Does a single jump-start prove the battery has failed?",
+   "answer": "No. Voltage shows charge, not remaining useful life."
+  },
+  {
+   "id": "rav-confirm-2",
+   "type": "open",
+   "prompt": "What does a tester result of charge and retest mean?",
+   "answer": "Neither pass nor failure: recharge safely, rest, then retest."
+  },
+  {
+   "id": "rav-confirm-3",
+   "type": "open",
+   "prompt": "What should you check if discharge keeps recurring?",
+   "answer": "Key-off drain, connections, accessory loads and the charging system."
+  },
+  {
+   "id": "rav-confirm-4",
+   "type": "open",
+   "prompt": "Inferred: A passing battery is five years old. Is replacing it required?",
+   "answer": "No. It is a reliability preference, not proof of failure."
+  },
+  {
+   "id": "rav-fitment-1",
+   "type": "open",
+   "prompt": "What does the 65 mean in Toyota's replacement listing?",
+   "answer": "65 Ah of capacity, not 65 minutes."
+  },
+  {
+   "id": "rav-fitment-2",
+   "type": "open",
+   "prompt": "How do the Costco H6 AGM dimensions differ from Toyota's H6 EFB?",
+   "answer": "4 mm shorter, 1 mm wider and 1 mm taller."
+  },
+  {
+   "id": "rav-fitment-3",
+   "type": "open",
+   "prompt": "Is the H5 original to H6 service note relevant to this car?",
+   "answer": "No. It concerns gasoline RAV4s without Stop and Start."
+  },
+  {
+   "id": "rav-fitment-4",
+   "type": "open",
+   "prompt": "May a specified EFB or AGM application take an ordinary flooded battery?",
+   "answer": "No."
+  },
+  {
+   "id": "rav-fitment-5",
+   "type": "open",
+   "prompt": "Why do the Varta and GS Yuasa positions not settle fit?",
+   "answer": "They are general manufacturer guidance, not approval of a Costco product for this Canadian car."
+  },
+  {
+   "id": "rav-options-1",
+   "type": "open",
+   "prompt": "Which Costco battery is worth considering after fitment checks?",
+   "answer": "The H6/48 AGM."
+  },
+  {
+   "id": "rav-options-2",
+   "type": "open",
+   "prompt": "How much more is the H5 AGM than the H5 standard, in percent?",
+   "answer": "About 59.4 percent, or 95 dollars."
+  },
+  {
+   "id": "rav-options-3",
+   "type": "open",
+   "prompt": "How much more is the H6 AGM than the H5 AGM?",
+   "answer": "5.9 percent, or 15 dollars, for 80 more CCA, 10 more Ah and 20 more reserve minutes."
+  },
+  {
+   "id": "rav-options-4",
+   "type": "open",
+   "prompt": "Is reserve capacity guaranteed accessory runtime?",
+   "answer": "No. It is a standardized discharge duration."
+  },
+  {
+   "id": "rav-options-5",
+   "type": "open",
+   "prompt": "What must you obtain before comparing the H6 AGM total cost?",
+   "answer": "An installed quote for the correct EFB."
+  },
+  {
+   "id": "rav-buy-1",
+   "type": "open",
+   "prompt": "What do the listed battery prices leave out?",
+   "answer": "Sales tax, the core charge, tax on it and installation."
+  },
+  {
+   "id": "rav-buy-2",
+   "type": "open",
+   "prompt": "What does the 36-month limited warranty actually give?",
+   "answer": "A prorated refund for a material or workmanship defect, with proof of purchase."
+  },
+  {
+   "id": "rav-buy-3",
+   "type": "open",
+   "prompt": "Which terminal comes off first?",
+   "answer": "Negative; reconnect in the reverse order."
+  },
+  {
+   "id": "rav-buy-4",
+   "type": "open",
+   "prompt": "Should you jump-start a frozen or swollen battery?",
+   "answer": "No. Get professional help."
+  },
+  {
+   "id": "rav-buy-5",
+   "type": "open",
+   "prompt": "Does a maintainer repair a failed battery?",
+   "answer": "No."
+  },
+  {
+   "id": "rav-age-1",
+   "type": "open",
+   "prompt": "What typical life does Toyota Canada give?",
+   "answer": "4.5 to 5 years; Interstate gives 3 to 5."
+  },
+  {
+   "id": "rav-age-2",
+   "type": "open",
+   "prompt": "Does purchase year alone prove battery age?",
+   "answer": "No. The car may be used or the battery already replaced."
+  },
+  {
+   "id": "rav-age-3",
+   "type": "open",
+   "prompt": "Is the evidence an unconditional fit verdict?",
+   "answer": "No. It supports a conditional H6 recommendation."
+  },
+  {
+   "id": "rav-age-4",
+   "type": "open",
+   "prompt": "Name two unresolved items.",
+   "answer": "Any two: installed battery identity, Canadian approval, mounting and clearance, replacement procedure."
+  },
+  {
+   "id": "rav-sources-1",
+   "type": "open",
+   "prompt": "What kind of evidence is the Toyota US catalogue?",
+   "answer": "Supporting evidence, not Canadian vehicle-specific confirmation."
+  },
+  {
+   "id": "rav-sources-2",
+   "type": "open",
+   "prompt": "What is the Odyssey page used for?",
+   "answer": "A size-family cross-reference only."
+  },
+  {
+   "id": "rav-sources-3",
+   "type": "open",
+   "prompt": "Can repeated review close vehicle-specific gaps?",
+   "answer": "No."
+  },
+  {
+   "id": "match-rating-1",
+   "type": "choice",
+   "prompt": "Rating terms: what goes with “CCA”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Cold-start output"
+    },
+    {
+     "id": "o2",
+     "text": "Start output under a warmer test"
+    },
+    {
+     "id": "o3",
+     "text": "Charge capacity"
+    },
+    {
+     "id": "o4",
+     "text": "Standard discharge duration"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Measured in cold conditions."
+  },
+  {
+   "id": "match-rating-2",
+   "type": "choice",
+   "prompt": "Rating terms: what goes with “Cranking amps”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Cold-start output"
+    },
+    {
+     "id": "o2",
+     "text": "Start output under a warmer test"
+    },
+    {
+     "id": "o3",
+     "text": "Charge capacity"
+    },
+    {
+     "id": "o4",
+     "text": "Standard discharge duration"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "A different test condition."
+  },
+  {
+   "id": "match-rating-3",
+   "type": "choice",
+   "prompt": "Rating terms: what goes with “Ah”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Cold-start output"
+    },
+    {
+     "id": "o2",
+     "text": "Start output under a warmer test"
+    },
+    {
+     "id": "o3",
+     "text": "Charge capacity"
+    },
+    {
+     "id": "o4",
+     "text": "Standard discharge duration"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "Not a time measure."
+  },
+  {
+   "id": "match-rating-4",
+   "type": "choice",
+   "prompt": "Rating terms: what goes with “Reserve capacity”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Cold-start output"
+    },
+    {
+     "id": "o2",
+     "text": "Start output under a warmer test"
+    },
+    {
+     "id": "o3",
+     "text": "Charge capacity"
+    },
+    {
+     "id": "o4",
+     "text": "Standard discharge duration"
+    }
+   ],
+   "answer": "o4",
+   "explanation": "Not promised accessory runtime."
+  },
+  {
+   "id": "sort-test-1",
+   "type": "choice",
+   "prompt": "Pass, fail or retest?: where does “Tester says charge and retest” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Keep and monitor"
+    },
+    {
+     "id": "o2",
+     "text": "Replace"
+    },
+    {
+     "id": "o3",
+     "text": "Recharge and retest"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "Neither pass nor fail."
+  },
+  {
+   "id": "sort-test-2",
+   "type": "choice",
+   "prompt": "Pass, fail or retest?: where does “Passes properly charged, five years old” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Keep and monitor"
+    },
+    {
+     "id": "o2",
+     "text": "Replace"
+    },
+    {
+     "id": "o3",
+     "text": "Recharge and retest"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Age alone is not failure."
+  },
+  {
+   "id": "sort-test-3",
+   "type": "choice",
+   "prompt": "Pass, fail or retest?: where does “Case swollen or leaking” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Keep and monitor"
+    },
+    {
+     "id": "o2",
+     "text": "Replace"
+    },
+    {
+     "id": "o3",
+     "text": "Recharge and retest"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "Damage justifies replacement and professional handling."
+  },
+  {
+   "id": "sort-test-4",
+   "type": "choice",
+   "prompt": "Pass, fail or retest?: where does “Confirmed deterioration” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Keep and monitor"
+    },
+    {
+     "id": "o2",
+     "text": "Replace"
+    },
+    {
+     "id": "o3",
+     "text": "Recharge and retest"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "The test shows failure."
+  },
+  {
+   "id": "sort-test-5",
+   "type": "choice",
+   "prompt": "Pass, fail or retest?: where does “One jump-start worked” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Keep and monitor"
+    },
+    {
+     "id": "o2",
+     "text": "Replace"
+    },
+    {
+     "id": "o3",
+     "text": "Recharge and retest"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "It proves nothing about remaining life."
+  },
+  {
+   "id": "scenario-battery-n1",
+   "type": "choice",
+   "prompt": "Inferred: The RAV4 started slowly this morning. The battery is about five years old. What next?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Buy the cheapest battery today."
+    },
+    {
+     "id": "o2",
+     "text": "Ask for a proper test with an EFB or AGM tester and a record of the result."
+    }
+   ],
+   "answer": "o2",
+   "explanation": "“Ask for a proper test with an EFB or AGM tester and a record of the result.”: Good. Testing separates drained from failed. “Buy the cheapest battery today.”: Price alone is not a reason, and you have no proof of failure. Result: You may buy an unsuitable or unneeded battery. Lesson: Confirm failure and the right application first."
+  },
+  {
+   "id": "scenario-battery-n2",
+   "type": "choice",
+   "prompt": "Inferred: The tester says charge and retest. What now?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Replace the battery immediately."
+    },
+    {
+     "id": "o2",
+     "text": "Recharge safely, rest, and retest; check the charging system if discharge recurs."
+    }
+   ],
+   "answer": "o2",
+   "explanation": "“Recharge safely, rest, and retest; check the charging system if discharge recurs.”: Correct. This is neither pass nor failure. Result: You get a clear verdict and avoid repeat replacements. Lesson: Keep the test report with the receipt. “Replace the battery immediately.”: You skipped the retest and any charging-system fault. Result: A new battery may drain too if there is an electrical fault. Lesson: Investigate the cause first."
+  },
+  {
+   "id": "annual-cost-1",
+   "type": "open",
+   "prompt": "Predict the H6/48 AGM cost per year if you keep it 6 years instead of 3.",
+   "answer": "Divide the price plus installation by the years: 269.99 / 6 = 45.00 dollars a year, against 90.00 over 3 years."
+  }
+ ]
+}

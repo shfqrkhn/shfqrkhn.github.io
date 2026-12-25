@@ -16,7 +16,7 @@ COPY_JS = """(function(){var b=document.getElementById("copy"),s=document.getEle
 b.hidden=false;b.addEventListener("click",function(){var t=document.getElementById("text").textContent;
 navigator.clipboard.writeText(t).then(function(){s.textContent="Copied"},function(){s.textContent="Could not copy. Select the text instead."})})})();"""
 STYLE = (".item pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid currentColor;padding:12px;"
-         "font-size:.875rem;line-height:1.5}.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}"
+         "font-size:.875rem;line-height:1.5}.item pre[id]{scroll-margin-top:7rem}.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}"
          ".acts a,.acts button,.prac button,.prac label{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;"
          "border:1px solid currentColor;border-radius:0;background:transparent;color:inherit;font:inherit;cursor:pointer}"
          ".acts [hidden],.prac [hidden]{display:none}.item .src{color:var(--mut);font-size:.875rem;overflow-wrap:anywhere}"

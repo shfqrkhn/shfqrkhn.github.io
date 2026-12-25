@@ -1,0 +1,65 @@
+{
+ "schemaVersion": 1,
+ "sections": [
+  {
+   "id": "at-a-glance",
+   "title": "At a glance",
+   "text": "Espresso machine (LatteGo 4400)\nLatteGo 4400: schedule, safety, variants\n\nEach guide trades speed for certainty. Prove the problem, confirm the exact model and stay inside the safety and legal limits before you buy, install or tune anything. The car battery is replaced only after a test proves failure. The camera kit is the smallest useful set for each trip. The espresso machine is cleaned unplugged on a schedule. Quest and Chromecast installs stay authorized and narrow. The music sync is one-way and tested on disposable data. The ROG Ally is tuned one change at a time with a rollback. The games list is a dated shortlist. The TD-4 is fixed one symptom at a time.\n\nGeneral rules\n- Confirm the exact model and follow its manual first.\n- Prove a fault before you replace a part.\n- Install only what you are authorized to use; never write down or share keys and passwords.\n- Back up before any firmware, reset or storage change.\n- Change one setting at a time and keep it reversible.\n- Never charge a damaged battery or open sealed modules.\n- Recheck dated prices, rules and lists before acting.\n\nConfirm the exact model, follow the manual, change one thing at a time, and recheck dated facts before you spend.\n\nStop, open the level for your exact device, check its manual or official rule, and change one thing at a time."
+  },
+  {
+   "id": "latte-schedule",
+   "title": "LatteGo 4400: cleaning schedule and safety",
+   "text": "After this you can keep the machine clean on the right schedule and avoid unsafe cleaning.\n\nThis is series-level guidance reviewed on 2026-10-21. Philips support for the 4400 Series covers model EP4444/90, and its maintenance article lists that model. EP codes vary, so read the code on the machine label and use the matching manual before trusting variant-specific steps or part numbers.\n\nThe schedule table in the Quick Reference sets out each interval. In short: rinse the milk system after each use; empty and rinse the drip tray daily; weekly, clean the brew group, grounds container, water tank, milk system parts and coffee funnel; monthly, use oil remover tablets on the brew group; every two months, grease the brew group; descale and replace the filter when the machine asks.\n\nSafety: unplug before cleaning. Keep the brew group out of the dishwasher and away from soap. Descale only with the product the manual specifies.\n\nThe spoon-handle procedure is for clearing a blocked funnel, not for routine cleaning.\n\nDescaling starts from the on-screen prompt and lasts roughly half an hour. If a filter is installed the machine might never ask; that point is unverified, so check the manual.\n\nRule: Unplug first, keep soap and the dishwasher away from the brew group, and use only the specified descaler.\nWhen it does not hold: Variant-specific steps follow the manual for the confirmed EP code.\n\nCommon mistakes\n- Using the oil remover tablets as a descaler.\n  Why: CA6704 tablets do not descale.\n  Instead: Descale with the descaler named in the manual."
+  },
+  {
+   "id": "latte-care",
+   "title": "LatteGo 4400: descaling, variants and references",
+   "text": "After this you can avoid variant mistakes and know where to confirm instructions.\n\nHaving LatteGo does not mean the machine has a milk tube or carafe you can service. Skip steps written for tubes or carafes, and do not assume CA6700 or CA6701 descale products are correct without the manual for the exact EP model. CA6704 coffee-oil tablets are not a descaler. Model-specific instructions control part numbers and cleaning.\n\nCA6705 applies monthly only when the exact machine or milk system manual calls for it. Philips also documents it for other frothers and carafes. The AquaClean filter, CA6903, is replaced according to machine instructions.\n\nThe daily milk-system step is to follow the LatteGo cleaning instructions for the confirmed model, not to assume separate milk-tube parts.\n\nOfficial references, by name: Philips Canada support for the 4400 Series EP4444/90; Philips guidance on cleaning and maintaining an espresso machine, which lists EP4444/90 and the intervals; Philips Canada's page on clearing a blocked coffee funnel; and Philips' page on using coffee oil remover tablets, which says they do not descale.\n\nSource review dated 2026-10-21 (Philips Canada support and Philips cleaning guidance). Recheck the matching documents whenever the variant or instructions change. This describes maintenance, not a device-verified service procedure.\n\nRule: Let the manual for the confirmed EP model control part numbers and cleaning.\nWhen it does not hold: None."
+  },
+  {
+   "id": "which-one",
+   "title": "What should I do?",
+   "text": "If: A cleaning step depends on the machine variant.\nThen: Read the label code and use the matching manual."
+  },
+  {
+   "id": "table-lattego-cleaning-schedule",
+   "title": "Espresso machine: LatteGo cleaning schedule (frequency | part | action)",
+   "text": "After each use | LatteGo milk system | run it under the tap, or put it through the dishwasher\nDaily | drip tray | pour out and rinse, and do so earlier when the level indicator pops up\nDaily | milk system | use the LatteGo steps for the confirmed EP model, without assuming any milk-tube parts\nWeekly | brew group | rinse in lukewarm water and air dry\nWeekly | coffee grounds container | wash each week; tip out when the machine asks, or earlier\nWeekly | water tank | empty it, clean it and flush with tap water\nWeekly | LatteGo milk system | take apart and clean every part in lukewarm water\nWeekly | coffee funnel | wipe out each week; for a jam, use Philips steps for your model (the spoon-handle trick is for blockages only)\nMonthly | brew group | oil remover tablets from Philips, code CA6704\nEvery 2 months | brew group | Philips grease, per the manual\nMonthly, if applicable | milk circuit or frother | CA6705 only if the exact manual calls for it\nAs needed | descale | when prompted, with only the descaler the manual names\nAs needed | AquaClean filter | replace (CA6903) per machine instructions"
+  },
+  {
+   "id": "terms",
+   "title": "Words used here",
+   "text": "EP code: The product code printed on the espresso machine label.\n  Example: EP4444/90 appears in Philips support.\nBrew group: The removable brewing unit inside the machine.\n  Example: Rinse weekly, never use soap."
+  },
+  {
+   "id": "practice",
+   "title": "Practice aims",
+   "text": "Cleaning frequency\nAfter this you can sort LatteGo tasks by interval.\nHint: Rinse often, grease rarely.\nRemember: Frequent tasks are rinses; deep tasks are monthly or longer."
+  },
+  {
+   "id": "next",
+   "title": "Next steps",
+   "text": "Read next: Read the Philips manual for your exact EP code."
+  },
+  {
+   "id": "check-before-relying",
+   "title": "Check before relying",
+   "text": "Philips EP4444/90 support and cleaning guidance review.\n  As of: 2026-10-21. Recheck: When the unit variant or Philips instructions change.\n\nRecheck Philips pages when the variant or instructions change (reviewed 2026-10-21)."
+  },
+  {
+   "id": "not-sure",
+   "title": "What is not verified",
+   "text": "Your LatteGo EP code is for you to check.\nNo procedure was run on a real device.\nNot verified: whether a water filter suppresses the descale prompt."
+  },
+  {
+   "id": "sources-and-rights",
+   "title": "Sources and rights",
+   "text": "Philips LatteGo 4400: support and cleaning pages\n  Dated 2026-11-07; checked 2026-10-21.\n  Rights: Summary of public Philips pages\n  Used for: Cleaning schedule and variant cautions, restated in own words.\n\nThis guide is an independent study aid written in its own words from the listed sources; it is not endorsed by them, and names and brands belong to their owners.\nBrand and product names belong to Toyota, Costco, Canon, DJI, Philips, Meta, Google, Microsoft, Tailscale, ASUS, AMD, Valve, Roland, Steam, Metacritic, ROG Ally Life and other owners; this guide is not a publication of any of them.\nThe wording of this guide is MIT licensed. Its sources are published public materials, as stated by the owner on 2026-12-22.\nPrices, specifications and rules change; each time-sensitive item carries a date and a refresh rule.\nVersions, menus and service terms change; each time-sensitive item carries a date and a refresh rule.\nAll content is for authorized, lawful use only.\nVersions, menus, prices and support pages change; each time-sensitive item carries a date and a refresh rule.\nIt covers the TD-4 module only; your pads and cymbals are not specified.\nNo battery test, installation, camera, lens, drone flight or machine service was carried out.\nCheck your own LatteGo EP code and battery label.\nPrices are Canadian and from 2026-10-02.\nNo procedure here was run on a real headset, Chromecast, phone or PC.\nThis guide was not tested on a device and not rechecked against ASUS pages after 2026-10-31.\nIt does not cover the Ally X, and it is not a repair manual.\nThis guide was not checked against the Roland owner manual in this build.\nMenu names and the 40 to 260 BPM metronome range are unverified, and your unit or firmware may differ.\nIt does not replace qualified service.\nThe handheld games list is a dated snapshot (2026-10-03 to 2026-10-05) and was not tested on a device.\nEditorial care summaries vs. official manuals (provenance audit asOf 2026-12-10): Every level in this guide is an independent editorial care and setup summary, not an official manufacturer manual, warranty document, or service specification.\n\nPrimary manufacturer support documentation referenced for the nine device levels in this file: Toyota Motor Corporation (2022 RAV4 XLE owner manual and battery application guidance), Canon Inc. (EOS M50 Mark II and EF-M documentation) and DJI / Transport Canada (drone rules), Philips (LatteGo 4400 / EP4444 cleaning and descaling support), Meta Platforms (Quest Developer Mode and Device Setup docs), Google (Chromecast with Google TV and Android Platform-Tools / ADB docs), ASUS / ROG (ROG Ally RC71L service guide, FAQ, and Armoury Crate SE docs) and AMD, Roland Corporation (TD-4 Percussion Sound Module owner manual and pad/cymbal compatibility docs), plus dated third-party handheld PC games snapshot metadata (Valve / Steam, Metacritic, ROG Ally Life).\n\nIndividual time-sensitive facts and prices retain their original item-level observation dates (2026-10-02 through 2026-11-09) in Check before relying and What We Are Not Sure About. Always verify your exact model number and defer to current official manufacturer manuals before battery work, descaling, firmware updates, or hardware service."
+  }
+ ],
+ "sources": [
+  {
+   "title": "Philips LatteGo 4400: support and cleaning pages"
+  }
+ ]
+}

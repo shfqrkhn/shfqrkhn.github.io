@@ -1,0 +1,26 @@
+{
+ "id": "rog-ally-care",
+ "kind": "guide",
+ "schemaVersion": 1,
+ "revision": "1.0.0",
+ "title": "ROG Ally handheld care",
+ "language": "en",
+ "summary": "Set up, tune and troubleshoot the original ASUS ROG Ally without losing safety.",
+ "subjects": [
+  "handheld",
+  "windows",
+  "gaming"
+ ],
+ "relations": [],
+ "renderer": "pack",
+ "payload": {
+  "file": "rog-ally-care.json"
+ },
+ "attribution": "Own wording from the public sources listed in the guide; not a manufacturer publication.",
+ "rights": {
+  "basis": "MIT"
+ },
+ "reviewed": "2026-12-22",
+ "freshness": "Sources last checked 2026-10-31. Recheck prices, rules, versions and menus before acting.",
+ "assets": []
+}

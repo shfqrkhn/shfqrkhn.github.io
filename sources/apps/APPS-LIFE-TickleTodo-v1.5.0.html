@@ -414,6 +414,16 @@ dialog form,.dlg-box{display:flex;flex-direction:column;min-height:0;max-height:
           <p class="tool-hint">Replaces the list. Undo for 10 s.</p>
         </div>
         <div class="tool-group">
+          <label for="careSelect">Care reminder</label>
+          <select class="field" id="careSelect"><option value="">Pick one</option><option value="0">LatteGo descaling check</option><option value="1">LatteGo cleaning</option><option value="2">RAV4 battery age check</option></select>
+          <label for="careDays">Every how many days (1–3650)</label>
+          <div class="tool-row">
+            <input class="field" type="number" id="careDays" min="1" max="3650" step="1" inputmode="numeric">
+            <button class="btn" type="button" id="addCareBtn">Add care reminder</button>
+          </div>
+          <p class="tool-hint">Adds one repeating task that links to its care guide.</p>
+        </div>
+        <div class="tool-group">
           <span class="tool-title">Data</span>
           <div class="tool-buttons">
             <input type="file" id="importFile" accept=".json,application/json" hidden>
@@ -569,7 +579,7 @@ dialog form,.dlg-box{display:flex;flex-direction:column;min-height:0;max-height:
       </div>
       <div id="repeatOptions" hidden>
         <label class="lbl" for="repeatInterval" id="repeatLabel">Interval</label>
-        <input class="field" id="repeatInterval" type="number" min="1" max="99" step="1" value="1" required>
+        <input class="field" id="repeatInterval" type="number" min="1" max="3650" step="1" value="1" required>
         <fieldset class="scope" id="repeatDays">
           <legend>Weekdays (optional). Weeks start Monday. Leave blank to use the due day.</legend>
         </fieldset>
@@ -685,7 +695,7 @@ dialog form,.dlg-box{display:flex;flex-direction:column;min-height:0;max-height:
         <div><label class="lbl" for="csvMapFocus">Seconds spent</label><select class="field" id="csvMapFocus"></select></div>
         <div><label class="lbl" for="csvMapRepeat">Repeats</label><select class="field" id="csvMapRepeat"></select></div>
         <div><label class="lbl" for="csvMapRepeatDay">Day of month (monthly)</label><select class="field" id="csvMapRepeatDay"></select></div>
-        <div><label class="lbl" for="csvMapInterval">Repeat interval (1–99)</label><select class="field" id="csvMapInterval"></select></div>
+        <div><label class="lbl" for="csvMapInterval">Repeat interval (1–3650)</label><select class="field" id="csvMapInterval"></select></div>
         <div><label class="lbl" for="csvMapWeekdays">Weekdays (Mon 1 to Sun 7, space separated)</label><select class="field" id="csvMapWeekdays"></select></div>
         <div><label class="lbl" for="csvMapLevel">Level (sub-tasks)</label><select class="field" id="csvMapLevel"></select></div>
         <div><label class="lbl" for="csvMapAssignee">Assignee</label><select class="field" id="csvMapAssignee"></select></div>
@@ -973,7 +983,7 @@ const DoneDepot = (() => {
   /* next due date for a repeating task: the first date after today on the old pattern; a monthly task keeps its day of the month (day), so the 31st never drifts to the 28th */
   const weekdayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   function schedule(it) {
-    const interval = it.repeat && Number.isInteger(it.interval) && it.interval >= 1 && it.interval <= 99 ? it.interval : 1;
+    const interval = it.repeat && Number.isInteger(it.interval) && it.interval >= 1 && it.interval <= 3650 ? it.interval : 1;
     const weekdays = it.repeat === 'weekly' && Array.isArray(it.weekdays) && it.weekdays.length <= 7
       ? [1,2,3,4,5,6,7].filter(n => it.weekdays.includes(n)) : [];
     return { interval, weekdays };
@@ -1198,8 +1208,8 @@ const DoneDepot = (() => {
       if (k === 'pri' && /^[A-Z]$/.test(v)) { rec.priority = level(v); return; }
       if (k === 'days' && /^[1-7]+$/.test(v)) { days = v; return; }
       if (k === 'rec') {
-        const r = /^\+?(\d{1,2})([dwm])$/.exec(v);
-        if (r && +r[1] >= 1 && +r[1] <= 99) { rec.repeat = { d: 'daily', w: 'weekly', m: 'monthly' }[r[2]]; rec.interval = +r[1]; return; }
+        const r = /^\+?(\d{1,4})([dwm])$/.exec(v);
+        if (r && +r[1] >= 1 && +r[1] <= 3650) { rec.repeat = { d: 'daily', w: 'weekly', m: 'monthly' }[r[2]]; rec.interval = +r[1]; return; }
         warn.push('Line ' + no + ': repeat ' + v + ' is not supported here. Kept as words.');
       } else if (['due', 'time', 'pri', 'days', 'tag', 'drawer'].indexOf(k) >= 0) warn.push('Line ' + no + ': ' + k + ' value ' + v + ' is not valid. Kept as words.');
       words.push(w);
@@ -1560,7 +1570,7 @@ const DoneDepot = (() => {
     const critical = CSV_TRUE.indexOf(cv) >= 0;
     if (!critical && CSV_FALSE.indexOf(cv) < 0) stats.other++;
     const interval = +get('interval'), days = get('weekdays');
-    if (get('interval') && !(Number.isInteger(interval) && interval >= 1 && interval <= 99)) stats.other++;
+    if (get('interval') && !(Number.isInteger(interval) && interval >= 1 && interval <= 3650)) stats.other++;
     const valid = /^[1-7](?: [1-7]){0,6}$/.test(days);
     if (days && !valid) stats.other++;
     const rule = schedule({ repeat, interval, weekdays: valid ? days.split(' ').map(Number) : [] });
@@ -2305,7 +2315,7 @@ const DoneDepot = (() => {
     },
     cacheDomElements() {
       const ids = ['addItemBtn', 'emptyChecklistMessage', 'searchInput', 'clearSearchBtn', 'progressBar', 'progressText', 'checklistNameInput', 'lastSavedTimestamp',
-        'sortSelect', 'templateSelect', 'loadTemplateBtn', 'itemModal', 'itemForm', 'itemId', 'parentId', 'itemText', 'itemTextErr', 'itemPriority', 'itemStatus', 'itemSectionContainer',
+        'sortSelect', 'templateSelect', 'loadTemplateBtn', 'careSelect', 'careDays', 'addCareBtn', 'itemModal', 'itemForm', 'itemId', 'parentId', 'itemText', 'itemTextErr', 'itemPriority', 'itemStatus', 'itemSectionContainer',
         'itemSection', 'itemPurpose', 'itemDueDate', 'itemRepeat', 'itemAssignee', 'itemTags', 'itemReferences', 'itemNotes', 'itemIsCritical', 'itemModalLabel', 'notesModal',
         'notesItemId', 'notesTextarea', 'notesItemText', 'saveNotesBtn', 'clearChecklistModal', 'confirmClearBtn', 'clearChecklistText', 'replaceModal', 'replaceText', 'confirmReplaceBtn',
         'pausePointModal', 'pausePointItemId', 'pausePointItemText', 'pausePointItemNotes', 'confirmPausePointBtn', 'importFile', 'importBtnTrigger', 'exportBtn', 'exportCsvBtn',
@@ -2630,7 +2640,7 @@ const DoneDepot = (() => {
       if (links.length) {
         const box = el('div', 'item-links');
         links.forEach(r => {
-          const a = el('a', '', r.replace(/^(https?:\/\/|\.\.\/)/i, '').replace(/\/?(#.*)?$/, ''));
+          const a = el('a', '', r.replace(/^(https?:\/\/|(\.\.\/)+)/i, '').replace(/\/?(#.*)?$/, ''));
           a.setAttribute('href', r);
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
@@ -2775,7 +2785,7 @@ const DoneDepot = (() => {
     showRule(item) {
       const repeat = this.dom.itemRepeat.value;
       document.getElementById('repeatOptions').hidden = !repeat;
-      document.getElementById('repeatLabel').textContent = 'Repeat every (1–99 ' +
+      document.getElementById('repeatLabel').textContent = 'Repeat every (1–3650 ' +
         ({ daily: 'days', weekly: 'weeks', monthly: 'months' }[repeat] || 'days') + ')';
       const days = document.getElementById('repeatDays');
       days.hidden = repeat !== 'weekly';
@@ -3716,6 +3726,24 @@ const DoneDepot = (() => {
         const found = DataManager.findItemPathById(itemId);
         if (found) this.completeItem(itemId, found.item.text, 'completed');
         else UIManager.showAlert('Not done. This task was deleted in another tab. List unchanged.', 'danger');
+      });
+      /* care reminders: nothing is added until the visitor picks one and an interval */
+      const careLinks = ['espresso-machine-care/#latte-care', 'espresso-machine-care/#latte-schedule', 'car-battery-care/#rav-age'];
+      D.addCareBtn.addEventListener('click', () => {
+        const pick = D.careSelect.value, days = Number(D.careDays.value);
+        if (!pick) { UIManager.showAlert('Pick a care reminder first.', 'warning'); D.careSelect.focus(); return; }
+        if (!Number.isInteger(days) || days < 1 || days > 3650) { UIManager.showAlert('Enter 1 to 3650 days.', 'warning'); D.careDays.focus(); return; }
+        const snap = DataManager.snapshot();
+        const item = DataManager.addOrUpdateItem({
+          text: D.careSelect.selectedOptions[0].textContent, priority: 'medium', status: 'pending', purpose: 'standard',
+          dueDate: toISO(addDays(new Date(), days)), repeat: 'daily', interval: days, weekdays: [],
+          references: ['../../library/guides/' + careLinks[pick]]
+        });
+        if (!item) { UIManager.showAlert('Not saved. List unchanged.', 'danger'); return; }
+        const msg = 'Added: ' + item.text + '.';
+        this.refreshChecklistDisplay(item.id);
+        UIManager.footbar.show({ message: msg, undo: () => { DataManager.restore(snap); this.refreshChecklistDisplay(); UIManager.announceToSR('Undone. ' + msg); } });
+        UIManager.announceToSR((DataManager.saveFailed ? 'Alert: not saved. On screen only: ' : '') + msg);
       });
       /* templates */
       D.loadTemplateBtn.addEventListener('click', () => {

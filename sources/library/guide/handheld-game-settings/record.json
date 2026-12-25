@@ -1,0 +1,26 @@
+{
+ "id": "handheld-game-settings",
+ "kind": "guide",
+ "schemaVersion": 1,
+ "revision": "1.0.0",
+ "title": "Handheld PC game settings",
+ "language": "en",
+ "summary": "How to read and pick settings for games on a handheld PC.",
+ "subjects": [
+  "handheld",
+  "games",
+  "settings"
+ ],
+ "relations": [],
+ "renderer": "pack",
+ "payload": {
+  "file": "handheld-game-settings.json"
+ },
+ "attribution": "Own wording from the public sources listed in the guide; not a manufacturer publication.",
+ "rights": {
+  "basis": "MIT"
+ },
+ "reviewed": "2026-12-22",
+ "freshness": "Sources last checked 2026-10-04. Recheck prices, rules, versions and menus before acting.",
+ "assets": []
+}

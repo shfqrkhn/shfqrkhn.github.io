@@ -1,0 +1,561 @@
+{
+ "schemaVersion": 1,
+ "questions": [
+  {
+   "id": "sync-architecture-1",
+   "type": "open",
+   "prompt": "Is synchronization a backup?",
+   "answer": "No. A separate master-library backup is still needed."
+  },
+  {
+   "id": "sync-architecture-2",
+   "type": "open",
+   "prompt": "Does Remote to Local make the PC overwrite every different phone file?",
+   "answer": "No. It only disables uploads; newer or same-size, same-timestamp changes can be skipped."
+  },
+  {
+   "id": "sync-architecture-3",
+   "type": "open",
+   "prompt": "Why is this stack not end-to-end open source?",
+   "answer": "Tailscale uses hosted proprietary coordination."
+  },
+  {
+   "id": "sync-architecture-4",
+   "type": "open",
+   "prompt": "What can a sleeping Windows PC not do?",
+   "answer": "Serve files to the phone."
+  },
+  {
+   "id": "sync-architecture-5",
+   "type": "open",
+   "prompt": "Does a green sync run prove identical files?",
+   "answer": "No. Verify with hashes."
+  },
+  {
+   "id": "sync-release-1",
+   "type": "open",
+   "prompt": "Which SambaLite version was labelled latest on 2026-10-31?",
+   "answer": "v2.5.7, listed 30 Oct."
+  },
+  {
+   "id": "sync-release-2",
+   "type": "open",
+   "prompt": "What went wrong in the full-SD-card failure?",
+   "answer": "Space was measured on the wrong volumes, so unfinished downloads could remain empty or cut short."
+  },
+  {
+   "id": "sync-release-3",
+   "type": "open",
+   "prompt": "Which check wins where the 2026-10-13 and 2026-10-31 checks differ?",
+   "answer": "The 2026-10-31 check."
+  },
+  {
+   "id": "sync-mixplorer-1",
+   "type": "open",
+   "prompt": "How many sample files should you back up before a regex rename?",
+   "answer": "3 to 5 representative files."
+  },
+  {
+   "id": "sync-mixplorer-2",
+   "type": "open",
+   "prompt": "Can the Android 11 folder picker grant an SD card root?",
+   "answer": "Generally no. Choose a permitted user-created folder."
+  },
+  {
+   "id": "sync-mixplorer-3",
+   "type": "open",
+   "prompt": "Is undo guaranteed after a batch rename?",
+   "answer": "No."
+  },
+  {
+   "id": "sync-mixplorer-4",
+   "type": "open",
+   "prompt": "What should you export off the phone?",
+   "answer": "MiXplorer preferences and bookmarks."
+  },
+  {
+   "id": "sync-mixplorer-5",
+   "type": "open",
+   "prompt": "What do you do when a batch goes wrong?",
+   "answer": "Stop, check scope and collisions, and restore from tested backups."
+  },
+  {
+   "id": "sync-windows-1",
+   "type": "open",
+   "prompt": "Where must Read be applied for the share account?",
+   "answer": "Both share permissions and NTFS permissions."
+  },
+  {
+   "id": "sync-windows-2",
+   "type": "open",
+   "prompt": "Which SMB version must never be enabled?",
+   "answer": "SMB1."
+  },
+  {
+   "id": "sync-windows-3",
+   "type": "open",
+   "prompt": "Which port must never be published to the internet?",
+   "answer": "TCP 445."
+  },
+  {
+   "id": "sync-windows-4",
+   "type": "open",
+   "prompt": "Why review tailnet grants or ACLs?",
+   "answer": "Default tailnets may allow all devices; restrict device-to-PC TCP 445 to what you intend."
+  },
+  {
+   "id": "sync-windows-5",
+   "type": "open",
+   "prompt": "Why not disable Tailscale key expiry for convenience?",
+   "answer": "It raises the stolen-device risk unless you accept and mitigate it."
+  },
+  {
+   "id": "sync-sambalite-1",
+   "type": "open",
+   "prompt": "Which direction must the sync use?",
+   "answer": "Remote to Local, not Local to Remote or Bidirectional."
+  },
+  {
+   "id": "sync-sambalite-2",
+   "type": "open",
+   "prompt": "Does Mirror Mode OFF stop overwriting existing target files?",
+   "answer": "No. It only stops deletion propagation."
+  },
+  {
+   "id": "sync-sambalite-3",
+   "type": "open",
+   "prompt": "How is the SD destination granted?",
+   "answer": "Through the Android system picker as a SAF grant to a user-created Music folder on the removable card."
+  },
+  {
+   "id": "sync-sambalite-4",
+   "type": "open",
+   "prompt": "Is the WorkManager schedule exact?",
+   "answer": "No. Timing can be delayed or interrupted."
+  },
+  {
+   "id": "sync-sambalite-5",
+   "type": "open",
+   "prompt": "What FAT32 limit matters for large files?",
+   "answer": "A single-file size limit under 4 GiB."
+  },
+  {
+   "id": "sync-accept-1",
+   "type": "open",
+   "prompt": "How many acceptance tests does the table list?",
+   "answer": "Seven."
+  },
+  {
+   "id": "sync-accept-2",
+   "type": "open",
+   "prompt": "What does a same-size, same-timestamp mismatch count as?",
+   "answer": "A limitation needing manual replacement or reseed, never a pass."
+  },
+  {
+   "id": "sync-accept-3",
+   "type": "open",
+   "prompt": "Where should the first large seeding preferably happen?",
+   "answer": "On home Wi-Fi, or via a separately verified USB or SD-card copy."
+  },
+  {
+   "id": "sync-accept-4",
+   "type": "open",
+   "prompt": "Does a green app indicator replace device tests?",
+   "answer": "No."
+  },
+  {
+   "id": "sync-trouble-1",
+   "type": "open",
+   "prompt": "What does fail closed mean for the sync setup?",
+   "answer": "Pause schedules and keep Mirror OFF when anything is uncertain."
+  },
+  {
+   "id": "sync-trouble-2",
+   "type": "open",
+   "prompt": "Name two things never to do while debugging.",
+   "answer": "Any two: reformat the SD card, overwrite the Windows master, broaden SMB permissions, expose shares."
+  },
+  {
+   "id": "sync-trouble-3",
+   "type": "open",
+   "prompt": "What do you revoke on retirement?",
+   "answer": "Network, account and SAF grants, and stored credentials."
+  },
+  {
+   "id": "sync-trouble-4",
+   "type": "open",
+   "prompt": "Inferred: Idle files copy again every run. What do you compare?",
+   "answer": "Timestamp tolerance, SAF preservation, file sizes, the activity log and sync state."
+  },
+  {
+   "id": "sync-mirror-1",
+   "type": "open",
+   "prompt": "Is mirroring on by default?",
+   "answer": "No. Keep it OFF."
+  },
+  {
+   "id": "sync-mirror-2",
+   "type": "open",
+   "prompt": "What can happen when the provider cannot move removed items to trash?",
+   "answer": "They may be deleted permanently."
+  },
+  {
+   "id": "sync-mirror-3",
+   "type": "open",
+   "prompt": "What must never share a mirrored directory?",
+   "answer": "Irreplaceable phone-only files."
+  },
+  {
+   "id": "sync-alternatives-1",
+   "type": "open",
+   "prompt": "What must you do before choosing an alternative?",
+   "answer": "Run a like-for-like disposable test of integrity, WAN, permissions, power handling, cost and recovery."
+  },
+  {
+   "id": "sync-alternatives-2",
+   "type": "open",
+   "prompt": "Which alternative uses rclone?",
+   "answer": "Round Sync."
+  },
+  {
+   "id": "sync-alternatives-3",
+   "type": "open",
+   "prompt": "Why might a fully open-source setup be harder?",
+   "answer": "It needs a replacement for Tailscale's hosted coordination and brings operating and recovery work."
+  },
+  {
+   "id": "order-sync-1",
+   "type": "choice",
+   "prompt": "Sync first-run order: what comes first?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Add the SMB connection"
+    },
+    {
+     "id": "o2",
+     "text": "Choose a schedule"
+    },
+    {
+     "id": "o3",
+     "text": "Grant the SD Music folder"
+    },
+    {
+     "id": "o4",
+     "text": "Mirror OFF, Manual only"
+    },
+    {
+     "id": "o5",
+     "text": "Run acceptance tests"
+    },
+    {
+     "id": "o6",
+     "text": "Set Remote to Local"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Read-only account."
+  },
+  {
+   "id": "order-sync-2",
+   "type": "choice",
+   "prompt": "Sync first-run order: what comes after “Add the SMB connection”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Add the SMB connection"
+    },
+    {
+     "id": "o2",
+     "text": "Choose a schedule"
+    },
+    {
+     "id": "o3",
+     "text": "Grant the SD Music folder"
+    },
+    {
+     "id": "o4",
+     "text": "Mirror OFF, Manual only"
+    },
+    {
+     "id": "o5",
+     "text": "Run acceptance tests"
+    },
+    {
+     "id": "o6",
+     "text": "Set Remote to Local"
+    }
+   ],
+   "answer": "o6",
+   "explanation": "One-way only."
+  },
+  {
+   "id": "order-sync-3",
+   "type": "choice",
+   "prompt": "Sync first-run order: what comes after “Set Remote to Local”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Add the SMB connection"
+    },
+    {
+     "id": "o2",
+     "text": "Choose a schedule"
+    },
+    {
+     "id": "o3",
+     "text": "Grant the SD Music folder"
+    },
+    {
+     "id": "o4",
+     "text": "Mirror OFF, Manual only"
+    },
+    {
+     "id": "o5",
+     "text": "Run acceptance tests"
+    },
+    {
+     "id": "o6",
+     "text": "Set Remote to Local"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "SAF grant on the real card."
+  },
+  {
+   "id": "order-sync-4",
+   "type": "choice",
+   "prompt": "Sync first-run order: what comes after “Grant the SD Music folder”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Add the SMB connection"
+    },
+    {
+     "id": "o2",
+     "text": "Choose a schedule"
+    },
+    {
+     "id": "o3",
+     "text": "Grant the SD Music folder"
+    },
+    {
+     "id": "o4",
+     "text": "Mirror OFF, Manual only"
+    },
+    {
+     "id": "o5",
+     "text": "Run acceptance tests"
+    },
+    {
+     "id": "o6",
+     "text": "Set Remote to Local"
+    }
+   ],
+   "answer": "o4",
+   "explanation": "No deletions, no schedule."
+  },
+  {
+   "id": "order-sync-5",
+   "type": "choice",
+   "prompt": "Sync first-run order: what comes after “Mirror OFF, Manual only”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Add the SMB connection"
+    },
+    {
+     "id": "o2",
+     "text": "Choose a schedule"
+    },
+    {
+     "id": "o3",
+     "text": "Grant the SD Music folder"
+    },
+    {
+     "id": "o4",
+     "text": "Mirror OFF, Manual only"
+    },
+    {
+     "id": "o5",
+     "text": "Run acceptance tests"
+    },
+    {
+     "id": "o6",
+     "text": "Set Remote to Local"
+    }
+   ],
+   "answer": "o5",
+   "explanation": "Disposable data."
+  },
+  {
+   "id": "order-sync-6",
+   "type": "choice",
+   "prompt": "Sync first-run order: what comes after “Run acceptance tests”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Add the SMB connection"
+    },
+    {
+     "id": "o2",
+     "text": "Choose a schedule"
+    },
+    {
+     "id": "o3",
+     "text": "Grant the SD Music folder"
+    },
+    {
+     "id": "o4",
+     "text": "Mirror OFF, Manual only"
+    },
+    {
+     "id": "o5",
+     "text": "Run acceptance tests"
+    },
+    {
+     "id": "o6",
+     "text": "Set Remote to Local"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "Only after tests pass."
+  },
+  {
+   "id": "sort-sync-1",
+   "type": "choice",
+   "prompt": "Safe or risky sync setting?: where does “Remote to Local” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Safe default"
+    },
+    {
+     "id": "o2",
+     "text": "Risky choice"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "One-way, no uploads."
+  },
+  {
+   "id": "sort-sync-2",
+   "type": "choice",
+   "prompt": "Safe or risky sync setting?: where does “Mirror Mode OFF” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Safe default"
+    },
+    {
+     "id": "o2",
+     "text": "Risky choice"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "No deletions propagate."
+  },
+  {
+   "id": "sort-sync-3",
+   "type": "choice",
+   "prompt": "Safe or risky sync setting?: where does “Read-only share” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Safe default"
+    },
+    {
+     "id": "o2",
+     "text": "Risky choice"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "The master cannot change."
+  },
+  {
+   "id": "sort-sync-4",
+   "type": "choice",
+   "prompt": "Safe or risky sync setting?: where does “Bidirectional sync” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Safe default"
+    },
+    {
+     "id": "o2",
+     "text": "Risky choice"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "The phone could change the master."
+  },
+  {
+   "id": "sort-sync-5",
+   "type": "choice",
+   "prompt": "Safe or risky sync setting?: where does “Enable SMB1” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Safe default"
+    },
+    {
+     "id": "o2",
+     "text": "Risky choice"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "An old, insecure protocol."
+  },
+  {
+   "id": "sort-sync-6",
+   "type": "choice",
+   "prompt": "Safe or risky sync setting?: where does “Publish TCP 445 to the internet” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Safe default"
+    },
+    {
+     "id": "o2",
+     "text": "Risky choice"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "Public SMB exposure."
+  },
+  {
+   "id": "scenario-sync-n1",
+   "type": "choice",
+   "prompt": "Inferred: You edited a tag on the PC, kept the file size, and the phone copy did not change. The sync log shows success. What now?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Assume the phone is up to date because the run succeeded."
+    },
+    {
+     "id": "o2",
+     "text": "Compare the SHA-256 hashes on PC and phone."
+    }
+   ],
+   "answer": "o2",
+   "explanation": "“Compare the SHA-256 hashes on PC and phone.”: Correct. Same-size, same-timestamp edits may be skipped. “Assume the phone is up to date because the run succeeded.”: A success run is not proof of equality. Result: The phone keeps an outdated file without anyone noticing. Lesson: Verify with hashes; do not trust the log alone."
+  },
+  {
+   "id": "scenario-sync-n2",
+   "type": "choice",
+   "prompt": "Inferred: The hashes differ. What do you do?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Turn on Mirror Mode to fix it."
+    },
+    {
+     "id": "o2",
+     "text": "Record a limitation and reseed or replace the file by a verified manual copy."
+    }
+   ],
+   "answer": "o2",
+   "explanation": "“Record a limitation and reseed or replace the file by a verified manual copy.”: Correct. A mismatch is never a pass. Result: The files match and the limitation is recorded. Lesson: Treat mismatches as limitations needing manual action. “Turn on Mirror Mode to fix it.”: Mirror ON adds deletion risk and does not address skipped updates. Result: You exposed deletions to the phone without solving the skip. Lesson: Keep Mirror OFF unless you accept deletion scope."
+  }
+ ]
+}

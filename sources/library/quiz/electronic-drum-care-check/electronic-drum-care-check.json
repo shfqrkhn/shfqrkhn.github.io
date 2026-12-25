@@ -1,0 +1,833 @@
+{
+ "schemaVersion": 1,
+ "questions": [
+  {
+   "id": "drum-overview-1",
+   "type": "open",
+   "prompt": "Which jack is the best baseline for judging response and delay?",
+   "answer": "PHONES, with wired headphones."
+  },
+  {
+   "id": "drum-overview-2",
+   "type": "open",
+   "prompt": "Can you plug a USB cable or an SD card into the TD-4 to update it?",
+   "answer": "No. The TD-4 has no USB port or SD slot, and no normal user firmware update exists."
+  },
+  {
+   "id": "drum-overview-3",
+   "type": "open",
+   "prompt": "Is MIX IN audio captured by the module?",
+   "answer": "No. MIX IN is for monitoring only. Use external recording equipment for that audio."
+  },
+  {
+   "id": "drum-safety-1",
+   "type": "open",
+   "prompt": "In what order do you power the system on and off?",
+   "answer": "On: TD-4 first, then external amplification. Off: external amplification first, then the TD-4."
+  },
+  {
+   "id": "drum-safety-2",
+   "type": "open",
+   "prompt": "How should you shut the TD-4 down?",
+   "answer": "With the POWER button, not by pulling the adapter, especially just after editing."
+  },
+  {
+   "id": "drum-safety-3",
+   "type": "open",
+   "prompt": "When may you touch pads and pedals after power-on?",
+   "answer": "Only after the kit name screen appears."
+  },
+  {
+   "id": "drum-setup-1",
+   "type": "open",
+   "prompt": "What is connected last when setting up?",
+   "answer": "Power."
+  },
+  {
+   "id": "drum-setup-2",
+   "type": "open",
+   "prompt": "What should you do with an unused trigger plug such as CR2?",
+   "answer": "Cap or secure it so it cannot short, rattle or pull on the cable loom."
+  },
+  {
+   "id": "drum-panel-1",
+   "type": "open",
+   "prompt": "Which button leaves an edit screen?",
+   "answer": "MENU."
+  },
+  {
+   "id": "drum-panel-2",
+   "type": "open",
+   "prompt": "Which control changes a value?",
+   "answer": "The minus/plus dial."
+  },
+  {
+   "id": "drum-quick-fix-1",
+   "type": "open",
+   "prompt": "Headphones sound immediate but the speakers lag. Where is the fault?",
+   "answer": "Outside the module: the speakers, Bluetooth link, interface, receiver or software buffer."
+  },
+  {
+   "id": "drum-quick-fix-2",
+   "type": "open",
+   "prompt": "One pad is silent. Name two settings to check before swapping hardware.",
+   "answer": "Pad Type is not OFF, and the pad volume in MIXER is not turned down."
+  },
+  {
+   "id": "drum-quick-fix-3",
+   "type": "open",
+   "prompt": "Edits vanish after the next start. What habit prevents it?",
+   "answer": "Shut down with POWER and do not unplug right after editing."
+  },
+  {
+   "id": "drum-service-1",
+   "type": "open",
+   "prompt": "Name two signs that mean stop and use service.",
+   "answer": "Any two of: no power with a good adapter and outlet, lockups or corrupted memory, burning smell, liquid exposure, cracked parts or failed sensors, or a repair that needs opening the module."
+  },
+  {
+   "id": "drum-service-2",
+   "type": "open",
+   "prompt": "Should you set the practice volume high enough to drown out the kit?",
+   "answer": "No. Use the lowest practical level and take quiet breaks."
+  },
+  {
+   "id": "drum-menus-1",
+   "type": "open",
+   "prompt": "Where do Pad Type and Sensitivity live?",
+   "answer": "In PAD SETTINGS."
+  },
+  {
+   "id": "drum-menus-2",
+   "type": "open",
+   "prompt": "Where is Factory Reset?",
+   "answer": "In OPTIONS."
+  },
+  {
+   "id": "drum-menus-3",
+   "type": "open",
+   "prompt": "Which button reaches the practice tools?",
+   "answer": "COACH."
+  },
+  {
+   "id": "drum-kits-1",
+   "type": "open",
+   "prompt": "Which command protects a kit you want to keep before experiments?",
+   "answer": "COPY."
+  },
+  {
+   "id": "drum-kits-2",
+   "type": "open",
+   "prompt": "Why keep ambience low for timing practice?",
+   "answer": "Too much ambience blurs clarity and makes timing feel less precise."
+  },
+  {
+   "id": "drum-kits-3",
+   "type": "open",
+   "prompt": "Which pads should you balance first?",
+   "answer": "The loudest, then bring the softer ones up."
+  },
+  {
+   "id": "drum-pads-1",
+   "type": "open",
+   "prompt": "What do you check first when a pad feels wrong?",
+   "answer": "PAD SETTINGS, Pad Type."
+  },
+  {
+   "id": "drum-pads-2",
+   "type": "open",
+   "prompt": "Soft ghost notes are missed. Which setting do you lower?",
+   "answer": "Threshold."
+  },
+  {
+   "id": "drum-pads-3",
+   "type": "open",
+   "prompt": "Why not tighten pad clamps hard to stop crosstalk?",
+   "answer": "It carries more vibration and strains the rack parts."
+  },
+  {
+   "id": "drum-fix-triggers-1",
+   "type": "open",
+   "prompt": "Double triggering persists after Retrigger Cancel. What is the next step?",
+   "answer": "Raise Mask Time, then retest fast strokes."
+  },
+  {
+   "id": "drum-fix-triggers-2",
+   "type": "open",
+   "prompt": "Which setting do you raise first for a false hit from a bump?",
+   "answer": "Threshold, slightly, after checking rack vibration and cable movement."
+  },
+  {
+   "id": "drum-fix-triggers-3",
+   "type": "open",
+   "prompt": "A pad never reaches full volume. What do you confirm before raising Sensitivity?",
+   "answer": "Pad Type and the physical setup."
+  },
+  {
+   "id": "drum-hihat-1",
+   "type": "open",
+   "prompt": "Which hi-hat systems does the TD-4 not support?",
+   "answer": "VH-12, VH-12SV and VH-13."
+  },
+  {
+   "id": "drum-hihat-2",
+   "type": "open",
+   "prompt": "Where do you tune pedal response on an FD-8?",
+   "answer": "PAD SETTINGS, HH Pedal Sens."
+  },
+  {
+   "id": "drum-hihat-3",
+   "type": "open",
+   "prompt": "A VH-11 will not calibrate. What are the two likely causes?",
+   "answer": "The hi-hat touched the sensor at startup, or Pad Type is not VH-11."
+  },
+  {
+   "id": "drum-expand-1",
+   "type": "open",
+   "prompt": "Can CR2 be a ride bell and Crash 2 together?",
+   "answer": "No. Ride bell use takes CR2 away from Crash 2."
+  },
+  {
+   "id": "drum-expand-2",
+   "type": "open",
+   "prompt": "Which setting selects the CR2 role?",
+   "answer": "Crash 2 usage: CRASH 2 or RIDE BELL."
+  },
+  {
+   "id": "drum-click-rec-midi-1",
+   "type": "open",
+   "prompt": "Does QUICK REC keep recordings after power off?",
+   "answer": "No. The data is temporary."
+  },
+  {
+   "id": "drum-click-rec-midi-2",
+   "type": "open",
+   "prompt": "Is the 40-260 BPM range confirmed?",
+   "answer": "No. It is unverified against the owner manual; confirm it on the unit."
+  },
+  {
+   "id": "drum-click-rec-midi-3",
+   "type": "open",
+   "prompt": "Does MIDI OUT carry sound?",
+   "answer": "No. It carries performance data. Audio comes from the audio outputs."
+  },
+  {
+   "id": "drum-coach-1",
+   "type": "open",
+   "prompt": "What does Quiet Count test?",
+   "answer": "Your internal sense of time during silent measures."
+  },
+  {
+   "id": "drum-coach-2",
+   "type": "open",
+   "prompt": "What tempo is suggested to start Time Check?",
+   "answer": "A moderate one, such as 80 to 100 BPM."
+  },
+  {
+   "id": "drum-latency-1",
+   "type": "open",
+   "prompt": "Name three outside causes of delay.",
+   "answer": "Any three of: Bluetooth audio, computer or DAW buffer, digital mixer or interface, home theatre receiver processing, distant speakers, heavy ambience or effects."
+  },
+  {
+   "id": "drum-latency-2",
+   "type": "open",
+   "prompt": "Which jack gives the most direct practice reference?",
+   "answer": "PHONES."
+  },
+  {
+   "id": "drum-care-1",
+   "type": "open",
+   "prompt": "Which cleaners are allowed?",
+   "answer": "A dry soft cloth, a water-damp cloth, or mild diluted detergent followed by a dry cloth."
+  },
+  {
+   "id": "drum-care-2",
+   "type": "open",
+   "prompt": "How should mesh heads be tensioned?",
+   "answer": "Evenly in a cross pattern, neither very loose nor very tight."
+  },
+  {
+   "id": "drum-reset-1",
+   "type": "open",
+   "prompt": "Which is safer for one bad kit, RESTORE or Factory Reset?",
+   "answer": "RESTORE."
+  },
+  {
+   "id": "drum-reset-2",
+   "type": "open",
+   "prompt": "When is Edit Lock useful?",
+   "answer": "During practice, transport, lessons or shared use, to stop accidental edits."
+  },
+  {
+   "id": "drum-checklists-1",
+   "type": "open",
+   "prompt": "Name the first setting to set when editing a pad.",
+   "answer": "Pad Type."
+  },
+  {
+   "id": "drum-checklists-2",
+   "type": "open",
+   "prompt": "Which kit action comes before a major edit?",
+   "answer": "Copy the kit."
+  },
+  {
+   "id": "drum-basis-1",
+   "type": "open",
+   "prompt": "Which two items remain unverified against the owner manual?",
+   "answer": "Menu names and the 40 to 260 BPM metronome range."
+  },
+  {
+   "id": "drum-basis-2",
+   "type": "open",
+   "prompt": "What kind of material did the guide leave out?",
+   "answer": "Forum repair folklore, unsupported firmware claims and unverified FD-8 teardown modifications."
+  },
+  {
+   "id": "drum-match-menus-1",
+   "type": "choice",
+   "prompt": "Which menu holds it: what goes with “Pad Type and Sensitivity”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "PAD SETTINGS"
+    },
+    {
+     "id": "o2",
+     "text": "OPTIONS"
+    },
+    {
+     "id": "o3",
+     "text": "EXCHANGE"
+    },
+    {
+     "id": "o4",
+     "text": "TIME CHECK"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Pad behaviour lives in PAD SETTINGS."
+  },
+  {
+   "id": "drum-match-menus-2",
+   "type": "choice",
+   "prompt": "Which menu holds it: what goes with “Factory Reset”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "PAD SETTINGS"
+    },
+    {
+     "id": "o2",
+     "text": "OPTIONS"
+    },
+    {
+     "id": "o3",
+     "text": "EXCHANGE"
+    },
+    {
+     "id": "o4",
+     "text": "TIME CHECK"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "It sits with LCD and button sound options."
+  },
+  {
+   "id": "drum-match-menus-3",
+   "type": "choice",
+   "prompt": "Which menu holds it: what goes with “Swap two kits”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "PAD SETTINGS"
+    },
+    {
+     "id": "o2",
+     "text": "OPTIONS"
+    },
+    {
+     "id": "o3",
+     "text": "EXCHANGE"
+    },
+    {
+     "id": "o4",
+     "text": "TIME CHECK"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "EXCHANGE reorders kits."
+  },
+  {
+   "id": "drum-match-menus-4",
+   "type": "choice",
+   "prompt": "Which menu holds it: what goes with “Check strokes early or late”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "PAD SETTINGS"
+    },
+    {
+     "id": "o2",
+     "text": "OPTIONS"
+    },
+    {
+     "id": "o3",
+     "text": "EXCHANGE"
+    },
+    {
+     "id": "o4",
+     "text": "TIME CHECK"
+    }
+   ],
+   "answer": "o4",
+   "explanation": "Coach Mode tool reached by COACH."
+  },
+  {
+   "id": "drum-sort-fixes-1",
+   "type": "choice",
+   "prompt": "Which setting fixes it: where does “Hard hits are not loud enough” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Sensitivity"
+    },
+    {
+     "id": "o2",
+     "text": "Threshold"
+    },
+    {
+     "id": "o3",
+     "text": "Retrigger Cancel / Mask Time"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Raise Sensitivity after checking Pad Type."
+  },
+  {
+   "id": "drum-sort-fixes-2",
+   "type": "choice",
+   "prompt": "Which setting fixes it: where does “Pad hits maximum volume too easily” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Sensitivity"
+    },
+    {
+     "id": "o2",
+     "text": "Threshold"
+    },
+    {
+     "id": "o3",
+     "text": "Retrigger Cancel / Mask Time"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Lower Sensitivity."
+  },
+  {
+   "id": "drum-sort-fixes-3",
+   "type": "choice",
+   "prompt": "Which setting fixes it: where does “Soft ghost notes are missed” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Sensitivity"
+    },
+    {
+     "id": "o2",
+     "text": "Threshold"
+    },
+    {
+     "id": "o3",
+     "text": "Retrigger Cancel / Mask Time"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "Lower Threshold."
+  },
+  {
+   "id": "drum-sort-fixes-4",
+   "type": "choice",
+   "prompt": "Which setting fixes it: where does “Bumps cause random false hits” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Sensitivity"
+    },
+    {
+     "id": "o2",
+     "text": "Threshold"
+    },
+    {
+     "id": "o3",
+     "text": "Retrigger Cancel / Mask Time"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "Raise Threshold slightly and check vibration."
+  },
+  {
+   "id": "drum-sort-fixes-5",
+   "type": "choice",
+   "prompt": "Which setting fixes it: where does “One stroke sounds twice” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Sensitivity"
+    },
+    {
+     "id": "o2",
+     "text": "Threshold"
+    },
+    {
+     "id": "o3",
+     "text": "Retrigger Cancel / Mask Time"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "Raise Retrigger Cancel, then Mask Time if needed."
+  },
+  {
+   "id": "drum-order-power-1",
+   "type": "choice",
+   "prompt": "Safe power-up order: what comes first?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Connect the AC adapter securely"
+    },
+    {
+     "id": "o2",
+     "text": "Power on the TD-4"
+    },
+    {
+     "id": "o3",
+     "text": "Power on the amplification"
+    },
+    {
+     "id": "o4",
+     "text": "Turn the TD-4 and amp volumes down"
+    },
+    {
+     "id": "o5",
+     "text": "Wait for the kit name screen"
+    }
+   ],
+   "answer": "o4",
+   "explanation": "Prevents a loud surprise."
+  },
+  {
+   "id": "drum-order-power-2",
+   "type": "choice",
+   "prompt": "Safe power-up order: what comes after “Turn the TD-4 and amp volumes down”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Connect the AC adapter securely"
+    },
+    {
+     "id": "o2",
+     "text": "Power on the TD-4"
+    },
+    {
+     "id": "o3",
+     "text": "Power on the amplification"
+    },
+    {
+     "id": "o4",
+     "text": "Turn the TD-4 and amp volumes down"
+    },
+    {
+     "id": "o5",
+     "text": "Wait for the kit name screen"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Power must be firm before use."
+  },
+  {
+   "id": "drum-order-power-3",
+   "type": "choice",
+   "prompt": "Safe power-up order: what comes after “Connect the AC adapter securely”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Connect the AC adapter securely"
+    },
+    {
+     "id": "o2",
+     "text": "Power on the TD-4"
+    },
+    {
+     "id": "o3",
+     "text": "Power on the amplification"
+    },
+    {
+     "id": "o4",
+     "text": "Turn the TD-4 and amp volumes down"
+    },
+    {
+     "id": "o5",
+     "text": "Wait for the kit name screen"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "The module goes first."
+  },
+  {
+   "id": "drum-order-power-4",
+   "type": "choice",
+   "prompt": "Safe power-up order: what comes after “Power on the TD-4”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Connect the AC adapter securely"
+    },
+    {
+     "id": "o2",
+     "text": "Power on the TD-4"
+    },
+    {
+     "id": "o3",
+     "text": "Power on the amplification"
+    },
+    {
+     "id": "o4",
+     "text": "Turn the TD-4 and amp volumes down"
+    },
+    {
+     "id": "o5",
+     "text": "Wait for the kit name screen"
+    }
+   ],
+   "answer": "o5",
+   "explanation": "The module checks pads and pedals now."
+  },
+  {
+   "id": "drum-order-power-5",
+   "type": "choice",
+   "prompt": "Safe power-up order: what comes after “Wait for the kit name screen”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Connect the AC adapter securely"
+    },
+    {
+     "id": "o2",
+     "text": "Power on the TD-4"
+    },
+    {
+     "id": "o3",
+     "text": "Power on the amplification"
+    },
+    {
+     "id": "o4",
+     "text": "Turn the TD-4 and amp volumes down"
+    },
+    {
+     "id": "o5",
+     "text": "Wait for the kit name screen"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "It goes after the TD-4."
+  },
+  {
+   "id": "drum-order-hihat-1",
+   "type": "choice",
+   "prompt": "FD-8 calibration order: what comes first?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Adjust until four positions feel even"
+    },
+    {
+     "id": "o2",
+     "text": "Balance volume in MIXER"
+    },
+    {
+     "id": "o3",
+     "text": "Open HH Pedal Sens"
+    },
+    {
+     "id": "o4",
+     "text": "Power off and check the control cable"
+    },
+    {
+     "id": "o5",
+     "text": "Power on with your foot off"
+    }
+   ],
+   "answer": "o4",
+   "explanation": "A loose cable gives false readings."
+  },
+  {
+   "id": "drum-order-hihat-2",
+   "type": "choice",
+   "prompt": "FD-8 calibration order: what comes after “Power off and check the control cable”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Adjust until four positions feel even"
+    },
+    {
+     "id": "o2",
+     "text": "Balance volume in MIXER"
+    },
+    {
+     "id": "o3",
+     "text": "Open HH Pedal Sens"
+    },
+    {
+     "id": "o4",
+     "text": "Power off and check the control cable"
+    },
+    {
+     "id": "o5",
+     "text": "Power on with your foot off"
+    }
+   ],
+   "answer": "o5",
+   "explanation": "The module reads the rest position."
+  },
+  {
+   "id": "drum-order-hihat-3",
+   "type": "choice",
+   "prompt": "FD-8 calibration order: what comes after “Power on with your foot off”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Adjust until four positions feel even"
+    },
+    {
+     "id": "o2",
+     "text": "Balance volume in MIXER"
+    },
+    {
+     "id": "o3",
+     "text": "Open HH Pedal Sens"
+    },
+    {
+     "id": "o4",
+     "text": "Power off and check the control cable"
+    },
+    {
+     "id": "o5",
+     "text": "Power on with your foot off"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "It is the adjustment point."
+  },
+  {
+   "id": "drum-order-hihat-4",
+   "type": "choice",
+   "prompt": "FD-8 calibration order: what comes after “Open HH Pedal Sens”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Adjust until four positions feel even"
+    },
+    {
+     "id": "o2",
+     "text": "Balance volume in MIXER"
+    },
+    {
+     "id": "o3",
+     "text": "Open HH Pedal Sens"
+    },
+    {
+     "id": "o4",
+     "text": "Power off and check the control cable"
+    },
+    {
+     "id": "o5",
+     "text": "Power on with your foot off"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Open, half-open, closed, foot-closed."
+  },
+  {
+   "id": "drum-order-hihat-5",
+   "type": "choice",
+   "prompt": "FD-8 calibration order: what comes after “Adjust until four positions feel even”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Adjust until four positions feel even"
+    },
+    {
+     "id": "o2",
+     "text": "Balance volume in MIXER"
+    },
+    {
+     "id": "o3",
+     "text": "Open HH Pedal Sens"
+    },
+    {
+     "id": "o4",
+     "text": "Power off and check the control cable"
+    },
+    {
+     "id": "o5",
+     "text": "Power on with your foot off"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "The last step sets the level."
+  },
+  {
+   "id": "drum-scn-nosound-n1",
+   "type": "choice",
+   "prompt": "Inferred: You power on and hear nothing from the amp. What first?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Run Factory Reset"
+    },
+    {
+     "id": "o2",
+     "text": "Plug wired headphones into PHONES"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "“Plug wired headphones into PHONES”: You hear the kit clearly. “Run Factory Reset”: All custom settings are lost and you still hear nothing. Result: Lesson: Isolate first. A drastic step erases settings without finding the fault."
+  },
+  {
+   "id": "drum-scn-nosound-n2",
+   "type": "choice",
+   "prompt": "The kit sounds right in headphones. Where next?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Replace the module"
+    },
+    {
+     "id": "o2",
+     "text": "Check amp input choice, gain and cables"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "“Check amp input choice, gain and cables”: The amp input was set to the wrong channel. Result: Lesson: Headphones prove the module works, so the fault is in the outside chain. “Replace the module”: Costly and unneeded. Result: Lesson: Isolate first. A drastic step erases settings without finding the fault."
+  },
+  {
+   "id": "drum-scn-hihat-h1",
+   "type": "choice",
+   "prompt": "Inferred: The open to closed transition feels uneven on an FD-8. What first?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Grease the pedal"
+    },
+    {
+     "id": "o2",
+     "text": "Reboot with foot off, then adjust HH Pedal Sens"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "“Reboot with foot off, then adjust HH Pedal Sens”: The response evens out. Result: Lesson: Calibration problems are fixed by restart with foot off and HH Pedal Sens. “Grease the pedal”: Lubricant harms the sensor. Result: Lesson: Never lubricate or modify the FD-8. Replace or service it if it fails mechanically."
+  }
+ ]
+}

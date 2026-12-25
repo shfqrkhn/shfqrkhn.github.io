@@ -1,0 +1,26 @@
+{
+ "id": "quest-headset-setup",
+ "kind": "guide",
+ "schemaVersion": 1,
+ "revision": "1.0.0",
+ "title": "Quest headset sideloading",
+ "language": "en",
+ "summary": "Install only authorized apps on a Meta Quest, one checked step at a time.",
+ "subjects": [
+  "vr",
+  "quest",
+  "sideloading"
+ ],
+ "relations": [],
+ "renderer": "pack",
+ "payload": {
+  "file": "quest-headset-setup.json"
+ },
+ "attribution": "Own wording from the public sources listed in the guide; not a manufacturer publication.",
+ "rights": {
+  "basis": "MIT"
+ },
+ "reviewed": "2026-12-22",
+ "freshness": "Sources last checked 2026-10-27. Recheck prices, rules, versions and menus before acting.",
+ "assets": []
+}

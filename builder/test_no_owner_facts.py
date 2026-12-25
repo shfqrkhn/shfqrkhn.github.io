@@ -10,9 +10,18 @@ PERSONAL = re.compile(r"\bowner(?:'?s)? (?:(?:reference|inventory|vault) )?notes
                       r"|\([A-Z][a-z]+ market\)|\(component \| present \| ideal\)", re.I)
 
 
+LIBRARY = SOURCES.parent / "library"
+CARE_PACKS = ("car-battery-care", "camera-care", "espresso-machine-care", "quest-headset-setup", "chromecast-setup",
+              "music-sync-setup", "rog-ally-care", "handheld-game-settings", "electronic-drum-care")
+
+
 def guide(name):
     text = next(SOURCES.glob(name)).read_text(encoding="utf-8")
     return json.loads(re.search(r'<template data-kd="base">(.*?)</template>', text, re.S).group(1))
+
+
+def pack(kind, name):
+    return json.loads((LIBRARY / kind / name / (name + ".json")).read_text(encoding="utf-8"))
 
 
 class NoOwnerFacts(unittest.TestCase):
@@ -38,6 +47,18 @@ class NoOwnerFacts(unittest.TestCase):
         claims = {claim.split(":")[0] for activity in data["activities"] for claim in activity["claims"]}
         self.assertEqual(set(), claims - chapters)
         self.assertEqual(set(), used - sources)
+
+    def test_care_packs_describe_no_publisher_or_device_inventory(self):
+        for name in CARE_PACKS:
+            for kind, pack_id in (("guide", name), ("quiz", name + "-check")):
+                self.assertEqual([], PERSONAL.findall(json.dumps(pack(kind, pack_id))), pack_id)
+            titles = [section["title"] for section in pack("guide", name)["sections"]]
+            self.assertEqual([], [t for t in titles if "snapshot" in t.lower() or "Device:" in t], name)
+
+    def test_care_pack_web_links_are_whole(self):
+        for name in CARE_PACKS:
+            for source in pack("guide", name).get("sources", []):
+                self.assertRegex(source.get("href", "https://ok.example"), r"^https://[^\s]+$", name)
 
     def test_catalogue_holds_no_browser_export(self):
         """SourceSifter lists public projects; nothing in it comes from a person's saved links."""

@@ -1,0 +1,26 @@
+{
+ "id": "music-sync-setup",
+ "kind": "guide",
+ "schemaVersion": 1,
+ "revision": "1.0.0",
+ "title": "One-way music sync to Android",
+ "language": "en",
+ "summary": "A one-way, tested music sync from a Windows PC to an Android SD card.",
+ "subjects": [
+  "music",
+  "sync",
+  "android"
+ ],
+ "relations": [],
+ "renderer": "pack",
+ "payload": {
+  "file": "music-sync-setup.json"
+ },
+ "attribution": "Own wording from the public sources listed in the guide; not a manufacturer publication.",
+ "rights": {
+  "basis": "MIT"
+ },
+ "reviewed": "2026-12-22",
+ "freshness": "Sources last checked 2026-10-31. Recheck prices, rules, versions and menus before acting.",
+ "assets": []
+}

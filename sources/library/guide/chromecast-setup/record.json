@@ -1,0 +1,26 @@
+{
+ "id": "chromecast-setup",
+ "kind": "guide",
+ "schemaVersion": 1,
+ "revision": "1.0.0",
+ "title": "Chromecast with Google TV setup",
+ "language": "en",
+ "summary": "Set up a Chromecast with Google TV: apps, live TV, games and upkeep.",
+ "subjects": [
+  "chromecast",
+  "tv",
+  "streaming"
+ ],
+ "relations": [],
+ "renderer": "pack",
+ "payload": {
+  "file": "chromecast-setup.json"
+ },
+ "attribution": "Own wording from the public sources listed in the guide; not a manufacturer publication.",
+ "rights": {
+  "basis": "MIT"
+ },
+ "reviewed": "2026-12-22",
+ "freshness": "Sources last checked 2026-10-21. Recheck prices, rules, versions and menus before acting.",
+ "assets": []
+}

@@ -1,0 +1,516 @@
+{
+ "schemaVersion": 1,
+ "questions": [
+  {
+   "id": "quest-boundary-1",
+   "type": "open",
+   "prompt": "What kind of material does the guide deliberately leave out?",
+   "answer": "Unauthorized content, licence-warning evasion and piracy sources."
+  },
+  {
+   "id": "quest-boundary-2",
+   "type": "open",
+   "prompt": "Does a trial give you the right to install another copy of the app?",
+   "answer": "No. A trial does not grant a licence for another copy."
+  },
+  {
+   "id": "quest-boundary-3",
+   "type": "open",
+   "prompt": "Where should APKs come from?",
+   "answer": "An official store or the authorized developer directly."
+  },
+  {
+   "id": "quest-boundary-4",
+   "type": "open",
+   "prompt": "Inferred: A friend offers a cracked copy of a paid game. What is the right answer?",
+   "answer": "Decline. Only install apps you are authorized to use; obtain a legitimate licence instead."
+  },
+  {
+   "id": "quest-devmode-1",
+   "type": "open",
+   "prompt": "Name three of Meta's developer eligibility requirements.",
+   "answer": "Any three of: verified developer account, developer team seat, being 18 or over, a qualifying unrestricted device."
+  },
+  {
+   "id": "quest-devmode-2",
+   "type": "open",
+   "prompt": "Is Developer Mode guaranteed to survive a firmware update?",
+   "answer": "No. Confirm it again after updates."
+  },
+  {
+   "id": "quest-devmode-3",
+   "type": "open",
+   "prompt": "Which date marks the Meta page used for the menu wording?",
+   "answer": "The page was updated 2026-08-24 and checked 2026-10-27."
+  },
+  {
+   "id": "quest-adb-1",
+   "type": "open",
+   "prompt": "Which operating system uses the Oculus ADB driver package?",
+   "answer": "Windows. macOS and Linux generally do not."
+  },
+  {
+   "id": "quest-adb-2",
+   "type": "open",
+   "prompt": "Is USB 3.0 required for ADB?",
+   "answer": "No. A data-capable cable matters, not USB 3.0."
+  },
+  {
+   "id": "quest-adb-3",
+   "type": "open",
+   "prompt": "What should adb devices show for the headset?",
+   "answer": "The word device, not unauthorized or offline."
+  },
+  {
+   "id": "quest-adb-4",
+   "type": "open",
+   "prompt": "Why prefer one-time USB debugging authorization?",
+   "answer": "Persistent authorization expands that computer's access to the headset."
+  },
+  {
+   "id": "quest-adb-5",
+   "type": "open",
+   "prompt": "Which date applies to the supported-headset list?",
+   "answer": "Meta Device Setup page, updated 2026-08-06."
+  },
+  {
+   "id": "quest-install-1",
+   "type": "open",
+   "prompt": "What status must the target headset show before install?",
+   "answer": "device. Unauthorized or offline means do not install yet."
+  },
+  {
+   "id": "quest-install-2",
+   "type": "open",
+   "prompt": "How do you choose one headset when several are connected?",
+   "answer": "Use adb -s with the device identifier, then install and the APK path."
+  },
+  {
+   "id": "quest-install-3",
+   "type": "open",
+   "prompt": "Is an installer success message proof that the app works?",
+   "answer": "No. Launch the app and verify actual operation."
+  },
+  {
+   "id": "quest-install-4",
+   "type": "open",
+   "prompt": "Where do sideloaded apps appear?",
+   "answer": "Library, then Unknown Sources, possibly only after the first sideload."
+  },
+  {
+   "id": "quest-trouble-1",
+   "type": "open",
+   "prompt": "What is the safe response to a licensing warning?",
+   "answer": "Check entitlement, remove unauthorized copies, obtain a legitimate licence, and contact the developer or Meta support."
+  },
+  {
+   "id": "quest-trouble-2",
+   "type": "open",
+   "prompt": "Does renaming a package fix a licence warning?",
+   "answer": "No. It does not create a licence and may add security problems."
+  },
+  {
+   "id": "quest-trouble-3",
+   "type": "open",
+   "prompt": "What do you check first when a transfer is stuck on Moving OBB?",
+   "answer": "Progress, free space, cable connection and any error messages."
+  },
+  {
+   "id": "quest-trouble-4",
+   "type": "open",
+   "prompt": "Does the supplied charging cable always carry data?",
+   "answer": "No. Use a known-good data cable."
+  },
+  {
+   "id": "quest-trouble-5",
+   "type": "open",
+   "prompt": "What should you confirm before updating a rooted or modified headset?",
+   "answer": "A device-specific recovery option."
+  },
+  {
+   "id": "quest-extras-1",
+   "type": "open",
+   "prompt": "What is the default path for installing authorized APKs?",
+   "answer": "ADB from Android SDK Platform-Tools."
+  },
+  {
+   "id": "quest-extras-2",
+   "type": "open",
+   "prompt": "Which browsers historically supported WebUSB for browser-based ADB?",
+   "answer": "Chrome, Edge, Opera and Brave; Firefox and Safari lacked it."
+  },
+  {
+   "id": "quest-extras-3",
+   "type": "open",
+   "prompt": "Has the Quest procedure been run on a real headset?",
+   "answer": "No. Device behaviour remains NOT_RUN."
+  },
+  {
+   "id": "quest-extras-4",
+   "type": "open",
+   "prompt": "Name two items on the completion check.",
+   "answer": "Any two: developer eligibility, data cable and host, exact adb target, rights verified, app launches, no security bypassed."
+  },
+  {
+   "id": "sort-quest-1",
+   "type": "choice",
+   "prompt": "Authorized or not?: where does “Install an APK from its developer” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Within the boundary"
+    },
+    {
+     "id": "o2",
+     "text": "Outside the boundary"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Authorized developer source."
+  },
+  {
+   "id": "sort-quest-2",
+   "type": "choice",
+   "prompt": "Authorized or not?: where does “Install an app from an official store” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Within the boundary"
+    },
+    {
+     "id": "o2",
+     "text": "Outside the boundary"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Official channel."
+  },
+  {
+   "id": "sort-quest-3",
+   "type": "choice",
+   "prompt": "Authorized or not?: where does “Use a trial under its terms” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Within the boundary"
+    },
+    {
+     "id": "o2",
+     "text": "Outside the boundary"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Trials are fine under their terms."
+  },
+  {
+   "id": "sort-quest-4",
+   "type": "choice",
+   "prompt": "Authorized or not?: where does “Install a second copy under a trial” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Within the boundary"
+    },
+    {
+     "id": "o2",
+     "text": "Outside the boundary"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "A trial grants no licence for another copy."
+  },
+  {
+   "id": "sort-quest-5",
+   "type": "choice",
+   "prompt": "Authorized or not?: where does “Rename a package to hide a licence warning” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Within the boundary"
+    },
+    {
+     "id": "o2",
+     "text": "Outside the boundary"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "Not a licence."
+  },
+  {
+   "id": "sort-quest-6",
+   "type": "choice",
+   "prompt": "Authorized or not?: where does “Use a game list as proof of entitlement” belong?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Within the boundary"
+    },
+    {
+     "id": "o2",
+     "text": "Outside the boundary"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "A list never establishes a licence."
+  },
+  {
+   "id": "order-quest-1",
+   "type": "choice",
+   "prompt": "Quest sideload order: what comes first?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Allow USB debugging"
+    },
+    {
+     "id": "o2",
+     "text": "Connect with a data cable"
+    },
+    {
+     "id": "o3",
+     "text": "Enable Developer Mode"
+    },
+    {
+     "id": "o4",
+     "text": "Install drivers and ADB"
+    },
+    {
+     "id": "o5",
+     "text": "Install the authorized APK"
+    },
+    {
+     "id": "o6",
+     "text": "Launch and verify"
+    },
+    {
+     "id": "o7",
+     "text": "Run adb devices"
+    }
+   ],
+   "answer": "o3",
+   "explanation": "Needs eligibility."
+  },
+  {
+   "id": "order-quest-2",
+   "type": "choice",
+   "prompt": "Quest sideload order: what comes after “Enable Developer Mode”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Allow USB debugging"
+    },
+    {
+     "id": "o2",
+     "text": "Connect with a data cable"
+    },
+    {
+     "id": "o3",
+     "text": "Enable Developer Mode"
+    },
+    {
+     "id": "o4",
+     "text": "Install drivers and ADB"
+    },
+    {
+     "id": "o5",
+     "text": "Install the authorized APK"
+    },
+    {
+     "id": "o6",
+     "text": "Launch and verify"
+    },
+    {
+     "id": "o7",
+     "text": "Run adb devices"
+    }
+   ],
+   "answer": "o4",
+   "explanation": "Windows needs the drivers."
+  },
+  {
+   "id": "order-quest-3",
+   "type": "choice",
+   "prompt": "Quest sideload order: what comes after “Install drivers and ADB”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Allow USB debugging"
+    },
+    {
+     "id": "o2",
+     "text": "Connect with a data cable"
+    },
+    {
+     "id": "o3",
+     "text": "Enable Developer Mode"
+    },
+    {
+     "id": "o4",
+     "text": "Install drivers and ADB"
+    },
+    {
+     "id": "o5",
+     "text": "Install the authorized APK"
+    },
+    {
+     "id": "o6",
+     "text": "Launch and verify"
+    },
+    {
+     "id": "o7",
+     "text": "Run adb devices"
+    }
+   ],
+   "answer": "o2",
+   "explanation": "Not all USB-C cables carry data."
+  },
+  {
+   "id": "order-quest-4",
+   "type": "choice",
+   "prompt": "Quest sideload order: what comes after “Connect with a data cable”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Allow USB debugging"
+    },
+    {
+     "id": "o2",
+     "text": "Connect with a data cable"
+    },
+    {
+     "id": "o3",
+     "text": "Enable Developer Mode"
+    },
+    {
+     "id": "o4",
+     "text": "Install drivers and ADB"
+    },
+    {
+     "id": "o5",
+     "text": "Install the authorized APK"
+    },
+    {
+     "id": "o6",
+     "text": "Launch and verify"
+    },
+    {
+     "id": "o7",
+     "text": "Run adb devices"
+    }
+   ],
+   "answer": "o1",
+   "explanation": "Trusted computer only."
+  },
+  {
+   "id": "order-quest-5",
+   "type": "choice",
+   "prompt": "Quest sideload order: what comes after “Allow USB debugging”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Allow USB debugging"
+    },
+    {
+     "id": "o2",
+     "text": "Connect with a data cable"
+    },
+    {
+     "id": "o3",
+     "text": "Enable Developer Mode"
+    },
+    {
+     "id": "o4",
+     "text": "Install drivers and ADB"
+    },
+    {
+     "id": "o5",
+     "text": "Install the authorized APK"
+    },
+    {
+     "id": "o6",
+     "text": "Launch and verify"
+    },
+    {
+     "id": "o7",
+     "text": "Run adb devices"
+    }
+   ],
+   "answer": "o7",
+   "explanation": "Target must show device."
+  },
+  {
+   "id": "order-quest-6",
+   "type": "choice",
+   "prompt": "Quest sideload order: what comes after “Run adb devices”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Allow USB debugging"
+    },
+    {
+     "id": "o2",
+     "text": "Connect with a data cable"
+    },
+    {
+     "id": "o3",
+     "text": "Enable Developer Mode"
+    },
+    {
+     "id": "o4",
+     "text": "Install drivers and ADB"
+    },
+    {
+     "id": "o5",
+     "text": "Install the authorized APK"
+    },
+    {
+     "id": "o6",
+     "text": "Launch and verify"
+    },
+    {
+     "id": "o7",
+     "text": "Run adb devices"
+    }
+   ],
+   "answer": "o5",
+   "explanation": "adb install."
+  },
+  {
+   "id": "order-quest-7",
+   "type": "choice",
+   "prompt": "Quest sideload order: what comes after “Install the authorized APK”?",
+   "options": [
+    {
+     "id": "o1",
+     "text": "Allow USB debugging"
+    },
+    {
+     "id": "o2",
+     "text": "Connect with a data cable"
+    },
+    {
+     "id": "o3",
+     "text": "Enable Developer Mode"
+    },
+    {
+     "id": "o4",
+     "text": "Install drivers and ADB"
+    },
+    {
+     "id": "o5",
+     "text": "Install the authorized APK"
+    },
+    {
+     "id": "o6",
+     "text": "Launch and verify"
+    },
+    {
+     "id": "o7",
+     "text": "Run adb devices"
+    }
+   ],
+   "answer": "o6",
+   "explanation": "Success messages are not enough."
+  }
+ ]
+}

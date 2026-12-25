@@ -1,0 +1,54 @@
+{
+ "schemaVersion": 1,
+ "sections": [
+  {
+   "id": "at-a-glance",
+   "title": "At a glance",
+   "text": "Handheld PC games\nHandheld games: rating, controls, settings profile, store check\n\nEach guide trades speed for certainty. Prove the problem, confirm the exact model and stay inside the safety and legal limits before you buy, install or tune anything. The car battery is replaced only after a test proves failure. The camera kit is the smallest useful set for each trip. The espresso machine is cleaned unplugged on a schedule. Quest and Chromecast installs stay authorized and narrow. The music sync is one-way and tested on disposable data. The ROG Ally is tuned one change at a time with a rollback. The games list is a dated shortlist. The TD-4 is fixed one symptom at a time.\n\nGeneral rules\n- Confirm the exact model and follow its manual first.\n- Prove a fault before you replace a part.\n- Install only what you are authorized to use; never write down or share keys and passwords.\n- Back up before any firmware, reset or storage change.\n- Change one setting at a time and keep it reversible.\n- Never charge a damaged battery or open sealed modules.\n- Recheck dated prices, rules and lists before acting.\n\nConfirm the exact model, follow the manual, change one thing at a time, and recheck dated facts before you spend.\n\nStop, open the level for your exact device, check its manual or official rule, and change one thing at a time."
+  },
+  {
+   "id": "hh-read",
+   "title": "Handheld games: reading the list",
+   "text": "After this you can read one row of the handheld games list and say what it does and does not prove.\n\nThe handheld games list comes from the HandheldHunter catalogue: 739 PC games captured on 2026-10-03 and 2026-10-04 for a handheld such as the original ROG Ally docked to a TV with controllers. This guide keeps a slim copy. The filters, compare view and shortlist stay in the archived HandheldHunter app.\n\nEach Quick Reference table holds one Ally Life rating: Excellent (251), Good (134), Average (114), Below average (65), Unplayable (35), and not rated (140). A row reads: title | release year | Steam approval | Steam controller label | up to two guide settings profiles.\n\nA settings profile is the power limit in watts, the render resolution and the VRAM the guide used, for example 15W / 1080p / 4GB VRAM. 573 games have at least one profile.\n\nRatings, prices and store labels change. A generic Ally guide does not prove performance on your exact model, and a controller label does not prove good couch controls.\n\nRule: Treat a rating as one dated review at one settings profile.\nWhen it does not hold: Your own test on your device overrides the list.\n\nCommon mistakes\n- Reading Excellent as a guarantee for every model.\n  Why: The guide tested particular settings, not your exact unit.\n  Instead: Match the profile, then test on your device."
+  },
+  {
+   "id": "hh-pick",
+   "title": "Handheld games: picking one for TV play",
+   "text": "After this you can shortlist a game for a docked handheld and check it before you buy.\n\nStart with the Excellent and Good tables. Within a table, rows run from the highest Steam approval down.\n\nPrefer a full controller label for couch play. Then compare the guide profile with your power mode: a game rated at 25W may struggle on battery at 15W.\n\nBefore you buy, open the current store page for the price, the controller label and any offline rules. Prices in the catalogue were US dollars on 2026-10-04 and are left out here.\n\nTreat Unplayable rows as a warning, not a challenge. A settings change is not a demonstrated fix.\n\nRule: Shortlist by rating and controls, then confirm on the current store page.\nWhen it does not hold: A game you already own can be tested directly.\n\nCommon mistakes\n- Buying from a dated list without checking the store page.\n  Why: Prices, controller support and offline rules change.\n  Instead: Check the current page first."
+  },
+  {
+   "id": "which-one",
+   "title": "What should I do?",
+   "text": "If: You want a game for the docked handheld.\nThen: Start with the Excellent and Good tables, prefer full controller support, and check the store page before you buy."
+  },
+  {
+   "id": "check-before-relying",
+   "title": "Check before relying",
+   "text": "Handheld games list: ratings, Steam approval and controller labels.\n  As of: 2026-10-04. Recheck: Before buying any game.\n\nRecheck a game on its current store page before buying (list captured 2026-10-03 to 2026-10-05)."
+  },
+  {
+   "id": "not-sure",
+   "title": "What is not verified",
+   "text": "No procedure was run on a real device.\nThe handheld games list keeps no prices, languages or multiplayer details; see the archived HandheldHunter app for them.\nNot verified: any handheld games rating on your own device."
+  },
+  {
+   "id": "sources-and-rights",
+   "title": "Sources and rights",
+   "text": "Games database provenance note (not captured here)\n  Dated 2026-11-07; checked not recorded.\n  Rights: Provenance only\n  Used for: Named as provenance for a separate games database app; no content copied.\nHandheldHunter PC Games catalogue (Omnevum app 16.10.3), ratings snapshot\n  Dated 2026-10-05; checked 2026-10-03.\n  Rights: Facts only (titles, scores, labels); restated as a slim list\n  Used for: The game list, verdicts, Steam approval, controller labels and settings profiles.\nROG Ally Life game settings guides (rogallylife.com), as captured in the catalogue\n  Rights: Third-party site; only the rating word and the settings label are kept\n  Used for: The Ally Life rating and the power / resolution / VRAM profile per game.\nSteam store pages and Metacritic PC user pages, as captured in the catalogue\n  Dated 2026-10-04; checked 2026-10-04.\n  Rights: Facts only\n  Used for: Release year, Steam approval and controller label.\n\nThis guide is an independent study aid written in its own words from the listed sources; it is not endorsed by them, and names and brands belong to their owners.\nBrand and product names belong to Toyota, Costco, Canon, DJI, Philips, Meta, Google, Microsoft, Tailscale, ASUS, AMD, Valve, Roland, Steam, Metacritic, ROG Ally Life and other owners; this guide is not a publication of any of them.\nThe wording of this guide is MIT licensed. Its sources are published public materials, as stated by the owner on 2026-12-22.\nPrices, specifications and rules change; each time-sensitive item carries a date and a refresh rule.\nVersions, menus and service terms change; each time-sensitive item carries a date and a refresh rule.\nAll content is for authorized, lawful use only.\nVersions, menus, prices and support pages change; each time-sensitive item carries a date and a refresh rule.\nIt covers the TD-4 module only; your pads and cymbals are not specified.\nNo battery test, installation, camera, lens, drone flight or machine service was carried out.\nCheck your own LatteGo EP code and battery label.\nPrices are Canadian and from 2026-10-02.\nNo procedure here was run on a real headset, Chromecast, phone or PC.\nThis guide was not tested on a device and not rechecked against ASUS pages after 2026-10-31.\nIt does not cover the Ally X, and it is not a repair manual.\nThis guide was not checked against the Roland owner manual in this build.\nMenu names and the 40 to 260 BPM metronome range are unverified, and your unit or firmware may differ.\nIt does not replace qualified service.\nThe handheld games list is a dated snapshot (2026-10-03 to 2026-10-05) and was not tested on a device.\nEditorial care summaries vs. official manuals (provenance audit asOf 2026-12-10): Every level in this guide is an independent editorial care and setup summary, not an official manufacturer manual, warranty document, or service specification.\n\nPrimary manufacturer support documentation referenced for the nine device levels in this file: Toyota Motor Corporation (2022 RAV4 XLE owner manual and battery application guidance), Canon Inc. (EOS M50 Mark II and EF-M documentation) and DJI / Transport Canada (drone rules), Philips (LatteGo 4400 / EP4444 cleaning and descaling support), Meta Platforms (Quest Developer Mode and Device Setup docs), Google (Chromecast with Google TV and Android Platform-Tools / ADB docs), ASUS / ROG (ROG Ally RC71L service guide, FAQ, and Armoury Crate SE docs) and AMD, Roland Corporation (TD-4 Percussion Sound Module owner manual and pad/cymbal compatibility docs), plus dated third-party handheld PC games snapshot metadata (Valve / Steam, Metacritic, ROG Ally Life).\n\nIndividual time-sensitive facts and prices retain their original item-level observation dates (2026-10-02 through 2026-11-09) in Check before relying and What We Are Not Sure About. Always verify your exact model number and defer to current official manufacturer manuals before battery work, descaling, firmware updates, or hardware service."
+  }
+ ],
+ "sources": [
+  {
+   "title": "Games database provenance note (not captured here)"
+  },
+  {
+   "title": "HandheldHunter PC Games catalogue (Omnevum app 16.10.3), ratings snapshot"
+  },
+  {
+   "title": "ROG Ally Life game settings guides (rogallylife.com), as captured in the catalogue"
+  },
+  {
+   "title": "Steam store pages and Metacritic PC user pages, as captured in the catalogue"
+  }
+ ]
+}
