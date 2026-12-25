@@ -1,0 +1,218 @@
+"""TuneTurtle source page, served as is (its own CSP applies). Synthetic data."""
+import functools
+import json
+import shutil
+import tempfile
+import threading
+import unittest
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-TuneTurtle-v0.1.0.html"
+STORE = "omn.apps.tuneturtle.v1"
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+class TuneTurtle(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        folder = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(folder.cleanup)
+        shutil.copy(SOURCE, Path(folder.name) / "index.html")
+        server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=folder.name))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        cls.addClassCleanup(server.server_close)
+        cls.addClassCleanup(server.shutdown)
+        cls.url = "http://127.0.0.1:%d/index.html" % server.server_address[1]
+        pw = sync_playwright().start()
+        cls.addClassCleanup(pw.stop)
+        cls.browser = pw.chromium.launch()
+        cls.addClassCleanup(cls.browser.close)
+
+    def setUp(self):
+        context = self.browser.new_context(viewport={"width": 390, "height": 844}, accept_downloads=True)
+        self.addCleanup(context.close)
+        self.page = context.new_page()
+        self.page.set_default_timeout(5000)
+        self.errors, self.requests = [], []
+        self.page.on("console", lambda m: m.type == "error" and self.errors.append(m.text))
+        self.page.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.page.on("request", lambda r: self.requests.append(r.url))
+        self.page.goto(self.url)
+
+    def tearDown(self):
+        self.assertEqual(self.errors, [])
+        self.assertEqual([u for u in self.requests if u != self.url and not u.startswith(("data:", "blob:"))], [])
+
+    def js(self, code, arg=None):
+        return self.page.evaluate(code, arg)
+
+    def stored(self):
+        return self.js("k => JSON.parse(localStorage.getItem(k))", STORE)
+
+    def width_ok(self):
+        self.assertLessEqual(self.js("document.documentElement.scrollWidth"), 390)
+
+    def test_note_positions_both_clefs(self):
+        # step 0 is the bottom line, 8 the top line; ledger lines sit on even steps outside that
+        for clef, note, step, ledgers in [
+                ("treble", "E4", 0, []), ("treble", "F5", 8, []), ("treble", "C4", -2, [-2]),
+                ("treble", "D4", -1, []), ("treble", "A5", 10, [10]), ("treble", "C6", 12, [10, 12]),
+                ("bass", "G2", 0, []), ("bass", "A3", 8, []), ("bass", "C4", 10, [10]),
+                ("bass", "E2", -2, [-2]), ("bass", "C2", -4, [-2, -4])]:
+            got = self.js("([c, n]) => [TT.staffStep(c, n), TT.ledgers(TT.staffStep(c, n))]", [clef, note])
+            self.assertEqual(got, [step, ledgers], (clef, note))
+
+    def test_note_drill(self):
+        self.page.click("#tab-read")
+        self.page.select_option("#clef", "bass")
+        self.page.select_option("#level", "1")
+        for _ in range(12):
+            note = self.js("TT.current().note")
+            step = self.js("n => TT.staffStep('bass', n)", note)
+            self.assertTrue(0 <= step <= 8)
+            cy = float(self.page.get_attribute("#staff .head", "cy"))
+            self.assertEqual(cy, 104 - step * 6)
+            self.page.click('#names button[data-name="%s"]' % note[0])
+            self.page.click("#note-next")
+        self.assertEqual(self.page.inner_text("#note-score"), "12 of 12 right")
+        self.width_ok()
+
+    def test_frequencies(self):
+        def close(got, want):
+            self.assertEqual(len(got), len(want))
+            for a, b in zip(got, want):
+                self.assertAlmostEqual(a, b, places=2)
+        close(self.js("TT.freqs('int', 'P5', 69)"), [440, 659.2551])
+        close(self.js("TT.freqs('int', 'P8', 57)"), [220, 440])
+        close(self.js("TT.freqs('chord', 'major', 60)"), [261.6256, 329.6276, 391.9954])
+        close(self.js("TT.freqs('chord', 'minor', 57)"), [220, 261.6256, 329.6276])
+        close(self.js("TT.freqs('degree', '5', 60)"), [391.9954])
+
+    def test_weighted_asking(self):
+        self.assertEqual(self.js("TT.weight(undefined)"), 1)
+        self.assertGreater(self.js("TT.weight({n: 4, miss: 4})"), self.js("TT.weight({n: 4, miss: 1})"))
+        counts = self.js("""() => { const c = {a: 0, b: 0}; for (let i = 0; i < 1000; i++)
+            c[TT.pick(['a', 'b'], {a: {n: 9, miss: 9}, b: {n: 9, miss: 0}}, () => (i + .5) / 1000)]++; return c; }""")
+        self.assertGreater(counts["a"], counts["b"] * 3)
+
+    def test_ear_training(self):
+        self.assertFalse(self.js("TT.audioStarted()"))
+        for asked, kind in enumerate(("int", "chord", "degree"), 1):
+            self.page.select_option("#kind", kind)
+            self.page.click("#play")
+            question = self.js("TT.current()")
+            self.page.click("#replay")
+            wrong = self.page.locator('#answers button:not([data-id="%s"])' % question["id"]).first
+            wrong.click()
+            self.assertIn("No", self.page.inner_text("#ear-result"))
+            self.assertIn("0 of %d" % asked, self.page.inner_text("#ear-score"))
+            self.assertTrue(self.page.is_visible("#missed li"))
+            self.width_ok()
+        self.assertTrue(self.js("TT.audioStarted()"))
+
+    def test_drums(self):
+        self.page.click("#tab-drums")
+        self.assertEqual(self.page.locator("#pads button").count(), 8)
+        self.page.click("#pads button >> nth=0")
+        self.assertEqual(self.js("TT.lastHit()"), 0)
+        for n in range(1, 9):
+            self.page.keyboard.press(str(n))
+            self.assertEqual(self.js("TT.lastHit()"), n - 1)
+        self.width_ok()
+
+    def test_backup_restore_delete(self):
+        self.assertEqual(self.page.input_value("#volume"), "30")
+        self.page.click("#play")
+        self.page.locator("#answers button").first.click()
+        with self.page.expect_download() as download:
+            self.page.click("#export")
+        copy = json.loads(Path(download.value.path()).read_text("utf8"))
+        self.assertEqual(copy, self.stored())
+
+        self.js("localStorage.setItem('hub.other', '1')")
+        self.page.once("dialog", lambda d: d.accept())
+        self.page.click("#wipe")
+        self.assertIsNone(self.stored())
+        self.assertEqual(self.js("localStorage.getItem('hub.other')"), "1")
+        self.assertIn("0 of 0", self.page.inner_text("#ear-score"))
+
+        def restore(data):
+            self.page.set_input_files("#restore", {"name": "c.json", "mimeType": "application/json",
+                                                   "buffer": data.encode("utf8")})
+            self.page.wait_for_function("document.getElementById('data-msg').textContent !== ''")
+            message = self.page.inner_text("#data-msg")
+            self.js("document.getElementById('data-msg').textContent = ''")
+            return message
+
+        self.page.once("dialog", lambda d: d.accept())
+        self.assertIn("Restored", restore(json.dumps(copy)))
+        self.assertEqual(self.stored(), copy)
+        bad = dict(copy, volume=900)
+        for text in ("nonsense", "[]", json.dumps(bad), json.dumps(dict(copy, stats={"int:zz": {"n": 1, "miss": 0}})),
+                     json.dumps(dict(copy, stats={"int:P5": {"n": 1, "miss": 2}}))):
+            self.assertIn("Not a", restore(text), text)
+            self.assertEqual(self.stored(), copy)
+
+        self.page.once("dialog", lambda d: d.dismiss())
+        self.page.click("#wipe")
+        self.assertEqual(self.stored(), copy)
+
+    def test_unreadable_data_is_kept(self):
+        for raw in ("{broken", '{"schema": 2}'):
+            self.js("([k, v]) => { localStorage.clear(); localStorage.setItem(k, v); }", [STORE, raw])
+            self.page.reload()
+            self.assertIn("could not be read", self.page.inner_text("#data-msg"), raw)
+            self.page.click("#play")
+            self.page.locator("#answers button").first.click()
+            self.assertEqual(self.stored()["total"], 1)
+            self.assertEqual(self.js("k => localStorage.getItem(k)", STORE + ".unread"), raw)
+        self.page.once("dialog", lambda d: d.accept())
+        self.page.click("#wipe")
+        self.assertIsNone(self.js("k => localStorage.getItem(k)", STORE + ".unread"))
+
+    def test_restore_asks_before_replacing(self):
+        self.page.click("#play")
+        self.page.locator("#answers button").first.click()
+        mine = self.stored()
+        other = json.dumps(dict(mine, right=7, total=9)).encode("utf8")
+        asked = []
+        self.page.once("dialog", lambda d: (asked.append(d.type), d.dismiss()))
+        self.page.set_input_files("#restore", {"name": "c.json", "mimeType": "application/json", "buffer": other})
+        self.page.wait_for_function("() => document.getElementById('data-msg').textContent !== ''")
+        self.assertEqual(asked, ["confirm"])
+        self.assertEqual(self.stored(), mine)
+        self.assertIn("Nothing changed", self.page.inner_text("#data-msg"))
+
+    def test_focus_after_answer(self):
+        def focused():
+            return self.js("document.activeElement.id")
+        self.page.click("#play")
+        self.page.locator("#answers button").first.press("Enter")
+        self.assertEqual(focused(), "play")
+        self.page.click("#tab-read")
+        self.page.locator("#names button").first.press("Enter")
+        self.assertEqual(focused(), "note-next")
+        self.page.locator("#note-next").press("Enter")
+        self.assertTrue(self.js("document.activeElement.parentElement.id === 'names'"))
+
+    def test_layout_look_and_targets(self):
+        self.assertEqual(SOURCE.read_text("utf8").count('href="../"'), 1)
+        for look in range(2):
+            for tab in ("ear", "read", "drums"):
+                self.page.click("#tab-" + tab)
+                self.width_ok()
+                small = self.js("""() => [...document.querySelectorAll('button, select, input, a.ib')]
+                    .filter(e => e.offsetParent && (e.offsetHeight < 44 || e.offsetWidth < 44)).map(e => e.outerHTML)""")
+                self.assertEqual(small, [])
+            self.page.click("#look")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -47,6 +47,11 @@ CASES = (
     ("library/free-apps", "references/sourcesifter-github-catalogue", "sourcesifter-github-catalogue", "#tryQueuePanel, button[data-view=agent] >> visible=true",
      "#repo/0x192/universal-android-debloater", "#detailPanel", "sourcesifter.trials.v1"),
 )
+# modes that never had a page of their own, with a saved key of each
+NEW = tuple(("%s/%s" % (host, name), "omn.%s.%s.v1" % (kind, name)) for host, name, kind in (
+    ("apps/stashsensei-budget", "budgetbuffalo", "apps"), ("apps/stashsensei-budget", "refundrhino", "apps"),
+    ("apps/tickletodo-tasks", "ditherdodo", "apps"), ("apps/tickletodo-tasks", "triptapir", "apps"),
+    ("apps/riffready-music-practice", "tuneturtle", "apps"), ("tools/trimtuck-tools", "gaugegoblin", "tools")))
 # a mode that is one part of its old page, built from a source of its own, so it has nothing to be equal to
 EXTRACTED = {"library/promptpantry"}
 STATELESS = {"transcripttidy"}  # saves nothing, so the storage map has no rule for it
@@ -479,6 +484,26 @@ class Built(unittest.TestCase):
         page = self.page(service_workers="block")
         page.goto(url + "library/free-apps/#category/android-and-devices")
         page.wait_for_function("()=>document.getElementById('domain').value.includes('Android')")
+
+    def test_new_modes_are_linked_and_reset_with_their_data(self):
+        """A mode with no old page: its host leads to it, it leads back, and reset from the hub covers its key."""
+        _, url = self.serve()
+        for address, key in NEW:
+            with self.subTest(address):
+                host, name = address.rsplit("/", 1)
+                page = self.page(service_workers="block")
+                page.goto(url + host + "/")
+                page.locator('a[href$="/%s/"]' % name).first.dispatch_event("click")  # it may sit in a closed panel
+                page.wait_for_url(url + address + "/")
+                page.wait_for_function("()=>!!window.OmnevumReset")
+                page.evaluate("k=>localStorage.setItem(k,'[\"kept\"]')", key)
+                app = modes.load()[address]["keys"]
+                self.assertIn("kept", page.evaluate("app=>OmnevumReset.exportAppData(app)", app))
+                page.evaluate("app=>OmnevumReset.resetApp(app)", app)
+                self.assertIsNone(page.evaluate("k=>localStorage.getItem(k)", key))
+                page.locator("#back-to-hub").click()
+                page.wait_for_url(url + host + "/")
+                self.assertEqual(self.errors, [])
 
     def test_keys_listed(self):
         table = modes.load()

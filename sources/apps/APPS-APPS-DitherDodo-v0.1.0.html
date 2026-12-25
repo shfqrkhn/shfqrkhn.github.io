@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VPppzJq8p+p+zd6SCGlimoFuTV0uLDm1xLbfXqBM/dc='; style-src 'sha256-tmeevHyXercemy+QiIJgYqbFOfn7srEegGqoSaWbo4k='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Help to decide: pairs, ranges, seats and club votes. Stays on your device.">
+<meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>DitherDodo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;min-height:44px;display:inline-flex;align-items:center;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:44px;height:44px;border:0;background:none;box-shadow:none}
+.ib.sm svg{width:1.15em;height:1.15em}
+.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.omn-today{padding:var(--s1) var(--s4) var(--s2)}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
+/* OMNEVUM KIT:END */
+/* DitherDodo */
+button,input,select,textarea{font:inherit;color:inherit;max-width:100%}
+.btn,input,select,textarea{min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:var(--s2) var(--s3)}
+.btn{cursor:pointer;min-width:44px;overflow-wrap:anywhere}
+.btn:hover{border-color:var(--acc)}
+.btn[aria-pressed=true]{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{width:100%;min-width:0}
+input[type=file]{padding:var(--s1)}
+input[type=file]::file-selector-button{min-height:34px;font:inherit}
+label{display:block;min-width:0;flex:1 1 7rem}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:flex-end;margin:var(--s2) 0}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s1);margin:var(--s2) 0}
+.tabbar .btn{padding:var(--s2) var(--s1)}
+.items{list-style:none;padding:0;margin:var(--s2) 0}
+.items li{display:flex;gap:var(--s2);align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:var(--s1) 0}
+.items li>span,#rank li,.name{min-width:0;overflow-wrap:anywhere}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.pick .btn{min-height:88px;font-weight:600}
+.box{border:1px solid var(--line);border-radius:12px;padding:var(--s2) var(--s3);margin:var(--s2) 0;min-width:0}
+.box h3{margin:0;font-size:1rem;overflow-wrap:anywhere}
+.box .btn{margin:2px 0}
+.guest{margin-right:var(--s1)!important}
+[role=status]:empty{display:none}
+#report{white-space:pre-line;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network unless the app needs it; no personal data; home link first; short words plus icons; offline only where it suits the app.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
+<div class="wrap narrow">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>DitherDodo</h1>
+    <button class="ib" id="export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <main id="main" tabindex="-1">
+    <nav class="tabbar" aria-label="Tools">
+      <button class="btn" type="button" id="tab-pairs" aria-pressed="true">Pairs</button>
+      <button class="btn" type="button" id="tab-ranges" aria-pressed="false">Ranges</button>
+      <button class="btn" type="button" id="tab-seats" aria-pressed="false">Seats</button>
+      <button class="btn" type="button" id="tab-club" aria-pressed="false">Club</button>
+    </nav>
+
+    <section id="p-pairs">
+      <h2>Pick between two</h2>
+      <form class="row" id="opt-form">
+        <label>Option <input id="opt-in" maxlength="80" autocomplete="off"></label>
+        <button class="btn" id="opt-add">Add</button>
+      </form>
+      <p id="opt-msg" role="status"></p>
+      <div id="ask" class="card" hidden>
+        <p>Which is better?</p>
+        <div class="pick"><button class="btn" type="button" id="pick-a"></button><button class="btn" type="button" id="pick-b"></button></div>
+        <div class="row"><button class="btn" type="button" id="pick-tie">About the same</button><button class="btn" type="button" id="pick-skip">Skip</button></div>
+      </div>
+      <div class="row"><button class="btn" type="button" id="undo">Undo last pick</button></div>
+      <p id="pair-status" role="status"></p>
+      <ol id="rank"></ol>
+      <ul id="opt-list" class="items" aria-label="Options"></ul>
+    </section>
+
+    <section id="p-ranges" hidden>
+      <h2>Guess with ranges</h2>
+      <p>Give each item a low and a high guess. Any value between them is taken as equally likely.</p>
+      <form id="rg-form">
+        <div class="row"><label>Item <input id="rg-name" maxlength="80" autocomplete="off"></label></div>
+        <div class="row">
+          <label>Low <input id="rg-low" type="number" step="any" inputmode="decimal"></label>
+          <label>High <input id="rg-high" type="number" step="any" inputmode="decimal"></label>
+          <button class="btn" id="rg-add">Add</button>
+        </div>
+      </form>
+      <p id="rg-msg" role="status"></p>
+      <ul id="rg-list" class="items" aria-label="Items"></ul>
+      <div class="row">
+        <label>Combine by <select id="rg-op"><option value="add">Adding</option><option value="multiply">Multiplying</option></select></label>
+        <label>Seed <input id="rg-seed" type="number" min="0" step="1"></label>
+        <button class="btn" type="button" id="rg-run">Work it out</button>
+      </div>
+      <p id="rg-out" role="status"></p>
+    </section>
+
+    <section id="p-seats" hidden>
+      <h2>Seating plan</h2>
+      <form class="row" id="tb-form">
+        <label>Table name <input id="tb-name" maxlength="80" autocomplete="off"></label>
+        <label>Seats <input id="tb-seats" type="number" min="1" max="100" step="1" inputmode="numeric"></label>
+        <button class="btn" id="tb-add">Add table</button>
+      </form>
+      <form class="row" id="gs-form">
+        <label>Guest <input id="gs-name" maxlength="80" autocomplete="off"></label>
+        <button class="btn" id="gs-add">Add guest</button>
+      </form>
+      <div class="row">
+        <label>First guest <select id="rl-a"></select></label>
+        <label>Rule <select id="rl-type"><option value="together">Keep together</option><option value="apart">Keep apart</option></select></label>
+        <label>Second guest <select id="rl-b"></select></label>
+        <button class="btn" type="button" id="rl-add">Add rule</button>
+      </div>
+      <p id="seat-msg" role="status"></p>
+      <ul id="rl-list" class="items" aria-label="Rules"></ul>
+      <div class="row"><button class="btn" type="button" id="arrange">Arrange for me</button></div>
+      <p>To move someone, tap the name, then tap a move button. You can also drag.</p>
+      <div id="plan"></div>
+      <h3>Report</h3>
+      <p id="report" role="status"></p>
+    </section>
+
+    <section id="p-club" hidden>
+      <h2>Club meeting</h2>
+      <div class="row"><label>Meeting name <input id="mt-title" maxlength="120" autocomplete="off"></label></div>
+      <div class="row">
+        <label>Date <input id="mt-date" type="date"></label>
+        <label>People present <input id="mt-present" type="number" min="0" step="1" inputmode="numeric"></label>
+      </div>
+      <p id="mt-msg" role="status"></p>
+      <form class="row" id="mo-form">
+        <label>Motion <input id="mo-text" maxlength="500" autocomplete="off"></label>
+        <button class="btn" id="mo-add">Add motion</button>
+      </form>
+      <div id="motions"></div>
+      <div class="row"><label>Notes <textarea id="mt-notes" rows="4" maxlength="5000"></textarea></label></div>
+      <div class="row"><button class="btn" type="button" id="minutes">Download minutes</button></div>
+    </section>
+
+    <section class="box">
+      <h2>Your data</h2>
+      <p>Everything stays on this device. Use Save a copy at the top to keep a backup.</p>
+      <div class="row">
+        <label>Restore from a copy <input id="restore" type="file" accept=".json,application/json"></label>
+        <button class="btn" type="button" id="wipe">Delete all</button>
+      </div>
+      <p id="data-msg" role="status"></p>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var STORE = "omn.apps.ditherdodo.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
+  function $(id) { return document.getElementById(id); }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }  // storage can be blocked: never crash
+  function blank() {
+    return { schema: 1, pairs: { options: [], answers: [] }, ranges: { items: [], op: "add", seed: 1 },
+      seats: { tables: [], guests: [], rules: [] }, club: { title: "", date: "", present: "", notes: "", motions: [] } };
+  }
+
+  // 100 options make at most 4950 pairs.
+  var MOST_ANSWERS = 5000, MOST_RULES = 2000, COUNT = /^\d{0,7}$/;
+  function day(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : ""; }
+  // Scroll messages into view: on a phone they can be off screen.
+  function say(id, text) { var e = typeof id === "string" ? $(id) : id; e.textContent = text; if (text) e.scrollIntoView({ block: "nearest" }); }
+
+  // Check anything read from storage or a file: copy only known fields, or return null.
+  function clean(d) {
+    function need(ok) { if (!ok) throw new Error("bad"); }
+    function str(v, max) { need(typeof v === "string" && v.length <= max); return v; }
+    function id(v) { need(typeof v === "string" && /^[a-z0-9]{1,24}$/.test(v)); return v; }
+    function num(v) { need(typeof v === "number" && isFinite(v)); return v; }
+    function whole(v, min, max) { need(Number.isInteger(v) && v >= min && v <= max); return v; }
+    function list(v, fn, max) { need(Array.isArray(v) && v.length <= (max || 2000)); return v.map(function (x) { need(x && typeof x === "object"); return fn(x); }); }
+    function one(v, set) { need(set.indexOf(v) >= 0); return v; }
+    function count(v) { return typeof v === "string" && COUNT.test(v) ? v : ""; }
+    try {
+      need(d && d.schema === 1 && d.pairs && d.ranges && d.seats && d.club);
+      var out = { schema: 1,
+        pairs: {
+          options: list(d.pairs.options, function (o) { return { id: id(o.id), name: str(o.name, 80) }; }),
+          answers: list(d.pairs.answers, function (a) { return { a: id(a.a), b: id(a.b), r: one(a.r, ["a", "b", "tie", "skip"]) }; }, MOST_ANSWERS)
+        },
+        ranges: {
+          items: list(d.ranges.items, function (i) { var o = { name: str(i.name, 80), low: num(i.low), high: num(i.high) }; need(o.low <= o.high); return o; }),
+          op: one(d.ranges.op, ["add", "multiply"]), seed: whole(d.ranges.seed, 0, 4294967295)
+        },
+        seats: {
+          tables: list(d.seats.tables, function (t) { return { id: id(t.id), name: str(t.name, 80), seats: whole(t.seats, 1, 100) }; }),
+          guests: list(d.seats.guests, function (g) { return { id: id(g.id), name: str(g.name, 80), table: g.table === null ? null : id(g.table) }; }),
+          rules: list(d.seats.rules, function (r) { return { a: id(r.a), b: id(r.b), type: one(r.type, ["together", "apart"]) }; })
+        },
+        club: {
+          title: str(d.club.title, 120), date: day(d.club.date), present: count(d.club.present), notes: str(d.club.notes, 5000),
+          motions: list(d.club.motions, function (m) { return { text: str(m.text, 500), yes: count(m.yes), no: count(m.no), abstain: count(m.abstain) }; })
+        } };
+      var tables = out.seats.tables.map(function (t) { return t.id; }), guests = out.seats.guests.map(function (g) { return g.id; });
+      need(out.seats.guests.every(function (g) { return g.table === null || tables.indexOf(g.table) >= 0; }));
+      need(out.seats.rules.every(function (r) { return r.a !== r.b && guests.indexOf(r.a) >= 0 && guests.indexOf(r.b) >= 0; }));
+      return out;
+    } catch (e) { return null; }
+  }
+  var locked = false, notice = "";   // locked: unreadable data has no second copy yet, so do not overwrite it
+  function load() {
+    var raw = null, found = null;
+    locked = false; notice = "";
+    try { raw = localStorage.getItem(STORE); } catch (e) {}
+    if (raw === null) return blank();
+    try { found = clean(JSON.parse(raw)); } catch (e) {}
+    if (found) return found;
+    try { localStorage.setItem(STORE + ".unread", raw); notice = "Saved data could not be read. A copy of it is kept on this device."; }
+    catch (e) { locked = true; notice = "Saved data could not be read. It is left as it is, so nothing new is kept."; }
+    return blank();
+  }
+  var data = load();
+  function save() {
+    var text = "This browser is not keeping data. Save a copy before you leave.";
+    if ((locked || !write(STORE, data)) && $("data-msg").textContent !== text) say("data-msg", text);
+  }
+  function newId() { return Date.now().toString(36) + Math.floor(Math.random() * 1679616).toString(36); }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+  function button(text, label, fn) { var b = el("button", text, "btn"); b.type = "button"; if (label) b.setAttribute("aria-label", label); b.addEventListener("click", fn); return b; }
+  function row(list, text, label, fn) { var li = el("li"); li.append(el("span", text), button("Remove", label, fn)); list.appendChild(li); }
+  function taken(list, name) { return list.some(function (x) { return x.name.toLowerCase() === name.toLowerCase(); }); }
+  function submit(id, fn) { $(id).addEventListener("submit", function (e) { e.preventDefault(); fn(); }); }
+  function download(name, text, type) {
+    var a = el("a"); a.download = name; a.href = URL.createObjectURL(new Blob([text], { type: type })); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  /* ---- pairs: insert options one by one into a ranked list, replaying the saved answers ---- */
+  var question = null;
+  function answerFor(x, y) {
+    var found = data.pairs.answers.filter(function (a) { return (a.a === x && a.b === y) || (a.a === y && a.b === x); })[0];
+    if (found && found.r === "skip") return "skip";
+    return implied(x, y) || (found ? "skip" : null);
+  }
+  // What the answers so far already say about x and y: "x", "y", "tie" or nothing.
+  function implied(x, y) {
+    var edges = Object.create(null);
+    function edge(from, to, strict) { (edges[from] = edges[from] || []).push([to, strict]); }
+    data.pairs.answers.forEach(function (a) {
+      if (a.r === "a") edge(a.a, a.b, 1);
+      if (a.r === "b") edge(a.b, a.a, 1);
+      if (a.r === "tie") { edge(a.a, a.b, 0); edge(a.b, a.a, 0); }
+    });
+    function reach(from, to) {   // 0 not reached, 1 reached by ties only, 2 reached with a win on the way
+      var seen = Object.create(null), todo = [[from, 0]], best = 0;
+      while (todo.length) {
+        var at = todo.pop(), k = at[0] + " " + at[1];
+        if (seen[k]) continue;
+        seen[k] = true;
+        if (at[0] === to) best = Math.max(best, at[1] + 1);
+        (edges[at[0]] || []).forEach(function (e) { todo.push([e[0], at[1] || e[1]]); });
+      }
+      return best;
+    }
+    var xy = reach(x, y), yx = reach(y, x);
+    if (xy === 2) return "x";
+    if (yx === 2) return "y";
+    return xy === 1 ? "tie" : null;
+  }
+  function solve() {
+    var groups = [], unsure = 0, ids = data.pairs.options.map(function (o) { return o.id; });
+    for (var i = 0; i < ids.length; i++) {
+      var item = ids[i], lo = 0, hi = groups.length, placed = false;
+      while (lo < hi && !placed) {
+        var mid = (lo + hi) >> 1, order = [], d, probe = null, result = null;
+        for (d = 0; d < hi - lo; d++) {
+          if (mid + d < hi) order.push(mid + d);
+          if (d && mid - d >= lo) order.push(mid - d);
+        }
+        for (var n = 0; n < order.length && !probe; n++) {
+          for (var m = 0; m < groups[order[n]].length; m++) {
+            var other = groups[order[n]][m], r = answerFor(item, other);
+            if (r === "skip") continue;
+            if (r === null) return { ask: [item, other], groups: groups, unsure: unsure };
+            probe = order[n] + 1; result = r; break;
+          }
+        }
+        if (!probe) break;                       // every useful pair was skipped
+        if (result === "tie") { groups[probe - 1].push(item); placed = true; }
+        else if (result === "x") hi = probe - 1;
+        else lo = probe;
+      }
+      if (!placed) { if (lo < hi) unsure++; groups.splice((lo + hi) >> 1, 0, [item]); }
+    }
+    return { ask: null, groups: groups, unsure: unsure };
+  }
+  function nameOf(list, id) { var o = list.filter(function (x) { return x.id === id; })[0]; return o ? o.name : ""; }
+  function drawPairs() {
+    var opts = data.pairs.options, s = solve();
+    question = s.ask;
+    $("ask").hidden = !question;
+    if (question) { $("pick-a").textContent = nameOf(opts, question[0]); $("pick-b").textContent = nameOf(opts, question[1]); }
+    $("undo").disabled = !data.pairs.answers.length;
+    $("pair-status").textContent = opts.length < 2 ? "Add two or more options." : question ? "Still sorting." :
+      s.unsure ? "Ranked, best first. Some places are unsure because of skips." : "Ranked, best first.";
+    $("rank").textContent = "";
+    if (!question && opts.length > 1) s.groups.forEach(function (g) {
+      $("rank").appendChild(el("li", g.map(function (id) { return nameOf(opts, id); }).join(" = ")));
+    });
+    $("opt-list").textContent = "";
+    opts.forEach(function (o) {
+      row($("opt-list"), o.name, "Remove " + o.name, function () {
+        // Picks not about the removed option stay; add back only what was implied through it, ahead of them so Undo still takes the latest pick.
+        var rest = opts.filter(function (x) { return x !== o; }), before = [];
+        rest.forEach(function (x, i) { rest.slice(i + 1).forEach(function (y) { var r = implied(x.id, y.id); if (r) before.push([x.id, y.id, r]); }); });
+        var kept = data.pairs.answers.filter(function (a) { return a.a !== o.id && a.b !== o.id; });
+        data.pairs.answers = kept;
+        before.forEach(function (p) {
+          if (implied(p[0], p[1]) !== p[2]) kept.unshift({ a: p[0], b: p[1], r: p[2] === "x" ? "a" : p[2] === "y" ? "b" : "tie" });
+        });
+        data.pairs = { options: rest, answers: kept.slice(-MOST_ANSWERS) }; save(); drawPairs(); $("opt-in").focus();
+      });
+    });
+  }
+  submit("opt-form", function () {
+    var name = $("opt-in").value.trim().slice(0, 80);
+    if (!name) return;
+    if (taken(data.pairs.options, name)) { say("opt-msg", "That option is already there."); return; }
+    if (data.pairs.options.length >= 100) { say("opt-msg", "100 options is the most."); return; }
+    data.pairs.options.push({ id: newId(), name: name }); $("opt-in").value = ""; $("opt-msg").textContent = ""; save(); drawPairs();
+  });
+  [["pick-a", "a"], ["pick-b", "b"], ["pick-tie", "tie"], ["pick-skip", "skip"]].forEach(function (p) {
+    $(p[0]).addEventListener("click", function () {
+      if (!question) return;
+      if (data.pairs.answers.length >= MOST_ANSWERS) { say("opt-msg", MOST_ANSWERS + " picks is the most."); return; }
+      data.pairs.answers.push({ a: question[0], b: question[1], r: p[1] }); save(); drawPairs();
+    });
+  });
+  $("undo").addEventListener("click", function () { data.pairs.answers.pop(); save(); drawPairs(); });
+
+  /* ---- ranges: seeded Monte Carlo ---- */
+  function random(seed) {   // mulberry32
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), a | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function show(n) { return String(Number(n.toPrecision(4))); }
+  function drawRanges() {
+    var r = data.ranges;
+    $("rg-op").value = r.op; $("rg-seed").value = r.seed; $("rg-out").textContent = ""; $("rg-list").textContent = "";
+    r.items.forEach(function (item, i) {
+      row($("rg-list"), item.name + ": " + item.low + " to " + item.high, "Remove " + item.name, function () { r.items.splice(i, 1); save(); drawRanges(); $("rg-name").focus(); });
+    });
+  }
+  submit("rg-form", function () {
+    var name = $("rg-name").value.trim().slice(0, 80) || "Item " + (data.ranges.items.length + 1);
+    var low = $("rg-low").value, high = $("rg-high").value;
+    if (low === "" || high === "" || !isFinite(+low) || !isFinite(+high)) { say("rg-msg", "Fill in Low and High with numbers."); return; }
+    if (+low > +high) { say("rg-msg", "Low must not be above High."); return; }
+    if (data.ranges.items.length >= 100) { say("rg-msg", "100 items is the most."); return; }
+    data.ranges.items.push({ name: name, low: +low, high: +high });
+    $("rg-msg").textContent = ""; $("rg-name").value = $("rg-low").value = $("rg-high").value = ""; save(); drawRanges(); $("rg-name").focus();
+  });
+  function settings() {
+    data.ranges.op = $("rg-op").value;
+    data.ranges.seed = Math.min(4294967295, Math.max(0, Math.floor(+$("rg-seed").value || 0)));
+    $("rg-seed").value = data.ranges.seed; $("rg-out").textContent = ""; save();
+  }
+  $("rg-op").addEventListener("change", settings);
+  $("rg-seed").addEventListener("change", settings);
+  $("rg-run").addEventListener("click", function () {
+    settings();
+    var r = data.ranges, next = random(r.seed), tries = 20000, out = [], times = r.op === "multiply";
+    if (!r.items.length) { $("rg-out").textContent = "Add an item first."; return; }
+    for (var i = 0; i < tries; i++) {
+      var total = times ? 1 : 0;
+      for (var j = 0; j < r.items.length; j++) {
+        var v = r.items[j].low + next() * (r.items[j].high - r.items[j].low);
+        total = times ? total * v : total + v;
+      }
+      out.push(total);
+    }
+    if (!out.every(isFinite)) { $("rg-out").textContent = "These numbers are too big to work out."; return; }
+    out.sort(function (a, b) { return a - b; });
+    function at(q) { return show(out[Math.round(q * (tries - 1))]); }
+    $("rg-out").textContent = "Median: " + at(0.5) + ". 90% range: " + at(0.05) + " to " + at(0.95) + ".";
+  });
+
+  /* ---- seating ---- */
+  var picked = null;
+  function at(tableId) { return data.seats.guests.filter(function (g) { return g.table === tableId; }); }
+  function who(id) { return nameOf(data.seats.guests, id); }
+  function ruleText(r) { return who(r.a) + (r.type === "together" ? " with " : " apart from ") + who(r.b); }
+  // Groups of guests who must sit together. A join that would put an "apart" pair in one group is left out.
+  function groupsOf() {
+    var s = data.seats, groups = s.guests.map(function (g) { return [g.id]; });
+    function find(id) { return groups.filter(function (g) { return g.indexOf(id) >= 0; })[0]; }
+    function clash(a, b) {
+      return s.rules.some(function (r) { return r.type === "apart" && ((a.indexOf(r.a) >= 0 && b.indexOf(r.b) >= 0) || (a.indexOf(r.b) >= 0 && b.indexOf(r.a) >= 0)); });
+    }
+    s.rules.forEach(function (r) {
+      if (r.type !== "together") return;
+      var a = find(r.a), b = find(r.b);
+      if (a !== b && !clash(a, b)) { groups.splice(groups.indexOf(b), 1); Array.prototype.push.apply(a, b); }
+    });
+    return { groups: groups, clash: clash };
+  }
+  function arrange() {
+    var s = data.seats;
+    if (!s.tables.length || !s.guests.length) { say("seat-msg", "Add tables and guests first."); return; }
+    var found = groupsOf(), clash = found.clash, biggest = Math.max.apply(null, s.tables.map(function (t) { return t.seats; }));
+    var units = [];
+    found.groups.forEach(function (g) { for (var i = 0; i < g.length; i += biggest) units.push(g.slice(i, i + biggest)); });
+    units.sort(function (a, b) { return b.length - a.length; });
+    var sat = s.tables.map(function () { return []; }), steps = 0;
+    function fits(u, t) { return sat[t].length + u.length <= s.tables[t].seats && !clash(sat[t], u); }
+    function search(i) {   // exact search with a step limit
+      if (i === units.length) return true;
+      if (++steps > 100000) return false;
+      var tried = {};
+      for (var t = 0; t < s.tables.length; t++) {
+        var same = !sat[t].length && "empty" + s.tables[t].seats;   // equal empty tables are interchangeable
+        if ((same && tried[same]) || !fits(units[i], t)) continue;
+        if (same) tried[same] = true;
+        var before = sat[t].length;
+        Array.prototype.push.apply(sat[t], units[i]);
+        if (search(i + 1)) return true;
+        sat[t].length = before;
+      }
+      return false;
+    }
+    if (!search(0)) {   // best effort: fewest broken rules, one group at a time, splitting a group only if it cannot fit
+      sat = s.tables.map(function () { return []; });
+      var queue = units.slice();
+      while (queue.length) {
+        var u = queue.shift(), best = -1, bestCost = Infinity;
+        for (var t = 0; t < s.tables.length; t++) {
+          if (sat[t].length + u.length > s.tables[t].seats) continue;
+          var cost = s.rules.filter(function (r) {
+            return r.type === "apart" && ((u.indexOf(r.a) >= 0 && sat[t].indexOf(r.b) >= 0) || (u.indexOf(r.b) >= 0 && sat[t].indexOf(r.a) >= 0));
+          }).length;
+          if (cost < bestCost) { best = t; bestCost = cost; }
+        }
+        if (best >= 0) Array.prototype.push.apply(sat[best], u);
+        else if (u.length > 1) u.forEach(function (id) { queue.push([id]); });
+      }
+    }
+    s.guests.forEach(function (g) {
+      g.table = null;
+      sat.forEach(function (list, t) { if (list.indexOf(g.id) >= 0) g.table = s.tables[t].id; });
+    });
+    say("seat-msg", "Arranged."); picked = null; save(); drawSeats();
+  }
+  function move(guestId, tableId) {
+    var g = data.seats.guests.filter(function (x) { return x.id === guestId; })[0];
+    if (!g || g.table === tableId) return;
+    var t = data.seats.tables.filter(function (x) { return x.id === tableId; })[0];
+    if (t && at(t.id).length >= t.seats) { $("seat-msg").textContent = t.name + " is full."; return; }
+    g.table = tableId; picked = null; $("seat-msg").textContent = g.name + " moved to " + (t ? t.name : "Not seated") + ".";
+    save(); drawSeats();
+    var again = document.querySelector("[data-guest='" + g.id + "']"); if (again) again.focus();
+  }
+  function tableBox(id, name, seats) {
+    var box = el("div", undefined, "box"), sitting = at(id);
+    box.setAttribute("data-table", name);
+    box.appendChild(el("h3", seats ? name + " (" + sitting.length + " of " + seats + " seats)" : name + " (" + sitting.length + ")"));
+    sitting.forEach(function (g) {
+      var b = button(g.name, null, function () {
+        picked = picked === g.id ? null : g.id; drawSeats();
+        document.querySelector("[data-guest='" + g.id + "']").focus();
+      });
+      b.classList.add("guest"); b.draggable = true; b.setAttribute("data-guest", g.id); b.setAttribute("aria-pressed", String(picked === g.id));
+      b.addEventListener("dragstart", function (e) { e.dataTransfer.setData("text/plain", g.id); });
+      box.appendChild(b);
+    });
+    var actions = el("div", undefined, "row");
+    if (picked && !sitting.some(function (g) { return g.id === picked; })) actions.appendChild(button("Move here", "Move to " + name, function () { move(picked, id); }));
+    if (seats) actions.appendChild(button("Remove table", "Remove table " + name, function () {
+      at(id).forEach(function (g) { g.table = null; });
+      data.seats.tables = data.seats.tables.filter(function (t) { return t.id !== id; }); save(); drawSeats(); $("tb-name").focus();
+    }));
+    if (picked && !seats && sitting.some(function (g) { return g.id === picked; })) actions.appendChild(el("span", "Choose a table above."));
+    if (picked && sitting.some(function (g) { return g.id === picked; })) actions.appendChild(button("Remove guest", "Remove guest " + who(picked), function () {
+      var gone = picked; picked = null;
+      data.seats.guests = data.seats.guests.filter(function (g) { return g.id !== gone; });
+      data.seats.rules = data.seats.rules.filter(function (r) { return r.a !== gone && r.b !== gone; });
+      save(); drawSeats(); $("gs-name").focus();
+    }));
+    box.appendChild(actions);
+    box.addEventListener("dragover", function (e) { e.preventDefault(); });
+    box.addEventListener("drop", function (e) { e.preventDefault(); move(e.dataTransfer.getData("text/plain"), id); });
+    return box;
+  }
+  function report() {
+    var s = data.seats, lines = [];
+    if (!s.guests.length) return "No guests yet.";
+    s.tables.forEach(function (t) { if (at(t.id).length > t.seats) lines.push(t.name + " has more people than seats."); });
+    var loose = at(null);
+    if (loose.length) lines.push("Not seated: " + loose.map(function (g) { return g.name; }).join(", ") + ".");
+    var total = s.tables.reduce(function (n, t) { return n + t.seats; }, 0);
+    if (total < s.guests.length) lines.push("There are " + s.guests.length + " guests and only " + total + " seats.");
+    function seat(id) { return s.guests.filter(function (g) { return g.id === id; })[0].table; }
+    var broken = s.rules.filter(function (r) {
+      var a = seat(r.a), b = seat(r.b);
+      return r.type === "together" ? a === null || a !== b : a !== null && a === b;
+    });
+    broken.forEach(function (r) { lines.push("Not met: " + ruleText(r) + "."); });
+    if (!broken.length) lines.push(s.rules.length ? "All rules are met." : "No rules yet.");
+    return lines.join("\n");
+  }
+  function drawSeats() {
+    var s = data.seats;
+    ["rl-a", "rl-b"].forEach(function (id) {
+      var sel = $(id), was = sel.value; sel.textContent = "";
+      s.guests.forEach(function (g) { var o = el("option", g.name); o.value = g.id; sel.appendChild(o); });
+      if (s.guests.some(function (g) { return g.id === was; })) sel.value = was;
+    });
+    $("rl-list").textContent = "";
+    s.rules.forEach(function (r, i) { row($("rl-list"), ruleText(r), "Remove rule " + ruleText(r), function () { s.rules.splice(i, 1); save(); drawSeats(); $("rl-add").focus(); }); });
+    $("plan").textContent = "";
+    s.tables.forEach(function (t) { $("plan").appendChild(tableBox(t.id, t.name, t.seats)); });
+    if (s.guests.length) $("plan").appendChild(tableBox(null, "Not seated", 0));
+    $("report").textContent = report();
+  }
+  submit("tb-form", function () {
+    var name = $("tb-name").value.trim().slice(0, 80) || "Table " + (data.seats.tables.length + 1), seats = +$("tb-seats").value;
+    if (!Number.isInteger(seats) || seats < 1 || seats > 100) { say("seat-msg", "Seats must be a whole number from 1 to 100."); return; }
+    if (name === "Not seated" || taken(data.seats.tables, name)) { say("seat-msg", "That table name is taken."); return; }
+    if (data.seats.tables.length >= 100) { say("seat-msg", "100 tables is the most."); return; }
+    data.seats.tables.push({ id: newId(), name: name, seats: seats }); $("tb-name").value = ""; $("seat-msg").textContent = ""; save(); drawSeats();
+  });
+  submit("gs-form", function () {
+    var name = $("gs-name").value.trim().slice(0, 80);
+    if (!name) return;
+    if (taken(data.seats.guests, name)) { say("seat-msg", "That guest is already there. Add an initial or a number."); return; }
+    if (data.seats.guests.length >= 500) { say("seat-msg", "500 guests is the most."); return; }
+    data.seats.guests.push({ id: newId(), name: name, table: null }); $("gs-name").value = ""; $("seat-msg").textContent = ""; save(); drawSeats(); $("gs-name").focus();
+  });
+  $("rl-add").addEventListener("click", function () {
+    var a = $("rl-a").value, b = $("rl-b").value, type = $("rl-type").value;
+    if (!a || !b || a === b) { say("seat-msg", "Choose two different guests."); return; }
+    if (data.seats.rules.length >= MOST_RULES) { say("seat-msg", MOST_RULES + " rules is the most."); return; }
+    if (data.seats.rules.some(function (r) { return r.type === type && ((r.a === a && r.b === b) || (r.a === b && r.b === a)); })) { say("seat-msg", "That rule is already there."); return; }
+    data.seats.rules.push({ a: a, b: b, type: type }); $("seat-msg").textContent = ""; save(); drawSeats();
+  });
+  $("arrange").addEventListener("click", arrange);
+
+  /* ---- club meeting ---- */
+  var VOTES = [["yes", "For"], ["no", "Against"], ["abstain", "Abstain"]];
+  var FIELDS = { "mt-title": "title", "mt-date": "date", "mt-present": "present", "mt-notes": "notes" };
+  function result(m) {
+    var yes = +m.yes || 0, no = +m.no || 0;
+    if (!yes && !no && !(+m.abstain)) return "No vote yet";
+    return yes > no ? "Carried" : yes === no ? "Tied, not carried" : "Not carried";
+  }
+  // A number input reports "" for half-typed text, so ask validity too.
+  function digits(input, msg) {
+    var ok = !input.validity.badInput && COUNT.test(input.value);
+    say(msg, ok ? "" : "Use digits only, up to 7: no dots or minus signs. Nothing is counted until then.");
+    return ok ? input.value : "";
+  }
+  function drawClub() {
+    var c = data.club;
+    $("mt-msg").textContent = "";
+    Object.keys(FIELDS).forEach(function (id) { $(id).value = c[FIELDS[id]]; });
+    $("motions").textContent = "";
+    c.motions.forEach(function (m, i) {
+      var box = el("div", undefined, "box motion"), votes = el("div", undefined, "row"), out = el("p", "Result: " + result(m)), why = el("p");
+      out.setAttribute("role", "status"); why.setAttribute("role", "status");
+      box.appendChild(el("h3", (i + 1) + ". " + m.text));
+      VOTES.forEach(function (v) {
+        var label = el("label", v[1]), input = el("input");
+        input.type = "number"; input.min = "0"; input.step = "1"; input.inputMode = "numeric"; input.value = m[v[0]];
+        input.addEventListener("input", function () { m[v[0]] = digits(input, why); save(); out.textContent = "Result: " + result(m); });
+        label.style.flexBasis = "5rem"; label.appendChild(input); votes.appendChild(label);
+      });
+      box.append(votes, why, out, button("Remove motion", "Remove motion " + (i + 1), function () {
+        if (!confirm("Remove this motion and its votes?")) return;
+        c.motions.splice(i, 1); save(); drawClub(); $("mo-text").focus();
+      }));
+      $("motions").appendChild(box);
+    });
+  }
+  Object.keys(FIELDS).forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      var f = $(id);
+      data.club[FIELDS[id]] = id === "mt-present" ? digits(f, "mt-msg") : id === "mt-date" ? day(f.value) : f.value.slice(0, f.maxLength);
+      save();
+    });
+  });
+  submit("mo-form", function () {
+    var text = $("mo-text").value.trim();
+    if (!text) return;
+    if (data.club.motions.length >= 200) { say("mt-msg", "200 motions is the most."); return; }
+    data.club.motions.push({ text: text.slice(0, 500), yes: "", no: "", abstain: "" }); $("mo-text").value = ""; save(); drawClub();
+  });
+  function minutes() {
+    var c = data.club, lines = ["Minutes: " + (c.title || "Meeting"), "Date: " + c.date, "Present: " + c.present, "", "Motions"];
+    c.motions.forEach(function (m, i) {
+      lines.push((i + 1) + ". " + m.text, "   For " + (+m.yes || 0) + ", against " + (+m.no || 0) + ", abstain " + (+m.abstain || 0) + ". Result: " + result(m) + ".");
+    });
+    if (!c.motions.length) lines.push("None.");
+    lines.push("", "Notes", c.notes || "None.");
+    return lines.join("\n") + "\n";
+  }
+  $("minutes").addEventListener("click", function () { download("minutes.txt", minutes(), "text/plain;charset=utf-8"); });
+
+  /* ---- tabs, look, data ---- */
+  var TABS = ["pairs", "ranges", "seats", "club"];
+  TABS.forEach(function (name) {
+    $("tab-" + name).addEventListener("click", function () {
+      TABS.forEach(function (t) { $("p-" + t).hidden = t !== name; $("tab-" + t).setAttribute("aria-pressed", String(t === name)); });
+    });
+  });
+  function drawAll() { picked = null; drawPairs(); drawRanges(); drawSeats(); drawClub(); }
+  function sys() { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "charcoal" : "paper"; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  var look = readLook() || sys();
+  function paint() {
+    root.setAttribute("data-look", look);
+    var lb = $("look"), d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark";
+    lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
+  }
+  $("look").addEventListener("click", function () {
+    var cur = root.getAttribute("data-look") || look;
+    look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; write(HUB, p); paint();
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === HUB || e.key === null) { look = readLook() || sys(); paint(); }
+    if (e.key === STORE || e.key === null) { data = load(); drawAll(); if (notice) say("data-msg", notice); }
+  });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paint(); } }); } catch (e) {}
+  $("export").addEventListener("click", function () {   // always give the user their data back
+    download("ditherdodo-backup.json", JSON.stringify(data, null, 2), "application/json");
+  });
+  $("restore").addEventListener("change", function () {
+    var file = $("restore").files[0];
+    if (!file) return;
+    $("data-msg").textContent = "";
+    function refuse() { say("data-msg", "That file is not a DitherDodo copy. Nothing changed."); $("restore").value = ""; }
+    if (file.size > 2000000) { refuse(); return; }
+    file.text().then(function (text) {
+      var next = null;
+      try { next = clean(JSON.parse(text)); } catch (e) {}
+      if (!next) { refuse(); return; }
+      $("restore").value = "";
+      if (!confirm("Replace everything here with the copy?")) return;
+      data = next; locked = false; drawAll(); say("data-msg", "Restored."); save();
+    }, refuse);
+  });
+  $("wipe").addEventListener("click", function () {
+    if (!confirm("Delete all DitherDodo data on this device? This cannot be undone.")) return;
+    try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf("omn.apps.ditherdodo.") === 0) localStorage.removeItem(k); }); } catch (e) {}
+    data = blank(); locked = false; drawAll(); say("data-msg", "All deleted.");
+  });
+  paint(); drawAll();
+  if (notice) say("data-msg", notice);
+})();
+</script>
+</body>
+</html>

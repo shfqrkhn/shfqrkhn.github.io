@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-im6MuUrjn/YVahPtPkViNOmDJsVNZD9yPaMtkgf1iUg='; style-src 'sha256-Kht2KN5+g0FhM2uaJ0O93LA9NHmZayAtPED8lqxOq+Y='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Unit prices, return dates and a price book that stay on your device.">
+<meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>RefundRhino</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;min-height:44px;display:inline-flex;align-items:center;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:44px;height:44px;border:0;background:none;box-shadow:none}
+.ib.sm svg{width:1.15em;height:1.15em}
+.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.omn-today{padding:var(--s1) var(--s4) var(--s2)}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
+/* OMNEVUM KIT:END */
+/* RefundRhino */
+main h2{margin:0 0 var(--s2);font-size:1.1rem}
+main h3{margin:var(--s3) 0 var(--s1);font-size:1rem;overflow-wrap:anywhere}
+main section{margin:var(--s3) 0}
+main p{margin:var(--s1) 0;overflow-wrap:anywhere}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--s2);align-items:end}
+.fields label,.file{display:grid;gap:2px;min-width:0;font-size:.9rem;color:var(--mut)}
+input,select,.btn{font:inherit;width:100%;min-width:0;min-height:44px;padding:var(--s2);border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
+.btn{width:auto;min-width:44px;cursor:pointer;font-weight:600}
+.fields .btn{width:100%}
+.items{list-style:none;margin:var(--s2) 0 0;padding:0;display:grid;gap:var(--s2)}
+.items li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);border-top:1px solid var(--line);padding-top:var(--s2)}
+.items li>div{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.items b{display:block}
+.best{font-weight:700;color:var(--acc)}
+main summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
+#say{min-height:1.5em;font-weight:600;margin:var(--s2) 0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network unless the app needs it; no personal data; home link first; short words plus icons; offline only where it suits the app.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
+<div class="wrap narrow">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>RefundRhino</h1>
+    <button class="ib" id="export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <main id="main" tabindex="-1">
+    <p id="say" role="status"></p>
+    <section class="card" aria-labelledby="h-pack">
+      <h2 id="h-pack">Cheapest per unit</h2>
+      <form id="pack-form" class="fields" novalidate>
+        <label>Name (optional)<input name="name" maxlength="100" autocomplete="off"></label>
+        <label>Price<input name="price" type="number" inputmode="decimal" min="0" step="any"></label>
+        <label>Count<input name="count" type="number" inputmode="decimal" min="0" step="any" value="1"></label>
+        <label>Size of each<input name="size" type="number" inputmode="decimal" min="0" step="any"></label>
+        <label>Unit<select name="unit"><option>g</option><option>kg</option><option>ml</option><option>L</option><option value="oz">oz (weight)</option><option>lb</option><option>each</option></select></label>
+        <button class="btn" type="submit">Add pack</button>
+      </form>
+      <div id="pack-results"></div>
+    </section>
+    <section class="card" aria-labelledby="h-buy">
+      <h2 id="h-buy">Return and price-change dates</h2>
+      <form id="buy-form" class="fields" novalidate>
+        <label>Shop<input name="shop" maxlength="100" autocomplete="off"></label>
+        <label>Item<input name="item" maxlength="100" autocomplete="off"></label>
+        <label>Date bought<input name="bought" type="date"></label>
+        <label>Return days<input name="ret" type="number" inputmode="numeric" min="0" step="1"></label>
+        <label>Price-change days<input name="adj" type="number" inputmode="numeric" min="0" step="1"></label>
+        <button class="btn" type="submit">Add purchase</button>
+      </form>
+      <p>Check the shop's own rules. Leave days empty if there are none.</p>
+      <ul id="deadlines" class="items"></ul>
+    </section>
+    <section class="card" aria-labelledby="h-price">
+      <h2 id="h-price">Grocery price book</h2>
+      <form id="price-form" class="fields" novalidate>
+        <label>Item<input name="item" maxlength="100" autocomplete="off"></label>
+        <label>Price<input name="price" type="number" inputmode="decimal" min="0" step="any"></label>
+        <label>Count<input name="count" type="number" inputmode="decimal" min="0" step="any" value="1"></label>
+        <label>Size of each<input name="size" type="number" inputmode="decimal" min="0" step="any"></label>
+        <label>Unit<select name="unit"><option>g</option><option>kg</option><option>ml</option><option>L</option><option value="oz">oz (weight)</option><option>lb</option><option>each</option></select></label>
+        <label>Date<input name="date" type="date"></label>
+        <label>Shop<input name="shop" maxlength="100" autocomplete="off"></label>
+        <button class="btn" type="submit">Log price</button>
+      </form>
+      <div id="book"></div>
+    </section>
+    <section class="card" aria-labelledby="h-data">
+      <h2 id="h-data">Your data</h2>
+      <p>Stays on this device.</p>
+      <label class="file">Restore from a copy<input id="restore" type="file" accept=".json,application/json"></label>
+      <p><button class="btn" id="wipe" type="button">Delete all</button></p>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var STORE = "omn.apps.refundrhino.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
+  // unit: [kind, size in the base unit of that kind]; only packs of one kind are compared
+  var UNITS = { g: ["weight", 1], kg: ["weight", 1000], oz: ["weight", 28.349523125], lb: ["weight", 453.59237], ml: ["volume", 1], L: ["volume", 1000], each: ["count", 1] };
+  var KINDS = { weight: ["By weight", 100, "per 100 g"], volume: ["By volume", 100, "per 100 ml"], count: ["By item", 1, "each"] };
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }  // storage can be blocked: never crash
+  function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  function $(id) { return document.getElementById(id); }
+
+  // validation: used for typed entries, stored data and restored copies alike
+  function str(v) { return typeof v === "string" && v.length <= 100; }
+  function named(v) { return str(v) && v.trim() !== ""; }
+  function num(v) { return typeof v === "number" && isFinite(v) && v >= 0 && v <= 1e9; }
+  function pos(v) { return num(v) && v > 0; }
+  function days(v) { return v === null || (num(v) && v % 1 === 0 && v <= 3650); }
+  function time(s) { return Date.parse(s + "T00:00:00Z"); }
+  function date(s) { return typeof s === "string" && /^(19|20)\d\d-\d\d-\d\d$/.test(s) && !isNaN(time(s)) && new Date(time(s)).toISOString().slice(0, 10) === s; }
+  function sized(r) { return num(r.price) && pos(r.count) && pos(r.size) && Object.prototype.hasOwnProperty.call(UNITS, r.unit); }
+  var VALID = {
+    packs: function (r) { return str(r.name) && sized(r); },
+    buys: function (r) { return str(r.shop) && named(r.item) && date(r.bought) && days(r.ret) && days(r.adj) && (r.ret !== null || r.adj !== null); },
+    prices: function (r) { return named(r.item) && str(r.shop) && date(r.date) && sized(r); }
+  };
+  function blank() { return { app: "refundrhino", schema: 1, packs: [], buys: [], prices: [] }; }   // lives on this device only
+  function clean(d) {   // a whole valid copy, or null
+    if (!d || typeof d !== "object" || d.app !== "refundrhino" || d.schema !== 1) return null;
+    var out = blank();
+    var ok = Object.keys(VALID).every(function (k) {
+      if (!Array.isArray(d[k]) || d[k].length > 5000 || !d[k].every(function (r) { return r && typeof r === "object" && VALID[k](r); })) return false;
+      out[k] = d[k]; return true;
+    });
+    return ok ? out : null;
+  }
+  var held = false;   // true: unreadable data could not be copied, so nothing may overwrite it
+  function load() {   // unreadable data is copied aside before anything can overwrite it
+    var raw = null; held = false;
+    try { raw = localStorage.getItem(STORE); } catch (e) {}
+    if (raw === null) return blank();
+    try { var ok = clean(JSON.parse(raw)); if (ok) return ok; } catch (e) {}
+    try { localStorage.setItem(STORE + ".unread", raw); } catch (e) { held = true; }
+    say(held ? "Saved data could not be read or copied. It will not be overwritten. Delete all starts again."
+      : "Saved data could not be read. The original is kept on this device as " + STORE + ".unread until Delete all.");
+    return blank();
+  }
+  var data;
+  var look = readLook() || sys();
+
+  function say(t) { $("say").textContent = t; if (t) $("say").scrollIntoView({ block: "nearest" }); }
+  function commit(msg) { say(!held && write(STORE, data) ? msg : "Not saved: this browser blocks storage. Save a copy."); render(); }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }  // textContent only for user data
+  function button(text, label, run, cls) { var b = el("button", text, "btn" + (cls ? " " + cls : "")); b.type = "button"; b.setAttribute("aria-label", label); b.addEventListener("click", run); return b; }
+  function row(title, lines, buttons) {
+    var li = el("li"), box = el("div"); box.appendChild(el("b", title));
+    lines.forEach(function (l) { box.appendChild(el("span", l[0], l[1])); box.appendChild(el("br")); });
+    li.appendChild(box); buttons.forEach(function (b) { li.appendChild(b); }); return li;
+  }
+  function remover(list, record, what) { return button("Remove", "Remove " + what, function () { data[list].splice(data[list].indexOf(record), 1); commit("Removed"); }); }
+  function kind(r) { return UNITS[r.unit][0]; }
+  function unit(r) { return r.price / (r.count * r.size * UNITS[r.unit][1]); }
+  function money(v) { return v >= 1 || v === 0 ? v.toFixed(2) : v.toPrecision(3); }
+  function per(v, k) { return money(v * KINDS[k][1]) + " " + KINDS[k][2]; }
+  function packText(r) { return r.price + " for " + (r.count === 1 ? "" : r.count + " x ") + r.size + " " + r.unit; }
+
+  function renderPacks() {
+    var box = $("pack-results"); box.textContent = "";
+    Object.keys(KINDS).forEach(function (k) {
+      var rows = data.packs.filter(function (r) { return kind(r) === k; }).sort(function (a, b) { return unit(a) - unit(b); });
+      if (!rows.length) return;
+      box.appendChild(el("h3", KINDS[k][0]));
+      var ol = el("ol", undefined, "items");
+      rows.forEach(function (r) {
+        var title = r.name || "Pack " + (data.packs.indexOf(r) + 1), lines = [[per(unit(r), k)], [packText(r)]];
+        if (rows.length > 1) {
+          var best = unit(rows[0]);
+          if (unit(r) - best <= best * 1e-9) lines.unshift(["Cheapest", "best"]);
+          else if (best > 0) lines.push(["+" + Math.round((unit(r) / best - 1) * 100) + "% on the cheapest"]);
+        }
+        ol.appendChild(row(title, lines, [remover("packs", r, title)]));
+      });
+      box.appendChild(ol);
+      if (rows.length === 1) box.appendChild(el("p", "Add another to compare."));
+    });
+    if (data.packs.length) box.appendChild(el("p")).appendChild(button("Clear packs", "Clear packs", function () { data.packs = []; commit("Cleared"); }));
+  }
+
+  function today() { var n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function addDays(s, n) { return new Date(time(s) + n * 864e5).toISOString().slice(0, 10); }
+  function plural(n) { return n + (n === 1 ? " day" : " days"); }
+  function renderBuys() {
+    var list = $("deadlines"); list.textContent = "";
+    var all = [], now = today();
+    data.buys.forEach(function (b) {
+      [["return", b.ret], ["price adjustment", b.adj]].forEach(function (p) {
+        if (p[1] === null) return;
+        var due = addDays(b.bought, p[1]);
+        all.push({ buy: b, what: p[0], due: due, left: Math.round((time(due) - now) / 864e5) });
+      });
+    });
+    all.sort(function (a, b) { var pa = a.left < 0, pb = b.left < 0; return pa !== pb ? (pa ? 1 : -1) : pa ? b.left - a.left : a.left - b.left; });
+    all.forEach(function (d) {
+      var title = d.buy.item + ": " + d.what;
+      var when = d.left < 0 ? "Ended " + plural(-d.left) + " ago" : d.left === 0 ? "Last day today" : plural(d.left) + " left";
+      list.appendChild(row(title, [[when, d.left >= 0 && d.left <= 7 ? "best" : ""], ["By " + d.due], [(d.buy.shop ? d.buy.shop + ", " : "") + "bought " + d.buy.bought]],
+        [button("Calendar", "Calendar file for " + title, function () { download("refundrhino-" + d.due + ".ics", ics(d, title), "text/calendar;charset=utf-8"); }, "ics"),
+         remover("buys", d.buy, d.buy.item)]));
+    });
+  }
+
+  function escapeIcs(s) { return s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n"); }
+  function fold(line) {   // lines of at most 75 bytes, never splitting a character
+    var out = "", bytes = 0;
+    Array.from(line).forEach(function (c) {
+      var p = c.codePointAt(0), n = p < 128 ? 1 : p < 2048 ? 2 : p < 65536 ? 3 : 4;
+      if (bytes + n > 75) { out += "\r\n "; bytes = 1; }
+      out += c; bytes += n;
+    });
+    return out;
+  }
+  function ics(d, title) {
+    var stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, ""), day = d.due.replace(/-/g, "");
+    var text = escapeIcs(title + (d.buy.shop ? " (" + d.buy.shop + ")" : ""));
+    return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//RefundRhino//EN", "BEGIN:VEVENT",
+      "UID:" + stamp + "-" + Math.random().toString(36).slice(2) + "-refundrhino", "DTSTAMP:" + stamp,
+      "DTSTART;VALUE=DATE:" + day, "DTEND;VALUE=DATE:" + addDays(d.due, 1).replace(/-/g, ""), "SUMMARY:" + text,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + text, "TRIGGER:-P1D", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR", ""].map(fold).join("\r\n");
+  }
+
+  function renderBook() {
+    var box = $("book"), open = {};
+    box.querySelectorAll("details[open]").forEach(function (d) { open[d.dataset.item] = true; }); box.textContent = "";
+    var items = new Map();
+    data.prices.forEach(function (r) { var k = r.item.trim().toLowerCase(); if (!items.has(k)) items.set(k, []); items.get(k).push(r); });
+    Array.from(items.keys()).sort().forEach(function (key) {
+      var rows = items.get(key).slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+      var title = rows[rows.length - 1].item.trim();
+      box.appendChild(el("h3", title));
+      Object.keys(KINDS).forEach(function (k) {
+        var same = rows.filter(function (r) { return kind(r) === k; });
+        if (!same.length) return;
+        var values = same.map(unit).sort(function (a, b) { return a - b; }), mid = values.length >> 1;
+        var typical = values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
+        var low = same.reduce(function (a, b) { return unit(b) <= unit(a) ? b : a; }), last = same[same.length - 1];
+        var at = function (r) { return " (" + r.date + (r.shop ? ", " + r.shop : "") + ")"; };
+        box.appendChild(el("p", "Lowest " + per(unit(low), k) + at(low)));
+        box.appendChild(el("p", "Last " + per(unit(last), k) + at(last)));
+        box.appendChild(el("p", "Typical " + per(typical, k) + " (middle of " + values.length + ")"));
+      });
+      var more = el("details"), ul = el("ul", undefined, "items"); more.dataset.item = key; more.open = !!open[key];
+      more.appendChild(el("summary", "All entries (" + rows.length + ")"));
+      rows.slice().reverse().forEach(function (r) {
+        ul.appendChild(row(r.date, [[per(unit(r), kind(r))], [packText(r) + (r.shop ? ", " + r.shop : "")]], [remover("prices", r, title + " " + r.date)]));
+      });
+      more.appendChild(ul); box.appendChild(more);
+    });
+  }
+
+  function render() { renderPacks(); renderBuys(); renderBook(); }
+  function paint() {
+    root.setAttribute("data-look", look);
+    var lb = $("look");
+    if (lb) { var d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark"; lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")"); }
+  }
+
+  function entry(form, list, make, msg) {
+    $(form).addEventListener("submit", function (e) {
+      e.preventDefault();
+      var f = e.target.elements, text = function (n) { return f.namedItem(n).value.trim(); };
+      var number = function (n) { var x = f.namedItem(n); return x.validity.badInput ? NaN : x.value === "" ? null : Number(x.value); };
+      var record = make(text, number);
+      if (!VALID[list](record)) { say("Check the boxes: something is missing or not a valid number."); return; }
+      if (data[list].length >= 5000) { say("This list is full (5000). Remove some first."); return; }
+      data[list].push(record);
+      Array.from(f).forEach(function (x) { if (x.name && ["unit", "count", "date", "bought", "shop"].indexOf(x.name) < 0) x.value = ""; });
+      commit(msg);
+    });
+  }
+  function sizes(t, n) { return { price: n("price"), count: n("count"), size: n("size"), unit: t("unit") }; }
+  entry("pack-form", "packs", function (t, n) { return Object.assign({ name: t("name") }, sizes(t, n)); }, "Pack added");
+  entry("buy-form", "buys", function (t, n) { return { shop: t("shop"), item: t("item"), bought: t("bought"), ret: n("ret"), adj: n("adj") }; }, "Purchase added");
+  entry("price-form", "prices", function (t, n) { return Object.assign({ item: t("item"), date: t("date"), shop: t("shop") }, sizes(t, n)); }, "Price logged");
+
+  function download(file, body, type) {
+    var a = document.createElement("a"); a.download = file;
+    a.href = URL.createObjectURL(new Blob([body], { type: type })); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+  $("export").addEventListener("click", function () {   // always give the user their data back
+    download("refundrhino-copy.json", JSON.stringify(data, null, 2), "application/json");
+  });
+  $("restore").addEventListener("change", function (e) {
+    var input = e.target, file = input.files[0];
+    if (!file) return;
+    var refuse = function () { say("Not restored: this is not a valid RefundRhino copy."); };
+    var done = file.size > 5e6 ? Promise.reject() : file.text();
+    done.then(function (text) {
+      var copy = clean(JSON.parse(text));
+      if (!copy) return refuse();
+      if (!confirm("Replace everything here with this copy?")) return;
+      data = copy; commit("Restored");
+    }).catch(refuse).then(function () { input.value = ""; });
+  });
+  $("wipe").addEventListener("click", function () {
+    if (!confirm("Delete all RefundRhino data on this device?")) return;
+    try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) {}
+    held = false; data = blank(); render(); say("All deleted");
+  });
+  $("look").addEventListener("click", function () {
+    var cur = root.getAttribute("data-look") || look;
+    look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; write(HUB, p); paint();
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === HUB || e.key === null) { look = readLook() || sys(); paint(); }
+    if (e.key === STORE || e.key === null) { data = load(); render(); }
+  });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paint(); } }); } catch (e) {}
+  paint(); data = load(); render();
+})();
+</script>
+</body>
+</html>

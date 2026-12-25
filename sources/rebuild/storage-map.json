@@ -191,6 +191,12 @@
     }
   ],
   "exactKeys": {
+    "omn.apps.budgetbuffalo.v1": "budgetbuffalo",
+    "omn.apps.refundrhino.v1": "refundrhino",
+    "omn.apps.ditherdodo.v1": "ditherdodo",
+    "omn.apps.triptapir.v1": "triptapir",
+    "omn.apps.tuneturtle.v1": "tuneturtle",
+    "omn.tools.gaugegoblin.v1": "gaugegoblin",
     "towertinkerer.builds.v1": "towertinkerer-pc-workstation-guide",
     "hub.prefs.v1": "hub",
     "hub.yours.v1": "hub",
