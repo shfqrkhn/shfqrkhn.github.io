@@ -1159,16 +1159,8 @@ function pmqQid(domain, text) { return domain + ':' + pmqHash(String(text)); }
 const PMQ_LOG = (() => {
     const KEY = 'pmquiz.reviewlog';
     const MAX = 50000;
-    const ALLOWED = ['q', 'd', 't', 'ok', 'r'];
     let events = [];
-    const valid = e => !!e && typeof e === 'object' && !Array.isArray(e)
-        && Object.keys(e).every(k => ALLOWED.includes(k))
-        && typeof e.q === 'string' && /^[1-8]:[0-9a-f]{8}$/.test(e.q)
-        && Number.isInteger(e.d) && e.d >= 1 && e.d <= 8 && e.q.charAt(0) === String(e.d)
-        && Number.isSafeInteger(e.t) && e.t > 0 && e.t < 4102444800000
-        && (e.ok === undefined || e.ok === 0 || e.ok === 1)
-        && (e.r === undefined || e.r === 1 || e.r === 2 || e.r === 3 || e.r === 4)
-        && (e.ok !== undefined || e.r !== undefined);
+    const valid = e => PMQ_FSRS.validLogEvent(e);
     const keyOf = e => e.q + '|' + e.t + '|' + (e.ok === undefined ? '' : e.ok) + '|' + (e.r === undefined ? '' : e.r);
     const clean = e => { const o = { q: e.q, d: e.d, t: e.t }; if (e.ok !== undefined) o.ok = e.ok; if (e.r !== undefined) o.r = e.r; return o; };
     function load() {
