@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf8f4" />
     <meta name="description" content="MullMatrix Briefs: a decision briefing kept on this device. Question, ranked options, evidence, review and export." />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7wYmAsCRHVT9cHgDrJEkuP7MWPOFljqiZ2wDAtq6nqo=' 'sha256-v80545rPxpDte0vtvKiqdNkpZzd+wnIKOlM1t3y4xEU=' 'sha256-VoSXl2s8lZHzqKrPe3eiHP92BGz85XYrSWEg9Cd9I5s='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7wYmAsCRHVT9cHgDrJEkuP7MWPOFljqiZ2wDAtq6nqo=' 'sha256-v80545rPxpDte0vtvKiqdNkpZzd+wnIKOlM1t3y4xEU=' 'sha256-U4VF4XvDepoJZaCYNMPX8catDy1AYBJDgk0qJ9Tj+uo='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <!-- Weight exception: this file is about 237 KB against a 100 KB tier. 41 KB is three embedded font subsets (headings and text, needed for the memo look), 7 KB is two icons, and the rest is the app and the two full licence texts. Recorded as an accepted exception; nothing was trimmed that would remove a licence text or a feature. -->
     <title>MullMatrix Briefs</title>
     <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAACHElEQVRYCWNgGOmAEVsATC+N7/zPwFAGk3OTPcigzPeAgQrgHmMCgzKyOUzIHBgbaLkijE1lWgndPCZ0AXrzMRxw9epVNnVnH2dhLSOGtx++0tw9GA74/+/rdx4+QQFBaQWGDyycVHeAfrvdUZdFLnIwg1lgDBj948cPxrPrF68B8kOVeTDcBxSmDP39x2D17y+LOdCUR0DMwAQikPGXL5+/yJq7uCOL0ZKN4QBRMQURLh6OP7RKAzXKXxis+L8LwDyF4QBapwEtrt8Mperf4amb7mng67d/DAw//wEJSBhghMCXz7RNAz+6mRg+bPuvBrGeATMRiorTNg0wAP3+ZS/TC5gDMKIAmgYY/jKxAcuBMwzCMJVUpJl+/v0FMw7DAbQuB/4z/P/H95/5Fk4HwNLA45N7YGqoSjudv8KMbCBGIqR5GkC2HcjGiAJ6pAGgvXCE4QBapwG4zVAGRhTA0gBUnuYUhgNG08BoGnBw8uYDFkI7aZ76oBZgZEOQ+IPn75wE+RDtwfefWRn+szEcB8mRjf8zsP37jVm1YHXAvefvTpVm13vCLPvPyPj3HBOjCYxPDv3//z8mnjvbgMXwBBTtWB3w+++/ryIiKPUgUCMDCKNoJpXzQ90DqIUIB4jwcz7ev3v3W6BqMFLg+sgmwvX7I5gDJIA9JwYGEAGs24FcCBvEAImBMJQNY4LUMv77zSnycN9vkNQoRg4BAGKX15ME57AJAAAAAElFTkSuQmCC" />
@@ -648,7 +648,7 @@ a, button, input, textarea, select, summary { touch-action: manipulation; }
             <h2 id="help-h">Help</h2>
             <dl class="facts">
               <div><dt>Where is my data?</dt><dd>In this browser only. Nothing is sent anywhere. Clearing site data erases it, so export now and then.</dd></div>
-              <div><dt>Backup</dt><dd>Export JSON or ZIP restores everything. Markdown and Print are for reading. Files are not encrypted.</dd></div>
+              <div><dt>Backup</dt><dd>Export JSON or ZIP restores everything. Markdown and Print are for reading. Not in the file: the recovery log, kept copies and the look. Files are not encrypted.</dd></div>
               <div><dt>Delete</dt><dd>Fix and storage, then Reset local data. It downloads a backup first.</dd></div>
               <div><dt>Ranking</dt><dd>Ratings are your own judgement. Single rating: sorted by rating. Weighted: score is the sum of weight share times rating. Empty means not rated, never zero. A lead under 0.5 points is a close call (this app's own rule of thumb).</dd></div>
               <div><dt>Convert</dt><dd>Convert to weighted matrix keeps every rating as one criterion, Overall rating, and keeps a copy of the old state. Press twice.</dd></div>
@@ -3297,6 +3297,9 @@ async function resetLocalData() {
     announce(`Not erased: this browser refused the clear, so your data is unchanged. A backup was still downloaded. ${RELOAD_ADVICE}`);
     return;
   }
+
+  /* The look is the only setting held outside the database. */
+  try { localStorage.removeItem("ledgersuite.look"); } catch { /* storage is blocked, so nothing is kept there */ }
 
   /* Reset app data also removes the export copies kept in this browser's private file space. */
   const filesGone = await removeOpfsExports();

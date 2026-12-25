@@ -9,6 +9,17 @@
   ],
   "to": "apps/tickletodo-tasks/rootroutine"
  },
+ "apps/mullmatrix-briefs": {
+  "id": "mullmatrix-briefs",
+  "pin": "done-depot",
+  "aliases": [
+   "apps/ledgersuite",
+   "apps/ponderpad",
+   "apps/decisiondesk",
+   "apps/decisiondesk-briefs"
+  ],
+  "to": "apps/tickletodo-tasks/mullmatrix"
+ },
  "apps/agendaanchor-sessions": {
   "id": "agendaanchor-sessions",
   "pin": "done-depot",

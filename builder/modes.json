@@ -73,5 +73,18 @@
     "blurb": "Helps a facilitator run a session with participants, issues and agreements, saved on this device.",
     "keywords": "facilitation facilitator mediation conflict resolution meeting agreements minutes action items participants consent team issues follow-up workshop",
     "former_names": ["AgendaAnchor Sessions", "CommonGround", "HuddleHub", "MeetingMediator", "MeetingMediator Sessions"]
+  },
+  "apps/tickletodo-tasks/mullmatrix": {
+    "host": "apps/tickletodo-tasks",
+    "back": "TickleTodo",
+    "source": "apps/APPS-WORK-MullMatrix-v*.html",
+    "title": "MullMatrix",
+    "keys": "mullmatrix-briefs",
+    "kind": "apps",
+    "topic": "money",
+    "hue": 190,
+    "blurb": "Writes up a decision as a briefing: the question, rated options, evidence and a review date.",
+    "keywords": "decision choose choice options evidence compare pros cons judgement judgment review rate score weigh money numbers",
+    "former_names": ["MullMatrix Briefs", "LedgerSuite", "PonderPad", "DecisionDesk", "DecisionDesk Briefs"]
   }
 }

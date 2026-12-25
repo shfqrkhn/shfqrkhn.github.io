@@ -34,6 +34,8 @@ CASES = (
      "#garden-plan", "#frost-calendar", "#frost-calendar", "garden.city"),
     ("apps/tickletodo-tasks/agendaanchor", "apps/agendaanchor-sessions", "agendaanchor-sessions", "#create-workspace-form",
      "#main-content", "#create-workspace-form", "commonground.resume"),
+    ("apps/tickletodo-tasks/mullmatrix", "apps/mullmatrix-briefs", "mullmatrix-briefs", "#case-select",
+     "#journal", "#journal-form", "ledgersuite.look"),
 )
 
 
@@ -282,6 +284,21 @@ class Built(unittest.TestCase):
             page.click("#ws-import-btn")
         chooser.value.set_files(files=[{"name": "every.json", "mimeType": "application/json", "buffer": saved}])
         page.wait_for_selector("#global-notice:has-text('%d matters')" % count)
+        self.assertEqual(self.errors, [])
+
+    def test_mullmatrix_reset_leaves_no_look_and_says_what_a_backup_omits(self):
+        _, url = self.serve()
+        page = self.page(service_workers="block", accept_downloads=True)
+        page.goto(url + "apps/tickletodo-tasks/mullmatrix/")
+        page.wait_for_selector("#case-select option", state="attached")
+        self.assertIn("Not in the file: the recovery log, kept copies and the look.", page.text_content("#help"))
+        page.evaluate("localStorage.setItem('ledgersuite.look','ink')")
+        page.goto(url + "apps/tickletodo-tasks/mullmatrix/#repair")
+        with page.expect_download():
+            page.click("#reset-local-btn")
+            page.click("#reset-local-btn")
+        page.wait_for_selector("text=Erased. Backup downloaded.")
+        self.assertIsNone(page.evaluate("localStorage.getItem('ledgersuite.look')"))
         self.assertEqual(self.errors, [])
 
     def test_the_cook_mode_is_where_recipes_open(self):
