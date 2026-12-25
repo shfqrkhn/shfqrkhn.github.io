@@ -169,5 +169,13 @@
    "intermediate-challenges": "library/guides/pc-workstation#action-plan",
    "advanced-optimization": "library/guides/pc-workstation#action-plan"
   }
+ },
+ "games/slysolve-puzzle-parlour": {
+  "id": "slysolve-puzzle-parlour",
+  "pin": "dicedigest-board-game-guides",
+  "aliases": [],
+  "to": "games/dicedigest-board-game-guides",
+  "hash": {},
+  "fragment": "puzzles"
  }
 }

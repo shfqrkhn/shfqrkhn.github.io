@@ -5,12 +5,12 @@ from builder.browser_harness import OfflineFiles, SITE
 
 
 class Visible(OfflineFiles):
-    def page(self, route, width=390, **options):
+    def page(self, route, width=390, fragment="", **options):
         ctx = self.browser.new_context(viewport={"width": width, "height": 720}, offline=True, **options)
         ctx.route("http**", lambda route: route.abort())
         page = ctx.new_page()
         page.set_default_timeout(6500)
-        page.goto((SITE / route / "index.html").as_uri())
+        page.goto((SITE / route / "index.html").as_uri() + fragment)
         page.wait_for_timeout(400)
         return page
 
@@ -53,7 +53,7 @@ class Visible(OfflineFiles):
         self.assertEqual(set(shown), {"list-item"})
 
     def test_forced_colors_lit_and_unlit_cells_differ(self):
-        page = self.page("games/slysolve-puzzle-parlour", forced_colors="active")
+        page = self.page("games/dicedigest-board-game-guides", fragment="#puzzles", forced_colors="active")
         look = page.evaluate("""()=>{const c=[...document.querySelectorAll('.cell')];
             if(c.length<2)return null;const lit=c[0], off=c[1];
             lit.setAttribute('aria-pressed','true');off.setAttribute('aria-pressed','false');

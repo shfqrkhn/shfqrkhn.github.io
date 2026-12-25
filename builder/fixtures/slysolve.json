@@ -1,0 +1,37 @@
+{
+ "backup": {
+  "schema": 2,
+  "rulesVersion": 1,
+  "game": {
+   "family": "lights",
+   "seed": "omnevum-1",
+   "size": 5,
+   "log": [
+    1,
+    7,
+    12
+   ],
+   "won": false
+  },
+  "solved": [
+   {
+    "family": "lights",
+    "seed": "keep-me",
+    "size": 3,
+    "moves": 4,
+    "at": 1700000000000
+   },
+   {
+    "family": "dials",
+    "seed": "daily-2026-12-02",
+    "size": 4,
+    "moves": 6,
+    "at": 1700000100000
+   }
+  ],
+  "dailies": [
+   "2026-12-01",
+   "2026-12-02"
+  ]
+ }
+}

@@ -18,7 +18,7 @@ FROZEN = [
     ("dials", 3, "Zz_9-x", "010012100", 5),
     ("lights", 7, "x", "0110000100100111100111101101111001001111101000111", 9),
 ]
-PAGE = "games/slysolve-puzzle-parlour"
+PAGE = "games/dicedigest-board-game-guides"  # the puzzles play inside DiceDigest
 SOLVED = {"family": "lights", "seed": "keep-me", "size": 3, "moves": 4, "at": 1700000000000}
 
 
@@ -43,7 +43,7 @@ class SeededBoards(unittest.TestCase):
 class SaveVersion(OfflineFiles):
     def open_route(self, name):  # a served page: the page's content-security policy refuses its inline script from file://
         p = self.tab(hub=True)
-        p.goto(ORIGIN + "/" + name + "/")
+        p.goto(ORIGIN + "/" + name + "/#puzzles")
         return p
 
     def stored(self, page):
