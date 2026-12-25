@@ -871,6 +871,8 @@ main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .omn-app-row:last-child{border-bottom:none}
 .omn-app-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .omn-app-badge{font-size:.75rem;color:var(--acc);white-space:nowrap}
+@media(max-width:600px){.omn-app-row{flex-wrap:wrap}.omn-app-name,.omn-app-badge{flex:1 0 100%;white-space:normal}.omn-app-list{max-height:60vh}}
+.omn-app-row button{white-space:nowrap}
 .omn-about-status{min-height:1.2em;margin:var(--s1) 0;font-size:.85rem;color:var(--acc)}
 /* Keep the ō brand mark static on all displays. */
 @media(forced-colors:active){.brand b::before{color:CanvasText}}
