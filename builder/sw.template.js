@@ -11,6 +11,7 @@
    - requests try the network first, but fall back to the saved copy after 3.5 s (slow networks), and straight away when offline
    - updates: hub toast + optional Reload (activate-now); apps toast only; install never auto skipWaiting */
 const HUB = "hub-shell-v@@VERSION@@";
+const RETIRED = [/*@@RETIRED@@*/]; // pages merged into another: their saved copies are deleted
 const SHELL_DIGESTS = @@SHELL_DIGESTS@@;
 const SHELL = @@SHELL@@;
 const PAGES = @@PAGES@@;
@@ -92,6 +93,8 @@ function dropSupersededAppCaches() {
     var drops = [];
     return Promise.all(keys.map(function (k) {
       if (KEEP.has(k) || k === HUB || !/^app-/.test(k)) return null;
+      // the digit keeps a retired "x" from taking a live "x-viewer" with it
+      if (RETIRED.some(function (s) { return k.indexOf("app-" + s + "-v") === 0 && /^\d/.test(k.slice(s.length + 6)); })) { drops.push(k); return null; }
       var slug = slugFromAppCache(k);
       if (!slug) return null;
       var cur = currentAppCacheForSlug(slug);

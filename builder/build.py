@@ -185,6 +185,8 @@ def inline_engine(raw, what=""):
 
 
 import single_file  # noqa: E402
+import moved  # noqa: E402
+MOVES = moved.load()
 from vendor_inline import VENDOR_FILES, VENDOR_MARK, inline_vendor  # noqa: E402,F401
 
 
@@ -958,6 +960,7 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
    if(age>=0&&age<108e5&&at.name&&now){line=at.name+": "+now+" when last checked";if(d&&t(d.hi)&&t(d.lo))line+=", high "+t(d.hi)+", low "+t(d.lo)}}catch(e){line=""}
   if(line){var a=p.firstChild||p.appendChild(document.createElement("a"));a.href="./apps/drizzlediva-weather/";a.textContent=line}p.hidden=!line}
  show();document.addEventListener("visibilitychange",function(){if(!document.hidden)show()});window.addEventListener("pageshow",show)})();
+@@MOVED_PINS@@
 /* yours: pins and recent opens stay on this device; the full catalogue always stays below */
 (function(){var YK="hub.yours.v1",MAX=12,sec=$("yours"),rows=$("yoursRows");if(!sec||!rows||typeof localStorage==="undefined")return;
  function qpin(id){return document.querySelector('button.pin[data-id="'+id+'"]')}
@@ -1178,6 +1181,7 @@ if("serviceWorker" in navigator){
 
 GJS = """(function(){var L=["paper","charcoal"],K="hub.prefs.v1",R=document.documentElement;function dark(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}function sys(){return dark()?"charcoal":"paper"}function norm(v){if(v==="light")return"paper";if(v==="dark")return"charcoal";if(v==="oled")return"black";return v}function read(){try{var s=JSON.parse(localStorage.getItem(K)||"null");if(s&&typeof s==="object"&&!Array.isArray(s)){var l=norm(s.look);if(L.indexOf(l)>=0||l==="black"||l==="ink")return l}}catch(e){}return null}function cur(){return read()||sys()}function apply(l){R.setAttribute("data-look",l);R.setAttribute("data-omn-theme","precision-slab");var b=document.getElementById("look");if(b){var d=l==="charcoal"||l==="black",nx=d?"Light":"Dark";b.setAttribute("aria-pressed",d?"true":"false");b.setAttribute("aria-label","Look: switch to "+nx);b.setAttribute("title","Look: "+(d?"Dark":"Light")+" (switch to "+nx+")")}}function save(l){try{var raw=JSON.parse(localStorage.getItem(K)||"null");var c=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{schemaVersion:1};c.schemaVersion=1;c.look=l;localStorage.setItem(K,JSON.stringify(c))}catch(e){}}apply(cur());var b=document.getElementById("look");if(b)b.addEventListener("click",function(){var c=R.getAttribute("data-look")||cur(),n=c==="charcoal"||c==="black"?"paper":"charcoal";apply(n);save(n)});window.addEventListener("storage",function(e){if(e.key===K||e.key===null)apply(cur())});try{var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(mq&&mq.addEventListener)mq.addEventListener("change",function(){if(!read())apply(sys())})}catch(e){}})();"""
 def sri(s): return "sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
+JS = JS.replace("@@MOVED_PINS@@", moved.pin_script(moved.pins(MOVES, {a["dir"] for a in apps if a["dir"]})))
 csp = "default-src 'none'; script-src 'self' '%s'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" % sri(JS)
 # Today: a dated snapshot of the source date's four pieces is in the page, so it reads in full with no script, in print and if today.json fails.
 # The script then follows the reader's date (same year-day index as here) and turns the four into a controlled carousel.
@@ -1475,12 +1479,16 @@ for a in apps:
     for al in a.get("aliases", []):
         if a["dir"]:
             FWD[al] = a["dir"]; FWD.setdefault(al.split("/")[-1], a["dir"])
-NF_SCRIPT = (
-    '(function(){var m=%s,h=Object.prototype.hasOwnProperty,s=location.pathname.split("/").filter(Boolean),k=s.slice(0,2).join("/"),t=h.call(m,k)?m[k]:h.call(m,s[0])?m[s[0]]:"";if(t)location.replace("/"+t+"/"+location.search+location.hash);'
-    'var d=!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches),lk=d?"charcoal":"paper";'
+_live = {a["dir"] for a in apps if a["dir"]}
+_bad = moved.problems(MOVES, _live, {t for e in MOVES.values() for t in (d.split("#")[0] for d in [e.get("to", "")] + list(e.get("hash", {}).values()))
+                                    if os.path.isfile(os.path.join(OUT, *t.split("/"), "index.html"))})
+if _bad:
+    fail(["moved.json: " + "; ".join(_bad)])
+FWD.update(moved.forwards(MOVES, _live))
+NF_SCRIPT = moved.nf_script(FWD) + (
+    '(function(){var d=!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches),lk=d?"charcoal":"paper";'
     'try{var st=JSON.parse(localStorage.getItem("hub.prefs.v1")||"null"),nl=st&&typeof st==="object"&&!Array.isArray(st)?(st.look==="light"?"paper":st.look==="dark"?"charcoal":st.look==="oled"?"black":st.look):null;if(["paper","charcoal","black","ink"].indexOf(nl)>=0)lk=nl}catch(e){}document.documentElement.setAttribute("data-look",lk);'
     'if(navigator.onLine===false){var o="This page is not saved for offline use yet. Open it once while online, or save it in Settings on the home page.";document.getElementById("lostMsg").textContent=o}})();'
-    % json.dumps(FWD, separators=(",", ":"))
 )
 NF = ('<!doctype html>\n<html lang="en" data-look="paper"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'@@SCRIPT_HASH@@\'; style-src \'unsafe-inline\'; img-src \'self\' data:; base-uri \'none\'; form-action \'none\'">'
@@ -1502,14 +1510,16 @@ for _p in PAGES.values():
     _p["digests"] = {u: _digest(u) for u in list(_p.get("files") or [_p["start"]]) + list(_p.get("heavy") or [])}
 _shell_digests = {u: _digest(u) for u in SHELL}
 _swt = open(os.path.join(OM, "sw.template.js"), encoding="utf-8").read()
-_rel = hashlib.sha256(json.dumps([SHELL, PAGES], sort_keys=True).encode() + b"\0" + _swt.encode())  # the worker's own code too: a new worker never shares a shell cache name with the old one
+_retired = moved.retired(MOVES, {a["dir"] for a in apps if a["dir"]})
+_rel = hashlib.sha256(json.dumps([SHELL, PAGES, _retired], sort_keys=True).encode() + b"\0" + _swt.encode())  # the worker's own code too: a new worker never shares a shell cache name with the old one
 for _u in SHELL:
     _rel.update(_u.encode() + b"\0" + open(_shell_file(_u), "rb").read())
 _hub_name = "hub-shell-v" + VERSION + "-" + _rel.hexdigest()[:12]
 _prev_path = os.path.join(OM, "sw-release.json")
 sw = (_swt.replace("@@VERSION@@", VERSION + "-" + _rel.hexdigest()[:12])
       .replace("@@SHELL_DIGESTS@@", json.dumps(_shell_digests))
-      .replace("@@SHELL@@", json.dumps(SHELL)).replace("@@PAGES@@", json.dumps(PAGES, indent=1)))
+      .replace("@@SHELL@@", json.dumps(SHELL)).replace("@@PAGES@@", json.dumps(PAGES, indent=1))
+      .replace("/*@@RETIRED@@*/", ",".join(json.dumps(s) for s in _retired)))
 open(os.path.join(OUT, "sw.js"), "w", encoding="utf-8", newline="\n").write(sw)
 _fp = _rel.hexdigest()
 _rel_payload = dict(hub=_hub_name, shellFingerprint=_fp, updated=__import__("datetime").date.today().isoformat())
