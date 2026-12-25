@@ -26,6 +26,8 @@
   var OPS = { move: 1, gather: 1, place: 1, rotate: 1, step: 1, claimSupply: 1 };
   var MAX_CANDIDATES = 64;
   var CORPUS_V1_COUNT = 1000;
+  var MAX_ENVELOPE_BYTES = 262144;
+  var ENVELOPE_FORMAT = 'elementaleon-run';
 
   var nodeCrypto = null;
   if (typeof require === 'function' && typeof process === 'object' && process && process.versions && process.versions.node) {
@@ -281,7 +283,41 @@
   }
 
   function cloneState(state) {
-    return JSON.parse(canonicalEncode(state));
+    var srcCells = state.cells;
+    var cells = new Array(srcCells.length);
+    for (var i = 0; i < srcCells.length; i++) {
+      var c = srcCells[i];
+      cells[i] = {
+        terrain: c.terrain, fixture: c.fixture, orientation: c.orientation,
+        liquid: c.liquid, vapor: c.vapor, wind: c.wind, heat: c.heat, charge: c.charge,
+      };
+    }
+    var d = state.descriptor;
+    var a = state.actor;
+    var o = state.objective;
+    var L = state.resourceLedger;
+    return {
+      descriptor: {
+        seed: d.seed, generatorVersion: d.generatorVersion, solverVersion: d.solverVersion,
+        ruleVersion: d.ruleVersion, schemaVersion: d.schemaVersion, regionId: d.regionId,
+        width: d.width, height: d.height, candidateIndex: d.candidateIndex,
+      },
+      tick: state.tick,
+      lastSequence: state.lastSequence,
+      cells: cells,
+      actor: { x: a.x, y: a.y, stone: a.stone, discovered: a.discovered.slice() },
+      objective: { beaconCell: o.beaconCell, requiredCharge: o.requiredCharge, complete: o.complete, claimedSupply: o.claimedSupply },
+      resourceLedger: {
+        materialInitial: L.materialInitial, materialGathered: L.materialGathered,
+        materialGranted: L.materialGranted, materialSpent: L.materialSpent,
+        waterSource: L.waterSource, waterVented: L.waterVented,
+        heatSource: L.heatSource, heatConsumed: L.heatConsumed, heatVented: L.heatVented,
+        windSource: L.windSource, windConsumed: L.windConsumed, windVented: L.windVented,
+        vaporMade: L.vaporMade, vaporConsumed: L.vaporConsumed, vaporVented: L.vaporVented,
+        chargeMade: L.chargeMade, chargeConsumed: L.chargeConsumed, chargeVented: L.chargeVented,
+      },
+      status: state.status,
+    };
   }
 
   function addDiscovery(actor, id) {
@@ -572,11 +608,515 @@
     return false;
   }
 
-  function findSupplyCell(cells) {
+  function findFixtureCell(cells, fixture) {
     for (var i = 0; i < cells.length; i++) {
-      if (cells[i].fixture === 'supply') return i;
+      if (cells[i].fixture === fixture) return i;
     }
     return -1;
+  }
+
+  function outputCellOf(state, id) {
+    if (id < 0 || id >= CELL_COUNT) return -1;
+    var c = state.cells[id];
+    if (!c.orientation || !DIRS[c.orientation]) return -1;
+    var p = xyOf(id), d = DIRS[c.orientation];
+    var nx = p[0] + d[0], ny = p[1] + d[1];
+    return inBoundsXY(nx, ny) ? cellId(nx, ny) : -1;
+  }
+
+  function dirBetween(fromId, toId) {
+    var a = xyOf(fromId), b = xyOf(toId);
+    var dx = b[0] - a[0], dy = b[1] - a[1];
+    if (dx === 0 && dy === -1) return 'N';
+    if (dx === 1 && dy === 0) return 'E';
+    if (dx === 0 && dy === 1) return 'S';
+    if (dx === -1 && dy === 0) return 'W';
+    return null;
+  }
+
+  function bfsActorPath(state, startId, goalSet) {
+    if (goalSet[startId]) return [];
+    var prev = {};
+    prev[startId] = -1;
+    var queue = [startId];
+    var head = 0;
+    while (head < queue.length) {
+      var cur = queue[head++];
+      var p = xyOf(cur);
+      for (var d = 0; d < 4; d++) {
+        var del = DIRS[DIR_NAMES[d]];
+        var nx = p[0] + del[0], ny = p[1] + del[1];
+        if (!inBoundsXY(nx, ny)) continue;
+        var nid = cellId(nx, ny);
+        if (nid in prev || state.cells[nid].terrain !== 'floor') continue;
+        prev[nid] = cur;
+        if (goalSet[nid]) {
+          var path = [];
+          for (var x = nid; x !== startId; x = prev[x]) path.push(x);
+          path.reverse();
+          return path;
+        }
+        queue.push(nid);
+      }
+    }
+    return null;
+  }
+
+  function adjFloorMap(state, targetId) {
+    var p = xyOf(targetId);
+    var out = {};
+    for (var d = 0; d < 4; d++) {
+      var del = DIRS[DIR_NAMES[d]];
+      var nx = p[0] + del[0], ny = p[1] + del[1];
+      if (!inBoundsXY(nx, ny)) continue;
+      var nid = cellId(nx, ny);
+      if (state.cells[nid].terrain === 'floor') out[nid] = true;
+    }
+    return out;
+  }
+
+  function findShortestOpenPath(state, startId, goalGoalId, blockedSet, minLen, maxNodes) {
+    // Finds shortest open-floor path [startId, ..., lastCell] where lastCell is orthogonally adjacent to goalGoalId
+    // and path.length >= minLen. All cells in path must be interior floor with fixture==='none' and not in blockedSet.
+    if (startId < 0 || startId >= CELL_COUNT) return { path: null, expanded: 0 };
+    var sc = state.cells[startId];
+    if (sc.terrain !== 'floor' || sc.fixture !== 'none' || blockedSet[startId]) return { path: null, expanded: 0 };
+    var prev = {};
+    var depth = {};
+    prev[startId] = -1;
+    depth[startId] = 1;
+    var queue = [startId];
+    var head = 0;
+    var expanded = 0;
+    while (head < queue.length) {
+      if (expanded >= maxNodes) return { path: null, expanded: expanded, exhausted: true };
+      var cur = queue[head++];
+      expanded += 1;
+      if (depth[cur] >= minLen && isAdjacent(cur, goalGoalId)) {
+        var path = [];
+        for (var x = cur; x !== -1; x = prev[x]) path.push(x);
+        path.reverse();
+        return { path: path, expanded: expanded };
+      }
+      var p = xyOf(cur);
+      for (var d = 0; d < 4; d++) {
+        var del = DIRS[DIR_NAMES[d]];
+        var nx = p[0] + del[0], ny = p[1] + del[1];
+        if (!isInterior(nx, ny)) continue;
+        var nid = cellId(nx, ny);
+        if (nid in prev || blockedSet[nid]) continue;
+        var c = state.cells[nid];
+        if (c.terrain !== 'floor' || c.fixture !== 'none') continue;
+        prev[nid] = cur;
+        depth[nid] = depth[cur] + 1;
+        queue.push(nid);
+      }
+    }
+    return { path: null, expanded: expanded };
+  }
+
+  function findShortestOpenCellPath(state, startId, endId, blockedSet, maxNodes) {
+    if (startId === endId) return { path: [startId], expanded: 1 };
+    if (startId < 0 || endId < 0 || blockedSet[startId] || blockedSet[endId]) return { path: null, expanded: 0 };
+    var sc = state.cells[startId], ec = state.cells[endId];
+    if (sc.terrain !== 'floor' || sc.fixture !== 'none' || ec.terrain !== 'floor' || ec.fixture !== 'none') {
+      return { path: null, expanded: 0 };
+    }
+    var prev = {};
+    prev[startId] = -1;
+    var queue = [startId];
+    var head = 0;
+    var expanded = 0;
+    while (head < queue.length) {
+      if (expanded >= maxNodes) return { path: null, expanded: expanded, exhausted: true };
+      var cur = queue[head++];
+      expanded += 1;
+      var p = xyOf(cur);
+      for (var d = 0; d < 4; d++) {
+        var del = DIRS[DIR_NAMES[d]];
+        var nx = p[0] + del[0], ny = p[1] + del[1];
+        if (!isInterior(nx, ny)) continue;
+        var nid = cellId(nx, ny);
+        if (nid in prev || blockedSet[nid]) continue;
+        var c = state.cells[nid];
+        if (c.terrain !== 'floor' || c.fixture !== 'none') continue;
+        prev[nid] = cur;
+        if (nid === endId) {
+          var path = [];
+          for (var x = nid; x !== -1; x = prev[x]) path.push(x);
+          path.reverse();
+          return { path: path, expanded: expanded };
+        }
+        queue.push(nid);
+      }
+    }
+    return { path: null, expanded: expanded };
+  }
+
+  function compilePlacementWitness(initialState, placements, maxCommands, maxTicks) {
+    var s = cloneState(initialState);
+    var log = [];
+    var stoneNeeded = 0;
+    var reserved = {};
+    for (var i = 0; i < placements.length; i++) {
+      stoneNeeded += PLACE_COSTS[placements[i][1]];
+      reserved[placements[i][0]] = true;
+    }
+    function pushCmd(op, targetCell, arg) {
+      if (log.length >= maxCommands) return false;
+      var cmd = { sequence: s.lastSequence + 1, op: op, targetCell: targetCell, arg: arg };
+      var r = applyCommand(s, cmd, { withHash: false });
+      if (!r.accepted) return false;
+      s = r.state;
+      log.push(cmd);
+      return true;
+    }
+    // Gather interior rocks if stoneNeeded > starting stone
+    while (s.actor.stone < stoneNeeded) {
+      var bestRock = -1, bestPath = null;
+      var curActorId = cellId(s.actor.x, s.actor.y);
+      for (var rid = 0; rid < CELL_COUNT; rid++) {
+        var rp = xyOf(rid);
+        if (!isInterior(rp[0], rp[1]) || s.cells[rid].terrain !== 'rock' || reserved[rid]) continue;
+        var adj = adjFloorMap(s, rid);
+        var path = bfsActorPath(s, curActorId, adj);
+        if (path !== null && (bestPath === null || path.length < bestPath.length)) {
+          bestRock = rid;
+          bestPath = path;
+        }
+      }
+      if (bestRock < 0) return null;
+      for (var mp = 0; mp < bestPath.length; mp++) {
+        if (!pushCmd('move', bestPath[mp], null)) return null;
+      }
+      if (!pushCmd('gather', bestRock, null)) return null;
+    }
+    // Walk adjacent to each placement target and place fixture
+    for (var pi = 0; pi < placements.length; pi++) {
+      var target = placements[pi][0];
+      var fixture = placements[pi][1];
+      var orientation = placements[pi][2];
+      var adjMap = adjFloorMap(s, target);
+      var aPath = bfsActorPath(s, cellId(s.actor.x, s.actor.y), adjMap);
+      if (aPath === null) return null;
+      for (var k = 0; k < aPath.length; k++) {
+        if (!pushCmd('move', aPath[k], null)) return null;
+      }
+      if (!pushCmd('place', target, { fixture: fixture, orientation: orientation })) return null;
+    }
+    // Run STEP ticks until beacon completes or cap reached
+    while (!s.objective.complete && s.tick < maxTicks && log.length < maxCommands) {
+      if (!pushCmd('step', null, null)) return null;
+    }
+    if (!s.objective.complete) return null;
+    return { log: log, finalState: s };
+  }
+
+  function hasActiveVaporEdge(finalState) {
+    // Independent simplified flow-graph check: confirms a steamConverter connects via vapor-compatible chain to a pressureRotor
+    for (var i = 0; i < CELL_COUNT; i++) {
+      if (finalState.cells[i].fixture !== 'steamConverter') continue;
+      var seen = {};
+      var cur = outputCellOf(finalState, i);
+      while (cur >= 0 && !seen[cur]) {
+        seen[cur] = true;
+        var fx = finalState.cells[cur].fixture;
+        if (fx === 'pressureRotor') return true;
+        if (fx === 'duct') cur = outputCellOf(finalState, cur);
+        else break;
+      }
+    }
+    return false;
+  }
+
+  function verifyRouteWitness(initialState, family, commandLog) {
+    if (family !== 'thermal' && family !== 'wind') {
+      return { ok: false, reason: 'invalidFamily' };
+    }
+    if (!Array.isArray(commandLog) || commandLog.length === 0 || commandLog.length > 500) {
+      return { ok: false, reason: 'commandBudget' };
+    }
+    var s = cloneState(initialState);
+    var placedConverter = false, placedRotor = false;
+    var placements = 0, rotations = 0, gathers = 0, steps = 0;
+    for (var i = 0; i < commandLog.length; i++) {
+      var cmd = commandLog[i];
+      if (!cmd || cmd.sequence !== i + 1) return { ok: false, reason: 'sequenceMismatch' };
+      var r = applyCommand(s, cmd, { withHash: false });
+      if (!r.accepted) return { ok: false, reason: 'rejected:' + r.reason };
+      if (cmd.op === 'place') {
+        placements += 1;
+        if (cmd.arg.fixture === 'steamConverter') placedConverter = true;
+        if (cmd.arg.fixture === 'pressureRotor') placedRotor = true;
+      } else if (cmd.op === 'rotate') {
+        rotations += 1;
+      } else if (cmd.op === 'gather') {
+        gathers += 1;
+      } else if (cmd.op === 'step') {
+        steps += 1;
+      }
+      s = r.state;
+    }
+    if (s.tick > 200) return { ok: false, reason: 'tickBudget' };
+    if (!s.objective.complete || s.status !== 'completed') return { ok: false, reason: 'notCompleted' };
+    var cons = verifyConservation(s);
+    if (!cons.ok) return { ok: false, reason: 'conservation:' + cons.errors.join(',') };
+    var L = s.resourceLedger;
+    if (family === 'thermal') {
+      if (!placedConverter || !placedRotor) return { ok: false, reason: 'missingThermalFixtures' };
+      if (L.windConsumed !== 0) return { ok: false, reason: 'windContamination' };
+      if (L.vaporMade < 3 || L.vaporConsumed < 3) return { ok: false, reason: 'insufficientVapor' };
+      if (!hasActiveVaporEdge(s)) return { ok: false, reason: 'noVaporTransportEdge' };
+    } else {
+      if (!placedRotor || placedConverter) return { ok: false, reason: 'invalidWindFixtures' };
+      if (L.vaporMade !== 0 || L.vaporConsumed !== 0) return { ok: false, reason: 'vaporContamination' };
+      if (L.windConsumed < 3) return { ok: false, reason: 'insufficientWind' };
+    }
+    return {
+      ok: true,
+      reason: 'ok',
+      finalState: s,
+      stoneSpent: L.materialSpent,
+      gatheredRocks: gathers,
+      placements: placements,
+      rotations: rotations,
+      steps: steps,
+      commandCount: commandLog.length,
+      effort: steps + placements + rotations + gathers,
+    };
+  }
+
+  function solveRouteWitness(initialState, family, opts) {
+    var o = opts || {};
+    var maxNodes = o.maxNodes === undefined ? 50000 : o.maxNodes;
+    var maxCommands = o.maxCommands === undefined ? 500 : o.maxCommands;
+    var maxTicks = o.maxTicks === undefined ? 200 : o.maxTicks;
+    var beacon = initialState.objective.beaconCell;
+    var windIdx = findFixtureCell(initialState.cells, 'windVent');
+    var springIdx = findFixtureCell(initialState.cells, 'spring');
+    var heatIdx = findFixtureCell(initialState.cells, 'heatVent');
+    var wOut = outputCellOf(initialState, windIdx);
+    var sOut = outputCellOf(initialState, springIdx);
+    var hOut = outputCellOf(initialState, heatIdx);
+    var totalExpanded = 0;
+
+    if (family === 'wind') {
+      var wSearch = findShortestOpenPath(initialState, wOut, beacon, {}, 1, maxNodes);
+      totalExpanded += wSearch.expanded;
+      if (!wSearch.path) {
+        return { ok: false, reason: wSearch.exhausted ? 'exhausted' : 'unsatisfiable', expandedNodes: totalExpanded, log: null };
+      }
+      var wPlacements = [];
+      for (var i = 0; i < wSearch.path.length; i++) {
+        var nextId = i + 1 < wSearch.path.length ? wSearch.path[i + 1] : beacon;
+        var fix = i + 1 < wSearch.path.length ? 'duct' : 'pressureRotor';
+        wPlacements.push([wSearch.path[i], fix, dirBetween(wSearch.path[i], nextId)]);
+      }
+      var wBuilt = compilePlacementWitness(initialState, wPlacements, maxCommands, maxTicks);
+      if (!wBuilt) return { ok: false, reason: 'compileFailed', expandedNodes: totalExpanded, log: null };
+      var wVer = verifyRouteWitness(initialState, 'wind', wBuilt.log);
+      if (!wVer.ok) return { ok: false, reason: wVer.reason, expandedNodes: totalExpanded, log: null };
+      return { ok: true, reason: 'ok', expandedNodes: totalExpanded, log: wBuilt.log, summary: wVer };
+    }
+
+    // Thermal route: avoid windVent output cell wOut so thermal never consumes wind
+    var blockWind = {};
+    if (wOut >= 0) blockWind[wOut] = true;
+
+    // Case A: direct junction sOut === hOut
+    if (sOut >= 0 && sOut === hOut && !blockWind[sOut]) {
+      var tSearch = findShortestOpenPath(initialState, sOut, beacon, blockWind, 2, maxNodes);
+      totalExpanded += tSearch.expanded;
+      if (tSearch.path) {
+        var tPlacements = [];
+        for (var ti = 0; ti < tSearch.path.length; ti++) {
+          var tNext = ti + 1 < tSearch.path.length ? tSearch.path[ti + 1] : beacon;
+          var tFix = ti === 0 ? 'steamConverter' : (ti + 1 < tSearch.path.length ? 'duct' : 'pressureRotor');
+          tPlacements.push([tSearch.path[ti], tFix, dirBetween(tSearch.path[ti], tNext)]);
+        }
+        var tBuilt = compilePlacementWitness(initialState, tPlacements, maxCommands, maxTicks);
+        if (tBuilt) {
+          var tVer = verifyRouteWitness(initialState, 'thermal', tBuilt.log);
+          if (tVer.ok) return { ok: true, reason: 'ok', expandedNodes: totalExpanded, log: tBuilt.log, summary: tVer };
+        }
+      }
+    }
+
+    // Case B: routed junction via interior converter cell
+    if (sOut >= 0 && hOut >= 0 && sOut !== hOut && !blockWind[sOut] && !blockWind[hOut]) {
+      var sc = initialState.cells[sOut], hc = initialState.cells[hOut];
+      if (sc.terrain === 'floor' && sc.fixture === 'none' && hc.terrain === 'floor' && hc.fixture === 'none') {
+        var convCandidates = [];
+        var sp = xyOf(sOut), hp = xyOf(hOut), bp = xyOf(beacon);
+        for (var cid = 0; cid < CELL_COUNT; cid++) {
+          var cp = xyOf(cid);
+          if (!isInterior(cp[0], cp[1]) || blockWind[cid]) continue;
+          if (initialState.cells[cid].terrain !== 'floor' || initialState.cells[cid].fixture !== 'none') continue;
+          var score = Math.abs(cp[0] - sp[0]) + Math.abs(cp[1] - sp[1]) +
+            Math.abs(cp[0] - hp[0]) + Math.abs(cp[1] - hp[1]) +
+            Math.abs(cp[0] - bp[0]) + Math.abs(cp[1] - bp[1]);
+          convCandidates.push([score, cid]);
+        }
+        convCandidates.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+        for (var ci = 0; ci < Math.min(16, convCandidates.length) && totalExpanded < maxNodes; ci++) {
+          var convId = convCandidates[ci][1];
+          var rem = maxNodes - totalExpanded;
+          var pLiq = findShortestOpenCellPath(initialState, sOut, convId, blockWind, rem);
+          totalExpanded += pLiq.expanded;
+          if (!pLiq.path) continue;
+          var block1 = { };
+          if (wOut >= 0) block1[wOut] = true;
+          for (var li = 0; li < pLiq.path.length - 1; li++) block1[pLiq.path[li]] = true;
+          var pHeat = findShortestOpenCellPath(initialState, hOut, convId, block1, Math.max(1, maxNodes - totalExpanded));
+          totalExpanded += pHeat.expanded;
+          if (!pHeat.path) continue;
+          var block2 = {};
+          if (wOut >= 0) block2[wOut] = true;
+          for (var lj = 0; lj < pLiq.path.length - 1; lj++) block2[pLiq.path[lj]] = true;
+          for (var hj = 0; hj < pHeat.path.length - 1; hj++) block2[pHeat.path[hj]] = true;
+          var pVap = findShortestOpenPath(initialState, convId, beacon, block2, 2, Math.max(1, maxNodes - totalExpanded));
+          totalExpanded += pVap.expanded;
+          if (!pVap.path) continue;
+          var pls = [];
+          for (var a = 0; a < pLiq.path.length - 1; a++) pls.push([pLiq.path[a], 'duct', dirBetween(pLiq.path[a], pLiq.path[a + 1])]);
+          for (var b = 0; b < pHeat.path.length - 1; b++) pls.push([pHeat.path[b], 'duct', dirBetween(pHeat.path[b], pHeat.path[b + 1])]);
+          for (var v = 0; v < pVap.path.length; v++) {
+            var vn = v + 1 < pVap.path.length ? pVap.path[v + 1] : beacon;
+            var vf = v === 0 ? 'steamConverter' : (v + 1 < pVap.path.length ? 'duct' : 'pressureRotor');
+            pls.push([pVap.path[v], vf, dirBetween(pVap.path[v], vn)]);
+          }
+          var bBuilt = compilePlacementWitness(initialState, pls, maxCommands, maxTicks);
+          if (bBuilt) {
+            var bVer = verifyRouteWitness(initialState, 'thermal', bBuilt.log);
+            if (bVer.ok) return { ok: true, reason: 'ok', expandedNodes: totalExpanded, log: bBuilt.log, summary: bVer };
+          }
+        }
+      }
+    }
+    return { ok: false, reason: 'unsatisfiable', expandedNodes: totalExpanded, log: null };
+  }
+
+  function certifyDualRouteWorld(initialState, opts) {
+    var thermal = solveRouteWitness(initialState, 'thermal', opts);
+    var wind = solveRouteWitness(initialState, 'wind', opts);
+    var expandedNodes = (thermal.expandedNodes || 0) + (wind.expandedNodes || 0);
+    if (!thermal.ok || !wind.ok) {
+      return { ok: false, thermal: thermal, wind: wind, grantChecked: false, expandedNodes: expandedNodes };
+    }
+    // Verify post-completion supply claim succeeds once and duplicate rejects
+    var fState = thermal.summary.finalState;
+    var c1 = applyCommand(fState, { sequence: fState.lastSequence + 1, op: 'claimSupply', targetCell: null, arg: null }, { withHash: false });
+    var c2 = applyCommand(c1.state, { sequence: c1.state.lastSequence + 1, op: 'claimSupply', targetCell: null, arg: null }, { withHash: false });
+    var grantChecked = c1.accepted && !c2.accepted && c2.reason === 'invalidState' && verifyConservation(c1.state).ok;
+    return {
+      ok: grantChecked,
+      thermal: thermal,
+      wind: wind,
+      grantChecked: grantChecked,
+      expandedNodes: expandedNodes,
+    };
+  }
+
+  function generateAdmittedWorld(seed, opts) {
+    var normSeed = normalizeSeed(seed);
+    var o = opts || {};
+    var maxCandidates = o.maxCandidates === undefined ? MAX_CANDIDATES : o.maxCandidates;
+    var startCandidate = o.startCandidate === undefined ? 0 : o.startCandidate;
+    if (!Number.isInteger(maxCandidates) || maxCandidates < 0 || maxCandidates > MAX_CANDIDATES) {
+      throw new RangeError('maxCandidates must be integer 0..64');
+    }
+    if (!Number.isInteger(startCandidate) || startCandidate < 0 || startCandidate >= MAX_CANDIDATES) {
+      throw new RangeError('startCandidate must be integer 0..63');
+    }
+    if (maxCandidates === 0 || startCandidate >= maxCandidates) {
+      return { ok: false, status: 'EXHAUSTED', reason: 'candidateLimitZero', seed: normSeed, candidateCount: 0, state: null };
+    }
+    var tried = 0;
+    for (var candIdx = startCandidate; candIdx < maxCandidates; candIdx++) {
+      if (typeof o.shouldInterrupt === 'function' && o.shouldInterrupt(candIdx)) {
+        return {
+          ok: false, status: 'INTERRUPTED', reason: 'interrupted', seed: normSeed,
+          nextCandidateIndex: candIdx, candidateCount: tried, state: null,
+        };
+      }
+      var state = buildStructuralCandidateSync(normSeed, candIdx);
+      tried += 1;
+      if (!validateStructuralCandidate(state).ok) continue;
+      var cert = certifyDualRouteWorld(state, o);
+      if (!cert.ok) continue;
+      return {
+        ok: true,
+        status: 'ADMITTED',
+        seed: normSeed,
+        candidateIndex: candIdx,
+        candidateCount: tried,
+        state: state,
+        evidence: {
+          thermalWitness: cert.thermal.log,
+          windWitness: cert.wind.log,
+          thermalSummary: cert.thermal.summary,
+          windSummary: cert.wind.summary,
+          expandedNodes: cert.expandedNodes,
+          grantChecked: cert.grantChecked,
+        },
+      };
+    }
+    return { ok: false, status: 'EXHAUSTED', reason: 'noAdmittedCandidate', seed: normSeed, candidateCount: tried, state: null };
+  }
+
+  function generateAdmittedWorldAsync(seed, opts) {
+    var normSeed;
+    try { normSeed = normalizeSeed(seed); } catch (e) { return Promise.reject(e); }
+    var o = opts || {};
+    var maxCandidates = o.maxCandidates === undefined ? MAX_CANDIDATES : o.maxCandidates;
+    var startCandidate = o.startCandidate === undefined ? 0 : o.startCandidate;
+    if (!Number.isInteger(maxCandidates) || maxCandidates < 0 || maxCandidates > MAX_CANDIDATES) {
+      return Promise.reject(new RangeError('maxCandidates must be integer 0..64'));
+    }
+    if (!Number.isInteger(startCandidate) || startCandidate < 0 || startCandidate >= MAX_CANDIDATES) {
+      return Promise.reject(new RangeError('startCandidate must be integer 0..63'));
+    }
+    if (maxCandidates === 0 || startCandidate >= maxCandidates) {
+      return Promise.resolve({ ok: false, status: 'EXHAUSTED', reason: 'candidateLimitZero', seed: normSeed, candidateCount: 0, state: null });
+    }
+    var tried = 0;
+    function loop(candIdx) {
+      if (candIdx >= maxCandidates) {
+        return Promise.resolve({ ok: false, status: 'EXHAUSTED', reason: 'noAdmittedCandidate', seed: normSeed, candidateCount: tried, state: null });
+      }
+      if (typeof o.shouldInterrupt === 'function' && o.shouldInterrupt(candIdx)) {
+        return Promise.resolve({
+          ok: false, status: 'INTERRUPTED', reason: 'interrupted', seed: normSeed,
+          nextCandidateIndex: candIdx, candidateCount: tried, state: null,
+        });
+      }
+      return buildStructuralCandidateAsync(normSeed, candIdx).then(function (state) {
+        tried += 1;
+        if (validateStructuralCandidate(state).ok) {
+          var cert = certifyDualRouteWorld(state, o);
+          if (cert.ok) {
+            return {
+              ok: true,
+              status: 'ADMITTED',
+              seed: normSeed,
+              candidateIndex: candIdx,
+              candidateCount: tried,
+              state: state,
+              evidence: {
+                thermalWitness: cert.thermal.log,
+                windWitness: cert.wind.log,
+                thermalSummary: cert.thermal.summary,
+                windSummary: cert.wind.summary,
+                expandedNodes: cert.expandedNodes,
+                grantChecked: cert.grantChecked,
+              },
+            };
+          }
+        }
+        return loop(candIdx + 1);
+      });
+    }
+    return loop(startCandidate);
   }
 
   function isInterior(x, y) {
@@ -990,6 +1530,500 @@
     return loop(startCandidate);
   }
 
+  function renumberLog(log) {
+    var out = new Array(log.length);
+    for (var i = 0; i < log.length; i++) {
+      out[i] = { sequence: i + 1, op: log[i].op, targetCell: log[i].targetCell, arg: log[i].arg };
+    }
+    return out;
+  }
+
+  function pruneWitness(initialState, family, commandLog) {
+    var best = renumberLog(commandLog);
+    var bestVer = verifyRouteWitness(initialState, family, best);
+    if (!bestVer.ok) return { ok: false, log: best, summary: bestVer };
+    var changed = true;
+    while (changed) {
+      changed = false;
+      // Single-command deletion from last to first (MPES §6.4)
+      for (var i = best.length - 1; i >= 0; i--) {
+        var cand = renumberLog(best.slice(0, i).concat(best.slice(i + 1)));
+        var v = verifyRouteWitness(initialState, family, cand);
+        if (v.ok && v.stoneSpent <= bestVer.stoneSpent && cand.length <= best.length && v.steps <= bestVer.steps) {
+          best = cand;
+          bestVer = v;
+          changed = true;
+          break;
+        }
+      }
+      if (changed) continue;
+      // Adjacent 2-command out-and-back move pair pruning
+      for (var j = best.length - 2; j >= 0; j--) {
+        if (best[j].op !== 'move' || best[j + 1].op !== 'move') continue;
+        var cand2 = renumberLog(best.slice(0, j).concat(best.slice(j + 2)));
+        var v2 = verifyRouteWitness(initialState, family, cand2);
+        if (v2.ok && v2.stoneSpent <= bestVer.stoneSpent && cand2.length <= best.length && v2.steps <= bestVer.steps) {
+          best = cand2;
+          bestVer = v2;
+          changed = true;
+          break;
+        }
+      }
+    }
+    return { ok: true, log: best, summary: bestVer };
+  }
+
+  function extractActiveFlowGraph(finalState, family) {
+    // Walk backward from beacon along active directed transport edges for this route family
+    var beacon = finalState.objective.beaconCell;
+    var activeNodes = {};
+    var edges = [];
+    var edgeSeen = {};
+    activeNodes[beacon] = true;
+    var allowedChannels = family === 'thermal'
+      ? { charge: 1, vapor: 1, liquid: 1, heat: 1 }
+      : { charge: 1, wind: 1 };
+    var expanded = true;
+    while (expanded) {
+      expanded = false;
+      for (var src = 0; src < CELL_COUNT; src++) {
+        var dst = outputCellOf(finalState, src);
+        if (dst < 0 || !activeNodes[dst]) continue;
+        var sc = finalState.cells[src], dc = finalState.cells[dst];
+        for (var k = 0; k < CHANNELS.length; k++) {
+          var ch = CHANNELS[k];
+          if (!allowedChannels[ch]) continue;
+          if (fixtureOutputs(sc.fixture, ch) && fixtureAccepts(dc.fixture, ch)) {
+            var ek = src + ':' + dst + ':' + ch;
+            if (!edgeSeen[ek]) {
+              edgeSeen[ek] = true;
+              edges.push([src, dst, ch]);
+              if (!activeNodes[src]) {
+                activeNodes[src] = true;
+                expanded = true;
+              }
+            }
+          }
+        }
+      }
+    }
+    var nodeIds = Object.keys(activeNodes).map(Number);
+    return {
+      nodes: nodeIds.map(function (id) {
+        var p = xyOf(id);
+        return { id: id, x: p[0], y: p[1], fixture: finalState.cells[id].fixture };
+      }),
+      edges: edges,
+    };
+  }
+
+  function dihedralTransform(x, y, t) {
+    // 8 symmetries of the square: 4 rotations x optional horizontal mirror
+    var rx = x, ry = y;
+    var rot = t % 4;
+    for (var r = 0; r < rot; r++) {
+      var nx = BOARD_WIDTH - 1 - ry;
+      var ny = rx;
+      rx = nx; ry = ny;
+    }
+    if (t >= 4) rx = BOARD_WIDTH - 1 - rx;
+    return [rx, ry];
+  }
+
+  function canonicalizeDualGraphs(gThermal, gWind) {
+    // Choose lexically smallest canonical JSON across all 8 dihedral symmetries (applied jointly to both routes
+    // so relative orientation and shared edges between routes are preserved while absolute board position is stripped)
+    var best = null;
+    for (var t = 0; t < 8; t++) {
+      var allPts = [];
+      var i;
+      for (i = 0; i < gThermal.nodes.length; i++) allPts.push(dihedralTransform(gThermal.nodes[i].x, gThermal.nodes[i].y, t));
+      for (i = 0; i < gWind.nodes.length; i++) allPts.push(dihedralTransform(gWind.nodes[i].x, gWind.nodes[i].y, t));
+      var minX = 999, minY = 999;
+      for (i = 0; i < allPts.length; i++) {
+        if (allPts[i][0] < minX) minX = allPts[i][0];
+        if (allPts[i][1] < minY) minY = allPts[i][1];
+      }
+      var encGraph = function (g) {
+        var idToPos = {};
+        var normNodes = g.nodes.map(function (n) {
+          var p = dihedralTransform(n.x, n.y, t);
+          var nx = p[0] - minX, ny = p[1] - minY;
+          idToPos[n.id] = nx + ',' + ny;
+          return [nx, ny, n.fixture];
+        }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || compareCodePoints(a[2], b[2]); });
+        var normEdges = g.edges.map(function (e) {
+          return [idToPos[e[0]], idToPos[e[1]], e[2]];
+        }).sort(function (a, b) {
+          return compareCodePoints(a[0], b[0]) || compareCodePoints(a[1], b[1]) || compareCodePoints(a[2], b[2]);
+        });
+        return { nodes: normNodes, edges: normEdges };
+      };
+      var repr = canonicalEncode({ thermal: encGraph(gThermal), wind: encGraph(gWind) });
+      if (best === null || repr < best) best = repr;
+    }
+    return best;
+  }
+
+  function computeStrategicFingerprint(initialState, thermalLog, windLog) {
+    var pt = pruneWitness(initialState, 'thermal', thermalLog);
+    var pw = pruneWitness(initialState, 'wind', windLog);
+    if (!pt.ok || !pw.ok) {
+      throw new Error('Cannot fingerprint invalid witness: thermal=' + pt.summary.reason + ', wind=' + pw.summary.reason);
+    }
+    var gT = extractActiveFlowGraph(pt.summary.finalState, 'thermal');
+    var gW = extractActiveFlowGraph(pw.summary.finalState, 'wind');
+    var canonGraphs = canonicalizeDualGraphs(gT, gW);
+    var tVec = {
+      stoneSpent: pt.summary.stoneSpent,
+      gatheredRocks: pt.summary.gatheredRocks,
+      placements: pt.summary.placements,
+      rotations: pt.summary.rotations,
+      steps: pt.summary.steps,
+      effort: pt.summary.effort,
+    };
+    var wVec = {
+      stoneSpent: pw.summary.stoneSpent,
+      gatheredRocks: pw.summary.gatheredRocks,
+      placements: pw.summary.placements,
+      rotations: pw.summary.rotations,
+      steps: pw.summary.steps,
+      effort: pw.summary.effort,
+    };
+    var materialPreference = tVec.stoneSpent < wVec.stoneSpent ? 'thermal'
+      : (wVec.stoneSpent < tVec.stoneSpent ? 'wind' : 'tie');
+    var hasDifference = tVec.stoneSpent !== wVec.stoneSpent || tVec.effort !== wVec.effort;
+    var payload = {
+      graphs: canonGraphs,
+      thermal: tVec,
+      wind: wVec,
+      materialPreference: materialPreference,
+    };
+    var encoded = canonicalEncode(payload);
+    return {
+      fingerprintHash: sha256HexSync(encoded),
+      thermal: tVec,
+      wind: wVec,
+      materialPreference: materialPreference,
+      hasDifference: hasDifference,
+    };
+  }
+
+  function evaluateDiversityCorpus(items) {
+    var counts = {};
+    var diffCount = 0;
+    var thermalFavored = 0;
+    var windFavored = 0;
+    var ties = 0;
+    var admittedCount = 0;
+    for (var i = 0; i < items.length; i++) {
+      var w = typeof items[i] === 'string' ? generateAdmittedWorld(items[i]) : items[i];
+      if (!w || !w.ok) continue;
+      admittedCount += 1;
+      var fp = computeStrategicFingerprint(w.state, w.evidence.thermalWitness, w.evidence.windWitness);
+      counts[fp.fingerprintHash] = (counts[fp.fingerprintHash] || 0) + 1;
+      if (fp.hasDifference) diffCount += 1;
+      if (fp.materialPreference === 'thermal') thermalFavored += 1;
+      else if (fp.materialPreference === 'wind') windFavored += 1;
+      else ties += 1;
+    }
+    var distinct = Object.keys(counts).length;
+    var maxBucket = 0;
+    for (var k in counts) {
+      if (counts[k] > maxBucket) maxBucket = counts[k];
+    }
+    var reasons = [];
+    if (admittedCount !== items.length) reasons.push('unadmitted:' + (items.length - admittedCount));
+    if (distinct < 20) reasons.push('distinct<20:' + distinct);
+    if (maxBucket > 15) reasons.push('maxBucket>15:' + maxBucket);
+    if (diffCount < 80) reasons.push('diffCount<80:' + diffCount);
+    if (thermalFavored < 10) reasons.push('thermalFavored<10:' + thermalFavored);
+    if (windFavored < 10) reasons.push('windFavored<10:' + windFavored);
+    return {
+      ok: reasons.length === 0,
+      total: admittedCount,
+      distinctFingerprints: distinct,
+      maxFingerprintCount: maxBucket,
+      diffCount: diffCount,
+      thermalFavored: thermalFavored,
+      windFavored: windFavored,
+      ties: ties,
+      reasons: reasons,
+    };
+  }
+
+  function utf8ByteLength(str) {
+    if (typeof TextEncoder === 'function') return new TextEncoder().encode(str).length;
+    if (typeof Buffer === 'function') return Buffer.byteLength(str, 'utf8');
+    return str.length;
+  }
+
+  function replayLogFromState(initialState, commandLog) {
+    if (!Array.isArray(commandLog) || commandLog.length > MAX_SEQUENCE) {
+      return { ok: false, reason: 'commandLogLimit' };
+    }
+    var s = cloneState(initialState);
+    for (var i = 0; i < commandLog.length; i++) {
+      var cmd = commandLog[i];
+      if (!isPlainObject(cmd) || cmd.sequence !== i + 1) return { ok: false, reason: 'sequenceMismatch' };
+      var r = applyCommand(s, cmd, { withHash: false });
+      if (!r.accepted) return { ok: false, reason: 'commandRejected:' + r.reason };
+      s = r.state;
+    }
+    return { ok: true, state: s };
+  }
+
+  function buildEnvelopePayload(initialState, finalState, initialHash, finalHash, commandLog, opts) {
+    var o = opts || {};
+    var env = {
+      format: ENVELOPE_FORMAT,
+      schemaVersion: SCHEMA_VERSION,
+      engineVersion: ENGINE_VERSION,
+      descriptor: cloneState(initialState).descriptor,
+      initialHash: initialHash,
+      commandLog: renumberLog(commandLog),
+      finalHash: finalHash,
+    };
+    if (typeof o.label === 'string' && o.label.length > 0) {
+      env.metadata = { label: Array.from(o.label).slice(0, 80).join('') };
+    }
+    if (o.includeCheckpoint) {
+      env.checkpoint = { sequence: finalState.lastSequence, hash: finalHash, state: cloneState(finalState) };
+    }
+    var encoded = canonicalEncode(env);
+    if (utf8ByteLength(encoded) > MAX_ENVELOPE_BYTES && env.checkpoint) {
+      delete env.checkpoint;
+      encoded = canonicalEncode(env);
+    }
+    if (utf8ByteLength(encoded) > MAX_ENVELOPE_BYTES) {
+      throw new RangeError('RunEnvelope exceeds 256 KiB uncompressed limit');
+    }
+    return encoded;
+  }
+
+  function exportRunEnvelope(initialState, commandLog, opts) {
+    var rep = replayLogFromState(initialState, commandLog);
+    if (!rep.ok) throw new Error('Cannot export invalid replay: ' + rep.reason);
+    var initHash = sha256HexSync(canonicalEncode(initialState));
+    var finalHash = sha256HexSync(canonicalEncode(rep.state));
+    return buildEnvelopePayload(initialState, rep.state, initHash, finalHash, commandLog, opts);
+  }
+
+  function exportRunEnvelopeAsync(initialState, commandLog, opts) {
+    var rep = replayLogFromState(initialState, commandLog);
+    if (!rep.ok) return Promise.reject(new Error('Cannot export invalid replay: ' + rep.reason));
+    return Promise.all([
+      sha256Hex(canonicalEncode(initialState)),
+      sha256Hex(canonicalEncode(rep.state)),
+    ]).then(function (hashes) {
+      return buildEnvelopePayload(initialState, rep.state, hashes[0], hashes[1], commandLog, opts);
+    });
+  }
+
+  function validateEnvelopeSchema(rawUtf8) {
+    if (typeof rawUtf8 !== 'string') return { ok: false, reason: 'notString' };
+    if (utf8ByteLength(rawUtf8) > MAX_ENVELOPE_BYTES) return { ok: false, reason: 'oversize' };
+    var env;
+    try { env = parseCanonicalJson(rawUtf8); } catch (e) { return { ok: false, reason: 'nonCanonicalOrCorrupt' }; }
+    if (!isPlainObject(env)) return { ok: false, reason: 'notObject' };
+    var allowed = {
+      format: 1, schemaVersion: 1, engineVersion: 1, descriptor: 1,
+      initialHash: 1, commandLog: 1, checkpoint: 1, finalHash: 1, metadata: 1,
+    };
+    var keys = Object.keys(env);
+    for (var i = 0; i < keys.length; i++) {
+      if (!allowed[keys[i]]) return { ok: false, reason: 'unknownField:' + keys[i] };
+    }
+    if (env.format !== ENVELOPE_FORMAT || env.schemaVersion !== SCHEMA_VERSION || env.engineVersion !== ENGINE_VERSION) {
+      return { ok: false, reason: 'unsupportedVersion' };
+    }
+    if (!isPlainObject(env.descriptor) || typeof env.initialHash !== 'string' || typeof env.finalHash !== 'string') {
+      return { ok: false, reason: 'missingFields' };
+    }
+    if (!/^[0-9a-f]{64}$/.test(env.initialHash) || !/^[0-9a-f]{64}$/.test(env.finalHash)) {
+      return { ok: false, reason: 'invalidHashFormat' };
+    }
+    if (!Array.isArray(env.commandLog) || env.commandLog.length > MAX_SEQUENCE) {
+      return { ok: false, reason: 'invalidCommandLog' };
+    }
+    if (env.metadata !== undefined) {
+      if (!isPlainObject(env.metadata)) return { ok: false, reason: 'invalidMetadata' };
+      var mk = Object.keys(env.metadata);
+      for (var j = 0; j < mk.length; j++) {
+        if (mk[j] !== 'label') return { ok: false, reason: 'unknownMetadataField' };
+      }
+      if (env.metadata.label !== undefined && (typeof env.metadata.label !== 'string' || Array.from(env.metadata.label).length > 80)) {
+        return { ok: false, reason: 'invalidLabel' };
+      }
+    }
+    return { ok: true, env: env };
+  }
+
+  function importRunEnvelope(rawUtf8) {
+    var sc = validateEnvelopeSchema(rawUtf8);
+    if (!sc.ok) return sc;
+    var env = sc.env;
+    var gen;
+    try { gen = generateAdmittedWorld(env.descriptor.seed); } catch (e) { return { ok: false, reason: 'badSeed' }; }
+    if (!gen.ok || gen.candidateIndex !== env.descriptor.candidateIndex) {
+      return { ok: false, reason: 'descriptorCandidateMismatch' };
+    }
+    if (canonicalEncode(gen.state.descriptor) !== canonicalEncode(env.descriptor)) {
+      return { ok: false, reason: 'descriptorMismatch' };
+    }
+    var initHash = sha256HexSync(canonicalEncode(gen.state));
+    if (initHash !== env.initialHash) return { ok: false, reason: 'initialHashMismatch' };
+    var s = cloneState(gen.state);
+    var ckptSeq = env.checkpoint ? env.checkpoint.sequence : -1;
+    var ckptState = ckptSeq === 0 ? cloneState(s) : null;
+    for (var i = 0; i < env.commandLog.length; i++) {
+      var cmd = env.commandLog[i];
+      if (!isPlainObject(cmd) || cmd.sequence !== i + 1) return { ok: false, reason: 'sequenceMismatch' };
+      var r = applyCommand(s, cmd, { withHash: false });
+      if (!r.accepted) return { ok: false, reason: 'replayRejected:' + r.reason };
+      s = r.state;
+      if (s.lastSequence === ckptSeq) ckptState = cloneState(s);
+    }
+    if (env.checkpoint !== undefined) {
+      if (!isPlainObject(env.checkpoint) || !ckptState || !isPlainObject(env.checkpoint.state)) {
+        return { ok: false, reason: 'invalidCheckpoint' };
+      }
+      var ckptCanon = canonicalEncode(ckptState);
+      var ckptHash = sha256HexSync(ckptCanon);
+      if (env.checkpoint.hash !== ckptHash || canonicalEncode(env.checkpoint.state) !== ckptCanon) {
+        return { ok: false, reason: 'checkpointMismatch' };
+      }
+    }
+    var finalHash = sha256HexSync(canonicalEncode(s));
+    if (finalHash !== env.finalHash) return { ok: false, reason: 'finalHashMismatch' };
+    return {
+      ok: true,
+      reason: 'ok',
+      initialState: gen.state,
+      state: s,
+      initialHash: initHash,
+      finalHash: finalHash,
+      commandLog: env.commandLog,
+      descriptor: env.descriptor,
+      metadata: env.metadata || null,
+    };
+  }
+
+  function importRunEnvelopeAsync(rawUtf8) {
+    var sc = validateEnvelopeSchema(rawUtf8);
+    if (!sc.ok) return Promise.resolve(sc);
+    var env = sc.env;
+    return generateAdmittedWorldAsync(env.descriptor.seed).then(function (gen) {
+      if (!gen.ok || gen.candidateIndex !== env.descriptor.candidateIndex) {
+        return { ok: false, reason: 'descriptorCandidateMismatch' };
+      }
+      if (canonicalEncode(gen.state.descriptor) !== canonicalEncode(env.descriptor)) {
+        return { ok: false, reason: 'descriptorMismatch' };
+      }
+      return sha256Hex(canonicalEncode(gen.state)).then(function (initHash) {
+        if (initHash !== env.initialHash) return { ok: false, reason: 'initialHashMismatch' };
+        var s = cloneState(gen.state);
+        var ckptSeq = env.checkpoint ? env.checkpoint.sequence : -1;
+        var ckptState = ckptSeq === 0 ? cloneState(s) : null;
+        for (var i = 0; i < env.commandLog.length; i++) {
+          var cmd = env.commandLog[i];
+          if (!isPlainObject(cmd) || cmd.sequence !== i + 1) return { ok: false, reason: 'sequenceMismatch' };
+          var r = applyCommand(s, cmd, { withHash: false });
+          if (!r.accepted) return { ok: false, reason: 'replayRejected:' + r.reason };
+          s = r.state;
+          if (s.lastSequence === ckptSeq) ckptState = cloneState(s);
+        }
+        return sha256Hex(canonicalEncode(s)).then(function (finalHash) {
+          if (finalHash !== env.finalHash) return { ok: false, reason: 'finalHashMismatch' };
+          if (env.checkpoint !== undefined) {
+            if (!isPlainObject(env.checkpoint) || !ckptState || !isPlainObject(env.checkpoint.state)) {
+              return { ok: false, reason: 'invalidCheckpoint' };
+            }
+            var ckptCanon = canonicalEncode(ckptState);
+            return sha256Hex(ckptCanon).then(function (ckptHash) {
+              if (env.checkpoint.hash !== ckptHash || canonicalEncode(env.checkpoint.state) !== ckptCanon) {
+                return { ok: false, reason: 'checkpointMismatch' };
+              }
+              return {
+                ok: true, reason: 'ok', initialState: gen.state, state: s,
+                initialHash: initHash, finalHash: finalHash,
+                commandLog: env.commandLog, descriptor: env.descriptor, metadata: env.metadata || null,
+              };
+            });
+          }
+          return {
+            ok: true, reason: 'ok', initialState: gen.state, state: s,
+            initialHash: initHash, finalHash: finalHash,
+            commandLog: env.commandLog, descriptor: env.descriptor, metadata: env.metadata || null,
+          };
+        });
+      });
+    }, function () { return { ok: false, reason: 'badSeed' }; });
+  }
+
+  function makeLO01Board(fixtures) {
+    return createWorldState(
+      {
+        seed: '00000000000000000000000000000010',
+        generatorVersion: GENERATOR_VERSION, solverVersion: SOLVER_VERSION,
+        ruleVersion: RULE_VERSION, schemaVersion: SCHEMA_VERSION,
+        regionId: 'root', width: BOARD_WIDTH, height: BOARD_HEIGHT, candidateIndex: 0,
+      },
+      { actor: [1, 10], fixtures: fixtures, rocks: [[9, 9], [9, 8], [8, 9]] }
+    );
+  }
+
+  var LEARNING_FIXTURES = [
+    {
+      id: 'LO01-A', outcome: 'LO-01', kind: 'transfer',
+      prompt: 'Wind vent at (1,1) faces E; duct at (2,1) faces N; pressure rotor at (3,1) faces E; beacon at (4,1). Does charge reach the beacon, and which rotation enables it?',
+      answer: 'No; rotate duct at (2,1) to E so wind reaches the rotor, whose charge then reaches the beacon.',
+      buildState: function (fixed) {
+        return makeLO01Board([
+          [1, 1, 'windVent', 'E'], [2, 1, 'duct', fixed ? 'E' : 'N'],
+          [3, 1, 'pressureRotor', 'E'], [4, 1, 'beacon', null], [5, 1, 'supply', null],
+          [8, 8, 'spring', 'E'], [8, 6, 'heatVent', 'E'],
+        ]);
+      },
+    },
+    {
+      id: 'LO01-B', outcome: 'LO-01', kind: 'transfer',
+      prompt: 'Wind vent at (6,3) faces S; duct at (6,4) faces W; pressure rotor at (6,5) faces S; beacon at (6,6). Does charge reach the beacon, and which rotation enables it?',
+      answer: 'No; rotate duct at (6,4) to S so wind reaches the rotor and charge reaches the beacon.',
+      buildState: function (fixed) {
+        return makeLO01Board([
+          [6, 3, 'windVent', 'S'], [6, 4, 'duct', fixed ? 'S' : 'W'],
+          [6, 5, 'pressureRotor', 'S'], [6, 6, 'beacon', null], [7, 6, 'supply', null],
+          [2, 2, 'spring', 'E'], [2, 4, 'heatVent', 'E'],
+        ]);
+      },
+    },
+    {
+      id: 'LO02-A', outcome: 'LO-02', kind: 'transfer',
+      prompt: 'Thermal route costs 4 stone, wind route costs 2 stone, and your stone budget is 3. Which route is viable and what is the stone difference?',
+      answer: 'Wind route is viable (2 <= 3); difference is 2 stone.',
+      viable: 'wind', difference: 2,
+    },
+    {
+      id: 'LO02-B', outcome: 'LO-02', kind: 'transfer',
+      prompt: 'Thermal route costs 4 stone, wind route costs 5 stone, and your stone budget is 4. Which route is viable and what is the stone difference?',
+      answer: 'Thermal route is viable (4 <= 4); difference is 1 stone.',
+      viable: 'thermal', difference: 1,
+    },
+    {
+      id: 'CTRL-TRADE', outcome: 'LO-02', kind: 'control',
+      prompt: 'Budget is 5 stone; thermal costs 4 stone with fewer steps, wind costs 2 stone with more steps. Which route is valid?',
+      answer: 'Either route is valid when justified by saving stone (wind) or saving ticks (thermal).',
+      viable: 'either', difference: 2,
+    },
+    {
+      id: 'CTRL-NONE', outcome: 'LO-02', kind: 'control',
+      prompt: 'Budget is 1 stone; thermal costs 4 stone and wind costs 2 stone. Which route is viable without gathering?',
+      answer: 'Neither route is viable on 1 stone without gathering more rock first.',
+      viable: 'neither', difference: 2,
+    },
+  ];
+
   function applyCommand(state, cmd, opts) {
     var withHash = !opts || opts.withHash !== false;
     function finish(accepted, reason, outState) {
@@ -1096,7 +2130,7 @@
       if (!PLACE_COSTS[rc.fixture]) return finish(false, 'invalidState', state);
       rc.orientation = arg;
     } else if (op === 'claimSupply') {
-      var supplyIdx = findSupplyCell(next.cells);
+      var supplyIdx = findFixtureCell(next.cells, 'supply');
       if (target !== null && target !== supplyIdx) return finish(false, 'invalidArgument', state);
       if (!next.objective.complete || next.objective.claimedSupply) return finish(false, 'invalidState', state);
       if (next.actor.stone + 3 > MAX_STONE) return finish(false, 'limit', state);
@@ -1152,6 +2186,19 @@
     validateStructuralCandidate: validateStructuralCandidate,
     generateStructuralCandidate: generateStructuralCandidate,
     generateStructuralCandidateAsync: generateStructuralCandidateAsync,
+    solveRouteWitness: solveRouteWitness,
+    verifyRouteWitness: verifyRouteWitness,
+    certifyDualRouteWorld: certifyDualRouteWorld,
+    generateAdmittedWorld: generateAdmittedWorld,
+    generateAdmittedWorldAsync: generateAdmittedWorldAsync,
+    pruneWitness: pruneWitness,
+    computeStrategicFingerprint: computeStrategicFingerprint,
+    evaluateDiversityCorpus: evaluateDiversityCorpus,
+    exportRunEnvelope: exportRunEnvelope,
+    exportRunEnvelopeAsync: exportRunEnvelopeAsync,
+    importRunEnvelope: importRunEnvelope,
+    importRunEnvelopeAsync: importRunEnvelopeAsync,
+    LEARNING_FIXTURES: LEARNING_FIXTURES,
     cellId: cellId,
     xyOf: xyOf,
     isAdjacent: isAdjacent,

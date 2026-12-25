@@ -359,5 +359,17 @@
     "hue": 35,
     "blurb": "Drills times tables, alphabets, clock reading, sums and your own questions.",
     "keywords": "times tables nato phonetic morse greek capitals quiz flashcards analog clock mental maths"
+  },
+  "games/dicedigest-board-game-guides/elementaleon": {
+    "host": "games/dicedigest-board-game-guides",
+    "back": "DiceDigest",
+    "source": "apps/APPS-GAME-ElementalEon-v*.html",
+    "title": "ElementalEon",
+    "keys": "elementaleon",
+    "kind": "games",
+    "topic": "games",
+    "hue": 205,
+    "blurb": "Build dual-route elemental flow networks on a 12 by 12 board, offline on this device.",
+    "keywords": "elementaleon elemental flow puzzle thermal wind rotor converter beacon seed offline board game"
   }
 }

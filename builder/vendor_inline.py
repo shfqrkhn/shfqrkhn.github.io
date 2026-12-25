@@ -11,6 +11,7 @@ VENDOR_FILES = {  # marker -> file under sources/ (vendored libraries and shared
     "CALENDAR": "engine/ENGN-Calendar.js",
     "FSRS5": "engine/ENGN-FSRS-5.js",
     "SLYSOLVE-CORE": "engine/ENGN-SlySolve-Core.js",
+    "ELEMENTALEON-CORE": "engine/ENGN-ElementalEon-Core.js",
     "INTELINSIGHT-CORE": "engine/ENGN-IntelInsight-Core.js",
     "TRIMTUCK-TOOLS": "engine/ENGN-TrimTuck-Tools.js",
     "PDFLITE": "engine/ENGN-PdfLite.js",

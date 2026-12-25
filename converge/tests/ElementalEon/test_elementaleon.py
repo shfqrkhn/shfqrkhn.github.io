@@ -1,4 +1,4 @@
-"""ElementalEon P01-P03 kernel, generator, and simulation tests (EE-01, EE-02, EE-03, EE-16)."""
+"""ElementalEon P01-P05 kernel, generator, simulation, solver, and diversity tests (EE-01..EE-06, EE-16)."""
 import hashlib
 import json
 import os
@@ -553,6 +553,233 @@ class TestP03ElementalSimulation(unittest.TestCase):
         )
         self.assertEqual(res["t1"], {"a": [0, 0], "b": [1, 1], "c": [0, 0], "inv": True})
         self.assertEqual(res["t2"], {"b": [0, 0], "c": [1, 1], "inv": True})
+
+
+class TestP04DualRouteSolverAndAdmission(unittest.TestCase):
+    def test_unsatisfiable_fixture_fails_certification(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const s = m.createP04ReferenceState();"
+            # Point windVent directly into border rock so wind route is impossible
+            "s.cells[m.cellId(5, 4)] = {terrain:'floor',fixture:'none',orientation:null,liquid:0,vapor:0,wind:0,heat:0,charge:0};"
+            "s.cells[m.cellId(1, 10)] = {terrain:'floor',fixture:'windVent',orientation:'S',liquid:0,vapor:0,wind:0,heat:0,charge:0};"
+            "const cert = m.certifyDualRouteWorld(s);"
+            "console.log(JSON.stringify({ok: cert.ok, thermalOk: cert.thermal.ok, windOk: cert.wind.ok}));"
+        )
+        self.assertFalse(res["ok"])
+        self.assertTrue(res["thermalOk"])
+        self.assertFalse(res["windOk"])
+
+    def test_p04_reference_encounter_dual_route_certification_and_replay(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const s = m.createP04ReferenceState();"
+            "const cert = m.certifyDualRouteWorld(s);"
+            "const vT = m.verifyRouteWitness(s, 'thermal', cert.thermal.log);"
+            "const vW = m.verifyRouteWitness(s, 'wind', cert.wind.log);"
+            "console.log(JSON.stringify({"
+            "  ok: cert.ok, tOk: vT.ok, wOk: vW.ok,"
+            "  tStone: vT.stoneSpent, tTicks: vT.steps, tWind: vT.finalState.resourceLedger.windConsumed, tVap: vT.finalState.resourceLedger.vaporConsumed,"
+            "  wStone: vW.stoneSpent, wTicks: vW.steps, wVap: vW.finalState.resourceLedger.vaporMade, wWind: vW.finalState.resourceLedger.windConsumed,"
+            "  grantChecked: cert.grantChecked"
+            "}));"
+        )
+        self.assertTrue(res["ok"])
+        self.assertTrue(res["tOk"])
+        self.assertTrue(res["wOk"])
+        self.assertEqual(res["tStone"], 4)
+        self.assertEqual(res["tTicks"], 5)
+        self.assertEqual(res["tWind"], 0)
+        self.assertGreaterEqual(res["tVap"], 3)
+        self.assertEqual(res["wStone"], 2)
+        self.assertEqual(res["wTicks"], 4)
+        self.assertEqual(res["wVap"], 0)
+        self.assertGreaterEqual(res["wWind"], 3)
+        self.assertTrue(res["grantChecked"])
+
+    def test_full_1000_seed_corpus_dual_route_admission_and_replay(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const fails = []; let maxCand = 0; let maxNodes = 0;"
+            "for (let i = 0; i < 1000; i++) {"
+            "  const seed = m.corpusSeed(i);"
+            "  const g = m.generateAdmittedWorld(seed);"
+            "  if (!g.ok || g.status !== 'ADMITTED') { fails.push([i, g.status, g.reason]); continue; }"
+            "  if (g.candidateIndex > maxCand) maxCand = g.candidateIndex;"
+            "  if (g.evidence.expandedNodes > maxNodes) maxNodes = g.evidence.expandedNodes;"
+            "  if (i < 25) {"
+            "    const vt = m.verifyRouteWitness(g.state, 'thermal', g.evidence.thermalWitness);"
+            "    const vw = m.verifyRouteWitness(g.state, 'wind', g.evidence.windWitness);"
+            "    if (!vt.ok || !vw.ok) fails.push([i, 'replayFail', vt.reason, vw.reason]);"
+            "  }"
+            "}"
+            "console.log(JSON.stringify({fails, admitted: 1000 - fails.length, maxCand, maxNodes}));"
+        )
+        self.assertEqual(res["fails"], [])
+        self.assertEqual(res["admitted"], 1000)
+        self.assertLessEqual(res["maxNodes"], 50000)
+
+    def test_admitted_world_interruption_and_same_seed_restart(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const seed = m.corpusSeed(19);"
+            "const a = m.generateAdmittedWorld(seed);"
+            "const intr = m.generateAdmittedWorld(seed, {shouldInterrupt: idx => idx === a.candidateIndex});"
+            "const b = m.generateAdmittedWorld(seed);"
+            "const c = m.generateAdmittedWorld(seed, {startCandidate: intr.nextCandidateIndex});"
+            "console.log(JSON.stringify({"
+            "  intrStatus: intr.status, idxA: a.candidateIndex, idxB: b.candidateIndex, idxC: c.candidateIndex,"
+            "  hA: m.sha256HexSync(m.canonicalEncode(a.state)),"
+            "  hB: m.sha256HexSync(m.canonicalEncode(b.state)),"
+            "  hC: m.sha256HexSync(m.canonicalEncode(c.state))"
+            "}));"
+        )
+        self.assertEqual(res["intrStatus"], "INTERRUPTED")
+        self.assertEqual(res["idxA"], res["idxB"])
+        self.assertEqual(res["idxA"], res["idxC"])
+        self.assertEqual(res["hA"], res["hB"])
+        self.assertEqual(res["hA"], res["hC"])
+
+
+class TestP05NoveltyAndDiversity(unittest.TestCase):
+    def test_fingerprint_invariance_and_inflated_witness_pruning(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const base = m.createP04ReferenceState();"
+            "const cert = m.certifyDualRouteWorld(base);"
+            "const fpBase = m.computeStrategicFingerprint(base, cert.thermal.log, cert.wind.log);"
+            # Cosmetic seed change only -> identical fingerprint
+            "const cos = m.cloneState(base); cos.descriptor.seed = 'ffffffffffffffffffffffffffffffff';"
+            "const fpCos = m.computeStrategicFingerprint(cos, cert.thermal.log, cert.wind.log);"
+            # 90-degree CW rotation (x,y) -> (11-y, x) with rotated orientations and witnesses -> identical fingerprint
+            "const rotDir = {N:'E', E:'S', S:'W', W:'N'};"
+            "const rotId = id => { const [x,y] = m.xyOf(id); return m.cellId(11 - y, x); };"
+            "const rotState = m.cloneState(base);"
+            "rotState.cells = new Array(144);"
+            "for (let i = 0; i < 144; i++) {"
+            "  const c = Object.assign({}, base.cells[i]);"
+            "  if (c.orientation) c.orientation = rotDir[c.orientation];"
+            "  rotState.cells[rotId(i)] = c;"
+            "}"
+            "const [ax, ay] = [base.actor.x, base.actor.y];"
+            "rotState.actor.x = 11 - ay; rotState.actor.y = ax;"
+            "rotState.objective.beaconCell = rotId(base.objective.beaconCell);"
+            "const rotLog = log => log.map(cmd => ({"
+            "  sequence: cmd.sequence, op: cmd.op,"
+            "  targetCell: cmd.targetCell === null ? null : rotId(cmd.targetCell),"
+            "  arg: cmd.op === 'place' ? {fixture: cmd.arg.fixture, orientation: rotDir[cmd.arg.orientation]}"
+            "     : (cmd.op === 'rotate' ? rotDir[cmd.arg] : cmd.arg)"
+            "}));"
+            "const fpRot = m.computeStrategicFingerprint(rotState, rotLog(cert.thermal.log), rotLog(cert.wind.log));"
+            # Inflated witness (prepend pointless step-out and step-back before thermal witness) -> pruned to identical fingerprint
+            "const inflated = ["
+            "  {sequence:1, op:'move', targetCell:m.cellId(1,2), arg:null},"
+            "  {sequence:2, op:'move', targetCell:m.cellId(1,1), arg:null},"
+            "  ...cert.thermal.log.map((c, idx) => Object.assign({}, c, {sequence: idx + 3}))"
+            "];"
+            "const fpInf = m.computeStrategicFingerprint(base, inflated, cert.wind.log);"
+            # Meaningful bottleneck change: move windVent 1 cell south so wind route costs +1 stone -> different fingerprint
+            "const mod = m.cloneState(base);"
+            "mod.cells[m.cellId(5,4)] = {terrain:'floor',fixture:'none',orientation:null,liquid:0,vapor:0,wind:0,heat:0,charge:0};"
+            "mod.cells[m.cellId(5,5)] = {terrain:'floor',fixture:'windVent',orientation:'N',liquid:0,vapor:0,wind:0,heat:0,charge:0};"
+            "const certMod = m.certifyDualRouteWorld(mod);"
+            "const fpMod = m.computeStrategicFingerprint(mod, certMod.thermal.log, certMod.wind.log);"
+            "console.log(JSON.stringify({"
+            "  base: fpBase.fingerprintHash, cos: fpCos.fingerprintHash, rot: fpRot.fingerprintHash,"
+            "  inf: fpInf.fingerprintHash, mod: fpMod.fingerprintHash"
+            "}));"
+        )
+        self.assertEqual(res["base"], res["cos"])
+        self.assertEqual(res["base"], res["rot"])
+        self.assertEqual(res["base"], res["inf"])
+        self.assertNotEqual(res["base"], res["mod"])
+
+    def test_100_seed_diversity_corpus_gate_and_repeat_negative_control(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const seeds = []; for (let i = 0; i < 100; i++) seeds.push(m.corpusSeed(i));"
+            "const ev = m.evaluateDiversityCorpus(seeds);"
+            # Negative control: 100 identical worlds must FAIL diversity gate
+            "const repWorld = m.generateAdmittedWorld(m.corpusSeed(0));"
+            "const repList = new Array(100).fill(repWorld);"
+            "const evRep = m.evaluateDiversityCorpus(repList);"
+            "console.log(JSON.stringify({ev, evRep}));"
+        )
+        ev = res["ev"]
+        self.assertTrue(ev["ok"], f"Diversity gate failed: {ev}")
+        self.assertEqual(ev["total"], 100)
+        self.assertGreaterEqual(ev["distinctFingerprints"], 20)
+        self.assertLessEqual(ev["maxFingerprintCount"], 15)
+        self.assertGreaterEqual(ev["diffCount"], 80)
+        self.assertGreaterEqual(ev["thermalFavored"], 10)
+        self.assertGreaterEqual(ev["windFavored"], 10)
+        self.assertFalse(res["evRep"]["ok"])
+        self.assertEqual(res["evRep"]["distinctFingerprints"], 1)
+
+
+class TestP07RunEnvelopeAndLearningFixtures(unittest.TestCase):
+    def test_run_envelope_roundtrip_and_adverse_rejections(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const w = m.generateAdmittedWorld(m.corpusSeed(3));"
+            "const log = w.evidence.thermalWitness;"
+            "const envJson = m.exportRunEnvelope(w.state, log, {includeCheckpoint: true, label: 'Seed 3 Thermal'});"
+            "const imp = m.importRunEnvelope(envJson);"
+            "const envObj = JSON.parse(envJson);"
+            # Adverse cases
+            "const bad = {};"
+            "bad.corruptJson = m.importRunEnvelope('{bad json').ok;"
+            "bad.dupKey = m.importRunEnvelope(envJson.replace('\"schemaVersion\":1', '\"schemaVersion\":1,\"schemaVersion\":1')).ok;"
+            "const badVer = Object.assign({}, envObj, {schemaVersion: 2});"
+            "bad.badVersion = m.importRunEnvelope(m.canonicalEncode(badVer)).ok;"
+            "const badFinal = Object.assign({}, envObj, {finalHash: '0'.repeat(64)});"
+            "bad.badFinalHash = m.importRunEnvelope(m.canonicalEncode(badFinal)).ok;"
+            "const badInit = Object.assign({}, envObj, {initialHash: '0'.repeat(64)});"
+            "bad.badInitHash = m.importRunEnvelope(m.canonicalEncode(badInit)).ok;"
+            "const badCand = Object.assign({}, envObj, {descriptor: Object.assign({}, envObj.descriptor, {candidateIndex: 63})});"
+            "bad.badCandidate = m.importRunEnvelope(m.canonicalEncode(badCand)).ok;"
+            "const badCkpt = Object.assign({}, envObj, {checkpoint: Object.assign({}, envObj.checkpoint, {hash: 'f'.repeat(64)})});"
+            "bad.badCheckpoint = m.importRunEnvelope(m.canonicalEncode(badCkpt)).ok;"
+            "bad.oversize = m.importRunEnvelope('{\"x\":\"' + 'a'.repeat(270000) + '\"}').ok;"
+            "console.log(JSON.stringify({"
+            "  bytes: Buffer.byteLength(envJson, 'utf8'),"
+            "  impOk: imp.ok, hashMatch: imp.finalHash === envObj.finalHash,"
+            "  done: imp.state.objective.complete, bad"
+            "}));"
+        )
+        self.assertLessEqual(res["bytes"], 262144)
+        self.assertTrue(res["impOk"])
+        self.assertTrue(res["hashMatch"])
+        self.assertTrue(res["done"])
+        self.assertEqual(res["bad"], {
+            "corruptJson": False, "dupKey": False, "badVersion": False,
+            "badFinalHash": False, "badInitHash": False, "badCandidate": False,
+            "badCheckpoint": False, "oversize": False,
+        })
+
+    def test_lo01_and_lo02_frozen_transfer_fixtures_verified_against_engine(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const fx = m.LEARNING_FIXTURES;"
+            # Verify LO-01 A and B directly on the real simulation kernel: unrotated fails, rotated succeeds!
+            "function checkLO01(item) {"
+            "  let sBad = m.cloneState(item.buildState(false));"
+            "  for (let t = 1; t <= 8; t++) sBad = m.applyCommand(sBad, {sequence:t, op:'step', targetCell:null, arg:null}).state;"
+            "  let sGood = m.cloneState(item.buildState(true));"
+            "  for (let t = 1; t <= 8; t++) sGood = m.applyCommand(sGood, {sequence:t, op:'step', targetCell:null, arg:null}).state;"
+            "  return {beforeComplete: sBad.objective.complete, afterComplete: sGood.objective.complete};"
+            "}"
+            "console.log(JSON.stringify({"
+            "  count: fx.length,"
+            "  lo01A: checkLO01(fx[0]),"
+            "  lo01B: checkLO01(fx[1]),"
+            "  ids: fx.map(x => x.id)"
+            "}));"
+        )
+        self.assertEqual(res["count"], 6)
+        self.assertEqual(res["lo01A"], {"beforeComplete": False, "afterComplete": True})
+        self.assertEqual(res["lo01B"], {"beforeComplete": False, "afterComplete": True})
+        self.assertEqual(res["ids"], ["LO01-A", "LO01-B", "LO02-A", "LO02-B", "CTRL-TRADE", "CTRL-NONE"])
 
 
 if __name__ == "__main__":
