@@ -26,6 +26,8 @@ CASES = (
      "hades-eris-protocol.ticks"),
     ("library/cook", "recipes/spoonspool-recipes", "spoonspool-recipes", "#index-view", "#recipe/quick-toast/method",
      "#method", "spoon.favs"),
+    ("library/watch-and-learn", "references/playlistprof-youtube-channels", "playlistprof-youtube-channels",
+     'li[data-slug="pbs-eons"]', "#channel/pbs-eons", 'li[data-slug="pbs-eons"].route-hit', "playlistprof.notes.v1"),
 )
 
 
@@ -164,6 +166,28 @@ class Built(unittest.TestCase):
                 server.server_close()
                 page.reload()
                 page.wait_for_selector(shown)
+
+    def test_playlistprof_restores_a_backup_and_deletes_everything(self):
+        names = ("prefs", "library", "notes", "progress", "review", "instances", "activity")
+        keys = {"playlistprof.%s.v1" % n: {"schemaVersion": 1} for n in names}
+        old = {"format": "playlistprof-backup", "schemaVersion": 1, "keys": keys}
+        _, url = self.serve()
+        page = self.page(service_workers="block")
+        page.goto(url + "library/watch-and-learn/#library")
+        page.set_input_files("#backup-restore-input", files=[
+            {"name": "old.json", "mimeType": "application/json", "buffer": json.dumps(old).encode("utf-8")}])
+        page.wait_for_selector("#backup-status:has-text('Restored 7')")
+        page.evaluate("()=>{localStorage.setItem('ytsubs.look','dark');localStorage.setItem('other.app','stays')}")
+        mine = "()=>Object.keys(localStorage).filter(k=>k.startsWith('playlistprof.')||k==='ytsubs.look').length"
+        page.once("dialog", lambda d: d.dismiss())
+        page.click("#backup-delete-btn")
+        self.assertEqual(page.evaluate(mine), 8)
+        page.once("dialog", lambda d: d.accept())
+        with page.expect_navigation():
+            page.click("#backup-delete-btn")
+        page.wait_for_selector('li[data-slug="pbs-eons"]', state="attached")
+        self.assertEqual(page.evaluate(mine), 0)
+        self.assertEqual(page.evaluate("()=>localStorage.getItem('other.app')"), "stays")
 
     def test_the_cook_mode_is_where_recipes_open(self):
         rows = json.loads((SITE / "library" / "index" / "titles.json").read_text(encoding="utf-8"))

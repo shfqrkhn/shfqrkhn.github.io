@@ -2,7 +2,8 @@
 
 Newest first. History only: a line here is never a rule.
 
-- 2026-12-25: SpoonSpool is also the Library's cook page; the Recipes shortcut and recipe search results open there. The old page stays live until the owner retires it. Test: `builder/test_modes.py`.
+- 2026-12-25: PlaylistProf is also the Library's watch-and-learn page, the Library front page lists a References group, and Delete all data removes everything it saved. Test: `builder/test_modes.py`.
+- 2026-12-25: SpoonSpool is also the Library's cook page; the Recipes shortcut and recipe search results open there; the recipes page is not retired yet. Test: `builder/test_modes.py`.
 - 2026-12-25: A page can live inside another as a mode. LevelLore is also the Library's game-guides page, and its backup now keeps the spoiler choice. The old page stays live until the owner retires it. Tests: `builder/test_modes.py`, `converge/tests/LevelLore/test_p10_levellore.py`.
 - 2026-12-25: ProjectPopQuiz's log export carries your question notes, NestEggNinja's plan file carries the ageing-cost inputs, and MellowMuffle's delete card says what a backup leaves out. Tests: `converge/tests/ProjectPopQuiz/test_p10_projectpopquiz.py`, `converge/tests/NestEggNinja/test_tax_year.py`.
 - 2026-12-25: SpoonSpool's backup, restore and Delete now cover favourites, the cook log, units and every recipe's saved ticks and notes, and other recipes remember the metric setting. Test: `converge/tests/SpoonSpool/test_p10_spoonspool.py`.

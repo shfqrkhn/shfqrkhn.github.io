@@ -101,7 +101,8 @@ def _json(value):
 
 
 SECTIONS = (("guides", "Guides", ("guides", "quizzes", "tables")), ("prompts", "Prompts and notes", ("notes",)),
-            ("scripts", "Scripts and bookmarklets", ("userscripts", "bookmarklets")), ("recipes", "Recipes", ("recipes",)))
+            ("scripts", "Scripts and bookmarklets", ("userscripts", "bookmarklets")), ("recipes", "Recipes", ("recipes",)),
+            ("references", "References", ("references",)))
 
 
 def _link(href, title, note="", language="en"):

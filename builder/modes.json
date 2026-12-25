@@ -22,5 +22,17 @@
     "blurb": "Recipe cards with servings scaling, timers and steps, starting with Instant Pot egg salad.",
     "keywords": "recipe food cooking egg salad instant pot ingredients servings timer kitchen meal lunch sandwich eggs",
     "former_names": ["SpoonSpool Recipes", "Apex Egg Salad", "EggspressEats", "Eggspress Egg Salad", "RecipeRolodex Recipes"]
+  },
+  "library/watch-and-learn": {
+    "host": "library",
+    "source": "apps/APPS-GUID-PlaylistProf-v*.html",
+    "title": "PlaylistProf",
+    "keys": "playlistprof-youtube-channels",
+    "kind": "references",
+    "topic": "learning",
+    "hue": 315,
+    "blurb": "64 teaching channels offline, plus user-started player, local courses, timestamped notes, WebVTT transcripts, and FSRS-5 review.",
+    "keywords": "youtube channels videos learn watch subscriptions list reading teach education player playlist transcript notes review course captions",
+    "former_names": ["PlaylistProf YouTube Channels", "YouTube Subscriptions", "BingeBrain", "StreamScholar", "StreamScholar YouTube Channels"]
   }
 }
