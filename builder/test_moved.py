@@ -35,6 +35,11 @@ class Map(unittest.TestCase):
         loop = {"guides/old": {"id": "old", "aliases": [], "to": "guides/old", "hash": {}}}
         self.assertTrue(moved.problems(loop, set(), {"guides/old"}))
 
+    def test_a_named_fragment_must_exist_on_its_page(self):
+        table = {"guides/old": {"id": "old", "aliases": [], "to": "library/guides/a", "hash": {"x": "library/guides/a#here"}}}
+        self.assertEqual([], moved.problems(table, set(), {"library/guides/a"}, {"library/guides/a": {"here"}}))
+        self.assertTrue(any("#here" in p for p in moved.problems(table, set(), {"library/guides/a"}, {"library/guides/a": set()})))
+
     def test_nothing_forwards_while_the_page_is_live(self):
         live = {"guides/old"}
         self.assertNotIn("guides/old", moved.forwards(TABLE, live))

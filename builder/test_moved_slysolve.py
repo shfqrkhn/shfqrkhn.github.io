@@ -108,6 +108,28 @@ class Play(Browser):
         self.assertEqual("slysolve-backup.json", download.value.suggested_filename)
         self.assertEqual(BACKUP, json.loads(download.value.path().read_text("utf-8")))
 
+    def test_both_pages_open_keep_each_others_wins(self):  # one saved record, two live pages
+        other = {"family": "lights", "seed": "other-tab", "size": 3, "moves": 4, "at": 5}
+        for address in (HOST + "/#lights/5/omnevum-1", OLD + "/#lights/5/omnevum-1"):
+            page = self.open(address)
+            page.wait_for_selector("#board button")
+            page.evaluate("([k, r]) => localStorage.setItem(k, JSON.stringify({schema: 2, rulesVersion: 0, game: null,"
+                          " solved: [r], dailies: ['2026-01-02']}))", [KEY, other])
+            page.locator("#board button").first.click()
+            self.assertEqual([other], self.stored()["solved"], address)
+            self.assertEqual(["2026-01-02"], self.stored()["dailies"], address)
+            self.page.evaluate("() => localStorage.clear()")
+            self.page.goto("about:blank")
+
+    def test_restore_replaces_rather_than_merges(self):
+        page = self.dice("#puzzles")
+        page.evaluate("([k]) => localStorage.setItem(k, JSON.stringify({schema: 2, rulesVersion: 0, game: null,"
+                      " solved: [{family: 'lights', seed: 'gone', size: 3, moves: 4, at: 5}], dailies: []}))", [KEY])
+        page.on("dialog", lambda d: d.accept())
+        page.set_input_files("#importFile", self.upload(BACKUP))
+        page.wait_for_function("() => document.querySelector('#msg').textContent === 'Backup restored.'")
+        self.assertEqual(BACKUP["solved"], self.stored()["solved"])
+
     def upload(self, data):
         return {"name": "slysolve-backup.json", "mimeType": "application/json", "buffer": json.dumps(data).encode("utf-8")}
 

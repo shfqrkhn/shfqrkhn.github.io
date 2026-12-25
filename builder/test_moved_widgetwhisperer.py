@@ -150,8 +150,11 @@ class Moved(unittest.TestCase):
         for number, (pack_id, level) in enumerate(zip(PACKS, OLD["levels"]), 1):
             for key in [str(number)] + [c["id"] for c in level["chapters"]]:
                 self.assertEqual("library/guides/" + pack_id, entry["hash"].get(key), key)
-        for activity in OLD["activities"]:
-            self.assertRegex(entry["hash"][activity["id"]], r"^library/quizzes/[a-z0-9-]+-check$", activity["id"])
+        for activity in OLD["activities"]:  # an old quiz link lands on that activity's first question
+            page, _, anchor = entry["hash"][activity["id"]].partition("#")
+            self.assertRegex(page, r"^library/quizzes/[a-z0-9-]+-check$", activity["id"])
+            self.assertIn(anchor, ("check-%s-%s" % (activity["id"], n) for n in ("1", "n1", "h1")), activity["id"])
+            self.assertIn('id="%s"' % anchor, (SITE / page / "index.html").read_text(encoding="utf-8"), activity["id"])
 
 
 class CareReminders(Browser):

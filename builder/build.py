@@ -1480,8 +1480,14 @@ for a in apps:
         if a["dir"]:
             FWD[al] = a["dir"]; FWD.setdefault(al.split("/")[-1], a["dir"])
 _live = {a["dir"] for a in apps if a["dir"]}
-_bad = moved.problems(MOVES, _live, {t for e in MOVES.values() for t in (d.split("#")[0] for d in [e.get("to", "")] + list(e.get("hash", {}).values()))
-                                    if os.path.isfile(os.path.join(OUT, *t.split("/"), "index.html"))})
+_dests = [d for e in MOVES.values() for d in [e.get("to", "")] + list(e.get("hash", {}).values())]
+_anchors = {}
+for _page in {d.split("#")[0] for d in _dests}:
+    _file = os.path.join(OUT, *_page.split("/"), "index.html")
+    if os.path.isfile(_file):
+        with open(_file, encoding="utf-8") as _fh:
+            _anchors[_page] = set(re.findall(r'\sid="([^"]+)"', _fh.read()))
+_bad = moved.problems(MOVES, _live, set(_anchors), _anchors)
 if _bad:
     fail(["moved.json: " + "; ".join(_bad)])
 FWD.update(moved.forwards(MOVES, _live))

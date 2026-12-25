@@ -126,7 +126,8 @@ def main():
             try:
                 raw = gzip.decompress(raw)
             except (OSError, EOFError, zlib.error):
-                pass
+                problems.append("%s: a gzip file that cannot be unpacked cannot be checked" % rel)
+                continue
         text = raw.decode("utf-8", errors="replace")
         for um in URL.finditer(text):
             u = um.group(0)

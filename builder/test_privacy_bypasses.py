@@ -89,6 +89,17 @@ def main():
     shutil.rmtree(d)
     bad += c == 0
     print(("PASS" if c else "MISS") + " secret gate blocks a connection URI inside a gzip file")
+    # a gzip file that cannot be unpacked cannot be checked, so both gates fail it
+    broken = gzip.compress(b'{"note": "ordinary words"}') + b"trailing junk"
+    c = run("library/tables/x/x.json.gz", broken)
+    bad += c == 0
+    print(("PASS" if c else "MISS") + " privacy gate blocks a damaged gzip file")
+    d = tempfile.mkdtemp()
+    open(os.path.join(d, "x.json.gz"), "wb").write(broken)
+    c = subprocess.run([sys.executable, "-B", secrets, "--root", d], capture_output=True).returncode
+    shutil.rmtree(d)
+    bad += c == 0
+    print(("PASS" if c else "MISS") + " secret gate blocks a damaged gzip file")
     old_argv = sys.argv
     try:
         sys.argv = [GATE]

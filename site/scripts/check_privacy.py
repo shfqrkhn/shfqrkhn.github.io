@@ -209,7 +209,7 @@ def name_hits(compiled, p):
         return []
     try:
         text = read_text(p)
-    except OSError:
+    except (OSError, ValueError):   # pattern_hits reports the damaged file
         return []
     problems = []
     for i, line in enumerate(norm(text).splitlines(), 1):
@@ -243,7 +243,7 @@ def read_text(p):
         try:
             b = gzip.decompress(b)
         except (OSError, EOFError, zlib.error):
-            pass
+            raise ValueError("damaged gzip")
     if b[:4] in (bytes([255, 254, 0, 0]), bytes([0, 0, 254, 255])):
         return b.decode("utf-32", errors="replace")
     if b[:2] in (bytes([255, 254]), bytes([254, 255])) or (len(b) > 8 and b[1::2].count(0) > len(b) // 4):
@@ -343,6 +343,8 @@ def pattern_hits(allow, p):
         text = read_text(p)
     except OSError:
         return problems
+    except ValueError:
+        return ["%s: a gzip file that cannot be unpacked cannot be checked" % rel.replace("\\", "/")]
     raw = norm(text)
     text = COLOR.sub(" ", BLOB.sub(lambda k: " " if len(set(k.group(0))) >= 12 else k.group(0), raw))
     shown = rel.replace("\\", "/")

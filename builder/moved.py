@@ -22,7 +22,8 @@ def _gone(table, live):
     return [(key, e) for key, e in table.items() if key not in live]
 
 
-def problems(table, live, targets):
+def problems(table, live, targets, anchors=None):
+    """anchors: page -> its ids. A destination that names a #fragment must find it there."""
     out = []
     for key, e in table.items():
         if not e.get("id") or not e.get("to"):
@@ -34,6 +35,8 @@ def problems(table, live, targets):
                 out.append("%s: forwards to a retired page (%s)" % (key, page))
             elif page not in targets:
                 out.append("%s: no page at %s" % (key, page))
+            elif anchors is not None and "#" in dest and dest.split("#", 1)[1] not in anchors.get(page, ()):
+                out.append("%s: no such part %s" % (key, dest))
     return out
 
 
