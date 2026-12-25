@@ -60,5 +60,18 @@
     "blurb": "A planting calendar for 56 Canadian places, with a bed layout you can print.",
     "keywords": "garden plant planting vegetables frost calendar beds crops canada hardiness zone yard grow seeds spring fall",
     "former_names": ["RootRoutine Planting Calendar", "Canadian Eco Garden", "SproutScheduler", "SproutScheduler Planting Calendar"]
+  },
+  "apps/tickletodo-tasks/agendaanchor": {
+    "host": "apps/tickletodo-tasks",
+    "back": "TickleTodo",
+    "source": "apps/APPS-WORK-AgendaAnchor-v*.html",
+    "title": "AgendaAnchor",
+    "keys": "agendaanchor-sessions",
+    "kind": "apps",
+    "topic": "ai",
+    "hue": 328,
+    "blurb": "Helps a facilitator run a session with participants, issues and agreements, saved on this device.",
+    "keywords": "facilitation facilitator mediation conflict resolution meeting agreements minutes action items participants consent team issues follow-up workshop",
+    "former_names": ["AgendaAnchor Sessions", "CommonGround", "HuddleHub", "MeetingMediator", "MeetingMediator Sessions"]
   }
 }

@@ -1,0 +1,58 @@
+{
+ "schemaVersion": 1,
+ "sections": [
+  {
+   "id": "how-to-use",
+   "title": "How to use this",
+   "text": "Pick a method, read each step aloud, and keep to the minutes shown. Anyone may pass at any point."
+  },
+  {
+   "id": "wgva",
+   "title": "Write, group, vote, act",
+   "text": "Everyone writes ideas without names, the group sorts them, each person places a few dots, and the top items become agreements.\n\n1. Write (5 min). What would you like the group to look at? Write one idea on each card.\nSay: For the next five minutes we write on our own. Each person uses this device in turn and adds one idea per card. No names are attached, and the cards stay hidden until everyone has finished. Adding nothing is fine.\n\n2. Group (8 min). Which cards belong together? Sort them into groups and give each group a short label.\nSay: Now we look at all the cards together. Let us sort them into groups. A card that does not fit can stay on its own. Tell me if a label does not sound like what you meant.\n\n3. Vote (4 min). Which groups matter most to you right now? Place your dots.\nSay: Each person has the same number of dots. You may put them all on one group or spread them out. We will look at the totals, not at who placed which dot.\n\n4. Act (10 min). What will we agree to do about the groups with the most dots? Record who takes it and the date we look again.\nSay: Let us turn the top groups into steps. For each one we say what it is, who takes it, and the date we will look at it again. Anyone may say a step needs more time.\n\nBased on Dot voting (also called Dotmocracy), Wikipedia by Wikipedia contributors, CC BY-SA 4.0. Only the dot step follows this source: each voter spreads a set number of points over the options and may place several on one option. The order of the four phases is this app's own."
+  },
+  {
+   "id": "l124a",
+   "title": "1-2-4-All",
+   "text": "A short sequence that lets every person think alone, then in pairs, then in fours, then share with the whole group.\n\n1. Invitation (1 min). State the question the group will work on. The source gives this example: \"What opportunities do you see for making progress on this challenge?\"\nSay: Here is the question for the next few minutes. First you will think on your own, then in pairs, then in fours, and then we will hear from the whole group.\n\n2. On your own (1 min). Think quietly and write down your own ideas. Paper is fine.\nSay: Please take one quiet minute. Write down your own ideas. Nobody will be asked to read them out.\n\n3. In pairs (2 min). Turn to one other person. Share your ideas and build on them, and keep each idea separate.\nSay: Please turn to one other person. Share your ideas, build on each other's, and hold back from judging them.\n\n4. In fours (5 min). Join another pair. Refine the ideas and note how they differ from each other.\nSay: Please join another pair to make a group of four. Compare your ideas, refine them, and notice how they differ.\n\n5. All together (7 min). A few people share one thing everyone should hear. Passing is fine.\nSay: Back together now. In turn, each person may share one thing they think everyone should hear. You may pass.\n\n6. Record (5 min). What did the group agree to look at next? Record who takes it and the date we look again.\nSay: Let us write down what we agreed, who takes each step, and when we will look at it again.\n\nBased on Liberating Structures, 1-2-4-All by Liberating Structures, CC BY-SA 4.0. Steps and minutes follow the page as read on 2026-10-30: introduction 1, alone 1, pairs 2, fours 5, whole group 7. The wording here is this app's own. The final Record step is added by this app and is not part of the source."
+  },
+  {
+   "id": "checkin",
+   "title": "Check-in round",
+   "text": "An opening round where each person says briefly how they are arriving. Passing is allowed.\n\n1. Open the round (1 min). Explain what a check-in is and that anyone may pass.\nSay: We will start with a short round. Each person says briefly how they are arriving. You can mention thoughts, feelings, distractions or needs. You may pass.\n\n2. Check-in round (10 min). Each person says briefly how they are arriving. Passing is fine.\nSay: Please say a few words about how you are arriving. If you would rather not, say pass.\n\n3. Close the round (1 min). Thank the group and move to the work.\nSay: Thank you. We have heard from everyone who chose to speak. Let us begin.\n\nBased on Sociocracy 3.0 patterns, Check In by Sociocracy 3.0 patterns, CC BY-SA 4.0. The source describes a check-in as an opening or closing round in which each person briefly says what is on their mind, and says people may pass. Time per turn is this app's own default."
+  },
+  {
+   "id": "checkout",
+   "title": "Check-out round",
+   "text": "A closing round where each person says briefly how they are leaving. Passing is allowed.\n\n1. Open the round (1 min). Explain that this is a closing round and that anyone may pass.\nSay: We will end with a short round. Each person says briefly how they are leaving: thoughts, feelings, anything left unsaid, or what they need next. You may pass.\n\n2. Check-out round (10 min). Each person says briefly how they are leaving. Passing is fine.\nSay: Please say a few words about how you are leaving. If you would rather not, say pass.\n\n3. Close the round (1 min). Thank the group and close.\nSay: Thank you. We have heard from everyone who chose to speak. This session is closed.\n\nBased on Sociocracy 3.0 patterns, Check In (closing round) by Sociocracy 3.0 patterns, CC BY-SA 4.0. The source says a check-in can be an opening or a closing round. The closing wording here is this app's own."
+  },
+  {
+   "id": "circle",
+   "title": "Circle round",
+   "text": "Everyone gets a turn in order. Each new round starts with a different person and reverses direction.\n\n1. Purpose of the round (2 min). Say what the round is for and what you hope to hear.\nSay: In this round each person gets a turn to speak, in order. Please speak to the question, one person at a time. You may pass.\n\n2. Round (15 min). Each person speaks in turn to the question. Passing is fine.\nSay: It is your turn. Please speak to the question, or say pass.\n\n3. Record (5 min). What did the group agree to do next? Record who takes it and the date we look again.\nSay: Let us write down what we agreed, who takes each step, and when we will look at it again.\n\nBased on Sociocracy 3.0 patterns, Rounds by Sociocracy 3.0 patterns, CC BY-SA 4.0. The source describes going around the circle so everyone can speak in turn, starting each round with a different person and changing direction. The one-tap Pass is this app's own addition. The Record step is also this app's own."
+  },
+  {
+   "id": "scripts",
+   "title": "Four spoken scripts",
+   "text": "Opening: Thank you for being here. We will take this one step at a time. Each step has a time, and we can pause or add time. Anyone may pass at any point, and no reason is needed.\n\nPassing: Passing is always fine. You do not need to give a reason.\n\nPrivate cards: Cards are saved on this device only and are hidden on screen until the reveal. They are not encrypted.\n\nClosing: Thank you. Let us read back what we wrote down. For each item, please say if it matches what you meant, or if it needs another look."
+  }
+ ],
+ "sources": [
+  {
+   "title": "Dot voting (also called Dotmocracy), Wikipedia",
+   "href": "https://en.wikipedia.org/wiki/Dotmocracy"
+  },
+  {
+   "title": "Liberating Structures, 1-2-4-All",
+   "href": "https://www.liberatingstructures.com/1-2-4-all/"
+  },
+  {
+   "title": "Sociocracy 3.0 patterns, Check In",
+   "href": "https://patterns.sociocracy30.org/check-in.html"
+  },
+  {
+   "title": "Sociocracy 3.0 patterns, Rounds",
+   "href": "https://patterns.sociocracy30.org/rounds.html"
+  }
+ ]
+}

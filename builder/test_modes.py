@@ -32,6 +32,8 @@ CASES = (
      "#activity/badminton_game", "#view-estimate", "stepsleuth.day.v1"),
     ("apps/tickletodo-tasks/rootroutine", "guides/rootroutine-planting-calendar", "rootroutine-planting-calendar",
      "#garden-plan", "#frost-calendar", "#frost-calendar", "garden.city"),
+    ("apps/tickletodo-tasks/agendaanchor", "apps/agendaanchor-sessions", "agendaanchor-sessions", "#create-workspace-form",
+     "#main-content", "#create-workspace-form", "commonground.resume"),
 )
 
 
@@ -50,7 +52,8 @@ def body(text):
     """The page without its home link and download link: what the mode and the old page must share."""
     text = re.sub(r'<a\b[^>]*id="back-to-hub"[^>]*>', "", text)
     text = re.sub(r' data-omnevum-title="[^"]*"', "", text)  # the name differs: the mode drops "Game Guides"
-    return re.sub(r'\s*<a\b[^>]*\bdownload\b[^>]*>.*?</a>', "", text, flags=re.S)
+    text = re.sub(r'\s*<a\b[^>]*\bdownload\b[^>]*>.*?</a>', "", text, flags=re.S)
+    return re.sub(r'<footer class="omn-frame-kit"[^>]*></footer>\s*', "", text)  # held only the download link
 
 
 def unframed(text):
@@ -244,6 +247,42 @@ class Built(unittest.TestCase):
         page.wait_for_selector('li[data-slug="pbs-eons"]', state="attached")
         self.assertEqual(page.evaluate(mine), 0)
         self.assertEqual(page.evaluate("()=>localStorage.getItem('other.app')"), "stays")
+
+    def test_agendaanchor_saves_every_matter_and_a_reset_leaves_no_copy(self):
+        _, url = self.serve()
+        page = self.page(service_workers="block", accept_downloads=True)
+        address = url + "apps/tickletodo-tasks/agendaanchor/"
+        folder = ("async()=>{const r=await navigator.storage.getDirectory();const n=[];"
+                  "for await(const k of r.keys())n.push(k);return n}")
+        page.goto(address)
+        page.fill("#ws-name", "Team")
+        page.fill("#ws-owner", "Sam")
+        page.click("#create-workspace-form button[type=submit]")
+        page.wait_for_selector("#create-workspace-form", state="detached")
+        page.goto(address + "#settings")
+        page.click(".debug-summary")
+        page.click('[data-action="populate-demo-data"]')
+        page.wait_for_selector("text=Demo:")
+        page.goto(address + "#settings")
+        with page.expect_download() as got:
+            page.click('[data-action="export-every-matter"]')
+        saved = Path(got.value.path()).read_bytes()
+        count = len(json.loads(saved)["bundles"])
+        self.assertGreaterEqual(count, 2)
+        page.evaluate("async()=>{await(await navigator.storage.getDirectory()).getDirectoryHandle('commonground',{create:true})}")
+        page.click('[data-action="factory-reset"]')
+        page.fill("#modal-factory-reset-phrase", "DELETE")
+        with page.expect_navigation():
+            page.click(".btn-danger[data-action^=modal]")
+        page.wait_for_selector("#create-workspace-form")
+        self.assertNotIn("commonground", page.evaluate(folder))
+        page.fill("#ws-name", "Again")
+        page.fill("#ws-owner", "Sam")
+        with page.expect_file_chooser() as chooser:
+            page.click("#ws-import-btn")
+        chooser.value.set_files(files=[{"name": "every.json", "mimeType": "application/json", "buffer": saved}])
+        page.wait_for_selector("#global-notice:has-text('%d matters')" % count)
+        self.assertEqual(self.errors, [])
 
     def test_the_cook_mode_is_where_recipes_open(self):
         rows = json.loads((SITE / "library" / "index" / "titles.json").read_text(encoding="utf-8"))

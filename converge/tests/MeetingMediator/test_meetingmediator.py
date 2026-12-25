@@ -165,22 +165,14 @@ with sync_playwright() as p:
     check("hostile participant label stays text", hostile in rendered["text"] and rendered["images"] == 0 and not rendered["ran"], rendered)
     xss_ctx.close()
 
-    # BYOAI saves only non-secret settings; a reload requires re-entering the key.
-    key_ctx = b.new_context(); key_page = key_ctx.new_page()
-    key_page.route("https://**/*", lambda route: route.abort())
-    setup(key_page); to_matter(key_page); key_page.wait_for_selector("#byoai-toggle")
-    key_page.click("#byoai-toggle"); key_page.wait_for_selector("#byoai-inp-key")
-    secret = "test-key-never-persist"
-    key_page.fill("#byoai-inp-key", secret)
-    key_page.click("#byoai-btn-save"); key_page.wait_for_timeout(300)
-    stored_cfg = key_page.evaluate("""()=>({cfg:JSON.parse(sessionStorage.getItem('byoai_config')||'null'),
-      values:Object.keys(sessionStorage).map(k=>sessionStorage.getItem(k))})""")
-    check("BYOAI configuration stores no API key", stored_cfg["cfg"] is not None and "apiKey" not in stored_cfg["cfg"] and all(secret not in (v or "") for v in stored_cfg["values"]), stored_cfg["cfg"])
-    key_page.reload(); key_page.wait_for_timeout(800)
-    stored_after_reload = key_page.evaluate("""()=>({cfg:JSON.parse(sessionStorage.getItem('byoai_config')||'null'),
-      values:Object.keys(sessionStorage).map(k=>sessionStorage.getItem(k))})""")
-    check("BYOAI key stays absent after reload", stored_after_reload["cfg"] is not None and "apiKey" not in stored_after_reload["cfg"] and all(secret not in (v or "") for v in stored_after_reload["values"]), stored_after_reload["cfg"])
-    key_ctx.close()
+    # No online AI: no helper control, no provider allowed by the page's own policy.
+    ai_ctx = b.new_context(); ai_page = ai_ctx.new_page()
+    setup(ai_page); to_matter(ai_page); ai_page.wait_for_timeout(500)
+    ui = ai_page.evaluate("()=>!!document.querySelector('#byoai-toggle,#byoai-panel')")
+    # The served copy has no policy, so the policy is read from the source.
+    shipped = open(sorted(glob.glob(os.path.join(ROOT, "sources", "apps", "APPS-WORK-AgendaAnchor-v*.html")))[-1], encoding="utf-8").read()
+    check("no online AI helper", not ui and "connect-src 'none'" in shipped and "generativelanguage" not in shipped, ui)
+    ai_ctx.close()
     b.close()
 # two-tab cases (lost update, stale edit, refresh, import, reset) live in test_twotab.py
 import os, subprocess

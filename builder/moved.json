@@ -9,6 +9,17 @@
   ],
   "to": "apps/tickletodo-tasks/rootroutine"
  },
+ "apps/agendaanchor-sessions": {
+  "id": "agendaanchor-sessions",
+  "pin": "done-depot",
+  "aliases": [
+   "apps/commonground",
+   "apps/huddlehub",
+   "apps/meetingmediator",
+   "apps/meetingmediator-sessions"
+  ],
+  "to": "apps/tickletodo-tasks/agendaanchor"
+ },
  "tools/stepsleuth-step-counter": {
   "id": "stepsleuth-steps",
   "pin": "strength-tracker",
