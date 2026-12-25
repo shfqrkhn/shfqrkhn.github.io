@@ -239,5 +239,65 @@
     "hue": 215,
     "blurb": "Trade sums, a ruler and tone, camera and bike sums, and resistor colours.",
     "keywords": "ohm law electrical paint tile cut list ruler compass tone exposure aperture bike gear resistor colour code"
+  },
+  "apps/tickletodo-tasks/nestnewt": {
+    "host": "apps/tickletodo-tasks",
+    "back": "TickleTodo",
+    "source": "apps/APPS-APPS-NestNewt-v*.html",
+    "title": "NestNewt",
+    "keys": "nestnewt",
+    "kind": "apps",
+    "topic": "home",
+    "hue": 95,
+    "blurb": "Keeps home jobs, warranties, shut-off places, collections and your own bin rules.",
+    "keywords": "home maintenance appliance warranty shut off breaker paint colour collection bin recycling"
+  },
+  "apps/tickletodo-tasks/folderflamingo": {
+    "host": "apps/tickletodo-tasks",
+    "back": "TickleTodo",
+    "source": "apps/APPS-APPS-FolderFlamingo-v*.html",
+    "title": "FolderFlamingo",
+    "keys": "folderflamingo",
+    "kind": "apps",
+    "topic": "home",
+    "hue": 330,
+    "blurb": "A sitter sheet, a family folder, an emergency kit plan and a doctor visit notebook.",
+    "keywords": "sitter emergency kit important papers in case doctor visit medicine notes family contacts"
+  },
+  "apps/musingmug-journal/breathebear": {
+    "host": "apps/musingmug-journal",
+    "back": "MusingMug",
+    "source": "apps/APPS-APPS-BreatheBear-v*.html",
+    "title": "BreatheBear",
+    "keys": "breathebear",
+    "kind": "apps",
+    "topic": "health",
+    "hue": 190,
+    "blurb": "Paces your breathing with a moving circle and keeps a short log.",
+    "keywords": "breathing exercise box 4-7-8 calm relax pacer"
+  },
+  "tools/trimtuck-tools/chatterchips": {
+    "host": "tools/trimtuck-tools",
+    "back": "TrimTuck",
+    "source": "apps/APPS-TOOL-ChatterChips-v*.html",
+    "title": "ChatterChips",
+    "keys": "chatterchips",
+    "kind": "tools",
+    "topic": "health",
+    "hue": 20,
+    "blurb": "Tap tiles to speak, scan with one switch and show one big message.",
+    "keywords": "speak aac tap to talk speech one switch communication big message"
+  },
+  "tools/trimtuck-tools/grumblegoose": {
+    "host": "tools/trimtuck-tools",
+    "back": "TrimTuck",
+    "source": "apps/APPS-TOOL-GrumbleGoose-v*.html",
+    "title": "GrumbleGoose",
+    "keys": "grumblegoose",
+    "kind": "tools",
+    "topic": "home",
+    "hue": 280,
+    "blurb": "Drafts complaint and cancel letters, a rental report and a noise diary.",
+    "keywords": "complaint refund cancel letter delete my data rental move in out report noise diary"
   }
 }

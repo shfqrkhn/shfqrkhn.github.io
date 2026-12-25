@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aS+WIyrHIhprG8sm0R2fT00Y++hw+sBAvEMD5+4fdyE='; style-src 'sha256-87PR/0SPGxGDjc1inVHzZ1zAPS8nx70MZkOKAzuiBd4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="A family folder that stays on your device.">
+<meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>FolderFlamingo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;min-height:44px;display:inline-flex;align-items:center;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:44px;height:44px;border:0;background:none;box-shadow:none}
+.ib.sm svg{width:1.15em;height:1.15em}
+.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.omn-today{padding:var(--s1) var(--s4) var(--s2)}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
+/* OMNEVUM KIT:END */
+select,textarea,input[type=text],input[type=number],input[type=date]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:88px;resize:vertical}
+.btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin:var(--s2) 0}
+.page h2{margin-top:0}
+.page h3{margin:var(--s4) 0 var(--s1);font-size:1rem}
+.field{display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0;margin:var(--s2) 0}
+.list{list-style:none;margin:var(--s2) 0;padding:0;display:grid;gap:var(--s2)}
+.list li{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s2);align-items:end;border-bottom:1px solid var(--line);padding-bottom:var(--s2)}
+.list .field{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
+.order{margin:var(--s2) 0;padding-left:1.4em}
+.note{color:var(--mut);font-size:.9rem}
+.warn{border:2px solid var(--acc);border-radius:10px;padding:var(--s2) var(--s3);font-weight:600}
+main{padding-bottom:var(--s6)}
+#msg{position:fixed;left:var(--s3);right:var(--s3);bottom:var(--s3);max-width:690px;margin:0 auto;padding:var(--s2) var(--s3);border:2px solid var(--acc);border-radius:10px;background:var(--card);color:var(--fg);z-index:8;pointer-events:none}
+#msg:empty{opacity:0}
+input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
+#print{display:none}
+@media print{.wrap,.skip,#msg{display:none!important}#print{display:block;padding:0 4mm;color:#000}#print h3{break-after:avoid}#print p{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}#print div{break-inside:avoid;border-bottom:1px solid #999;padding:4px 0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network unless the app needs it; no personal data; home link first; short words plus icons; offline only where it suits the app.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
+<div class="wrap narrow">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>FolderFlamingo</h1>
+    <button class="ib" id="export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <main id="main" tabindex="-1" class="page">
+    <p class="note">A family folder. Saved on this device only, not encrypted.</p>
+    <nav class="modes" aria-label="Parts">
+      <button class="btn" type="button" data-tab="sitter">Sitter</button>
+      <button class="btn" type="button" data-tab="folder">Folder</button>
+      <button class="btn" type="button" data-tab="kit">Kit</button>
+      <button class="btn" type="button" data-tab="visit">VisitVole</button>
+      <button class="btn" type="button" data-tab="people">People</button>
+    </nav>
+    <p id="msg" role="status"></p>
+
+    <section class="card" id="tab-sitter">
+      <h2>Sitter sheet</h2>
+      <label class="field">Sheet for <select id="kind"><option value="home">Home</option><option value="child">Child</option><option value="pet">Pet</option></select></label>
+      <p class="note">A printed sheet can be read by anyone. Leave out alarm codes, passwords and PINs.</p>
+      <div id="sheet"></div>
+      <button class="btn main" type="button" data-print="sitter">Print sitter sheet</button>
+    </section>
+
+    <section class="card" id="tab-folder" hidden>
+      <h2>If something happens to me</h2>
+      <p class="warn">Do not put passwords or PINs here. Everything is stored unencrypted on this device, and saved copies and printouts are not encrypted either. Anyone who can open them can read them.</p>
+      <h3>Papers</h3><ul class="list" id="list-papers"></ul><button class="btn" type="button" data-add="papers">Add paper</button>
+      <h3>Bills</h3><ul class="list" id="list-bills"></ul><button class="btn" type="button" data-add="bills">Add bill</button>
+      <h3>Contacts</h3><ul class="list" id="list-contacts"></ul><button class="btn" type="button" data-add="contacts">Add contact</button>
+      <h3>Where things are</h3><ul class="list" id="list-things"></ul><button class="btn" type="button" data-add="things">Add thing</button>
+      <div class="row"><button class="btn main" type="button" data-print="folder">Print folder</button></div>
+    </section>
+
+    <section class="card" id="tab-kit" hidden>
+      <h2>Emergency kit and power-cut plan</h2>
+      <h3>Replace soonest first</h3>
+      <ol class="order" id="kitOrder"></ol>
+      <h3>Kit items</h3><ul class="list" id="list-kit"></ul><button class="btn" type="button" data-add="kit">Add item</button>
+      <h3>Who to call</h3><ul class="list" id="list-calls"></ul><button class="btn" type="button" data-add="calls">Add number</button>
+      <label class="field">Power-cut plan <textarea id="plan" maxlength="4000"></textarea></label>
+      <button class="btn main" type="button" data-print="kit">Print kit and plan</button>
+    </section>
+
+    <section class="card" id="tab-visit" hidden>
+      <h2>VisitVole: doctor visit and medicine notebook</h2>
+      <p class="note">For your own notes. It is not medical advice. Ask a doctor or pharmacist about medicines.</p>
+      <h3>Visits</h3><ul class="list" id="list-visits"></ul><button class="btn" type="button" data-add="visits">Add visit</button>
+      <h3>Prescriptions and medicines</h3><ul class="list" id="list-meds"></ul><button class="btn" type="button" data-add="meds">Add medicine</button>
+      <div class="row"><button class="btn main" type="button" data-print="visit">Print notebook</button></div>
+    </section>
+
+    <section class="card" id="tab-people" hidden>
+      <h2>People to stay in touch with</h2>
+      <p class="note">No reminders are sent. Open this page to see who is overdue.</p>
+      <h3>Most overdue first</h3>
+      <ol class="order" id="peopleOrder"></ol>
+      <h3>People</h3><ul class="list" id="list-people"></ul><button class="btn" type="button" data-add="people">Add person</button>
+      <div class="row"><button class="btn main" type="button" data-print="people">Print people</button></div>
+    </section>
+
+    <section class="card">
+      <h2>Your data</h2>
+      <label class="field">Restore from a copy <input id="restore" type="file" accept=".json,application/json"></label>
+      <div class="row"><button class="btn" type="button" id="wipe">Delete all</button></div>
+    </section>
+  </main>
+</div>
+<div id="print"></div>
+<script>
+(function () {
+  "use strict";
+  var STORE = "omn.apps.folderflamingo.v1", HUB = "hub.prefs.v1", root = document.documentElement;
+  var MAX = 200;
+  var SHEETS = {
+    home: ["Home sitter sheet", [["address", "Home address"], ["contacts", "Who to call"], ["utilities", "Heating, water and fuse box"], ["routine", "Bins, post and locks"], ["notes", "Other home notes"]]],
+    child: ["Child sitter sheet", [["name", "Child name"], ["contacts", "Parents or carers to call"], ["doctor", "Doctor"], ["health", "Allergies and health needs"], ["food", "Meals and snacks"], ["routine", "Bedtime and routine"], ["notes", "Comforts and house rules"]]],
+    pet: ["Pet sitter sheet", [["name", "Pet name"], ["contacts", "Owner to call"], ["vet", "Vet"], ["food", "Food and water"], ["health", "Pet medicines and health"], ["routine", "Walks, litter and routine"], ["notes", "Habits and warnings"]]]
+  };
+  var YES = [["", "Not sure"], ["yes", "Yes"], ["no", "No"]];
+  // list: word for one row, fields as [key, label, type]
+  var LISTS = {
+    papers: ["paper", [["what", "Paper"], ["where", "Where it is kept"]]],
+    bills: ["bill", [["what", "Bill"], ["how", "How it is paid"], ["when", "When it is due"]]],
+    contacts: ["contact", [["name", "Contact name"], ["role", "Who they are"], ["phone", "Phone"]]],
+    things: ["thing", [["what", "Thing"], ["where", "Where it is"]]],
+    kit: ["item", [["name", "Item"], ["qty", "Quantity"], ["by", "Replace by", "date"]]],
+    calls: ["number", [["who", "Who"], ["phone", "Number"]]],
+    visits: ["visit", [["date", "Visit date", "date"], ["who", "Seen by"], ["questions", "Questions", "area"], ["said", "What was said", "area"]]],
+    meds: ["medicine", [["name", "Medicine"], ["how", "How it is taken"], ["current", "Current", "yes"], ["helped", "Did it help", "yes"], ["note", "Medicine notes", "area"]]],
+    people: ["person", [["name", "Name"], ["every", "Every how many days", "num"], ["last", "Last contact", "date"]]]
+  };
+  var PRINTS = {
+    folder: ["If something happens to me", [["papers", "Papers"], ["bills", "Bills"], ["contacts", "Contacts"], ["things", "Where things are"]]],
+    kit: ["Emergency kit and power-cut plan", [["kit", "Kit, replace soonest first"], ["calls", "Who to call"]]],
+    visit: ["VisitVole: doctor visit and medicine notebook", [["visits", "Visits"], ["meds", "Prescriptions and medicines"]]],
+    people: ["People to stay in touch with", [["people", "Most overdue first"]]]
+  };
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function fresh() {
+    var d = { app: "folderflamingo", schema: 1, sitter: {}, lists: {}, plan: "" };
+    Object.keys(SHEETS).forEach(function (k) { d.sitter[k] = {}; SHEETS[k][1].forEach(function (f) { d.sitter[k][f[0]] = ""; }); });
+    Object.keys(LISTS).forEach(function (k) { d.lists[k] = []; });
+    return d;
+  }
+
+  // One validator for storage and restore: returns a clean copy or throws.
+  function need(ok) { if (!ok) throw new Error("bad data"); }
+  function obj(v) { need(v && typeof v === "object" && !Array.isArray(v)); return v; }
+  function str(v, max) { need(typeof v === "string" && v.length <= max); return v; }
+  function isDate(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v; }  // no 30 February
+  function field(v, type) {
+    if (type === "num") { need(typeof v === "number" && v % 1 === 0 && v >= 1 && v <= 3650); return v; }
+    if (type === "date") { need(v === "" || (typeof v === "string" && isDate(v))); return v; }
+    if (type === "yes") { need(YES.some(function (y) { return y[0] === v; })); return v; }
+    return str(v, type === "area" ? 4000 : 200);
+  }
+  function clean(v) {
+    obj(v); need(v.app === "folderflamingo" && v.schema === 1);
+    var out = fresh(), sitter = obj(v.sitter), lists = obj(v.lists);
+    Object.keys(SHEETS).forEach(function (k) {
+      var s = obj(sitter[k]); SHEETS[k][1].forEach(function (f) { out.sitter[k][f[0]] = str(s[f[0]], 4000); });
+    });
+    Object.keys(LISTS).forEach(function (k) {
+      need(Array.isArray(lists[k]) && lists[k].length <= MAX);
+      out.lists[k] = lists[k].map(function (row) {
+        obj(row); var r = {}; LISTS[k][1].forEach(function (f) { r[f[0]] = field(row[f[0]], f[2]); }); return r;
+      });
+    });
+    out.plan = str(v.plan, 4000);
+    return out;
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+  function say(t) { $("msg").textContent = t; }
+
+  var data = fresh(), tab = "sitter";
+  var held = false;   // true: unreadable data could not be copied, so nothing may overwrite it
+  var last = null;    // the stored text this tab last saw: a different one means another tab saved
+  function stored() { try { return localStorage.getItem(STORE); } catch (e) { return null; } }
+  function load() {
+    var raw = stored(); held = false; last = raw;
+    if (raw === null) return fresh();
+    try { return clean(JSON.parse(raw)); } catch (e) {}
+    try {
+      var kept = localStorage.getItem(STORE + ".unread");
+      if (kept === null) localStorage.setItem(STORE + ".unread", raw); else if (kept !== raw) held = true;
+    } catch (e) { held = true; }
+    say(held ? "Saved data could not be read, and a copy could not be made. It will not be overwritten. Delete all starts again."
+      : "Saved data could not be read. The original is kept on this device as " + STORE + ".unread until Delete all.");
+    return fresh();
+  }
+  function save() {
+    var failed = "Could not save on this device. Use Save a copy.";
+    if (held) { say(failed); return false; }
+    try {
+      if (localStorage.getItem(STORE) !== last) {
+        data = load(); paint(); say("This was changed in another tab. The newer copy is shown: make your change again."); return false;
+      }
+      var text = JSON.stringify(data); localStorage.setItem(STORE, text); last = text;
+    } catch (e) { say(failed); return false; }
+    return true;
+  }
+
+  // ----- dates and order -----
+  function today() { var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); }
+  function days(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
+  function filled(k) {   // rows with something typed in them
+    return data.lists[k].filter(function (r) { return LISTS[k][1].some(function (f) { return f[2] !== "num" && r[f[0]] !== ""; }); });
+  }
+  function overdue(p) { return p.last ? days(p.last, today()) - p.every : Infinity; }
+  function ordered(k) {
+    var rows = filled(k);
+    if (k === "kit") rows.sort(function (a, b) { return (a.by || "9999-99-99").localeCompare(b.by || "9999-99-99"); });
+    if (k === "people") rows.sort(function (a, b) { var x = overdue(a), y = overdue(b); return x === y ? 0 : x > y ? -1 : 1; });
+    if (k === "visits") rows.sort(function (a, b) { return b.date.localeCompare(a.date); });
+    return rows;
+  }
+  function plural(n) { return n + (n === 1 ? " day" : " days"); }
+  function kitLine(r) {
+    var state = !r.by ? "no replace-by date" : r.by < today() ? "past the replace-by date " + r.by : r.by === today() ? "replace today" : "replace by " + r.by;
+    return (r.name || "Unnamed item") + (r.qty ? " (quantity " + r.qty + ")" : "") + ": " + state;
+  }
+  function personLine(p) {
+    var n = overdue(p);
+    var state = !p.last ? "no contact recorded" : n > 0 ? plural(n) + " overdue" : n === 0 ? "due today" : "due in " + plural(-n);
+    return (p.name || "Unnamed person") + ": " + state + " (every " + plural(p.every) + (p.last ? ", last " + p.last : "") + ")";
+  }
+  function paintOrder() {
+    [["kit", "kitOrder", kitLine], ["people", "peopleOrder", personLine]].forEach(function (o) {
+      var box = $(o[1]); box.textContent = "";
+      ordered(o[0]).forEach(function (r) { box.appendChild(el("li", o[2](r))); });
+    });
+  }
+
+  // ----- editing -----
+  function control(label, type, value, name) {
+    var wrap = el("label", label, "field"), c;
+    if (type === "area") { c = el("textarea"); c.maxLength = 4000; }
+    else if (type === "yes") { c = el("select"); YES.forEach(function (y) { var o = el("option", y[1]); o.value = y[0]; c.appendChild(o); }); }
+    else {
+      c = el("input"); c.type = type === "date" ? "date" : type === "num" ? "number" : "text";
+      if (type === "num") { c.min = "1"; c.max = "3650"; c.step = "1"; c.inputMode = "numeric"; }
+      else if (!type) c.maxLength = 200;
+    }
+    c.value = value; c.setAttribute("aria-label", name); wrap.appendChild(c);
+    return { wrap: wrap, input: c };
+  }
+  function paintList(k) {
+    var box = $("list-" + k), word = LISTS[k][0], rows = data.lists[k];
+    box.textContent = "";
+    rows.forEach(function (row, i) {
+      var li = el("li"), inputs = {};
+      LISTS[k][1].forEach(function (f) {
+        var c = control(f[1], f[2], row[f[0]], f[1] + " " + (i + 1));
+        inputs[f[0]] = c.input;
+        c.input.addEventListener(f[2] === "yes" ? "change" : "input", function () {
+          var v = c.input.value;
+          if (f[2] === "num") { v = Number(v); if (!(v % 1 === 0 && v >= 1 && v <= 3650)) return say("Use a whole number of days from 1 to 3650."); }
+          if (f[2] === "date" && v !== "" && !isDate(v)) return;
+          row[f[0]] = v; if (save()) { say(""); paintOrder(); }
+        });
+        if (f[2] === "num") c.input.addEventListener("change", function () { c.input.value = row[f[0]]; });  // a refused number never stays on screen
+        li.appendChild(c.wrap);
+      });
+      if (k === "people") {
+        var t = el("button", "Talked today", "btn"); t.type = "button"; t.setAttribute("aria-label", "Talked today, person " + (i + 1));
+        t.addEventListener("click", function () { row.last = today(); inputs.last.value = row.last; if (save()) { paintOrder(); say("Marked as talked today."); } });
+        li.appendChild(t);
+      }
+      var x = el("button", "Remove", "btn"); x.type = "button"; x.setAttribute("aria-label", "Remove " + word + " " + (i + 1));
+      x.addEventListener("click", function () {
+        if (!confirm("Remove this " + word + "?")) return;
+        rows.splice(i, 1); paintList(k); paintOrder(); if (save()) say("Removed.");  // the screen always shows what "Save a copy" holds
+      });
+      li.appendChild(x); box.appendChild(li);
+    });
+  }
+  function paintSheet() {
+    var kind = $("kind").value, box = $("sheet"), sheet = data.sitter[kind];
+    box.textContent = "";
+    SHEETS[kind][1].forEach(function (f) {
+      var c = control(f[1], "area", sheet[f[0]], f[1]);
+      c.input.addEventListener("input", function () { sheet[f[0]] = c.input.value; if (save()) say(""); });
+      box.appendChild(c.wrap);
+    });
+  }
+  function paint() { paintSheet(); Object.keys(LISTS).forEach(paintList); $("plan").value = data.plan; paintOrder(); }
+
+  // ----- printing: only the chosen section, as plain text -----
+  function fillPrint(name) {
+    var box = $("print"); box.textContent = "";
+    var add = function (tag, text, parent) { return (parent || box).appendChild(el(tag, text)); };
+    if (name === "sitter") {
+      var kind = $("kind").value;
+      add("h2", SHEETS[kind][0]);
+      SHEETS[kind][1].forEach(function (f) { var v = data.sitter[kind][f[0]]; if (v) { var d = add("div"); add("h3", f[1], d); add("p", v, d); } });
+      return;
+    }
+    add("h2", PRINTS[name][0]);
+    if (name === "visit") add("p", "Your own notes. It is not medical advice.");
+    if (name === "people") add("p", "As of " + today() + ".");
+    PRINTS[name][1].forEach(function (part) {
+      add("h3", part[1]);
+      var rows = ordered(part[0]);
+      if (!rows.length) add("p", "Nothing written yet.");
+      rows.forEach(function (r) {
+        var d = add("div");
+        if (part[0] === "people") { add("p", personLine(r), d); return; }
+        LISTS[part[0]][1].forEach(function (f) {
+          var v = r[f[0]];
+          if (f[2] === "yes") v = YES.filter(function (y) { return y[0] === v; })[0][1];
+          if (v !== "") add("p", f[1] + ": " + v, d);
+        });
+      });
+    });
+    if (name === "kit" && data.plan) { add("h3", "Power-cut plan"); add("p", data.plan); }
+  }
+
+  // ----- look -----
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function sys() { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "charcoal" : "paper"; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return ["paper", "charcoal", "black", "ink"].indexOf(l) >= 0 ? l : null; }
+  var look = readLook() || sys();
+  function paintLook() {
+    root.setAttribute("data-look", look);
+    var lb = $("look"), d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark";
+    lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
+  }
+
+  // ----- controls -----
+  function show(name) {
+    tab = name;
+    all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
+  }
+  all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
+  all("[data-add]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var k = b.getAttribute("data-add"), rows = data.lists[k], row = {};
+      if (rows.length >= MAX) { say("This list is full (" + MAX + "). Remove some first."); return; }
+      LISTS[k][1].forEach(function (f) { row[f[0]] = f[2] === "num" ? 30 : ""; });
+      rows.push(row);
+      var ok = save(); if (data.lists[k] !== rows) return;   // the newer copy from another tab is already shown
+      paintList(k); paintOrder(); if (ok) say("Blank " + LISTS[k][0] + " added.");
+      var first = $("list-" + k).lastChild.querySelector("input"); if (first) first.focus();
+    });
+  });
+  all("[data-print]").forEach(function (b) { b.addEventListener("click", function () { fillPrint(b.getAttribute("data-print")); window.print(); }); });
+  window.addEventListener("beforeprint", function () { fillPrint(tab); });
+  $("kind").addEventListener("change", paintSheet);
+  $("plan").addEventListener("input", function () { data.plan = $("plan").value; if (save()) say(""); });
+  $("export").addEventListener("click", function () {   // always give the user their data back
+    var a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = "folderflamingo-copy.json"; a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say("Copy made. It is not encrypted: keep it somewhere safe.");
+  });
+  $("restore").addEventListener("change", function () {
+    var file = $("restore").files[0]; if (!file) return;
+    var fail = function () { say("That file is not a FolderFlamingo copy, so it was not restored."); };
+    var done = function (text) {
+      var next; try { next = clean(JSON.parse(text.replace(/^\uFEFF/, ""))); } catch (e) { fail(); return; }
+      if (!confirm("Replace everything here with this copy?")) return;
+      data = next; paint(); if (save()) say("Copy restored.");
+    };
+    if (file.size > 10000000) fail(); else file.text().then(done, fail);
+    $("restore").value = "";
+  });
+  $("wipe").addEventListener("click", function () {
+    if (!confirm("Delete all FolderFlamingo data on this device?")) return;
+    try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) { say("Could not delete on this device."); return; }
+    held = false; last = null; data = fresh(); paint(); say("All deleted.");
+  });
+  $("look").addEventListener("click", function () {
+    var cur = root.getAttribute("data-look") || look;
+    look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; try { localStorage.setItem(HUB, JSON.stringify(p)); } catch (e) {} paintLook();
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === HUB || e.key === null) { look = readLook() || sys(); paintLook(); }
+    if ((e.key === STORE || e.key === null) && stored() !== last) { data = load(); paint(); }
+  });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paintLook(); } }); } catch (e) {}
+  paintLook(); show("sitter"); data = load(); paint();
+})();
+</script>
+</body>
+</html>
