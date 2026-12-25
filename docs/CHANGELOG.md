@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-25: The care guides (WidgetWhisperer), the game list (BatteryBingo) and the workstation guide (TowerTinkerer) are also in the Library as data-only packs, and SlySolve's Lights and Dials play inside DiceDigest. The old pages stay live until the owner retires each one. Tests: `builder/test_moved*.py`, `test_portfolio_count.py`.
 - 2026-12-24: The offline tests no longer hang: the test server's queue of 5 refused requests under load, so the worker never installed. Tests: `builder/test_offline_packs.py`.
 - 2026-12-24: The home page lists PlanePeeper as version 0.9.0-single.5, matching the live flight map. Test: `builder/test_hub_external.py`.
 - 2026-12-24: DrizzleDiva no longer says "Needs a connection." when opened in a hidden tab; it shows loading or keeps the last result and fetches when the tab becomes visible. Test: `smoke_drizzlediva.py` `hidden_first_load`.
