@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from browser_harness import ORIGIN, SITE, OfflineFiles  # noqa: E402
+import moved  # noqa: E402
 
 # page id -> localStorage keys it writes. A phase adds its keys here before it retires a page.
 RETIRING = {
@@ -13,18 +14,18 @@ RETIRING = {
     "batterybingo-pc-games": ["rog.shortlist.v1", "rog.views"],
     "towertinkerer-pc-workstation-guide": ["towertinkerer.builds.v1"],
     "slysolve-puzzle-parlour": ["omn.games.slysolve-puzzle-parlour.v1"],
-    "levellore-hades-guide": ["hades-eris-protocol.ticks"],
-    "spoonspool-recipes": ["egg-salad-user-notes", "spoon.cooklog"],
-    "playlistprof": ["playlistprof.library.v1"],
-    "stepsleuth": ["stepsleuth.day.v1"],
-    "rootroutine": ["garden.bed"],
-    "agendaanchor": ["commonground.resume"],
-    "mullmatrix": ["ledgersuite.look"],
+    "levellore-game-guides": ["hades-eris-protocol.ticks", "hades-eris-protocol.spoilers"],
+    "spoonspool-recipes": ["egg-salad-user-notes", "spoon.cooklog", "spoon.favs"],
+    "playlistprof-youtube-channels": ["playlistprof.library.v1", "playlistprof.notes.v1", "ytsubs.look"],
+    "stepsleuth-steps": ["stepsleuth.day.v1"],
+    "rootroutine-planting-calendar": ["garden.bed"],
+    "agendaanchor-sessions": ["commonground.resume"],
+    "mullmatrix-briefs": ["ledgersuite.look"],
     "intelinsight-workbench": ["omn.tools.intelinsight-workbench.v1"],
     "chartchomp-charts": ["tsdash.look"],
-    "castcrumbs": ["cc-recent"],
-    "fixturefortune": ["wc26_picks", "fifawcsim.look"],
-    "yapyard": ["omn.apps.promptpantry-library.v1", "byok-chat-state-v1", "modeltab-state-v1"],
+    "castcrumbs-atlas": ["cc-recent"],
+    "fixturefortune-predictions": ["wc26_picks", "fifawcsim.look"],
+    "yapyard-ai-chat": ["omn.apps.promptpantry-library.v1", "byok-chat-state-v1", "modeltab-state-v1"],
 }
 SERVICE_KEYS = ["modeltab-key-vault-v1", "byok-chat-key-vault-v1"]
 EXPORT = "async () => await OmnevumReset.exportVaultComplete()"
@@ -53,6 +54,12 @@ class RetiredSaves(OfflineFiles):
         keys = [k for group in RETIRING.values() for k in group] + SERVICE_KEYS
         page.evaluate("ks => ks.forEach(k => localStorage.setItem(k, 'seeded:' + k))", keys)
         return page.evaluate(EXPORT)
+
+    def test_the_pages_named_here_exist(self):
+        """A misspelled id would leave its storage rules in place and prove nothing."""
+        registry = json.loads((Path(__file__).with_name("registry.json")).read_text("utf-8"))["pages"]
+        known = {p["id"] for p in registry} | {e["id"] for e in moved.load().values()}
+        self.assertEqual(sorted(set(RETIRING) - known), [])
 
     def test_backup_after_removal(self):
         saved = json.loads(self.backup())["localStorage"]

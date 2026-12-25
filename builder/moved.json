@@ -177,5 +177,43 @@
   "to": "games/dicedigest-board-game-guides",
   "hash": {},
   "fragment": "puzzles"
+ },
+ "guides/levellore-game-guides": {
+  "id": "levellore-game-guides",
+  "pin": "course-library",
+  "aliases": [
+   "guides/hadeserisprotocol",
+   "guides/tartarustactics",
+   "guides/boonbuilder",
+   "guides/boonbuilder-hades-ii-guide",
+   "guides/boonbuilder-hades-guide",
+   "guides/walkthroughwizard-game-guides"
+  ],
+  "to": "library/game-guides",
+  "hash": {}
+ },
+ "recipes/spoonspool-recipes": {
+  "id": "spoonspool-recipes",
+  "pin": "course-library",
+  "aliases": [
+   "recipes/apexeggsalad",
+   "recipes/eggspresseats",
+   "recipes/eggspress-egg-salad",
+   "recipes/reciperolodex-recipes"
+  ],
+  "to": "library/cook",
+  "hash": {}
+ },
+ "references/playlistprof-youtube-channels": {
+  "id": "playlistprof-youtube-channels",
+  "pin": "course-library",
+  "aliases": [
+   "references/youtubesubscriptions",
+   "references/bingebrain",
+   "references/streamscholar",
+   "references/streamscholar-youtube-channels"
+  ],
+  "to": "library/watch-and-learn",
+  "hash": {}
  }
 }

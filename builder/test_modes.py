@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from builder import modes
+from builder import modes, moved
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
@@ -86,6 +86,17 @@ class Table(unittest.TestCase):
 
 
 class Removal(unittest.TestCase):
+    def test_each_old_page_already_has_its_forward(self):
+        """The entry waits while the page is live; removal then needs no further work on addresses."""
+        table = moved.load()
+        registry = json.loads((ROOT / "builder" / "registry.json").read_text(encoding="utf-8"))["pages"]
+        aliases = {p["id"]: p.get("aliases", []) for p in registry}
+        for address, old, app, *_rest in CASES:
+            with self.subTest(address):
+                entry = table.get(old, {})
+                self.assertEqual((entry.get("id"), entry.get("to"), entry.get("pin")), (app, address, "course-library"))
+                self.assertEqual(entry.get("aliases"), aliases[app])
+
     def test_removing_a_page_keeps_the_source_its_mode_builds_from(self):
         from builder import archive
         with tempfile.TemporaryDirectory() as tmp:
