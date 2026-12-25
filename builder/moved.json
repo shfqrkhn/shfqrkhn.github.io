@@ -293,5 +293,25 @@
   ],
   "to": "library/tables/world-cup-2026-results",
   "hash": {}
+ },
+ "tools/yapyard-ai-chat": {
+  "id": "yapyard-ai-chat",
+  "pin": "course-library",
+  "aliases": [
+   "tools/modeltab",
+   "tools/promptplayground",
+   "apps/promptpantry-library",
+   "tools/transcripttidy-ai-exports",
+   "tools/aistudiocleaner",
+   "tools/chatterchomp",
+   "tools/transcripttidy",
+   "tools/promptplayground-ai-chat"
+  ],
+  "to": "library/promptpantry",
+  "hash": {
+   "transcripts": "tools/trimtuck-tools/transcripttidy",
+   "transcripts/help": "tools/trimtuck-tools/transcripttidy",
+   "transcripts/licences": "tools/trimtuck-tools/transcripttidy"
+  }
  }
 }

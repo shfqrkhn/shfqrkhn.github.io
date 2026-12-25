@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper" style="--hue:28">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#faf8f4" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-p+kWxNsVVoiEZscpsYHDiBLXn8EGVQ/5So7S5kIWJJk=' 'sha256-wTuFAsTo+pmvA00DZ6Dgc83d/xSfyJEMXKSFNM3R0O0=' 'sha256-Bgfyj6eKwtwHEwLviizwqEkCeU8mLNClnCD3VuMuCuU='; style-src 'unsafe-inline'; img-src data: blob:; font-src 'none'" />
+    <meta name="description" content="PromptPantry: keep, fill and copy your own AI prompts. Everything stays on this device." />
+    <meta name="application-name" content="PromptPantry" />
+    <meta name="version" content="1.0.0" />
+    <title>PromptPantry</title>
+    <script>
+@@LOOK-BOOTSTRAP:modeltab-look@@
+window.__omnLookAfterPaint=function(t){try{var meta=document.querySelector('meta[name="theme-color"]');if(meta){var bg=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(bg)meta.setAttribute("content",bg);}window.dispatchEvent(new CustomEvent("modeltab-look",{detail:t}));}catch(e){}};
+</script>
+    <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiByb2xlPSJpbWciIGFyaWEtbGFiZWw9IlByb21wdFBsYXlncm91bmQgaWNvbiI+CiAgPHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIHJ4PSI4NCIgZmlsbD0iIzFFMUUxRSIvPgogIDxwYXRoIGQ9Ik0xNTAgMTE2aDIzNmMyNSAwIDQ2IDIxIDQ2IDQ2djIxNEgxNTBjLTI1IDAtNDYtMjEtNDYtNDZWMTYyYzAtMjUgMjEtNDYgNDYtNDZ6IiBmaWxsPSIjMkIyQjJCIi8+CiAgPHBhdGggZD0iTTExOCAxNTRoMjM2YzI1IDAgNDYgMjEgNDYgNDZ2MjE0SDExOGMtMjUgMC00Ni0yMS00Ni00NlYyMDBjMC0yNSAyMS00NiA0Ni00NnoiIGZpbGw9IiNBOUFFRUEiLz4KICA8cGF0aCBkPSJNMTU0IDIxM2g0Nmw1NiA5MiA1Ni05Mmg0NnYxNDNoLTM5di04MmwtNDMgNzBoLTMybC00My03MHY4MmgtNDNWMjEzeiIgZmlsbD0iIzE0MTYyRSIvPgogIDxwYXRoIGQ9Ik0zMTcgMTU0aDM3YzI1IDAgNDYgMjEgNDYgNDZ2MzFoLTgzdi03N3oiIGZpbGw9IiNFQ0U4REYiLz4KPC9zdmc+Cg==" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="data:image/png;base64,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" />
+    <style>
+[hidden]{display:none!important}
+/* @@KIT-CSS:Chat@@ */
+[hidden]{display:none!important}
+:root{--surface:var(--card);--ink:var(--fg);--muted:var(--mut);--accent:var(--acc);--accent-ink:var(--on-acc);--edge:#7D745F;--danger:#9B2C2C;--success:#2F6B3A;--warning:#7A5200;--scrim:rgb(33 31 26 / 45%);--shadow-pop:0 8px 24px rgb(33 31 26 / 16%)}
+:root[data-look=charcoal],:root[data-look=black]{--edge:#8C8C8C;--danger:#F29A9A;--success:#8FD19B;--warning:#E6C068;--scrim:rgb(0 0 0 / 55%);--shadow-pop:0 8px 24px rgb(0 0 0 / 40%)}
+:root[data-look=black]{--scrim:rgb(0 0 0 / 70%);--shadow-pop:none}
+@media (prefers-color-scheme: dark){:root[data-look=auto]{--edge:#8C8C8C;--danger:#F29A9A;--success:#8FD19B;--warning:#E6C068;--scrim:rgb(0 0 0 / 55%);--shadow-pop:0 8px 24px rgb(0 0 0 / 40%)}}
+:root{--focus: var(--accent);
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-read: "Spectral", Georgia, "Times New Roman", serif;
+  --font-code: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace;
+  --fs-meta: 1rem;
+  --print-bg: #FFFFFF;
+  --print-ink: #000000;
+  --print-muted: #333333;
+  --print-line: #999999;
+  --print-edge: #666666;
+  --fs-ui: 1rem;
+  --fs-read: 1.1875rem;
+  --fs-title: 1.375rem;
+  --r-control: 8px;
+  --r-panel: 16px;
+  --r-code: 4px;
+  --target: 44px;
+  --dur: 160ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --sidebar: clamp(264px, 20vw, 360px);
+  --settings: clamp(340px, 24vw, 480px);
+  --col: 56rem;
+  --pad: clamp(12px, 2.4vw, 32px);
+  font-family: var(--font-ui);
+  font-size: var(--fs-ui);}
+html,body{height: 100%;}
+body{margin: 0;
+  display: grid;
+  grid-template-rows: max-content minmax(min-content, 1fr) max-content;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;}
+body::after{position: fixed;
+  z-index: 15;
+  inset: 0;
+  pointer-events: none;
+  background: var(--scrim);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+  content: "";}
+button,input,textarea,select{font: inherit; color: inherit;}
+button{border: 0; cursor: pointer; background: none;}
+button:disabled{cursor: not-allowed; opacity: 0.55;}
+a{color: inherit; text-underline-offset: 0.2em;}
+.ph{padding-inline: var(--pad); background: var(--surface); border-bottom: 1px solid var(--line);}
+.ph .appic{color: var(--acc); width: 28px; height: 28px; margin-left: var(--s1);}
+.ph h1{margin: 0 auto 0 0; min-width: 0; overflow-wrap: anywhere; line-height: 1.15; font-weight: 700;}
+.lookib{position: relative;}
+.lookib select{position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: pointer; border: 0; border-radius: 50%;}
+.lookib:focus-within{outline: 3px solid var(--acc); outline-offset: 2px;}
+.lookib select:focus-visible{outline: 0;}
+@media (max-width: 440px){.ph{gap: var(--s1); padding-inline: var(--s3);}
+.ph h1{font-size: 1.1rem;}
+.ph .appic{width: 24px; height: 24px; margin-left: 0;}}
+@media (max-width: 340px){.ph h1{font-size: .95rem;}
+.ph .appic{display: none;}}
+input,textarea,select{width: 100%;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  color: var(--ink);}
+input,select{height: var(--target); padding: 0 var(--s3);}
+textarea{padding: var(--s3); line-height: 1.5; resize: vertical;}
+input::placeholder,textarea::placeholder{color: var(--muted); opacity: 1;}
+input[type="checkbox"]{width: 36px; height: 36px; accent-color: var(--accent); flex: 0 0 auto;}
+.message{display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--s4); padding: var(--s4) 0; border-top: 1px solid var(--line);}
+.message:first-child{border-top: 0;}
+.role{padding: 2px var(--s3) 0 0; border-right: 1px solid var(--line); color: var(--ink); font-size: var(--fs-meta); font-weight: 700; overflow-wrap: anywhere;}
+.hint{margin: var(--s1) 0 0; color: var(--muted); font-size: var(--fs-meta); line-height: 1.45; overflow-wrap: anywhere;}
+dialog{width: min(40rem, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--edge); border-radius: var(--r-panel); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-pop);}
+dialog::backdrop{background: var(--scrim);}
+@media (max-width: 820px){.message{grid-template-columns: minmax(0, 1fr); gap: var(--s1);}
+.role{border-right: 0; padding-right: 0;}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;}}
+@media print{html,html[data-look][data-app]{--bg: var(--print-bg); --surface: var(--print-bg); --ink: var(--print-ink); --muted: var(--print-muted); --line: var(--print-line); --edge: var(--print-edge); --scrim: transparent; --shadow: none; --shadow-pop: none; --card: var(--print-bg); --fg: var(--print-ink); --mut: var(--print-muted);
+    color-scheme: light;}
+html,body{height: auto !important; min-height: 0 !important; overflow: visible !important; display: block !important; background: var(--print-bg) !important; color: var(--print-ink) !important;}
+body::after{display: none !important;}
+.ph,dialog [data-close-dialog]{display: none !important;}
+.message{max-width: none !important;}
+.message{break-inside: auto;}
+body:has(dialog[open]) > :not(dialog){display: none !important;}
+dialog:not([open]){display: none !important;}
+dialog[open]{position: static !important; display: block !important; width: auto !important; max-width: none !important; height: auto !important; max-height: none !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; color: var(--print-ink) !important; background: var(--print-bg) !important;}
+dialog[open]::backdrop{display: none !important; background: transparent !important;}
+a[href^="http"]::after{content: none;}}
+[data-view="prompts"] svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+[data-view="prompts"] .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[data-view="prompts"] .sec{margin:var(--s3) 0}
+[data-view="prompts"] .sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+[data-view="prompts"] .sec>summary::-webkit-details-marker{display:none}
+[data-view="prompts"] .sec h2{margin:0;font-size:1.1rem}
+[data-view="prompts"] a,[data-view="prompts"] button,[data-view="prompts"] input,[data-view="prompts"] summary,[data-view="prompts"] label{touch-action:manipulation}
+[data-view="prompts"] [hidden]{display:none!important}
+[data-view="prompts"] .view{margin:var(--s3) 0}
+[data-view="prompts"] .state{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s4);margin:0;padding:0 0 var(--s2);color:var(--mut);font-size:.9rem;min-height:1.6em}
+[data-view="prompts"] .state b{font-weight:500}
+[data-view="prompts"] .state .bad{color:var(--fg);font-weight:700}
+[data-view="prompts"] .tools,[data-view="prompts"] .row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin:var(--s2) 0}
+[data-view="prompts"] .b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 var(--s4);border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;cursor:pointer;font-weight:500;text-decoration:none}
+[data-view="prompts"] .b svg{width:1.25em;height:1.25em}
+[data-view="prompts"] .b:hover{border-color:var(--acc)}
+[data-view="prompts"] .b.p{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+[data-view="prompts"] .b[aria-pressed=true]{border-color:var(--acc);border-width:2px}
+[data-view="prompts"] .b.sm{min-height:36px;padding:0 var(--s3);font-size:.9rem;background:none}
+[data-view="prompts"] .b[disabled]{opacity:.55;cursor:not-allowed}
+[data-view="prompts"] input[type=text],[data-view="prompts"] input[type=search],[data-view="prompts"] input[type=number],[data-view="prompts"] textarea,[data-view="prompts"] select{display:block;width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
+[data-view="prompts"] textarea{resize:vertical;line-height:1.45}
+[data-view="prompts"] .tx{min-height:7.5em}
+[data-view="prompts"] .fld{margin:var(--s3) 0}
+[data-view="prompts"] .fld label,[data-view="prompts"] .lbl{display:block;font-weight:600;margin-bottom:var(--s1)}
+[data-view="prompts"] .hint{margin:var(--s1) 0 0;color:var(--mut);font-size:.88rem}
+[data-view="prompts"] .two{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+[data-view="prompts"] .filters{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin:var(--s2) 0}
+[data-view="prompts"] .ck{display:flex;align-items:center;gap:var(--s2);min-height:44px;cursor:pointer}
+[data-view="prompts"] .ck input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+[data-view="prompts"] .pi{display:block;margin:0;padding:var(--s3) 0;border:0;border-top:1px solid var(--line)}
+[data-view="prompts"] .pi h3{margin:0;font-size:1.05rem;overflow-wrap:anywhere}
+[data-view="prompts"] .pi.old{opacity:.8}
+[data-view="prompts"] .pi p{margin:var(--s1) 0}
+[data-view="prompts"] .meta{color:var(--mut);font-size:.85rem}
+[data-view="prompts"] .tags{display:flex;flex-wrap:wrap;gap:var(--s1);margin:var(--s1) 0}
+[data-view="prompts"] .tag{min-height:32px;padding:0 var(--s3);border:1px solid var(--line);border-radius:8px;background:none;color:var(--mut);cursor:pointer;font-size:.85rem}
+[data-view="prompts"] .tag:hover{border-color:var(--acc);color:var(--fg)}
+[data-view="prompts"] .pv{white-space:pre-wrap;overflow-wrap:anywhere;padding:var(--s3);border:1px solid var(--line);border-radius:10px;background:var(--card);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:72ch;max-height:50vh;overflow:auto}
+[data-view="prompts"] .warn{margin:var(--s2) 0;color:var(--fg)}
+[data-view="prompts"] .err{margin:var(--s2) 0;font-weight:700;min-height:1.2em}
+[data-view="prompts"] .note{margin:var(--s3) 0;padding:var(--s3);border:1px solid var(--line);border-radius:10px;background:var(--card)}
+[data-view="prompts"] .vars{margin:var(--s3) 0;padding:var(--s3) 0 0;border:0;border-top:1px solid var(--line);min-width:0}
+[data-view="prompts"] .vars legend{padding:0 var(--s2);font-weight:700}
+[data-view="prompts"] .vars .two{margin:var(--s2) 0}
+[data-view="prompts"] #pp-help{padding:var(--s1) var(--s4)}
+[data-view="prompts"] #pp-help p,[data-view="prompts"] #pp-help li{margin:var(--s1) 0}
+[data-view="prompts"] #pp-help code{background:var(--bg);padding:0 4px;border-radius:4px}
+[data-view="prompts"] .dock{position:sticky;bottom:0;z-index:2;margin:var(--s3) 0 0;padding:var(--s3) 0 max(var(--s3),env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+[data-view="prompts"] .lnk{all:unset;cursor:pointer;color:var(--fg);font-weight:600;border-radius:6px}
+[data-view="prompts"] .lnk:hover{text-decoration:underline;text-underline-offset:3px}
+[data-view="prompts"] .lnk:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[data-view="prompts"] .num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-transparency:reduce){[data-view="prompts"] .dock{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+@media (forced-colors:active){[data-view="prompts"] .dock,[data-view="prompts"] .pv,[data-view="prompts"] .note{background:Canvas;border:1px solid CanvasText;-webkit-backdrop-filter:none;backdrop-filter:none}
+[data-view="prompts"] .b,[data-view="prompts"] .tag,[data-view="prompts"] input,[data-view="prompts"] textarea,[data-view="prompts"] select{border:1px solid ButtonText}
+[data-view="prompts"] .b.p{background:Highlight;color:HighlightText}}
+@media (prefers-reduced-motion:no-preference){[data-view="prompts"] .view{animation:ppin .15s ease-out}
+[data-view="prompts"] .b{transition:border-color .15s,scale .12s}
+[data-view="prompts"] .b:active{scale:.96;transform:none}
+@keyframes ppin{from{opacity:0}to{opacity:1}}}
+@media (max-width:420px){[data-view="prompts"] .two{grid-template-columns:1fr}}
+@media print{[data-view="prompts"] .tools,[data-view="prompts"] .filters,[data-view="prompts"] .row,[data-view="prompts"] .state{display:none!important}
+[data-view="prompts"] .pv{white-space:pre-wrap;overflow-wrap:anywhere;padding:var(--s3);border:1px solid var(--line);border-radius:10px;background:var(--card);font:1rem/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:72ch;max-height:50vh;overflow:auto}}
+[data-view="prompts"] h1,[data-view="prompts"] .pi h3,[data-view="prompts"] #pp-u-h,[data-view="prompts"] #pp-e-h,[data-view="prompts"] #pp-r-h{font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif;font-weight:500;letter-spacing:0}
+[data-view="prompts"] #pp-u-h,[data-view="prompts"] #pp-e-h,[data-view="prompts"] #pp-r-h{font-size:1.5rem;margin:var(--s2) 0}
+[data-view="prompts"] .pi h3{font-size:1.15rem}
+[data-view="prompts"] .pi{border-top:1px dashed var(--line)}
+[data-view="prompts"] .pi:first-child{border-top:2px solid var(--fg)}
+[data-view="prompts"] .tag{border-style:dashed}
+[data-view="prompts"] .lbl{font-size:.8rem;color:var(--mut);font-weight:500}
+[data-view="prompts"] .pv{padding:0 var(--s3) 0 3rem;font-size:1rem;line-height:1.55rem;background-color:var(--card);background-attachment:local;background-image:linear-gradient(90deg,transparent 2.4rem,color-mix(in srgb,var(--acc) 55%,transparent) 2.4rem,color-mix(in srgb,var(--acc) 55%,transparent) calc(2.4rem + 1px),transparent calc(2.4rem + 1px)),repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.55rem - 1px),color-mix(in srgb,var(--line) 45%,transparent) calc(1.55rem - 1px),color-mix(in srgb,var(--line) 45%,transparent) 1.55rem)}
+[data-view="prompts"] .tag{padding-left:22px;background:radial-gradient(circle at 11px 50%,var(--bg) 0 3px,var(--line) 3px 4px,transparent 4px) no-repeat}
+[data-view="prompts"] #pp-list{container-type:inline-size}
+@container (min-width:640px){[data-view="prompts"] #pp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));column-gap:var(--s4)}
+[data-view="prompts"] .pi:first-child{border-top:1px dashed var(--line)}}
+[data-view="prompts"] .stamp{position:absolute;right:var(--s4);bottom:calc(100% + var(--s2));padding:2px var(--s3);border:2px solid var(--acc);border-radius:6px;color:var(--acc);font:700 .9rem Georgia,serif;text-transform:uppercase;letter-spacing:.08em;pointer-events:none;rotate:-6deg}
+[data-view="prompts"] .dock{position:sticky}
+@media (max-width:760px){.ph{flex-wrap:wrap}}
+.vpanel{min-width:0;min-height:0;padding:var(--s4) var(--pad) var(--s6)}
+.vpanel[hidden]{display:none}
+.vpanel,.vpanel *,.vpanel *::before,.vpanel *::after{box-sizing:border-box}
+[data-view="prompts"]{--acc:hsl(var(--hue) var(--app-s) var(--app-l));--on-acc:var(--app-on);--accent:var(--acc);--accent-ink:var(--on-acc);--focus:var(--acc);color:var(--ink)}
+[data-view="prompts"]{--hue:28}
+[data-view="prompts"] .pp-wrap{max-width:720px;margin:0 auto}
+[data-view="prompts"] .pp-bar{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s2)}
+[data-view="prompts"] .pp-ttl{margin:0 auto 0 0;font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif;font-weight:500;font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;overflow-wrap:anywhere}
+[data-view="prompts"] input,[data-view="prompts"] select,[data-view="prompts"] textarea{border-color:var(--line);background:var(--bg)}
+[data-view="prompts"] .ck input{height:24px}
+[data-view="prompts"] .ib svg{width:24px;height:24px}
+[data-view="prompts"] .b,[data-view="prompts"] input[type=text],[data-view="prompts"] input[type=search],[data-view="prompts"] input[type=number],[data-view="prompts"] textarea,[data-view="prompts"] select,[data-view="prompts"] .pv,[data-view="prompts"] .tag{border-radius:0}
+@media print{[data-view="prompts"] .pv{border-radius:0}}
+html,body{height:auto}
+body{display:block;margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);line-height:1.5}
+.ph{display:flex;align-items:center;gap:var(--s2);padding-block:var(--s2)}
+.ph h1{font-size:1.25rem}
+body::after{display:none}
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="ph">
+      <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum home"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+      <svg class="tb appic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4"/></svg>
+      <h1>PromptPantry</h1>
+      <button id="helpBtn" class="ib" type="button" aria-label="Help" title="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg></button>
+      <button class="ib lookib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+    </header>
+    <main id="main" tabindex="-1">
+    <section id="panel-prompts" class="vpanel" data-view="prompts">
+<div class="pp-wrap">
+<div class="pp-bar"><h2 class="pp-ttl">Prompt Library</h2>
+<button class="ib" id="pp-export" type="button" aria-label="Back up" title="Back up"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button></div>
+<p class="state" role="status"><b id="pp-save">Loading</b><span id="pp-msg"></span></p>
+<div id="pp-main" tabindex="-1">
+    <section id="pp-v-list" class="view">
+      <div class="tools">
+        <button class="b p" id="pp-new" type="button"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 12h6"/><path d="M12 9v6"/><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14"/></svg><span>New prompt</span></button>
+        <button class="b" id="pp-restore" type="button"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 18a3.5 3.5 0 0 0 0 -7h-1a5 4.5 0 0 0 -11 -2a4.6 4.4 0 0 0 -2.1 8.4"/><path d="M12 13l0 9"/><path d="M9 19l3 3l3 -3"/></svg><span>Restore backup</span></button>
+        <button class="b" id="pp-csv" type="button" title="Add prompts from a CSV with act and prompt columns, such as the prompts.chat file">Add prompts from CSV</button>
+      </div>
+      <div class="fld"><label for="pp-q">Search</label><input id="pp-q" type="search" autocomplete="off" placeholder="Words from the title, tags or text"></div>
+      <div class="filters">
+        <div><label class="vh" for="pp-f-cat">Category</label><select id="pp-f-cat"></select></div>
+        <div><label class="vh" for="pp-f-col">Collection</label><select id="pp-f-col"></select></div>
+        <label class="ck"><input id="pp-f-fav" type="checkbox"><span>Favorites only</span></label>
+        <label class="ck"><input id="pp-f-arch" type="checkbox"><span>Show archived</span></label>
+      </div>
+      <p class="meta num" id="pp-count" aria-live="polite"></p>
+      <div id="pp-list"></div>
+      <div id="pp-empty" class="none" hidden><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4"/></svg><span id="pp-empty-t"></span><button class="b" id="pp-clear" type="button">Clear search and filters</button></div>
+    </section>
+
+    <section id="pp-v-use" class="view" hidden>
+      <div>
+        <h2 id="pp-u-h" tabindex="-1"></h2>
+        <p class="meta" id="pp-u-meta"></p>
+        <p id="pp-u-desc"></p>
+        <div id="pp-u-form"></div>
+        <p class="lbl">Preview</p>
+        <div id="pp-pv" class="pv" tabindex="0" aria-label="Prompt preview"></div>
+        <ul id="pp-u-warn" class="plain warn"></ul>
+        <div class="row">
+          <button class="b sm" id="pp-u-edit" type="button">Edit</button>
+          <button class="b sm" id="pp-u-dup" type="button">Duplicate</button>
+          <button class="b sm" id="pp-u-fav" type="button" aria-pressed="false">Favorite</button>
+          <button class="b sm" id="pp-u-arch" type="button">Archive</button>
+          <button class="b sm" id="pp-u-del" type="button" hidden>Delete forever</button>
+        </div>
+        <div class="dock row">
+          <span id="pp-stamp" class="stamp" aria-hidden="true" hidden>Copied</span>
+          <button class="b p" id="pp-u-copy" type="button"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 3v4a1 1 0 0 0 1 1h4"/><path d="M18 17h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h4l5 5v7a2 2 0 0 1 -2 2"/><path d="M16 17v2a2 2 0 0 1 -2 2h-7a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2h2"/></svg><span>Copy</span></button>
+          <button class="b" id="pp-u-back" type="button"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 6l-6 6l6 6"/></svg><span>Back</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="pp-v-edit" class="view" hidden>
+      <h2 id="pp-e-h" tabindex="-1">Edit prompt</h2>
+      <div class="fld"><label for="pp-e-title">Title</label><input id="pp-e-title" type="text" maxlength="120" autocomplete="off"></div>
+      <div class="fld"><label for="pp-e-desc">Short description</label><input id="pp-e-desc" type="text" maxlength="600" autocomplete="off"></div>
+      <div class="fld"><label for="pp-e-kind">Kind</label><select id="pp-e-kind"></select><p class="hint" id="pp-e-khint"></p></div>
+      <div class="two">
+        <div class="fld"><label for="pp-e-cat">Category</label><input id="pp-e-cat" type="text" list="pp-dl-cat" maxlength="40" autocomplete="off"></div>
+        <div class="fld"><label for="pp-e-col">Collection</label><input id="pp-e-col" type="text" list="pp-dl-col" maxlength="40" autocomplete="off"></div>
+      </div>
+      <datalist id="pp-dl-cat"></datalist><datalist id="pp-dl-col"></datalist>
+      <div class="fld"><label for="pp-e-tags">Tags, separated by commas</label><input id="pp-e-tags" type="text" autocomplete="off"></div>
+      <div class="fld"><label for="pp-e-note">Written for (optional)</label><input id="pp-e-note" type="text" maxlength="120" autocomplete="off"><p class="hint">A note for you, such as the tool you use it with. It never changes the text.</p></div>
+      <label class="ck" id="pp-e-labw"><input id="pp-e-lab" type="checkbox"><span>Show section labels when copying</span></label>
+      <div id="pp-e-fields"></div>
+      <div class="fld"><label for="pp-e-fsel">Insert a fragment</label>
+        <div class="row"><select id="pp-e-fsel"></select><button class="b sm" id="pp-e-fins" type="button">Insert a copy</button></div>
+        <p class="hint">The prompt keeps its own copy. Changing the fragment later does not change it.</p></div>
+      <p id="pp-e-slot" class="note" hidden><span id="pp-e-slottxt"></span> <button class="b sm" id="pp-e-slotgo" type="button">Convert</button> <button class="b sm" id="pp-e-slotundo" type="button" hidden>Undo</button></p>
+      <div id="pp-e-vars"></div>
+      <p id="pp-e-err" class="err" role="alert"></p>
+      <div class="row">
+        <button class="b p" id="pp-e-save" type="button">Save</button>
+        <button class="b" id="pp-e-cancel" type="button">Cancel</button>
+      </div>
+    </section>
+
+    <section id="pp-v-restore" class="view" hidden>
+      <h2 id="pp-r-h" tabindex="-1">Restore backup</h2>
+      <p id="pp-r-info"></p>
+      <ul id="pp-r-list" class="plain"></ul>
+      <div class="row">
+        <button class="b p" id="pp-r-go" type="button">Replace my library</button>
+        <button class="b" id="pp-r-cancel" type="button">Cancel</button>
+      </div>
+    </section>
+
+    <details class="sec card" id="pp-help">
+      <summary><h2>Help</h2></summary>
+      <p>Everything stays on this device. Nothing is sent anywhere. Values you type in a fill-in form are not saved.</p>
+      <p>Mark a blank in a prompt with <code>{{name}}</code>. Names start with a letter and use letters, digits and underscores, and capitals matter. Every use of a name is filled. To show the characters literally, write <code>\{{</code>. A filled value is never scanned again.</p>
+      <p>Copy is blocked while a required blank is empty. If the browser refuses the clipboard, the preview is selected so you can copy it yourself.</p>
+      <p>A kind only supplies section labels. Fragments are reusable blocks you insert as a copy. Prompts over 50,000 characters are refused, never cut.</p>
+      <p>Text written as <code>[LABEL: hint]</code> can be converted to a blank. You choose; nothing is converted on its own.</p>
+      <p>Back up writes all prompts to a file. Restore shows what the file holds, then replaces the whole library or nothing.</p>
+      <p>Images are not stored. If a prompt expects a picture, attach it in the tool you paste into.</p>
+      <p><a href="../../tools/trimtuck-tools/transcripttidy/">TranscriptTidy</a> now holds the transcript tidying. The YapYard chat is retiring: its saved keys do not move here, and Reset on this page also deletes the old YapYard chats and keys saved on this device, so back up first.</p>
+      <div class="row"><button class="b sm" id="pp-h-seed" type="button">Add the starter prompts back</button></div>
+    </details>
+</div>
+</div>
+<input type="file" id="pp-file" accept="application/json,.json,.csv,text/csv" class="vh" tabindex="-1" aria-hidden="true">
+    </section>
+    <script>
+(function () {
+  "use strict";
+  var KEY = "omn.apps.promptpantry-library.v1";
+  var LIMIT = 50000, OUTMAX = 100000, NAME = /^[A-Za-z][A-Za-z0-9_]*$/;
+  var KINDS = {
+    "text-task": { n: "Text task", l: ["Role", "Context", "Task", "Constraints", "Output", "Evaluation"], h: "Sections: Role, Context, Task, Constraints, Output, Evaluation." },
+    "image-transform": { n: "Image restyle", l: ["Instruction", "Style", "Interpretation", "World", "Fusion", "Systems", "Constraint"], h: "Restyle a supplied picture or description. Sections: Instruction, Style, Interpretation, World, Fusion, Systems, Constraint." },
+    "image-create": { n: "Image create", l: ["Subject", "Style", "Composition", "Lighting", "Palette", "Constraint"], h: "A new picture from words. Sections: Subject, Style, Composition, Lighting, Palette, Constraint." },
+    "fragment": { n: "Fragment", l: [], h: "A reusable block to insert into other prompts. No sections." },
+    "freeform": { n: "Freeform", l: [], h: "Any text. No sections; copied exactly as written." }
+  };
+  var KORDER = ["image-transform", "image-create", "text-task", "fragment", "freeform"];
+  var META0 = { label: "", hint: "", required: true, def: "", max: 2000 };
+
+  function $(id) { return document.getElementById("pp-" + id); }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  // ---- validation: one path for storage reads and for restore files; it never shortens text
+  function S(v, max, what) {
+    if (v == null) return "";
+    if (typeof v !== "string") throw new Error(what + " must be text");
+    if (v.length > max) throw new Error(what + " is longer than " + max + " characters");
+    return v;
+  }
+  function plainObj(o) { return o && typeof o === "object" && !Array.isArray(o); }
+  function stampOr(v) { var n = +v; return Number.isFinite(n) && n > 0 && Math.abs(n) <= 8.64e15 ? n : Date.now(); }
+  function fields(p) { var L = KINDS[p.kind].l; return L.length ? L.map(function (l) { return p.sections[l] || ""; }) : [p.body]; }
+  function size(p) { return fields(p).join("").length; }
+  function clean(p, info) {
+    if (!plainObj(p)) throw new Error("An entry is not a prompt");
+    var q = { id: S(p.id, 80, "id") || uid(), title: S(p.title, 120, "title"), desc: S(p.desc, 600, "description"), kind: p.kind, category: S(p.category, 40, "category"),
+      collection: S(p.collection, 40, "collection"), tags: [], body: S(p.body, LIMIT, "text"), sections: {}, vars: {}, labels: p.labels !== false, favorite: p.favorite === true,
+      archived: p.archived === true, targetNote: S(p.targetNote, 120, "note"), origin: p.origin === "starter" ? "starter" : "user", created: stampOr(p.created), updated: stampOr(p.updated) };
+    if (!q.title.trim()) throw new Error("A prompt has no title");
+    var lost = 0;
+    if (Array.isArray(p.tags)) p.tags.forEach(function (t) {
+      t = S(t, 30, "tag").trim().toLowerCase();
+      if (t && q.tags.indexOf(t) < 0) {
+        if (q.tags.length < 20) q.tags.push(t);
+        else { lost = 1; if (info) info.trimmedTags = (info.trimmedTags || 0) + 1; }
+      }
+    });
+    var secs = plainObj(p.sections) ? p.sections : {};
+    if (typeof q.kind !== "string" || !has(KINDS, q.kind)) {
+      if (info && p.kind != null) info.unknown++;
+      q.kind = "freeform";
+      var extra = Object.keys(secs).filter(function (k) { return typeof secs[k] === "string" && secs[k]; }).map(function (k) { return k + ":\n" + secs[k]; }).join("\n\n");
+      if (extra) q.body = q.body ? q.body + "\n\n" + extra : extra;
+    } else {
+      KINDS[q.kind].l.forEach(function (l) { q.sections[l] = S(secs[l], LIMIT, "section"); });
+      Object.keys(secs).forEach(function (k) {
+        if (KINDS[q.kind].l.indexOf(k) < 0 && secs[k] != null && (typeof secs[k] !== "string" || secs[k].trim())) {
+          lost = 1;
+          if (info) info.extraSections = (info.extraSections || 0) + 1;
+        }
+      });
+    }
+    var v = plainObj(p.vars) ? p.vars : {};
+    Object.keys(v).forEach(function (n) {
+      if (!NAME.test(n) || !plainObj(v[n])) {
+        lost = 1;
+        if (info) {
+          if (!info.invalidVars) info.invalidVars = [];
+          var label = String(n).replace(/[\x00-\x1F\x7F]/g, "").slice(0, 40) || "(empty)";
+          if (info.invalidVars.indexOf(label) < 0) info.invalidVars.push(label);
+          info.invalidVarCount = (info.invalidVarCount || 0) + 1;
+        }
+        return;
+      }
+      var m = +v[n].max; q.vars[n] = { label: S(v[n].label, 60, "label"), hint: S(v[n].hint, 200, "hint"), required: v[n].required === true, def: S(v[n].def, 2000, "default"), max: m >= 1 && m <= 20000 ? Math.floor(m) : 2000 };
+    });
+    if (size(q) > LIMIT) throw new Error("\"" + q.title + "\" is longer than " + LIMIT + " characters");
+    if (lost && info) info.trimmed = (info.trimmed || 0) + 1;
+    return q;
+  }
+  function trimSummary(info) {
+    if (!info || !info.trimmed) return "";
+    var parts = [];
+    if (info.extraSections) parts.push(info.extraSections + " extra " + (info.extraSections === 1 ? "section" : "sections"));
+    if (info.trimmedTags) parts.push(info.trimmedTags + (info.trimmedTags === 1 ? " tag" : " tags") + " beyond 20");
+    if (info.invalidVarCount) {
+      var names = (info.invalidVars || []).slice(0, 5);
+      var more = (info.invalidVars || []).length - names.length;
+      var list = names.length ? " (" + names.join(", ") + (more > 0 ? ", +" + more + " more" : "") + ")" : "";
+      parts.push(info.invalidVarCount + " invalid variable " + (info.invalidVarCount === 1 ? "name" : "names") + list);
+    }
+    var detail = parts.length ? " (" + parts.join("; ") + ")" : "";
+    return info.trimmed + (info.trimmed === 1 ? " prompt had" : " prompts had") + " parts trimmed" + detail + ". Those parts are left out; your file is unchanged.";
+  }
+
+  // ---- placeholders: {{name}}; \{{ writes {{ ; values are never scanned again
+  function compile(p, lab) {
+    var L = KINDS[p.kind].l; if (!L.length) return p.body;
+    var out = []; L.forEach(function (l) { var t = p.sections[l]; if (t && t.trim()) out.push(lab === false ? t : l + ":\n" + t); });
+    return out.join("\n\n");
+  }
+  function scan(text) {
+    var names = [], bad = 0, re = /(\\)?\{\{([^{}\n]{0,60})\}\}/g, m;
+    while ((m = re.exec(text))) { if (m[1]) continue; if (NAME.test(m[2])) { if (names.indexOf(m[2]) < 0) names.push(m[2]); } else bad++; }
+    return { names: names, bad: bad };
+  }
+  function metaOf(p, n) { return has(p.vars, n) ? p.vars[n] : META0; }
+  function render(p, vals) {
+    var text = compile(p, p.labels), sc = scan(text), miss = [], over = [];
+    var out = text.replace(/\\\{\{|\{\{([A-Za-z][A-Za-z0-9_]*)\}\}/g, function (m, n) {
+      if (!n) return "{{";
+      var d = metaOf(p, n), v = has(vals, n) && vals[n] !== "" ? vals[n] : d.def;
+      if (d.required && v.trim() === "") { if (miss.indexOf(n) < 0) miss.push(n); return m; }
+      if (v.length > d.max && over.indexOf(n) < 0) over.push(n);
+      return v;
+    });
+    return { text: out, names: sc.names, bad: sc.bad, miss: miss, over: over, long: out.length > OUTMAX };
+  }
+  function wantsAttach(p, names) {
+    if (p.kind === "image-transform") return true;
+    return names.some(function (n) { var d = metaOf(p, n); return /attach/i.test(d.hint + " " + d.label + " " + d.def); });
+  }
+
+  // ---- starter prompts (original text; no real people or artists)
+  function seed(id, kind, title, desc, cat, tags, secs, body, vars) {
+    return { id: id, title: title, desc: desc, kind: kind, category: cat, collection: "", tags: tags, body: body || "", sections: secs || {}, vars: vars || {}, labels: kind.indexOf("text") === 0, favorite: false, archived: false, targetNote: "", origin: "starter", created: 1, updated: 1 };
+  }
+  function starters() {
+    return [
+      seed("s-restyle", "image-transform", "Restyle a picture as a living habitat", "Turn a source picture into one layered, painted habitat scene.", "image", ["style", "habitat", "restyle"], {
+        Instruction: "Reimagine {{content}} as a single detailed illustration.",
+        Style: "Hand-painted gouache look with soft edges, visible brush texture and a warm, slightly faded palette.",
+        Interpretation: "Treat every shape in the source as part of a habitat: roofs become hills, windows become burrows, railings become branches.",
+        World: "A small, self-contained ecosystem with plants, insects, birds and small mammals living at several heights, from root level to canopy.",
+        Fusion: "Blend the original forms with the living scene so neither dominates and the source stays recognisable.",
+        Systems: "Show simple cycles: water running downhill, light moving across leaves, seeds travelling on the wind.",
+        Constraint: "Absolutely no letters, numbers, words or readable writing anywhere in the image."
+      }, "", { content: { label: "Picture or subject", hint: "Describe it, or attach a picture in the tool you paste into", required: false, def: "the attached picture", max: 600 } }),
+      seed("s-harbour", "image-create", "Harbour at first light", "A calm watercolour scene with a mood you choose.", "image", ["watercolour", "landscape"], {
+        Subject: "A quiet fishing harbour at first light, {{mood}}.",
+        Style: "Soft watercolour with loose washes and visible paper grain.",
+        Composition: "Wide view from a low jetty, with boats leading the eye toward the horizon.",
+        Lighting: "Low golden sun, long soft shadows and mist over the water.",
+        Palette: "Muted teal, warm sand and pale gold, with one small red accent.",
+        Constraint: "No text, signs or logos."
+      }, "", { mood: { label: "Mood", hint: "A few words", required: false, def: "calm and hopeful", max: 120 } }),
+      seed("s-explain", "text-task", "Explain it to a beginner", "A patient explanation with one everyday example.", "text", ["teaching", "explain"], {
+        Role: "You are a patient teacher who explains {{topic}} clearly.",
+        Context: "The reader is {{audience}} and has no background in the subject.",
+        Task: "Explain the core idea of {{topic}} using one everyday example.",
+        Constraints: "Use plain words. Define each technical term the first time it appears. Keep it under 250 words.",
+        Output: "Three short paragraphs, then a one-line summary.",
+        Evaluation: "Check that a beginner could repeat the idea in their own words, and list anything you assumed."
+      }, "", { topic: { label: "Topic", hint: "What to explain", required: true, def: "", max: 200 }, audience: { label: "Reader", hint: "Who is reading", required: false, def: "a curious adult", max: 200 } }),
+      seed("s-tighten", "text-task", "Tighten my draft", "Shorten a draft by about a third without losing a fact.", "text", ["editing", "writing"], {
+        Role: "You are a careful editor.",
+        Context: "Here is my draft:\n{{draft}}",
+        Task: "Shorten the draft by about a third without losing any fact.",
+        Constraints: "Keep my voice. Do not add new claims. Mark any sentence you were unsure about.",
+        Output: "The revised text, then a short list of what you cut.",
+        Evaluation: "Confirm that every fact in the original still appears."
+      }, "", { draft: { label: "Draft", hint: "Paste the text to tighten", required: true, def: "", max: 20000 } }),
+      seed("s-notext", "fragment", "No text in the image", "A hard constraint to insert into image prompts.", "fragments", ["constraint"], null,
+        "Absolutely no letters, numbers, words or readable writing anywhere in the image."),
+      seed("s-softlight", "fragment", "Soft natural light", "A lighting line to insert into image prompts.", "fragments", ["lighting"], null,
+        "Soft, natural, diffused light with gentle shadows and no harsh highlights.")
+    ].map(function (p) {
+      var q = clean(p); return q;
+    });
+  }
+
+  // ---- state
+  var data = { schema: 1, prompts: [] }, locked = false, ui = { q: "", cat: "", col: "", fav: false, arch: false, cur: null, vals: {}, draft: null, dirty: false, lastTa: null, undo: null, sig: "", pending: null, pendingInfo: null, armed: "" };
+  var storageOk = true, raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { storageOk = false; }
+  if (raw == null) { data.prompts = starters(); }
+  else {
+    try {
+      var o = JSON.parse(raw);
+      if (!plainObj(o) || o.schema !== 1 || !Array.isArray(o.prompts)) throw new Error("schema");
+      data.prompts = o.prompts.map(function (p) { return clean(p); });
+    } catch (e) { locked = true; data.prompts = []; }
+  }
+  function byId(id) { for (var i = 0; i < data.prompts.length; i++) if (data.prompts[i].id === id) return data.prompts[i]; return null; }
+
+  var pendingNote = "";
+  function say(t, bad) {
+    if (t && !bad && pendingNote) { t += " " + pendingNote; pendingNote = ""; }
+    $("msg").textContent = t || ""; $("msg").className = bad ? "bad" : "";
+  }
+  function setSave(s, t) { var b = $("save"); b.textContent = t; b.className = s === "ok" ? "" : "bad"; }
+
+  // ---- two tabs: merge by prompt id at write time, and follow the storage event
+  // syncText is the stored text this tab last saw; baseSig holds each prompt as this tab last saw it (id to text).
+  var syncText = raw, baseSig = new Map();
+  function sigsNow() { var m = new Map(); data.prompts.forEach(function (p) { m.set(p.id, JSON.stringify(p)); }); return m; }
+  if (!locked) baseSig = sigsNow();
+  function readStored(text) {
+    var o; try { o = JSON.parse(text); } catch (e) { return { bad: true }; }
+    if (!plainObj(o) || !Array.isArray(o.prompts)) return { bad: true };
+    if (typeof o.schema === "number" && o.schema > 1) return { newer: true };
+    if (o.schema !== 1) return { bad: true };
+    var list = [], skipped = 0;
+    o.prompts.forEach(function (p) { try { if (!plainObj(p) || typeof p.id !== "string" || !p.id) throw new Error("id"); list.push(clean(p)); } catch (e) { skipped++; } });
+    return { list: list, skipped: skipped };
+  }
+  // Fold what another tab stored into data.prompts. A prompt this tab changed or made wins. One it did not change takes the
+  // stored copy. One made elsewhere is added. One deleted elsewhere is dropped unless this tab changed it. One deleted here stays deleted.
+  // forWrite: a write follows, so an unreadable copy is kept under a backup key first. Returns "ok", "newer", "nocopy" or "bad".
+  function mergeStored(text, forWrite) {
+    var stored = [], r = null;
+    if (text) {
+      r = readStored(text);
+      if (r.newer) return { code: "newer" };
+      if (r.bad || r.skipped) {
+        if (!forWrite) return { code: "bad" };
+        var ck = KEY + "_backup_" + Date.now();
+        try { localStorage.setItem(ck, text); if (localStorage.getItem(ck) !== text) throw new Error("copy"); } catch (e) { return { code: "nocopy" }; }
+        pendingNote = "The stored library had entries that could not be read. A copy was kept in this browser as " + ck + ".";
+        if (r.bad) return { code: "ok", changed: false };
+      }
+      stored = r.list;
+    }
+    var byStored = new Map(), seen = new Set(), out = [], changed = false, dropped = 0, revived = 0;
+    stored.forEach(function (x) { byStored.set(x.id, x); });
+    data.prompts.forEach(function (p) {
+      seen.add(p.id);
+      var theirs = byStored.get(p.id), was = baseSig.get(p.id), mine = JSON.stringify(p), edited = was === undefined || was !== mine;
+      if (theirs && !edited) {
+        if (JSON.stringify(theirs) !== mine) { Object.keys(p).forEach(function (k) { delete p[k]; }); Object.assign(p, theirs); changed = true; }
+        out.push(p);
+      } else if (theirs) out.push(p);
+      else if (was !== undefined && !edited) { dropped++; changed = true; }
+      else { if (was !== undefined) revived++; out.push(p); }
+    });
+    stored.forEach(function (x) { if (!seen.has(x.id) && !baseSig.has(x.id)) { out.push(x); changed = true; } });
+    data.prompts = out;
+    var n = "";
+    if (dropped) n += "Some prompts were removed because another tab deleted them. ";
+    if (revived) n += "Some prompts deleted in another tab were kept because you changed them here. ";
+    if (n) pendingNote = ((pendingNote ? pendingNote + " " : "") + n).trim();
+    return { code: "ok", changed: changed };
+  }
+  function readNow() { try { return localStorage.getItem(KEY); } catch (e) { return syncText; } }
+  var replaceNext = false;
+  function save() {
+    if (locked) { setSave("bad", "Not saved"); say("The stored library could not be read, so nothing was written. Restore backup to continue.", true); return false; }
+    if (!storageOk) { setSave("bad", "Storage unavailable"); say("Your changes stay on this screen only. Use Back up to keep them.", true); return false; }
+    var replace = replaceNext; replaceNext = false;
+    var cur = readNow();
+    if (!replace && cur !== syncText) {
+      var m = mergeStored(cur, true);
+      if (m.code === "newer") { setSave("bad", "Not saved"); say("The stored library was saved by a newer version of this page, so nothing was written. Use Back up to keep your prompts.", true); return false; }
+      if (m.code === "nocopy") { setSave("bad", "Not saved"); say("The stored library changed and a safety copy could not be kept, so nothing was written. Use Back up to keep your prompts.", true); return false; }
+      if (m.changed) setTimeout(function () { paintList(); }, 0);
+    }
+    var s = JSON.stringify(data), ok = false;
+    try { localStorage.setItem(KEY, s); ok = localStorage.getItem(KEY) === s; } catch (e) { ok = false; }
+    if (!ok) { setSave("bad", "Not saved"); say("The browser refused to store this. Use Back up to keep your prompts.", true); return false; }
+    syncText = s; baseSig = sigsNow();
+    setSave("ok", "Saved");
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) {}
+    return true;
+  }
+
+  // ---- views
+  var VIEWS = ["list", "use", "edit", "restore"], HEAD = { list: "main", use: "u-h", edit: "e-h", restore: "r-h" };
+  var calm = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: true };
+  function show(v) {
+    VIEWS.forEach(function (n) { $("v-" + n).hidden = n !== v; });
+    $("help").hidden = v !== "list";
+    window.scrollTo(0, 0);
+    var f = $(HEAD[v]); if (f) f.focus({ preventScroll: true });
+  }
+  function stamp() {
+    var s = $("stamp"); if (!s || calm.matches || !s.animate) return;
+    s.hidden = false;
+    s.animate([{ opacity: 0, scale: "1.5", rotate: "-14deg" }, { opacity: 1, scale: "1", rotate: "-6deg", offset: 0.25 }, { opacity: 1, scale: "1", rotate: "-6deg", offset: 0.8 }, { opacity: 0, scale: "1", rotate: "-6deg" }], { duration: 1200, easing: "cubic-bezier(.2,.7,.2,1)" }).onfinish = function () { s.hidden = true; };
+  }
+
+  function uniq(key) { var a = []; data.prompts.forEach(function (p) { if (p[key] && a.indexOf(p[key]) < 0) a.push(p[key]); }); return a.sort(); }
+  function fillSel(sel, items, cur, all) {
+    sel.textContent = ""; var o = el("option", "", all); o.value = ""; sel.appendChild(o);
+    items.forEach(function (x) { var op = el("option", "", x); op.value = x; sel.appendChild(op); });
+    sel.value = items.indexOf(cur) >= 0 ? cur : "";
+    return sel.value;
+  }
+  function hay(p) { return [p.title, p.desc, p.tags.join(" "), p.category, p.collection, p.targetNote, fields(p).join("\n")].join("\n").toLowerCase(); }
+  function matches() {
+    var toks = ui.q.toLowerCase().split(/\s+/).filter(Boolean);
+    return data.prompts.filter(function (p) {
+      if (p.archived && !ui.arch) return false;
+      if (ui.fav && !p.favorite) return false;
+      if (ui.cat && p.category !== ui.cat) return false;
+      if (ui.col && p.collection !== ui.col) return false;
+      if (!toks.length) return true;
+      var h = hay(p); return toks.every(function (t) { return h.indexOf(t) >= 0; });
+    }).sort(function (a, b) { return (b.favorite - a.favorite) || (b.updated - a.updated) || (a.title < b.title ? -1 : 1); });
+  }
+  function paintList() {
+    ui.cat = fillSel($("f-cat"), uniq("category"), ui.cat, "All categories");
+    ui.col = fillSel($("f-col"), uniq("collection"), ui.col, "All collections");
+    var rows = matches(), box = $("list"); box.textContent = "";
+    rows.forEach(function (p) {
+      var it = el("article", "pi" + (p.archived ? " old" : "")), h = el("h3"), ttl = el("button", "lnk", p.title);
+      ttl.type = "button"; ttl.addEventListener("click", function () { openUse(p.id); }); h.appendChild(ttl);
+      it.appendChild(h);
+      it.appendChild(el("p", "meta", KINDS[p.kind].n + (p.category ? " · " + p.category : "") + (p.collection ? " · " + p.collection : "") + (p.favorite ? " · favorite" : "") + (p.archived ? " · archived" : "")));
+      if (p.desc) it.appendChild(el("p", "", p.desc));
+      if (p.tags.length) {
+        var tg = el("div", "tags");
+        p.tags.forEach(function (t) { var b = el("button", "tag", t); b.type = "button"; b.setAttribute("aria-label", "Search for tag " + t); b.addEventListener("click", function () { $("q").value = t; ui.q = t; paintList(); }); tg.appendChild(b); });
+        it.appendChild(tg);
+      }
+      var r = el("div", "row"), e = el("button", "b sm", "Edit"), f = el("button", "b sm", p.favorite ? "Unfavorite" : "Favorite");
+      e.type = f.type = "button"; e.setAttribute("aria-label", "Edit " + p.title); f.setAttribute("aria-label", (p.favorite ? "Unfavorite " : "Favorite ") + p.title);
+      e.addEventListener("click", function () { openEdit(p.id); });
+      f.addEventListener("click", function () { p.favorite = !p.favorite; p.updated = Date.now(); save(); paintList(); });
+      r.appendChild(e); r.appendChild(f); it.appendChild(r); box.appendChild(it);
+    });
+    var any = data.prompts.length > 0;
+    $("count").textContent = rows.length + (rows.length === 1 ? " prompt" : " prompts") + (any ? " of " + data.prompts.length : "");
+    $("empty").hidden = rows.length > 0;
+    if (!rows.length) { $("empty-t").textContent = any ? "Nothing matches." : "No prompts yet. Make one, or restore a copy."; $("clear").hidden = !any; }
+  }
+  function clearFilters() { ui.q = ""; ui.cat = ""; ui.col = ""; ui.fav = false; ui.arch = false; $("q").value = ""; $("f-fav").checked = false; $("f-arch").checked = false; paintList(); }
+
+  // ---- use view
+  function openUse(id) {
+    var p = byId(id); if (!p) return;
+    ui.cur = id; ui.vals = {};
+    $("u-h").textContent = p.title;
+    $("u-meta").textContent = KINDS[p.kind].n + (p.targetNote ? " · written for " + p.targetNote : "");
+    $("u-desc").textContent = p.desc; $("u-desc").hidden = !p.desc;
+    var form = $("u-form"); form.textContent = "";
+    var names = scan(compile(p, p.labels)).names;
+    names.forEach(function (n) {
+      var d = metaOf(p, n), w = el("div", "fld"), lab = el("label", "", (d.label || n) + (d.required ? " (required)" : "")), id2 = "fv-" + n;
+      lab.setAttribute("for", id2);
+      var inp = el("textarea", ""); inp.id = id2; inp.rows = 2; inp.placeholder = d.def; inp.maxLength = 100000; inp.autocomplete = "off";
+      inp.addEventListener("input", function () { ui.vals[n] = inp.value; paintPreview(); });
+      w.appendChild(lab); w.appendChild(inp);
+      if (d.hint) w.appendChild(el("p", "hint", d.hint));
+      form.appendChild(w);
+    });
+    $("u-fav").setAttribute("aria-pressed", String(p.favorite)); $("u-fav").textContent = p.favorite ? "Unfavorite" : "Favorite";
+    $("u-arch").textContent = p.archived ? "Restore" : "Archive";
+    $("u-del").hidden = !p.archived; $("u-del").textContent = "Delete forever"; ui.armed = "";
+    paintPreview(); show("use");
+  }
+  function paintPreview() {
+    var p = byId(ui.cur); if (!p) return;
+    var r = render(p, ui.vals), w = $("u-warn"); w.textContent = "";
+    $("pv").textContent = r.text;
+    if (r.miss.length) w.appendChild(el("li", "", "Fill in before copying: " + r.miss.join(", ") + "."));
+    if (r.over.length) w.appendChild(el("li", "", "Too long for its limit: " + r.over.join(", ") + "."));
+    if (r.long) w.appendChild(el("li", "", "The result is over " + OUTMAX + " characters, so it cannot be copied."));
+    if (r.bad) w.appendChild(el("li", "", r.bad + " brace pair" + (r.bad > 1 ? "s do" : " does") + " not look like a valid blank and will be copied as written."));
+    if (wantsAttach(p, r.names)) w.appendChild(el("li", "", "Attach any picture in the tool you paste into. The prompt library stores text only."));
+    $("u-copy").disabled = !!(r.miss.length || r.over.length || r.long);
+  }
+  function copyNow() {
+    var p = byId(ui.cur); if (!p) return;
+    var r = render(p, ui.vals);
+    if (r.miss.length || r.over.length || r.long) { say("Not copied. Fix the notes under the preview first.", true); return; }
+    function sel() { var rg = document.createRange(); rg.selectNodeContents($("pv")); var s = window.getSelection(); s.removeAllRanges(); s.addRange(rg); }
+    function fallback() {
+      var ok = false; try { sel(); ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      if (ok) { say("Copied " + r.text.length + " characters."); stamp(); } else { sel(); say("The browser blocked copying. The preview is selected: press Ctrl+C (or Cmd+C).", true); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(r.text).then(function () { say("Copied " + r.text.length + " characters."); stamp(); }, fallback);
+    else fallback();
+  }
+
+  // ---- edit view
+  function blank() { return clean({ id: uid(), title: "x", kind: "freeform", body: "" }); }
+  function openEdit(id) {
+    var p = id ? byId(id) : null;
+    ui.draft = p ? JSON.parse(JSON.stringify(p)) : Object.assign(blank(), { title: "" });
+    ui.base = p ? JSON.stringify(p) : null; ui.conflictOk = "";
+    ui.dirty = false; ui.undo = null; ui.sig = ""; ui.armed = ""; ui.lastTa = null;
+    $("e-h").textContent = p ? "Edit prompt" : "New prompt";
+    var d = ui.draft;
+    $("e-title").value = d.title; $("e-desc").value = d.desc; $("e-cat").value = d.category; $("e-col").value = d.collection; $("e-tags").value = d.tags.join(", "); $("e-note").value = d.targetNote; $("e-lab").checked = d.labels;
+    var ks = $("e-kind"); ks.textContent = ""; KORDER.forEach(function (k) { var o = el("option", "", KINDS[k].n); o.value = k; ks.appendChild(o); }); ks.value = d.kind;
+    fillList($("dl-cat"), uniq("category")); fillList($("dl-col"), uniq("collection"));
+    var fs = $("e-fsel"); fs.textContent = "";
+    data.prompts.filter(function (x) { return x.kind === "fragment" && !x.archived && x.id !== d.id; }).forEach(function (x) { var o = el("option", "", x.title); o.value = x.id; fs.appendChild(o); });
+    $("e-fins").disabled = !fs.options.length;
+    $("e-err").textContent = ""; $("e-cancel").textContent = "Cancel";
+    buildFields(); show("edit");
+  }
+  function fillList(dl, items) { dl.textContent = ""; items.forEach(function (x) { var o = document.createElement("option"); o.value = x; dl.appendChild(o); }); }
+  function buildFields() {
+    var d = ui.draft, box = $("e-fields"), L = KINDS[d.kind].l; box.textContent = "";
+    $("e-khint").textContent = KINDS[d.kind].h; $("e-labw").hidden = !L.length;
+    function mk(id, label, val, key) {
+      var w = el("div", "fld"), lb = el("label", "", label), ta = el("textarea", "tx"); lb.setAttribute("for", id); ta.id = id; ta.value = val; ta.maxLength = LIMIT + 1; ta.setAttribute("data-key", key);
+      ta.addEventListener("focus", function () { ui.lastTa = ta; });
+      ta.addEventListener("input", function () { ui.dirty = true; slotCheck(); varsPanel(); });
+      w.appendChild(lb); w.appendChild(ta); box.appendChild(w);
+    }
+    if (L.length) L.forEach(function (l, i) { mk("e-s" + i, l, d.sections[l] || "", l); }); else mk("e-body", d.kind === "fragment" ? "Fragment text" : "Text", d.body, "");
+    ui.sig = ""; slotCheck(); varsPanel();
+  }
+  function pull() {
+    var d = ui.draft;
+    d.title = $("e-title").value; d.desc = $("e-desc").value; d.category = $("e-cat").value.trim(); d.collection = $("e-col").value.trim(); d.targetNote = $("e-note").value; d.labels = $("e-lab").checked;
+    d.tags = []; $("e-tags").value.split(",").forEach(function (t) { t = t.trim().toLowerCase(); if (t && d.tags.indexOf(t) < 0 && d.tags.length < 20) d.tags.push(t); });
+    var L = KINDS[d.kind].l;
+    Array.prototype.forEach.call($("e-fields").querySelectorAll("textarea"), function (ta) { var k = ta.getAttribute("data-key"); if (k) d.sections[k] = ta.value; else d.body = ta.value; });
+    return d;
+  }
+  function retarget(nk) {
+    var d = pull(), old = KINDS[d.kind].l, left = [], nl = KINDS[nk].l;
+    if (old.length) old.forEach(function (l) { var t = d.sections[l]; if (t && t.trim()) { if (nl.indexOf(l) >= 0) return; left.push(l + ":\n" + t); } });
+    else if (d.body) left.push(d.body);
+    var keep = {}; nl.forEach(function (l) { keep[l] = old.length && d.sections[l] ? d.sections[l] : ""; });
+    var text = left.join("\n\n");
+    if (nl.length) { if (text) keep[nl[0]] = keep[nl[0]] ? keep[nl[0]] + "\n\n" + text : text; d.sections = keep; d.body = ""; }
+    else { d.sections = {}; d.body = text; }
+    d.kind = nk;
+  }
+  function draftText() { var d = pull(); return fields(d).join("\n"); }
+  function varsPanel() {
+    var d = pull(), names = scan(draftText()).names, sig = names.join(",");
+    if (sig === ui.sig) return; ui.sig = sig;
+    var box = $("e-vars"); box.textContent = "";
+    names.forEach(function (n) {
+      if (!has(d.vars, n)) d.vars[n] = { label: "", hint: "", required: true, def: "", max: 2000 };
+      var m = d.vars[n], fs = el("fieldset", "vars"), lg = el("legend", "", "{{" + n + "}}"); fs.appendChild(lg);
+      function inp(label, key, type) {
+        var w = el("div", "fld"), id = "m-" + n + "-" + key, lb = el("label", "", label), i = el("input"); lb.setAttribute("for", id); i.id = id; i.type = type; i.autocomplete = "off"; i.value = m[key];
+        i.addEventListener("input", function () { m[key] = type === "number" ? Math.max(1, Math.min(20000, Math.floor(+i.value) || 2000)) : i.value; ui.dirty = true; }); w.appendChild(lb); w.appendChild(i); return w;
+      }
+      var two = el("div", "two"); two.appendChild(inp("Label", "label", "text")); two.appendChild(inp("Hint", "hint", "text")); fs.appendChild(two);
+      var two2 = el("div", "two"); two2.appendChild(inp("Default value", "def", "text")); two2.appendChild(inp("Longest value", "max", "number")); fs.appendChild(two2);
+      var ck = el("label", "ck"), c = el("input"); c.type = "checkbox"; c.checked = m.required; c.addEventListener("change", function () { m.required = c.checked; ui.dirty = true; });
+      ck.appendChild(c); ck.appendChild(el("span", "", "Required: copying waits until it is filled")); fs.appendChild(ck); box.appendChild(fs);
+    });
+    if (!names.length) box.appendChild(el("p", "hint", "No blanks yet. Write {{name}} in the text to add one."));
+  }
+  var SLOT = /\[([A-Z][A-Z0-9 \/&_-]{1,40}):\s*([^\]\n]{1,160})\]/;
+  function slotCheck() {
+    var found = null;
+    Array.prototype.some.call($("e-fields").querySelectorAll("textarea"), function (ta) { var m = SLOT.exec(ta.value); if (m) { found = { ta: ta, m: m }; return true; } return false; });
+    $("e-slot").hidden = !found && !ui.undo; $("e-slotgo").hidden = !found; $("e-slotundo").hidden = !ui.undo;
+    ui.slot = found;
+    if (found) $("e-slottxt").textContent = "Found " + found.m[0] + ". Convert it to a blank named " + slotName(found.m[1]) + "? Nothing else changes.";
+    else if (ui.undo) $("e-slottxt").textContent = "Converted. You can undo it.";
+  }
+  function slotName(label) { var n = label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, ""); if (!/^[a-z]/.test(n)) n = "v_" + n; return n; }
+  function slotGo() {
+    var f = ui.slot; if (!f) return;
+    var d = pull(), n = slotName(f.m[1]), had = has(d.vars, n);
+    ui.undo = { ta: f.ta, prev: f.ta.value, name: n, had: had, meta: had ? d.vars[n] : null };
+    f.ta.value = f.ta.value.replace(f.m[0], "{{" + n + "}}");
+    if (!had) d.vars[n] = { label: f.m[1], hint: f.m[2], required: true, def: "", max: 2000 };
+    ui.dirty = true; ui.sig = ""; slotCheck(); varsPanel();
+  }
+  function slotUndo() {
+    var u = ui.undo; if (!u) return; var d = pull();
+    u.ta.value = u.prev; if (u.had) d.vars[u.name] = u.meta; else delete d.vars[u.name];
+    ui.undo = null; ui.sig = ""; slotCheck(); varsPanel();
+  }
+  function insertFragment() {
+    var fr = byId($("e-fsel").value), d = pull(); if (!fr) return;
+    if (fr.id === d.id) { $("e-err").textContent = "A fragment cannot contain itself."; return; }
+    var ta = ui.lastTa && document.body.contains(ui.lastTa) ? ui.lastTa : $("e-fields").querySelector("textarea");
+    if (!ta) return;
+    var a = ta.selectionStart == null ? ta.value.length : ta.selectionStart, b = ta.selectionEnd == null ? a : ta.selectionEnd;
+    ta.value = ta.value.slice(0, a) + fr.body + ta.value.slice(b); ta.focus(); ta.setSelectionRange(a + fr.body.length, a + fr.body.length);
+    $("e-err").textContent = ""; ui.dirty = true; slotCheck(); varsPanel();
+  }
+  function conflictText(old) { return old ? "This prompt was changed in another tab after you opened it. Press Save again to replace that change with yours, or Cancel to keep theirs." : "This prompt was deleted in another tab after you opened it. Press Save again to keep yours, or Cancel to let it go."; }
+  function saveEdit() {
+    var d = pull(), err = $("e-err"); err.textContent = "";
+    if (!d.title.trim()) { err.textContent = "Give the prompt a title."; $("e-title").focus(); return; }
+    var names = scan(draftText()).names, vars = {};
+    names.forEach(function (n) { vars[n] = has(d.vars, n) ? d.vars[n] : { label: "", hint: "", required: true, def: "", max: 2000 }; });
+    d.vars = vars;
+    var total = size(d);
+    if (total > LIMIT) { err.textContent = "This prompt is " + total + " characters. The limit is " + LIMIT + ". Nothing was cut; shorten it or split it."; return; }
+    var q; try { q = clean(d); } catch (e) { err.textContent = e.message + "."; return; }
+    var cur0 = storageOk && !locked ? readNow() : syncText;
+    if (cur0 !== syncText && mergeStored(cur0, false).code === "ok") { syncText = cur0; baseSig = sigsNow(); paintList(); }
+    var old = byId(q.id);
+    if (ui.base && ui.conflictOk !== q.id && (!old || JSON.stringify(old) !== ui.base)) { err.textContent = conflictText(old); ui.conflictOk = q.id; return; }
+    q.updated = Date.now(); if (!old) q.created = q.updated;
+    var before = data.prompts.slice();
+    if (old) data.prompts[data.prompts.indexOf(old)] = q; else data.prompts.push(q);
+    var saved = save();
+    if (!saved) { if (storageOk && !locked) { data.prompts = before; err.textContent = "Not saved. Your edits are still on screen."; return; } }
+    ui.base = JSON.stringify(q); ui.conflictOk = "";
+    ui.dirty = false; ui.cur = q.id; if (saved) say("Saved " + q.title + "."); else say("Kept on this screen only, not saved to this device. Use Back up to keep it.", true); paintList(); openUse(q.id);
+  }
+
+  // ---- backup and restore (schema 1)
+  function exportNow() {
+    if (locked) { say("The stored library could not be read, so a copy would be empty. Nothing was saved.", true); return; }
+    var obj = { app: "promptpantry", schemaVersion: 1, exported: new Date().toISOString(), prompts: data.prompts };
+    var a = document.createElement("a"); a.download = "promptpantry-backup-" + (function (t) { return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); })(new Date()) + ".json";
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" })); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); say("Copy saved to your downloads.");
+  }
+  function readFile(f) {
+    function pl(n) { return n + (n === 1 ? " prompt" : " prompts"); }
+    var rd = new FileReader();
+    rd.onload = function () {
+      var info = { unknown: 0, trimmed: 0, extraSections: 0, trimmedTags: 0, invalidVarCount: 0, invalidVars: [] }, list;
+      var txt = String(rd.result);
+      $("r-h").textContent = "Restore backup"; $("r-go").textContent = "Replace my library"; ui.csvAdd = 0;
+      if (/\.csv$/i.test(f.name || "") || /^\uFEFF?"?act"?\s*,/i.test(txt)) { csvAdd(txt, info); return; }
+      try {
+        var o = JSON.parse(String(rd.result));
+        if (!plainObj(o)) throw new Error("This file is not a prompt library copy");
+        if (o.app !== undefined && o.app !== "promptpantry") throw new Error("This file is from another app, not a prompt library copy");
+        if (o.schemaVersion !== 1) throw new Error(o.schemaVersion === undefined ? "This file has no prompt library version mark, so it is not a prompt library copy" : "This copy uses schema version " + String(o.schemaVersion).slice(0, 20) + ", which this app does not know");
+        if (!Array.isArray(o.prompts)) throw new Error("The file has no prompt list");
+        if (o.prompts.length > 5000) throw new Error("The file holds more than 5000 prompts");
+        list = o.prompts.map(function (p) { return clean(p, info); });
+        var seen = {}; list.forEach(function (p) { if (has(seen, p.id)) throw new Error("Two prompts share one id"); seen[p.id] = 1; });
+      } catch (e) { say("Not restored: " + (e instanceof SyntaxError ? "this file is not a valid saved library" : (e && e.message ? e.message : "the file could not be read")) + ". Your library is unchanged.", true); return; }
+      ui.pending = list; ui.pendingInfo = info; say("");
+      var ul = $("r-list"); ul.textContent = "";
+      var arch = list.filter(function (p) { return p.archived; }).length, fr = list.filter(function (p) { return p.kind === "fragment"; }).length;
+      $("r-info").textContent = locked ? "This copy is valid. Your stored library could not be read. Restoring puts the " + pl(list.length) + " below in its place; a copy of the unreadable data is kept in this browser first." : "This copy is valid. Restoring replaces your current " + pl(data.prompts.length) + " with the " + list.length + " below. Back up first if you want to keep the current ones." + (list.length === 0 && data.prompts.length > 0 ? " This copy has no prompts, so restoring it will leave your library empty." : "");
+      ul.appendChild(el("li", "", pl(list.length) + ", " + arch + " archived, " + fr + " fragments"));
+      if (info.unknown) ul.appendChild(el("li", "", info.unknown + " with an unknown kind will open as freeform, text unchanged"));
+      var trimNote = trimSummary(info);
+      if (trimNote) ul.appendChild(el("li", "warn", trimNote));
+      list.slice(0, 8).forEach(function (p) { ul.appendChild(el("li", "", p.title)); });
+      if (list.length > 8) ul.appendChild(el("li", "", "and " + (list.length - 8) + " more"));
+      show("restore");
+    };
+    rd.onerror = function () { say("Not restored: the file could not be read. Your library is unchanged.", true); };
+    rd.readAsText(f);
+  }
+  // ---- add prompts from a CSV (act,prompt[,for_devs]), the prompts.chat layout
+  function csvRows(t) {
+    var rows = [], row = [], f = "", q = false, i = 0, n = t.length;
+    if (t.charCodeAt(0) === 0xFEFF) i = 1;
+    for (; i < n; i++) {
+      var c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ",") { row.push(f); f = ""; }
+      else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; row.push(f); f = ""; rows.push(row); row = []; }
+      else f += c;
+      if (rows.length > 20001) break;
+    }
+    if (q) throw new Error("a quote mark is never closed");
+    if (f || row.length) { row.push(f); rows.push(row); }
+    return rows.filter(function (r) { return r.length > 1 || (r[0] || "").trim(); });
+  }
+  function csvAdd(txt, info) {
+    var added = [], skipped = 0, bad = 0;
+    try {
+      if (txt.length > 20 * 1024 * 1024) throw new Error("the file is over 20 MB");
+      var rows = csvRows(txt); if (!rows.length) throw new Error("the file is empty");
+      var h = rows[0].map(function (x) { return String(x).trim().toLowerCase(); }), ia = h.indexOf("act"), ip = h.indexOf("prompt"), id = h.indexOf("for_devs");
+      if (ia < 0 || ip < 0) throw new Error("the first line needs act and prompt columns");
+      if (rows.length - 1 > 5000) throw new Error("the file holds more than 5000 prompts");
+      var seen = {};
+      data.prompts.forEach(function (p) { seen[p.title.trim().toLowerCase() + "\u0000" + p.body.trim()] = 1; });
+      rows.slice(1).forEach(function (r) {
+        var a = String(r[ia] || "").trim(), b = String(r[ip] || "").trim();
+        if (!a || !b) { bad++; return; }
+        var k = a.slice(0, 120).toLowerCase() + "\u0000" + b;
+        if (seen[k]) { skipped++; return; } seen[k] = 1;
+        var tags = ["prompts.chat"]; if (id >= 0 && /^true$/i.test(String(r[id] || "").trim())) tags.push("dev");
+        added.push(clean({ title: a.slice(0, 120), body: b, tags: tags, category: "Imported" }, info));
+      });
+      if (data.prompts.length + added.length > 5000) throw new Error("your library would hold more than 5000 prompts");
+    } catch (e) { say("Not added: " + (e && e.message ? e.message : "the file could not be read") + ". Your library is unchanged.", true); return; }
+    if (!added.length) { say("Nothing to add: " + (skipped ? skipped + " already in your library" : "no rows had both an act and a prompt") + (bad ? ", " + bad + " rows were empty" : "") + ".", true); return; }
+    ui.pending = data.prompts.concat(added); ui.pendingInfo = info; ui.csvAdd = added.length; say("");
+    var ul = $("r-list"); ul.textContent = "";
+    $("r-h").textContent = "Add prompts from CSV"; $("r-go").textContent = "Add to my library";
+    $("r-info").textContent = "Adds " + added.length + (added.length === 1 ? " prompt" : " prompts") + " to your current " + data.prompts.length + ". Nothing you have is changed." + (skipped ? " " + skipped + " already in your library were skipped." : "") + (bad ? " " + bad + " rows without an act or a prompt were left out." : "");
+    added.slice(0, 8).forEach(function (p) { ul.appendChild(el("li", "", p.title)); });
+    if (added.length > 8) ul.appendChild(el("li", "", "and " + (added.length - 8) + " more"));
+    show("restore");
+  }
+  function restoreGo() {
+    var prev = data.prompts, restoreInfo = ui.pendingInfo; if (!ui.pending) return;
+    var cur = storageOk ? readNow() : null, ck = "";
+    if (cur !== null && cur !== undefined && (locked || cur !== syncText)) {
+      ck = KEY + "_backup_" + Date.now();
+      try { localStorage.setItem(ck, cur); if (localStorage.getItem(ck) !== cur) throw 0; }
+      catch (e) { try { localStorage.removeItem(ck); } catch (e2) {} ui.pending = null; ui.pendingInfo = null; say("Not restored: a safety copy of the stored library could not be kept. Nothing was changed.", true); show("list"); paintList(); return; }
+    }
+    data.prompts = ui.pending; var wasLocked = locked; locked = false; replaceNext = true;
+    if (!save()) { replaceNext = false; data.prompts = prev; locked = wasLocked; ui.pending = null; ui.pendingInfo = null; say("Not restored. Your library is unchanged.", true); show("list"); paintList(); return; }
+    if (ck) pendingNote = ((pendingNote ? pendingNote + " " : "") + "The library stored before was kept in this browser as " + ck + ".").trim();
+    var trimNote = trimSummary(restoreInfo);
+    ui.pending = null; ui.pendingInfo = null;
+    var nAdd = ui.csvAdd; ui.csvAdd = 0;
+    say((nAdd ? "Added " + nAdd + (nAdd === 1 ? " prompt." : " prompts.") : "Restored " + data.prompts.length + (data.prompts.length === 1 ? " prompt." : " prompts.")) + (trimNote ? " Warning: " + trimNote : ""));
+    clearFilters(); show("list");
+  }
+
+  // ---- events
+  $("q").addEventListener("input", function () { ui.q = $("q").value; paintList(); });
+  $("f-cat").addEventListener("change", function () { ui.cat = $("f-cat").value; paintList(); });
+  $("f-col").addEventListener("change", function () { ui.col = $("f-col").value; paintList(); });
+  $("f-fav").addEventListener("change", function () { ui.fav = $("f-fav").checked; paintList(); });
+  $("f-arch").addEventListener("change", function () { ui.arch = $("f-arch").checked; paintList(); });
+  $("clear").addEventListener("click", clearFilters);
+  $("new").addEventListener("click", function () { openEdit(null); });
+  $("restore").addEventListener("click", function () { $("file").value = ""; $("file").click(); });
+  $("csv").addEventListener("click", function () { $("file").value = ""; $("file").click(); });
+  $("file").addEventListener("change", function () { if ($("file").files[0]) readFile($("file").files[0]); });
+  $("export").addEventListener("click", exportNow);
+  $("u-copy").addEventListener("click", copyNow);
+  $("u-back").addEventListener("click", function () { show("list"); paintList(); });
+  $("u-edit").addEventListener("click", function () { openEdit(ui.cur); });
+  $("u-dup").addEventListener("click", function () {
+    var p = byId(ui.cur); if (!p) return; var c = clean(JSON.parse(JSON.stringify(p)));
+    c.id = uid(); c.title = (c.title + " copy").slice(0, 120); c.favorite = false; c.archived = false; c.origin = "user"; c.created = c.updated = Date.now();
+    data.prompts.push(c); var dok = save(); openEdit(c.id); if (dok) say("Duplicated.");
+  });
+  $("u-fav").addEventListener("click", function () { var p = byId(ui.cur); if (!p) return; p.favorite = !p.favorite; p.updated = Date.now(); save(); openUse(p.id); });
+  $("u-arch").addEventListener("click", function () { var p = byId(ui.cur); if (!p) return; p.archived = !p.archived; p.updated = Date.now(); var aok = save(); openUse(p.id); if (aok) say(p.archived ? "Archived." : "Restored."); });
+  $("u-del").addEventListener("click", function () {
+    var p = byId(ui.cur); if (!p || !p.archived) return;
+    if (ui.armed !== p.id) { ui.armed = p.id; $("u-del").textContent = "Delete forever? Press again"; return; }
+    data.prompts.splice(data.prompts.indexOf(p), 1); var dlok = save(); show("list"); paintList(); if (dlok) say("Deleted.");
+  });
+  $("e-kind").addEventListener("change", function () { retarget($("e-kind").value); ui.dirty = true; ui.undo = null; buildFields(); });
+  ["e-title", "e-desc", "e-cat", "e-col", "e-tags", "e-note", "e-lab"].forEach(function (i) { $(i).addEventListener("input", function () { ui.dirty = true; }); });
+  $("e-fins").addEventListener("click", insertFragment);
+  $("e-slotgo").addEventListener("click", slotGo);
+  $("e-slotundo").addEventListener("click", slotUndo);
+  $("e-save").addEventListener("click", saveEdit);
+  $("e-cancel").addEventListener("click", function () {
+    if (ui.dirty && ui.armed !== "cancel") { ui.armed = "cancel"; $("e-cancel").textContent = "Discard changes? Press again"; return; }
+    ui.armed = ""; ui.dirty = false; if (byId(ui.draft.id) && ui.cur === ui.draft.id) openUse(ui.draft.id); else { show("list"); paintList(); }
+  });
+  $("r-go").addEventListener("click", restoreGo);
+  $("r-cancel").addEventListener("click", function () { ui.pending = null; ui.pendingInfo = null; show("list"); paintList(); });
+  $("h-seed").addEventListener("click", function () {
+    var add = starters().filter(function (s) { return !byId(s.id); });
+    add.forEach(function (s) { data.prompts.push(s); });
+    var sok = add.length ? save() : true; paintList();
+    if (add.length) { if (sok) say("Added " + add.length + " starter prompts."); } else say("All starter prompts are already here.");
+  });
+  window.addEventListener("storage", function (e) {
+    if (locked || !storageOk) return;
+    var area = null;
+    try { area = localStorage; } catch (x) { return; }
+    if (e.storageArea && e.storageArea !== area) return;
+    if (e.key !== null && e.key !== KEY) return;
+    var cur = readNow();
+    if (cur === syncText) return;
+    var m = mergeStored(cur, false);
+    if (m.code === "newer") { setSave("bad", "Not saved"); say("The stored library was saved by a newer version of this page. Nothing here will overwrite it.", true); locked = true; return; }
+    if (m.code !== "ok") return;
+    syncText = cur; baseSig = new Map(); data.prompts.forEach(function (p) { baseSig.set(p.id, JSON.stringify(p)); });
+    var gone = ui.cur && !byId(ui.cur) && !$("v-use").hidden;
+    if (!$("v-edit").hidden && ui.base && ui.draft) { var sp = byId(ui.draft.id); if (!sp || JSON.stringify(sp) !== ui.base) $("e-err").textContent = conflictText(sp); }
+    paintList();
+    if (gone) show("list");
+    var n = pendingNote; pendingNote = "";
+    say(gone ? "This prompt was deleted in another tab. " + n : (n || "Updated from another tab."));
+  });
+  window.addEventListener("beforeunload", function (e) { if (!$("v-edit").hidden && ui.dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+  window.__ypPrompts = {
+    where: function () { for (var i = 0; i < VIEWS.length; i++) if (!$("v-" + VIEWS[i]).hidden) return VIEWS[i]; return "list"; },
+    cur: function () { return ui.cur; },
+    isNew: function () { return !!(ui.draft && ui.base === null); },
+    draftId: function () { return ui.draft ? ui.draft.id : ""; },
+    dirty: function () { return !$("v-edit").hidden && !!ui.dirty; },
+    helpOpen: function () { var h = $("help"); return !!(h && !h.hidden && h.open); },
+    setHelp: function (on) { var h = $("help"); if (h && !h.hidden) { h.open = !!on; if (on) h.scrollIntoView({ block: "start" }); } },
+    go: function (w, id) {
+      if (w === "list") { show("list"); paintList(); return true; }
+      if (w === "use" && byId(id)) { openUse(id); return true; }
+      if (w === "edit" && byId(id)) { openEdit(id); return true; }
+      if (w === "new") { openEdit(); return true; }
+      return false;
+    }
+  };
+
+  paintList();
+  if (locked) { setSave("bad", "Not saved"); say("The stored library could not be read. It was left untouched. Restore backup to continue.", true); }
+  else if (!storageOk) { setSave("bad", "Storage unavailable"); say("Prompts will not be kept after you close this page. Use Back up.", true); }
+  else if (raw == null) { save(); } else setSave("ok", "Saved");
+})();
+
+/* #prompts, #prompts/new, #prompts/help, #prompts/<id>[/edit] and #help, as the YapYard page answered them. */
+(function () {
+  "use strict";
+  var P = window.__ypPrompts, $ = function (i) { return document.getElementById("pp-" + i); };
+  function apply() {
+    var p; try { p = decodeURIComponent(location.hash.slice(1)).split("/"); } catch (e) { return; }
+    if (p[0] !== "prompts" && p[0] !== "help") return;
+    if (P.dirty()) return;
+    if (p[0] === "help" || p[1] === "help") { P.go("list"); P.setHelp(true); }
+    else if (p[1] === "new") P.go("new");
+    else if (p[1]) P.go(p[2] === "edit" ? "edit" : "use", p[1]);
+    else P.go("list");
+  }
+  function sync() {
+    var w = P.where(), h = w === "use" ? "#prompts/" + encodeURIComponent(P.cur()) : w === "edit" ? (P.isNew() ? "#prompts/new" : "#prompts/" + encodeURIComponent(P.draftId()) + "/edit") : P.helpOpen() ? "#prompts/help" : "#prompts";
+    if (location.hash === h || (!location.hash && h === "#prompts")) return;
+    try { history.replaceState(history.state, "", location.pathname + location.search + h); } catch (e) {}
+  }
+  window.addEventListener("hashchange", apply);
+  apply();
+  new MutationObserver(sync).observe(document.getElementById("main"), { subtree: true, attributes: true, attributeFilter: ["hidden", "open"] });
+})();
+</script>
+    </main>
+    <script>
+document.getElementById("helpBtn").addEventListener("click", function () { var p = window.__ypPrompts; p.setHelp(!p.helpOpen()); });
+    </script>
+  </body>
+</html>

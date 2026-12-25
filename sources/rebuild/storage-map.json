@@ -184,6 +184,10 @@
     {
       "prefix": "modeltab-state-v1_backup_",
       "namespace": "yapyard-ai-chat"
+    },
+    {
+      "prefix": "omn.apps.promptpantry-library.v1_backup_",
+      "namespace": "yapyard-ai-chat"
     }
   ],
   "exactKeys": {

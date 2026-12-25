@@ -25,7 +25,7 @@ RETIRING = {
     "chartchomp-charts": ["tsdash.look"],
     "castcrumbs-atlas": ["cc-recent"],
     "fixturefortune-predictions": ["wc26_data", "wc26_picks", "fifawcsim.look"],
-    "yapyard-ai-chat": ["omn.apps.promptpantry-library.v1", "byok-chat-state-v1", "modeltab-state-v1"],
+    "yapyard-ai-chat": ["omn.apps.promptpantry-library.v1", "omn.apps.promptpantry-library.v1_backup_1", "byok-chat-state-v1", "modeltab-state-v1"],
 }
 SERVICE_KEYS = ["modeltab-key-vault-v1", "byok-chat-key-vault-v1"]
 EXPORT = "async () => await OmnevumReset.exportVaultComplete()"

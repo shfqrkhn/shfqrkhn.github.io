@@ -42,7 +42,12 @@ CASES = (
      "#help-dlg", "tsdash.lastDataset"),
     ("apps/mellowmuffle-radio/castcrumbs", "references/castcrumbs-atlas", "castcrumbs-atlas", "#about-credits",
      "#/data", "#main", "cc-recent"),
+    ("library/promptpantry", "tools/yapyard-ai-chat", "yapyard-ai-chat", "#pp-list", "#prompts/new", "#pp-e-title",
+     "omn.apps.promptpantry-library.v1"),
 )
+# a mode that is one part of its old page, built from a source of its own, so it has nothing to be equal to
+EXTRACTED = {"library/promptpantry"}
+STATELESS = {"transcripttidy"}  # saves nothing, so the storage map has no rule for it
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -133,6 +138,15 @@ class Removal(unittest.TestCase):
                 if app in aliases:  # a retired page has left the registry; the entry keeps its aliases
                     self.assertEqual(entry.get("aliases"), aliases[app])
 
+    def test_old_yapyard_transcript_links_go_to_transcripttidy(self):
+        hashes = moved.load()["tools/yapyard-ai-chat"]["hash"]
+        for part in ("transcripts", "transcripts/help", "transcripts/licences"):
+            self.assertEqual(hashes.get(part), "tools/trimtuck-tools/transcripttidy", part)
+
+    def test_the_page_being_retired_says_its_saved_keys_do_not_move(self):
+        source = next((ROOT / "sources" / "apps").glob("APPS-TOOL-YapYard-v*.html")).read_text(encoding="utf-8")
+        self.assertIn("Saved API keys do not move", source)
+
     def test_removing_a_page_keeps_the_source_its_mode_builds_from(self):
         from builder import archive
         with tempfile.TemporaryDirectory() as tmp:
@@ -198,7 +212,7 @@ class Built(unittest.TestCase):
                 host = address.rsplit("/", 1)[0]
                 label = modes.load()[address].get("back", "Library")
                 self.assertIn('aria-label="Back to %s"' % label, back)
-                if app in registry_ids():  # parity with the old page, for as long as there is one
+                if app in registry_ids() and address not in EXTRACTED:  # parity with the old page, for as long as there is one
                     before = (SITE / old / "index.html").read_text(encoding="utf-8")
                     if app in archived_ids():
                         self.assertEqual(body(unframed(text)), body(unframed(before)))
@@ -366,6 +380,45 @@ class Built(unittest.TestCase):
         self.assertEqual(fresh.evaluate(count), [2, 4])
         self.assertEqual(self.errors, [])
 
+    def test_prompts_saved_on_the_old_yapyard_page_are_in_promptpantry_and_no_key_is_exported(self):
+        _, url = self.serve()
+        page = self.page(service_workers="block", accept_downloads=True)
+        old, new = "tools/yapyard-ai-chat", "library/promptpantry"
+        page.goto(url + (old if "yapyard-ai-chat" in registry_ids() else new) + "/#prompts/new")
+        page.fill("#pp-e-title", "Saved on the old page")
+        page.fill("#pp-e-slottxt", "") if page.is_visible("#pp-e-slottxt") else None
+        page.locator("#pp-e-fields textarea, #pp-e-fields input").first.fill("Say hello.")
+        page.click("#pp-e-save")
+        page.wait_for_function("()=>(localStorage.getItem('omn.apps.promptpantry-library.v1')||'').includes('Saved on the old page')")
+        page.evaluate("localStorage.setItem('byok-chat-key-vault-v1','sk-not-for-export')")
+        page.goto(url + new + "/")
+        page.wait_for_selector("#pp-list :text('Saved on the old page')")
+        with page.expect_download() as got:
+            page.click("#pp-export")
+        saved = Path(got.value.path()).read_text(encoding="utf-8")
+        self.assertIn("Saved on the old page", saved)
+        self.assertNotIn("sk-not-for-export", saved)
+        self.assertNotIn("sk-not-for-export", page.evaluate("()=>OmnevumReset.exportAppData('yapyard-ai-chat')"))
+        page.evaluate("localStorage.setItem('omn.apps.promptpantry-library.v1_backup_1','old copy')")
+        page.evaluate("()=>OmnevumReset.resetApp('yapyard-ai-chat')")
+        self.assertIsNone(page.evaluate("localStorage.getItem('omn.apps.promptpantry-library.v1_backup_1')"))
+        self.assertEqual(self.errors, [])
+
+    def test_transcripttidy_is_reached_from_trimtuck_and_tidies_a_file(self):
+        _, url = self.serve()
+        page = self.page(service_workers="block")
+        page.goto(url + "tools/trimtuck-tools/#more")
+        page.click('a[href$="/transcripttidy/"]')
+        page.wait_for_url(url + "tools/trimtuck-tools/transcripttidy/")
+        chat = {"chunkedPrompt": {"chunks": [{"role": "user", "text": "Name a bird."}, {"role": "model", "text": "A heron."}]}}
+        page.set_input_files("#tt-pick", files=[{"name": "birds.json", "mimeType": "application/json",
+                                                  "buffer": json.dumps(chat).encode("utf-8")}])
+        page.click("#tt-addAll")
+        page.wait_for_function("()=>document.querySelector('#tt-pv').value.includes('A heron.')")
+        page.goto(url + "tools/trimtuck-tools/transcripttidy/#transcripts/help")
+        page.wait_for_selector("#tt-helpDlg", state="visible")
+        self.assertEqual(self.errors, [])
+
     def test_the_radio_page_does_not_fetch_castcrumbs_until_it_is_opened(self):
         _, url = self.serve()
         page = self.page(service_workers="block")
@@ -395,7 +448,7 @@ class Built(unittest.TestCase):
         table = modes.load()
         rules = json.loads((SITE / "scripts" / "rebuild" / "storage-map.json").read_text(encoding="utf-8"))
         known = set(rules["exactKeys"].values()) | {r["namespace"] for r in rules["prefixRules"] + rules["patternKeys"]}
-        self.assertEqual([a for a, e in table.items() if e["keys"] not in known], [])
+        self.assertEqual([a for a, e in table.items() if e["keys"] not in known | STATELESS], [])
         _, url = self.serve()
         for address, _old, app, shown, _deep, _target, key in CASES:
             with self.subTest(address):
