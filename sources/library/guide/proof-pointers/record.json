@@ -1,0 +1,26 @@
+{
+ "id": "proof-pointers",
+ "kind": "guide",
+ "schemaVersion": 1,
+ "revision": "1.0.0",
+ "title": "ProofPointers research method",
+ "language": "en",
+ "summary": "Five steps for checking a claim: ask, collect, hash, cross-check and report.",
+ "subjects": [
+  "research",
+  "verification",
+  "evidence"
+ ],
+ "relations": [],
+ "renderer": "pack",
+ "payload": {
+  "file": "proof-pointers.json"
+ },
+ "attribution": "Own wording from the IntelInsight method tab; the listed pages are further reading.",
+ "rights": {
+  "basis": "MIT"
+ },
+ "reviewed": "2026-12-25",
+ "freshness": "Written 2026-12-25.",
+ "assets": []
+}

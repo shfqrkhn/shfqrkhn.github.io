@@ -1,4 +1,7 @@
 """B1: one proposed Library recipe record, its typed relations and what the validator refuses."""
+from pathlib import Path
+import re
+import json
 import copy
 import unittest
 
@@ -54,6 +57,17 @@ class Catalogue(unittest.TestCase):
         for name, change in cases.items():
             with self.subTest(name):
                 self.assertNotEqual(self.broken(change), [])
+
+
+class Method(unittest.TestCase):
+    def test_the_proofpointers_pack_holds_the_five_steps_intelinsight_teaches(self):
+        root = Path(__file__).resolve().parents[1] / "sources"
+        app = next((root / "apps").glob("APPS-TOOL-IntelInsight-v*.html")).read_text(encoding="utf-8")
+        academy = app[app.index("Method in five steps"):app.index("References to read")]
+        steps = re.findall(r"<li>(.*?)</li>", academy)
+        pack = json.loads((root / "library" / "guide" / "proof-pointers" / "proof-pointers.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(steps), 5)
+        self.assertEqual([s["text"] for s in pack["sections"]], steps)
 
 
 if __name__ == "__main__":
