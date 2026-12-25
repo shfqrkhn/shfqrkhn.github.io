@@ -36,6 +36,8 @@ CASES = (
      "#main-content", "#create-workspace-form", "commonground.resume"),
     ("apps/tickletodo-tasks/mullmatrix", "apps/mullmatrix-briefs", "mullmatrix-briefs", "#case-select",
      "#journal", "#journal-form", "ledgersuite.look"),
+    ("tools/trimtuck-tools/intelinsight", "tools/intelinsight-workbench", "intelinsight-workbench", "#hashIn",
+     "#case/custody-log", "#verify", "omn.tools.intelinsight-workbench.v1"),
 )
 
 
@@ -299,6 +301,27 @@ class Built(unittest.TestCase):
             page.click("#reset-local-btn")
         page.wait_for_selector("text=Erased. Backup downloaded.")
         self.assertIsNone(page.evaluate("localStorage.getItem('ledgersuite.look')"))
+        self.assertEqual(self.errors, [])
+
+    def test_a_case_from_the_old_intelinsight_page_opens_verifies_and_exports(self):
+        _, url = self.serve()
+        page = self.page(service_workers="block", accept_downloads=True)
+        old = "tools/intelinsight-workbench"  # once that page is removed, its stored case is what is left
+        page.goto(url + (old if "intelinsight-workbench" in registry_ids() else "tools/trimtuck-tools/intelinsight")
+                  + "/#case")
+        page.fill("#evLabel", "Seen on the old page")
+        page.click("#evAdd")
+        page.wait_for_function("()=>(localStorage.getItem('omn.tools.intelinsight-workbench.v1')||'').includes('Seen on the old page')")
+        page.goto(url + "tools/trimtuck-tools/intelinsight/#case/custody-log")
+        self.assertIn("Seen on the old page", page.text_content("#case"))
+        page.click("#verify")
+        page.wait_for_selector("#status:has-text('Custody log checks out')")
+        page.goto(url + "tools/trimtuck-tools/intelinsight/#reports")
+        with page.expect_download() as got:
+            page.click("#repStix")
+        bundle = json.loads(Path(got.value.path()).read_bytes())
+        self.assertEqual(bundle["type"], "bundle")
+        self.assertEqual([o["type"] for o in bundle["objects"]], ["observed-data"])
         self.assertEqual(self.errors, [])
 
     def test_the_cook_mode_is_where_recipes_open(self):

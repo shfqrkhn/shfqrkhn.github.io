@@ -255,5 +255,12 @@
   ],
   "to": "library/watch-and-learn",
   "hash": {}
+ },
+ "tools/intelinsight-workbench": {
+  "id": "intelinsight-workbench",
+  "pin": "trimtuck-tools",
+  "aliases": [],
+  "to": "tools/trimtuck-tools/intelinsight",
+  "hash": {}
  }
 }

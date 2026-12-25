@@ -86,5 +86,18 @@
     "blurb": "Writes up a decision as a briefing: the question, rated options, evidence and a review date.",
     "keywords": "decision choose choice options evidence compare pros cons judgement judgment review rate score weigh money numbers",
     "former_names": ["MullMatrix Briefs", "LedgerSuite", "PonderPad", "DecisionDesk", "DecisionDesk Briefs"]
+  },
+  "tools/trimtuck-tools/intelinsight": {
+    "host": "tools/trimtuck-tools",
+    "back": "TrimTuck",
+    "source": "apps/APPS-TOOL-IntelInsight-v*.html",
+    "title": "IntelInsight",
+    "keys": "intelinsight-workbench",
+    "kind": "tools",
+    "topic": "ai",
+    "hue": 204,
+    "blurb": "Keeps a research case: hashed evidence, a custody log, linked notes and a report.",
+    "keywords": "osint research evidence verify hash custody case report investigation stix redact pdf photo",
+    "former_names": ["IntelInsight Workbench"]
   }
 }

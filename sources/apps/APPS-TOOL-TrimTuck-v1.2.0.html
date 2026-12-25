@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-30QRMj4FKQliYClLeKR83f5T8962AFJo7Uf/XtbTCLM=' 'sha256-N6M2tX/5EF+9LEvHXpIjvdaeXygU5D22L4BAvkzk9d0=' 'sha256-g4y/K5o3SR9gjP4z1E2LY6ouhHMMEsqJcOPq+ehejhw=' 'sha256-MbWoJ9DeHqVWsFEJFX3/G9u9NGmU5fOCVDCSA+C2uxI=' 'sha256-J5z24PJy1GKmlAB/QVfoFtYkuZX+ODRWnQ5ihe6Lsuk='; style-src 'sha256-K2XHloyWl9xU/T6hsQnbNjZvOzSZCOEpKTq+RBMpvmc='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-30QRMj4FKQliYClLeKR83f5T8962AFJo7Uf/XtbTCLM=' 'sha256-N6M2tX/5EF+9LEvHXpIjvdaeXygU5D22L4BAvkzk9d0=' 'sha256-g4y/K5o3SR9gjP4z1E2LY6ouhHMMEsqJcOPq+ehejhw=' 'sha256-MbWoJ9DeHqVWsFEJFX3/G9u9NGmU5fOCVDCSA+C2uxI=' 'sha256-J5z24PJy1GKmlAB/QVfoFtYkuZX+ODRWnQ5ihe6Lsuk='; style-src 'sha256-CJ/ylv6yaw7CZSxSEiw7eTPWkeBvZ3ltaPctIsXXYV4='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Trim, convert and strip camera data from images on this device.">
 <meta name="application-version" content="1.2.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -51,6 +51,7 @@
 .ta{width:100%;min-height:6rem;padding:var(--s2);border:1px solid var(--line);border-radius:8px;background:var(--card);font:14px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;color:inherit}
 .diag-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:var(--s2);margin:var(--s2) 0}
 .diag-svg{display:block;max-width:100%;height:auto}
+.modes a{display:inline-flex;align-items:center;min-height:44px;color:inherit}
 .notices{margin:var(--s4) 0;font-size:.9rem;color:var(--mut)}
 @media (max-width:520px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
 </style>
@@ -236,6 +237,7 @@ C -> D(Save Manifest)</textarea>
     </section>
   </main>
   <p id="status" class="msg" role="status" aria-live="polite"></p>
+  <p class="modes"><a href="../trimtuck-tools/intelinsight/">IntelInsight case notebook</a></p>
   <details class="notices">
     <summary>Third-party licences</summary>
     <p>Includes vendored pdf-lib 1.17.1 (MIT, Copyright 2019 Andrew Dillon), Rough.js 4.6.6 (MIT, Copyright 2019 Preet Shihn) pica 10.0.3 (MIT, Copyright 2014-2017 Vitaly Puzrin) and exifr 7.1.3 lite (MIT, Copyright (c) 2020 Mike Kovařík, Mutiny.cz). Full texts live in sources/trimtuck/THIRD-PARTY-NOTICES.md.</p>
