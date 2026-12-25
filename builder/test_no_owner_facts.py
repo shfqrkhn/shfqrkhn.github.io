@@ -15,11 +15,6 @@ CARE_PACKS = ("car-battery-care", "camera-care", "espresso-machine-care", "quest
               "music-sync-setup", "rog-ally-care", "handheld-game-settings", "electronic-drum-care")
 
 
-def guide(name):
-    text = next(SOURCES.glob(name)).read_text(encoding="utf-8")
-    return json.loads(re.search(r'<template data-kd="base">(.*?)</template>', text, re.S).group(1))
-
-
 def pack(kind, name):
     return json.loads((LIBRARY / kind / name / (name + ".json")).read_text(encoding="utf-8"))
 
@@ -32,21 +27,6 @@ class NoOwnerFacts(unittest.TestCase):
             if found:
                 bad[page.name] = sorted(set(found))
         self.assertEqual({}, bad)
-
-    def test_care_guides_hold_no_device_inventory(self):
-        data = guide("APPS-TECH-WidgetWhisperer-v*.html")
-        self.assertEqual([], [level["name"] for level in data["levels"] if "snapshot" in level["name"].lower()])
-        self.assertEqual([], [table["name"] for table in data["ref"] if "Device:" in table["name"]])
-
-    def test_care_guides_links_resolve(self):
-        data = guide("APPS-TECH-WidgetWhisperer-v*.html")
-        chapters = {chapter["id"] for level in data["levels"] for chapter in level["chapters"]}
-        sources = {source["id"] for source in data["sources"]}
-        used = {source for level in data["levels"] for chapter in level["chapters"] for source in chapter["src"]}
-        used |= {item["source"] for item in data["fresh"]}
-        claims = {claim.split(":")[0] for activity in data["activities"] for claim in activity["claims"]}
-        self.assertEqual(set(), claims - chapters)
-        self.assertEqual(set(), used - sources)
 
     def test_care_packs_describe_no_publisher_or_device_inventory(self):
         for name in CARE_PACKS:

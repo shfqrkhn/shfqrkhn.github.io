@@ -26,34 +26,6 @@
    ]
   },
   {
-   "id": "chartchomp-charts",
-   "title": "ChartChomp Charts",
-   "kind": "tools",
-   "slug": "chartchomp-charts",
-   "source": "apps/APPS-TOOL-ChartChomp-v*.html",
-   "topic": "ai",
-   "blurb": "Charts your own time-series data from CSV files without uploading it anywhere.",
-   "keywords": "csv chart graph data time series trends dashboard analytics spreadsheet plot numbers over time paste csv drag and drop multiple columns series",
-   "icon": "chartchomp-charts",
-   "lazy": false,
-   "private": false,
-   "archived": false,
-   "former_names": [
-    "TS-Dash",
-    "TrendTinker",
-    "TrendTracker",
-    "TrendTracker Charts"
-   ],
-   "aliases": [
-    "tools/tsdash",
-    "tools/trendtinker",
-    "tools/trendtracker",
-    "tools/trendtracker-charts"
-   ],
-   "hue": 138,
-   "tagline": "Chart your own CSV data"
-  },
-  {
    "id": "pmquiz",
    "title": "ProjectPopQuiz Exams",
    "kind": "courses",
@@ -104,62 +76,6 @@
    ],
    "hue": 53,
    "tagline": "Workout and plate log"
-  },
-  {
-   "id": "mullmatrix-briefs",
-   "title": "MullMatrix Briefs",
-   "kind": "apps",
-   "slug": "mullmatrix-briefs",
-   "source": "apps/APPS-WORK-MullMatrix-v*.html",
-   "topic": "money",
-   "blurb": "Writes up a decision as a briefing: the question, rated options, evidence and a review date.",
-   "keywords": "decision choose choice options evidence compare pros cons judgement judgment review rate score weigh money numbers",
-   "icon": "mullmatrix-briefs",
-   "lazy": false,
-   "private": false,
-   "archived": true,
-   "former_names": [
-    "LedgerSuite",
-    "PonderPad",
-    "DecisionDesk",
-    "DecisionDesk Briefs"
-   ],
-   "aliases": [
-    "apps/ledgersuite",
-    "apps/ponderpad",
-    "apps/decisiondesk",
-    "apps/decisiondesk-briefs"
-   ],
-   "hue": 190,
-   "tagline": "Write up a decision"
-  },
-  {
-   "id": "agendaanchor-sessions",
-   "title": "AgendaAnchor Sessions",
-   "kind": "apps",
-   "slug": "agendaanchor-sessions",
-   "source": "apps/APPS-WORK-AgendaAnchor-v*.html",
-   "topic": "ai",
-   "blurb": "Helps a facilitator run a session with participants, issues and agreements, saved on this device.",
-   "keywords": "facilitation facilitator mediation conflict resolution meeting agreements minutes action items participants consent team issues follow-up workshop",
-   "icon": "agendaanchor-sessions",
-   "lazy": false,
-   "private": false,
-   "archived": true,
-   "former_names": [
-    "CommonGround",
-    "HuddleHub",
-    "MeetingMediator",
-    "MeetingMediator Sessions"
-   ],
-   "aliases": [
-    "apps/commonground",
-    "apps/huddlehub",
-    "apps/meetingmediator",
-    "apps/meetingmediator-sessions"
-   ],
-   "hue": 328,
-   "tagline": "Run fair group sessions"
   },
   {
    "id": "done-depot",
@@ -220,119 +136,6 @@
    "tagline": "Budgets and retirement plans"
   },
   {
-   "id": "yapyard-ai-chat",
-   "title": "YapYard AI Chat",
-   "kind": "tools",
-   "slug": "yapyard-ai-chat",
-   "source": "apps/APPS-TOOL-YapYard-v*.html",
-   "topic": "ai",
-   "blurb": "Chat with AI models on your own key, keep a prompt library, and tidy exported AI Studio transcripts.",
-   "keywords": "ai chat llm api key prompt assistant conversation model endpoint cost bring your own key prompt library templates transcript ai studio export markdown cleaner",
-   "icon": "yapyard-ai-chat",
-   "lazy": true,
-   "private": false,
-   "archived": false,
-   "former_names": [
-    "ModelTab",
-    "PromptPlayground",
-    "PromptPantry Library",
-    "AI Studio Cleaner",
-    "ChatterChomp",
-    "TranscriptTidy",
-    "TranscriptTidy AI Exports",
-    "PromptPlayground AI Chat"
-   ],
-   "aliases": [
-    "tools/modeltab",
-    "tools/promptplayground",
-    "apps/promptpantry-library",
-    "tools/transcripttidy-ai-exports",
-    "tools/aistudiocleaner",
-    "tools/chatterchomp",
-    "tools/transcripttidy",
-    "tools/promptplayground-ai-chat"
-   ],
-   "hue": 158,
-   "tagline": "AI chat, prompts and transcripts"
-  },
-  {
-   "id": "stepsleuth-steps",
-   "title": "StepSleuth Step Counter",
-   "kind": "tools",
-   "slug": "stepsleuth-step-counter",
-   "source": "apps/APPS-LIFE-StepSleuth-v*.html",
-   "topic": "health",
-   "blurb": "Estimates your steps from an activity's distance and time, in English or French.",
-   "keywords": "steps step count conversion activity distance time speed walk run km pace fitness print slip french",
-   "icon": "stepsleuth-steps",
-   "lazy": true,
-   "private": false,
-   "archived": true,
-   "former_names": [
-    "StepSleuth"
-   ],
-   "aliases": [
-    "tools/stepsleuth"
-   ],
-   "hue": 73,
-   "tagline": "Steps from distance and time"
-  },
-  {
-   "id": "fixturefortune-predictions",
-   "title": "FixtureFortune Predictions",
-   "kind": "games",
-   "slug": "fixturefortune-predictions",
-   "source": "apps/APPS-GAME-FixtureFortune-v*.html",
-   "topic": "games",
-   "blurb": "Simulates the whole 2026 World Cup many times to show each team's chances.",
-   "keywords": "soccer football world cup 2026 tournament bracket groups predictions simulator simulation odds chances fifa sports",
-   "icon": "fixturefortune-predictions",
-   "lazy": false,
-   "private": false,
-   "archived": true,
-   "former_names": [
-    "FIFA World Cup Sim",
-    "GoalGuru",
-    "WorldCupWizard",
-    "WorldCupWizard Predictions"
-   ],
-   "aliases": [
-    "games/fifawcsim",
-    "games/goalguru",
-    "games/worldcupwizard",
-    "games/worldcupwizard-predictions"
-   ],
-   "hue": 210,
-   "tagline": "World Cup predictions"
-  },
-  {
-   "id": "batterybingo-pc-games",
-   "title": "BatteryBingo PC Games",
-   "kind": "references",
-   "slug": "batterybingo-pc-games",
-   "source": "apps/APPS-GUID-BatteryBingo-v*.html",
-   "topic": "games",
-   "blurb": "Helps you pick PC games that suit a handheld, and compares them side by side.",
-   "keywords": "rog ally handheld pc games steam compare find games rating shortlist video game what to play",
-   "icon": "batterybingo-pc-games",
-   "lazy": false,
-   "private": false,
-   "archived": true,
-   "former_names": [
-    "ROG Games Database",
-    "HandheldHunter",
-    "HandheldHunter PC Games"
-   ],
-   "aliases": [
-    "references/roggamefinder",
-    "references/handheldhunter",
-    "references/handheldhunter-pc-games"
-   ],
-   "hue": 348,
-   "tagline": "PC games for handhelds",
-   "big": true
-  },
-  {
    "id": "dicedigest-board-game-guides",
    "title": "DiceDigest Board Game Guides",
    "kind": "games",
@@ -359,120 +162,6 @@
    ],
    "hue": 263,
    "tagline": "Board game guides"
-  },
-  {
-   "id": "spoonspool-recipes",
-   "title": "SpoonSpool Recipes",
-   "kind": "recipes",
-   "slug": "spoonspool-recipes",
-   "source": "apps/APPS-GUID-SpoonSpool-v*.html",
-   "topic": "food",
-   "blurb": "Recipe cards with servings scaling, timers and steps, starting with Instant Pot egg salad.",
-   "keywords": "recipe food cooking egg salad instant pot ingredients servings timer kitchen meal lunch sandwich eggs",
-   "icon": "spoonspool-recipes",
-   "lazy": true,
-   "private": false,
-   "archived": false,
-   "former_names": [
-    "Apex Egg Salad",
-    "EggspressEats",
-    "Eggspress Egg Salad",
-    "RecipeRolodex Recipes"
-   ],
-   "aliases": [
-    "recipes/apexeggsalad",
-    "recipes/eggspresseats",
-    "recipes/eggspress-egg-salad",
-    "recipes/reciperolodex-recipes"
-   ],
-   "hue": 40,
-   "tagline": "Recipes with timers and scaling"
-  },
-  {
-   "id": "levellore-game-guides",
-   "title": "LevelLore Game Guides",
-   "kind": "guides",
-   "slug": "levellore-game-guides",
-   "source": "apps/APPS-GUID-LevelLore-v*.html",
-   "topic": "games",
-   "blurb": "Video game guides with build orders, checklists and resources, starting with a Hades build.",
-   "keywords": "hades eris video game guide boons build walkthrough roguelike adamant rail underworld",
-   "icon": "levellore-game-guides",
-   "lazy": true,
-   "private": false,
-   "archived": false,
-   "former_names": [
-    "Hades Eris Protocol",
-    "TartarusTactics",
-    "BoonBuilder",
-    "BoonBuilder Hades II Guide",
-    "BoonBuilder Hades Guide",
-    "WalkthroughWizard Game Guides"
-   ],
-   "aliases": [
-    "guides/hadeserisprotocol",
-    "guides/tartarustactics",
-    "guides/boonbuilder",
-    "guides/boonbuilder-hades-ii-guide",
-    "guides/boonbuilder-hades-guide",
-    "guides/walkthroughwizard-game-guides"
-   ],
-   "hue": 178,
-   "tagline": "Game guides and checklists"
-  },
-  {
-   "id": "playlistprof-youtube-channels",
-   "title": "PlaylistProf YouTube Channels",
-   "kind": "references",
-   "slug": "playlistprof-youtube-channels",
-   "source": "apps/APPS-GUID-PlaylistProf-v*.html",
-   "topic": "learning",
-   "blurb": "64 teaching channels offline, plus user-started player, local courses, timestamped notes, WebVTT transcripts, and FSRS-5 review.",
-   "keywords": "youtube channels videos learn watch subscriptions list reading teach education player playlist transcript notes review course captions",
-   "icon": "playlistprof-youtube-channels",
-   "lazy": true,
-   "private": false,
-   "archived": false,
-   "former_names": [
-    "YouTube Subscriptions",
-    "BingeBrain",
-    "StreamScholar",
-    "StreamScholar YouTube Channels"
-   ],
-   "aliases": [
-    "references/youtubesubscriptions",
-    "references/bingebrain",
-    "references/streamscholar",
-    "references/streamscholar-youtube-channels"
-   ],
-   "hue": 315,
-   "tagline": "Study teaching videos"
-  },
-  {
-   "id": "rootroutine-planting-calendar",
-   "title": "RootRoutine Planting Calendar",
-   "kind": "guides",
-   "slug": "rootroutine-planting-calendar",
-   "source": "apps/APPS-GUID-RootRoutine-v*.html",
-   "topic": "home",
-   "blurb": "A planting calendar for 56 Canadian places, with a bed layout you can print.",
-   "keywords": "garden plant planting vegetables frost calendar beds crops canada hardiness zone yard grow seeds spring fall",
-   "icon": "rootroutine-planting-calendar",
-   "lazy": true,
-   "private": false,
-   "archived": true,
-   "former_names": [
-    "Canadian Eco Garden",
-    "SproutScheduler",
-    "SproutScheduler Planting Calendar"
-   ],
-   "aliases": [
-    "guides/canadianecogarden",
-    "guides/sproutscheduler",
-    "guides/sproutscheduler-planting-calendar"
-   ],
-   "hue": 93,
-   "tagline": "Canadian planting calendar"
   },
   {
    "id": "ratiorodeo-accounting-calculators",
@@ -713,34 +402,6 @@
    ]
   },
   {
-   "id": "widgetwhisperer-care-guides",
-   "title": "WidgetWhisperer Care Guides",
-   "kind": "guides",
-   "slug": "widgetwhisperer-care-guides",
-   "source": "apps/APPS-TECH-WidgetWhisperer-v*.html",
-   "topic": "home",
-   "blurb": "Setup and care guides for a car, camera, espresso machine, VR headset, streamer, handheld PC and drum kit.",
-   "keywords": "gear care maintenance guide cleaning repair setup device guide handheld pc rog ally games drum kit td-4 quest chromecast camera espresso music sync",
-   "icon": "widgetwhisperer-care-guides",
-   "lazy": false,
-   "private": false,
-   "archived": true,
-   "hue": 132,
-   "tagline": "Device setup, care and handheld games",
-   "former_names": [
-    "SetupSherpa Device Guides",
-    "AllyAce Handheld Guide",
-    "DrumDeck Kit Reference",
-    "GearGuardian Care Guides"
-   ],
-   "aliases": [
-    "guides/setupsherpa-devices",
-    "guides/allyace-handheld",
-    "references/drumdeck-kit",
-    "guides/gearguardian-care"
-   ]
-  },
-  {
    "id": "changechisel-change-control",
    "title": "ChangeChisel Change Control",
    "kind": "courses",
@@ -833,52 +494,6 @@
    ]
   },
   {
-   "id": "towertinkerer-pc-workstation-guide",
-   "title": "TowerTinkerer PC Workstation Guide",
-   "kind": "guides",
-   "slug": "towertinkerer-pc-workstation-guide",
-   "source": "apps/APPS-GUID-TowerTinkerer-v*.html",
-   "topic": "home",
-   "blurb": "A guide to planning a high-throughput PC workstation build.",
-   "keywords": "pc workstation build parts guide",
-   "icon": "towertinkerer-pc-workstation-guide",
-   "lazy": false,
-   "private": false,
-   "archived": true,
-   "hue": 31,
-   "tagline": "Plan a workstation build",
-   "former_names": [
-    "BuildBoss PC Workstation Guide"
-   ],
-   "aliases": [
-    "guides/buildboss-workstation"
-   ]
-  },
-  {
-   "id": "sourcesifter-github-catalogue",
-   "title": "SourceSifter GitHub Catalogue",
-   "kind": "references",
-   "slug": "sourcesifter-github-catalogue",
-   "source": "method/TECH-AINT-GH-SourceSifter-v*.html",
-   "topic": "ai",
-   "blurb": "A curated, searchable library of GitHub projects and bookmarks for building apps with AI agents.",
-   "keywords": "github repositories catalogue bookmarks ai agents tools library curated shortlist open source licence filter archived last push",
-   "icon": "sourcesifter",
-   "lazy": true,
-   "private": false,
-   "archived": false,
-   "hue": 200,
-   "tagline": "GitHub projects for AI builders",
-   "former_names": [
-    "GitHub Omni Resource Catalogue",
-    "RepoRadar GitHub Catalogue"
-   ],
-   "aliases": [
-    "references/reporadar-github"
-   ],
-   "big": true
-  },
-  {
    "id": "mellowmuffle-radio",
    "title": "MellowMuffle Radio",
    "kind": "apps",
@@ -921,41 +536,6 @@
    "new_app_justification": "No existing app renders guitar tab or MusicXML offline with playback, metronome, and tuner together. Learning apps here are quizzes or guides, not interactive score practice. This slice uses a single lazy big page within soft size budgets. Checked overlap with HumHaven radio and PromptPlayground; neither hosts tab practice or sheet rendering."
   },
   {
-   "id": "slysolve-puzzle-parlour",
-   "title": "SlySolve Puzzle Parlour",
-   "kind": "games",
-   "slug": "slysolve-puzzle-parlour",
-   "source": "apps/APPS-GAME-SlySolve-v*.html",
-   "topic": "home",
-   "blurb": "Seed-replayable Lights and Dials puzzles with par and a daily streak, solved on this device.",
-   "keywords": "slysolve puzzle parlour lights out dials seed puzzle logic daily streak par game",
-   "icon": "slysolve-puzzle-parlour",
-   "tagline": "Lights and Dials, seeded and replayable",
-   "lazy": true,
-   "private": false,
-   "archived": false,
-   "license": "MIT",
-   "new_app_justification": "No existing app offers seeded, replayable Lights Out boards with a move log, undo, hints, and a daily puzzle. The closest hosts are the games hub tiles, which only link out to guides and charts, and no app here teaches logic puzzles. This is a single lazy page that stores one small game record and a short solved list under the app's own key. Checked overlap with DiceDigest and FixtureFortune; neither is a puzzle board."
-  },
-  {
-   "id": "intelinsight-workbench",
-   "title": "IntelInsight Workbench",
-   "kind": "tools",
-   "slug": "intelinsight-workbench",
-   "source": "apps/APPS-TOOL-IntelInsight-v*.html",
-   "topic": "ai",
-   "blurb": "Research, verify and connect open evidence on this device.",
-   "keywords": "osint research evidence verify hash custody case report investigation",
-   "icon": "intelinsight-workbench",
-   "tagline": "Private open-source research",
-   "lazy": true,
-   "private": false,
-   "archived": true,
-   "license": "MIT",
-   "hue": 204,
-   "new_app_justification": "No existing app holds a research case with evidence digests, a tamper-evident custody log, and a purpose log for steps that touch a person. TrendTracker charts a CSV, PromptPlayground is chat, and SourceSifter is a catalogue, so none of them can carry this job without hiding it. This is a single lazy page that keeps one case under its own key, runs hashes and URL checks locally, and makes no network requests. Checked overlap with ProjectPopQuiz and DecisionDesk; neither holds evidence or custody records."
-  },
-  {
    "id": "trimtuck-tools",
    "title": "TrimTuck Tools",
    "kind": "tools",
@@ -972,25 +552,6 @@
    "license": "MIT",
    "hue": 26,
    "new_app_justification": "Approved in the expansion survey as TrimTuck batch A (L-068) under the slug trimtuck-tools, and listed as unchanged on main. No current app trims borders, converts formats, or removes camera metadata. The page is one lazy tools tile that uses canvas re-encoding and does no network I/O. Checked overlap with TrendTracker and PromptPlayground; neither edits images."
-  },
-  {
-   "id": "castcrumbs-atlas",
-   "title": "CastCrumbs Atlas",
-   "kind": "references",
-   "slug": "castcrumbs-atlas",
-   "source": "apps/APPS-REFE-CastCrumbs-v*.html",
-   "topic": "learning",
-   "blurb": "Look up who is in a film or show, season by season, and see which cast and co-stars connect titles.",
-   "keywords": "castcrumbs atlas look up who is in a film or show season by season and see which cast and co stars connect titles",
-   "icon": "castcrumbs-atlas",
-   "tagline": "Cast lookup for film and TV",
-   "big": true,
-   "hue": 332,
-   "new_app_justification": "Owner-requested app, accepted by name after a candidate review. No current app looks up film and TV cast by title, season or person, or shows which cast and co-stars connect titles. Single page with the packed corpus inlined (about 5 MB, big flag set), no network at run time, one local recents key. Checked overlap with the existing reference apps; none covers screen credits.",
-   "lazy": true,
-   "private": false,
-   "archived": false,
-   "license": "MIT"
   },
   {
    "id": "drizzlediva-weather",

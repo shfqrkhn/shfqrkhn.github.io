@@ -10,7 +10,7 @@ from pathlib import Path
 OM = Path(__file__).resolve().parent
 ROOT = OM.parent
 PAGES = json.loads((OM / "registry.json").read_text(encoding="utf-8"))["pages"]
-ALLOWED = 43
+ALLOWED = 26
 # Idea 35, a size limit per host app. Raise one only on purpose, in the phase that needs it.
 SIZE_LIMITS = {"sources/apps/APPS-GUID-DiceDigest-v*.html": 400 * 1024}
 BASELINE_IDS = set("""

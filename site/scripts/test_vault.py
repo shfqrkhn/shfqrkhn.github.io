@@ -56,7 +56,7 @@ with sync_playwright() as p:
         backup,
     ))
     man = json.load(open(os.path.join(ROOT, "scripts", "rebuild", "app-manifests.json"), encoding="utf-8"))
-    ok("manifests match apps", man.get("schemaVersion") == 1 and len(man.get("apps", [])) >= 30)
+    ok("manifests match apps", man.get("schemaVersion") == 1 and len(man.get("apps", [])) >= 26)
     page.reload()
     page.evaluate("window.omnevumShowPanel && window.omnevumShowPanel('settings')")
     deadline = time.time() + 8.0

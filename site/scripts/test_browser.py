@@ -407,7 +407,7 @@ def run_suite():
             pg.set_viewport_size({"width": 390, "height": 800})
             pg.evaluate("""() => localStorage.setItem('hub.yours.v1', JSON.stringify({
               schemaVersion:1,
-              pins:['musingmug-journal','chartchomp-charts'],
+              pins:['musingmug-journal','stashsensei-budget'],
               recent:[{id:'musingmug-journal',at:'2026-12-11T00:00:00.000Z'}]
             }))""")
             pg.reload(wait_until="networkidle")
@@ -427,8 +427,8 @@ def run_suite():
                 pg.evaluate("""() => {
                   const pins = JSON.parse(localStorage.getItem('hub.yours.v1')).pins;
                   const ids = [...document.querySelectorAll('#yoursRows [data-id]')].map(e => e.getAttribute('data-id'));
-                  return pins[0]==='chartchomp-charts' && pins[1]==='musingmug-journal'
-                    && ids[0]==='chartchomp-charts';
+                  return pins[0]==='stashsensei-budget' && pins[1]==='musingmug-journal'
+                    && ids[0]==='stashsensei-budget';
                 }"""),
             )
             pg.click('.yours-move[data-dir="down"]')
@@ -440,16 +440,16 @@ def run_suite():
             p2.goto(pg.url, wait_until="networkidle")
             p2.evaluate("""() => {
               const y = JSON.parse(localStorage.getItem('hub.yours.v1'));
-              y.recent = [{id:'chartchomp-charts',at:'2026-12-12T00:00:00.000Z'}].concat(y.recent||[]);
+              y.recent = [{id:'stashsensei-budget',at:'2026-12-12T00:00:00.000Z'}].concat(y.recent||[]);
               localStorage.setItem('hub.yours.v1', JSON.stringify(y));
             }""")
-            pg.evaluate("window.reorderPin('chartchomp-charts', 0)")
+            pg.evaluate("window.reorderPin('stashsensei-budget', 0)")
             ok(
                 "hub: reorder preserves recent and prefs across two tabs",
                 pg.evaluate("""() => {
                   const y = JSON.parse(localStorage.getItem('hub.yours.v1'));
-                  return y.pins[0]==='chartchomp-charts'
-                    && y.recent.some(r => r.id==='chartchomp-charts')
+                  return y.pins[0]==='stashsensei-budget'
+                    && y.recent.some(r => r.id==='stashsensei-budget')
                     && y.recent.some(r => r.id==='musingmug-journal');
                 }"""),
             )

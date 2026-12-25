@@ -121,6 +121,10 @@ for name in sorted(os.listdir(ROOT)):
                     fail("unlisted entry in " + name + "/: " + sub)
             if not os.path.isfile(os.path.join(full, "index.html")):
                 fail("missing group page " + name + "/index.html")
+        elif any(s.split("/")[0] == name for s in stubs):  # a kind with no live page left, kept only for its forwarding pages
+            for sub in sorted(os.listdir(full)):
+                if name + "/" + sub not in stubs:
+                    fail("unlisted entry in " + name + "/: " + sub)
         elif name not in ROOT_DIRS:
             fail("unlisted folder at root: " + name)
     elif name not in ROOT_FILES:

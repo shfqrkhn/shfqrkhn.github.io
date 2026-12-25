@@ -19,23 +19,6 @@
    "device_priority": "P3_adapted"
   },
   {
-   "id": "chartchomp-charts",
-   "title": "ChartChomp Charts",
-   "kind": "tools",
-   "archived": false,
-   "goal": "Let anyone see patterns in their own CSV time series without uploading it.",
-   "success": "Target to test: A large CSV (target 100k rows, unverified) charts in seconds on a mid phone; nothing is sent anywhere; the chart is readable and exportable.",
-   "stable_edge_checks": [
-    "Off-main-thread parsing (Worker)",
-    "streaming parse",
-    "canvas versus SVG cost",
-    "accessible chart summaries"
-   ],
-   "basis": "inferred from registry tagline and blurb: Chart your own CSV data",
-   "status": "inferred, to confirm",
-   "device_priority": "P4_web_primary"
-  },
-  {
    "id": "pmquiz",
    "title": "ProjectPopQuiz Exams",
    "kind": "courses",
@@ -68,38 +51,6 @@
    "basis": "inferred from registry tagline and blurb: Workout and plate log",
    "status": "inferred, to confirm",
    "device_priority": "P1_native"
-  },
-  {
-   "id": "mullmatrix-briefs",
-   "title": "MullMatrix Briefs",
-   "kind": "apps",
-   "archived": true,
-   "goal": "Turn a decision into a clear brief with options, evidence and a review date.",
-   "success": "Target to test: A decision is fully written in one sitting and can be revisited on its review date.",
-   "stable_edge_checks": [
-    "Structured decision methods",
-    "printable brief",
-    "reminders without a server"
-   ],
-   "basis": "inferred from registry tagline and blurb: Write up a decision",
-   "status": "inferred, to confirm",
-   "device_priority": "P5_archived"
-  },
-  {
-   "id": "agendaanchor-sessions",
-   "title": "AgendaAnchor Sessions",
-   "kind": "apps",
-   "archived": true,
-   "goal": "Help a facilitator run a fair session and capture agreements.",
-   "success": "Target to test: every participant is heard, issues and agreements are recorded, and the record is shareable offline.",
-   "stable_edge_checks": [
-    "Turn-taking structures",
-    "export",
-    "accessible live timers"
-   ],
-   "basis": "inferred from registry tagline and blurb: Run fair group sessions",
-   "status": "inferred, to confirm",
-   "device_priority": "P5_archived"
   },
   {
    "id": "done-depot",
@@ -136,77 +87,6 @@
    "device_priority": "P3_adapted"
   },
   {
-   "id": "yapyard-ai-chat",
-   "title": "YapYard AI Chat",
-   "kind": "tools",
-   "archived": false,
-   "goal": "Chat with an AI model on the user's own key, keep and reuse prompts, and turn AI chat exports into clean Markdown, privately.",
-   "success": "Target to test: the key never leaves the device except to the chosen endpoint; cost is shown for models the user prices in Settings, computed exactly and labelled as from the user's figures; a saved prompt's blanks fill in and preview before copy, and prompts can be backed up and restored; AI Studio JSON exports convert to Markdown with no loss of text, oversized files are refused with a message, and nothing is uploaded.",
-   "stable_edge_checks": [
-    "Streaming responses",
-    "current model price data",
-    "key storage safety",
-    "CSP connect rules",
-    "Local-first storage durability (persistent storage)",
-    "backup and restore",
-    "template blanks filled safely",
-    "Streaming file reads",
-    "File and drag-drop APIs",
-    "Markdown standards"
-   ],
-   "basis": "inferred from registry tagline and blurb: AI chat, prompts and transcripts; merged promptpantry-library, ai-studio-cleaner goal rows on 2026-11-21",
-   "status": "inferred, to confirm",
-   "device_priority": "P4_web_primary"
-  },
-  {
-   "id": "stepsleuth-steps",
-   "title": "StepSleuth Step Counter",
-   "kind": "tools",
-   "archived": true,
-   "goal": "Estimate steps from distance and time, in English or French.",
-   "success": "Target to test: estimates come with a stated error range (target: the app does not state one yet), checked against measured steps; the English and French switch is complete.",
-   "stable_edge_checks": [
-    "Stride models from published research",
-    "locale APIs",
-    "unit handling"
-   ],
-   "basis": "inferred from registry tagline and blurb: Steps from distance and time",
-   "status": "inferred, to confirm",
-   "device_priority": "P5_archived"
-  },
-  {
-   "id": "fixturefortune-predictions",
-   "title": "FixtureFortune Predictions",
-   "kind": "games",
-   "archived": true,
-   "goal": "Show each team's chances in the 2026 World Cup by repeated simulation.",
-   "success": "Target to test: results stabilize with stated simulation count; ratings source is dated and cited.",
-   "stable_edge_checks": [
-    "Seeded PRNG for reproducibility",
-    "Worker-based simulation",
-    "rating models"
-   ],
-   "basis": "inferred from registry tagline and blurb: World Cup predictions",
-   "status": "inferred, to confirm",
-   "device_priority": "P5_archived"
-  },
-  {
-   "id": "batterybingo-pc-games",
-   "title": "BatteryBingo PC Games",
-   "kind": "references",
-   "archived": true,
-   "goal": "Help a handheld owner choose games that run well and compare them.",
-   "success": "Target to test: each pick is an estimate from trial profiles, labelled as not benchmarked; the app shows dates and sources for its data; measured handheld results are a watch-list item.",
-   "stable_edge_checks": [
-    "Structured data refresh",
-    "accessible comparison tables",
-    "data freshness checks"
-   ],
-   "basis": "inferred from registry tagline and blurb: PC games for handhelds",
-   "status": "inferred, to confirm",
-   "device_priority": "P5_archived"
-  },
-  {
    "id": "dicedigest-board-game-guides",
    "title": "DiceDigest Board Game Guides",
    "kind": "games",
@@ -221,67 +101,6 @@
    "basis": "inferred from registry tagline and blurb: Board game rules",
    "status": "inferred, to confirm",
    "device_priority": "P2_native_expansion"
-  },
-  {
-   "id": "spoonspool-recipes",
-   "title": "SpoonSpool Recipes",
-   "kind": "recipes",
-   "archived": false,
-   "goal": "Make egg salad in an Instant Pot with correct servings and timing.",
-   "success": "Target to test: scaled quantities and times are correct; usable one-handed in a kitchen.",
-   "stable_edge_checks": [
-    "Wake lock",
-    "timers that survive screen off",
-    "food-safety timing from primary sources"
-   ],
-   "basis": "inferred from registry tagline and blurb: Instant Pot egg salad",
-   "status": "inferred, to confirm",
-   "device_priority": "P1_native"
-  },
-  {
-   "id": "levellore-game-guides",
-   "title": "LevelLore Game Guides",
-   "kind": "guides",
-   "archived": false,
-   "goal": "Guide a player through one Hades build in order.",
-   "success": "Target to test: build order and boon choices carry a game-version stamp (none present yet) so they can be checked against the current version.",
-   "stable_edge_checks": [
-    "Version tagging of game patches",
-    "quick-glance layout"
-   ],
-   "basis": "inferred from registry tagline and blurb: Hades build guide",
-   "status": "inferred, to confirm",
-   "device_priority": "P2_native_expansion"
-  },
-  {
-   "id": "playlistprof-youtube-channels",
-   "title": "PlaylistProf YouTube Channels",
-   "kind": "references",
-   "archived": false,
-   "goal": "Point learners to good video channels by subject.",
-   "success": "Target to test: each channel entry is current, described accurately and grouped by what it teaches.",
-   "stable_edge_checks": [
-    "Link health checks (offline list)",
-    "dated entries"
-   ],
-   "basis": "inferred from registry tagline and blurb: Learning video channels",
-   "status": "inferred, to confirm",
-   "device_priority": "P4_web_primary"
-  },
-  {
-   "id": "rootroutine-planting-calendar",
-   "title": "RootRoutine Planting Calendar",
-   "kind": "guides",
-   "archived": true,
-   "goal": "Tell a Canadian gardener what to plant when, and lay out beds.",
-   "success": "Target to test: dates match local frost data for each of 56 places; printable layout works.",
-   "stable_edge_checks": [
-    "Climate data refresh from public sources",
-    "print stylesheets"
-   ],
-   "basis": "inferred from registry tagline and blurb: Canadian planting calendar",
-   "status": "inferred, to confirm",
-   "device_priority": "P5_archived"
   },
   {
    "id": "ratiorodeo-accounting-calculators",
@@ -465,34 +284,6 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "widgetwhisperer-care-guides",
-   "title": "WidgetWhisperer Care Guides",
-   "kind": "guides",
-   "archived": true,
-   "goal": "Get a person through setting up and caring for everyday gear (car, camera, espresso machine, VR headset, streamer, handheld PC, drum kit) with clear steps.",
-   "success": "Target to test: a first-time user completes a setup without outside help; instructions and settings match current manufacturer guidance and firmware and are dated; any setting is found in a few taps.",
-   "stable_edge_checks": [
-    "source citations",
-    "Step state saved offline",
-    "device-specific variants",
-    "tested screenshots-free steps",
-    "Version tagging",
-    "tested settings tables",
-    "Quick search",
-    "offline use",
-    "verified against the maker's documentation"
-   ],
-   "not_in_scope": [
-    {
-     "item": "Maintenance reminders without a server",
-     "reason": "Reader app with no server and no scheduler or notification code; the page cannot send reminders."
-    }
-   ],
-   "basis": "inferred from registry tagline and blurb: Device setup, care and handheld games; merged setup-sherpa, ally-ace, drum-deck goal rows on 2026-11-21",
-   "status": "inferred, to confirm",
-   "device_priority": "P5_archived"
-  },
-  {
    "id": "changechisel-change-control",
    "title": "ChangeChisel Change Control",
    "kind": "courses",
@@ -567,22 +358,6 @@
    "device_priority": "P2_native_expansion"
   },
   {
-   "id": "towertinkerer-pc-workstation-guide",
-   "title": "TowerTinkerer PC Workstation Guide",
-   "kind": "guides",
-   "archived": true,
-   "goal": "Help plan a high-throughput PC workstation build.",
-   "success": "Target to test: the plan's parts are compatible and fit the goal, with dated prices and sources.",
-   "stable_edge_checks": [
-    "Compatibility rules as data",
-    "dated references",
-    "power and thermal checks"
-   ],
-   "basis": "inferred from registry tagline and blurb: Plan a workstation build",
-   "status": "inferred, to confirm",
-   "device_priority": "P5_archived"
-  },
-  {
    "id": "riffready-music-practice",
    "title": "RiffReady Music Practice",
    "kind": "apps",
@@ -601,22 +376,6 @@
    "device_priority": "P4_web_primary"
   },
   {
-   "id": "sourcesifter-github-catalogue",
-   "title": "SourceSifter GitHub Catalogue",
-   "kind": "references",
-   "archived": false,
-   "goal": "Give builders a trustworthy, searchable map of useful open projects.",
-   "success": "Target to test: each entry has a verified role, licence and limits; the catalogue stays current.",
-   "stable_edge_checks": [
-    "Weekly refresh report (radar.yml)",
-    "checksum-pinned data",
-    "search relevance tests"
-   ],
-   "basis": "inferred from registry tagline and blurb: GitHub projects for AI builders",
-   "status": "inferred, to confirm",
-   "device_priority": "P0_helper"
-  },
-  {
    "id": "mellowmuffle-radio",
    "title": "MellowMuffle Radio",
    "kind": "apps",
@@ -633,38 +392,6 @@
    "device_priority": "P4_web_primary"
   },
   {
-   "id": "slysolve-puzzle-parlour",
-   "title": "SlySolve Puzzle Parlour",
-   "kind": "games",
-   "archived": false,
-   "goal": "Let a player solve replayable Lights and Dials puzzles on-device, with par and a daily streak.",
-   "success": "Target to test: a seed reproduces its board, move counts and undo behave consistently with par, and the daily streak persists locally.",
-   "stable_edge_checks": [
-    "Seeded puzzle generation and replay determinism",
-    "Move validation, par tracking and undo",
-    "Local daily-streak storage and recovery"
-   ],
-   "basis": "inferred from registry tagline and blurb: Lights and Dials, seeded and replayable",
-   "status": "approved (2026-12-20)",
-   "device_priority": "P2_native_expansion"
-  },
-  {
-   "id": "intelinsight-workbench",
-   "title": "IntelInsight Workbench",
-   "kind": "tools",
-   "archived": true,
-   "goal": "Help someone conduct private open-source research by verifying and connecting evidence on-device.",
-   "success": "Target to test: a local case connects evidence references, integrity digests and investigation notes without sending case data to a server.",
-   "stable_edge_checks": [
-    "Client-side digest correctness",
-    "Source URL validation and provenance",
-    "Local case persistence and export"
-   ],
-   "basis": "inferred from registry tagline and blurb: Private open-source research",
-   "status": "approved (2026-12-20)",
-   "device_priority": "P5_archived"
-  },
-  {
    "id": "trimtuck-tools",
    "title": "TrimTuck Tools",
    "kind": "tools",
@@ -677,22 +404,6 @@
     "Metadata removal and export privacy"
    ],
    "basis": "inferred from registry tagline and blurb: Trim, convert, strip camera data",
-   "status": "approved (2026-12-20)",
-   "device_priority": "P4_web_primary"
-  },
-  {
-   "id": "castcrumbs-atlas",
-   "title": "CastCrumbs Atlas",
-   "kind": "references",
-   "archived": false,
-   "goal": "Look up who is in a film or show, season by season, and see which cast and co-stars connect titles.",
-   "success": "Target to test: the cast, seasons and co-star links shown match the packed corpus, and every view works offline.",
-   "stable_edge_checks": [
-    "Packed corpus decoding and search",
-    "Co-star graph and overlap results",
-    "Deep links and back/forward routing"
-   ],
-   "basis": "accepted app (2026-12-20); registry tagline and blurb",
    "status": "approved (2026-12-20)",
    "device_priority": "P4_web_primary"
   },

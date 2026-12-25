@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-25: 17 pages are removed, leaving 26. The owner's approval: "Delete All as long as unique information is preserved somehow." WidgetWhisperer, BatteryBingo, TowerTinkerer, SlySolve, LevelLore, SpoonSpool, PlaylistProf, StepSleuth, RootRoutine, AgendaAnchor, MullMatrix, IntelInsight, ChartChomp, CastCrumbs, FixtureFortune, YapYard and SourceSifter now live as Library packs or as modes of a kept page, and each old address forwards there (`builder/moved.json`). Saved data stays on the device and Settings keeps its Back up and Reset row. YapYard's online chat is retired; its prompts are in the Library. FixtureFortune's final results are the World Cup table. Retired source files stay in Git history. Tests: `builder/test_moved*.py`, `builder/test_modes.py`, `builder/test_catalogue.py`.
 - 2026-12-25: StashSensei's backup now holds the calculator values, and DrizzleDiva's saved copy holds the forecast log. Restore brings both back. Test: `builder/test_backup_completeness.py`.
 - 2026-12-25: Settings keeps the Back up and Reset row of a removed page while its data is still on the device. Test: `builder/test_retired_saves.py`.
 - 2026-12-25: PlaylistProf is also the Library's watch-and-learn page, the Library front page lists a References group, and Delete all data removes everything it saved. Test: `builder/test_modes.py`.

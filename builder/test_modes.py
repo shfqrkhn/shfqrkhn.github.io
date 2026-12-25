@@ -145,10 +145,6 @@ class Removal(unittest.TestCase):
         for part in ("transcripts", "transcripts/help", "transcripts/licences"):
             self.assertEqual(hashes.get(part), "tools/trimtuck-tools/transcripttidy", part)
 
-    def test_the_page_being_retired_says_its_saved_keys_do_not_move(self):
-        source = next((ROOT / "sources" / "apps").glob("APPS-TOOL-YapYard-v*.html")).read_text(encoding="utf-8")
-        self.assertIn("Saved API keys do not move", source)
-
     def test_removing_a_page_keeps_the_source_its_mode_builds_from(self):
         from builder import archive
         with tempfile.TemporaryDirectory() as tmp:
