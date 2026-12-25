@@ -221,7 +221,7 @@ class BuiltSite(unittest.TestCase):
                                       "[r.scope,r.installing&&r.installing.state,r.waiting&&r.waiting.state,r.active&&r.active.state]))")
                 raise AssertionError("%s\nregistrations: %s\nfailed requests: %s\npage errors: %s"
                                      % (error, state, refused[:20], errors[:5])) from error
-            page.goto(url + "recipes/spoonspool-recipes/")  # one visit saves the app that a recipe opens in
+            page.goto(url + "library/cook/")  # one visit saves the app that a recipe opens in
             page.wait_for_load_state("load")
             server.shutdown()
             server.server_close()  # no network from here on

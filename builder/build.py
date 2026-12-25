@@ -1486,14 +1486,16 @@ for _f in ("icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch
     shutil.copyfile(os.path.join(OM, "pwa-icons", _f), os.path.join(OUT, "icons", _f))
 shutil.copyfile(os.path.join(OM, "pwa-icons", "favicon.svg"), os.path.join(OUT, "icon.svg"))
 SHORTCUT_APPS = [("Tasks", "tickletodo-tasks"), ("Workout", "flexxfiles-workout-log"), ("Recipes", "spoonspool-recipes"), ("Radio", "mellowmuffle-radio")]  # long-press the installed icon
+_shortcut_to = {a["folder"]: a["dir"] for a in apps if a["dir"] and not a["sensitive"]}
+_shortcut_to.update({m["keys"]: address for address, m in MODES.items()})  # a page that moved opens in its host
 manifest = dict(
     id="./", name=BN, short_name=BN, description=BRAND["manifest_description"], lang="en", dir="ltr",
     start_url="./", scope="./", display="standalone", display_override=["standalone", "minimal-ui"], orientation="any",
     background_color="#faf8f4", theme_color="#f7f4ee", categories=["productivity", "utilities", "lifestyle"], prefer_related_applications=False,
     icons=[dict(src="./icons/icon-192.png", sizes="192x192", type="image/png", purpose="any"), dict(src="./icons/icon-512.png", sizes="512x512", type="image/png", purpose="any"),
            dict(src="./icons/icon-maskable-512.png", sizes="512x512", type="image/png", purpose="maskable"), dict(src="./icon.svg", sizes="any", type="image/svg+xml", purpose="any")],
-    shortcuts=[dict(name=t, short_name=t, url="./%s/" % a["dir"], icons=[dict(src="./icons/icon-192.png", sizes="192x192", type="image/png")])
-               for t, f in SHORTCUT_APPS for a in apps if a["folder"] == f and a["dir"] and not a["sensitive"]])
+    shortcuts=[dict(name=t, short_name=t, url="./%s/" % _shortcut_to[f], icons=[dict(src="./icons/icon-192.png", sizes="192x192", type="image/png")])
+               for t, f in SHORTCUT_APPS if f in _shortcut_to])
 open(os.path.join(OUT, "manifest.webmanifest"), "w", encoding="utf-8", newline="\n").write(json.dumps(manifest, indent=1) + "\n")
 FWD = {a["folder"]: a["dir"] for a in apps if a["dir"]}  # the first flat address, from before pages were grouped
 for a in apps:

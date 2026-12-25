@@ -22,7 +22,7 @@ TYPES = {"tools": "Tool", "games": "Game", "guides": "Guide", "recipes": "Recipe
          "bookmarklets": "Bookmarklet", "quizzes": "Quiz", "tables": "Table"}
 KINDS = {"recipe": "recipes", "note": "notes", "userscript": "userscripts", "bookmarklet": "bookmarklets",
          "guide": "guides", "quiz": "quizzes", "table": "tables"}  # a Library record kind -> the type it is listed under
-RECORD_HOME = {"spoonspool-recipes": "recipes/spoonspool-recipes/#recipe/%s"}
+RECORD_HOME = {"spoonspool-recipes": "library/cook/#recipe/%s"}
 SUBJECT_CHOICES = 60
 LATIN = str.maketrans({"œ": "oe", "æ": "ae", "ø": "o", "ł": "l", "đ": "d", "ß": "ss"})
 

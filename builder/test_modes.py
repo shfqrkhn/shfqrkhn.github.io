@@ -20,6 +20,13 @@ SITE = ROOT / "site"
 ADDRESS = "library/game-guides"
 OLD_PAGE = "guides/levellore-game-guides"
 APP = "levellore-game-guides"
+# mode address, old page, app id, front selector, deep hash, deep selector, a saved key of its own
+CASES = (
+    (ADDRESS, OLD_PAGE, APP, 'a.gw-card[href="#guide/boonbuilder-hades"]', "#guide/boonbuilder-hades/faq", "#faq",
+     "hades-eris-protocol.ticks"),
+    ("library/cook", "recipes/spoonspool-recipes", "spoonspool-recipes", "#index-view", "#recipe/quick-toast/method",
+     "#method", "spoon.favs"),
+)
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -121,37 +128,48 @@ class Built(unittest.TestCase):
         return page
 
     def test_mode_built(self):
-        built = SITE / ADDRESS / "index.html"
-        text = built.read_text(encoding="utf-8")
-        self.assertIn('data-omnevum-app="%s"' % APP, text)
-        back = re.search(r'<a\b[^>]*id="back-to-hub"[^>]*>', text).group(0)
-        self.assertIn('href="../"', back)
-        self.assertIn('aria-label="Back to Library"', back)
-        self.assertEqual(policy(built), policy(SITE / OLD_PAGE / "index.html"))
-        self.assertEqual(body(text), body((SITE / OLD_PAGE / "index.html").read_text(encoding="utf-8")))
-        self.assertIn('href="../library/game-guides/"', (SITE / "library" / "index.html").read_text(encoding="utf-8"))
+        front = (SITE / "library" / "index.html").read_text(encoding="utf-8")
         _, url = self.serve()
-        page = self.page(service_workers="block")
-        page.goto(url + ADDRESS + "/")
-        page.wait_for_selector('a.gw-card[href="#guide/boonbuilder-hades"]')
-        page.goto(url + ADDRESS + "/#guide/boonbuilder-hades/faq")
-        page.wait_for_selector("#faq", state="visible")
-        page.locator("#back-to-hub").click()
-        page.wait_for_url(url + "library/")
-        self.assertEqual(self.errors, [])
+        for address, old, app, shown, deep, target, _key in CASES:
+            with self.subTest(address):
+                built = SITE / address / "index.html"
+                text = built.read_text(encoding="utf-8")
+                self.assertIn('data-omnevum-app="%s"' % app, text)
+                back = re.search(r'<a\b[^>]*id="back-to-hub"[^>]*>', text).group(0)
+                self.assertIn('href="../"', back)
+                self.assertIn('aria-label="Back to Library"', back)
+                self.assertEqual(policy(built), policy(SITE / old / "index.html"))
+                self.assertEqual(body(text), body((SITE / old / "index.html").read_text(encoding="utf-8")))
+                self.assertIn('href="../%s/"' % address, front)
+                page = self.page(service_workers="block")
+                page.goto(url + address + "/")
+                page.wait_for_selector(shown)
+                page.goto(url + address + "/" + deep)
+                page.wait_for_selector(target, state="visible")
+                page.locator("#back-to-hub").click()
+                page.wait_for_url(url + "library/")
+                self.assertEqual(self.errors, [])
 
     def test_mode_offline(self):
-        server, url = self.serve()
-        page = self.page()
-        page.goto(url)
-        page.evaluate("()=>navigator.serviceWorker.ready.then(()=>1)")
-        page.wait_for_function("()=>!!navigator.serviceWorker.controller")
-        page.goto(url + ADDRESS + "/")
-        page.wait_for_function("u=>caches.match(u).then(r=>!!r)", arg=url + ADDRESS + "/")
-        server.shutdown()
-        server.server_close()
-        page.reload()
-        page.wait_for_selector('a.gw-card[href="#guide/boonbuilder-hades"]')
+        for address, _old, _app, shown, *_rest in CASES:
+            with self.subTest(address):
+                server, url = self.serve()
+                page = self.page()
+                page.goto(url)
+                page.evaluate("()=>navigator.serviceWorker.ready.then(()=>1)")
+                page.wait_for_function("()=>!!navigator.serviceWorker.controller")
+                page.goto(url + address + "/")
+                page.wait_for_function("u=>caches.match(u).then(r=>!!r)", arg=url + address + "/")
+                server.shutdown()
+                server.server_close()
+                page.reload()
+                page.wait_for_selector(shown)
+
+    def test_the_cook_mode_is_where_recipes_open(self):
+        rows = json.loads((SITE / "library" / "index" / "titles.json").read_text(encoding="utf-8"))
+        self.assertIn("library/cook/#recipe/quick-toast", [row[1] for row in rows])
+        manifest = json.loads((SITE / "manifest.webmanifest").read_text(encoding="utf-8"))
+        self.assertIn("./library/cook/", [s["url"] for s in manifest["shortcuts"] if s["name"] == "Recipes"])
 
     def test_mode_in_search(self):
         rows = json.loads((SITE / "library" / "index" / "titles.json").read_text(encoding="utf-8"))
@@ -169,14 +187,15 @@ class Built(unittest.TestCase):
         known = set(rules["exactKeys"].values()) | {r["namespace"] for r in rules["prefixRules"] + rules["patternKeys"]}
         self.assertEqual([a for a, e in table.items() if e["keys"] not in known], [])
         _, url = self.serve()
-        page = self.page(service_workers="block")
-        page.goto(url + ADDRESS + "/")
-        page.wait_for_function("()=>!!window.OmnevumReset")
-        page.evaluate("()=>localStorage.setItem('hades-eris-protocol.ticks','[\"kept\"]')")
-        self.assertIn("kept", page.evaluate("app=>OmnevumReset.exportAppData(app)", APP))
-        page.evaluate("app=>OmnevumReset.resetApp(app)", APP)
-        self.assertIsNone(page.evaluate("()=>localStorage.getItem('hades-eris-protocol.ticks')"))
-
+        for address, _old, app, _shown, _deep, _target, key in CASES:
+            with self.subTest(address):
+                page = self.page(service_workers="block")
+                page.goto(url + address + "/")
+                page.wait_for_function("()=>!!window.OmnevumReset")
+                page.evaluate("k=>localStorage.setItem(k,'[\"kept\"]')", key)
+                self.assertIn("kept", page.evaluate("app=>OmnevumReset.exportAppData(app)", app))
+                page.evaluate("app=>OmnevumReset.resetApp(app)", app)
+                self.assertIsNone(page.evaluate("k=>localStorage.getItem(k)", key))
 
 if __name__ == "__main__":
     unittest.main()

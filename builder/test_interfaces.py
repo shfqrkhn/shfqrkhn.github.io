@@ -18,7 +18,7 @@ class Interfaces(base.OfflineFiles):
     def test_a_public_link_carries_no_private_data(self):
         page = self.tab(hub=True)
         page.evaluate("()=>localStorage.setItem('nn.look','synthetic-private')")
-        page.goto(ORIGIN + "/recipes/spoonspool-recipes/#recipe/eggspress-egg-salad")
+        page.goto(ORIGIN + "/library/cook/#recipe/eggspress-egg-salad")
         page.wait_for_load_state("load")
         self.assertIn("Egg Salad", page.title() + page.locator("body").inner_text())
         self.assertNotIn("synthetic-private", page.url)

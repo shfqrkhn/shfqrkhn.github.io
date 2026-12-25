@@ -10,5 +10,17 @@
     "blurb": "Video game guides with build orders, checklists and resources, starting with a Hades build.",
     "keywords": "hades eris video game guide boons build walkthrough roguelike adamant rail underworld",
     "former_names": ["LevelLore Game Guides"]
+  },
+  "library/cook": {
+    "host": "library",
+    "source": "apps/APPS-GUID-SpoonSpool-v*.html",
+    "title": "SpoonSpool",
+    "keys": "spoonspool-recipes",
+    "kind": "recipes",
+    "topic": "food",
+    "hue": 40,
+    "blurb": "Recipe cards with servings scaling, timers and steps, starting with Instant Pot egg salad.",
+    "keywords": "recipe food cooking egg salad instant pot ingredients servings timer kitchen meal lunch sandwich eggs",
+    "former_names": ["SpoonSpool Recipes", "Apex Egg Salad", "EggspressEats", "Eggspress Egg Salad", "RecipeRolodex Recipes"]
   }
 }
