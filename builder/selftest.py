@@ -488,7 +488,7 @@ if not _args.no_playwright:
         r = run([os.path.join(OUT, "scripts", "test_kd_hidden_reveal.py")], cwd=OUT, timeout=600)
         ok("KD reveal content hidden until action", r.returncode == 0, r.stdout[-600:])
         r = run([os.path.join(OUT, "scripts", "test_vault.py")], cwd=OUT, timeout=600)
-        ok("vault backups keep secrets out", r.returncode == 0, r.stdout[-600:])
+        ok("vault backups keep secrets out", r.returncode == 0, (r.stdout + r.stderr)[-600:])
         r = run([os.path.join(OM, "..", "converge", "tests", "NestEggNinja", "test_tax_year.py")], timeout=600)
         ok("planner states a past tax year", r.returncode == 0, (r.stdout + r.stderr)[-600:])
         r = run([os.path.join(OM, "..", "converge", "tests", "DrizzleDiva", "smoke_drizzlediva.py")], timeout=600)
