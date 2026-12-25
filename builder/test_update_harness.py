@@ -26,7 +26,7 @@ def main():
     if r2.returncode != 0 or "hub-today" not in r2.stdout:
         bad.append("status missing hub-today")
     r3 = run("checklist", "sourcesifter-github-catalogue")
-    if r3.returncode != 0 or "catalogueData" not in r3.stdout:
+    if r3.returncode != 0 or "omniData" not in r3.stdout:
         bad.append("checklist sourcesifter incomplete")
     if bad:
         print("\n".join("FAIL " + b for b in bad))

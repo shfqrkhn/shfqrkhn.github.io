@@ -150,5 +150,22 @@
     "blurb": "Turns exported AI Studio chats into clean Markdown, in this tab.",
     "keywords": "transcript markdown ai studio chat export convert json gemini tidy clean",
     "former_names": ["TranscriptTidy AI Exports", "AI Studio Cleaner", "ChatterChomp"]
-  }
+  },
+ "library/free-apps": {
+  "host": "library",
+  "source": "method/TECH-AINT-GH-SourceSifter-v*.html",
+  "title": "SourceSifter",
+  "keys": "sourcesifter-github-catalogue",
+  "kind": "references",
+  "topic": "ai",
+  "blurb": "A curated, searchable library of GitHub projects and bookmarks for building apps with AI agents.",
+  "keywords": "github repositories catalogue bookmarks ai agents tools library curated shortlist open source licence filter archived last push free apps",
+  "former_names": [
+   "GitHub Omni Resource Catalogue",
+   "RepoRadar GitHub Catalogue",
+   "SourceSifter GitHub Catalogue"
+  ],
+  "hue": 200,
+  "big": true
+ }
 }

@@ -48,10 +48,10 @@
       "paths": ["sources/method/TECH-AINT-GH-SourceSifter-v*.html"],
       "meta_probe": { "file": "html_meta", "names": ["catalogue-version", "catalogue-schema-version"] },
       "tests": ["converge/tests/SourceSifter/test_p10_sourcesifter.py", "converge/tests/SourceSifter/smoke_sourcesifter_filters.py"],
-      "notes": "Embedded catalogueData JSON; follow in-file AI governance block. Do not rename bookmark folder title (BACKLOG).",
+      "notes": "Embedded omniData JSON; follow in-file AI governance block. Do not rename bookmark folder title (BACKLOG).",
       "checklist": [
         "Vet new repos via README/licence; never install unvetted code.",
-        "Edit script#catalogueData in the SourceSifter source; bump catalogue-version meta tags.",
+        "Edit script#omniData in the SourceSifter source; bump catalogue-version meta tags.",
         "Run SourceSifter converge tests and full build."
       ]
     },

@@ -44,6 +44,8 @@ CASES = (
      "#/data", "#main", "cc-recent"),
     ("library/promptpantry", "tools/yapyard-ai-chat", "yapyard-ai-chat", "#pp-list", "#prompts/new", "#pp-e-title",
      "omn.apps.promptpantry-library.v1"),
+    ("library/free-apps", "references/sourcesifter-github-catalogue", "sourcesifter-github-catalogue", "#tryQueuePanel, button[data-view=agent] >> visible=true",
+     "#repo/0x192/universal-android-debloater", "#detailPanel", "sourcesifter.trials.v1"),
 )
 # a mode that is one part of its old page, built from a source of its own, so it has nothing to be equal to
 EXTRACTED = {"library/promptpantry"}
@@ -443,6 +445,41 @@ class Built(unittest.TestCase):
         page.fill("#q", "hades")
         page.wait_for_selector('body[data-done="hades"]')
         self.assertIn("../%s/" % ADDRESS, page.eval_on_selector_all("#results a", "a=>a.map(x=>x.getAttribute('href'))"))
+
+    def test_the_try_queue_is_still_there_after_a_reload(self):
+        _, url = self.serve()
+        page = self.page(service_workers="block")
+        page.goto(url + "library/free-apps/#repo/0x192/universal-android-debloater")
+        page.click("#detailPanel .trial-toggle")
+        page.goto(url + "library/free-apps/#view/explore")
+        page.reload()
+        page.select_option("#tryQueueRows select", "Testing")
+        page.fill("#tryQueueRows textarea", "runs on the phone")
+        page.reload()
+        page.wait_for_selector("#tryQueueRows textarea")
+        self.assertEqual(page.input_value("#tryQueueRows select"), "Testing")
+        self.assertEqual(page.input_value("#tryQueueRows textarea"), "runs on the phone")
+        page.click("#tryQueueRows .try-controls button")  # it holds work, so the page asks first
+        page.reload()
+
+    def test_a_saved_project_the_catalogue_no_longer_lists_is_not_thrown_away(self):
+        _, url = self.serve()
+        page = self.page(service_workers="block")
+        page.goto(url + "library/free-apps/#repo/0x192/universal-android-debloater")
+        gone = '{"slug":"someone/gone","status":"Saved","note":"keep me"}'
+        page.evaluate("t=>localStorage.setItem('sourcesifter.trials.v1',t)",
+                      '{"format":"gh-omni-trials/v1","trials":[%s]}' % gone)
+        page.reload()
+        page.click("#detailPanel .trial-toggle")
+        stored = page.evaluate("()=>localStorage.getItem('sourcesifter.trials.v1')")
+        self.assertIn("keep me", stored)
+        self.assertIn("universal-android-debloater", stored)
+
+    def test_a_category_link_lands_on_its_category(self):
+        _, url = self.serve()
+        page = self.page(service_workers="block")
+        page.goto(url + "library/free-apps/#category/android-and-devices")
+        page.wait_for_function("()=>document.getElementById('domain').value.includes('Android')")
 
     def test_keys_listed(self):
         table = modes.load()

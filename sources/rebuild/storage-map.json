@@ -230,6 +230,7 @@
     "byoai_config": "agendaanchor-sessions",
     "byoai_draft": "agendaanchor-sessions",
     "ghOmniTheme": "sourcesifter-github-catalogue",
+    "sourcesifter.trials.v1": "sourcesifter-github-catalogue",
     "ff_gen": "hub",
     "strength_tracker_v1": "strength-tracker",
     "strength_tracker_v2_fallback": "strength-tracker",

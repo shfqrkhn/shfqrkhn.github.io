@@ -313,5 +313,14 @@
    "transcripts/help": "tools/trimtuck-tools/transcripttidy",
    "transcripts/licences": "tools/trimtuck-tools/transcripttidy"
   }
+ },
+ "references/sourcesifter-github-catalogue": {
+  "id": "sourcesifter-github-catalogue",
+  "pin": "course-library",
+  "aliases": [
+   "references/reporadar-github"
+  ],
+  "to": "library/free-apps",
+  "hash": {}
  }
 }
