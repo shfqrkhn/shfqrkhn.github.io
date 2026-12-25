@@ -191,6 +191,11 @@
     }
   ],
   "exactKeys": {
+    "omn.games.buzzerbeaver.v1": "buzzerbeaver",
+    "omn.games.puzzleplatypus.v1": "puzzleplatypus",
+    "omn.games.doodledandy.v1": "doodledandy",
+    "omn.apps.squatsquirrel.v1": "squatsquirrel",
+    "omn.references.drilldingo.v1": "drilldingo",
     "omn.apps.nestnewt.v1": "nestnewt",
     "omn.apps.folderflamingo.v1": "folderflamingo",
     "omn.apps.breathebear.v1": "breathebear",
