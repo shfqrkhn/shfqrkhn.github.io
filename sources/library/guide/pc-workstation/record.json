@@ -1,0 +1,26 @@
+{
+ "id": "pc-workstation",
+ "kind": "guide",
+ "schemaVersion": 1,
+ "revision": "1.0.0",
+ "title": "Workstation from used server parts",
+ "language": "en",
+ "summary": "Why and how to build a quiet AI and media workstation from used server parts.",
+ "subjects": [
+  "computer",
+  "workstation",
+  "hardware"
+ ],
+ "relations": [],
+ "renderer": "pack",
+ "payload": {
+  "file": "pc-workstation.json"
+ },
+ "assets": [],
+ "attribution": "Own editorial reference; vendor pages and reviews are linked, not copied.",
+ "rights": {
+  "basis": "MIT"
+ },
+ "reviewed": "2026-12-10",
+ "freshness": "Prices and compatibility as of 2026-12-10. Check current prices, firmware and clearances before buying."
+}

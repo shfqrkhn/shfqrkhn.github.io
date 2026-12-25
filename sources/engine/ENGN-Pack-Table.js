@@ -80,6 +80,54 @@
       return out;
     }
 
+    // A column with `sum` makes it and `qty` editable and keeps totals of quantity × price over every row.
+    var priced = columns.find(function (c) { return c.sum; }), totals = null, updateTotals = function () {};
+    var named = function (row, id) { var i = columns.findIndex(function (c) { return c.id === id; }); return i < 0 ? null : row[i]; };
+    var quantity = priced && columns.findIndex(function (c) { return c.id === "qty"; });
+    if (priced) {
+      totals = el("p");
+      totals.id = "totals";
+      totals.setAttribute("role", "status");
+      count.before(totals);
+      var capped = data.rows.some(function (r) { return !empty(named(r, "cap")); });
+      updateTotals = function () {
+        var starter = 0, total = 0, bad = false, held = {};
+        data.rows.forEach(function (r) { if (key >= 0) held[r[key]] = r[quantity]; });
+        data.rows.forEach(function (r) {
+          var n = r[quantity], price = r[at(priced)], needs = named(r, "needs"), cap = named(r, "cap");
+          if (typeof price !== "number" || !(price >= 0 && price <= 1e6)) { bad = true; return; }
+          if (needs && !(held[needs] >= named(r, "needsQty"))) return;
+          starter += Math.min(n, cap === null ? n : cap) * price;
+          total += Math.max(0, n - (named(r, "included") || 0)) * price;
+        });
+        totals.textContent = bad ? "Check prices" : "";
+        if (bad) return;
+        (capped ? [["starter", "Starter total", starter], ["final", "Total", total]] : [["final", "Total", total]]).forEach(function (t) {
+          var line = el("strong", t[1] + " CAD " + Math.round(t[2]).toLocaleString("en-CA"));
+          line.dataset.total = t[0];
+          totals.append(line, " ");
+        });
+      };
+    }
+    function input(row, c) {
+      var box = el("input"), i = at(c), max = named(row, "max");
+      box.type = "number"; box.min = 0;
+      box.max = c === priced ? 1e6 : max === null ? 1e6 : max;
+      box.step = c === priced ? 0.01 : 1;
+      box.value = row[i];
+      box.dataset.col = c.id;
+      box.dataset.row = words(row[key >= 0 ? key : 0]);
+      box.setAttribute("aria-label", c.title + ", " + box.dataset.row);
+      box.addEventListener("input", function () {
+        var v = box.value === "" ? NaN : Number(box.value);
+        // A bad price is kept as empty so the totals say so; a bad quantity counts as none.
+        if (c === priced) row[i] = v >= 0 && v <= 1e6 ? v : null;
+        else row[i] = v > 0 ? Math.min(Math.floor(v), Number(box.max)) : 0;
+        updateTotals();
+      });
+      return box;
+    }
+
     var head = el("tr"), body = el("tbody"), sorted = { column: null, down: false };
     var rows = data.rows.map(function (row, order) {
       var tr = el("tr");
@@ -93,7 +141,8 @@
           button.setAttribute("aria-expanded", "false");
           button.addEventListener("click", function () { toggle(found); });
           td.append(button);
-        } else td.textContent = words(v);
+        } else if (priced && (c === priced || at(c) === quantity)) td.append(input(row, c));
+        else td.textContent = words(v);
         tr.append(td);
       });
       var found = { row: row, tr: tr, order: order, open: null, text: fold(columns.filter(function (c) { return c.filter; })
@@ -168,6 +217,7 @@
     filter.addEventListener("input", apply);
     filter.hidden = false;
     apply();
+    updateTotals();
   }
 
   fetch(table.dataset.file).then(function (r) {

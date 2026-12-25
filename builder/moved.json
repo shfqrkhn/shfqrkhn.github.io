@@ -129,5 +129,45 @@
    "references/handheldhunter-pc-games"
   ],
   "to": "library/tables/handheld-pc-games"
+ },
+ "guides/towertinkerer-pc-workstation-guide": {
+  "id": "towertinkerer-pc-workstation-guide",
+  "pin": "course-library",
+  "aliases": [
+   "guides/buildboss-workstation"
+  ],
+  "to": "library/guides/pc-workstation",
+  "hash": {
+   "sources": "library/guides/pc-workstation#resources",
+   "thesis-statement": "library/guides/pc-workstation#thesis",
+   "component-selector-cost-estimator": "library/tables/pc-workstation-parts",
+   "core-learning-outcome": "library/guides/pc-workstation#thesis",
+   "deep-dive-modules": "library/guides/pc-workstation#xeon",
+   "interactive-data-visualizations": "library/guides/pc-workstation#xeon",
+   "mythbusting-advanced-faq": "library/guides/pc-workstation#myths",
+   "graduated-action-plan": "library/guides/pc-workstation#action-plan",
+   "curated-resources": "library/guides/pc-workstation#resources",
+   "sources-provenance": "library/guides/pc-workstation#resources",
+   "cpus-motherboard": "library/tables/pc-workstation-parts",
+   "system-memory": "library/tables/pc-workstation-parts",
+   "graphics-interconnect": "library/tables/pc-workstation-parts",
+   "storage-hierarchy": "library/tables/pc-workstation-parts",
+   "chassis-power": "library/tables/pc-workstation-parts",
+   "platform-analysis": "library/guides/pc-workstation#xeon",
+   "gpu-strategy": "library/guides/pc-workstation#gpu",
+   "storage-architecture": "library/guides/pc-workstation#storage",
+   "thermal-management": "library/guides/pc-workstation#cooling",
+   "multi-core-performance-value-comparison": "library/guides/pc-workstation#xeon",
+   "gpu-undervolting-impact": "library/guides/pc-workstation#gpu",
+   "older-enterprise-hardware-is-always-slow-outdated": "library/guides/pc-workstation#myths",
+   "pcie-3-0-bottlenecks-modern-gpus-like-the-rtx-3090": "library/guides/pc-workstation#myths",
+   "high-end-workstations-require-liquid-cooling-for": "library/guides/pc-workstation#myths",
+   "why-is-ecc-rdimm-memory-a-non-negotiable": "library/guides/pc-workstation#myths",
+   "what-is-it-mode-for-a-host-bus-adapter-hba-and": "library/guides/pc-workstation#myths",
+   "how-does-gpu-undervolting-contribute-to-the": "library/guides/pc-workstation#myths",
+   "foundational-steps": "library/guides/pc-workstation#action-plan",
+   "intermediate-challenges": "library/guides/pc-workstation#action-plan",
+   "advanced-optimization": "library/guides/pc-workstation#action-plan"
+  }
  }
 }

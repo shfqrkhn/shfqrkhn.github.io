@@ -25,6 +25,8 @@ STYLE = (".item pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid
 TABLE_STYLE = (".item [type=search]{box-sizing:border-box;width:100%;min-height:44px;font:inherit;padding:0 10px;"
                "border:1px solid currentColor;border-radius:0;background:transparent;color:inherit}"
                ".tablebox{overflow-x:auto}.item table{width:100%;border-collapse:collapse;font-size:.8125rem}"
+               ".item td input{width:5.5em;min-height:44px;font:inherit;background:transparent;color:inherit;border:1px solid currentColor;border-radius:0}"
+               "#totals strong{display:inline-block;margin-right:1em}"
                ".item th,.item td{text-align:left;vertical-align:top;padding:4px 3px;border-bottom:1px solid currentColor}"
                ".item th button,.item td button{font:inherit;color:inherit;background:transparent;border:0;padding:0;"
                "min-height:44px;text-align:left;cursor:pointer}.item th button{font-weight:700}"

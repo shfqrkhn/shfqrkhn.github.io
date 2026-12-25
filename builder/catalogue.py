@@ -193,17 +193,21 @@ def table_data(data):
         raise ValueError("table needs columns and rows")
     seen = set()
     for column in columns:
-        if (not _closed(column, ("id", "title", "type", "filter", "list", "key", "group", "order"), ("id", "title", "type"))
+        if (not _closed(column, ("id", "title", "type", "filter", "list", "key", "group", "order", "sum"), ("id", "title", "type"))
                 or column["type"] not in ("text", "number", "date", "link") or not _plain(column["title"])
                 or not isinstance(column["id"], str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]*", column["id"])
                 or column["id"] in seen or not isinstance(column.get("filter"), bool)
-                or any(not isinstance(column.get(k, False), bool) for k in ("list", "key"))
+                or any(not isinstance(column.get(k, False), bool) for k in ("list", "key", "sum"))
                 or not isinstance(column.get("group", ""), str) or not isinstance(column.get("order", []), list)
                 or not all(isinstance(v, str) for v in column.get("order", []))):
             raise ValueError("bad column")
         seen.add(column["id"])
     if sum(c.get("key", False) for c in columns) > 1:
         raise ValueError("bad column: one key column at most")
+    summed = [c for c in columns if c.get("sum")]
+    if summed and (len(summed) > 1 or summed[0]["type"] != "number"
+                   or not any(c["id"] == "qty" and c["type"] == "number" for c in columns)):
+        raise ValueError("bad column: one summed number column, beside a number column named qty")
     for number, row in enumerate(rows, 1):
         if not isinstance(row, list) or len(row) != len(columns):
             raise ValueError("row %d needs %d cells" % (number, len(columns)))

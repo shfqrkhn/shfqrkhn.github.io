@@ -127,6 +127,14 @@ class Records(unittest.TestCase):
         self.assertIn("link", refused("script-link", change(rows=[["One", "javascript:alert(1)", None, 1]])))
         self.assertIn("column", refused("code", change(columns=[dict(TABLE["columns"][0], run="x")])))
         self.assertIn("key", refused("extra", change(script="alert(1)")))
+        number = {"id": "price", "title": "Price", "type": "number", "filter": False, "sum": True}
+        quantity = {"id": "qty", "title": "Quantity", "type": "number", "filter": False}
+        summed = change(columns=[number, quantity], rows=[[5, 2]])
+        self.assertEqual([], catalogue.problems([make_table(self.root, "summed", summed)]))
+        for item, columns in (("no-qty", [number, dict(quantity, id="count")]), ("two-sums", [number, dict(quantity, sum=True)]),
+                              ("text-sum", [dict(number, type="text"), quantity]), ("sum-word", [dict(number, sum="yes"), quantity])):
+            rows = [["5" if columns[0]["type"] == "text" else 5, 2]]
+            self.assertIn("column", refused(item, change(columns=columns, rows=rows)))
         noise = change(rows=[["One", None, None, 1]], details={"blob": os.urandom(1200 * 1024).hex()})
         self.assertIn("1 MiB", refused("over", noise))
         unpacked = change(details={"blob": "x" * (17 * 1024 * 1024)})
