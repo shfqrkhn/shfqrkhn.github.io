@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 
 SITE = pathlib.Path(__file__).resolve().parents[1] / "site"
 URL = "https://shfqrkhn.github.io/planepeeper/"
-VERSION = "0.9.0-single.3"
+VERSION = "0.9.0-single.5"
 
 
 class HubExternal(unittest.TestCase):

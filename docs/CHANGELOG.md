@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-24: The home page lists PlanePeeper as version 0.9.0-single.5, matching the live flight map. Test: `builder/test_hub_external.py`.
 - 2026-12-24: DrizzleDiva no longer says "Needs a connection." when opened in a hidden tab; it shows loading or keeps the last result and fetches when the tab becomes visible. Test: `smoke_drizzlediva.py` `hidden_first_load`.
 - 2026-12-24: The two shelves are one Library. It shows where you left off and the reviews due today across the 16 courses, lists every shelf, and its search reads the text of lessons. The Library only reads saved progress; a course now also records when you last finished a chapter, so Continue follows reading. Old shelf links still open. ScrollShed is found under Library. Tests: `builder/test_library_shelf.py`, `test_course_index.py`, `test_review_rules.py`.
 - 2026-12-24: The Library YouTube playlist sorter is v2.1.1: tied search results keep YouTube's order, the reopened Focus panel shows the settings in force, and a bad playlist link gets a message. Signed-in sorting is not tried. Test: `builder/test_library_items.py`.
