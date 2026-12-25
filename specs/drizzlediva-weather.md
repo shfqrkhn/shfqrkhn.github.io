@@ -33,7 +33,7 @@ Apps, topic `home`. Built page under 250 KB, no runtime libraries. First open of
 
 ## Storage and offline
 
-One key, `omn.apps.drizzlediva-weather.v1`, schema 1: up to 8 places, units, warmth, the last results and a forecast log (one row a day per place, at most 366, kept until the place is removed, or for My location until the phone moves about 20 km). A copy holds places and settings only. Every save re-reads the stored data first, so two tabs do not lose each other's places. Live data needs a network by design.
+One key, `omn.apps.drizzlediva-weather.v1`, schema 1: up to 8 places, units, warmth, the last results and a forecast log (one row a day per place, at most 366, kept until the place is removed, or for My location until the phone moves about 20 km). A copy holds places, settings and the forecast log, not the last results. Every save re-reads the stored data first, so two tabs do not lose each other's places. Live data needs a network by design.
 
 ## Accessibility
 

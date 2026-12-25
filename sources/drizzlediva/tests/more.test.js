@@ -152,3 +152,8 @@ test('a linked airport is read from the address, and anything odd is refused', (
   assert.equal(saved.iata, 'yyz');
   assert.equal('iata' in L.readState(JSON.stringify({ schema: 1, places: [Object.assign({}, p, { iata: '"><x' })] }), 'c').places[0], false);
 });
+
+test('a restored log keeps only good rows of the places it came with', () => {
+  eq(L.cleanLog([{ id: 'a' }, { id: 'b' }], { a: [[DAY, 1, 0, 0, 0], ['x'], 5], gone: [[DAY, 1, 0, 0, 0]] }), { a: [[DAY, 1, 0, 0, 0]] });
+  for (const bad of [undefined, null, 'x', []]) eq(L.cleanLog([{ id: 'a' }], bad), {});
+});

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-6m8ZE0NUk9CTNpimqj1CApTXT2dWJJJqKKeue1Xr4uk=' 'sha256-Oxb8wloJ1IzqErWRRZGpFKBcCVYf1PuYfEa16sLl018=' 'sha256-cwpUuZXqBthbZ18i1a/eLqSigfURzKP5AlaVxBiSRlY='; style-src 'sha256-4bO0Lfh7FKKNbPsL+FkoSEFFmvbSyBuVMqIyTzOJ6nI='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-0aYyoty/zYsEccdi4OdyDUSl3hQuBNN1TFSjK8Ueq9k=' 'sha256-Oxb8wloJ1IzqErWRRZGpFKBcCVYf1PuYfEa16sLl018=' 'sha256-vGcND4aRf3f3/KY3ncO3unDKJll2DR6JEh50Lr+Y3ys='; style-src 'sha256-4bO0Lfh7FKKNbPsL+FkoSEFFmvbSyBuVMqIyTzOJ6nI='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
@@ -689,6 +689,11 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   }
   const unique = a => new Set(a.map(p => p.id)).size === a.length;
   const UNITS = ['c', 'f'], WARMTH = [-1, 0, 1];
+  function cleanLog(places, log) {
+    const out = {};
+    for (const p of places) { const rows = log && Array.isArray(log[p.id]) ? log[p.id].filter(validRow) : []; if (rows.length) out[p.id] = rows.slice(-LOG_DAYS); }
+    return out;
+  }
   function readState(text, units) {
     const s = { schema: 1, places: [], activeId: null, units, warmth: 0, cache: {}, log: {} };
     let j = null; try { j = JSON.parse(text); } catch (e) { return s; }
@@ -698,13 +703,13 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     if (UNITS.includes(j.units)) s.units = j.units;
     if (WARMTH.includes(j.warmth)) s.warmth = j.warmth;
     if (j.cache && typeof j.cache === 'object' && !Array.isArray(j.cache)) s.cache = j.cache;
-    for (const p of s.places) { const rows = j.log && Array.isArray(j.log[p.id]) ? j.log[p.id].filter(validRow) : []; if (rows.length) s.log[p.id] = rows.slice(-LOG_DAYS); }
+    s.log = cleanLog(s.places, j.log);
     return s;
   }
   const validBackup = b => Boolean(b && b.app === 'drizzlediva-weather' && b.schema === 1 && Array.isArray(b.places) && b.places.length <= MAX_PLACES && b.places.every(validPlace) && unique(b.places) &&
     UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
 
-  const api = { HOUR, OLD_MS, MAX_PLACES, SEARCH_MAX, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, parseSearch, searchQuery, filterSearch, readSearch, placeLabel, looksPostal, searchMiss, rankSearch, withSearchCode, fromLink, readState, validBackup,
+  const api = { HOUR, OLD_MS, MAX_PLACES, SEARCH_MAX, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, parseSearch, searchQuery, filterSearch, readSearch, placeLabel, looksPostal, searchMiss, rankSearch, withSearchCode, fromLink, readState, cleanLog, validBackup,
     soon, wetSoon, frost, airCountry, moved, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -1097,8 +1102,8 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 
   /* ---- backup ---- */
   function save() {
-    const s = load(), b = { app: APP, schema: 1, places: s.places, activeId: s.activeId, units: s.units, warmth: s.warmth };
-    download('drizzlediva-backup.json', 'application/json', JSON.stringify(b, null, 1)); say($('bk-msg'), 'Saved a copy of your places and settings.');
+    const s = load(), b = { app: APP, schema: 1, places: s.places, activeId: s.activeId, units: s.units, warmth: s.warmth, log: s.log };
+    download('drizzlediva-backup.json', 'application/json', JSON.stringify(b, null, 1)); say($('bk-msg'), 'Saved a copy of your places, settings and forecast log.');
   }
   function download(name, type, text) {
     const url = URL.createObjectURL(new Blob([text], { type })), a = h('a', { href: url, download: name });
@@ -1120,10 +1125,11 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   async function restore(file) {
     if (!file) return;
     try {
-      if (file.size > 1e5) throw new RangeError('too large');
-      const b = window.OmnBackup.prepare(await file.text(), 1e5, L.validBackup, 0).value, before = load();
+      if (file.size > 5e5) throw new RangeError('too large');
+      const b = window.OmnBackup.prepare(await file.text(), 5e5, L.validBackup, 0).value, before = load();
       const set = x => { hot = {}; trouble = {}; undo = null; state = null; change(s => { s.places = x.places; s.activeId = x.activeId; s.units = x.units; s.warmth = x.warmth; s.cache = {}; if (x.log) s.log = x.log; }); render(); refresh(false); };
-      set(Object.assign({}, b, { places: b.places.map(L.place) }));
+      const places = b.places.map(L.place);
+      set(Object.assign({}, b, { places, log: b.log && L.cleanLog(places, b.log) }));   // a copy without a log leaves the log as it is
       say($('bk-msg'), 'Restored ' + b.places.length + (b.places.length === 1 ? ' place' : ' places') + ' and your settings.', 'Undo', () => { set(before); say($('bk-msg'), 'Put back what you had before.'); });
     } catch (e) { say($('bk-msg'), 'That file is not a DrizzleDiva copy. Nothing was changed.'); }
   }
