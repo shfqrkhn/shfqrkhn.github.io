@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vYJSHHDelNxv2tpisMKuHcvQ/wWsV49LRocVwu1n50A='; style-src 'sha256-vYJSHHDelNxv2tpisMKuHcvQ/wWsV49LRocVwu1n50A='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EL1exodYAxtqJa9ujsrJ8Y8lkhGyxI3+H/LpnFCkuyU=' 'sha256-l8MRMogoXsyx5aTveqNS6C5ez92JYM92uP8EdUXdlHA=' 'sha256-dQ2qfru7Wy4RzoS+7jIPKjHAjZ+t+wjhHYCEjHlDg90='; style-src 'sha256-/FUEKPM3qcHbUYQE5LuTCEDhGlU/4FwmKxTYwcLRhxE='; img-src data:; font-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Build dual-route elemental flow networks on a 12 by 12 board, offline on this device.">
 <meta name="application-version" content="1.0.0">
@@ -182,6 +182,9 @@ body {
 .ee-disc-list { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; font-size: .9rem; }
 .ee-details { border-top: 1px solid var(--line); padding-top: var(--s2); }
 .ee-details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.ee-row { display: contents; }
+.ee-tabs { display: flex; gap: var(--s1); flex-wrap: wrap; }
+.ee-in-sm { width: 5.5rem; }
 .ee-lo-card { border: 1px solid var(--line); border-radius: 10px; padding: var(--s2); display: grid; gap: var(--s1); margin-top: var(--s2); }
 .ee-eco *, [data-motion=reduced] * { transition: none !important; animation: none !important; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
@@ -202,9 +205,11 @@ body {
     <div id="storageWarn" class="ee-warn" role="alert" hidden>Browser storage is unavailable. Export your run to keep progress.</div>
     <div id="ceilingWarn" class="ee-warn" role="status" hidden>Approaching action or tick limit. Export your run or start a new branch.</div>
 
-    <div class="ee-bar" role="tablist" aria-label="Scale views">
-      <button class="btn" id="tabIndividual" type="button" role="tab" aria-selected="true" aria-pressed="true">Individual</button>
-      <button class="btn" id="tabSettlement" type="button" role="tab" aria-selected="false" aria-pressed="false">Settlement</button>
+    <div class="ee-bar">
+      <div class="ee-tabs" role="tablist" aria-label="Scale views">
+        <button class="btn" id="tabIndividual" type="button" role="tab" aria-selected="true" aria-controls="viewIndividual">Individual</button>
+        <button class="btn" id="tabSettlement" type="button" role="tab" aria-selected="false" aria-controls="viewSettlement">Settlement</button>
+      </div>
       <button class="btn" id="btnZoom" type="button" aria-pressed="false">Zoom 44px</button>
       <button class="btn" id="btnEco" type="button" aria-pressed="false">Standard</button>
     </div>
@@ -220,14 +225,14 @@ body {
     <p id="msg" class="ee-msg" role="status" aria-live="polite">Inspect a tile, move adjacent, and route 3 charge to the beacon.</p>
 
     <div class="ee-layout">
-      <section id="viewIndividual" class="card" aria-label="Elemental board">
+      <section id="viewIndividual" class="card" role="tabpanel" aria-labelledby="tabIndividual">
         <div id="boardWrap" class="ee-board-wrap">
           <div id="board" class="ee-board" role="grid" aria-label="12 by 12 elemental board"></div>
         </div>
         <p id="tileInfo" class="ee-sub ee-mt">Selected: (1,1) Actor on empty floor.</p>
       </section>
 
-      <section id="viewSettlement" class="card ee-panel" aria-label="Settlement view" hidden>
+      <section id="viewSettlement" class="card ee-panel" role="tabpanel" aria-labelledby="tabSettlement" hidden>
         <h2>Settlement Outpost</h2>
         <p id="settleStatus" class="ee-sub">Beacon inactive. Route 3 charge from a thermal converter or wind rotor to unlock the one-time construction grant.</p>
         <div class="ee-bar">
@@ -271,6 +276,8 @@ body {
             <div class="ee-bar">
               <button class="btn" id="btnExport" type="button">Back up run</button>
               <button class="btn" id="btnImport" type="button">Restore run</button>
+              <label for="branchPrefix" class="ee-sub">Prefix</label>
+              <input id="branchPrefix" class="ee-in ee-in-sm" type="number" min="0" max="1500" value="0" aria-label="Branch prefix actions">
               <button class="btn" id="btnBranch" type="button">Branch run</button>
               <button class="btn" id="btnReset" type="button">Reset run data</button>
               <input id="importFile" type="file" accept="application/json,.json" hidden aria-label="Run backup file">
@@ -444,7 +451,12 @@ body {
           st.put({ slot: 'current', rev: expectedRev + 1, payload: payload });
         };
         tx.oncomplete = function () { db.close(); resolve({ status: 'saved', rev: expectedRev + 1 }); };
-        tx.onabort = function () { db.close(); resolve({ status: 'stale' }); };
+        tx.onabort = function () {
+          var err = tx.error;
+          db.close();
+          if (abortedByUs) resolve({ status: 'stale' });
+          else reject(err || new Error('idb-tx-aborted'));
+        };
         tx.onerror = function () {
           var err = tx.error;
           db.close();
@@ -566,66 +578,75 @@ body {
   }
 
   function renderBoard(focusSelected) {
+    var hadBoardFocus = !!(document.activeElement && elBoard.contains(document.activeElement));
     elBoard.classList.toggle('is-zoom', zoomed);
     elBoard.textContent = '';
-    for (var i = 0; i < 144; i++) {
-      var p = Core.xyOf(i);
-      var c = state.cells[i];
-      var border = p[0] === 0 || p[1] === 0 || p[0] === 11 || p[1] === 11;
-      var isActor = state.actor.x === p[0] && state.actor.y === p[1];
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      var cls = 'ee-cell';
-      if (c.terrain === 'rock') cls += ' t-rock' + (border ? ' t-border' : '');
-      if (c.fixture !== 'none') cls += ' f-' + c.fixture;
-      if (isActor) cls += ' is-actor';
-      btn.className = cls;
-      btn.dataset.idx = String(i);
-      btn.tabIndex = i === selectedIdx ? 0 : -1;
-      btn.setAttribute('aria-selected', i === selectedIdx ? 'true' : 'false');
-      btn.setAttribute('aria-label', describeCell(i));
+    for (var row = 0; row < 12; row++) {
+      var rowEl = document.createElement('div');
+      rowEl.className = 'ee-row';
+      rowEl.setAttribute('role', 'row');
+      for (var col = 0; col < 12; col++) {
+        var i = row * 12 + col;
+        var p = [col, row];
+        var c = state.cells[i];
+        var border = p[0] === 0 || p[1] === 0 || p[0] === 11 || p[1] === 11;
+        var isActor = state.actor.x === p[0] && state.actor.y === p[1];
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'gridcell');
+        var cls = 'ee-cell';
+        if (c.terrain === 'rock') cls += ' t-rock' + (border ? ' t-border' : '');
+        if (c.fixture !== 'none') cls += ' f-' + c.fixture;
+        if (isActor) cls += ' is-actor';
+        btn.className = cls;
+        btn.dataset.idx = String(i);
+        btn.tabIndex = i === selectedIdx ? 0 : -1;
+        btn.setAttribute('aria-selected', i === selectedIdx ? 'true' : 'false');
+        btn.setAttribute('aria-label', describeCell(i));
 
-      var mainTxt = '';
-      if (c.terrain === 'rock') mainTxt = border ? '#' : 'R';
-      else if (c.fixture !== 'none') mainTxt = FIX_CODE[c.fixture] + (c.orientation ? DIR_ARROWS[c.orientation] : '');
-      else if (isActor) mainTxt = '@';
-      else mainTxt = '.';
-      if (isActor && c.fixture !== 'none') mainTxt = '@' + mainTxt;
+        var mainTxt = '';
+        if (c.terrain === 'rock') mainTxt = border ? '#' : 'R';
+        else if (c.fixture !== 'none') mainTxt = FIX_CODE[c.fixture] + (c.orientation ? DIR_ARROWS[c.orientation] : '');
+        else if (isActor) mainTxt = '@';
+        else mainTxt = '.';
+        if (isActor && c.fixture !== 'none') mainTxt = '@' + mainTxt;
 
-      var spanMain = document.createElement('span');
-      spanMain.textContent = mainTxt;
-      btn.appendChild(spanMain);
+        var spanMain = document.createElement('span');
+        spanMain.textContent = mainTxt;
+        btn.appendChild(spanMain);
 
-      var tok = tokenSummary(c);
-      if (tok) {
-        var spanTok = document.createElement('span');
-        spanTok.className = 'ee-tok';
-        spanTok.textContent = tok;
-        btn.appendChild(spanTok);
+        var tok = tokenSummary(c);
+        if (tok) {
+          var spanTok = document.createElement('span');
+          spanTok.className = 'ee-tok';
+          spanTok.textContent = tok;
+          btn.appendChild(spanTok);
+        }
+
+        (function (cellIndex) {
+          btn.addEventListener('click', function () {
+            selectCell(cellIndex, false);
+            playCue('select');
+          });
+          btn.addEventListener('keydown', function (ev) {
+            var cp = Core.xyOf(cellIndex);
+            var nx = cp[0], ny = cp[1];
+            if (ev.key === 'ArrowRight') nx = Math.min(11, nx + 1);
+            else if (ev.key === 'ArrowLeft') nx = Math.max(0, nx - 1);
+            else if (ev.key === 'ArrowDown') ny = Math.min(11, ny + 1);
+            else if (ev.key === 'ArrowUp') ny = Math.max(0, ny - 1);
+            else return;
+            ev.preventDefault();
+            selectCell(Core.cellId(nx, ny), true);
+          });
+        })(i);
+        rowEl.appendChild(btn);
       }
-
-      (function (cellIndex) {
-        btn.addEventListener('click', function () {
-          selectCell(cellIndex, false);
-          playCue('select');
-        });
-        btn.addEventListener('keydown', function (ev) {
-          var cp = Core.xyOf(cellIndex);
-          var nx = cp[0], ny = cp[1];
-          if (ev.key === 'ArrowRight') nx = Math.min(11, nx + 1);
-          else if (ev.key === 'ArrowLeft') nx = Math.max(0, nx - 1);
-          else if (ev.key === 'ArrowDown') ny = Math.min(11, ny + 1);
-          else if (ev.key === 'ArrowUp') ny = Math.max(0, ny - 1);
-          else return;
-          ev.preventDefault();
-          selectCell(Core.cellId(nx, ny), true);
-        });
-      })(i);
-      elBoard.appendChild(btn);
+      elBoard.appendChild(rowEl);
     }
-    if (focusSelected) {
+    if (focusSelected || hadBoardFocus) {
       var sel = elBoard.querySelector('button[data-idx="' + selectedIdx + '"]');
-      if (sel) sel.focus();
+      if (sel) sel.focus({ preventScroll: true });
     }
   }
 
@@ -678,9 +699,12 @@ body {
     var tI = document.getElementById('tabIndividual');
     var tS = document.getElementById('tabSettlement');
     tI.setAttribute('aria-selected', activeView === 'individual' ? 'true' : 'false');
-    tI.setAttribute('aria-pressed', activeView === 'individual' ? 'true' : 'false');
     tS.setAttribute('aria-selected', activeView === 'settlement' ? 'true' : 'false');
-    tS.setAttribute('aria-pressed', activeView === 'settlement' ? 'true' : 'false');
+    var bPref = document.getElementById('branchPrefix');
+    if (bPref && document.activeElement !== bPref) {
+      bPref.max = String(commandLog.length);
+      bPref.value = String(Math.max(0, commandLog.length - 1));
+    }
 
     document.getElementById('btnZoom').setAttribute('aria-pressed', zoomed ? 'true' : 'false');
     var bEco = document.getElementById('btnEco');
@@ -791,7 +815,7 @@ body {
     if (window.crypto && window.crypto.getRandomValues) {
       window.crypto.getRandomValues(buf);
     } else {
-      return Core.corpusSeed(0);
+      return 'afc0bd6bea13d5709f71e666e9090f7e';
     }
     var out = '';
     for (var i = 0; i < buf.length; i++) out += ('0' + buf[i].toString(16)).slice(-2);
@@ -811,6 +835,7 @@ body {
       p.className = 'ee-sub';
       p.textContent = fx.prompt;
       var det = document.createElement('details');
+      det.className = 'ee-details';
       var sum = document.createElement('summary');
       sum.textContent = 'Show reference explanation';
       var ans = document.createElement('p');
@@ -893,7 +918,33 @@ body {
   });
   document.getElementById('btnBranch').addEventListener('click', function () {
     if (!initialState) return;
-    setMsg('Branched current run (' + commandLog.length + ' actions preserved); previous checkpoint retained.');
+    if (!commandLog.length) {
+      setMsg('No accepted actions to branch from yet.');
+      return;
+    }
+    var bPref = document.getElementById('branchPrefix');
+    var targetLen = bPref ? parseInt(bPref.value, 10) : (commandLog.length - 1);
+    if (!Number.isInteger(targetLen) || targetLen < 0 || targetLen >= commandLog.length) {
+      setMsg('Enter a branch prefix between 0 and ' + (commandLog.length - 1) + '.');
+      return;
+    }
+    var s = Core.cloneState(initialState);
+    var nextLog = [];
+    for (var i = 0; i < targetLen; i++) {
+      var c = { sequence: i + 1, op: commandLog[i].op, targetCell: commandLog[i].targetCell, arg: commandLog[i].arg };
+      var r = Core.applyCommand(s, c, { withHash: false });
+      if (!r.accepted) {
+        setMsg('Branch replay failed at action ' + (i + 1) + '. Existing run kept.');
+        return;
+      }
+      s = r.state;
+      nextLog.push(c);
+    }
+    state = s;
+    commandLog = nextLog;
+    selectedIdx = Core.cellId(state.actor.x, state.actor.y);
+    setMsg('Branched run at first ' + targetLen + ' actions; previous checkpoint retained.');
+    renderAll(false);
     queueSave();
   });
   document.getElementById('btnExport').addEventListener('click', function () {
@@ -904,10 +955,11 @@ body {
     }
     Core.exportRunEnvelopeAsync(initialState, commandLog, { includeCheckpoint: true }).then(function (jsonStr) {
       var a = document.createElement('a');
+      var url = URL.createObjectURL(new Blob([jsonStr], { type: 'application/json' }));
       a.download = 'elementaleon-run.json';
-      a.href = URL.createObjectURL(new Blob([jsonStr], { type: 'application/json' }));
+      a.href = url;
       a.click();
-      URL.revokeObjectURL(a.href);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
       setMsg('Exported portable canonical run (' + jsonStr.length + ' chars).');
     }).catch(function (e) {
       setMsg('Export failed: ' + (e && e.message ? e.message : 'unknown'));
@@ -925,6 +977,9 @@ body {
       return;
     }
     var reader = new FileReader();
+    reader.onerror = function () {
+      setMsg('Import failed: could not read selected file. Existing save kept.');
+    };
     reader.onload = function () {
       Core.importRunEnvelopeAsync(String(reader.result || '')).then(function (res) {
         if (!res.ok) {
@@ -939,15 +994,22 @@ body {
         setMsg('Imported and verified canonical run (' + commandLog.length + ' actions).');
         renderAll(false);
         queueSave();
+      }).catch(function () {
+        setMsg('Import rejected: invalid backup payload. Existing save kept.');
       });
     };
     reader.readAsText(file, 'utf-8');
   });
   document.getElementById('btnReset').addEventListener('click', function () {
     if (!window.confirm('Reset ElementalEon saved runs on this device? Other apps are not affected.')) return;
-    clearCheckpoints().catch(function () {}).then(function () {
+    pendingSave = null;
+    txChain = txChain.then(function () {
+      return clearCheckpoints().catch(function () {});
+    }).then(function () {
       try { localStorage.removeItem(PREFS_KEY); } catch (_) {}
       dbRev = 0;
+      storageAvailable = true;
+      elStorageWarn.hidden = true;
       return Core.corpusSeedAsync(0).then(startAdmittedSeed);
     });
   });
@@ -967,16 +1029,7 @@ body {
     else if (k === 'v') { activeView = activeView === 'individual' ? 'settlement' : 'individual'; renderHud(); persistPrefs(); }
   });
 
-  // Look toggle button
-  var lookBtn = document.getElementById('look');
-  if (lookBtn && window.omnLook) {
-    lookBtn.addEventListener('click', function () {
-      var cur = document.documentElement.getAttribute('data-look') || 'paper';
-      window.omnLook.set((cur === 'charcoal' || cur === 'black') ? 'paper' : 'charcoal');
-    });
-  }
-
-  // Expose minimal read-only inspection hook for automated verification (no simulation mutation)
+  // Automated browser-test verification hook
   window.__elementalEonTest = {
     getState: function () { return state ? Core.cloneState(state) : null; },
     getHash: function () { return state ? Core.sha256Hex(Core.canonicalEncode(state)) : Promise.resolve(''); },
@@ -1001,26 +1054,60 @@ body {
     flushSave: function () { return txChain; },
   };
 
-  // Boot: restore valid checkpoint or generate deterministic corpus seed 0
+  function validateStoredRecord(rec) {
+    if (!rec || !rec.payload || !rec.payload.state || !rec.payload.initialState || typeof rec.payload.hash !== 'string') {
+      return Promise.resolve(null);
+    }
+    try {
+      var st = rec.payload.state;
+      var init = rec.payload.initialState;
+      if (!Array.isArray(st.cells) || st.cells.length !== 144 || !Array.isArray(init.cells) || init.cells.length !== 144) {
+        return Promise.resolve(null);
+      }
+      if (!Core.verifyConservation(st).ok) return Promise.resolve(null);
+      var canon = Core.canonicalEncode(st);
+      return Core.sha256Hex(canon).then(function (h) {
+        return h === rec.payload.hash ? { rec: rec, hash: h } : null;
+      }).catch(function () { return null; });
+    } catch (_) {
+      return Promise.resolve(null);
+    }
+  }
+
+  function applyRestoredRecord(valid, revForCas, notice) {
+    dbRev = revForCas;
+    initialState = valid.rec.payload.initialState;
+    state = valid.rec.payload.state;
+    commandLog = Array.isArray(valid.rec.payload.commandLog) ? valid.rec.payload.commandLog : [];
+    isReferenceMode = !!valid.rec.payload.isReferenceMode;
+    selectedIdx = Core.cellId(state.actor.x, state.actor.y);
+    lastHash = valid.hash;
+    elHash.textContent = 'Hash: ' + valid.hash.slice(0, 16) + '... (seq ' + state.lastSequence + ')';
+    setMsg(notice);
+    renderAll(false);
+  }
+
+  // Boot: restore validated 'current' checkpoint, fall back to 'previous' if corrupted, else load corpus seed 0
   loadPrefs();
   renderLearningPrompts();
-  loadCheckpointSlot('current').then(function (rec) {
-    if (rec && rec.payload && rec.payload.state && rec.payload.initialState) {
-      dbRev = rec.rev || 0;
-      initialState = rec.payload.initialState;
-      state = rec.payload.state;
-      commandLog = Array.isArray(rec.payload.commandLog) ? rec.payload.commandLog : [];
-      isReferenceMode = !!rec.payload.isReferenceMode;
-      selectedIdx = Core.cellId(state.actor.x, state.actor.y);
-      setMsg('Resumed saved run (seq ' + state.lastSequence + ', tick ' + state.tick + ').');
-      renderAll(false);
-      Core.sha256Hex(Core.canonicalEncode(state)).then(function (h) {
-        lastHash = h;
-        elHash.textContent = 'Hash: ' + h.slice(0, 16) + '... (seq ' + state.lastSequence + ')';
+  loadCheckpointSlot('current').then(function (curRec) {
+    return validateStoredRecord(curRec).then(function (validCur) {
+      if (validCur) {
+        applyRestoredRecord(validCur, curRec.rev || 0, 'Resumed saved run (seq ' + validCur.rec.payload.state.lastSequence + ', tick ' + validCur.rec.payload.state.tick + ').');
+        return;
+      }
+      return loadCheckpointSlot('previous').then(function (prevRec) {
+        return validateStoredRecord(prevRec).then(function (validPrev) {
+          if (validPrev) {
+            var revCas = curRec && Number.isInteger(curRec.rev) ? curRec.rev : (prevRec.rev || 0);
+            applyRestoredRecord(validPrev, revCas, 'Recovered previous valid checkpoint after current save failed integrity check.');
+            return;
+          }
+          if (curRec) dbRev = curRec.rev || 0;
+          return Core.corpusSeedAsync(0).then(startAdmittedSeed);
+        });
       });
-      return;
-    }
-    return Core.corpusSeedAsync(0).then(startAdmittedSeed);
+    });
   }).catch(function () {
     storageAvailable = false;
     elStorageWarn.hidden = false;
