@@ -16,6 +16,8 @@ TEMPLATE = (Path(__file__).resolve().parent / "sw.template.js").read_text(encodi
 PAGE = "apps/demo-page"
 
 
+http.server.ThreadingHTTPServer.request_queue_size = 128  # why: test_offline_packs.Server
+
 class Site:
     def __init__(self):
         self.files, self.broken = {}, set()
@@ -77,7 +79,8 @@ class LegacyCaches(unittest.TestCase):
     def install_first_release(self):
         old = self.site.release("1.0.0")
         self.page.goto(self.base)
-        self.page.evaluate("()=>navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)")
+        self.page.evaluate("()=>Promise.race([navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready),"
+                           "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),30000))])")
         self.page.reload()
         self.ask({"type": "save", "all": True}, "offline")
         return old

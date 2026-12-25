@@ -5,6 +5,7 @@ The text is shown as written and never run. Runs after search_index.write, which
 import base64
 import hashlib
 import html
+import json
 import urllib.parse
 from pathlib import Path
 
@@ -16,9 +17,12 @@ b.hidden=false;b.addEventListener("click",function(){var t=document.getElementBy
 navigator.clipboard.writeText(t).then(function(){s.textContent="Copied"},function(){s.textContent="Could not copy. Select the text instead."})})})();"""
 STYLE = (".item pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid currentColor;padding:12px;"
          "font-size:.875rem;line-height:1.5}.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}"
-         ".acts a,.acts button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;"
+         ".acts a,.acts button,.prac button,.prac label{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;"
          "border:1px solid currentColor;border-radius:0;background:transparent;color:inherit;font:inherit;cursor:pointer}"
-         ".acts [hidden]{display:none}.item .src{color:var(--mut);font-size:.875rem;overflow-wrap:anywhere}")
+         ".acts [hidden],.prac [hidden]{display:none}.item .src{color:var(--mut);font-size:.875rem;overflow-wrap:anywhere}"
+         ".prac{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.prac input[type=text]{min-height:44px;font:inherit;flex:1 1 12rem}"
+         ".prac label{gap:8px;padding:0 10px}")
+ENGINE = Path(__file__).resolve().parents[1] / "sources" / "engine"
 
 
 def _sri(script):
@@ -62,10 +66,98 @@ def _page(record, name, text, css, home_icon, look_icon, look_js):
                  ("\n" if text.startswith("\n") else "") + esc(text), COPY_JS, look_js)
 
 
+def _pack_body(record, data):
+    esc = html.escape
+    if record["kind"] == "guide":
+        parts = []
+        for section in data["sections"]:
+            text = section["text"]
+            parts.append("<h2>%s</h2><pre id=\"%s\" tabindex=\"0\">%s</pre>" % (
+                esc(section["title"]), esc(section["id"]),
+                ("\n" if text.startswith("\n") else "") + esc(text)))
+        sources = data.get("sources") or []
+        if sources:
+            links = []
+            for source in sources:
+                title = esc(source["title"])
+                href = source.get("href")
+                links.append('<li><a href="%s">%s</a></li>' % (esc(href), title) if href else "<li>%s</li>" % title)
+            parts.append("<h2>Sources</h2><ul>%s</ul>" % "".join(links))
+        return "".join(parts)
+    parts = ['<p id="practice-status" role="status"></p>',
+             '<p id="practice"><label><input id="save-progress" type="checkbox"> Save progress</label></p>']
+    for question in data["questions"]:
+        qid = esc(question["id"])
+        parts.append("<section><h2>%s</h2>" % esc(question["prompt"]))
+        if question["type"] == "choice":
+            parts.append('<div class="prac">%s</div>' % "".join(
+                '<label><input type="radio" name="%s" value="%s"> %s</label>'
+                % (qid, esc(option["id"]), esc(option["text"])) for option in question["options"]))
+            answer = next(option["text"] for option in question["options"] if option["id"] == question["answer"])
+        else:
+            parts.append('<p class="prac"><input type="text" name="%s" autocomplete="off" aria-label="Your answer"></p>' % qid)
+            answer = question["answer"]
+        extra = ("<p>%s</p>" % esc(question["explanation"])) if question.get("explanation") else ""
+        parts.append('<p class="prac"><button type="button" id="check-%s">Check</button>'
+                     '<span id="result-%s" role="status"></span></p>' % (qid, qid))
+        parts.append('<p class="prac" id="rates-%s" hidden>%s</p>' % (
+            qid, "".join('<button type="button" data-rate="%d">%s</button>' % (n, label)
+                         for n, label in ((1, "Again"), (2, "Hard"), (3, "Good"), (4, "Easy")))))
+        parts.append("<details><summary>Show answer</summary><p>%s</p>%s</details></section>" % (esc(answer), extra))
+    practice = {"id": record["id"], "questions": [
+        {"id": q["id"], "type": q["type"], "answer": q["answer"]} for q in data["questions"]]}
+    parts.append('<script type="application/json" id="packPractice">%s</script>'
+                 % json.dumps(practice, ensure_ascii=False).replace("<", "\\u003c"))
+    return "".join(parts)
+
+
+def _pack_page(record, data, css, home_icon, look_icon, look_js):
+    kind = search_index.TYPES[search_index.KINDS[record["kind"]]]
+    esc = html.escape
+    body = _pack_body(record, data)
+    scripts, hashes = [look_js], [_sri(look_js)]
+    if record["kind"] == "quiz":
+        fsrs = (ENGINE / "ENGN-FSRS-5.js").read_text(encoding="utf-8")
+        practice = (ENGINE / "ENGN-Pack-Practice.js").read_text(encoding="utf-8")
+        payload = body.split('id="packPractice">', 1)[1].split("</script>", 1)[0]
+        scripts.extend((fsrs, practice))
+        hashes.extend((_sri(fsrs), _sri(practice), _sri(payload)))
+    return ('<!doctype html>\n<html lang="%s" data-look="paper" data-omn-theme="precision-slab"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">'
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src %s; '
+            'style-src \'unsafe-inline\'; img-src \'self\' data:; base-uri \'none\'; form-action \'none\'">'
+            '<meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">'
+            '<meta name="description" content="%s"><title>%s - ōmnevum</title>'
+            '<link rel="icon" href="../../../icon.svg" type="image/svg+xml"><style>%s%s</style></head><body>'
+            '<main class="wrap narrow item"><div class="ph"><a class="ib" href="../../../" aria-label="ōmnevum home" title="ōmnevum">%s</a>'
+            '<h1>%s</h1><button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button></div>'
+            '<p><a href="../../">Library</a></p><p>%s</p>'
+            '<p class="src">%s. %s Licence: %s.%s</p>%s</main>%s</body></html>\n'
+            ) % (esc(record["language"]), " ".join(hashes), esc(record["summary"]), esc(record["title"]),
+                 css, STYLE, home_icon, esc(record["title"]), look_icon, esc(record["summary"]), kind,
+                 esc(record["attribution"]), esc(record["rights"]["basis"]),
+                 "".join(' <a href="%s">%s</a>' % (esc(a), esc(a)) for a in record["assets"]),
+                 body, "".join("<script>%s</script>" % script for script in scripts))
+
+
 def write(out, records, css, home_icon, look_icon, look_js):
-    """Write every text item under `out` (site/library); returns the files, relative to it."""
+    """Write every text item and pack under `out` (site/library); returns the files, relative to it."""
     out, files = Path(out), []
     for record, folder in records:
+        if record.get("renderer") == "pack":
+            source = catalogue.pack_file(record, folder)
+            data = catalogue.pack_data(record, folder)
+            base = "%s/%s" % (search_index.KINDS[record["kind"]], record["id"])
+            (out / base).mkdir(parents=True, exist_ok=True)
+            (out / base / source.name).write_bytes(source.read_bytes())
+            (out / base / "index.html").write_text(
+                _pack_page(record, data, css, home_icon, look_icon, look_js),
+                encoding="utf-8", newline="\n")
+            for asset in record["assets"]:
+                (out / base / Path(asset).name).write_bytes((folder / asset).read_bytes())
+                files.append(base + "/" + Path(asset).name)
+            files += [base + "/" + source.name, base + "/index.html"]
+            continue
         if record.get("renderer") != "text":
             continue
         source = catalogue.text_file(record, folder)
