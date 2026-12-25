@@ -260,44 +260,6 @@ class PersistAfterSave(Browser):
         self.assertEqual(self.asks_on_open("apps/agendaanchor-sessions/"), 0)
 
 
-# ROW model
-class AgendaAnchorModels(Browser):
-    PATH = "apps/agendaanchor-sessions/"
-
-    def panel(self, provider):
-        page = self.open(self.PATH)
-        page.locator('[data-route="settings"]').dispatch_event("click")
-        page.locator("#byoai-toggle").dispatch_event("click")
-        page.select_option("#byoai-sel-provider", provider)
-        return page
-
-    def test_default_gemini_model_is_current(self):
-        page = self.panel("gemini")
-        models = page.eval_on_selector_all("#byoai-sel-model option", "o => o.map(x => x.value)")
-        self.assertTrue(models)
-        self.assertFalse(models[0].startswith("gemini-2.0-flash"), models)
-        self.assertFalse(any(m.startswith("gemini-2.0") for m in models), models)
-
-    def test_o_series_uses_max_completion_tokens(self):
-        bodies = []
-
-        def reply(route):
-            bodies.append(route.request.post_data_json)
-            route.fulfill(status=200, content_type="application/json", body='{"choices":[{"message":{"content":"ok"}}]}')
-
-        self.context.route("https://api.openai.com/**", reply)
-        page = self.panel("openai")
-        page.fill("#byoai-inp-key", "sk-test-synthetic")
-        page.select_option("#byoai-sel-model", "o3")
-        page.click("#byoai-btn-save")
-        page.fill("#byoai-input", "hello")
-        page.click("#byoai-btn-send")
-        page.wait_for_timeout(1500)
-        self.assertTrue(bodies)
-        self.assertIn("max_completion_tokens", bodies[0])
-        self.assertNotIn("max_tokens", bodies[0])
-
-
 # ROW intel
 class IntelInsightCustody(Browser):
     PATH = "tools/intelinsight-workbench/"

@@ -176,6 +176,9 @@ class Removal(unittest.TestCase):
             self.assertEqual(catalogue.problems(found), [])
 
 
+http.server.ThreadingHTTPServer.request_queue_size = 128  # why: test_offline_packs.Server
+
+
 class Built(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
