@@ -262,5 +262,17 @@
   "aliases": [],
   "to": "tools/trimtuck-tools/intelinsight",
   "hash": {}
+ },
+ "tools/chartchomp-charts": {
+  "id": "chartchomp-charts",
+  "pin": "trimtuck-tools",
+  "aliases": [
+   "tools/tsdash",
+   "tools/trendtinker",
+   "tools/trendtracker",
+   "tools/trendtracker-charts"
+  ],
+  "to": "tools/trimtuck-tools/chartchomp",
+  "hash": {}
  }
 }

@@ -99,5 +99,18 @@
     "blurb": "Keeps a research case: hashed evidence, a custody log, linked notes and a report.",
     "keywords": "osint research evidence verify hash custody case report investigation stix redact pdf photo",
     "former_names": ["IntelInsight Workbench"]
+  },
+  "tools/trimtuck-tools/chartchomp": {
+    "host": "tools/trimtuck-tools",
+    "back": "TrimTuck",
+    "source": "apps/APPS-TOOL-ChartChomp-v*.html",
+    "title": "ChartChomp",
+    "keys": "chartchomp-charts",
+    "kind": "tools",
+    "topic": "ai",
+    "hue": 138,
+    "blurb": "Charts your own time-series data from CSV files without uploading it anywhere.",
+    "keywords": "csv chart graph data time series trends dashboard analytics spreadsheet plot numbers over time paste csv drag and drop multiple columns series",
+    "former_names": ["ChartChomp Charts", "TS-Dash", "TrendTinker", "TrendTracker", "TrendTracker Charts"]
   }
 }

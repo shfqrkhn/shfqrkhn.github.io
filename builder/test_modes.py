@@ -38,6 +38,8 @@ CASES = (
      "#journal", "#journal-form", "ledgersuite.look"),
     ("tools/trimtuck-tools/intelinsight", "tools/intelinsight-workbench", "intelinsight-workbench", "#hashIn",
      "#case/custody-log", "#verify", "omn.tools.intelinsight-workbench.v1"),
+    ("tools/trimtuck-tools/chartchomp", "tools/chartchomp-charts", "chartchomp-charts", "#help-top", "#help",
+     "#help-dlg", "tsdash.lastDataset"),
 )
 
 
@@ -54,6 +56,7 @@ def policy(path):
 
 def body(text):
     """The page without its home link and download link: what the mode and the old page must share."""
+    text = re.sub(r'(\.\./)+', "../", text)  # a mode can sit one level deeper than its old page
     text = re.sub(r'<a\b[^>]*id="back-to-hub"[^>]*>', "", text)
     text = re.sub(r' data-omnevum-title="[^"]*"', "", text)  # the name differs: the mode drops "Game Guides"
     text = re.sub(r'\s*<a\b[^>]*\bdownload\b[^>]*>.*?</a>', "", text, flags=re.S)
@@ -207,6 +210,7 @@ class Built(unittest.TestCase):
                 page.wait_for_selector(shown)
                 page.goto(url + address + "/" + deep)
                 page.wait_for_selector(target, state="visible")
+                page.keyboard.press("Escape")  # a deep link may open a dialog over the page
                 page.locator("#back-to-hub").click()
                 page.wait_for_url(url + host + "/")
                 if host != "library":
@@ -324,6 +328,42 @@ class Built(unittest.TestCase):
         self.assertEqual([o["type"] for o in bundle["objects"]], ["observed-data"])
         self.assertEqual(self.errors, [])
 
+    def test_chartchomp_keeps_its_datasets_and_its_all_datasets_file_imports(self):
+        _, url = self.serve()
+        page = self.page(service_workers="block", accept_downloads=True)
+        old = "tools/chartchomp-charts"
+        new = "tools/trimtuck-tools/chartchomp"
+        page.goto(url + (old if "chartchomp-charts" in registry_ids() else new) + "/")
+        for name in ("first", "second"):
+            page.locator("button", has_text="Import CSV").first.click()
+            page.click("text=Paste CSV text instead")
+            page.fill("#csv-paste", "date,%s_kg\n2026-01-01,80.5\n2026-01-02,80.1\n" % name)
+            page.click("#csv-paste-go")
+            page.wait_for_selector("#import-unit")
+            if not page.input_value("#import-unit"):
+                page.fill("#import-unit", "kg")
+            page.evaluate("window.__tsImp=null")
+            page.locator("button", has_text="Import").last.click()
+            page.wait_for_selector("[aria-label='Close import dialog']", state="detached")
+        count = ("()=>new Promise(r=>{const o=indexedDB.open('TSDashDB');o.onsuccess=()=>{const t=o.result"
+                 ".transaction(['datasets','points']);const a=t.objectStore('datasets').count(),"
+                 "b=t.objectStore('points').count();t.oncomplete=()=>{o.result.close();r([a.result,b.result])}}})")
+        self.assertEqual(page.evaluate(count), [2, 4])
+        page.goto(url + new + "/")  # the same database, at the new address
+        page.wait_for_selector("#help-top")
+        self.assertEqual(page.evaluate(count), [2, 4])
+        with page.expect_download() as got:
+            page.locator("button", has_text="Export All Datasets JSON").dispatch_event("click")
+        saved = Path(got.value.path()).read_bytes()
+        self.assertEqual(len(json.loads(saved)["packages"]), 2)
+        fresh = self.page(service_workers="block")
+        fresh.goto(url + new + "/")
+        fresh.locator('input[accept=".json,application/json"]').set_input_files(files=[
+            {"name": "all.json", "mimeType": "application/json", "buffer": saved}])
+        fresh.wait_for_selector("text=Imported 2 datasets.")
+        self.assertEqual(fresh.evaluate(count), [2, 4])
+        self.assertEqual(self.errors, [])
+
     def test_the_cook_mode_is_where_recipes_open(self):
         rows = json.loads((SITE / "library" / "index" / "titles.json").read_text(encoding="utf-8"))
         self.assertIn("library/cook/#recipe/quick-toast", [row[1] for row in rows])
@@ -346,11 +386,12 @@ class Built(unittest.TestCase):
         known = set(rules["exactKeys"].values()) | {r["namespace"] for r in rules["prefixRules"] + rules["patternKeys"]}
         self.assertEqual([a for a, e in table.items() if e["keys"] not in known], [])
         _, url = self.serve()
-        for address, _old, app, _shown, _deep, _target, key in CASES:
+        for address, _old, app, shown, _deep, _target, key in CASES:
             with self.subTest(address):
                 page = self.page(service_workers="block")
                 page.goto(url + address + "/")
                 page.wait_for_function("()=>!!window.OmnevumReset")
+                page.wait_for_selector(shown, state="attached")  # a page tidies its own keys while it starts
                 page.evaluate("k=>localStorage.setItem(k,'[\"kept\"]')", key)
                 self.assertIn("kept", page.evaluate("app=>OmnevumReset.exportAppData(app)", app))
                 page.evaluate("app=>OmnevumReset.resetApp(app)", app)
