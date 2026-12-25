@@ -35,7 +35,7 @@ PACK_KINDS = {"guide": ".json", "quiz": ".json", "table": ".json.gz"}
 PACK_LIMIT = 200 * 1024
 TABLE_LIMIT = 1024 * 1024  # of the gzipped file a table page downloads
 TABLE_UNPACKED = 16 * 1024 * 1024
-LICENCES = ("MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-3.0")
+LICENCES = ("MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC0-1.0", "CC-BY-4.0", "CC-BY-SA-3.0", "CC-BY-SA-4.0", "OGL-Canada-2.0")
 
 
 def records(library=LIBRARY):
