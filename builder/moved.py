@@ -65,6 +65,11 @@ def pins(table, live):
     return {e["id"]: e["pin"] for _, e in _gone(table, live) if e.get("pin")}
 
 
+def retired_rows(table, live):
+    """Names the hub keeps offering Back up and Reset for while a retired page's data is still on the device."""
+    return [{"id": e["id"], "title": e["title"]} for _, e in _gone(table, live) if e.get("title")]
+
+
 def stubs(table, live):
     """Retired pages other tools read without JavaScript: old address -> destination page."""
     return {key: e["to"].split("#")[0] for key, e in _gone(table, live) if e.get("stub")}

@@ -767,7 +767,7 @@ tj = json.dumps({k: today[k] for k in ("quotes", "reflections", "meditations", "
 catalog = [dict(id=a["id"], title=a["title"], tagline=a.get("tagline", ""), kind=a["kind"], form=a.get("form", "single"), license=a.get("license", "MIT"), own_pwa=bool(a.get("own_pwa")),
                 address=(a["url"] if a.get("form") == "remote" else "./%s/" % a["dir"]), version=a["version"], sha256=a["sha256"], size=a["size"],
                 topic=a["topic"], sensitive=a["sensitive"], archived=a["archived"], hue=a.get("hue")) for a in apps]
-cj = json.dumps(dict(version=VERSION, apps=catalog, modes=sorted(MODES), stubs=sorted(moved.stubs(MOVES, {a["dir"] for a in apps if a["dir"]}))), ensure_ascii=False, indent=1).replace("<", "\\u003c")  # no < at all, so no title can open a tag or comment inside the script
+cj = json.dumps(dict(version=VERSION, apps=catalog, modes=sorted(MODES), stubs=sorted(moved.stubs(MOVES, {a["dir"] for a in apps if a["dir"]})), retired=moved.retired_rows(MOVES, {a["dir"] for a in apps if a["dir"]})), ensure_ascii=False, indent=1).replace("<", "\\u003c")  # no < at all, so no title can open a tag or comment inside the script
 # freshness: one authored ledger of meaningful published events (builder/freshness.json), never file times or automated scans.
 # Each event: id (immutable, unique), page (an active, public page id), type (content, course or software), date (UTC publication, YYYY-MM-DD), summary.
 # The hub marks a row for 14 UTC calendar days including the publication day; a future date is not shown until it arrives.
@@ -1338,6 +1338,7 @@ if any(a.get("form", "single") == "bundle" for a in ship):
             version=VERSION,
             modes=sorted(MODES),
             stubs=sorted(moved.stubs(MOVES, {a["dir"] for a in apps if a["dir"]})),
+            retired=moved.retired_rows(MOVES, {a["dir"] for a in apps if a["dir"]}),
             apps=[
                 dict(
                     id=a["id"],

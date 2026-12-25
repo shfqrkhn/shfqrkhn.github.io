@@ -1,5 +1,6 @@
 """The hub's backup still holds a retired page's saved data once its rules leave the storage map."""
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -55,6 +56,33 @@ class RetiredSaves(OfflineFiles):
         keys = [k for group in RETIRING.values() for k in group] + SERVICE_KEYS
         page.evaluate("ks => ks.forEach(k => localStorage.setItem(k, 'seeded:' + k))", keys)
         return page.evaluate(EXPORT)
+
+    def after_removal(self, ids):
+        """The built hub as it will be once these pages leave the registry."""
+        text = (SITE / "index.html").read_text("utf-8")
+        block = re.search(r'(<script type="application/json" id="catalogData">)(.*?)(</script>)', text, re.S)
+        data = json.loads(block.group(2))
+        data["apps"] = [a for a in data["apps"] if a["id"] not in ids]
+        table = {k: e for k, e in moved.load().items() if e["id"] in ids}
+        data["retired"] = moved.retired_rows(table, set())
+        body = text[:block.start(2)] + json.dumps(data).replace("<", "\\u003c") + text[block.end(2):]
+        page = self.tab(hub=True)
+        page.route(ORIGIN + "/", lambda route: route.fulfill(content_type="text/html; charset=utf-8", body=body))
+        return page
+
+    def test_a_retired_page_keeps_its_back_up_and_reset_row_while_it_holds_data(self):
+        page = self.after_removal(set(RETIRING))
+        page.evaluate("()=>{localStorage.setItem('modeltab-state-v1','{}');localStorage.setItem('other.app','stays')}")
+        page.evaluate("()=>new Promise(r=>{const q=indexedDB.open('ledger-suite');q.onsuccess=()=>{q.result.close();r()}})")
+        page.reload()
+        page.evaluate("()=>window.omnevumShowPanel('settings')")
+        page.wait_for_selector("#omnAppList button[aria-label='Reset app data for PromptPantry (formerly YapYard)']")
+        page.wait_for_selector("#omnAppList button[aria-label='Reset app data for MullMatrix Briefs']")  # a database, no saved keys
+        self.assertEqual(page.locator("#omnAppList button[aria-label^='Reset app data for SpoonSpool']").count(), 0)
+        page.once("dialog", lambda d: d.accept())
+        page.click("#omnAppList button[aria-label='Reset app data for PromptPantry (formerly YapYard)']")
+        page.wait_for_function("()=>localStorage.getItem('modeltab-state-v1')===null")
+        self.assertEqual(page.evaluate("()=>localStorage.getItem('other.app')"), "stays")
 
     def test_the_pages_named_here_exist(self):
         """A misspelled id would leave its storage rules in place and prove nothing."""

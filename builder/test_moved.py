@@ -48,6 +48,14 @@ class Map(unittest.TestCase):
         self.assertEqual(moved.retired(TABLE, live), ["gone"])
         self.assertEqual(moved.pins(TABLE, live), {"gone": "dice"})
 
+    def test_every_shipped_entry_names_the_page_it_retires(self):
+        self.assertEqual([k for k, e in moved.load().items() if not e.get("title")], [])
+
+    def test_retired_rows_only_for_pages_no_longer_live(self):
+        table = {"guides/old": dict(TABLE["guides/old"], title="Old")}
+        self.assertEqual(moved.retired_rows(table, set()), [{"id": "old", "title": "Old"}])
+        self.assertEqual(moved.retired_rows(table, {"guides/old"}), [])
+
     def test_the_shipped_map_loads(self):
         self.assertIsInstance(moved.load(), dict)
 

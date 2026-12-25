@@ -1,6 +1,6 @@
 {
  "guides/rootroutine-planting-calendar": {
-  "id": "rootroutine-planting-calendar",
+  "title": "RootRoutine Planting Calendar", "id": "rootroutine-planting-calendar",
   "pin": "done-depot",
   "aliases": [
    "guides/canadianecogarden",
@@ -10,7 +10,7 @@
   "to": "apps/tickletodo-tasks/rootroutine"
  },
  "apps/mullmatrix-briefs": {
-  "id": "mullmatrix-briefs",
+  "title": "MullMatrix Briefs", "id": "mullmatrix-briefs",
   "pin": "done-depot",
   "aliases": [
    "apps/ledgersuite",
@@ -21,7 +21,7 @@
   "to": "apps/tickletodo-tasks/mullmatrix"
  },
  "apps/agendaanchor-sessions": {
-  "id": "agendaanchor-sessions",
+  "title": "AgendaAnchor Sessions", "id": "agendaanchor-sessions",
   "pin": "done-depot",
   "aliases": [
    "apps/commonground",
@@ -32,7 +32,7 @@
   "to": "apps/tickletodo-tasks/agendaanchor"
  },
  "tools/stepsleuth-step-counter": {
-  "id": "stepsleuth-steps",
+  "title": "StepSleuth Step Counter", "id": "stepsleuth-steps",
   "pin": "strength-tracker",
   "aliases": [
    "tools/stepsleuth"
@@ -40,7 +40,7 @@
   "to": "apps/flexxfiles-workout-log/stepsleuth"
  },
  "guides/widgetwhisperer-care-guides": {
-  "id": "widgetwhisperer-care-guides",
+  "title": "WidgetWhisperer Care Guides", "id": "widgetwhisperer-care-guides",
   "pin": "course-library",
   "aliases": [
    "guides/setupsherpa-devices",
@@ -161,7 +161,7 @@
   }
  },
  "references/batterybingo-pc-games": {
-  "id": "batterybingo-pc-games",
+  "title": "BatteryBingo PC Games", "id": "batterybingo-pc-games",
   "pin": "course-library",
   "aliases": [
    "references/roggamefinder",
@@ -171,7 +171,7 @@
   "to": "library/tables/handheld-pc-games"
  },
  "guides/towertinkerer-pc-workstation-guide": {
-  "id": "towertinkerer-pc-workstation-guide",
+  "title": "TowerTinkerer PC Workstation Guide", "id": "towertinkerer-pc-workstation-guide",
   "pin": "course-library",
   "aliases": [
    "guides/buildboss-workstation"
@@ -211,7 +211,7 @@
   }
  },
  "games/slysolve-puzzle-parlour": {
-  "id": "slysolve-puzzle-parlour",
+  "title": "SlySolve Puzzle Parlour", "id": "slysolve-puzzle-parlour",
   "pin": "dicedigest-board-game-guides",
   "aliases": [],
   "to": "games/dicedigest-board-game-guides",
@@ -219,7 +219,7 @@
   "fragment": "puzzles"
  },
  "guides/levellore-game-guides": {
-  "id": "levellore-game-guides",
+  "title": "LevelLore Game Guides", "id": "levellore-game-guides",
   "pin": "course-library",
   "aliases": [
    "guides/hadeserisprotocol",
@@ -233,7 +233,7 @@
   "hash": {}
  },
  "recipes/spoonspool-recipes": {
-  "id": "spoonspool-recipes",
+  "title": "SpoonSpool Recipes", "id": "spoonspool-recipes",
   "pin": "course-library",
   "aliases": [
    "recipes/apexeggsalad",
@@ -245,7 +245,7 @@
   "hash": {}
  },
  "references/playlistprof-youtube-channels": {
-  "id": "playlistprof-youtube-channels",
+  "title": "PlaylistProf YouTube Channels", "id": "playlistprof-youtube-channels",
   "pin": "course-library",
   "aliases": [
    "references/youtubesubscriptions",
@@ -257,14 +257,14 @@
   "hash": {}
  },
  "tools/intelinsight-workbench": {
-  "id": "intelinsight-workbench",
+  "title": "IntelInsight Workbench", "id": "intelinsight-workbench",
   "pin": "trimtuck-tools",
   "aliases": [],
   "to": "tools/trimtuck-tools/intelinsight",
   "hash": {}
  },
  "tools/chartchomp-charts": {
-  "id": "chartchomp-charts",
+  "title": "ChartChomp Charts", "id": "chartchomp-charts",
   "pin": "trimtuck-tools",
   "aliases": [
    "tools/tsdash",
@@ -276,14 +276,14 @@
   "hash": {}
  },
  "references/castcrumbs-atlas": {
-  "id": "castcrumbs-atlas",
+  "title": "CastCrumbs Atlas", "id": "castcrumbs-atlas",
   "pin": "mellowmuffle-radio",
   "aliases": [],
   "to": "apps/mellowmuffle-radio/castcrumbs",
   "hash": {}
  },
  "games/fixturefortune-predictions": {
-  "id": "fixturefortune-predictions",
+  "title": "FixtureFortune Predictions", "id": "fixturefortune-predictions",
   "pin": "course-library",
   "aliases": [
    "games/fifawcsim",
@@ -295,7 +295,7 @@
   "hash": {}
  },
  "tools/yapyard-ai-chat": {
-  "id": "yapyard-ai-chat",
+  "title": "PromptPantry (formerly YapYard)", "id": "yapyard-ai-chat",
   "pin": "course-library",
   "aliases": [
    "tools/modeltab",
@@ -315,7 +315,7 @@
   }
  },
  "references/sourcesifter-github-catalogue": {
-  "stub": true, "id": "sourcesifter-github-catalogue",
+  "stub": true, "title": "SourceSifter GitHub Catalogue", "id": "sourcesifter-github-catalogue",
   "pin": "course-library",
   "aliases": [
    "references/reporadar-github"
