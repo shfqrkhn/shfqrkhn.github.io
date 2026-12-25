@@ -1449,7 +1449,8 @@ if any(x == "library" or x.startswith("library/") for x in [a["dir"] or "" for a
     fail(["a page or alias uses /library/, which is the Library directory"])
 import course_index
 _courses, _lessons = course_index.build(apps, COURSE_SHELVES)
-_problems = modes.problems(MODES, ["library"] + [a["dir"] for a in apps if a["dir"] and not a.get("archived")], V,
+# An archived page is still served, so the modes inside it keep building.
+_problems = modes.problems(MODES, ["library"] + [a["dir"] for a in apps if a["dir"]], V,
                            taken=[a["dir"] for a in apps if a["dir"]])
 if _problems:
     fail(["modes.json: " + p for p in _problems])
