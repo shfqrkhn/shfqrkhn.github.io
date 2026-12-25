@@ -115,6 +115,15 @@ class Removal(unittest.TestCase):
             self.assertTrue((tmp / "history" / source.name).is_file())
 
 
+    def test_a_record_still_resolves_after_the_page_it_uses_is_retired(self):
+        from builder import catalogue
+        found = [(r, f) for r, f in catalogue.records() if any(x["id"] == "spoonspool-recipes" for x in r["relations"])]
+        self.assertTrue(found)
+        left = catalogue.registry_ids() - {"spoonspool-recipes"}
+        with mock.patch.object(catalogue, "registry_ids", lambda: left):
+            self.assertEqual(catalogue.problems(found), [])
+
+
 class Built(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

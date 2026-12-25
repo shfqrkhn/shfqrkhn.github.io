@@ -11,6 +11,11 @@ import zlib
 from collections import Counter
 from pathlib import Path
 
+try:
+    from builder import modes
+except ImportError:  # build.py runs with builder/ on the path
+    import modes
+
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = ROOT / "sources" / "library"
 REQUIRED = ("id", "kind", "schemaVersion", "revision", "title", "language", "summary", "subjects",
@@ -311,6 +316,7 @@ def problems(found):
     ids = Counter(r.get("id") for r, _ in found)
     out += ["duplicate slug %s" % i for i, n in ids.items() if n > 1]
     pages = registry_ids()
+    pages |= {m["keys"] for m in modes.load().values()}  # a retired page's records and relations live on in its mode
     known = set(ids) | pages
     for record, folder in found:
         name = record.get("id")
