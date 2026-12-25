@@ -1,6 +1,8 @@
 /* Omnevum app frame: hub link, update toast (#36), reset (#35 slice), demo entry (sources/engine/demo-mode.js / #46), WCAG 2.2 AA baseline. */
 (function () {
   "use strict";
+  // the site root, from this script's own address: pages sit at more than one depth
+  var me = document.currentScript, siteRoot = me && me.src ? new URL("../../", me.src).href : "../../";
   var APP = document.documentElement.getAttribute("data-omnevum-app");
   if (!APP || APP === "hub") return;
   var KNOWN_CAPS = { appearance: 1, "import": 1, "export": 1, print: 1, preferences: 1, help: 1, about: 1, reset: 1, demo: 1 };
@@ -65,8 +67,8 @@
 
   if (window.OmnevumSwUpdate) {
     window.OmnevumSwUpdate.attach({
-      swPath: "../../sw.js",
-      scope: "../../",
+      swPath: siteRoot + "sw.js",
+      scope: siteRoot,
       toastId: "omnUpd",
       allowActivate: false,
       ensureToast: ensureToast,

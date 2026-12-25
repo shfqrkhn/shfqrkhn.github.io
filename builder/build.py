@@ -1461,12 +1461,11 @@ import library_items  # text item pages; left out of SHELL, so they are not save
 library_items.write(os.path.join(OUT, "library"), _records, css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS)
 # after the Library directory, which starts its folder from empty
 for _address, _mode in MODES.items():
-    # deeper addresses need the worker's segOf and app-frame.js's site root changed first
-    assert _address.count("/") == 1, ("a mode deeper than two levels is not supported yet", _address)
     _source = resolve(_mode["source"])
     _body = framed(dict(_mode, id=_mode["keys"]), read_source(_source))
     assert _source not in SIDE_CARS, ("a mode with side files is not supported yet", _address)
-    _body = modes.home_link(_body, "Library")
+    _body = modes.home_link(_body, _mode.get("back", "Library"))
+    _body = modes.deepen(_body, _address.count("/") - 1)
     os.makedirs(os.path.join(OUT, *_address.split("/")), exist_ok=True)
     with open(os.path.join(OUT, *_address.split("/"), "index.html"), "wb") as _fh:
         _fh.write(_body)

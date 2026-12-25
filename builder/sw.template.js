@@ -128,7 +128,9 @@ self.addEventListener("activate", function (e) {
 });
 
 function segOf(url) {
-  return url.pathname.slice(BASE.length).split("/").slice(0, 2).join("/");
+  var parts = url.pathname.slice(BASE.length).split("/");
+  var mode = parts.slice(0, 3).join("/");  // a mode under apps/<host>/ is its own page
+  return PAGES[mode] ? mode : parts.slice(0, 2).join("/");
 }
 
 function cacheFor(url) {

@@ -28,6 +28,8 @@ CASES = (
      "#method", "spoon.favs"),
     ("library/watch-and-learn", "references/playlistprof-youtube-channels", "playlistprof-youtube-channels",
      'li[data-slug="pbs-eons"]', "#channel/pbs-eons", 'li[data-slug="pbs-eons"].route-hit', "playlistprof.notes.v1"),
+    ("apps/flexxfiles-workout-log/stepsleuth", "tools/stepsleuth-step-counter", "stepsleuth-steps", "#rail",
+     "#activity/badminton_game", "#view-estimate", "stepsleuth.day.v1"),
 )
 
 
@@ -47,6 +49,18 @@ def body(text):
     text = re.sub(r'<a\b[^>]*id="back-to-hub"[^>]*>', "", text)
     text = re.sub(r' data-omnevum-title="[^"]*"', "", text)  # the name differs: the mode drops "Game Guides"
     return re.sub(r'\s*<a\b[^>]*\bdownload\b[^>]*>.*?</a>', "", text, flags=re.S)
+
+
+def unframed(text):
+    """An archived page is published without the frame, so parity with it leaves the frame tags out."""
+    text = re.sub(r'<(?:script[^>]*src|link[^>]*href)="(?:\.\./)+scripts/[^"]*"[^>]*>(?:</script>)?\s*', "", text)
+    text = re.sub(r'<button[^>]*(?:id="factory-reset"|data-omnevum-about).*?</button>', "", text, flags=re.S)
+    return re.sub(r"<meta[^>]+Content-Security-Policy[^>]*>", "", text)
+
+
+def archived_ids():
+    pages = json.loads((ROOT / "builder" / "registry.json").read_text(encoding="utf-8"))["pages"]
+    return {p["id"] for p in pages if p.get("archived")}
 
 
 def registry_ids():
@@ -99,7 +113,9 @@ class Removal(unittest.TestCase):
         for address, old, app, *_rest in CASES:
             with self.subTest(address):
                 entry = table.get(old, {})
-                self.assertEqual((entry.get("id"), entry.get("to"), entry.get("pin")), (app, address, "course-library"))
+                host = modes.load()[address]["host"].split("/")[-1]
+                pin = "course-library" if host == "library" else next(x["id"] for x in registry if x["slug"] == host)
+                self.assertEqual((entry.get("id"), entry.get("to"), entry.get("pin")), (app, address, pin))
                 if app in aliases:  # a retired page has left the registry; the entry keeps its aliases
                     self.assertEqual(entry.get("aliases"), aliases[app])
 
@@ -165,18 +181,29 @@ class Built(unittest.TestCase):
                 self.assertIn('data-omnevum-app="%s"' % app, text)
                 back = re.search(r'<a\b[^>]*id="back-to-hub"[^>]*>', text).group(0)
                 self.assertIn('href="../"', back)
-                self.assertIn('aria-label="Back to Library"', back)
+                host = address.rsplit("/", 1)[0]
+                label = modes.load()[address].get("back", "Library")
+                self.assertIn('aria-label="Back to %s"' % label, back)
                 if app in registry_ids():  # parity with the old page, for as long as there is one
-                    self.assertEqual(policy(built), policy(SITE / old / "index.html"))
-                    self.assertEqual(body(text), body((SITE / old / "index.html").read_text(encoding="utf-8")))
-                self.assertIn('href="../%s/"' % address, front)
+                    before = (SITE / old / "index.html").read_text(encoding="utf-8")
+                    if app in archived_ids():
+                        self.assertEqual(body(unframed(text)), body(unframed(before)))
+                    else:
+                        self.assertEqual(policy(built), policy(SITE / old / "index.html"))
+                        self.assertEqual(body(text), body(before))
+                if host == "library":
+                    self.assertTrue('href="../%s/"' % address in front, "not listed on the Library front: " + address)
                 page = self.page(service_workers="block")
                 page.goto(url + address + "/")
                 page.wait_for_selector(shown)
                 page.goto(url + address + "/" + deep)
                 page.wait_for_selector(target, state="visible")
                 page.locator("#back-to-hub").click()
-                page.wait_for_url(url + "library/")
+                page.wait_for_url(url + host + "/")
+                if host != "library":
+                    page.goto(url + host + "/#more")  # the host's own page leads to it, however the link is written
+                    page.click('a[href$="/%s/"]' % address.rsplit("/", 1)[1])
+                    page.wait_for_url(url + address + "/")
                 self.assertEqual(self.errors, [])
 
     def test_mode_offline(self):

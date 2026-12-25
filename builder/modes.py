@@ -62,6 +62,11 @@ def rows(table):
              "archived": False, "sensitive": False} for address, m in table.items()]
 
 
+def deepen(body, levels):
+    """A framed page reaches the site root with "../../"; add one "../" for each folder a mode sits below that."""
+    return body.replace(b'="../../', b'="' + b"../" * levels + b"../../") if levels else body
+
+
 def home_link(body, label):
     """Point the page's home link at its host instead of the home page."""
     found = re.search(rb'<a\b[^>]*\bid="back-to-hub"[^>]*>', body)

@@ -1,4 +1,12 @@
 {
+ "tools/stepsleuth-step-counter": {
+  "id": "stepsleuth-steps",
+  "pin": "strength-tracker",
+  "aliases": [
+   "tools/stepsleuth"
+  ],
+  "to": "apps/flexxfiles-workout-log/stepsleuth"
+ },
  "guides/widgetwhisperer-care-guides": {
   "id": "widgetwhisperer-care-guides",
   "pin": "course-library",

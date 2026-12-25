@@ -77,6 +77,9 @@ for a in catalog["apps"]:
         if len(data) != a["size"]:
             fail("size differs from catalog: " + rel)
         extra = set(os.listdir(os.path.join(ROOT, rel))) - {"index.html", folder + ".html"} - _heavy_ok.get(rel, set())  # folder.html is the single-file download
+        # a page built inside this one (builder/modes.json) is its own folder, holding nothing else
+        extra -= {m.rsplit("/", 1)[1] for m in catalog.get("modes") or [] if m.rsplit("/", 1)[0] == rel
+                  and os.listdir(os.path.join(ROOT, m)) == ["index.html"]}
         if extra:
             fail(rel + " has extra files: " + ", ".join(sorted(extra)))
     if not a.get("own_pwa") and rel not in sw_keys:
