@@ -15,6 +15,11 @@ HEAVY = "courses/diagramduel-systems-design"  # one page plus a sidecar loaded o
 SIDECAR = "auctionacademy-classroom-game.html"
 
 
+# How long a worker may take to install. It takes under a second on an idle machine and was measured at over 30 s
+# with every core busy, so this is a hang limit, not a speed budget.
+READY_MS = 60000
+
+
 class Server(http.server.ThreadingHTTPServer):
     daemon_threads = True
     # The default backlog of 5 overflows under load: a refused request fails the worker's install, so `ready` never resolves.
@@ -62,7 +67,7 @@ class Offline(unittest.TestCase):
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
         self.page.goto(self.base)
         self.page.evaluate("()=>Promise.race([navigator.serviceWorker.ready.then(()=>1),"
-                           "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),30000))])")
+                           "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),%d))])" % READY_MS)
         self.page.reload()
         self.settled()
 
@@ -209,8 +214,8 @@ class Offline(unittest.TestCase):
             page = self.browser.new_context().new_page()
             page.goto(self.base + route + "/")
             self.assertTrue(page.evaluate("Promise.race([navigator.serviceWorker.ready.then(()=>true),"
-                                          "new Promise(r=>setTimeout(()=>r(false),10000))])"), route + " registers no worker")
-            until = time.monotonic() + 10
+                                          "new Promise(r=>setTimeout(()=>r(false),%d))])" % READY_MS), route + " registers no worker")
+            until = time.monotonic() + READY_MS / 1000
             while not page.evaluate("u=>caches.match(u).then(r=>!!r)", self.base + route + "/"):
                 self.assertLess(time.monotonic(), until, route + " was not saved by its first visit")
                 time.sleep(0.1)

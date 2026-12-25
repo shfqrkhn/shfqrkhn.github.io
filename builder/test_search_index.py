@@ -215,7 +215,7 @@ class BuiltSite(unittest.TestCase):
             page.goto(url)
             try:
                 page.evaluate("()=>Promise.race([navigator.serviceWorker.ready.then(()=>1),"
-                              "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),30000))])")
+                              "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),60000))])")
             except Exception as error:  # say why, for a failure that will not repeat on its own
                 state = page.evaluate("()=>navigator.serviceWorker.getRegistrations().then(l=>l.map(r=>"
                                       "[r.scope,r.installing&&r.installing.state,r.waiting&&r.waiting.state,r.active&&r.active.state]))")
