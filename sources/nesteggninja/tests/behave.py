@@ -1,8 +1,7 @@
 """Behaviour test for the NestEggNinja retirement planner.
 
-usage: python behave.py <serve_dir> <page_path> <out.json> [--host]
-  standalone: page_path is the planner page itself.
-  --host: page_path is PennyPlanner; the planner is opened in its blob frame.
+usage: python behave.py <serve_dir> <page_path> <out.json>
+page_path is the planner page itself.
 Records, for five scenarios, the visible text of the planner, the year-table
 CSV, the plan file and a seeded stress-test result. Also checks that a plan
 saved by one page is restored by another on the same origin (--saved-by).
@@ -11,7 +10,6 @@ import sys, re, json, http.server, threading, functools
 from playwright.sync_api import sync_playwright
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
-HOST = "--host" in sys.argv
 SAVED_BY = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--saved-by=")), None)
 D, PAGE, OUT = args[0], args[1], args[2]
 
@@ -30,18 +28,8 @@ problems = []
 
 def open_planner(pg, page_path):
     pg.goto(BASE + page_path)
-    if HOST:
-        pg.locator("nav").get_by_text("Planning").last.click()
-        pg.get_by_role("tab", name="Retirement").click()
-        pg.get_by_role("button", name="Open the full retirement planner").click()
-        pg.wait_for_selector("#ff-retire-frame:not([hidden])", timeout=15000)
-        fr = pg.frame_locator("#ff-retire-frame")
-        root = fr.locator("body")
-        root.get_by_text("Annual savings").first.wait_for(timeout=20000)
-        frame = next(f for f in pg.frames if f.url.startswith("blob:"))
-    else:
-        frame = pg.main_frame
-        pg.wait_for_selector("text=Annual savings", timeout=20000)
+    frame = pg.main_frame
+    pg.wait_for_selector("text=Annual savings", timeout=20000)
     b = frame.get_by_role("button", name="Open the planner")
     if b.count():
         b.click()
@@ -96,7 +84,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     for vw in (390,):
         for name, act in SCEN.items():
-            ctx = b.new_context(bypass_csp=not HOST, viewport={"width": vw, "height": 900}, accept_downloads=True)
+            ctx = b.new_context(bypass_csp=True, viewport={"width": vw, "height": 900}, accept_downloads=True)
             pg = ctx.new_page(); errs = []
             pg.on("console", lambda m, e=errs: e.append(m.type + ": " + m.text[:200]) if m.type == "error" else None)
             pg.on("pageerror", lambda x, e=errs: e.append("pageerror " + str(x)[:200]))
@@ -105,7 +93,7 @@ with sync_playwright() as p:
             if errs: problems.append((name, errs))
             ctx.close()
     # saved-plan reload: edit in page A (SAVED_BY or the page itself), reload page B, capture
-    ctx = b.new_context(bypass_csp=not HOST, viewport={"width": 390, "height": 900}, accept_downloads=True)
+    ctx = b.new_context(bypass_csp=True, viewport={"width": 390, "height": 900}, accept_downloads=True)
     pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda x: errs.append("pageerror " + str(x)[:200]))
     f = open_planner(pg, SAVED_BY or PAGE); saved_plan_edit(f); f.wait_for_timeout(2500)
