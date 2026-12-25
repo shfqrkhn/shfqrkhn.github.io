@@ -338,6 +338,12 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: python converge/tests/SpoonSpool/test_p10_spoonspool.py
+      - name: ProjectPopQuiz study limits and notes export
+        if: matrix.shard == 0
+        timeout-minutes: 5
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python converge/tests/ProjectPopQuiz/test_p10_projectpopquiz.py
   personalize:
     if: github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras == 'true'
     needs: [site, scope]

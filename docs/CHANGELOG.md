@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-25: ProjectPopQuiz's log export carries your question notes, NestEggNinja's plan file carries the ageing-cost inputs, and MellowMuffle's delete card says what a backup leaves out. Tests: `converge/tests/ProjectPopQuiz/test_p10_projectpopquiz.py`, `converge/tests/NestEggNinja/test_tax_year.py`.
 - 2026-12-25: SpoonSpool's backup, restore and Delete now cover favourites, the cook log, units and every recipe's saved ticks and notes, and other recipes remember the metric setting. Test: `converge/tests/SpoonSpool/test_p10_spoonspool.py`.
 - 2026-12-25: The care guides (WidgetWhisperer), the game list (BatteryBingo) and the workstation guide (TowerTinkerer) are also in the Library as data-only packs, and SlySolve's Lights and Dials play inside DiceDigest. The old pages stay live until the owner retires each one. Tests: `builder/test_moved*.py`, `test_portfolio_count.py`.
 - 2026-12-24: The offline tests no longer hang: the test server's queue of 5 refused requests under load, so the worker never installed. Tests: `builder/test_offline_packs.py`.

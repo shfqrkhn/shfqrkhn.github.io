@@ -453,6 +453,7 @@ const defaultProfile = {
                     "Illustration only. Not financial, tax or legal advice. Tax and benefit figures are for tax year {year} from canada.ca.",
                   ),
                   lab: window.__nfLab ? window.__nfLab.get() : void 0,
+                  ageing: window.__nfAgeingPanel ? window.__nfAgeingPanel.get() : void 0,
                 },
               },
               null,
@@ -504,8 +505,10 @@ const defaultProfile = {
             o = ((d, v) => d)(o.data, nfSv);
           }
           if (!o || typeof o !== "object") throw new Error("not plan");
-          const nfLab = o.lab;
+          const nfLab = o.lab,
+            nfAgeing = o.ageing;
           delete o.lab;
+          delete o.ageing;
           delete o.tax_tables_year;
           delete o.illustration_label;
           delete o.app_version;
@@ -642,6 +645,7 @@ const defaultProfile = {
               prevLab = window.__nfLab ? window.__nfLab.get() : void 0,
               kept = nfBackupBefore(prev, prevLab, "load plan file");
             t().updateProfile(c), nfLab && window.__nfLab && window.__nfLab.set(nfLab);
+            nfAgeing && window.__nfAgeingPanel && window.__nfAgeingPanel.set(nfAgeing);
             e({ nfUndo: { prev, lab: prevLab, what: "load", after: nfPlanKey(t().profile) } });
             const back = " Undo load brings back your earlier plan" + (kept ? "; a copy is also kept in this browser." : ".");
             nfReportSave(

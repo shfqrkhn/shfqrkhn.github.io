@@ -79,15 +79,17 @@
     if (m) m.textContent = t;
   }
 
-  var saved = read();
-  var def = {
-    household: saved.household === 2 ? 2 : 1,
-    province: saved.province && eng.meta.provinces.indexOf(saved.province) >= 0 ? saved.province : "ON",
-    health: saved.health || "good",
-    homeCare: saved.homeCare || "none",
-    standard: saved.standard || "moderate",
-    all: !!saved.all,
-  };
+  function fromSaved(saved) {
+    return {
+      household: saved.household === 2 ? 2 : 1,
+      province: saved.province && eng.meta.provinces.indexOf(saved.province) >= 0 ? saved.province : "ON",
+      health: saved.health || "good",
+      homeCare: saved.homeCare || "none",
+      standard: saved.standard || "moderate",
+      all: !!saved.all,
+    };
+  }
+  var def = fromSaved(read());
 
   function inputs() {
     return {
@@ -260,5 +262,18 @@
   }
 
   render();
-  window.__nfAgeingPanel = { refresh: render };
+  // get and set carry these inputs in and out of the plan file
+  window.__nfAgeingPanel = {
+    refresh: render,
+    get: function () {
+      var o = read();
+      return Object.keys(o).length ? o : void 0;
+    },
+    set: function (v) {
+      if (!v || typeof v !== "object") return;
+      def = fromSaved(v);
+      write(def);
+      render();
+    },
+  };
 })();
