@@ -17,7 +17,7 @@ Apps, topic `home`. Built page under 250 KB, no runtime libraries. First open of
 - **AC-1:** The clothing sentence is the headline and is visible without scrolling at 360 x 640. It covers now to 22:00, or tonight and tomorrow from 18:00, by the place's own clock.
 - **AC-2:** Today's feels-like high is compared with the last five years using one model on both sides.
 - **AC-3:** Each of the next 7 days shows a high, a low, a word for how far the forecasts agree, and the share of forecasts with rain or snow. Opening a day lists each model that has data.
-- **AC-4:** Every result shows its age. At 3 hours old, advice is replaced by "Needs a connection".
+- **AC-4:** Every result shows its age. At 3 hours old, advice is replaced by "Needs a connection". A tab opened while hidden says it is loading or keeps the last result until shown, then fetches when visible.
 - **AC-5:** Official warnings for Canada, the US, Germany and Norway show the unchanged text, the agency, the required credit and an official link. A failed or uncovered check is never shown as "no warnings", and a warning not yet in force says when it starts.
 - **AC-6:** If one service fails, the rest of the page still works and that part says why, with Retry.
 - **AC-7:** Location is asked for only on a tap. Coordinates are rounded to 2 decimals before they are sent. The app puts no place in the address; a linked airport that arrives there is removed once read.
@@ -26,6 +26,10 @@ Apps, topic `home`. Built page under 250 KB, no runtime libraries. First open of
 - **AC-10:** Air quality shows Environment Canada's nearest station in Canada, otherwise a named model estimate. No answer means no line.
 - **AC-11:** An opened day says what yesterday's forecast said for it. A past date from 1940 shows as a weather-archive estimate. "Copy today" carries no place name. The forecast log downloads as CSV.
 - **AC-12:** A link may name an airport (see below). The app opens it in one "linked airport" place, replaced by the next link. Every part of the address is checked; anything odd is ignored, and with 8 places saved the app says so.
+- **AC-13:** Place search asks for up to 20 matches, so a shared name can reach a later one. A province, state or country after the name is sent after a comma, which is how the place service narrows the list, and only those matches are shown. Saved places stay capped at 8.
+- **AC-14:** Two search hits with the same name, region and country are labelled apart, using a district when that differs. Hope Peak twice in British Columbia shows Columbia-Shuswap and Kitimat-Stikine.
+- **AC-15:** A postal search that finds nothing says to try the city or town. A US ZIP that the place service knows still returns places. A three-letter airport code is not treated as a postal code.
+- **AC-16:** A three-letter search lists airports first. Picking the first airport keeps the typed code and shows the PlanePeeper link. Picking another airport, a dam or a city does not.
 
 ## Storage and offline
 

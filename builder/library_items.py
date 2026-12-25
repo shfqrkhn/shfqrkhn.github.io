@@ -85,7 +85,7 @@ def _pack_body(record, data):
             parts.append("<h2>Sources</h2><ul>%s</ul>" % "".join(links))
         return "".join(parts)
     parts = ['<p id="practice-status" role="status"></p>',
-             '<p><label><input id="save-progress" type="checkbox"> Save progress</label></p>']
+             '<p id="practice"><label><input id="save-progress" type="checkbox"> Save progress</label></p>']
     for question in data["questions"]:
         qid = esc(question["id"])
         parts.append("<section><h2>%s</h2>" % esc(question["prompt"]))

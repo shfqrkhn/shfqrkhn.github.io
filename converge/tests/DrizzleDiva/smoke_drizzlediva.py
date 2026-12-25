@@ -225,6 +225,86 @@ def journey(f):
 
 
 @journey
+def search_region(s):
+    hopes = [dict(id=200 + i, name="Hope", latitude=33.67, longitude=-93.59, country_code="US", timezone="America/Chicago", country="United States", admin1=region) for i, region in enumerate(["Arkansas", "Indiana", "Maine", "Kansas", "North Dakota", "New Jersey", "Alaska", "Idaho", "Kentucky", "Michigan", "Minnesota", "Rhode Island", "Missouri", "Louisiana", "Ohio"])]
+    hopes.append(dict(id=300, name="Hope", latitude=49.38299, longitude=-121.44144, country_code="CA", timezone="America/Vancouver", country="Canada", admin1="British Columbia"))
+    m = Mock(); m.plan["search"] = lambda r, q: m.json(r, dict(results=hopes[: int(q.get("count") or 8)]))
+    t = Tab(s, m)
+    t.p.fill("#q", "Hope"); t.p.press("#q", "Enter"); t.has("#results", "British Columbia")
+    check("searching Hope can reach Hope, British Columbia", t.has("#results", "Hope, British Columbia, Canada"), t.text("#results"))
+    t.p.fill("#q", "Hope BC"); t.p.press("#q", "Enter"); t.has("#results", "British Columbia")
+    names = t.p.locator("#results button").all_inner_texts()
+    asked = [up.parse_qs(up.urlsplit(u).query).get("name", [""])[0] for s, u in m.calls if s == "search"]
+    check("Hope BC keeps only the British Columbia match", names == ["Hope, British Columbia, Canada"], names)
+    check("Hope BC is sent as Hope, BC", asked[-1] == "Hope, BC", asked)
+    t.close()
+
+
+@journey
+def search_apart(s):
+    peaks = [
+        dict(id=401, name="Hope Peak", latitude=51.07, longitude=-117.64, country_code="CA", timezone="America/Vancouver", country="Canada", admin1="British Columbia", admin2="Columbia-Shuswap Regional District", feature_code="PK"),
+        dict(id=402, name="Hope Peak", latitude=54.15, longitude=-127.89, country_code="CA", timezone="America/Vancouver", country="Canada", admin1="British Columbia", admin2="Regional District of Kitimat-Stikine", feature_code="PK"),
+    ]
+    m = Mock(); m.plan["search"] = lambda r, q: m.json(r, dict(results=peaks))
+    t = Tab(s, m)
+    t.p.fill("#q", "Hope Peak"); t.p.press("#q", "Enter"); t.has("#results", "Hope Peak")
+    names = t.p.locator("#results button").all_inner_texts()
+    check("two Hope Peak hits are labelled apart", names == ["Hope Peak, British Columbia, Canada, Columbia-Shuswap Regional District", "Hope Peak, British Columbia, Canada, Regional District of Kitimat-Stikine"], names)
+    t.p.locator("#results button").nth(1).click(); t.has("#place", "Hope Peak")
+    t.p.click("#place"); t.p.fill("#q", "Hope Peak"); t.p.press("#q", "Enter"); t.has("#results", "Hope Peak")
+    t.p.locator("#results button").first.click(); t.has("#place", "Hope Peak")
+    t.p.click("#place"); t.has("#saved", "Kitimat-Stikine")
+    saved = t.p.locator("#saved button.go").all_inner_texts()
+    check("two saved Hope Peaks stay labelled apart", saved == ["Hope Peak, British Columbia, Canada, Columbia-Shuswap Regional District", "Hope Peak, British Columbia, Canada, Regional District of Kitimat-Stikine"] or saved == ["Hope Peak, British Columbia, Canada, Regional District of Kitimat-Stikine", "Hope Peak, British Columbia, Canada, Columbia-Shuswap Regional District"], saved)
+    t.close()
+
+
+@journey
+def search_postal(s):
+    m = Mock()
+    m.plan["search"] = lambda r, q: m.json(r, dict(results=[] if q["name"].upper().startswith("M5V") else [dict(id=10001, name="New York", latitude=40.71, longitude=-74.01, country_code="US", timezone="America/New_York", country="United States", admin1="New York")]))
+    t = Tab(s, m)
+    t.p.fill("#q", "M5V 2T6"); t.p.press("#q", "Enter"); t.has("#find-msg", "postal")
+    check("a Canadian postal miss asks for the town", t.has("#find-msg", "No place found for that postal code. Try the city or town name."), t.text("#find-msg"))
+    t.p.fill("#q", "10001"); t.p.press("#q", "Enter"); t.has("#results", "New York")
+    check("a US ZIP that the place service knows still returns a place", t.has("#results", "New York, New York, United States"), t.text("#results"))
+    t.close()
+
+
+@journey
+def search_airport(s):
+    hits = [
+        dict(id=501, name="Vancouver", latitude=49.25, longitude=-123.12, country_code="CA", timezone="America/Vancouver", country="Canada", admin1="British Columbia", feature_code="PPL"),
+        dict(id=502, name="Vancouver International Airport", latitude=49.19, longitude=-123.18, country_code="CA", timezone="America/Vancouver", country="Canada", admin1="British Columbia", feature_code="AIRP"),
+        dict(id=505, name="Victoria River Downs Airport", latitude=-16.4, longitude=131.0, country_code="AU", timezone="Australia/Darwin", country="Australia", admin1="Northern Territory", feature_code="AIRP"),
+    ]
+    m = Mock(); m.plan["search"] = lambda r, q: m.json(r, dict(results=hits if q["name"].upper() == "YVR" else m.search(q).get("results", [])))
+    t = Tab(s, m)
+    t.p.fill("#q", "YVR"); t.p.press("#q", "Enter"); t.has("#results", "Vancouver")
+    names = t.p.locator("#results button").all_inner_texts()
+    check("YVR lists the airport before the city", names[0].startswith("Vancouver International Airport"), names)
+    t.p.locator("#results button").first.click(); t.idle()
+    check("picking the YVR airport keeps the flights link", t.p.locator('#flights[href="https://shfqrkhn.github.io/planepeeper/?city=yvr"]').is_visible())
+    t.close()
+    t = Tab(s, m)
+    t.p.fill("#q", "YVR"); t.p.press("#q", "Enter"); t.has("#results", "Victoria River")
+    t.p.locator("#results button").nth(1).click(); t.idle()
+    check("picking another airport from a YVR search does not keep YVR", not t.p.locator("#flights").is_visible(), t.text("#place"))
+    t.close()
+    dam = [
+        dict(id=503, name="John F. Kennedy International Airport", latitude=40.64, longitude=-73.78, country_code="US", timezone="America/New_York", country="United States", admin1="New York", feature_code="AIRP"),
+        dict(id=504, name="JFK Dam", latitude=48.24, longitude=-108.26, country_code="US", timezone="America/Denver", country="United States", admin1="Montana", feature_code="DAM"),
+    ]
+    m = Mock(); m.plan["search"] = lambda r, q: m.json(r, dict(results=dam))
+    t = Tab(s, m)
+    t.p.fill("#q", "JFK"); t.p.press("#q", "Enter"); t.has("#results", "JFK Dam")
+    t.p.locator("#results button").nth(1).click(); t.idle()
+    check("picking JFK Dam does not add a flights link", not t.p.locator("#flights").is_visible(), t.text("#place"))
+    t.close()
+
+
+@journey
 def linked_airport(s):
     link = "#at=43.6777,-79.6248&name=Toronto%20Pearson&cc=CA&iata=yyz"
     t = Tab(s, Mock(), url=link)
@@ -306,6 +386,41 @@ def reopened(s):
     r, q = hold.pop(); m.json(r, m.forecast(q)); t.idle()
     check("then the new result", t.has("#wear", "base layer"), t.text("#wear"))
     check("a refresh makes at most 3 requests", len(m.calls) <= 3, [c[0] for c in m.calls]); t.close()
+
+
+@journey
+def hidden_first_load(s):
+    m = Mock()
+    ctx = s.browser.new_context(viewport=dict(width=360, height=640), locale="en-CA", timezone_id="America/Toronto", accept_downloads=True, service_workers="block")
+    ctx.route("**/*", m.handle)
+    ctx.add_init_script("window.__vis='hidden';Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>window.__vis});")
+    t = Tab(s, m, ctx=ctx, url="#at=43.6777,-79.6248&name=Toronto%20Pearson&cc=CA&iata=yyz")
+    t.p.wait_for_timeout(150)
+    check("hidden first load calls nothing and does not claim no connection", not m.calls and t.has("#fc-msg", "Loading the forecast") and not t.p.locator("#fc-msg button").is_visible() and t.has("#years-note", "Loading past years"), (m.calls, t.text("#fc-msg"), t.text("#years-note")))
+    t.p.evaluate("()=>{window.__vis='visible';document.dispatchEvent(new Event('visibilitychange'))}")
+    t.idle()
+    check("becoming visible loads the forecast without Retry", t.has("#place", "Toronto Pearson") and t.has("#wear", "Heavy coat") and not t.text("#fc-msg") and "2025" in t.text("#years"), (t.text("#today"), t.text("#years")))
+    t.close()
+    m = Mock()
+    ctx = s.browser.new_context(viewport=dict(width=360, height=640), locale="en-CA", timezone_id="America/Toronto", accept_downloads=True, service_workers="block")
+    ctx.route("**/*", m.handle)
+    saved = json.dumps({"schema": 1, "places": [{"id": "g1", "name": "Ottawa", "region": "Ontario", "country": "Canada", "cc": "CA", "lat": 45.41, "lon": -75.7, "tz": "America/Toronto"}], "activeId": "g1", "units": "c", "warmth": 0})
+    ctx.add_init_script("const k=%s,v=%s;if(!localStorage.getItem(k))localStorage.setItem(k,v);window.__vis='hidden';Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>window.__vis});" % (json.dumps(KEY), json.dumps(saved)))
+    t = Tab(s, m, ctx=ctx, url="#week")
+    t.p.wait_for_timeout(150)
+    check("hidden saved place without cache says loading", not m.calls and t.has("#fc-msg", "Loading the forecast") and not t.p.locator("#fc-msg button").is_visible(), (m.calls, t.text("#fc-msg")))
+    t.p.evaluate("()=>{window.__vis='visible';document.dispatchEvent(new Event('visibilitychange'))}")
+    t.idle(); t.p.wait_for_timeout(150)
+    top = t.p.evaluate("()=>document.getElementById('week').getBoundingClientRect().top")
+    check("becoming visible loads the saved place and opens #week", t.has("#place", "Ottawa") and t.has("#wear", "Heavy coat") and not t.text("#fc-msg") and -5 <= top < 640, (top, t.text("#today")))
+    t.p.evaluate("()=>{window.__vis='hidden'}")
+    t.time(NOW + dt.timedelta(minutes=40)); m.feels = -20; m.calls.clear()
+    t.p.reload(); t.p.wait_for_timeout(150)
+    check("hidden reload with recent cache keeps last result and calls nothing", not m.calls and t.has("#wear", "Heavy coat, hat, gloves") and t.has("#age", "40 min") and not t.text("#fc-msg"), (m.calls, t.text("#today")))
+    t.p.evaluate("()=>{window.__vis='visible';document.dispatchEvent(new Event('visibilitychange'))}")
+    t.idle()
+    check("becoming visible refreshes cached place", t.has("#wear", "base layer") and len(m.calls) > 0, (t.text("#wear"), len(m.calls)))
+    t.close()
 
 
 @journey

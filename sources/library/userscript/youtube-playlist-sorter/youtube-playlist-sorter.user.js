@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name YouTube Playlist Sorter
 // @namespace https://example.local/youtube-playlist-sorter
-// @version 2.1.0
+// @version 2.1.1
 // @description Sort a YouTube playlist by duration, shortest first by default, with search-result filter and watch-page focus tools
 // @match https://www.youtube.com/*
 // @match https://youtube.com/*
@@ -54,7 +54,7 @@ function explainQualification(v,q,now){if(v.metadataConflict===true)return {stat
 function qualify(v,q,now){return explainQualification(v,q,now).status;}
 function rankDate(a,b,dir){const date=v=>v.publicationPrecision==='exact'?parsePublicationTimestamp(v.publishedAt):null;const x=date(a),y=date(b);return !Number.isFinite(x)?(Number.isFinite(y)?1:0):!Number.isFinite(y)?-1:dir*(x-y);}
 function score(v,e){if(!e)return 0;if(e.op==='term')return norm(v.title??'').includes(norm(e.value))?2:norm(v.description??'').includes(norm(e.value))?1:0;if(e.op==='not')return 0;return score(v,e.left)+score(v,e.right);}
-function rankResults(items,q){const cmp=(a,b)=>{let d=0;switch(q.sort){case 'views-desc':d=b.viewCount-a.viewCount;break;case 'newest':d=rankDate(a,b,-1);break;case 'oldest':d=rankDate(a,b,1);break;case 'duration-asc':d=(a.durationSeconds??Infinity)-(b.durationSeconds??Infinity);break;case 'duration-desc':d=(b.durationSeconds??-Infinity)-(a.durationSeconds??-Infinity);break;case 'title':d=String(a.title??'').localeCompare(String(b.title??''));break;}return d||score(b,q.expr)-score(a,q.expr)||String(a.videoId).localeCompare(String(b.videoId));};return [...items].sort(cmp);}
+function rankResults(items,q){const cmp=(a,b)=>{let d=0;switch(q.sort){case 'views-desc':d=b.viewCount-a.viewCount;break;case 'newest':d=rankDate(a,b,-1);break;case 'oldest':d=rankDate(a,b,1);break;case 'duration-asc':d=(a.durationSeconds??Infinity)-(b.durationSeconds??Infinity);break;case 'duration-desc':d=(b.durationSeconds??-Infinity)-(a.durationSeconds??-Infinity);break;case 'title':d=String(a.title??'').localeCompare(String(b.title??''));break;}return d||score(b,q.expr)-score(a,q.expr);};return [...items].sort(cmp);}
 function searchIndex(index,q,now=Date.now()){const records=mergeVideoObservations(index,['title','description','channelId','channelTitle','type','durationSeconds','publishedAt','publicationPrecision','spokenLanguage','languageEvidence','viewCount','viewCountRounded','ageMinSeconds','ageMaxSeconds','transcript','chapters','playlists','tags','notes','new','saved','subscribed','unavailable','hasCaptions','hasNotes','hasChapters']);const r={accepted:[],uncertain:[],excluded:[],coverage:'partial',retrievalTime:now};for(const v of records){const verdict=explainQualification(v,q,now);r[verdict.status].push({...v,...verdict});}r.accepted=rankResults(r.accepted,q);return r;}
 
 function createSearchSession(query,now=Date.now()){const ast=parseQuery(query);return {update(records){return searchIndex(records,ast,now);}};}
@@ -147,22 +147,23 @@ function planDelta(current,desired){if(!unique(current)||!unique(desired)||curre
 const viewingSessions=new WeakMap();
 const focusProfiles={native:'',focus:'ytd-watch-flexy #related,ytd-watch-flexy ytd-comments,ytm-watch #related,ytm-watch ytm-comments-entry-point-header-renderer{display:none!important}',study:'ytd-watch-flexy #related,ytm-watch #related{display:none!important}'};
 function currentViewingPlayer(doc){const candidates=[...doc.querySelectorAll('#movie_player video.html5-main-video')].filter(v=>v.isConnected&&v.getClientRects().length>0);return candidates.length===1&&!candidates[0].closest('.ad-showing,.ad-interrupting')?candidates[0]:null;}
-function viewingSession(doc){if(viewingSessions.has(doc))return viewingSessions.get(doc);let style=null,media=null,active=false;
+function viewingSession(doc){if(viewingSessions.has(doc))return viewingSessions.get(doc);let style=null,media=null,active=false,hiding='native';
  const detach=()=>{if(!active)return;active=false;doc.removeEventListener('yt-navigate-start',restore);doc.defaultView?.removeEventListener('pagehide',restore);};
  const sameSource=r=>r.video.isConnected&&r.video.currentSrc===r.src&&r.video.src===r.attrSrc;
- function restore(){style?.remove();style=null;const r=media;media=null;if(r&&sameSource(r)&&!r.video.closest('.ad-showing,.ad-interrupting')){try{if(r.video.playbackRate===r.applied)r.video.playbackRate=r.original;}catch{/* native property no longer supported */}}detach();}
+ function restore(){style?.remove();style=null;hiding='native';const r=media;media=null;if(r&&sameSource(r)&&!r.video.closest('.ad-showing,.ad-interrupting')){try{if(r.video.playbackRate===r.applied)r.video.playbackRate=r.original;}catch{/* native property no longer supported */}}detach();}
  function apply({profile='native',speed=null}={}){
   if(!Object.hasOwn(focusProfiles,profile)||speed!==null&&(!Number.isFinite(speed)||speed<0.25||speed>2))throw Error('Invalid viewing preferences');
   let video=null;if(speed!==null){video=currentViewingPlayer(doc);if(!video)throw Error('No unambiguous native player available');}
   restore();
   try{
    if(video){media={video,src:video.currentSrc,attrSrc:video.src,original:video.playbackRate,applied:speed};video.playbackRate=speed;if(Math.abs(video.playbackRate-speed)>1e-9)throw Error('Player did not accept playbackRate');}
-   if(focusProfiles[profile]){style=doc.createElement('style');style.textContent=focusProfiles[profile];style.setAttribute('data-mega-viewing','');(doc.head||doc.documentElement).append(style);if(!style.sheet)throw Error('Focus stylesheet blocked by browser');}
+   if(focusProfiles[profile]){style=doc.createElement('style');style.textContent=focusProfiles[profile];style.setAttribute('data-mega-viewing','');(doc.head||doc.documentElement).append(style);if(!style.sheet)throw Error('Focus stylesheet blocked by browser');hiding=profile;}
    if(style||media){active=true;doc.addEventListener('yt-navigate-start',restore);doc.defaultView?.addEventListener('pagehide',restore);}
   }catch(e){restore();throw e;}
   return {profile,speed};
  }
- const session={apply,restore};viewingSessions.set(doc,session);return session;
+ const current=()=>({profile:hiding,speed:media&&sameSource(media)&&media.video.playbackRate===media.applied?media.applied:null});
+ const session={apply,restore,current};viewingSessions.set(doc,session);return session;
 }
 
 // Verified playlist-job orchestration. The runner checks account identity, confirmation and exact readback. YouTube decides whether edits are permitted.
@@ -825,7 +826,7 @@ function makeHome({doc=document,close,liveEnv=null,start='',pageUrl=()=>new URL(
       const how=chips(panel,'Sort by','how',sortChoices.map(c=>[c.id,c.label,c.icon]),choice.id,v=>{choice=sortChoices.find(c=>c.id===v);savePref('sort',v);refresh();});
       let disposed=false,reloadCancelled=false,restoreFocusOnSettle=false;const flow=createSortFlow({env:liveEnv,onChange:render});teardown=()=>{disposed=true;flow.stop();clearTimeout(timer);clearTimeout(reloadTimer);};
       const ref=()=>which==='other'?otherInput.value:which;
-      function refresh(){if(disposed)return;autoRecoveryAttempted=false;autoReloadStarted=false;reloadCancelled=false;clearTimeout(timer);clearTimeout(reloadTimer);if(flow.state.phase==='running')return;if(liveEnv)flow.invalidate();if(which==='other'&&!parsePlaylistRef(otherInput.value)){out.replaceChildren();return;}timer=setTimeout(()=>{if(!disposed)flow.preview(ref(),choice);},otherInput===doc.activeElement?500:0);}
+      function refresh(){if(disposed)return;autoRecoveryAttempted=false;autoReloadStarted=false;reloadCancelled=false;clearTimeout(timer);clearTimeout(reloadTimer);if(flow.state.phase==='running')return;if(liveEnv)flow.invalidate();if(which==='other'&&!otherInput.value.trim()){out.replaceChildren();return;}timer=setTimeout(()=>{if(!disposed)flow.preview(ref(),choice);},otherInput===doc.activeElement?500:0);}
       otherInput.addEventListener('input',refresh);
       const checkAndRefresh=async()=>{if(disposed)return;const result=await flow.recover();if(disposed)return;if(['VERIFIED','RECONCILED','NONE'].includes(result.status)&&flow.state.phase==='reconciled'){await flow.preview(ref(),choice);if(disposed)return;}};
       const isCurrentPlaylist=targetId=>{const current=detectContext(pageUrl());return current.kind==='playlist'&&current.listId===targetId;};
@@ -873,13 +874,13 @@ function makeHome({doc=document,close,liveEnv=null,start='',pageUrl=()=>new URL(
 
   function showFocus(){
     go('focus','Focus on a video',()=>{
-      const session=viewingSession(doc);let profile='native',speed='';
-      const note=el('p','Changes apply right away and end when you leave this video.',main,'hint');
+      const session=viewingSession(doc),now=session.current();let profile=now.profile,speed=now.speed===null?'':String(now.speed);
+      const note=el('p',profile==='native'&&speed===''?'Changes apply right away and end when you leave this video.':'On. Ends when you leave this video.',main,'hint');
       const apply=()=>{try{if(profile==='native'&&speed==='')session.restore();else session.apply({profile,speed:speed===''?null:Number(speed)});say(profile==='native'&&speed===''?'Back to normal.':'On.');note.textContent=profile==='native'&&speed===''?'Everything looks normal.':'On. Ends when you leave this video.';}
         catch{say('Open a video first, then try again.');note.textContent='Open a video first, then try again.';}};
       const cols=el('div',null,main,'cols');
-      select(cols,'Hide',[['native','Nothing'],['study','Suggestions'],['focus','Suggestions and comments']],'native',v=>{profile=v;apply();});
-      select(cols,'Speed',[['','Normal'],['1.25','1.25×'],['1.5','1.5×'],['2','2×']],'',v=>{speed=v;apply();});
+      select(cols,'Hide',[['native','Nothing'],['study','Suggestions'],['focus','Suggestions and comments']],profile,v=>{profile=v;apply();});
+      select(cols,'Speed',[['','Normal'],['1.25','1.25×'],['1.5','1.5×'],['2','2×']],speed,v=>{speed=v;apply();});
     });
   }
   host.cleanup=()=>{teardown();doc.removeEventListener('keydown',onKey);};
@@ -890,7 +891,7 @@ function makeHome({doc=document,close,liveEnv=null,start='',pageUrl=()=>new URL(
 
 function mountSuite(env,{mode='userscript'}={}){const doc=env.document;let panel=null,disposed=false,previousFocus=null;function close(){if(panel){panel.cleanup?.();panel.remove();panel=null;if(previousFocus?.isConnected)previousFocus.focus?.({preventScroll:true});previousFocus=null;}}function open(command='search'){if(disposed||doc.fullscreenElement||panel||doc.getElementById?.('playlist-sorter-panel')||doc.getElementById?.('mega-youtube-focused-search'))return;previousFocus=doc.activeElement;panel=env.makePanel(command,close);}function full(){if(doc.fullscreenElement)close();}function nav(){close();}doc.addEventListener('fullscreenchange',full);doc.addEventListener('yt-navigate-start',nav);doc.addEventListener('webkitbeginfullscreen',close,true);doc.defaultView?.addEventListener('pagehide',close);return {open,close,isOpen:()=>Boolean(panel),dispose(){if(disposed)return;disposed=true;close();viewingSession(doc).restore();doc.removeEventListener('fullscreenchange',full);doc.removeEventListener('yt-navigate-start',nav);doc.removeEventListener('webkitbeginfullscreen',close,true);doc.defaultView?.removeEventListener('pagehide',close);}};}
 
-const MEGA_SUITE_VERSION='2.1.0';
+const MEGA_SUITE_VERSION='2.1.1';
 function mountLauncherButton(doc,onOpen){
  const existing=doc.getElementById('playlist-sorter-launcher');if(existing)return existing;
  const host=doc.createElement('div');host.id='playlist-sorter-launcher';

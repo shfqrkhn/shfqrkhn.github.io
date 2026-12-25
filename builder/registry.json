@@ -1018,7 +1018,7 @@
    "form": "remote",
    "url": "https://shfqrkhn.github.io/planepeeper/",
    "host": "GitHub Pages",
-   "version": "0.8.9",
+   "version": "0.9.0-single.5",
    "topic": "home",
    "blurb": "Watch live flights on a map. Unofficial single-file build of Aeris. Needs a network.",
    "keywords": "planepeeper flights planes aircraft live map aeris tracker radar airport",

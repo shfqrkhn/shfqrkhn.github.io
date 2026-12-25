@@ -1,4 +1,5 @@
 """C4 and C5: what is saved for offline, on the built site with its real worker. Chromium, local server, synthetic data."""
+import faulthandler
 import functools
 import http.server
 import threading
@@ -41,6 +42,9 @@ class Files(http.server.SimpleHTTPRequestHandler):
 
 class Offline(unittest.TestCase):
     def setUp(self):
+        # Some waits here have no timeout of their own. A hang then prints where it stopped, ahead of the 600 s kill.
+        faulthandler.dump_traceback_later(240, exit=True)
+        self.addCleanup(faulthandler.cancel_dump_traceback_later)
         self.server = Server(("127.0.0.1", 0), functools.partial(Files, directory=str(SITE)))
         self.server.seen = []
         threading.Thread(target=self.server.serve_forever, daemon=True).start()

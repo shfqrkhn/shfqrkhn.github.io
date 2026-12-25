@@ -312,6 +312,66 @@ test('age text and the three-hour limit', () => {
   eq([L.old(0, 3 * H - 1), L.old(0, 3 * H), L.old(null, 5)], [false, true, true]);
 });
 test('coordinates are rounded to two decimals', () => { eq([L.coord(45.41117), L.coord(-75.69812), L.coord(-0.001)], [45.41, -75.7, 0]); });
+test('a search can name the town, then a region or country', () => {
+  eq(L.parseSearch('Hope'), { name: 'Hope', hint: '' });
+  eq(L.parseSearch('Hope BC'), { name: 'Hope', hint: 'BC' });
+  eq(L.parseSearch('Hope, British Columbia'), { name: 'Hope', hint: 'British Columbia' });
+  eq(L.parseSearch('Hope Canada'), { name: 'Hope', hint: 'Canada' });
+  eq(L.parseSearch('New York'), { name: 'New York', hint: '' });
+  eq(L.parseSearch('Sainte-Adèle'), { name: 'Sainte-Adèle', hint: '' });
+  eq(L.searchQuery('Hope BC'), 'Hope, BC');
+  eq(L.searchQuery('Hope Canada'), 'Hope, Canada');
+  eq(L.searchQuery('New York'), 'New York');
+  const hopes = [
+    { id: 'g1', name: 'Hope', region: 'Arkansas', country: 'United States', cc: 'US', lat: 33.67, lon: -93.59, tz: null },
+    { id: 'g2', name: 'Hope', region: 'British Columbia', country: 'Canada', cc: 'CA', lat: 49.38, lon: -121.44, tz: null },
+    { id: 'g3', name: 'Hope', region: 'California', country: 'United States', cc: 'US', lat: 34.0, lon: -118.0, tz: null }
+  ];
+  eq(L.filterSearch(hopes, 'BC').map(p => p.region), ['British Columbia']);
+  eq(L.filterSearch(hopes, 'CA').map(p => p.region), ['California']);
+  eq(L.filterSearch(hopes, 'Canada').map(p => p.region), ['British Columbia']);
+  eq(L.filterSearch(hopes, '').map(p => p.region), ['Arkansas', 'British Columbia', 'California']);
+  eq(L.readSearch(hopes.concat(Array.from({ length: 20 }, (_, i) => ({ id: 'x' + i, name: 'Hope', region: 'R' + i, country: 'Canada', cc: 'CA', lat: 49, lon: -121, tz: null })))).length, 20);
+});
+test('two search hits with the same name, region and country are labelled apart', () => {
+  const peaks = [
+    { id: 'g1', name: 'Hope Peak', region: 'British Columbia', country: 'Canada', cc: 'CA', lat: 51.07, lon: -117.64, tz: null, admin2: 'Columbia-Shuswap Regional District', kind: 'PK' },
+    { id: 'g2', name: 'Hope Peak', region: 'British Columbia', country: 'Canada', cc: 'CA', lat: 54.15, lon: -127.89, tz: null, admin2: 'Regional District of Kitimat-Stikine', kind: 'PK' }
+  ];
+  eq(peaks.map(p => L.placeLabel(p, peaks)), [
+    'Hope Peak, British Columbia, Canada, Columbia-Shuswap Regional District',
+    'Hope Peak, British Columbia, Canada, Regional District of Kitimat-Stikine'
+  ]);
+  const johns = [
+    { id: 'g3', name: 'Saint John', region: 'Indiana', country: 'United States', cc: 'US', lat: 41.45, lon: -87.47, tz: null, admin2: 'Lake' },
+    { id: 'g4', name: 'Saint John', region: 'Indiana', country: 'United States', cc: 'US', lat: 38.08, lon: -87.45, tz: null, admin2: 'Warrick' }
+  ];
+  eq(johns.map(p => L.placeLabel(p, johns)), ['Saint John, Indiana, United States, Lake', 'Saint John, Indiana, United States, Warrick']);
+  eq(L.placeLabel({ id: 'g5', name: 'Toronto', region: 'Ontario', country: 'Canada', cc: 'CA', lat: 43.65, lon: -79.38, tz: null }, [{ id: 'g5', name: 'Toronto', region: 'Ontario', country: 'Canada' }]), 'Toronto, Ontario, Canada');
+});
+test('a postal miss asks for the town, and a three-letter airport code is not a postal code', () => {
+  eq([L.looksPostal('M5V'), L.looksPostal('M5V 2T6'), L.looksPostal('M5V2T6'), L.looksPostal('10001'), L.looksPostal('90210-1234'), L.looksPostal('YYZ'), L.looksPostal('Hope')], [true, true, true, true, true, false, false]);
+  eq(L.searchMiss('M5V 2T6'), 'No place found for that postal code. Try the city or town name.');
+  eq(L.searchMiss('Toronto'), 'No place found. Check the spelling, or try a larger town nearby.');
+});
+test('a three-letter search puts the airport first and keeps its code', () => {
+  const hits = [
+    { id: 'g1', name: 'Vancouver', region: 'British Columbia', country: 'Canada', cc: 'CA', lat: 49.25, lon: -123.12, tz: null, kind: 'PPL' },
+    { id: 'g2', name: 'Vancouver International Airport', region: 'British Columbia', country: 'Canada', cc: 'CA', lat: 49.19, lon: -123.18, tz: null, kind: 'AIRP' },
+    { id: 'g3', name: 'JFK Dam', region: 'Montana', country: 'United States', cc: 'US', lat: 48.24, lon: -108.26, tz: null, kind: 'DAM' }
+  ];
+  eq(L.rankSearch(hits, 'YVR').map(p => p.name), ['Vancouver International Airport', 'Vancouver', 'JFK Dam']);
+  eq(L.rankSearch(hits, 'Vancouver').map(p => p.name), ['Vancouver', 'Vancouver International Airport', 'JFK Dam']);
+  const coded = L.withSearchCode(L.rankSearch(hits, 'YVR'), 'YVR');
+  eq(coded.map(p => p.iata || ''), ['yvr', '', '']);
+  eq(L.withSearchCode([{ id: 'g4', name: 'John F. Kennedy International Airport', region: 'New York', country: 'United States', cc: 'US', lat: 40.64, lon: -73.78, tz: null, kind: 'AIRP' }, hits[2]], 'JFK').map(p => p.iata || ''), ['jfk', '']);
+  const twoAirports = L.withSearchCode(L.rankSearch(hits.concat([
+    { id: 'g6', name: 'Victoria River Downs Airport', region: 'Northern Territory', country: 'Australia', cc: 'AU', lat: -16.4, lon: 131.0, tz: null, kind: 'AIRP' }
+  ]), 'YVR'), 'YVR');
+  eq(twoAirports.map(p => p.name), ['Vancouver International Airport', 'Victoria River Downs Airport', 'Vancouver', 'JFK Dam']);
+  eq(twoAirports.map(p => p.iata || ''), ['yvr', '', '', '']);
+  eq(L.readState(JSON.stringify({ schema: 1, places: [Object.assign({}, coded[0], { tz: 'America/Vancouver' })], activeId: 'g2', units: 'c', warmth: 0 }), 'c').places[0].iata, 'yvr');
+});
 
 const P = (id, x) => Object.assign({ id, name: 'Oslo', region: '', country: 'Norway', cc: 'NO', lat: 59.91, lon: 10.75, tz: 'Europe/Oslo' }, x);
 test('stored state is validated, and damage falls back safely', () => {

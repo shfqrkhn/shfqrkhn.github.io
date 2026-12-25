@@ -79,6 +79,7 @@ class Pages(unittest.TestCase):
         self.assertIn('id="packPractice"', page)
         self.assertIn("Save progress", page)
         self.assertIn("Check", page)
+        self.assertIn('id="practice"', page)  # the Library due link ends in #practice
         self.assertRegex(page, r"<details>[\s\S]*ANSWER-NEVER-INDEXED[\s\S]*</details>")
 
     def test_quiz_words_still_omit_answers(self):
