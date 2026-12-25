@@ -51,7 +51,10 @@ CASES = (
 NEW = tuple(("%s/%s" % (host, name), "omn.%s.%s.v1" % (kind, name)) for host, name, kind in (
     ("apps/stashsensei-budget", "budgetbuffalo", "apps"), ("apps/stashsensei-budget", "refundrhino", "apps"),
     ("apps/tickletodo-tasks", "ditherdodo", "apps"), ("apps/tickletodo-tasks", "triptapir", "apps"),
-    ("apps/riffready-music-practice", "tuneturtle", "apps"), ("tools/trimtuck-tools", "gaugegoblin", "tools")))
+    ("apps/riffready-music-practice", "tuneturtle", "apps"), ("tools/trimtuck-tools", "gaugegoblin", "tools"),
+    ("apps/tickletodo-tasks", "nestnewt", "apps"), ("apps/tickletodo-tasks", "folderflamingo", "apps"),
+    ("apps/musingmug-journal", "breathebear", "apps"), ("tools/trimtuck-tools", "chatterchips", "tools"),
+    ("tools/trimtuck-tools", "grumblegoose", "tools")))
 # a mode that is one part of its old page, built from a source of its own, so it has nothing to be equal to
 EXTRACTED = {"library/promptpantry"}
 STATELESS = {"transcripttidy"}  # saves nothing, so the storage map has no rule for it

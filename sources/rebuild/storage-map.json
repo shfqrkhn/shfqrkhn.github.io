@@ -191,6 +191,11 @@
     }
   ],
   "exactKeys": {
+    "omn.apps.nestnewt.v1": "nestnewt",
+    "omn.apps.folderflamingo.v1": "folderflamingo",
+    "omn.apps.breathebear.v1": "breathebear",
+    "omn.tools.chatterchips.v1": "chatterchips",
+    "omn.tools.grumblegoose.v1": "grumblegoose",
     "omn.apps.budgetbuffalo.v1": "budgetbuffalo",
     "omn.apps.refundrhino.v1": "refundrhino",
     "omn.apps.ditherdodo.v1": "ditherdodo",

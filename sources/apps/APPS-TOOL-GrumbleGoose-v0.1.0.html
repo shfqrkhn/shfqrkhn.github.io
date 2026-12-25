@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r0HAhGg9CLIr5tB8vfI9wbPybhRjS0hpPeRYT4oB2Ls='; style-src 'sha256-K77K+5VBqG4h638ykUplY/G0x55cLgSIxxpsbb+BMcw='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Letters, a rental condition report and a noise diary that stay on your device.">
+<meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>GrumbleGoose</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;min-height:44px;display:inline-flex;align-items:center;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:44px;height:44px;border:0;background:none;box-shadow:none}
+.ib.sm svg{width:1.15em;height:1.15em}
+.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.omn-today{padding:var(--s1) var(--s4) var(--s2)}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
+/* OMNEVUM KIT:END */
+details.sec>summary{font-weight:600}
+details.sec>.card{display:block}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s2);margin:var(--s2) 0}
+.fl{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;margin:var(--s2) 0;font-size:.9rem;color:var(--mut);min-width:0}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;width:100%;min-width:0;padding:6px 10px}
+input[type=file]{padding:8px}
+textarea{min-height:100px;resize:vertical}
+#let_text{min-height:320px}
+.btn{min-height:44px;max-width:100%;padding:var(--s2) var(--s4);border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit;overflow-wrap:anywhere}
+.btn:hover{border-color:var(--acc)}
+.btns{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
+.out{margin:var(--s2) 0;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
+.note{color:var(--mut);font-size:.85rem}
+.item{border-top:1px solid var(--line);padding:var(--s2) 0;overflow-wrap:anywhere}
+.item h3{margin:0}
+ul#noise_list{list-style:none;margin:0;padding:0}
+#sheet{display:none;overflow-wrap:anywhere}
+#sheet .letter{white-space:pre-wrap}
+#sheet th{white-space:normal}
+#sheet td{white-space:pre-wrap}
+@media print{body.sheet>.wrap,body.sheet>.skip{display:none}body.sheet>#sheet{display:block}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network unless the app needs it; no personal data; home link first; short words plus icons; offline only where it suits the app.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
+<div class="wrap narrow">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>GrumbleGoose</h1>
+    <button class="ib" id="export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <main id="main" tabindex="-1">
+    <p class="note">Letters, forms and proof.</p>
+    <details class="sec" open>
+      <summary><h2>Letters</h2></summary>
+      <div class="card">
+        <p class="note">Fixed templates that you fill in. These are drafts, not legal advice. Check every line before you send one.</p>
+        <label class="fl">Kind of letter<select id="let_type"><option value="complaint">Complaint</option><option value="refund">Refund</option><option value="cancel">Cancel a service</option><option value="delete">Delete my data</option></select></label>
+        <div class="f2">
+          <label class="fl">Your name<input id="let_name" maxlength="200" autocomplete="name"></label>
+          <label class="fl">Your email (optional)<input id="let_email" maxlength="200" inputmode="email" autocomplete="email"></label>
+        </div>
+        <label class="fl">Your address (optional)<textarea id="let_address" maxlength="500"></textarea></label>
+        <label class="fl">Who it is to<input id="let_to" maxlength="200"></label>
+        <label class="fl">Their address (optional)<textarea id="let_toaddr" maxlength="500"></textarea></label>
+        <div class="f2">
+          <label class="fl">Letter date<input id="let_date" type="date"></label>
+          <label class="fl">Account or order number<input id="let_ref" maxlength="200"></label>
+        </div>
+        <label class="fl">Product or service<input id="let_what" maxlength="200"></label>
+        <div class="f2">
+          <label class="fl">Date bought, happened, or to cancel from<input id="let_when" type="date"></label>
+          <label class="fl">Amount (refund)<input id="let_amount" maxlength="50"></label>
+          <label class="fl">Days to reply<input id="let_days" inputmode="numeric" maxlength="3"></label>
+        </div>
+        <label class="fl">What you would like done (complaint)<input id="let_want" maxlength="500"></label>
+        <label class="fl">Details in your own words<textarea id="let_detail" maxlength="4000"></textarea></label>
+        <div class="btns"><button type="button" class="btn" id="let_make">Write the draft</button></div>
+        <label class="fl">Your letter (you can edit it)<textarea id="let_text" maxlength="20000"></textarea></label>
+        <div class="btns"><button type="button" class="btn" id="let_copy">Copy</button><button type="button" class="btn" id="let_download">Download .txt</button><button type="button" class="btn" id="let_print">Print letter</button></div>
+        <p class="out" id="let_out" aria-live="polite"></p>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><h2>Move-in and move-out report</h2></summary>
+      <div class="card">
+        <p class="note">Note each room when you arrive and again when you leave. Print both side by side. Photos are not included.</p>
+        <label class="fl">Property<input id="rep_place" maxlength="200"></label>
+        <div class="f2">
+          <label class="fl">Move-in date<input id="rep_in" type="date"></label>
+          <label class="fl">Move-out date<input id="rep_out" type="date"></label>
+        </div>
+        <label class="fl">New room name<input id="room_new" maxlength="80"></label>
+        <div class="btns"><button type="button" class="btn" id="room_add">Add room</button></div>
+        <p class="out" id="room_out" aria-live="polite"></p>
+        <div id="rooms"></div>
+        <div class="btns"><button type="button" class="btn" id="rep_print">Print comparison</button></div>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><h2>Noise diary</h2></summary>
+      <div class="card">
+        <p class="note">Write down each disturbance soon after it happens. Loudness is your own judgement; nothing is measured.</p>
+        <div class="f2">
+          <label class="fl">Date<input id="noise_date" type="date"></label>
+          <label class="fl">Start time<input id="noise_time" type="time"></label>
+          <label class="fl">Lasted (minutes)<input id="noise_mins" inputmode="numeric" maxlength="4"></label>
+          <label class="fl">How loud<select id="noise_loud"><option>Faint</option><option selected>Noticeable</option><option>Loud</option><option>Very loud</option></select></label>
+        </div>
+        <label class="fl">Note<textarea id="noise_note" maxlength="500"></textarea></label>
+        <div class="btns"><button type="button" class="btn" id="noise_add">Add entry</button></div>
+        <p class="out" id="noise_out" aria-live="polite"></p>
+        <ul id="noise_list"></ul>
+        <div class="btns"><button type="button" class="btn" id="noise_print">Print log</button><button type="button" class="btn" id="noise_csv">Download CSV</button></div>
+      </div>
+    </details>
+
+    <section class="card">
+      <h2>Your data</h2>
+      <p class="note">Kept only on this device. Use the share button at the top to save a copy.</p>
+      <label class="fl">Restore from a copy<input id="restore" type="file" accept="application/json,.json"></label>
+      <div class="btns"><button type="button" class="btn" id="wipe">Delete all</button></div>
+      <p class="out" id="data_out" aria-live="polite"></p>
+    </section>
+  </main>
+</div>
+<div id="sheet"></div>
+<script>
+(function () {
+  "use strict";
+  var STORE = "omn.tools.grumblegoose.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
+  var APP = "grumblegoose", LIMIT = 20000, MAX_ROOMS = 60, MAX_NOISE = 2000, held = false, last = null;
+  var LOUD = ["Faint", "Noticeable", "Loud", "Very loud"];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function $(id) { return document.getElementById(id); }
+  function el(tag, text) { var e = document.createElement(tag); if (text != null) e.textContent = text; return e; }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }  // storage can be blocked: never crash
+  function two(n) { return (n < 10 ? "0" : "") + n; }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate()); }
+  function clock() { var d = new Date(); return two(d.getHours()) + ":" + two(d.getMinutes()); }
+  function nice(iso) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso); return m && MONTHS[m[2] - 1] ? Number(m[3]) + " " + MONTHS[m[2] - 1] + " " + m[1] : iso; }
+
+  /* look */
+  function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  var look = readLook() || sys();
+  function paint() {
+    root.setAttribute("data-look", look);
+    var lb = $("look"), d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark";
+    lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
+  }
+  $("look").addEventListener("click", function () {
+    var cur = root.getAttribute("data-look") || look;
+    look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; write(HUB, p); paint();
+  });
+  window.addEventListener("storage", function (e) { if (e.key === HUB || e.key === null) { look = readLook() || sys(); paint(); } });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paint(); } }); } catch (e) {}
+
+  /* saved state; let_made is the draft as generated, to tell whether it was edited since */
+  var INPUTS = ["let_type", "let_name", "let_email", "let_address", "let_to", "let_toaddr", "let_date", "let_ref", "let_what", "let_when", "let_amount", "let_days", "let_want", "let_detail", "let_text", "rep_place", "rep_in", "rep_out"];
+  var FIELDS = INPUTS.concat("let_made");
+  var data = fresh();
+  function fresh() { return { app: APP, schema: 1, fields: {}, rooms: [], noise: [] }; }
+  function plain(o) { return !!o && typeof o === "object" && !Array.isArray(o); }
+  function str(v, max) { return typeof v === "string" && v.length <= max; }
+  function room(r) { return plain(r) && str(r.name, 80) && str(r.in, 2000) && str(r.out, 2000); }
+  function entry(n) {
+    return plain(n) && str(n.date, 10) && /^\d{4}-\d\d-\d\d$/.test(n.date) && str(n.time, 5) && /^[0-9]{2}:[0-9]{2}$/.test(n.time) &&
+      str(n.mins, 4) && /^\d+$/.test(n.mins) && LOUD.indexOf(n.loud) >= 0 && str(n.note, 500);
+  }
+  function valid(d) {
+    if (!plain(d) || d.app !== APP || d.schema !== 1 || !plain(d.fields) || !Array.isArray(d.rooms) || !Array.isArray(d.noise)) return false;
+    return Object.keys(d.fields).every(function (k) { return FIELDS.indexOf(k) >= 0 && str(d.fields[k], LIMIT); }) &&
+      d.rooms.length <= MAX_ROOMS && d.rooms.every(room) && d.noise.length <= MAX_NOISE && d.noise.every(entry);
+  }
+  function value(k) { return Object.prototype.hasOwnProperty.call(data.fields, k) ? data.fields[k] : ""; }
+
+  function tell(text) { $("data_out").textContent = text; if (text) $("data_out").scrollIntoView({ block: "nearest" }); }
+  var UNSAVED = "Not saved: this browser's storage is full or blocked.";
+  var NEWER = "Saved data was changed in another tab, so it has been reloaded. Please make your last change again.";
+  function current() { try { return localStorage.getItem(STORE); } catch (e) { return last; } }
+  function save() {
+    // never write over something this tab has not seen
+    if (!held && current() !== last) { var why = adopt(); load(); tell(why || NEWER); return false; }
+    var ok = !held, text = JSON.stringify(data);
+    if (ok) try { localStorage.setItem(STORE, text); last = text; } catch (e) { ok = false; }
+    if (!ok && $("data_out").textContent !== UNSAVED) tell(UNSAVED);
+    else if (ok && $("data_out").textContent === UNSAVED) tell("");
+    return ok;
+  }
+  // take the saved copy; one that cannot be read is set aside, never just overwritten
+  function adopt() {
+    var raw, d = null, aside;
+    try { raw = localStorage.getItem(STORE); } catch (e) { return ""; }
+    last = raw; held = false;
+    if (raw === null) { data = fresh(); return ""; }
+    try { d = JSON.parse(raw); } catch (e) {}
+    if (valid(d)) { data = d; return ""; }
+    try {
+      aside = localStorage.getItem(STORE + ".unread");
+      if (aside !== null && aside !== raw) throw new Error("taken");
+      localStorage.setItem(STORE + ".unread", raw);
+    } catch (e) { held = true; return "Saved data could not be read. It is left untouched, so changes are not saved."; }
+    return "Saved data could not be read. A copy of it is kept on this device.";
+  }
+  window.addEventListener("storage", function (e) {
+    if (e.key !== STORE && e.key !== null) return;
+    var note = adopt(); load(); if (note) tell(note);
+  });
+
+  /* screen */
+  function area(label, text, set) {
+    var l = el("label", label), t = el("textarea"); l.className = "fl"; t.maxLength = 2000; t.value = text;
+    t.addEventListener("input", function () { set(t.value); save(); });
+    l.appendChild(t); return l;
+  }
+  function button(text, label, act) {
+    var b = el("button", text); b.type = "button"; b.className = "btn"; b.setAttribute("aria-label", label); b.addEventListener("click", act); return b;
+  }
+  function rooms() {
+    var box = $("rooms"); box.textContent = "";
+    data.rooms.forEach(function (r, i) {
+      var div = el("div"); div.className = "item"; div.appendChild(el("h3", r.name));
+      div.appendChild(area(r.name + " at move in", r.in, function (v) { r.in = v; }));
+      div.appendChild(area(r.name + " at move out", r.out, function (v) { r.out = v; }));
+      div.appendChild(button("Remove room", "Remove " + r.name, function () {
+        if (!window.confirm("Remove " + r.name + " and its notes?")) return;
+        data.rooms.splice(i, 1); save(); rooms();
+      }));
+      box.appendChild(div);
+    });
+  }
+  function when(n) { return nice(n.date) + ", " + n.time + ", " + n.mins + " min, " + n.loud.toLowerCase(); }
+  function sorted() { return data.noise.slice().sort(function (a, b) { var x = a.date + a.time, y = b.date + b.time; return x < y ? -1 : x > y ? 1 : 0; }); }
+  function noise() {
+    var list = $("noise_list"); list.textContent = "";
+    sorted().forEach(function (n) {
+      var li = el("li"); li.className = "item"; li.appendChild(el("div", when(n)));
+      if (n.note) li.appendChild(el("div", n.note));
+      li.appendChild(button("Delete", "Delete entry " + when(n), function () {
+        if (!window.confirm("Delete this entry?")) return;
+        var i = data.noise.indexOf(n); if (i >= 0) data.noise.splice(i, 1); save(); noise();
+      }));
+      list.appendChild(li);
+    });
+  }
+  function load() {
+    INPUTS.forEach(function (k) { $(k).value = value(k); });
+    if (!value("let_type")) $("let_type").value = "complaint";
+    if (!value("let_date")) $("let_date").value = today();
+    rooms(); noise();
+  }
+
+  function changed(e) {
+    var t = e.target;
+    if (INPUTS.indexOf(t.id) < 0 || data.fields[t.id] === t.value) return;
+    data.fields[t.id] = t.value; save();
+  }
+  $("main").addEventListener("input", changed);
+  $("main").addEventListener("change", changed);
+
+  /* letters */
+  function draft() {
+    function v(k) { return $(k).value.trim(); }
+    function or(k, gap) { return v(k) || "[" + gap + "]"; }
+    var kind = $("let_type").value, what = or("let_what", "product or service"), day = v("let_when") ? nice(v("let_when")) : "";
+    var days = /^[1-9]\d*$/.test(v("let_days")) ? v("let_days") : "14";
+    var subject, body;
+    if (kind === "refund") {
+      subject = "Refund request: " + what;
+      body = ["I am writing to ask for a refund" + (v("let_amount") ? " of " + v("let_amount") : "") + " for " + what + (day ? ", bought on " + day : "") + ".",
+        v("let_detail"), "Please refund me and confirm when the money has been sent."];
+    } else if (kind === "cancel") {
+      subject = "Cancellation: " + what;
+      body = ["Please cancel " + what + " " + (day ? "with effect from " + day : "as soon as possible") + ".",
+        v("let_detail"), "Please confirm the cancellation in writing, with the date it takes effect and any final amount. Please take no further payments for it after that date."];
+    } else if (kind === "delete") {
+      subject = "Request to delete my personal data";
+      body = ["Please delete the personal data you hold about me" + (v("let_what") ? " in connection with " + what : "") + ".",
+        v("let_detail"), "Please confirm when this is done. If you keep any of it, please tell me what you keep and why. If you need to check my identity, please tell me what you need."];
+    } else {
+      subject = "Complaint: " + what;
+      body = ["I am writing to complain about " + what + (day ? " (" + day + ")" : "") + ".",
+        v("let_detail") || "[what went wrong]", "I would like you to " + or("let_want", "what you want done").replace(/\.$/, "") + "."];
+    }
+    var head = [or("let_name", "your name"), v("let_address"), v("let_email") ? "Email: " + v("let_email") : ""];
+    var them = [or("let_to", "who it is to"), v("let_toaddr")];
+    function lines(a) { return a.filter(Boolean).join("\n"); }
+    return [lines(head), v("let_date") ? nice(v("let_date")) : "[date]", lines(them),
+      "Subject: " + subject + (v("let_ref") ? "\nReference: " + v("let_ref") : ""),
+      "Dear " + or("let_to", "who it is to") + ",",
+      body.filter(Boolean).join("\n\n"),
+      "Please reply within " + days + " days of the date of this letter.",
+      "Yours sincerely,\n\n\n" + or("let_name", "your name")].filter(Boolean).join("\n\n");
+  }
+  function say(text) { $("let_out").textContent = text; }
+  $("let_make").addEventListener("click", function () {
+    var text = draft(), had = $("let_text").value;
+    if (had.trim() && had !== value("let_made") && had !== text && !window.confirm("Replace your edited letter with a new draft?")) return;
+    data.fields.let_text = data.fields.let_made = text; $("let_text").value = text; save(); say("Draft written. Check it before sending.");
+  });
+  function empty() { var none = !$("let_text").value.trim(); if (none) say("Write the draft first."); return none; }
+  $("let_copy").addEventListener("click", function () {
+    if (empty()) return;
+    function no() { $("let_text").focus(); $("let_text").select(); say("Could not copy. The letter is selected: copy it by hand."); }
+    if (!navigator.clipboard) return no();
+    navigator.clipboard.writeText($("let_text").value).then(function () { say("Copied."); }, no);
+  });
+  function give(name, type, text) {
+    var a = document.createElement("a"), url = URL.createObjectURL(new Blob([text], { type: type }));
+    a.download = name; a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  $("let_download").addEventListener("click", function () { if (!empty()) give("grumblegoose-letter.txt", "text/plain;charset=utf-8", $("let_text").value); });
+
+  /* printing: only the sheet */
+  function print(nodes) {
+    var sheet = $("sheet"); sheet.textContent = "";
+    nodes.forEach(function (n) { sheet.appendChild(n); });
+    document.body.classList.add("sheet"); window.print();
+  }
+  window.addEventListener("afterprint", function () { document.body.classList.remove("sheet"); $("sheet").textContent = ""; });
+  function table(head, rows) {
+    var t = el("table");
+    [head].concat(rows).forEach(function (cells, i) {
+      var tr = el("tr"); cells.forEach(function (c) { tr.appendChild(el(i ? "td" : "th", c)); }); t.appendChild(tr);
+    });
+    return t;
+  }
+  $("let_print").addEventListener("click", function () {
+    if (empty()) return;
+    var p = el("div", $("let_text").value); p.className = "letter"; print([p]);
+  });
+  $("rep_print").addEventListener("click", function () {
+    var into = value("rep_in") ? nice(value("rep_in")) : "not dated", out = value("rep_out") ? nice(value("rep_out")) : "not dated";
+    print([el("h1", "Move-in and move-out report"), el("p", "Property: " + value("rep_place")),
+      table(["Room", "Move in (" + into + ")", "Move out (" + out + ")"], data.rooms.map(function (r) { return [r.name, r.in, r.out]; })),
+      el("p", "Signed (tenant): ______________________  Date: __________"),
+      el("p", "Signed (landlord or agent): ______________________  Date: __________")]);
+  });
+
+  /* rooms and noise */
+  $("room_add").addEventListener("click", function () {
+    var name = $("room_new").value.trim();
+    if (!name) { $("room_out").textContent = "Type a room name first."; return; }
+    if (data.rooms.length >= MAX_ROOMS) { $("room_out").textContent = "That is the most rooms one report can hold."; return; }
+    data.rooms.push({ name: name, in: "", out: "" });
+    var kept = save(); rooms();
+    if (kept) $("room_new").value = "";
+    $("room_out").textContent = "";
+  });
+  function now() { $("noise_date").value = today(); $("noise_time").value = clock(); }
+  $("noise_add").addEventListener("click", function () {
+    var n = { date: $("noise_date").value, time: $("noise_time").value.slice(0, 5), mins: $("noise_mins").value.trim(), loud: $("noise_loud").value, note: $("noise_note").value.trim() };
+    var out = $("noise_out");
+    if (!/^[1-9]\d{0,3}$/.test(n.mins)) { out.textContent = "Say how long it lasted, in whole minutes."; return; }
+    if (!entry(n)) { out.textContent = "Fill in the date and start time."; return; }
+    if (data.noise.length >= MAX_NOISE) { out.textContent = "The diary is full. Download the CSV, then delete old entries."; return; }
+    data.noise.push(n);
+    var kept = save(); noise();
+    if (kept) { $("noise_mins").value = $("noise_note").value = ""; now(); }
+    out.textContent = kept ? "Added." : "Not saved yet. See the message under Your data.";
+  });
+  $("noise_print").addEventListener("click", function () {
+    print([el("h1", "Noise diary"), table(["Date", "Time", "Minutes", "How loud", "Note"],
+      sorted().map(function (n) { return [nice(n.date), n.time, n.mins, n.loud, n.note]; }))]);
+  });
+  // a cell that a spreadsheet would read as a formula gets a leading quote mark
+  function cell(s) { if (/^\s*[=+\-@\uFF1D\uFF0B\uFF0D\uFF20]|^[\t\r\n]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+  $("noise_csv").addEventListener("click", function () {
+    var rows = [["Date", "Time", "Minutes", "How loud", "Note"]].concat(sorted().map(function (n) { return [n.date, n.time, n.mins, n.loud, n.note]; }));
+    give("grumblegoose-noise.csv", "text/csv;charset=utf-8", "\uFEFF" + rows.map(function (r) { return r.map(cell).join(","); }).join("\r\n") + "\r\n");
+  });
+
+  /* your data */
+  $("export").addEventListener("click", function () { give("grumblegoose-backup.json", "application/json", JSON.stringify(data, null, 2)); });
+  $("restore").addEventListener("change", function () {
+    var file = this.files[0], input = this;
+    if (!file) return;
+    function no() { tell("Not restored: that is not a GrumbleGoose copy."); }
+    if (file.size > 8000000) { input.value = ""; return no(); }
+    file.text().then(function (text) {
+      input.value = "";
+      var d; try { d = JSON.parse(text); } catch (e) { return no(); }
+      if (!valid(d)) return no();
+      if (!window.confirm("Replace what is saved on this device with this copy?")) return tell("Not restored: nothing was changed.");
+      data = { app: APP, schema: 1, fields: d.fields, rooms: d.rooms, noise: d.noise };
+      var copy = data, kept = save();
+      if (data !== copy) return;  // another tab got there first; save() has said so
+      load(); tell(kept ? "Restored." : "Restored for now, but this browser will not save it.");
+    }, no);
+  });
+  $("wipe").addEventListener("click", function () {
+    if (!window.confirm("Delete everything saved by GrumbleGoose on this device?")) return;
+    try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); held = false; last = null; } catch (e) {}
+    data = fresh(); load(); $("sheet").textContent = ""; say(""); tell("Deleted.");
+  });
+
+  var note = adopt();
+  paint(); load(); now(); if (note) tell(note);
+})();
+</script>
+</body>
+</html>
