@@ -1,4 +1,5 @@
-"""ElementalEon P01 canonical state and command kernel tests (EE-01, EE-16)."""
+"""ElementalEon P01-P03 kernel, generator, and simulation tests (EE-01, EE-02, EE-03, EE-16)."""
+import hashlib
 import json
 import os
 import subprocess
@@ -227,6 +228,331 @@ class TestP01CommandKernel(unittest.TestCase):
         self.assertEqual(res["dupClaim"], "invalidState")
         self.assertEqual(res["overClaim"], "limit")
         self.assertEqual(res["tickLim"], "limit")
+
+
+class TestP02TerrainGenerator(unittest.TestCase):
+    def test_prng_stream_reference_domain_separation_and_async_parity(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "(async () => {"
+            "  const seed = '0123456789abcdef0123456789abcdef';"
+            "  const s0 = m.createPrngStream('terrain', m.GENERATOR_VERSION, seed, 'root', 0);"
+            "  const s1 = m.createPrngStream('terrain', m.GENERATOR_VERSION, seed, 'root', 1);"
+            "  const a0 = m.createPrngStreamAsync('terrain', m.GENERATOR_VERSION, seed, 'root', 0);"
+            "  const v0 = [], v1 = [], va = [];"
+            "  for (let i = 0; i < 16; i++) { v0.push(s0.nextInt(100)); v1.push(s1.nextInt(100)); va.push(await a0.nextInt(100)); }"
+            "  const bad = [];"
+            "  for (const n of [0, -1, 1.5, 0x100000001]) { try { s0.nextInt(n); bad.push(n); } catch (_) {} }"
+            "  console.log(JSON.stringify({v0, v1, va, bad}));"
+            "})();"
+        )
+        expected = [24, 89, 62, 59, 58, 36, 80, 78, 47, 68, 16, 10, 60, 32, 99, 8]
+        self.assertEqual(res["v0"], expected)
+        self.assertEqual(res["va"], expected)
+        self.assertNotEqual(res["v0"], res["v1"])
+        self.assertEqual(res["bad"], [])
+
+    def test_corpus_v1_frozen_seeds_match_sha256_spec(self):
+        exp0 = hashlib.sha256(b"corpus-v1:0000").hexdigest()[:32]
+        exp999 = hashlib.sha256(b"corpus-v1:0999").hexdigest()[:32]
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const set = new Set();"
+            "for (let i = 0; i < 1000; i++) set.add(m.corpusSeed(i));"
+            "console.log(JSON.stringify({s0: m.corpusSeed(0), s999: m.corpusSeed(999), unique: set.size}));"
+        )
+        self.assertEqual(res["s0"], exp0)
+        self.assertEqual(res["s999"], exp999)
+        self.assertEqual(res["unique"], 1000)
+
+    def test_1000_seed_corpus_structural_candidates_and_reproducibility(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const fails = []; const statuses = new Set();"
+            "for (let i = 0; i < 1000; i++) {"
+            "  const seed = m.corpusSeed(i);"
+            "  const g = m.generateStructuralCandidate(seed);"
+            "  statuses.add(g.status);"
+            "  if (!g.ok || g.status !== 'STRUCTURAL_CANDIDATE') { fails.push([i, g.status, g.reason]); continue; }"
+            "  const check = m.validateStructuralCandidate(g.state);"
+            "  if (!check.ok) fails.push([i, 'invalid', check.errors]);"
+            "}"
+            "const sA = m.corpusSeed(42);"
+            "const r1 = m.generateStructuralCandidate(sA);"
+            "const r2 = m.generateStructuralCandidate(sA);"
+            "const h1 = m.sha256HexSync(m.canonicalEncode(r1.state));"
+            "const h2 = m.sha256HexSync(m.canonicalEncode(r2.state));"
+            "console.log(JSON.stringify({fails, statuses: [...statuses], h1, h2, candIdx: r1.candidateIndex}));"
+        )
+        self.assertEqual(res["fails"], [])
+        self.assertEqual(res["statuses"], ["STRUCTURAL_CANDIDATE"])
+        self.assertEqual(res["h1"], res["h2"])
+
+    def test_bounded_failure_candidate_limit_zero(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const seed = m.corpusSeed(0);"
+            "const g = m.generateStructuralCandidate(seed, {maxCandidates: 0});"
+            "console.log(JSON.stringify({ok: g.ok, status: g.status, state: g.state, seed: g.seed}));"
+        )
+        self.assertEqual(res["ok"], False)
+        self.assertEqual(res["status"], "EXHAUSTED")
+        self.assertIsNone(res["state"])
+        self.assertEqual(res["seed"], hashlib.sha256(b"corpus-v1:0000").hexdigest()[:32])
+
+    def test_interruption_and_same_seed_restart_preserves_candidate_identity(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const seed = m.corpusSeed(7);"
+            "const base = m.generateStructuralCandidate(seed, {validateCandidate: st => st.descriptor.candidateIndex >= 2});"
+            "const intr = m.generateStructuralCandidate(seed, {"
+            "  validateCandidate: st => st.descriptor.candidateIndex >= 2,"
+            "  shouldInterrupt: idx => idx === 2"
+            "});"
+            "const restarted = m.generateStructuralCandidate(seed, {validateCandidate: st => st.descriptor.candidateIndex >= 2});"
+            "const resumed = m.generateStructuralCandidate(seed, {"
+            "  startCandidate: intr.nextCandidateIndex,"
+            "  validateCandidate: st => st.descriptor.candidateIndex >= 2"
+            "});"
+            "const hBase = m.sha256HexSync(m.canonicalEncode(base.state));"
+            "const hRestart = m.sha256HexSync(m.canonicalEncode(restarted.state));"
+            "const hResume = m.sha256HexSync(m.canonicalEncode(resumed.state));"
+            "console.log(JSON.stringify({"
+            "  intrStatus: intr.status, intrNext: intr.nextCandidateIndex, intrState: intr.state,"
+            "  idxBase: base.candidateIndex, idxRestart: restarted.candidateIndex, idxResume: resumed.candidateIndex,"
+            "  hBase, hRestart, hResume"
+            "}));"
+        )
+        self.assertEqual(res["intrStatus"], "INTERRUPTED")
+        self.assertEqual(res["intrNext"], 2)
+        self.assertIsNone(res["intrState"])
+        self.assertEqual(res["idxBase"], 2)
+        self.assertEqual(res["idxRestart"], 2)
+        self.assertEqual(res["idxResume"], 2)
+        self.assertEqual(res["hBase"], res["hRestart"])
+        self.assertEqual(res["hBase"], res["hResume"])
+
+    def test_sync_and_async_structural_generator_parity(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "(async () => {"
+            "  const s0 = m.corpusSeed(0); const a0 = await m.corpusSeedAsync(0);"
+            "  const gSync = m.generateStructuralCandidate(s0);"
+            "  const gAsync = await m.generateStructuralCandidateAsync(a0);"
+            "  const hSync = m.sha256HexSync(m.canonicalEncode(gSync.state));"
+            "  const hAsync = await m.sha256Hex(m.canonicalEncode(gAsync.state));"
+            "  console.log(JSON.stringify({s0, a0, hSync, hAsync, idxS: gSync.candidateIndex, idxA: gAsync.candidateIndex}));"
+            "})();"
+        )
+        self.assertEqual(res["s0"], res["a0"])
+        self.assertEqual(res["idxS"], res["idxA"])
+        self.assertEqual(res["hSync"], res["hAsync"])
+
+    def test_structural_validator_rejects_broken_boards(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const valid = m.createP01FixtureState();"
+            "const cases = {};"
+            "const s1 = m.cloneState(valid); s1.cells[0].terrain = 'floor'; cases.openBorder = m.validateStructuralCandidate(s1).ok;"
+            "const s2 = m.cloneState(valid); s2.cells[14].fixture = 'beacon'; cases.dupBeacon = m.validateStructuralCandidate(s2).ok;"
+            "const s3 = m.cloneState(valid); s3.cells[14].liquid = 1; cases.nonzeroTok = m.validateStructuralCandidate(s3).ok;"
+            "const s4 = m.cloneState(valid); s4.cells[14].fixture = 'duct'; s4.cells[14].orientation = 'E'; cases.playerFix = m.validateStructuralCandidate(s4).ok;"
+            "const s5 = m.cloneState(valid);"
+            "for (const id of [15, 109, 110, 111]) s5.cells[id].terrain = 'floor';"
+            "cases.tooFewRocks = m.validateStructuralCandidate(s5).ok;"
+            "const s6 = m.cloneState(valid);"
+            "s6.cells[14].terrain = 'rock'; s6.cells[25].terrain = 'rock';"
+            "cases.disconnected = m.validateStructuralCandidate(s6).ok;"
+            "console.log(JSON.stringify({validOk: m.validateStructuralCandidate(valid).ok, cases}));"
+        )
+        self.assertTrue(res["validOk"])
+        self.assertEqual(res["cases"], {
+            "openBorder": False, "dupBeacon": False, "nonzeroTok": False,
+            "playerFix": False, "tooFewRocks": False, "disconnected": False,
+        })
+
+
+class TestP03ElementalSimulation(unittest.TestCase):
+    def test_isolated_converter_and_rotor_priority_and_full_cap(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const sC = m.createP01FixtureState();"
+            "sC.cells[m.cellId(8, 8)] = {terrain:'floor',fixture:'steamConverter',orientation:'E',liquid:1,vapor:0,wind:0,heat:1,charge:0};"
+            "sC.resourceLedger.waterSource = 1; sC.resourceLedger.heatSource = 1;"
+            "const rC = m.applyCommand(sC, {sequence:1, op:'step', targetCell:null, arg:null});"
+            "const cCell = rC.state.cells[m.cellId(8, 8)];"
+            "const sR = m.createP01FixtureState();"
+            "sR.cells[m.cellId(8, 8)] = {terrain:'floor',fixture:'pressureRotor',orientation:'E',liquid:0,vapor:1,wind:1,heat:0,charge:0};"
+            "sR.resourceLedger.waterSource = 1; sR.resourceLedger.heatSource = 1; sR.resourceLedger.heatConsumed = 1; sR.resourceLedger.vaporMade = 1; sR.resourceLedger.windSource = 1;"
+            "const rR1 = m.applyCommand(sR, {sequence:1, op:'step', targetCell:null, arg:null});"
+            "const rR2 = m.applyCommand(rR1.state, {sequence:2, op:'step', targetCell:null, arg:null});"
+            "const sFull = m.cloneState(sR); sFull.cells[m.cellId(8, 8)].charge = 16; sFull.resourceLedger.windSource += 16; sFull.resourceLedger.windConsumed += 16; sFull.resourceLedger.chargeMade += 16;"
+            "const rFull = m.applyCommand(sFull, {sequence:1, op:'step', targetCell:null, arg:null});"
+            "console.log(JSON.stringify({"
+            "  conv: {l:cCell.liquid, h:cCell.heat, v:cCell.vapor, vm:rC.state.resourceLedger.vaporMade, hc:rC.state.resourceLedger.heatConsumed, disc:rC.state.actor.discovered, inv:m.verifyConservation(rC.state).ok},"
+            "  rot1: {v:rR1.state.cells[m.cellId(8,8)].vapor, w:rR1.state.cells[m.cellId(8,8)].wind, ch:rR1.state.cells[m.cellId(8,8)].charge, vc:rR1.state.resourceLedger.vaporConsumed, wc:rR1.state.resourceLedger.windConsumed, inv:m.verifyConservation(rR1.state).ok},"
+            "  rot2: {v:rR2.state.cells[m.cellId(8,8)].vapor, w:rR2.state.cells[m.cellId(8,8)].wind, ch:rR2.state.cells[m.cellId(8,8)].charge, wc:rR2.state.resourceLedger.windConsumed, disc:rR2.state.actor.discovered, inv:m.verifyConservation(rR2.state).ok},"
+            "  full: {v:rFull.state.cells[m.cellId(8,8)].vapor, w:rFull.state.cells[m.cellId(8,8)].wind, ch:rFull.state.cells[m.cellId(8,8)].charge, inv:m.verifyConservation(rFull.state).ok}"
+            "}));"
+        )
+        self.assertEqual(res["conv"], {"l": 0, "h": 0, "v": 1, "vm": 1, "hc": 1, "disc": ["heat-water"], "inv": True})
+        self.assertEqual(res["rot1"], {"v": 0, "w": 1, "ch": 1, "vc": 1, "wc": 0, "inv": True})
+        self.assertEqual(res["rot2"], {"v": 0, "w": 0, "ch": 2, "wc": 1, "disc": ["wind-charge"], "inv": True})
+        self.assertEqual(res["full"], {"v": 1, "w": 1, "ch": 16, "inv": True})
+
+    def test_snapshot_transport_competition_cap_and_source_blockage(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const s = m.createP01FixtureState();"
+            "s.cells[m.cellId(2, 2)].liquid = 16; s.resourceLedger.waterSource = 16;"
+            "s.cells[m.cellId(7, 6)] = {terrain:'floor',fixture:'duct',orientation:'S',liquid:1,vapor:0,wind:0,heat:0,charge:0};"
+            "s.cells[m.cellId(8, 7)] = {terrain:'floor',fixture:'duct',orientation:'W',liquid:1,vapor:0,wind:0,heat:0,charge:0};"
+            "s.cells[m.cellId(7, 7)] = {terrain:'floor',fixture:'duct',orientation:'S',liquid:15,vapor:0,wind:0,heat:0,charge:0};"
+            "s.cells[m.cellId(7, 8)] = {terrain:'floor',fixture:'duct',orientation:'S',liquid:0,vapor:0,wind:0,heat:0,charge:0};"
+            "s.resourceLedger.waterSource += 17;"
+            "const r = m.applyCommand(s, {sequence:1, op:'step', targetCell:null, arg:null});"
+            "console.log(JSON.stringify({"
+            "  springLiq: r.state.cells[m.cellId(2,2)].liquid, waterSrc: r.state.resourceLedger.waterSource,"
+            "  winner76: r.state.cells[m.cellId(7,6)].liquid, loser87: r.state.cells[m.cellId(8,7)].liquid,"
+            "  mid77: r.state.cells[m.cellId(7,7)].liquid, dst78: r.state.cells[m.cellId(7,8)].liquid,"
+            "  inv: m.verifyConservation(r.state)"
+            "}));"
+        )
+        # Spring at cap 16 cannot emit (waterSource stays 33; 16+17); cell (7,6) id=79 < (8,7) id=92 wins slot at (7,7),
+        # while (7,7)'s own outgoing unit to (7,8) does NOT grant extra incoming capacity in the same phase.
+        self.assertEqual(res["springLiq"], 16)
+        self.assertEqual(res["waterSrc"], 33)
+        self.assertEqual(res["winner76"], 0)
+        self.assertEqual(res["loser87"], 1)
+        self.assertEqual(res["mid77"], 15)
+        self.assertEqual(res["dst78"], 1)
+        self.assertTrue(res["inv"]["ok"])
+
+    def test_three_node_thermal_staging_and_beacon_completes_once(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const s0 = m.createP04ReferenceState();"
+            "s0.cells[m.cellId(3,2)] = {terrain:'floor',fixture:'steamConverter',orientation:'E',liquid:0,vapor:0,wind:0,heat:0,charge:0};"
+            "s0.cells[m.cellId(4,2)] = {terrain:'floor',fixture:'pressureRotor',orientation:'E',liquid:0,vapor:0,wind:0,heat:0,charge:0};"
+            "const trace = []; let s = s0;"
+            "for (let t = 1; t <= 9; t++) {"
+            "  s = m.applyCommand(s, {sequence:t, op:'step', targetCell:null, arg:null}).state;"
+            "  trace.push({t, convV: s.cells[m.cellId(3,2)].vapor, rotV: s.cells[m.cellId(4,2)].vapor,"
+            "    rotC: s.cells[m.cellId(4,2)].charge, bC: s.cells[m.cellId(5,2)].charge,"
+            "    done: s.objective.complete, consumed: s.resourceLedger.chargeConsumed, inv: m.verifyConservation(s).ok});"
+            "}"
+            "console.log(JSON.stringify(trace));"
+        )
+        # Tick 1: spring+heat emit & transport to (3,2), converter makes 1 vapor (cannot transport to rotor yet)
+        self.assertEqual(res[0]["convV"], 1)
+        self.assertEqual(res[0]["rotV"], 0)
+        self.assertEqual(res[0]["rotC"], 0)
+        # Tick 2: vapor reaches rotor (4,2) & converts to 1 charge (cannot reach beacon yet)
+        self.assertEqual(res[1]["rotC"], 1)
+        self.assertEqual(res[1]["bC"], 0)
+        # Tick 3: first charge reaches beacon
+        self.assertEqual(res[2]["bC"], 1)
+        self.assertFalse(res[2]["done"])
+        # Tick 4: second charge reaches beacon
+        self.assertEqual(res[3]["bC"], 2)
+        self.assertFalse(res[3]["done"])
+        # Tick 5: third charge reaches beacon -> completes once, consumes 3
+        self.assertTrue(res[4]["done"])
+        self.assertEqual(res[4]["bC"], 0)
+        self.assertEqual(res[4]["consumed"], 3)
+        # Tick 9: extra charge accumulates without second completion or extra consumption
+        self.assertTrue(res[8]["done"])
+        self.assertEqual(res[8]["consumed"], 3)
+        self.assertEqual(res[8]["bC"], 4)
+        self.assertTrue(all(x["inv"] for x in res))
+
+    def test_p04_reference_encounter_legitimate_thermal_and_wind_and_grant_boundary(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "function runLog(init, ops) {"
+            "  let s = m.cloneState(init);"
+            "  for (const [op, target, arg] of ops) {"
+            "    const r = m.applyCommand(s, {sequence: s.lastSequence + 1, op, targetCell: target, arg});"
+            "    if (!r.accepted) throw new Error(op + ':' + r.reason);"
+            "    s = r.state;"
+            "  }"
+            "  return s;"
+            "}"
+            "const base = m.createP04ReferenceState();"
+            "const thOps = ["
+            "  ['move', m.cellId(2,1), null], ['move', m.cellId(2,2), null],"
+            "  ['place', m.cellId(3,2), {fixture:'steamConverter', orientation:'E'}],"
+            "  ['move', m.cellId(3,2), null],"
+            "  ['place', m.cellId(4,2), {fixture:'pressureRotor', orientation:'E'}],"
+            "  ['step', null, null], ['step', null, null], ['step', null, null], ['step', null, null], ['step', null, null]"
+            "];"
+            "const sTh = runLog(base, thOps);"
+            "const wOps = ["
+            "  ['move', m.cellId(1,2), null], ['move', m.cellId(1,3), null], ['move', m.cellId(2,3), null],"
+            "  ['move', m.cellId(3,3), null], ['move', m.cellId(4,3), null],"
+            "  ['place', m.cellId(5,3), {fixture:'pressureRotor', orientation:'N'}],"
+            "  ['step', null, null], ['step', null, null], ['step', null, null], ['step', null, null]"
+            "];"
+            "const sW = runLog(base, wOps);"
+            # Boundary fixture with 0 stone after completion: PLACE fails, CLAIMSUPPLY grants 3, PLACE succeeds
+            "const sB = m.cloneState(sTh); sB.resourceLedger.materialSpent += sB.actor.stone; sB.actor.stone = 0;"
+            "const failPlace = m.applyCommand(sB, {sequence:sB.lastSequence+1, op:'place', targetCell:m.cellId(3,3), arg:{fixture:'duct', orientation:'E'}});"
+            "const claimOk = m.applyCommand(sB, {sequence:sB.lastSequence+1, op:'claimSupply', targetCell:null, arg:null});"
+            "const claimDup = m.applyCommand(claimOk.state, {sequence:claimOk.state.lastSequence+1, op:'claimSupply', targetCell:null, arg:null});"
+            "const placeAfter = m.applyCommand(claimOk.state, {sequence:claimOk.state.lastSequence+1, op:'place', targetCell:m.cellId(3,3), arg:{fixture:'duct', orientation:'E'}});"
+            "console.log(JSON.stringify({"
+            "  th: {done: sTh.objective.complete, tick: sTh.tick, spent: sTh.resourceLedger.materialSpent, wc: sTh.resourceLedger.windConsumed, vc: sTh.resourceLedger.vaporConsumed, inv: m.verifyConservation(sTh).ok},"
+            "  w: {done: sW.objective.complete, tick: sW.tick, spent: sW.resourceLedger.materialSpent, vm: sW.resourceLedger.vaporMade, wc: sW.resourceLedger.windConsumed, inv: m.verifyConservation(sW).ok},"
+            "  boundary: {failReason: failPlace.reason, claimOk: claimOk.accepted, stoneAfterClaim: claimOk.state.actor.stone, dupReason: claimDup.reason, placeOk: placeAfter.accepted, inv: m.verifyConservation(placeAfter.state).ok}"
+            "}));"
+        )
+        self.assertEqual(res["th"], {"done": True, "tick": 5, "spent": 4, "wc": 0, "vc": 4, "inv": True})
+        self.assertEqual(res["w"], {"done": True, "tick": 4, "spent": 2, "vm": 0, "wc": 4, "inv": True})
+        self.assertEqual(res["boundary"], {
+            "failReason": "insufficientMaterial", "claimOk": True, "stoneAfterClaim": 3,
+            "dupReason": "invalidState", "placeOk": True, "inv": True,
+        })
+
+    def test_conservation_mutation_negative_controls(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const base = m.createP04ReferenceState();"
+            "base.cells[m.cellId(3,2)] = {terrain:'floor',fixture:'steamConverter',orientation:'E',liquid:0,vapor:0,wind:0,heat:0,charge:0};"
+            "base.cells[m.cellId(4,2)] = {terrain:'floor',fixture:'pressureRotor',orientation:'E',liquid:0,vapor:0,wind:0,heat:0,charge:0};"
+            "let s = base;"
+            "for (let t = 1; t <= 5; t++) s = m.applyCommand(s, {sequence:t, op:'step', targetCell:null, arg:null}).state;"
+            "const muts = {};"
+            "const m1 = m.cloneState(s); m1.resourceLedger.heatConsumed -= 1; muts.heatDebit = m.verifyConservation(m1).ok;"
+            "const m2 = m.cloneState(s); m2.resourceLedger.waterSource += 1; muts.waterCreate = m.verifyConservation(m2).ok;"
+            "const m3 = m.cloneState(s); m3.actor.stone += 1; muts.materialCreate = m.verifyConservation(m3).ok;"
+            "const m4 = m.cloneState(s); m4.resourceLedger.chargeMade += 1; muts.chargeCreate = m.verifyConservation(m4).ok;"
+            "const m5 = m.cloneState(s); m5.resourceLedger.waterVented = 1; muts.nonzeroVent = m.verifyConservation(m5).ok;"
+            "const m6 = m.cloneState(s); m6.cells[m.cellId(3,2)].vapor = 17; muts.overflowCap = m.verifyConservation(m6).ok;"
+            "console.log(JSON.stringify({baseOk: m.verifyConservation(s).ok, muts}));"
+        )
+        self.assertTrue(res["baseOk"])
+        self.assertEqual(res["muts"], {
+            "heatDebit": False, "waterCreate": False, "materialCreate": False,
+            "chargeCreate": False, "nonzeroVent": False, "overflowCap": False,
+        })
+
+    def test_duct_chain_one_edge_per_tick_and_multi_channel_output(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const s0 = m.createP01FixtureState();"
+            "s0.cells[m.cellId(7, 7)] = {terrain:'floor',fixture:'duct',orientation:'E',liquid:1,vapor:0,wind:0,heat:1,charge:0};"
+            "s0.cells[m.cellId(8, 7)] = {terrain:'floor',fixture:'duct',orientation:'E',liquid:0,vapor:0,wind:0,heat:0,charge:0};"
+            "s0.cells[m.cellId(9, 7)] = {terrain:'floor',fixture:'duct',orientation:'E',liquid:0,vapor:0,wind:0,heat:0,charge:0};"
+            "s0.resourceLedger.waterSource = 1; s0.resourceLedger.heatSource = 1;"
+            "const r1 = m.applyCommand(s0, {sequence:1, op:'step', targetCell:null, arg:null}).state;"
+            "const r2 = m.applyCommand(r1, {sequence:2, op:'step', targetCell:null, arg:null}).state;"
+            "console.log(JSON.stringify({"
+            "  t1: {a:[r1.cells[m.cellId(7,7)].liquid, r1.cells[m.cellId(7,7)].heat], b:[r1.cells[m.cellId(8,7)].liquid, r1.cells[m.cellId(8,7)].heat], c:[r1.cells[m.cellId(9,7)].liquid, r1.cells[m.cellId(9,7)].heat], inv:m.verifyConservation(r1).ok},"
+            "  t2: {b:[r2.cells[m.cellId(8,7)].liquid, r2.cells[m.cellId(8,7)].heat], c:[r2.cells[m.cellId(9,7)].liquid, r2.cells[m.cellId(9,7)].heat], inv:m.verifyConservation(r2).ok}"
+            "}));"
+        )
+        self.assertEqual(res["t1"], {"a": [0, 0], "b": [1, 1], "c": [0, 0], "inv": True})
+        self.assertEqual(res["t2"], {"b": [0, 0], "c": [1, 1], "inv": True})
 
 
 if __name__ == "__main__":
