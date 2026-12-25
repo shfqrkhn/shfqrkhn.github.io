@@ -17,6 +17,8 @@ SIDECAR = "auctionacademy-classroom-game.html"
 
 class Server(http.server.ThreadingHTTPServer):
     daemon_threads = True
+    # The default backlog of 5 overflows under load: a refused request fails the worker's install, so `ready` never resolves.
+    request_queue_size = 128
     delay, broken, patched = 0, (), ()
 
 
@@ -60,7 +62,7 @@ class Offline(unittest.TestCase):
         self.page.on("pageerror", lambda e: self.errors.append(str(e)))
         self.page.goto(self.base)
         self.page.evaluate("()=>Promise.race([navigator.serviceWorker.ready.then(()=>1),"
-                           "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),10000))])")
+                           "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),30000))])")
         self.page.reload()
         self.settled()
 
@@ -206,7 +208,7 @@ class Offline(unittest.TestCase):
             page = self.browser.new_context().new_page()
             page.goto(self.base + route + "/")
             self.assertTrue(page.evaluate("Promise.race([navigator.serviceWorker.ready.then(()=>true),"
-                                          "new Promise(r=>setTimeout(()=>r(false),10000))])"), route + " registers no worker")
+                                          "new Promise(r=>setTimeout(()=>r(false),30000))])"), route + " registers no worker")
             until = time.monotonic() + 10
             while not page.evaluate("u=>caches.match(u).then(r=>!!r)", self.base + route + "/"):
                 self.assertLess(time.monotonic(), until, route + " was not saved by its first visit")

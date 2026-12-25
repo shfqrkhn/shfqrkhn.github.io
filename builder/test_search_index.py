@@ -37,6 +37,8 @@ def synthetic(count=10000):
     return out
 
 
+http.server.ThreadingHTTPServer.request_queue_size = 128  # why: test_offline_packs.Server
+
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -210,7 +212,7 @@ class BuiltSite(unittest.TestCase):
             page.set_default_timeout(10000)
             page.goto(url)
             page.evaluate("()=>Promise.race([navigator.serviceWorker.ready.then(()=>1),"
-                          "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),10000))])")
+                          "new Promise((_,fail)=>setTimeout(()=>fail(new Error('service worker not ready')),30000))])")
             page.goto(url + "recipes/spoonspool-recipes/")  # one visit saves the app that a recipe opens in
             page.wait_for_load_state("load")
             server.shutdown()
