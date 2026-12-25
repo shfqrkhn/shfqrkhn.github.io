@@ -332,6 +332,12 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: python converge/tests/DrizzleDiva/smoke_drizzlediva.py
+      - name: SpoonSpool saved data, restore and delete
+        if: matrix.shard == 0
+        timeout-minutes: 5
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python converge/tests/SpoonSpool/test_p10_spoonspool.py
   personalize:
     if: github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras == 'true'
     needs: [site, scope]

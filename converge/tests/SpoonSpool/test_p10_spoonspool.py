@@ -169,6 +169,60 @@ def test_spoonspool_5(page):
     assert all("javascript:" not in row for row in credits)
 
 
+def test_spoonspool_saved_everything(page):
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    open_first(page)
+    other = page.evaluate("""() => JSON.parse(document.getElementById('recipe-content').textContent)
+        .map(r => r.id).find(id => id !== 'eggspress-egg-salad')""")
+    mine = {
+        'spoon.favs': json.dumps([other]),
+        'spoon.cooklog': json.dumps([{'id': '1-0', 'recipeId': other, 'day': '2026-12-01', 'note': 'kept'}]),
+        'spoon.%s.egg-salad-user-notes' % other: 'other recipe note',
+        'spoon.%s.ingredient-0-checked' % other: 'true',
+        'egg-salad-units': 'metric',
+    }
+    page.evaluate("m => Object.keys(m).forEach(k => localStorage.setItem(k, m[k]))", mine)
+    saved = page.evaluate("window.__eggExport()")
+    assert saved['data']['saved'] == mine
+
+    page.click("#help-open")
+    page.click("#del-open")
+    page.click("#del-yes")
+    left = page.evaluate("Object.keys(localStorage)")
+    assert not [k for k in left if k in mine], left
+
+    old = copy.deepcopy(saved)
+    del old['data']['saved']
+    bad = copy.deepcopy(saved)
+    bad['data']['saved']['spoon.favs'] = '{"not": "a list"}'
+    elsewhere = copy.deepcopy(saved)
+    elsewhere['data']['recipeId'] = other
+    for backup, expect in ((bad, "Refused"), (elsewhere, "Refused"), (old, "Restored"), (saved, "Restored")):
+        page.locator("#imp-file").set_input_files({
+            "name": "all.json", "mimeType": "application/json", "buffer": json.dumps(backup).encode()
+        })
+        if expect == "Restored":
+            page.wait_for_selector("#imp-confirm:not([hidden])")
+            page.click("#imp-yes")
+        page.wait_for_function("t => document.getElementById('help-status').textContent.startsWith(t)", arg=expect)
+    assert page.evaluate("m => Object.keys(m).every(k => localStorage.getItem(k) === m[k])", mine)
+    page.click("#help-close") if page.locator("#help-close").count() else page.keyboard.press("Escape")
+    open_index(page)
+    assert page.locator("#index-list button[aria-pressed=true]").count() == 1
+
+    with page.expect_navigation():
+        page.evaluate("id => { location.hash = 'recipe/' + id; }", other)
+    page.wait_for_selector("#recipe-view:not([hidden])")
+    page.evaluate("localStorage.removeItem('egg-salad-units')")
+    page.click("#units")
+    page.reload()
+    page.wait_for_selector("#recipe-view:not([hidden])")
+    assert page.get_attribute("#units", "aria-pressed") == "true"
+    page.evaluate("localStorage.clear()")
+    page.reload()
+
+
 if __name__ == "__main__":
     run_local(
         "recipes/spoonspool-recipes/index.html",
@@ -179,4 +233,5 @@ if __name__ == "__main__":
         test_spoonspool_4,
         test_spoonspool_5,
         test_spoonspool_second_restore,
+        test_spoonspool_saved_everything,
     )
