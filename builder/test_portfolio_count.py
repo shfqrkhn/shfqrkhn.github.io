@@ -11,6 +11,8 @@ OM = Path(__file__).resolve().parent
 ROOT = OM.parent
 PAGES = json.loads((OM / "registry.json").read_text(encoding="utf-8"))["pages"]
 ALLOWED = 43
+# Idea 35, a size limit per host app. Raise one only on purpose, in the phase that needs it.
+SIZE_LIMITS = {"sources/apps/APPS-GUID-DiceDigest-v*.html": 400 * 1024}
 BASELINE_IDS = set("""
 agendaanchor-sessions ampauditor-energy-audit bargainbout-negotiation-guide batchbrigade-operations-reader
 batterybingo-pc-games castcrumbs-atlas changechisel-change-control chartchomp-charts debt-dial
@@ -35,6 +37,12 @@ class Count(unittest.TestCase):
 
     def test_embedded_game_kept(self):  # DiagramDuel embeds it, so it is not an unused old file
         self.assertTrue(list(ROOT.glob("sources/apps/APPS-GAME-AuctionAcademy-*.html")))
+
+    def test_host_size_limits(self):
+        for pattern, limit in SIZE_LIMITS.items():
+            files = list(ROOT.glob(pattern))
+            self.assertTrue(files, pattern)
+            self.assertLessEqual(max(f.stat().st_size for f in files), limit, pattern)
 
     def test_lobby_kept(self):
         for name in ("ENGN-AuctionLobby-Core.js", "ENGN-AuctionLobby-UI.js"):
