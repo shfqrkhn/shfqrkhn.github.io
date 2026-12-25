@@ -281,5 +281,17 @@
   "aliases": [],
   "to": "apps/mellowmuffle-radio/castcrumbs",
   "hash": {}
+ },
+ "games/fixturefortune-predictions": {
+  "id": "fixturefortune-predictions",
+  "pin": "course-library",
+  "aliases": [
+   "games/fifawcsim",
+   "games/goalguru",
+   "games/worldcupwizard",
+   "games/worldcupwizard-predictions"
+  ],
+  "to": "library/tables/world-cup-2026-results",
+  "hash": {}
  }
 }
