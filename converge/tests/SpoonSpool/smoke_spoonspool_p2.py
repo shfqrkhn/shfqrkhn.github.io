@@ -7,7 +7,7 @@ here = pathlib.Path(__file__).resolve().parent
 if len(sys.argv) > 1:
     url = pathlib.Path(sys.argv[1]).resolve().as_uri()
 else:
-    url = next((here.parents[2] / "site").glob("*/spoonspool-recipes/index.html")).as_uri()
+    url = next((here.parents[2] / "site").glob("library/cook/index.html")).as_uri()
 ok, errors = [], []
 def check(name, cond):
     ok.append((name, bool(cond))); print(("PASS " if cond else "FAIL ") + name)

@@ -7,7 +7,7 @@ from _common import *
 
 REPO = Path(__file__).resolve().parents[3]
 APP_DIR = REPO / 'site'  # the built page: the source holds build markers (@@FSRS5@@)
-APP_FILE = 'references/playlistprof-youtube-channels/'
+APP_FILE = 'library/watch-and-learn/'
 STORAGE_MAP = REPO / 'sources' / 'rebuild' / 'storage-map.json'
 
 

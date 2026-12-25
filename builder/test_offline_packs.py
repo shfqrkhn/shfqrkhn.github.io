@@ -10,7 +10,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 SITE = Path(__file__).resolve().parents[1] / "site"
-RECIPE = "recipes/spoonspool-recipes"
+RECIPE = "library/cook"
 HEAVY = "courses/diagramduel-systems-design"  # one page plus a sidecar loaded on demand
 SIDECAR = "auctionacademy-classroom-game.html"
 
@@ -103,7 +103,7 @@ class Offline(unittest.TestCase):
         self.assertEqual(self.saved_caches(), [])
         state = self.state()
         self.assertEqual(state["done"], 0)
-        self.assertGreater(self.pack(state, "recipes")["bytes"], 10_000)
+        self.assertGreater(self.pack(state, "library")["bytes"], 10_000)
         self.assertEqual(self.errors, [])
 
     def test_a_visited_page_opens_offline(self):
@@ -111,7 +111,7 @@ class Offline(unittest.TestCase):
         self.page.wait_for_load_state("load")
         self.page.goto(self.base)
         self.settled()
-        self.assertEqual(self.pack(self.state(), "recipes")["saved"], 1)
+        self.assertEqual(self.pack(self.state(), "library")["saved"], 1)
         self.stop()
         self.page.goto(self.base + RECIPE + "/")
         self.assertIn("SpoonSpool", self.page.title())
@@ -122,15 +122,16 @@ class Offline(unittest.TestCase):
         self.settled()
         self.page.evaluate("localStorage.setItem('egg-salad-user-notes','synthetic')")
         self.page.locator('[data-omn-panel-target="settings"]:visible').first.click()
-        row = self.page.locator('#omnOffline li[data-kind="recipes"]')
+        row = self.page.locator('#omnOffline li[data-kind="library"]')
         self.assertRegex(row.inner_text(), r"\d+(\.\d+)? (KB|MB)")
-        row.get_by_role("button", name="Save Recipes for offline").click()
-        row.get_by_role("button", name="Remove saved Recipes").wait_for()
-        self.assertEqual(self.pack(self.state(), "recipes")["saved"], 1)
-        row.get_by_role("button", name="Remove saved Recipes").click()
-        row.get_by_role("button", name="Save Recipes for offline").wait_for()
+        row.get_by_role("button", name="Save Library for offline").click()
+        row.get_by_role("button", name="Remove saved Library").wait_for()
+        saved = self.pack(self.state(), "library")
+        self.assertEqual(saved["saved"], saved["total"])  # every Library page, and only those
+        row.get_by_role("button", name="Remove saved Library").click()
+        row.get_by_role("button", name="Save Library for offline").wait_for()
         state = self.state()
-        self.assertEqual(self.pack(state, "recipes")["saved"], 0)
+        self.assertEqual(self.pack(state, "library")["saved"], 0)
         self.assertEqual(self.pack(state, "tools")["saved"], 1)  # another collection stays
         self.assertEqual(self.page.evaluate("localStorage.getItem('egg-salad-user-notes')"), "synthetic")
         self.assertTrue(self.page.evaluate("caches.keys().then(k=>k.some(n=>n.startsWith('hub-shell-')))"))
@@ -147,7 +148,7 @@ class Offline(unittest.TestCase):
         self.assertEqual(again["done"], again["total"])
 
     def test_a_failed_page_is_reported_and_retried(self):
-        self.server.broken = ("/recipes/",)
+        self.server.broken = ("/library/cook/",)
         state = self.ask({"type": "save", "keys": [RECIPE, "tools/trimtuck-tools"]})
         self.assertEqual((state["done"], state["failed"]), (1, 1))
         self.server.broken = ()
@@ -166,11 +167,11 @@ class Offline(unittest.TestCase):
         self.assertEqual(self.pack(state, "tools")["saved"] >= 1, True)
 
     def test_an_existing_installation_keeps_its_saved_pages_up_to_date(self):
-        self.page.evaluate("""k=>caches.open(k).then(c=>c.put('./recipes/spoonspool-recipes/',new Response('old release')))""",
-                           "app-spoonspool-recipes-v0.0.1-00000000")
+        self.page.evaluate("""k=>caches.open(k).then(c=>c.put('./library/cook/',new Response('old release')))""",
+                           "app-library_cook-v0.0.1-00000000")
         state = self.ask({"type": "precache"})
-        self.assertEqual((state["done"], self.pack(state, "recipes")["saved"]), (1, 1))
-        self.assertNotIn("app-spoonspool-recipes-v0.0.1-00000000", self.saved_caches())
+        self.assertEqual((state["done"], self.pack(state, "library")["saved"]), (1, 1))
+        self.assertNotIn("app-library_cook-v0.0.1-00000000", self.saved_caches())
 
     def visit(self, route):
         self.page.goto(self.base + route + "/")

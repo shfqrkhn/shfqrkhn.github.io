@@ -3,7 +3,7 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 here = pathlib.Path(__file__).resolve().parent
-url = next((here.parents[2] / "site").glob("*/spoonspool-recipes/index.html")).as_uri()
+url = next((here.parents[2] / "site").glob("library/cook/index.html")).as_uri()
 errors = []
 with sync_playwright() as p:
     browser = p.chromium.launch()

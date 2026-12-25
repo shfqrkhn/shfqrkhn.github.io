@@ -225,7 +225,7 @@ def test_spoonspool_saved_everything(page):
 
 if __name__ == "__main__":
     run_local(
-        "recipes/spoonspool-recipes/index.html",
+        "library/cook/index.html",
         test_spoonspool_baseline,
         test_spoonspool_restore,
         test_spoonspool_2,

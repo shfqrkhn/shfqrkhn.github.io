@@ -151,7 +151,7 @@ class ProjectPopQuizBank(Browser):
 
 # ROW playlist
 class PlaylistProfBackends(Browser):
-    PATH = "references/playlistprof-youtube-channels/"
+    PATH = "library/watch-and-learn/"
     DEAD = ("inv.nadeko.net", "yewtu.be", "invidious.nerdvpn.de", "pipedapi.kavin.rocks")
 
     def test_no_dead_backend_and_youtube_default(self):
@@ -203,12 +203,12 @@ class TimerSound(Browser):
         page.wait_for_timeout(1800)
 
     def test_spoonspool_alert_plays_with_reduced_motion(self):
-        page = self.open("recipes/spoonspool-recipes/")
+        page = self.open("library/cook/")
         self.ring(page)
         self.assertGreater(page.evaluate("window.__osc"), 0)
 
     def test_spoonspool_sound_has_its_own_setting(self):
-        page = self.open("recipes/spoonspool-recipes/")
+        page = self.open("library/cook/")
         page.evaluate("() => document.querySelector('#sound').click()")
         self.assertEqual(page.get_attribute("#sound", "aria-pressed"), "false")
         self.ring(page)
@@ -252,7 +252,7 @@ class PersistAfterSave(Browser):
         self.assertEqual(self.asks_on_open("games/dicedigest-board-game-guides/"), 0)
 
     def test_spoonspool_does_not_ask_on_open_but_asks_after_a_save(self):
-        self.assertEqual(self.asks_on_open("recipes/spoonspool-recipes/"), 0)
+        self.assertEqual(self.asks_on_open("library/cook/"), 0)
         self.page.evaluate("() => { document.querySelector('#timer-minutes').value = 0; document.querySelector('#timer-seconds').value = 30; document.querySelector('#free-timer .t-go').click(); }")
         self.assertEqual(self.page.evaluate("window.__persist"), 1)
 

@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
 SITE = ROOT / "site"
-PAGE = "references/playlistprof-youtube-channels/index.html"
+PAGE = "library/watch-and-learn/index.html"
 
 LIB = {"schemaVersion": 1, "added": [], "hidden": [], "courses": [{"id": "c1", "title": "Algebra", "description": "", "items": [
     {"videoId": "aaaaaaaaaaa", "title": "Long one"},

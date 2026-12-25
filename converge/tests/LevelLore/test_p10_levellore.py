@@ -43,4 +43,4 @@ def test_levellore_backup_holds_the_spoiler_choice(page):
 
 
 if __name__ == "__main__":
-    run_local("guides/levellore-game-guides/index.html", test_levellore_baseline, test_levellore_backup_holds_the_spoiler_choice)
+    run_local("library/game-guides/index.html", test_levellore_baseline, test_levellore_backup_holds_the_spoiler_choice)

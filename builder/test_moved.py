@@ -181,7 +181,7 @@ class Wiring(unittest.TestCase):
         live = {"%s/%s" % (p["kind"], p["slug"]) for p in json.loads((OM / "registry.json").read_text("utf-8"))["pages"]}
         table = moved.load()
         self.assertIn(moved.pin_script(moved.pins(table, live)), (site / "index.html").read_text("utf-8"))
-        self.assertIn('"spoonspool-recipes":"recipes/spoonspool-recipes"', (site / "404.html").read_text("utf-8"))
+        self.assertIn('"tickletodo-tasks":"apps/tickletodo-tasks"', (site / "404.html").read_text("utf-8"))
         self.assertIn("h.call(t.hash", (site / "404.html").read_text("utf-8"))
         worker = (site / "sw.js").read_text("utf-8")
         self.assertIn("const RETIRED = [", worker)

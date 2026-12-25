@@ -1470,8 +1470,9 @@ for _address, _mode in MODES.items():
     os.makedirs(os.path.join(OUT, *_address.split("/")), exist_ok=True)
     with open(os.path.join(OUT, *_address.split("/"), "index.html"), "wb") as _fh:
         _fh.write(_body)
-    # one word before the first "-", so the worker never mistakes another page's cache for an older copy of this one
-    _cache = "app-%s-v%s" % (_address.replace("/", "_").replace("-", "_"), hashlib.sha256(_body).hexdigest()[:8])
+    # one word before the first "-", so the worker never mistakes another page's cache for an older copy of this one;
+    # -v<n>-<hash> is the shape the worker reads to find older copies of a page
+    _cache = "app-%s-v1-%s" % (_address.replace("/", "_").replace("-", "_"), hashlib.sha256(_body).hexdigest()[:8])
     PAGES[_address] = {"cache": _cache, "start": "./%s/" % _address, "bytes": len(_body)}
 import rebuild_assets
 rebuild_assets.emit(apps, VERSION)

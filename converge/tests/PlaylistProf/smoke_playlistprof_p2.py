@@ -1,11 +1,11 @@
 """PlaylistProf P2 rows: filter lessons by length (L3), cloze card from a transcript cue (L6), target recall and interval preview (L7).
-Drives the built page (site/references/playlistprof-youtube-channels/index.html). Exit 0 only if all checks pass."""
+Drives the built page (site/library/watch-and-learn/index.html). Exit 0 only if all checks pass."""
 import json, re, sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[3]
-url = (ROOT / "site/references/playlistprof-youtube-channels/index.html").as_uri()
+url = (ROOT / "site/library/watch-and-learn/index.html").as_uri()
 ok_, errors = [], []
 
 

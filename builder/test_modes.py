@@ -49,6 +49,11 @@ def body(text):
     return re.sub(r'\s*<a\b[^>]*\bdownload\b[^>]*>.*?</a>', "", text, flags=re.S)
 
 
+def registry_ids():
+    pages = json.loads((ROOT / "builder" / "registry.json").read_text(encoding="utf-8"))["pages"]
+    return {p["id"] for p in pages}
+
+
 def entry(**more):
     return dict({"host": "library", "source": "apps/APPS-GUID-LevelLore-v*.html", "title": "LevelLore", "keys": APP,
                  "kind": "guides", "topic": "games", "blurb": "Guides."}, **more)
@@ -95,7 +100,8 @@ class Removal(unittest.TestCase):
             with self.subTest(address):
                 entry = table.get(old, {})
                 self.assertEqual((entry.get("id"), entry.get("to"), entry.get("pin")), (app, address, "course-library"))
-                self.assertEqual(entry.get("aliases"), aliases[app])
+                if app in aliases:  # a retired page has left the registry; the entry keeps its aliases
+                    self.assertEqual(entry.get("aliases"), aliases[app])
 
     def test_removing_a_page_keeps_the_source_its_mode_builds_from(self):
         from builder import archive
@@ -160,8 +166,9 @@ class Built(unittest.TestCase):
                 back = re.search(r'<a\b[^>]*id="back-to-hub"[^>]*>', text).group(0)
                 self.assertIn('href="../"', back)
                 self.assertIn('aria-label="Back to Library"', back)
-                self.assertEqual(policy(built), policy(SITE / old / "index.html"))
-                self.assertEqual(body(text), body((SITE / old / "index.html").read_text(encoding="utf-8")))
+                if app in registry_ids():  # parity with the old page, for as long as there is one
+                    self.assertEqual(policy(built), policy(SITE / old / "index.html"))
+                    self.assertEqual(body(text), body((SITE / old / "index.html").read_text(encoding="utf-8")))
                 self.assertIn('href="../%s/"' % address, front)
                 page = self.page(service_workers="block")
                 page.goto(url + address + "/")
