@@ -188,8 +188,8 @@ class TestPlatformExtensibility(unittest.TestCase):
         reg = json.loads((REPO_ROOT / "builder" / "registry.json").read_text(encoding="utf-8"))
         pages = reg.get("pages", [])
         self.assertEqual(len(pages), 43)
-        self.assertEqual(sum(1 for p in pages if not p.get("archived")), 33)
-        self.assertEqual(sum(1 for p in pages if p.get("archived")), 10)
+        self.assertEqual(sum(1 for p in pages if not p.get("archived")), 34)
+        self.assertEqual(sum(1 for p in pages if p.get("archived")), 9)
         for p in pages:
             if p.get("url"):   # hosted in its own repository, so it has no source here
                 continue

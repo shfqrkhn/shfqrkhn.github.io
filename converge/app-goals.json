@@ -668,7 +668,7 @@
    "id": "trimtuck-tools",
    "title": "TrimTuck Tools",
    "kind": "tools",
-   "archived": true,
+   "archived": false,
    "goal": "Trim and convert images while stripping camera metadata locally.",
    "success": "Target to test: exported dimensions and format are correct, camera metadata is stripped, and the original image remains unchanged.",
    "stable_edge_checks": [
@@ -678,7 +678,7 @@
    ],
    "basis": "inferred from registry tagline and blurb: Trim, convert, strip camera data",
    "status": "approved (2026-12-20)",
-   "device_priority": "P5_archived"
+   "device_priority": "P4_web_primary"
   },
   {
    "id": "castcrumbs-atlas",
