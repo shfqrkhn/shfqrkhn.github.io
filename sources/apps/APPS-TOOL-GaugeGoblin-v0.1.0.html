@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/+kIRt+Rk8//8gyOoUgEdMOGsqZKbutQingegNKZaHE='; style-src 'sha256-VxXs3XqbAqeRJLXYbNNHImA6QyLXMyH2UVMFjpqDAck='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Trade, ruler, camera, bike and resistor sums that stay on your device.">
+<meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>GaugeGoblin</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;min-height:44px;display:inline-flex;align-items:center;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:44px;height:44px;border:0;background:none;box-shadow:none}
+.ib.sm svg{width:1.15em;height:1.15em}
+.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.omn-today{padding:var(--s1) var(--s4) var(--s2)}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
+/* OMNEVUM KIT:END */
+details.sec>summary{font-weight:600}
+details.sec>.card{display:block}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s2);margin:var(--s2) 0}
+.fl{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;font-size:.9rem;color:var(--mut);min-width:0}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:44px;width:100%;min-width:0;padding:6px 10px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+input[type=file]{padding:8px}
+textarea{min-height:100px;resize:vertical}
+.btn{min-height:44px;padding:var(--s2) var(--s4);border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.btn:hover{border-color:var(--acc)}.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
+.out{margin:var(--s2) 0;font-weight:600;white-space:pre-line;overflow-wrap:anywhere}
+.note{color:var(--mut);font-size:.85rem}
+.chk input{width:24px;min-height:24px;height:24px;padding:0}
+#card_box{max-width:100%;border:2px solid var(--acc);border-radius:12px;margin:var(--s2) 0}
+svg#ruler{display:block;width:100%;height:56px;stroke:currentColor;stroke-width:1;overflow:hidden}
+#ruler text{stroke:none;font-size:12px}
+.dial{width:96px;height:96px;margin:var(--s2) auto;border:2px solid var(--line);border-radius:50%;display:grid;justify-items:center;align-items:start}
+.dial span{width:4px;height:46px;margin-top:2px;background:var(--acc);transform-origin:50% 100%}
+.bands{display:flex;gap:10px;justify-content:center;padding:6px var(--s4);margin:var(--s2) 0;border:1px solid var(--line);border-radius:12px}
+.bands i{width:12px;height:36px;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network unless the app needs it; no personal data; home link first; short words plus icons; offline only where it suits the app.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
+<div class="wrap narrow">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>GaugeGoblin</h1>
+    <button class="ib" id="export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <main id="main" tabindex="-1">
+    <details class="sec" open>
+      <summary><h2>Electrical and trade sums</h2></summary>
+      <div class="card">
+        <h3>Ohm's law and power</h3>
+        <p class="note">Fill in any two. V = I × R and P = V × I. Arithmetic only.</p>
+        <div class="f2">
+          <label class="fl">Voltage (V)<input id="ohm_v" inputmode="decimal"></label>
+          <label class="fl">Current (A)<input id="ohm_i" inputmode="decimal"></label>
+          <label class="fl">Resistance (Ω)<input id="ohm_r" inputmode="decimal"></label>
+          <label class="fl">Power (W)<input id="ohm_p" inputmode="decimal"></label>
+        </div>
+        <p class="out" id="ohm_out" aria-live="polite"></p>
+        <h3>Area, paint and tiles</h3>
+        <p class="note">Area = length × width. Paint litres = area × coats ÷ cover. Tiles = area × (1 + spare) ÷ tile area, rounded up. Gaps between tiles and openings are not counted.</p>
+        <div class="f2">
+          <label class="fl">Length (m)<input id="area_l" inputmode="decimal"></label>
+          <label class="fl">Width or height (m)<input id="area_w" inputmode="decimal"></label>
+          <label class="fl">Paint cover (m² per L)<input id="area_cover" inputmode="decimal"></label>
+          <label class="fl">Coats<input id="area_coats" inputmode="numeric"></label>
+          <label class="fl">Tile width (cm)<input id="tile_w" inputmode="decimal"></label>
+          <label class="fl">Tile height (cm)<input id="tile_h" inputmode="decimal"></label>
+          <label class="fl">Spare tiles (%)<input id="area_waste" inputmode="decimal"></label>
+        </div>
+        <p class="out" id="area_out" aria-live="polite"></p>
+        <h3>Board cut list</h3>
+        <p class="note">Longest pieces first, each into the first board with room. Each cut loses one blade width. This may not be the best possible plan.</p>
+        <div class="f2">
+          <label class="fl">Stock length (mm)<input id="cut_stock" inputmode="decimal"></label>
+          <label class="fl">Blade width (mm)<input id="cut_blade" inputmode="decimal"></label>
+        </div>
+        <label class="fl">Pieces in mm, one per line, like 600 x 3<textarea id="cut_list" maxlength="20000"></textarea></label>
+        <p class="out" id="cut_out" aria-live="polite"></p>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><h2>Ruler, compass and tone</h2></summary>
+      <div class="card">
+        <h3>Ruler</h3>
+        <p class="note">Hold a bank card upright on the box. Move the slider until the box is as tall as the long side of the card (85.60 mm).</p>
+        <div id="card_box"></div>
+        <label class="fl">Box size<input id="cal" type="range" min="200" max="700" step="1"></label>
+        <p class="note" id="cal_out"></p>
+        <svg id="ruler" role="img" aria-label="Ruler in centimetres"></svg>
+        <h3>Compass</h3>
+        <p class="note">Hold the device flat, away from metal and magnets. Readings are rough.</p>
+        <div class="dial" aria-hidden="true"><span id="needle"></span></div>
+        <div class="btns"><button type="button" class="btn" id="compass_start">Start compass</button></div>
+        <p class="out" id="compass_out" aria-live="polite"></p>
+        <h3>Test tone</h3>
+        <p class="note">Starts quiet. Turn your device volume down first.</p>
+        <div class="f2">
+          <label class="fl">Pitch (Hz, 50 to 12000)<input id="tone_hz" inputmode="numeric"></label>
+          <label class="fl">Volume<input id="tone_vol" type="range" min="0" max="100" value="10"></label>
+        </div>
+        <div class="btns"><button type="button" class="btn" id="tone_start">Play tone</button><button type="button" class="btn" id="tone_stop" disabled>Stop</button></div>
+        <p class="out" id="tone_out" aria-live="polite"></p>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><h2>Camera exposure</h2></summary>
+      <div class="card">
+        <p class="note">Same brightness: f-number² ÷ (seconds × ISO ÷ 100) stays the same.</p>
+        <h3>Now</h3>
+        <div class="f2">
+          <label class="fl">Aperture f/<input id="exp_n" inputmode="decimal"></label>
+          <label class="fl">Shutter (s, or 1/125)<input id="exp_t"></label>
+          <label class="fl">ISO<input id="exp_iso" inputmode="numeric"></label>
+        </div>
+        <h3>New</h3>
+        <label class="fl">Find<select id="exp_find"><option value="t">Shutter</option><option value="n">Aperture</option><option value="iso">ISO</option></select></label>
+        <div class="f2">
+          <label class="fl" id="exp_wrap_n">New aperture f/<input id="exp_n2" inputmode="decimal"></label>
+          <label class="fl" id="exp_wrap_t">New shutter (s)<input id="exp_t2"></label>
+          <label class="fl" id="exp_wrap_iso">New ISO<input id="exp_iso2" inputmode="numeric"></label>
+        </div>
+        <p class="out" id="exp_out" aria-live="polite"></p>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><h2>Bike gears and ride checks</h2></summary>
+      <div class="card">
+        <p class="note">Ratio = chainring ÷ sprocket. Distance per pedal turn = ratio × wheel circumference. Speed = that × turns per minute × 60. Gear inches = ratio × wheel diameter.</p>
+        <div class="f2">
+          <label class="fl">Chainring teeth<input id="bike_ring" inputmode="numeric"></label>
+          <label class="fl">Sprocket teeth<input id="bike_cog" inputmode="numeric"></label>
+          <label class="fl">Wheel circumference (mm)<input id="bike_circ" inputmode="numeric"></label>
+          <label class="fl">Pedal turns per minute<input id="bike_rpm" inputmode="numeric"></label>
+        </div>
+        <p class="out" id="bike_out" aria-live="polite"></p>
+        <h3>Before you ride</h3>
+        <ul class="chk" id="checks"></ul>
+        <div class="btns"><button type="button" class="btn" id="checks_clear">Clear ticks</button></div>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><h2>Resistor colours</h2></summary>
+      <div class="card">
+        <label class="fl">Number of bands<select id="res_count"><option value="4">4</option><option value="5">5</option></select></label>
+        <div class="f2" id="res_bands"></div>
+        <div class="bands" id="res_show" aria-hidden="true"></div>
+        <p class="out" id="res_out" aria-live="polite"></p>
+      </div>
+    </details>
+
+    <section class="card">
+      <h2>Your data</h2>
+      <p class="note">Kept only on this device. Use the share button at the top to save a copy.</p>
+      <label class="fl">Restore from a copy<input id="restore" type="file" accept="application/json,.json"></label>
+      <div class="btns"><button type="button" class="btn" id="wipe">Delete all</button></div>
+      <p class="out" id="data_out" aria-live="polite"></p>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var STORE = "omn.tools.gaugegoblin.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
+  var LIMIT = 20000, held = false;  // LIMIT: characters per field, the same when saving and loading (500 cut lines fit)
+  var APP = "gaugegoblin", SVG = "http://www.w3.org/2000/svg";
+  function $(id) { return document.getElementById(id); }
+  function el(tag, text) { var e = document.createElement(tag); if (text != null) e.textContent = text; return e; }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }  // storage can be blocked: never crash
+
+  /* look */
+  function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  var look = readLook() || sys();
+  function paint() {
+    root.setAttribute("data-look", look);
+    var lb = $("look"), d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark";
+    lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
+  }
+  $("look").addEventListener("click", function () {
+    var cur = root.getAttribute("data-look") || look;
+    look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; write(HUB, p); paint();
+  });
+  window.addEventListener("storage", function (e) { if (e.key === HUB || e.key === null) { look = readLook() || sys(); paint(); } });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paint(); } }); } catch (e) {}
+
+  /* resistor and checklist controls */
+  var COLOURS = { black: "#111", brown: "#7a4a1e", red: "#c62828", orange: "#ef6c00", yellow: "#f9d71c", green: "#2e7d32", blue: "#1565c0", violet: "#7b1fa2", grey: "#808080", white: "#fff", gold: "#b8952e", silver: "#c0c0c0" };
+  var DIGITS = ["black", "brown", "red", "orange", "yellow", "green", "blue", "violet", "grey", "white"];
+  var MULT = DIGITS.concat("gold", "silver");
+  var TOL = { brown: "1", red: "2", green: "0.5", blue: "0.25", violet: "0.1", gold: "5", silver: "10" };  // only the colours all editions of IEC 60062 agree on
+  for (var b = 1; b <= 5; b++) {
+    var lab = el("label"); lab.className = "fl"; lab.id = "res_wrap_" + b;
+    lab.appendChild(el("span", "Band " + b)); var s = el("select"); s.id = "res_" + b; lab.appendChild(s); $("res_bands").appendChild(lab);
+  }
+  var CHECKS = { tyres: "Tyres pumped and not split", brakes: "Both brakes stop the wheel", wheels: "Wheels tight and spin freely", chain: "Chain oiled, gears shift", bars: "Handlebars and saddle tight", lights: "Lights work and reflectors on", helmet: "Helmet fits", kit: "Spare tube or repair kit" };
+  Object.keys(CHECKS).forEach(function (k) {
+    var li = el("li"), l = el("label"), i = el("input"); i.type = "checkbox"; i.id = "check_" + k;
+    l.appendChild(i); l.appendChild(el("span", CHECKS[k])); li.appendChild(l); $("checks").appendChild(li);
+  });
+
+  /* saved state: every input except the file picker and the tone volume (always starts quiet) */
+  var FIELDS = ["ohm_v", "ohm_i", "ohm_r", "ohm_p", "area_l", "area_w", "area_cover", "area_coats", "tile_w", "tile_h", "area_waste", "cut_stock", "cut_blade", "cut_list", "cal", "tone_hz", "exp_n", "exp_t", "exp_iso", "exp_find", "exp_n2", "exp_t2", "exp_iso2", "bike_ring", "bike_cog", "bike_circ", "bike_rpm", "res_count", "res_1", "res_2", "res_3", "res_4", "res_5"];
+  var DEFAULTS = { cut_blade: "3", cal: "324", tone_hz: "440", exp_find: "t", bike_circ: "2105", res_count: "4", res_1: "yellow", res_2: "violet", res_3: "red", res_4: "gold", res_5: "brown" };
+  var data = fresh();
+  function fresh() { return { app: APP, schema: 1, fields: {}, checks: {} }; }
+  function plain(o) { return !!o && typeof o === "object" && !Array.isArray(o); }
+  function valid(d) {
+    if (!plain(d) || d.app !== APP || d.schema !== 1 || !plain(d.fields) || !plain(d.checks)) return false;
+    return Object.keys(d.fields).every(function (k) { return FIELDS.indexOf(k) >= 0 && typeof d.fields[k] === "string" && d.fields[k].length <= LIMIT; }) &&
+      Object.keys(d.checks).every(function (k) { return Object.prototype.hasOwnProperty.call(CHECKS, k) && typeof d.checks[k] === "boolean"; });
+  }
+  function value(k) { return Object.prototype.hasOwnProperty.call(data.fields, k) ? data.fields[k] : (DEFAULTS[k] || ""); }
+
+  function options(select, names, keep) {
+    select.textContent = "";
+    names.forEach(function (n) { var o = el("option", n.charAt(0).toUpperCase() + n.slice(1)); o.value = n; select.appendChild(o); });
+    select.value = names.indexOf(keep) >= 0 ? keep : names[0];
+  }
+  function bandSetup() {
+    var five = $("res_count").value === "5", digits = five ? 3 : 2, total = five ? 5 : 4;
+    for (var i = 1; i <= 5; i++) {
+      $("res_wrap_" + i).hidden = i > total;
+      var names = i <= digits ? DIGITS : i === digits + 1 ? MULT : Object.keys(TOL);
+      options($("res_" + i), names, value("res_" + i));
+      $("res_wrap_" + i).firstChild.textContent = "Band " + i + (i <= digits ? " (digit)" : i === digits + 1 ? " (times)" : " (tolerance)");
+    }
+  }
+  function load() {
+    FIELDS.forEach(function (k) { if (!/^res_\d/.test(k)) $(k).value = value(k); });
+    bandSetup();
+    Object.keys(CHECKS).forEach(function (k) { $("check_" + k).checked = data.checks[k] === true; });
+    sums();
+  }
+
+  /* sums */
+  // "2,400" is two thousand four hundred; "2,4" and "0,125" use a decimal comma
+  function dec(t) { t = t.trim(); return Number(/^-?[1-9]\d{0,2}(,\d{3})+(\.\d*)?$/.test(t) ? t.replace(/,/g, "") : t.replace(",", ".")); }
+  function num(id) { var t = $(id).value.trim(); if (!t) return NaN; var f = t.split("/"); var v = f.length === 2 ? dec(f[0]) / dec(f[1]) : dec(t); return isFinite(v) ? v : NaN; }
+  function pos(v) { return v > 0 && isFinite(v); }
+  function fmt(v) { return String(Number(v.toPrecision(4))); }
+  function show(id, text) { $(id).textContent = text; }
+
+  function ohm() {
+    var ids = ["ohm_v", "ohm_i", "ohm_r", "ohm_p"], given = ids.filter(function (i) { return $(i).value.trim(); });
+    if (given.length !== 2 || !given.every(function (i) { return pos(num(i)); })) return show("ohm_out", given.length ? "Fill in exactly two boxes with numbers above 0." : "");
+    var V = num("ohm_v"), I = num("ohm_i"), R = num("ohm_r"), P = num("ohm_p"), has = given.map(function (i) { return i.slice(4); }).join("");
+    if (has === "vi") { R = V / I; P = V * I; }
+    else if (has === "vr") { I = V / R; P = V * V / R; }
+    else if (has === "vp") { I = P / V; R = V * V / P; }
+    else if (has === "ir") { V = I * R; P = I * I * R; }
+    else if (has === "ip") { V = P / I; R = P / (I * I); }
+    else { V = Math.sqrt(P * R); I = Math.sqrt(P / R); }
+    show("ohm_out", "V = " + fmt(V) + " V\nI = " + fmt(I) + " A\nR = " + fmt(R) + " Ω\nP = " + fmt(P) + " W");
+  }
+  function area() {
+    var a = num("area_l") * num("area_w"), out = [];
+    if (!pos(a)) return show("area_out", "");
+    out.push("Area " + fmt(a) + " m²");
+    var cover = num("area_cover"), coats = $("area_coats").value.trim() ? num("area_coats") : 1;
+    if (pos(cover) && pos(coats)) out.push("Paint " + fmt(a * coats / cover) + " L");
+    var tile = num("tile_w") * num("tile_h") / 10000, spare = $("area_waste").value.trim() ? num("area_waste") : 0;
+    if (pos(tile) && spare >= 0) out.push(Math.ceil(a * (1 + spare / 100) / tile - 1e-9) + " tiles");
+    show("area_out", out.join("\n"));
+  }
+  function cut() {
+    var stock = num("cut_stock"), blade = $("cut_blade").value.trim() ? num("cut_blade") : 0, pieces = [], boards = [], EPS = 1e-9;
+    var lines = $("cut_list").value.split("\n");
+    for (var n = 0; n < lines.length; n++) {
+      if (!lines[n].trim()) continue;
+      var m = /^\s*(\d+(?:\.\d+)?)\s*(?:mm)?\s*(?:[x×*]\s*(\d+))?\s*$/i.exec(lines[n]);
+      if (!m || !(Number(m[1]) > 0)) return show("cut_out", "Line " + (n + 1) + ": write a length, or length x how many.");
+      var len = Number(m[1]), q = m[2] === undefined ? 1 : Number(m[2]);
+      if (pieces.length + q > 500) return show("cut_out", "Up to 500 pieces at a time.");
+      while (q--) pieces.push(len);
+    }
+    if (!pieces.length) return show("cut_out", "");
+    if (!pos(stock) || !(blade >= 0)) return show("cut_out", "Enter the stock length, and a blade width of 0 or more.");
+    pieces.sort(function (x, y) { return y - x; });
+    if (pieces[0] > stock + EPS) return show("cut_out", "A piece (" + pieces[0] + " mm) is longer than the stock.");
+    pieces.forEach(function (p) {
+      for (var i = 0; i < boards.length; i++) if (boards[i].used + blade + p <= stock + EPS) { boards[i].used += blade + p; boards[i].parts.push(p); return; }
+      boards.push({ used: p, parts: [p] });
+    });
+    var total = pieces.reduce(function (x, y) { return x + y; }, 0), waste = boards.length * stock - total;
+    var out = [boards.length + (boards.length === 1 ? " board" : " boards")];
+    boards.forEach(function (bd, i) { out.push("Board " + (i + 1) + ": " + bd.parts.join(" + ") + " (left over " + fmt(Math.max(0, stock - bd.used - blade)) + " mm)"); });
+    out.push("Total waste " + fmt(waste) + " mm (" + fmt(100 * waste / (boards.length * stock)) + "%), blade cuts included");
+    show("cut_out", out.join("\n"));
+  }
+  function shutter(t) { return (t < 0.1 ? "1/" + Math.round(1 / t) : fmt(t)) + " s"; }
+  function exposure() {
+    var find = $("exp_find").value;
+    ["n", "t", "iso"].forEach(function (k) { $("exp_wrap_" + k).hidden = k === find; });
+    var n = num("exp_n"), t = num("exp_t"), s = num("exp_iso"), n2 = num("exp_n2"), t2 = num("exp_t2"), s2 = num("exp_iso2"), text = "";
+    if (pos(n) && pos(t) && pos(s)) {
+      if (find === "t" && pos(n2) && pos(s2)) text = "New shutter " + shutter(t * Math.pow(n2 / n, 2) * s / s2);
+      if (find === "n" && pos(t2) && pos(s2)) text = "New aperture f/" + fmt(Number((n * Math.sqrt(t2 * s2 / (t * s))).toPrecision(2)));
+      if (find === "iso" && pos(n2) && pos(t2)) text = "New ISO " + Math.round(s * (t / t2) * Math.pow(n2 / n, 2));
+    }
+    show("exp_out", text);
+  }
+  function bike() {
+    var ring = num("bike_ring"), cog = num("bike_cog"), circ = num("bike_circ"), rpm = num("bike_rpm");
+    if (!pos(ring) || !pos(cog)) return show("bike_out", "");
+    var ratio = ring / cog, out = ["Gear ratio " + ratio.toFixed(2)];
+    if (pos(circ)) {
+      var dev = ratio * circ / 1000;
+      out.push(dev.toFixed(2) + " m per pedal turn", (ratio * circ / Math.PI / 25.4).toFixed(1) + " gear inches");
+      if (pos(rpm)) out.push((dev * rpm * 0.06).toFixed(1) + " km/h");
+    }
+    show("bike_out", out.join("\n"));
+  }
+  function resistor() {
+    var five = $("res_count").value === "5", digits = five ? 3 : 2, v = 0, i;
+    for (i = 1; i <= digits; i++) v = v * 10 + DIGITS.indexOf($("res_" + i).value);
+    var m = $("res_" + (digits + 1)).value;
+    v *= Math.pow(10, m === "gold" ? -1 : m === "silver" ? -2 : DIGITS.indexOf(m));
+    var unit = v >= 1e9 ? [1e9, "GΩ"] : v >= 1e6 ? [1e6, "MΩ"] : v >= 1e3 ? [1e3, "kΩ"] : [1, "Ω"];
+    show("res_out", fmt(v / unit[0]) + " " + unit[1] + " ±" + TOL[$("res_" + (digits + 2)).value] + "%");
+    $("res_show").textContent = "";
+    for (i = 1; i <= digits + 2; i++) { var band = el("i"); band.style.background = COLOURS[$("res_" + i).value]; $("res_show").appendChild(band); }
+  }
+  function ruler() {
+    var px = Number($("cal").value), mm = px / 85.6, svg = $("ruler"), width = svg.getBoundingClientRect().width || 340;
+    $("card_box").style.height = px + "px"; $("card_box").style.width = px * 53.98 / 85.6 + "px";
+    show("cal_out", mm.toFixed(2) + " px per mm");
+    svg.textContent = "";
+    for (var i = 0; i * mm <= width; i++) {
+      var line = document.createElementNS(SVG, "line"), x = i * mm + 0.5;
+      line.setAttribute("x1", x); line.setAttribute("x2", x); line.setAttribute("y1", 0); line.setAttribute("y2", i % 10 === 0 ? 30 : i % 5 === 0 ? 22 : 14); svg.appendChild(line);
+      if (i % 10 === 0) { var t = document.createElementNS(SVG, "text"); t.setAttribute("x", x + 1); t.setAttribute("y", 46); t.setAttribute("fill", "currentColor"); t.textContent = i / 10; svg.appendChild(t); }
+    }
+  }
+  function sums() { ohm(); area(); cut(); exposure(); bike(); resistor(); ruler(); }
+
+  function tell(text) { show("data_out", text); if (text) $("data_out").scrollIntoView({ block: "nearest" }); }
+  var UNSAVED = "Not saved: this browser's storage is full or blocked.";
+  function save() {
+    var ok = !held && write(STORE, data);
+    if (!ok && $("data_out").textContent !== UNSAVED) tell(UNSAVED);
+    else if (ok && $("data_out").textContent === UNSAVED) tell("");
+    return ok;
+  }
+  // take the saved copy; one that cannot be read is set aside, never just overwritten
+  function adopt() {
+    var raw, d = null;
+    try { raw = localStorage.getItem(STORE); } catch (e) { return ""; }
+    if (raw === null) { data = fresh(); return ""; }
+    try { d = JSON.parse(raw); } catch (e) {}
+    if (valid(d)) { data = d; return ""; }
+    try { localStorage.setItem(STORE + ".unread", raw); } catch (e) { held = true; return "Saved data could not be read. It is left untouched, so changes are not saved."; }
+    return "Saved data could not be read. A copy of it is kept on this device.";
+  }
+  window.addEventListener("storage", function (e) {
+    if (e.key !== STORE && e.key !== null) return;
+    var note = adopt(); load(); if (note) tell(note);
+  });
+
+  function changed(e) {
+    var t = e.target;
+    if (t.type === "checkbox") data.checks[t.id.slice(6)] = t.checked;
+    else if (FIELDS.indexOf(t.id) >= 0) data.fields[t.id] = t.value;
+    else return;
+    if (t.id === "res_count") bandSetup();
+    save(); sums();
+    if (t.id === "tone_hz" && osc) osc.frequency.value = hz();
+  }
+  $("main").addEventListener("input", changed);
+  $("main").addEventListener("change", changed);
+  document.querySelectorAll("details").forEach(function (d) { d.addEventListener("toggle", ruler); });
+  window.addEventListener("resize", ruler);
+  $("checks_clear").addEventListener("click", function () { data.checks = {}; save(); load(); });
+
+  /* compass */
+  var listening = false, got = false, timer = 0;
+  function heading(e) {
+    var h = typeof e.webkitCompassHeading === "number" ? e.webkitCompassHeading : (e.absolute && typeof e.alpha === "number" ? (360 - e.alpha) % 360 : null);
+    if (h === null) return;
+    got = true; clearTimeout(timer);
+    var turn = (window.screen.orientation && window.screen.orientation.angle) || 0; h = (h + turn) % 360;
+    show("compass_out", Math.round(h) % 360 + "° " + ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(h / 45) % 8]);
+    $("needle").style.transform = "rotate(" + (-h) + "deg)";
+  }
+  function noCompass() { show("compass_out", "Compass not available on this device or browser."); }
+  function listen() {
+    if (!listening) { listening = true; window.addEventListener("deviceorientationabsolute", heading); window.addEventListener("deviceorientation", heading); }
+    if (!got) { show("compass_out", "Waiting for the sensor..."); clearTimeout(timer); timer = setTimeout(noCompass, 1500); }
+  }
+  $("compass_start").addEventListener("click", function () {
+    var D = window.DeviceOrientationEvent;
+    if (!D) return noCompass();
+    if (typeof D.requestPermission === "function") D.requestPermission().then(listen, listen);  // refused means no readings, so the wait ends in "not available"
+    else listen();
+  });
+
+  /* tone */
+  var audio = null, osc = null, gain = null;
+  function hz() { var f = num("tone_hz"); return pos(f) ? Math.min(12000, Math.max(50, f)) : 440; }
+  function level() { return Number($("tone_vol").value) / 100 * 0.5; }
+  function stop() {
+    if (!osc) return;
+    osc.stop(); osc.disconnect(); gain.disconnect(); osc = gain = null;
+    $("tone_stop").disabled = true; show("tone_out", "Stopped");
+  }
+  $("tone_start").addEventListener("click", function () {
+    var A = window.AudioContext || window.webkitAudioContext;
+    if (!A) return show("tone_out", "Sound is not available in this browser.");
+    stop(); audio = audio || new A(); audio.resume();
+    osc = audio.createOscillator(); gain = audio.createGain();
+    osc.frequency.value = hz(); gain.gain.setValueAtTime(0, audio.currentTime); gain.gain.linearRampToValueAtTime(level(), audio.currentTime + 0.05);
+    osc.connect(gain); gain.connect(audio.destination); osc.start();
+    $("tone_stop").disabled = false; show("tone_out", "Playing " + hz() + " Hz");
+  });
+  $("tone_vol").addEventListener("input", function () { if (gain) gain.gain.setTargetAtTime(level(), audio.currentTime, 0.02); });
+  $("tone_stop").addEventListener("click", stop);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) stop(); });
+  window.addEventListener("pagehide", stop);
+
+  /* your data */
+  $("export").addEventListener("click", function () {
+    var a = document.createElement("a"); a.download = "gaugegoblin-backup.json";
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  $("restore").addEventListener("change", function () {
+    var file = this.files[0], input = this;
+    if (!file) return;
+    function no() { tell("Not restored: that is not a GaugeGoblin copy."); }
+    if (file.size > 100000) { input.value = ""; return no(); }
+    file.text().then(function (text) {
+      input.value = "";
+      var d; try { d = JSON.parse(text); } catch (e) { return no(); }
+      if (!valid(d)) return no();
+      if (!window.confirm("Replace what is saved on this device with this copy?")) return tell("Not restored: nothing was changed.");
+      data = { app: APP, schema: 1, fields: d.fields, checks: d.checks };
+      var kept = save(); load();
+      tell(kept ? "Restored." : "Restored for now, but this browser will not save it.");
+    }, no);
+  });
+  $("wipe").addEventListener("click", function () {
+    if (!window.confirm("Delete everything saved by GaugeGoblin on this device?")) return;
+    try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); held = false; } catch (e) {}
+    stop(); data = fresh(); load(); tell("Deleted.");
+  });
+
+  var note = adopt();
+  paint(); load(); if (note) tell(note);
+})();
+</script>
+</body>
+</html>

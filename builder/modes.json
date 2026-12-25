@@ -167,5 +167,77 @@
   ],
   "hue": 200,
   "big": true
- }
+ },
+  "apps/stashsensei-budget/budgetbuffalo": {
+    "host": "apps/stashsensei-budget",
+    "back": "StashSensei",
+    "source": "apps/APPS-APPS-BudgetBuffalo-v*.html",
+    "title": "BudgetBuffalo",
+    "keys": "budgetbuffalo",
+    "kind": "apps",
+    "topic": "money",
+    "hue": 45,
+    "blurb": "Splits shared costs, settles them by reply link and draws where a month's money goes.",
+    "keywords": "split bill cost sharing owe settle roommates trip group budget flow chart sankey"
+  },
+  "apps/stashsensei-budget/refundrhino": {
+    "host": "apps/stashsensei-budget",
+    "back": "StashSensei",
+    "source": "apps/APPS-APPS-RefundRhino-v*.html",
+    "title": "RefundRhino",
+    "keys": "refundrhino",
+    "kind": "apps",
+    "topic": "money",
+    "hue": 15,
+    "blurb": "Finds the cheapest pack per unit, keeps return deadlines and a grocery price book.",
+    "keywords": "unit price cheapest per gram litre return deadline refund price adjustment grocery price book"
+  },
+  "apps/tickletodo-tasks/ditherdodo": {
+    "host": "apps/tickletodo-tasks",
+    "back": "TickleTodo",
+    "source": "apps/APPS-APPS-DitherDodo-v*.html",
+    "title": "DitherDodo",
+    "keys": "ditherdodo",
+    "kind": "apps",
+    "topic": "work",
+    "hue": 260,
+    "blurb": "Helps you decide: two at a time, ranges, a seating planner and club votes.",
+    "keywords": "decide compare pairs rank estimate range seating plan wedding tables motion vote minutes"
+  },
+  "apps/tickletodo-tasks/triptapir": {
+    "host": "apps/tickletodo-tasks",
+    "back": "TickleTodo",
+    "source": "apps/APPS-APPS-TripTapir-v*.html",
+    "title": "TripTapir",
+    "keys": "triptapir",
+    "kind": "apps",
+    "topic": "travel",
+    "hue": 100,
+    "blurb": "Packing lists, a task broken into steps, camping food amounts and a campsite plan.",
+    "keywords": "packing list trip travel camping food amounts campsite layout break task into steps"
+  },
+  "apps/riffready-music-practice/tuneturtle": {
+    "host": "apps/riffready-music-practice",
+    "back": "RiffReady",
+    "source": "apps/APPS-APPS-TuneTurtle-v*.html",
+    "title": "TuneTurtle",
+    "keys": "tuneturtle",
+    "kind": "apps",
+    "topic": "music",
+    "hue": 170,
+    "blurb": "Ear training, note reading drills and a small drum pad.",
+    "keywords": "ear training intervals chords scale degrees sight reading notes staff clef drum pad"
+  },
+  "tools/trimtuck-tools/gaugegoblin": {
+    "host": "tools/trimtuck-tools",
+    "back": "TrimTuck",
+    "source": "apps/APPS-TOOL-GaugeGoblin-v*.html",
+    "title": "GaugeGoblin",
+    "keys": "gaugegoblin",
+    "kind": "tools",
+    "topic": "home",
+    "hue": 215,
+    "blurb": "Trade sums, a ruler and tone, camera and bike sums, and resistor colours.",
+    "keywords": "ohm law electrical paint tile cut list ruler compass tone exposure aperture bike gear resistor colour code"
+  }
 }
