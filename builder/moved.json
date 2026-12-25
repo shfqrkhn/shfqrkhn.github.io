@@ -315,7 +315,7 @@
   }
  },
  "references/sourcesifter-github-catalogue": {
-  "id": "sourcesifter-github-catalogue",
+  "stub": true, "id": "sourcesifter-github-catalogue",
   "pin": "course-library",
   "aliases": [
    "references/reporadar-github"

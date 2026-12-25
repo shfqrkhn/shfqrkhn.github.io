@@ -767,7 +767,7 @@ tj = json.dumps({k: today[k] for k in ("quotes", "reflections", "meditations", "
 catalog = [dict(id=a["id"], title=a["title"], tagline=a.get("tagline", ""), kind=a["kind"], form=a.get("form", "single"), license=a.get("license", "MIT"), own_pwa=bool(a.get("own_pwa")),
                 address=(a["url"] if a.get("form") == "remote" else "./%s/" % a["dir"]), version=a["version"], sha256=a["sha256"], size=a["size"],
                 topic=a["topic"], sensitive=a["sensitive"], archived=a["archived"], hue=a.get("hue")) for a in apps]
-cj = json.dumps(dict(version=VERSION, apps=catalog, modes=sorted(MODES)), ensure_ascii=False, indent=1).replace("<", "\\u003c")  # no < at all, so no title can open a tag or comment inside the script
+cj = json.dumps(dict(version=VERSION, apps=catalog, modes=sorted(MODES), stubs=sorted(moved.stubs(MOVES, {a["dir"] for a in apps if a["dir"]}))), ensure_ascii=False, indent=1).replace("<", "\\u003c")  # no < at all, so no title can open a tag or comment inside the script
 # freshness: one authored ledger of meaningful published events (builder/freshness.json), never file times or automated scans.
 # Each event: id (immutable, unique), page (an active, public page id), type (content, course or software), date (UTC publication, YYYY-MM-DD), summary.
 # The hub marks a row for 14 UTC calendar days including the publication day; a future date is not shown until it arrives.
@@ -1337,6 +1337,7 @@ if any(a.get("form", "single") == "bundle" for a in ship):
         dict(
             version=VERSION,
             modes=sorted(MODES),
+            stubs=sorted(moved.stubs(MOVES, {a["dir"] for a in apps if a["dir"]})),
             apps=[
                 dict(
                     id=a["id"],
@@ -1528,6 +1529,10 @@ NF = ('<!doctype html>\n<html lang="en" data-look="paper"><head><meta charset="u
       '<script>@@NF_SCRIPT@@</script></body></html>\n')
 NF = NF.replace("@@BN@@", html.escape(BN)).replace("@@CSS@@", CSS).replace("@@HOME@@", UI("home")).replace("@@SCRIPT_HASH@@", sri(NF_SCRIPT)).replace("@@NF_SCRIPT@@", NF_SCRIPT)
 open(os.path.join(OUT, "404.html"), "w", encoding="utf-8", newline="\n").write(NF)
+for _old, _to in moved.stubs(MOVES, _live).items():
+    os.makedirs(os.path.join(OUT, *_old.split("/")), exist_ok=True)
+    with open(os.path.join(OUT, *_old.split("/"), "index.html"), "w", encoding="utf-8", newline="\n") as _fh:
+        _fh.write(moved.stub_page(_to, NF_SCRIPT, sri(NF_SCRIPT)))
 # the worker last, once every shell file is written: its shell cache is named by a hash of the page list, the shell list and the shell's bytes,
 # so any change to the hub shell installs a new cache even when the hub version number stays the same
 def _shell_file(u):

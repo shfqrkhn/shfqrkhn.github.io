@@ -144,6 +144,28 @@ class Browser(unittest.TestCase):
             self.assertIn(name, kept)
 
 
+class Stub(unittest.TestCase):
+    """A retired address that other tools read without JavaScript answers with a real page and a visible link."""
+    setUp = Browser.setUp
+    TABLE = {"guides/old": dict(TABLE["guides/old"], stub=True), "games/gone": TABLE["games/gone"]}
+
+    def test_only_marked_retired_pages_get_a_stub(self):
+        self.assertEqual(moved.stubs(self.TABLE, set()), {"guides/old": "library/guides/a"})
+        self.assertEqual(moved.stubs(self.TABLE, {"guides/old"}), {})
+
+    def test_stub_shows_a_link_without_javascript_and_keeps_the_hash_with_it(self):
+        script = moved.nf_script(moved.forwards(self.TABLE, set()))
+        sha = "sha256-" + base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+        base = Server(self, {"/guides/old/": moved.stub_page("library/guides/a", script, sha),
+                             "/library/guides/a/": "<!doctype html>a", "/library/guides/b/": "<!doctype html>b"}).base
+        fetched = self.page.request.get(base + "/guides/old/")  # what a reader without JavaScript gets
+        self.assertEqual(fetched.status, 200)
+        self.assertIn('<a href="/library/guides/a/">', fetched.text())
+        self.assertIn('<noscript><meta http-equiv="refresh" content="0; url=/library/guides/a/">', fetched.text())
+        self.page.goto(base + "/guides/old/#two")
+        self.page.wait_for_url(base + "/library/guides/b/#two")
+
+
 class RemoveGate(unittest.TestCase):
     def remove(self, table):
         temp = tempfile.TemporaryDirectory()

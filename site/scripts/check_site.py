@@ -110,11 +110,12 @@ elif total > WARN_SITE:
 for stale in sw_keys - {k + "/" + f for k, v in expected.items() for f in v} - set(catalog.get("modes") or []):
     fail("sw.js lists a page that does not exist: " + stale)
 
+stubs = catalog.get("stubs") or []  # forwarding pages left at a retired address
 for name in sorted(os.listdir(ROOT)):
     full = os.path.join(ROOT, name)
     if os.path.isdir(full):
         if name in expected:
-            allowed = expected[name] | {"index.html"}
+            allowed = expected[name] | {"index.html"} | {s.split("/")[1] for s in stubs if s.split("/")[0] == name}
             for sub in sorted(os.listdir(full)):
                 if sub not in allowed:
                     fail("unlisted entry in " + name + "/: " + sub)

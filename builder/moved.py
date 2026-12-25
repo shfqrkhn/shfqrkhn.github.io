@@ -4,6 +4,7 @@
                      "to": "library/guides/x", "hash": {"chapter-id": "library/guides/y#section"}, "fragment": "puzzles"}}
 
 An entry does nothing while its page is still in the registry: GitHub serves the real page, so nothing redirects early."""
+import html
 import json
 import os
 
@@ -62,6 +63,21 @@ def retired(table, live):
 
 def pins(table, live):
     return {e["id"]: e["pin"] for _, e in _gone(table, live) if e.get("pin")}
+
+
+def stubs(table, live):
+    """Retired pages other tools read without JavaScript: old address -> destination page."""
+    return {key: e["to"].split("#")[0] for key, e in _gone(table, live) if e.get("stub")}
+
+
+def stub_page(to, script, script_hash):
+    """A real page at the old address. The script keeps the part after #; without it, the link and the refresh work."""
+    url = html.escape("/%s/" % to)
+    return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'%s\'; base-uri \'none\'; form-action \'none\'">'
+            '<noscript><meta http-equiv="refresh" content="0; url=%s"></noscript><meta name="robots" content="noindex"><title>Moved</title></head>'
+            '<body><main><h1>This page moved</h1><p>It is now at <a href="%s">%s</a>.</p></main><script>%s</script></body></html>\n'
+            % (script_hash, url, url, url, script))
 
 
 def nf_script(mapping):
