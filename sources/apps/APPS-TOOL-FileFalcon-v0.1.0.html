@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2kES2ExQC55WNaOv7VLtSOeRSrF5308zLwpj2RnlUb8='; style-src 'sha256-Nd8FN6VxdrGPNUUI9CRjZUle1SIGHeoFodnGm47nZPA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H94UO+vDWGc8UXb4iWXe01d2in9nyVLtv7nNAHcEhoQ='; style-src 'sha256-Nd8FN6VxdrGPNUUI9CRjZUle1SIGHeoFodnGm47nZPA='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Open and tidy files on your own device. Nothing is uploaded.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -275,8 +275,16 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
     var s = textOf(b.subarray(0, MAX_READ));
     if (s === null) return r("Unknown binary data", "", "");
     var head = s.slice(0, 2000).replace(/^\s+/, "").toLowerCase();
-    if (/^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*(<!doctype svg[^>]*>\s*)?<svg[\s>]/.test(head)) return r("SVG drawing (shown as text, never drawn)", "svg", "text");
-    if (/^<(!doctype html|html|head|body|script)[\s>]/.test(head)) return r("HTML page (shown as text, never run)", "html htm xhtml", "text");
+    var rest = head, end;   // step over the XML line, comments and doctype one at a time: no pattern that can backtrack
+    for (;;) {
+      if (rest.indexOf("<!--") === 0) end = rest.indexOf("-->", 4) + 2;
+      else if (rest.indexOf("<?xml") === 0 || rest.indexOf("<!doctype svg") === 0) end = rest.indexOf(">");
+      else break;
+      if (end < 2) break;
+      rest = rest.slice(end + 1).replace(/^\s+/, "");
+    }
+    if (/^<svg[\s>]/.test(rest)) return r("SVG drawing (shown as text, never drawn)", "svg", "text");
+    if (/^<(!doctype html|html|head|body|script)[\s>]/i.test(head)) return r("HTML page (shown as text, never run)", "html htm xhtml", "text");
     if (/^<\?xml/.test(head)) return r("XML text", "xml gpx kml rss plist", "text");
     if (ext === "csv" || ext === "tsv") return r("Text, read as a table", "csv tsv", "csv");
     if (ext === "json" || ext === "geojson" || head[0] === "{" || head[0] === "[") return r("Text" + (head[0] === "{" || head[0] === "[" ? " that looks like JSON" : ""), "json geojson txt log ini toml md", "json");

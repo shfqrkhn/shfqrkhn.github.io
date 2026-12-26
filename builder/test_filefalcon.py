@@ -275,6 +275,12 @@ class FileFalcon(unittest.TestCase):
         self.assertEqual(self.pixel(40, 40), [0, 0, 0])
         self.assertEqual(self.pixel(80, 80), [255, 255, 255])
 
+    def test_many_comments_do_not_freeze_the_page(self):
+        self.open("trap.txt", b"<!--" + b"--><!--" * 280)
+        self.assertNotIn("SVG", self.text("#kind"))
+        self.open("drawing.svg", b"<?xml version='1.0'?>\n<!-- a -->\n<!-- b -->\n<!DOCTYPE svg>\n<svg></svg>")
+        self.assertIn("SVG drawing", self.text("#kind"))
+
     def test_hostile_files_do_not_break_the_page(self):
         self.open("bomb.png", png(60000, 60000))
         self.assertIn("too large to open", self.text("#view"))
