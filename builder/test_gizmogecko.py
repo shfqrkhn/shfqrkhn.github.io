@@ -1,0 +1,259 @@
+"""GizmoGecko source page, served as is over a local port, so its own CSP applies. Synthetic input."""
+import base64
+import functools
+import hashlib
+import re
+import shutil
+import tempfile
+import threading
+import unittest
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-GizmoGecko-v0.1.0.html"
+
+# Records which side each tone is wired to, and how many audio contexts were made.
+SPY = """(() => {
+  window.sides = []; window.contexts = 0;
+  const connect = AudioNode.prototype.connect;
+  AudioNode.prototype.connect = function (to, out, inp) {
+    if (to instanceof ChannelMergerNode) window.sides.push(inp);
+    return connect.apply(this, arguments);
+  };
+  const Real = window.AudioContext;
+  window.AudioContext = class extends Real { constructor() { super(); window.contexts++; } };
+})()"""
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+class GizmoGecko(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        cls.addClassCleanup(server.server_close)
+        cls.addClassCleanup(server.shutdown)
+        cls.url = "http://127.0.0.1:%d/" % server.server_address[1]
+        pw = sync_playwright().start()
+        cls.addClassCleanup(pw.stop)
+        cls.browser = pw.chromium.launch()
+        cls.addClassCleanup(cls.browser.close)
+
+    def setUp(self):
+        self.errors = []
+        self.open()
+
+    def open(self, init=None, **options):
+        ctx = self.browser.new_context(viewport={"width": 360, "height": 740}, **options)
+        self.addCleanup(ctx.close)
+        if init:
+            ctx.add_init_script(init)
+        self.page = page = ctx.new_page()
+        page.set_default_timeout(4000)
+        page.on("console", lambda m: m.type == "error" and self.errors.append(m.text))
+        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        page.on("request", lambda r: r.url.startswith((self.url, "data:", "blob:"))
+                or self.errors.append("request " + r.url))
+        page.goto(self.url)
+
+    def tearDown(self):
+        self.assertEqual(self.errors, [])
+
+    def click(self, name):
+        self.page.get_by_role("button", name=name, exact=True).click()
+
+    def text(self, selector):
+        return self.page.locator(selector).inner_text()
+
+    def focused(self):
+        return self.page.evaluate("document.activeElement.id")
+
+    def test_home_link_and_policy(self):
+        text = SOURCE.read_bytes().decode("utf8").replace("\r\n", "\n")
+        self.assertEqual(text.count('href="../"'), 1)
+        self.assertIn("default-src 'none'", text)
+        for tag in ("style", "script"):
+            body = re.search("<%s>(.*?)</%s>" % (tag, tag), text, re.S).group(1)
+            digest = base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
+            self.assertIn("%s-src 'sha256-%s'" % (tag, digest), text)
+        for banned in ("innerHTML", "setItem", "getUserMedia", "fetch(", "XMLHttpRequest"):
+            self.assertNotIn(banned, text.split("<script>")[1], banned)
+        self.assertEqual(self.page.title(), "GizmoGecko")
+
+    def test_keys_are_listed_and_tab_and_escape_stay_free(self):
+        self.page.keyboard.down("a")
+        self.assertIn("a (KeyA)", self.text("#keyLast"))
+        self.assertIn("KeyA", self.text("#keyHeld"))
+        self.page.keyboard.up("a")
+        self.assertNotIn("KeyA", self.text("#keyHeld"))
+        self.page.keyboard.press("a")
+        self.page.keyboard.press("Space")
+        self.assertEqual(self.page.locator("#keySeen li").count(), 2)
+        self.page.locator("#capture").focus()
+        self.page.keyboard.press("Tab")
+        self.assertNotEqual(self.focused(), "capture")
+        self.click("Clear keys")
+        self.assertEqual(self.page.locator("#keySeen li").count(), 0)
+
+    def test_capture_mode(self):
+        self.assertIn("hold Escape", self.text("#tab-keys"))
+        self.click("Start capture")
+        for key in ("Tab", "Space", "Enter", "Escape"):
+            self.page.keyboard.press(key)
+        self.assertEqual(self.focused(), "capture")
+        self.assertEqual(self.text("#capture"), "Stop capture")
+        self.assertEqual(self.page.locator("#keySeen li").count(), 4)
+        self.page.keyboard.down("Escape")
+        self.page.wait_for_function("() => document.getElementById('capture').textContent === 'Start capture'")
+        self.page.keyboard.up("Escape")
+        self.page.keyboard.press("Tab")
+        self.assertNotEqual(self.focused(), "capture")
+        self.click("Start capture")
+        self.click("Stop capture")
+        self.assertEqual(self.text("#capture"), "Start capture")
+
+    def test_mouse_buttons_wheel_and_bounce(self):
+        self.click("Mouse")
+        self.page.locator("#mousePad").scroll_into_view_if_needed()
+        box = self.page.locator("#mousePad").bounding_box()
+        self.page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        for button in ("left", "right", "middle"):
+            self.page.mouse.down(button=button)
+            self.page.mouse.up(button=button)
+        for name in ("Left: 1", "Right: 1", "Middle: 1"):
+            self.assertIn(name, self.text("#mouseCounts"))
+        self.assertIn("Fast repeats: 0", self.text("#mouseBounce"))
+        self.page.wait_for_timeout(600)
+        self.page.mouse.down()
+        self.page.mouse.up()
+        self.page.mouse.down()
+        self.page.mouse.up()
+        self.assertIn("Fast repeats: 1", self.text("#mouseBounce"))
+        self.page.mouse.wheel(0, 100)
+        self.page.wait_for_function("() => document.getElementById('mouseWheel').textContent.includes('down 1')")
+        self.click("Reset mouse")
+        self.assertIn("Left: 0", self.text("#mouseCounts"))
+
+    def test_touch_count_and_drawing(self):
+        self.open(has_touch=True)
+        self.click("Touch")
+        send = """([type, id, x]) => { const c = document.getElementById('touchArea'), r = c.getBoundingClientRect();
+            c.dispatchEvent(new PointerEvent(type, {pointerType: 'touch', pointerId: id, bubbles: true,
+                clientX: r.left + x, clientY: r.top + 20})); }"""
+        for event in (["pointerdown", 1, 10], ["pointerdown", 2, 60], ["pointermove", 1, 40]):
+            self.page.evaluate(send, event)
+        self.assertIn("Touching now: 2", self.text("#touchCount"))
+        for event in (["pointerup", 1, 40], ["pointercancel", 2, 60]):
+            self.page.evaluate(send, event)
+        self.assertIn("Touching now: 0", self.text("#touchCount"))
+        self.assertIn("Most at once: 2", self.text("#touchCount"))
+        inked = "() => { const c = document.getElementById('touchArea'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v); }"
+        self.assertTrue(self.page.evaluate(inked))
+        self.click("Clear drawing")
+        self.assertFalse(self.page.evaluate(inked))
+
+    def test_controller_and_drift(self):
+        self.click("Pad")
+        self.assertIn("No controller seen", self.text("#padState"))
+        self.page.evaluate("""() => { const pad = {index: 0, id: '<b>Synthetic pad</b>', axes: [0.25, 0],
+            buttons: [{pressed: true, value: 1}, {pressed: false, value: 0}]};
+            navigator.getGamepads = () => [pad]; }""")
+        self.page.wait_for_function("() => document.getElementById('padList').textContent.includes('Synthetic pad')")
+        shown = self.text("#padList")
+        for part in ("<b>Synthetic pad</b>", "Button 0: pressed", "Axis 0: 0.25"):
+            self.assertIn(part, shown)
+        self.click("Check drift")
+        self.page.wait_for_function("() => document.getElementById('drift').textContent.includes('Axis 0')")
+        self.assertIn("Axis 0: 0.25, may drift", self.text("#drift"))
+        self.assertIn("Axis 1: 0.00, steady", self.text("#drift"))
+
+    def test_resting_triggers_are_not_called_drift(self):
+        self.click("Pad")
+        self.page.evaluate("""() => { const pad = {index: 0, id: 'p', mapping: '', axes: [0.02, -1], buttons: []};
+            navigator.getGamepads = () => [pad]; }""")
+        self.page.wait_for_function("() => document.getElementById('padList').textContent.includes('Axis 1')")
+        self.click("Check drift")
+        self.page.wait_for_function("() => document.getElementById('drift').textContent.includes('Axis 1')")
+        self.assertIn("not judged", self.text("#drift"))
+        self.assertNotIn("may drift", self.text("#drift"))
+
+    def test_releasing_command_clears_held_keys(self):
+        self.page.keyboard.down("Meta")
+        self.page.evaluate("() => document.dispatchEvent(new KeyboardEvent('keydown', {key: 'c', code: 'KeyC', bubbles: true}))")
+        self.page.keyboard.up("Meta")
+        self.assertEqual(self.text("#keyHeld"), "None")
+
+
+    def test_screen_colours_close_by_tap_or_escape(self):
+        self.click("Screen")
+        colour = "() => getComputedStyle(document.getElementById('fill')).backgroundColor"
+        self.click("Red")
+        self.assertEqual(self.page.evaluate(colour), "rgb(255, 0, 0)")
+        size = self.page.locator("#fill").bounding_box()
+        self.assertEqual((size["width"], size["height"]), (360, 740))
+        self.page.locator("#fill").click()
+        self.assertFalse(self.page.locator("#fill").is_visible())
+        self.click("Black")
+        self.assertEqual(self.page.evaluate(colour), "rgb(0, 0, 0)")
+        self.page.keyboard.press("Escape")
+        self.page.locator("#fill").wait_for(state="hidden")
+        self.assertEqual(self.page.evaluate("document.activeElement.textContent"), "Black")
+
+    def test_speaker_sides_only_on_a_press(self):
+        self.open(init=SPY)
+        self.click("Sound")
+        self.assertEqual(self.page.evaluate("contexts"), 0)
+        self.click("Play left")
+        self.click("Play right")
+        self.assertEqual(self.page.evaluate("[sides, contexts]"), [[0, 1], 1])
+
+    def test_device_panel(self):
+        self.click("Device")
+        shown = self.text("#tab-device")
+        for part in ("Screen size", "Pixel ratio", "Language", "Time zone", "Processor cores", "Online",
+                     "Nothing is sent anywhere"):
+            self.assertIn(part, shown)
+
+    def test_unsupported_features_say_so(self):
+        self.open(init="delete window.AudioContext; delete window.webkitAudioContext;"
+                       "Object.defineProperty(Navigator.prototype, 'getGamepads', {value: undefined});")
+        self.click("Pad")
+        self.assertIn("no game controller support", self.text("#padState"))
+        self.click("Sound")
+        self.assertIn("cannot play test tones", self.text("#soundState"))
+        self.assertTrue(self.page.get_by_role("button", name="Play left").is_disabled())
+        self.click("Touch")
+        self.assertIn("No touch screen", self.text("#touchState"))
+
+    def test_nothing_is_saved_and_the_hub_look_is_used(self):
+        self.click("Look: switch to Dark")
+        self.assertEqual(self.page.locator("html").get_attribute("data-look"), "charcoal")
+        self.assertEqual(self.page.evaluate("localStorage.length + sessionStorage.length"), 0)
+        self.open(init="localStorage.setItem('hub.prefs.v1', '{\"look\":\"black\"}')")
+        self.assertEqual(self.page.locator("html").get_attribute("data-look"), "black")
+
+    def test_fits_narrow_screen_in_light_and_dark(self):
+        for dark in (False, True):
+            if dark:
+                self.page.locator("#look").click()
+            for name in ("Keys", "Mouse", "Touch", "Pad", "Screen", "Sound", "Device"):
+                self.click(name)
+                self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360, name)
+                small = self.page.evaluate("""() => [...document.querySelectorAll('button,a')]
+                    .filter(e => e.offsetParent && !e.classList.contains('skip'))
+                    .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
+                    .map(e => e.outerHTML.slice(0, 80))""")
+                self.assertEqual(small, [], name)
+
+
+if __name__ == "__main__":
+    unittest.main()

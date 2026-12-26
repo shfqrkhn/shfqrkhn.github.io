@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6ft8xtE0t0jmh1hfecZN7gIpv9xg+urshAWiFkRIANc='; style-src 'sha256-8kzVxWjVrSEQ0ZLwTWSw6XQX0LtJT7H9gGabYoV3La0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Science toys: falling sand, snow crystals and sound patterns.">
+<meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>FizzFerret</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;min-height:44px;display:inline-flex;align-items:center;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:44px;height:44px;border:0;background:none;box-shadow:none}
+.ib.sm svg{width:1.15em;height:1.15em}
+.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.omn-today{padding:var(--s1) var(--s4) var(--s2)}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
+/* OMNEVUM KIT:END */
+input[type=number]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+input[type=range]{width:100%;min-width:0;min-height:44px;margin:0;accent-color:var(--acc)}
+.btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
+.modes,.mats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:var(--s2) 0}
+.page h2{margin-top:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s2);align-items:end;margin:var(--s2) 0}
+.fields label{display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
+.note{color:var(--mut);font-size:.9rem}
+canvas{display:block;width:100%;max-width:480px;height:auto;margin:var(--s2) auto;border:1px solid var(--line);background:var(--card)}
+#sand{aspect-ratio:4/5;image-rendering:pixelated;touch-action:none}
+#flake,#plate{aspect-ratio:1}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network; no personal data; home link first; saves nothing.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
+<div class="wrap narrow">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>FizzFerret</h1>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <main id="main" tabindex="-1" class="page">
+    <p class="note">Small science toys. Nothing is saved.</p>
+    <nav class="modes" aria-label="Toys">
+      <button class="btn" type="button" data-tab="sand">Sand</button>
+      <button class="btn" type="button" data-tab="snow">Snow</button>
+      <button class="btn" type="button" data-tab="sound">Sound</button>
+    </nav>
+
+    <section class="card" id="tab-sand">
+      <h2>Grain Drain: falling sand</h2>
+      <div class="mats" id="mats" role="group" aria-label="Material">
+        <button class="btn" type="button" data-mat="1">Sand</button>
+        <button class="btn" type="button" data-mat="2">Water</button>
+        <button class="btn" type="button" data-mat="3">Wall</button>
+        <button class="btn" type="button" data-mat="4">Plant</button>
+        <button class="btn" type="button" data-mat="5">Fire</button>
+        <button class="btn" type="button" data-mat="0">Erase</button>
+      </div>
+      <canvas id="sand" width="80" height="100" role="img" aria-label="Sand box. Draw with a finger or mouse, or use the Drop button."></canvas>
+      <div class="row"><button class="btn" type="button" id="sandPause">Pause</button><button class="btn" type="button" id="sandStep">Step</button><button class="btn" type="button" id="sandClear">Clear</button><button class="btn main" type="button" id="sandDrop">Drop</button></div>
+      <div class="fields">
+        <label>Brush size <input id="brush" type="range" min="1" max="8" value="3"></label>
+        <label>Drop from left <input id="dropX" type="range" min="0" max="100" value="50"></label>
+        <label>Drop from top <input id="dropY" type="range" min="0" max="100" value="10"></label>
+      </div>
+      <p class="note">Plant drinks water and grows. Fire burns plant and water puts it out.</p>
+    </section>
+
+    <section class="card" id="tab-snow" hidden>
+      <h2>Flake Factory: snow crystals</h2>
+      <p class="note">This is a toy model, not a physics simulation. The same seed number, humidity and temperature remake the same crystal.</p>
+      <canvas id="flake" width="600" height="600" role="img" aria-label="Six-sided snow crystal"></canvas>
+      <div class="fields">
+        <label>Humidity (toy scale) <input id="humidity" type="range" min="1" max="10" value="5"></label>
+        <label>Temperature (toy scale, colder to warmer) <input id="temperature" type="range" min="1" max="10" value="5"></label>
+        <label>Seed number <input id="seed" type="number" min="0" max="999999" step="1" value="1" inputmode="numeric"></label>
+      </div>
+      <div class="row"><button class="btn main" type="button" id="grow">Grow</button><button class="btn" type="button" id="newSeed">New seed</button><button class="btn" type="button" id="png">Save PNG</button></div>
+      <p class="note" id="snowNote" role="status"></p>
+    </section>
+
+    <section class="card" id="tab-sound" hidden>
+      <h2>Hum Drum: sound patterns</h2>
+      <p class="note">Chladni figures: grains on a shaking square plate gather where it stays still. An idealised formula, so a real plate will differ.</p>
+      <canvas id="plate" width="480" height="480" role="img" aria-label="Square plate with grains"></canvas>
+      <p class="note" id="plateNote" role="status"></p>
+      <div class="fields">
+        <label>Mode number m <input id="modeM" type="range" min="1" max="9" value="3"></label>
+        <label>Mode number n <input id="modeN" type="range" min="1" max="9" value="2"></label>
+      </div>
+      <div class="row"><button class="btn" type="button" id="platePause">Pause</button><button class="btn" type="button" id="plateStep">Step</button><button class="btn" type="button" id="scatter">Scatter</button><button class="btn" type="button" id="tone">Play quiet tone</button></div>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var HUB = "hub.prefs.v1", root = document.documentElement;
+  function $(id) { return document.getElementById(id); }
+  function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  var still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var tab = "sand", paused = { sand: still, plate: still }, frame = 0;
+
+  // ----- falling sand -----
+  var EMPTY = 0, SAND = 1, WATER = 2, WALL = 3, PLANT = 4, FIRE = 5;
+  var COLOURS = [null, [201, 154, 60], [58, 123, 213], [124, 118, 110], [63, 154, 82], [226, 98, 43]];
+  var box = $("sand"), ctx = box.getContext("2d"), W = box.width, H = box.height;
+  var cells = new Uint8Array(W * H), life = new Uint8Array(W * H), moved = new Uint8Array(W * H);
+  var pic = ctx.createImageData(W, H), mat = SAND, pointer = null, flip = false;
+
+  function draw() {
+    var d = pic.data;
+    for (var i = 0; i < cells.length; i++) {
+      var c = COLOURS[cells[i]], p = i * 4;
+      if (c) { d[p] = c[0]; d[p + 1] = c[1]; d[p + 2] = c[2]; d[p + 3] = 255; } else d[p + 3] = 0;
+    }
+    ctx.putImageData(pic, 0, 0);
+  }
+  function paintAt(x, y) {
+    var r = Number($("brush").value);
+    for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) {
+      var a = x + dx, b = y + dy, i = b * W + a;
+      if (a < 0 || b < 0 || a >= W || b >= H || dx * dx + dy * dy > r * r) continue;
+      if (mat !== EMPTY && cells[i] !== EMPTY && mat !== WALL && mat !== FIRE) continue;
+      cells[i] = mat; life[i] = mat === FIRE ? 20 + Math.floor(Math.random() * 30) : 0;
+    }
+  }
+  function swap(i, j) { var t = cells[i]; cells[i] = cells[j]; cells[j] = t; moved[i] = moved[j] = 1; }
+  // Try to move cell i to column x, row y, if that cell is in the box and lighter.
+  function go(i, x, y) {
+    if (x < 0 || x >= W || y >= H) return false;
+    var j = y * W + x;
+    if (cells[j] !== EMPTY && !(cells[i] === SAND && cells[j] === WATER)) return false;
+    swap(i, j); return true;
+  }
+  function around(x, y, fn) {
+    if (x > 0) fn(y * W + x - 1);
+    if (x < W - 1) fn(y * W + x + 1);
+    if (y > 0) fn((y - 1) * W + x);
+    if (y < H - 1) fn((y + 1) * W + x);
+  }
+  function burn(i, x, y) {
+    var wet = false;
+    around(x, y, function (j) {
+      if (cells[j] === WATER) wet = true;
+      else if (cells[j] === PLANT && !moved[j] && Math.random() < 0.2) { cells[j] = FIRE; life[j] = 20 + Math.floor(Math.random() * 30); moved[j] = 1; }
+    });
+    if (wet || life[i] <= 1) cells[i] = EMPTY; else life[i]--;
+  }
+  function sandStep() {
+    moved.fill(0); flip = !flip;
+    for (var y = H - 1; y >= 0; y--) for (var k = 0; k < W; k++) {
+      var x = flip ? k : W - 1 - k, i = y * W + x, c = cells[i];
+      if (moved[i] || c === EMPTY || c === WALL) continue;
+      var side = Math.random() < 0.5 ? -1 : 1;
+      if (c === SAND || c === WATER) {
+        if (go(i, x, y + 1) || go(i, x + side, y + 1) || go(i, x - side, y + 1)) continue;
+        if (c === WATER) { if (!go(i, x + side, y)) go(i, x - side, y); }
+      } else if (c === PLANT) {
+        around(x, y, function (j) { if (cells[j] === WATER && !moved[j] && Math.random() < 0.08) { cells[j] = PLANT; moved[j] = 1; } });
+      } else burn(i, x, y);
+    }
+  }
+  function spot(e) {
+    var r = box.getBoundingClientRect();
+    return [Math.floor((e.clientX - r.left) / r.width * W), Math.floor((e.clientY - r.top) / r.height * H)];
+  }
+  box.addEventListener("pointerdown", function (e) {
+    e.preventDefault(); pointer = spot(e); box.setPointerCapture(e.pointerId); paintAt(pointer[0], pointer[1]); draw();
+  });
+  box.addEventListener("pointermove", function (e) {
+    if (!pointer) return;
+    var next = spot(e), n = Math.max(1, Math.abs(next[0] - pointer[0]), Math.abs(next[1] - pointer[1]));
+    for (var k = 1; k <= n; k++) paintAt(Math.round(pointer[0] + (next[0] - pointer[0]) * k / n), Math.round(pointer[1] + (next[1] - pointer[1]) * k / n));
+    pointer = next; draw();
+  });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (n) { box.addEventListener(n, function () { pointer = null; }); });
+  function material(m) {
+    mat = m;
+    all("[data-mat]").forEach(function (b) { b.setAttribute("aria-pressed", Number(b.getAttribute("data-mat")) === m ? "true" : "false"); });
+  }
+  all("[data-mat]").forEach(function (b) { b.addEventListener("click", function () { material(Number(b.getAttribute("data-mat"))); }); });
+  $("sandStep").addEventListener("click", function () { sandStep(); draw(); });
+  $("sandClear").addEventListener("click", function () { cells.fill(0); draw(); });
+  $("sandDrop").addEventListener("click", function () {
+    paintAt(Math.round(Number($("dropX").value) / 100 * (W - 1)), Math.round(Number($("dropY").value) / 100 * (H - 1))); draw();
+  });
+
+  // ----- snow crystal -----
+  // Toy growth on a hexagon grid, after C. Reiter's local rule. Whole numbers keep all six arms identical.
+  var R = 50, SIDE = 2 * R + 1, ONE = 1000000, grown = null;
+  function random(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), a | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function crystal(seed, humidity, temperature) {
+    var next = random(seed), near = [1, -1, SIDE, -SIDE, SIDE - 1, 1 - SIDE], inside = [], edge = [];
+    var s = new Int32Array(SIDE * SIDE), u = new Int32Array(SIDE * SIDE), open = new Uint8Array(SIDE * SIDE);
+    var beta = Math.round(ONE * (0.3 + humidity * 0.035)), gamma = ONE * 0.0005 * temperature, add = 0;
+    for (var q = -R; q <= R; q++) for (var r = -R; r <= R; r++) {
+      var far = Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r)), i = (q + R) * SIDE + r + R;
+      if (far > R) continue;
+      s[i] = beta;
+      if (far < R) inside.push(i); else edge.push(i);
+    }
+    var mid = R * SIDE + R, reach = false;
+    s[mid] = ONE;
+    for (var step = 0; step < 2500 && !reach; step++) {
+      if (step % 40 === 0) add = Math.round(gamma * (0.2 + 2.3 * next()));   // the air changes as the flake falls
+      var n, c, k;
+      for (n = 0; n < inside.length; n++) {
+        c = inside[n]; var live = s[c] >= ONE;
+        for (k = 0; k < 6 && !live; k++) if (s[c + near[k]] >= ONE) live = true;
+        open[c] = live ? 1 : 0;
+      }
+      for (n = 0; n < inside.length; n++) { c = inside[n]; u[c] = open[c] ? 0 : s[c]; }
+      for (n = 0; n < edge.length; n++) u[edge[n]] = beta;
+      for (n = 0; n < inside.length; n++) {
+        c = inside[n];
+        var sum = u[c - 1] + u[c + 1] + u[c - SIDE] + u[c + SIDE] + u[c + SIDE - 1] + u[c + 1 - SIDE];
+        var value = u[c] + Math.round((sum - 6 * u[c]) / 12);
+        if (open[c]) value += s[c] + add;
+        s[c] = Math.min(value, 2 * ONE);
+        if (value >= ONE && c !== mid) {
+          var cq = Math.floor(c / SIDE) - R, cr = c % SIDE - R;
+          if (Math.max(Math.abs(cq), Math.abs(cr), Math.abs(cq + cr)) >= R - 3) reach = true;
+        }
+      }
+    }
+    return s;
+  }
+  function grow() {
+    var seed = Math.floor(Number($("seed").value));
+    if (!(seed >= 0 && seed <= 999999)) { $("snowNote").textContent = "Seed number must be 0 to 999999."; return; }
+    var s = crystal(seed, Number($("humidity").value), Number($("temperature").value));
+    var c = $("flake"), g = c.getContext("2d"), size = c.width / (2 * R + 2) / Math.sqrt(3);
+    g.fillStyle = "#16283a"; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = "#e8f4ff";
+    for (var q = -R; q <= R; q++) for (var r = -R; r <= R; r++) {
+      if (s[(q + R) * SIDE + r + R] < ONE) continue;
+      var x = c.width / 2 + size * Math.sqrt(3) * (q + r / 2), y = c.height / 2 + size * 1.5 * r;
+      g.beginPath();
+      for (var k = 0; k < 6; k++) { var a = Math.PI / 6 + k * Math.PI / 3; g.lineTo(x + size * 1.08 * Math.cos(a), y + size * 1.08 * Math.sin(a)); }
+      g.fill();
+    }
+    grown = seed; $("snowNote").textContent = "Crystal for seed " + seed + ".";
+  }
+  $("grow").addEventListener("click", grow);
+  $("seed").addEventListener("keydown", function (e) { if (e.key === "Enter") grow(); });
+  $("humidity").addEventListener("change", grow);
+  $("temperature").addEventListener("change", grow);
+  $("newSeed").addEventListener("click", function () { $("seed").value = Math.floor(Math.random() * 1000000); grow(); });
+  $("png").addEventListener("click", function () {
+    var seed = grown;
+    if (seed === null) return;
+    $("flake").toBlob(function (blob) {
+      if (!blob) { $("snowNote").textContent = "Could not make the picture."; return; }
+      var a = document.createElement("a"), url = URL.createObjectURL(blob);
+      a.download = "fizzferret-crystal-" + seed + ".png"; a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+  });
+
+  // ----- sound patterns -----
+  var plate = $("plate"), pen = plate.getContext("2d"), GRAINS = 3000, gx = new Float32Array(GRAINS), gy = new Float32Array(GRAINS);
+  function modes() { return [Number($("modeM").value), Number($("modeN").value)]; }
+  // How much the plate moves at (x, y), each from 0 to 1: 0 means still.
+  function shake(x, y, m, n) {
+    return Math.abs(Math.cos(n * Math.PI * x) * Math.cos(m * Math.PI * y) - Math.cos(m * Math.PI * x) * Math.cos(n * Math.PI * y)) / 2;
+  }
+  function drawPlate() {
+    var mn = modes(), size = plate.width, total = 0;
+    pen.clearRect(0, 0, size, size);
+    pen.fillStyle = getComputedStyle(root).getPropertyValue("--fg");
+    for (var i = 0; i < GRAINS; i++) { pen.fillRect(gx[i] * (size - 2), gy[i] * (size - 2), 2, 2); total += shake(gx[i], gy[i], mn[0], mn[1]); }
+    plate.setAttribute("data-spread", String(total / GRAINS));
+  }
+  function settle(times) {
+    var mn = modes(), m = mn[0], n = mn[1];
+    if (m === n) return;
+    for (var t = 0; t < times; t++) for (var i = 0; i < GRAINS; i++) {
+      var d = 0.06 * shake(gx[i], gy[i], m, n);
+      gx[i] = Math.min(1, Math.max(0, gx[i] + d * (Math.random() * 2 - 1)));
+      gy[i] = Math.min(1, Math.max(0, gy[i] + d * (Math.random() * 2 - 1)));
+    }
+  }
+  function scatter() { for (var i = 0; i < GRAINS; i++) { gx[i] = Math.random(); gy[i] = Math.random(); } drawPlate(); }
+  var audio = null;
+  function hush() { if (audio) { audio.close(); audio = null; } }
+  function changedModes() {
+    var mn = modes();
+    $("plateNote").textContent = mn[0] === mn[1] ? "m = " + mn[0] + ", n = " + mn[1] + ": choose two different numbers to get a pattern." : "Pattern for m = " + mn[0] + ", n = " + mn[1] + ".";
+    hush(); scatter();
+  }
+  $("modeM").addEventListener("input", changedModes);
+  $("modeN").addEventListener("input", changedModes);
+  $("scatter").addEventListener("click", scatter);
+  $("plateStep").addEventListener("click", function () { settle(10); drawPlate(); });
+  $("tone").addEventListener("click", function () {   // sound only ever starts from this press
+    var Ctx = window.AudioContext || window.webkitAudioContext, mn = modes();
+    if (!Ctx) { $("plateNote").textContent = "This browser cannot play the tone."; return; }
+    hush(); audio = new Ctx();
+    var osc = audio.createOscillator(), gain = audio.createGain(), now = audio.currentTime, mine = audio;
+    osc.frequency.value = 100 + 12 * (mn[0] * mn[0] + mn[1] * mn[1]);   // higher modes, higher note; not a real plate's pitch
+    gain.gain.setValueAtTime(0, now); gain.gain.linearRampToValueAtTime(0.04, now + 0.05); gain.gain.linearRampToValueAtTime(0, now + 1.2);
+    osc.connect(gain); gain.connect(audio.destination); osc.start(now); osc.stop(now + 1.25);
+    osc.onended = function () { if (audio === mine) hush(); };
+  });
+
+  // ----- loop: runs only for the toy on screen, in a visible page, when not paused -----
+  function active() { return tab === "sand" ? "sand" : tab === "sound" ? "plate" : null; }
+  function running(name) { return active() === name && !paused[name] && !document.hidden; }
+  function tick() {
+    frame = 0;
+    if (running("sand")) { if (pointer) paintAt(pointer[0], pointer[1]); sandStep(); draw(); }
+    else if (running("plate")) { settle(1); drawPlate(); }
+    else return;
+    frame = requestAnimationFrame(tick);
+  }
+  function sync() {
+    ["sand", "plate"].forEach(function (name) {
+      $(name).setAttribute("data-running", running(name) ? "true" : "false");
+      $(name + "Pause").textContent = paused[name] ? "Play" : "Pause";
+    });
+    var go = running("sand") || running("plate");
+    if (go && !frame) frame = requestAnimationFrame(tick);
+    if (!go && frame) { cancelAnimationFrame(frame); frame = 0; }
+  }
+  ["sand", "plate"].forEach(function (name) { $(name + "Pause").addEventListener("click", function () { paused[name] = !paused[name]; sync(); }); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) hush(); sync(); });
+  function show(name) {
+    tab = name; pointer = null; if (name !== "sound") hush();
+    all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
+    if (name === "snow" && grown === null) grow();
+    sync();
+  }
+  all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-tab")); }); });
+
+  // ----- look: follows the hub choice; a change here lasts until the page closes -----
+  function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function readLook() {
+    var p = null; try { p = JSON.parse(localStorage.getItem(HUB) || "null"); } catch (e) {}
+    if (!p || typeof p !== "object") return null;
+    var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look;
+    return ["paper", "charcoal", "black", "ink"].indexOf(l) >= 0 ? l : null;
+  }
+  var chosen = null;
+  function paintLook() {
+    var look = chosen || readLook() || sys(), d = look === "charcoal" || look === "black", lb = $("look"), nx = d ? "Light" : "Dark";
+    root.setAttribute("data-look", look);
+    lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
+    drawPlate();
+  }
+  $("look").addEventListener("click", function () {
+    var cur = root.getAttribute("data-look");
+    chosen = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; paintLook();
+  });
+  window.addEventListener("storage", function (e) { if (e.key === HUB || e.key === null) { chosen = null; paintLook(); } });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", paintLook); } catch (e) {}
+
+  material(SAND); changedModes(); paintLook(); show("sand"); draw();
+})();
+</script>
+</body>
+</html>

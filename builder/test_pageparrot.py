@@ -1,0 +1,344 @@
+"""PageParrot source page, served as is over a local port, so its own CSP applies. Synthetic data, fake speech."""
+import functools
+import json
+import shutil
+import tempfile
+import threading
+import unittest
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-PageParrot-v0.1.0.html"
+STORE = "omn.apps.pageparrot.v1"
+# Records what would be spoken; tests fire the events themselves.
+FAKE = """
+window.utter = [];
+window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+Object.defineProperty(window, "speechSynthesis", { configurable: true, value: {
+  speak: function (u) { window.utter.push(u); }, cancel: function () {}, pause: function () {}, resume: function () {},
+  getVoices: function () { return []; } } });
+"""
+NONE = 'Object.defineProperty(window, "speechSynthesis", { configurable: true, value: undefined });'
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+class PageParrot(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        cls.addClassCleanup(server.server_close)
+        cls.addClassCleanup(server.shutdown)
+        cls.url = "http://127.0.0.1:%d/" % server.server_address[1]
+        pw = sync_playwright().start()
+        cls.addClassCleanup(pw.stop)
+        cls.browser = pw.chromium.launch()
+        cls.addClassCleanup(cls.browser.close)
+
+    def setUp(self):
+        self.errors = []
+        self.open(FAKE)
+
+    def open(self, script):
+        ctx = self.browser.new_context(viewport={"width": 360, "height": 800})
+        self.addCleanup(ctx.close)
+        ctx.add_init_script(script)
+        self.ctx = ctx
+        self.page = self.new_page()
+
+    def new_page(self):
+        page = self.ctx.new_page()
+        page.set_default_timeout(4000)
+        page.on("console", lambda m: m.type == "error" and self.errors.append(m.text))
+        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        page.on("request", lambda r: r.url.startswith((self.url, "data:", "blob:"))
+                or self.errors.append("request " + r.url))
+        page.on("dialog", lambda d: d.accept())
+        page.goto(self.url)
+        return page
+
+    def tearDown(self):
+        self.assertEqual(self.errors, [])
+
+    def click(self, name):
+        self.page.get_by_role("button", name=name, exact=True).click()
+
+    def saved(self):
+        return json.loads(self.page.evaluate("k => localStorage.getItem(k)", STORE))
+
+    def show(self, text):
+        self.page.fill("#text", text)
+        self.click("Show text")
+
+    def words(self):
+        return self.page.locator("#reader .w").all_inner_texts()
+
+    def msg(self):
+        return self.page.locator("#msg").inner_text()
+
+    def said(self):
+        return self.page.evaluate("window.utter.map(u => u.text)")
+
+    def fire(self, event, arg="{}"):
+        self.page.evaluate("window.utter[window.utter.length - 1].%s(%s)" % (event, arg))
+
+    def lit(self):
+        return self.page.locator("#reader .w.on").all_inner_texts()
+
+    def focused(self):
+        return self.page.evaluate("document.activeElement.id || document.activeElement.textContent")
+
+    def put(self, raw):
+        self.page.evaluate("([k, v]) => localStorage.setItem(k, v)", [STORE, raw])
+        self.page.reload()
+
+    def unread(self):
+        return self.page.evaluate("k => localStorage.getItem(k + '.unread')", STORE)
+
+    def test_home_link_and_policy(self):
+        text = SOURCE.read_text("utf8")
+        self.assertEqual(text.count('href="../"'), 1)
+        self.assertIn("default-src 'none'", text)
+        self.assertNotIn("innerHTML", text.split("<script>")[1])
+        self.assertEqual(self.page.title(), "PageParrot")
+
+    def test_text_is_shown_as_text_and_kept(self):
+        self.show("<b>Hello</b> there.\nSecond line")
+        self.assertEqual(self.words(), ["<b>Hello</b>", "there.", "Second", "line"])
+        self.assertEqual(self.page.locator("#reader p").count(), 2)
+        self.page.reload()
+        self.assertEqual(self.words()[0], "<b>Hello</b>")
+        self.assertEqual(self.page.input_value("#text"), "<b>Hello</b> there.\nSecond line")
+
+    def test_settings_apply_and_persist(self):
+        self.show("Some words")
+        self.page.fill("#size", "40")
+        self.page.fill("#line", "2")
+        self.page.fill("#letter", "0.1")
+        self.page.select_option("#font", "serif")
+        self.page.fill("#speed", "0.7")
+        self.page.reload()
+        style = self.page.eval_on_selector("#reader", "e => [e.style.fontSize, e.style.lineHeight, "
+                                          "e.style.letterSpacing, e.style.fontFamily]")
+        self.assertEqual(style[:3], ["40px", "2", "0.1em"])
+        self.assertIn("Georgia", style[3])
+        self.assertEqual(self.page.input_value("#speed"), "0.7")
+
+    def test_open_a_file(self):
+        self.page.locator("#open").set_input_files(
+            {"name": "story.md", "mimeType": "text/markdown", "buffer": "\ufeffA red hen".encode()})
+        self.page.wait_for_selector("#reader .w")
+        self.assertEqual(self.words(), ["A", "red", "hen"])
+        self.assertEqual(self.saved()["text"], "A red hen")
+
+    def test_size_caps(self):
+        self.show("short")
+        self.show("word " * 5000)
+        self.assertIn("too long to keep", self.msg())
+        self.assertEqual(self.saved()["text"], "short")
+        self.page.locator("#open").set_input_files(
+            {"name": "big.txt", "mimeType": "text/plain", "buffer": b"word " * 50000})
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('too long to open')")
+        self.assertEqual(len(self.words()), 5000)
+
+    def test_a_long_text_does_not_erase_the_kept_one(self):
+        self.show("My precious story.")
+        self.show("word " * 4100)
+        self.assertIn("still saved", self.msg())
+        self.page.reload()
+        self.assertEqual(self.page.input_value("#text"), "My precious story.")
+
+    def test_a_failing_voice_shows_the_game_word(self):
+        self.click("Find")
+        self.click("Start")
+        self.assertFalse(self.page.locator("#findAsk").is_visible())
+        self.fire("onerror", "{error: 'synthesis-failed'}")
+        self.assertTrue(self.page.locator("#findAsk b").inner_text())
+        self.assertIn("voice", self.msg())
+
+
+    def test_read_aloud_highlight_pause_and_stop(self):
+        self.show("The cat sat. A dog ran.")
+        self.page.fill("#speed", "1.2")
+        self.click("Play")
+        self.assertEqual(self.said(), ["The cat sat."])
+        self.assertEqual(self.page.evaluate("window.utter[0].rate"), 1.2)
+        self.fire("onboundary", "{name: 'word', charIndex: 4}")
+        self.assertEqual(self.lit(), ["cat"])
+        self.click("Pause")
+        self.click("Play")
+        self.assertEqual(self.said()[-1], "cat sat.")
+        self.fire("onend")
+        self.assertEqual(self.said()[-1], "A dog ran.")
+        self.fire("onboundary", "{name: 'word', charIndex: 2}")
+        self.assertEqual(self.lit(), ["dog"])
+        self.click("Stop")
+        self.assertEqual(self.lit(), [])
+        self.fire("onend")  # a late event from the stopped voice starts nothing
+        self.assertEqual(len(self.said()), 3)
+        self.click("Play")
+        self.assertEqual(self.said()[-1], "The cat sat.")
+        self.fire("onerror", "{error: 'synthesis-failed'}")
+        self.assertIn("could not read", self.msg())
+
+    def test_tap_a_word(self):
+        self.show("The rabbit, ship")
+        self.page.locator("#reader .w", has_text="rabbit").click()
+        self.assertEqual(self.said(), ["rabbit"])
+        self.assertIn("rab · bit", self.page.locator("#chunks").inner_text())
+        self.assertIn("Rough split", self.page.locator("#split").inner_text())
+        self.page.keyboard.press("ArrowRight")
+        self.page.keyboard.press("Enter")
+        self.assertEqual(self.said()[-1], "ship")
+        self.assertIn("sh · ip", self.page.locator("#chunks").inner_text())
+        self.assertEqual(self.page.locator("#reader .w[tabindex='0']").count(), 1)
+
+    def test_find_the_word(self):
+        self.click("Find")
+        self.click("Start")
+        target = self.said()[-1]
+        choices = self.page.locator("#choices button")
+        self.assertEqual(choices.count(), 4)
+        wrong = [w for w in choices.all_inner_texts() if w != target][0]
+        self.click(wrong)
+        self.assertIn("Try again", self.page.locator("#findNote").inner_text())
+        self.assertEqual(self.focused(), wrong)
+        self.click(target)
+        self.assertIn("Yes", self.page.locator("#findNote").inner_text())
+        self.assertEqual(self.focused(), "findNext")
+        self.page.keyboard.press("Enter")
+        self.assertEqual(self.focused(), "findHear")
+        self.assertNotEqual(self.said()[-1], target)
+        for _ in range(7):
+            self.click(self.said()[-1])
+            self.page.locator("#findNext").click()
+        self.assertIn("7 of 8 right first time", self.page.locator("#findNote").inner_text())
+        self.assertEqual(self.focused(), "findStart")
+
+    def test_letters_in_order(self):
+        self.click("Spell")
+        self.click("Start")
+        word = self.said()[-1]
+        tiles = self.page.locator("#tiles button")
+        self.assertEqual(sorted(tiles.all_inner_texts()), sorted(word))
+        self.assertNotEqual("".join(tiles.all_inner_texts()), word)
+
+        def tap(letter):
+            self.page.locator("#tiles button:not([aria-disabled=true])", has_text=letter).first.click()
+
+        shown = "".join(tiles.all_inner_texts())
+        for letter in shown:  # wrong order: tiles come back
+            tap(letter)
+        self.assertIn("Not yet", self.page.locator("#spellNote").inner_text())
+        self.assertEqual(self.page.locator("#tiles button[aria-disabled=true]").count(), 0)
+        tap(word[0])
+        self.click("Undo letter")
+        self.assertEqual(self.page.locator("#answer").inner_text().strip(), "_ " * (len(word) - 1) + "_")
+        for letter in word:
+            tap(letter)
+        self.assertIn("Yes", self.page.locator("#spellNote").inner_text())
+        self.assertEqual(self.focused(), "spellNext")
+
+    def test_without_speech_it_says_so_and_games_still_work(self):
+        self.open(NONE)
+        self.assertIn("not available", self.page.locator("#noSpeech").inner_text())
+        self.assertTrue(self.page.locator("#play").is_disabled())
+        self.show("a ship")
+        self.page.locator("#reader .w", has_text="ship").click()
+        self.assertIn("sh · ip", self.page.locator("#chunks").inner_text())
+        self.click("Find")
+        self.click("Start")
+        self.click(self.page.locator("#findAsk b").inner_text())
+        self.assertIn("Yes", self.page.locator("#findNote").inner_text())
+        self.click("Spell")
+        self.click("Start")
+        self.assertTrue(self.page.locator("#spellAsk b").inner_text())
+
+    def test_unreadable_data_is_kept_and_saving_held_for_a_second_one(self):
+        self.put("{not json")
+        self.assertIn("could not be read", self.msg())
+        self.assertEqual(self.unread(), "{not json")
+        self.show("new text")
+        self.assertEqual(self.saved()["text"], "new text")
+        self.put("[2]")
+        self.assertIn("will not be overwritten", self.msg())
+        self.show("other")
+        self.assertEqual(self.page.evaluate("k => localStorage.getItem(k)", STORE), "[2]")
+        self.assertEqual(self.unread(), "{not json")
+        self.assertEqual(self.words(), ["other"])
+        self.click("Delete all")
+        self.assertIsNone(self.unread())
+        self.show("again")
+        self.assertEqual(self.saved()["text"], "again")
+
+    def test_bad_values_are_clamped(self):
+        self.put(json.dumps({"app": "pageparrot", "schema": 1, "size": 9999, "line": "x", "letter": -4,
+                             "font": "toString", "speed": None, "text": "ok " * 9000}))
+        self.assertEqual([self.page.input_value("#" + i) for i in ("size", "line", "letter", "font", "speed")],
+                         ["64", "1.6", "0", "sans", "0.9"])
+        self.assertLessEqual(len(self.page.input_value("#text")), 20000)
+        self.assertIsNone(self.unread())
+
+    def test_a_refused_save_warns_and_keeps_the_screen(self):
+        self.show("first")
+        self.page.evaluate("() => { window.real = Storage.prototype.setItem; "
+                           "Storage.prototype.setItem = () => { throw new Error('full'); }; }")
+        self.show("second")
+        self.assertIn("Could not save", self.msg())
+        self.assertEqual(self.words(), ["second"])
+        self.page.evaluate("() => { Storage.prototype.setItem = window.real; }")
+        self.page.fill("#size", "30")
+        self.assertEqual((self.saved()["text"], self.saved()["size"]), ("second", 30))
+
+    def test_another_tab_is_not_overwritten(self):
+        self.show("mine")
+        first, other = self.page, self.new_page()
+        self.page = other
+        self.show("theirs")
+        other.fill("#size", "50")
+        self.page = first
+        first.wait_for_function("() => document.getElementById('reader').textContent.includes('theirs')")
+        self.assertEqual(first.input_value("#size"), "50")
+        first.fill("#text", "half typed")  # a draft survives the other tab
+        other.fill("#speed", "1.3")
+        first.wait_for_function("() => document.getElementById('speed').value === '1.3'")
+        self.assertEqual(first.input_value("#text"), "half typed")
+        # even before the other tab is heard from, only the changed setting is written
+        first.evaluate("k => { const d = JSON.parse(localStorage.getItem(k)); d.text = 'newer'; "
+                       "localStorage.setItem(k, JSON.stringify(d)); }", STORE)
+        first.fill("#line", "2")
+        self.assertEqual((self.saved()["text"], self.saved()["line"]), ("newer", 2))
+
+    def test_fits_narrow_screen_in_light_and_dark(self):
+        self.show("A cat and a dog. " * 5 + "x" * 80)
+        self.page.fill("#size", "64")
+        self.page.fill("#letter", "0.3")
+        for dark in (False, True):
+            if dark:
+                self.page.locator("#look").click()
+            for name in ("Read", "Find", "Spell"):
+                self.click(name)
+                if name != "Read" and not dark:
+                    self.click("Start")
+                self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360, name)
+                small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input,textarea')]
+                    .filter(e => e.type !== 'file' && e.offsetParent)
+                    .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
+                    .map(e => e.outerHTML.slice(0, 80))""")
+                self.assertEqual(small, [], name)
+                unnamed = self.page.evaluate("""() => [...document.querySelectorAll('input,select,textarea')]
+                    .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
+                self.assertEqual(unnamed, [], name)
+
+
+if __name__ == "__main__":
+    unittest.main()

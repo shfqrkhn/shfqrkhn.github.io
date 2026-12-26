@@ -199,6 +199,9 @@
     }
   ],
   "exactKeys": {
+    "omn.apps.pageparrot.v1": "pageparrot",
+    "omn.apps.ballotbadger.v1": "ballotbadger",
+    "omn.apps.mindmoose.v1": "mindmoose",
     "omn.references.pantrypanda.v1": "pantrypanda",
     "omn.apps.memoirmarmot.v1": "memoirmarmot",
     "omn.games.cluecaboodle.v1": "cluecaboodle",

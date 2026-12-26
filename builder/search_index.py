@@ -139,6 +139,11 @@ def _shelves(found, courses, shelves, xref):
         if rows:
             out.append(_heading(ident, title, '<ul class="lib-list">%s</ul>'
                                 % "".join(_link(r[1], r[0], "archived" if r[6] else "", r[3]) for r in rows)))
+
+    # Pages that live in the Library itself but are not something to read.
+    rows = sorted((r for r, _ in found if r[2] in ("apps", "tools", "games") and re.fullmatch("library/[a-z]+/", r[1])), key=lambda r: fold(r[0]))
+    if rows:
+        out.append(_heading("toys", "Tools and toys", '<ul class="lib-list">%s</ul>' % "".join(_link(r[1], r[0]) for r in rows)))
     return "".join(out)
 
 
