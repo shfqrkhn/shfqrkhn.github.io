@@ -143,6 +143,16 @@ class Directory(unittest.TestCase):
 ENGINE = Path(__file__).resolve().parents[1] / "sources" / "engine" / "ENGN-Search.js"
 
 
+class Shelves(unittest.TestCase):
+    def test_a_course_left_off_every_shelf_is_listed_under_more(self):
+        courses = [{"id": "a", "href": "c/a/", "title": "Placed"}, {"id": "b", "href": "c/b/", "title": "Loose"}]
+        found = [(["Placed", "c/a/", "courses", "", [], "", False], ""), (["Loose", "c/b/", "courses", "", [], "", False], "")]
+        out = search_index._shelves(found, courses, [("s", "Shelf", ["a"])], {})
+        self.assertIn('id="shelf-more"', out)
+        self.assertIn("Loose", out.split('id="shelf-more"')[1])
+        self.assertEqual(1, out.count("Placed"))
+
+
 class Fold(unittest.TestCase):
     """Search matches what was typed: symbols match nothing, accents and non-Latin text match their own letters."""
 

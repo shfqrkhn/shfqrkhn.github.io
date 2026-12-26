@@ -1,11 +1,11 @@
 """Phase 10 AgendaAnchor: ICS export of review and follow-up dates, overdue list on open.
-Runs Chromium against the BUILT page (site/*/agendaanchor-sessions/index.html) with external requests blocked.
+Runs Chromium against the BUILT page (site/apps/tickletodo-tasks/agendaanchor/index.html) with external requests blocked.
 Usage: python test_p10_agendaanchor.py   (build first). Synthetic data only."""
 import sys, os, re, glob, datetime
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
-PAGE = [os.environ["P10_PAGE"]] if os.environ.get("P10_PAGE") else glob.glob(os.path.join(ROOT, "site", "*", "agendaanchor-sessions", "index.html"))
+PAGE = [os.environ["P10_PAGE"]] if os.environ.get("P10_PAGE") else glob.glob(os.path.join(ROOT, "site", "apps", "tickletodo-tasks", "agendaanchor", "index.html"))
 assert PAGE, "build the site first"
 URL = "file:///" + PAGE[0].replace("\\", "/")
 res = []

@@ -62,6 +62,71 @@ def docx():
     return out.getvalue()
 
 
+def zipped(parts, method=zipfile.ZIP_DEFLATED):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", method) as z:
+        for name, body in parts.items():
+            z.writestr(name, body)
+    return out.getvalue()
+
+
+RELS = '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">%s</Relationships>'
+OFFICE = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+
+
+def rels(*items):
+    return RELS % "".join('<Relationship Id="%s" Type="%s/%s" Target="%s"/>' % (i, OFFICE, kind, to) for i, kind, to in items)
+
+
+def xlsx():
+    """Two sheets (the second listed first, to check the order), shared and inline words, a date, a gap and a formula."""
+    ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="%s"' % OFFICE
+    sheet = lambda rows: "<worksheet %s><sheetData>%s</sheetData></worksheet>" % (ns, rows)
+    return zipped({
+        "xl/workbook.xml": '<workbook %s><sheets><sheet name="Costs" sheetId="2" r:id="b"/>'
+            '<sheet name="Spare" sheetId="1" state="hidden" r:id="a"/></sheets></workbook>' % ns,
+        "xl/_rels/workbook.xml.rels": rels(("a", "worksheet", "worksheets/sheet1.xml"), ("b", "worksheet", "/xl/worksheets/sheet2.xml")),
+        "xl/sharedStrings.xml": '<sst %s><si><t>Item</t></si><si><r><t>Te</t></r><r><t>a | *bags*</t></r><rPh><t>no</t></rPh></si></sst>' % ns,
+        "xl/styles.xml": '<styleSheet %s><numFmts><numFmt numFmtId="164" formatCode="[$-809]dd/mm/yyyy"/></numFmts>'
+            '<cellXfs><xf numFmtId="0"/><xf numFmtId="164"/></cellXfs></styleSheet>' % ns,
+        "xl/worksheets/sheet1.xml": sheet('<row r="1"><c r="A1" t="inlineStr"><is><t>kept</t></is></c></row>'),
+        "xl/worksheets/sheet2.xml": sheet(
+            '<row r="1"><c r="A1" t="s"><v>0</v></c><c r="C1" t="str"><v>When</v></c></row>'
+            '<row r="3"><c r="A3" t="s"><v>1</v></c><c r="B3"><f>1+2</f><v>3</v></c><c r="C3" s="1"><v>45292</v></c></row>'),
+    })
+
+
+def pptx():
+    """Two slides in an order that differs from their file names: a title, indented points, a table and a speaker note."""
+    ns = ('xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" '
+          'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="%s"' % OFFICE)
+    para = lambda t, lvl=0: '<a:p><a:pPr lvl="%d"/><a:r><a:t>%s</a:t></a:r></a:p>' % (lvl, t)
+    shape = lambda kind, body: ('<p:sp><p:nvSpPr><p:nvPr>%s</p:nvPr></p:nvSpPr><p:txBody>%s</p:txBody></p:sp>'
+                                % (kind and '<p:ph type="%s"/>' % kind, body))
+    cell = lambda t: "<a:tc><a:txBody>%s</a:txBody></a:tc>" % para(t)
+    table = "<p:graphicFrame><a:graphic><a:graphicData><a:tbl>%s</a:tbl></a:graphicData></a:graphic></p:graphicFrame>" % (
+        "".join("<a:tr>%s%s</a:tr>" % (cell(a), cell(b)) for a, b in (("Day", "Plan"), ("One", "Walk"))))
+    slide = lambda body, more="": "<p:sld %s%s><p:cSld><p:spTree>%s</p:spTree></p:cSld></p:sld>" % (ns, more, body)
+    return zipped({
+        "ppt/presentation.xml": '<p:presentation %s><p:sldIdLst><p:sldId id="256" r:id="s2"/><p:sldId id="257" r:id="s1"/>'
+            '</p:sldIdLst></p:presentation>' % ns,
+        "ppt/_rels/presentation.xml.rels": rels(("s1", "slide", "slides/slide1.xml"), ("s2", "slide", "slides/slide2.xml")),
+        "ppt/slides/slide1.xml": slide(table, ' show="0"'),
+        "ppt/slides/slide2.xml": slide(shape("title", para("Spring outing")) + shape("", para("Bring water") + para("two bottles", 1))),
+        "ppt/slides/_rels/slide2.xml.rels": rels(("n", "notesSlide", "../notesSlides/notesSlide1.xml")),
+        "ppt/notesSlides/notesSlide1.xml": "<p:notes %s><p:cSld><p:spTree>%s%s</p:spTree></p:cSld></p:notes>" % (
+            ns, shape("sldNum", para("7")), shape("body", para("Say hello first"))),
+    })
+
+
+def pdf(*streams, trailer=b""):
+    """A bare PDF: one compressed content stream for each page."""
+    out = b"%PDF-1.7\n"
+    for n, body in enumerate(streams):
+        out += b"%d 0 obj\n<< /Filter /FlateDecode >>\nstream\n%s\nendstream\nendobj\n" % (n + 1, zlib.compress(body))
+    return out + b"trailer\n<< " + trailer + b" >>\n%%EOF\n"
+
+
 def wav():
     """Half a second of quiet 8-bit mono sound."""
     data = bytes([128, 140] * 2000)
@@ -377,6 +442,62 @@ class FileFalcon(unittest.TestCase):
         button.press("Enter")
         self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('could not be turned')")
 
+    def test_excel_saves_each_sheet_as_a_table(self):
+        self.open("Spend.xlsx", xlsx())
+        name, text = self.markdown()
+        self.assertEqual(name, "Spend.md")
+        self.assertEqual(text, "## Costs\n\n| Item |  | When |\n| --- | --- | --- |\n| Tea \\| \\*bags\\* | 3 | 2024-01-01 |\n"
+                               "\n## Spare (hidden sheet)\n\n| kept |\n| --- |\n")
+
+    def test_slides_save_in_show_order_with_notes(self):
+        self.open("talk.pptx", pptx())
+        name, text = self.markdown()
+        self.assertEqual(name, "talk.md")
+        self.assertEqual(text, "## Slide 1: Spring outing\n\n- Bring water\n  - two bottles\n\nNotes:\n\nSay hello first\n"
+                               "\n## Slide 2 (hidden)\n\n| Day | Plan |\n| --- | --- |\n| One | Walk |\n")
+
+    def test_office_xml_entities_cdata_comments_and_broken_tags(self):
+        ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:rel="%s"' % OFFICE
+        def book(cell):
+            return zipped({
+                "xl/workbook.xml": "<?xml version='1.0'?>\n<!-- <sheet name='no'/> --><workbook %s><sheets>"
+                    "<sheet name='A &amp; B &#x2713;' sheetId='1' rel:id='a'/></sheets></workbook>" % ns,
+                "xl/_rels/workbook.xml.rels": rels(("a", "worksheet", "worksheets/sheet1.xml")),
+                "xl/worksheets/sheet1.xml": "<worksheet %s><sheetData><row>%s</row></sheetData></worksheet>" % (ns, cell),
+            })
+        self.open("odd.xlsx", book('<c r="A1" t="inlineStr"><is><t>&lt;x&gt; &quot;q&quot; &amp;lt; <![CDATA[1<2 &amp;]]></t></is></c>'))
+        _, text = self.markdown()
+        self.assertIn("## A & B \u2713\n", text)
+        self.assertIn('x> "q" &', text)
+        self.assertIn("2 &amp;", text.replace("\\", ""))
+        self.open("torn.xlsx", book('<c r="A1"><v>1</c></v>'))
+        self.page.get_by_role("button", name="Save as Markdown", exact=True).press("Enter")
+        expect(self.page.locator("#msg")).to_contain_text("could not be turned")
+
+    def test_simple_pdf_text_saves_as_markdown(self):
+        self.open("letter.pdf", pdf(b"BT (# not a heading) Tj ET BT (Caf\\351 \\223open\\224) Tj ET BT [(Sec) -20 (ond)] TJ ET",
+                                    b"BT (Page two <b>) Tj ET"))
+        name, text = self.markdown()
+        self.assertEqual(name, "letter.md")
+        self.assertEqual(text, "\\# not a heading Caf\u00e9 \u201copen\u201d Second\n\nPage two \\<b>\n")
+
+    def test_pdf_and_office_limits_are_said(self):
+        button = self.page.get_by_role("button", name="Save as Markdown", exact=True)
+        def press(name, data, words):
+            self.open(name, data)
+            button.press("Enter")
+            expect(self.page.locator("#msg")).to_contain_text(words)
+        press("locked.pdf", pdf(b"BT (x) Tj ET", trailer=b"/Encrypt 9 0 R"), "password")
+        press("scan.pdf", pdf(b"q 1 0 0 1 0 0 cm /Im0 Do Q"), "not read any text")
+        press("glyphs.pdf", pdf(b"BT (\\000\\003\\000\\004) Tj ET"), "not read any text")
+        press("broken.xlsx", b"PK\x03\x04\0\0\0\0", "could not be turned")
+        press("bomb.pptx", zipped({"ppt/presentation.xml": b" " * (41 * 1024 * 1024)}), "could not be turned")
+        with self.page.expect_download() as download:
+            self.open("mixed.pdf", pdf(b"BT (Seen) Tj <0041> Tj ET"))
+            button.press("Enter")
+        self.assertEqual(Path(download.value.path()).read_text("utf8"), "Seen\n")
+        expect(self.page.locator("#msg")).to_contain_text("Some text could not be read")
+
     def test_media_policy_allows_blob_only(self):
         text = SOURCE.read_text("utf8")
         self.assertEqual(re.findall("media-src ([^;\"]+)", text), ["blob:"])
@@ -418,6 +539,91 @@ class FileFalcon(unittest.TestCase):
     def test_a_name_alone_gets_no_player(self):
         self.open("fake.mp3", b"just words")
         self.assertEqual(self.page.locator("#view video, #view audio").count(), 0)
+
+    def paper(self, kind):
+        self.page.evaluate("() => { window.printed = 0; window.print = () => window.printed++; }")
+        self.page.get_by_role("button", name=kind).press("Enter")
+
+    def print_out(self):
+        self.page.get_by_role("button", name="Print", exact=True).press("Enter")
+        self.assertEqual(self.page.evaluate("window.printed"), 1)
+        self.page.emulate_media(media="print")
+        self.assertFalse(self.page.locator("#file").is_visible())
+        self.assertFalse(self.page.locator("#paper h2").is_visible())
+        self.assertTrue(self.page.locator("#paperOut").is_visible())
+
+    def paper_fits(self):
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+        self.assertEqual(self.page.evaluate("""() => [...document.querySelectorAll('#paper button,#paper select,#paper input,#paper textarea')]
+            .filter(e => e.offsetParent && (e.getBoundingClientRect().height < 43.5 || !e.labels.length && e.tagName !== 'BUTTON'))
+            .map(e => e.outerHTML.slice(0, 80))"""), [])
+        self.assertEqual(self.page.evaluate("() => Object.keys(localStorage)"), [])
+
+    def test_calendar_prints_a_month_or_a_year(self):
+        self.paper("Calendar Caterpillar")
+        self.page.fill("#calYear", "2028")
+        self.page.select_option("#calMonth", "2")
+        cells = self.page.locator("#paperOut table tbody td").all_text_contents()
+        self.assertEqual(cells.index("1"), 2)  # 1 February 2028 is a Tuesday, weeks starting Sunday
+        self.assertEqual([c for c in cells if c][-1], "29")
+        self.page.select_option("#calStart", "1")
+        self.assertEqual(self.page.locator("#paperOut table tbody td").all_text_contents().index("1"), 1)
+        self.assertEqual(self.page.locator("#paperOut thead th").first.text_content(), "Mon")
+        self.paper_fits()
+        self.page.select_option("#calMonth", "all")
+        self.assertEqual(self.page.locator("#paperOut table").count(), 12)
+        self.paper_fits()
+        self.print_out()
+        self.assertEqual(len(re.findall(rb"/Type\s*/Page\b", self.page.pdf(prefer_css_page_size=True))), 12)
+
+    def test_calendar_refuses_a_bad_year(self):
+        self.paper("Calendar Caterpillar")
+        self.page.fill("#calYear", "12")
+        self.assertEqual(self.page.locator("#paperOut table").count(), 0)
+        self.assertIn("year from", self.text("#paperNote"))
+
+    def test_booklet_folds_pages_in_order(self):
+        self.paper("Booklet Badger")
+        words = " ".join("word%d" % n for n in range(1500)) + " <img src=x onerror=alert(1)>"
+        self.page.fill("#bookTitle", "Small guide")
+        self.page.fill("#bookText", words)
+        self.page.locator("#bookText").dispatch_event("change")
+        sides = self.page.locator("#paperOut .side")
+        pages = sides.count() * 2
+        self.assertEqual(pages % 4, 0)
+        self.assertGreaterEqual(pages, 8)
+        numbers = [int(n) for n in self.page.locator("#paperOut .leaf").evaluate_all("e => e.map(x => x.dataset.page)")]
+        self.assertEqual(numbers[:4], [pages, 1, 2, pages - 1])
+        self.assertEqual(sorted(numbers), list(range(1, pages + 1)))
+        body = dict(zip(numbers, self.page.locator("#paperOut .leaf .words").all_text_contents()))
+        self.assertIn("Small guide", body[1])
+        self.assertEqual(" ".join(body[n] for n in range(2, pages + 1)).split(), words.split())
+        self.assertEqual(self.page.locator("#paperOut img").count(), 0)
+        self.paper_fits()
+        self.print_out()
+        self.assertEqual(self.page.evaluate("""() => [...document.querySelectorAll('#paperOut .words')]
+            .filter(e => e.scrollHeight > e.clientHeight).length"""), 0)
+        self.assertEqual(len(re.findall(rb"/Type\s*/Page\b", self.page.pdf(prefer_css_page_size=True))), pages // 2)
+
+    def test_booklet_says_when_text_is_too_long(self):
+        self.paper("Booklet Badger")
+        self.page.locator("#bookText").evaluate("e => { e.value = 'long words here '.repeat(6000); e.dispatchEvent(new Event('change')); }")
+        self.assertIn("too long", self.text("#paperNote"))
+        self.assertEqual(self.page.locator("#paperOut .side").count(), 0)
+        self.paper_nothing_prints()
+
+    def paper_nothing_prints(self):
+        self.page.get_by_role("button", name="Print", exact=True).press("Enter")
+        self.assertEqual(self.page.evaluate("window.printed"), 0)
+
+    def test_play_sheets_print_on_one_page(self):
+        self.paper("Grid Gibbon")
+        self.assertEqual(self.page.locator("#paperOut svg circle").count(), 100)
+        self.page.select_option("#gameKind", "ships")
+        self.assertEqual(self.page.locator("#paperOut svg[role=img]").count(), 2)
+        self.paper_fits()
+        self.print_out()
+        self.assertEqual(len(re.findall(rb"/Type\s*/Page\b", self.page.pdf(prefer_css_page_size=True))), 1)
 
     def test_nothing_about_files_is_saved(self):
         self.open("secret.txt", b"secret words")

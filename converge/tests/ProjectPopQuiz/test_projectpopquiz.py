@@ -1,10 +1,15 @@
 """Playwright harness for ProjectPopQuiz storage. Usage: python test_projectpopquiz.py [--url URL]
-Default URL is a scratch copy on port 8835; serve one with converge/tests/_serve.py served() (CSP stripped, kit and engines expanded)."""
+Without --url it serves its own scratch copy (CSP stripped, kit and engines expanded)."""
 import sys, json, argparse
 from playwright.sync_api import sync_playwright
 ap = argparse.ArgumentParser()
-ap.add_argument("--url", default="http://127.0.0.1:8835/APPS-WORK-ProjectPopQuiz-v1.9.0.html")
+ap.add_argument("--url", default="")
 URL = ap.parse_args().url
+if not URL:
+    import os
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    from _serve import serve_until_exit
+    URL = serve_until_exit("APPS-WORK-ProjectPopQuiz-v*.html")
 res = []
 
 

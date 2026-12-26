@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w+5/vSTBGuqHs5ccyCkfGIiZndX+iEuP68Ip8UznRQk='; style-src 'sha256-xZzDSzz6tZvzmPb9r3aNptAW2KQn8E0KB8jFICjX09A='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xmf1xneOJcyz0aH5GAh4aFnrnHclFv53lZmUMZWh49c='; style-src 'sha256-kkyoP4y35HVpkcl9zjsEUWiB1J4KkBA0xJKq42OhKGQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Pantry dates, kitchen measures, seasons, dinner timing and labels, kept on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -148,6 +148,9 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
 .label b{display:block;font-size:1.1rem}
 .label p{margin:2px 0}
 #msg{min-height:1.5em;margin:var(--s2) 0}
+@page roll50{size:50mm 30mm;margin:2mm}
+@page roll40{size:40mm 30mm;margin:2mm}
+@media print{#tab-labels[data-roll]{margin:0}#tab-labels[data-roll] #sheet{display:block;margin:0}#tab-labels[data-roll] .label{width:auto;max-width:none;border:0;margin:0;padding:0;font-size:8pt;line-height:1.2;break-after:page}#tab-labels[data-roll] .label:last-child{break-after:auto}#tab-labels[data-roll] .label b{font-size:11pt}#tab-labels[data-roll] .label p{margin:0}#tab-labels[data-roll="50"] .label{page:roll50}#tab-labels[data-roll="40"] .label{page:roll40}body:has(#tab-labels[data-roll]:not([hidden])){min-height:0}}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 @media print{.noprint,.ph,.modes,#msg,.label button,.skip{display:none!important}#tab-labels{border:0;padding:0;box-shadow:none;background:none}.label{break-inside:avoid;border-color:#000;color:#000}}
 </style>
@@ -265,6 +268,8 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
         </div>
         <label class="field">Ingredients, allergens or method <textarea id="labelNote" rows="4" maxlength="1000"></textarea></label>
         <div class="row"><button class="btn main" type="button" id="labelAdd">Add label</button><button class="btn" type="button" id="print">Print</button></div>
+        <label class="field">Print Possum: print as <select id="labelRoll" aria-label="Print Possum: print as"><option value="">Sheet of labels</option><option value="50">Label printer, 50 x 30 mm</option><option value="40">Label printer, 40 x 30 mm</option></select></label>
+        <p class="note">For a label printer, pair it with this device first, then pick it in the print window, with the same label size, no margins and scale 100%. It must show up there as a printer: this page does not connect by Bluetooth itself. Long text runs onto more labels, so check the preview. Not tried on a label printer.</p>
         <p class="note">Home preserving needs a tested recipe. A label does not make food safe.</p>
       </div>
       <div id="sheet"></div>
@@ -611,6 +616,10 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   $("serve").addEventListener("input", function () {
     var v = $("serve").value.slice(0, 5); if ($("serve").validity.badInput) return;
     data.dinner.serve = v; say(""); if (save()) paintPlan(); else paint();
+  });
+  $("labelRoll").addEventListener("change", function () {
+    var v = $("labelRoll").value;
+    if (v) $("tab-labels").setAttribute("data-roll", v); else $("tab-labels").removeAttribute("data-roll");
   });
   $("print").addEventListener("click", function () { if (!data.labels.length) { say("Add a label first."); return; } window.print(); });
 

@@ -4,7 +4,7 @@ import pathlib
 from playwright.sync_api import sync_playwright
 
 here = pathlib.Path(__file__).resolve().parent
-url = next((here.parents[2] / "site").glob("*/chartchomp-charts/index.html")).as_uri()
+url = next((here.parents[2] / "site").glob("tools/trimtuck-tools/chartchomp/index.html")).as_uri()
 CSV = "date,weight_kg,steps,mood\n2026-01-01,80.5,9000,ok\n2026-01-02,80.1,,ok\n2026-01-03,79.9,12000,good\n"
 errors = []
 with sync_playwright() as p:

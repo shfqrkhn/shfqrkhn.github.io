@@ -2,7 +2,7 @@
 <html lang="en" data-app data-look="paper" data-theme="paper" style="--hue:263">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NH8tjWzkgaFPMGgO0nbfuDcXh5ct8boB8ijOh2kJTH4=' 'sha256-OLNfksGYPjVX5y0W1pFbufKgoryX6DM4I1eTsNoJR24=' 'sha256-1Icu3yZrMXRfAnSRLHaDHHlcpQqZJARDZ4x4z5FRqsw=' 'sha256-qqT9XuPLjpbMZi4eucBEWObk8CPToymYM6Mdv5PijQk=' 'sha256-/S3gTQKvdF2cyISRGzmMcKeeVBf/ia/BF2s6p58xR3U=' 'sha256-6FFnlUUz+0u+Gw+HwGHfIwjcjXtDoa0c6GJwJMXWypk=' 'sha256-VFOngJoec5K3QL0kRJ3O0acXirPQ3clfOdn3+b8/XeM='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NH8tjWzkgaFPMGgO0nbfuDcXh5ct8boB8ijOh2kJTH4=' 'sha256-OLNfksGYPjVX5y0W1pFbufKgoryX6DM4I1eTsNoJR24=' 'sha256-1Icu3yZrMXRfAnSRLHaDHHlcpQqZJARDZ4x4z5FRqsw=' 'sha256-qqT9XuPLjpbMZi4eucBEWObk8CPToymYM6Mdv5PijQk=' 'sha256-/S3gTQKvdF2cyISRGzmMcKeeVBf/ia/BF2s6p58xR3U=' 'sha256-6FFnlUUz+0u+Gw+HwGHfIwjcjXtDoa0c6GJwJMXWypk=' 'sha256-EeqnzYE4VThnQNFNmhISV4tThvqGcLeY4jAD+RbgLls='; style-src 'unsafe-inline'; img-src data:; font-src 'none'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- MeepleMentor 14.7.0 (formerly Codex Ludus). Interface rebuild over the 14.3.0 data and logic. React 18.3.1 UMD (MIT). Source Serif 4 and Barlow Condensed subsets (OFL-1.1), embedded. No network requests. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F6F1E7">
@@ -92,6 +92,9 @@ main{max-width:76rem;margin:0 auto;padding:var(--s5) clamp(16px,4vw,40px) var(--
 .pad-t th,.pad-t td{padding:var(--s1);border-bottom:1px solid var(--rule);text-align:left}
 .pad-t input{width:6.5rem}
 .pad-t td input{width:4.5rem;text-align:right}
+.tally summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.tally label{display:block;margin:var(--s3) 0}
+.tally textarea{display:block;width:100%;box-sizing:border-box;min-height:44px;padding:var(--s2);border:1px solid var(--rule);border-radius:var(--r0);background:var(--bg);color:var(--ink);font:inherit;word-break:break-all}
 .pad-t tfoot td{text-align:right;font-size:var(--t1)}
 .chapter-head{display:flex;align-items:baseline;gap:var(--s3);font:700 var(--t3)/1.1 var(--serif);margin-bottom:var(--s4);padding-bottom:var(--s2);border-bottom:2px solid var(--ink);text-wrap:balance}
 .chapter-n{font:600 var(--t3)/1 var(--cond);color:var(--muted);min-width:1ch}
@@ -241,6 +244,11 @@ h1,.index h1,.text h1,.doc h1{font-size:var(--p-h1);margin-bottom:6pt}
 .slysolve .hist table{width:100%;border-collapse:collapse;font-size:.9rem}
 .slysolve .hist th,.slysolve .hist td{padding:4px var(--s2);border-bottom:1px solid var(--line);text-align:left}
 .slysolve .hist td.n{text-align:right;font-variant-numeric:tabular-nums}
+.slysolve .posse label{display:block;margin:var(--s2) 0 4px;font-size:.85rem;color:var(--mut)}
+.slysolve .posse input{width:100%;box-sizing:border-box;min-height:44px;padding:0 var(--s2);border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
+.slysolve .posse .acts{margin:var(--s2) 0}
+.slysolve .posse td{overflow-wrap:anywhere}
+.slysolve .posse caption{text-align:left;font-weight:600;padding:var(--s3) 0 0}
 </style>
 </head>
 <body>
@@ -623,6 +631,18 @@ function(a,b,c){if(!Vd(b))throw Error(m(200));return Wd(null,a,b,!1,c)};Q.unmoun
       <details class="hist" id="hist"><summary>Best results by puzzle and board</summary>
         <p class="note" id="histNone">Solve a puzzle to see your best here.</p>
         <table id="histTable" hidden><thead><tr><th scope="col">Puzzle</th><th scope="col">Board</th><th scope="col">Solved</th><th scope="col">Best moves</th></tr></thead><tbody id="histBody"></tbody></table>
+      </details>
+      <details class="hist posse" id="posse"><summary>Puzzle Posse: a Daily league with friends</summary>
+        <p class="note">Solve today's Daily, show your result code and send it to your friends however you like. Add their codes to keep the table on this device. Nothing is sent by this app. Codes are taken on trust: anyone can edit one.</p>
+        <label for="posseName">Your posse name</label><input id="posseName" type="text" maxlength="20" autocomplete="off">
+        <div class="acts"><button class="btn" id="posseMake" type="button">Show my result code</button></div>
+        <label for="posseOut">My result code</label><input id="posseOut" type="text" readonly>
+        <label for="posseIn">A friend's result code</label><input id="posseIn" type="text" maxlength="100" autocomplete="off" spellcheck="false">
+        <div class="acts"><button class="btn" id="posseAdd" type="button">Add their result</button></div>
+        <p id="posseMsg" class="msg" aria-live="polite"></p>
+        <table id="posseStand"><caption>Standings: fewest moves takes the day (ties share it)</caption><thead><tr><th scope="col">Player</th><th scope="col">Dailies</th><th scope="col">Days won</th></tr></thead><tbody></tbody></table>
+        <table id="posseDays"><caption>Latest results (up to 60)</caption><thead><tr><th scope="col">Day</th><th scope="col">Puzzle</th><th scope="col">Player</th><th scope="col">Moves</th></tr></thead><tbody></tbody></table>
+        <div class="acts"><button class="btn" id="posseClear" type="button">Clear league</button></div>
       </details>
 </template>
 <script>
@@ -1740,6 +1760,35 @@ const mountPuzzles = (el) => {
   }
   function cleanDailies(a) { var o = {}; (Array.isArray(a) ? a : []).forEach(function (d) { if (typeof d === "string" && DAY_RE.test(d)) o[d] = 1; }); return Object.keys(o).sort().slice(-MAX_DAILIES); }
   function ymdOf(t) { var d = new Date(t), m = d.getMonth() + 1, day = d.getDate(); return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day; }
+  // Puzzle Posse: friends' Daily results {n name, d day, f family, s size, m moves}, one per name, puzzle and day.
+  var MAX_POSSE = 500, NAME_RE = /^[^:\u0000-\u001f\u007f]{1,20}$/;
+  function cleanName(n) { n = typeof n === "string" ? n.trim() : ""; return NAME_RE.test(n) ? n : ""; }
+  function validResult(r) {
+    var f = r && fam(r.f);
+    return !!f && cleanName(r.n) === r.n && r.n !== "" && isDay(r.d) && r.d <= ymdOf(Date.now() + 86400000) && r.s === f.daily && Number.isInteger(r.m) && r.m >= 0 && r.m <= MAX_LOG;
+  }
+  function cleanPosse(a) {                             // later entries replace earlier ones
+    var o = {};
+    (Array.isArray(a) ? a : []).forEach(function (r) { if (validResult(r)) o[[r.d, r.f, r.n].join(":")] = { n: r.n, d: r.d, f: r.f, s: r.s, m: r.m }; });
+    return Object.keys(o).map(function (k) { return o[k]; })
+      .sort(function (a, b) { return b.d.localeCompare(a.d) || ORDER.indexOf(a.f) - ORDER.indexOf(b.f) || a.m - b.m; }).slice(0, MAX_POSSE);
+  }
+  function fillRows(id, rows) {
+    var body = $(id).querySelector("tbody"); body.textContent = "";
+    rows.forEach(function (cells) {
+      var tr = document.createElement("tr");
+      cells.forEach(function (t) { var td = document.createElement("td"); td.textContent = String(t); tr.appendChild(td); });
+      body.appendChild(tr);
+    });
+  }
+  function drawPosse() {
+    var all = data.posse || [], best = {}, who = new Map();
+    all.forEach(function (r) { var k = r.d + r.f; if (!(k in best) || r.m < best[k]) best[k] = r.m; });
+    all.forEach(function (r) { var w = who.get(r.n) || [r.n, 0, 0]; w[1]++; if (r.m === best[r.d + r.f]) w[2]++; who.set(r.n, w); });
+    fillRows("posseStand", Array.from(who.values()).sort(function (a, b) { return b[2] - a[2] || b[1] - a[1] || a[0].localeCompare(b[0]); }));
+    fillRows("posseDays", all.slice(0, 60).map(function (r) { return [r.d, FAMILIES[r.f].name, r.n, r.m]; }));
+    $("posseStand").hidden = $("posseDays").hidden = $("posseClear").hidden = !all.length;
+  }
   function dailySet() {                               // stored dailies, plus older wins (version 1.2 and before) solved on their own day
     var o = {}; data.dailies.forEach(function (d) { o[d] = 1; });
     data.solved.forEach(function (r) { var m = /^daily-(\d{4}-\d\d-\d\d)$/.exec(r.seed); if (m && ymdOf(r.at) === m[1]) o[m[1]] = 1; });
@@ -1796,6 +1845,8 @@ const mountPuzzles = (el) => {
         .filter(function (r) { var k = [r.family, r.size, r.seed, r.at].join("/"); return seen[k] ? false : (seen[k] = true); })
         .sort(function (a, b) { return a.at - b.at; }).slice(-MAX_SOLVED);
       data.dailies = cleanDailies(data.dailies.concat(cleanDailies(kept.dailies)));
+      if (kept.posse || data.posse) data.posse = cleanPosse((kept.posse || []).concat(data.posse || []));
+      if (data.posseName === undefined && kept.posseName !== undefined) data.posseName = cleanName(kept.posseName);
     }
     data.game = game; data.rulesVersion = RULES; write(KEY, data);
   }
@@ -1833,7 +1884,10 @@ const mountPuzzles = (el) => {
     if (sameRules && validGame(saved.game)) game = copyGame(saved.game);
     if (Array.isArray(saved.solved)) data.solved = saved.solved.filter(validRecord).slice(-MAX_SOLVED);
     data.dailies = cleanDailies(saved.dailies);
+    if (saved.posse) data.posse = cleanPosse(saved.posse);
+    if (saved.posseName !== undefined) data.posseName = cleanName(saved.posseName);
   }
+  $("posseName").value = data.posseName || "";
   if (!game) game = { family: ORDER[0], seed: "omnevum-1", size: FAMILIES[ORDER[0]].size, log: [], won: false };
   ORDER.forEach(function (id) { var o = document.createElement("option"); o.value = id; o.textContent = FAMILIES[id].name; familyEl.appendChild(o); });
 
@@ -1875,7 +1929,7 @@ const mountPuzzles = (el) => {
     $("undo").disabled = game.log.length === 0;
     var ls = lvlSizes(f);
     for (var k = 0; k < 3; k++) $(["lvl-easy", "lvl-medium", "lvl-hard"][k]).setAttribute("aria-pressed", ls[k] === n && ls.indexOf(n) === k ? "true" : "false");
-    drawHist();
+    drawHist(); drawPosse();
   }
 
   // Review a snapshot so navigating the move log never changes the live game.
@@ -2001,6 +2055,28 @@ const mountPuzzles = (el) => {
     } catch (e) {}
     showLink(u, "Select the link below and copy it.");
   });
+  function posseSay(t) { $("posseMsg").textContent = t; }
+  $("posseName").addEventListener("change", function () { data.posseName = cleanName(this.value); this.value = data.posseName; save(); });
+  $("posseMake").addEventListener("click", function () {
+    $("posseOut").value = "";
+    var name = cleanName($("posseName").value), f = FAMILIES[game.family], today = ymd();
+    if (!name) { posseSay("Type your posse name first (no colons)."); return; }
+    var mine = data.solved.filter(function (r) { return r.family === f.id && r.size === f.daily && r.seed === "daily-" + today; }).map(function (r) { return r.moves; });
+    if (!mine.length) { posseSay("Solve today's Daily " + f.name + " puzzle first."); return; }
+    var r = { n: name, d: today, f: f.id, s: f.daily, m: Math.min.apply(null, mine) };
+    data.posseName = name; data.posse = cleanPosse((data.posse || []).concat([r])); save(); render();
+    $("posseOut").value = ["POSSE1", r.d, r.f, r.s, r.m, r.n].join(":"); $("posseOut").select(); posseSay("Copy the code and send it to your friends.");
+  });
+  $("posseAdd").addEventListener("click", function () {
+    var m = /^POSSE1:(\d{4}-\d\d-\d\d):([a-z]{1,20}):(\d{1,2}):(\d{1,4}):([^:]+)$/.exec($("posseIn").value.trim());
+    var r = m && { n: m[5], d: m[1], f: m[2], s: +m[3], m: +m[4] };
+    if (!r || !validResult(r)) { posseSay("That is not a Puzzle Posse code, so nothing changed."); return; }
+    data.posse = cleanPosse((data.posse || []).concat([r])); save(); render(); $("posseIn").value = ""; posseSay("Added " + r.n + "'s result.");
+  });
+  $("posseClear").addEventListener("click", function () {
+    if (!confirm("Delete every league result on this device? Your puzzle records stay.")) return;
+    save(); data.posse = []; save(true); render(); $("posseOut").value = ""; posseSay("League cleared.");
+  });
   $("import").addEventListener("click", function () { $("importFile").click(); });
   $("importFile").addEventListener("change", function () {   // checked like saved data; the puzzle on screen is only replaced after a valid file
     var f = this.files[0]; this.value = "";
@@ -2012,6 +2088,7 @@ const mountPuzzles = (el) => {
       if (!confirm("Restore this backup? It replaces the puzzle and records on this device.")) return;
       data.solved = Array.isArray(o.solved) ? o.solved.filter(validRecord).slice(-MAX_SOLVED) : [];
       data.dailies = cleanDailies(o.dailies);
+      if (o.posse !== undefined) { data.posse = cleanPosse(o.posse); data.posseName = cleanName(o.posseName); $("posseName").value = data.posseName; }
       if ((o.rulesVersion === undefined || o.rulesVersion === RULES) && validGame(o.game)) game = copyGame(o.game);
       hintAt = -1; save(true); render(); sync("push"); say("Backup restored.");
     }).catch(function () { say("Could not read that file."); });
@@ -2108,6 +2185,36 @@ const cleanPad = (v) => {
   return rows.length ? { names, rows } : null;
 };
 const freshPad = (g) => { const pr = playersOf(g), n = Math.min(PAD_MAX_P, Math.max(2, pr ? pr[0] : 2)); return { names: Array.from({ length: n }, (_, i) => "Player " + (i + 1)), rows: [{ label: "Round 1", v: Array(n).fill("") }] }; };
+// Tally Telegram: TALLY1:{g game id, names, rows} carries one pad to another phone. Every field is checked before cleanPad.
+const readTally = (text) => {
+  const t = text.trim();
+  if (t.slice(0, 7) !== "TALLY1:" || t.length > 20000) return null;
+  let o; try { o = JSON.parse(t.slice(7)); } catch (e) { return null; }
+  const name = (x) => typeof x === "string" && x.length <= 24;
+  if (!o || typeof o.g !== "string" || !Array.isArray(o.names) || !o.names.every(name) || !Array.isArray(o.rows)) return null;
+  if (!o.rows.every((r) => r && name(r.label) && Array.isArray(r.v) && r.v.length === o.names.length && r.v.every((x) => x === "" || (typeof x === "number" && Number.isFinite(x))))) return null;
+  const pad = cleanPad(o);
+  return pad && { g: o.g, pad };
+};
+const TallyTelegram = ({ game, pad, anyScore, onLoad }) => {
+  const [out, setOut] = useState(""), [text, setText] = useState(""), [msg, setMsg] = useState("");
+  useEffect(() => { setOut(""); setText(""); setMsg(""); }, [game.id]);
+  const load = () => {
+    const got = readTally(text);
+    if (!got) { setMsg("That is not a Tally Telegram code, so nothing changed."); return; }
+    if (got.g !== game.id) { setMsg("That code is for another game, so nothing changed. Open that game's score pad to load it."); return; }
+    if (anyScore && !confirm("Replace the scores on this pad with the ones in the code?")) return;
+    onLoad(got.pad); setText(""); setMsg("Scores loaded.");
+  };
+  return h("details", { className: "tally" },
+    h("summary", null, "Tally Telegram: copy this pad to another phone"),
+    h("p", { className: "prose muted" }, "Show the code, send it however you like, and load it in the same game on the other phone. It is a one-off copy, not a live link: send a new code after the scores change. Nothing is sent by this app."),
+    h("div", { className: "actions" }, h("button", { className: "btn", onClick: () => { setOut("TALLY1:" + JSON.stringify({ g: game.id, names: pad.names, rows: pad.rows })); setMsg("Copy the code below."); } }, "Show score code")),
+    h("label", null, "This pad's code", h("textarea", { id: "tallyOut", rows: 3, readOnly: true, value: out, onFocus: (e) => e.target.select() })),
+    h("label", null, "A score code from another phone", h("textarea", { id: "tallyIn", rows: 3, spellCheck: false, value: text, onChange: (e) => setText(e.target.value) })),
+    h("div", { className: "actions" }, h("button", { className: "btn", onClick: load }, "Load these scores")),
+    h("p", { id: "tallyMsg", className: "prose", role: "status" }, msg));
+};
 const ScorePad = ({ game }) => {
   const [pad, setPad] = useState(() => cleanPad(readPads()[game.id]) || freshPad(game));
   const [failed, setFailed] = useState(false);
@@ -2135,7 +2242,8 @@ const ScorePad = ({ game }) => {
       h("button", { className: "btn", disabled: pad.rows.length >= PAD_MAX_R, onClick: () => edit((x) => { x.rows.push({ label: "Round " + (x.rows.length + 1), v: Array(x.names.length).fill("") }); }) }, "Add row"),
       h("button", { className: "btn", disabled: pad.names.length >= PAD_MAX_P, onClick: () => edit((x) => { x.names.push("Player " + (x.names.length + 1)); x.rows.forEach((r) => r.v.push("")); }) }, "Add player"),
       h("button", { className: "btn", disabled: pad.names.length <= 1, onClick: () => edit((x) => { x.names.pop(); x.rows.forEach((r) => r.v.pop()); }) }, "Remove last player"),
-      h("button", { className: "btn danger", disabled: !anyScore && pad.rows.length === 1, onClick: () => { if (confirm("Clear every score on this pad? Player names stay.")) edit((x) => { x.rows = [{ label: "Round 1", v: Array(x.names.length).fill("") }]; }); } }, h(Icon, { name: "trash" }), "Clear scores")));
+      h("button", { className: "btn danger", disabled: !anyScore && pad.rows.length === 1, onClick: () => { if (confirm("Clear every score on this pad? Player names stay.")) edit((x) => { x.rows = [{ label: "Round 1", v: Array(x.names.length).fill("") }]; }); } }, h(Icon, { name: "trash" }), "Clear scores")),
+    h(TallyTelegram, { game, pad, anyScore, onLoad: setPad }));
 };
 // Play log (key dicedigest.playlog.v1): at most 100 plays across all games, newest first. A play is {id, g (game id), d (date YYYY-MM-DD),
 // p (players 1 to 20 or null), w (winner, 24 characters), n (note, 80 characters)}. Bad entries on read are dropped; an imported file with a bad entry is refused.

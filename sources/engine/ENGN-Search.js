@@ -43,6 +43,23 @@
     return a.rank - b.rank || (a.e.title.length - b.e.title.length) || (a.e.title < b.e.title ? -1 : a.e.title > b.e.title ? 1 : 0);
   }
 
+  // Synonym Sniffer: a small hand-written list of related everyday words, so a search can find a page that says it
+  // another way. It is a word list on this device, not an understanding of meaning.
+  var RELATED = [
+    "money budget spending expense finance accounting", "workout gym exercise lifting fitness strength",
+    "weather forecast rain clothes outfit", "recipe cooking cook meal kitchen food", "todo task chore reminder",
+    "journal diary notebook mood", "radio music station listen", "game puzzle play", "course lesson study learn class",
+    "photo picture image camera", "sleep relax calm focus", "quiz exam test practice flashcard",
+    "label sticker print", "trip travel packing holiday"
+  ].map(function (line) { return line.split(" "); });
+
+  function related(token) {
+    var plain = token.length > 3 && token.charAt(token.length - 1) === "s" ? token.slice(0, -1) : token;
+    var out = [token];
+    RELATED.forEach(function (group) { if (group.indexOf(token) >= 0 || group.indexOf(plain) >= 0) out = out.concat(group); });
+    return out;
+  }
+
   function find(entries, query, filter) {
     var q = fold(query), tokens = q ? q.split(" ") : [], found = [];
     // Something was typed but no letter or digit: nothing matches. Only an empty query lists everything.
@@ -70,6 +87,19 @@
         });
         if (ok) found.push({ e: e, rank: e.type === "lessons" ? 5.25 : 5 });
       });
+    }
+    // Few results: add entries that use a related word, after everything that matched what was typed.
+    if (found.length < 5 && tokens.length) {
+      var alts = tokens.map(related);
+      if (alts.some(function (a) { return a.length > 1; })) {
+        var have = new Set(found.map(function (f) { return f.e; }));
+        pool.forEach(function (e) {
+          if (have.has(e)) return;
+          var all = e.near + " " + e.words + " ";
+          if (alts.every(function (a) { return a.some(function (w) { return all.indexOf(" " + w + " ") >= 0 || all.indexOf(" " + w + "s ") >= 0; }); }))
+            found.push({ e: e, rank: 6 + (e.type === "lessons" ? 0.25 : 0) });
+        });
+      }
     }
     found.sort(order);
     return { total: found.length, shown: found.slice(0, LIMIT).map(function (f) { return f.e; }) };

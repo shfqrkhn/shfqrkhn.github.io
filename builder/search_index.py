@@ -129,7 +129,7 @@ def _shelves(found, courses, shelves, xref):
             if links:
                 parts.append('<section id="shelf-%s"><h3>%s</h3><ul class="lib-list">%s</ul></section>'
                              % (ident, html.escape(title), "".join(links)))
-        shelved = {c["href"] for c in courses}
+        shelved = {by_id[i]["href"] for ident, _, ids in shelves for i in (*ids, *xref.get(ident, ())) if i in by_id}
         more = [_link(r[1], r[0], "archived" if r[6] else "") for r, _ in found if r[2] == "courses" and r[1] not in shelved]
         if more:
             parts.append('<section id="shelf-more"><h3>More</h3><ul class="lib-list">%s</ul></section>' % "".join(more))
@@ -180,7 +180,7 @@ def _page(found, css, home_icon, look_icon, look_js, courses=None, shelves=(), x
             '<input id="q" type="search" aria-label="Ask the Library" placeholder="Ask the Library" autocomplete="off" spellcheck="false">'
             '<select id="type" aria-label="Type"><option value="">All types</option>%s</select>'
             '<select id="subject" aria-label="Subject"><option value="">All subjects</option>%s</select></form>'
-            '<p id="status" role="status"></p><ul class="lib-list" id="results"></ul><div id="browse">'
+            '<p>Synonym Sniffer: a search also matches some related everyday words.</p><p id="status" role="status"></p><ul class="lib-list" id="results"></ul><div id="browse">'
             '<section id="continue" hidden><h2>Continue</h2><p><a></a></p></section>'
             '<section id="reviews" hidden><h2>Reviews due today</h2><p></p><ul class="lib-list"></ul></section>'
             '<p><button id="example" type="button" hidden>See an example</button></p>%s</div>'

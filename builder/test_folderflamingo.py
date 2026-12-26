@@ -5,18 +5,35 @@ import functools
 import hashlib
 import json
 import re
-import shutil
+import sys
 import tempfile
 import threading
 import unittest
+import zlib
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402
+
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-FolderFlamingo-v0.1.0.html"
 STORE = "omn.apps.folderflamingo.v1"
-TABS = ("Sitter", "Folder", "Kit", "VisitVole", "People")
+TABS = ("Sitter", "Folder", "Kit", "VisitVole", "People", "Codes")
+DECODER = Path(__file__).resolve().parents[1] / "sources/vendor/qr-decode.js"
+# Reads a picture of a code with a decoder by a different author than the encoder, in a blank page of its own.
+READ = """url => new Promise((ok, bad) => { const i = new Image(); i.onload = () => {
+    const c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
+    const x = c.getContext('2d'); x.drawImage(i, 0, 0);
+    try { ok(QRDecode(x.getImageData(0, 0, c.width, c.height))); } catch (e) { bad(e); } }; i.src = url; })"""
+# A stand-in camera: a canvas the test draws on, handed out as the video stream.
+CAMERA = """() => { const c = document.createElement('canvas'); c.width = c.height = 600; window.__cam = c;
+    const x = c.getContext('2d'); let img = null;
+    setInterval(() => { x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 600); if (img) x.drawImage(img, 50, 50, 500, 500); }, 40);
+    window.__show = url => new Promise(ok => { const i = new Image(); i.onload = () => { img = i; ok(); }; i.src = url; });
+    window.__tracks = [];
+    navigator.mediaDevices.getUserMedia = () => { const s = c.captureStream(20); window.__tracks.push(...s.getTracks()); return Promise.resolve(s); }; }"""
 
 
 def day(offset):
@@ -33,7 +50,7 @@ class FolderFlamingo(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        (Path(temp.name) / "index.html").write_bytes(expand_source(SOURCE).encode("utf-8"))
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -104,13 +121,10 @@ class FolderFlamingo(unittest.TestCase):
         text = SOURCE.read_text("utf8")
         self.assertEqual(text.count('href="../"'), 1)
         self.assertIn("default-src 'none'", text)
-        for tag, kind in (("style", "style"), ("script", "script")):
-            body = text.split("<%s>" % tag)[1].split("</%s>" % tag)[0]
-            digest = base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
-            self.assertIn("%s-src 'sha256-%s'" % (kind, digest), text)
+        self.assert_pins(expand_source(SOURCE))
         self.assertNotIn("innerHTML", text)
         self.assertNotRegex(text, r"\bKEY\s*=")
-        ats = set(re.findall(r"@([A-Za-z]+)", text))
+        ats = set(re.findall(r"@([A-Za-z]+)", re.sub(r"(?m)^@@(QRGEN|QRSCAN)@@$", "", text)))
         self.assertLessEqual(ats, {"media", "keyframes"})  # CSS at-rules only
         self.assertEqual(self.page.title(), "FolderFlamingo")
 
@@ -213,6 +227,197 @@ class FolderFlamingo(unittest.TestCase):
             {"name": "synthetic.json", "mimeType": "application/json", "buffer": raw.encode()})
         self.page.wait_for_function("() => document.getElementById('msg').textContent !== ''")
 
+    def decode(self, selector):
+        url = self.page.eval_on_selector(selector, "c => c.toDataURL()")
+        if not hasattr(self, "reader"):
+            self.reader = self.ctx.new_page()
+            self.reader.add_script_tag(path=str(DECODER))
+        return self.reader.evaluate(READ, url)
+
+    def assert_pins(self, text):
+        """Every inline script and style, with vendor markers expanded as the build does, is pinned by hash."""
+        for tag in ("style", "script"):
+            bodies = re.findall(r"<%s>(.*?)</%s>" % (tag, tag), text, re.S)
+            self.assertTrue(bodies)
+            for body in bodies:
+                digest = base64.b64encode(hashlib.sha256(body.replace("\r\n", "\n").encode()).digest()).decode()
+                self.assertIn("'sha256-%s'" % digest, text)
+
+    def wifi(self, name, password, security="WPA", hidden=False):
+        self.click("Codes")
+        self.fill("Network name", name)
+        self.fill("Wi-Fi password", password)
+        self.page.get_by_label("Security", exact=True).select_option(security)
+        self.page.get_by_label("Hidden network", exact=True).set_checked(hidden)
+        self.click("Make Wi-Fi card")
+
+    def test_wifi_wallaby_card(self):
+        self.wifi('Caf\u00e9;Net:"1",\\', 'p;a:s,s"w\\rd', "WPA", True)
+        self.assertEqual(self.decode("#wifiCard canvas"),
+                         'WIFI:T:WPA;S:Caf\u00e9\\;Net\\:\\"1\\"\\,\\\\;P:p\\;a\\:s\\,s\\"w\\\\rd;H:true;;')
+        text = self.printed("Print Wi-Fi card")
+        for want in ('Caf\u00e9;Net:"1",\\', 'p;a:s,s"w\\rd'):
+            self.assertIn(want, text)
+        self.assertIsNone(self.raw())  # nothing typed here is saved
+        self.fill("Network name", "Other")
+        self.assertFalse(self.page.locator("#wifiCard").is_visible())
+        self.wifi("Open net", "ignored", "nopass")
+        self.assertEqual(self.decode("#wifiCard canvas"), "WIFI:T:nopass;S:Open net;;")
+        self.click("Delete all")
+        self.assertEqual((self.value("Network name"), self.value("Wi-Fi password")), ("", ""))
+        self.assertFalse(self.page.locator("#wifiCard").is_visible())
+        self.wifi("Net", "")
+        self.assertIn("password", self.msg())
+        self.assertFalse(self.page.locator("#wifiCard").is_visible())
+        self.wifi("", "x")
+        self.assertIn("network name", self.msg())
+
+    def synthetic(self):
+        """Restore enough synthetic rows that a send needs several pieces; return what is saved."""
+        self.click("People")
+        self.click("Add person")
+        data = self.saved()
+        data["lists"]["people"] = [{**data["lists"]["people"][0], "name": "Synthetic person %d \u00e9" % n} for n in range(30)]
+        self.restore(data)
+        return self.saved()
+
+    def frames(self, only=""):
+        self.click("Codes")
+        self.fill("Only these pieces (blank for all)", only)
+        self.click("Start sending")
+        count = self.page.locator("#relayCount").inner_text()
+        shown = len(self.page.locator("#relayCount").get_attribute("data-play").split(","))
+        out = []
+        for _ in range(shown):
+            out.append(self.decode("#relayCode"))
+            self.click("Next piece")
+        return count, out
+
+    def test_relayraccoon_send_is_every_byte_and_only_the_asked_pieces(self):
+        self.page.emulate_media(reduced_motion="reduce")
+        data = self.synthetic()
+        count, frames = self.frames()
+        self.assertGreater(len(frames), 4)
+        self.assertTrue(count.startswith("Piece 1 of %d" % len(frames)), count)
+        parts = [f.split(".", 4) for f in frames]
+        self.assertEqual({p[0] for p in parts}, {"RR1"})
+        self.assertEqual([int(p[2]) for p in parts], list(range(1, len(frames) + 1)))
+        raw = b"".join(base64.urlsafe_b64decode(p[4] + "=" * (-len(p[4]) % 4)) for p in parts)
+        self.assertEqual(parts[0][1], "%08x-%d" % (zlib.crc32(raw), len(raw)))
+        self.assertEqual(json.loads(raw), data)
+        _, some = self.frames("2, 4-5")
+        self.assertEqual(some, [frames[1], frames[3], frames[4]])
+        self.fill("Only these pieces (blank for all)", "0, 999")
+        self.click("Start sending")
+        self.assertIn("pieces", self.msg())
+
+    def test_relayraccoon_reduced_motion_waits_and_otherwise_plays(self):
+        self.synthetic()
+        self.page.emulate_media(reduced_motion="reduce")
+        self.click("Codes")
+        self.click("Start sending")
+        self.page.wait_for_timeout(1500)
+        self.assertTrue(self.page.locator("#relayCount").inner_text().startswith("Piece 1 "))
+        self.click("Play")
+        self.page.wait_for_function("() => !document.getElementById('relayCount').textContent.startsWith('Piece 1 ')")
+        self.click("Pause")
+        self.click("Stop sending")
+        self.assertFalse(self.page.locator("#relayCode").is_visible())
+        self.page.emulate_media(reduced_motion="no-preference")
+        self.click("Start sending")
+        self.page.wait_for_function("() => !document.getElementById('relayCount').textContent.startsWith('Piece 1 ')")
+        self.click("Folder")  # leaving the tab stops it
+
+    def pictures(self, frames):
+        """Draw frame strings as code pictures with the app's own generator, to feed the camera stand-in."""
+        return [self.page.evaluate("""s => { const q = qrcode(0, 'M'); q.addData(s); q.make(); const n = q.getModuleCount();
+            const c = document.createElement('canvas'); c.width = c.height = (n + 8) * 4; const x = c.getContext('2d');
+            x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+            for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(4 * k + 16, 4 * r + 16, 4, 4);
+            return c.toDataURL(); }""", f) for f in frames]
+
+    def show_frames(self, pics, got):
+        for pic in pics:
+            self.page.evaluate("u => window.__show(u)", pic)
+            self.page.wait_for_function("n => document.getElementById('relayGot').dataset.seen.split(',').includes(n)",
+                                        arg=str(got[pics.index(pic)]))
+
+    def test_relayraccoon_camera_resumes_and_asks_for_what_is_missing(self):
+        self.page.emulate_media(reduced_motion="reduce")
+        data = self.synthetic()
+        _, frames = self.frames()
+        pics = self.pictures(frames)
+        n = len(pics)
+        self.click("Delete all")
+        self.page.evaluate(CAMERA)
+        self.click("Codes")
+        self.click("Start camera")
+        self.show_frames([pics[0], pics[2]], [1, 3])
+        status = self.page.locator("#relayGot").inner_text()
+        self.assertIn("2 of %d" % n, status)
+        self.assertIn("Missing: 2, 4-%d" % n, status)
+        self.click("Stop camera")
+        self.assertEqual(self.page.evaluate("window.__tracks.map(t => t.readyState)"), ["ended"])
+        self.click("Folder")
+        self.click("Codes")
+        self.click("Start camera")
+        rest = [1] + list(range(3, n))
+        for i in rest[:-1]:
+            self.show_frames([pics[i]], [i + 1])
+        self.assertIsNone(self.raw())
+        self.page.evaluate("u => window.__show(u)", pics[rest[-1]])
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('received')")
+        self.assertEqual(self.saved(), data)
+        self.assertIn("Replace", self.asked[-1])
+        self.assertEqual(self.page.evaluate("window.__tracks.map(t => t.readyState)"), ["ended", "ended"])
+
+    def upload(self, frames):
+        files = [{"name": "p%d.png" % i, "mimeType": "image/png", "buffer": base64.b64decode(u.split(",")[1])}
+                 for i, u in enumerate(self.pictures(frames))]
+        self.page.evaluate("() => document.getElementById('msg').textContent = ''")
+        self.page.locator("#relayPics").set_input_files(files)
+
+    def frame(self, raw, i=1, n=1, crc=None):
+        key = "%08x-%d" % (zlib.crc32(raw) if crc is None else crc, len(raw))
+        size = -(-len(raw) // n)
+        chunk = base64.urlsafe_b64encode(raw[(i - 1) * size:i * size]).decode().rstrip("=")
+        return "RR1.%s.%d.%d.%s" % (key, i, n, chunk)
+
+    def test_relayraccoon_pictures_and_bad_input(self):
+        self.add_paper()
+        data = self.saved()
+        good = json.dumps({**data, "plan": "From the other phone \u00e9"}).encode()
+        self.click("Codes")
+        for bad in (self.frame(b'{"app":"other"}'), self.frame(good, crc=1), self.frame(b"not json")):
+            self.upload([bad])
+            self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not used')")
+            self.assertEqual(self.saved(), data)
+        self.upload(["https://example.invalid/", "RR1.zz.1.1.AA", "RR1.00000000-9999999.1.1.AA", "RR1.00000000-2.3.2.AA"])
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('No piece')")
+        self.upload([self.frame(good, 1, 2)])
+        self.page.wait_for_function("() => document.getElementById('relayGot').textContent.includes('1 of 2')")
+        self.upload([self.frame(b"something else", 1, 2)])
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('different send')")
+        self.click("Clear received pieces")
+        self.assertIn("Nothing received", self.page.locator("#relayGot").inner_text())
+        self.accept = False
+        self.upload([self.frame(good, 2, 2), self.frame(good, 1, 2)])
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('Kept what was here')")
+        self.assertEqual(self.saved(), data)
+        self.accept = True
+        self.click("Use received copy")
+        self.assertEqual(self.saved()["plan"], "From the other phone \u00e9")
+        self.upload([self.frame(good, 1, 2)])
+        self.page.wait_for_function("() => document.getElementById('relayGot').textContent.includes('1 of 2')")
+        self.click("Delete all")
+        self.assertIn("Nothing received", self.page.locator("#relayGot").inner_text())
+
+    def test_relayraccoon_says_when_there_is_no_camera(self):
+        self.page.evaluate("() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('no')); }")
+        self.click("Codes")
+        self.click("Start camera")
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('camera could not be opened')")
+
     def test_backup_restore_delete(self):
         self.add_paper()
         copy = self.backup()
@@ -289,7 +494,7 @@ class FolderFlamingo(unittest.TestCase):
         self.assertEqual(self.page.locator("#list-papers input").first.input_value(), "Newer")
 
     def test_fits_narrow_screen_in_light_and_dark(self):
-        for name, button in zip(TABS, ("", "Add paper", "Add item", "Add medicine", "Add person")):
+        for name, button in zip(TABS, ("", "Add paper", "Add item", "Add medicine", "Add person", "Make Wi-Fi card")):
             self.click(name)
             if button:
                 self.click(button)

@@ -197,7 +197,13 @@
       if (s.some(h => h.gust >= 40)) items.push('windproof layer');
       return { label: w.label, items: items.join(', '), text: items.join(', ') + (low - high >= 2 ? (row(feels[0] + shift) === high ? '. Warmer at first: ' : '. Warmer later: ') + ROWS[high][1] : '') };
   }
-  const wear = (f, ens, now, warmth, units) => windows(now, f.tz, units).wear.map(w => { const a = advice(f, ens, w, warmth); return { label: a.label, text: a.text }; });
+  function thunder(f, w, units) {                                         // weather codes 95, 96 and 99 are thunderstorms
+    const h = moments(f.hours, w).find(x => x.code >= 95);
+    if (!h) return '';
+    const z = zoned(h.t, f.tz);
+    return 'Thunderstorms forecast around ' + clock(z.h, z.m, units) + '.';
+  }
+  const wear = (f, ens, now, warmth, units) => windows(now, f.tz, units).wear.map(w => { const a = advice(f, ens, w, warmth); const t = thunder(f, w, units); return Object.assign({ label: a.label, text: a.text }, t && { thunder: t }); });
   // The next three hours, only when they call for something else than the day's line.
   function soon(f, ens, now, warmth, units) {
     const from = floorHour(now, f.tz), next = advice(f, ens, { label: '', from, to: from + 3 * HOUR }, warmth), main = advice(f, ens, windows(now, f.tz, units).wear[0], warmth);
@@ -229,7 +235,7 @@
     const date = zoned(now, f.tz).date, d = f.days.find(x => x.date === date);
     if (!d || !has(d.hi) || !has(d.lo)) return null;
     const deg = v => temp(v, units) + (units === 'f' ? ' \u00b0F' : ' \u00b0C'), sky = amount(d.rain, d.snow, units);
-    const clothes = wear(f, ens, now, warmth, units).filter(w => w.text).map(w => (w.label && !/^From /.test(w.label) ? w.label + ': ' : '') + w.text + '.');
+    const clothes = wear(f, ens, now, warmth, units).filter(w => w.text || w.thunder).map(w => (w.label && !/^From /.test(w.label) ? w.label + ': ' : '') + [w.text && w.text + '.', w.thunder].filter(Boolean).join(' '));
     return [dateText(date, { weekday: 'long', day: 'numeric', month: 'long' }) + ': high ' + deg(d.hi) + ', low ' + deg(d.lo) + (sky ? ', ' + sky : '') + '.', ...clothes].join(' ');
   }
 
@@ -326,7 +332,7 @@
   }
 
   /* ---- official warnings, text unchanged ---- */
-  const US = ['US', 'PR', 'GU', 'VI', 'AS', 'MP'];
+  const US = ['US', 'PR', 'GU', 'VI', 'AS', 'MP', 'FM', 'MH', 'PW'];     // the US service also warns for Micronesia, the Marshall Islands and Palau
   const services = p => (p.cc === 'CA' ? ['ca'] : US.includes(p.cc) ? ['us'] : p.cc === 'DE' ? ['de'] : p.cc === 'NO' || p.cc === 'SJ' ? ['no'] : p.cc ? []
     : p.tz === 'Europe/Berlin' ? ['de'] : p.tz === 'Europe/Oslo' || p.tz === 'Arctic/Longyearbyen' ? ['no'] : ['ca', 'us']);
   const CA_ZONES = ['Toronto', 'Vancouver', 'Edmonton', 'Winnipeg', 'Halifax', 'St_Johns', 'Regina', 'Montreal', 'Moncton', 'Whitehorse', 'Yellowknife', 'Iqaluit', 'Rankin_Inlet', 'Resolute', 'Cambridge_Bay', 'Inuvik', 'Dawson', 'Dawson_Creek', 'Fort_Nelson', 'Creston', 'Swift_Current', 'Glace_Bay', 'Goose_Bay', 'Atikokan', 'Thunder_Bay', 'Nipigon', 'Rainy_River', 'Pangnirtung', 'Blanc-Sablon', 'Coral_Harbour'].map(z => 'America/' + z);
@@ -397,7 +403,91 @@
     if (p.tz !== null) { try { zoned(0, p.tz); } catch (e) { return false; } }
     return true;
   }
-  const place = p => Object.assign({ id: p.id, name: p.name, region: p.region || '', country: p.country || '', cc: p.cc, lat: coord(p.lat), lon: coord(p.lon), tz: p.tz }, ...['admin2', 'admin3', 'admin4', 'kind'].map(k => p[k] ? { [k]: String(p[k]).slice(0, 120) } : null), /^[a-z]{3}$/.test(p.iata) ? { iata: p.iata } : null);
+  const place = p => Object.assign({ id: p.id, name: p.name, region: p.region || '', country: p.country || '', cc: p.cc, lat: coord(p.lat), lon: coord(p.lon), tz: p.tz }, ...['admin2', 'admin3', 'admin4', 'kind'].map(k => p[k] ? { [k]: String(p[k]).slice(0, 120) } : null), /^[a-z]{3}$/.test(p.iata) ? { iata: p.iata } : null, p.mine === true ? { mine: true } : null);
+
+  /* ---- own names and order for saved places ---- */
+  function rename(list, id, name) {                                       // a new list, or null when there is nothing to call it
+    const n = String(name).replace(/[\p{Cc}\p{Cf}]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+    return n ? list.map(p => (p.id === id ? Object.assign({}, p, { name: n, mine: true }) : p)) : null;
+  }
+  function shift(list, id, by) {
+    const i = list.findIndex(p => p.id === id), j = i + by;
+    if (i < 0 || j < 0 || j >= list.length) return null;
+    const out = list.slice(); out[i] = list[j]; out[j] = list[i]; return out;
+  }
+  // The same place saved again keeps its own name, unless the spot (your location, a linked airport) has moved.
+  const keptName = (old, p) => (old.mine && !moved(old, p) ? Object.assign({}, p, { name: old.name, mine: true }) : p);
+
+  /* ---- golden hour: sun height from the US Naval Observatory's approximate solar coordinates ---- */
+  const RAD = Math.PI / 180;
+  function sunHeight(ms, lat, lon) {
+    const d = ms / 864e5 - 10957.5, g = (357.529 + 0.98560028 * d) * RAD;
+    const l = (280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * RAD, e = (23.439 - 0.00000036 * d) * RAD;
+    const ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)), dec = Math.asin(Math.sin(e) * Math.sin(l));
+    const ha = (280.46061837 + 360.98564736629 * d + lon) * RAD - ra;
+    return Math.asin(Math.sin(lat * RAD) * Math.sin(dec) + Math.cos(lat * RAD) * Math.cos(dec) * Math.cos(ha)) / RAD;
+  }
+  // The next spell, or the one going on, with the sun between 4 degrees below and 6 degrees above the horizon.
+  function goldenHour(now, lat, lon) {
+    const low = t => { const h = sunHeight(t, lat, lon); return h >= -4 && h <= 6; };
+    const M = 60e3, start = now - (now % M);
+    let from = null;
+    if (low(start)) { from = start; while (from > start - 24 * HOUR && low(from - M)) from -= M; }
+    else for (let t = start + M; t <= start + 36 * HOUR; t += M) if (low(t)) { from = t; break; }
+    if (from === null) return null;
+    let to = from; while (to < from + 24 * HOUR && low(to + M)) to += M;
+    return { from, to, part: sunHeight(to, lat, lon) > sunHeight(from, lat, lon) ? 'morning' : 'evening' };
+  }
+  function goldenText(now, lat, lon, tz, units) {
+    const g = goldenHour(now, lat, lon);
+    if (!g) return 'No golden hour in the next day and a half: the sun stays too high or too low.';
+    if (g.to - g.from >= 6 * HOUR) return 'The sun stays low for hours at this time of year: soft light much of the day, cloud allowing.';
+    const time = t => { const z = zoned(t, tz); return clock(z.h, z.m, units); };
+    if (g.from <= now) return 'Golden hour now, until about ' + time(g.to) + '. Cloud can hide it.';
+    const today = zoned(g.from, tz).date === zoned(now, tz).date;
+    return 'Golden hour: about ' + time(g.from) + ' to ' + time(g.to) + (today ? ' this ' : ' tomorrow ') + g.part + '. Cloud can hide it.';
+  }
+  function plantHint(f, now, units) {
+    const date = zoned(now, f.tz).date, next = f.days.filter(d => d.date > date && d.date <= addDays(date, 7) && has(d.lo));
+    if (!next.length) return 'Frost could not be checked.';
+    const cold = next.filter(d => d.lo <= 2), deg = v => temp(v, units) + '\u00b0';
+    if (!cold.length) return 'No low of ' + deg(2) + ' or less in the next ' + next.length + ' forecast days. Frost can still form in low, open spots.';
+    return 'Frost possible on ' + cold.length + ' of the next ' + next.length + ' days, first on ' + dateText(cold[0].date, { weekday: 'long' }) + ' (low ' + deg(cold[0].lo) + '). Hold tender plants back or cover them.';
+  }
+
+  /* ---- the wind globe: a coarse grid of current winds, every 20 degrees from 60 south to 60 north ---- */
+  const LATS = [-60, -40, -20, 0, 20, 40, 60], GRID = LATS.flatMap(lat => Array.from({ length: 18 }, (_, i) => [lat, i * 20 - 180]));
+  function readWind(j) {                                                  // one entry per grid point, then one for the saved place
+    if (!Array.isArray(j) || j.length !== GRID.length + 1) throw new TypeError('not a wind grid');
+    const all = j.map(x => { const c = (x && x.current) || {}, s = num(c.wind_speed_10m), d = num(c.wind_direction_10m); return s === null || d === null ? null : { s, d }; });
+    if (!all.some(Boolean)) throw new TypeError('no winds');
+    return { here: all.pop(), points: all };
+  }
+  // Eastward and northward speed at any spot, weighted from the four grid points around it. Direction is where the wind comes from.
+  function windAt(w, lat, lon) {
+    if (lat < -60 || lat > 60) return null;
+    const y = (lat + 60) / 20, x = ((((lon + 180) % 360) + 360) % 360) / 20, y0 = Math.min(Math.floor(y), LATS.length - 2), x0 = Math.floor(x) % 18;
+    let u = 0, v = 0, total = 0;
+    for (const [dy, dx] of [[0, 0], [0, 1], [1, 0], [1, 1]]) {
+      const p = w.points[(y0 + dy) * 18 + ((x0 + dx) % 18)], k = (dy ? y - y0 : 1 - (y - y0)) * (dx ? x - Math.floor(x) : 1 - (x - Math.floor(x)));
+      if (p) { u -= k * p.s * Math.sin(p.d * RAD); v -= k * p.s * Math.cos(p.d * RAD); total += k; }
+    }
+    return total > 0 ? [u / total, v / total] : null;
+  }
+  const FROM = ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'];
+  function windText(w, units) {
+    let top = -1;
+    w.points.forEach((p, i) => { if (p && (top < 0 || p.s > w.points[top].s)) top = i; });
+    const [lat, lon] = GRID[top], where = Math.abs(lat) + '\u00b0 ' + (lat < 0 ? 'S' : 'N') + ', ' + Math.abs(lon) + '\u00b0 ' + (lon < 0 ? 'W' : 'E');
+    const here = w.here ? 'At your place: ' + speed(w.here.s, units) + ' from the ' + FROM[Math.round(w.here.d / 45) % 8] + '. ' : '';
+    return here + 'Strongest on the grid: ' + speed(w.points[top].s, units) + ' near ' + where + '.';
+  }
+  // A globe seen from above (lat0, lon0): x right and y up in -1..1, or null on the far side.
+  function ortho(lat, lon, lat0, lon0) {
+    const a = lat * RAD, c = lat0 * RAD, dl = (lon - lon0) * RAD;
+    if (Math.sin(c) * Math.sin(a) + Math.cos(c) * Math.cos(a) * Math.cos(dl) < -1e-9) return null;
+    return [Math.cos(a) * Math.sin(dl) || 0, (Math.cos(c) * Math.sin(a) - Math.sin(c) * Math.cos(a) * Math.cos(dl)) || 0];
+  }
   const fold = s => String(s || '').trim().replace(/\s+/g, ' ');
   const hintOf = s => HINT[fold(s).toLowerCase()] || '';
   function parseSearch(q) {
@@ -481,6 +571,6 @@
     UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
 
   const api = { HOUR, OLD_MS, MAX_PLACES, SEARCH_MAX, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, parseSearch, searchQuery, filterSearch, readSearch, placeLabel, looksPostal, searchMiss, rankSearch, withSearchCode, fromLink, readState, cleanLog, validBackup,
-    soon, wetSoon, frost, airCountry, moved, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
+    soon, wetSoon, frost, airCountry, moved, rename, shift, keptName, sunHeight, goldenHour, goldenText, plantHint, GRID, readWind, windAt, windText, ortho, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

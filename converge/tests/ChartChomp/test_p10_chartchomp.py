@@ -74,5 +74,5 @@ def test_chartchomp_3(page):
 
 
 if __name__ == "__main__":
-    run("chartchomp-charts", test_chartchomp_baseline, test_chartchomp_2, test_chartchomp_3)
+    run("trimtuck-tools/chartchomp", test_chartchomp_baseline, test_chartchomp_2, test_chartchomp_3)
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0NgEauQAbLftNBBKhNtw7PzyCaMd63x+ylTHn57cN28='; style-src 'sha256-4L+Uw0iHbaqpUx/dpDgXuxxJzeyxDcQFcHuZA3pb+5o='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GUuAP3KEVCpk9RgaoqUgWsEPFQa/ah9XQzatMqALt7w='; style-src 'sha256-PwDsk7PJndmHZVXI5t6BdZtoTOCTcx0npjv8yidJpGo='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="A drawing table that stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -126,6 +126,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 :root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
 :root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
 /* OMNEVUM KIT:END */
+textarea{font:inherit;color:inherit;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);word-break:break-all}
 select,input[type=text],input[type=number]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
 .btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
@@ -208,6 +209,12 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
       </div>
       <canvas class="sheet" id="grid" width="640" height="640" tabindex="0" role="application" aria-label="Pixel grid. Tap a square, or move with the arrow keys and press Enter."></canvas>
       <p class="note" id="where" aria-live="polite"></p>
+      <h3>Pixel Potluck</h3>
+      <p class="note">Make one picture together: each person paints, shows their code and sends it however you like. Adding a friend's code puts their painted squares on your grid; where you both painted, theirs wins. Nothing is sent by this app.</p>
+      <div class="row"><button class="btn" type="button" id="potMake">Show my code</button></div>
+      <div class="row"><label>My code <textarea id="potOut" rows="3" readonly></textarea></label></div>
+      <div class="row"><label>A friend's code <textarea id="potIn" rows="3" maxlength="60000" spellcheck="false" autocomplete="off"></textarea></label></div>
+      <div class="row"><button class="btn" type="button" id="potAdd">Add their squares</button></div>
     </section>
 
     <section class="card" id="tab-colour" hidden>
@@ -498,6 +505,42 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
   $("pixClear").addEventListener("click", function () {
     if (!confirm("Clear this grid?")) return;
     remember(); data.pixel[size()] = blank(size()); save(); paintGrid();
+  });
+  // Pixel Potluck: POTLUCK1:<size>:<rrggbb>=<square or first-last>,...;<rrggbb>=...
+  function potCode() {
+    var by = {}, a = cells();
+    for (var i = 0, j; i < a.length; i = j) {
+      for (j = i + 1; j < a.length && a[j] === a[i];) j++;
+      if (a[i]) (by[a[i]] = by[a[i]] || []).push(j - i > 1 ? i + "-" + (j - 1) : String(i));
+    }
+    return Object.keys(by).length ? "POTLUCK1:" + size() + ":" + Object.keys(by).map(function (c) { return c.slice(1) + "=" + by[c].join(","); }).join(";") : "";
+  }
+  function potRead(text) {   // null unless every part is well formed
+    var m = /^POTLUCK1:(16|32):([0-9a-f=,;-]+)$/.exec(text.trim()); if (!m || text.length > 30000) return null;
+    var n = Number(m[1]), squares = [];
+    var ok = m[2].split(";").every(function (group) {
+      var g = /^([0-9a-f]{6})=([0-9,-]+)$/.exec(group);
+      return g && g[2].split(",").every(function (run) {
+        var r = /^([0-9]{1,4})(?:-([0-9]{1,4}))?$/.exec(run); if (!r) return false;
+        var first = Number(r[1]), last = r[2] === undefined ? first : Number(r[2]);
+        if (first > last || last >= n * n) return false;
+        for (var i = first; i <= last; i++) squares[i] = "#" + g[1];
+        return true;
+      });
+    });
+    return ok ? { size: n, squares: squares } : null;
+  }
+  $("potMake").addEventListener("click", function () {
+    var code = potCode(); $("potOut").value = code;
+    if (!code) { say("Paint a square first, then show your code."); return; }
+    $("potOut").select(); say("Copy your code and send it to a friend.");
+  });
+  $("potAdd").addEventListener("click", function () {
+    var got = potRead($("potIn").value);
+    if (!got) { say("That is not a Pixel Potluck code, so nothing changed."); return; }
+    if (got.size !== size()) { data.pixel.size = got.size; $("size").value = got.size; past = []; ahead = []; cursor = 0; }
+    remember(); got.squares.forEach(function (c, i) { cells()[i] = c; });
+    var ok = save(); paintGrid(); if (ok) { $("potIn").value = ""; say("Their squares are on your grid. Undo takes them off."); }
   });
   $("pixPng").addEventListener("click", function () { paintGrid(true); savePng(grid, "doodledandy-pixels-" + size() + ".png"); paintGrid(); });
   $("size").addEventListener("change", function () { data.pixel.size = Number($("size").value); past = []; ahead = []; cursor = 0; save(); paintGrid(); });

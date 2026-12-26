@@ -6,7 +6,9 @@ from urllib.parse import parse_qs, urlsplit
 from builder.browser_harness import ORIGIN, OfflineFiles
 
 PLACES = ["https://github.com/trending", "https://github.com/explore", "https://news.ycombinator.com/show",
-          "https://huggingface.co/models?sort=trending", "https://www.star-history.com/", "https://console.dev/"]
+          "https://huggingface.co/models?sort=trending", "https://www.star-history.com/", "https://console.dev/",
+          "https://starwire.foo/", "https://bestgithubrepositories.com/", "https://trending.co/",
+          "https://hotrepo.ai/", "https://repocharts.com/", "https://daily.dev/"]
 SEARCHES = [(30, "stars:>100"), (90, "stars:>1000"), (90, "topic:ai-agents stars:>100"), (90, "topic:mcp stars:>100")]
 
 

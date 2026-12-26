@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aS+WIyrHIhprG8sm0R2fT00Y++hw+sBAvEMD5+4fdyE='; style-src 'sha256-87PR/0SPGxGDjc1inVHzZ1zAPS8nx70MZkOKAzuiBd4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cn2A+qlWRJ/z5WIpZyAqY0+Tz6/HevCmojFcv9fbfXU=' 'sha256-3joMqpmInAElI+ZQUTuRYY1Je7ET2qEJPZBIPlhSmSs=' 'sha256-Cy5JHJ1J//2oVtxLGDTTetq893OTQdCrcsAiB+jWamc='; style-src 'sha256-e0q356+L8yQ1uo3lC7oXyr/QBjtLaVrHVIkv4wPGyJk='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="A family folder that stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -147,6 +147,11 @@ main{padding-bottom:var(--s6)}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 #print{display:none}
 @media print{.wrap,.skip,#msg{display:none!important}#print{display:block;padding:0 4mm;color:#000}#print h3{break-after:avoid}#print p{margin:2px 0;white-space:pre-wrap;overflow-wrap:anywhere}#print div{break-inside:avoid;border-bottom:1px solid #999;padding:4px 0}}
+.tick{display:flex;align-items:center;gap:var(--s2);min-height:44px}
+.tick input{width:44px;height:44px;margin:0;flex:none;accent-color:var(--acc)}
+#wifiCard canvas,#relayCode{display:block;width:100%;max-width:420px;height:auto;image-rendering:pixelated;background:#fff;margin:var(--s2) 0}
+#relayVideo{display:block;width:100%;max-width:420px;max-height:60vh;background:#000}
+#print img{display:block;width:8cm;max-width:100%;image-rendering:pixelated}
 </style>
 </head>
 <body>
@@ -168,6 +173,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="kit">Kit</button>
       <button class="btn" type="button" data-tab="visit">VisitVole</button>
       <button class="btn" type="button" data-tab="people">People</button>
+      <button class="btn" type="button" data-tab="codes">Codes</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -216,6 +222,38 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <div class="row"><button class="btn main" type="button" data-print="people">Print people</button></div>
     </section>
 
+    <section class="card" id="tab-codes" hidden>
+      <h2>Wi-Fi Wallaby: a Wi-Fi card for guests</h2>
+      <p class="warn">Anyone who can see the card or its code can join the network. Use a guest network if you have one. Nothing typed here is saved.</p>
+      <label class="field">Network name <input id="wifiName" type="text" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label class="field">Wi-Fi password <input id="wifiPass" type="text" maxlength="63" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label class="field">Security <select id="wifiKind" aria-label="Security"><option value="WPA">WPA, WPA2 or WPA3</option><option value="WEP">WEP (old)</option><option value="nopass">No password</option></select></label>
+      <label class="tick"><input id="wifiHidden" type="checkbox"> Hidden network</label>
+      <div class="row"><button class="btn main" type="button" id="wifiMake">Make Wi-Fi card</button></div>
+      <div id="wifiCard" hidden><canvas id="wifiCode" role="img" aria-label="Code for joining the Wi-Fi network"></canvas>
+        <p class="note">Try it with a phone camera first: not every phone reads every kind of network.</p>
+        <button class="btn" type="button" data-print="codes">Print Wi-Fi card</button></div>
+
+      <h2>RelayRaccoon: move this folder to another phone</h2>
+      <p class="note">This phone shows a run of codes; the other phone opens FolderFlamingo and reads them with its camera. The codes are not encrypted: anyone who can see or film them can read your folder.</p>
+      <h3>Send from this phone</h3>
+      <label class="field">Only these pieces (blank for all) <input id="relayOnly" type="text" inputmode="text" autocomplete="off" placeholder="2, 4-7"></label>
+      <label class="field">Speed <select id="relaySpeed" aria-label="Speed"><option value="1500">Slow</option><option value="700" selected>Normal</option><option value="350">Fast</option></select></label>
+      <div class="row"><button class="btn main" type="button" id="relaySend">Start sending</button></div>
+      <div id="relayOut" hidden>
+        <canvas id="relayCode" role="img" aria-label="One piece of your folder as a code"></canvas>
+        <p id="relayCount"></p>
+        <div class="row"><button class="btn" type="button" id="relayPrev">Previous piece</button><button class="btn" type="button" id="relayPlay">Pause</button><button class="btn" type="button" id="relayNext">Next piece</button><button class="btn" type="button" id="relayStop">Stop sending</button></div>
+      </div>
+      <h3>Receive on this phone</h3>
+      <p id="relayGot" data-seen="" aria-live="polite">Nothing received yet.</p>
+      <p class="note">Pieces already read are kept until you close or reload this page. Type the missing numbers into the sending phone to see only those.</p>
+      <video id="relayVideo" muted playsinline hidden aria-label="Camera view"></video>
+      <div class="row"><button class="btn main" type="button" id="relayCam">Start camera</button><button class="btn" type="button" id="relayCamStop" hidden>Stop camera</button><button class="btn" type="button" id="relayUse" hidden>Use received copy</button><button class="btn" type="button" id="relayClear">Clear received pieces</button></div>
+      <label class="field">Read pictures of codes <input id="relayPics" type="file" accept="image/*" multiple></label>
+      <p class="note">Codes are drawn by qrcode-generator 2.0.4 by Kazuhiko Arase and read by qr 0.7.2 by Paul Miller, both MIT licence. QR Code is a registered trademark of DENSO WAVE.</p>
+    </section>
+
     <section class="card">
       <h2>Your data</h2>
       <label class="field">Restore from a copy <input id="restore" type="file" accept=".json,application/json"></label>
@@ -224,6 +262,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   </main>
 </div>
 <div id="print"></div>
+<script>
+@@QRGEN@@
+</script>
+<script>
+@@QRSCAN@@
+</script>
 <script>
 (function () {
   "use strict";
@@ -410,6 +454,15 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   function fillPrint(name) {
     var box = $("print"); box.textContent = "";
     var add = function (tag, text, parent) { return (parent || box).appendChild(el(tag, text)); };
+    if (name === "codes") {
+      if ($("wifiCard").hidden) { add("p", "Make a Wi-Fi card first."); return; }
+      add("h2", "Wi-Fi");
+      var pic = add("img"); pic.alt = "Code for joining the Wi-Fi network"; pic.src = $("wifiCode").toDataURL();
+      add("p", "Point a phone camera at the code to join, or type it in.");
+      add("p", "Network: " + $("wifiName").value);
+      add("p", $("wifiKind").value === "nopass" ? "No password" : "Password: " + $("wifiPass").value);
+      return;
+    }
     if (name === "sitter") {
       var kind = $("kind").value;
       add("h2", SHEETS[kind][0]);
@@ -447,9 +500,174 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
   }
 
+  // ----- codes -----
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs["UTF-8"];
+  function drawCode(canvas, text) {
+    var q = qrcode(0, "M"); q.addData(text); q.make();
+    var n = q.getModuleCount(), s = 6, x = canvas.getContext("2d");
+    canvas.width = canvas.height = (n + 8) * s;   // four modules of white all round
+    x.fillStyle = "#fff"; x.fillRect(0, 0, canvas.width, canvas.height); x.fillStyle = "#000";
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect((c + 4) * s, (r + 4) * s, s, s);
+  }
+
+  // Wi-Fi Wallaby: the WIFI: text format described in the ZXing project wiki, "Barcode Contents". Nothing is saved.
+  function escWifi(v) { return v.replace(/[\\;,:"]/g, "\\$&"); }
+  $("wifiMake").addEventListener("click", function () {
+    var name = $("wifiName").value, pass = $("wifiPass").value, kind = $("wifiKind").value;
+    $("wifiCard").hidden = true;
+    if (!name) { say("Type the network name first."); return; }
+    if (kind !== "nopass" && !pass) { say("Type the password, or choose No password."); return; }
+    drawCode($("wifiCode"), "WIFI:T:" + kind + ";S:" + escWifi(name) + ";" + (kind === "nopass" ? "" : "P:" + escWifi(pass) + ";") + ($("wifiHidden").checked ? "H:true;" : "") + ";");
+    $("wifiCard").hidden = false; say("Wi-Fi card made.");
+  });
+  ["wifiName", "wifiPass", "wifiKind", "wifiHidden"].forEach(function (id) { $(id).addEventListener("input", function () { $("wifiCard").hidden = true; }); });
+  function clearWifi() { $("wifiName").value = $("wifiPass").value = ""; $("wifiKind").value = "WPA"; $("wifiHidden").checked = false; $("wifiCard").hidden = true; }
+
+  // RelayRaccoon. A piece is "RR1.<checksum>-<length>.<piece>.<pieces>.<base64url bytes>"; the checksum is CRC-32 of the whole copy,
+  // so it catches damage and mix-ups, not forgery.
+  var PIECE = 240, MOST = 999;
+  function crc32(bytes) {
+    var c = 0xffffffff;
+    for (var i = 0; i < bytes.length; i++) { c ^= bytes[i]; for (var k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1)); }
+    return ("0000000" + ((c ^ 0xffffffff) >>> 0).toString(16)).slice(-8);
+  }
+  function b64(bytes) { return btoa(String.fromCharCode.apply(null, bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function unb64(s) { return Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), function (ch) { return ch.charCodeAt(0); }); }
+
+  var send = null;   // { frames, list, at, timer, playing }
+  function stopSend() { if (send) clearTimeout(send.timer); send = null; $("relayOut").hidden = true; }
+  function showPiece() {
+    var i = send.list[send.at], n = send.frames.length;
+    drawCode($("relayCode"), send.frames[i - 1]);
+    $("relayCount").textContent = "Piece " + i + " of " + n + (send.list.length < n ? " (" + (send.at + 1) + " of " + send.list.length + " chosen)" : "");
+    $("relayCount").setAttribute("data-play", send.list.join(","));
+  }
+  function step(by) { send.at = (send.at + by + send.list.length) % send.list.length; showPiece(); }
+  function tick() {
+    clearTimeout(send.timer);
+    $("relayPlay").textContent = send.playing ? "Pause" : "Play";
+    if (send.playing) send.timer = setTimeout(function () { step(1); tick(); }, Number($("relaySpeed").value));
+  }
+  function chosen(text, n) {   // "" is every piece; "2, 4-7" is those; anything else is null
+    var want = [], parts = text.trim() ? text.split(",") : ["1-" + n];
+    for (var i = 0; i < parts.length; i++) {
+      var m = /^\s*(\d{1,3})(?:\s*-\s*(\d{1,3}))?\s*$/.exec(parts[i]); if (!m) return null;
+      var a = Number(m[1]), b = Number(m[2] || m[1]); if (a < 1 || b > n || a > b) return null;
+      for (var k = a; k <= b; k++) if (want.indexOf(k) < 0) want.push(k);
+    }
+    return want.sort(function (x, y) { return x - y; });
+  }
+  $("relaySend").addEventListener("click", function () {
+    stopSend(); stopCamera();
+    var bytes = new TextEncoder().encode(JSON.stringify(data)), n = Math.ceil(bytes.length / PIECE);
+    if (n > MOST) { say("This folder is too big to send as codes. Use Save a copy and move the file instead."); return; }
+    var list = chosen($("relayOnly").value, n);
+    if (!list) { say("Type pieces as numbers from 1 to " + n + ", such as 2, 4-7."); return; }
+    var key = crc32(bytes) + "-" + bytes.length, frames = [];
+    for (var i = 0; i < n; i++) frames.push("RR1." + key + "." + (i + 1) + "." + n + "." + b64(bytes.subarray(i * PIECE, (i + 1) * PIECE)));
+    var still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    send = { frames: frames, list: list, at: 0, timer: 0, playing: !still };
+    $("relayOut").hidden = false; showPiece(); tick();
+    say(still ? "Reduced motion is on: press Next piece, or Play." : "Sending. Hold the other phone's camera to the code.");
+  });
+  $("relayPrev").addEventListener("click", function () { step(-1); tick(); });
+  $("relayNext").addEventListener("click", function () { step(1); tick(); });
+  $("relayPlay").addEventListener("click", function () { send.playing = !send.playing; tick(); });
+  $("relaySpeed").addEventListener("change", function () { if (send) tick(); });
+  $("relayStop").addEventListener("click", function () { stopSend(); say("Stopped sending."); });
+
+  var got = null, ready = null;   // got: { key, n, parts }; ready: a checked copy waiting for a yes
+  function ranges(list) {
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var j = i; while (list[j + 1] === list[j] + 1) j++;
+      out.push(j > i ? list[i] + "-" + list[j] : String(list[i])); i = j;
+    }
+    return out.join(", ");
+  }
+  function paintGot() {
+    var seen = [], missing = [], box = $("relayGot");
+    if (got) for (var i = 1; i <= got.n; i++) (got.parts[i - 1] == null ? missing : seen).push(i);
+    box.setAttribute("data-seen", seen.join(","));
+    box.textContent = !got ? "Nothing received yet." : "Received " + seen.length + " of " + got.n + "." + (missing.length ? " Missing: " + ranges(missing) : " All pieces are here.");
+    $("relayUse").hidden = !ready;
+  }
+  function clearGot() { got = ready = null; paintGot(); }
+  function useReady() {
+    if (!ready) return;
+    if (!confirm("All pieces are here. Replace everything on this device with the received copy?")) { say("Kept what was here. Press Use received copy when ready."); return; }
+    var next = ready; clearGot(); data = next; paint(); if (save()) say("Copy received and saved.");
+  }
+  function finish() {
+    var next;
+    try {
+      var chunks = got.parts.map(unb64), length = chunks.reduce(function (sum, c) { return sum + c.length; }, 0), bytes = new Uint8Array(length), at = 0;
+      chunks.forEach(function (c) { bytes.set(c, at); at += c.length; });
+      if (crc32(bytes) + "-" + length !== got.key) throw new Error("damaged");
+      next = clean(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)));
+    } catch (e) { clearGot(); say("The received pieces are damaged or not a FolderFlamingo copy, so they were not used."); return; }
+    ready = next; stopCamera(); paintGot(); useReady();
+  }
+  function takePiece(text) {   // true when the text is a piece of a send
+    var m = /^RR1\.([0-9a-f]{8}-([1-9]\d{0,5}))\.([1-9]\d{0,2})\.([1-9]\d{0,2})\.([A-Za-z0-9_-]{1,1000})$/.exec(text);
+    if (!m) return false;
+    var key = m[1], i = Number(m[3]), n = Number(m[4]);
+    if (i > n || Number(m[2]) > PIECE * MOST) return false;
+    if (got && (got.key !== key || got.n !== n)) { say("That is a different send. Press Clear received pieces to start on it."); return true; }
+    if (ready) return true;
+    if (!got) got = { key: key, n: n, parts: new Array(n).fill(null) };
+    if (got.parts[i - 1] !== null) return true;
+    got.parts[i - 1] = m[5]; say(""); paintGot();
+    if (got.parts.every(function (part) { return part !== null; })) finish();
+    return true;
+  }
+  var work = document.createElement("canvas");
+  function readCode(source, w, h, most) {   // the text of the code in a picture or video frame, or null
+    var scale = Math.min(1, most / Math.max(w, h));
+    work.width = Math.max(1, Math.round(w * scale)); work.height = Math.max(1, Math.round(h * scale));
+    var x = work.getContext("2d", { willReadFrequently: true }); x.drawImage(source, 0, 0, work.width, work.height);
+    try { return QRDecode(x.getImageData(0, 0, work.width, work.height)); } catch (e) { return null; }
+  }
+  var cam = null, camTry = 0;   // cam: { stream, timer }
+  function stopCamera() {
+    camTry++;
+    if (cam) { clearTimeout(cam.timer); cam.stream.getTracks().forEach(function (t) { t.stop(); }); cam = null; }
+    var v = $("relayVideo"); v.srcObject = null; v.hidden = true; $("relayCam").hidden = false; $("relayCamStop").hidden = true;
+  }
+  function scan() {
+    var v = $("relayVideo"), mine = cam;
+    if (v.videoWidth) { var text = readCode(v, v.videoWidth, v.videoHeight, 1000); if (text !== null) takePiece(text); }
+    if (mine && cam === mine) mine.timer = setTimeout(scan, 150);
+  }
+  $("relayCam").addEventListener("click", function () {
+    stopSend(); stopCamera();
+    var media = navigator.mediaDevices, attempt = camTry;
+    if (!media || !media.getUserMedia) { say("This browser cannot use a camera here. Use Read pictures of codes, or Save a copy and Restore."); return; }
+    media.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false }).then(function (stream) {
+      if (attempt !== camTry) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      var v = $("relayVideo"); v.srcObject = stream; v.hidden = false; v.play().catch(function () {});
+      cam = { stream: stream, timer: 0 }; $("relayCam").hidden = true; $("relayCamStop").hidden = false; scan();
+    }, function () { say("The camera could not be opened. Allow camera use, or use Read pictures of codes."); });
+  });
+  $("relayCamStop").addEventListener("click", function () { stopCamera(); say("Camera stopped. The pieces read so far are kept."); });
+  $("relayUse").addEventListener("click", useReady);
+  $("relayClear").addEventListener("click", function () { clearGot(); say("Received pieces cleared."); });
+  $("relayPics").addEventListener("change", function () {
+    var files = Array.prototype.slice.call($("relayPics").files), found = 0;
+    $("relayPics").value = "";
+    files.reduce(function (before, file) {
+      return before.then(function () { return createImageBitmap(file); }).then(function (bitmap) {
+        var text = readCode(bitmap, bitmap.width, bitmap.height, 1600); bitmap.close();
+        if (text !== null && takePiece(text)) found++;
+      }).catch(function () {});
+    }, Promise.resolve()).then(function () { if (!found) say("No piece of a FolderFlamingo send was found in those pictures."); });
+  });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) stopCamera(); });
+
   // ----- controls -----
   function show(name) {
     tab = name;
+    if (name !== "codes") { stopSend(); stopCamera(); }
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
   }
   all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
@@ -487,7 +705,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   $("wipe").addEventListener("click", function () {
     if (!confirm("Delete all FolderFlamingo data on this device?")) return;
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) { say("Could not delete on this device."); return; }
-    held = false; last = null; data = fresh(); paint(); say("All deleted.");
+    held = false; last = null; data = fresh(); stopSend(); stopCamera(); clearGot(); clearWifi(); $("relayOnly").value = ""; paint(); say("All deleted.");
   });
   $("look").addEventListener("click", function () {
     var cur = root.getAttribute("data-look") || look;

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-itNEJI3G30lJ4Dq7nq+BzKMPurtBGBcxvv0ulMyKHJ8='; style-src 'sha256-A3ho1iJV/4WcwAU+c9ZiMIN9t3C0CHyYBX9Y4RPtwOQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bOM3aD0GHBXO66wFzIUzdaoIrdGiwD/y5yuFQ+1F6eI='; style-src 'sha256-RVCi5ukXjOI1XY0RYN4Mj5xugU98vftqtSP6LMI1Rxg='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Short drills for tables, alphabets, clocks and sums that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -164,6 +164,10 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 #koala{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:var(--s5) var(--s4) max(var(--s5),env(safe-area-inset-bottom));background:var(--bg);touch-action:none;user-select:none;overflow:hidden}
 #koalaKey{margin:auto;font-size:min(55vw,55vh);line-height:1;font-weight:700;color:var(--acc)}
+#land{border-top:1px solid var(--line);margin-top:var(--s4)}
+#land dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3)}
+#land dt{color:var(--mut)}#land dd{margin:0;min-width:0;overflow-wrap:anywhere}
+#land dl[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -188,6 +192,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="keys">Keys</button>
       <button class="btn" type="button" data-tab="accents">Accents</button>
       <button class="btn" type="button" data-tab="memory">Memory</button>
+      <button class="btn" type="button" data-tab="stand">Stand</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -211,6 +216,15 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <p class="say2" id="fSay" role="status"></p>
       <div class="row" id="soundRow"><label class="tick"><input id="sound" type="checkbox"> <span>Sound on</span></label><button class="btn" type="button" id="play">Play</button></div>
       <details id="ref"><summary>Show the whole set</summary><ul class="list" id="refList"></ul></details>
+      <div id="land">
+        <h3>CapitalCapybara: country facts</h3>
+        <p class="note">Look up a country or territory, or press Quiz me and say the answers before you look.</p>
+        <label class="field">Country or territory <select id="landPick"></select></label>
+        <div class="row"><button class="btn main" type="button" id="landQuiz">Quiz me</button><button class="btn" type="button" id="landShow" hidden>Show the facts</button></div>
+        <p class="say2" id="landSay" role="status"></p>
+        <dl id="landOut"></dl>
+        <p class="note">Data: <a href="https://download.geonames.org/export/dump/countryInfo.txt" target="_blank" rel="noopener noreferrer">GeoNames countryInfo</a>, file dated 26 December 2026, licence <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Changes: a selection of columns; up to three languages; Bulgaria's currency updated to the euro (<a href="https://www.ecb.europa.eu/euro/changeover/bulgaria/html/index.en.html" target="_blank" rel="noopener noreferrer">European Central Bank</a>). It does not update itself and may be out of date or wrong. Some names, capitals and places are disputed; this shows what the source lists.</p>
+      </div>
     </section>
 
     <section class="card" id="tab-yours" hidden>
@@ -252,6 +266,20 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <div class="row"><label>Answer <input id="sA" type="text" inputmode="numeric" autocomplete="off" maxlength="4" disabled></label><button class="btn" type="button" id="sGo" disabled>Check</button></div>
       <p class="note" id="sTime"></p>
       <p class="say2" id="sSay" role="status"></p>
+    </section>
+
+    <section class="card" id="tab-stand" hidden>
+      <h2>Lemonade Lab: run a pretend stand</h2>
+      <p class="note">Change the numbers and watch cost, price, sales and profit. Coins are pretend, and the number of buyers follows a made-up rule, not real market data.</p>
+      <div class="fields">
+        <label>Cups you make <input id="lemMade" type="number" min="0" max="1000" step="1" value="40" inputmode="numeric"></label>
+        <label>Cost to make one cup <input id="lemUnit" type="number" min="0" max="1000" step="0.1" value="0.5" inputmode="decimal"></label>
+        <label>Stand cost for the day <input id="lemFixed" type="number" min="0" max="1000" step="1" value="10" inputmode="decimal"></label>
+        <label>Price per cup <input id="lemPrice" type="number" min="0" max="1000" step="0.5" value="2" inputmode="decimal"></label>
+        <label>Weather <select id="lemDay"><option value="100">Hot</option><option value="70" selected>Mild</option><option value="40">Cool</option></select></label>
+      </div>
+      <p class="note">The rule: buyers = 100 (hot), 70 (mild) or 40 (cool), minus 10 for each coin of price.</p>
+      <ul class="list" id="lemOut" aria-live="polite"></ul>
     </section>
 
     <section class="card" id="tab-keys" hidden>
@@ -892,6 +920,52 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   });
   try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paintLook(); } }); } catch (e) {}
   paintLook(); show("tables"); data = load(); paint(); nextClock();
+
+  // ----- Lemonade Lab: nothing here is saved -----
+  function lemon() {
+    var box = $("lemOut"), v = ["lemMade", "lemUnit", "lemFixed", "lemPrice"].map(function (id) { return $(id).value.trim() === "" ? NaN : Number($(id).value); });
+    box.textContent = "";
+    function line(t) { box.appendChild(el("li", t)); }
+    if (!v.every(function (n) { return n >= 0 && n <= 1000; }) || v[0] !== Math.floor(v[0])) { line("Use numbers from 0 to 1000, and whole cups."); return; }
+    function coins(n) { return String(Math.round(n * 100) / 100); }
+    var made = v[0], unit = v[1], fixed = v[2], price = v[3];
+    var buyers = Math.max(0, Math.round(Number($("lemDay").value) - 10 * price)), sold = Math.min(made, buyers);
+    var sales = sold * price, costs = made * unit + fixed, profit = Math.round((sales - costs) * 100) / 100;
+    line("Buyers: " + buyers);
+    line("Cups sold: " + sold);
+    line(buyers > made ? "Turned away: " + (buyers - made) : "Left over: " + (made - sold));
+    line("Sales: " + coins(sales) + " (cups sold \u00d7 price)");
+    line("Costs: " + coins(costs) + " (cups made \u00d7 cost, plus the stand)");
+    line(profit < 0 ? "Loss: " + coins(-profit) : "Profit: " + coins(profit));
+    line(price ? "Cups you must sell to cover the costs: " + Math.ceil(Math.round(costs / price * 1e6) / 1e6) : "A price of 0 cannot cover the costs.");
+  }
+
+  // ----- CapitalCapybara -----
+  // Data: GeoNames countryInfo.txt, file dated 2026-12-26 02:56:44 GMT (GeoNames publishes no version number),
+  // sha256 79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04. Licence CC BY 4.0.
+  // Changed: entries without a capital, currency or language left out; first three languages; BG currency set to EUR (ECB).
+  // Fields: name;capital;continent code;language codes;currency
+  var LANDS = "Afghanistan;Kabul;AS;fa ps uz;Afghani (AFN)|Aland Islands;Mariehamn;EU;sv;Euro (EUR)|Albania;Tirana;EU;sq el;Lek (ALL)|Algeria;Algiers;AF;ar;Dinar (DZD)|American Samoa;Pago Pago;OC;en sm to;Dollar (USD)|Andorra;Andorra la Vella;EU;ca;Euro (EUR)|Angola;Luanda;AF;pt;Kwanza (AOA)|Anguilla;The Valley;NA;en;Dollar (XCD)|Antigua and Barbuda;St. John's;NA;en;Dollar (XCD)|Argentina;Buenos Aires;SA;es en it;Peso (ARS)|Armenia;Yerevan;AS;hy;Dram (AMD)|Aruba;Oranjestad;NA;nl pap es;Guilder (AWG)|Australia;Canberra;OC;en;Dollar (AUD)|Austria;Vienna;EU;de hr hu;Euro (EUR)|Azerbaijan;Baku;AS;az ru hy;Manat (AZN)|Bahamas;Nassau;NA;en;Dollar (BSD)|Bahrain;Manama;AS;ar en fa;Dinar (BHD)|Bangladesh;Dhaka;AS;bn en;Taka (BDT)|Barbados;Bridgetown;NA;en;Dollar (BBD)|Belarus;Minsk;EU;be ru;Belarusian ruble (BYN)|Belgium;Brussels;EU;nl fr de;Euro (EUR)|Belize;Belmopan;NA;en es;Dollar (BZD)|Benin;Porto-Novo;AF;fr;Franc (XOF)|Bermuda;Hamilton;NA;en pt;Dollar (BMD)|Bhutan;Thimphu;AS;dz;Ngultrum (BTN)|Bolivia;Sucre;SA;es qu ay;Boliviano (BOB)|Bosnia and Herzegovina;Sarajevo;EU;bs hr sr;Marka (BAM)|Botswana;Gaborone;AF;en tn;Pula (BWP)|Brazil;Brasilia;SA;pt es en;Real (BRL)|British Indian Ocean Territory;Diego Garcia;AS;en;Dollar (USD)|British Virgin Islands;Road Town;NA;en;Dollar (USD)|Brunei;Bandar Seri Begawan;AS;ms en;Dollar (BND)|Bulgaria;Sofia;EU;bg tr rom;Euro (EUR)|Burkina Faso;Ouagadougou;AF;fr mos;Franc (XOF)|Burundi;Gitega;AF;fr rn;Franc (BIF)|Cabo Verde;Praia;AF;pt;Escudo (CVE)|Cambodia;Phnom Penh;AS;km fr en;Riels (KHR)|Cameroon;Yaounde;AF;en fr;Franc (XAF)|Canada;Ottawa;NA;en fr iu;Dollar (CAD)|Cayman Islands;George Town;NA;en;Dollar (KYD)|Central African Republic;Bangui;AF;fr sg ln;Franc (XAF)|Chad;N'Djamena;AF;fr ar sre;Franc (XAF)|Chile;Santiago;SA;es;Peso (CLP)|China;Beijing;AS;zh yue wuu;Yuan Renminbi (CNY)|Christmas Island;Flying Fish Cove;OC;en zh ms;Dollar (AUD)|Cocos Islands;West Island;AS;ms en;Dollar (AUD)|Colombia;Bogota;SA;es;Peso (COP)|Comoros;Moroni;AF;ar fr;Franc (KMF)|Cook Islands;Avarua;OC;en mi;Dollar (NZD)|Costa Rica;San Jose;NA;es en;Colon (CRC)|Croatia;Zagreb;EU;hr sr;Euro (EUR)|Cuba;Havana;NA;es pap;Peso (CUP)|Curacao;Willemstad;NA;nl pap;Guilder (XCG)|Cyprus;Nicosia;EU;el tr en;Euro (EUR)|Czechia;Prague;EU;cs sk;Koruna (CZK)|Democratic Republic of the Congo;Kinshasa;AF;fr ln ktu;Franc (CDF)|Denmark;Copenhagen;EU;da en fo;Krone (DKK)|Djibouti;Djibouti;AF;fr ar so;Franc (DJF)|Dominica;Roseau;NA;en;Dollar (XCD)|Dominican Republic;Santo Domingo;NA;es;Peso (DOP)|Ecuador;Quito;SA;es;Dollar (USD)|Egypt;Cairo;AF;ar en fr;Pound (EGP)|El Salvador;San Salvador;NA;es;Dollar (USD)|Equatorial Guinea;Ciudad de la Paz;AF;es fr pt;Franc (XAF)|Eritrea;Asmara;AF;aa ar tig;Nakfa (ERN)|Estonia;Tallinn;EU;et ru;Euro (EUR)|Eswatini;Mbabane;AF;en ss;Lilangeni (SZL)|Ethiopia;Addis Ababa;AF;am en om;Birr (ETB)|Falkland Islands;Stanley;SA;en;Pound (FKP)|Faroe Islands;Torshavn;EU;fo da;Krone (DKK)|Fiji;Suva;OC;en fj;Dollar (FJD)|Finland;Helsinki;EU;fi sv smn;Euro (EUR)|France;Paris;EU;fr frp br;Euro (EUR)|French Guiana;Cayenne;SA;fr;Euro (EUR)|French Polynesia;Papeete;OC;fr ty;Franc (XPF)|French Southern Territories;Port-aux-Francais;AN;fr;Euro (EUR)|Gabon;Libreville;AF;fr;Franc (XAF)|Gambia;Banjul;AF;en mnk wof;Dalasi (GMD)|Georgia;Tbilisi;AS;ka ru hy;Lari (GEL)|Germany;Berlin;EU;de;Euro (EUR)|Ghana;Accra;AF;en ak ee;Cedi (GHS)|Gibraltar;Gibraltar;EU;en es it;Pound (GIP)|Greece;Athens;EU;el en fr;Euro (EUR)|Greenland;Nuuk;NA;kl da en;Krone (DKK)|Grenada;St. George's;NA;en;Dollar (XCD)|Guadeloupe;Basse-Terre;NA;fr;Euro (EUR)|Guam;Hagatna;OC;en ch;Dollar (USD)|Guatemala;Guatemala City;NA;es;Quetzal (GTQ)|Guernsey;St Peter Port;EU;en nrf;Pound (GBP)|Guinea;Conakry;AF;fr;Franc (GNF)|Guinea-Bissau;Bissau;AF;pt pov;Franc (XOF)|Guyana;Georgetown;SA;en;Dollar (GYD)|Haiti;Port-au-Prince;NA;ht fr;Gourde (HTG)|Honduras;Tegucigalpa;NA;es cab miq;Lempira (HNL)|Hong Kong;Hong Kong;AS;zh yue en;Dollar (HKD)|Hungary;Budapest;EU;hu;Forint (HUF)|Iceland;Reykjavik;EU;is en de;Krona (ISK)|India;New Delhi;AS;en hi bn;Rupee (INR)|Indonesia;Jakarta;AS;id en nl;Rupiah (IDR)|Iran;Tehran;AS;fa ku;Rial (IRR)|Iraq;Baghdad;AS;ar ku hy;Dinar (IQD)|Ireland;Dublin;EU;en ga;Euro (EUR)|Isle of Man;Douglas;EU;en gv;Pound (GBP)|Israel;Jerusalem;AS;he ar en;Shekel (ILS)|Italy;Rome;EU;it de fr;Euro (EUR)|Ivory Coast;Yamoussoukro;AF;fr;Franc (XOF)|Jamaica;Kingston;NA;en;Dollar (JMD)|Japan;Tokyo;AS;ja;Yen (JPY)|Jersey;Saint Helier;EU;en fr nrf;Pound (GBP)|Jordan;Amman;AS;ar en;Dinar (JOD)|Kazakhstan;Nur-Sultan;AS;kk ru;Tenge (KZT)|Kenya;Nairobi;AF;en sw;Shilling (KES)|Kiribati;Tarawa;OC;en gil;Dollar (AUD)|Kosovo;Pristina;EU;sq sr;Euro (EUR)|Kuwait;Kuwait City;AS;ar en;Dinar (KWD)|Kyrgyzstan;Bishkek;AS;ky uz ru;Som (KGS)|Laos;Vientiane;AS;lo fr en;Kip (LAK)|Latvia;Riga;EU;lv ru lt;Euro (EUR)|Lebanon;Beirut;AS;ar fr en;Pound (LBP)|Lesotho;Maseru;AF;en st zu;Loti (LSL)|Liberia;Monrovia;AF;en;Dollar (LRD)|Libya;Tripoli;AF;ar it en;Dinar (LYD)|Liechtenstein;Vaduz;EU;de;Franc (CHF)|Lithuania;Vilnius;EU;lt ru pl;Euro (EUR)|Luxembourg;Luxembourg;EU;lb de fr;Euro (EUR)|Macao;Macao;AS;zh pt;Pataca (MOP)|Madagascar;Antananarivo;AF;fr mg;Ariary (MGA)|Malawi;Lilongwe;AF;ny yao tum;Kwacha (MWK)|Malaysia;Kuala Lumpur;AS;ms en zh;Ringgit (MYR)|Maldives;Male;AS;dv en;Rufiyaa (MVR)|Mali;Bamako;AF;fr bm;Franc (XOF)|Malta;Valletta;EU;mt en;Euro (EUR)|Marshall Islands;Majuro;OC;mh en;Dollar (USD)|Martinique;Fort-de-France;NA;fr;Euro (EUR)|Mauritania;Nouakchott;AF;ar fuc snk;Ouguiya (MRU)|Mauritius;Port Louis;AF;en bho fr;Rupee (MUR)|Mayotte;Mamoudzou;AF;fr;Euro (EUR)|Mexico;Mexico City;NA;es;Peso (MXN)|Micronesia;Palikir;OC;en chk pon;Dollar (USD)|Moldova;Chisinau;EU;ro ru gag;Leu (MDL)|Monaco;Monaco;EU;fr en it;Euro (EUR)|Mongolia;Ulaanbaatar;AS;mn ru;Tugrik (MNT)|Montenegro;Podgorica;EU;sr hu bs;Euro (EUR)|Montserrat;Plymouth;NA;en;Dollar (XCD)|Morocco;Rabat;AF;ar ber fr;Dirham (MAD)|Mozambique;Maputo;AF;pt vmw;Metical (MZN)|Myanmar;Nay Pyi Taw;AS;my;Kyat (MMK)|Namibia;Windhoek;AF;en af de;Dollar (NAD)|Nauru;Yaren;OC;na en;Dollar (AUD)|Nepal;Kathmandu;AS;ne en;Rupee (NPR)|The Netherlands;Amsterdam;EU;nl fy;Euro (EUR)|Netherlands Antilles;Willemstad;NA;nl en es;Guilder (ANG)|New Caledonia;Noumea;OC;fr;Franc (XPF)|New Zealand;Wellington;OC;en mi;Dollar (NZD)|Nicaragua;Managua;NA;es en;Cordoba (NIO)|Niger;Niamey;AF;fr ha kr;Franc (XOF)|Nigeria;Abuja;AF;en ha yo;Naira (NGN)|Niue;Alofi;OC;niu en;Dollar (NZD)|Norfolk Island;Kingston;OC;en;Dollar (AUD)|North Korea;Pyongyang;AS;ko;Won (KPW)|North Macedonia;Skopje;EU;mk sq tr;Denar (MKD)|Northern Mariana Islands;Saipan;OC;fil tl zh;Dollar (USD)|Norway;Oslo;EU;no nb nn;Krone (NOK)|Oman;Muscat;AS;ar en bal;Rial (OMR)|Pakistan;Islamabad;AS;ur en pa;Rupee (PKR)|Palau;Melekeok;OC;pau sov en;Dollar (USD)|Palestinian Territory;East Jerusalem;AS;ar;Shekel (ILS)|Panama;Panama City;NA;es en;Balboa (PAB)|Papua New Guinea;Port Moresby;OC;en ho meu;Kina (PGK)|Paraguay;Asuncion;SA;es gn;Guarani (PYG)|Peru;Lima;SA;es qu ay;Sol (PEN)|Philippines;Manila;AS;tl en fil;Peso (PHP)|Pitcairn;Adamstown;OC;en;Dollar (NZD)|Poland;Warsaw;EU;pl;Zloty (PLN)|Portugal;Lisbon;EU;pt mwl;Euro (EUR)|Puerto Rico;San Juan;NA;en es;Dollar (USD)|Qatar;Doha;AS;ar es;Rial (QAR)|Republic of the Congo;Brazzaville;AF;fr kg ln;Franc (XAF)|Reunion;Saint-Denis;AF;fr;Euro (EUR)|Romania;Bucharest;EU;ro hu rom;Leu (RON)|Russia;Moscow;EU;ru tt xal;Ruble (RUB)|Rwanda;Kigali;AF;rw en fr;Franc (RWF)|Saint Barthelemy;Gustavia;NA;fr;Euro (EUR)|Saint Helena;Jamestown;AF;en;Pound (SHP)|Saint Kitts and Nevis;Basseterre;NA;en;Dollar (XCD)|Saint Lucia;Castries;NA;en;Dollar (XCD)|Saint Martin;Marigot;NA;fr;Euro (EUR)|Saint Pierre and Miquelon;Saint-Pierre;NA;fr;Euro (EUR)|Saint Vincent and the Grenadines;Kingstown;NA;en fr;Dollar (XCD)|Samoa;Apia;OC;sm en;Tala (WST)|San Marino;San Marino;EU;it;Euro (EUR)|Sao Tome and Principe;Sao Tome;AF;pt;Dobra (STN)|Saudi Arabia;Riyadh;AS;ar;Rial (SAR)|Senegal;Dakar;AF;fr wo fuc;Franc (XOF)|Serbia;Belgrade;EU;sr hu bs;Dinar (RSD)|Serbia and Montenegro;Belgrade;EU;cu hu sq;Dinar (RSD)|Seychelles;Victoria;AF;en fr;Rupee (SCR)|Sierra Leone;Freetown;AF;en men tem;Leone (SLE)|Singapore;Singapore;AS;cmn en ms;Dollar (SGD)|Sint Maarten;Philipsburg;NA;nl en;Guilder (XCG)|Slovakia;Bratislava;EU;sk hu;Euro (EUR)|Slovenia;Ljubljana;EU;sl sh;Euro (EUR)|Solomon Islands;Honiara;OC;en tpi;Dollar (SBD)|Somalia;Mogadishu;AF;so ar it;Shilling (SOS)|South Africa;Pretoria;AF;zu xh af;Rand (ZAR)|South Georgia and the South Sandwich Islands;Grytviken;AN;en;Pound (GBP)|South Korea;Seoul;AS;ko en;Won (KRW)|South Sudan;Juba;AF;en;Pound (SSP)|Spain;Madrid;EU;es ca gl;Euro (EUR)|Sri Lanka;Colombo;AS;si ta en;Rupee (LKR)|Sudan;Khartoum;AF;ar en fia;Pound (SDG)|Suriname;Paramaribo;SA;nl en srn;Dollar (SRD)|Svalbard and Jan Mayen;Longyearbyen;EU;no ru;Krone (NOK)|Sweden;Stockholm;EU;sv se sma;Krona (SEK)|Switzerland;Bern;EU;de fr it;Franc (CHF)|Syria;Damascus;AS;ar ku hy;Pound (SYP)|Taiwan;Taipei;AS;zh nan hak;Dollar (TWD)|Tajikistan;Dushanbe;AS;tg ru;Somoni (TJS)|Tanzania;Dodoma;AF;sw en ar;Shilling (TZS)|Thailand;Bangkok;AS;th en;Baht (THB)|Timor Leste;Dili;OC;tet pt id;Dollar (USD)|Togo;Lome;AF;fr ee hna;Franc (XOF)|Tonga;Nuku'alofa;OC;to en;Pa'anga (TOP)|Trinidad and Tobago;Port of Spain;NA;en hns fr;Dollar (TTD)|Tunisia;Tunis;AF;ar fr;Dinar (TND)|Turkey;Ankara;AS;tr ku diq;Lira (TRY)|Turkmenistan;Ashgabat;AS;tk ru uz;Manat (TMT)|Turks and Caicos Islands;Cockburn Town;NA;en;Dollar (USD)|Tuvalu;Funafuti;OC;tvl en sm;Dollar (AUD)|U.S. Virgin Islands;Charlotte Amalie;NA;en;Dollar (USD)|Uganda;Kampala;AF;en lg sw;Shilling (UGX)|Ukraine;Kyiv;EU;uk ru rom;Hryvnia (UAH)|United Arab Emirates;Abu Dhabi;AS;ar fa en;Dirham (AED)|United Kingdom;London;EU;en cy gd;Pound (GBP)|United States;Washington;NA;en es haw;Dollar (USD)|Uruguay;Montevideo;SA;es;Peso (UYU)|Uzbekistan;Tashkent;AS;uz ru tg;Som (UZS)|Vanuatu;Port Vila;OC;bi en fr;Vatu (VUV)|Vatican;Vatican City;EU;la it fr;Euro (EUR)|Venezuela;Caracas;SA;es;Bolivar Soberano (VES)|Vietnam;Hanoi;AS;vi en fr;Dong (VND)|Wallis and Futuna;Mata Utu;OC;wls fud fr;Franc (XPF)|Western Sahara;El-Aaiun;AF;ar mey;Dirham (MAD)|Yemen;Sanaa;AS;ar;Rial (YER)|Zambia;Lusaka;AF;en bem loz;Kwacha (ZMW)|Zimbabwe;Harare;AF;en sn nr;Zimbabwe Gold (ZWG)".split("|").map(function (r) { return r.split(";"); });
+  var CONTINENTS = { AF: "Africa", AN: "Antarctica", AS: "Asia", EU: "Europe", NA: "North America", OC: "Oceania", SA: "South America" };
+  var langNames = null; try { langNames = new Intl.DisplayNames(["en"], { type: "language" }); } catch (e) {}
+  function langName(c) { try { return langNames ? langNames.of(c) : c; } catch (e) { return c; } }
+  function landPaint(hide) {
+    var c = LANDS[$("landPick").value], box = $("landOut");
+    box.textContent = ""; box.hidden = hide; $("landShow").hidden = !hide;
+    $("landSay").textContent = hide ? "Name the capital, continent, languages and currency of " + c[0] + "." : "";
+    [["Capital", c[1]], ["Continent", CONTINENTS[c[2]] || c[2]], ["Languages", c[3].split(" ").map(langName).join(", ")], ["Currency", c[4]]].forEach(function (f) {
+      box.appendChild(el("dt", f[0])); box.appendChild(el("dd", f[1]));
+    });
+  }
+  LANDS.forEach(function (c, i) { var o = el("option", c[0]); o.value = String(i); $("landPick").appendChild(o); });
+  $("landPick").addEventListener("change", function () { landPaint(false); });
+  $("landQuiz").addEventListener("click", function () {
+    var now = Number($("landPick").value), next = Math.floor(Math.random() * (LANDS.length - 1));
+    $("landPick").value = String(next >= now ? next + 1 : next); landPaint(true);
+  });
+  $("landShow").addEventListener("click", function () { landPaint(false); $("landQuiz").focus(); });
+  ["lemMade", "lemUnit", "lemFixed", "lemPrice", "lemDay"].forEach(function (id) { $(id).addEventListener("input", lemon); });
+  lemon(); landPaint(false);
 })();
 </script>
 </body>

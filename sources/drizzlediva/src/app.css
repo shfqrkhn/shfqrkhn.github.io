@@ -85,6 +85,13 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 .saved{list-style:none;margin:var(--s2) 0;padding:0}
 .saved li{display:flex;gap:var(--s2);margin:0 0 var(--s2)}
 .saved .go{flex:1;min-width:0;justify-content:flex-start;text-align:left;overflow-wrap:anywhere}
+.saved.mine li{flex-wrap:wrap;margin-bottom:var(--s3)}
+.saved.mine .go{flex:1 1 100%}
+.saved form{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;width:100%}
+.saved input{flex:1;min-width:8rem;min-height:44px;padding:0 var(--s3);border:1px solid var(--mut);border-radius:var(--r);background:var(--bg);color:var(--fg);font-size:16px}
+.saved [aria-disabled=true]{opacity:.45}
+#globe{display:block;width:100%;max-width:360px;height:auto;aspect-ratio:1;margin:0 auto}
+#wear p.thunder{font-size:1rem;letter-spacing:0;font-weight:600}
 .saved [aria-current=true]{border-color:var(--fg);font-weight:700}
 #find label{font-weight:600}
 #q{flex:1;min-width:0;min-height:44px;padding:0 var(--s3);border:1px solid var(--mut);border-radius:var(--r);background:var(--bg);color:var(--fg);font-size:16px}

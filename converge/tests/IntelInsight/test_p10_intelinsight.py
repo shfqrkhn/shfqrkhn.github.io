@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parents[2] / "site"
-PAGE = "tools/intelinsight-workbench/index.html"
+PAGE = "tools/trimtuck-tools/intelinsight/index.html"
 KEY = "omn.tools.intelinsight-workbench.v1"
 res = []
 

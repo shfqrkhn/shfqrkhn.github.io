@@ -23,4 +23,4 @@ def test_rootroutine_baseline(page):
 
 
 if __name__ == "__main__":
-    run_local("guides/rootroutine-planting-calendar/index.html", test_rootroutine_baseline)
+    run_local("apps/tickletodo-tasks/rootroutine/index.html", test_rootroutine_baseline)

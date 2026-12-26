@@ -278,5 +278,26 @@ class GizmoGecko(unittest.TestCase):
                 self.assertEqual(small, [], name)
 
 
+    def test_gizmoguts_shows_what_is_inside_gadgets(self):
+        self.page.set_viewport_size({"width": 390, "height": 800})
+        self.click("Guts")
+        self.assertIn("GizmoGuts", self.text("#tab-guts h2"))
+        self.assertIn("Do not open", self.text("#tab-guts"))
+        items = self.page.locator("#tab-guts details")
+        self.assertGreaterEqual(items.count(), 6)
+        kettle = items.filter(has_text="Electric kettle")
+        self.assertFalse(kettle.locator("dl").is_visible())
+        kettle.locator("summary").press("Enter")
+        self.assertIn("Thermostat", kettle.locator("dl").inner_text())
+        for n in range(items.count()):
+            items.nth(n).evaluate("d => d.open = true")
+            self.assertGreaterEqual(items.nth(n).locator("dt").count(), 3)
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+        self.assertEqual(self.page.evaluate("""() => [...document.querySelectorAll('button,a,input,select,summary')]
+            .filter(e => e.offsetParent && !e.classList.contains('skip') && !e.closest('p'))
+            .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
+            .map(e => e.outerHTML.slice(0, 80))"""), [])
+
+
 if __name__ == "__main__":
     unittest.main()

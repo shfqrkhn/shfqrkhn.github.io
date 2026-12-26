@@ -1,7 +1,7 @@
 import re, sys, pathlib
 from playwright.sync_api import sync_playwright
 
-page_path = pathlib.Path(__file__).resolve().parents[3] / "site/games/slysolve-puzzle-parlour/index.html"
+page_path = pathlib.Path(__file__).resolve().parents[3] / "site/games/dicedigest-board-game-guides/index.html"
 url = page_path.as_uri()
 errors = []
 with sync_playwright() as p:
@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg = ctx.new_page()
     pg.on("console", lambda m: errors.append("console:" + m.text) if m.type == "error" else None)
     pg.on("pageerror", lambda e: errors.append("pageerror:" + str(e)))
-    pg.goto(url)
+    pg.goto(url + "#puzzles")
     pg.wait_for_selector(".cell")
     cells = pg.locator(".cell")
     print("cells:", cells.count())
@@ -62,7 +62,8 @@ with sync_playwright() as p:
     print("legacy link hash:", pg.evaluate("location.hash"))
     assert pg.evaluate("location.hash") == "#lights/4/abc"
     pg.evaluate("""localStorage.setItem('omn.games.slysolve-puzzle-parlour.v1', JSON.stringify({schema: 1, game: {seed: 'old-save', size: 3, log: [4], won: false}, solved: [{seed: 'x', size: 5, moves: 9, at: 1}]}))""")
-    pg.goto(url)
+    pg.goto("about:blank")  # a full load, so the page reads the planted save
+    pg.goto(url + "#puzzles")
     pg.wait_for_selector(".board[data-n='3']")
     print("schema 1 save:", pg.input_value("#seed"), pg.input_value("#family"), pg.locator("#moves").inner_text(), pg.locator("#solved").inner_text())
     assert pg.input_value("#seed") == "old-save" and pg.locator("#moves").inner_text() == "Moves 1" and pg.locator("#solved").inner_text() == "Solved 1"
@@ -81,7 +82,7 @@ with sync_playwright() as p:
     pg.wait_for_selector(".board[data-n='5']")
     solve_by_hints(5)
     print("daily:", pg.locator("#streak").inner_text(), "|", pg.locator("#monthH").inner_text(), "|", pg.locator("#par").inner_text())
-    assert pg.locator("#streak").inner_text() == "Daily streak 1" and pg.locator("#month li.done").count() == 1
+    assert pg.locator("#streak").inner_text() == "Daily streak 1" and pg.locator("#month li.is-done").count() == 1
     # Dials: the second family deals numbered dials and the hints finish it in par
     pg.select_option("#family", "dials")  # keeps the 5 by 5 size, which Dials offers
     pg.wait_for_selector(".board[data-n='5']")
