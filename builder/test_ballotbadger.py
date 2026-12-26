@@ -271,7 +271,7 @@ class BallotBadger(unittest.TestCase):
         self.page.wait_for_function("() => document.querySelectorAll('#options input').length === 6")
         self.assertEqual(self.saved(), copy)
         restore("not json")
-        self.page.wait_for_function("document.getElementById('msg').textContent.includes('not restored')")
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not restored')")
         self.assertEqual(self.saved(), copy)
 
     def test_fits_narrow_screen_in_light_and_dark(self):

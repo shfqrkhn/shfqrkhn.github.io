@@ -189,7 +189,7 @@ class RefundRhino(unittest.TestCase):
                        dict(data, prices=[dict(data["prices"][0], price="6")])):
             self.page.evaluate("document.getElementById('say').textContent = ''")
             self.restore(broken)
-            self.page.wait_for_function("document.getElementById('say').textContent")
+            self.page.wait_for_function("() => document.getElementById('say').textContent")
             self.assertIn("Not restored", self.text("#say"))
             self.assertEqual(self.saved(), before)
 
