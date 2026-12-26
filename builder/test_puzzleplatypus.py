@@ -619,6 +619,16 @@ class PuzzlePlatypus(unittest.TestCase):
         self.click("Words")
         self.assertEqual(self.page.input_value("#ws-words"), "kept")
 
+    def test_crossword_squares_are_finger_sized_and_the_grid_scrolls(self):
+        self.click("Crossword")
+        self.click("New crossword")
+        cell, page, grid, box = self.page.evaluate("""() => { const b = document.getElementById('cw-board');
+            return [Math.min(...[...b.querySelectorAll('button')].map(e => e.getBoundingClientRect().width)),
+                    document.documentElement.scrollWidth, b.scrollWidth, b.parentElement.clientWidth]; }""")
+        self.assertGreaterEqual(cell, 43.5)
+        self.assertLessEqual(page, 360)
+        self.assertGreater(grid, box)
+
     def test_fits_narrow_screen_in_light_and_dark(self):
         for name, button in zip(TABS, ("New sudoku", "New game", "New nonogram", "Deal cards", "New word search",
                                       "New crossword", "New minefield", "Start pouncing", "Scramble", "New pictures")):

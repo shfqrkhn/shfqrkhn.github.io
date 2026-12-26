@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ld1ZsRp4EHTzO6M10njekDbIFIahJmqhO944Ql1OvAQ='; style-src 'sha256-/MCeVu/KUwXoFyAI7PI3RzLb53JEqvVZEAsYwrByTto='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ld1ZsRp4EHTzO6M10njekDbIFIahJmqhO944Ql1OvAQ='; style-src 'sha256-hpy3ao1aMZC6SktoS0qhl3YiA+2FQ4+BkOUqlSSZPao='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="A puzzle box that stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -140,6 +140,8 @@ select,textarea{font:inherit;color:inherit;min-height:44px;width:100%;min-width:
 .board{display:grid;width:100%;max-width:450px;margin:var(--s2) auto;user-select:none}
 .cell{display:grid;place-items:center;aspect-ratio:1;width:100%;min-width:0;min-height:0;padding:0;margin:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--fg);font:600 1.05rem/1 var(--type-ui);cursor:pointer;overflow:hidden}
 .cell:focus-visible{outline-offset:-3px;border-radius:0}
+.wide{overflow-x:auto}
+#cw-board{width:484px;max-width:none}
 #su-board .cell{color:var(--acc)}
 #su-board .cell.given{color:var(--fg);background:var(--bg)}
 #su-board .cell.marks{font-weight:400;font-size:.6rem;color:var(--mut);word-spacing:-1px;text-align:center;line-height:1.1}
@@ -262,7 +264,7 @@ input.txt{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padd
       <h2>Cackling Crosswords</h2>
       <div class="row"><button class="btn main" type="button" id="cw-new">New crossword</button></div>
       <p class="status" id="cross-status" role="status"></p>
-      <div class="board" id="cw-board" role="group" aria-label="Crossword grid. Arrow keys move, letters fill, Delete clears."></div>
+      <div class="wide"><div class="board" id="cw-board" role="group" aria-label="Crossword grid. Arrow keys move, letters fill, Delete clears."></div></div>
       <div class="row" id="cw-entry"><label>Answer for the chosen clue <input class="txt" id="cw-answer" type="text" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="btn" type="button" id="cw-enter">Enter answer</button></div>
       <div class="row"><button class="btn" type="button" id="cw-check">Check</button><button class="btn" type="button" id="cw-reveal">Reveal a letter</button></div>
       <ul class="clues" id="cw-list"></ul>
