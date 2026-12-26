@@ -254,6 +254,31 @@ class BallotBadger(unittest.TestCase):
         self.assertIn("5050", self.page.locator("#res-sum").inner_text())
         self.assertIn("above", self.page.locator("#res-year").inner_text())
 
+    def test_nation_numbat_shows_bundled_figures_with_year_and_credit(self):
+        self.click("Countries")
+        table = self.page.locator("#facts")
+        first = self.page.get_by_label("Country", exact=True)
+        self.assertEqual(first.input_value(), "Canada")
+        self.assertGreater(first.locator("option").count(), 200)
+        text = table.inner_text().replace("\n", " ")
+        for part in ("41,651,653 (2025)", "82.1 (2024)", "US$55,728 (2025)", "94.4% (2024)", "82.9% (2025)"):
+            self.assertIn(part, text)
+        self.page.get_by_label("Compare with").select_option("Kenya")
+        text = table.inner_text().replace("\n", " ")
+        self.assertIn("57,532,493 (2025)", text)
+        self.assertIn("41,651,653 (2025)", text)
+        first.select_option("American Samoa")   # its internet figure is from 1990, too old to show
+        self.assertIn("No recent figure", table.inner_text())
+        self.assertNotIn("(1990)", table.inner_text())
+        provinces = self.page.locator("#provinces").inner_text()
+        for part in ("41,859,936", "Ontario", "16,283,081", "Nunavut", "43,233"):
+            self.assertIn(part, provinces)
+        credit = self.page.locator("#tab-facts").inner_text()
+        for part in ("World Bank", "CC BY 4.0", "data.worldbank.org", "Statistics Canada", "17-10-0009-01",
+                     "1 October 2026"):
+            self.assertIn(part, credit)
+        self.assertIsNone(self.saved(), "reading figures saves nothing")
+
     def test_backup_restore(self):
         self.click("Add option")
         with self.page.expect_download() as download:
@@ -279,7 +304,7 @@ class BallotBadger(unittest.TestCase):
             if dark:
                 self.page.locator("#look").click()
             self.page.fill("#options input >> nth=0", "W" * 40)
-            for name in ("Voting", "Estimates"):
+            for name in ("Voting", "Estimates", "Countries"):
                 self.click(name)
                 self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360, name)
                 small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input,summary,a.ib')]
@@ -291,6 +316,24 @@ class BallotBadger(unittest.TestCase):
                     .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
                 self.assertEqual(unnamed, [], name)
             self.click("Voting")
+
+
+    def test_hansardhedgehog_explains_law_making_and_the_record(self):
+        self.page.set_viewport_size({"width": 390, "height": 800})
+        self.click("Laws")
+        shown = self.page.locator("#tab-law").inner_text()
+        self.assertIn("HansardHedgehog", shown)
+        for part in ("First reading", "Committee", "Second chamber", "Hansard", "Congressional Record",
+                     "official record"):
+            self.assertIn(part.lower(), shown.lower(), part)
+        self.assertGreaterEqual(self.page.locator("#tab-law ol li").count(), 7)
+        self.assertNotRegex(shown, r"(?i)conservative|liberal|labour|republican|democrat|party")
+        self.assertFalse(self.page.locator("#tab-vote").is_visible())
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+        self.assertEqual(self.page.evaluate("""() => [...document.querySelectorAll('button,a,input,select,summary')]
+            .filter(e => e.offsetParent && !e.classList.contains('skip') && !e.closest('p'))
+            .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
+            .map(e => e.outerHTML.slice(0, 80))"""), [])
 
 
 if __name__ == "__main__":

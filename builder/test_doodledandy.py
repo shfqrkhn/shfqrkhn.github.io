@@ -315,6 +315,40 @@ class DoodleDandy(unittest.TestCase):
         self.assertIn("another tab", self.msg())
         self.assertFalse(self.inked(0.5, 0.8))
 
+    def test_pixel_potluck_code_adds_a_friends_squares(self):
+        self.click("Pixels")
+        self.page.locator("#grid").click(position={"x": 4, "y": 4})
+        self.click("Show my code")
+        mine = self.page.locator("#potOut").input_value()
+        self.assertTrue(mine.startswith("POTLUCK1:16:"), mine)
+        self.click("Clear")
+        self.page.locator("#grid").click(position={"x": 200, "y": 200})
+        theirs = self.saved()["pixel"]["16"]
+        self.page.locator("#potIn").fill("  " + mine + "\n")
+        self.click("Add their squares")
+        merged = self.saved()["pixel"]["16"]
+        self.assertEqual(sum(1 for c in merged if c), 2)
+        self.assertEqual(merged[0], next(c for c in theirs if c))
+        self.click("Undo")
+        self.assertEqual(self.saved()["pixel"]["16"], theirs)
+        # a code for the other size switches to that grid and leaves this one alone
+        self.page.locator("#potIn").fill("POTLUCK1:32:ff0000=0-31,40")
+        self.click("Add their squares")
+        data = self.saved()["pixel"]
+        self.assertEqual((data["size"], sum(1 for c in data["32"] if c == "#ff0000"), data["16"]), (32, 33, theirs))
+
+    def test_pixel_potluck_refuses_bad_codes(self):
+        self.click("Pixels")
+        self.page.locator("#grid").click(position={"x": 4, "y": 4})
+        before = self.raw()
+        for bad in ("", "hello", "POTLUCK1:8:ff0000=0", "POTLUCK1:16:ff0000=256", "POTLUCK1:16:red=0",
+                    "POTLUCK1:16:ff0000=5-2", "POTLUCK1:16:", "POTLUCK1:16:ff0000=0;<img src=x>",
+                    "POTLUCK1:16:" + "ff0000=0;" * 5000):
+            self.page.locator("#potIn").fill(bad)
+            self.click("Add their squares")
+            self.assertIn("not a Pixel Potluck code", self.msg(), bad[:40])
+            self.assertEqual(self.raw(), before)
+
     def test_fits_narrow_screen_in_light_and_dark(self):
         for dark in (False, True):
             if dark:

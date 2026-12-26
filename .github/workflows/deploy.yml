@@ -354,6 +354,12 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: python converge/tests/ProjectPopQuiz/test_p10_projectpopquiz.py
+      - name: Course reveal targets stay hidden until tapped
+        if: matrix.shard == 0
+        timeout-minutes: 5
+        env:
+          CI: "true"
+        run: python site/scripts/test_kd_hidden_reveal.py
   page-tests:
     if: github.event_name == 'pull_request'
     needs: site
@@ -394,7 +400,7 @@ jobs:
             fi
             if [ "$status" -ne 0 ]; then failed=1; fi
           }
-          for module in test_ballotbadger test_bonjourbureaucrat test_breathebear test_budgetbuffalo test_buzzerbeaver test_chatterchips test_cluecaboodle test_ditherdodo test_doodledandy test_drilldingo test_filefalcon test_fizzferret test_folderflamingo test_frost_table test_gaugegoblin test_genregenie test_gizmogecko test_grumblegoose test_html_tools test_memoirmarmot test_mindmoose test_nestnewt test_pageparrot test_pantrypanda test_puzzleplatypus test_refundrhino test_retroreindeer test_squatsquirrel test_triptapir test_tuneturtle test_week_timer_bill test_yarnyeti test_sifter_discovery test_sourcesifter_add test_csp_connect_favicon test_backup_completeness test_hub_ios_install test_library_items test_sidecar_csp test_lobby_scope test_vendor_versions test_exercise_pictures test_hub_external test_riffready_practice test_spoonspool_timing test_stashsensei_tax test_trimtuck_tools test_ci_coverage; do
+          for module in test_ballotbadger test_bonjourbureaucrat test_breathebear test_budgetbuffalo test_buzzerbeaver test_chatterchips test_cluecaboodle test_dicedigest test_ditherdodo test_doodledandy test_drilldingo test_filefalcon test_fizzferret test_flexxfiles test_folderflamingo test_frost_table test_gaugegoblin test_genregenie test_gizmogecko test_grumblegoose test_html_tools test_memoirmarmot test_mindmoose test_nestnewt test_pageparrot test_pantrypanda test_puzzleplatypus test_refundrhino test_retroreindeer test_squatsquirrel test_triptapir test_tuneturtle test_week_timer_bill test_yarnyeti test_sifter_discovery test_site_features test_sourcesifter_add test_csp_connect_favicon test_backup_completeness test_hub_ios_install test_library_items test_sidecar_csp test_lobby_scope test_vendor_versions test_exercise_pictures test_hub_external test_riffready_practice test_spoonspool_timing test_stashsensei_tax test_trimtuck_tools test_ci_coverage; do
             echo "== builder.$module"
             check python -m unittest "builder.$module"
           done

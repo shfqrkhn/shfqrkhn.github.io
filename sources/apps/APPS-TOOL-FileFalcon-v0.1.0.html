@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-5TV6XPSFrfxDsy2SCQZPDinCO5Qex0m3WkjFDgirj4E='; style-src 'sha256-ysMudnwTZmcUdIsQCL8DoOodpmzgd+fccsxvJY+rD0k='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-GiXfapOCizlVha9VgHyAcW4exH9FUZAqBDTirjSinMM='; style-src 'sha256-y8jeH6Rf8Bwji3g6eep3ZefMn4GFjfmw0cbbsV2JcC4='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Open and tidy files on your own device. Nothing is uploaded.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -148,6 +148,39 @@ td{white-space:pre-wrap;min-width:5em;overflow-wrap:anywhere}
 input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:inherit}
 #view audio,#view video{display:block;width:100%;max-width:100%;min-height:44px;margin:var(--s2) 0}
 #view video{max-height:70vh}
+textarea{display:block;width:100%;min-width:0;min-height:120px;padding:6px 10px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;resize:vertical}
+#paper input[type=text]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+#paper label{display:block}
+#paperOut h3{margin:var(--s3) 0 var(--s1);font-size:1.05rem}
+.cal{table-layout:fixed}.cal th,.cal td{border:1px solid var(--line);padding:2px;min-width:0;height:36px;font-size:.85rem;white-space:normal;text-align:left}
+#paperOut svg{display:block;width:100%;height:auto;max-width:420px;margin:var(--s2) auto}
+.side{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
+.leaf{display:flex;flex-direction:column;flex:1 1 200px;min-width:0;border:1px dashed var(--line);border-radius:6px;padding:var(--s2);font:11pt/1.4 var(--type-display)}
+.words{flex:1;white-space:pre-wrap;overflow-wrap:anywhere;min-height:0}
+.leaf.cover .words{font-size:22pt;line-height:1.25;text-align:center;padding-top:40px}
+.num{text-align:center;font-size:9pt}
+.measure{position:absolute;left:-9999px;top:0;visibility:hidden}
+.measure .leaf,.measure .words{overflow:hidden}
+.measure .leaf{width:130mm;height:190mm;flex:none;padding:10mm;border:1px solid}
+@page paper{size:landscape;margin:8mm}
+@media print{
+body.paper-print{min-height:0;background:#fff;color:#000}
+body.paper-print .wrap{padding:0;margin:0;max-width:none}
+body.paper-print .wrap>.ph,body.paper-print main>:not(#paper),body.paper-print #paper>:not(#paperOut){display:none!important}
+body.paper-print #paper{border:0;padding:0;margin:0;background:none;box-shadow:none}
+body.paper-print #paperOut{page:paper}
+body.paper-print #paperOut *{color:#000;border-color:#000}
+body.paper-print .sheet+.sheet,body.paper-print .side+.side{break-before:page}
+body.paper-print .sheet{break-inside:avoid}
+body.paper-print #paperOut h3{margin:0 0 3mm;font-size:18pt}
+body.paper-print .cal td{height:26mm;vertical-align:top;font-size:12pt}
+body.paper-print .cal th{height:auto}
+body.paper-print #paperOut svg{max-width:none;width:auto;height:165mm;max-height:165mm;margin:0 auto}
+body.paper-print .pair{display:flex;gap:8mm}body.paper-print .pair svg{width:100%;height:auto}
+body.paper-print .side{display:flex;flex-wrap:nowrap;gap:0;margin:0;width:260mm;height:190mm;overflow:hidden}
+body.paper-print .leaf{width:130mm;height:190mm;flex:none;padding:10mm;border:0;border-radius:0}
+body.paper-print .leaf+.leaf{border-left:1px dashed #999}
+}
 </style>
 </head>
 <body>
@@ -181,7 +214,7 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
         </dl>
         <div id="mdBox" hidden>
           <button class="btn main" type="button" id="md">Save as Markdown</button>
-          <p class="note">Makes a plain-text .md copy with headings, lists, links and tables. Pictures and most styling are left out, so check the copy before you rely on it.</p>
+          <p class="note" id="mdNote"></p>
         </div>
       </section>
 
@@ -213,6 +246,36 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
         <div id="view"></div>
       </section>
     </div>
+
+    <section class="card" id="paper">
+      <h2>Paper Pelican: print something</h2>
+      <p class="note">Calendars, folded booklets and pencil games. Made here and printed with your browser's print window. Nothing is saved.</p>
+      <div class="row" role="group" aria-label="What to print">
+        <button class="btn" type="button" data-paper="cal" aria-pressed="false">Calendar Caterpillar: calendar</button>
+        <button class="btn" type="button" data-paper="book" aria-pressed="false">Booklet Badger: fold a booklet</button>
+        <button class="btn" type="button" data-paper="game" aria-pressed="false">Grid Gibbon: pencil games</button>
+      </div>
+      <div id="paper-cal" hidden>
+        <div class="fields">
+          <label>Year <input id="calYear" type="number" min="1583" max="9999" inputmode="numeric"></label>
+          <label>Month <select id="calMonth"></select></label>
+          <label>Week starts <select id="calStart"><option value="0">Sunday</option><option value="1">Monday</option></select></label>
+        </div>
+        <p class="note">Blank squares to write in. No holidays are marked.</p>
+      </div>
+      <div id="paper-book" hidden>
+        <label>Cover title (optional) <input id="bookTitle" type="text" maxlength="100"></label>
+        <label>Paste the text <textarea id="bookText" rows="6"></textarea></label>
+        <p class="note">Print on both sides, flipping on the short edge, landscape, scale 100%. Stack the sheets in order, fold them in half together and staple or stitch the fold. Try one sheet first: printers differ.</p>
+      </div>
+      <div id="paper-game" hidden>
+        <label>Game <select id="gameKind"><option value="dots">Dots and boxes</option><option value="ships">Hidden ships</option></select></label>
+        <p class="note">For bingo cards, use BuzzerBeaver.</p>
+      </div>
+      <div class="row" id="paperGo" hidden><button class="btn main" type="button" id="paperPrint">Print</button></div>
+      <p class="note" id="paperNote" role="status"></p>
+      <div id="paperOut"></div>
+    </section>
   </main>
 </div>
 <script>
@@ -220,6 +283,9 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
 </script>
 <script>
 @@MAMMOTH@@
+</script>
+<script>
+@@PDFLITE@@
 </script>
 <script>
 (function () {
@@ -254,7 +320,7 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
     ["\xff\xd8\xff", "JPEG image", "jpg jpeg jfif", "image"], ["\x89PNG\r\n\x1a\n", "PNG image", "png apng", "image"],
     ["GIF87a", "GIF image", "gif", "image"], ["GIF89a", "GIF image", "gif", "image"],
     ["II*\x00", "TIFF image", "tif tiff dng nef cr2 arw", "tiff"], ["MM\x00*", "TIFF image", "tif tiff dng nef", "tiff"],
-    ["\x00\x00\x01\x00", "Windows icon", "ico", ""], ["%PDF-", "PDF document (not opened in this version)", "pdf ai", ""],
+    ["\x00\x00\x01\x00", "Windows icon", "ico", ""], ["%PDF-", "PDF document (contents not shown)", "pdf ai", ""],
     ["PK\x03\x04", "ZIP archive (Office files and apps are ZIPs too)", "zip docx xlsx pptx odt ods odp epub jar apk kmz cbz", ""],
     ["\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", "Old Office file or installer", "doc xls ppt msi msg", ""],
     ["\x1f\x8b", "Gzip archive", "gz tgz", ""], ["7z\xbc\xaf\x27\x1c", "7-Zip archive", "7z", ""], ["Rar!\x1a\x07", "RAR archive", "rar cbr", ""],
@@ -458,7 +524,7 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
   }
 
   // ----- Markdown copy -----
-  var source = null;   // { file, type: "csv" | "html" | "docx", ext }
+  var source = null;   // { file, type: "csv" | "html" | "docx" | "pdf" | "xlsx" | "pptx", ext }
   // Puts a backslash before the mark unless the backslashes already there escape it.
   function escapeOnce(text, mark) {
     return text.replace(mark, function (all, slashes, c) { return slashes + (slashes.length % 2 ? "" : "\\") + c; });
@@ -502,8 +568,200 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
     });
     return service.turndown(doc.body);
   }
-  async function markdownOf(from) {
+  // ----- Excel, PowerPoint and simple PDF text -----
+  var MAX_OPEN = 40 * 1024 * 1024, MAX_CELLS = 200000, MAX_WIDE = 200;
+  var MD_NOTES = {
+    pdf: "Saves only the plain words of a simple PDF. Headings, lists, tables and pictures are lost, words may be split, joined or out of order, and scans and many modern fonts cannot be read. Compare the copy with the PDF before you rely on it.",
+    xlsx: "Makes a table for each sheet from the saved values, with the first row as its heading. Dates are written as year-month-day. Other number formats such as money and percentages, charts, pictures and notes are left out. A formula with no saved result stays empty.",
+    pptx: "Saves the words, tables and speaker notes of each slide. Pictures, charts, diagrams, layout and styling are left out, and every line of a text box becomes a list item. Check the copy before you rely on it.",
+    other: "Makes a plain-text .md copy with headings, lists, links and tables. Pictures and most styling are left out, so check the copy before you rely on it."
+  };
+  function oops(words) { var e = new Error(words); e.words = words; return e; }
+  function escCell(t) { return t.replace(/[\\`*\[\]<]/g, "\\$&"); }
+  // Stops as soon as the output passes the room left, so a small file cannot unpack into a huge one.
+  async function inflate(data, kind, room) {
+    var reader = new Blob([data]).stream().pipeThrough(new DecompressionStream(kind)).getReader(), parts = [], size = 0;
+    for (;;) {
+      var step = await reader.read();
+      if (step.done) break;
+      size += step.value.length;
+      if (size > room.left) { room.left = 0; reader.cancel(); throw new Error("too large"); }
+      parts.push(step.value);
+    }
+    room.left -= size;
+    return new Uint8Array(await new Blob(parts).arrayBuffer());
+  }
+  // The parts of an Office file (a ZIP): returns a function that reads one part as XML, or null when it is not there.
+  function officeFile(b) {
+    var v = view(b), end = b.length - 22, room = { left: MAX_OPEN }, entries = Object.create(null);
+    while (end >= 0 && v.getUint32(end, true) !== 0x06054b50) end--;
+    if (end < 0) throw new Error("not a ZIP");
+    for (var i = 0, n = v.getUint16(end + 10, true), at = v.getUint32(end + 16, true); i < n; i++) {
+      if (v.getUint32(at, true) !== 0x02014b50) throw new Error("bad ZIP");
+      var len = v.getUint16(at + 28, true);
+      entries[new TextDecoder().decode(b.subarray(at + 46, at + 46 + len))] = { how: v.getUint16(at + 10, true), size: v.getUint32(at + 20, true), at: v.getUint32(at + 42, true) };
+      at += 46 + len + v.getUint16(at + 30, true) + v.getUint16(at + 32, true);
+    }
+    return async function (name) {
+      var e = entries[name];
+      if (!e) return null;
+      var from = e.at + 30 + v.getUint16(e.at + 26, true) + v.getUint16(e.at + 28, true), data = b.subarray(from, from + e.size);
+      if (e.how === 8) data = await inflate(data, "deflate-raw", room);
+      else if (e.how !== 0 || data.length > room.left) throw new Error("cannot unpack");
+      else room.left -= data.length;
+      var xml = new TextDecoder().decode(data);
+      if (xml.indexOf("<!DOCTYPE") >= 0) throw new Error("unexpected doctype");
+      var doc = new DOMParser().parseFromString(xml, "application/xml");
+      if (doc.getElementsByTagName("parsererror").length) throw new Error("bad XML");
+      return doc;
+    };
+  }
+  function all(node, name) { return node ? Array.from(node.getElementsByTagNameNS("*", name)) : []; }
+  function attr(node, name) {   // by local name, whatever the prefix
+    for (var i = 0; i < node.attributes.length; i++) if (node.attributes[i].localName === name) return node.attributes[i].value;
+    return "";
+  }
+  function relId(node) { return node.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id"); }
+  async function linksOf(read, part) {   // id -> { type, to } for the parts one part points at
+    var cut = part.lastIndexOf("/") + 1, out = Object.create(null);
+    all(await read(part.slice(0, cut) + "_rels/" + part.slice(cut) + ".rels"), "Relationship").forEach(function (r) {
+      var to = r.getAttribute("Target") || "", path = [];
+      (to.charAt(0) === "/" ? to : part.slice(0, cut) + to).split("/").forEach(function (p) { if (p === "..") path.pop(); else if (p && p !== ".") path.push(p); });
+      out[r.getAttribute("Id")] = { type: (r.getAttribute("Type") || "").split("/").pop(), to: path.join("/") };
+    });
+    return out;
+  }
+  function isDate(id, code) {
+    if ((id >= 14 && id <= 22) || (id >= 45 && id <= 47)) return true;
+    return /[ymdhs]/i.test((code || "").replace(/"[^"]*"|\[[^\]]*\]|\\./g, "").replace(/general/i, ""));
+  }
+  function dateText(n, from1904) {
+    if (!(n >= 0 && n < 2958466)) return String(n);
+    var days = from1904 ? n + 1462 : n >= 1 && n < 60 ? n + 1 : n;
+    var iso = new Date(Math.round((days - 25569) * 86400) * 1000).toISOString();
+    return n < 1 ? iso.slice(11, 19) : n % 1 ? iso.slice(0, 10) + " " + iso.slice(11, 19) : iso.slice(0, 10);
+  }
+  async function fromXlsx(bytes, missed) {
+    var read = officeFile(bytes), book = await read("xl/workbook.xml");
+    if (!book) throw new Error("not a workbook");
+    var links = await linksOf(read, "xl/workbook.xml"), styles = await read("xl/styles.xml"), codes = Object.create(null);
+    var from1904 = all(book, "workbookPr").some(function (p) { return /^(1|true)$/.test(p.getAttribute("date1904")); });
+    var words = function (node) { return all(node, "t").filter(function (t) { return t.parentNode.localName !== "rPh"; }).map(function (t) { return t.textContent; }).join(""); };
+    var shared = all(await read("xl/sharedStrings.xml"), "si").map(words);
+    all(styles, "numFmt").forEach(function (f) { codes[f.getAttribute("numFmtId")] = f.getAttribute("formatCode"); });
+    var dated = all(all(styles, "cellXfs")[0], "xf").map(function (x) { var id = Number(x.getAttribute("numFmtId")); return isDate(id, codes[id]); });
+    var sheets = all(book, "sheet"), out = [], budget = MAX_CELLS;
+    for (var i = 0; i < sheets.length; i++) {
+      var link = links[relId(sheets[i])];
+      if (!link || link.type !== "worksheet") continue;
+      var rows = [], width = 0;
+      all(await read(link.to), "row").forEach(function (row) {
+        var cells = [], next = 0, filled = false;
+        all(row, "c").forEach(function (c) {
+          var ref = /^[A-Z]{1,3}/.exec(c.getAttribute("r") || ""), col = next;
+          if (ref) col = ref[0].split("").reduce(function (n, x) { return n * 26 + x.charCodeAt(0) - 64; }, 0) - 1;
+          next = col + 1;
+          var type = c.getAttribute("t"), v = all(c, "v")[0], value = v ? v.textContent : "";
+          if (type === "s") value = v ? shared[Number(value)] || "" : "";
+          else if (type === "inlineStr") value = words(c);
+          else if (type === "b") value = v ? (value === "1" ? "TRUE" : "FALSE") : "";
+          else if ((!type || type === "n") && value && dated[Number(c.getAttribute("s"))]) value = dateText(Number(value), from1904);
+          if (!value) return;
+          if (col >= MAX_WIDE) { missed.cut = true; return; }
+          cells[col] = escCell(value); filled = true; width = Math.max(width, col + 1);
+        });
+        if (filled) rows.push(cells);
+      });
+      var fit = width ? Math.floor(budget / width) : 0;
+      if (rows.length > fit) { rows.length = fit; missed.cut = true; }
+      budget -= rows.length * width;
+      var state = sheets[i].getAttribute("state");
+      if (rows.length) rows[0] = Array.from({ length: width }, function (_, c) { return rows[0][c] || ""; });
+      out.push("## " + escCell(sheets[i].getAttribute("name") || "Sheet") + (state && state !== "visible" ? " (hidden sheet)" : "") +
+        "\n\n" + (rows.length ? mdTable(rows.map(function (r) { return Array.from(r, function (c) { return c || ""; }); })).trim() : "(empty)"));
+    }
+    return out.join("\n\n");
+  }
+  function paragraph(p) {
+    return Array.from(p.getElementsByTagNameNS("*", "*")).map(function (n) { return n.localName === "t" ? n.textContent : n.localName === "br" ? " " : ""; }).join("").replace(/\s+/g, " ").trim();
+  }
+  function placeholder(shape) { var ph = all(shape, "ph")[0]; return ph ? ph.getAttribute("type") || "obj" : ""; }
+  async function fromPptx(bytes, escape) {
+    var read = officeFile(bytes), show = await read("ppt/presentation.xml");
+    if (!show) throw new Error("not a presentation");
+    var links = await linksOf(read, "ppt/presentation.xml"), ids = all(show, "sldId"), out = [];
+    for (var i = 0; i < ids.length; i++) {
+      var link = links[relId(ids[i])], slide = link && await read(link.to);
+      if (!slide) throw new Error("slide missing");
+      all(slide, "Fallback").forEach(function (n) { n.remove(); });   // the same shape twice, for older programs
+      var title = "", blocks = [], notes = [];
+      Array.from(slide.getElementsByTagNameNS("*", "*")).forEach(function (shape) {
+        if (shape.localName === "sp") {
+          var kind = placeholder(shape);
+          if (/^(sldNum|dt|ftr|hdr)$/.test(kind)) return;
+          var lines = [];
+          all(shape, "p").forEach(function (p) {
+            var t = paragraph(p), pr = all(p, "pPr")[0];
+            if (t) lines.push({ t: t, level: Math.min(Math.max(Number(pr && pr.getAttribute("lvl")) || 0, 0), 8) });
+          });
+          if (/^(title|ctrTitle)$/.test(kind)) title = escape(lines.map(function (l) { return l.t; }).join(" "));
+          else if (lines.length) blocks.push(lines.map(function (l) { return "  ".repeat(l.level) + "- " + escape(l.t); }).join("\n"));
+        } else if (shape.localName === "tbl") {
+          blocks.push(mdTable(all(shape, "tr").map(function (tr) {
+            return all(tr, "tc").map(function (tc) { return escCell(all(tc, "p").map(paragraph).join(" ").trim()); });
+          })).trim());
+        }
+      });
+      var own = await linksOf(read, link.to);
+      for (var id in own) if (own[id].type === "notesSlide") {
+        all(await read(own[id].to), "sp").forEach(function (shape) {
+          if (placeholder(shape) === "body") all(shape, "p").map(paragraph).filter(Boolean).forEach(function (t) { notes.push(escape(t)); });
+        });
+      }
+      var hidden = /^(0|false)$/.test(slide.documentElement.getAttribute("show"));
+      if (notes.length) blocks.push("Notes:\n\n" + notes.join("\n\n"));
+      out.push(["## Slide " + (i + 1) + (hidden ? " (hidden)" : "") + (title ? ": " + title : "")].concat(blocks).join("\n\n"));
+    }
+    return out.join("\n\n");
+  }
+  // Text operators only, one paragraph for each content stream (often one page), in the order the file holds them.
+  async function fromPdf(bytes, escape, missed) {
+    var s = "", at, room = { left: MAX_OPEN }, out = [];
+    for (at = 0; at < bytes.length; at += 32768) s += String.fromCharCode.apply(null, bytes.subarray(at, at + 32768));
+    if (/\/Encrypt\b/.test(s)) throw oops("This PDF is locked with a password or copy protection, so its text cannot be read here.");
+    var streams = /stream\r?\n/g, m, before = 0;
+    while ((m = streams.exec(s)) !== null) {
+      var from = streams.lastIndex, to = s.indexOf("endstream", from);
+      if (to < 0) break;
+      var head = s.slice(Math.max(before, m.index - 2000), m.index), stop = to;
+      if (s[stop - 1] === "\n") stop--;
+      if (s[stop - 1] === "\r") stop--;
+      streams.lastIndex = before = to + 9;
+      var body = "";
+      if (head.indexOf("/Filter") < 0) body = s.slice(from, stop);
+      else if (head.indexOf("/FlateDecode") >= 0 && !/\/Subtype\s*\/Image/.test(head)) {
+        try {
+          var plain = await inflate(bytes.subarray(from, stop), "deflate", room);
+          for (at = 0; at < plain.length; at += 32768) body += String.fromCharCode.apply(null, plain.subarray(at, at + 32768));
+        } catch (e) { missed.text = true; continue; }
+      }
+      if (body.indexOf("BT") < 0 || body.indexOf("ET") < 0) continue;
+      if (/(^|[^<])<[0-9A-Fa-f\s]+>\s*(Tj|'|"|[^\[\]]*\]\s*TJ)/.test(body)) missed.text = true;   // hex strings are font codes this reader cannot decode
+      var raw = OmnevumPdfLite.textFromContent(body);
+      if (!raw) continue;
+      if ((raw.match(/[\x00-\x08\x0e-\x1f]/g) || []).length > raw.length / 20) { missed.text = true; continue; }
+      var words = new TextDecoder("windows-1252").decode(Uint8Array.from(raw, function (c) { return c.charCodeAt(0); }));
+      out.push(escape(words.replace(/[\x00-\x1f]/g, "")));
+    }
+    if (!out.length) throw oops("Could not read any text in this PDF. It may be a scan, or use fonts this reader cannot decode.");
+    return out.join("\n\n");
+  }
+  async function markdownOf(from, missed) {
     var bytes = new Uint8Array(await from.file.arrayBuffer());
+    var service = new TurndownService(), escape = function (t) { return escapeOnce(service.escape(t), /(\\*)(<)/g); };
+    if (from.type === "xlsx") return fromXlsx(bytes, missed);
+    if (from.type === "pptx") return fromPptx(bytes, escape);
+    if (from.type === "pdf") return fromPdf(bytes, escape, missed);
     if (from.type === "docx") {
       var noPictures = mammoth.images.imgElement(function () { return Promise.resolve({ src: "" }); });
       var got = await mammoth.convertToHtml({ arrayBuffer: bytes.buffer }, { convertImage: noPictures });
@@ -526,13 +784,15 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
     if (!from) return;
     if (from.file.size > MAX_MD) { say("This file is over 10 MB, too large to turn into Markdown here."); return; }
     say("Making the Markdown copy...");
-    var text;
-    try { text = (await markdownOf(from)).replace(/\s+$/, ""); }
-    catch (e) { if (mine === turn) say("That file could not be turned into Markdown. It may be damaged."); return; }
+    var text, missed = {};
+    try { text = (await markdownOf(from, missed)).replace(/\s+$/, ""); }
+    catch (e) { if (mine === turn) say(e && e.words || "That file could not be turned into Markdown. It may be damaged."); return; }
     if (mine !== turn) return;
     if (!text) { say("No words were found to save."); return; }
     var dot = from.file.name.lastIndexOf(".");
     download(new Blob([text + "\n"], { type: "text/markdown" }), (dot > 0 ? from.file.name.slice(0, dot) : from.file.name) + ".md");
+    if (missed.text) say("Copy saved. Some text could not be read, so it is not in the copy.");
+    if (missed.cut) say("Copy saved. It is too big to keep whole, so some rows or columns were left out.");
   }
 
   // ----- sound and video (Playback Puffin) -----
@@ -650,8 +910,9 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
       : "The name does not match: it ends ." + ext + " but the content is usually ." + kind.ext.filter(Boolean)[0] + ". Take care before opening it elsewhere.";
     var type = kind.show === "csv" ? "csv"
       : /^HTML page/.test(kind.label) || (kind.show === "text" && /^x?html?$/.test(ext)) ? "html"
-      : ext === "docx" && starts(bytes, "PK\x03\x04") ? "docx" : "";
-    if (type && !big) { source = { file: file, type: type, ext: ext }; $("mdBox").hidden = false; }
+      : /^(docx|xlsx|pptx)$/.test(ext) && starts(bytes, "PK\x03\x04") ? ext
+      : starts(bytes, "%PDF-") ? "pdf" : "";
+    if (type && !big) { source = { file: file, type: type, ext: ext }; $("mdNote").textContent = MD_NOTES[type] || MD_NOTES.other; $("mdBox").hidden = false; }
     report.hidden = false;
     var plays = /^(audio|video)\//.test(kind.show);
     if (big) {
@@ -726,6 +987,136 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
   window.addEventListener("storage", function (e) { if (e.key === HUB || e.key === null) { look = readLook() || sys(); paintLook(); } });
   try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paintLook(); } }); } catch (e) {}
   setDrawing(!!(window.matchMedia && matchMedia("(pointer: fine)").matches));
+  // ----- Paper Pelican: things to print. Nothing here is saved. -----
+  var MONTHS = "January February March April May June July August September October November December".split(" ");
+  var DAYS = "Sun Mon Tue Wed Thu Fri Sat".split(" "), MAX_BOOK = 40000, MAX_LEAVES = 64, paperKind = "";
+
+  function calendar(out) {
+    var year = Number($("calYear").value), start = Number($("calStart").value), pick = $("calMonth").value;
+    if (!/^\d{4}$/.test($("calYear").value) || year < 1583) return "Type a year from 1583 to 9999.";
+    MONTHS.forEach(function (name, m) {
+      if (pick !== "all" && Number(pick) !== m + 1) return;
+      var box = el("div", null, "sheet"), table = el("table", null, "cal"), head = table.createTHead().insertRow(), body = table.createTBody();
+      box.appendChild(el("h3", name + " " + year));
+      for (var d = 0; d < 7; d++) head.appendChild(el("th", DAYS[(d + start) % 7]));
+      var gap = (new Date(Date.UTC(year, m, 1)).getUTCDay() - start + 7) % 7, days = new Date(Date.UTC(year, m + 1, 0)).getUTCDate(), row;
+      for (var i = 0; i < gap + days || i % 7; i++) {
+        if (i % 7 === 0) row = body.insertRow();
+        row.insertCell().textContent = i >= gap && i < gap + days ? i - gap + 1 : "";
+      }
+      table.setAttribute("aria-label", name + " " + year);
+      box.appendChild(table); out.appendChild(box);
+    });
+    return "";
+  }
+
+  function leaf(text, cover) {
+    var box = el("div", null, cover ? "leaf cover" : "leaf");
+    box.appendChild(el("div", text, "words")); box.appendChild(el("div", null, "num"));
+    return box;
+  }
+  // Cuts the text into pages by measuring a page of the printed size off screen.
+  function cut(text) {
+    var tokens = text.match(/\s+|\S{1,100}/g) || [], pages = [], at = 0;
+    var host = el("div", null, "measure"), probe = leaf("", false), words = probe.firstChild;
+    probe.lastChild.textContent = "0"; host.setAttribute("aria-hidden", "true"); host.appendChild(probe); document.body.appendChild(host);
+    while (at < tokens.length && pages.length <= MAX_LEAVES) {
+      if (!tokens[at].trim()) { at++; continue; }
+      var low = 1, high = Math.min(tokens.length - at, 2000);
+      while (low < high) {
+        var mid = Math.ceil((low + high) / 2);
+        words.textContent = tokens.slice(at, at + mid).join("");
+        if (words.scrollHeight <= words.clientHeight) low = mid; else high = mid - 1;
+      }
+      pages.push(tokens.slice(at, at + low).join("").replace(/\s+$/, "")); at += low;
+    }
+    host.remove();
+    return pages;
+  }
+  function booklet(out) {
+    var text = $("bookText").value.replace(/\r\n?/g, "\n"), title = $("bookTitle").value.trim();
+    if (!text.trim()) return "Paste some text to make the pages.";
+    var long = "That text is too long for one booklet (" + MAX_BOOK.toLocaleString("en") + " characters or " + MAX_LEAVES + " pages at most). Split it into parts.";
+    if (text.length > MAX_BOOK) return long;
+    var pages = cut(text);
+    if (title) pages.unshift(title);
+    if (pages.length > MAX_LEAVES) return long;
+    var total = Math.ceil(pages.length / 4) * 4;
+    // Saddle-stitch order: each side of a sheet holds two pages, left then right.
+    for (var i = 0; i < total / 2; i++) {
+      var side = el("div", null, "side"), outer = total - i, inner = i + 1;
+      (i % 2 ? [inner, outer] : [outer, inner]).forEach(function (n) {
+        var page = leaf(pages[n - 1] || "", !!title && n === 1);
+        page.dataset.page = n; page.lastChild.textContent = title && n === 1 ? "" : n; side.appendChild(page);
+      });
+      side.setAttribute("role", "group"); side.setAttribute("aria-label", "Sheet " + (Math.floor(i / 2) + 1) + (i % 2 ? ", back" : ", front"));
+      out.appendChild(side);
+    }
+    return total / 4 + (total === 4 ? " sheet" : " sheets") + " of paper, " + total + " booklet pages. Shown below in printing order.";
+  }
+
+  function draw(tag, attrs, text) {
+    var e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function game(out) {
+    var box = el("div", null, "sheet");
+    if ($("gameKind").value === "dots") {
+      box.appendChild(el("h3", "Dots and boxes"));
+      box.appendChild(el("p", "Take turns joining two neighbouring dots. Close a box to claim it and go again. Most boxes wins."));
+      var dots = draw("svg", { viewBox: "0 0 200 200", role: "img", "aria-label": "A grid of 10 by 10 dots" });
+      for (var i = 0; i < 100; i++) dots.appendChild(draw("circle", { cx: 10 + 20 * (i % 10), cy: 10 + 20 * Math.floor(i / 10), r: 2 }));
+      box.appendChild(dots);
+    } else {
+      box.appendChild(el("h3", "Hidden ships"));
+      box.appendChild(el("p", "One sheet each. Hide ships of 5, 4, 3, 3 and 2 squares in your waters, straight and not overlapping. Take turns calling a square; answer hit or miss."));
+      var pair = el("div", null, "pair");
+      ["Your waters", "Your shots"].forEach(function (name) {
+        var g = draw("svg", { viewBox: "0 0 220 232", role: "img", "aria-label": name + ": a 10 by 10 grid, columns A to J, rows 1 to 10" });
+        g.appendChild(draw("text", { x: 120, y: 8, "text-anchor": "middle", "font-size": 9 }, name));
+        for (var n = 0; n <= 10; n++) {
+          g.appendChild(draw("path", { d: "M20 " + (24 + 20 * n) + "h200M" + (20 + 20 * n) + " 24v200", stroke: "currentColor", fill: "none" }));
+          if (n === 10) break;
+          g.appendChild(draw("text", { x: 30 + 20 * n, y: 20, "text-anchor": "middle", "font-size": 9 }, "ABCDEFGHIJ"[n]));
+          g.appendChild(draw("text", { x: 15, y: 37 + 20 * n, "text-anchor": "end", "font-size": 9 }, String(n + 1)));
+        }
+        pair.appendChild(g);
+      });
+      box.appendChild(pair);
+    }
+    out.appendChild(box);
+    return "";
+  }
+
+  function paintPaper() {
+    var out = $("paperOut");
+    out.textContent = "";
+    $("paperNote").textContent = paperKind ? { cal: calendar, book: booklet, game: game }[paperKind](out) : "";
+  }
+  MONTHS.forEach(function (name, m) { var o = el("option", name); o.value = m + 1; $("calMonth").appendChild(o); });
+  var whole = el("option", "Whole year, a month a page"); whole.value = "all"; $("calMonth").appendChild(whole);
+  $("calYear").value = new Date().getFullYear(); $("calMonth").value = new Date().getMonth() + 1;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-paper]"), function (b) {
+    b.addEventListener("click", function () {
+      paperKind = b.getAttribute("data-paper");
+      Array.prototype.forEach.call(document.querySelectorAll("[data-paper]"), function (o) {
+        var on = o === b; o.setAttribute("aria-pressed", on ? "true" : "false"); $("paper-" + o.getAttribute("data-paper")).hidden = !on;
+      });
+      $("paperGo").hidden = false; paintPaper();
+    });
+  });
+  $("calYear").addEventListener("input", paintPaper);
+  ["calMonth", "calStart", "gameKind", "bookTitle", "bookText"].forEach(function (id) { $(id).addEventListener("change", paintPaper); });
+  $("paperPrint").addEventListener("click", function () {
+    paintPaper();
+    if (!$("paperOut").firstChild) return;
+    document.body.classList.add("paper-print");
+    window.print();
+  });
+  window.addEventListener("afterprint", function () { document.body.classList.remove("paper-print"); });
+
   paintLook();
 })();
 </script>

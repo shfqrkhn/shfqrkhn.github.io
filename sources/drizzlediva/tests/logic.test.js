@@ -430,3 +430,70 @@ test('a warning end a week ahead says the date, so it cannot read as today', () 
   assert.equal(say('2026-12-28T21:00:00Z'), 'Mon 14:00');
   assert.equal(say('2026-12-30T21:00:00Z'), 'Wed 30 Dec 14:00');
 });
+
+const hm = (t, tz) => { const z = L.zoned(t, tz); return z.h * 60 + z.m; };
+test('golden hour is worked out from the sun height for the place', () => {
+  const now = at(JAN, 10), g = L.goldenHour(now, 45.42, -75.7, TZ);
+  eq(g.part, 'evening');
+  assert.ok(hm(g.from, TZ) > 15 * 60 + 30 && hm(g.from, TZ) < 16 * 60 + 15, 'from ' + hm(g.from, TZ));   // Ottawa sunset that day is near 16:45
+  assert.ok(hm(g.to, TZ) > 16 * 60 + 50 && hm(g.to, TZ) < 17 * 60 + 25, 'to ' + hm(g.to, TZ));
+  eq(L.goldenHour(at(JAN, 5), 45.42, -75.7, TZ).part, 'morning');
+  eq(L.goldenHour(at(JUL, 12, 'UTC'), 89, 0, 'UTC'), null);                                                  // midnight sun
+  assert.match(L.goldenText(now, 45.42, -75.7, TZ, 'c'), /^Golden hour: about \d\d:\d\d to \d\d:\d\d this evening\./);
+  assert.match(L.goldenText(g.from + 60e3, 45.42, -75.7, TZ, 'c'), /^Golden hour now, until about /);
+});
+test('the planting hint reads the next seven days and never promises no frost', () => {
+  const f = fc(JAN), day = (i, lo) => ({ date: L.addDays(JAN, i), hi: 12, lo });
+  f.days = [day(0, -20), day(1, 8), day(2, 1), day(3, 9), day(4, -3)];
+  eq(L.plantHint(f, at(JAN, 10), 'c'), 'Frost possible on 2 of the next 4 days, first on Saturday (low 1°). Hold tender plants back or cover them.');
+  f.days = [day(1, 8), day(2, 7)];
+  eq(L.plantHint(f, at(JAN, 10), 'c'), 'No low of 2° or less in the next 2 forecast days. Frost can still form in low, open spots.');
+  f.days = [day(1, null)];
+  eq(L.plantHint(f, at(JAN, 10), 'c'), 'Frost could not be checked.');
+});
+test('thunderstorms in the clothing window are named with their first hour', () => {
+  const f = fc(JUL, (d, h) => ({ code: h === 15 || h === 16 ? 95 : 1 }));
+  eq(L.wear(f, null, at(JUL, 8), 0, 'c')[0].thunder, 'Thunderstorms forecast around 15:00.');
+  eq(L.wear(fc(JUL), null, at(JUL, 8), 0, 'c')[0].thunder, undefined);
+  eq(L.wear(f, null, at(JUL, 17), 0, 'c')[0].thunder, undefined);
+  f.days = [{ date: JUL, hi: 25, lo: 15, rain: 0, snow: 0 }];
+  assert.match(L.dayText(f, null, at(JUL, 8), 0, 'c'), /Thunderstorms forecast around 15:00\./);
+});
+test('the US warning service also takes Micronesia, the Marshall Islands and Palau', () => {
+  for (const cc of ['FM', 'MH', 'PW']) eq(L.services({ cc }), ['us']);
+  eq(L.services({ cc: 'KI' }), []);
+});
+test('a nickname is kept, survives a reload and a repeat of the same place, and the order can change', () => {
+  const p = (id, name, lat) => ({ id, name, region: '', country: '', cc: 'CA', lat: lat || 45, lon: -75, tz: null });
+  const list = [p('a', 'Ottawa'), p('b', 'Lima'), p('here', 'My location')];
+  const named = L.rename(list, 'here', '  The\u0000  cabin ');
+  eq([named[2].name, named[2].mine, list[2].name], ['The cabin', true, 'My location']);
+  eq(L.rename(list, 'here', '   '), null);
+  eq(L.rename(list, 'here', 'x'.repeat(200))[2].name.length, 120);
+  eq(L.readState(JSON.stringify({ schema: 1, places: named, activeId: 'a' }), 'c').places[2], named[2]);
+  eq(L.place(p('a', 'Ottawa')).mine, undefined);
+  eq(L.keptName(named[2], p('here', 'My location')).name, 'The cabin');
+  eq(L.keptName(named[2], p('here', 'My location', 10)).name, 'My location');                               // moved away: the old nickname no longer fits
+  eq(L.shift(list, 'b', -1).map(x => x.id), ['b', 'a', 'here']);
+  eq(L.shift(list, 'b', 1).map(x => x.id), ['a', 'here', 'b']);
+  eq([L.shift(list, 'a', -1), L.shift(list, 'here', 1)], [null, null]);
+});
+test('the wind grid is read point by point, gaps and wrong shapes are refused', () => {
+  const n = L.GRID.length + 1, one = (s, d) => ({ current: { wind_speed_10m: s, wind_direction_10m: d } });
+  eq(n, 127);
+  const j = Array.from({ length: n }, () => one(10, 270));
+  j[0] = one(null, 90); j[n - 1] = one(30, 0);
+  const w = L.readWind(j);
+  eq([w.points[0], w.here], [null, { s: 30, d: 0 }]);
+  const [u, v] = L.windAt(w, 10, 30);
+  assert.ok(u > 9.9 && Math.abs(v) < 1e-6, 'a wind from the west blows east');
+  eq(L.windAt(w, 75, 0), null);
+  assert.throws(() => L.readWind(j.slice(1)));
+  assert.throws(() => L.readWind({}));
+  assert.match(L.windText(w, 'c'), /^At your place: 30 km\/h from the north\. Strongest on the grid: 10 km\/h near /);
+});
+test('the globe projection hides the far side', () => {
+  eq(L.ortho(0, 0, 0, 0), [0, 0]);
+  assert.ok(Math.abs(L.ortho(0, 90, 0, 0)[0] - 1) < 1e-9);
+  eq(L.ortho(0, 180, 0, 0), null);
+});

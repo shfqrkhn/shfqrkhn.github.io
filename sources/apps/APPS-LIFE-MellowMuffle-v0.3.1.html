@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-laAuaxbXhh+SziPvrCYth4VWOZpjsvX0lhANrWwmoFE='; style-src 'sha256-6K5SVkmYvUHDXAhixpkQ8AAPpsjLglsxgAWiZJbnMKs='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-laAuaxbXhh+SziPvrCYth4VWOZpjsvX0lhANrWwmoFE=' 'sha256-lnjURSJhyG4siPDN57cSISFRlmbsTbkp3bqgrdKz+xs='; style-src 'sha256-dURYEFwcaQg05v0CloOJzLdwrmIzC0PHm7xPeOEU5Xo='; connect-src https://all.api.radio-browser.info https://*.api.radio-browser.info; media-src https:; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
 <meta name="application-version" content="0.3.1">
@@ -101,6 +101,8 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 :root[data-omn-theme="precision-slab"] #toast{border-radius:0;box-shadow:3px 3px 0 color-mix(in srgb,var(--fg) 30%,transparent)}
 :root[data-omn-theme="precision-slab"] footer.foot{font-family:var(--mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;border-top:1px solid var(--line)}
 @media(forced-colors:active){:root[data-omn-theme="precision-slab"] button{box-shadow:none}}
+#scene{display:block;width:100%;height:auto;border-radius:10px;margin-top:8px}
+#scenes summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition-property:opacity !important;animation:none !important;scroll-behavior:auto !important}
 }
@@ -263,6 +265,12 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
         </div>
       </div>
     </section>
+    <details class="card" id="scenes">
+      <summary>Drifting Daydreams: a moving scene to watch</summary>
+      <div class="field small"><label for="scene-pick">Scene</label><select id="scene-pick"><option value="sea">Sea swell</option><option value="stars">Starry sky</option><option value="rain">Rainy window</option></select></div>
+      <canvas id="scene" width="640" height="240" role="img" aria-label="Drawn scene: sea swell"></canvas>
+      <p class="note" id="scene-note"></p>
+    </details>
   </main>
   <footer class="foot">
     <p>Everything you save stays in this browser. No account, no ads, no tracking. Radio search contacts the Radio Browser directory, and a playing station contacts its broadcaster. Radio needs an internet connection. Timers contact nothing. <button type="button" id="open-about-2">Read more</button></p>
@@ -2175,6 +2183,52 @@ window.MellowMuffle = Object.freeze({
 });
 
 main();
+})();
+</script>
+<script>
+// Drifting Daydreams: drawn here, silent, nothing saved. It only animates while open and on screen.
+(function () {
+  "use strict";
+  var box = document.getElementById("scenes"), pick = document.getElementById("scene-pick"), c = document.getElementById("scene"), g = c.getContext("2d");
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)"), frame = 0, last = 0, W = c.width, H = c.height;
+  function spot(i, k) { var x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }   // steady pseudo-random
+  function fill(top, bottom) { var s = g.createLinearGradient(0, 0, 0, H); s.addColorStop(0, top); s.addColorStop(1, bottom); g.fillStyle = s; g.fillRect(0, 0, W, H); }
+  function dot(x, y, r, colour) { g.fillStyle = colour; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  var scenes = {
+    sea: function (t) {
+      fill("#1d3557", "#e8a87c"); dot(W * 0.7, H * 0.42, 26, "#ffd9a0");
+      ["#3d6b8c", "#2c5472", "#1b3b55"].forEach(function (colour, n) {
+        g.fillStyle = colour; g.beginPath(); g.moveTo(0, H);
+        for (var x = 0; x <= W; x += 8) g.lineTo(x, H * (0.55 + n * 0.13) + Math.sin(x / (60 + n * 25) + t * (0.6 + n * 0.25) + n) * (6 + n * 4));
+        g.lineTo(W, H); g.fill();
+      });
+    },
+    stars: function (t) {
+      fill("#050a1f", "#1c2b52");
+      for (var i = 0; i < 120; i++) dot((spot(i, 1) * W + t * (2 + spot(i, 4) * 3)) % W, spot(i, 2) * H * 0.85, 0.6 + spot(i, 3) * 1.4, "rgba(255,255,255," + (0.55 + 0.45 * Math.sin(t * (0.5 + spot(i, 5)) + i)) + ")");
+      g.fillStyle = "#070b14"; g.beginPath(); g.moveTo(0, H); g.lineTo(0, H * 0.8); g.quadraticCurveTo(W * 0.3, H * 0.65, W * 0.6, H * 0.85); g.quadraticCurveTo(W * 0.8, H * 0.95, W, H * 0.78); g.lineTo(W, H); g.fill();
+    },
+    rain: function (t) {
+      fill("#2b3a47", "#55636e");
+      for (var n = 0; n < 9; n++) dot(spot(n, 6) * W, H * (0.55 + spot(n, 7) * 0.35), 14 + spot(n, 8) * 16, "rgba(255,200,120,0.18)");
+      for (var i = 0; i < 60; i++) {
+        var x = spot(i, 1) * W, y = (spot(i, 2) * H + t * (15 + spot(i, 3) * 45)) % (H + 30) - 15;
+        g.fillStyle = "rgba(200,220,235,0.25)"; g.fillRect(x - 0.5, y - 14, 1, 14); dot(x, y, 1.5 + spot(i, 4) * 2, "rgba(220,235,245,0.7)");
+      }
+    }
+  };
+  function draw(ms) { scenes[pick.value](ms / 1000); }
+  function tick(ms) { frame = requestAnimationFrame(tick); if (ms - last >= 33) { last = ms; draw(ms); } }   // about 30 pictures a second at most
+  function run() {
+    cancelAnimationFrame(frame);
+    document.getElementById("scene-note").textContent = still.matches ? "Your device asks for less motion, so this is a still picture." : "Silent, and drawn on your device. Close this box to stop it. Moving pictures use some battery.";
+    c.setAttribute("aria-label", "Drawn scene: " + pick.options[pick.selectedIndex].text.toLowerCase());
+    if (!box.open || document.hidden) return;
+    draw(still.matches ? 4000 : performance.now());
+    if (!still.matches) frame = requestAnimationFrame(tick);
+  }
+  box.addEventListener("toggle", run); pick.addEventListener("change", run); document.addEventListener("visibilitychange", run);
+  if (still.addEventListener) still.addEventListener("change", run);
 })();
 </script>
 </body>

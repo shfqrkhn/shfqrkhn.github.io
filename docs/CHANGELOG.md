@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-26: More inside existing pages: calendar, share and print helpers, rhymes, paper pages from FileFalcon, PDF and Office text to Markdown, weather extras, and four Library additions (gadget insides, how laws are made, a lemonade stand, country facts from GeoNames, CC BY 4.0). SourceSifter lists six more discovery sites; the radar workflow writes its report where the script accepts it. Tests: `builder/test_<page name>.py`.
 - 2026-12-26: Additions inside existing pages: food dating, fermenting and dough timing, tax sums, more games and puzzles, word practice, audio and reading tools, image and secret-splitting tools, sensor tools, riff practice, cancel and recall links. A test lists which outside addresses each page may open; some lists grew. Tests: `builder/test_<page name>.py`.
 - 2026-12-26: SourceSifter catalogue 4.10.0 holds 3,141 repositories; most of the new ones were not run. Explore has a "Where to find more" list and dated searches for new repositories. RepoRadar scans more sources. Tests: `builder/test_sourcesifter_add.py`, `builder/test_sifter_discovery.py`.
 - 2026-12-26: FileFalcon previews audio and video and can save Word, HTML or CSV as Markdown (pictures and most styling left out). Smaller additions to GaugeGoblin, BuzzerBeaver, DrillDingo, GizmoGecko, MemoirMarmot, ChatterChips, TickleTodo, FlexxFiles and StashSensei. Tests: `builder/test_<page name>.py`, `builder/test_week_timer_bill.py`.

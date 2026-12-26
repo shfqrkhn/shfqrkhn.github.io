@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ugdjw4LAGeHKSxiqCFPEnadktBh6y+FYdjbneRuYC8Y='; style-src 'sha256-eE93XrNg1C5jmlzLVOyMk+GGYPJjA6y8uZF+HqRJ9fY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ugdjw4LAGeHKSxiqCFPEnadktBh6y+FYdjbneRuYC8Y='; style-src 'sha256-Gi72ucksth4bMfYyLqFHDJOelYJHfwoyXuF64wIf8V0='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Test your keyboard, mouse, touch screen, game controller, screen and speakers.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -159,6 +159,9 @@ dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:n
 #fill:focus-visible{outline:0}
 html:has(dialog[open]){scrollbar-gutter:auto;overflow:hidden}
 @media print{body.help-open .skip,body.help-open .ph,body.help-open .modes,body.help-open .page>p,body.help-open .page>section:not(#tab-help),body.help-open #tab-help>:not(#sheet){display:none!important}body.help-open{background:#fff}body.help-open .card{border:0;padding:0;background:none;box-shadow:none}#sheet,#sheet *{color:#000}#sheet{border:0;padding:0}}
+#tab-guts summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+#tab-guts dl{grid-template-columns:1fr;margin-top:0}
+#tab-guts dt{color:var(--fg);font-weight:600}
 </style>
 </head>
 <body>
@@ -182,6 +185,7 @@ html:has(dialog[open]){scrollbar-gutter:auto;overflow:hidden}
       <button class="btn" type="button" data-tab="sound">Sound</button>
       <button class="btn" type="button" data-tab="device">Device</button>
       <button class="btn" type="button" data-tab="help">Help</button>
+      <button class="btn" type="button" data-tab="guts">Guts</button>
     </nav>
 
     <section class="card" id="tab-keys">
@@ -250,6 +254,20 @@ html:has(dialog[open]){scrollbar-gutter:auto;overflow:hidden}
       <h2>What this page can see about your device</h2>
       <dl id="facts"></dl>
       <p>Nothing is sent anywhere. The camera and microphone are not used.</p>
+    </section>
+
+    <section class="card" id="tab-guts" hidden>
+      <h2>GizmoGuts: what is inside everyday gadgets</h2>
+      <p>Pick a gadget to see its main parts and what each one does. This is a simple general guide, and models differ.</p>
+      <p><strong>Do not open mains-powered gadgets or batteries.</strong> A microwave oven can hold a dangerous charge when unplugged, and a damaged or swollen battery can catch fire.</p>
+      <details><summary>Smartphone</summary><dl><dt>Screen</dt><dd>Shows the picture. A touch layer senses your finger.</dd><dt>Processor chip</dt><dd>Runs the apps.</dd><dt>Memory and storage</dt><dd>Hold what is in use now, and what you keep.</dd><dt>Battery</dt><dd>Stores the power, usually lithium-ion.</dd><dt>Radios and antennas</dt><dd>Link to mobile masts, Wi-Fi and Bluetooth.</dd><dt>Camera</dt><dd>A lens focuses light on a sensor chip.</dd><dt>Microphone and speaker</dt><dd>Turn sound into signals and back again.</dd></dl></details>
+      <details><summary>Electric kettle</summary><dl><dt>Heating element</dt><dd>Gets hot when current flows and heats the water.</dd><dt>Thermostat</dt><dd>Switches off when steam shows the water has boiled.</dd><dt>Boil-dry cut-out</dt><dd>Stops the heat if there is no water.</dd><dt>Power base</dt><dd>Passes mains power to the jug.</dd></dl></details>
+      <details><summary>Microwave oven</summary><dl><dt>Magnetron</dt><dd>Makes the microwaves.</dd><dt>Waveguide</dt><dd>A metal channel that leads them into the oven.</dd><dt>Turntable or stirrer</dt><dd>Helps food heat more evenly.</dd><dt>Door mesh and interlocks</dt><dd>Keep microwaves in, and stop them when the door opens.</dd><dt>Transformer or inverter and capacitor</dt><dd>Make the high voltage. This can stay dangerous after unplugging.</dd></dl></details>
+      <details><summary>TV remote control</summary><dl><dt>Keypad</dt><dd>Rubber buttons press contacts on the board.</dd><dt>Circuit chip</dt><dd>Turns each button into a coded pattern.</dd><dt>Infrared LED</dt><dd>Flashes the code with light you cannot see. Some remotes use radio instead.</dd><dt>Batteries</dt><dd>Power it.</dd></dl></details>
+      <details><summary>Optical computer mouse</summary><dl><dt>Light and tiny camera</dt><dd>Take many pictures of the desk to work out movement.</dd><dt>Button switches</dt><dd>Click when pressed.</dd><dt>Wheel sensor</dt><dd>Counts the steps as the wheel turns.</dd><dt>Cable or radio</dt><dd>Sends it all to the computer.</dd></dl></details>
+      <details><summary>Fridge</summary><dl><dt>Compressor</dt><dd>Pumps the coolant round.</dd><dt>Condenser coils</dt><dd>Let the heat out into the room.</dd><dt>Expansion valve or thin tube</dt><dd>Drops the pressure so the coolant turns cold.</dd><dt>Evaporator coils</dt><dd>Soak up heat from inside.</dd><dt>Thermostat</dt><dd>Turns the compressor on and off.</dd></dl></details>
+      <details><summary>LED torch</summary><dl><dt>Battery</dt><dd>Stores the power.</dd><dt>Switch</dt><dd>Opens and closes the circuit.</dd><dt>LED</dt><dd>Gives light when current flows.</dd><dt>Resistor or driver</dt><dd>Keeps the current at a safe level for the LED.</dd><dt>Reflector or lens</dt><dd>Shapes the beam.</dd></dl></details>
+      <details><summary>Headphones</summary><dl><dt>Drivers</dt><dd>A coil, magnet and thin sheet that shake the air to make sound.</dd><dt>Cushions</dt><dd>Sit on or in the ear and block some noise.</dd><dt>Cable or Bluetooth chip</dt><dd>Brings the signal in.</dd><dt>Battery</dt><dd>Only in wireless or noise-cancelling models.</dd><dt>Microphones</dt><dd>In some models, for calls or noise cancelling.</dd></dl></details>
     </section>
 
     <section class="card" id="tab-help" hidden>

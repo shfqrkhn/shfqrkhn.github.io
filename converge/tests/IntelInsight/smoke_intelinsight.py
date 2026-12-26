@@ -1,7 +1,7 @@
 import sys, pathlib, json, tempfile, os
 from playwright.sync_api import sync_playwright
 
-page_path = pathlib.Path(__file__).resolve().parents[3] / "site/tools/intelinsight-workbench/index.html"
+page_path = pathlib.Path(__file__).resolve().parents[3] / "site/tools/trimtuck-tools/intelinsight/index.html"
 url = page_path.as_uri()
 errors = []
 checks = []

@@ -81,7 +81,7 @@ ACTIVITIES = {
     "mendmentor": "uptime spares", "outlieroutpost": "box-plot",
     "packetpicnic": "allocate services impact", "pivotpassport": "strategy wedges",
     "scruplescale": "star resume", "specspinner": "clarity-check requirement-draft", "trialtrek": "entry",
-    "widgetwhisperer": "annual-cost", "outlieroutpost": "box-plot own-sample",
+    "outlieroutpost": "box-plot own-sample",
 }
 
 
@@ -202,7 +202,7 @@ def test_kd_5(page):
 
 def test_kd_6(page):
     """E17: the map lists each seen step once and shows nothing from unseen steps."""
-    go(page, "widgetwhisperer", "a-scenario-battery")
+    go(page, "batchbrigade", "a-scenario-scope")
     page.evaluate("localStorage.clear()")
     page.reload()
     page.wait_for_selector('[data-k="c0"]')
@@ -214,14 +214,14 @@ def test_kd_6(page):
     figure = page.locator("figure", has_text="Paths you have tried")
     assert figure.count() == 1
     text = figure.text_content()
-    assert text.count("The tester says charge and retest") == 1
-    assert "You may buy an unsuitable" not in text and "A new battery may drain" not in text
+    assert text.count("It is out of scope. What next?") == 1
+    assert "The extra work eats the schedule" not in text and "The client feels dismissed" not in text
     assert figure.locator("svg").count() == 1 and figure.locator("button", has_text="Download SVG").count() == 1
     page.reload()
     page.wait_for_selector('[data-k="c0"]')
     assert page.locator("figure", has_text="Paths you have tried").count() == 1
     paths = json.loads(page.evaluate("localStorage.getItem(Object.keys(localStorage).find(k => k.endsWith('.progress')))"))["paths"]
-    assert paths == {"scenario-battery": [["n1", "n2"], ["n2", "e2"]]}, paths
+    assert paths == {"scenario-scope": [["n1", "n2"], ["n2", "e2"]]}, paths
     fits(page)
 
 

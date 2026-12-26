@@ -1,10 +1,15 @@
 """Two-tab tests for MeetingMediator: lost update, stale edit, delete, refresh, import, reset.
-Usage: python test_twotab.py [--url URL]. Default URL is a CSP-stripped scratch copy served on port 8835."""
+Usage: python test_twotab.py [--url URL]. Without --url it serves its own CSP-stripped scratch copy."""
 import sys, json, argparse
 from playwright.sync_api import sync_playwright
 ap = argparse.ArgumentParser()
-ap.add_argument("--url", default="http://127.0.0.1:8835/APPS-WORK-AgendaAnchor-v0.7.0.html")
+ap.add_argument("--url", default="")
 URL = ap.parse_args().url
+if not URL:
+    import os
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    from _serve import serve_until_exit
+    URL = serve_until_exit("APPS-WORK-AgendaAnchor-v*.html")
 res = []
 NOBC = "try{delete window.BroadcastChannel;window.BroadcastChannel=undefined}catch(e){}"
 

@@ -5,7 +5,7 @@ import json, pathlib, sys, xml.etree.ElementTree as ET
 from playwright.sync_api import sync_playwright
 
 here = pathlib.Path(__file__).resolve().parent
-url = next((here.parents[2] / "site").glob("*/chartchomp-charts/index.html")).as_uri()
+url = next((here.parents[2] / "site").glob("tools/trimtuck-tools/chartchomp/index.html")).as_uri()
 if "--src" in sys.argv:  # quick check of the source page before a build
     url = next((here.parents[2] / "sources" / "apps").glob("APPS-TOOL-ChartChomp-*.html")).as_uri()
 rows = ["date,weight_kg,steps"] + [f"2026-01-{d:02d},{80 - 0.1*d:.1f},{8000 + 100*d}" for d in range(1, 29)]

@@ -185,6 +185,7 @@ def inline_engine(raw, what=""):
 
 
 import single_file  # noqa: E402
+import hub_extras  # noqa: E402
 import moved  # noqa: E402
 MOVES = moved.load()
 import modes  # pages inside a host: no tile, no registry entry
@@ -1188,8 +1189,10 @@ if("serviceWorker" in navigator){
  window.addEventListener("appinstalled",function(){ins.hidden=true;$("omnInstall").hidden=true})}
 })();'''
 
-GJS = """(function(){var L=["paper","charcoal"],K="hub.prefs.v1",R=document.documentElement;function dark(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}function sys(){return dark()?"charcoal":"paper"}function norm(v){if(v==="light")return"paper";if(v==="dark")return"charcoal";if(v==="oled")return"black";return v}function read(){try{var s=JSON.parse(localStorage.getItem(K)||"null");if(s&&typeof s==="object"&&!Array.isArray(s)){var l=norm(s.look);if(L.indexOf(l)>=0||l==="black"||l==="ink")return l}}catch(e){}return null}function cur(){return read()||sys()}function apply(l){R.setAttribute("data-look",l);R.setAttribute("data-omn-theme","precision-slab");var b=document.getElementById("look");if(b){var d=l==="charcoal"||l==="black",nx=d?"Light":"Dark";b.setAttribute("aria-pressed",d?"true":"false");b.setAttribute("aria-label","Look: switch to "+nx);b.setAttribute("title","Look: "+(d?"Dark":"Light")+" (switch to "+nx+")")}}function save(l){try{var raw=JSON.parse(localStorage.getItem(K)||"null");var c=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{schemaVersion:1};c.schemaVersion=1;c.look=l;localStorage.setItem(K,JSON.stringify(c))}catch(e){}}apply(cur());var b=document.getElementById("look");if(b)b.addEventListener("click",function(){var c=R.getAttribute("data-look")||cur(),n=c==="charcoal"||c==="black"?"paper":"charcoal";apply(n);save(n)});window.addEventListener("storage",function(e){if(e.key===K||e.key===null)apply(cur())});try{var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(mq&&mq.addEventListener)mq.addEventListener("change",function(){if(!read())apply(sys())})}catch(e){}})();"""
+GJS = """(function(){var L=["paper","charcoal"],K="hub.prefs.v1",R=document.documentElement;function dark(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}function sys(){return dark()?"charcoal":"paper"}function norm(v){if(v==="light")return"paper";if(v==="dark")return"charcoal";if(v==="oled")return"black";return v}function read(){try{var s=JSON.parse(localStorage.getItem(K)||"null");if(s&&typeof s==="object"&&!Array.isArray(s)){var l=norm(s.look);if(L.indexOf(l)>=0||l==="black"||l==="ink")return l}}catch(e){}return null}function cur(){return read()||sys()}function apply(l){try{var p=JSON.parse(localStorage.getItem(K)||"null");if(p&&p.easy===true)R.setAttribute("data-easy","");else R.removeAttribute("data-easy")}catch(e){}R.setAttribute("data-look",l);R.setAttribute("data-omn-theme","precision-slab");var b=document.getElementById("look");if(b){var d=l==="charcoal"||l==="black",nx=d?"Light":"Dark";b.setAttribute("aria-pressed",d?"true":"false");b.setAttribute("aria-label","Look: switch to "+nx);b.setAttribute("title","Look: "+(d?"Dark":"Light")+" (switch to "+nx+")")}}function save(l){try{var raw=JSON.parse(localStorage.getItem(K)||"null");var c=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{schemaVersion:1};c.schemaVersion=1;c.look=l;localStorage.setItem(K,JSON.stringify(c))}catch(e){}}apply(cur());var b=document.getElementById("look");if(b)b.addEventListener("click",function(){var c=R.getAttribute("data-look")||cur(),n=c==="charcoal"||c==="black"?"paper":"charcoal";apply(n);save(n)});window.addEventListener("storage",function(e){if(e.key===K||e.key===null)apply(cur())});try{var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(mq&&mq.addEventListener)mq.addEventListener("change",function(){if(!read())apply(sys())})}catch(e){}})();"""
 def sri(s): return "sha256-" + base64.b64encode(hashlib.sha256(s.encode()).digest()).decode()
+JS += hub_extras.script()
+CSS += hub_extras.CSS
 JS = JS.replace("@@MOVED_PINS@@", moved.pin_script(moved.pins(MOVES, {a["dir"] for a in apps if a["dir"]})))
 csp = "default-src 'none'; script-src 'self' '%s'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'" % sri(JS)
 # Today: a dated snapshot of the source date's four pieces is in the page, so it reads in full with no script, in print and if today.json fails.
@@ -1248,10 +1251,11 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<label class="omn-app-filter" for="appFilter"><span class="vh">Filter apps</span>'
  '<input id="appFilter" type="text" role="searchbox" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Filter by name" aria-controls="omnAppGroups"></label>\n'
  '<div class="omn-more" id="omnMore" hidden></div>\n'
- '<div class="groups" id="omnAppGroups">%s</div>\n%s\n</section>\n'
+ '<div class="groups" id="omnAppGroups">%s</div>\n%s\n@@TRAY@@\n</section>\n'
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
  '<div class="omn-settings-block" id="omnPointers"><h3 id="omnPointersTitle" tabindex="-1">Pocket Pointers</h3>\n'
  '<p>Install, keep and move what you do here.</p>\n'
+ '@@EXTRAS@@'
  '<section class="omn-pointer" id="omnInstall"><h4>Install</h4>'
  '<p id="omnInstallElse">Use the Install button at the top when it shows, or your browser\u2019s menu: Install app or Add to Home Screen.</p>'
  '<div id="omnIosInstall" hidden><p id="omnIosInstallTitle" tabindex="-1">On iPhone or iPad, Add to Home Screen:</p>'
@@ -1259,13 +1263,14 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<div id="omnHubData"></div>\n'
  '<section class="omn-pointer" id="omnOffline" hidden><h4 id="omnOfflineTitle" tabindex="-1">Offline</h4>'
  '<p>Pages you open are saved. Save more here. Live data, such as weather, still needs a connection.</p><p id="omnOfflineNote" role="status"></p><ul id="omnOfflineRows"></ul></section>\n'
- '<section class="omn-pointer"><h4>Limits</h4><p>No alerts while closed, no automatic sync. Live data can be late or missing. For dangerous weather, use your official alert service.</p></section>\n'
+ '<section class="omn-pointer"><h4>Limits</h4><p>No push alerts while closed (a calendar file from Alarm Albatross can ring), no automatic sync. Live data can be late or missing. For dangerous weather, use your official alert service.</p></section>\n'
  '<section class="omn-pointer"><h4>Saved on this device</h4><div id="omnAppData"></div></section></div>\n'
  '</section>\n'
  '</main>\n'
  '</div>\n'
  '<footer class="wrap"><span>Version %s</span><span>Local. Private. Yours.</span></footer>\n'
  '<div id="upd" class="upd-toast" role="status" aria-live="polite" hidden><span>Update ready. Tap Reload to finish.</span><button class="ib" id="updBtn" type="button" title="Reload now to finish the update" hidden>Reload</button></div>\n'
+ '@@DIALOGS@@'
  '<script type="application/json" id="catalogData">%s</script>\n<script type="application/json" id="freshData">@@FRESH@@</script>\n'
  '<script src="./scripts/rebuild/shell.js"></script>\n'
  '<script src="./scripts/rebuild/vault.js"></script>\n<script src="./scripts/rebuild/reset.js"></script>\n<script src="./scripts/rebuild/reset-ui.js"></script>\n'
@@ -1278,6 +1283,8 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
 page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS)
         .replace("@@NAV@@", OMN_NAV_DESK).replace("@@TABS@@", OMN_TABS_MOBILE).replace("@@FRESH@@", fj))
+page = (page.replace("@@EXTRAS@@", hub_extras.settings_html(BRAND["site_url"])).replace("@@DIALOGS@@", hub_extras.DIALOGS)
+        .replace("@@TRAY@@", hub_extras.TRAY_HTML.replace("@@ICON@@", UI("yours")).replace("@@CHEV@@", CHEV)))
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
 _btns = ('<button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button>'
          '<button class="ib" id="install" type="button" aria-label="Install" title="Install" hidden>%s</button>'
@@ -1292,6 +1299,7 @@ for _t in TOPICS:
     _items = [a for a in apps if a["topic"] == _t["id"] and not a["archived"] and not a["sensitive"] and a["form"] != "remote" and a["id"] not in ARCHIVED]
     if _items:
         _ll += ["## " + _t["title"], ""] + ["- [%s](/%s/): %s" % (a["title"], a["dir"], a["blurb"]) for a in sorted(_items, key=lambda x: x["title"])] + [""]
+_ll += hub_extras.llms_lines(BRAND["site_url"])
 open(os.path.join(OUT, "llms.txt"), "w", encoding="utf-8", newline="\n").write("\n".join(_ll))  # llmstxt.org: a plain index for assistants
 open(os.path.join(OUT, "index.html"), "w", encoding="utf-8", newline="\n").write(page)
 _site = BRAND["site_url"].rstrip("/")
@@ -1474,6 +1482,7 @@ SHELL += ["./library/"] + ["./library/" + f for f in search_index.write(
              "blurb": "Courses, guides and text to use again.", "keywords": "courses lessons shelf", "tagline": "",
              "archived": False, "sensitive": False}] + modes.rows(MODES), [r for r, _ in _records], css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS, courses=_courses, lessons=_lessons,
     shelves=COURSE_SHELVES, xref=COURSE_XREF) if f != "index.html"]
+hub_extras.write_calendars(os.path.join(OUT, "library", "calendars"))  # after the Library folder is rebuilt
 import library_items  # text item pages; left out of SHELL, so they are not saved offline
 library_items.write(os.path.join(OUT, "library"), _records, css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS)
 # after the Library directory, which starts its folder from empty

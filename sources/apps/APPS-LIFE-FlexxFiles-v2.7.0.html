@@ -235,6 +235,7 @@ body:has(.timer.show) .complete-set{min-height:var(--sz-56);position:sticky;bott
 .completion-grid .metric{text-align:center}
 /* plate maths */
 #plate-math{margin:0 var(--sp-16) var(--sp-16)}
+#live-card{padding-bottom:0}.live-badge{margin-left:auto;padding-left:var(--sp-8);white-space:nowrap}.live-big{font-size:2.5rem;font-weight:700;margin:0;font-variant-numeric:tabular-nums}.live-values{display:grid;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:var(--sp-12);margin:0}.live-values dd{margin:0;font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
 #plate-math summary{font-size:var(--t-b)}
 #pm-result{margin:var(--sp-12) 0 0;font-weight:700}
 .plates{display:flex;align-items:center;gap:var(--sp-3);margin-top:var(--sp-12);min-height:var(--sz-8)}
@@ -318,6 +319,20 @@ button.linkbtn{min-height:var(--sz-44);min-width:var(--sz-44);padding:0 var(--sp
 <header class="top"><div class="brand"><div><small id="header-sub">Workout</small></div><span class="pill" id="save-state" role="status" aria-live="polite">Starting</span></div></header>
 <div id="update-banner" class="update-banner" role="status" aria-live="polite"></div>
 <main id="main" tabindex="-1">
+<section id="live-card" class="view" aria-label="Live readings over Bluetooth"><div class="stack">
+<details class="card" id="pulse-card"><summary>Pulse Pelican: heart rate strap<span class="live-badge" id="hr-badge"></span></summary>
+<p class="muted tiny">Shows the number a Bluetooth heart-rate strap sends while this page is open. Nothing is saved. Not a medical device and not advice.</p>
+<p class="notice tiny" id="hr-unsupported" hidden></p>
+<div class="row wrap" id="hr-buttons"><button type="button" class="btn" id="hr-connect">Connect strap</button><button type="button" class="btn" id="hr-disconnect" hidden>Disconnect</button></div>
+<p class="tiny" id="hr-status" role="status"></p>
+<p class="live-big" id="hr-value">--</p><p class="muted tiny" id="hr-note"></p></details>
+<details class="card" id="gym-card"><summary>Gym Gossip: live machine numbers<span class="live-badge" id="gym-badge"></span></summary>
+<p class="muted tiny">Reads what a Bluetooth treadmill, bike, rower, cross trainer or climber with the Fitness Machine service sends. It only reads: it never changes speed or resistance. The numbers are the machine's own. Nothing is saved.</p>
+<p class="notice tiny" id="gym-unsupported" hidden></p>
+<div class="row wrap" id="gym-buttons"><button type="button" class="btn" id="gym-connect">Connect machine</button><button type="button" class="btn" id="gym-disconnect" hidden>Disconnect</button></div>
+<p class="tiny" id="gym-status" role="status"></p>
+<dl class="live-values" id="gym-values"></dl><p class="muted tiny" id="gym-note"></p></details>
+</div></section>
 <section id="view-train" class="view"></section><section id="view-log" class="view hidden"></section><section id="view-progress" class="view hidden"></section><section id="view-plan" class="view hidden"></section><section id="view-data" class="view hidden"></section><section id="view-more" class="view hidden"></section>
 </main>
 <details class="card" id="plate-math"><summary><svg class="tb ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12h1"/><path d="M6 8h-2a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h2"/><path d="M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1"/><path d="M9 12h6"/><path d="M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1"/><path d="M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2"/><path d="M22 12h-1"/></svg> Plates</summary>
@@ -1114,6 +1129,100 @@ function startStep(seq){const step=seq.steps[seq.i%seq.steps.length];stopTimer()
 function startInterval(id){const r=(db.prefs.intervals||[]).find(x=>x.id===id);if(r)startStep({name:r.name,repeats:r.repeats,steps:r.steps.map(x=>({name:x.name,secs:x.secs})),i:0})}
 function nextStep(alert){const seq=timerState.seq;if(!seq)return;if(seq.i+1<seq.steps.length*seq.repeats){if(alert)timerAlert();startStep({...seq,i:seq.i+1})}else{stopTimer();if(alert)timerAlert();toast(seq.name+' complete')}}
 
+/* ---- Pulse Pelican and Gym Gossip: live Bluetooth readings. Read only, never saved. ----
+   Formats: Bluetooth SIG GATT Specification Supplement (Heart Rate Measurement 0x2A37; Fitness Machine data 0x2ACD to 0x2AD2). */
+// One row per field in packet order: [flag bit, name shown (''=skipped), bytes, scale, unit]. Bit -1: present when flag bit 0 ("More Data") is clear.
+// Negative bytes mean signed. A two-size entry [2,1] is for fields that FTMS 1.0 machines and the current supplement size differently.
+const skip=(bit,bytes)=>[bit,'',bytes];
+const SPEED=[-1,'Speed',2,.01,'km/h'],DIST=bit=>[bit,'Distance',3,1,'m'],ENERGY=bit=>[skip(bit,2),skip(bit,2),skip(bit,1)],TAIL=(hr,time)=>[[hr,'Heart rate',1,1,'bpm'],skip(hr+1,1),[time,'Time',2,1,'time'],skip(time+1,2)];
+const FTMS={
+  0x2ACD:{flags:2,fields:[SPEED,skip(1,2),DIST(2),[3,'Incline',-2,.1,'%'],skip(3,-2),skip(4,2),skip(4,2),skip(5,[2,1]),skip(6,[2,1]),...ENERGY(7),...TAIL(8,10),skip(12,-2),[12,'Power',-2,1,'W']]},
+  0x2ACE:{flags:3,fields:[SPEED,skip(1,2),DIST(2),[3,'Step rate',2,1,'steps/min'],skip(3,2),[4,'Strides',2,.1,''],skip(5,2),skip(5,2),[6,'Incline',-2,.1,'%'],skip(6,-2),[7,'Resistance',[2,1],1,''],[8,'Power',-2,1,'W'],skip(9,-2),...ENERGY(10),...TAIL(11,13)]},
+  0x2ACF:{flags:2,fields:[[-1,'Floors',2,1,''],[-1,'Steps',2,1,''],[1,'Step rate',2,1,'steps/min'],skip(2,2),skip(3,2),...ENERGY(4),...TAIL(5,7)]},
+  0x2AD0:{flags:2,fields:[[-1,'Floors',2,1,''],[1,'Step rate',2,1,'steps/min'],skip(2,2),skip(3,2),[4,'Strides',2,1,''],...ENERGY(5),...TAIL(6,8)]},
+  0x2AD1:{flags:2,fields:[[-1,'Stroke rate',1,.5,'strokes/min'],[-1,'Strokes',2,1,''],skip(1,1),DIST(2),[3,'Pace per 500 m',2,1,'time'],skip(4,2),[5,'Power',-2,1,'W'],skip(6,-2),[7,'Resistance',[2,1],1,''],...ENERGY(8),...TAIL(9,11)]},
+  0x2AD2:{flags:2,fields:[SPEED,skip(1,2),[2,'Cadence',2,.5,'rpm'],skip(3,2),DIST(4),[5,'Resistance',[2,1],1,''],[6,'Power',-2,1,'W'],skip(7,-2),...ENERGY(8),...TAIL(9,11)]}
+};
+function ftmsRead(uuid,view){
+  const spec=FTMS[uuid],out={},size=view.byteLength;
+  if(size<spec.flags)return out;
+  let flags=0;for(let i=0;i<spec.flags;i++)flags+=view.getUint8(i)*256**i;
+  const here=spec.fields.filter(f=>f[0]<0?!(flags&1):flags&(1<<f[0]));
+  // Pick the field size whose total matches the packet; FTMS 1.0 sizing (the first) otherwise.
+  const total=n=>here.reduce((sum,f)=>sum+Math.abs(Array.isArray(f[2])?f[2][n]:f[2]),spec.flags),pick=total(0)!==size&&total(1)===size?1:0;
+  let at=spec.flags;
+  for(const [,name,bytes,scale,unit] of here){
+    const signed=bytes<0,n=Math.abs(Array.isArray(bytes)?bytes[pick]:bytes);
+    if(at+n>size)break;
+    let v=0;for(let i=0;i<n;i++)v+=view.getUint8(at+i)*256**i;
+    at+=n;
+    if(!name)continue;
+    if(signed&&v>=256**n/2)v-=256**n;
+    if(signed&&v===32767)continue; // "not available"
+    const x=Math.round(v*scale*100)/100;
+    out[name]=unit==='time'?Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'):unit?x+' '+unit:String(x);
+  }
+  return out;
+}
+function heartRead(view){
+  if(view.byteLength<2)return null;
+  const flags=view.getUint8(0),wide=flags&1;
+  if(wide&&view.byteLength<3)return null;
+  return{bpm:wide?view.getUint16(1,true):view.getUint8(1),noContact:(flags&6)===4};
+}
+const liveEl=id=>document.getElementById(id);
+function bleWhyNot(){return navigator.bluetooth&&navigator.bluetooth.requestDevice?'':'This browser cannot connect to Bluetooth devices, so there is nothing to connect here. iPhone and iPad browsers cannot, and nor can Safari or Firefox. Chrome or Edge on Android, Windows, macOS or ChromeOS can.'}
+function bleLink({key,service,chars,read,clear,stale}){
+  const connect=liveEl(key+'-connect'),drop=liveEl(key+'-disconnect'),status=liveEl(key+'-status'),note=liveEl(key+'-note'),why=bleWhyNot();
+  if(why){liveEl(key+'-unsupported').textContent=why;liveEl(key+'-unsupported').hidden=false;liveEl(key+'-buttons').remove();return}
+  let device=null,listening=[],quiet=null;
+  const end=message=>{
+    const old=device;device=null;
+    clearTimeout(quiet);
+    for(const [c,fn] of listening)c.removeEventListener('characteristicvaluechanged',fn);
+    listening=[];
+    if(old){old.removeEventListener('gattserverdisconnected',lost);old.gatt.disconnect()} // also aborts a connection still being made
+    clear();note.textContent='';status.textContent=message;
+    connect.hidden=false;connect.disabled=false;drop.hidden=true;
+  };
+  const lost=()=>end('Disconnected. The device stopped the link.');
+  connect.addEventListener('click',async()=>{
+    connect.disabled=true;status.textContent='Choose your device in the browser list.';
+    let chosen;
+    try{chosen=await navigator.bluetooth.requestDevice({filters:[{services:[service]}]})}
+    catch(e){return end(e.name==='NotFoundError'?'No device chosen.':e.name==='SecurityError'?'Bluetooth is blocked here. Open this app in its own tab over https and try again.':'Bluetooth could not start. Check that it is switched on.')}
+    device=chosen;device.addEventListener('gattserverdisconnected',lost);
+    drop.hidden=false;connect.hidden=true;status.textContent='Connecting';
+    try{
+      const found=await(await device.gatt.connect()).getPrimaryService(service);
+      for(const uuid of chars){
+        let c;
+        try{c=await found.getCharacteristic(uuid)}catch(e){if(e.name==='NotFoundError')continue;throw e}
+        if(device!==chosen)return;
+        const fn=()=>{if(!read(uuid,c.value))return;note.textContent=note.dataset.warn||'';clearTimeout(quiet);quiet=setTimeout(()=>{note.textContent=stale()},10000)};
+        c.addEventListener('characteristicvaluechanged',fn);listening.push([c,fn]);
+        await c.startNotifications();
+      }
+      if(device!==chosen)return;
+      if(!listening.length)return end('Connected, but this device sends no numbers this app can read.');
+      status.textContent='Connected to '+(device.name||'an unnamed device')+'.';
+    }catch(_){if(device===chosen)end('Could not connect. Move closer, check no other app is using the device, and try again.')}
+  });
+  drop.addEventListener('click',()=>{end('Disconnected.');connect.focus()});
+}
+function showHeart(text){liveEl('hr-value').textContent=text;liveEl('hr-badge').textContent=text==='--'?'':text}
+bleLink({key:'hr',service:0x180D,chars:[0x2A37],clear:()=>{liveEl('hr-note').dataset.warn='';showHeart('--')},
+  stale:()=>{showHeart('--');return'No new reading for 10 seconds.'},
+  read:(_,view)=>{const r=heartRead(view);if(!r)return false;const lost=r.noContact||!r.bpm;liveEl('hr-note').dataset.warn=r.noContact?'The strap reports no skin contact.':'';showHeart(lost?'--':r.bpm+' bpm');return true}});
+let gymSeen={};
+function showGym(){
+  liveEl('gym-values').replaceChildren(...Object.entries(gymSeen).map(([name,value])=>{const box=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.className='muted tiny';dt.textContent=name;dd.textContent=value;box.append(dt,dd);return box}));
+  liveEl('gym-badge').textContent=Object.values(gymSeen)[0]||'';
+}
+bleLink({key:'gym',service:0x1826,chars:Object.keys(FTMS).map(Number),clear:()=>{gymSeen={};showGym()},
+  stale:()=>'No new numbers for 10 seconds. These are the last ones received.',
+  read:(uuid,view)=>{const got=ftmsRead(uuid,view);if(!Object.keys(got).length)return false;Object.assign(gymSeen,got);showGym();return true}});
+
 function routinesHtml(){
   const rows=db.prefs.routines||[];
   return `<section class="card"><h2>My routines</h2>
@@ -1563,7 +1672,7 @@ function renderData(){const mode=storageMode==='IndexedDB'?'this browser':storag
 function renderMore(){setSafeHTML(document.getElementById('view-more'),`<div class="stack"><div class="card"><div class="caps">More</div><h2 class="u-m4-6">Plan and data</h2>${location.protocol==='file:'?'<div class="notice warntxt"><strong>File mode:</strong> the browser may erase data. Export backups.</div>':''}</div><div class="more-grid"><button class="card more-tile" data-action="show-view" data-view="plan"><span class="caps">Reference</span><strong>Training plan</strong><span class="muted tiny">Exercises, cues, print</span></button><button class="card more-tile" data-action="show-view" data-view="data"><span class="caps">Preferences</span><strong>Settings & data</strong><span class="muted tiny">Units, timer, import</span></button><button class="card more-tile" data-action="show-backup"><span class="caps">Safety</span><strong>Backup & verify</strong><span class="muted tiny">Save and check a file</span></button><a class="card more-tile" href="../flexxfiles-workout-log/stepsleuth/"><span class="caps">Tool</span><strong>StepSleuth</strong><span class="muted tiny">Steps from distance and time</span></a></div></div>`)}
 const VIEWS=['train','log','progress','plan','data','more'],VIEW_TITLES={train:'Train',log:'Log',progress:'Progress',plan:'Plan',data:'Data',more:'More'};
 function focusHeading(v){const h=document.querySelector('#view-'+v+' h2')||document.getElementById('main');if(h.id!=='main')h.setAttribute('tabindex','-1');h.focus()}
-function showView(v,moveFocus=true){currentView=v;for(const x of ['train','log','progress','plan','data','more'])document.getElementById('view-'+x).classList.toggle('hidden',x!==v);document.querySelectorAll('.nav button').forEach(b=>{const a=b.dataset.view===v;b.classList.toggle('active',a);a?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});if(v==='log')renderLog();if(v==='progress')renderProgress();document.getElementById('header-sub').textContent=({train:'Workout',log:'History',progress:'Progress',more:'More',plan:'Training plan',data:'Settings & data'})[v]||'FlexxFiles';if(!routeModal)document.title=VIEW_TITLES[v]+' \u00b7 '+APP.name;if(moveFocus)focusHeading(v)}
+function showView(v,moveFocus=true){currentView=v;for(const x of ['train','log','progress','plan','data','more'])document.getElementById('view-'+x).classList.toggle('hidden',x!==v);document.getElementById('live-card').classList.toggle('hidden',v!=='train');document.querySelectorAll('.nav button').forEach(b=>{const a=b.dataset.view===v;b.classList.toggle('active',a);a?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});if(v==='log')renderLog();if(v==='progress')renderProgress();document.getElementById('header-sub').textContent=({train:'Workout',log:'History',progress:'Progress',more:'More',plan:'Training plan',data:'Settings & data'})[v]||'FlexxFiles';if(!routeModal)document.title=VIEW_TITLES[v]+' \u00b7 '+APP.name;if(moveFocus)focusHeading(v)}
 function renderAll(moveFocus=true){const ae=document.activeElement,aid=ae&&ae.id,keep=!moveFocus&&currentView!=='train'&&aid&&aid!=='main'&&ae.closest&&ae.closest('.view');window.__syncPlateUnit?.(db.prefs.unit);renderTrain();renderLog();renderProgress();renderPlan();renderData();renderMore();showView(currentView,moveFocus);renderUpdateBanner();if(keep){const n=document.getElementById(aid);if(n&&n!==document.activeElement&&n.offsetParent!==null)n.focus({preventScroll:true})}}
 function parseEntry(v,max=1e6,integer=false){let t=String(v??'').trim();if(t==='')return{ok:true,value:''};if(!integer&&/^\d+,\d+$/.test(t))t=t.replace(',','.');if(integer&&!/^\d+$/.test(t))return{ok:false};if(!integer&&!/^\d*(?:\.\d*)?$/.test(t))return{ok:false};const n=Number(t);return Number.isFinite(n)&&n>=0&&n<=max?{ok:true,value:n}:{ok:false}}
 function applyStaged(kind,id,i,v){if(!db.draft)return false;const e=id?db.draft.exercises.find(x=>x.id===id):null;if(kind==='set-note'||kind==='set-rpe'||kind==='set-kind'){

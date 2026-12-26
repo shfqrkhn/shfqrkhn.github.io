@@ -135,7 +135,7 @@
   }
   function draw() {
     const p = place(), d = p && data(p.id), t = now();
-    show($('first'), !p); for (const id of ['today', 'hours', 'week', 'years']) show($(id), !!p);
+    show($('first'), !p); for (const id of ['today', 'hours', 'week', 'glimmer', 'gusty', 'years']) show($(id), !!p);
     say($('store-msg'), blocked ? 'This browser is not saving data, so your places last only for this visit.' : '');
     const f = $('finder'), want = p || $('places').open ? $('dialog-slot') : $('first-slot'); if (f.parentNode !== want) want.append(f);
     $('units-' + state.units).checked = true; $('warm-' + state.warmth).checked = true;
@@ -149,6 +149,9 @@
     const bad = fault(p, 'fc'), wait = busy || document.visibilityState === 'hidden';
     say($('fc-msg'), usable ? (bad ? 'Could not refresh. ' + bad : '') : bad ? 'Needs a connection. ' + bad : wait ? 'Loading the forecast\u2026' : 'Needs a connection.', usable && !bad || !bad && wait ? null : 'Retry', again);
     drawAlerts(p, d, t, tz);
+    calm($('golden'), L.goldenText(t, demo ? 45 : p.lat, demo ? -new Date(t).getTimezoneOffset() / 4 : p.lon, tz, state.units));   // the invented place takes its sun from this clock
+    calm($('plant'), ...(fc ? [L.plantHint(fc, t, state.units)] : []));
+    globe.draw(p, tz, t);
     drawToday(fc, en, d, t, date); drawHours(fc, en, t); drawWeek(p, fc, en, mo, d.pv && !L.old(d.pv.taken, t) ? d.pv.d : null, date); drawYears(p, d, fc, date); drawPast(p, date);
   }
   function drawToday(fc, en, d, t, date) {
@@ -157,7 +160,8 @@
     const c = fc.current;
     calm($('now'), h('b', null, deg(c.temp)), 'feels like ' + deg(c.feels) + (CODES[c.code] ? ', ' + CODES[c.code].toLowerCase() : ''));
     const w = L.wear(fc, en, t, state.warmth, state.units);
-    calm($('wear'), ...w.map(x => (x.text ? h('p', { class: w.length > 1 ? 'two' : null }, x.label ? h('small', null, x.label) : null, x.text + '.') : h('p', { class: 'none' }, (x.label ? x.label + ': ' : '') + 'No clothing advice, because the forecast has a gap.'))));
+    calm($('wear'), ...w.map(x => (x.text ? h('p', { class: w.length > 1 ? 'two' : null }, x.label ? h('small', null, x.label) : null, x.text + '.') : h('p', { class: 'none' }, (x.label ? x.label + ': ' : '') + 'No clothing advice, because the forecast has a gap.'))),
+      ...w.filter(x => x.thunder).map(x => h('p', { class: 'thunder' }, 'Thunder Tattle: ' + (x.label && !/^From /.test(x.label) ? x.label + ': ' : '') + x.thunder)));
     calm($('ahead'), ...[L.wetSoon(fc, t, state.units), L.soon(fc, en, t, state.warmth, state.units), L.frost(fc, t, state.units)].filter(Boolean).map(x => h('p', null, x)));
     const p = place(), air = d.air && !L.old(d.air.taken, t) ? d.air.d : null, cc = L.airCountry(p, fc.tz, d.al);
     $('air').textContent = (air && L.airText(air, cc)) || '';
@@ -263,14 +267,41 @@
   }
 
   /* ---- places ---- */
+  let renaming = null;
+  const byKey = k => document.querySelector('[data-k="' + CSS.escape(k) + '"]');
   function drawPlaces() {
-    put($('saved'), ...state.places.map(p => h('li', null, h('button', { type: 'button', class: 'btn go', 'data-k': 'go' + p.id, 'aria-current': p.id === state.activeId ? 'true' : null, on: () => pick(p.id) }, L.placeLabel(p, state.places)), h('button', { type: 'button', class: 'btn del', 'data-k': 'del' + p.id, 'aria-label': 'Remove ' + p.name, on: () => remove(p.id) }, 'Remove'))));
+    const n = state.places.length;
+    calm($('saved'), ...state.places.map((p, i) => {
+      const button = (k, cls, label, text, run, off) => h('button', { type: 'button', class: 'btn ' + cls, 'data-k': k + p.id, 'aria-label': label, 'aria-disabled': off ? 'true' : null, on: run }, text);
+      return h('li', null, h('button', { type: 'button', class: 'btn go', 'data-k': 'go' + p.id, 'aria-current': p.id === state.activeId ? 'true' : null, on: () => pick(p.id) }, L.placeLabel(p, state.places)),
+        ...(renaming === p.id ? [renameForm(p)] : [button('up', 'up', 'Move ' + p.name + ' up', '\u2191', () => move(p.id, -1), i === 0), button('down', 'down', 'Move ' + p.name + ' down', '\u2193', () => move(p.id, 1), i === n - 1),
+          button('rn', 'rn', 'Rename ' + p.name, 'Rename', () => startRename(p.id)), button('del', 'del', 'Remove ' + p.name, 'Remove', () => remove(p.id))]));
+    }));
     say($('undo'), undo ? 'Removed ' + undo.p.name + '.' : '', 'Undo', putBack);
+  }
+  function renameForm(p) {
+    const box = h('input', { id: 'new-name', type: 'text', maxlength: '120', autocomplete: 'off', value: p.name, 'data-k': 'name' + p.id });
+    const form = h('form', null, h('label', { for: 'new-name' }, 'New name for ' + p.name), box, h('button', { type: 'submit', class: 'btn main' }, 'Save'), h('button', { type: 'button', class: 'btn', on: () => endRename(p.id) }, 'Cancel'));
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const value = form.querySelector('input').value;
+      change(s => { const next = L.rename(s.places, p.id, value); if (!next) return false; s.places = next; });
+      endRename(p.id);
+    });
+    return form;
+  }
+  function startRename(id) { renaming = id; say($('move-msg'), ''); render(); const b = byKey('name' + id); if (b) { b.focus(); b.select(); } }
+  function endRename(id) { renaming = null; render(); const b = byKey('rn' + id); if (b) b.focus(); }
+  function move(id, by) {
+    let at = -1;
+    change(s => { const next = L.shift(s.places, id, by); if (!next) return false; s.places = next; at = next.findIndex(p => p.id === id); });
+    if (at < 0) return;
+    render(); say($('move-msg'), 'Moved ' + state.places[at].name + ' to ' + (at + 1) + ' of ' + state.places.length + '.');
   }
   function pick(id) { want = ''; undo = null; say($('copy-msg'), ''); change(s => { s.activeId = id; }); state.activeId = id; closePlaces(); render(); refresh(false); scrollTo(0, 0); }
   function add(p) {
     let full = false; const slot = p.id === 'here' || p.id === 'airport';
-    change(s => { const i = s.places.findIndex(q => q.id === p.id); if (i >= 0) { if (slot) { delete s.cache[p.id]; if (L.moved(s.places[i], p)) delete s.log[p.id]; } s.places[i] = p; } else if (s.places.length >= L.MAX_PLACES) { full = true; return false; } else s.places.push(p); s.activeId = p.id; });
+    change(s => { const i = s.places.findIndex(q => q.id === p.id); if (i >= 0) { if (slot) { delete s.cache[p.id]; if (L.moved(s.places[i], p)) delete s.log[p.id]; } s.places[i] = L.keptName(s.places[i], p); } else if (s.places.length >= L.MAX_PLACES) { full = true; return false; } else s.places.push(p); s.activeId = p.id; });
     if (full) return say($('find-msg'), 'You can keep 8 places. Remove one first.');
     if (slot) delete hot[p.id];
     put($('results')); $('q').value = ''; say($('find-msg'), ''); pick(p.id); $('place').focus({ preventScroll: true });
@@ -379,7 +410,7 @@
     { title: 'Is this usual?', body: 'The same week in the last five years, from one weather model.', target: '#years' },
     { title: 'Make it yours', body: 'Change units, say if you run cold or warm, and save a copy of your places.', target: '#settings' }
   ];
-  function wipeDemo() { put($('days')); put($('alerts')); hot = {}; trouble = {}; undo = null; state = null; }
+  function wipeDemo() { put($('days')); put($('alerts')); hot = {}; trouble = {}; undo = null; renaming = null; globe.clear(); state = null; }
   function enterDemo() {
     closePlaces(); demo = true; wipeDemo();
     change(s => { Object.assign(s, { places: [{ id: 'demo', name: 'Example Bay', region: '', country: '', cc: 'CA', lat: 0, lon: 0, tz: null }], activeId: 'demo' }); });
@@ -390,9 +421,11 @@
   let canDemo = !!D; try { if (D) D.exit(APP); } catch (e) { canDemo = false; }   // the demo needs storage; without it only the demo is lost
   if (canDemo) { const hooks = { banner: { title: 'Demo: invented weather' }, onEnter: enterDemo, tourSteps }; D.registerBeginHooks(APP, hooks); D.onAfterExit = exitDemo; for (const id of ['omnDemoEntry', 'try-demo']) $(id).addEventListener('click', () => D.beginSession(APP, hooks)); } else for (const id of ['omnDemoEntry', 'try-demo']) show($(id), false);
 
+  const globe = window.DDGlobe({ logic: L, url: A.urls.wind, get: u => client.get(u), why: e => WHY[e.kind] || WHY.bad, say, units: () => state.units, demo: () => demo });
+
   /* ---- wiring ---- */
   $('place').addEventListener('click', () => { say($('find-msg'), ''); put($('results')); $('places').showModal(); render(); });
-  $('places').addEventListener('close', () => { undo = null; render(); });
+  $('places').addEventListener('close', () => { undo = null; renaming = null; say($('move-msg'), ''); render(); });
   $('help').addEventListener('click', () => $('help-box').showModal());
   for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => b.closest('dialog').close());
   $('find').addEventListener('submit', e => { e.preventDefault(); find(); });

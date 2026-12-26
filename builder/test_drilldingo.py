@@ -501,5 +501,55 @@ class DrillDingo(unittest.TestCase):
         self.assertNotIn("could not be read", self.text("#msg"))
 
 
+    def test_lemonade_lab_works_out_sales_and_profit(self):
+        self.tab("Stand")
+        self.assertIn("Lemonade Lab", self.text("#tab-stand h2"))
+        out = lambda: self.text("#lemOut")
+        # mild day: 70 - 10 x 2 = 50 buyers, 40 cups made; 80 in, 40 x 0.5 + 10 = 30 out
+        for part in ("Buyers: 50", "Cups sold: 40", "Turned away: 10", "Sales: 80", "Costs: 30",
+                     "Profit: 50", "cover the costs: 15"):
+            self.assertIn(part, out())
+        self.page.fill("#lemPrice", "7")
+        for part in ("Buyers: 0", "Cups sold: 0", "Left over: 40", "Loss: 30"):
+            self.assertIn(part, out())
+        self.page.select_option("#lemDay", "100")
+        self.assertIn("Buyers: 30", out())
+        self.page.fill("#lemPrice", "0")
+        self.assertIn("cannot cover the costs", out())
+        for bad in ("", "-1", "5000"):
+            self.page.fill("#lemMade", bad)
+            self.assertIn("from 0 to 1000", out())
+            self.assertNotIn("NaN", out())
+        self.assertIsNone(self.page.evaluate("k => localStorage.getItem(k)", STORE))
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+        self.assertEqual(self.page.evaluate("""() => [...document.querySelectorAll('button,a,input,select,summary')]
+            .filter(e => e.offsetParent && !e.classList.contains('skip') && !e.closest('p'))
+            .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
+            .map(e => e.outerHTML.slice(0, 80))"""), [])
+
+    def test_capital_capybara_looks_up_and_quizzes_country_facts(self):
+        self.tab("Facts")
+        card = self.page.locator("#land")
+        self.assertIn("CapitalCapybara", card.locator("h3").inner_text())
+        self.assertGreater(self.page.locator("#landPick option").count(), 190)
+        self.page.select_option("#landPick", label="Japan")
+        for part in ("Tokyo", "Asia", "Japanese", "Yen (JPY)"):
+            self.assertIn(part, self.text("#landOut"))
+        self.page.select_option("#landPick", label="Bulgaria")
+        self.assertIn("Euro (EUR)", self.text("#landOut"))
+        self.click("Quiz me")
+        self.assertFalse(self.page.locator("#landOut").is_visible())
+        self.click("Show the facts")
+        self.assertIn("Capital", self.text("#landOut"))
+        note = card.inner_text()
+        for part in ("GeoNames", "CC BY 4.0", "26 December 2026"):
+            self.assertIn(part, note)
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+        self.assertEqual(self.page.evaluate("""() => [...document.querySelectorAll('button,a,input,select,summary')]
+            .filter(e => e.offsetParent && !e.classList.contains('skip') && !e.closest('p'))
+            .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
+            .map(e => e.outerHTML.slice(0, 80))"""), [])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9X9bZgqZTf0/mqLIR9nU3l9aRP4LYdVBNeMtyn/drgE='; style-src 'sha256-HcaWZvMW8cfdm/ZBP2kJFlD7o2c0GhqwMHhAAzeFs4g='; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-f+3y0Q4edkW9f6FTRjveXs29n6Bop2UzqN035X5D58k='; style-src 'sha256-S3Y3hg0AUqVKWRP/lXcX3LFnk3g0CAR+yHflzNxIqDY='; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Family stories that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -152,6 +152,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 .face>div{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
 .face>.rec{flex:1 1 100%}
 .face img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+#tab-videos video{display:block;width:100%;max-height:50vh;background:#000;border-radius:var(--r)}
 #viewer{text-align:center;overflow-wrap:anywhere}
 #viewer img{display:block;width:100%;max-height:60vh;object-fit:contain;margin:0 auto;border-radius:var(--r)}
 #viewer .big{font-size:2.2rem;font-weight:700;line-height:1.2;margin:var(--s2) 0}
@@ -183,6 +184,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="daily">Question</button>
       <button class="btn" type="button" data-tab="letters">Letters</button>
       <button class="btn" type="button" data-tab="faces">Faces</button>
+      <button class="btn" type="button" data-tab="videos">Videos</button>
     </nav>
     <p id="msg" role="status"></p>
     <div class="card" id="conflict" hidden>
@@ -262,6 +264,25 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <div id="viewer" hidden></div>
     </section>
 
+    <section class="card" id="tab-videos" hidden>
+      <h2>Home videos</h2>
+      <p class="note">Choose a video from this device, up to 250 MB. It is opened here only: the app does not keep or copy the video, so choose it again next time.</p>
+      <label class="field">Home video <input id="tape" type="file" accept="video/*"></label>
+      <video id="player" controls playsinline preload="auto" aria-label="Chosen home video" hidden></video>
+      <div class="fields"><label>Start (minutes:seconds) <input id="from" type="text" maxlength="12" autocomplete="off"></label><label>End (minutes:seconds) <input id="to" type="text" maxlength="12" autocomplete="off"></label></div>
+      <div class="row"><button class="btn" type="button" id="markFrom">Start here</button><button class="btn" type="button" id="markTo">End here</button></div>
+      <h2>Snippy Stoat: cut a clip</h2>
+      <p class="note">Saves the part from start to end as a new video file. The clip is recorded while it plays, so it takes as long as the clip lasts. It is encoded again, so it can look a little softer. Keep this page on screen. Your video is not changed.</p>
+      <div class="row"><button class="btn main" type="button" id="cut">Save clip file</button><button class="btn" type="button" id="stopCut" hidden>Cancel clip</button></div>
+      <h2>Chapter Chinchilla: split a tape into the family archive</h2>
+      <p class="note">Name each part of a tape. The list keeps the names and times, not the video, and goes into the locked copy. Suggest parts looks for sudden picture changes: check each one, as it can miss or add breaks.</p>
+      <div class="row"><button class="btn" type="button" id="suggest">Suggest parts</button></div>
+      <ul class="lines" id="parts"></ul>
+      <div class="fields"><label>Title <input id="clipTitle" type="text" maxlength="120" autocomplete="off"></label><label>Year <input id="clipYear" type="number" min="1000" max="2200" step="1" inputmode="numeric"></label><label>Who is in it <input id="clipWho" type="text" maxlength="200" autocomplete="off"></label></div>
+      <div class="row"><button class="btn main" type="button" id="addClip">Add to archive</button></div>
+      <ul class="lines" id="archive"></ul>
+    </section>
+
     <section class="card">
       <h2>Your data</h2>
       <div class="row"><button class="btn" type="button" id="print">Print pages</button></div>
@@ -280,6 +301,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   "use strict";
   var STORE = "omn.apps.memoirmarmot.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var ROUNDS = 600000, MAX_SAVED = 2000000, MAX_FILE = 40000000, MAX_PEOPLE = 200, MAX_EVENTS = 100, MAX_DAILY = 4000, MAX_LETTERS = 200;
+  var MAX_CLIPS = 500, MAX_TAPE = 250000000;
   var DB = "omn.apps.memoirmarmot.media", MAX_MEDIA = 15000000, MAX_ITEMS = 400, MAX_FACES = 60, MAX_NOTES = 5, MAX_AUDIO = 3000000, MAX_PHOTO = 1000000, MAX_SECONDS = 120;
   var AUDIO_URL = /^data:audio\/(webm|mp4|ogg|mpeg|wav|aac|x-m4a)(;[\w.=," -]+)*;base64,[A-Za-z0-9+\/]+={0,2}$/, PHOTO_URL = /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+={0,2}$/;
   // id, label, questions. Question ids are the theme id plus the position, so only add at the end.
@@ -329,7 +351,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   var QUESTIONS = {};
   THEMES.forEach(function (t) { t[2].forEach(function (q, i) { QUESTIONS[t[0] + (i + 1)] = q; }); });
 
-  function fresh() { return { app: "memoirmarmot", schema: 1, people: [], daily: [], letters: [] }; }
+  function fresh() { return { app: "memoirmarmot", schema: 1, people: [], daily: [], letters: [], clips: [] }; }
 
   // One validator for storage and restore: returns a clean copy or throws.
   function need(ok) { if (!ok) throw new Error("bad data"); }
@@ -369,7 +391,11 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var letters = arr(v.letters === undefined ? [] : v.letters, MAX_LETTERS, function (l) {
       obj(l); return { to: words(l.to, 80), written: day(l.written), open: day(l.open), text: words(l.text, 4000) };
     });
-    return { app: "memoirmarmot", schema: 1, people: people, daily: daily, letters: letters };
+    var clips = arr(v.clips === undefined ? [] : v.clips, MAX_CLIPS, function (c) {
+      obj(c); need(Number.isFinite(c.from) && Number.isFinite(c.to) && c.from >= 0 && c.to > c.from && c.to <= 360000);
+      return { title: words(c.title, 120), year: year(c.year), who: str(c.who, 200), tape: words(c.tape, 200), from: c.from, to: c.to };
+    });
+    return { app: "memoirmarmot", schema: 1, people: people, daily: daily, letters: letters, clips: clips };
   }
 
   function $(id) { return document.getElementById(id); }
@@ -576,7 +602,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 
   function paint() {   // repaint everything and put the keyboard back where it was
     var at = document.activeElement && document.activeElement.id;
-    paintWho(); paintEditor(); paintQuestions(); paintViews(); paintDaily(); paintLetters(); paintMedia();
+    paintWho(); paintEditor(); paintQuestions(); paintViews(); paintDaily(); paintLetters(); paintArchive(); paintMedia();
     if (at && $(at) && document.activeElement !== $(at)) $(at).focus();
   }
 
@@ -855,6 +881,148 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   }
   document.addEventListener("visibilitychange", function () { if (document.hidden) { stopRecording(); hush(); } });
 
+  // ----- home videos: the chosen file stays in memory; only names and times are saved -----
+  var screen_ = $("player"), tapeName = "", job = null, scan = 0;
+  function clock(t) { var d = Math.round(t * 10), h = Math.floor(d / 36000), m = Math.floor(d / 600) % 60, sec = (d % 600) / 10; return (h ? h + ":" + pad(m) : m) + ":" + (sec < 10 ? "0" : "") + sec; }
+  function seconds(text) {
+    var parts = text.trim().split(":"); if (parts.length > 3 || !parts.every(function (x) { return /^\d+(\.\d+)?$/.test(x); })) return NaN;
+    return parts.reduce(function (n, x) { return n * 60 + Number(x); }, 0);
+  }
+  function once(target, name) { return new Promise(function (ok, no) {
+    function done(e) { target.removeEventListener(name, done); target.removeEventListener("error", done); if (e.type === "error") no(new Error("video")); else ok(); }
+    target.addEventListener(name, done); target.addEventListener("error", done);
+  }); }
+  function seek(t) { var p = once(screen_, "seeked"); screen_.currentTime = t; return p; }
+  function span() {   // the chosen start and end, or null after saying what is wrong
+    if (!tapeName) { say("Choose a video first."); $("tape").focus(); return null; }
+    var a = seconds($("from").value), b = seconds($("to").value);
+    if (!(b > a) || a >= screen_.duration) { say("Give a start and an end as minutes:seconds, with the end after the start and the start inside the video."); $("from").focus(); return null; }
+    return [a, Math.min(b, screen_.duration)];
+  }
+  function dropTape() { stopCut(); scan++; tapeName = ""; screen_.pause(); screen_.removeAttribute("src"); screen_.load(); screen_.hidden = true; $("parts").textContent = ""; }
+  $("tape").addEventListener("change", function () {
+    var file = $("tape").files[0]; dropTape(); if (!file) return;
+    if (file.size > MAX_TAPE) { say("That video is over 250 MB. Choose a smaller one, or make a smaller copy first."); $("tape").value = ""; return; }
+    var turn = scan, reader = new FileReader(), bad = function () { if (turn !== scan) return; dropTape(); say("This browser could not play that video."); };
+    say("Opening the video...");
+    reader.onerror = bad;
+    reader.onload = function () {
+      if (turn !== scan) return;
+      var ready = once(screen_, "loadedmetadata"); screen_.src = reader.result; screen_.hidden = false;
+      ready.then(function () {
+        if (screen_.duration !== Infinity) return;
+        var p = seek(1e9); return p.then(function () { return seek(0); });   // some recordings have no length until read to the end
+      }).then(function () {
+        if (turn !== scan) return;
+        if (!(screen_.duration > 0 && screen_.duration < Infinity) || !screen_.videoWidth) { bad(); return; }
+        tapeName = file.name.slice(0, 200); $("from").value = "0:00"; $("to").value = clock(screen_.duration);
+        say("Video ready: " + clock(screen_.duration) + " long.");
+      }, bad);
+    };
+    reader.readAsDataURL(file);
+  });
+  $("markFrom").addEventListener("click", function () { if (tapeName) $("from").value = clock(screen_.currentTime); else say("Choose a video first."); });
+  $("markTo").addEventListener("click", function () { if (tapeName) $("to").value = clock(screen_.currentTime); else say("Choose a video first."); });
+
+  function stopCut(finished) {
+    var j = job; if (!j) return;
+    job = null; j.drop = !finished; clearInterval(j.timer); screen_.pause();
+    if (j.rec && j.rec.state !== "inactive") j.rec.stop();
+    if (j.stream) j.stream.getTracks().forEach(function (t) { t.stop(); });
+    $("cut").disabled = $("suggest").disabled = $("tape").disabled = false; $("stopCut").hidden = true;
+  }
+  $("cut").addEventListener("click", function () {
+    var range = span(); if (!range) return;
+    var capture = screen_.captureStream || screen_.mozCaptureStream;
+    if (!window.MediaRecorder || !capture) { say("This browser cannot save clips. You can still list parts in the archive."); return; }
+    var j = job = {}, name = tapeName.replace(/\.[^.]*$/, "") + "-clip";
+    var fail = function () { if (job !== j) return; stopCut(); say("The clip could not be made in this browser."); };
+    $("cut").disabled = $("suggest").disabled = $("tape").disabled = true; $("stopCut").hidden = false; say("Recording the clip while it plays...");
+    screen_.pause(); screen_.playbackRate = 1;
+    seek(range[0]).then(function () { return job === j ? screen_.play() : null; }).then(function () {
+      if (job !== j) return;
+      var parts = [], rec = j.rec = new MediaRecorder(j.stream = capture.call(screen_));
+      rec.ondataavailable = function (e) { if (e.data.size) parts.push(e.data); };
+      rec.onerror = fail;
+      rec.onstop = function () {
+        if (j.drop) return;
+        var type = rec.mimeType || (parts[0] && parts[0].type) || "video/webm";
+        if (!parts.length) { say("The clip came out empty. Try a longer part."); return; }
+        var a = document.createElement("a"), url = URL.createObjectURL(new Blob(parts, { type: type }));
+        a.download = name + (type.indexOf("mp4") >= 0 ? ".mp4" : ".webm"); a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        say("Clip saved to your downloads.");
+      };
+      rec.start();
+      j.timer = setInterval(function () { if (screen_.currentTime >= range[1] || screen_.ended) stopCut(true); }, 40);
+    }).catch(fail);
+  });
+  $("stopCut").addEventListener("click", function () { stopCut(); say("Clip cancelled."); $("cut").focus(); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && job) { stopCut(); say("Clip cancelled because the page was hidden."); } });
+
+  function offer(starts, end) {
+    var box = $("parts"); box.textContent = "";
+    starts.forEach(function (a, i) {
+      var b = i + 1 < starts.length ? starts[i + 1] : end, li = el("li", null, "line");
+      li.appendChild(el("span", "Part " + (i + 1) + ": " + clock(a) + " to " + clock(b)));
+      li.appendChild(button("Use", function () { $("from").value = clock(a); $("to").value = clock(b); seek(a).catch(function () {}); $("clipTitle").focus(); }, "Use part " + (i + 1)));
+      box.appendChild(li);
+    });
+  }
+  $("suggest").addEventListener("click", function () {
+    if (!tapeName) { say("Choose a video first."); $("tape").focus(); return; }
+    var turn = ++scan, end = screen_.duration, step = Math.max(0.5, end / 1500), c = document.createElement("canvas"), g, before = null, starts = [0], t = 0;
+    c.width = 16; c.height = 12; g = c.getContext("2d", { willReadFrequently: true });
+    $("suggest").disabled = $("cut").disabled = true; screen_.pause();
+    function done() { $("suggest").disabled = $("cut").disabled = false; }
+    function next() {
+      if (turn !== scan) { done(); return; }
+      if (t >= end) { done(); offer(starts, end); say(starts.length === 1 ? "No sudden picture changes found." : starts.length + " parts suggested."); return; }
+      seek(t).then(function () {
+        g.drawImage(screen_, 0, 0, 16, 12);
+        var now = g.getImageData(0, 0, 16, 12).data, sum = 0;
+        if (before) for (var i = 0; i < now.length; i += 4) sum += Math.abs(now[i] - before[i]) + Math.abs(now[i + 1] - before[i + 1]) + Math.abs(now[i + 2] - before[i + 2]);
+        if (sum / 576 > 45 && t - starts[starts.length - 1] >= 1 && starts.length < 100) starts.push(t);
+        before = now; say("Looking for breaks: " + Math.round(t / end * 100) + "%"); t += step; next();
+      }).catch(function () { done(); say("The video could not be searched."); });
+    }
+    next();
+  });
+
+  function paintArchive() {
+    var box = $("archive"); box.textContent = "";
+    data.clips.slice().sort(function (a, b) { return (a.year || 9999) - (b.year || 9999) || a.tape.localeCompare(b.tape) || a.from - b.from; }).forEach(function (c) {
+      var li = el("li", null, "line"), text = el("span");
+      text.appendChild(el("b", (c.year === null ? "" : c.year + ": ") + c.title));
+      text.appendChild(el("div", c.tape + ", " + clock(c.from) + " to " + clock(c.to) + (c.who ? ". With " + c.who : ""), "note"));
+      li.appendChild(text);
+      li.appendChild(button("Play", function () {
+        if (job) return;
+        if (tapeName !== c.tape) { say("Choose the video " + c.tape + " above first, then press Play again."); $("tape").focus(); return; }
+        $("from").value = clock(c.from); $("to").value = clock(c.to);
+        seek(c.from).then(function () { return screen_.play(); }).then(function () {
+          var stop = function () { if (screen_.currentTime >= c.to || screen_.paused) { screen_.removeEventListener("timeupdate", stop); screen_.pause(); } };
+          screen_.addEventListener("timeupdate", stop);
+        }).catch(function () { say("This part could not be played."); });
+      }, "Play " + c.title));
+      li.appendChild(button("Remove", function () {
+        if (!confirm("Remove this part from the archive? The video is not touched.")) return;
+        data.clips.splice(data.clips.indexOf(c), 1); save(); paintArchive(); $("clipTitle").focus();
+      }, "Remove " + c.title));
+      box.appendChild(li);
+    });
+    if (!data.clips.length) box.appendChild(el("li", "No parts listed yet."));
+  }
+  $("addClip").addEventListener("click", function () {
+    var range = span(); if (!range) return;
+    var title = $("clipTitle").value.trim(), y = $("clipYear").value === "" ? null : Number($("clipYear").value);
+    if (!title) { say("Give the part a title."); $("clipTitle").focus(); return; }
+    if ($("clipYear").validity.badInput || (y !== null && !isYear(y))) { say("Year must be 1000 to 2200."); $("clipYear").focus(); return; }
+    if (data.clips.length >= MAX_CLIPS) { say("This list is full (" + MAX_CLIPS + " parts)."); return; }
+    data.clips.push({ title: title, year: y, who: $("clipWho").value.trim(), tape: tapeName, from: range[0], to: range[1] });
+    $("clipTitle").value = ""; say("");
+    var ok = save(); paintArchive(); if (ok) say("Added to the archive.");
+  });
+
   // ----- printable pages -----
   function book() {
     var box = $("book"); box.textContent = "";
@@ -877,6 +1045,11 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     data.letters.filter(isOpen).forEach(function (l) {   // closed letters are never printed
       var s = el("section"); s.appendChild(el("h2", "Letter for " + l.to + ", written " + l.written)); s.appendChild(el("p", l.text)); box.appendChild(s);
     });
+    if (data.clips.length) {
+      var tapes = el("section"); tapes.appendChild(el("h2", "Home video parts"));
+      data.clips.forEach(function (c) { tapes.appendChild(el("p", (c.year === null ? "" : c.year + ": ") + c.title + " (" + c.tape + ", " + clock(c.from) + " to " + clock(c.to) + ")" + (c.who ? ". With " + c.who : ""))); });
+      box.appendChild(tapes);
+    }
     var list = moments(); if (!list.length) return;
     var last = el("section"), ul = el("ul"); last.appendChild(el("h2", "Timeline"));
     list.forEach(function (m) { ul.appendChild(el("li", m[0] + ": " + m[1])); });
@@ -953,7 +1126,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     if (!confirm("Delete all MemoirMarmot data on this device?")) return;
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) { say("Could not delete on this device."); return; }
     held = false; base = null; dirty = false; setConflict(false); data = fresh(); sel = "";
-    stopRecording(true); hush(); viewing = null;
+    stopRecording(true); hush(); viewing = null; dropTape();
     all("input,textarea").forEach(function (i) { i.value = ""; }); paint();
     var had = media.length > 0; if (!had) say("All deleted.");
     (window.indexedDB ? tx("readwrite", function (s) { s.clear(); }) : Promise.resolve()).then(function () { media = []; paintMedia(); if (had) say("All deleted."); },
@@ -962,6 +1135,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 
   // ----- controls -----
   function show(name) {
+    if (name !== "videos") { if (job) stopCut(); screen_.pause(); }
     stopRecording(); hush(); viewing = null; paintViewer();
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
     $("whoBox").hidden = name !== "people" && name !== "stories";

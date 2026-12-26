@@ -243,6 +243,29 @@ class PantryPanda(unittest.TestCase):
         for hidden in ("#labelTitle", "#export", "#restore", ".modes", "#sheet button"):
             self.assertFalse(self.page.locator(hidden).first.is_visible(), hidden)
 
+    def test_print_possum_label_roll_prints_one_small_page_per_label(self):
+        self.tab("Labels")
+        for title in ("Plum jam", "Rice"):
+            self.page.fill("#labelTitle", title)
+            self.click("Add label")
+
+        def pages():
+            pdf = self.page.pdf(prefer_css_page_size=True)
+            return [(round(float(w)), round(float(h))) for w, h in
+                    re.findall(rb"/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)", pdf)]
+
+        sheet = pages()
+        choose = self.page.get_by_label("Print Possum")
+        for value, want in (("50", (142, 85)), ("40", (113, 85))):   # 50 x 30 mm and 40 x 30 mm in points
+            choose.select_option(value)
+            got = pages()
+            self.assertEqual(len(got), 2, value)
+            for w, h in got:
+                self.assertAlmostEqual(w, want[0], delta=2)
+                self.assertAlmostEqual(h, want[1], delta=2)
+        choose.select_option("")
+        self.assertEqual(pages(), sheet)
+
     def test_freshness_fortune_teller_shows_official_times(self):
         self.page.locator("#keeping summary").click()
         out = self.page.locator("#keep-out")

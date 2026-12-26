@@ -1,11 +1,11 @@
 """Phase 10 StepSleuth 1.3.0: miles/km toggle, day total, stride or height personalisation.
-Chromium against the BUILT page (site/*/stepsleuth-step-counter/index.html), external requests blocked.
+Chromium against the BUILT page (site/apps/flexxfiles-workout-log/stepsleuth/index.html), external requests blocked.
 Usage: python test_p10_stepsleuth.py   (build first). Synthetic data only."""
 import sys, os, glob, json, math
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
-PAGE = [os.environ["P10_PAGE"]] if os.environ.get("P10_PAGE") else glob.glob(os.path.join(ROOT, "site", "*", "stepsleuth-step-counter", "index.html"))
+PAGE = [os.environ["P10_PAGE"]] if os.environ.get("P10_PAGE") else glob.glob(os.path.join(ROOT, "site", "apps", "flexxfiles-workout-log", "stepsleuth", "index.html"))
 assert PAGE, "build the site first"
 URL = "file:///" + PAGE[0].replace("\\", "/")
 res = []

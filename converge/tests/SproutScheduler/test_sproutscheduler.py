@@ -12,7 +12,7 @@ if not A.url:
     _h = functools.partial(SimpleHTTPRequestHandler, directory=_root)
     _srv = ThreadingHTTPServer(('127.0.0.1', 0), _h)
     threading.Thread(target=_srv.serve_forever, daemon=True).start()
-    A.url = f'http://127.0.0.1:{_srv.server_address[1]}/guides/rootroutine-planting-calendar/index.html'
+    A.url = f'http://127.0.0.1:{_srv.server_address[1]}/apps/tickletodo-tasks/rootroutine/index.html'
 R = Rep()
 BED = 'garden.bed'
 # put crop number `idx` (1-based option) in square r,c with count n

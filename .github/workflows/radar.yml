@@ -18,10 +18,10 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
           set +e
-          python converge/radar_refresh.py --out "$RUNNER_TEMP/radar-report.md"
+          python converge/radar_refresh.py --out converge/receipts/radar-report.md
           fail=$?
           set -e
-          [ -f "$RUNNER_TEMP/radar-report.md" ] || echo "RepoRadar refresh failed before it wrote a report. Rerun later." > "$RUNNER_TEMP/radar-report.md"
+          [ -f converge/receipts/radar-report.md ] || echo "RepoRadar refresh failed before it wrote a report. Rerun later." > converge/receipts/radar-report.md
           echo "## RepoRadar refresh" >> "$GITHUB_STEP_SUMMARY"
-          cat "$RUNNER_TEMP/radar-report.md" >> "$GITHUB_STEP_SUMMARY"
+          cat converge/receipts/radar-report.md >> "$GITHUB_STEP_SUMMARY"
           exit $fail

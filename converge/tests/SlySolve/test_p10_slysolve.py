@@ -25,4 +25,4 @@ def test_slysolve_baseline(page):
 
 
 if __name__ == "__main__":
-    run_local("games/slysolve-puzzle-parlour/index.html", test_slysolve_baseline)
+    run_local("games/dicedigest-board-game-guides/index.html#puzzles", test_slysolve_baseline)

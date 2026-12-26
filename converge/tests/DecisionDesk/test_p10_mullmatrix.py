@@ -1,12 +1,12 @@
 """Phase 10 MullMatrix: calendar file of review dates, results summary across closed cases.
-Runs Chromium against the BUILT page (site/*/mullmatrix-briefs/index.html), external requests blocked.
+Runs Chromium against the BUILT page (site/apps/tickletodo-tasks/mullmatrix/index.html), external requests blocked.
 Set P10_PAGE to a page file to test another copy. Usage: python test_p10_mullmatrix.py (build first).
 Synthetic data only."""
 import sys, os, re, glob, json
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
-PAGE = os.environ.get("P10_PAGE") or next(iter(glob.glob(os.path.join(ROOT, "site", "*", "mullmatrix-briefs", "index.html"))), "")
+PAGE = os.environ.get("P10_PAGE") or next(iter(glob.glob(os.path.join(ROOT, "site", "apps", "tickletodo-tasks", "mullmatrix", "index.html"))), "")
 assert PAGE and os.path.isfile(PAGE), "build the site first"
 res = []
 

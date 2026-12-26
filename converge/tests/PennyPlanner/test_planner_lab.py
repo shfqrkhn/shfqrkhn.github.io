@@ -2,8 +2,13 @@
 import json, os, sys, tempfile
 from playwright.sync_api import sync_playwright
 import argparse
-ap = argparse.ArgumentParser(description="NestEggNinja stress settings and plan file checks, run inside the built PennyPlanner page."); ap.add_argument("--url", default="http://127.0.0.1:8890/apps/stashsensei-budget/")
+ap = argparse.ArgumentParser(description="NestEggNinja stress settings and plan file checks, run inside the built PennyPlanner page."); ap.add_argument("--url", default="")
 BASE = ap.parse_args().url
+if not BASE:
+    import sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    from _serve import serve_site_until_exit
+    BASE = serve_site_until_exit() + "/apps/stashsensei-budget/"
 R = []
 def ok(c, n, info=""):
     R.append(c); print(("PASS " if c else "FAIL ") + n + ("" if c else "  " + str(info)[:300]))

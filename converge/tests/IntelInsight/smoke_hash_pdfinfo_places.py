@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
 SITE = HERE.parents[2] / "site"
-PAGE = "tools/intelinsight-workbench/index.html"
+PAGE = "tools/trimtuck-tools/intelinsight/index.html"
 PDF = (b"%PDF-1.4\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n"
        b"3 0 obj << /Type /Page /Parent 2 0 R /Contents 4 0 R >> endobj\n4 0 obj << /Length 30 >> stream\nBT (Hello report) Tj ET\nendstream endobj\n"
        b"5 0 obj << /Title (Field \\(notes\\)) /Author (Ana) /Producer (TestPDF 1) /CreationDate (D:20240506070809Z) >> endobj\n"

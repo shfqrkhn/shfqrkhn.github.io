@@ -1,8 +1,10 @@
 """ClueCaboodle source page, served as is over a local port, so its own CSP applies. Synthetic data."""
 import base64
 import functools
+import hashlib
 import json
-import shutil
+import re
+import sys
 import tempfile
 import threading
 import unittest
@@ -11,8 +13,17 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402
+
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-GAME-ClueCaboodle-v0.1.0.html"
 STORE = "omn.games.cluecaboodle.v1"
+DECODER = Path(__file__).resolve().parents[1] / "sources/vendor/qr-decode.js"
+# Reads a picture of a code with a decoder by a different author than the encoder, in a blank page of its own.
+READ = """url => new Promise((ok, bad) => { const i = new Image(); i.onload = () => {
+    const c = document.createElement('canvas'); c.width = i.width; c.height = i.height;
+    const x = c.getContext('2d'); x.drawImage(i, 0, 0);
+    try { ok(QRDecode(x.getImageData(0, 0, c.width, c.height))); } catch (e) { bad(e); } }; i.src = url; })"""
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -25,7 +36,7 @@ class ClueCaboodle(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        (Path(temp.name) / "index.html").write_bytes(expand_source(SOURCE).encode("utf-8"))
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -39,6 +50,7 @@ class ClueCaboodle(unittest.TestCase):
     def setUp(self):
         ctx = self.browser.new_context(viewport={"width": 390, "height": 800}, accept_downloads=True)
         self.addCleanup(ctx.close)
+        self.ctx = ctx
         self.errors = []
         self.page = page = ctx.new_page()
         page.set_default_timeout(4000)
@@ -125,6 +137,60 @@ class ClueCaboodle(unittest.TestCase):
         self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('broken')")
         self.assertEqual(self.saved()["hunt"]["title"], "Park")
 
+    def decode(self, selector):
+        url = self.page.eval_on_selector(selector, "c => c.toDataURL()")
+        if not hasattr(self, "reader"):
+            self.reader = self.ctx.new_page()
+            self.reader.add_script_tag(path=str(DECODER))
+        return self.reader.evaluate(READ, url)
+
+    def assert_pins(self, text):
+        """Every inline script and style, with vendor markers expanded as the build does, is pinned by hash."""
+        for tag in ("style", "script"):
+            bodies = re.findall(r"<%s>(.*?)</%s>" % (tag, tag), text, re.S)
+            self.assertTrue(bodies)
+            for body in bodies:
+                digest = base64.b64encode(hashlib.sha256(body.replace("\r\n", "\n").encode()).digest()).decode()
+                self.assertIn("'sha256-%s'" % digest, text)
+
+    def test_square_safari_puts_the_hunt_in_one_printed_code(self):
+        self.click("Hunt")
+        self.page.fill("#huntTitle", "Caf\u00e9 trail")
+        for n in range(6):
+            self.add_clue(n, "Clue number %d: " % n + "by the old gate. " * 8, "fig%d" % n)
+        self.click("Make one-code poster")
+        link = self.decode("#square canvas")
+        self.assertTrue(link.startswith(self.url + "#h1."), link[:80])
+        hunt = self.saved()["hunt"]
+        self.page.evaluate("() => { window.print = () => { window.printed = true; }; }")
+        self.click("Print poster")
+        self.page.wait_for_function("() => window.printed === true")
+        self.page.emulate_media(media="print")
+        self.assertTrue(self.page.locator("#poster img").is_visible())
+        self.assertIn("Caf\u00e9 trail", self.text("#poster"))
+        self.assertNotIn("old gate", self.text("#poster"))
+        self.assertFalse(self.page.locator("#clue-0").is_visible())
+        self.page.emulate_media(media="screen")
+        self.page.evaluate("() => window.dispatchEvent(new Event('afterprint'))")
+        self.assertFalse(self.page.locator("#poster").is_visible())
+        self.page.fill("#clue-0", "changed")
+        self.assertFalse(self.page.locator("#square").is_visible())
+        self.click("Delete all")
+        self.page.goto(link)  # what a phone camera does with the code
+        self.page.wait_for_function("k => (localStorage.getItem(k) || '').includes('fig5')", arg=STORE)
+        self.assertEqual(self.saved()["hunt"]["clues"], hunt["clues"])
+
+    def test_square_safari_says_when_the_hunt_is_too_big(self):
+        self.click("Hunt")
+        self.add_clue(0, "x")
+        full = self.saved()
+        full["hunt"]["clues"] = [{"clue": "long clue " * 30, "word": ""}] * 12
+        self.put(json.dumps(full))
+        self.click("Hunt")
+        self.click("Make one-code poster")
+        self.assertIn("too big for one code", self.text("#msg"))
+        self.assertFalse(self.page.locator("#square").is_visible())
+
     def test_bad_colour_is_not_restored(self):
         self.click("Hunt")
         self.add_clue(0, "x")
@@ -138,7 +204,8 @@ class ClueCaboodle(unittest.TestCase):
         text = SOURCE.read_text("utf8")
         self.assertEqual(text.count('href="../"'), 1)
         self.assertIn("default-src 'none'", text)
-        self.assertNotIn("innerHTML", text.split("<script>")[1])
+        self.assertNotIn("innerHTML", text[text.index("<script>"):])
+        self.assert_pins(expand_source(SOURCE))
         self.assertNotIn("geolocation", text)
         self.assertNotIn("getUserMedia", text)
         self.assertEqual(self.page.title(), "ClueCaboodle")
@@ -338,6 +405,67 @@ class ClueCaboodle(unittest.TestCase):
                 unnamed = self.page.evaluate("""() => [...document.querySelectorAll('input,select,textarea')]
                     .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
                 self.assertEqual(unnamed, [], name)
+
+    # ----- Word Wombat: offline rhymes from the CMU Pronouncing Dictionary, origins on Wiktionary -----
+    def wombat(self, word):
+        self.page.get_by_label("Word to rhyme").fill(word)
+        self.click("Find rhymes")
+        self.page.locator("#ww-out h3", has_text=word.strip().lower()).wait_for()
+
+    def listed(self, part):
+        return set(re.findall(r"[a-z']+", " ".join(self.page.locator("#ww-out ." + part + " .ww-words").all_inner_texts())))
+
+    def fits(self):
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+        small = self.page.evaluate("""() => [...document.querySelectorAll('button,input,summary,#tab-wombat a')]
+            .filter(e => e.type !== 'file' && e.getClientRects().length && e.checkVisibility())
+            .filter(e => e.getBoundingClientRect().height < 43.5).map(e => e.outerHTML.slice(0, 80))""")
+        self.assertEqual(small, [])
+
+    def test_word_wombat_finds_rhymes_offline(self):
+        self.click("Rhyme")
+        self.assertTrue(self.page.url.endswith("#rhymes"))
+        self.wombat("  Cat ")
+        self.assertLessEqual({"hat", "bat", "flat", "that"}, self.listed("ww-full"))
+        self.assertNotIn("cat", self.listed("ww-full"))
+        self.assertIn("cap", self.listed("ww-near"))
+        self.assertNotIn("cap", self.listed("ww-full"))
+        self.assertNotIn("dog", self.listed("ww-full") | self.listed("ww-near"))
+        self.wombat("nation")
+        self.assertLessEqual({"station", "celebration"}, self.listed("ww-full"))
+        self.fits()
+        # the dictionary gives two sounds for this spelling; both are used
+        self.wombat("read")
+        self.assertLessEqual({"bed", "need"}, self.listed("ww-full"))
+        link = self.page.get_by_role("link", name="Where \u201cread\u201d comes from (Wiktionary)")
+        self.assertEqual(link.get_attribute("href"), "https://en.wiktionary.org/wiki/read")
+        self.assertIn("noreferrer", link.get_attribute("rel"))
+        self.page.get_by_label("Word to rhyme").fill("Zzqx <b>x</b>")
+        self.page.get_by_label("Word to rhyme").press("Enter")
+        out = self.page.locator("#ww-out")
+        out.get_by_text("not in Word Wombat's list").wait_for()
+        self.assertEqual(out.locator("b").count(), 0)
+        self.assertEqual(out.get_by_role("link").get_attribute("href"),
+                         "https://en.wiktionary.org/wiki/zzqx%20%3Cb%3Ex%3C%2Fb%3E")
+        self.fits()
+        self.click("Delete all")
+        self.assertEqual(self.page.input_value("#ww-q"), "")
+        self.assertEqual(out.inner_text(), "")
+
+    def test_word_wombat_link_and_credits(self):
+        self.page.goto(self.url + "#rhymes")
+        self.page.get_by_label("Word to rhyme").wait_for()
+        self.click("Dice")
+        self.assertFalse(self.page.url.endswith("#rhymes"))
+        self.page.evaluate("() => { location.hash = '#rhymes'; }")
+        self.page.get_by_label("Word to rhyme").wait_for()
+        self.page.get_by_text("Word Wombat credits and licences").click()
+        text = self.text("#tab-wombat")
+        for part in ("74790861f652b15e4ac49015a90074ad62a27690", "Carnegie Mellon University. All rights reserved.",
+                     "THIS SOFTWARE IS PROVIDED BY CARNEGIE MELLON UNIVERSITY", "wordlist-english",
+                     "Copyright 2000-2016 by Kevin Atkinson"):
+            self.assertIn(part, text)
+        self.fits()
 
 
 if __name__ == "__main__":

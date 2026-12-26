@@ -2,7 +2,7 @@
 import re, sys, pathlib
 from playwright.sync_api import sync_playwright
 
-page = pathlib.Path(__file__).resolve().parents[3] / "site/games/slysolve-puzzle-parlour/index.html"
+page = pathlib.Path(__file__).resolve().parents[3] / "site/games/dicedigest-board-game-guides/index.html"
 url = page.as_uri()
 ok, errors = [], []
 def check(name, cond):

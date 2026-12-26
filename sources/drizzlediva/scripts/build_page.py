@@ -38,7 +38,7 @@ def build():
     api = rd("api.js")
     hosts = json.loads(re.search(r"const HOSTS = (\[[^\]]*\]);", api).group(1).replace("'", '"'))
     css = "\n" + rd("app.css") + "\n"
-    scripts = ["\n%s\n" % s for s in ("@@LOOK-BOOTSTRAP@@", "@@BACKUP-CORE@@", rd("logic.js"), api, rd("app.js"))]
+    scripts = ["\n%s\n" % s for s in ("@@LOOK-BOOTSTRAP@@", "@@BACKUP-CORE@@", rd("logic.js"), api, rd("land.js"), rd("globe.js"), rd("app.js"))]
     for part in scripts + [css]:
         assert "</script" not in part.lower() and "</style" not in part.lower()
     csp = ("default-src 'none'; script-src %s; style-src %s; img-src data:; connect-src %s; base-uri 'none'; form-action 'none'"

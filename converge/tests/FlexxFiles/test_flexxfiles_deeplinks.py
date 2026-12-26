@@ -48,7 +48,7 @@ with sync_playwright() as p:
         return pg
 
     def visible_view(pg):
-        return pg.evaluate("[...document.querySelectorAll('.view')].find(v=>!v.classList.contains('hidden')).id")
+        return pg.evaluate("[...document.querySelectorAll('.view[id^=view-]')].find(v=>!v.classList.contains('hidden')).id")
 
     def modal_open(pg):
         return pg.evaluate("document.getElementById('modal').classList.contains('show')")

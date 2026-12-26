@@ -11,6 +11,10 @@
       '&hourly=temperature_2m,apparent_temperature,dew_point_2m,rain,showers,snowfall,wind_speed_10m,wind_gusts_10m,weather_code,uv_index' +
       '&daily=temperature_2m_max,temperature_2m_min,apparent_temperature_max,rain_sum,showers_sum,snowfall_sum,weather_code&forecast_days=8&forecast_hours=48',
     ensemble: p => 'https://ensemble-api.open-meteo.com/v1/ensemble?' + spot(p) + '&models=gem_global,ecmwf_ifs025,gfs_seamless&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&hourly=precipitation&forecast_days=8&forecast_hours=36',
+    wind: p => {                                                           // one request for the whole grid, with the saved place last
+      const at = L.GRID.concat([[L.coord(p.lat), L.coord(p.lon)]]);
+      return 'https://api.open-meteo.com/v1/forecast?latitude=' + at.map(x => x[0]).join(',') + '&longitude=' + at.map(x => x[1]).join(',') + '&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=kmh&timeformat=unixtime';
+    },
     models: p => 'https://api.open-meteo.com/v1/forecast?' + spot(p) + '&models=' + L.MODELS.map(m => m[0]).join(',') + '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=8',
     history: (p, date) => [1, 2, 3, 4, 5].map(n => {
       const year = +date.slice(0, 4) - n, c = L.pastDate(date, year);

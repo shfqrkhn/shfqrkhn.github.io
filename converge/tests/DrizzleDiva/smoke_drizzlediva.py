@@ -38,6 +38,8 @@ class Mock:
         if h == "archive-api.open-meteo.com" and "precipitation_sum" in url.query:
             return "past"
         if h == "api.open-meteo.com":
+            if "wind_direction_10m" in url.query:
+                return "wind"
             return "models" if "gem_seamless" in url.query else "forecast"
         return {"ensemble-api.open-meteo.com": "ensemble", "archive-api.open-meteo.com": "history", "geocoding-api.open-meteo.com": "search", "api.weather.gc.ca": "ca", "api.weather.gov": "us",
                 "air-quality-api.open-meteo.com": "air", "previous-runs-api.open-meteo.com": "previous", "api.brightsky.dev": "de", "api.met.no": "no"}.get(h)
@@ -79,6 +81,9 @@ class Mock:
         out["hourly"] = dict(time=[hour0 + 3600 * i for i in range(n)], **{k + "_best_match": v for k, v in H.items()})
         out["daily"] = dict(time=[day0 + 86400 * i for i in range(8)], **{k + "_best_match": v for k, v in D.items()}, apparent_temperature_max_ecmwf_ifs=[-12] * 8)
         return out
+
+    def wind(self, q):
+        return [dict(current=dict(time=0, wind_speed_10m=20 + i % 7, wind_direction_10m=270)) for i in range(len(q["latitude"].split(",")))]
 
     def ensemble(self, q):
         out, day0, hour0 = self.base(q)
@@ -801,6 +806,79 @@ def combinations_old_with_warning(s):
     rows = [dict(place=p, time=t, data=d, units="c", warmth=0, look="light") for p in ("Ottawa", "Buffalo") for t in ("day", "evening") for d in ("aged", "old")]
     wrong = [(c, b) for c in rows for b in [combination(s, c, warn=True)] if b]
     check("a live warning stays with every kind of old forecast", not wrong, wrong)
+
+
+@journey
+def glimmer_gardener(s):
+    m = Mock(); t = Tab(s, m); t.add("Ottawa"); t.idle()
+    check("GlimmerGardener gives a golden hour for the place", t.has("#glimmer", "GlimmerGardener") and t.has("#golden", "Golden hour: about 16:0") and "this evening" in t.text("#golden"), t.text("#glimmer"))
+    check("GlimmerGardener reads frost from the coming days", t.has("#plant", "Frost possible on 7 of the next 7 days"), t.text("#plant"))
+    check("GlimmerGardener links the planting calendar and frost table", t.p.locator('#glimmer a[href="../tickletodo-tasks/rootroutine/"]').count() == 1 and t.p.locator('#glimmer a[href="../../library/tables/canada-frost-dates/"]').count() == 1)
+    t.close()
+
+
+def painted(t):
+    return t.p.evaluate("()=>document.querySelector('#globe').toDataURL()")
+
+
+@journey
+def gusty_globe(s):
+    m = Mock(); t = Tab(s, m); t.add("Ottawa"); t.idle()
+    check("GustyGlobe asks for no winds until tapped", not t.count("wind") and t.has("#gusty", "GustyGlobe") and not t.p.locator("#globe").is_visible(), t.text("#gusty"))
+    t.p.click("#spin"); t.has("#wind-text", "At your place")
+    check("one tap is one request to the allowed host", t.count("wind") == 1 and t.has("#wind-text", "from the west"), (t.count("wind"), t.text("#gusty")))
+    a = painted(t); t.p.wait_for_timeout(300); b = painted(t)
+    check("the wind moves", a != b)
+    t.p.click("#wind-play"); t.p.wait_for_timeout(100); a = painted(t); t.p.wait_for_timeout(300)
+    check("Pause stops it", painted(t) == a)
+    t.p.click("#turn-east"); t.p.wait_for_timeout(100)
+    check("the globe can be turned while paused", painted(t) != a)
+    small = t.p.evaluate("()=>[...document.querySelectorAll('#gusty button')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect().height).filter(h=>h<44)")
+    check("globe controls are at least 44 px", not small, small)
+    t.add("Lima"); t.idle(); check("another place starts without the old winds", not t.text("#wind-text") and t.count("wind") == 1, t.text("#gusty")); t.close()
+    m = Mock(); t = Tab(s, m, reduced_motion="reduce"); t.add("Ottawa"); t.idle(); t.p.click("#spin"); t.has("#wind-text", "At your place")
+    a = painted(t); t.p.wait_for_timeout(300)
+    check("reduced motion: the arrows stand still until Play", painted(t) == a and t.text("#wind-play") == "Play", t.text("#gusty")); t.close()
+    m = Mock(); m.plan["wind"] = lambda r, q: r.abort(); t = Tab(s, m); t.add("Ottawa"); t.idle(); t.p.click("#spin")
+    check("no winds is said, with the button left to retry", t.has("#wind-msg", "could not be loaded") and t.p.locator("#spin").is_visible() and not t.p.locator("#globe").is_visible(), t.text("#gusty")); t.close()
+
+
+@journey
+def nickname_and_shuffle(s):
+    m = Mock(); geo = dict(latitude=45.41117, longitude=-75.69812)
+    t = Tab(s, m, geolocation=geo, permissions=["geolocation"], viewport=dict(width=390, height=700)); t.p.click("#locate"); t.has("#place", "My location"); t.idle(); t.add("Lima"); t.idle(); t.add("Oslo"); t.idle()
+    t.p.click("#place"); t.p.locator('#saved [data-k="rnhere"]').click()
+    box = t.p.locator("#saved input")
+    check("rename opens a labelled, focused box", box.count() == 1 and t.p.evaluate("()=>document.activeElement.labels.length") == 1, t.text("#saved"))
+    box.fill("The <b>cabin</b>"); t.back(NOW + dt.timedelta(minutes=1))
+    check("the minute redraw keeps what is being typed", box.input_value() == "The <b>cabin</b>", box.input_value())
+    box.press("Enter")
+    check("the nickname is saved as text", t.has("#saved", "The <b>cabin</b>") and not t.p.locator("#saved b").count() and t.saved()["places"][0]["name"] == "The <b>cabin</b>", t.saved()["places"])
+    t.p.locator('#saved [data-k="downhere"]').click()
+    check("a place moves down, with focus and a message", [p["name"] for p in t.saved()["places"]] == ["Lima", "The <b>cabin</b>", "Oslo"] and t.p.evaluate("()=>document.activeElement.dataset.k") == "downhere" and t.has("#move-msg", "2 of 3"), (t.saved()["places"], t.text("#move-msg")))
+    t.p.locator('#saved [data-k="uphere"]').click()
+    check("and up again", t.saved()["places"][0]["id"] == "here", t.saved()["places"])
+    small = t.p.evaluate("()=>[...document.querySelectorAll('#saved button')].map(e=>e.getBoundingClientRect()).filter(r=>r.height<44||r.width<44).length")
+    check("place controls are 44 px with no sideways scroll at 390", not small and t.p.evaluate("()=>{const d=document.querySelector('#places');return d.scrollWidth<=d.clientWidth}"), small)
+    s.shot(t, "places")
+    t.p.locator("#locate").click(); t.has("#place", "cabin"); t.idle()
+    check("locating again in the same spot keeps the nickname", t.saved()["places"][0]["name"] == "The <b>cabin</b>", t.saved()["places"])
+    with t.p.expect_download() as d:
+        t.p.click("#export")
+    data = pathlib.Path(d.value.path()).read_bytes(); t.p.evaluate("k=>localStorage.removeItem(k)", KEY); t.p.reload()
+    t.p.set_input_files("#restore", dict(name="b.json", mimeType="application/json", buffer=data)); t.until("k=>!!localStorage.getItem(k)", KEY); t.idle()
+    check("nickname and order survive backup and restore", [p["name"] for p in t.saved()["places"]] == ["The <b>cabin</b>", "Lima", "Oslo"] and t.saved()["places"][0].get("mine") is True, t.saved()["places"]); t.close()
+
+
+@journey
+def thunder_and_pacific(s):
+    def storm(r, q):
+        j = m.forecast(q); j["hourly"]["weather_code_best_match"][3] = 95; m.json(r, j)
+    m = Mock(); m.plan["forecast"] = storm; t = Tab(s, m); t.add("Ottawa"); t.idle()
+    check("Thunder Tattle names thunderstorms with the clothing", t.has("#wear", "Thunder Tattle: Thunderstorms forecast around 13:00."), t.text("#wear")); t.close()
+    pohnpei = dict(id=8, name="Kolonia", latitude=6.96, longitude=158.21, country_code="FM", timezone="Pacific/Pohnpei", country="Micronesia", admin1="Pohnpei")
+    m = Mock(); m.plan["search"] = lambda r, q: m.json(r, dict(results=[pohnpei])); m.plan["us"] = lambda r, q: m.json(r, dict(features=[us_alert(event="High Surf Advisory")])); t = Tab(s, m); t.add("Kolonia"); t.idle()
+    check("Pacific Pager: a Micronesian place asks the US warning service", t.has("#alerts", "High Surf Advisory") and t.count("us") == 1 and not t.count("ca"), (t.text("#alerts"), [c[0] for c in m.calls])); t.close()
 
 
 class Suite:

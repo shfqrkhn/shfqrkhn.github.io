@@ -2,7 +2,7 @@ from pathlib import Path
 import json, sys
 from playwright.sync_api import sync_playwright
 
-file = Path(__file__).resolve().parents[3] / 'site/guides/rootroutine-planting-calendar/index.html'
+file = Path(__file__).resolve().parents[3] / 'site/apps/tickletodo-tasks/rootroutine/index.html'
 checks = []
 def check(name, result):
     checks.append(bool(result))

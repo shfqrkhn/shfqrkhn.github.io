@@ -8,6 +8,7 @@ import math
 import re
 import shutil
 import struct
+import sys
 import tempfile
 import threading
 import unittest
@@ -15,7 +16,10 @@ import wave
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-RetroReindeer-v0.1.0.html"
 STORE = "omn.apps.retroreindeer.v1"
@@ -413,6 +417,63 @@ class RetroReindeer(unittest.TestCase):
         words = self.page.locator("#safari").inner_text()
         self.assertIn("CC0", words)
         self.assertIn("Public Domain Mark", words)
+
+
+class MellowMuffleScenes(unittest.TestCase):
+    """Drifting Daydreams on the MellowMuffle source page. Radio requests are refused: nothing here needs them."""
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        source = SOURCE.parent / "APPS-LIFE-MellowMuffle-v0.3.1.html"
+        (Path(temp.name) / "index.html").write_text(expand_source(str(source)), "utf8", newline="")
+        server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        cls.addClassCleanup(server.server_close)
+        cls.addClassCleanup(server.shutdown)
+        cls.url = "http://127.0.0.1:%d/" % server.server_address[1]
+        pw = sync_playwright().start()
+        cls.addClassCleanup(pw.stop)
+        cls.browser = pw.chromium.launch()
+        cls.addClassCleanup(cls.browser.close)
+
+    def open(self, motion):
+        ctx = self.browser.new_context(viewport={"width": 390, "height": 800}, reduced_motion=motion)
+        self.addCleanup(ctx.close)
+        ctx.route(lambda u: not u.startswith((self.url, "data:")), lambda route: route.abort())
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        self.addCleanup(lambda: self.assertEqual(errors, []))
+        page.goto(self.url)
+        return page
+
+    FRAME = "() => document.getElementById('scene').toDataURL()"
+
+    def test_scenes_move_only_while_open(self):
+        page = self.open("no-preference")
+        self.assertFalse(page.locator("#scene").is_visible())
+        page.get_by_text("Drifting Daydreams").press("Enter")
+        for name in ("sea", "stars", "rain"):
+            page.get_by_label("Scene", exact=True).select_option(name)
+            first = page.evaluate(self.FRAME)
+            page.wait_for_function("f => document.getElementById('scene').toDataURL() !== f", arg=first)
+        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 390)
+        self.assertGreaterEqual(page.get_by_label("Scene", exact=True).bounding_box()["height"], 44)
+        page.get_by_text("Drifting Daydreams").press("Enter")
+        page.wait_for_timeout(200)
+        held = page.evaluate(self.FRAME)
+        page.wait_for_timeout(300)
+        self.assertEqual(page.evaluate(self.FRAME), held)
+
+    def test_reduced_motion_gets_a_still_picture(self):
+        page = self.open("reduce")
+        page.get_by_text("Drifting Daydreams").click()
+        expect(page.locator("#scene-note")).to_contain_text("still picture")
+        first = page.evaluate(self.FRAME)
+        page.wait_for_timeout(300)
+        self.assertEqual(page.evaluate(self.FRAME), first)
+        self.assertNotEqual(first, page.evaluate("() => { const c = document.createElement('canvas'); c.width = 640; c.height = 240; return c.toDataURL(); }"))
 
 
 if __name__ == "__main__":

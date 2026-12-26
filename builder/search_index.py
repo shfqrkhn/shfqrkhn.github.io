@@ -180,7 +180,7 @@ def _page(found, css, home_icon, look_icon, look_js, courses=None, shelves=(), x
             '<input id="q" type="search" aria-label="Ask the Library" placeholder="Ask the Library" autocomplete="off" spellcheck="false">'
             '<select id="type" aria-label="Type"><option value="">All types</option>%s</select>'
             '<select id="subject" aria-label="Subject"><option value="">All subjects</option>%s</select></form>'
-            '<p id="status" role="status"></p><ul class="lib-list" id="results"></ul><div id="browse">'
+            '<p>Synonym Sniffer: a search also matches some related everyday words.</p><p id="status" role="status"></p><ul class="lib-list" id="results"></ul><div id="browse">'
             '<section id="continue" hidden><h2>Continue</h2><p><a></a></p></section>'
             '<section id="reviews" hidden><h2>Reviews due today</h2><p></p><ul class="lib-list"></ul></section>'
             '<p><button id="example" type="button" hidden>See an example</button></p>%s</div>'

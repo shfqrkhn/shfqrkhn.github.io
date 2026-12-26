@@ -75,8 +75,28 @@
       if (b.closest(BAR) && b.getAttribute("data-omn-cap") !== "Look") b.setAttribute("data-omn-cap", "Look");
     }
   }
+  /* Legible Llama: the easier-reading choice made on the hub ("easy": true in hub.prefs.v1). A constructed
+     stylesheet needs no CSP allowance. The font is used where the page or the device already has it. */
+  var EASY = "html[data-easy]{font-size:118.75%!important}" +
+    "html[data-easy] body{font-family:'Atkinson Hyperlegible Next','Atkinson Hyperlegible',Verdana,Tahoma,sans-serif!important;" +
+    "line-height:1.7!important;letter-spacing:.02em;word-spacing:.08em;overflow-wrap:break-word}" +
+    "html[data-easy] :is(p,li,dd,dt,td,th,label,summary,button,input,select,textarea){font-family:inherit!important;line-height:1.6!important}";
+  var easySheet = null;
+  function easy() {
+    var on = read().easy === true;
+    if (on) d.setAttribute("data-easy", "");
+    else d.removeAttribute("data-easy");
+    try {
+      if (on && !easySheet) {
+        easySheet = new CSSStyleSheet();
+        easySheet.replaceSync(EASY);
+        document.adoptedStyleSheets = document.adoptedStyleSheets.concat(easySheet);
+      }
+    } catch (e) {}
+  }
   function apply() {
     var lk = resolved();
+    easy();
     d.style.removeProperty("--hue");
     d.style.removeProperty("font-size");
     if (d.getAttribute("data-look") !== lk) d.setAttribute("data-look", lk);

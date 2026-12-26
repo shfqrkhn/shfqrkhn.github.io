@@ -33,6 +33,13 @@ class Coverage(unittest.TestCase):
         missing = ["%s/%s" % t for t in listed if "converge/tests/%s/%s" % t not in workflow]
         self.assertEqual(missing, [])
 
+    def test_radar_report_path_is_one_the_script_accepts(self):
+        """radar_refresh.py refuses a report path outside the repository, such as $RUNNER_TEMP."""
+        outs = [o for p in sorted((ROOT / ".github" / "workflows").glob("*.yml"))
+                for o in re.findall(r'radar_refresh\.py --out "?([^"\s]+)', p.read_text(encoding="utf-8"))]
+        self.assertTrue(outs)
+        self.assertEqual([o for o in outs if not o.startswith("converge/receipts/")], [])
+
     def test_page_waits_are_functions(self):
         """A bare expression is re-evaluated as a string while waiting, which a page's CSP
         refuses; it only passes when the first look already succeeds."""
