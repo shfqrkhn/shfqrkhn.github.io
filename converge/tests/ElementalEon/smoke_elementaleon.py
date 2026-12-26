@@ -147,6 +147,61 @@ def main():
             page.wait_for_function("() => window.__elementalEonTest.getState()?.lastSequence === 10")
             assert page.evaluate("() => window.__elementalEonTest.getHash()") == h_saved
 
+            # Review Pass 2 regressions:
+            # (a) Valid ARIA hierarchy on tablist and 12x12 grid
+            aria_ok = page.evaluate("""() => {
+                const tl = document.querySelector('[role="tablist"]');
+                const tlKids = tl ? Array.from(tl.children) : [];
+                const onlyTabs = tlKids.length === 2 && tlKids.every(el => el.getAttribute('role') === 'tab' && !el.hasAttribute('aria-pressed'));
+                const rows = document.querySelectorAll('#board [role="row"]');
+                const cells = document.querySelectorAll('#board [role="row"] [role="gridcell"]');
+                return { onlyTabs, rows: rows.length, cells: cells.length };
+            }""")
+            assert aria_ok == {"onlyTabs": True, "rows": 12, "cells": 144}, f"Invalid ARIA hierarchy: {aria_ok}"
+
+            # (b) Look toggle actually switches data-look (not double-bound no-op)
+            look_before = page.evaluate("() => document.documentElement.getAttribute('data-look')")
+            page.click("#look")
+            look_after = page.evaluate("() => document.documentElement.getAttribute('data-look')")
+            assert look_before != look_after, f"Look toggle did not change data-look ({look_before})"
+            page.click("#look")
+
+            # (c) Keyboard focus preserved inside #board across action dispatch
+            page.locator('#board button[tabindex="0"]').focus()
+            idx_start = page.evaluate("() => document.activeElement?.dataset?.idx")
+            page.keyboard.press("ArrowRight")
+            idx_arrow = page.evaluate("() => document.activeElement?.dataset?.idx")
+            assert idx_arrow != idx_start, "ArrowRight did not move focus"
+            page.keyboard.press("s")
+            idx_after_step = page.evaluate("() => document.activeElement?.dataset?.idx")
+            assert idx_after_step == idx_arrow, f"Focus lost after STEP: {idx_after_step} != {idx_arrow}"
+
+            # (d) Corrupting IndexedDB 'current' falls back to valid 'previous' checkpoint on reload
+            page.evaluate("() => window.__elementalEonTest.flushSave()")
+            page.evaluate("""async () => {
+                const db = await new Promise((res, rej) => {
+                    const r = indexedDB.open('ElementalEonDB', 1);
+                    r.onsuccess = () => res(r.result);
+                    r.onerror = () => rej(r.error);
+                });
+                await new Promise((res, rej) => {
+                    const tx = db.transaction('checkpoints', 'readwrite');
+                    tx.objectStore('checkpoints').put({ slot: 'current', rev: 99, payload: { state: { corrupt: true }, initialState: {}, hash: 'bad' } });
+                    tx.oncomplete = () => { db.close(); res(); };
+                    tx.onerror = () => { db.close(); rej(tx.error); };
+                });
+            }""")
+            page.reload(wait_until="load")
+            page.wait_for_function("() => window.__elementalEonTest.getState()?.lastSequence === 10")
+            assert page.evaluate("() => window.__elementalEonTest.getHash()") == h_saved, "Did not recover valid 'previous' checkpoint"
+
+            # (e) Explicit prefix branch creates a shorter replayed run from initialState
+            page.locator("#panelWorld > summary").click()
+            page.fill("#branchPrefix", "4")
+            page.click("#btnBranch")
+            page.wait_for_function("() => window.__elementalEonTest.getState()?.lastSequence === 4")
+            assert page.evaluate("() => window.__elementalEonTest.getCommandLog().length") == 4
+
             # Cold restore in brand-new empty browser context
             ctx2 = b.new_context(viewport={"width": 360, "height": 640})
             pg2 = ctx2.new_page()

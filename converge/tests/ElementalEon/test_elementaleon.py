@@ -781,6 +781,77 @@ class TestP07RunEnvelopeAndLearningFixtures(unittest.TestCase):
         self.assertEqual(res["lo01B"], {"beforeComplete": False, "afterComplete": True})
         self.assertEqual(res["ids"], ["LO01-A", "LO01-B", "LO02-A", "LO02-B", "CTRL-TRADE", "CTRL-NONE"])
 
+    def test_hardening_prototype_keys_checkpoint_label_prng_and_solver_bounds(self):
+        res = _run_node(
+            f"const m = require({json.dumps(ENGINE_REL)});"
+            "const s0 = m.createP01FixtureState();"
+            "const h0 = m.sha256HexSync(m.canonicalEncode(s0));"
+            # 1. Prototype-property lookup bypass checks on applyCommand
+            "const rOp = m.applyCommand(s0, {sequence:1, op:'toString', targetCell:null, arg:null});"
+            "const rPlace = m.applyCommand(s0, {sequence:1, op:'place', targetCell:14, arg:{fixture:'toString', orientation:'valueOf'}}, {withHash:false});"
+            "const rPlaceExtra = m.applyCommand(s0, {sequence:1, op:'place', targetCell:14, arg:{fixture:'duct', orientation:'E', extra:1}}, {withHash:false});"
+            "const rGood = m.applyCommand(s0, {sequence:1, op:'place', targetCell:14, arg:{fixture:'duct', orientation:'E'}});"
+            "const rRot = m.applyCommand(rGood.state, {sequence:2, op:'rotate', targetCell:14, arg:'constructor'});"
+            # 2. Prototype & unknown keys in RunEnvelope + checkpoint + unsafe metadata.label
+            "const w = m.generateAdmittedWorld(m.corpusSeed(3));"
+            "const envJson = m.exportRunEnvelope(w.state, w.evidence.thermalWitness, {includeCheckpoint: true, label: 'Clean Run 3'});"
+            "const envObj = JSON.parse(envJson);"
+            "const protoEnv = envJson.replace('\"format\":\"elementaleon-run\"', '\"constructor\":1,\"format\":\"elementaleon-run\"');"
+            "const badCkptExtra = Object.assign({}, envObj, {checkpoint: Object.assign({}, envObj.checkpoint, {evilExtra: 99})});"
+            "const badLabelScript = Object.assign({}, envObj, {metadata: {label: '<script>alert(1)</script>'}});"
+            "const badLabelCtrl = Object.assign({}, envObj, {metadata: {label: 'hi\\u0007there'}});"
+            # 3. PRNG nextInt(1) must consume 1 word per §6.1
+            "const pA = m.createPrngStream('terrain', m.GENERATOR_VERSION, m.corpusSeed(0), 'root', 0);"
+            "const pB = m.createPrngStream('terrain', m.GENERATOR_VERSION, m.corpusSeed(0), 'root', 0);"
+            "const z1 = pA.nextInt(1);"
+            "const aAfter = pA.nextInt(100000);"
+            "const bFirst = pB.nextInt(100000);"
+            "const bSecond = pB.nextInt(100000);"
+            # 4. Solver Case B strict maxNodes cap (corpusSeed(48) has sOut !== hOut)
+            "const cand48 = m.generateStructuralCandidate(m.corpusSeed(48));"
+            "const solCap = m.solveRouteWitness(cand48.state, 'thermal', {maxNodes: 6});"
+            # 5. claimSupply explicit integer targetCell (valid supply cell vs wrong cell)
+            "const ref = m.createP04ReferenceState();"
+            "let rs = m.cloneState(ref);"
+            "const moves = ["
+            "  {sequence:1,op:'move',targetCell:14,arg:null},{sequence:2,op:'move',targetCell:15,arg:null},"
+            "  {sequence:3,op:'move',targetCell:16,arg:null},{sequence:4,op:'move',targetCell:28,arg:null},"
+            "  {sequence:5,op:'move',targetCell:40,arg:null},{sequence:6,op:'place',targetCell:41,arg:{fixture:'pressureRotor',orientation:'N'}},"
+            "  {sequence:7,op:'step',targetCell:null,arg:null},{sequence:8,op:'step',targetCell:null,arg:null},"
+            "  {sequence:9,op:'step',targetCell:null,arg:null},{sequence:10,op:'step',targetCell:null,arg:null}"
+            "];"
+            "for (const c of moves) rs = m.applyCommand(rs, c, {withHash:false}).state;"
+            "const wrongClaim = m.applyCommand(rs, {sequence:11, op:'claimSupply', targetCell:13, arg:null});"
+            "const rightClaim = m.applyCommand(rs, {sequence:11, op:'claimSupply', targetCell:30, arg:null});"
+            "console.log(JSON.stringify({"
+            "  opProtoAccepted: rOp.accepted, opProtoHashSame: rOp.stateHash === h0,"
+            "  placeProtoAccepted: rPlace.accepted, placeExtraAccepted: rPlaceExtra.accepted,"
+            "  rotProtoAccepted: rRot.accepted,"
+            "  protoEnvOk: m.importRunEnvelope(protoEnv).ok,"
+            "  ckptExtraOk: m.importRunEnvelope(m.canonicalEncode(badCkptExtra)).ok,"
+            "  labelScriptOk: m.importRunEnvelope(m.canonicalEncode(badLabelScript)).ok,"
+            "  labelCtrlOk: m.importRunEnvelope(m.canonicalEncode(badLabelCtrl)).ok,"
+            "  z1, prngConsumedWord: aAfter === bSecond && aAfter !== bFirst,"
+            "  solExpanded: solCap.expandedNodes,"
+            "  wrongClaimOk: wrongClaim.accepted, rightClaimOk: rightClaim.accepted, rightClaimStone: rightClaim.state.actor.stone"
+            "}));"
+        )
+        self.assertFalse(res["opProtoAccepted"])
+        self.assertTrue(res["opProtoHashSame"])
+        self.assertFalse(res["placeProtoAccepted"])
+        self.assertFalse(res["placeExtraAccepted"])
+        self.assertFalse(res["rotProtoAccepted"])
+        self.assertFalse(res["protoEnvOk"])
+        self.assertFalse(res["ckptExtraOk"])
+        self.assertFalse(res["labelScriptOk"])
+        self.assertFalse(res["labelCtrlOk"])
+        self.assertEqual(res["z1"], 0)
+        self.assertTrue(res["prngConsumedWord"])
+        self.assertLessEqual(res["solExpanded"], 6)
+        self.assertFalse(res["wrongClaimOk"])
+        self.assertTrue(res["rightClaimOk"])
+        self.assertEqual(res["rightClaimStone"], 9)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -19,11 +19,22 @@
   var MAX_STONE = 64;
   var CHANNEL_CAP = 16;
 
-  var DIRS = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
+  function hasOwn(obj, key) {
+    return Object.prototype.hasOwnProperty.call(obj, key);
+  }
+
+  function makeMap(obj) {
+    var out = Object.create(null);
+    var ks = Object.keys(obj);
+    for (var i = 0; i < ks.length; i++) out[ks[i]] = obj[ks[i]];
+    return out;
+  }
+
+  var DIRS = makeMap({ N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] });
   var DIR_NAMES = ['N', 'E', 'S', 'W'];
   var CHANNELS = ['liquid', 'heat', 'vapor', 'wind', 'charge'];
-  var PLACE_COSTS = { duct: 1, steamConverter: 2, pressureRotor: 2 };
-  var OPS = { move: 1, gather: 1, place: 1, rotate: 1, step: 1, claimSupply: 1 };
+  var PLACE_COSTS = makeMap({ duct: 1, steamConverter: 2, pressureRotor: 2 });
+  var OPS = makeMap({ move: 1, gather: 1, place: 1, rotate: 1, step: 1, claimSupply: 1 });
   var MAX_CANDIDATES = 64;
   var CORPUS_V1_COUNT = 1000;
   var MAX_ENVELOPE_BYTES = 262144;
@@ -209,7 +220,6 @@
     return {
       nextInt: function (n) {
         checkBound(n);
-        if (n === 1) return 0;
         var limit = Math.floor(0x100000000 / n) * n;
         for (;;) {
           var w = nextWord();
@@ -237,7 +247,6 @@
     return {
       nextInt: function (n) {
         try { checkBound(n); } catch (e) { return Promise.reject(e); }
-        if (n === 1) return Promise.resolve(0);
         var limit = Math.floor(0x100000000 / n) * n;
         function pull() {
           return nextWord().then(function (w) {
@@ -958,23 +967,25 @@
           convCandidates.push([score, cid]);
         }
         convCandidates.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+        var bestB = null;
         for (var ci = 0; ci < Math.min(16, convCandidates.length) && totalExpanded < maxNodes; ci++) {
           var convId = convCandidates[ci][1];
           var rem = maxNodes - totalExpanded;
+          if (rem <= 0) break;
           var pLiq = findShortestOpenCellPath(initialState, sOut, convId, blockWind, rem);
           totalExpanded += pLiq.expanded;
-          if (!pLiq.path) continue;
-          var block1 = { };
+          if (!pLiq.path || totalExpanded >= maxNodes) continue;
+          var block1 = {};
           if (wOut >= 0) block1[wOut] = true;
           for (var li = 0; li < pLiq.path.length - 1; li++) block1[pLiq.path[li]] = true;
-          var pHeat = findShortestOpenCellPath(initialState, hOut, convId, block1, Math.max(1, maxNodes - totalExpanded));
+          var pHeat = findShortestOpenCellPath(initialState, hOut, convId, block1, maxNodes - totalExpanded);
           totalExpanded += pHeat.expanded;
-          if (!pHeat.path) continue;
+          if (!pHeat.path || totalExpanded >= maxNodes) continue;
           var block2 = {};
           if (wOut >= 0) block2[wOut] = true;
           for (var lj = 0; lj < pLiq.path.length - 1; lj++) block2[pLiq.path[lj]] = true;
           for (var hj = 0; hj < pHeat.path.length - 1; hj++) block2[pHeat.path[hj]] = true;
-          var pVap = findShortestOpenPath(initialState, convId, beacon, block2, 2, Math.max(1, maxNodes - totalExpanded));
+          var pVap = findShortestOpenPath(initialState, convId, beacon, block2, 2, maxNodes - totalExpanded);
           totalExpanded += pVap.expanded;
           if (!pVap.path) continue;
           var pls = [];
@@ -988,9 +999,19 @@
           var bBuilt = compilePlacementWitness(initialState, pls, maxCommands, maxTicks);
           if (bBuilt) {
             var bVer = verifyRouteWitness(initialState, 'thermal', bBuilt.log);
-            if (bVer.ok) return { ok: true, reason: 'ok', expandedNodes: totalExpanded, log: bBuilt.log, summary: bVer };
+            if (bVer.ok) {
+              var bCanon = canonicalEncode(bBuilt.log);
+              if (!bestB ||
+                  bVer.stoneSpent < bestB.summary.stoneSpent ||
+                  (bVer.stoneSpent === bestB.summary.stoneSpent && bBuilt.log.length < bestB.log.length) ||
+                  (bVer.stoneSpent === bestB.summary.stoneSpent && bBuilt.log.length === bestB.log.length && bVer.steps < bestB.summary.steps) ||
+                  (bVer.stoneSpent === bestB.summary.stoneSpent && bBuilt.log.length === bestB.log.length && bVer.steps === bestB.summary.steps && compareCodePoints(bCanon, bestB.canon) < 0)) {
+                bestB = { log: bBuilt.log, summary: bVer, canon: bCanon };
+              }
+            }
           }
         }
+        if (bestB) return { ok: true, reason: 'ok', expandedNodes: totalExpanded, log: bestB.log, summary: bestB.summary };
       }
     }
     return { ok: false, reason: 'unsatisfiable', expandedNodes: totalExpanded, log: null };
@@ -1182,7 +1203,7 @@
       errors.push('nonInitialObjective');
     }
 
-    var counts = { spring: 0, heatVent: 0, windVent: 0, beacon: 0, supply: 0 };
+    var counts = makeMap({ spring: 0, heatVent: 0, windVent: 0, beacon: 0, supply: 0 });
     var beaconIdx = -1;
     var interiorRocks = [];
     for (var y = 0; y < BOARD_HEIGHT; y++) {
@@ -1205,9 +1226,9 @@
         if (c.terrain !== 'floor') { errors.push('badTerrain:' + id); continue; }
         if (c.fixture === 'none') {
           if (c.orientation !== null) errors.push('floorWithOrientation:' + id);
-        } else if (PLACE_COSTS[c.fixture]) {
+        } else if (hasOwn(PLACE_COSTS, c.fixture)) {
           errors.push('playerFixtureAtStart:' + id);
-        } else if (c.fixture in counts) {
+        } else if (hasOwn(counts, c.fixture)) {
           counts[c.fixture] += 1;
           if (c.fixture === 'beacon') {
             beaconIdx = id;
@@ -1215,7 +1236,7 @@
           } else if (c.fixture === 'supply') {
             if (c.orientation !== null) errors.push('supplyHasOrientation:' + id);
           } else {
-            if (!DIRS[c.orientation]) {
+            if (typeof c.orientation !== 'string' || !hasOwn(DIRS, c.orientation)) {
               errors.push('badSourceOrientation:' + id);
             } else {
               var dd = DIRS[c.orientation];
@@ -1545,7 +1566,7 @@
     var changed = true;
     while (changed) {
       changed = false;
-      // Single-command deletion from last to first (MPES §6.4)
+      // Single-command deletion from last to first
       for (var i = best.length - 1; i >= 0; i--) {
         var cand = renumberLog(best.slice(0, i).concat(best.slice(i + 1)));
         var v = verifyRouteWitness(initialState, family, cand);
@@ -1773,6 +1794,14 @@
     return { ok: true, state: s };
   }
 
+  function isSafeLabel(str) {
+    if (typeof str !== 'string') return false;
+    if (Array.from(str).length > 80) return false;
+    if (/[\u0000-\u001F\u007F<>]/.test(str)) return false;
+    if (/(?:javascript|vbscript|data)\s*:/i.test(str)) return false;
+    return true;
+  }
+
   function buildEnvelopePayload(initialState, finalState, initialHash, finalHash, commandLog, opts) {
     var o = opts || {};
     var env = {
@@ -1785,7 +1814,10 @@
       finalHash: finalHash,
     };
     if (typeof o.label === 'string' && o.label.length > 0) {
-      env.metadata = { label: Array.from(o.label).slice(0, 80).join('') };
+      var cleanLabel = Array.from(o.label.replace(/[\u0000-\u001F\u007F<>]/g, '')).slice(0, 80).join('');
+      if (isSafeLabel(cleanLabel) && cleanLabel.length > 0) {
+        env.metadata = { label: cleanLabel };
+      }
     }
     if (o.includeCheckpoint) {
       env.checkpoint = { sequence: finalState.lastSequence, hash: finalHash, state: cloneState(finalState) };
@@ -1826,13 +1858,13 @@
     var env;
     try { env = parseCanonicalJson(rawUtf8); } catch (e) { return { ok: false, reason: 'nonCanonicalOrCorrupt' }; }
     if (!isPlainObject(env)) return { ok: false, reason: 'notObject' };
-    var allowed = {
+    var allowed = makeMap({
       format: 1, schemaVersion: 1, engineVersion: 1, descriptor: 1,
       initialHash: 1, commandLog: 1, checkpoint: 1, finalHash: 1, metadata: 1,
-    };
+    });
     var keys = Object.keys(env);
     for (var i = 0; i < keys.length; i++) {
-      if (!allowed[keys[i]]) return { ok: false, reason: 'unknownField:' + keys[i] };
+      if (!hasOwn(allowed, keys[i])) return { ok: false, reason: 'unknownField:' + keys[i] };
     }
     if (env.format !== ENVELOPE_FORMAT || env.schemaVersion !== SCHEMA_VERSION || env.engineVersion !== ENGINE_VERSION) {
       return { ok: false, reason: 'unsupportedVersion' };
@@ -1846,13 +1878,24 @@
     if (!Array.isArray(env.commandLog) || env.commandLog.length > MAX_SEQUENCE) {
       return { ok: false, reason: 'invalidCommandLog' };
     }
+    if (env.checkpoint !== undefined) {
+      if (!isPlainObject(env.checkpoint)) return { ok: false, reason: 'invalidCheckpoint' };
+      var ckAllowed = makeMap({ sequence: 1, hash: 1, state: 1 });
+      var cks = Object.keys(env.checkpoint);
+      for (var ci = 0; ci < cks.length; ci++) {
+        if (!hasOwn(ckAllowed, cks[ci])) return { ok: false, reason: 'unknownCheckpointField:' + cks[ci] };
+      }
+      if (!Number.isInteger(env.checkpoint.sequence) || typeof env.checkpoint.hash !== 'string' || !isPlainObject(env.checkpoint.state)) {
+        return { ok: false, reason: 'invalidCheckpoint' };
+      }
+    }
     if (env.metadata !== undefined) {
       if (!isPlainObject(env.metadata)) return { ok: false, reason: 'invalidMetadata' };
       var mk = Object.keys(env.metadata);
       for (var j = 0; j < mk.length; j++) {
         if (mk[j] !== 'label') return { ok: false, reason: 'unknownMetadataField' };
       }
-      if (env.metadata.label !== undefined && (typeof env.metadata.label !== 'string' || Array.from(env.metadata.label).length > 80)) {
+      if (env.metadata.label !== undefined && !isSafeLabel(env.metadata.label)) {
         return { ok: false, reason: 'invalidLabel' };
       }
     }
@@ -2041,11 +2084,11 @@
       return finish(false, 'invalidArgument', state);
     }
     var cmdKeys = Object.keys(cmd);
-    if (cmdKeys.length !== 4 || !('op' in cmd) || !('targetCell' in cmd) || !('arg' in cmd)) {
+    if (cmdKeys.length !== 4 || !hasOwn(cmd, 'sequence') || !hasOwn(cmd, 'op') || !hasOwn(cmd, 'targetCell') || !hasOwn(cmd, 'arg')) {
       return finish(false, 'invalidArgument', state);
     }
     // 2. Operation
-    if (typeof cmd.op !== 'string' || !OPS[cmd.op]) {
+    if (typeof cmd.op !== 'string' || !hasOwn(OPS, cmd.op)) {
       return finish(false, 'invalidArgument', state);
     }
 
@@ -2060,13 +2103,17 @@
     if (op === 'move' || op === 'gather') {
       if (arg !== null) return finish(false, 'invalidArgument', state);
     } else if (op === 'place') {
-      if (!isPlainObject(arg) || !PLACE_COSTS[arg.fixture] || !DIRS[arg.orientation]) {
+      if (!isPlainObject(arg)) return finish(false, 'invalidArgument', state);
+      var argKeys = Object.keys(arg);
+      if (argKeys.length !== 2 || !hasOwn(arg, 'fixture') || !hasOwn(arg, 'orientation')) {
         return finish(false, 'invalidArgument', state);
       }
-      var argKeys = Object.keys(arg);
-      if (argKeys.length !== 2) return finish(false, 'invalidArgument', state);
+      if (typeof arg.fixture !== 'string' || !hasOwn(PLACE_COSTS, arg.fixture) ||
+          typeof arg.orientation !== 'string' || !hasOwn(DIRS, arg.orientation)) {
+        return finish(false, 'invalidArgument', state);
+      }
     } else if (op === 'rotate') {
-      if (typeof arg !== 'string' || !DIRS[arg]) return finish(false, 'invalidArgument', state);
+      if (typeof arg !== 'string' || !hasOwn(DIRS, arg)) return finish(false, 'invalidArgument', state);
     } else if (op === 'step') {
       if (target !== null || arg !== null) return finish(false, 'invalidArgument', state);
     } else if (op === 'claimSupply') {
