@@ -164,9 +164,16 @@ def main():
             page.click("#look")
             look_after = page.evaluate("() => document.documentElement.getAttribute('data-look')")
             assert look_before != look_after, f"Look toggle did not change data-look ({look_before})"
+            # Visual active tab state differs from inactive tab
+            tab_bgs = page.evaluate("() => [getComputedStyle(document.getElementById('tabIndividual')).backgroundColor, getComputedStyle(document.getElementById('tabSettlement')).backgroundColor]")
+            assert tab_bgs[0] != tab_bgs[1], f"Active tab has no visual distinction: {tab_bgs}"
             page.click("#look")
 
-            # (c) Keyboard focus preserved inside #board across action dispatch
+            # (c) Single-char shortcuts scoped strictly to #board focus (WCAG 2.1.4) + focus preserved across STEP
+            page.locator("#tabIndividual").focus()
+            seq_before_outside = page.evaluate("() => window.__elementalEonTest.getState().lastSequence")
+            page.keyboard.press("s")
+            assert page.evaluate("() => window.__elementalEonTest.getState().lastSequence") == seq_before_outside, "Shortcut fired outside #board"
             page.locator('#board button[tabindex="0"]').focus()
             idx_start = page.evaluate("() => document.activeElement?.dataset?.idx")
             page.keyboard.press("ArrowRight")
@@ -176,7 +183,7 @@ def main():
             idx_after_step = page.evaluate("() => document.activeElement?.dataset?.idx")
             assert idx_after_step == idx_arrow, f"Focus lost after STEP: {idx_after_step} != {idx_arrow}"
 
-            # (d) Corrupting IndexedDB 'current' falls back to valid 'previous' checkpoint on reload
+            # (d) Corrupting IndexedDB 'current' falls back to valid 'previous' on reload AND next save keeps valid 'previous'
             page.evaluate("() => window.__elementalEonTest.flushSave()")
             page.evaluate("""async () => {
                 const db = await new Promise((res, rej) => {
@@ -194,6 +201,23 @@ def main():
             page.reload(wait_until="load")
             page.wait_for_function("() => window.__elementalEonTest.getState()?.lastSequence === 10")
             assert page.evaluate("() => window.__elementalEonTest.getHash()") == h_saved, "Did not recover valid 'previous' checkpoint"
+            page.evaluate("() => window.__elementalEonTest.flushSave()")
+            page.click("#btnStep")
+            page.evaluate("() => window.__elementalEonTest.flushSave()")
+            prev_valid = page.evaluate("""async () => {
+                const db = await new Promise((res, rej) => {
+                    const r = indexedDB.open('ElementalEonDB', 1);
+                    r.onsuccess = () => res(r.result);
+                    r.onerror = () => rej(r.error);
+                });
+                return await new Promise((res, rej) => {
+                    const tx = db.transaction('checkpoints', 'readonly');
+                    const g = tx.objectStore('checkpoints').get('previous');
+                    g.onsuccess = () => { db.close(); res(g.result?.payload?.hash || ''); };
+                    g.onerror = () => { db.close(); rej(g.error); };
+                });
+            }""")
+            assert prev_valid == h_saved, f"Corrupt current overwrote previous slot: {prev_valid}"
 
             # (e) Explicit prefix branch creates a shorter replayed run from initialState
             page.locator("#panelWorld > summary").click()
