@@ -17,6 +17,22 @@ from playwright.sync_api import expect, sync_playwright
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-TOOL-GrumbleGoose-v0.1.0.html"
 STORE = "omn.tools.grumblegoose.v1"
+# Farewell Ferret: the only outside addresses the page may carry, each one opened and read on 2026-12-26
+CANCEL_LINKS = [
+    "https://support.apple.com/en-ca/118428",
+    "https://plus.crave.ca/en/faq/plans-billing-bundles/canceling-or-pausing-my-crave-subscription/",
+    "https://help.disneyplus.com/article/disneyplus-cancel",
+    "https://help.dropbox.com/plans/downgrade-dropbox-individual-plans",
+    "https://support.google.com/googleplay/answer/7018481?hl=en-CA",
+    "https://support.microsoft.com/en-us/accounts-billing/subscriptions/cancel-your-microsoft-subscription",
+    "https://help.netflix.com/en/node/407",
+    "https://en-americas-support.nintendo.com/app/answers/detail/a_id/41196",
+    "https://www.playstation.com/en-ca/support/subscriptions/cancel-playstation-plus/",
+    "https://www.siriusxm.ca/help/manage-or-cancel-service/",
+    "https://support.spotify.com/ca-en/article/cancel-premium/",
+    "https://support.google.com/youtube/answer/6308278?hl=en-CA",
+    "https://ised-isde.canada.ca/site/office-consumer-affairs/en",
+]
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -100,7 +116,7 @@ class GrumbleGoose(unittest.TestCase):
         self.assertIn('STORE = "%s"' % STORE, html)
         self.assertIsNone(re.search(r"\bKEY\b", html))
         self.assertLessEqual(set(re.findall(r"@[A-Za-z]+", html)), {"@media", "@keyframes"})  # CSS only
-        self.assertEqual(set(re.findall(r"https?://[^'\" )]+", html)), {"http://www.w3.org/2000/svg"})
+        self.assertEqual(set(re.findall(r"https?://[^'\" )]+", html)), {"http://www.w3.org/2000/svg"} | set(CANCEL_LINKS))
         self.assertIn("not legal advice", html)
 
     def test_each_letter(self):
@@ -277,6 +293,17 @@ class GrumbleGoose(unittest.TestCase):
         self.fill(let_name="x")
         expect(self.page.locator("#data_out")).to_contain_text("Not saved")
         expect(self.page.locator("#data_out")).to_be_in_viewport()
+
+    def test_farewell_ferret_cancel_links(self):
+        links = self.page.locator("#ferret a")
+        self.assertEqual(links.evaluate_all("a => a.map(e => e.getAttribute('href'))"), CANCEL_LINKS)
+        for i in range(links.count()):
+            self.assertIn("noopener", links.nth(i).get_attribute("rel"))
+            self.assertIn("noreferrer", links.nth(i).get_attribute("rel"))
+            self.assertEqual(links.nth(i).get_attribute("target"), "_blank")
+            self.assertGreaterEqual(links.nth(i).bounding_box()["height"], 44)
+        expect(self.page.locator("#ferret")).to_contain_text("Checked 2026-12-26")
+        expect(self.page.get_by_role("heading", name="Farewell Ferret")).to_be_visible()
 
     def test_width_targets_labels_and_looks(self):
         self.fill(let_name="w" * 150, let_what="w" * 150)

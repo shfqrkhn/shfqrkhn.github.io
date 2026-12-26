@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0NwDpY3sDOq+V20HggYZ5JL7UUDAGitSMy8lEwqg1G8='; style-src 'sha256-7eVo66aYQ3d1SA973AwVS0qJFp9t+BrTFqC6fwhBbnM='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-le/HU54YbQN4fO8sSzk3UMuO55h0Hf84U6WlRoEEvfE='; style-src 'sha256-8brqh4qMl932opyG+w8u60J7IuadNQgRzLMQWUYD5pQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Ear training, note reading and a drum pad.">
+<meta name="description" content="Ear training, note reading, a drum pad and drum shapes you draw.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
 <title>TuneTurtle</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
@@ -131,7 +131,7 @@ main button,select{min-height:44px;min-width:44px;padding:var(--s2) var(--s3);bo
 select{font:inherit}
 main button:disabled{opacity:.5;cursor:default}
 .tabs button{flex:1}
-.tabs button[aria-pressed=true],main button.go{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.tabs button[aria-pressed=true],#doodle button[aria-pressed=true],main button.go{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
 .field{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin:var(--s2) 0}
 .field label{min-width:8em}
 .field input,.field select{flex:1;min-width:0;min-height:44px}
@@ -146,6 +146,7 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
 #staff text{font-size:13px}
 #staff text.clef{font-size:54px;font-family:"Segoe UI Symbol","Noto Music","Apple Symbols",serif}
 #wipe{border-color:var(--fg)}
+#doodle-pad{display:block;width:100%;max-width:336px;aspect-ratio:1;margin:var(--s2) auto;touch-action:none;border:1px solid var(--line);cursor:crosshair}
 </style>
 </head>
 <body>
@@ -164,6 +165,7 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
       <button type="button" id="tab-ear" aria-pressed="true">Ear</button>
       <button type="button" id="tab-read" aria-pressed="false">Read notes</button>
       <button type="button" id="tab-drums" aria-pressed="false">Drums</button>
+      <button type="button" id="tab-doodle" aria-pressed="false">Doodle</button>
     </nav>
     <div class="field"><label for="volume">Volume</label><input id="volume" type="range" min="0" max="100" step="5" value="30"></div>
 
@@ -194,6 +196,18 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
     <section class="card" id="drums" hidden>
       <p>Tap a pad, or press keys 1 to 8.</p>
       <div id="pads" class="grid pads"></div>
+    </section>
+
+    <section class="card" id="doodle" hidden>
+      <h2>Drumhead Doodle</h2>
+      <p>Draw a drum skin, then hit it. The sound is a simple computer simulation of a stretched skin in that shape, not a recording of a real drum.</p>
+      <div class="field"><label for="doodle-preset">Start from</label>
+        <select id="doodle-preset"><option value="">Choose a shape</option><option value="circle">Circle</option><option value="square">Square</option><option value="triangle">Triangle</option><option value="bar">Long bar</option></select></div>
+      <p class="acts"><button type="button" id="doodle-draw" aria-pressed="true">Draw</button><button type="button" id="doodle-erase" aria-pressed="false">Rub out</button><button type="button" id="doodle-clear">Clear</button></p>
+      <canvas id="doodle-pad" width="336" height="336" tabindex="0" role="application" aria-label="Drum shape grid. Arrow keys move, Space paints or rubs out, Enter hits the drum."></canvas>
+      <div class="field"><label for="doodle-decay">Ring time</label><input id="doodle-decay" type="range" min="0.2" max="3" step="0.1" value="1"></div>
+      <p class="acts"><button type="button" class="go" id="doodle-hit">Hit the drum</button></p>
+      <p id="doodle-status" role="status"></p>
     </section>
 
     <section class="card">
@@ -256,6 +270,11 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
       if (p.length !== 2 || !Object.prototype.hasOwnProperty.call(SETS, p[0]) || !find(p[0], p[1]) || !plain(s) || !count(s.n) || !count(s.miss) || s.n < 1 || s.miss > s.n) return false;
       out.stats[k] = { n: s.n, miss: s.miss }; return true;
     });
+    if (d.doodle !== undefined) {
+      var k = d.doodle;
+      if (!plain(k) || typeof k.shape !== "string" || !/^[01]{576}$/.test(k.shape) || typeof k.decay !== "number" || !(k.decay >= 0.2 && k.decay <= 3)) return null;
+      out.doodle = { shape: k.shape, decay: k.decay };
+    }
     return ok ? out : null;
   }
   function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
@@ -413,12 +432,104 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
     $("pads").appendChild(b);
   });
 
+  // ---- Drumhead Doodle: draw a skin on a 24 by 24 grid; a finite-difference wave simulation makes its sound ----
+  var SIDE = 24, CELL = 14, RATE = 8000, cursor = { x: 12, y: 12 }, painting = 1, stroke = null;
+  function blank() { return new Array(SIDE * SIDE + 1).join("0"); }
+  function doodle() { var d = data.doodle; return d ? { shape: d.shape, decay: d.decay } : { shape: blank(), decay: 1 }; }
+  function synth(shape, decay) {
+    var w = SIDE + 2, out = new Float32Array(Math.round(RATE * decay)), cells = [], sx = 0, sy = 0, i;
+    for (i = 0; i < shape.length; i++) if (shape[i] === "1") { cells.push((Math.floor(i / SIDE) + 1) * w + i % SIDE + 1); sx += i % SIDE + 1; sy += Math.floor(i / SIDE) + 1; }
+    if (!cells.length) return Array.from(out);
+    function near(x, y) {
+      return cells.reduce(function (a, b) { return Math.hypot(b % w - x, Math.floor(b / w) - y) < Math.hypot(a % w - x, Math.floor(a / w) - y) ? b : a; });
+    }
+    var strike = near(sx / cells.length - 2, sy / cells.length - 1), pickup = near(sx / cells.length + 2, sy / cells.length + 2);
+    var now = new Float64Array(w * w), before = new Float64Array(w * w), next = new Float64Array(w * w);
+    var keep = Math.exp(-13.8 / (decay * RATE)), top = 0, t, n, c, spare;   // 60 dB down after the ring time
+    var soft = Math.max(1, Math.sqrt(cells.length) / 5);   // mallet head grows with the drum
+    cells.forEach(function (p) { var far = Math.hypot(p % w - strike % w, Math.floor(p / w) - Math.floor(strike / w)); now[p] = before[p] = Math.exp(-far * far / (2 * soft * soft)); });
+    for (t = 0; t < out.length; t++) {
+      for (n = 0; n < cells.length; n++) { c = cells[n]; next[c] = now[c] + keep * (now[c] - before[c]) + 0.49 * (now[c - 1] + now[c + 1] + now[c - w] + now[c + w] - 4 * now[c]); }
+      spare = before; before = now; now = next; next = spare;
+      out[t] = now[pickup]; top = Math.max(top, Math.abs(out[t]));
+    }
+    var scale = top ? 0.8 / top : 0;
+    return Array.from(out, function (v) { return v * scale; });
+  }
+  function drawDoodle() {
+    var pad = $("doodle-pad"), g = pad.getContext("2d"), css = getComputedStyle(root), shape = doodle().shape, i;
+    g.fillStyle = css.getPropertyValue("--card"); g.fillRect(0, 0, pad.width, pad.height);
+    g.fillStyle = css.getPropertyValue("--fg");
+    for (i = 0; i < shape.length; i++) if (shape[i] === "1") g.fillRect(i % SIDE * CELL, Math.floor(i / SIDE) * CELL, CELL, CELL);
+    if (document.activeElement === pad) { g.strokeStyle = css.getPropertyValue("--acc"); g.lineWidth = 4; g.strokeRect(cursor.x * CELL, cursor.y * CELL, CELL, CELL); }
+  }
+  function keepDoodle(shape, decay) { data.doodle = { shape: shape, decay: decay }; save(); drawDoodle(); }
+  function brush(x, y) {   // a 3 by 3 dab, so a finger can draw a shape wide enough to ring
+    var cells = doodle().shape.split(""), dx, dy;
+    for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++)
+      if (x + dx >= 0 && x + dx < SIDE && y + dy >= 0 && y + dy < SIDE) cells[(y + dy) * SIDE + x + dx] = String(painting);
+    keepDoodle(cells.join(""), doodle().decay);
+  }
+  function at(e) {
+    var r = $("doodle-pad").getBoundingClientRect();
+    function cell(v) { return Math.max(0, Math.min(SIDE - 1, Math.floor(v * SIDE))); }
+    return { x: cell((e.clientX - r.left) / r.width), y: cell((e.clientY - r.top) / r.height) };
+  }
+  function hitDoodle() {
+    var d = doodle(), size = d.shape.split("1").length - 1;
+    if (!size) { $("doodle-status").textContent = "Draw a shape first."; return; }
+    if (!audio()) { $("doodle-status").textContent = "This browser cannot make sound."; return; }
+    var samples = synth(d.shape, d.decay), buffer = ctx.createBuffer(1, samples.length, RATE), source = ctx.createBufferSource();
+    buffer.getChannelData(0).set(samples); source.buffer = buffer; source.connect(master); source.start();
+    $("doodle-status").textContent = "Hit a drum of " + size + " squares.";
+  }
+  var SHAPES = {
+    circle: function (x, y) { return Math.hypot(x - 11.5, y - 11.5) <= 10.5; },
+    square: function (x, y) { return x >= 4 && x < 20 && y >= 4 && y < 20; },
+    triangle: function (x, y) { return y >= 2 && y <= 21 && Math.abs(x - 11.5) <= (y - 1) * 0.55; },
+    bar: function (x, y) { return x >= 1 && x < 23 && y >= 10 && y < 14; }
+  };
+  $("doodle-preset").addEventListener("change", function () {
+    var make = SHAPES[this.value], shape = "", i;
+    if (!make) return;
+    for (i = 0; i < SIDE * SIDE; i++) shape += make(i % SIDE, Math.floor(i / SIDE)) ? "1" : "0";
+    keepDoodle(shape, doodle().decay); this.value = "";
+  });
+  ["draw", "erase"].forEach(function (mode) {
+    $("doodle-" + mode).addEventListener("click", function () {
+      painting = mode === "draw" ? 1 : 0;
+      ["draw", "erase"].forEach(function (o) { $("doodle-" + o).setAttribute("aria-pressed", String(o === mode)); });
+    });
+  });
+  $("doodle-clear").addEventListener("click", function () { keepDoodle(blank(), doodle().decay); });
+  $("doodle-decay").addEventListener("input", function () { keepDoodle(doodle().shape, Number(this.value)); });
+  $("doodle-hit").addEventListener("click", hitDoodle);
+  $("doodle-pad").addEventListener("pointerdown", function (e) { this.setPointerCapture(e.pointerId); stroke = e.pointerId; cursor = at(e); brush(cursor.x, cursor.y); });
+  $("doodle-pad").addEventListener("pointermove", function (e) {
+    if (stroke !== e.pointerId) return;
+    var to = at(e), from = cursor, steps = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y)), i;
+    for (i = 1; i <= steps; i++) brush(Math.round(from.x + (to.x - from.x) * i / steps), Math.round(from.y + (to.y - from.y) * i / steps));
+    cursor = to;
+  });
+  ["pointerup", "pointercancel"].forEach(function (k) { $("doodle-pad").addEventListener(k, function () { stroke = null; }); });
+  $("doodle-pad").addEventListener("keydown", function (e) {
+    var move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (move) { cursor = { x: Math.max(0, Math.min(SIDE - 1, cursor.x + move[0])), y: Math.max(0, Math.min(SIDE - 1, cursor.y + move[1])) }; drawDoodle(); }
+    else if (e.key === " ") brush(cursor.x, cursor.y);
+    else if (e.key === "Enter") hitDoodle();
+    else return;
+    e.preventDefault();
+  });
+  ["focus", "blur"].forEach(function (k) { $("doodle-pad").addEventListener(k, drawDoodle); });
+  function showDoodle() { $("doodle-decay").value = doodle().decay; $("doodle-status").textContent = ""; drawDoodle(); }
+
   // ---- page ----
   var tab = "ear";
-  ["ear", "read", "drums"].forEach(function (t) {
+  var TABS = ["ear", "read", "drums", "doodle"];
+  TABS.forEach(function (t) {
     $("tab-" + t).addEventListener("click", function () {
       tab = t;
-      ["ear", "read", "drums"].forEach(function (o) { $(o).hidden = o !== t; $("tab-" + o).setAttribute("aria-pressed", String(o === t)); });
+      TABS.forEach(function (o) { $(o).hidden = o !== t; $("tab-" + o).setAttribute("aria-pressed", String(o === t)); });
     });
   });
   document.addEventListener("keydown", function (e) {
@@ -430,7 +541,7 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
   function showAll() {
     $("volume").value = data.volume; $("kind").value = data.kind; $("clef").value = data.clef; $("level").value = data.level;
     q = null; cur = null; $("replay").disabled = true; $("ear-result").textContent = "";
-    answers(); earStats(); nextNote(); noteScore();
+    answers(); earStats(); nextNote(); noteScore(); showDoodle();
   }
   $("play").addEventListener("click", ask);
   $("replay").addEventListener("click", sound);
@@ -471,6 +582,7 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
     root.setAttribute("data-look", look);
     var lb = $("look");
     if (lb) { var d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark"; lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")"); }
+    drawDoodle();
   }
   $("look").addEventListener("click", function () {
     var now = root.getAttribute("data-look") || look;
@@ -484,7 +596,8 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
 
   paint(); showAll();
   window.TT = { freqs: freqs, staffStep: staffStep, ledgers: ledgers, weight: weight, pick: pick,
-    current: function () { return tab === "read" ? cur : q; }, audioStarted: function () { return !!ctx; }, lastHit: function () { return lastHit; } };
+    current: function () { return tab === "read" ? cur : q; }, audioStarted: function () { return !!ctx; }, lastHit: function () { return lastHit; },
+    synth: synth, doodle: doodle };
 })();
 </script>
 </body>

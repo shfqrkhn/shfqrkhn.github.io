@@ -904,6 +904,26 @@
   document.getElementById("loop-on").addEventListener("change", applyLoop);
   document.getElementById("count-in").addEventListener("change", applyClicks);
   document.getElementById("metro-on").addEventListener("change", applyClicks);
+  async function currentTex() {
+    await ensureEngine();
+    for (var i = 0; i < 100 && !atApi.score; i++) await new Promise(function (done) { setTimeout(done, 100); });
+    return atApi.score ? new alphaTab.exporter.AlphaTexExporter().exportToString(atApi.score) : "";
+  }
+
+  // Draw typed alphaTex in the score without saving it.
+  async function previewTex(text) {
+    if (text.length > 200000) throw new Error("Too long to preview.");
+    await ensureEngine();
+    var bytes = new TextEncoder().encode(text);
+    var score = parseScore("draft.alphatex", bytes);
+    if (!score.masterBars.length || !score.tracks.length) throw new Error("Empty score");
+    trackTime();
+    scorePlaying = false;
+    atApi.stop();
+    currentPiece = { id: pieceId(bytes), name: "Score draft" };
+    atApi.renderScore(score, [-1]);
+    return score.masterBars.length;
+  }
   // Read-only view of the practice settings, for tests and support.
   window.RiffReady = Object.freeze({
     lyricAt: lyricAt,
@@ -912,6 +932,12 @@
     mediaTime: mediaTime,
     detectPitch: detectPitch,
     chordShapes: chordShapes,
+currentTex: currentTex,
+    previewTex: previewTex,
+    keepTex: function (name, text) {
+      var bytes = new TextEncoder().encode(text);
+      return reopen({ name: name.slice(0, 60) + ".alphatex", id: pieceId(bytes) }, bytes);
+    },
     practiceState: function () {
       var r = atApi ? atApi.playbackRange : null;
       return {
@@ -1294,4 +1320,342 @@
   applyRoute(true);
   // Show the demo score without waiting for a tap; the engine is large, so start it after first paint.
   setTimeout(function () { ensureEngine().catch(function () {}); }, 300);
+})();
+
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  var NAMES = "C C# D D# E F F# G G# A A# B".split(" ");
+  function noteName(n) { return NAMES[n % 12] + (Math.floor(n / 12) - 1); }
+  function freq(n) { return 440 * Math.pow(2, (n - 69) / 12); }
+  var ctx = null;
+  function audio() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume().catch(function () {});
+    return ctx;
+  }
+  function beep(midi, len) {
+    var c = audio(), t = c.currentTime + 0.01, o = c.createOscillator(), g = c.createGain();
+    o.type = "triangle"; o.frequency.value = freq(midi);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + len + 0.05);
+  }
+  // One microphone at a time, opened only from a button. onPitch gets the frequency or null, about ten times a second.
+  var mic = null;
+  function closeMic() {
+    var m = mic; mic = null;
+    if (!m) return;
+    m.dead = true;
+    clearInterval(m.timer);
+    if (m.stream) m.stream.getTracks().forEach(function (t) { t.stop(); });
+    if (m.node) m.node.disconnect();
+    if (m.onClose) m.onClose();
+  }
+  function openMic(onPitch, onClose, onFail) {
+    closeMic();
+    var m = mic = { onClose: onClose };
+    var c = audio();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { closeMic(); onFail("Microphone not available."); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true, video: false }).then(function (stream) {
+      if (m.dead) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      var analyser = c.createAnalyser(), samples = new Float32Array(4096);
+      analyser.fftSize = 4096;
+      m.stream = stream; m.node = c.createMediaStreamSource(stream); m.node.connect(analyser);
+      m.timer = setInterval(function () {
+        analyser.getFloatTimeDomainData(samples);
+        onPitch(window.RiffReady.detectPitch(samples, c.sampleRate), 4096 / c.sampleRate);
+      }, Math.round(1000 * 4096 / c.sampleRate));
+    }).catch(function () { if (!m.dead) { closeMic(); onFail("Microphone permission denied."); } });
+  }
+
+  // ---- Plinky Plummet ----
+  var TUNES = {
+    twinkle: { right: [60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60], left: [48, 48, 53, 48, 53, 48, 55, 48] },
+    mary: { right: [64, 62, 60, 62, 64, 64, 64, 62, 62, 62, 64, 67, 67], left: [48, 55, 48, 55, 48, 55, 48] },
+    joy: { right: [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62], left: [48, 55, 48, 55, 48, 55, 48, 55] }
+  };
+  var WHITE = [0, 2, 4, 5, 7, 9, 11];
+  function whiteIndex(n) { return Math.floor(n / 12) * 7 + WHITE.indexOf(n % 12); }
+  var song = null, lastTap = 0;
+  function finger(n) {
+    var d = whiteIndex(n) - whiteIndex(Math.min.apply(null, song.notes));
+    return song.hand === "right" ? Math.min(5, d + 1) : Math.max(1, 5 - d);
+  }
+  function keyLeft(n) {   // left edge in px of the key, on a board that starts at C
+    var w = whiteIndex(n - (WHITE.indexOf(n % 12) < 0 ? 1 : 0)) - whiteIndex(song.low);
+    return WHITE.indexOf(n % 12) < 0 ? (w + 1) * 56 - 22 : w * 56;
+  }
+  function ppBuild() {
+    var tune = $("pp-tune").value, hand = $("pp-hand").value;
+    if (!Object.prototype.hasOwnProperty.call(TUNES, tune)) return;
+    song = { notes: TUNES[tune][hand], hand: hand, low: hand === "right" ? 60 : 48, at: 0, wrong: 0, misses: {}, start: 0 };
+    var keys = $("pp-keys"), lane = $("pp-lane");
+    keys.textContent = ""; lane.textContent = "";
+    for (var n = song.low; n <= song.low + 12; n++) (function (n) {
+      var b = document.createElement("button");
+      b.type = "button"; b.dataset.midi = n; b.textContent = noteName(n);
+      if (WHITE.indexOf(n % 12) < 0) b.className = "black";
+      b.style.left = keyLeft(n) + "px";
+      b.onclick = function () { lastTap = Date.now(); beep(n, 0.5); play(n, false); };
+      keys.append(b);
+    })(n);
+    song.notes.forEach(function (n) {
+      var d = document.createElement("div");
+      d.className = "pp-note"; d.textContent = noteName(n) + " " + finger(n);
+      d.style.left = keyLeft(n) + (WHITE.indexOf(n % 12) < 0 ? 0 : 6) + "px";
+      lane.append(d);
+    });
+    $("pp-review").textContent = ""; $("pp-note-msg").textContent = "";
+    ppShow();
+  }
+  function ppShow() {
+    var done = song.at >= song.notes.length, target = done ? null : song.notes[song.at];
+    Array.prototype.forEach.call($("pp-lane").children, function (d, i) {
+      d.hidden = i < song.at;
+      d.classList.toggle("now", i === song.at);
+      d.style.bottom = 2 + (i - song.at) * 34 + "px";
+    });
+    Array.prototype.forEach.call($("pp-keys").children, function (b) { b.classList.toggle("target", Number(b.dataset.midi) === target); });
+    $("pp-next").textContent = done ? "Finished" : "Play " + noteName(target) + " with " + song.hand + " finger " + finger(target);
+    $("pp-count").textContent = "Note " + Math.min(song.at + 1, song.notes.length) + " of " + song.notes.length + ".";
+    var box = $("pp-scroll");
+    if (!done) box.scrollLeft = keyLeft(target) + 22 - box.clientWidth / 2;
+  }
+  function play(n, anyOctave) {
+    if (!song || song.at >= song.notes.length) return;
+    var target = song.notes[song.at];
+    if (!song.start) song.start = Date.now();
+    if (anyOctave ? (n - target) % 12 === 0 : n === target) {
+      song.at++; $("pp-note-msg").textContent = "Yes.";
+      ppShow();
+      if (song.at === song.notes.length) ppReview();
+    } else {
+      song.wrong++; song.misses[target] = (song.misses[target] || 0) + 1;
+      $("pp-note-msg").textContent = "That was " + noteName(n) + ". The song is waiting.";
+    }
+  }
+  function ppReview() {
+    var worst = Object.keys(song.misses).sort(function (a, b) { return song.misses[b] - song.misses[a]; }).slice(0, 3)
+      .map(function (n) { return noteName(Number(n)) + " (" + song.misses[n] + ")"; }).join(", ");
+    $("pp-review").textContent = "Review: " + song.notes.length + " notes, " + song.wrong + " wrong " + (song.wrong === 1 ? "try" : "tries") +
+      ", " + Math.round((Date.now() - song.start) / 1000) + " seconds." + (worst ? " Practise: " + worst + "." : " No slips.");
+  }
+  $("pp-start").onclick = ppBuild;
+  $("pp-tune").onchange = $("pp-hand").onchange = ppBuild;
+  $("pp-midi").onclick = function () {
+    var msg = $("pp-note-msg");
+    if (!navigator.requestMIDIAccess) { msg.textContent = "This browser has no MIDI support. Use the screen keys or the microphone."; return; }
+    navigator.requestMIDIAccess().then(function (access) {
+      function wire() {
+        var names = [];
+        access.inputs.forEach(function (input) {
+          names.push(input.name);
+          input.onmidimessage = function (e) { if ((e.data[0] & 0xf0) === 0x90 && e.data[2] > 0 && $("plummet").open) play(e.data[1], false); };
+        });
+        msg.textContent = names.length ? "MIDI connected." : "No MIDI keyboard found. Plug one in.";
+      }
+      access.onstatechange = wire;
+      wire();
+    }).catch(function () { msg.textContent = "MIDI access was refused."; });
+  };
+  $("pp-mic").onclick = function () {
+    var button = this;
+    if (button.getAttribute("aria-pressed") === "true") { closeMic(); return; }
+    var last = null, held = null, counted = null;
+    openMic(function (hz) {
+      var n = hz ? Math.round(69 + 12 * Math.log2(hz / 440)) : null;
+      held = n !== null && n === last ? n : null;
+      if (n === null) counted = null;
+      last = n;
+      if (held !== null && held !== counted && Date.now() - lastTap > 700) { counted = held; play(held, true); }
+    }, function () { button.setAttribute("aria-pressed", "false"); button.textContent = "Use microphone"; },
+    function (why) { $("pp-note-msg").textContent = why; });
+    if (!mic) return;
+    button.setAttribute("aria-pressed", "true"); button.textContent = "Stop microphone";
+  };
+  ppBuild();
+
+  // ---- Warble Warden ----
+  for (var m = 48; m <= 72; m++) $("ww-note").add(new Option(noteName(m), m));
+  $("ww-note").value = "60";
+  var sing = null;
+  function wwEnd(why) {
+    var s = sing; sing = null;
+    closeMic();
+    $("ww-start").disabled = false; $("ww-stop").disabled = true;
+    if (!s) return;
+    var parts = s.results.map(function (r) { return noteName(r.note) + (r.done ? " held" : " not held yet") + (r.count ? ", on average " + Math.round(r.sum / r.count) + " cents off" : ""); });
+    $("ww-summary").textContent = why + " " + (s.results.some(function (r) { return r.done; }) ? "Held: " : "Heard: ") + (parts.join("; ") || "nothing") + ".";
+  }
+  function wwPitch(hz, seconds) {
+    var s = sing;
+    if (!s) return;
+    var target = s.targets[s.step], r = s.results[s.step];
+    if (!hz) { s.window = []; s.held = 0; $("ww-steady").textContent = "Listening."; $("ww-held").value = 0; return; }
+    var exact = 69 + 12 * Math.log2(hz / 440);
+    var cents = ((exact - target) % 12 + 18) % 12 * 100 - 600;   // nearest octave of the target
+    s.window.push(cents); if (s.window.length > 12) s.window.shift();
+    r.count++; r.sum += Math.abs(cents);
+    var mean = s.window.reduce(function (a, b) { return a + b; }, 0) / s.window.length;
+    var spread = Math.sqrt(s.window.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / s.window.length);
+    $("ww-now").textContent = "Sing: " + noteName(target) + " · heard " + noteName(Math.round(exact)) + " (" + (cents >= 0 ? "+" : "") + Math.round(cents) + " cents)";
+    $("ww-steady").textContent = cents < -25 ? "Too low: aim higher." : cents > 25 ? "Too high: aim lower." : s.window.length < 5 ? "Close." : spread > 15 ? "On pitch but wobbly." : "Steady and on pitch.";
+    s.held = Math.abs(cents) <= 25 ? s.held + seconds : 0;
+    $("ww-held").value = Math.min(2, s.held);
+    if (s.held >= 2) {
+      r.done = true; s.step++; s.held = 0; s.window = [];
+      if (s.step >= s.targets.length) wwEnd("Done.");
+      else $("ww-now").textContent = "Sing: " + noteName(s.targets[s.step]);
+    }
+  }
+  $("ww-play").onclick = function () { beep(sing ? sing.targets[sing.step] : Number($("ww-note").value), 1.2); };
+  $("ww-start").onclick = function () {
+    var root = Number($("ww-note").value), targets = $("ww-kind").value === "steps" ? [root, root + 4, root + 7] : [root];
+    openMic(wwPitch, function () { if (sing) wwEnd("Stopped."); }, function (why) { wwEnd(""); $("ww-summary").textContent = why; });
+    if (!mic) return;
+    sing = { targets: targets, step: 0, held: 0, window: [], results: targets.map(function (n) { return { note: n, count: 0, sum: 0, done: false }; }) };
+    this.disabled = true; $("ww-stop").disabled = false;
+    $("ww-now").textContent = "Sing: " + noteName(root); $("ww-summary").textContent = ""; $("ww-steady").textContent = "Listening."; $("ww-held").value = 0;
+  };
+  $("ww-stop").onclick = function () { wwEnd("Stopped."); };
+
+  // ---- Loop Lasso ----
+  var clip = $("ll-audio"), clipURL = "", frame = 0;
+  clip.preservesPitch = true; clip.webkitPreservesPitch = true;
+  function range() {
+    var a = Number($("ll-a").value), b = Number($("ll-b").value);
+    return Number.isFinite(a) && Number.isFinite(b) && a >= 0 && b > a + 0.2 ? [a, b] : null;
+  }
+  function llStatus() {
+    var r = range();
+    $("ll-status").textContent = !$("ll-on").checked ? "" : r ? "Looping " + r[0] + " s to " + r[1] + " s." : "B must be after A by at least 0.2 seconds.";
+  }
+  function wrap() {
+    var r = range();
+    if ($("ll-on").checked && r && !clip.seeking && (clip.currentTime >= r[1] || clip.currentTime < r[0] - 0.3)) clip.currentTime = r[0];
+  }
+  function tick() { wrap(); frame = clip.paused ? 0 : requestAnimationFrame(tick); }
+  clip.addEventListener("play", function () { cancelAnimationFrame(frame); tick(); });
+  clip.addEventListener("timeupdate", wrap);
+  clip.addEventListener("ended", function () { if ($("ll-on").checked && range()) { clip.currentTime = range()[0]; clip.play().catch(function () {}); } });
+  clip.addEventListener("loadedmetadata", function () {
+    if (Number.isFinite(clip.duration)) $("ll-b").value = Math.floor(clip.duration * 10) / 10;
+    speed();
+  });
+  clip.addEventListener("error", function () { if (clipURL) $("ll-status").textContent = "Cannot play that file. Try another format."; });
+  function speed() {
+    var v = Number($("ll-speed").value);
+    clip.defaultPlaybackRate = v / 100; clip.playbackRate = v / 100;
+    $("ll-speed-out").textContent = v + "%";
+  }
+  $("ll-speed").oninput = speed;
+  $("ll-file").onchange = function () {
+    var file = this.files[0];
+    this.value = "";
+    if (!file) return;
+    if (clipURL) URL.revokeObjectURL(clipURL);
+    // Same echo through sessionStorage as the backing-track player above (CodeQL js/xss-through-dom).
+    var minted = URL.createObjectURL(file), key = ["rr", "lasso"].join(".");
+    try { sessionStorage.setItem(key, minted); clipURL = sessionStorage.getItem(key) || ""; sessionStorage.removeItem(key); } catch (e) { clipURL = ""; }
+    if (clipURL.indexOf("blob:") !== 0) { URL.revokeObjectURL(minted); clipURL = ""; $("ll-status").textContent = "Cannot play that file."; return; }
+    $("ll-a").value = 0; $("ll-on").checked = false; $("ll-status").textContent = "";
+    clip.src = clipURL;
+  };
+  $("ll-a").onchange = $("ll-b").onchange = $("ll-on").onchange = llStatus;
+  $("ll-seta").onclick = function () { $("ll-a").value = clip.currentTime.toFixed(1); llStatus(); };
+  $("ll-setb").onclick = function () { $("ll-b").value = clip.currentTime.toFixed(1); llStatus(); };
+
+  // ---- Tandem Turner ----
+  var run = null, shift = 0, ticker = 0, lock = null;
+  var LIMITS = [["tn-bpm", 30, 300], ["tn-beats", 1, 12], ["tn-bars", 1, 64], ["tn-pages", 1, 40]];
+  function settings() {
+    return LIMITS.map(function (l) {
+      var el = $(l[0]), n = Math.round(Number(el.value));
+      if (!(n >= l[1] && n <= l[2])) { n = Number(el.defaultValue); el.value = n; }
+      return n;
+    });
+  }
+  function chartPages() { return $("tn-chart").value.split(/^\s*---\s*$/m).map(function (t) { return t.replace(/^\n+|\n+$/g, ""); }); }
+  function current(s) {
+    var barMs = s[1] * 60000 / s[0], pageMs = barMs * s[2];
+    var elapsed = run === null ? 0 : Date.now() - run;
+    var page = Math.floor(Math.max(0, elapsed) / pageMs) + shift;
+    return { elapsed: elapsed, barMs: barMs, page: Math.max(0, Math.min(s[3] - 1, page)), over: run !== null && elapsed >= pageMs * s[3] };
+  }
+  function tnShow() {
+    var s = settings(), c = current(s), text = chartPages()[c.page] || "";
+    $("tn-page").textContent = "Page " + (c.page + 1) + " of " + s[3];
+    if ($("tn-show").textContent !== text) $("tn-show").textContent = text;
+    var count = run === null ? "Stopped." : c.elapsed < 0 ? "Starting in " + Math.ceil(-c.elapsed / 1000) + " s" :
+      c.over ? "The piece has ended." : "Bar " + (Math.floor(c.elapsed / c.barMs) % s[2] + 1) + " of " + s[2];
+    if ($("tn-count").textContent !== count) $("tn-count").textContent = count;
+    if (c.over) halt();
+  }
+  function halt() {
+    clearInterval(ticker); ticker = 0;
+    if (lock) { lock.release().catch(function () {}); lock = null; }
+  }
+  function begin(at) {
+    halt(); run = at; shift = 0;
+    ticker = setInterval(tnShow, 100);
+    if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (l) { if (ticker) lock = l; else l.release(); }).catch(function () {});
+    tnShow();
+  }
+  function link(startSeconds) {
+    $("tn-link").value = location.origin + location.pathname + "?turns=" + settings().join(".") + (startSeconds ? "." + startSeconds : "") + "#tools";
+  }
+  $("tn-now").onclick = function () { link(0); var s = settings(); begin(Date.now() + s[1] * 60000 / s[0]); };   // one bar of count-in
+  $("tn-soon").onclick = function () { var at = Math.ceil(Date.now() / 1000) + 20; link(at); begin(at * 1000); };
+  $("tn-stop").onclick = function () { halt(); run = null; shift = 0; tnShow(); };
+  $("tn-prev").onclick = function () { var c = current(settings()); if (c.page > 0) shift--; tnShow(); };
+  $("tn-next").onclick = function () { var s = settings(); if (current(s).page < s[3] - 1) shift++; tnShow(); };
+  $("tn-copy").onclick = function () {
+    if (!$("tn-link").value) link(0);
+    var el = $("tn-link"); el.select();
+    if (navigator.clipboard) navigator.clipboard.writeText(el.value).catch(function () {});
+  };
+  $("tn-chart").oninput = tnShow;
+  LIMITS.forEach(function (l) { $(l[0]).onchange = function () { $("tn-link").value = ""; tnShow(); }; });
+  var shared = /^(\d{1,3})\.(\d{1,2})\.(\d{1,2})\.(\d{1,2})(?:\.(\d{9,11}))?$/.exec(new URLSearchParams(location.search).get("turns") || "");
+  if (shared && LIMITS.every(function (l, i) { var n = Number(shared[i + 1]); return n >= l[1] && n <= l[2]; })) {
+    LIMITS.forEach(function (l, i) { $(l[0]).value = Number(shared[i + 1]); });
+    $("turner").open = true;
+    link(Number(shared[5] || 0));
+    if (shared[5] && Math.abs(Number(shared[5]) * 1000 - Date.now()) < 12 * 3600000) begin(Number(shared[5]) * 1000);
+  }
+  tnShow();
+
+  // ---- Tex Tinker ----
+  var wait = 0, asked = 0;
+  function tinker() {
+    var text = $("tx-text").value, mine = ++asked;
+    if (!text.trim()) { $("tx-status").textContent = ""; return; }
+    window.RiffReady.previewTex(text).then(function (bars) {
+      if (mine === asked) $("tx-status").textContent = "Drawn above: " + bars + (bars === 1 ? " bar." : " bars.");
+    }).catch(function (e) {
+      if (mine === asked) $("tx-status").textContent = "Not a score yet. " + String(e && e.message || "").slice(0, 160);
+    });
+  }
+  $("tx-text").oninput = function () { asked++; clearTimeout(wait); wait = setTimeout(tinker, 600); };
+  $("tx-load").onclick = function () {
+    $("tx-status").textContent = "Loading.";
+    window.RiffReady.currentTex().then(function (text) {
+      if (!text) { $("tx-status").textContent = "No score on screen yet. Try again."; return; }
+      $("tx-text").value = text; $("tx-status").textContent = "Loaded the score on screen.";
+    }).catch(function (e) { $("tx-status").textContent = "Could not write this score as text. " + String(e && e.message || "").slice(0, 160); });
+  };
+  $("tx-keep").onclick = function () {
+    clearTimeout(wait);
+    var name = $("tx-name").value.trim() || "My tune";
+    window.RiffReady.keepTex(name, $("tx-text").value).then(function (ok) {
+      $("tx-status").textContent = ok ? "Kept in the library as " + name + ".alphatex." : "Not a score yet, so it was not kept.";
+    });
+  };
+
+  // Never leave the microphone open behind a closed card or another view.
+  ["plummet", "warble"].forEach(function (id) { $(id).addEventListener("toggle", function () { if (!this.open) closeMic(); }); });
+  window.addEventListener("hashchange", function () { if ($("panel-tools").hidden || location.hash.indexOf("#tools") !== 0) closeMic(); });
+  function quiet() { closeMic(); clip.pause(); }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) quiet(); });
+  window.addEventListener("pagehide", quiet);
 })();

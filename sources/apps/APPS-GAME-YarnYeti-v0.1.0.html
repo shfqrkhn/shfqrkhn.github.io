@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AzgvYV0xm1UuoYUi2QhsyTCDBrr6Jxm5OVU6fUMsi94='; style-src 'sha256-aAuhnD46lqLSdf9TCh5pkrppR5viQ6wwDFpN48kJ+0U='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7Y9hTLF9TkIkJMr9FHKNNYdwblYTBdfEeF7zvYDcIho='; style-src 'sha256-4j2fVX8wC9oh6EaU8/PZFcUj45QVSUU9Pcbo1eyzMII='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Pass-along stories and games by link.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -131,7 +131,7 @@ textarea{min-height:88px;resize:vertical}
 .btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
 .btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
 .btn[aria-disabled=true]{cursor:default}
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:var(--s2) 0}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:var(--s2) 0}
 .page h2{margin-top:0}
 .field{display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0;margin:var(--s2) 0}
 .row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:end;margin:var(--s2) 0}
@@ -149,6 +149,18 @@ textarea{min-height:88px;resize:vertical}
 #msg,#kept{min-height:1.5em;margin:var(--s2) 0}
 #kept:empty{display:none}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
+#pad{display:block;width:100%;max-width:320px;aspect-ratio:1;border:1px solid var(--line);border-radius:10px;background:var(--card);touch-action:none;cursor:crosshair}
+.board{display:grid;grid-template-columns:repeat(var(--cols),var(--cell));justify-content:start;margin:var(--s2) 0}
+.board.go{--cols:7;--cell:44px}.board.bagh{--cols:5;--cell:56px}.board.ur{--cols:3;--cell:44px;gap:4px}
+.pt{width:var(--cell);height:var(--cell);padding:0;border:0;background:none;cursor:pointer}
+.board svg{display:block;width:100%;height:100%}
+.board .ln{fill:none;stroke:var(--mut);stroke-width:1}
+.black{fill:var(--fg);stroke:var(--fg)}.white{fill:var(--card);stroke:var(--fg);stroke-width:1.5}
+.tiger{fill:hsl(28 80% 48%);stroke:#1a1208;stroke-width:1.5}.stripe{fill:none;stroke:#1a1208;stroke-width:2;stroke-linecap:round}
+.goat{fill:#f4f0e6;stroke:#1a1208;stroke-width:1.5}.horn{fill:none;stroke:var(--fg);stroke-width:2.5;stroke-linecap:round}
+.pick{fill:none;stroke:var(--acc);stroke-width:3}
+.sq{width:var(--cell);height:var(--cell);border:1px solid var(--line);border-radius:8px}
+.rose{fill:none;stroke:var(--acc);stroke-width:1.5}.under{opacity:.25}
 </style>
 </head>
 <body>
@@ -163,10 +175,11 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
   </div>
   <main id="main" tabindex="-1" class="page">
-    <p class="note">Stories and games to pass on. Saved on this device only. A link holds its story or game after the # sign, so nothing in it is sent to a server.</p>
+    <p class="note">Stories, drawings and games to pass on. Saved on this device only. A link holds its story or game after the # sign, so nothing in it is sent to a server.</p>
     <nav class="modes" aria-label="Parts">
       <button class="btn" type="button" data-tab="story">Story</button>
       <button class="btn" type="button" data-tab="games">Games</button>
+      <button class="btn" type="button" data-tab="boards">Boards</button>
       <button class="btn" type="button" data-tab="tale">Adventure</button>
     </nav>
     <p id="kept" role="alert"></p>
@@ -188,6 +201,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <div class="row"><button class="btn" type="button" id="storyShare">Make link</button></div>
       <label class="field" id="storyBox" hidden>Link to send <input id="storyLink" type="text" readonly></label>
       <div class="row"><button class="btn" type="button" id="storyNew">New story</button></div>
+      <h2>Squiggle Satchel: a drawing to pass on</h2>
+      <p class="note" id="padHelp">Draw with a finger or mouse. With a keyboard: focus the picture, move with the arrow keys, press Space to put the pen down or lift it. Send the link and the next person adds to it.</p>
+      <canvas id="pad" width="320" height="320" tabindex="0" role="application" aria-label="Drawing pad" aria-describedby="padHelp"></canvas>
+      <p class="note" id="inkSize" aria-live="polite"></p>
+      <div class="row"><button class="btn" type="button" id="inkUndo">Undo line</button><button class="btn" type="button" id="sketchShare">Make drawing link</button><button class="btn" type="button" id="inkNew">Clear drawing</button></div>
+      <label class="field" id="sketchBox" hidden>Drawing link to send <input id="sketchLink" type="text" readonly></label>
     </section>
 
     <section class="card" id="tab-games" hidden>
@@ -204,6 +223,19 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <div class="row"><button class="btn" type="button" id="fourShare">Make four-in-a-row link</button></div>
       <label class="field" id="fourBox" hidden>Link to send <input id="fourLink" type="text" readonly></label>
       <div class="row"><button class="btn" type="button" id="fourNew">Clear four-in-a-row</button></div>
+    </section>
+
+    <section class="card" id="tab-boards" hidden>
+      <h2>Pebble Parlour: old board games</h2>
+      <p class="note">Two players on one phone, or take a turn, make a link and send it. A link holds every move and dice roll, so this works on trust.</p>
+      <label class="field">Board game <select id="boardKind"><option value="go">Go on a small board (7 by 7)</option><option value="ur">Royal Game of Ur</option><option value="bagh">Bagh Chal (tigers and goats)</option></select></label>
+      <p class="note" id="boardRules"></p>
+      <p id="boardState" aria-live="polite"></p>
+      <p class="note" id="boardScore"></p>
+      <div id="board" class="board"></div>
+      <div class="row" id="boardActs"></div>
+      <div class="row"><button class="btn" type="button" id="boardShare">Make board link</button><button class="btn" type="button" id="boardNew">Clear board</button></div>
+      <label class="field" id="boardBox" hidden>Link to send <input id="boardLink" type="text" readonly></label>
     </section>
 
     <section class="card" id="tab-tale" hidden>
@@ -243,10 +275,13 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   var STORE = "omn.games.yarnyeti.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var LINES = 40, LINE = 200, SCENES = 20, SCENE = 400, CHOICES = 4, LABEL = 60, TITLE = 60;
   var LINK_MAX = 64000;   // larger than the longest link a valid story or game can make
+  // A drawing is a list of lines; a line is pairs of characters, each pair one point on a 64 by 64 grid.
+  var INK = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", STROKES = 300, INKMAX = 6000, DRAW_LINK = 2000;
+  var BOARD = { go: 500, ur: 2000, bagh: 600 };   // most moves kept per board game
   var BAD = /[\u0000-\u0009\u000B-\u001F\u007F]/g;   // control characters; a new line is allowed
 
   function fresh() {
-    return { app: "yarnyeti", schema: 1, story: { lines: [], done: false }, ttt: [], four: [],
+    return { app: "yarnyeti", schema: 1, story: { lines: [], done: false }, ttt: [], four: [], sketch: [], pebbles: { go: [], ur: [], bagh: [] },
       tale: { title: "", scenes: [{ text: "", choices: [] }] } };
   }
 
@@ -297,10 +332,143 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       }) };
     }) };
   }
+  function sketch(v) {
+    var total = 0;
+    return arr(v, STROKES).map(function (s) {
+      need(typeof s === "string" && s.length >= 2 && s.length % 2 === 0 && /^[A-Za-z0-9_-]+$/.test(s));
+      total += s.length; need(total <= INKMAX); return s;
+    });
+  }
+
+  // ----- board game rules: each replays the move list and throws on any move the rules do not allow -----
+  function go(moves) {   // 0..48 places a stone, 49 passes
+    var N = 7, board = [], passes = 0, taken = [0, 0], seen = {}, i;
+    for (i = 0; i < N * N; i++) board.push("");
+    seen[board.join()] = true;
+    function near(p) {
+      var r = Math.floor(p / N), c = p % N, out = [];
+      if (r) out.push(p - N); if (r < N - 1) out.push(p + N); if (c) out.push(p - 1); if (c < N - 1) out.push(p + 1);
+      return out;
+    }
+    function group(b, p) {   // the connected points like p, and what borders them
+      var list = [p], done = {}, edge = {};
+      done[p] = true;
+      for (var k = 0; k < list.length; k++) near(list[k]).forEach(function (q) {
+        if (b[q] !== b[p]) edge[b[q]] = (edge[b[q]] || []).concat(q);
+        else if (!done[q]) { done[q] = true; list.push(q); }
+      });
+      return { list: list, edge: edge };
+    }
+    moves.forEach(function (m, n) {
+      need(passes < 2); int(m, 0, N * N);
+      if (m === N * N) { passes++; return; }
+      var me = n % 2 ? "w" : "b", them = n % 2 ? "b" : "w", next = board.slice();
+      need(!next[m]); next[m] = me;
+      near(m).forEach(function (q) {
+        if (next[q] !== them) return;
+        var g = group(next, q);
+        if (!g.edge[""]) { taken[n % 2] += g.list.length; g.list.forEach(function (x) { next[x] = ""; }); }
+      });
+      need(group(next, m).edge[""]);       // no suicide
+      var key = next.join(); need(!seen[key]);   // ko: the board may never repeat
+      seen[key] = true; board = next; passes = 0;
+    });
+    var over = passes === 2, score = [0, 7.5], counted = {};
+    if (over) board.forEach(function (v, p) {   // area score: stones, plus empty areas touching one colour only
+      if (v) { score[v === "b" ? 0 : 1]++; return; }
+      if (counted[p]) return;
+      var g = group(board, p); g.list.forEach(function (x) { counted[x] = true; });
+      if (!!g.edge.b !== !!g.edge.w) score[g.edge.b ? 0 : 1] += g.list.length;
+    });
+    return { board: board, turn: moves.length % 2, over: over, taken: taken, score: score, passed: passes === 1 };
+  }
+
+  // Ur: squares 1 to 14 are a side's path, 0 is waiting, 15 is home. A list entry is a dice total (0 to 4),
+  // or, after a roll that can be used, the square the moved piece starts on.
+  function ur(moves) {
+    var at = [[0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0]], turn = 0, roll = null, over = false, passed = "";
+    function froms() {
+      var me = at[turn], them = at[1 - turn], out = [];
+      me.forEach(function (f) {
+        var to = f + roll;
+        if (f === 15 || to > 15 || out.indexOf(f) >= 0 || (to < 15 && me.indexOf(to) >= 0) || (to === 8 && them.indexOf(8) >= 0)) return;
+        out.push(f);
+      });
+      return out.sort(function (a, b) { return a - b; });
+    }
+    moves.forEach(function (m) {
+      need(!over);
+      if (roll === null) {
+        int(m, 0, 4); roll = m; passed = "";
+        if (!roll || !froms().length) { passed = (turn ? "Moon" : "Sun") + " rolled " + roll + " and could not move."; turn = 1 - turn; roll = null; }
+        return;
+      }
+      need(froms().indexOf(m) >= 0);
+      var to = m + roll;
+      at[turn][at[turn].indexOf(m)] = to;
+      if (to >= 5 && to <= 12) { var hit = at[1 - turn].indexOf(to); if (hit >= 0) at[1 - turn][hit] = 0; }
+      over = at[turn].every(function (x) { return x === 15; });
+      if (!over && to !== 4 && to !== 8 && to !== 14) turn = 1 - turn;   // a flower square gives another turn
+      roll = null;
+    });
+    return { at: at, turn: turn, roll: roll, over: over, passed: passed, froms: roll === null ? [] : froms() };
+  }
+
+  // Bagh Chal: 5 by 5 points. A goat is placed by its point; every other move is from * 25 + to.
+  function links(p) {   // neighbours along the drawn lines, with the direction
+    var r = Math.floor(p / 5), c = p % 5, out = [];
+    [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (d) {
+      var y = r + d[0], x = c + d[1];
+      if (y >= 0 && y < 5 && x >= 0 && x < 5 && (!d[0] || !d[1] || (r + c) % 2 === 0)) out.push({ to: y * 5 + x, d: d });
+    });
+    return out;
+  }
+  function baghMoves(board, side, placed) {
+    var out = [];
+    board.forEach(function (v, p) {
+      if (side === "G" && placed < 20) { if (!v) out.push({ m: p, from: -1, to: p }); return; }
+      if (v !== side) return;
+      links(p).forEach(function (l) {
+        if (!board[l.to]) out.push({ m: p * 25 + l.to, from: p, to: l.to });
+        else if (side === "T" && board[l.to] === "G") {
+          var y = Math.floor(l.to / 5) + l.d[0], x = l.to % 5 + l.d[1], far = y * 5 + x;
+          if (y >= 0 && y < 5 && x >= 0 && x < 5 && !board[far]) out.push({ m: p * 25 + far, from: p, to: far, takes: l.to });
+        }
+      });
+    });
+    return out;
+  }
+  function bagh(moves) {
+    var board = [], placed = 0, taken = 0, win = "", seen = {};
+    for (var i = 0; i < 25; i++) board.push(i === 0 || i === 4 || i === 20 || i === 24 ? "T" : "");
+    moves.forEach(function (m, n) {
+      need(!win); int(m, 0, 624);
+      var side = n % 2 ? "T" : "G", found = baghMoves(board, side, placed).filter(function (x) { return x.m === m; })[0];
+      need(found);
+      if (found.from < 0) placed++; else board[found.from] = "";
+      board[found.to] = side;
+      if (found.takes !== undefined) { board[found.takes] = ""; taken++; }
+      var next = side === "G" ? "T" : "G";
+      if (taken >= 5) win = "T";
+      else if (!baghMoves(board, next, placed).length) win = side;
+      else if (placed === 20) { var key = next + board.join(); seen[key] = (seen[key] || 0) + 1; if (seen[key] === 3) win = "draw"; }
+    });
+    var turn = moves.length % 2 ? "T" : "G";
+    return { board: board, placed: placed, taken: taken, win: win, turn: turn, moves: win ? [] : baghMoves(board, turn, placed) };
+  }
+  // named calls, not a lookup by string: the board name can come from the page
+  function rules(kind, moves) { return kind === "go" ? go(moves) : kind === "ur" ? ur(moves) : bagh(moves); }
+  function pebble(kind, v) { rules(kind, arr(v, BOARD[kind])); return v.slice(); }
+
   function clean(v) {
-    obj(v, "app,four,schema,story,tale,ttt"); need(v.app === "yarnyeti" && v.schema === 1);
-    return { app: "yarnyeti", schema: 1, story: story(obj(v.story, "done,lines")), ttt: game("ttt", v.ttt), four: game("four", v.four),
-      tale: tale(obj(v.tale, "scenes,title")) };
+    need(v && typeof v === "object" && !Array.isArray(v));
+    var w = { sketch: [], pebbles: { go: [], ur: [], bagh: [] } };   // copies made before these parts existed lack them
+    Object.keys(v).forEach(function (k) { w[k] = v[k]; });
+    obj(w, "app,four,pebbles,schema,sketch,story,tale,ttt"); need(w.app === "yarnyeti" && w.schema === 1);
+    var b = obj(w.pebbles, "bagh,go,ur");
+    return { app: "yarnyeti", schema: 1, story: story(obj(w.story, "done,lines")), ttt: game("ttt", w.ttt), four: game("four", w.four),
+      sketch: sketch(w.sketch), pebbles: { go: pebble("go", b.go), ur: pebble("ur", b.ur), bagh: pebble("bagh", b.bagh) },
+      tale: tale(obj(w.tale, "scenes,title")) };
   }
 
   function $(id) { return document.getElementById(id); }
@@ -348,6 +516,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   function paintLook() {
     root.setAttribute("data-look", look);
     var lb = $("look"), d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark";
+    if (data) paintPad();
     lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
   }
 
@@ -358,29 +527,42 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     return "#y1." + btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
   function decode(fragment) {   // hostile input: size first, then exact shape
-    need(fragment.length <= LINK_MAX && /^#y1\.[A-Za-z0-9_-]+$/.test(fragment));
+    need(fragment.length <= LINK_MAX);
+    if (fragment.slice(0, 5) === "#yd1.") return { k: "sketch", value: sketch(fragment.slice(5).split(".")) };
+    need(/^#y1\.[A-Za-z0-9_-]+$/.test(fragment));
     var s = atob(fragment.slice(4).replace(/-/g, "+").replace(/_/g, "/")), bytes = new Uint8Array(s.length);
     for (var i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
     var v = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
     need(v && typeof v === "object");
     if (v.k === "story") return { k: v.k, value: story(obj(v, "done,k,lines")) };
     if (v.k === "ttt" || v.k === "four") return { k: v.k, value: game(v.k, obj(v, "k,moves").moves) };
+    if (v.k === "go" || v.k === "ur" || v.k === "bagh") return { k: v.k, value: pebble(v.k, obj(v, "k,moves").moves) };
     need(v.k === "tale");
     return { k: v.k, value: tale(obj(v, "k,scenes,title")) };
   }
+  function isBoard(k) { return Object.prototype.hasOwnProperty.call(BOARD, k); }
+  function part(d, k) { return isBoard(k) ? d.pebbles[k] : d[k]; }
+  function address() { return location.protocol === "file:" ? "" : location.origin + location.pathname; }
+  function sketchLink() { return address() + "#yd1." + data.sketch.join("."); }
   function share(k) {
     var v = k === "story" ? { k: k, lines: data.story.lines, done: data.story.done }
-      : k === "tale" ? { k: k, title: data.tale.title, scenes: data.tale.scenes } : { k: k, moves: data[k] };
+      : k === "tale" ? { k: k, title: data.tale.title, scenes: data.tale.scenes } : { k: k, moves: part(data, k) };
+    var id = isBoard(k) ? "board" : k;
+    if (k === "sketch") {
+      if (!data.sketch.length) { say("Draw something first."); return; }
+      var size = sketchLink().length;
+      if (size > DRAW_LINK) { $("sketchBox").hidden = true; say("This drawing is too big for a link: " + size + " characters, and the limit here is " + DRAW_LINK + ". Undo some lines, or use Save a copy."); return; }
+    }
     // A page opened from a file has no address others can use, and its path is private.
-    var link = (location.protocol === "file:" ? "" : location.origin + location.pathname) + encode(v), box = $(k + "Link");
-    $(k + "Box").hidden = false; box.value = link; box.focus(); box.select();
+    var link = k === "sketch" ? sketchLink() : address() + encode(v), box = $(id + "Link");
+    $(id + "Box").hidden = false; box.value = link; box.focus(); box.select();
     var byHand = function () { say("Copy the link in the box and send it."); };
     if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { say("Link copied."); }, byHand); else byHand();
   }
   // Does the link carry on from what is here (or repeat it)? If not, ask before replacing.
   function follows(k, next) {
-    var cur = data[k], start = function (a, b) { return a.every(function (x, i) { return x === b[i]; }); };
-    if (JSON.stringify(cur) === JSON.stringify(next) || JSON.stringify(cur) === JSON.stringify(fresh()[k])) return true;
+    var cur = part(data, k), start = function (a, b) { return a.every(function (x, i) { return x === b[i]; }); };
+    if (JSON.stringify(cur) === JSON.stringify(next) || JSON.stringify(cur) === JSON.stringify(part(fresh(), k))) return true;
     if (k === "story") return !cur.done && start(cur.lines, next.lines);
     return k !== "tale" && start(cur, next);
   }
@@ -388,11 +570,11 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var link;
     try { link = decode(fragment); } catch (e) { say("That link is broken or too long, so nothing was changed."); return; }
     if (stored() !== seen) data = load();
-    var k = link.k, names = { story: "story", ttt: "tic-tac-toe game", four: "four-in-a-row game", tale: "adventure" };
+    var k = link.k, names = { story: "story", ttt: "tic-tac-toe game", four: "four-in-a-row game", tale: "adventure", sketch: "drawing", go: "Go game", ur: "Ur game", bagh: "Bagh Chal game" };
     if (!follows(k, link.value) && !confirm("Replace your " + names[k] + " with the one in the link?")) { paint(); say("Link not opened. Nothing was changed."); return; }
-    data[k] = link.value;
+    if (isBoard(k)) { data.pebbles[k] = link.value; $("boardKind").value = k; picked = -1; } else data[k] = link.value;
     if (k === "tale") { scene = 0; $("player").hidden = true; }
-    show(k === "ttt" || k === "four" ? "games" : k);
+    show(k === "ttt" || k === "four" ? "games" : k === "sketch" ? "story" : isBoard(k) ? "boards" : k);
     var ok = save(); paint(); if (ok) say("Opened the " + names[k] + " from the link.");
   }
   function fromAddress() {
@@ -454,6 +636,160 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     all("#drops button").forEach(function (b, i) { b.setAttribute("aria-disabled", f.board[i] || f.win ? "true" : "false"); });
   }
 
+  // ----- drawing -----
+  var ink = null, pen = [32, 32];   // ink: the line being drawn
+  function point(x, y) { return INK[x] + INK[y]; }
+  function paintPad() {
+    var c = $("pad").getContext("2d"), colour = getComputedStyle($("pad")).color;
+    c.clearRect(0, 0, 320, 320); c.lineWidth = 4; c.lineCap = c.lineJoin = "round"; c.strokeStyle = colour;
+    data.sketch.concat(ink ? [ink] : []).forEach(function (s) {
+      c.beginPath();
+      for (var i = 0; i < s.length; i += 2) {
+        var x = INK.indexOf(s[i]) * 5 + 2.5, y = INK.indexOf(s[i + 1]) * 5 + 2.5;
+        if (!i) c.moveTo(x, y);
+        c.lineTo(x, y);
+      }
+      c.stroke();
+    });
+    if (document.activeElement === $("pad")) { c.lineWidth = 1.5; c.beginPath(); c.arc(pen[0] * 5 + 2.5, pen[1] * 5 + 2.5, 7, 0, 7); c.stroke(); }
+  }
+  function paintSketch() {
+    var n = data.sketch.length;
+    $("inkSize").textContent = n ? "Drawing link: " + sketchLink().length + " of " + DRAW_LINK + " characters." : "Nothing drawn yet.";
+    paintPad();
+  }
+  function extend(x, y) { var p = point(x, y); if (ink.slice(-2) !== p && ink.length < 2000) { ink += p; paintPad(); } }
+  function lift() {
+    if (ink === null) return;
+    var line = ink, total = data.sketch.join("").length; ink = null;
+    if (data.sketch.length >= STROKES || total + line.length > INKMAX) { say("The drawing is full. Undo some lines first."); paintPad(); return; }
+    data.sketch.push(line); $("sketchBox").hidden = true; save(); paintSketch();
+  }
+  function spot(e) {
+    var box = $("pad").getBoundingClientRect(), f = function (v, size) { return Math.max(0, Math.min(63, Math.floor(v / size * 64))); };
+    return [f(e.clientX - box.left, box.width), f(e.clientY - box.top, box.height)];
+  }
+  $("pad").addEventListener("pointerdown", function (e) {
+    if (e.button) return;
+    e.preventDefault(); lift(); $("pad").focus(); $("pad").setPointerCapture(e.pointerId);
+    pen = spot(e); ink = point(pen[0], pen[1]); paintPad();
+  });
+  $("pad").addEventListener("pointermove", function (e) { if (ink === null || !e.buttons) return; pen = spot(e); extend(pen[0], pen[1]); });
+  $("pad").addEventListener("pointerup", lift);
+  $("pad").addEventListener("pointercancel", lift);
+  $("pad").addEventListener("keydown", function (e) {
+    var by = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
+    if (by) {
+      e.preventDefault(); pen = [Math.max(0, Math.min(63, pen[0] + by[0])), Math.max(0, Math.min(63, pen[1] + by[1]))];
+      if (ink === null) paintPad(); else extend(pen[0], pen[1]);
+    } else if (e.key === " " || e.key === "Enter") {
+      e.preventDefault();
+      if (ink === null) { ink = point(pen[0], pen[1]); paintPad(); say("Pen down."); } else { lift(); say("Pen up."); }
+    }
+  });
+  $("pad").addEventListener("focus", paintPad);
+  $("pad").addEventListener("blur", function () { lift(); paintPad(); });
+  $("inkUndo").addEventListener("click", function () { if (!data.sketch.length) return; data.sketch.pop(); say(""); save(); paint(); });
+
+  // ----- board games -----
+  var picked = -1;   // Bagh Chal: the piece chosen to move
+  var SVG = "http://www.w3.org/2000/svg";
+  function shape(svg, tag, cls, attrs) {
+    var e = document.createElementNS(SVG, tag); e.setAttribute("class", cls);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); }); svg.appendChild(e); return e;
+  }
+  function art(size) { var s = document.createElementNS(SVG, "svg"); s.setAttribute("viewBox", "0 0 " + size + " " + size); s.setAttribute("aria-hidden", "true"); return s; }
+  function playOn(kind, m) {
+    var next = data.pebbles[kind].concat([m]);
+    try { pebble(kind, next); } catch (e) { say(next.length > BOARD[kind] ? "This game is too long to keep. Clear the board." : "That move is not allowed."); return; }
+    data.pebbles[kind] = next; picked = -1; say(""); save(); paint();
+  }
+  function pointButton(label, svg, act, i) {
+    var b = el("button", null, "pt"); b.type = "button"; b.id = "pt" + i; b.setAttribute("aria-label", label);
+    b.appendChild(svg); b.addEventListener("click", act); $("board").appendChild(b);
+  }
+  function paintGo(g) {
+    var moves = data.pebbles.go;
+    g.board.forEach(function (v, p) {
+      var r = Math.floor(p / 7), c = p % 7, s = art(44);
+      shape(s, "path", "ln", { d: "M" + (c ? 0 : 22) + " 22H" + (c < 6 ? 44 : 22) + "M22 " + (r ? 0 : 22) + "V" + (r < 6 ? 44 : 22) });
+      if (v) shape(s, "circle", v === "b" ? "black" : "white", { cx: 22, cy: 22, r: 18 });
+      pointButton("Row " + (r + 1) + " column " + (c + 1) + ": " + (v ? (v === "b" ? "black" : "white") + " stone" : "empty"), s, function () { playOn("go", p); }, p);
+    });
+    $("boardState").textContent = g.over ? (g.score[0] > g.score[1] ? "Black" : "White") + " wins, " + Math.max(g.score[0], g.score[1]) + " to " + Math.min(g.score[0], g.score[1]) + "."
+      : (g.passed ? "The other side passed. " : "") + (g.turn ? "White" : "Black") + " to play.";
+    $("boardScore").textContent = moves.length + " moves. Stones taken by Black: " + g.taken[0] + ", by White: " + g.taken[1] + ".";
+    if (!g.over) act("Pass", function () { playOn("go", 49); });
+  }
+  function act(text, fn) { var b = el("button", text, "btn"); b.type = "button"; b.id = "act" + $("boardActs").children.length; b.addEventListener("click", fn); $("boardActs").appendChild(b); }
+  function die() { return Math.random() < 0.5 ? 1 : 0; }
+  function paintUr(g) {
+    var names = ["Sun", "Moon"], cells = {}, spoken = [];
+    function place(side, n) { var col = n >= 5 && n <= 12 ? 1 : side * 2; return (n <= 4 ? 4 - n : n <= 12 ? n - 5 : 20 - n) * 3 + col; }
+    g.at.forEach(function (list, side) {
+      list.forEach(function (n) { if (n > 0 && n < 15) { cells[place(side, n)] = side; spoken.push(names[side] + " on square " + n); } });
+    });
+    for (var i = 0; i < 24; i++) {
+      var col = i % 3, row = Math.floor(i / 3), box = el("span");
+      if (col !== 1 && (row === 4 || row === 5)) { $("board").appendChild(box); continue; }
+      var s = art(44); box.className = "sq"; box.appendChild(s);
+      if ((col !== 1 && (row === 0 || row === 6)) || (col === 1 && row === 3))
+        shape(s, "path", i in cells ? "rose under" : "rose", { d: "M22 4Q30 14 22 22Q14 14 22 4M40 22Q30 30 22 22Q30 14 40 22M22 40Q14 30 22 22Q30 30 22 40M4 22Q14 14 22 22Q14 30 4 22" });
+      if (cells[i] === 0) shape(s, "circle", "tiger", { cx: 22, cy: 22, r: 13 });
+      if (cells[i] === 1) shape(s, "path", "white", { d: "M26 9A14 14 0 1 0 35 29A12 12 0 0 1 26 9Z" });
+      $("board").appendChild(box);
+    }
+    $("board").setAttribute("role", "img");
+    $("board").setAttribute("aria-label", "Ur board. " + (spoken.join(", ") || "No pieces on the board") + ".");
+    var who = names[g.turn];
+    $("boardState").textContent = g.over ? who + " wins." : g.roll === null ? (g.passed ? g.passed + " " : "") + who + " to roll." : who + " to move: rolled " + g.roll + ".";
+    $("boardScore").textContent = names.map(function (n, side) {
+      var count = function (x) { return g.at[side].filter(function (v) { return v === x; }).length; };
+      return n + ": " + count(0) + " waiting, " + count(15) + " home.";
+    }).join(" ") + " Sun is the round piece on the left, Moon the crescent on the right.";
+    if (g.over) return;
+    if (g.roll === null) { act("Roll dice", function () { playOn("ur", die() + die() + die() + die()); }); return; }
+    g.froms.forEach(function (f) {
+      var to = f + g.roll;
+      act(!f ? "Bring a new piece to square " + to : to === 15 ? "Move the piece on square " + f + " home" : "Move the piece on square " + f + " to " + to, function () { playOn("ur", f); });
+    });
+  }
+  function paintBagh(g) {
+    g.board.forEach(function (v, p) {
+      var r = Math.floor(p / 5), c = p % 5, s = art(56);
+      shape(s, "path", "ln", { d: links(p).map(function (l) { return "M28 28L" + (28 + 28 * l.d[1]) + " " + (28 + 28 * l.d[0]); }).join("") });
+      if (v === "T") { shape(s, "path", "tiger", { d: "M10 8L20 14Q28 11 36 14L46 8L44 24Q48 40 28 47Q8 40 12 24Z" }); shape(s, "path", "stripe", { d: "M28 16V23M17 27L23 29M39 27L33 29M22 36Q28 41 34 36" }); }
+      if (v === "G") { shape(s, "path", "horn", { d: "M21 17Q12 14 12 5M35 17Q44 14 44 5" }); shape(s, "path", "goat", { d: "M18 16Q28 11 38 16L33 40Q28 48 23 40Z" }); shape(s, "path", "stripe", { d: "M24 24V26M32 24V26" }); }
+      if (p === picked) shape(s, "circle", "pick", { cx: 28, cy: 28, r: 25 });
+      pointButton("Row " + (r + 1) + " column " + (c + 1) + ": " + (v === "T" ? "tiger" : v === "G" ? "goat" : "empty") + (p === picked ? ", chosen" : ""), s, function () {
+        if (g.win) return;
+        if (g.turn === "G" && g.placed < 20) { playOn("bagh", p); return; }
+        if (v === g.turn) { picked = p; say(""); paint(); return; }
+        var found = g.moves.filter(function (x) { return x.from === picked && x.to === p; })[0];
+        if (found) playOn("bagh", found.m); else say("Choose a piece, then where it goes.");
+      }, p);
+    });
+    $("boardState").textContent = g.win === "draw" ? "A draw: the same position came three times." : g.win ? (g.win === "T" ? "Tigers win." : "Goats win.")
+      : g.turn === "T" ? "Tigers to play." : "Goats to play" + (g.placed < 20 ? ": place a goat." : ".");
+    $("boardScore").textContent = (20 - g.placed) + " goats still to place. " + g.taken + " of 5 goats taken.";
+  }
+  var HOW = {
+    go: "Black starts. Surround a group of stones so it has no empty neighbour and it is taken. You may not play where your own stones would have none, or repeat an earlier board. Two passes in a row end the game. Every stone left counts as alive, so take dead stones before passing. Score is stones plus empty points only you touch; White gets 7.5 for moving second.",
+    ur: "A common modern version; the ancient rules are not fully known. Each side has 7 pieces and rolls four two-sided dice (0 to 4). Pieces run squares 1 to 14; squares 5 to 12 are shared, and landing there on the other side sends it back. A flower square gives another turn, and the flower on square 8 cannot be captured. Going home needs the exact number.",
+    bagh: "4 tigers against 20 goats. Goats move first and are all placed before any goat moves. Pieces follow the lines one step. A tiger jumps a goat in a straight line to take it. Tigers win by taking 5 goats; goats win by leaving the tigers no move. Here, after all goats are placed, a position seen three times is a draw."
+  };
+  function paintBoard() {
+    var k = $("boardKind").value, g = rules(k, data.pebbles[k]), box = $("board");
+    box.textContent = ""; $("boardActs").textContent = ""; box.className = "board " + k;
+    box.setAttribute("role", "group"); box.setAttribute("aria-label", { go: "Go board", ur: "Ur board", bagh: "Bagh Chal board" }[k]);
+    $("boardRules").textContent = HOW[k];
+    ({ go: paintGo, ur: paintUr, bagh: paintBagh })[k](g);
+  }
+  $("boardKind").addEventListener("change", function () { picked = -1; say(""); paint(); });
+  $("boardNew").addEventListener("click", function () { renew($("boardKind").value, "Clear this game?"); });
+  $("boardShare").addEventListener("click", function () { share($("boardKind").value); });
+  $("inkNew").addEventListener("click", function () { renew("sketch", "Clear this drawing?"); });
+
   // ----- adventure -----
   function options(select, count, keep) {
     select.textContent = "";
@@ -496,14 +832,14 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   function show(name) {
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
   }
-  function stale() { ["story", "ttt", "four", "tale"].forEach(function (k) { $(k + "Box").hidden = true; $(k + "Link").value = ""; }); }
+  function stale() { ["story", "ttt", "four", "tale", "sketch", "board"].forEach(function (k) { $(k + "Box").hidden = true; $(k + "Link").value = ""; }); }
   function paint() {   // rebuilt controls get the focus back by id
     var id = document.activeElement && document.activeElement.id;
-    stale(); paintStory(); paintGames(); paintTale();
+    stale(); paintStory(); paintSketch(); paintGames(); paintBoard(); paintTale();
     if (id && $(id) && document.activeElement !== $(id)) $(id).focus();
   }
   all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
-  ["story", "ttt", "four", "tale"].forEach(function (k) { $(k + "Share").addEventListener("click", function () { share(k); }); });
+  ["story", "ttt", "four", "tale", "sketch"].forEach(function (k) { $(k + "Share").addEventListener("click", function () { share(k); }); });
   $("lineAdd").addEventListener("click", addLine);
   $("line").addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) addLine(); });
   $("end").addEventListener("click", function () {
@@ -512,8 +848,9 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     if (data.story.done) $("wholeHead").focus();
   });
   function renew(k, question, focus) {
-    if (JSON.stringify(data[k]) !== JSON.stringify(fresh()[k]) && !confirm(question)) return;
-    data[k] = fresh()[k]; if (k === "tale") { scene = 0; $("player").hidden = true; }
+    if (JSON.stringify(part(data, k)) !== JSON.stringify(part(fresh(), k)) && !confirm(question)) return;
+    if (isBoard(k)) { data.pebbles[k] = []; picked = -1; } else data[k] = fresh()[k];
+    if (k === "tale") { scene = 0; $("player").hidden = true; }
     say(""); save(); paint(); if (focus) $(focus).focus();
   }
   $("storyNew").addEventListener("click", function () { renew("story", "Clear this story?", "line"); });

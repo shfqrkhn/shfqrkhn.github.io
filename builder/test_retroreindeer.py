@@ -2,12 +2,16 @@
 import base64
 import functools
 import hashlib
+import io
 import json
+import math
 import re
 import shutil
+import struct
 import tempfile
 import threading
 import unittest
+import wave
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -72,11 +76,12 @@ class RetroReindeer(unittest.TestCase):
         cls.url = "http://127.0.0.1:%d/" % server.server_address[1]
         pw = sync_playwright().start()
         cls.addClassCleanup(pw.stop)
-        cls.browser = pw.chromium.launch()
+        cls.browser = pw.chromium.launch(args=["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
         cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
-        self.ctx = ctx = self.browser.new_context(viewport={"width": 360, "height": 800}, accept_downloads=True)
+        self.ctx = ctx = self.browser.new_context(viewport={"width": 360, "height": 800}, accept_downloads=True,
+                                                  permissions=["microphone"])
         self.addCleanup(ctx.close)
         ctx.add_init_script(SPY)
         self.errors = []
@@ -329,6 +334,85 @@ class RetroReindeer(unittest.TestCase):
             unnamed = self.page.evaluate("""() => [...document.querySelectorAll('input,select,canvas')]
                 .filter(e => !(e.labels && e.labels.length) && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
             self.assertEqual(unnamed, [], dark)
+
+
+    def wav(self, seconds=2):
+        buf = io.BytesIO()
+        with wave.open(buf, "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(8000)
+            w.writeframes(b"".join(struct.pack("<h", int(20000 * math.sin(i * 0.4))) for i in range(8000 * seconds)))
+        return {"name": "tune.wav", "mimeType": "audio/wav", "buffer": buf.getvalue()}
+
+    def shot(self):
+        return self.page.evaluate("document.getElementById('art').toDataURL()")
+
+    def test_boogie_bars_move_to_your_own_file_and_stop(self):
+        self.page.locator("#vfile").set_input_files(self.wav(30))
+        self.page.wait_for_function("() => document.getElementById('vnote').textContent.includes('tune.wav')")
+        self.assertEqual(self.alive(), 1)
+        first = self.shot()
+        for _ in range(20):
+            self.page.wait_for_timeout(100)
+            self.page.clock.run_for(100)
+        self.assertNotEqual(self.shot(), first)
+        self.assert_safe()
+        self.press("stopall")
+        self.assertEqual(self.alive(), 0)
+        self.assertEqual(self.text("vnote"), "")
+        self.assertIsNone(self.page.evaluate("k => localStorage.getItem(k)", STORE))
+        self.assertIn("radio", self.page.locator("main").inner_text().lower())
+
+    def test_boogie_bars_refuse_a_file_that_is_not_sound(self):
+        self.page.locator("#vfile").set_input_files({"name": "x.mp3", "mimeType": "audio/mpeg", "buffer": b"not sound"})
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('could not be played')")
+        self.assertEqual(self.alive(), 0)
+        self.errors[:] = [e for e in self.errors if "decode" not in e.lower()]
+
+    def test_boogie_bars_microphone_is_never_played_and_is_released(self):
+        self.page.evaluate("""() => { const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+            navigator.mediaDevices.getUserMedia = c => real(c).then(s => (window.__mic = s)); }""")
+        for stop in ("vstop", "stopall", "escape", "bstart"):
+            self.page.evaluate("window.__mic = null")
+            self.press("vmic")
+            self.page.wait_for_function("() => window.__mic && document.getElementById('vnote').textContent.includes('Listening')")
+            self.assertTrue(self.page.locator("#stopall").is_visible())
+            if stop == "escape":
+                self.page.keyboard.press("Escape")
+            else:
+                self.press(stop)
+            self.assertEqual(self.page.evaluate("window.__mic.getTracks()[0].readyState"), "ended", stop)
+        self.assertEqual(self.audio()["out"].count("MediaStreamAudioSourceNode"), 0)
+
+    def test_boogie_bars_say_when_the_microphone_is_refused(self):
+        self.page.evaluate("() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new Error('no')); }")
+        self.press("vmic")
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('microphone')")
+        self.assertTrue(self.page.locator("#stopall").is_hidden())
+
+    def test_boogie_bars_stay_still_when_less_motion_is_asked(self):
+        self.page.emulate_media(reduced_motion="reduce")
+        self.press("vmic")
+        self.assertIn("less motion", self.text("vnote"))
+        self.page.locator("#vfile").set_input_files(self.wav(30))
+        self.page.wait_for_function("() => document.getElementById('vnote').textContent.includes('tune.wav')")
+        first = self.shot()
+        self.page.wait_for_timeout(300)
+        self.page.clock.run_for(1000)
+        self.assertEqual(self.shot(), first)
+
+    def test_static_safari_links_open_only_on_a_click(self):
+        links = self.page.locator("#safari a")
+        self.assertGreaterEqual(links.count(), 4)
+        for i in range(links.count()):
+            a = links.nth(i)
+            self.assertTrue(a.get_attribute("href").startswith("https://archive.org/details/"))
+            self.assertEqual((a.get_attribute("target"), a.get_attribute("rel")), ("_blank", "noopener noreferrer"))
+            self.assertGreaterEqual(a.bounding_box()["height"], 43.5)
+        words = self.page.locator("#safari").inner_text()
+        self.assertIn("CC0", words)
+        self.assertIn("Public Domain Mark", words)
 
 
 if __name__ == "__main__":

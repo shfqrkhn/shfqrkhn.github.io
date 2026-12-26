@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ovF6VvhvQdG91gsCfWKVCWMOz+FW6HDOEiafXxFvfis='; style-src 'sha256-ashKXkSqP3/h4U54rXWwSiz1Bbavlx1BqranVJBTnrY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O47qltzsPhkG4yEvqW0g6OovgO9zHlDs4BMvtvEWIoA='; style-src 'sha256-ddgcLc5aTEJ7bUQIWjhLb3jPhP910is+OfwxQn9DhEw='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Home jobs, appliances and lists that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -134,6 +134,7 @@ select,input[type=text],input[type=number],input[type=date],input[type=search]{f
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--s2);align-items:end;margin:var(--s2) 0}
 .fields label,.field{display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0}
 .row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:end;margin:var(--s2) 0}
+a.out{display:inline-block;min-height:44px;line-height:44px;margin-right:var(--s3)}
 .list{list-style:none;margin:var(--s2) 0;padding:0}
 .list li{border-bottom:1px solid var(--line);padding:var(--s2) 0;overflow-wrap:anywhere}
 .list b{display:block}
@@ -199,6 +200,15 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
         <div class="row"><button class="btn main" type="submit" id="things-save">Add appliance</button><button class="btn" type="button" id="things-cancel" hidden>Cancel change</button></div>
       </form>
       <ul class="list" id="things-list"></ul>
+      <h3>Recall Rascal</h3>
+      <p class="note">Search official recall sites for a make or model. These are search links, not an automatic alert: nothing is checked until you open one, and the words go to that site only then.</p>
+      <div class="fields">
+        <label>Brand or product <input id="rMake" type="text" maxlength="200"></label>
+        <label>Recall model number <input id="rModel" type="text" maxlength="200"></label>
+      </div>
+      <p><a id="rHc" class="out" target="_blank" rel="noopener noreferrer" hidden>Search Health Canada recalls</a>
+        <a id="rCpsc" class="out" target="_blank" rel="noopener noreferrer" hidden>Search US CPSC (whole site)</a></p>
+      <p class="note">No result does not mean there is no recall. Try the brand alone, check the label for the exact model, and ask the maker.</p>
     </section>
 
     <section class="card" id="tab-map" hidden>
@@ -375,6 +385,14 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     stopEditing(list); paintList(list);
     if (result === "ok") say(LISTS[list].done + (old ? " changed." : " added."));
   }
+  // ----- recall search links: built here, opened only by the person, nothing fetched or saved -----
+  function paintRecall() {
+    var words = [$("rMake").value.trim(), $("rModel").value.trim()].filter(Boolean).join(" ");
+    [["rHc", "https://recalls-rappels.canada.ca/en/search/site?search_api_fulltext="], ["rCpsc", "https://www.cpsc.gov/search?search_api_fulltext="]].forEach(function (s) {
+      var a = $(s[0]); a.hidden = !words;
+      if (words) a.href = s[1] + encodeURIComponent(words.toWellFormed ? words.toWellFormed() : words); else a.removeAttribute("href");
+    });
+  }
   function by(field) {   // empty values go last
     return function (a, b) { var x = a[field] || "~", y = b[field] || "~"; return x < y ? -1 : x > y ? 1 : 0; };
   }
@@ -411,6 +429,9 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       if (list === "jobs") row.appendChild(button("Done", "Done: " + name, function () { markDone(item); }));
       row.appendChild(button("Change", "Change: " + name, function () { startEditing(list, item); }));
       row.appendChild(button("Delete", "Delete: " + name, function () { remove(list, item); }));
+      if (list === "things") row.appendChild(button("Recalls", "Check recalls for " + name, function () {
+        $("rMake").value = item.name; $("rModel").value = item.model; paintRecall(); $("rMake").focus();
+      }));
       li.appendChild(row); box.appendChild(li);
     });
     if (!shown.length) box.appendChild(el("li", items.length ? "Nothing matches." : "Nothing here yet.", "note"));
@@ -483,6 +504,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     $(k + "-cancel").addEventListener("click", function () { stopEditing(k); say(""); });
     if (LISTS[k].find) $(k + "-find").addEventListener("input", function () { paintList(k); });
   });
+  ["rMake", "rModel"].forEach(function (id) { $(id).addEventListener("input", paintRecall); });
   $("ics").addEventListener("click", function () {
     if (!data.jobs.length) { say("Add a job first."); return; }
     download("nestnewt-dates.ics", calendar(), "text/calendar;charset=utf-8");
@@ -507,7 +529,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     if (!confirm("Delete all NestNewt data on this device?")) return;
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); }
     catch (e) { say("Could not delete the saved data on this device."); return; }
-    seen = null; held = false; data = fresh(); KINDS.forEach(stopEditing); paint(); say("All deleted.");
+    seen = null; held = false; data = fresh(); KINDS.forEach(stopEditing); $("rMake").value = $("rModel").value = ""; paintRecall(); paint(); say("All deleted.");
   });
   $("look").addEventListener("click", function () {
     var cur = root.getAttribute("data-look") || look;

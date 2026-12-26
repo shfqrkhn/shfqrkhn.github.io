@@ -15,6 +15,8 @@ from playwright.sync_api import sync_playwright
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-GAME-YarnYeti-v0.1.0.html"
 STORE = "omn.games.yarnyeti.v1"
+# a short Bagh Chal game in which the goats block all four tigers (goat moves: point; tiger moves: from*25+to)
+GOATS_WIN = [10, 618, 22, 516, 17, 463, 14, 333, 18, 412, 24, 202, 8, 306, 12, 53, 13, 161, 9, 1, 2, 25, 1, 281, 5, 157, 6]
 
 
 def pack(value):
@@ -115,6 +117,134 @@ class YarnYeti(unittest.TestCase):
         self.page.locator("#restore").set_input_files(
             {"name": "synthetic.json", "mimeType": "application/json", "buffer": raw.encode()})
         self.page.wait_for_function("() => document.getElementById('msg').textContent !== ''")
+
+    def draw(self, points):
+        box = self.page.locator("#pad").bounding_box()
+        self.page.mouse.move(box["x"] + points[0][0], box["y"] + points[0][1])
+        self.page.mouse.down()
+        for x, y in points[1:]:
+            self.page.mouse.move(box["x"] + x, box["y"] + y, steps=5)
+        self.page.mouse.up()
+
+    def test_squiggle_satchel_drawing_passes_by_link(self):
+        self.page.locator("#pad").scroll_into_view_if_needed()
+        self.draw([(20, 20), (100, 30), (120, 140)])
+        self.page.focus("#pad")
+        for key in ("Space", "ArrowRight", "ArrowRight", "ArrowDown", "Space"):
+            self.page.keyboard.press(key)
+        strokes = self.saved()["sketch"]
+        self.assertEqual(len(strokes), 2)
+        self.click("Make drawing link")
+        link = self.page.input_value("#sketchLink")
+        self.assertIn("#yd1.", link)
+        self.assertLess(len(link), 300)
+        other = self.browser.new_context()
+        self.addCleanup(other.close)
+        page = other.new_page()
+        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        page.goto(link)
+        self.assertEqual(json.loads(page.evaluate("k => localStorage.getItem(k)", STORE))["sketch"], strokes)
+        self.click("Undo line")
+        self.assertEqual(self.saved()["sketch"], strokes[:1])
+        before = self.raw()
+        for bad in ("#yd1.", "#yd1.A", "#yd1.AB.!", "#yd1.AB..AB", "#yd1." + "AB" * 40000):
+            self.follow(bad)
+            self.assertIn("broken", self.text("#msg"), bad[:20])
+            self.assertEqual(self.raw(), before)
+
+    def test_squiggle_satchel_says_when_too_big(self):
+        self.add("Seed")
+        data = self.saved()
+        data["sketch"] = ["AAzz" * 300, "AAzz" * 300]
+        self.put(json.dumps(data))
+        self.click("Make drawing link")
+        self.assertIn("too big for a link", self.text("#msg"))
+        self.assertFalse(self.page.locator("#sketchLink").is_visible())
+        self.assertEqual(self.backup()["sketch"], data["sketch"])
+
+    def test_old_saved_data_still_loads(self):
+        old = {"app": "yarnyeti", "schema": 1, "story": {"lines": ["Old line"], "done": False}, "ttt": [4], "four": [],
+               "tale": {"title": "", "scenes": [{"text": "", "choices": []}]}}
+        self.put(json.dumps(old))
+        self.assertEqual(self.text("#previous"), "Old line")
+        self.assertEqual(self.text("#kept"), "")
+        self.restore(old)
+        self.assertEqual(self.saved()["pebbles"], {"go": [], "ur": [], "bagh": []})
+
+    def board(self, kind):
+        self.click("Boards")
+        self.page.select_option("#boardKind", kind)
+
+    def point(self, row, col):
+        self.page.locator("#board button").nth((row - 1) * self.side + col - 1).click(force=True)
+
+    def moves(self, kind):
+        return self.saved()["pebbles"][kind]
+
+    def test_go_capture_ko_suicide_and_score(self):
+        self.board("go")
+        self.side = 7
+        for n in (1, 2, 7, 10, 15, 16, 48, 8, 9):
+            self.point(n // 7 + 1, n % 7 + 1)
+        self.assertIn("empty", self.page.locator("#board button").nth(8).get_attribute("aria-label"))
+        self.assertIn("White to play", self.text("#boardState"))
+        self.point(2, 2)  # ko: may not take straight back
+        self.assertEqual(len(self.moves("go")), 9)
+        self.click("Clear board")
+        for n in (1, 40, 7):
+            self.point(n // 7 + 1, n % 7 + 1)
+        self.point(1, 1)  # suicide
+        self.assertEqual(self.moves("go"), [1, 40, 7])
+        self.click("Clear board")
+        self.point(4, 4)
+        self.click("Pass")
+        self.click("Pass")
+        self.assertIn("Black wins", self.text("#boardState"))
+        self.assertIn("49 to 7.5", self.text("#boardState"))
+        self.click("Make board link")
+        self.assertEqual(unpack(self.page.input_value("#boardLink")), {"k": "go", "moves": [24, 49, 49]})
+
+    def test_ur_dice_rosette_capture_and_exit(self):
+        self.board("ur")
+        self.page.evaluate("() => { Math.random = () => 0.1; }")   # every die comes up: a roll of 4
+        self.click("Roll dice")
+        self.assertEqual(self.moves("ur"), [4])
+        self.click("Bring a new piece to square 4")
+        self.assertIn("Sun to roll", self.text("#boardState"))     # rosette: again
+        self.follow(pack({"k": "ur", "moves": [4, 0, 1, 4, 4, 0, 1, 4]}))
+        self.assertIn("Sun to roll", self.text("#boardState"))
+        self.assertIn("Sun: 7 waiting", self.text("#boardScore"))
+        self.page.evaluate("() => { Math.random = () => 0.9; }")   # a roll of 0: the turn passes
+        self.click("Roll dice")
+        self.assertIn("Moon to roll", self.text("#boardState"))
+        # Sun runs one piece to square 12 while Moon keeps rolling 0; home needs exactly 3
+        self.follow(pack({"k": "ur", "moves": [4, 0, 4, 4, 4, 8, 0, 4]}))
+        self.assertIn("Sun to move", self.text("#boardState"))
+        self.assertEqual(self.page.get_by_role("button", name="Move the piece on square 12 home").count(), 0)
+        self.follow(pack({"k": "ur", "moves": [4, 0, 4, 4, 4, 8, 0, 3]}))
+        self.click("Move the piece on square 12 home")
+        self.assertIn("1 home", self.text("#boardScore"))
+
+    def test_ur_broken_moves_are_refused(self):
+        self.add("x")
+        before = self.raw()
+        for moves in ([5], [4, 3], [1, 0, 2, 9], [4, 4]):
+            self.follow(pack({"k": "ur", "moves": moves}))
+            self.assertIn("broken", self.text("#msg"), moves)
+            self.assertEqual(self.raw(), before)
+
+    def test_bagh_chal_capture_and_goats_win(self):
+        self.board("bagh")
+        self.side = 5
+        self.point(1, 2)                       # goat beside the tiger at 1,1
+        self.point(1, 1)
+        self.point(1, 3)                       # tiger jumps it
+        self.assertEqual(self.moves("bagh"), [1, 2])
+        self.assertIn("1 of 5 goats taken", self.text("#boardScore"))
+        self.follow(pack({"k": "bagh", "moves": GOATS_WIN}))
+        self.assertIn("Goats win", self.text("#boardState"))
+        self.follow(pack({"k": "bagh", "moves": [0]}))   # a goat cannot go on a tiger
+        self.assertIn("broken", self.text("#msg"))
 
     def test_home_link_and_policy(self):
         text = SOURCE.read_bytes().decode("utf8")
@@ -323,8 +453,13 @@ class YarnYeti(unittest.TestCase):
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
-            for name in ("Story", "Games", "Adventure"):
+            for name in ("Story", "Games", "Boards", "Adventure"):
                 self.click(name)
+                if name == "Boards":
+                    for kind in ("ur", "bagh", "go"):
+                        self.page.select_option("#boardKind", kind)
+                        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390, kind)
+                        self.assertEqual(self.page.eval_on_selector_all("#board button", "es => es.filter(e => e.getBoundingClientRect().width < 43.5 || e.getBoundingClientRect().height < 43.5).length"), 0, kind)
                 if name == "Adventure" and not dark:
                     self.click("Add choice")
                     self.click("Play")

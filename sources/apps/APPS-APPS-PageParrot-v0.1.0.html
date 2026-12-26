@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ryeo9KVFfUhqjSMWULpDUMmQVOL/sIHX6Sc5oRBJVVw='; style-src 'sha256-OWaMuPUGeUB7cXcb20mrNI+Mp/wAtsNzdoA4XEoKH9k='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WuGQ5SeIYsszMIAiTAuhDfz1kW9cfMLjUB6vaTv/cIU=' 'sha256-MehVIPxct+a1u4hJkYzA9KvYyaWTYsbBhDaoN6d8VY4='; style-src 'sha256-gDKnm3TgDlFKqtGXOLPSvHWPePq8CzoH8voaC2Q/XnE='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Hear your text read aloud and play two reading games.">
+<meta name="description" content="Hear your text read aloud, play two reading games and bind an article into an e-book.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
 <title>PageParrot</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
@@ -131,7 +131,9 @@ textarea{min-height:120px;resize:vertical}
 .btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
 .btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
 .btn:disabled,.btn[aria-disabled=true]{opacity:.45;cursor:default}
-.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:var(--s2) 0}
+input[type=file]{min-height:44px;max-width:100%}
+input[type=text],input[type=url]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:var(--s2) 0}
 .page h2{margin-top:0}
 .field{display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0;margin:var(--s2) 0}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s2);align-items:end}
@@ -162,11 +164,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
   </div>
   <main id="main" tabindex="-1" class="page">
-    <p class="note">Text read aloud and two first-reading games. Saved on this device only.</p>
+    <p class="note">Text read aloud, two first-reading games and an e-book maker. Everything stays on this device.</p>
     <nav class="modes" aria-label="Parts">
       <button class="btn" type="button" data-tab="read">Read</button>
       <button class="btn" type="button" data-tab="find">Find</button>
       <button class="btn" type="button" data-tab="spell">Spell</button>
+      <button class="btn" type="button" data-tab="book">Book</button>
     </nav>
     <p id="msg" role="status"></p>
     <p id="noSpeech" class="note" hidden>Reading aloud is not available in this browser.</p>
@@ -210,6 +213,19 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <div class="tiles" id="tiles"></div>
       <p id="spellNote" role="status"></p>
       <div class="row"><button class="btn" type="button" id="undo" hidden>Undo letter</button><button class="btn main" type="button" id="spellNext" hidden>Next word</button></div>
+    </section>
+
+    <section class="card" id="tab-book" hidden>
+      <h2>Beak Binder: article to e-book</h2>
+      <p class="note">Paste an article's text or HTML, or open a page you saved, and get an EPUB e-book file. Built on this device; nothing is fetched or kept. Pictures, menus, forms and scripts are left out.</p>
+      <label class="field">Title <input id="bookTitle" type="text" maxlength="200"></label>
+      <label class="field">Article text or HTML <textarea id="bookText" rows="6"></textarea></label>
+      <label class="field">Open a saved page (.html, .htm or .txt) <input id="bookFile" type="file" accept=".html,.htm,.txt,text/html,text/plain"></label>
+      <label class="field">Source address <input id="bookUrl" type="url" maxlength="500" placeholder="https://"></label>
+      <label class="field">Credit and licence <textarea id="bookCredit" rows="3" maxlength="1000"></textarea></label>
+      <div class="row"><button class="btn" type="button" id="bookBy">Add CC BY-SA 4.0 credit</button></div>
+      <p class="note">Use that credit only when the source says its text is under CC BY-SA 4.0, as Wikipedia does for most of its text. Other sites have their own rules; keep copies you may not share to yourself.</p>
+      <div class="row"><button class="btn main" type="button" id="bookMake">Make e-book</button></div>
     </section>
   </main>
 </div>
@@ -496,6 +512,145 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     $("spellNote").textContent = "Finished: all " + ROUNDS + " words."; $("spellStart").focus();
   });
 
+  // ----- Beak Binder: an article as an EPUB 3 file -----
+  var MAXBOOK = 2000000, XHTML = "http://www.w3.org/1999/xhtml", CCBYSA = "https://creativecommons.org/licenses/by-sa/4.0/";
+  // kept tags; anything else is unwrapped to its text, except the dropped ones, which go with all they hold
+  var KEPT = /^(h[1-6]|p|ul|ol|li|dl|dt|dd|blockquote|pre|code|em|strong|i|b|u|s|sub|sup|br|hr|a|table|caption|thead|tbody|tfoot|tr|th|td|figure|figcaption|cite|q|abbr)$/;
+  var DROPPED = /^(script|style|noscript|template|iframe|frame|frameset|object|embed|applet|svg|math|canvas|audio|video|source|img|picture|nav|form|button|input|select|textarea|link|meta|head|title|base|dialog)$/;
+  function xmlText(s) {   // drop characters XML cannot hold
+    return String(s).replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "");
+  }
+  function web(address) {
+    try { var u = new URL(address); return u.protocol === "http:" || u.protocol === "https:" ? u.href : ""; } catch (e) { return ""; }
+  }
+  function looksHtml(s) { return /^\s*<(!doctype|html|head|body|article|main|div|section|p|h[1-6])[\s>\/]/i.test(s) || /<\/(p|div|h[1-6]|li|article|body|html)>/i.test(s); }
+  function copyInto(doc, to, from, base, depth) {
+    Array.prototype.forEach.call(from.childNodes, function (node) {
+      if (node.nodeType === 3) { to.appendChild(doc.createTextNode(xmlText(node.nodeValue))); return; }
+      if (node.nodeType !== 1) return;
+      var tag = node.localName.toLowerCase();
+      if (DROPPED.test(tag) || node.hidden || /(^|\s)(mw-editsection|navbox|noprint)(\s|$)/.test(node.getAttribute("class") || "")) return;
+      if (!KEPT.test(tag) || depth > 60) {
+        if (depth <= 200) copyInto(doc, to, node, base, depth + 1);
+        return;
+      }
+      var out = doc.createElementNS(XHTML, tag);
+      if (tag === "a") {
+        var href = node.getAttribute("href") || "", full = "";
+        if (href && href.charAt(0) !== "#") { try { full = web(new URL(href, base || undefined).href); } catch (e) {} }
+        if (full) out.setAttribute("href", full);
+      }
+      copyInto(doc, out, node, base, depth + 1);
+      to.appendChild(out);
+    });
+  }
+  function xhtml(title, lang) {
+    var doc = document.implementation.createDocument(XHTML, "html", null), top = doc.documentElement;
+    function make(parent, tag, text) { var e = doc.createElementNS(XHTML, tag); if (text != null) e.textContent = text; parent.appendChild(e); return e; }
+    top.setAttribute("lang", lang);
+    make(make(top, "head"), "title", title);
+    return { doc: doc, body: make(top, "body"), make: make };
+  }
+  function xml(doc) { return '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(doc); }
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function crc32(bytes) {
+    var c = -1, i, k;
+    for (i = 0; i < bytes.length; i++) { c ^= bytes[i]; for (k = 0; k < 8; k++) c = c >>> 1 ^ (0xedb88320 & -(c & 1)); }
+    return ~c >>> 0;
+  }
+  // a ZIP with every file stored; EPUB wants "mimetype" first and uncompressed
+  function zip(files) {
+    var parts = [], central = [], offset = 0, size = 0;
+    files.forEach(function (f) {
+      var name = new TextEncoder().encode(f[0]), bytes = new TextEncoder().encode(f[1]), crc = crc32(bytes);
+      var head = new DataView(new ArrayBuffer(30)), cen = new DataView(new ArrayBuffer(46));
+      head.setUint32(0, 0x04034b50, true); head.setUint16(4, 20, true); head.setUint16(12, 33, true);
+      head.setUint32(14, crc, true); head.setUint32(18, bytes.length, true); head.setUint32(22, bytes.length, true); head.setUint16(26, name.length, true);
+      cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true); cen.setUint16(14, 33, true);
+      cen.setUint32(16, crc, true); cen.setUint32(20, bytes.length, true); cen.setUint32(24, bytes.length, true); cen.setUint16(28, name.length, true);
+      cen.setUint32(42, offset, true);
+      parts.push(head, name, bytes); central.push(cen, name);
+      offset += 30 + name.length + bytes.length; size += 46 + name.length;
+    });
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, size, true); end.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [end]), { type: "application/epub+zip" });
+  }
+  function uuid() {
+    var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+    var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join("");
+    return "urn:uuid:" + [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join("-");
+  }
+  function makeBook() {
+    var source = $("bookText").value, address = $("bookUrl").value.trim(), credit = xmlText($("bookCredit").value.trim());
+    var title = xmlText($("bookTitle").value.trim()), from = null;
+    if (!title && !looksHtml(source)) { say("Give the e-book a title."); return; }
+    if (!source.trim()) { say("Paste or open an article first."); return; }
+    if (source.length > MAXBOOK) { say("That article is too long. Use a shorter piece."); return; }
+    if (address && !web(address)) { say("The source address must start with http:// or https://, or be left empty."); return; }
+    address = address ? web(address) : "";
+    if (looksHtml(source)) {
+      // styling and event handlers are disarmed first: this page's security policy would refuse them while parsing, and the e-book drops them anyway
+      var bare = source.replace(/<style[\s>\/][\s\S]*?(<\/style\s*>|$)/gi, "").replace(/<[a-z](?:"[^"]*"|'[^']*'|[^"'<>])*>/gi, function (tag) {
+        return tag.replace(/([\s\/"'])(style|on[a-z]+)(\s*=)/gi, "$1data-$2$3");
+      });
+      // then cleaned by the vendored DOMPurify into a detached document: nothing in it runs or loads
+      var parsed = window.DOMPurify.sanitize(bare, { WHOLE_DOCUMENT: true, RETURN_DOM: true });
+      from = parsed.querySelector("article") || parsed.querySelector("main") || parsed.querySelector("body") || parsed;
+      var heading = parsed.querySelector("title");
+      if (!title && heading) title = xmlText(heading.textContent.trim());
+    }
+    if (!title) { say("Give the e-book a title."); return; }
+    title = title.slice(0, 200);
+    var lang = /^[a-z]{2,3}(-[A-Za-z0-9]+)*$/.test(navigator.language || "") ? navigator.language : "en";
+    var page = xhtml(title, lang);
+    if (!from || !from.querySelector("h1")) page.make(page.body, "h1", title);
+    if (from) copyInto(page.doc, page.body, from, address, 0);
+    else xmlText(source.split("\r").join("")).split(/\n\s*\n/).forEach(function (block) {
+      if (!block.trim()) return;
+      var p = page.make(page.body, "p");
+      block.trim().split("\n").forEach(function (line, i) { if (i) page.make(p, "br"); p.appendChild(page.doc.createTextNode(line)); });
+    });
+    if (!page.body.textContent.replace(title, "").trim()) { say("No readable text was found in that article."); return; }
+    if (address || credit) {
+      page.make(page.body, "hr");
+      if (address) { var line = page.make(page.body, "p", "Source: "); page.make(line, "a", address).setAttribute("href", address); }
+      if (credit) credit.split("\n").forEach(function (t) { if (t.trim()) page.make(page.body, "p", t.trim()); });
+    }
+    var nav = xhtml(title, lang), toc = nav.make(nav.body, "nav");
+    toc.setAttributeNS("http://www.idpf.org/2007/ops", "epub:type", "toc");
+    nav.make(toc, "h1", "Contents");
+    nav.make(nav.make(nav.make(toc, "ol"), "li"), "a", title).setAttribute("href", "article.xhtml");
+    var opf = '<?xml version="1.0" encoding="UTF-8"?>\n<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id">' +
+      '<metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">' + uuid() + "</dc:identifier><dc:title>" + esc(title) +
+      "</dc:title><dc:language>" + lang + "</dc:language>" + (address ? "<dc:source>" + esc(address) + "</dc:source>" : "") +
+      (credit ? "<dc:rights>" + esc(credit) + "</dc:rights>" : "") +
+      '<meta property="dcterms:modified">' + new Date().toISOString().slice(0, 19) + "Z</meta></metadata>" +
+      '<manifest><item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>' +
+      '<item id="article" href="article.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="article"/></spine></package>';
+    var box = '<?xml version="1.0" encoding="UTF-8"?>\n<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">' +
+      '<rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>';
+    var a = el("a"), url = URL.createObjectURL(zip([["mimetype", "application/epub+zip"], ["META-INF/container.xml", box],
+      ["OEBPS/content.opf", opf], ["OEBPS/nav.xhtml", xml(nav.doc)], ["OEBPS/article.xhtml", xml(page.doc)]]));
+    a.download = (title.replace(/[\\\/:*?"<>|\u0000-\u001f]+/g, "").replace(/^[.\s]+/, "").trim().slice(0, 80) || "article") + ".epub";
+    a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say("E-book made: " + a.download);
+  }
+  $("bookMake").addEventListener("click", makeBook);
+  $("bookBy").addEventListener("click", function () {
+    var address = web($("bookUrl").value.trim());
+    var line = "Text from " + (address || "the source named above") + " by its contributors, under CC BY-SA 4.0 (" + CCBYSA + "). Layout changed and pictures removed for this e-book.";
+    if ($("bookCredit").value.indexOf(CCBYSA) < 0) $("bookCredit").value = ($("bookCredit").value.trim() + "\n" + line).trim().slice(0, 1000);
+  });
+  $("bookFile").addEventListener("change", function () {
+    var file = $("bookFile").files[0]; if (!file) return;
+    var fail = function () { say("That file could not be read."); };
+    if (file.size > MAXBOOK) say("That file is too large. Use a page under 2 MB.");
+    else file.text().then(function (t) { $("bookText").value = t.replace(/^\uFEFF/, ""); say("File opened. Check the title, then make the e-book."); }, fail);
+    $("bookFile").value = "";
+  });
+
   // ----- controls -----
   function show(name) {
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
@@ -543,6 +698,9 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   paintLook(); show("read");
   data = stored() || fresh(); paintSettings(); $("text").value = data.text; render(data.text);
 })();
+</script>
+<script>
+@@DOMPURIFY@@
 </script>
 </body>
 </html>

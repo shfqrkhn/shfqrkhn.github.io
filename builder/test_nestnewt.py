@@ -127,7 +127,9 @@ class NestNewt(unittest.TestCase):
         self.assertNotIn("innerHTML", script)
         self.assertNotIn("KEY", script)
         self.assertEqual(re.findall(r"@(?!media\b|keyframes\b)[A-Za-z]+", text), [])
-        self.assertEqual(re.findall(r"https?://(?!www\.w3\.org/2000/svg)[^\s\"']*", text), [])
+        self.assertEqual(sorted(set(re.findall(r"https?://(?!www\.w3\.org/2000/svg)[^\s\"']*", text))), [
+            "https://recalls-rappels.canada.ca/en/search/site?search_api_fulltext=",
+            "https://www.cpsc.gov/search?search_api_fulltext="])
         self.assertEqual(self.page.title(), "NestNewt")
         self.assertIn("not encrypted", self.text("main"))
 
@@ -351,6 +353,30 @@ class NestNewt(unittest.TestCase):
                 unnamed = self.page.evaluate("""() => [...document.querySelectorAll('input,select')]
                     .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
                 self.assertEqual(unnamed, [], name)
+
+
+    def test_recall_rascal_builds_search_links_only(self):
+        self.page.get_by_role("button", name="Appliances", exact=True).click()
+        self.assertFalse(self.page.locator("#rHc").is_visible())
+        self.page.fill("#things-name", "Acme kettle <b>")
+        self.page.fill("#things-model", "K-9 & co")
+        self.page.locator("#things-form button[type=submit]").click()
+        self.page.get_by_role("button", name="Check recalls for Acme kettle <b>").click()
+        self.assertEqual(self.page.input_value("#rMake"), "Acme kettle <b>")
+        self.assertEqual(self.page.input_value("#rModel"), "K-9 & co")
+        q = "Acme%20kettle%20%3Cb%3E%20K-9%20%26%20co"
+        self.assertEqual(self.page.get_attribute("#rHc", "href"),
+                         "https://recalls-rappels.canada.ca/en/search/site?search_api_fulltext=" + q)
+        self.assertEqual(self.page.get_attribute("#rCpsc", "href"),
+                         "https://www.cpsc.gov/search?search_api_fulltext=" + q)
+        for link in ("#rHc", "#rCpsc"):
+            self.assertEqual(self.page.get_attribute(link, "target"), "_blank")
+            self.assertIn("noopener", self.page.get_attribute(link, "rel"))
+            self.assertIn("noreferrer", self.page.get_attribute(link, "rel"))
+        self.assertIn("not an automatic alert", self.page.locator("#tab-things").inner_text())
+        self.page.fill("#rMake", "")
+        self.page.fill("#rModel", "")
+        self.assertFalse(self.page.locator("#rHc").is_visible())
 
 
 if __name__ == "__main__":

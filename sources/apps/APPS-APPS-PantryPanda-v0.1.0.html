@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x9Ap4hOT5xc2T5jYhkqjLe16SbbkwKhlkdc9In+fBWY='; style-src 'sha256-xZzDSzz6tZvzmPb9r3aNptAW2KQn8E0KB8jFICjX09A='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w+5/vSTBGuqHs5ccyCkfGIiZndX+iEuP68Ip8UznRQk='; style-src 'sha256-xZzDSzz6tZvzmPb9r3aNptAW2KQn8E0KB8jFICjX09A='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Pantry dates, kitchen measures, seasons, dinner timing and labels, kept on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -187,6 +187,13 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <label class="field">Flag "use soon" this many days ahead (0 to 60) <input id="soon" type="number" min="0" max="60" step="1" inputmode="numeric"></label>
       <p class="note">Soonest date first. A date does not prove food is safe: check the package, and if in doubt throw it out.</p>
       <ul class="list" id="pantry"></ul>
+      <details id="keeping">
+        <summary>Freshness Fortune-Teller: how long does it keep?</summary>
+        <label class="field">Food <select id="keep-food"><option value="">Choose a food</option></select></label>
+        <p id="keep-out" role="status"></p>
+        <p class="note">For properly wrapped food in a fridge at 4 &deg;C or colder or a freezer at -18 &deg;C or colder. The fridge times are for safety, the freezer times for quality. You cannot tell by smell or taste: when in doubt, throw it out. The package comes first. Some shelf-life notes below are shorter than these: use the shorter time.</p>
+        <p class="note">Source: <a href="https://www.canada.ca/en/health-canada/services/general-food-safety-tips/safe-food-storage.html" rel="noopener noreferrer">Health Canada, Safe food storage</a>, page dated 2024-04-11, read 2026-12-26. Times are reworded here (2-4 as "2 to 4"). Health Canada does not endorse this app.</p>
+      </details>
       <details id="notes">
         <summary>Shelf-life notes</summary>
         <p>Cautious general guides. Check the package: its date and storage words come first.</p>
@@ -220,10 +227,15 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <h2>In season</h2>
       <div class="fields">
         <label>Month <select id="month"></select></label>
-        <label>Half of the world <select id="hemisphere"><option value="north">Northern</option><option value="south">Southern</option></select></label>
+        <label>Chart <select id="chart"><option value="general">General (mild climates)</option><option value="ontario">Ontario Orchard Oracle</option></select></label>
+        <label id="hemi-field">Half of the world <select id="hemisphere"><option value="north">Northern</option><option value="south">Southern</option></select></label>
       </div>
       <ul class="plain" id="produce"></ul>
-      <p class="note">A rough guide for mild climates, including some stored crops. Your area and the weather will differ, and tropical places follow other seasons.</p>
+      <p class="note" id="note-general">A rough guide for mild climates, including some stored crops. Your area and the weather will differ, and tropical places follow other seasons.</p>
+      <div id="note-ontario" hidden>
+        <p class="note">Ontario-grown fruit and vegetables, including greenhouse and stored crops. It covers all of Ontario and is not a Toronto-only chart; weather changes what is available.</p>
+        <p class="note">Source: <a href="https://data.ontario.ca/dataset/foodland-ontario-fruits-and-vegetables-availability-guide" rel="noopener noreferrer">Foodland Ontario fruits and vegetables availability guide</a>, Ontario open data, updated 2025-08-01. Contains information licensed under the Open Government Licence – Ontario.</p>
+      </div>
     </section>
 
     <section class="card" id="tab-dinner" hidden>
@@ -296,6 +308,39 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     ["Strawberries", [6, 7, 8]], ["Sweetcorn", [8, 9]], ["Tomatoes", [7, 8, 9]]
   ];
 
+  // Health Canada, "Safe food storage" (page dated 2024-04-11): group, then [food, fridge, freezer]
+  var KEEPING = [
+    ["Fresh meat", [["Beef", "2 to 4 days", "10 to 12 months"], ["Pork", "2 to 4 days", "8 to 12 months"], ["Lamb", "2 to 4 days", "8 to 12 months"], ["Veal", "3 to 4 days", "8 to 12 months"], ["Ground meat", "1 to 2 days", "2 to 3 months"]]],
+    ["Fresh poultry", [["Chicken or turkey, whole", "2 to 3 days", "1 year"], ["Chicken or turkey, pieces", "2 to 3 days", "6 months"]]],
+    ["Fresh fish and seafood", [["Lean fish (cod, flounder)", "3 to 4 days", "6 months"], ["Fatty fish (salmon)", "3 to 4 days", "2 months"], ["Shellfish (clams, crab, lobster)", "12 to 24 hours", "2 to 4 months"], ["Scallops, shrimp, cooked shellfish", "1 to 2 days", "2 to 4 months"]]],
+    ["Ham", [["Canned ham", "6 to 9 months", "Do not freeze"], ["Cooked ham", "3 to 4 days", "2 to 3 months"]]],
+    ["Bacon and sausages", [["Bacon", "1 week", "1 month"], ["Raw sausage", "1 to 2 days", "1 to 2 months"], ["Pre-cooked sausage links or patties", "1 week", "1 to 2 months"]]],
+    ["Hot dogs, lunch meat and deli food", [["Hot dogs, unopened", "2 weeks", "1 to 2 months"], ["Hot dogs, opened", "1 week", "1 to 2 months"], ["Lunch meat, unopened", "2 weeks", "1 to 2 months"], ["Lunch meat, opened", "3 to 5 days", "1 to 2 months"], ["Deli packaged lunch meat", "3 to 4 days", "2 to 3 months"], ["Deli or homemade salads", "3 to 5 days", "Do not freeze"]]],
+    ["Leftovers", [["Cooked meat, stews, egg or vegetable dishes", "3 to 4 days", "2 to 3 months"], ["Cooked poultry and fish", "3 to 4 days", "4 to 6 months"], ["Meat broth and gravy", "3 to 4 days", "4 to 6 months"], ["Soups", "2 to 3 days", "4 months"]]],
+    ["Frozen dinners", [["Frozen dinners", "Keep frozen until ready to cook", "3 to 4 months"]]],
+    ["Eggs", [["Eggs, fresh in shell", "3 to 4 weeks", "Do not freeze"], ["Eggs, fresh out of shell", "2 to 4 days", "4 months"], ["Eggs, hard-cooked", "1 week", "Does not freeze well"], ["Egg substitutes, unopened", "10 days", "1 year"], ["Egg substitutes, opened", "3 days", "Do not freeze"]]],
+    ["Dairy", [["Unopened milk", "Best before date", "6 weeks"], ["Opened milk", "3 days", "Do not freeze"], ["Unopened cottage cheese", "Best before date", "Does not freeze well"], ["Opened cottage cheese", "3 days", "Do not freeze"], ["Unopened yogurt", "Best before date", "1 to 2 months"], ["Opened yogurt", "3 days", "Do not freeze"], ["Soft cheese", "1 week", "Does not freeze well"], ["Semi-soft cheese", "2 to 3 weeks", "8 weeks"], ["Firm cheese", "5 weeks", "3 months"], ["Hard cheese", "10 months", "1 year"], ["Processed cheese", "5 months", "3 months"], ["Unopened salted butter", "8 weeks", "1 year"], ["Unopened unsalted butter", "8 weeks", "3 months"], ["Opened butter", "3 weeks", "Do not freeze"]]],
+    ["Vegetables", [["Beans, green or waxed", "5 days", "8 months"], ["Carrots", "2 weeks", "10 to 12 months"], ["Celery", "2 weeks", "10 to 12 months"], ["Leaf lettuce", "3 to 7 days", "Do not freeze"], ["Iceberg lettuce", "1 to 2 weeks", "Do not freeze"], ["Spinach", "2 to 4 weeks", "10 to 12 months"], ["Summer squash", "1 week", "10 to 12 months"], ["Winter squash", "2 weeks", "10 to 12 months"], ["Tomatoes", "Do not refrigerate", "2 months"]]]
+  ];
+  // Foodland Ontario availability guide, Ontario open data (updated 2025-08-01): name, months
+  var ONTARIO = [
+    ["Apples", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ["Apricots", [7, 8]], ["Artichoke", [8, 9, 10]], ["Asparagus", [5, 6]], ["Beans (green/yellow)", [6, 7, 8, 9, 10]],
+    ["Beets", [1, 2, 3, 4, 7, 8, 9, 10, 11, 12]], ["Bitter melon/fuzzy squash", [8, 9, 10]], ["Blueberries", [7, 8, 9]], ["Bok choy", [6, 7, 8, 9, 10, 11]], ["Broccoli", [6, 7, 8, 9, 10]],
+    ["Brussels sprouts", [9, 10, 11]], ["Cabbage", [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12]], ["Carrots", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ["Cauliflower", [6, 7, 8, 9, 10, 11]], ["Celery", [7, 8, 9, 10]],
+    ["Cherries", [7, 8]], ["Chinese broccoli (white flower)", [6, 7, 8, 9, 10, 11]], ["Corn", [7, 8, 9, 10]], ["Cranberries", [8, 9, 10]], ["Cucumber (field)", [6, 7, 8, 9, 10]],
+    ["Cucumber (greenhouse)", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ["Currants", [7, 8]], ["Daikon radish", [6, 7, 8, 9, 10, 11]], ["Edible amaranth (Hinn Choy)", [6, 7, 8, 9, 10]], ["Eggplant", [8, 9, 10]],
+    ["Garlic", [1, 2, 3, 7, 8, 9, 10, 11, 12]], ["Garlic scapes", [6, 7]], ["Gooseberries", [7, 8]], ["Grapes", [8, 9, 10]], ["Haskap berries", [6, 7]],
+    ["Kale", [6, 7, 8, 9, 10, 11]], ["Leeks", [1, 2, 8, 9, 10, 11, 12]], ["Lettuce (assorted)", [6, 7, 8, 9, 10]], ["Lettuce (greenhouse)", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ["Mushrooms", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]],
+    ["Muskmelon", [8, 9]], ["Mustard greens (Gai Choy)", [6, 7, 8, 9, 10]], ["Nappa cabbage", [6, 7, 8, 9, 10, 11]], ["Nectarines", [8, 9]], ["Onions (cooking)", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]],
+    ["Onions (green)", [6, 7, 8, 9, 10, 11]], ["Onions (red)", [1, 2, 3, 4, 9, 10, 11, 12]], ["Parsnip", [1, 2, 3, 4, 8, 9, 10, 11, 12]], ["Peaches", [7, 8, 9]], ["Pears", [1, 2, 8, 9, 10, 11, 12]],
+    ["Peas (green)", [6, 7, 8, 9, 10]], ["Peas (snow)", [6, 7, 8, 9]], ["Peppers (field)", [7, 8, 9, 10]], ["Peppers (greenhouse)", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ["Plums", [7, 8, 9, 10]],
+    ["Potatoes", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ["Pumpkin", [9, 10]], ["Radicchio", [6, 7, 8]], ["Radishes", [5, 6, 7, 8, 9, 10, 11]], ["Rapini", [7, 8, 9, 10]],
+    ["Raspberries", [7, 8, 9, 10]], ["Rhubarb", [4, 5, 6]], ["Rhubarb (forced)", [3, 4, 5]], ["Rutabaga", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ["Snow pea shoots (Dow Miu)", [5, 6, 7, 8, 9, 10]],
+    ["Spinach", [5, 6, 7, 8, 9, 10]], ["Sprouts", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ["Strawberries (field)", [6, 7, 8, 9, 10]], ["Strawberries (greenhouse)", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ["Summer squash", [6, 7, 8, 9, 10]],
+    ["Sweet potatoes", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ["Tomatoes (field)", [7, 8, 9, 10]], ["Tomatoes (greenhouse)", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]], ["Water spinach (Tung Choy)", [6, 7, 8, 9, 10, 11]], ["Watermelon", [7, 8, 9]],
+    ["Winter squash", [1, 8, 9, 10, 11, 12]], ["Yow Choy (yellow flower)", [6, 7, 8, 9, 10, 11]], ["Zucchini", [7, 8, 9, 10]]
+  ];
+
   function fresh() { return { app: "pantrypanda", schema: 1, soon: 3, hemisphere: "north", items: [], dinner: { serve: "18:00", dishes: [] }, labels: [] }; }
 
   // One validator for storage and restore: returns a clean copy or throws.
@@ -318,10 +363,13 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     obj(v); need(v.app === "pantrypanda" && v.schema === 1);
     var d = obj(v.dinner);
     need(v.hemisphere === "north" || v.hemisphere === "south");
-    return { app: "pantrypanda", schema: 1, soon: num(v.soon, 0, 60), hemisphere: v.hemisphere,
+    need(v.chart === undefined || v.chart === "ontario");
+    var out = { app: "pantrypanda", schema: 1, soon: num(v.soon, 0, 60), hemisphere: v.hemisphere,
       items: arr(v.items, 500, function (i) { obj(i); return { name: str(i.name, 60), qty: str(i.qty, 40), place: pick(PLACES, i.place), date: day(i.date), kind: pick(KINDS, i.kind) }; }),
       dinner: { serve: time(d.serve), dishes: arr(d.dishes, 20, function (i) { obj(i); return { name: str(i.name, 60), prep: num(i.prep, 0, 1440), cook: num(i.cook, 0, 1440), rest: num(i.rest, 0, 1440) }; }) },
       labels: arr(v.labels, 100, function (i) { obj(i); return { title: str(i.title, 60), size: pick(SIZES, i.size), made: day(i.made), use: day(i.use), note: str(i.note, 1000) }; }) };
+    if (v.chart) out.chart = v.chart;
+    return out;
   }
 
   function $(id) { return document.getElementById(id); }
@@ -428,10 +476,27 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 
   // ----- season -----
   function paintSeason() {
-    var month = Number($("month").value), north = data.hemisphere === "north" ? month : (month + 5) % 12 + 1, box = $("produce");
-    $("hemisphere").value = data.hemisphere; box.textContent = "";
-    PRODUCE.forEach(function (p) { if (p[1].indexOf(north) >= 0) box.appendChild(el("li", p[0])); });
+    var month = Number($("month").value), north = data.hemisphere === "north" ? month : (month + 5) % 12 + 1, box = $("produce"), on = data.chart === "ontario";
+    $("hemisphere").value = data.hemisphere; $("chart").value = on ? "ontario" : "general";
+    $("hemi-field").hidden = $("note-general").hidden = on; $("note-ontario").hidden = !on; box.textContent = "";
+    (on ? ONTARIO : PRODUCE).forEach(function (p) { if (p[1].indexOf(on ? month : north) >= 0) box.appendChild(el("li", p[0])); });
   }
+
+  // ----- keeping times -----
+  function paintKeeping() {
+    var at = $("keep-food").value.split("."), out = $("keep-out"); out.textContent = "";
+    if (at.length !== 2) return;
+    var row = KEEPING[at[0]][1][at[1]];
+    out.appendChild(el("b", row[0]));
+    out.appendChild(el("span", "Fridge: " + row[1], "flag"));
+    out.appendChild(el("span", "Freezer: " + row[2], "flag"));
+  }
+  KEEPING.forEach(function (g, i) {
+    var group = el("optgroup"); group.label = g[0];
+    g[1].forEach(function (r, k) { var o = el("option", r[0]); o.value = i + "." + k; group.appendChild(o); });
+    $("keep-food").appendChild(group);
+  });
+  $("keep-food").addEventListener("change", paintKeeping);
 
   // ----- dinner -----
   function serveAt(now) {   // today's serving time; more than an hour gone means tomorrow's
@@ -539,6 +604,10 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   $("soon").addEventListener("change", function () { $("soon").value = data.soon; });
   $("month").addEventListener("change", paintSeason);
   $("hemisphere").addEventListener("change", function () { data.hemisphere = $("hemisphere").value; say(""); save(); paintSeason(); });
+  $("chart").addEventListener("change", function () {
+    if ($("chart").value === "ontario") data.chart = "ontario"; else delete data.chart;
+    say(""); save(); paintSeason();
+  });
   $("serve").addEventListener("input", function () {
     var v = $("serve").value.slice(0, 5); if ($("serve").validity.badInput) return;
     data.dinner.serve = v; say(""); if (save()) paintPlan(); else paint();

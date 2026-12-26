@@ -374,7 +374,7 @@ class DrillDingo(unittest.TestCase):
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
-            for name in ("Tables", "Facts", "Yours", "Clock", "Timer", "Sums", "Accents"):
+            for name in ("Tables", "Facts", "Yours", "Clock", "Timer", "Sums", "Accents", "Memory"):
                 self.tab(name)
                 self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390, name)
                 small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input,textarea,.tick,summary')]
@@ -406,6 +406,99 @@ class DrillDingo(unittest.TestCase):
             self.page.locator("#fSkip").click()
         self.answer("#fA", want.replace("--", "\u2014"))
         self.assertIn("Right", self.text("#fSay"))
+
+
+    def memory(self, kind):
+        self.tab("Memory")
+        self.page.select_option("#memKind", kind)
+
+    def test_n_back_numbat_scores_matches_and_false_alarms(self):
+        self.page.clock.install(time=0)
+        self.page.clock.pause_at(1000)
+        self.page.reload()
+        self.memory("nback")
+        self.assertIn("N-back Numbat", self.text("#memN h3"))
+        self.page.select_option("#nBack", "2")
+        self.assertTrue(self.page.locator("#nMatch").is_disabled())
+        self.click("Start letters")
+        seen, matches = [], 0
+        for i in range(22):
+            seen.append(self.text("#nQ").strip())
+            self.assertRegex(seen[-1], "^[A-Z]$")
+            if i >= 2 and seen[i] == seen[i - 2]:
+                matches += 1
+                self.click("Match")
+            self.page.clock.run_for(2500)
+        self.assertIn("Caught %d of %d matches. False alarms: 0." % (matches, matches), self.text("#nSay"))
+        self.assertTrue(self.page.locator("#nMatch").is_disabled())
+        self.click("Start letters")
+        self.page.locator("body").press("m")  # first letter can never be a match
+        self.page.clock.run_for(2500 * 22)
+        self.assertIn("Caught 0 of", self.text("#nSay"))
+        self.assertIn("False alarms: 1.", self.text("#nSay"))
+        self.click("Start letters")
+        self.tab("Tables")
+        self.page.clock.run_for(2500 * 22)
+        self.memory("nback")
+        self.assertEqual(self.text("#nSay"), "")
+
+    def study(self, selector):
+        return [row.split(": ", 1) for row in self.page.locator(selector + " li").all_inner_texts()]
+
+    def test_moniker_mongoose_names_and_lists(self):
+        self.memory("names")
+        self.page.select_option("#mSize", "4")
+        self.page.select_option("#mMode", "jobs")
+        self.click("Show names")
+        pairs = self.study("#mStudy")
+        self.assertEqual(len({name for name, _ in pairs}), 4)
+        self.assertEqual(len({job for _, job in pairs}), 4)
+        self.click("Hide and test")
+        self.assertFalse(self.page.locator("#mStudy").is_visible())
+        for n, (name, job) in enumerate(pairs):
+            self.page.get_by_label("Who " + job + "?").fill("nobody" if n == 0 else " " + name.upper())
+        self.click("Check names")
+        self.assertIn("3 of 4 right.", self.text("#mSay"))
+        self.assertIn(pairs[0][0], self.text("#mSay"))
+        self.page.select_option("#mMode", "list")
+        self.click("Show names")
+        names = self.page.locator("#mStudy li").all_inner_texts()
+        self.click("Hide and test")
+        self.page.fill("#mList", "\n".join(n.lower() for n in reversed(names[1:])) + "\nnobody\n" + names[1])
+        self.click("Check names")
+        self.assertIn("3 of 4 right. 1 not on the list.", self.text("#mSay"))
+        self.assertIn(names[0], self.text("#mSay"))
+
+    def test_palace_platypus_keeps_your_places(self):
+        self.memory("palace")
+        self.page.fill("#pPlaces", "one\ntwo")
+        self.click("Fill my palace")
+        self.assertIn("3 to 12", self.text("#msg"))
+        self.page.fill("#pPlaces", "Blue gate\n<b>Stairs</b>\n  Sink  \n")
+        self.click("Fill my palace")
+        self.assertEqual(self.saved()["palace"], ["Blue gate", "<b>Stairs</b>", "Sink"])
+        things = self.study("#pStudy")
+        self.assertEqual([place for place, _ in things], ["Blue gate", "<b>Stairs</b>", "Sink"])
+        self.click("Walk it from memory")
+        self.assertFalse(self.page.locator("#pStudy").is_visible())
+        for place, thing in things:
+            self.page.get_by_label("At " + place, exact=True).fill(thing)
+        self.click("Check my walk")
+        self.assertIn("3 of 3 right.", self.text("#pSay"))
+        copy = self.backup()
+        self.assertEqual(copy, self.saved())
+        self.click("Delete all")
+        self.assertNotIn("Blue gate", self.page.input_value("#pPlaces"))
+        self.restore(copy)
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('restored')")
+        self.assertEqual(self.page.input_value("#pPlaces"), "Blue gate\n<b>Stairs</b>\nSink")
+        self.restore({**copy, "palace": [5]})
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not restored')")
+        self.assertEqual(self.saved(), copy)
+        old = dict(copy)
+        del old["palace"]
+        self.put(json.dumps(old))
+        self.assertNotIn("could not be read", self.text("#msg"))
 
 
 if __name__ == "__main__":

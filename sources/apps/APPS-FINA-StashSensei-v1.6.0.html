@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J6wNRJsXJkJNzeBAmcO3E08xnXNPW8+AQzhEhECJUAg=' 'sha256-AEzreahL15dnjAhpx4JiZ+TkN9tj2Bazf0LzPJ++z5U=' 'sha256-mm9C/sUh1dq65PJawtn39xKUFRq78ndOSgSiv0qlWCU=' 'sha256-c3YHchB3WsCcHomQuCmBvlZo3IhD8UttMyB0MAsGaP8=' 'sha256-73u2wA92tD65O8hTWkh02BNpprHtlP/SAGRwudfMPB0=' 'sha256-v41np8jDvqa/2pKXDT6Wbr4eeInNR9loBW7ClGLXnsU=' 'sha256-7N+EFGZtBXrokireO84i28r2FFpGmdpwVj0ue/tF9ig='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://generativelanguage.googleapis.com; frame-src blob:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J6wNRJsXJkJNzeBAmcO3E08xnXNPW8+AQzhEhECJUAg=' 'sha256-AEzreahL15dnjAhpx4JiZ+TkN9tj2Bazf0LzPJ++z5U=' 'sha256-mm9C/sUh1dq65PJawtn39xKUFRq78ndOSgSiv0qlWCU=' 'sha256-c3YHchB3WsCcHomQuCmBvlZo3IhD8UttMyB0MAsGaP8=' 'sha256-73u2wA92tD65O8hTWkh02BNpprHtlP/SAGRwudfMPB0=' 'sha256-v41np8jDvqa/2pKXDT6Wbr4eeInNR9loBW7ClGLXnsU=' 'sha256-iGGGBN40zY8VTbRxH/BFvofuHkKxY/2+e1KWIZrh1Ec='; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src https://generativelanguage.googleapis.com; frame-src blob:; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
     <meta name="version" content="1.6.0-single" />
     <meta name="theme-color" content="#faf8f4" />
     <!-- StashSensei Budget 1.6.0-single (the home is a grid of money calculators, each with its own link such as #calc/mortgage, and tiles for every existing tool; earlier: PennyPlanner 1.4.28-single (the stress test keeps your settings when storage refuses them and says when a value was adjusted to its range; a plan file with a wrong pension switch or mode is refused; earlier: Erase all data also removes the retirement planner safety copies; a plan file that loads but cannot be stored now says it is not saved); 1.4.26-single (a typed amount that starts with zero and a comma, such as 0,500, is now read as a decimal and not as 500; 1.4.24-single (typed amounts such as 1,234.50 and 1.234,56 are read right, decided when the field is left; on 1.4.20-single (amounts such as 12,50 with one comma and one or two digits after it are read as decimals, and 1,234 stays thousands; every saved file name uses the local date and the PennyPlanner name; the Licences dialog names this version and lists every bundled component once, planner included); on 1.4.10-single (CSV rows with more fields than the header, such as an unquoted 1,5 amount, are left out and reported, not read as 1); on 1.4.9-single (CSV review checks every row of the file, not the 5-row preview, and says how many transactions are ready; independence number counts a pension that starts after retirement, plus its bridge years); on 1.4.8-single (CSV review reads dates in the same order as the import; rows with no description or a zero amount are counted and reported, not called duplicates; independence number counts only a pension that starts by retirement age); on 1.4.7-single (stored dates follow this browser to a new time zone by calendar day; backups with a missing or bad name, currency or text field are refused or given CAD before anything is replaced); on 1.4.6-single (backups record their time zone and restore calendar dates by day in any zone; on 1.4.5-single (Erase all data also clears the retirement plan); on 1.4.4-single (net worth column, savings cap note, calculator age label, on 1.4.3-single (Retirement planner built from sources/nesteggninja; before that 1.4.1-single (Retirement planner: NestEggNinja 10.4.5 carried in a separate frame; before that 1.3.7-single (Add Transaction saves again, two identical rows in one CSV are both imported, a category made in the nested window is selected, Map Columns fills itself, clear dates; before that 1.3.5-single (a second identical entry is kept, plain words for storage errors, a tag made inside Add Transaction is attached, Enter on a closed list adds, toasts clear of dialogs, Scheduled in the bottom menu; before that 1.3.4-single (Enter on any quick-entry field, ask before discarding typed entries, toasts at the top on phones, Reports in the bottom menu, CA$ chart labels, glossary near the top; before that 1.3.3-single (plain-words fixes: default categories for new data, budget tag flow, Reports link, one accent pair, Help rewritten; before that 1.3.1-single (repairs: CSV thousands separators, reports without transfers and opening balances, 5 MB import limit, names, focus, contrast, reflow, print; on 1.3.0-single: quick entry row and a quieter exchange-rate note, on 1.2.0-single: exact money, envelope export and CSV, on 1.1.1-single; repair of 1.1.0-single, interface rebuild of 1.0.1-single))): single-file offline build of the PennyPlanner docs/ (Vite build).)
@@ -431,6 +431,7 @@ nav.fixed.bottom-0 a .ff-ni svg{width:22px;height:22px}
 .fc-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:var(--s3) var(--s4);margin:var(--s4) 0}
 .fc-f{display:flex;flex-direction:column;gap:4px}
 .fc-f label{font-weight:600}
+.fc-f textarea{padding:var(--s2) var(--s3);border:1px solid var(--edge,var(--line));border-radius:8px;background:var(--card);color:var(--fg);font:inherit;width:100%}
 .fc-f input,.fc-f select{min-height:44px;padding:0 var(--s3);border:1px solid var(--edge,var(--line));border-radius:8px;background:var(--card);color:var(--fg);font:inherit;width:100%}
 .fc-f [aria-invalid=true]{border:2px solid var(--fc-err)}
 .fc-hint{margin:0;color:var(--mut);font-size:.875rem}
@@ -1912,8 +1913,44 @@ var assigned=got.reduce(function(s,x){return s+x},0),diff=cents-assigned,sumText
 var out={kv:[["Assigned",money(assigned/100)],["Total",money(cents/100)]],notes:[],tables:[{caption:"Shares",head:pc?["Category","Percent","Amount"]:["Category","Amount"],rows:v.shares.map(function(x,k){return pc?[x.name,String(x.val)+"%",money(got[k]/100)]:[x.name,money(got[k]/100)]})}]};
 if(diff===0&&(!pc||full))out.notes.push("The shares add up to the total.");
 else out.warn=[(pc?"The percentages add up to "+sumText+", not 100. ":"")+(diff>0?money(diff/100)+" is not assigned.":diff<0?"The shares are "+money(-diff/100)+" more than the total.":"The amounts still match the total after rounding.")];
+return out}},
+{slug:"levy-lasagna",name:"Levy Lasagna",icon:"scale",blurb:"Where your property tax goes: the layers of your bill, from your municipality's own shares.",extra:levyExtra,
+fields:[N("total","Your property tax for the year that these shares cover",100,0,BIG),S("mode","Shares are given as","percent",[["percent","Percent of the total"],["amount","Amounts from your municipality's example (scaled to your bill)"]]),
+{id:"parts",type:"list",label:"Services and shares",item:"Service",min:1,max:30,cols:[{id:"name",label:"Service name",type:"text",def:""},{id:"val",label:"Share or amount",def:"",min:0,max:BIG}],rows:[["First service",60],["Second service",40]]}],
+how:["Percent shares: amount = your total x share / 100. Amounts: each is divided by the sum of the amounts, then multiplied by your total. Each line is rounded to the cent, so the lines may differ from the total by a few cents. Per month is the yearly amount divided by 12.","No tax rates or shares are built in except the example you choose to load. Check your own bill and your municipality's budget leaflet, and leave out parts such as education taxes if the shares do not cover them."],
+run:function(v){var pc=v.mode==="percent",sum=v.parts.reduce(function(s,x){return s+x.val},0);
+if(!pc&&!(sum>0))return{error:"Enter at least one amount above 0."};
+var rows=v.parts.map(function(x){var share=pc?x.val/100:x.val/sum,y=v.total*share;return[x.name,pct(share*100,1),money(y),money(y/12)]});
+var out={kv:[["Your yearly total",money(v.total)],["Per month",money(v.total/12)]],notes:[],tables:[{caption:"Where it goes",head:["Service","Share","Per year","Per month"],rows:rows}]};
+if(pc&&Math.abs(sum-100)>=0.05)out.warn=["The percentages add up to "+String(Math.round(sum*100)/100)+", not 100. Check for missing or repeated lines."];
 return out}}
 ];
+
+/* Levy Lasagna: paste lines of "name, share", or load the one cited example. Both fill the ordinary saved inputs. */
+var TORONTO=[["Transit",814],["Police Services",789],["Cost Shared Social Programs",481],["Financing",460],["Fire and Paramedic Services",403],["Governance & Corporate Services",399],["Other Agencies",373],["Other City Operations",366],["Transportation Services",167]];
+function levyExtra(c){
+var area=h("textarea",{id:"levy-paste",rows:"6",maxlength:"4000","aria-describedby":"levy-paste-hint"}),msg=h("p",{class:"fc-msg",id:"levy-msg",role:"status"});
+function use(mode,parts,total,said){
+var old=loadAll()[c.slug],keep=total!=null?String(total):old&&typeof old.total==="string"?old.total:"100";
+if(!saveOne(c.slug,{total:keep,mode:mode,parts:parts})){msg.textContent="Could not save in this browser, so nothing was changed.";return}
+show(c.slug,false,true);var m=D.getElementById("levy-msg");m.textContent=said;D.getElementById("levy").open=true;D.getElementById("levy-paste").focus({preventScroll:true})}
+function paste(){
+var parts=[],bad=0,pcs=0;
+area.value.split(/\r?\n/).forEach(function(line){line=line.trim();if(!line)return;
+var m=/^(.*?)(?:\s*[,;:\t]\s*|\s+)\$?\s*((?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(%?)$/.exec(line);
+if(!m||!m[1].trim()){bad++;return}
+if(m[3])pcs++;parts.push({name:m[1].trim().slice(0,40),val:m[2].replace(/,/g,"")})});
+if(!parts.length){msg.textContent="No lines could be read. Put one service on each line, with its number last.";return}
+if(pcs&&pcs!==parts.length){msg.textContent="Use percentages on every line or amounts on every line, not both. Nothing was changed.";return}
+if(parts.length>30){msg.textContent="At most 30 lines. Nothing was changed.";return}
+use(pcs?"percent":"amount",parts,null,"Used "+parts.length+(parts.length===1?" line.":" lines.")+(bad?" "+bad+(bad===1?" line":" lines")+" could not be read and "+(bad===1?"was":"were")+" left out.":""))}
+return h("details",{class:"fc-det",id:"levy"},h("summary",{text:"Paste your shares, or see a Toronto example"}),
+h("div",{class:"fc-f"},h("label",{for:"levy-paste",text:"Your municipality's lines"}),area,h("p",{class:"fc-hint",id:"levy-paste-hint",text:"One service on each line, with its percentage or amount last, for example: Police, 25%"})),
+h("div",{class:"fc-actions"},h("button",{type:"button",class:"fc-btn",text:"Use these lines",onclick:paste}),
+h("button",{type:"button",class:"fc-btn",text:"Load the Toronto 2026 example",onclick:function(){use("amount",TORONTO.map(function(r){return{name:r[0],val:String(r[1])}}),4252,"Toronto example loaded. It replaced your lines and total.")}})),
+msg,
+h("p",{text:"The example is the City of Toronto's 2026 figure for a home assessed at $692,140: $4,252 of City taxes, leaving out $1,059 of education taxes. The City notes that the program costs are based on average assessed values and are not per household costs."}),
+h("p",null,"Source: ",h("a",{href:"https://www.toronto.ca/wp-content/uploads/2020/01/8ca8-Property-Tax-Brochure.pdf",rel:"noopener noreferrer",text:"City of Toronto, 2026 Final Property Tax Bill Information (April 2026)"}),", read 2026-12-26. The City does not endorse this app."))}
 
 /* Shared output for the loan and mortgage calculators. */
 function loanOut(L,rate,comp,N,extra,o){var i=mrate(rate,comp),base=amort(L,i,N,0),a=extra>0?amort(L,i,N,extra):base,kv=(o.pre||[]).slice(),notes=[],mx=o.monthlyExtra||0;
@@ -2037,7 +2074,7 @@ var saveState=h("p",{class:"fc-msg",role:"status"});
 var reset=h("button",{type:"button",class:"fc-btn",text:"Reset to example values",onclick:function(){clearTimeout(t);if(!saveOne(c.slug,null)){saveState.textContent="Could not reset saved inputs. Check browser storage.";return}show(c.slug,true,true)}});
 var how=h("details",{class:"fc-det"},h("summary",{text:"How this is worked out"}),c.how.map(function(x){return h("p",{text:x})}),h("p",{text:"This is an estimate for planning, not financial advice."}));
 var el=h("div",null,h("nav",{"aria-label":"Breadcrumb"},h("a",{href:"#",class:"fc-back","data-home":"1",text:"All calculators"})),
-h("h1",{id:"ff-calc-h",tabindex:"-1"},ico(c.icon),c.name),h("p",{class:"fc-lead",text:c.blurb}),b.form,h("div",{class:"fc-actions"},reset),saveState,h("h2",{text:"Results"}),live,outBox,how);
+h("h1",{id:"ff-calc-h",tabindex:"-1"},ico(c.icon),c.name),h("p",{class:"fc-lead",text:c.blurb}),c.extra?c.extra(c):null,b.form,h("div",{class:"fc-actions"},reset),saveState,h("h2",{text:"Results"}),live,outBox,how);
 go(false);return el}
 
 var shown=null;

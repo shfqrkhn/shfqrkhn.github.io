@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mdB8RCfwBrXG56yPC0t4iSZt0APxnv0OKSCuYvGas/k='; style-src 'sha256-uU+bRRJ2CmE1robadRrEI8/oxy7XXbkIPpetwIMVacQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-M4iMXSXMJ5aYLXhyKraPd1cHD2U4sFYWZjG+x/2oz8U='; style-src 'sha256-hSq22kzYAubWWbjUUn9BNADD+1VHKVCH3CJK8TCrMWw='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="A handbook of game ideas, film technique, listening guides and music styles.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -129,6 +129,9 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 .btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
 input[type=text]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .page h2{margin-top:0}
+.mark{display:block;color:var(--mut);font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s2) 0}
+.btn:disabled{opacity:.45;cursor:default}
 .note{color:var(--mut);font-size:.9rem}
 #msg{min-height:1.5em;margin:var(--s2) 0}
 .jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin:var(--s2) 0}
@@ -221,6 +224,7 @@ section[id],li[data-key]{scroll-margin-top:var(--s3)}
     <section class="card" id="listen">
       <h2>Listening guide</h2>
       <p class="note">Each work is given as parts in the order you hear them, not as clock times, because recordings differ in speed and in which repeats they play. Copyright rules differ by country, and a recording can be protected even when the music is not.</p>
+      <p class="note">Moment Magnet keeps your own times: start its timer when your recording starts, then mark each part as you hear it begin.</p>
       <div class="body"></div>
       <p class="none" hidden>Nothing here matches.</p>
     </section>
@@ -234,7 +238,7 @@ section[id],li[data-key]{scroll-margin-top:var(--s3)}
 
     <section class="card">
       <h2>Your data</h2>
-      <p><button class="btn" type="button" id="wipe">Delete all ticks</button></p>
+      <p><button class="btn" type="button" id="wipe">Delete all ticks and marks</button></p>
     </section>
   </main>
 </div>
@@ -353,7 +357,51 @@ section[id],li[data-key]{scroll-margin-top:var(--s3)}
       "The second melody arrives, bending further from the home key, first on bassoon.",
       "The two melodies keep taking turns, each time with a new instrument or mixture.",
       "Strings take up the melody and the whole orchestra swells.",
-      "Close to the end the music jumps to a new key, snaps back and crashes to a finish."]]
+      "Close to the end the music jumps to a new key, snaps back and crashes to a finish."]],
+    ["listen-spring", "Vivaldi, Spring from The Four Seasons, first movement", "A returning tune for the whole band, with scenes from a poem between its returns.", [
+      "The full group plays a bright, dancing tune, loud and then softer. This is the refrain to listen for.",
+      "Solo violins trade trills and chirps: the birds.",
+      "After a piece of the refrain, soft rippling figures suggest streams and a breeze.",
+      "Rumbling repeated notes and quick upward runs bring a thunderstorm.",
+      "The birds return once the storm has passed.",
+      "The refrain closes the movement, back in the home key."]],
+    ["listen-nachtmusik", "Mozart, Eine kleine Nachtmusik, first movement", "For strings. Two main ideas are presented, briefly worked over and brought back.", [
+      "All together, a bold tune that climbs in short jabs, like a call to attention.",
+      "A busy passage leads away from the home key.",
+      "A lighter, more graceful theme arrives, played quietly.",
+      "Many performances repeat everything so far.",
+      "A short middle section takes the opening idea into other keys.",
+      "The opening returns, the graceful theme now stays in the home key, and a firm ending follows."]],
+    ["listen-macabre", "Saint-Sa\u00ebns, Danse macabre", "An orchestral picture of skeletons dancing at midnight, led by a solo violin.", [
+      "The harp repeats one note twelve times: the clock striking midnight.",
+      "The solo violin, with its top string tuned down, plays a harsh interval again and again.",
+      "A flute gives the first waltz tune.",
+      "The solo violin answers with a smoother second tune that slides downward.",
+      "The xylophone clatters: rattling bones.",
+      "The dance grows wilder and the two tunes are piled together.",
+      "An oboe imitates a rooster: dawn. The violin slips away and the music ends quietly."]],
+    ["listen-vltava", "Smetana, Vltava (The Moldau)", "A musical journey down a river in Bohemia, from its springs to Prague.", [
+      "Two flutes ripple and are joined by clarinets: the small springs.",
+      "Strings sing the broad river tune over flowing figures.",
+      "Horns call: a hunt in the woods by the bank.",
+      "A bouncing dance: a village wedding.",
+      "Hushed high strings and woodwind: moonlight and water nymphs.",
+      "The river tune returns, then crashes through rapids with brass and percussion.",
+      "The tune broadens in a major key as the river reaches Prague, then fades into the distance."]],
+    ["listen-largo", "Dvo\u0159\u00e1k, Symphony No. 9 (From the New World), slow movement", "A slow song for the cor anglais, a lower cousin of the oboe, framed by quiet chords.", [
+      "Low wind and brass play a few solemn chords that change colour.",
+      "The cor anglais sings the long, simple main melody.",
+      "A sadder, more restless middle section, led at first by flute and oboe over trembling strings.",
+      "A sudden bright outburst recalls themes from the first movement.",
+      "The main melody returns, broken by silences as if hesitating.",
+      "Soft chords return, and the double basses have the last sound."]],
+    ["listen-clair", "Debussy, Clair de lune (from Suite bergamasque)", "A piano piece whose pulse bends freely; listen to colour and space more than beat.", [
+      "A soft, high melody floats down, with plenty of room between the notes.",
+      "Fuller chords gather and the line swells, then settles.",
+      "The left hand starts rippling broken chords under a new, flowing melody.",
+      "The music rises to its warmest, fullest point and ebbs.",
+      "The opening melody returns, now over gentle ripples.",
+      "The motion slows and fades to silence."]]
   ];
 
   var FAMILIES = [["art", "Western art music"], ["blues", "Blues, jazz and soul"], ["rock", "Country and rock"],
@@ -413,6 +461,7 @@ section[id],li[data-key]{scroll-margin-top:var(--s3)}
   function plain(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
   // ----- stored data -----
+  var MAXMARK = 36000;   // seconds
   function fresh() { return { app: "genregenie", schema: 1, tried: [] }; }
   var cut = false;   // true after clean() had to drop something
   // Returns a clamped copy, or null when this is not GenreGenie data at all.
@@ -424,7 +473,19 @@ section[id],li[data-key]{scroll-margin-top:var(--s3)}
       if (typeof k !== "string" || k.length > MAXID || seen[k] || out.length >= MAXTICKS) { cut = true; return; }
       seen[k] = true; out.push(k);
     });
-    return { app: "genregenie", schema: 1, tried: out };
+    var copy = { app: "genregenie", schema: 1, tried: out }, marks = {};
+    if (v.marks !== undefined) {
+      if (!v.marks || typeof v.marks !== "object" || Array.isArray(v.marks)) cut = true;
+      else Object.keys(v.marks).forEach(function (key) {
+        var work = WORKS.filter(function (w) { return w[0] === key; })[0], list = v.marks[key];
+        var good = work && Array.isArray(list) && list.length <= work[3].length && list.every(function (s) {
+          return s === null || (typeof s === "number" && s >= 0 && s <= MAXMARK && s === Math.round(s));
+        });
+        if (good) marks[key] = list.slice(); else cut = true;
+      });
+      if (Object.keys(marks).length) copy.marks = marks;
+    }
+    return copy;
   }
 
   var data, base = null, dirty = false, held = false;
@@ -464,6 +525,52 @@ section[id],li[data-key]{scroll-margin-top:var(--s3)}
     if (on && i < 0) data.tried.push(key);
     if (!on && i >= 0) data.tried.splice(i, 1);
     save(); paint();
+  }
+  // list: seconds per part (null where unmarked), or null to clear this work
+  function setMarks(key, change) {
+    if (!held && !dirty && stored() !== base) data = load();
+    var marks = data.marks || {}, list = change((marks[key] || []).slice());
+    if (list) marks[key] = list; else delete marks[key];
+    if (Object.keys(marks).length) data.marks = marks; else delete data.marks;
+    save(); paint();
+  }
+
+  // ----- Moment Magnet: one timer at a time -----
+  var timing = null;
+  function clock(s) { return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + s % 60; }
+  function since() { return Math.min(MAXMARK, Math.floor((Date.now() - timing.from) / 1000)); }
+  function endTimer() {
+    if (!timing) return;
+    clearInterval(timing.tick); timing.mark.disabled = true; timing.start.textContent = "Start timer"; timing.out.textContent = "";
+    timing = null;
+  }
+  function magnet(key, parts) {
+    var box = el("details"), row = el("div", null, "row"), out = el("p"), said = el("p", null, "note");
+    function button(text) { var b = el("button", text, "btn"); b.type = "button"; add(row, b); return b; }
+    var start = button("Start timer"), mark = button("Mark this moment"), clear = button("Clear my marks");
+    mark.disabled = true; said.setAttribute("role", "status");
+    start.addEventListener("click", function () {
+      var mine = timing && timing.key === key;
+      endTimer(); said.textContent = "";
+      if (mine) return;
+      timing = { key: key, from: Date.now(), start: start, mark: mark, out: out };
+      var show = function () { out.textContent = "Timer: " + clock(since()); };
+      timing.tick = setInterval(show, 500); show();
+      start.textContent = "Stop timer"; mark.disabled = false;
+    });
+    mark.addEventListener("click", function () {
+      if (!timing || timing.key !== key) return;
+      var at = since(), n = -1;
+      setMarks(key, function (list) {
+        for (var i = 0; i < parts && n < 0; i++) if (list[i] === undefined || list[i] === null) n = i;
+        if (n < 0) return list.length ? list : null;
+        while (list.length < n) list.push(null);
+        list[n] = at; return list;
+      });
+      said.textContent = n < 0 ? "Every part already has a mark. Clear my marks to start over." : "Marked part " + (n + 1) + " at " + clock(at) + ".";
+    });
+    clear.addEventListener("click", function () { setMarks(key, function () { return null; }); said.textContent = "Marks cleared for this work."; });
+    return add(box, el("summary", "Moment Magnet: mark your own times"), row, out, said);
   }
 
   // ----- building the page -----
@@ -505,8 +612,8 @@ section[id],li[data-key]{scroll-margin-top:var(--s3)}
     var ul = el("ul", null, "items");
     WORKS.forEach(function (w) {
       var li = item(w[0], w[1], w[2] + " " + w[3].join(" ")), ol = el("ol");
-      w[3].forEach(function (t) { add(ol, el("li", t)); });
-      add(ul, add(li, el("h3", w[1]), el("p", w[2]), ol, tick(w[0], w[1])));
+      w[3].forEach(function (t) { add(ol, add(el("li", t), el("span", "", "mark"))); });
+      add(ul, add(li, el("h3", w[1]), el("p", w[2]), ol, magnet(w[0], w[3].length), tick(w[0], w[1])));
     });
     add($("listen").querySelector(".body"), ul);
   }
@@ -576,6 +683,12 @@ section[id],li[data-key]{scroll-margin-top:var(--s3)}
     });
     if (q) tree.forEach(function (d) { d.open = true; });
     else if (wasOpen) { tree.forEach(function (d, i) { d.open = wasOpen[i]; }); wasOpen = null; }
+    WORKS.forEach(function (w) {
+      var list = (data.marks || {})[w[0]] || [];
+      Array.prototype.forEach.call($(w[0]).querySelectorAll(".mark"), function (span, i) {
+        span.textContent = typeof list[i] === "number" ? "Your mark: " + clock(list[i]) : "";
+      });
+    });
     $("count").textContent = done + " of " + keys.length + " tried.";
   }
 
@@ -607,9 +720,9 @@ section[id],li[data-key]{scroll-margin-top:var(--s3)}
   $("find").addEventListener("input", paint);
   $("hide").addEventListener("change", paint);
   $("wipe").addEventListener("click", function () {
-    if (!confirm("Delete all GenreGenie ticks on this device?")) return;
+    if (!confirm("Delete all GenreGenie ticks and marks on this device?")) return;
     try { localStorage.removeItem(STORE + ".unread"); localStorage.removeItem(STORE); } catch (e) { say("Could not delete on this device."); return; }
-    held = false; dirty = false; base = null; data = fresh(); paint(); say("All deleted.");
+    held = false; dirty = false; base = null; data = fresh(); endTimer(); paint(); say("All deleted.");
   });
   $("look").addEventListener("click", function () {
     var cur = root.getAttribute("data-look") || look;

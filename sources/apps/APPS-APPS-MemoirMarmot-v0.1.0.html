@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xYSST4XA4qbJ6GhJ/5ewhOpRb9tIVvRt3ZKNq6GMF7U='; style-src 'sha256-NL2BGG1bteuFMVJZpiuK6ZU6pKF0ugm3vuyCJL2wIn0='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9X9bZgqZTf0/mqLIR9nU3l9aRP4LYdVBNeMtyn/drgE='; style-src 'sha256-HcaWZvMW8cfdm/ZBP2kJFlD7o2c0GhqwMHhAAzeFs4g='; img-src data:; media-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Family stories that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -146,6 +146,18 @@ textarea{min-height:96px;resize:vertical}
 .said{white-space:pre-wrap}
 #msg{min-height:1.5em;margin:var(--s2) 0}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
+.rec{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin:var(--s1) 0 var(--s3)}
+.rec audio{width:100%;max-width:100%}
+.face{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;border-top:1px solid var(--line);padding-top:var(--s2)}
+.face>div{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.face>.rec{flex:1 1 100%}
+.face img{width:72px;height:72px;object-fit:cover;border-radius:12px}
+#viewer{text-align:center;overflow-wrap:anywhere}
+#viewer img{display:block;width:100%;max-height:60vh;object-fit:contain;margin:0 auto;border-radius:var(--r)}
+#viewer .big{font-size:2.2rem;font-weight:700;line-height:1.2;margin:var(--s2) 0}
+#viewer .who{font-size:1.5rem;margin:var(--s2) 0}
+#viewer .btn{min-height:64px;font-size:1.3rem}
+#viewer .row{justify-content:center}
 #book{display:none}
 @media print{.ph,main>:not(#book){display:none!important}#book{display:block;overflow-wrap:anywhere}#book p{white-space:pre-wrap}#book section{break-before:page}#book section:first-child{break-before:auto}}
 </style>
@@ -162,7 +174,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
   </div>
   <main id="main" tabindex="-1" class="page">
-    <p class="note">Family stories, kept apart from any journal. Saved on this device only, and not locked here: only the saved copy has a password.</p>
+    <p class="note">Family stories, kept apart from any journal. Saved on this device only, and not locked here: only the saved copy has a password. Voices and photos are personal: ask before you record or add someone.</p>
     <nav class="modes" aria-label="Parts">
       <button class="btn" type="button" data-tab="people">People</button>
       <button class="btn" type="button" data-tab="stories">Stories</button>
@@ -170,6 +182,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="timeline">Timeline</button>
       <button class="btn" type="button" data-tab="daily">Question</button>
       <button class="btn" type="button" data-tab="letters">Letters</button>
+      <button class="btn" type="button" data-tab="faces">Faces</button>
     </nav>
     <p id="msg" role="status"></p>
     <div class="card" id="conflict" hidden>
@@ -198,6 +211,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 
     <section class="card" id="tab-stories" hidden>
       <h2>Interview questions</h2>
+      <p class="note">Vocal Vole: record a spoken answer under any question, up to 2 minutes each. The microphone is used only after you tap Record. Recordings are personal and are stored readably on this device.</p>
       <label class="field">Theme <select id="theme"></select></label>
       <div id="questions"></div>
     </section>
@@ -219,6 +233,10 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <label class="field">Who is answering <input id="dailyWho" type="text" maxlength="80" autocomplete="off"></label>
       <label class="field">Answer <textarea id="dailyText" maxlength="4000" rows="3"></textarea></label>
       <div class="row"><button class="btn main" type="button" id="dailySave">Save answer</button></div>
+      <h2>Warbling Wombat: answer out loud</h2>
+      <p class="note">Type who is answering, then record. One recording per person per date, up to 2 minutes; it stays on this device.</p>
+      <div id="dailyRec"></div>
+      <ul class="lines" id="dailyVoices"></ul>
       <h2>Past answers</h2>
       <ul class="lines" id="dailyPast"></ul>
     </section>
@@ -232,10 +250,22 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <ul class="lines" id="letters"></ul>
     </section>
 
+    <section class="card" id="tab-faces" hidden>
+      <h2>Familiar Finch: faces and voices</h2>
+      <p class="note">Photos and short voice notes to help someone with memory loss see and hear who is who. It is a picture book, not a medical tool. These are personal: ask the people first. They are stored readably on this device, and a browser can clear its storage, so keep a locked copy.</p>
+      <div id="faceList">
+        <div class="fields"><label>Their name <input id="faceName" type="text" maxlength="80" autocomplete="off"></label><label>Who they are <input id="faceNote" type="text" maxlength="200" autocomplete="off"></label></div>
+        <label class="field">Photo <input id="facePhoto" type="file" accept="image/*"></label>
+        <div class="row"><button class="btn main" type="button" id="addFace">Add face</button></div>
+        <ul class="lines" id="faces"></ul>
+      </div>
+      <div id="viewer" hidden></div>
+    </section>
+
     <section class="card">
       <h2>Your data</h2>
       <div class="row"><button class="btn" type="button" id="print">Print pages</button></div>
-      <p class="note">To save a locked copy, type a password of 8 characters or more twice, then press the save button at the top. A forgotten password cannot be recovered.</p>
+      <p class="note">The locked copy includes recordings and photos. To save a locked copy, type a password of 8 characters or more twice, then press the save button at the top. A forgotten password cannot be recovered.</p>
       <div class="fields"><label>Password for the copy <input id="pass1" type="password" autocomplete="new-password"></label><label>Password again <input id="pass2" type="password" autocomplete="new-password"></label></div>
       <label class="field">Password of the copy to restore <input id="openPass" type="password" autocomplete="off"></label>
       <label class="field">Restore from a copy <input id="restore" type="file" accept=".json,application/json"></label>
@@ -249,7 +279,9 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 (function () {
   "use strict";
   var STORE = "omn.apps.memoirmarmot.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
-  var ROUNDS = 600000, MAX_SAVED = 2000000, MAX_FILE = 20000000, MAX_PEOPLE = 200, MAX_EVENTS = 100, MAX_DAILY = 4000, MAX_LETTERS = 200;
+  var ROUNDS = 600000, MAX_SAVED = 2000000, MAX_FILE = 40000000, MAX_PEOPLE = 200, MAX_EVENTS = 100, MAX_DAILY = 4000, MAX_LETTERS = 200;
+  var DB = "omn.apps.memoirmarmot.media", MAX_MEDIA = 15000000, MAX_ITEMS = 400, MAX_FACES = 60, MAX_NOTES = 5, MAX_AUDIO = 3000000, MAX_PHOTO = 1000000, MAX_SECONDS = 120;
+  var AUDIO_URL = /^data:audio\/(webm|mp4|ogg|mpeg|wav|aac|x-m4a)(;[\w.=," -]+)*;base64,[A-Za-z0-9+\/]+={0,2}$/, PHOTO_URL = /^data:image\/jpeg;base64,[A-Za-z0-9+\/]+={0,2}$/;
   // id, label, questions. Question ids are the theme id plus the position, so only add at the end.
   var THEMES = [
     ["childhood", "Childhood", ["What is the first place you remember living?", "What did you like to play, and with whom?", "Who looked after you, and what were they like?", "What got you into trouble?", "What did an ordinary day look like?"]],
@@ -442,6 +474,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
         save();
       });
       lab.appendChild(t); box.appendChild(lab);
+      var slot = el("div", null, "rec-slot"); slot.dataset.key = p.id + "/" + id; box.appendChild(slot);
     });
   }
   function branch(p, shown) {
@@ -543,7 +576,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 
   function paint() {   // repaint everything and put the keyboard back where it was
     var at = document.activeElement && document.activeElement.id;
-    paintWho(); paintEditor(); paintQuestions(); paintViews(); paintDaily(); paintLetters();
+    paintWho(); paintEditor(); paintQuestions(); paintViews(); paintDaily(); paintLetters(); paintMedia();
     if (at && $(at) && document.activeElement !== $(at)) $(at).focus();
   }
 
@@ -592,14 +625,235 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     });
   });
   $("dropPerson").addEventListener("click", function () {
-    var p = person(sel); if (!p || !confirm("Delete this person and their answers?")) return;
+    var p = person(sel); if (!p || !confirm("Delete this person, their answers and their recordings?")) return;
+    stopRecording(!!live && live.kind === "answer" && live.key.indexOf(p.id + "/") === 0);
     data.people.splice(data.people.indexOf(p), 1);
     data.people.forEach(function (q) { q.parents = q.parents.filter(function (x) { return x !== p.id; }); });
     sel = ""; save(); paint(); $("newName").focus();
+    dropItems(media.filter(function (m) { return m.for === "answer" && m.key.indexOf(p.id + "/") === 0; }));
   });
-  $("who").addEventListener("change", function () { sel = $("who").value; $("eventYear").value = ""; $("eventText").value = ""; paintEditor(); paintQuestions(); });
+  $("who").addEventListener("change", function () { stopRecording(); sel = $("who").value; $("eventYear").value = ""; $("eventText").value = ""; paintEditor(); paintQuestions(); paintAnswerRecorders(); });
   options($("theme"), THEMES.map(function (t) { return [t[0], t[1]]; }));
-  $("theme").addEventListener("change", paintQuestions);
+  $("theme").addEventListener("change", function () { stopRecording(); paintQuestions(); paintAnswerRecorders(); });
+
+  // ----- recordings and photos (IndexedDB; the rest stays in localStorage) -----
+  var media = [];
+  function cleanItem(m) {
+    obj(m); need(/^m[0-9a-f]{16}$/.test(str(m.id, 17)));
+    if (m.kind === "face") {
+      need(m.photo === "" || PHOTO_URL.test(str(m.photo, MAX_PHOTO)));
+      return { id: m.id, kind: "face", name: words(m.name, 80), note: str(m.note, 200), photo: m.photo };
+    }
+    need(m.kind === "voice" && ["answer", "daily", "face"].indexOf(m.for) >= 0 && AUDIO_URL.test(str(m.data, MAX_AUDIO)));
+    var out = { id: m.id, kind: "voice", "for": m.for, key: words(m.key, 200), date: day(m.date), who: str(m.who, 80), at: m.at, data: m.data };
+    need(Number.isInteger(m.at) && m.at >= 0);
+    if (m.for === "answer") need(/^p[0-9]{1,6}\/[a-z]+[0-9]+$/.test(m.key) && has(QUESTIONS, m.key.split("/")[1]));
+    return out;
+  }
+  function size(list) { return list.reduce(function (n, m) { return n + (m.data || m.photo || "").length; }, 0); }
+  function cleanMedia(v) {
+    var ids = new Set(), list = arr(v, MAX_ITEMS, function (m) { var c = cleanItem(m); need(!ids.has(c.id)); ids.add(c.id); return c; });
+    need(size(list) <= MAX_MEDIA); return list;
+  }
+  function tx(mode, work) {   // resolves with the request's result once the transaction is done
+    return new Promise(function (ok, no) {
+      var open = indexedDB.open(DB, 1);
+      open.onupgradeneeded = function () { open.result.createObjectStore("items", { keyPath: "id" }); };
+      open.onerror = function () { no(open.error); };
+      open.onsuccess = function () {
+        var db = open.result;
+        try {
+          var t = db.transaction("items", mode), r = work(t.objectStore("items"));
+          t.oncomplete = function () { db.close(); ok(r && r.result); };
+          t.onabort = t.onerror = function () { db.close(); no(t.error); };
+        } catch (e) { db.close(); no(e); }
+      };
+    });
+  }
+  function readMedia() {   // unreadable items are left in place, not shown
+    return tx("readonly", function (s) { return s.getAll(); }).then(function (list) {
+      return list.filter(function (m) { try { cleanItem(m); return true; } catch (e) { return false; } }).map(cleanItem);
+    });
+  }
+  function newId() { return "m" + Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(8)), function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join(""); }
+  function notes(kind, key) { return media.filter(function (m) { return m.kind === "voice" && m.for === kind && m.key === key; }).sort(function (a, b) { return a.at - b.at; }); }
+  function faces() { return media.filter(function (m) { return m.kind === "face"; }).sort(function (a, b) { return a.name.localeCompare(b.name); }); }
+  function addItem(item, replaced) {   // store first; show it only once it is really saved
+    var gone = replaced || [], rest = media.filter(function (m) { return gone.indexOf(m) < 0; });
+    if (rest.length >= MAX_ITEMS || size(rest) + size([item]) > MAX_MEDIA) return Promise.reject(new Error("full"));
+    return tx("readwrite", function (s) { gone.forEach(function (m) { s.delete(m.id); }); s.put(item); }).then(function () {
+      media = media.filter(function (m) { return gone.indexOf(m) < 0; }).concat([item]);
+    });
+  }
+  function dropItems(gone) {
+    if (!gone.length) return Promise.resolve();
+    return tx("readwrite", function (s) { gone.forEach(function (m) { s.delete(m.id); }); }).then(function () {
+      media = media.filter(function (m) { return gone.indexOf(m) < 0; }); paintMedia();
+    }, function () { say("Could not delete on this device."); });
+  }
+  function noRoom(e) {
+    say(e && e.message === "full" ? "Not saved: the room for recordings and photos is used up. Delete some first." : "Not saved: this browser could not store it.");
+  }
+
+  // ----- one recorder for answers, the daily question and face notes -----
+  var live = null;   // the recording in progress, if any
+  function release(job) { if (job.stream) job.stream.getTracks().forEach(function (t) { t.stop(); }); clearTimeout(job.timer); }
+  function stopRecording(drop) {
+    var job = live; if (!job) return;
+    live = null; job.drop = !!drop;
+    if (job.rec && job.rec.state !== "inactive") job.rec.stop();
+    release(job); paintMedia();
+  }
+  function record(kind, key, who, max) {
+    stopRecording();
+    var devices = navigator.mediaDevices;
+    if (!window.MediaRecorder || !devices || !devices.getUserMedia || !window.indexedDB) { say("Recording is not available in this browser."); return; }
+    if (max > 1 && notes(kind, key).length >= max) { say("Up to " + max + " voice notes each. Delete one first."); return; }
+    if (max === 1 && notes(kind, key).length && !confirm("Replace the earlier recording?")) return;
+    var job = live = { kind: kind, key: key, who: who, max: max, date: today() };
+    function fail(e) {
+      release(job); if (live !== job) return;
+      live = null; paintMedia();
+      say(e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "Microphone not allowed. Allow it in your browser's site settings, then try again." : "No microphone could be started.");
+    }
+    say("Waiting for the microphone...");
+    devices.getUserMedia({ audio: true }).then(function (stream) {
+      job.stream = stream;
+      if (live !== job) { release(job); return; }
+      var parts = [], rec = job.rec = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
+      rec.ondataavailable = function (e) { if (e.data.size) parts.push(e.data); };
+      rec.onstop = function () {
+        release(job); if (live === job) live = null;
+        if (job.drop) { paintMedia(); return; }
+        var reader = new FileReader();
+        reader.onerror = function () { noRoom(); };
+        reader.onload = function () {
+          var item = { id: newId(), kind: "voice", "for": kind, key: key, date: job.date, who: who, at: Date.now(), data: reader.result };
+          try { item = cleanItem(item); } catch (e) { say("Not saved: the recording is empty, too long or in a form this app cannot keep."); paintMedia(); return; }
+          addItem(item, max === 1 ? notes(kind, key) : []).then(function () { paintMedia(); say("Recording saved."); }, noRoom);
+        };
+        reader.readAsDataURL(new Blob(parts, { type: rec.mimeType || (parts[0] && parts[0].type) || "audio/webm" }));
+      };
+      rec.start(1000); job.timer = setTimeout(function () { if (live === job) stopRecording(); }, MAX_SECONDS * 1000);
+      say("Recording. It stops by itself after 2 minutes."); paintMedia();
+    }).catch(fail);
+    paintMedia();
+  }
+  function player(m, label) {
+    var box = el("div", null, "rec"), a = el("audio"), x = el("button", "Delete recording", "btn");
+    a.controls = true; a.preload = "metadata"; a.src = m.data; a.setAttribute("aria-label", label);
+    x.type = "button"; x.addEventListener("click", function () { if (confirm("Delete this recording?")) dropItems([m]); });
+    box.appendChild(a); box.appendChild(x); return box;
+  }
+  function recordButton(kind, key, text, aria, start) {
+    var on = live && live.kind === kind && live.key === key, b = el("button", on ? "Stop recording" : text, on ? "btn main" : "btn");
+    b.type = "button"; b.dataset.rec = kind === "daily" ? kind : kind + " " + key; if (!on) b.setAttribute("aria-label", aria);
+    b.addEventListener("click", function () { if (live && live.kind === kind && live.key === key) stopRecording(); else start(); });
+    return b;
+  }
+  function paintAnswerRecorders() {
+    all("#questions .rec-slot").forEach(function (slot) {
+      var key = slot.dataset.key, q = QUESTIONS[key.split("/")[1]]; slot.textContent = "";
+      var bar = el("div", null, "rec");
+      bar.appendChild(recordButton("answer", key, "Record voice", "Record an answer to: " + q, function () { record("answer", key, person(key.split("/")[0]).name, 1); }));
+      slot.appendChild(bar);
+      notes("answer", key).forEach(function (m) { slot.appendChild(player(m, "Spoken answer to: " + q)); });
+    });
+  }
+  function paintDailyVoices() {
+    var slot = $("dailyRec"), list = $("dailyVoices"); slot.textContent = ""; list.textContent = "";
+    var who = live && live.kind === "daily" ? live.who : $("dailyWho").value.trim();
+    var key = live && live.kind === "daily" ? live.key : shownDay + " " + who;
+    slot.appendChild(recordButton("daily", key, "Record voice", "Record a spoken answer", function () {
+      var name = $("dailyWho").value.trim();
+      if (!name) { say("Say who is answering first."); $("dailyWho").focus(); return; }
+      record("daily", shownDay + " " + name, name, 1);
+    }));
+    media.filter(function (m) { return m.kind === "voice" && m.for === "daily"; }).sort(function (a, b) { return b.date.localeCompare(a.date); }).forEach(function (m) {
+      var li = el("li"), q = DAILY[pick(m.key.slice(0, 10))] || "";
+      li.appendChild(el("b", m.date + ", " + m.who)); li.appendChild(el("div", q, "note")); li.appendChild(player(m, "Spoken answer from " + m.who + ", " + m.date));
+      list.appendChild(li);
+    });
+  }
+
+  // ----- faces and the large viewer -----
+  var viewing = null;   // id of the face in the large view
+  function photo(f) { if (!f.photo) return null; var i = el("img"); i.src = f.photo; i.alt = "Photo of " + f.name; return i; }
+  function button(text, fn, label) { var b = el("button", text, "btn"); b.type = "button"; if (label) b.setAttribute("aria-label", label); b.addEventListener("click", fn); return b; }
+  function paintFaces() {
+    var box = $("faces"), list = faces(); box.textContent = "";
+    list.forEach(function (f) {
+      var li = el("li", null, "face"), text = el("div"), bar = el("div", null, "rec"), pic = photo(f);
+      if (pic) li.appendChild(pic);
+      text.appendChild(el("b", f.name)); text.appendChild(el("div", f.note, "note")); li.appendChild(text);
+      var show = button("Show large", function () { viewing = f.id; paintViewer(); $("viewNext").focus(); }, "Show " + f.name + " large");
+      show.id = "show-" + f.id; li.appendChild(show);
+      li.appendChild(button("Delete", function () { if (confirm("Delete this face and its voice notes?")) dropItems(notes("face", f.id).concat([f])).then(function () { $("faceName").focus(); }); }, "Delete " + f.name));
+      bar.appendChild(recordButton("face", f.id, "Record voice note", "Record a voice note for " + f.name, function () { record("face", f.id, f.name, MAX_NOTES); }));
+      li.appendChild(bar);
+      notes("face", f.id).forEach(function (m, i) { var p = player(m, "Voice note " + (i + 1) + " for " + f.name); p.className = "rec"; li.appendChild(p); });
+      box.appendChild(li);
+    });
+    if (!list.length) box.appendChild(el("li", "No faces yet."));
+  }
+  var sound = null;
+  function hush() { if (sound) { sound.pause(); sound = null; } }
+  function paintViewer() {
+    var list = faces(), at = list.map(function (f) { return f.id; }).indexOf(viewing), view = $("viewer");
+    view.textContent = ""; view.hidden = at < 0; $("faceList").hidden = at >= 0;
+    if (at < 0) { viewing = null; return; }
+    var f = list[at], pic = photo(f), plays = el("div", null, "row"), nav = el("div", null, "row");
+    if (pic) view.appendChild(pic);
+    view.appendChild(el("p", f.name, "big")); view.appendChild(el("p", f.note, "who"));
+    notes("face", f.id).forEach(function (m, i) {
+      plays.appendChild(button("Play voice note " + (i + 1), function () { hush(); sound = new Audio(m.data); sound.play().catch(function () { say("This recording could not be played here."); }); }));
+    });
+    view.appendChild(plays);
+    function step(n, id) { return function () { hush(); viewing = list[(at + n + list.length) % list.length].id; paintViewer(); $(id).focus(); }; }
+    var prev = button("Previous", step(-1, "viewPrev")), next = button("Next", step(1, "viewNext"));
+    prev.id = "viewPrev"; next.id = "viewNext";
+    nav.appendChild(prev); nav.appendChild(next); nav.appendChild(button("Close", closeViewer));
+    view.appendChild(nav); view.appendChild(el("p", (at + 1) + " of " + list.length, "note"));
+  }
+  function closeViewer() { var id = viewing; hush(); viewing = null; paintViewer(); if (id && $("show-" + id)) $("show-" + id).focus(); }
+  $("viewer").addEventListener("keydown", function (e) { if (e.key === "Escape") closeViewer(); });
+  function shrink(file) {   // a smaller JPEG copy; the chosen file itself is not kept
+    return new Promise(function (ok, no) {
+      var reader = new FileReader();
+      reader.onerror = no;
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = no;
+        img.onload = function () {
+          var k = Math.min(1, 900 / Math.max(img.width, img.height, 1)), c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+          var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+          ok(c.toDataURL("image/jpeg", 0.8));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  $("addFace").addEventListener("click", function () {
+    var name = $("faceName").value.trim(), note = $("faceNote").value.trim(), file = $("facePhoto").files[0];
+    if (!name) { say("Type their name first."); $("faceName").focus(); return; }
+    if (faces().length >= MAX_FACES) { say("This list is full (" + MAX_FACES + " faces)."); return; }
+    if (file && file.size > 20000000) { say("That photo is over 20 MB. Choose a smaller one."); return; }
+    $("addFace").disabled = true;
+    (file ? shrink(file) : Promise.resolve("")).then(function (url) {
+      return addItem(cleanItem({ id: newId(), kind: "face", name: name, note: note, photo: url })).then(function () {
+        $("faceName").value = ""; $("faceNote").value = ""; $("facePhoto").value = ""; paintMedia(); say("Face added.");
+      }, noRoom);
+    }, function () { say("That file could not be read as a photo."); }).catch(function () { say("That photo could not be saved."); })
+      .then(function () { $("addFace").disabled = false; });
+  });
+  function paintMedia() {
+    var at = document.activeElement, key = at && at.dataset && at.dataset.rec;
+    paintAnswerRecorders(); paintDailyVoices(); paintFaces(); paintViewer();
+    if (key) all("[data-rec]").forEach(function (b) { if (b.dataset.rec === key) b.focus(); });
+  }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) { stopRecording(); hush(); } });
 
   // ----- printable pages -----
   function book() {
@@ -645,13 +899,16 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     if (one.length < 8 || one !== $("pass2").value) { say("Type the same password, 8 characters or more, in both boxes under Your data."); $("pass1").focus(); return; }
     if (noCrypto()) return;
     var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-    var plain = new TextEncoder().encode(JSON.stringify(data));
     $("export").disabled = true; say("Locking the copy...");
-    derive(one, salt, ROUNDS).then(function (key) { return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, plain); }).then(function (out) {
+    var plain, missed = false;   // recordings are read from the database, so another tab's are included too
+    (window.indexedDB ? readMedia().catch(function () { missed = true; return null; }) : Promise.resolve(null)).then(function (list) {
+      plain = new TextEncoder().encode(JSON.stringify(list === null ? data : Object.assign({ media: list }, data)));
+      return derive(one, salt, ROUNDS);
+    }).then(function (key) { return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, plain); }).then(function (out) {
       var file = { app: "memoirmarmot", locked: 1, iterations: ROUNDS, salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(out)) };
       var a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
       a.download = "memoirmarmot-locked-copy.json"; a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      $("pass1").value = ""; $("pass2").value = ""; say("Locked copy made. Keep the password safe.");
+      $("pass1").value = ""; $("pass2").value = ""; say(missed ? "Locked copy made WITHOUT recordings and photos, which could not be read. Keep the password safe." : "Locked copy made. Keep the password safe.");
     }).catch(function () { say("The copy could not be made."); }).then(function () { $("export").disabled = false; });
   });
   $("restore").addEventListener("change", function () {
@@ -669,10 +926,24 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       if (!password) { say("Type the password of the copy, then choose the file again."); $("openPass").focus(); return; }
       say("Opening the copy...");
       derive(password, salt, f.iterations).then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, body); }).then(function (out) {
-        var next; try { next = clean(JSON.parse(new TextDecoder().decode(out))); } catch (e) { fail(); return; }
-        if (!confirm("Replace everything here with this copy?")) { say(""); return; }
-        data = next; sel = ""; base = stored(); setConflict(false); $("openPass").value = "";
-        var ok = save(); paint(); say(ok ? "Copy restored." : "Copy restored on screen, but not saved on this device.");
+        var next, files = null;   // files stays null for copies made before recordings and photos
+        try { var raw = JSON.parse(new TextDecoder().decode(out)); next = clean(raw); if (raw.media !== undefined) files = cleanMedia(raw.media); } catch (e) { fail(); return; }
+        if (!confirm(files === null ? "Replace everything here with this copy? It has no recordings or photos: faces and daily recordings here stay, and interview recordings that no longer match a person are deleted." : "Replace everything here, recordings and photos too, with this copy?")) { say(""); return; }
+        stopRecording(true);
+        var stale = files !== null ? [] : media.filter(function (m) {
+          if (m.for !== "answer") return false;
+          var id = m.key.split("/")[0];
+          return !next.people.some(function (p) { return p.id === id && p.name.slice(0, 80) === m.who; });
+        });
+        var put = (files === null ? !stale.length : !files.length && !media.length) ? Promise.resolve() : tx("readwrite", function (s) {
+          if (files === null) stale.forEach(function (m) { s.delete(m.id); });
+          else { s.clear(); files.forEach(function (m) { s.put(m); }); }
+        });
+        put.then(function () {
+          media = files !== null ? files : media.filter(function (m) { return stale.indexOf(m) < 0; });
+          data = next; sel = ""; viewing = null; base = stored(); setConflict(false); $("openPass").value = "";
+          var ok = save(); paint(); say(ok ? "Copy restored." : "Copy restored on screen, but not saved on this device.");
+        }, function () { say("The recordings and photos could not be stored, so nothing was changed."); });
       }, function () { say("Wrong password, or the file is damaged. Nothing was changed."); });
     };
     if (noCrypto()) { /* message already shown */ } else if (file.size > MAX_FILE) fail(); else file.text().then(done, fail);
@@ -682,11 +953,16 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     if (!confirm("Delete all MemoirMarmot data on this device?")) return;
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) { say("Could not delete on this device."); return; }
     held = false; base = null; dirty = false; setConflict(false); data = fresh(); sel = "";
-    all("input,textarea").forEach(function (i) { i.value = ""; }); paint(); say("All deleted.");
+    stopRecording(true); hush(); viewing = null;
+    all("input,textarea").forEach(function (i) { i.value = ""; }); paint();
+    var had = media.length > 0; if (!had) say("All deleted.");
+    (window.indexedDB ? tx("readwrite", function (s) { s.clear(); }) : Promise.resolve()).then(function () { media = []; paintMedia(); if (had) say("All deleted."); },
+      function () { say("The stories are deleted, but the recordings and photos could not be. Try Delete all again."); });
   });
 
   // ----- controls -----
   function show(name) {
+    stopRecording(); hush(); viewing = null; paintViewer();
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
     $("whoBox").hidden = name !== "people" && name !== "stories";
   }
@@ -707,7 +983,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     if (save()) say("Saved this version.");
     $("main").focus();
   });
-  window.addEventListener("beforeunload", function (e) { if (dirty || $("dailyText").value || $("letterText").value) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", function (e) { if (dirty || live || $("dailyText").value || $("letterText").value) { e.preventDefault(); e.returnValue = ""; } });
   $("look").addEventListener("click", function () {
     var cur = root.getAttribute("data-look") || look;
     look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; write(HUB, p); paintLook();
@@ -720,6 +996,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   });
   try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paintLook(); } }); } catch (e) {}
   paintLook(); show("people"); data = load(); paint();
+  if (window.indexedDB) readMedia().then(function (list) { media = list; paintMedia(); }, function () { say("Recordings and photos could not be read in this browser."); });
 })();
 </script>
 </body>

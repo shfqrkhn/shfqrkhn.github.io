@@ -243,6 +243,57 @@ class PantryPanda(unittest.TestCase):
         for hidden in ("#labelTitle", "#export", "#restore", ".modes", "#sheet button"):
             self.assertFalse(self.page.locator(hidden).first.is_visible(), hidden)
 
+    def test_freshness_fortune_teller_shows_official_times(self):
+        self.page.locator("#keeping summary").click()
+        out = self.page.locator("#keep-out")
+        for value, fridge, freezer in (
+                ("Ground meat", "1 to 2 days", "2 to 3 months"),
+                ("Opened milk", "3 days", "Do not freeze"),
+                ("Frozen dinners", "Keep frozen until ready to cook", "3 to 4 months"),
+                ("Tomatoes", "Do not refrigerate", "2 months")):
+            self.page.select_option("#keep-food", label=value)
+            self.assertIn("Fridge: " + fridge, out.inner_text(), value)
+            self.assertIn("Freezer: " + freezer, out.inner_text(), value)
+        text = self.page.locator("#keeping").inner_text()
+        for part in ("Health Canada", "2024-04-11", "for safety", "for quality", "use the shorter"):
+            self.assertIn(part, text)
+        self.assertEqual(self.page.locator("#keeping a").get_attribute("href"),
+                         "https://www.canada.ca/en/health-canada/services/general-food-safety-tips/safe-food-storage.html")
+        self.assertIsNone(self.page.evaluate("k => localStorage.getItem(k)", STORE))
+
+    def test_ontario_orchard_oracle_chart(self):
+        self.tab("Season")
+        produce = self.page.locator("#produce")
+        self.page.select_option("#chart", "ontario")
+        self.assertFalse(self.page.locator("#hemisphere").is_visible())
+        self.page.select_option("#month", "6")
+        items = produce.locator("li").all_inner_texts()
+        for name in ("Asparagus", "Haskap berries", "Garlic scapes"):
+            self.assertIn(name, items)
+        self.assertNotIn("Peaches", items)
+        self.page.select_option("#month", "3")
+        items = produce.locator("li").all_inner_texts()
+        self.assertIn("Rhubarb (forced)", items)
+        self.assertNotIn("Asparagus", items)
+        text = self.page.locator("#tab-season").inner_text()
+        for part in ("Foodland Ontario", "Open Government Licence \u2013 Ontario", "2025-08-01", "not a Toronto-only"):
+            self.assertIn(part, text)
+        copy = self.backup()
+        self.assertEqual(copy["chart"], "ontario")
+        self.page.reload()
+        self.tab("Season")
+        self.assertEqual(self.page.input_value("#chart"), "ontario")
+        self.click("Delete all")
+        self.assertEqual(self.page.input_value("#chart"), "general")
+        self.assertTrue(self.page.locator("#hemisphere").is_visible())
+        self.restore(copy)
+        self.page.wait_for_function("() => document.getElementById('chart').value === 'ontario'")
+        self.page.evaluate("() => document.getElementById('msg').textContent = ''")
+        self.restore({**copy, "chart": "mars"})
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not restored')")
+        self.page.select_option("#chart", "general")
+        self.assertNotIn("chart", self.saved())
+
     def test_backup_restore_delete(self):
         self.add("Beans", 30, "best")
         copy = self.backup()

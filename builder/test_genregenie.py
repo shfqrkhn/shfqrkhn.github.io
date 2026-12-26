@@ -199,5 +199,42 @@ class GenreGenie(unittest.TestCase):
             self.assertEqual(unnamed, [], dark)
 
 
+    def test_more_public_domain_works(self):
+        for words in ("Vivaldi", "Mozart", "Saint-Sa", "Smetana", "Dvo", "Debussy"):
+            self.search(words)
+            self.assertEqual(self.shown("listen"), 1, words)
+            self.assertGreaterEqual(self.page.locator("#listen [data-key]:visible ol li").count(), 4, words)
+
+    def test_moment_magnet_marks_are_your_own_and_saved(self):
+        box = self.page.locator("#listen-canon")
+        box.locator("summary").click()
+        mark = box.get_by_role("button", name="Mark this moment")
+        self.assertTrue(mark.is_disabled())
+        self.page.clock.install()
+        box.get_by_role("button", name="Start timer").click()
+        self.page.clock.run_for(5000)
+        mark.click()
+        self.page.clock.run_for(65000)
+        mark.click()
+        self.assertEqual(box.locator("ol .mark").all_inner_texts()[:2], ["Your mark: 0:05", "Your mark: 1:10"])
+        self.assertEqual(self.saved()["marks"], {"listen-canon": [5, 70]})
+        self.page.reload()
+        self.assertEqual(box.locator("ol .mark").nth(1).text_content(), "Your mark: 1:10")
+        box.locator("summary").click()
+        box.get_by_role("button", name="Clear my marks").click()
+        self.assertNotIn("marks", self.saved())
+        self.assertEqual(box.locator("ol .mark:visible").count(), 0)
+
+    def test_bad_marks_are_dropped_and_delete_all_clears_marks(self):
+        self.put(json.dumps({"app": "genregenie", "schema": 1, "tried": [], "marks": {
+            "listen-canon": [1, "x"], "listen-fifth": [3, None, 9], "nope": [1]}}))
+        self.assertIn("could not be read", self.msg())
+        self.assertEqual(self.page.locator("#listen-fifth ol .mark").nth(2).text_content(), "Your mark: 0:09")
+        self.assertEqual(self.page.locator("#listen-canon ol .mark").nth(0).text_content(), "")
+        self.page.click("#wipe")
+        self.assertIsNone(self.raw())
+        self.assertEqual(self.page.locator("#listen-fifth ol .mark").nth(2).text_content(), "")
+
+
 if __name__ == "__main__":
     unittest.main()
