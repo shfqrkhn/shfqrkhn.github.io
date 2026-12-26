@@ -372,7 +372,7 @@ def main() -> int:
         <summary>Plinky Plummet: piano notes that wait</summary>
         <p class="hint">The next note sits at the bottom and waits until you play it. Play it on the screen keys, a MIDI keyboard or a real piano heard by the microphone. One hand at a time. Finger numbers are a simple suggestion, not a teacher's fingering. The tunes are old public-domain melodies; the left-hand bass notes are simple ones made for this app.</p>
         <div class="row-actions">
-          <label class="ctl">Tune<select id="pp-tune"><option value="twinkle">Twinkle Twinkle</option><option value="mary">Mary Had a Little Lamb</option><option value="joy">Ode to Joy</option></select></label>
+          <label class="ctl">Tune<select id="pp-tune"><option value="twinkle">Twinkle Twinkle</option><option value="mary">Mary Had a Little Lamb</option><option value="joy">Ode to Joy</option><option value="buns">Hot Cross Buns</option><option value="clair">Au Clair de la Lune</option><option value="bridge">London Bridge</option></select></label>
           <label class="ctl">Hand<select id="pp-hand"><option value="right">Right hand</option><option value="left">Left hand</option></select></label>
           <button type="button" class="btn primary" id="pp-start">Start</button>
         </div>

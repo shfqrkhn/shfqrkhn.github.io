@@ -158,6 +158,21 @@ class Practice(unittest.TestCase):
         self.layout_ok("warble")
 
     # Tex Tinker: alphaTex editor with preview in the score
+    def test_more_tunes_to_play_and_to_sing(self):
+        self.open("plummet")
+        offered = self.page.eval_on_selector_all("#pp-tune option", "o => o.map(e => e.value)")
+        self.assertEqual(offered, ["twinkle", "mary", "joy", "buns", "clair", "bridge"])
+        self.page.select_option("#pp-tune", "buns")
+        self.assertIn("E4", self.text("#pp-next"))
+        self.assertIn("of 17", self.text("#pp-count"))
+        songs = self.page.eval_on_selector_all("#ww-kind option", "o => o.map(e => e.value)")
+        self.assertEqual(songs, ["hold", "steps"] + ["song:" + t for t in offered])
+        self.open("warble")
+        self.page.select_option("#ww-kind", "song:buns")
+        self.page.click("#ww-start")
+        self.assertIn("E4", self.text("#ww-now"))
+        self.assertIn("note 1 of 17", self.text("#ww-now"))
+
     def test_text_score_editor(self):
         self.page.goto(self.url)
         self.page.click("#tinker > summary")
