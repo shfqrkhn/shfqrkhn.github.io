@@ -52,7 +52,8 @@ SEED_RESCUE = """async (old) => {
   db.close();
 }"""
 
-BOOTED = "typeof db === 'object' && !!db && !!db.prefs && typeof repo === 'object' && !!repo"
+# db and repo exist before the saved data is read; the app marks the body ready only after it has loaded.
+BOOTED = "typeof db === 'object' && !!db && !!db.prefs && typeof repo === 'object' && !!repo && document.body.classList.contains('ready')"
 
 
 class ResetTruth(OfflineFiles):
