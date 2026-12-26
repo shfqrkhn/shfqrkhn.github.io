@@ -1,0 +1,295 @@
+"""ClueCaboodle source page, served as is over a local port, so its own CSP applies. Synthetic data."""
+import functools
+import json
+import shutil
+import tempfile
+import threading
+import unittest
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-GAME-ClueCaboodle-v0.1.0.html"
+STORE = "omn.games.cluecaboodle.v1"
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+class ClueCaboodle(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        cls.addClassCleanup(server.server_close)
+        cls.addClassCleanup(server.shutdown)
+        cls.url = "http://127.0.0.1:%d/" % server.server_address[1]
+        pw = sync_playwright().start()
+        cls.addClassCleanup(pw.stop)
+        cls.browser = pw.chromium.launch()
+        cls.addClassCleanup(cls.browser.close)
+
+    def setUp(self):
+        ctx = self.browser.new_context(viewport={"width": 390, "height": 800}, accept_downloads=True)
+        self.addCleanup(ctx.close)
+        self.errors = []
+        self.page = page = ctx.new_page()
+        page.set_default_timeout(4000)
+        page.on("console", lambda m: m.type == "error" and self.errors.append(m.text))
+        page.on("pageerror", lambda e: self.errors.append(str(e)))
+        page.on("request", lambda r: r.url.startswith((self.url, "data:", "blob:"))
+                or self.errors.append("request " + r.url))
+        page.on("dialog", lambda d: d.accept())
+        page.goto(self.url)
+
+    def tearDown(self):
+        self.assertEqual(self.errors, [])
+
+    def click(self, name):
+        self.page.get_by_role("button", name=name, exact=True).click()
+
+    def text(self, selector):
+        return self.page.locator(selector).inner_text()
+
+    def saved(self):
+        return json.loads(self.page.evaluate("k => localStorage.getItem(k)", STORE))
+
+    def raw(self, suffix=""):
+        return self.page.evaluate("k => localStorage.getItem(k)", STORE + suffix)
+
+    def put(self, raw):
+        self.page.evaluate("([k, v]) => localStorage.setItem(k, v)", [STORE, raw])
+        self.page.reload()
+
+    def focused(self):
+        return self.page.evaluate("document.activeElement.id")
+
+    def backup(self):
+        with self.page.expect_download() as download:
+            self.page.locator("#export").click()
+        return json.loads(Path(download.value.path()).read_text("utf8"))
+
+    def restore(self, data):
+        raw = data if isinstance(data, str) else json.dumps(data)
+        self.page.locator("#restore").set_input_files(
+            {"name": "synthetic.json", "mimeType": "application/json", "buffer": raw.encode()})
+
+    def add_clue(self, n, clue, word=""):
+        self.click("Add clue")
+        self.page.fill("#clue-%d" % n, clue)
+        self.page.fill("#word-%d" % n, word)
+
+    def test_home_link_and_policy(self):
+        text = SOURCE.read_text("utf8")
+        self.assertEqual(text.count('href="../"'), 1)
+        self.assertIn("default-src 'none'", text)
+        self.assertNotIn("innerHTML", text.split("<script>")[1])
+        self.assertNotIn("geolocation", text)
+        self.assertNotIn("getUserMedia", text)
+        self.assertEqual(self.page.title(), "ClueCaboodle")
+
+    def test_dice_roll_hold_and_keep(self):
+        self.page.select_option("#diceCount", "4")
+        self.click("Roll dice")
+        words = self.page.locator("#dice b").all_inner_texts()
+        self.assertEqual(len(words), 4)
+        self.page.locator("#hold-0").click()
+        for _ in range(8):
+            self.click("Roll dice")
+        self.assertEqual(self.page.locator("#dice b").first.inner_text(), words[0])
+        self.assertEqual(self.focused(), "roll")
+        now = self.page.locator("#dice b").all_inner_texts()
+        self.page.reload()
+        self.assertEqual(self.page.locator("#dice b").all_inner_texts(), now)
+        self.assertEqual(self.page.locator("#hold-0").get_attribute("aria-pressed"), "true")
+        self.click("Add to notebook")
+        self.assertIn(now[1], self.saved()["notes"][0]["text"])
+
+    def cells(self):
+        return self.page.eval_on_selector_all(
+            "#dungeon [data-x]", "els => els.map(e => [+e.dataset.x, +e.dataset.y, e.dataset.room || ''])")
+
+    def test_map_is_seeded_and_every_room_is_reachable(self):
+        self.click("Map")
+        seen = []
+        for size in ("small", "medium", "large"):
+            for seed in ("fern", "otter 7", "zz", "lantern"):
+                self.page.select_option("#mapSize", size)
+                self.page.fill("#seed", seed)
+                self.click("Draw map")
+                cells = self.cells()
+                floor = {(x, y) for x, y, _ in cells}
+                reached, todo = set(), [(cells[0][0], cells[0][1])]
+                while todo:
+                    x, y = todo.pop()
+                    if (x, y) in floor and (x, y) not in reached:
+                        reached.add((x, y))
+                        todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+                self.assertEqual(reached, floor, (size, seed))
+                rooms = {r for _, _, r in cells if r}
+                self.assertGreater(len(rooms), 2)
+                self.assertEqual(self.page.locator("#rooms li").count(), len(rooms))
+                seen.append(sorted(cells))
+        self.assertEqual(len({json.dumps(c) for c in seen}), len(seen))
+        self.page.reload()
+        self.click("Map")
+        self.assertEqual(sorted(self.cells()), seen[-1])
+
+    def test_notebook(self):
+        self.click("World")
+        self.click("Add entry")
+        self.assertEqual(self.focused(), "name-0")
+        self.page.select_option("#kind-0", "Place")
+        self.page.fill("#name-0", "<b>Reed Bridge</b>")
+        self.page.fill("#text-0", "Creaks.\nTwice.")
+        self.click("Add entry")
+        self.page.reload()
+        self.click("World")
+        self.assertEqual(self.page.input_value("#name-0"), "<b>Reed Bridge</b>")
+        self.assertEqual(self.page.input_value("#text-0"), "Creaks.\nTwice.")
+        self.page.locator("#gone-0").focus()
+        self.page.keyboard.press("Enter")
+        self.assertEqual(len(self.saved()["notes"]), 1)
+        self.assertEqual(self.focused(), "gone-0")
+
+    def test_hunt_order_cards_and_play(self):
+        self.click("Hunt")
+        self.page.fill("#huntTitle", "Garden hunt")
+        self.add_clue(0, "Where boots wait")
+        self.add_clue(1, "Under the loud pot", "Purple Fig")
+        self.page.locator("#up-1").focus()
+        self.page.keyboard.press("Enter")
+        self.assertEqual(self.page.input_value("#clue-0"), "Under the loud pot")
+        self.assertEqual(self.focused(), "down-0")
+        self.page.evaluate("() => { window.print = () => { window.printed = true; }; }")
+        self.click("Print cards")
+        self.assertTrue(self.page.evaluate("window.printed"))
+        self.page.emulate_media(media="print")
+        cards = self.text("#cards")
+        self.assertIn("Under the loud pot", cards)
+        self.assertIn("Where boots wait", cards)
+        self.assertNotIn("Purple Fig", cards)
+        self.assertFalse(self.page.locator("#clue-0").is_visible())
+        self.page.emulate_media(media="screen")
+        self.click("Start hunt")
+        self.assertFalse(self.page.locator("#clue-0").is_visible())
+        self.assertIn("Under the loud pot", self.text("#play"))
+        self.page.fill("#answer", "plum")
+        self.click("Check")
+        self.assertIn("Not yet", self.text("#msg"))
+        self.page.fill("#answer", "  purple   FIG ")
+        self.page.press("#answer", "Enter")
+        self.assertIn("Where boots wait", self.text("#play"))
+        self.assertEqual(self.focused(), "found")
+        self.page.reload()
+        self.click("Hunt")
+        self.assertIn("Where boots wait", self.text("#play"))
+        self.click("Found it")
+        self.assertIn("finished", self.text("#play"))
+        self.click("Back to clues")
+        self.assertEqual(self.focused(), "start")
+        self.page.locator("#gone-0").click()
+        self.assertEqual(len(self.saved()["hunt"]["clues"]), 1)
+
+    def test_limits_keep_saved_data_loadable(self):
+        self.click("Hunt")
+        self.click("Add clue")
+        self.page.evaluate("""() => { const e = document.getElementById('word-0'); e.value = 'w'.repeat(999);
+            e.dispatchEvent(new Event('input')); }""")
+        full = self.saved()
+        self.assertEqual(len(full["hunt"]["clues"][0]["word"]), 60)
+        full["hunt"]["clues"] = [{"clue": "x", "word": ""}] * 50
+        full["notes"] = [{"kind": "Lore", "name": "", "text": ""}] * 200
+        self.put(json.dumps(full))
+        self.click("Hunt")
+        self.click("Add clue")
+        self.assertIn("full", self.text("#msg"))
+        self.click("World")
+        self.click("Add entry")
+        self.assertIn("full", self.text("#msg"))
+        self.assertEqual(self.saved(), full)
+
+    def test_backup_restore_delete(self):
+        self.click("Roll dice")
+        copy = self.backup()
+        self.assertEqual(copy, self.saved())
+        self.click("Delete all")
+        self.assertIsNone(self.raw())
+        self.restore(copy)
+        self.page.wait_for_function("() => document.getElementById('msg').textContent === 'Copy restored.'")
+        self.assertEqual(self.saved(), copy)
+        for bad in ("not json", {"app": "other"}, {**copy, "hunt": None},
+                    {**copy, "hunt": {**copy["hunt"], "at": 3}},
+                    {**copy, "dice": {**copy["dice"], "roll": [99] * 9}}):
+            self.page.evaluate("() => document.getElementById('msg').textContent = ''")
+            self.restore(bad)
+            self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not restored')")
+            self.assertEqual(self.saved(), copy)
+
+    def test_first_unreadable_copy_is_kept(self):
+        self.put("{not json")
+        self.assertIn("could not be read", self.text("#msg"))
+        self.click("Roll dice")
+        self.assertEqual(self.raw(".unread"), "{not json")
+        self.put("second bad")
+        self.click("Roll dice")
+        self.assertEqual((self.raw(), self.raw(".unread")), ("second bad", "{not json"))
+        self.assertIn("Could not save", self.text("#msg"))
+        self.click("Delete all")
+        self.assertIsNone(self.raw(".unread"))
+
+    def test_a_refused_save_is_told_and_screen_matches_copy(self):
+        self.page.evaluate("() => { Storage.prototype.setItem = () => { throw new Error('full'); }; }")
+        self.click("Hunt")
+        self.click("Add clue")
+        self.assertIn("Could not save", self.text("#msg"))
+        self.assertEqual(self.page.locator("#clues > li").count(), len(self.backup()["hunt"]["clues"]))
+
+    def test_another_tab_is_not_overwritten(self):
+        self.click("Roll dice")
+        other = self.saved()
+        other["notes"] = [{"kind": "Lore", "name": "theirs", "text": ""}]
+        raw = json.dumps(other)
+        self.page.evaluate("([k, v]) => localStorage.setItem(k, v)", [STORE, raw])  # no storage event here
+        self.click("Roll dice")
+        self.assertEqual(self.raw(), raw)
+        self.assertIn("Another tab", self.text("#msg"))
+        second = self.page.context.new_page()
+        second.goto(self.url)
+        second.get_by_role("button", name="World", exact=True).click()
+        second.fill("#name-0", "renamed")
+        self.click("World")
+        self.page.wait_for_function("() => document.getElementById('name-0').value === 'renamed'")
+
+    def test_fits_narrow_screen_in_light_and_dark(self):
+        self.click("Roll dice")
+        self.click("Map")
+        self.click("Draw map")
+        self.click("World")
+        self.click("Add entry")
+        self.click("Hunt")
+        self.click("Add clue")
+        for dark in (False, True):
+            if dark:
+                self.page.locator("#look").click()
+            for name in ("Dice", "Map", "World", "Hunt"):
+                self.click(name)
+                self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390, name)
+                small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input,textarea')]
+                    .filter(e => e.type !== 'file' && e.offsetParent)
+                    .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
+                    .map(e => e.outerHTML.slice(0, 80))""")
+                self.assertEqual(small, [], name)
+                unnamed = self.page.evaluate("""() => [...document.querySelectorAll('input,select,textarea')]
+                    .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
+                self.assertEqual(unnamed, [], name)
+
+
+if __name__ == "__main__":
+    unittest.main()

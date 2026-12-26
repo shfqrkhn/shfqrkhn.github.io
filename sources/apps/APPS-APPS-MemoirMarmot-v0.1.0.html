@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vB57786jOaju/lWKlqBPmdBW3FJAw064+7EJzJ9U2jk='; style-src 'sha256-QMnMEUlKPtG/qXeN4OCWIrd4J25i+lsoTIc9olJDjuI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Family stories that stay on your device.">
+<meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>MemoirMarmot</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;min-height:44px;display:inline-flex;align-items:center;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:44px;height:44px;border:0;background:none;box-shadow:none}
+.ib.sm svg{width:1.15em;height:1.15em}
+.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.omn-today{padding:var(--s1) var(--s4) var(--s2)}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
+/* OMNEVUM KIT:END */
+select,textarea,input[type=text],input[type=number],input[type=password]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:96px;resize:vertical}
+.btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;overflow-wrap:anywhere}
+.btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:var(--s2) 0}
+.modes .btn{min-width:0;padding:6px 2px}
+.page h2{margin-top:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s2);align-items:end;margin:var(--s2) 0}
+.fields label,.field{display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:end;margin:var(--s2) 0}
+.row>label{flex:1 1 160px;display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0}
+.lines{list-style:none;margin:var(--s2) 0;padding:0;display:grid;gap:6px}
+.line{display:flex;gap:6px;align-items:center}
+.line span{flex:1;min-width:0;overflow-wrap:anywhere}
+.tree,.tree ul{margin:var(--s1) 0;padding-left:var(--s4)}
+.tree li{margin:var(--s1) 0;overflow-wrap:anywhere}
+.note{color:var(--mut);font-size:.9rem;overflow-wrap:anywhere}
+#msg{min-height:1.5em;margin:var(--s2) 0}
+input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
+#book{display:none}
+@media print{.ph,main>:not(#book){display:none!important}#book{display:block;overflow-wrap:anywhere}#book p{white-space:pre-wrap}#book section{break-before:page}#book section:first-child{break-before:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network unless the app needs it; no personal data; home link first; short words plus icons; offline only where it suits the app.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
+<div class="wrap narrow">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>MemoirMarmot</h1>
+    <button class="ib" id="export" type="button" aria-label="Save a locked copy" title="Save a locked copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <main id="main" tabindex="-1" class="page">
+    <p class="note">Family stories, kept apart from any journal. Saved on this device only, and not locked here: only the saved copy has a password.</p>
+    <nav class="modes" aria-label="Parts">
+      <button class="btn" type="button" data-tab="people">People</button>
+      <button class="btn" type="button" data-tab="stories">Stories</button>
+      <button class="btn" type="button" data-tab="tree">Tree</button>
+      <button class="btn" type="button" data-tab="timeline">Timeline</button>
+    </nav>
+    <p id="msg" role="status"></p>
+    <div class="card" id="conflict" hidden>
+      <p>Another tab changed the saved stories. Nothing here is being saved until you choose.</p>
+      <div class="row"><button class="btn" type="button" id="takeTheirs">Use the other version</button><button class="btn" type="button" id="keepMine">Keep this version</button></div>
+    </div>
+    <label class="field" id="whoBox">Person <select id="who"></select></label>
+
+    <section class="card" id="tab-people">
+      <h2>People</h2>
+      <div class="row"><label>New person's name <input id="newName" type="text" maxlength="80" autocomplete="off"></label><button class="btn main" type="button" id="addPerson">Add person</button></div>
+      <div id="editor">
+        <div class="fields">
+          <label>Name <input id="name" type="text" maxlength="80" autocomplete="off"></label>
+          <label>Year born <input id="born" type="number" min="1000" max="2200" step="1" inputmode="numeric"></label>
+          <label>Year died <input id="died" type="number" min="1000" max="2200" step="1" inputmode="numeric"></label>
+          <label>Parent <select id="parent1"></select></label>
+          <label>Other parent <select id="parent2"></select></label>
+        </div>
+        <h2>Life events</h2>
+        <ul class="lines" id="events"></ul>
+        <div class="row"><label>Event year <input id="eventYear" type="number" min="1000" max="2200" step="1" inputmode="numeric"></label><label>What happened <input id="eventText" type="text" maxlength="200"></label><button class="btn" type="button" id="addEvent">Add event</button></div>
+        <div class="row"><button class="btn" type="button" id="dropPerson">Delete person</button></div>
+      </div>
+    </section>
+
+    <section class="card" id="tab-stories" hidden>
+      <h2>Interview questions</h2>
+      <label class="field">Theme <select id="theme"></select></label>
+      <div id="questions"></div>
+    </section>
+
+    <section class="card" id="tab-tree" hidden>
+      <h2>Family tree</h2>
+      <ul class="tree" id="tree"></ul>
+    </section>
+
+    <section class="card" id="tab-timeline" hidden>
+      <h2>Timeline</h2>
+      <ul class="lines" id="timeline"></ul>
+    </section>
+
+    <section class="card">
+      <h2>Your data</h2>
+      <div class="row"><button class="btn" type="button" id="print">Print pages</button></div>
+      <p class="note">To save a locked copy, type a password of 8 characters or more twice, then press the save button at the top. A forgotten password cannot be recovered.</p>
+      <div class="fields"><label>Password for the copy <input id="pass1" type="password" autocomplete="new-password"></label><label>Password again <input id="pass2" type="password" autocomplete="new-password"></label></div>
+      <label class="field">Password of the copy to restore <input id="openPass" type="password" autocomplete="off"></label>
+      <label class="field">Restore from a copy <input id="restore" type="file" accept=".json,application/json"></label>
+      <div class="row"><button class="btn" type="button" id="wipe">Delete all</button></div>
+    </section>
+
+    <div id="book"></div>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var STORE = "omn.apps.memoirmarmot.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
+  var ROUNDS = 600000, MAX_SAVED = 2000000, MAX_FILE = 20000000, MAX_PEOPLE = 200, MAX_EVENTS = 100;
+  // id, label, questions. Question ids are the theme id plus the position, so only add at the end.
+  var THEMES = [
+    ["childhood", "Childhood", ["What is the first place you remember living?", "What did you like to play, and with whom?", "Who looked after you, and what were they like?", "What got you into trouble?", "What did an ordinary day look like?"]],
+    ["school", "School and learning", ["What was your school like?", "Which teacher do you still think about, and why?", "What were you good at, and what was hard?", "What did you want to be when you grew up?", "What have you taught yourself since?"]],
+    ["work", "Work", ["What was your first job?", "Which work did you enjoy most?", "What did a working day involve?", "Who helped you along the way?", "What would you tell someone starting that work now?"]],
+    ["home", "Home and family", ["How did your family spend evenings?", "What stories were told about older relatives?", "Where have you felt most at home?", "What changed when the family grew?", "Which object would you want kept, and why?"]],
+    ["food", "Food and traditions", ["Which dish reminds you of home, and who made it?", "How were birthdays marked?", "Which holidays or festivals mattered to your family?", "What songs, sayings or jokes were passed down?", "Which tradition would you like to continue?"]],
+    ["people", "Friends and love", ["Who was your closest friend when young?", "How did you meet the people closest to you?", "What did you do for fun together?", "Who do you miss?", "What makes a good friend?"]],
+    ["looking", "Looking back", ["What big events did you live through?", "What was a hard time, and what got you through?", "What are you proud of?", "What has changed most in your lifetime?", "What would you like your family to know?"]]
+  ];
+  var QUESTIONS = {};
+  THEMES.forEach(function (t) { t[2].forEach(function (q, i) { QUESTIONS[t[0] + (i + 1)] = q; }); });
+
+  function fresh() { return { app: "memoirmarmot", schema: 1, people: [] }; }
+
+  // One validator for storage and restore: returns a clean copy or throws.
+  function need(ok) { if (!ok) throw new Error("bad data"); }
+  function obj(v) { need(v && typeof v === "object" && !Array.isArray(v)); return v; }
+  function str(v, max) { need(typeof v === "string" && v.length <= max); return v; }
+  function words(v, max) { need(str(v, max).trim()); return v; }
+  function isYear(v) { return Number.isInteger(v) && v >= 1000 && v <= 2200; }
+  function year(v) { need(v === null || isYear(v)); return v; }
+  function arr(v, max, fn) { need(Array.isArray(v) && v.length <= max); return v.map(fn); }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function clean(v) {
+    obj(v); need(v.app === "memoirmarmot" && v.schema === 1);
+    var ids = new Map();
+    var people = arr(v.people, MAX_PEOPLE, function (p) {
+      obj(p); need(/^p[0-9]{1,6}$/.test(str(p.id, 7)) && !ids.has(p.id));
+      var answers = {}, given = obj(p.answers);
+      Object.keys(given).forEach(function (k) { need(has(QUESTIONS, k)); answers[k] = str(given[k], 4000); });
+      var out = { id: p.id, name: words(p.name, 80), born: year(p.born), died: year(p.died),
+        parents: arr(p.parents, 2, function (x) { return str(x, 7); }), answers: answers,
+        events: arr(p.events, MAX_EVENTS, function (e) { obj(e); need(isYear(e.year)); return { year: e.year, text: words(e.text, 200) }; }) };
+      ids.set(out.id, out); return out;
+    });
+    var seen = new Map();   // 1: on the current path, 2: checked. A loop in the family is bad data.
+    function walk(p) {
+      if (seen.get(p.id) === 2) return;
+      need(!seen.has(p.id)); seen.set(p.id, 1);
+      p.parents.forEach(function (x, i) { need(ids.has(x) && p.parents.indexOf(x) === i); walk(ids.get(x)); });
+      seen.set(p.id, 2);
+    }
+    people.forEach(walk);
+    return { app: "memoirmarmot", schema: 1, people: people };
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }  // storage can be blocked: never crash
+  function stored() { try { return localStorage.getItem(STORE); } catch (e) { return null; } }
+  function say(t) { $("msg").textContent = t; if (t) $("msg").scrollIntoView({ block: "nearest" }); }
+
+  var data, sel = "", base = null;   // base: the stored text this tab last read or wrote
+  var held = false;      // true: unreadable data could not be copied, so nothing may overwrite it
+  var dirty = false;     // true: what is on screen is not saved
+  var conflict = false;  // true: another tab saved something this tab has not taken
+
+  function setConflict(on) { conflict = on; $("conflict").hidden = !on; }
+  function save() {
+    dirty = true;
+    if (!conflict && stored() !== base) setConflict(true);
+    if (conflict) { say("Not saved: another tab changed the stories. Choose a version above."); return false; }
+    var text = JSON.stringify(data);
+    if (!held && text.length <= MAX_SAVED) {
+      try { localStorage.setItem(STORE, text); base = text; dirty = false; return true; } catch (e) {}
+    }
+    say("Not saved on this device. What you see stays until you close this page. Save a locked copy now.");
+    return false;
+  }
+  function stash(raw) {   // keep the first unreadable copy; never replace it with a later one
+    try {
+      var k = STORE + ".unread", old = localStorage.getItem(k);
+      if (old === null) localStorage.setItem(k, raw);
+      return old === null || old === raw;
+    } catch (e) { return false; }
+  }
+  function load() {   // unreadable data is copied aside before anything can overwrite it
+    var raw = stored(); held = false; base = raw; dirty = false; setConflict(false);
+    if (raw === null) return fresh();
+    try { return clean(JSON.parse(raw)); } catch (e) {}
+    held = !stash(raw);
+    say(held ? "Saved data could not be read, and there is no room to keep a second copy of it. It will not be overwritten. Delete all starts again."
+      : "Saved data could not be read. The original is kept on this device as " + STORE + ".unread until Delete all.");
+    return fresh();
+  }
+
+  // ----- look -----
+  function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  var look = readLook() || sys();
+  function paintLook() {
+    root.setAttribute("data-look", look);
+    var lb = $("look"), d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark";
+    lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
+  }
+
+  // ----- people -----
+  function person(id) { return data.people.filter(function (p) { return p.id === id; })[0]; }
+  function options(select, pairs, keep) {
+    select.textContent = "";
+    pairs.forEach(function (p) { var o = el("option", p[1]); o.value = p[0]; select.appendChild(o); });
+    if (pairs.some(function (p) { return p[0] === keep; })) select.value = keep;
+  }
+  function descends(p, id) { return p.parents.some(function (x) { return x === id || descends(person(x), id); }); }
+  function years(p) { return p.born === null && p.died === null ? "" : " (" + (p.born === null ? "?" : p.born) + " to " + (p.died === null ? "" : p.died) + ")"; }
+  function paintParents(p) {
+    [0, 1].forEach(function (n) {
+      var other = p.parents[1 - n];
+      var pairs = data.people.filter(function (q) { return q.id !== p.id && q.id !== other && !descends(q, p.id); }).map(function (q) { return [q.id, q.name]; });
+      options($("parent" + (n + 1)), [["", "Not set"]].concat(pairs), p.parents[n] || "");
+    });
+  }
+  function paintEvents(p) {
+    var box = $("events"); box.textContent = "";
+    p.events.forEach(function (e, i) {
+      var li = el("li", null, "line"), x = el("button", "×", "btn");
+      x.type = "button"; x.id = "dropEvent" + i; x.setAttribute("aria-label", "Remove event " + (i + 1));
+      x.addEventListener("click", function () {
+        p.events.splice(i, 1); save(); paintEvents(p); paintViews();
+        ($("dropEvent" + Math.min(i, p.events.length - 1)) || $("eventYear")).focus();
+      });
+      li.appendChild(el("span", e.year + ": " + e.text)); li.appendChild(x); box.appendChild(li);
+    });
+  }
+  function paintWho() {
+    if (!person(sel)) sel = data.people.length ? data.people[0].id : "";
+    options($("who"), data.people.map(function (p) { return [p.id, p.name]; }), sel);
+  }
+  function paintEditor() {
+    var p = person(sel);
+    $("editor").hidden = !p;
+    if (!p) return;
+    $("name").value = p.name; $("born").value = p.born === null ? "" : p.born; $("died").value = p.died === null ? "" : p.died;
+    paintParents(p); paintEvents(p);
+  }
+  function paintQuestions() {
+    var box = $("questions"), p = person(sel), theme = $("theme").value; box.textContent = "";
+    if (!p) { box.appendChild(el("p", "Add a person first, under People.", "note")); return; }
+    THEMES.filter(function (t) { return t[0] === theme; })[0][2].forEach(function (q, i) {
+      var id = theme + (i + 1), lab = el("label", q, "field"), t = el("textarea");
+      t.id = "q-" + id; t.maxLength = 4000; t.rows = 3; t.value = p.answers[id] || "";
+      t.addEventListener("input", function () {
+        if (t.value) p.answers[id] = t.value; else delete p.answers[id];
+        save();
+      });
+      lab.appendChild(t); box.appendChild(lab);
+    });
+  }
+  function branch(p, shown) {
+    var li = el("li"), b = el("button", p.name + years(p), "btn");
+    b.type = "button";
+    b.addEventListener("click", function () { sel = p.id; paint(); show("people"); $("name").focus(); });
+    li.appendChild(b);
+    var also = p.parents.slice(1).map(function (x) { return person(x).name; });
+    if (also.length) li.appendChild(el("span", " also child of " + also.join(", "), "note"));
+    var kids = data.people.filter(function (q) { return q.parents[0] === p.id && !shown.has(q.id); });
+    if (kids.length) {
+      var ul = el("ul");
+      kids.forEach(function (k) { shown.add(k.id); ul.appendChild(branch(k, shown)); });
+      li.appendChild(ul);
+    }
+    return li;
+  }
+  function moments() {
+    var out = [];
+    data.people.forEach(function (p) {
+      if (p.born !== null) out.push([p.born, p.name + " was born"]);
+      p.events.forEach(function (e) { out.push([e.year, p.name + ": " + e.text]); });
+      if (p.died !== null) out.push([p.died, p.name + " died"]);
+    });
+    return out.sort(function (a, b) { return a[0] - b[0]; });
+  }
+  function paintViews() {
+    var tree = $("tree"), line = $("timeline"), shown = new Set(); tree.textContent = ""; line.textContent = "";
+    data.people.forEach(function (p) { if (!p.parents.length) tree.appendChild(branch(p, shown)); });
+    if (!data.people.length) tree.appendChild(el("li", "Nobody yet."));
+    var list = moments();
+    list.forEach(function (m) { line.appendChild(el("li", m[0] + ": " + m[1])); });
+    if (!list.length) line.appendChild(el("li", "Add a birth year or a life event."));
+  }
+  function paint() {   // repaint everything and put the keyboard back where it was
+    var at = document.activeElement && document.activeElement.id;
+    paintWho(); paintEditor(); paintQuestions(); paintViews();
+    if (at && $(at) && document.activeElement !== $(at)) $(at).focus();
+  }
+
+  function addPerson() {
+    var name = $("newName").value.trim(); if (!name) { say("Type a name first."); return; }
+    if (data.people.length >= MAX_PEOPLE) { say("The list is full (" + MAX_PEOPLE + " people)."); return; }
+    var n = 1; while (person("p" + n)) n++;
+    data.people.push({ id: "p" + n, name: name, born: null, died: null, parents: [], answers: {}, events: [] });
+    sel = "p" + n; $("newName").value = ""; say("");
+    var ok = save(); paint(); if (ok) say("Person added.");
+  }
+  function addEvent() {
+    var p = person(sel), y = Number($("eventYear").value), text = $("eventText").value.trim(); if (!p) return;
+    if (!isYear(y) || !text) { say("Give a year from 1000 to 2200 and say what happened."); return; }
+    if (p.events.length >= MAX_EVENTS) { say("This list is full (" + MAX_EVENTS + " events)."); return; }
+    p.events.push({ year: y, text: text }); p.events.sort(function (a, b) { return a.year - b.year; });
+    $("eventYear").value = ""; $("eventText").value = ""; say("");
+    save(); paintEvents(p); paintViews();
+  }
+  $("addPerson").addEventListener("click", addPerson);
+  $("addEvent").addEventListener("click", addEvent);
+  function enter(input, fn) { $(input).addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) fn(); }); }
+  enter("newName", addPerson); enter("eventYear", addEvent); enter("eventText", addEvent);
+  $("name").addEventListener("input", function () {
+    var p = person(sel); if (!p || !$("name").value.trim()) return;
+    p.name = $("name").value; save(); paintWho(); paintViews();
+  });
+  $("name").addEventListener("change", function () { var p = person(sel); if (p && !$("name").value.trim()) { $("name").value = p.name; say("A person needs a name."); } });
+  ["born", "died"].forEach(function (key) {
+    var input = $(key);
+    input.addEventListener("input", function () {
+      var p = person(sel), v = input.value === "" ? null : Number(input.value);
+      if (!p || input.validity.badInput || (v !== null && !isYear(v))) return;
+      p[key] = v; save(); paintViews();
+    });
+    input.addEventListener("change", function () {
+      var p = person(sel); if (!p) return;
+      if (input.validity.badInput || (input.value !== "" && !isYear(Number(input.value)))) { input.value = p[key] === null ? "" : p[key]; say("Year must be 1000 to 2200."); }
+    });
+  });
+  [1, 2].forEach(function (n) {
+    $("parent" + n).addEventListener("change", function () {
+      var p = person(sel); if (!p) return;
+      var next = [$("parent1").value, $("parent2").value].filter(Boolean);
+      p.parents = next; save(); paintParents(p); paintViews();
+    });
+  });
+  $("dropPerson").addEventListener("click", function () {
+    var p = person(sel); if (!p || !confirm("Delete this person and their answers?")) return;
+    data.people.splice(data.people.indexOf(p), 1);
+    data.people.forEach(function (q) { q.parents = q.parents.filter(function (x) { return x !== p.id; }); });
+    sel = ""; save(); paint(); $("newName").focus();
+  });
+  $("who").addEventListener("change", function () { sel = $("who").value; $("eventYear").value = ""; $("eventText").value = ""; paintEditor(); paintQuestions(); });
+  options($("theme"), THEMES.map(function (t) { return [t[0], t[1]]; }));
+  $("theme").addEventListener("change", paintQuestions);
+
+  // ----- printable pages -----
+  function book() {
+    var box = $("book"); box.textContent = "";
+    data.people.forEach(function (p) {
+      var s = el("section"); s.appendChild(el("h2", p.name + years(p)));
+      if (p.parents.length) s.appendChild(el("p", "Child of " + p.parents.map(function (x) { return person(x).name; }).join(" and ")));
+      THEMES.forEach(function (t) {
+        var done = t[2].map(function (q, i) { return [q, p.answers[t[0] + (i + 1)]]; }).filter(function (x) { return x[1]; });
+        if (!done.length) return;
+        s.appendChild(el("h3", t[1]));
+        done.forEach(function (x) { s.appendChild(el("h4", x[0])); s.appendChild(el("p", x[1])); });
+      });
+      box.appendChild(s);
+    });
+    var list = moments(); if (!list.length) return;
+    var last = el("section"), ul = el("ul"); last.appendChild(el("h2", "Timeline"));
+    list.forEach(function (m) { ul.appendChild(el("li", m[0] + ": " + m[1])); });
+    last.appendChild(ul); box.appendChild(last);
+  }
+  $("print").addEventListener("click", function () { book(); window.print(); });
+  window.addEventListener("beforeprint", book);
+
+  // ----- locked copy (the key is stretched from the passphrase, then AES-GCM) -----
+  function b64(bytes) { var s = ""; for (var i = 0; i < bytes.length; i += 32768) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768)); return btoa(s); }
+  function unb64(text) { var s = atob(text), out = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i); return out; }
+  function derive(password, salt, rounds) {
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(password.normalize("NFC")), "PBKDF2", false, ["deriveKey"]).then(function (k) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: rounds }, k, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    });
+  }
+  function noCrypto() { if (window.crypto && crypto.subtle) return false; say("This browser cannot lock or open copies here. Open the page over https in a current browser."); return true; }
+  $("export").addEventListener("click", function () {
+    var one = $("pass1").value;
+    if (one.length < 8 || one !== $("pass2").value) { say("Type the same password, 8 characters or more, in both boxes under Your data."); $("pass1").focus(); return; }
+    if (noCrypto()) return;
+    var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    var plain = new TextEncoder().encode(JSON.stringify(data));
+    $("export").disabled = true; say("Locking the copy...");
+    derive(one, salt, ROUNDS).then(function (key) { return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, plain); }).then(function (out) {
+      var file = { app: "memoirmarmot", locked: 1, iterations: ROUNDS, salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(out)) };
+      var a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: "application/json" }));
+      a.download = "memoirmarmot-locked-copy.json"; a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      $("pass1").value = ""; $("pass2").value = ""; say("Locked copy made. Keep the password safe.");
+    }).catch(function () { say("The copy could not be made."); }).then(function () { $("export").disabled = false; });
+  });
+  $("restore").addEventListener("change", function () {
+    var file = $("restore").files[0]; if (!file) return;
+    var password = $("openPass").value;
+    var fail = function () { say("That file is not a MemoirMarmot copy, so it was not restored."); };
+    var done = function (text) {
+      var f, salt, iv, body;
+      try {
+        f = obj(JSON.parse(text.replace(/^\uFEFF/, "")));
+        need(f.app === "memoirmarmot" && f.locked === 1 && Number.isInteger(f.iterations) && f.iterations >= ROUNDS && f.iterations <= 5000000);
+        salt = unb64(str(f.salt, 100)); iv = unb64(str(f.iv, 100)); body = unb64(str(f.data, MAX_FILE));
+        need(salt.length === 16 && iv.length === 12);
+      } catch (e) { fail(); return; }
+      if (!password) { say("Type the password of the copy, then choose the file again."); $("openPass").focus(); return; }
+      say("Opening the copy...");
+      derive(password, salt, f.iterations).then(function (key) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, key, body); }).then(function (out) {
+        var next; try { next = clean(JSON.parse(new TextDecoder().decode(out))); } catch (e) { fail(); return; }
+        if (!confirm("Replace everything here with this copy?")) { say(""); return; }
+        data = next; sel = ""; base = stored(); setConflict(false); $("openPass").value = "";
+        var ok = save(); paint(); say(ok ? "Copy restored." : "Copy restored on screen, but not saved on this device.");
+      }, function () { say("Wrong password, or the file is damaged. Nothing was changed."); });
+    };
+    if (noCrypto()) { /* message already shown */ } else if (file.size > MAX_FILE) fail(); else file.text().then(done, fail);
+    $("restore").value = "";
+  });
+  $("wipe").addEventListener("click", function () {
+    if (!confirm("Delete all MemoirMarmot data on this device?")) return;
+    try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) { say("Could not delete on this device."); return; }
+    held = false; base = null; dirty = false; setConflict(false); data = fresh(); sel = "";
+    all("input").forEach(function (i) { i.value = ""; }); paint(); say("All deleted.");
+  });
+
+  // ----- controls -----
+  function show(name) {
+    all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
+    $("whoBox").hidden = name !== "people" && name !== "stories";
+  }
+  all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
+  function unfinished() {   // something in a box that a repaint would replace
+    var p = person(sel); if (!p) return false;
+    return $("name").value !== p.name || ["born", "died"].some(function (k) { return $(k).validity.badInput || $(k).value !== (p[k] === null ? "" : String(p[k])); });
+  }
+  $("takeTheirs").addEventListener("click", function () {
+    if (!confirm("Drop the unsaved changes here and use the other version?")) return;
+    say(""); data = load(); paint(); $("main").focus();
+  });
+  $("keepMine").addEventListener("click", function () {
+    if (!confirm("Replace the other tab's version with this one?")) return;
+    var cur = stored();
+    if (cur !== null) { try { clean(JSON.parse(cur)); } catch (e) { if (!stash(cur)) held = true; } }
+    base = cur; setConflict(false);
+    if (save()) say("Saved this version.");
+    $("main").focus();
+  });
+  window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+  $("look").addEventListener("click", function () {
+    var cur = root.getAttribute("data-look") || look;
+    look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; write(HUB, p); paintLook();
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === HUB || e.key === null) { look = readLook() || sys(); paintLook(); }
+    if ((e.key === STORE || e.key === null) && stored() !== base) {
+      if (dirty || conflict || unfinished()) setConflict(true); else { data = load(); paint(); }
+    }
+  });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paintLook(); } }); } catch (e) {}
+  paintLook(); show("people"); data = load(); paint();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x9Ap4hOT5xc2T5jYhkqjLe16SbbkwKhlkdc9In+fBWY='; style-src 'sha256-xZzDSzz6tZvzmPb9r3aNptAW2KQn8E0KB8jFICjX09A='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Pantry dates, kitchen measures, seasons, dinner timing and labels, kept on your device.">
+<meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>PantryPanda</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;min-height:44px;display:inline-flex;align-items:center;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:44px;height:44px;border:0;background:none;box-shadow:none}
+.ib.sm svg{width:1.15em;height:1.15em}
+.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.omn-today{padding:var(--s1) var(--s4) var(--s2)}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
+/* OMNEVUM KIT:END */
+select,textarea,input[type=text],input[type=number],input[type=date],input[type=time]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:var(--s2) 0}
+.page h2{margin-top:0}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s2);align-items:end;margin:var(--s2) 0}
+.fields label,.field{display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:end;margin:var(--s2) 0}
+.list{list-style:none;margin:var(--s2) 0;padding:0;display:grid;gap:6px}
+.list li{display:flex;gap:var(--s2);align-items:center;border-bottom:1px solid var(--line);padding:var(--s2) 0;min-width:0}
+.list li>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.list b{display:block}
+.flag{display:block;font-weight:700}
+.note{color:var(--mut);font-size:.9rem}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+#result{font-size:1.2rem;font-weight:700;min-height:1.5em}
+#sheet{display:flex;flex-wrap:wrap;gap:var(--s3);margin:var(--s3) 0}
+.label{border:2px solid var(--fg);border-radius:8px;padding:var(--s2) var(--s3);width:240px;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+.label.card-size{width:480px}
+.label b{display:block;font-size:1.1rem}
+.label p{margin:2px 0}
+#msg{min-height:1.5em;margin:var(--s2) 0}
+input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
+@media print{.noprint,.ph,.modes,#msg,.label button,.skip{display:none!important}#tab-labels{border:0;padding:0;box-shadow:none;background:none}.label{break-inside:avoid;border-color:#000;color:#000}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network unless the app needs it; no personal data; home link first; short words plus icons; offline only where it suits the app.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
+<div class="wrap narrow">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>PantryPanda</h1>
+    <button class="ib" id="export" type="button" aria-label="Save a copy" title="Save a copy"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 6a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M15 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M8.7 10.7l6.6 -3.4"/><path d="M8.7 13.3l6.6 3.4"/></svg></button>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <main id="main" tabindex="-1" class="page">
+    <p class="note noprint">A kitchen helper. Saved on this device only.</p>
+    <nav class="modes" aria-label="Parts">
+      <button class="btn" type="button" data-tab="pantry">Pantry</button>
+      <button class="btn" type="button" data-tab="measures">Measures</button>
+      <button class="btn" type="button" data-tab="season">Season</button>
+      <button class="btn" type="button" data-tab="dinner">Dinner</button>
+      <button class="btn" type="button" data-tab="labels">Labels</button>
+    </nav>
+    <p id="msg" role="status"></p>
+
+    <section class="card" id="tab-pantry">
+      <h2>Pantry</h2>
+      <div class="fields">
+        <label>Item <input id="itemName" type="text" maxlength="60"></label>
+        <label>How much <input id="itemQty" type="text" maxlength="40"></label>
+        <label>Kept in <select id="itemPlace"><option value="cupboard">Cupboard</option><option value="fridge">Fridge</option><option value="freezer">Freezer</option></select></label>
+        <label>Date on it <input id="itemDate" type="date" min="2000-01-01" max="2100-12-31"></label>
+        <label>Kind of date <select id="itemKind"><option value="useby">Use by</option><option value="best">Best before</option></select></label>
+        <button class="btn main" type="button" id="itemAdd">Add item</button>
+      </div>
+      <label class="field">Flag "use soon" this many days ahead (0 to 60) <input id="soon" type="number" min="0" max="60" step="1" inputmode="numeric"></label>
+      <p class="note">Soonest date first. A date does not prove food is safe: check the package, and if in doubt throw it out.</p>
+      <ul class="list" id="pantry"></ul>
+      <details id="notes">
+        <summary>Shelf-life notes</summary>
+        <p>Cautious general guides. Check the package: its date and storage words come first.</p>
+        <ul class="plain">
+          <li>Use by is about safety: do not eat after it. Best before is about quality.</li>
+          <li>Keep the fridge at 5 &deg;C or colder and the freezer at about -18 &deg;C.</li>
+          <li>Cooked leftovers: cool quickly, refrigerate within 2 hours, eat within 2 days.</li>
+          <li>Cooked rice: refrigerate within 1 hour and eat within 1 day.</li>
+          <li>Raw poultry and minced meat: 1 to 2 days in the fridge. Raw fish: 1 day.</li>
+          <li>Raw steaks, chops and joints: up to 3 days in the fridge.</li>
+          <li>Opened cooked sliced meat: 2 days. Opened milk: 3 days, unless the pack says otherwise.</li>
+          <li>Freezer: home-cooked meals are best within 3 months. Thaw in the fridge.</li>
+          <li>Tins and jars that bulge, leak, spurt or are badly dented: throw them away without tasting.</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="card" id="tab-measures" hidden>
+      <h2>Kitchen measures</h2>
+      <div class="fields">
+        <label>Ingredient <select id="ingredient"></select></label>
+        <label>Amount <input id="amount" type="number" min="0" max="100000" step="any" inputmode="decimal" value="1"></label>
+        <label>From <select id="from"></select></label>
+        <label>To <select id="to"></select></label>
+      </div>
+      <p id="result" role="status"></p>
+      <p class="note">Weights of cups and spoons are typical figures and vary with how you fill them. Weigh for baking. A teaspoon is 5 ml and a tablespoon 15 ml here (some countries use 20 ml). Check the package.</p>
+    </section>
+
+    <section class="card" id="tab-season" hidden>
+      <h2>In season</h2>
+      <div class="fields">
+        <label>Month <select id="month"></select></label>
+        <label>Half of the world <select id="hemisphere"><option value="north">Northern</option><option value="south">Southern</option></select></label>
+      </div>
+      <ul class="plain" id="produce"></ul>
+      <p class="note">A rough guide for mild climates, including some stored crops. Your area and the weather will differ, and tropical places follow other seasons.</p>
+    </section>
+
+    <section class="card" id="tab-dinner" hidden>
+      <h2>Dinner ready</h2>
+      <label class="field">Serve at <input id="serve" type="time"></label>
+      <div class="fields">
+        <label>Dish <input id="dishName" type="text" maxlength="60"></label>
+        <label>Prep minutes <input id="dishPrep" type="number" min="0" max="1440" step="1" inputmode="numeric"></label>
+        <label>Cook minutes <input id="dishCook" type="number" min="0" max="1440" step="1" inputmode="numeric"></label>
+        <label>Rest minutes <input id="dishRest" type="number" min="0" max="1440" step="1" inputmode="numeric"></label>
+        <button class="btn main" type="button" id="dishAdd">Add dish</button>
+      </div>
+      <ul class="list" id="dishes"></ul>
+      <h3>When to start</h3>
+      <ul class="list" id="plan"></ul>
+      <p class="note">No alarm sounds. Oven and hob space are not checked, and preheating counts as prep. Cook food right through: check the package and use a food thermometer.</p>
+    </section>
+
+    <section class="card" id="tab-labels" hidden>
+      <h2 class="noprint">Jar labels and recipe cards</h2>
+      <div class="noprint">
+        <div class="fields">
+          <label>Title <input id="labelTitle" type="text" maxlength="60"></label>
+          <label>Size <select id="labelSize"><option value="jar">Jar label</option><option value="card">Recipe card</option></select></label>
+          <label>Made on <input id="labelMade" type="date" min="2000-01-01" max="2100-12-31"></label>
+          <label>Use by <input id="labelUse" type="date" min="2000-01-01" max="2100-12-31"></label>
+        </div>
+        <label class="field">Ingredients, allergens or method <textarea id="labelNote" rows="4" maxlength="1000"></textarea></label>
+        <div class="row"><button class="btn main" type="button" id="labelAdd">Add label</button><button class="btn" type="button" id="print">Print</button></div>
+        <p class="note">Home preserving needs a tested recipe. A label does not make food safe.</p>
+      </div>
+      <div id="sheet"></div>
+    </section>
+
+    <section class="card noprint">
+      <h2>Your data</h2>
+      <label class="field">Restore from a copy <input id="restore" type="file" accept=".json,application/json"></label>
+      <div class="row"><button class="btn" type="button" id="wipe">Delete all</button></div>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var STORE = "omn.references.pantrypanda.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
+  var PLACES = { cupboard: "Cupboard", fridge: "Fridge", freezer: "Freezer" }, KINDS = { useby: "Use by", best: "Best before" }, SIZES = { jar: 1, card: 1 };
+  // id, name, grams per millilitre (typical)
+  var INGREDIENTS = [
+    ["water", "Water", 1], ["milk", "Milk", 1.03], ["oil", "Vegetable oil", 0.92], ["butter", "Butter", 0.96], ["honey", "Honey or syrup", 1.42],
+    ["flour", "Plain flour", 0.528], ["sugar", "White sugar", 0.845], ["brown", "Brown sugar, packed", 0.93], ["icing", "Icing sugar", 0.51],
+    ["rice", "Rice, uncooked", 0.78], ["oats", "Rolled oats", 0.38], ["cocoa", "Cocoa powder", 0.36], ["salt", "Fine salt", 1.2]
+  ];
+  // id, name, one, many, size; ml units are volume, g units are weight
+  var UNITS = [
+    ["g", "grams", "g", "g", 0, 1], ["kg", "kilograms", "kg", "kg", 0, 1000], ["oz", "ounces", "oz", "oz", 0, 28.3495],
+    ["ml", "millilitres", "ml", "ml", 1, 1], ["l", "litres", "litre", "litres", 1, 1000], ["tsp", "teaspoons", "teaspoon", "teaspoons", 1, 5],
+    ["tbsp", "tablespoons", "tablespoon", "tablespoons", 1, 15], ["cup", "cups (250 ml)", "metric cup", "metric cups", 1, 250],
+    ["cupus", "US cups (237 ml)", "US cup", "US cups", 1, 236.588]
+  ];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  // name, months in season in the northern half
+  var PRODUCE = [
+    ["Apples", [1, 2, 8, 9, 10, 11, 12]], ["Apricots", [6, 7, 8]], ["Asparagus", [4, 5, 6]], ["Aubergines", [7, 8, 9]], ["Beetroot", [1, 6, 7, 8, 9, 10, 11, 12]],
+    ["Blackberries", [8, 9]], ["Broad beans", [6, 7, 8]], ["Broccoli", [6, 7, 8, 9, 10]], ["Brussels sprouts", [1, 2, 10, 11, 12]], ["Cabbage", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]],
+    ["Carrots", [1, 2, 6, 7, 8, 9, 10, 11, 12]], ["Cauliflower", [3, 4, 8, 9, 10]], ["Celeriac", [1, 2, 3, 10, 11, 12]], ["Cherries", [6, 7]], ["Courgettes", [6, 7, 8, 9]],
+    ["Cucumbers", [6, 7, 8, 9]], ["Kale", [1, 2, 3, 9, 10, 11, 12]], ["Leeks", [1, 2, 3, 9, 10, 11, 12]], ["Lettuce", [5, 6, 7, 8, 9]], ["New potatoes", [5, 6, 7]],
+    ["Onions", [1, 2, 8, 9, 10, 11, 12]], ["Parsnips", [1, 2, 3, 10, 11, 12]], ["Peaches", [7, 8, 9]], ["Pears", [1, 9, 10, 11, 12]], ["Peas", [6, 7, 8]],
+    ["Peppers", [7, 8, 9, 10]], ["Plums", [8, 9]], ["Pumpkins and squash", [9, 10, 11]], ["Purple sprouting broccoli", [2, 3, 4]], ["Radishes", [4, 5, 6, 7, 8, 9]],
+    ["Raspberries", [6, 7, 8, 9]], ["Rhubarb", [2, 3, 4, 5, 6]], ["Runner and green beans", [7, 8, 9]], ["Spinach", [4, 5, 6, 9, 10]], ["Spring onions", [4, 5, 6, 7, 8, 9]],
+    ["Strawberries", [6, 7, 8]], ["Sweetcorn", [8, 9]], ["Tomatoes", [7, 8, 9]]
+  ];
+
+  function fresh() { return { app: "pantrypanda", schema: 1, soon: 3, hemisphere: "north", items: [], dinner: { serve: "18:00", dishes: [] }, labels: [] }; }
+
+  // One validator for storage and restore: returns a clean copy or throws.
+  function need(ok) { if (!ok) throw new Error("bad data"); }
+  function obj(v) { need(v && typeof v === "object" && !Array.isArray(v)); return v; }
+  function str(v, max) { need(typeof v === "string" && v.length <= max); return v; }
+  function num(v, lo, hi) { need(typeof v === "number" && isFinite(v) && Math.floor(v) === v && v >= lo && v <= hi); return v; }
+  function arr(v, max, fn) { need(Array.isArray(v) && v.length <= max); return v.map(fn); }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function pick(o, k) { need(typeof k === "string" && has(o, k)); return k; }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function parts(s) {   // a real calendar date from 2000 to 2100, or null
+    var m = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/.exec(s); if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3], t = new Date(Date.UTC(y, mo - 1, d));
+    return y >= 2000 && y <= 2100 && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? [y, mo, d] : null;
+  }
+  function day(v) { need(v === "" || (typeof v === "string" && parts(v))); return v; }
+  function time(v) { need(typeof v === "string" && /^(([01][0-9]|2[0-3]):[0-5][0-9])?$/.test(v)); return v; }
+  function clean(v) {
+    obj(v); need(v.app === "pantrypanda" && v.schema === 1);
+    var d = obj(v.dinner);
+    need(v.hemisphere === "north" || v.hemisphere === "south");
+    return { app: "pantrypanda", schema: 1, soon: num(v.soon, 0, 60), hemisphere: v.hemisphere,
+      items: arr(v.items, 500, function (i) { obj(i); return { name: str(i.name, 60), qty: str(i.qty, 40), place: pick(PLACES, i.place), date: day(i.date), kind: pick(KINDS, i.kind) }; }),
+      dinner: { serve: time(d.serve), dishes: arr(d.dishes, 20, function (i) { obj(i); return { name: str(i.name, 60), prep: num(i.prep, 0, 1440), cook: num(i.cook, 0, 1440), rest: num(i.rest, 0, 1440) }; }) },
+      labels: arr(v.labels, 100, function (i) { obj(i); return { title: str(i.title, 60), size: pick(SIZES, i.size), made: day(i.made), use: day(i.use), note: str(i.note, 1000) }; }) };
+  }
+
+  function $(id) { return document.getElementById(id); }
+  function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }  // storage can be blocked: never crash
+  function raw() { try { return localStorage.getItem(STORE); } catch (e) { return null; } }
+  function say(t) { $("msg").textContent = t; if (t) $("msg").scrollIntoView({ block: "nearest" }); }
+  var data, known = null, held = false;   // known: what storage held when last read or written. held: unreadable data could not be copied, so nothing may overwrite it
+  // False when not saved. After another tab's change, the newer data replaces what is on screen.
+  function save() {
+    if (!held && raw() !== known) { data = load(); paint(); say("This was changed in another tab, so your last change was not saved. Try again."); return false; }
+    var next = JSON.stringify(data);
+    if (!held) { try { localStorage.setItem(STORE, next); known = next; return true; } catch (e) {} }
+    say("Could not save on this device. What you see is not stored: use Save a copy."); return false;
+  }
+  function load() {   // the first unreadable data is copied aside before anything can overwrite it
+    var text = raw(); known = text; held = false;
+    if (text === null) return fresh();
+    try { return clean(JSON.parse(text)); } catch (e) {}
+    try { var first = localStorage.getItem(STORE + ".unread"); if (first === null) localStorage.setItem(STORE + ".unread", text); else held = first !== text; } catch (e) { held = true; }
+    say(held ? "Saved data could not be read or copied. It will not be overwritten. Delete all starts again."
+      : "Saved data could not be read. An unreadable copy is kept on this device as " + STORE + ".unread until Delete all.");
+    return fresh();
+  }
+
+  // ----- look -----
+  function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  var look = readLook() || sys();
+  function paintLook() {
+    root.setAttribute("data-look", look);
+    var lb = $("look"), d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark";
+    lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
+  }
+
+  // ----- shared -----
+  function iso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function today() { return iso(new Date()); }
+  function between(a, b) { var x = parts(a), y = parts(b); return Math.round((Date.UTC(y[0], y[1] - 1, y[2]) - Date.UTC(x[0], x[1] - 1, x[2])) / 86400000); }
+  function options(select, pairs, keep) {
+    select.textContent = "";
+    pairs.forEach(function (p) { var o = el("option", p[1]); o.value = p[0]; select.appendChild(o); });
+    if (keep != null) select.value = keep;
+  }
+  // A list row with a Remove button; after removing, focus moves to the row now in its place, else to the fallback field.
+  function removeButton(box, name, list, item, repaint, fallback) {
+    var b = el("button", "Remove", "btn"); b.type = "button"; b.setAttribute("aria-label", "Remove " + name);
+    b.addEventListener("click", function () {
+      var at = all("#" + box + " button").indexOf(b);
+      list.splice(list.indexOf(item), 1); say(""); if (save()) repaint(); else paint();
+      var left = all("#" + box + " button"); (left[Math.min(at, left.length - 1)] || $(fallback)).focus();
+    });
+    return b;
+  }
+
+  // ----- pantry -----
+  var shownDay = "";
+  function status(item) {
+    if (!item.date) return ["", "No date"];
+    var n = between(today(), item.date), when = n === 0 ? "today" : n === 1 ? "tomorrow" : n === -1 ? "yesterday" : n > 0 ? "in " + n + " days" : -n + " days ago";
+    var flag = n < 0 ? (item.kind === "useby" ? "Past use by: do not eat" : "Past best before: check the package and the food") : n <= data.soon ? "Use soon" : "";
+    return [flag, KINDS[item.kind] + " " + item.date + " (" + when + ")"];
+  }
+  function paintPantry() {
+    var box = $("pantry"); box.textContent = ""; shownDay = today();
+    data.items.slice().sort(function (a, b) { var x = a.date || "9999", y = b.date || "9999"; return x < y ? -1 : x > y ? 1 : a.name.localeCompare(b.name); }).forEach(function (item) {
+      var li = el("li"), d = el("div"), s = status(item);
+      d.appendChild(el("b", item.name));
+      if (s[0]) d.appendChild(el("span", s[0], "flag"));
+      d.appendChild(el("span", [item.qty, PLACES[item.place], s[1]].filter(Boolean).join(" · "), "note"));
+      li.appendChild(d); li.appendChild(removeButton("pantry", item.name, data.items, item, paintPantry, "itemName")); box.appendChild(li);
+    });
+    if (!data.items.length) box.appendChild(el("li", "Nothing listed yet."));
+  }
+  // The value of a date field: "" when empty, null (with a message) when not usable.
+  function dateOf(id) {
+    var i = $(id);
+    if (i.validity.badInput || (i.value && !parts(i.value))) { say("Use a full date from 2000 to 2100, or leave it empty."); i.focus(); return null; }
+    return i.value;
+  }
+  function addItem() {
+    var name = $("itemName").value.trim().slice(0, 60);
+    if (!name) { say("Give the item a name."); $("itemName").focus(); return; }
+    var date = dateOf("itemDate"); if (date === null) return;
+    if (data.items.length >= 500) { say("The pantry is full (500). Remove some first."); return; }
+    data.items.push({ name: name, qty: $("itemQty").value.trim().slice(0, 40), place: $("itemPlace").value, date: date, kind: $("itemKind").value });
+    say("");
+    if (save()) { $("itemName").value = $("itemQty").value = $("itemDate").value = ""; paintPantry(); $("itemName").focus(); } else paint();
+  }
+
+  // ----- measures -----
+  function byId(list, id) { return list.filter(function (x) { return x[0] === id; })[0]; }
+  function convert() {
+    var v = Number($("amount").value), a = byId(UNITS, $("from").value), b = byId(UNITS, $("to").value), g = byId(INGREDIENTS, $("ingredient").value)[2];
+    if ($("amount").value === "" || !(v >= 0 && v <= 100000)) { $("result").textContent = "Enter an amount from 0 to 100000."; return; }
+    var base = v * a[5];
+    if (a[4] && !b[4]) base *= g;
+    if (!a[4] && b[4]) base /= g;
+    var out = base / b[5], shown = out >= 100 ? Math.round(out) : out >= 1 ? Math.round(out * 100) / 100 : Number(out.toPrecision(2));
+    $("result").textContent = "About " + shown + " " + (shown === 1 ? b[2] : b[3]);
+  }
+
+  // ----- season -----
+  function paintSeason() {
+    var month = Number($("month").value), north = data.hemisphere === "north" ? month : (month + 5) % 12 + 1, box = $("produce");
+    $("hemisphere").value = data.hemisphere; box.textContent = "";
+    PRODUCE.forEach(function (p) { if (p[1].indexOf(north) >= 0) box.appendChild(el("li", p[0])); });
+  }
+
+  // ----- dinner -----
+  function serveAt(now) {   // today's serving time; more than an hour gone means tomorrow's
+    var h = data.dinner.serve.split(":"), t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +h[0], +h[1]);
+    if (t - now > 23 * 3600000) t.setDate(t.getDate() - 1);   // just missed, on the other side of midnight
+    else if (now - t > 3600000) t.setDate(t.getDate() + 1);
+    return t;
+  }
+  function clockText(t, now) {
+    var n = between(iso(now), iso(t));
+    return pad(t.getHours()) + ":" + pad(t.getMinutes()) + " " + (n === 0 ? "today" : n === 1 ? "tomorrow" : n === -1 ? "yesterday" : "on " + iso(t));
+  }
+  function span(min) { return (min >= 60 ? Math.floor(min / 60) + " h " : "") + (min % 60) + " min"; }
+  function paintPlan() {   // times only: nothing focusable is rebuilt here
+    var box = $("plan"), now = new Date(); box.textContent = "";
+    if (!data.dinner.serve || !data.dinner.dishes.length) { box.appendChild(el("li", "Set a serving time and add a dish.")); return; }
+    var serve = serveAt(now);
+    var total = function (d) { return d.prep + d.cook + d.rest; };
+    data.dinner.dishes.slice().sort(function (a, b) { return total(b) - total(a); }).forEach(function (d) {
+      var at = function (min) { return new Date(serve.getTime() - min * 60000); };
+      var start = at(total(d)), wait = Math.ceil((start - now) / 60000), li = el("li"), box2 = el("div");
+      box2.appendChild(el("b", d.name));
+      box2.appendChild(el("span", wait > 0 ? "Start in " + span(wait) : now < serve ? "Start now: should have started " + span(-wait) + " ago" : "Serving time has passed", "flag"));
+      box2.appendChild(el("span", "start at " + clockText(start, now) + " · cook at " + clockText(at(d.cook + d.rest), now) + " · rest at " + clockText(at(d.rest), now) + " · serve at " + clockText(serve, now)));
+      li.appendChild(box2); box.appendChild(li);
+    });
+  }
+  function paintDinner() {
+    $("serve").value = data.dinner.serve;
+    var box = $("dishes"); box.textContent = "";
+    data.dinner.dishes.forEach(function (d) {
+      var li = el("li"), t = el("div");
+      t.appendChild(el("b", d.name)); t.appendChild(el("span", "prep " + d.prep + ", cook " + d.cook + ", rest " + d.rest + " minutes", "note"));
+      li.appendChild(t); li.appendChild(removeButton("dishes", d.name, data.dinner.dishes, d, paintDinner, "dishName")); box.appendChild(li);
+    });
+    paintPlan();
+  }
+  function addDish() {
+    var name = $("dishName").value.trim().slice(0, 60), mins = {}, bad = false;
+    if (!name) { say("Give the dish a name."); $("dishName").focus(); return; }
+    ["Prep", "Cook", "Rest"].forEach(function (k) {
+      var i = $("dish" + k), v = Number(i.value || 0);
+      if (i.validity.badInput || Math.floor(v) !== v || !(v >= 0 && v <= 1440)) bad = true;
+      mins[k] = v;
+    });
+    if (bad) { say("Minutes must be whole numbers from 0 to 1440."); return; }
+    if (data.dinner.dishes.length >= 20) { say("The plan is full (20 dishes)."); return; }
+    data.dinner.dishes.push({ name: name, prep: mins.Prep, cook: mins.Cook, rest: mins.Rest });
+    say("");
+    if (save()) { ["Name", "Prep", "Cook", "Rest"].forEach(function (k) { $("dish" + k).value = ""; }); paintDinner(); $("dishName").focus(); } else paint();
+  }
+
+  // ----- labels -----
+  function paintLabels() {
+    var box = $("sheet"); box.textContent = "";
+    data.labels.forEach(function (l) {
+      var d = el("div", null, "label" + (l.size === "card" ? " card-size" : ""));
+      d.appendChild(el("b", l.title));
+      if (l.made) d.appendChild(el("p", "Made " + l.made));
+      if (l.use) d.appendChild(el("p", "Use by " + l.use));
+      if (l.note) d.appendChild(el("p", l.note));
+      d.appendChild(removeButton("sheet", l.title, data.labels, l, paintLabels, "labelTitle"));
+      box.appendChild(d);
+    });
+  }
+  function addLabel() {
+    var title = $("labelTitle").value.trim().slice(0, 60);
+    if (!title) { say("Give the label a title."); $("labelTitle").focus(); return; }
+    var made = dateOf("labelMade"); if (made === null) return;
+    var use = dateOf("labelUse"); if (use === null) return;
+    if (data.labels.length >= 100) { say("The sheet is full (100). Remove some first."); return; }
+    data.labels.push({ title: title, size: $("labelSize").value, made: made, use: use, note: $("labelNote").value.trim().slice(0, 1000) });
+    say("");
+    if (save()) { $("labelTitle").value = $("labelNote").value = $("labelUse").value = ""; paintLabels(); $("labelTitle").focus(); } else paint();
+  }
+
+  // ----- controls -----
+  function show(name) {
+    all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
+  }
+  all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
+  function paint() {   // repaint all, keeping keyboard focus on the same control
+    var f = document.activeElement, id = f && f.id, label = f && f.getAttribute("aria-label");
+    $("soon").value = data.soon; paintPantry(); paintSeason(); paintDinner(); paintLabels();
+    if (f && !f.isConnected) {
+      var same = id ? $(id) : all("button").filter(function (b) { return b.getAttribute("aria-label") === label; })[0];
+      (same || $("main")).focus();
+    }
+  }
+  function enter(input, button) { $(input).addEventListener("keydown", function (e) { if (e.key === "Enter") $(button).click(); }); }
+  options($("ingredient"), INGREDIENTS.map(function (x) { return [x[0], x[1]]; }), "flour");
+  options($("from"), UNITS.map(function (x) { return [x[0], x[1]]; }), "cup");
+  options($("to"), UNITS.map(function (x) { return [x[0], x[1]]; }), "g");
+  options($("month"), MONTHS.map(function (m, i) { return [String(i + 1), m]; }), String(new Date().getMonth() + 1));
+  $("labelMade").value = today();
+  ["ingredient", "amount", "from", "to"].forEach(function (id) { $(id).addEventListener("input", convert); $(id).addEventListener("change", convert); });
+  $("itemAdd").addEventListener("click", addItem);
+  $("dishAdd").addEventListener("click", addDish);
+  $("labelAdd").addEventListener("click", addLabel);
+  enter("itemName", "itemAdd"); enter("itemQty", "itemAdd"); enter("dishName", "dishAdd"); enter("dishRest", "dishAdd"); enter("labelTitle", "labelAdd");
+  $("soon").addEventListener("input", function () {
+    var v = Number($("soon").value); if ($("soon").value === "" || Math.floor(v) !== v || !(v >= 0 && v <= 60)) return;
+    data.soon = v; say(""); if (save()) paintPantry(); else paint();
+  });
+  $("soon").addEventListener("change", function () { $("soon").value = data.soon; });
+  $("month").addEventListener("change", paintSeason);
+  $("hemisphere").addEventListener("change", function () { data.hemisphere = $("hemisphere").value; say(""); save(); paintSeason(); });
+  $("serve").addEventListener("input", function () {
+    var v = $("serve").value.slice(0, 5); if ($("serve").validity.badInput) return;
+    data.dinner.serve = v; say(""); if (save()) paintPlan(); else paint();
+  });
+  $("print").addEventListener("click", function () { if (!data.labels.length) { say("Add a label first."); return; } window.print(); });
+
+  $("export").addEventListener("click", function () {   // always give the user their data back
+    var a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+    a.download = "pantrypanda-copy.json"; a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+  $("restore").addEventListener("change", function () {
+    var file = $("restore").files[0]; if (!file) return;
+    var fail = function () { say("That file is not a PantryPanda copy, so it was not restored."); };
+    var done = function (text) {
+      var next; try { next = clean(JSON.parse(text.replace(/^\uFEFF/, ""))); } catch (e) { fail(); return; }
+      if (!confirm("Replace everything here with this copy?")) return;
+      data = next; say(""); var ok = save(); paint(); if (ok) say("Copy restored.");
+    };
+    if (file.size > 2000000) fail(); else file.text().then(done, fail);
+    $("restore").value = "";
+  });
+  $("wipe").addEventListener("click", function () {
+    if (!confirm("Delete all PantryPanda data on this device?")) return;
+    try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) { say("Could not delete on this device."); return; }
+    known = null; held = false; data = fresh(); paint(); say("All deleted.");
+  });
+  $("look").addEventListener("click", function () {
+    var cur = root.getAttribute("data-look") || look;
+    look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; write(HUB, p); paintLook();
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === HUB || e.key === null) { look = readLook() || sys(); paintLook(); }
+    if ((e.key === STORE || e.key === null) && raw() !== known) { data = load(); paint(); }
+  });
+  function tickClock() { if (today() !== shownDay) paint(); else paintPlan(); }
+  setInterval(tickClock, 10000);
+  document.addEventListener("visibilitychange", tickClock);
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paintLook(); } }); } catch (e) {}
+  paintLook(); show("pantry"); data = load(); paint(); convert();
+})();
+</script>
+</body>
+</html>

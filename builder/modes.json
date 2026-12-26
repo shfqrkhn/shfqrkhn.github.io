@@ -371,5 +371,65 @@
     "hue": 205,
     "blurb": "Build dual-route elemental flow networks on a 12 by 12 board, offline on this device.",
     "keywords": "elementaleon elemental flow puzzle thermal wind rotor converter beacon seed offline board game"
+  },
+  "apps/tickletodo-tasks/pantrypanda": {
+    "host": "apps/tickletodo-tasks",
+    "back": "TickleTodo",
+    "source": "apps/APPS-APPS-PantryPanda-v*.html",
+    "title": "PantryPanda",
+    "keys": "pantrypanda",
+    "kind": "references",
+    "topic": "home",
+    "hue": 40,
+    "blurb": "Pantry use-by list, kitchen measures, what is in season, jar labels and a dinner timer plan.",
+    "keywords": "pantry expiry use by cups grams converter seasonal produce jar labels recipe cards dinner timing"
+  },
+  "apps/musingmug-journal/memoirmarmot": {
+    "host": "apps/musingmug-journal",
+    "back": "MusingMug",
+    "source": "apps/APPS-APPS-MemoirMarmot-v*.html",
+    "title": "MemoirMarmot",
+    "keys": "memoirmarmot",
+    "kind": "apps",
+    "topic": "home",
+    "hue": 25,
+    "blurb": "Family life stories, interview questions, a family tree and a password-locked copy.",
+    "keywords": "family history memoir life story interview questions family tree timeline genealogy"
+  },
+  "games/dicedigest-board-game-guides/cluecaboodle": {
+    "host": "games/dicedigest-board-game-guides",
+    "back": "DiceDigest",
+    "source": "apps/APPS-GAME-ClueCaboodle-v*.html",
+    "title": "ClueCaboodle",
+    "keys": "cluecaboodle",
+    "kind": "games",
+    "topic": "games",
+    "hue": 48,
+    "blurb": "Story dice, dungeon maps, a world notebook and treasure hunts.",
+    "keywords": "story dice dungeon map generator worldbuilding treasure hunt clues"
+  },
+  "games/dicedigest-board-game-guides/yarnyeti": {
+    "host": "games/dicedigest-board-game-guides",
+    "back": "DiceDigest",
+    "source": "apps/APPS-GAME-YarnYeti-v*.html",
+    "title": "YarnYeti",
+    "keys": "yarnyeti",
+    "kind": "games",
+    "topic": "games",
+    "hue": 290,
+    "blurb": "Pass-along stories, turn-by-turn games and choose-your-own tales by link.",
+    "keywords": "pass along story tic tac toe four in a row choose your own adventure link"
+  },
+  "tools/trimtuck-tools/filefalcon": {
+    "host": "tools/trimtuck-tools",
+    "back": "TrimTuck",
+    "source": "apps/APPS-TOOL-FileFalcon-v*.html",
+    "title": "FileFalcon",
+    "keys": "filefalcon",
+    "kind": "tools",
+    "topic": "home",
+    "hue": 230,
+    "blurb": "Opens files on your device, checks what they really are, blurs photos and strips location.",
+    "keywords": "file viewer hex json csv exif location strip blur redact photo checksum sha256"
   }
 }
