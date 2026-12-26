@@ -67,6 +67,13 @@ Each app has a row in `converge/receipts/v24-depth.json` (CR-24-4; receipts are 
 
 Edit `converge/radar-queries.json` (name, who it serves, GitHub search terms). Raise `min_stars` to cut noise; individual queries may set a lower `min_stars` for specialist hardware. `lead_role: reference-only` permits non-permissive or unclassified public repository metadata as research leads only. The common filter is `radar_policy.py`; neither role permits adoption without O-11. `max_calls` bounds API use.
 
+## Catalogue update (SourceSifter)
+
+1. Collect finds in an entries file kept outside the repository. The fields are listed at the top of `converge/sourcesifter_add.py`.
+2. Run `python converge/sourcesifter_add.py ENTRIES.json VERSION YYYY-MM-DD --clear`. It rechecks each repository on GitHub, rewrites wording about why it was looked for, leaves out and names what fails, asks the page's Verify button, and gives the page file the new version's name.
+3. Read `ENTRIES.rejected.json`.
+4. Run the normal tests. Publish only with the owner's OK.
+
 ## When the owner asks for an update
 
 An update request means a sweep at every level, not only the named file. For the thing asked about (the hub, the repo, one app, a family of apps) check:
