@@ -239,11 +239,104 @@ def main():
             assert page.evaluate("() => document.getElementById('storageWarn').hidden") is True, "Missing-current recovery falsely tripped stale warning"
 
             # (e) Explicit prefix branch creates a shorter replayed run from initialState
+            page.on("dialog", lambda d: d.accept())
             page.locator("#panelWorld > summary").click()
+            h_orig = page.evaluate("() => window.__elementalEonTest.getHash()")
             page.fill("#branchPrefix", "4")
             page.click("#btnBranch")
             page.wait_for_function("() => window.__elementalEonTest.getState()?.lastSequence === 4")
             assert page.evaluate("() => window.__elementalEonTest.getCommandLog().length") == 4
+
+            # The pre-branch run survives further actions and can be restored
+            page.click("#btnStep")
+            page.wait_for_selector("#btnRestoreKept:not([hidden])", timeout=4000)
+            page.click("#btnRestoreKept")
+            page.wait_for_function("h => window.__elementalEonTest.getHash().then(x => x === h)", arg=h_orig)
+
+            # Save-safety, focus and prompt regressions, each in a fresh context
+            sctx = b.new_context(viewport={"width": 1280, "height": 800})
+            sp = sctx.new_page()
+            asked = []
+            sp_dismiss = lambda d: (asked.append(d.message), d.dismiss())
+            sp.on("dialog", sp_dismiss)
+            sp.goto(base + MODE_REL, wait_until="load")
+            sp.wait_for_function("() => !!window.__elementalEonTest.getState()")
+            assert sp.locator(".ee-lo-card").count() == 0, "Reflection prompts shown before any completed run"
+            sp.click("#btnStep")
+            h_one = sp.evaluate("() => window.__elementalEonTest.getHash()")
+            sp.click("#panelWorld > summary")
+            sp.click("#btnNewSeed")
+            time.sleep(0.5)
+            assert len(asked) == 1 and sp.evaluate("() => window.__elementalEonTest.getHash()") == h_one, "Run replaced without confirmation"
+
+            sp.locator("#btnEco").focus()
+            cell = sp.locator('#board button[tabindex="0"]')
+            style = "e => getComputedStyle(e).outlineColor + getComputedStyle(e).outlineOffset"
+            unfocused = cell.evaluate(style)
+            for _ in range(12):
+                sp.keyboard.press("Tab")
+                if sp.evaluate("() => !!document.activeElement.closest('#board')"):
+                    break
+            assert cell.evaluate(style) != unfocused, "Focused selected cell looks identical to unfocused"
+            assert cell.evaluate("e => e.dispatchEvent(new KeyboardEvent('keydown', {key: 'ArrowLeft', altKey: true, bubbles: true, cancelable: true}))"), "Alt+Left swallowed"
+
+            # Every replaced run stays reachable: A (1 action), B (2), C (3)
+            sp.remove_listener("dialog", sp_dismiss)
+            sp.on("dialog", lambda d: d.accept())
+            for steps in (1, 2):
+                sp.click("#btnNewSeed")
+                sp.wait_for_function("() => window.__elementalEonTest.getState().lastSequence === 0")
+                for _ in range(steps + 1):
+                    sp.click("#btnStep")
+            seen = set()
+            for _ in range(3):
+                before = sp.evaluate("() => window.__elementalEonTest.getHash()")
+                sp.click("#btnRestoreKept")
+                sp.wait_for_function("h => window.__elementalEonTest.getHash().then(x => x !== h)", arg=before)
+                sp.evaluate("() => window.__elementalEonTest.flushSave()")
+                sp.wait_for_selector("#btnRestoreKept:not([hidden])")
+                seen.add(sp.evaluate("() => window.__elementalEonTest.getState().lastSequence"))
+            assert seen == {1, 2, 3}, f"Some replaced runs are unreachable: {seen}"
+
+            sp.evaluate("() => window.__elementalEonTest.flushSave()")
+            sp.evaluate("""async () => {
+                const db = await new Promise(res => { const r = indexedDB.open('ElementalEonDB', 1); r.onsuccess = () => res(r.result); });
+                await new Promise(res => {
+                    const tx = db.transaction('checkpoints', 'readwrite');
+                    const st = tx.objectStore('checkpoints');
+                    for (const slot of ['current', 'previous']) {
+                        const g = st.get(slot);
+                        g.onsuccess = () => {
+                            const rec = g.result;
+                            if (!rec) return;
+                            rec.payload.state.descriptor.ruleVersion = '9.9.9';
+                            st.put(rec);
+                        };
+                    }
+                    tx.oncomplete = () => { db.close(); res(); };
+                });
+            }""")
+            sp.reload(wait_until="load")
+            sp.wait_for_function("() => !!window.__elementalEonTest.getState()")
+            sp.wait_for_function("() => document.getElementById('msg').textContent.includes('set aside')", timeout=4000)
+            sp.click("#btnStep")
+            sp.click("#btnStep")
+            sp.evaluate("() => window.__elementalEonTest.flushSave()")
+            held = sp.evaluate("""async () => {
+                const db = await new Promise(res => { const r = indexedDB.open('ElementalEonDB', 1); r.onsuccess = () => res(r.result); });
+                return await new Promise(res => {
+                    const g = db.transaction('checkpoints').objectStore('checkpoints').getAll();
+                    g.onsuccess = () => { db.close(); res(g.result.filter(r => r.slot.startsWith('hold-') && r.payload.state.descriptor.ruleVersion === '9.9.9').length); };
+                });
+            }""")
+            assert held >= 1, "Unreadable save was destroyed"
+
+            sp.evaluate("() => window.__elementalEonTest.loadReference()")
+            for op, target, arg in [("move", 25, None), ("move", 37, None), ("move", 38, None), ("move", 39, None), ("move", 40, None),
+                                    ("place", 41, {"fixture": "pressureRotor", "orientation": "N"})] + [("step", None, None)] * 4:
+                sp.evaluate("([o,t,a]) => window.__elementalEonTest.dispatch(o, t, a)", [op, target, arg])
+            assert sp.locator(".ee-lo-card").count() == 2, "Expected exactly two post-run prompts"
+            sctx.close()
 
             # Cold restore in brand-new empty browser context
             ctx2 = b.new_context(viewport={"width": 360, "height": 640})
