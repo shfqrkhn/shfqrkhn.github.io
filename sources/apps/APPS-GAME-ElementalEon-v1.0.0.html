@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EL1exodYAxtqJa9ujsrJ8Y8lkhGyxI3+H/LpnFCkuyU=' 'sha256-l8MRMogoXsyx5aTveqNS6C5ez92JYM92uP8EdUXdlHA=' 'sha256-dQ2qfru7Wy4RzoS+7jIPKjHAjZ+t+wjhHYCEjHlDg90='; style-src 'sha256-/FUEKPM3qcHbUYQE5LuTCEDhGlU/4FwmKxTYwcLRhxE='; img-src data:; font-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EL1exodYAxtqJa9ujsrJ8Y8lkhGyxI3+H/LpnFCkuyU=' 'sha256-l8MRMogoXsyx5aTveqNS6C5ez92JYM92uP8EdUXdlHA=' 'sha256-Br/pmATlORuD9UyeGLm/8Gn3dNV+VNahxmEINiliPc8='; style-src 'sha256-y7rUksenfR3mhPZFcOPy61K6dmqz6sHirjL1PmrNRf8='; img-src data:; font-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Build dual-route elemental flow networks on a 12 by 12 board, offline on this device.">
 <meta name="application-version" content="1.0.0">
@@ -27,7 +27,7 @@
   --ee-fire: #df6b44;
   --ee-water: #4ca3c2;
   --ee-wind: #6ab097;
-  --ee-earth: #928779;
+  --ee-earth: #5a5146;
   --ee-beacon: #dfa33e;
   --ee-supply: #8cb14d;
   --ee-actor: #5ea0e6;
@@ -101,7 +101,7 @@ body {
 }
 .btn:hover { border-color: var(--acc); }
 .btn:disabled { opacity: .48; cursor: default; border-color: var(--line); }
-.btn[aria-pressed=true] { background: var(--acc); border-color: var(--acc); color: var(--on-acc); }
+.btn[aria-pressed=true], .btn[aria-selected=true] { background: var(--acc); border-color: var(--acc); color: var(--on-acc); }
 .btn-prim { background: var(--acc); border-color: var(--acc); color: var(--on-acc); }
 .ee-board-wrap {
   overflow: auto;
@@ -336,6 +336,7 @@ body {
   var ecoMode = false;
   var zoomed = false;
   var dbRev = 0;
+  var loadEpoch = 0;
   var storageAvailable = true;
   var audioCtx = null;
   var ambienceNode = null;
@@ -431,7 +432,7 @@ body {
     });
   }
 
-  function saveCheckpointAtomic(expectedRev, payload) {
+  function saveCheckpointAtomic(expectedRev, payload, preservePrevious) {
     return openDb().then(function (db) {
       return new Promise(function (resolve, reject) {
         var abortedByUs = false;
@@ -440,13 +441,14 @@ body {
         var g = st.get('current');
         g.onsuccess = function () {
           var cur = g.result || { rev: 0, payload: null };
-          if (cur.rev !== expectedRev) {
+          var curRev = Number.isInteger(cur.rev) ? cur.rev : 0;
+          if (curRev !== expectedRev) {
             abortedByUs = true;
             tx.abort();
             return;
           }
-          if (cur.payload !== null) {
-            st.put({ slot: 'previous', rev: cur.rev, payload: cur.payload });
+          if (!preservePrevious && cur.payload !== null) {
+            st.put({ slot: 'previous', rev: curRev, payload: cur.payload });
           }
           st.put({ slot: 'current', rev: expectedRev + 1, payload: payload });
         };
@@ -523,24 +525,33 @@ body {
         commandLog: job.snapLog,
         hash: hash,
         isReferenceMode: job.refFlag
-      }).then(function (res) {
-        if (res.status === 'saved') dbRev = res.rev;
-      }).catch(function () {
-        storageAvailable = false;
-        elStorageWarn.hidden = false;
+      }, !!job.preservePrevious).then(function (res) {
+        if (res.status === 'saved') {
+          dbRev = res.rev;
+        } else if (res.status === 'stale') {
+          storageAvailable = false;
+          elStorageWarn.textContent = 'Saved data changed in another tab. Export your run or reload before continuing.';
+          elStorageWarn.hidden = false;
+        }
       });
+    }).catch(function () {
+      storageAvailable = false;
+      elStorageWarn.textContent = 'Browser storage is unavailable. Export your run to keep progress.';
+      elStorageWarn.hidden = false;
     }).then(function () {
       if (pendingSave) return drainSaves();
     });
   }
 
-  function queueSave() {
+  function queueSave(preservePrevious) {
     if (!state || !initialState) return;
+    var keepPrev = !!preservePrevious || (pendingSave && pendingSave.preservePrevious);
     pendingSave = {
       snapInit: Core.cloneState(initialState),
       snapState: Core.cloneState(state),
       snapLog: commandLog.slice(),
-      refFlag: isReferenceMode
+      refFlag: isReferenceMode,
+      preservePrevious: keepPrev
     };
     if (!drainScheduled) {
       drainScheduled = true;
@@ -778,8 +789,10 @@ body {
 
   // ---- World Loading ----
   function startAdmittedSeed(seedHex) {
+    var myEpoch = ++loadEpoch;
     setMsg('Generating certified dual-route world...');
     return Core.generateAdmittedWorldAsync(seedHex).then(function (gen) {
+      if (myEpoch !== loadEpoch) return false;
       if (!gen.ok) {
         setMsg('Generation failed for seed: ' + gen.reason);
         return false;
@@ -794,12 +807,13 @@ body {
       queueSave();
       return true;
     }).catch(function () {
-      setMsg('Invalid seed: enter 32 hexadecimal characters.');
+      if (myEpoch === loadEpoch) setMsg('Invalid seed: enter 32 hexadecimal characters.');
       return false;
     });
   }
 
   function startReferenceBoard() {
+    loadEpoch += 1;
     isReferenceMode = true;
     initialState = Core.createP04ReferenceState();
     state = Core.cloneState(initialState);
@@ -981,7 +995,9 @@ body {
       setMsg('Import failed: could not read selected file. Existing save kept.');
     };
     reader.onload = function () {
+      var myEpoch = ++loadEpoch;
       Core.importRunEnvelopeAsync(String(reader.result || '')).then(function (res) {
+        if (myEpoch !== loadEpoch) return;
         if (!res.ok) {
           setMsg('Import rejected (' + res.reason + '). Existing save kept.');
           return;
@@ -995,29 +1011,33 @@ body {
         renderAll(false);
         queueSave();
       }).catch(function () {
-        setMsg('Import rejected: invalid backup payload. Existing save kept.');
+        if (myEpoch === loadEpoch) setMsg('Import rejected: invalid backup payload. Existing save kept.');
       });
     };
     reader.readAsText(file, 'utf-8');
   });
   document.getElementById('btnReset').addEventListener('click', function () {
     if (!window.confirm('Reset ElementalEon saved runs on this device? Other apps are not affected.')) return;
+    loadEpoch += 1;
     pendingSave = null;
     txChain = txChain.then(function () {
-      return clearCheckpoints().catch(function () {});
-    }).then(function () {
-      try { localStorage.removeItem(PREFS_KEY); } catch (_) {}
-      dbRev = 0;
-      storageAvailable = true;
-      elStorageWarn.hidden = true;
-      return Core.corpusSeedAsync(0).then(startAdmittedSeed);
+      return clearCheckpoints().then(function () {
+        try { localStorage.removeItem(PREFS_KEY); } catch (_) {}
+        dbRev = 0;
+        storageAvailable = true;
+        elStorageWarn.hidden = true;
+        return Core.corpusSeedAsync(0).then(startAdmittedSeed);
+      }).catch(function () {
+        storageAvailable = false;
+        elStorageWarn.textContent = 'Could not clear browser storage. Export your run or clear site storage in browser settings.';
+        elStorageWarn.hidden = false;
+      });
     });
   });
 
-  // Keyboard shortcuts outside text inputs
+  // Single-character keyboard shortcuts scoped strictly to #board focus (WCAG 2.1.4)
   document.addEventListener('keydown', function (ev) {
-    var tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
-    if (tag === 'input' || tag === 'textarea' || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+    if (!elBoard.contains(ev.target) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     var k = ev.key.toLowerCase();
     if (k === 'm') dispatch('move', selectedIdx, null);
     else if (k === 'g') dispatch('gather', selectedIdx, null);
@@ -1036,8 +1056,9 @@ body {
     getCommandLog: function () { return commandLog.slice(); },
     exportEnvelope: function () { return Core.exportRunEnvelopeAsync(initialState, commandLog, { includeCheckpoint: true }); },
     importEnvelope: function (raw) {
+      var myEpoch = ++loadEpoch;
       return Core.importRunEnvelopeAsync(raw).then(function (res) {
-        if (!res.ok) return res;
+        if (myEpoch !== loadEpoch || !res.ok) return res;
         isReferenceMode = false;
         initialState = res.initialState;
         state = res.state;
@@ -1054,6 +1075,16 @@ body {
     flushSave: function () { return txChain; },
   };
 
+  function descriptorCompatible(d) {
+    return d && typeof d === 'object' &&
+      d.schemaVersion === Core.SCHEMA_VERSION &&
+      d.generatorVersion === Core.GENERATOR_VERSION &&
+      d.solverVersion === Core.SOLVER_VERSION &&
+      d.ruleVersion === Core.RULE_VERSION &&
+      d.width === Core.BOARD_WIDTH &&
+      d.height === Core.BOARD_HEIGHT;
+  }
+
   function validateStoredRecord(rec) {
     if (!rec || !rec.payload || !rec.payload.state || !rec.payload.initialState || typeof rec.payload.hash !== 'string') {
       return Promise.resolve(null);
@@ -1061,11 +1092,23 @@ body {
     try {
       var st = rec.payload.state;
       var init = rec.payload.initialState;
+      var log = rec.payload.commandLog;
       if (!Array.isArray(st.cells) || st.cells.length !== 144 || !Array.isArray(init.cells) || init.cells.length !== 144) {
         return Promise.resolve(null);
       }
-      if (!Core.verifyConservation(st).ok) return Promise.resolve(null);
+      if (!descriptorCompatible(st.descriptor) || !descriptorCompatible(init.descriptor)) {
+        return Promise.resolve(null);
+      }
+      if (!Array.isArray(log) || log.length > Core.MAX_SEQUENCE) return Promise.resolve(null);
+      var replayed = Core.cloneState(init);
+      for (var i = 0; i < log.length; i++) {
+        var r = Core.applyCommand(replayed, log[i], { withHash: false });
+        if (!r.accepted) return Promise.resolve(null);
+        replayed = r.state;
+      }
+      if (!Core.verifyConservation(replayed).ok) return Promise.resolve(null);
       var canon = Core.canonicalEncode(st);
+      if (Core.canonicalEncode(replayed) !== canon) return Promise.resolve(null);
       return Core.sha256Hex(canon).then(function (h) {
         return h === rec.payload.hash ? { rec: rec, hash: h } : null;
       }).catch(function () { return null; });
@@ -1075,10 +1118,10 @@ body {
   }
 
   function applyRestoredRecord(valid, revForCas, notice) {
-    dbRev = revForCas;
+    dbRev = Number.isInteger(revForCas) ? revForCas : 0;
     initialState = valid.rec.payload.initialState;
     state = valid.rec.payload.state;
-    commandLog = Array.isArray(valid.rec.payload.commandLog) ? valid.rec.payload.commandLog : [];
+    commandLog = valid.rec.payload.commandLog.slice();
     isReferenceMode = !!valid.rec.payload.isReferenceMode;
     selectedIdx = Core.cellId(state.actor.x, state.actor.y);
     lastHash = valid.hash;
@@ -1090,28 +1133,39 @@ body {
   // Boot: restore validated 'current' checkpoint, fall back to 'previous' if corrupted, else load corpus seed 0
   loadPrefs();
   renderLearningPrompts();
+  var bootEpoch = ++loadEpoch;
   loadCheckpointSlot('current').then(function (curRec) {
+    if (bootEpoch !== loadEpoch) return;
     return validateStoredRecord(curRec).then(function (validCur) {
+      if (bootEpoch !== loadEpoch) return;
       if (validCur) {
-        applyRestoredRecord(validCur, curRec.rev || 0, 'Resumed saved run (seq ' + validCur.rec.payload.state.lastSequence + ', tick ' + validCur.rec.payload.state.tick + ').');
+        applyRestoredRecord(validCur, curRec.rev, 'Resumed saved run (seq ' + validCur.rec.payload.state.lastSequence + ', tick ' + validCur.rec.payload.state.tick + ').');
         return;
       }
       return loadCheckpointSlot('previous').then(function (prevRec) {
+        if (bootEpoch !== loadEpoch) return;
         return validateStoredRecord(prevRec).then(function (validPrev) {
+          if (bootEpoch !== loadEpoch) return;
           if (validPrev) {
-            var revCas = curRec && Number.isInteger(curRec.rev) ? curRec.rev : (prevRec.rev || 0);
+            var revCas = curRec && Number.isInteger(curRec.rev) ? curRec.rev : (prevRec && Number.isInteger(prevRec.rev) ? prevRec.rev : 0);
             applyRestoredRecord(validPrev, revCas, 'Recovered previous valid checkpoint after current save failed integrity check.');
+            queueSave(true);
             return;
           }
-          if (curRec) dbRev = curRec.rev || 0;
-          return Core.corpusSeedAsync(0).then(startAdmittedSeed);
+          if (curRec && Number.isInteger(curRec.rev)) dbRev = curRec.rev;
+          return Core.corpusSeedAsync(0).then(function (s0) {
+            if (bootEpoch === loadEpoch) return startAdmittedSeed(s0);
+          });
         });
       });
     });
   }).catch(function () {
+    if (bootEpoch !== loadEpoch) return;
     storageAvailable = false;
     elStorageWarn.hidden = false;
-    return Core.corpusSeedAsync(0).then(startAdmittedSeed);
+    return Core.corpusSeedAsync(0).then(function (s0) {
+      if (bootEpoch === loadEpoch) return startAdmittedSeed(s0);
+    });
   });
 })();
 </script>
