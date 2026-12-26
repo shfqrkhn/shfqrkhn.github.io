@@ -224,6 +224,24 @@ class TuneTurtle(unittest.TestCase):
         self.assertTrue(0.5 < loud <= 1, got)
         self.assertEqual(empty, 0)
 
+    def test_doodle_soft_mallet_starts_gently_and_is_kept(self):
+        early = self.js("""() => {
+            const shape = Array.from({length: 576}, (_, i) => i % 24 < 12 && Math.floor(i / 24) < 12 ? '1' : '0').join('');
+            const share = s => { const e = a => a.reduce((x, y) => x + y * y, 0); return e(s.slice(0, 80)) / e(s); };
+            return [share(TT.synth(shape, 1)), share(TT.synth(shape, 1, 'soft'))]; }""")
+        self.assertLess(early[1], early[0] / 2, early)
+        self.page.click("#tab-doodle")
+        self.page.select_option("#doodle-preset", "circle")
+        self.page.select_option("#doodle-mallet", "soft")
+        self.assertEqual(self.stored()["doodle"]["mallet"], "soft")
+        self.page.locator("#doodle-decay").fill("2")
+        self.page.reload()
+        self.page.click("#tab-doodle")
+        self.assertEqual(self.page.input_value("#doodle-mallet"), "soft")
+        self.page.select_option("#doodle-mallet", "hard")
+        self.assertNotIn("mallet", self.stored()["doodle"])
+        self.width_ok()
+
     def test_doodle_draw_hit_and_keep(self):
         self.page.click("#tab-doodle")
         self.assertFalse(self.js("TT.audioStarted()"))
