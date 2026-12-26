@@ -115,6 +115,19 @@ def reddit_post_urls_from_rss(xml_bytes):
     return texts
 
 
+def fetch_show_hn_repo_ids():
+    """Repositories linked from recent Show HN posts, by the public HN Search API. Returns (repo_ids, warning_or_none)."""
+    data, err = _http_get("https://hn.algolia.com/api/v1/search_by_date?tags=show_hn&numericFilters=points%3E20&hitsPerPage=100")
+    if not data or err:
+        return [], err or "fetch failed"
+    try:
+        hits = json.loads(data.decode("utf-8", errors="replace"))["hits"]
+        text = " ".join(str(h.get(k) or "") for h in hits for k in ("url", "story_text"))
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return [], "invalid JSON"
+    return extract_github_repo_ids(text), None
+
+
 def fetch_reddit_repo_ids(subreddit, limit=50):
     """Fetch /new.json, fall back to /new.rss. Returns (repo_ids, warning_or_none)."""
     slug = re.sub(r"[^A-Za-z0-9_]", "", subreddit or "")

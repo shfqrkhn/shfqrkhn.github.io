@@ -3,6 +3,7 @@ import datetime
 import json
 import os
 import unittest
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CONV = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -16,6 +17,16 @@ from test_radar_policy import RadarPolicyTests
 
 
 class RadarRedditTests(unittest.TestCase):
+    def test_show_hn_returns_only_repository_ids(self):
+        payload = json.dumps({"hits": [
+            {"title": "UNTRUSTED TITLE", "author": "someone", "url": "https://github.com/Good/Tool"},
+            {"url": "https://github.com.evil.com/bad/thing"},
+            {"url": None, "story_text": "see https://github.com/other/repo"}]}).encode()
+        with patch.object(radar_reddit, "_http_get", return_value=(payload, None)):
+            self.assertEqual(radar_reddit.fetch_show_hn_repo_ids(), (["good/tool", "other/repo"], None))
+        with patch.object(radar_reddit, "_http_get", return_value=(b"<html>", None)):
+            self.assertEqual(radar_reddit.fetch_show_hn_repo_ids(), ([], "invalid JSON"))
+
     def test_extract_strict_github_hosts(self):
         text = (
             "https://github.com/good/tool "

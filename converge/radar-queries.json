@@ -4,6 +4,13 @@
  "max_calls": 120,
  "queries": [
   {
+   "name": "New and fast-rising",
+   "serves": "discovery across all app families",
+   "q": "",
+   "created_days": 90,
+   "min_stars": 1000
+  },
+  {
    "name": "Offline-first web apps",
    "serves": "all apps, hub, service worker",
    "q": "topic:pwa topic:offline-first language:JavaScript"
@@ -152,6 +159,17 @@
    "name": "sideprojects",
    "url": "https://www.reddit.com/r/sideprojects/",
    "serves": "side projects and demos"
+  },
+  {
+   "name": "SideProject",
+   "url": "https://www.reddit.com/r/SideProject/",
+   "serves": "side projects, named by the owner"
+  },
+  {
+   "name": "Show HN",
+   "kind": "show-hn",
+   "url": "https://news.ycombinator.com/show",
+   "serves": "new things people are showing"
   }
  ]
 }

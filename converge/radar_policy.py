@@ -44,8 +44,12 @@ def query_policy(cfg, query):
 
 def search_query(query, policy):
     date = datetime.date.today() - datetime.timedelta(days=PUSH_WINDOW_DAYS)
-    return "%s pushed:>%s stars:>=%d archived:false is:public" % (
+    text = "%s pushed:>%s stars:>=%d archived:false is:public" % (
         query["q"], date.isoformat(), policy["min_stars"])
+    days = query.get("created_days")
+    if days:
+        text += " created:>%s" % (datetime.date.today() - datetime.timedelta(days=days)).isoformat()
+    return text.strip()
 
 
 def repo_passes_filters(repo, cfg, known, seen):
