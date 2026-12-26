@@ -75,7 +75,7 @@ class AboutDialog(OfflineFiles):
     def test_about_names_the_restore_path_and_drops_the_theme_name(self):
         p = self.about("musingmug-journal")
         text = p.inner_text("#omnAbout")
-        self.assertIn("Omnevum home, Settings, Restore backup", text)
+        self.assertIn("Restore backup, moving and installing: see Pocket Pointers on Omnevum home.", text)
         self.assertNotIn("Precision Slab", text)
         buttons = p.eval_on_selector_all("#omnAbout button", "els => els.map(e => e.textContent.trim())")
         self.assertIn("Back up", buttons)

@@ -23,7 +23,7 @@ class HubIosInstall(OfflineFiles):
             with self.subTest(ua=ua):
                 page = self.page(ua, touch)
                 self.assertTrue(page.locator("#omnIosInstall").is_visible())
-                text = page.locator("#omnIosInstall").inner_text()
+                text = page.locator("#omnPointers").inner_text()
                 for words in ("Share", "Add to Home Screen", "keeps its own data", "Back up all apps", "Restore backup"):
                     self.assertIn(words, text)
                 self.assertTrue(page.locator("#install").is_visible())

@@ -41,10 +41,10 @@ def settings(page):
 
 
 def load(page, path, want):
-    page.evaluate("document.getElementById('omnHubDataStatus').textContent=''")
+    page.evaluate("document.getElementById('omnMoveStatus').textContent=''")
     page.set_input_files("#omnImportFile", path)
     for _ in range(60):
-        text = page.evaluate("document.getElementById('omnHubDataStatus').textContent")
+        text = page.evaluate("document.getElementById('omnMoveStatus').textContent")
         if want in text:
             return text
         time.sleep(0.1)
@@ -179,7 +179,7 @@ def test_hub_5(page, folder):
     usage = page.evaluate("async()=>OmnevumReset.storageUsage(await OmnevumReset.loadMap()).pmquiz.bytes")
     expected = len("pmquiz.saveé😀pmquiz.dailycap8".encode())
     assert usage == expected, (usage, expected)
-    text = page.inner_text("#omnHubData")
+    text = page.inner_text("#omnPointers")
     assert "SECRET" not in text
     fits(page)
 

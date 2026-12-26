@@ -182,13 +182,13 @@ def run_suite():
                 pg.evaluate("() => !document.getElementById('panel-settings').hidden"),
             )
             ok(
-                "hub: Settings owns Vault backup and restore",
+                "hub: Settings owns backup and restore",
                 pg.evaluate("""() => {
                   const settings = document.getElementById('panel-settings');
-                  const m = document.getElementById('rebuildVaultMount');
+                  const m = document.getElementById('omnHubData');
                   const labels = (m && m.textContent) || '';
                   return !!(settings && !settings.hidden && m && settings.contains(m)
-                    && labels.indexOf('Back up') >= 0 && labels.indexOf('Restore') >= 0
+                    && labels.indexOf('Back up all apps') >= 0 && labels.indexOf('Restore backup') >= 0
                     && !document.getElementById('panel-vault')
                     && !document.querySelector('[data-omn-panel-target="vault"]')
                     && !document.querySelector('[data-omnevum-about]')
@@ -219,8 +219,7 @@ def run_suite():
                     && !document.getElementById('omnResetPrefs')
                     && !document.getElementById('pz')
                     && !document.getElementById('pzd')
-                    && order[0] === 'omnVault'
-                    && order[1] === 'omnHubDataBlock');
+                    && order.join() === 'omnPointers');
                 }"""),
             )
             ok(
@@ -316,8 +315,7 @@ def run_suite():
             ok(
                 "hub: restore cancel returns focus to Restore control",
                 pg.evaluate("""async () => {
-                  const btn = [...document.querySelectorAll('#rebuildVaultMount button')]
-                    .find(b => /Restore/i.test(b.textContent));
+                  const btn = document.getElementById('omnImportData');
                   if (!btn || typeof window.omnevumRestorePreflight !== 'function') return false;
                   btn.focus();
                   const prev = window.confirm;

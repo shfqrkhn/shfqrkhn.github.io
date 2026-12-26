@@ -34,10 +34,10 @@ try:
         pg.evaluate("window.omnevumShowPanel && window.omnevumShowPanel('settings')")
         pg.wait_for_selector("#omnImportData")
         def load(path, want):
-            pg.evaluate("document.getElementById('omnHubDataStatus').textContent=''")
+            pg.evaluate("document.getElementById('omnMoveStatus').textContent=''")
             pg.set_input_files("#omnImportFile", path)
             for _ in range(50):
-                t = pg.evaluate("document.getElementById('omnHubDataStatus').textContent")
+                t = pg.evaluate("document.getElementById('omnMoveStatus').textContent")
                 if want in t: return t
                 time.sleep(0.1)
             return t

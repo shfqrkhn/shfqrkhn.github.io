@@ -63,20 +63,19 @@ with sync_playwright() as p:
     while time.time() < deadline:
         ready = page.evaluate(
             """() => {
-              const back = [...document.querySelectorAll('#rebuildVaultMount button')]
-                .find(b => /Back up/i.test(b.textContent));
-              return !!back;
+              return !!(document.getElementById('omnImportData') && window.omnevumRestorePreflight);
             }"""
         )
         if ready:
             break
         page.wait_for_timeout(100)
     ok(
-        "default vault mounts inside Settings",
+        "backup and restore mount inside Settings",
         page.evaluate("""() => {
           const settings = document.getElementById('panel-settings');
-          const prev = document.getElementById('rebuildPrev');
-          return !!(settings && !settings.hidden && prev && !prev.hidden && settings.contains(prev)
+          const box = document.getElementById('omnHubData');
+          return !!(settings && !settings.hidden && box && box.textContent.indexOf('Back up all apps') >= 0
+            && settings.contains(box)
             && !document.getElementById('suggestNext')
             && !document.querySelector('.omn-suggest'));
         }"""),
@@ -91,10 +90,12 @@ with sync_playwright() as p:
       return !!(data.localStorage && data.localStorage['hub.prefs.v1']);
     }"""),
     )
-    _shell_js = open(os.path.join(ROOT, "scripts", "rebuild", "shell.js"), encoding="utf-8").read()
     ok(
-        "hub: vault Back up wires includeLocal true",
-        "includeLocal: true" in _shell_js or "includeLocal:!0" in _shell_js,
+        "hub: Back up all apps keeps browser settings",
+        page.evaluate("""async () => {
+      const data = JSON.parse(await OmnevumReset.exportAllData());
+      return !!(data.localStorage && data.localStorage['hub.prefs.v1']);
+    }"""),
     )
     ok(
         "hub: restore requires preflight confirm",
@@ -102,8 +103,6 @@ with sync_playwright() as p:
       let asked = 0;
       const prev = window.confirm;
       window.confirm = () => { asked++; return false; };
-      const btn = [...document.querySelectorAll('#rebuildVaultMount button')]
-        .find(b => /Restore/i.test(b.textContent));
       if (typeof window.omnevumRestorePreflight !== 'function') { window.confirm = prev; return false; }
       const fixture = JSON.stringify({format:'omnevum-vault',schemaVersion:1,exportedAt:'2026-12-11T00:00:00.000Z',records:[],meta:[],localStorage:{}});
       const r1 = await window.omnevumRestorePreflight(fixture);
@@ -137,7 +136,7 @@ with sync_playwright() as p:
             ctx.add_init_script(init)
         pg = ctx.new_page()
         pg.goto(base)
-        pg.locator("#rebuildVaultMount button").first.wait_for(state="attached", timeout=8000)
+        pg.wait_for_function("() => !!document.getElementById('omnImportData') && !!window.omnevumRestorePreflight", timeout=8000)
         return ctx, pg
 
     ctx, pg = hub()
@@ -153,7 +152,7 @@ with sync_playwright() as p:
     pg.evaluate(PLANT, REC)
     flag = pg.evaluate("localStorage.getItem('omnevum.vault.migrated.v1')")
     pg.reload()
-    pg.locator("#rebuildVaultMount button").first.wait_for(state="attached", timeout=8000)
+    pg.wait_for_function("() => !!document.getElementById('omnImportData') && !!window.omnevumRestorePreflight", timeout=8000)
     ok("test_old_vault_copies_are_purged",
        flag == "1" and pg.evaluate(VAULT_GET, REC) is None and pg.evaluate(APP_DB, None) == KEY)
     pg.evaluate("async () => await OmnevumMigrate.migrate({force:true})")
@@ -171,10 +170,10 @@ with sync_playwright() as p:
     for can in ("true", "false"):
         ctx, pg = hub(STUB % can)
         pg.evaluate("window.omnevumShowPanel && window.omnevumShowPanel('settings')")
-        pg.locator("#rebuildVaultMount button", has_text="Back up").click()
-        pg.locator("#rebuildVaultStatus", has_text="Backup saved.").wait_for(timeout=8000)
+        pg.locator("#omnHubData button", has_text="Back up all apps").click()
+        pg.locator("#omnHubDataStatus", has_text="Backup saved.").wait_for(timeout=8000)
         auto = pg.evaluate("window.__shares")
-        share = pg.locator("#rebuildVaultMount button", has_text="Share backup (not encrypted)")
+        share = pg.locator("#omnHubData button", has_text="Share backup (not encrypted)")
         shown = share.count() == 1 and share.is_visible()
         if shown:
             share.click()

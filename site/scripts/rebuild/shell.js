@@ -76,167 +76,39 @@
 (function () {
   "use strict";
 
-  function $(id) {
-    return document.getElementById(id);
-  }
-
-  function appLabel(ns, manifests) {
-    if (!manifests || !manifests.apps) return ns;
-    for (var i = 0; i < manifests.apps.length; i++) {
-      var a = manifests.apps[i];
-      if (a.storageNamespace === ns || a.id === ns) return a.title;
-    }
-    return ns;
-  }
-
-  function renderSummary(mount, namespaces, manifests) {
-    var ul = document.createElement("ul");
-    ul.className = "omn-vault";
-    var names = Object.keys(namespaces).sort();
-    if (!names.length) {
-      var empty = document.createElement("li");
-      empty.textContent = "No vault rows yet.";
-      ul.appendChild(empty);
-    }
-    names.forEach(function (ns) {
-      var li = document.createElement("li");
-      li.textContent = appLabel(ns, manifests) + ": " + namespaces[ns].keys + " keys";
-      ul.appendChild(li);
-    });
-    mount.appendChild(ul);
-  }
-
-  function mountUI(shell) {
-    var sec = $("rebuildPrev");
-    var mount = $("rebuildVaultMount");
-    if (!sec || !mount || mount.getAttribute("data-mounted") === "1") return;
-    mount.setAttribute("data-mounted", "1");
-    sec.hidden = false;
-    return shell.vault.listNamespaces().then(function (ns) {
-      renderSummary(mount, ns, shell.manifests);
-      var wrap = document.createElement("div");
-      wrap.className = "omn-about-actions";
-      var back = document.createElement("button");
-      back.type = "button";
-      back.className = "omn-btn";
-      back.textContent = "Back up";
-      var restore = document.createElement("button");
-      restore.type = "button";
-      restore.className = "omn-btn omn-ghost";
-      restore.textContent = "Restore";
-      var inp = document.createElement("input");
-      inp.type = "file";
-      inp.accept = "application/json,.json";
-      inp.setAttribute("aria-label", "Choose vault backup file");
-      inp.hidden = true;
-      var status = document.createElement("p");
-      status.id = "rebuildVaultStatus";
-      status.setAttribute("aria-live", "polite");
-      status.style.fontSize = ".9rem";
-      status.style.marginTop = "var(--s2)";
-      // Sharing sends the file off the device, so it is its own button, never automatic.
-      var share = document.createElement("button");
-      share.type = "button";
-      share.className = "omn-btn omn-ghost";
-      share.textContent = "Share backup (not encrypted)";
-      var shareFile = null;
-      share.addEventListener("click", function () {
-        navigator.share({ files: [shareFile] }).catch(function () {});
-      });
-      function offerShare(json) {
-        if (!navigator.share || !navigator.canShare) return;
-        shareFile = new File([json], "omnevum-vault.json", { type: "application/json" });
-        if (navigator.canShare({ files: [shareFile] })) wrap.insertBefore(share, restore);
-        else share.remove();
+  /** Vault-format restore, used by Settings, Restore backup (OmnevumReset.importData). */
+  function mountRestore(shell) {
+    window.omnevumRestorePreflight = function (jsonText) {
+      var data;
+      try {
+        data = JSON.parse(jsonText);
+      } catch (e) {
+        return Promise.resolve("invalid");
       }
-      window.omnevumRestorePreflight = function (jsonText) {
-        var data;
-        try {
-          data = JSON.parse(jsonText);
-        } catch (e) {
-          return Promise.resolve("invalid");
-        }
-        if (!data || data.format !== "omnevum-vault" || !Array.isArray(data.records) || !shell.vault.versionOk(data)) {
-          return Promise.resolve("invalid");
-        }
-        var vaultMsg = "Replace vault and app data on this device with this file?";
-        if (data.records.length) {
-          vaultMsg += " The file contains " + data.records.length + " records.";
-        }
-        if (!window.confirm(vaultMsg)) {
-          restore.focus();
-          return Promise.resolve("cancelled");
-        }
-        var mergeLocal = false;
-        if (data.localStorage !== null && typeof data.localStorage === "object") {
-          mergeLocal = window.confirm("Also restore hub/app preferences keys from the file?");
-        }
-        return shell.vault.importBackup(jsonText, { replace: true, mergeLocal: mergeLocal, report: true }).then(function (summary) {
-          var apps = data.databases && window.OmnevumReset
-            ? window.OmnevumReset.restoreDatabases(data.databases) : Promise.resolve({});
-          return apps.then(function (restored) {
-            Object.assign(summary, restored);
-            if (summary.failed || summary.failedDatabases) return Object.assign(summary, { result: "partial" });
-            return "imported";
-          });
-        }).catch(function () {
-          status.textContent = "Restore failed.";
-          return "failed";
+      if (!data || data.format !== "omnevum-vault" || !Array.isArray(data.records) || !shell.vault.versionOk(data)) {
+        return Promise.resolve("invalid");
+      }
+      var vaultMsg = "Replace vault and app data on this device with this file?";
+      if (data.records.length) {
+        vaultMsg += " The file contains " + data.records.length + " records.";
+      }
+      if (!window.confirm(vaultMsg)) return Promise.resolve("cancelled");
+      var mergeLocal = false;
+      if (data.localStorage !== null && typeof data.localStorage === "object") {
+        mergeLocal = window.confirm("Also restore hub/app preferences keys from the file?");
+      }
+      return shell.vault.importBackup(jsonText, { replace: true, mergeLocal: mergeLocal, report: true }).then(function (summary) {
+        var apps = data.databases && window.OmnevumReset
+          ? window.OmnevumReset.restoreDatabases(data.databases) : Promise.resolve({});
+        return apps.then(function (restored) {
+          Object.assign(summary, restored);
+          if (summary.failed || summary.failedDatabases) return Object.assign(summary, { result: "partial" });
+          return "imported";
         });
-      };
-      back.addEventListener("click", function () {
-        var job = window.OmnevumReset && typeof window.OmnevumReset.exportVaultComplete === "function"
-          ? window.OmnevumReset.exportVaultComplete()
-          : shell.vault.exportBackup({ includeLocal: true });
-        job.then(function (json) {
-          return window.OmnevumReset.exportWithAlert(json, "omnevum-vault.json");
-        }).then(function (json) {
-          offerShare(json);
-          var file = JSON.parse(json), omitted = file.omittedDatabases;
-          var unread = window.OmnevumReset.unreadNote(file);
-          // A backup with a hole in it is not the last backup.
-          if (omitted || unread) {
-            status.textContent = (omitted ? "Backup saved without " + omitted.join(", ") + ". Use that app's own backup." : "Backup saved.") +
-              (unread ? " " + unread : "");
-            return;
-          }
-          status.textContent = "Backup saved.";
-          return shell.vault.setMeta({ lastBackup: new Date().toISOString() });
-        }).catch(function () {
-          status.textContent = "Backup failed.";
-        });
+      }).catch(function () {
+        return "failed";
       });
-      restore.addEventListener("click", function () {
-        inp.click();
-      });
-      inp.addEventListener("change", function () {
-        var f = inp.files && inp.files[0];
-        inp.value = "";
-        if (!f) return;
-        var reader = new FileReader();
-        reader.onload = function () {
-          window.omnevumRestorePreflight(reader.result).then(function (r) {
-            if (r === "imported") window.location.reload();
-            else if (r && r.result === "partial") {
-              status.textContent = window.OmnevumReset.restoreSummary(r) + " Vault records were restored." +
-                (r.failed ? " Free some storage, then retry." : "");
-            } else if (r === "cancelled") status.textContent = "Restore cancelled.";
-            else if (r !== "failed") status.textContent = "Restore failed.";
-          });
-        };
-        reader.readAsText(f);
-      });
-      wrap.appendChild(back);
-      wrap.appendChild(restore);
-      wrap.appendChild(inp);
-      mount.appendChild(wrap);
-      mount.appendChild(status);
-      return shell.vault.getMeta().then(function (meta) {
-        if (meta && meta.lastBackup) {
-          status.textContent = "Last backup: " + meta.lastBackup.slice(0, 16).replace("T", " ");
-        }
-      });
-    });
+    };
   }
 
   function start() {
@@ -247,7 +119,7 @@
           return shell;
         });
       })
-      .then(mountUI)
+      .then(mountRestore)
       .catch(function () {});
   }
 
