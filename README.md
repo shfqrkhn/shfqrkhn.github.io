@@ -42,7 +42,7 @@ https://shfqrkhn.github.io
 | `sources/apps/` | The apps, one file each, versioned in the file name |
 | `sources/engine/` | Shared programs inlined at build: the study engine (15 readers), FSRS-5, puzzle, lobby and tool cores |
 | `sources/vendor/`, `sources/riffready/` | Vendored libraries (Chart.js); RiffReady parts and page builder |
-| `sources/intelinsight/`, `sources/trimtuck/`, `sources/rebuild/` | Third-party notices; `storage-map.json` (saved-data prefix per app) |
+| `sources/filefalcon/`, `sources/intelinsight/`, `sources/trimtuck/`, `sources/rebuild/` | Third-party notices; `storage-map.json` (saved-data prefix per app) |
 | `sources/nesteggninja/` | NestEggNinja planner source, recovered; the build embeds it in StashSensei |
 | `sources/castcrumbs/` | CastCrumbs Atlas source: template, logic, packed offline corpus, page builder and tests (`scripts/build_page.py` writes the single page in `sources/apps/`) |
 | `sources/drizzlediva/` | DrizzleDiva source, tests and page builder (`scripts/build_page.py`) |

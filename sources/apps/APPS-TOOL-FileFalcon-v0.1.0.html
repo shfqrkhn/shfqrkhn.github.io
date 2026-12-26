@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H94UO+vDWGc8UXb4iWXe01d2in9nyVLtv7nNAHcEhoQ='; style-src 'sha256-Nd8FN6VxdrGPNUUI9CRjZUle1SIGHeoFodnGm47nZPA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-ASkjj5sisxhZXOL0JFSbK3KMoxAY/A4SsGlRhl0Tin4='; style-src 'sha256-Nd8FN6VxdrGPNUUI9CRjZUle1SIGHeoFodnGm47nZPA='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Open and tidy files on your own device. Nothing is uploaded.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -177,6 +177,10 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
           <dt>Name check</dt><dd id="match"></dd>
           <dt>SHA-256</dt><dd id="hash"></dd>
         </dl>
+        <div id="mdBox" hidden>
+          <button class="btn main" type="button" id="md">Save as Markdown</button>
+          <p class="note">Makes a plain-text .md copy with headings, lists, links and tables. Pictures and most styling are left out, so check the copy before you rely on it.</p>
+        </div>
       </section>
 
       <section class="card" id="details" hidden>
@@ -210,11 +214,17 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
   </main>
 </div>
 <script>
+@@TURNDOWN@@
+</script>
+<script>
+@@MAMMOTH@@
+</script>
+<script>
 (function () {
   "use strict";
   var HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var MAX_FILE = 50 * 1024 * 1024, MAX_PIXELS = 40e6, MAX_READ = 1024 * 1024, MAX_SHOWN = 200000;
-  var MAX_ROWS = 500, MAX_COLS = 50, MAX_CELL = 1000, MAX_HEX = 4096, MAX_BOXES = 100;
+  var MAX_ROWS = 500, MAX_COLS = 50, MAX_CELL = 1000, MAX_HEX = 4096, MAX_BOXES = 100, MAX_MD = 10 * 1024 * 1024;
 
   function $(id) { return document.getElementById(id); }
   function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
@@ -412,9 +422,10 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
     try { JSON.parse(s); } catch (e) { note("This is not valid JSON, so it is shown as it is."); showText(s, false); return; }
     var out = indent(s); note("JSON, indented for reading."); showText(out, out.length > MAX_SHOWN);
   }
-  function parseCsv(s, sep) {
+  function parseCsv(s, sep, whole) {   // whole: no limits, for saving a copy
+    var maxRows = whole ? Infinity : MAX_ROWS, maxCols = whole ? Infinity : MAX_COLS, maxCell = whole ? Infinity : MAX_CELL;
     var rows = [], row = [], cell = "", quoted = false, cut = false;
-    function endCell() { if (row.length < MAX_COLS) row.push(cell.slice(0, MAX_CELL)); else cut = true; if (cell.length > MAX_CELL) cut = true; cell = ""; }
+    function endCell() { if (row.length < maxCols) row.push(cell.slice(0, maxCell)); else cut = true; if (cell.length > maxCell) cut = true; cell = ""; }
     for (var i = 0; i < s.length; i++) {
       var c = s[i];
       if (quoted) { if (c !== '"') cell += c; else if (s[i + 1] === '"') { cell += c; i++; } else quoted = false; }
@@ -423,21 +434,99 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
       else if (c === "\n" || c === "\r") {
         if (c === "\r" && s[i + 1] === "\n") i++;
         endCell(); rows.push(row); row = [];
-        if (rows.length >= MAX_ROWS) return { rows: rows, more: i < s.length - 1, cut: cut };
+        if (rows.length >= maxRows) return { rows: rows, more: i < s.length - 1, cut: cut };
       } else cell += c;
     }
     if (cell || row.length) { endCell(); rows.push(row); }
     return { rows: rows, more: false, cut: cut };
   }
-  function showCsv(s, ext, partial) {
+  function separator(s, ext) {
     var first = s.slice(0, 2000).split(/[\r\n]/)[0], sep = "\t";
     if (ext !== "tsv") [",", ";", "\t"].reduce(function (best, c) { var n = first.split(c).length; if (n > best) { sep = c; return n; } return best; }, 0);
+    return sep;
+  }
+  function showCsv(s, ext, partial) {
+    var sep = separator(s, ext);
     var got = parseCsv(s, sep), wrap = el("div", null, "tw"), table = el("table"), body = el("tbody");
     if (got.more || partial) note("Only the start is shown: the first " + got.rows.length + " rows.");
     if (got.cut) note("Some columns or long cells are cut (limit " + MAX_COLS + " columns, " + MAX_CELL + " characters a cell).");
     got.rows.forEach(function (r) { var tr = el("tr"); r.forEach(function (c) { tr.appendChild(el("td", c)); }); body.appendChild(tr); });
     wrap.tabIndex = 0; wrap.setAttribute("role", "region"); wrap.setAttribute("aria-label", "Table");
     table.appendChild(body); wrap.appendChild(table); $("view").appendChild(wrap);
+  }
+
+  // ----- Markdown copy -----
+  var source = null;   // { file, type: "csv" | "html" | "docx", ext }
+  function mdTable(rows) {   // the first row is the heading; cells are already Markdown
+    var width = rows.reduce(function (n, r) { return Math.max(n, r.length); }, 0);
+    if (!width) return "";
+    var line = function (r) {
+      var out = "|";
+      for (var i = 0; i < width; i++) out += " " + (r[i] || "").replace(/\s*[\r\n]+\s*/g, " ").replace(/\|/g, "\\|").trim() + " |";
+      return out;
+    };
+    var rule = "|" + " --- |".repeat(width);
+    return [line(rows[0]), rule].concat(rows.slice(1).map(line)).join("\n") + "\n";
+  }
+  function fromHtml(html) {
+    // Styles and on... handlers are taken out first: the page's security rule reports each one it meets, even in a page that is only being read.
+    var bare = html.replace(/<style\b[^<>]*>[\s\S]*?(<\/style\s*>|$)/gi, "").replace(/<[a-z](?:"[^"<]*"|'[^'<]*'|[^<>"'])*>/gi, function (tag) {
+      return tag.replace(/([\s\/"'])([^\s"'<>\/=]+)(\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>]+))/g, function (all, before, name, value) {
+        return /^(style|on[a-z]+)$/i.test(name) ? before + "data-was-" + name + value : all;
+      });
+    });
+    var doc = new DOMParser().parseFromString(bare, "text/html");   // inert: nothing in it runs or loads
+    doc.querySelectorAll("script,noscript,template,iframe,object,embed,svg,img").forEach(function (n) { n.remove(); });
+    var service = new TurndownService({ headingStyle: "atx", bulletListMarker: "-", codeBlockStyle: "fenced" });
+    var escape = service.escape.bind(service);
+    service.escape = function (t) { return escape(t).replace(/</g, "\\<"); };   // text must not turn into HTML later
+    service.addRule("unsafeLink", {
+      filter: function (n) {
+        var to = n.nodeName === "A" ? (n.getAttribute("href") || "").replace(/[\u0000-\u0020]/g, "") : "";
+        return /^[a-z][a-z0-9+.-]*:/i.test(to) && !/^(https?|mailto):/i.test(to);
+      },
+      replacement: function (content) { return content; }
+    });
+    service.addRule("table", {
+      filter: "table",
+      replacement: function (content, node) {
+        var rows = Array.prototype.map.call(node.rows, function (r) { return Array.prototype.map.call(r.cells, function (c) { return service.turndown(c); }); });
+        return "\n\n" + mdTable(rows) + "\n";
+      }
+    });
+    return service.turndown(doc.body);
+  }
+  async function markdownOf(from) {
+    var bytes = new Uint8Array(await from.file.arrayBuffer());
+    if (from.type === "docx") {
+      var noPictures = mammoth.images.imgElement(function () { return Promise.resolve({ src: "" }); });
+      var got = await mammoth.convertToHtml({ arrayBuffer: bytes.buffer }, { convertImage: noPictures });
+      return fromHtml(got.value);
+    }
+    var text = textOf(bytes);
+    if (text === null) throw new Error("not text");
+    if (from.type === "html") return fromHtml(text);
+    return mdTable(parseCsv(text, separator(text, from.ext), true).rows.map(function (r) {
+      return r.map(function (c) { return c.replace(/[\\`*\[\]<]/g, "\\$&"); });
+    }));
+  }
+  function download(blob, name) {
+    var a = document.createElement("a"), url = URL.createObjectURL(blob);
+    a.download = name; a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    say("Copy saved: " + name);
+  }
+  async function saveMarkdown() {
+    var from = source, mine = turn;
+    if (!from) return;
+    if (from.file.size > MAX_MD) { say("This file is over 10 MB, too large to turn into Markdown here."); return; }
+    say("Making the Markdown copy...");
+    var text;
+    try { text = (await markdownOf(from)).replace(/\s+$/, ""); }
+    catch (e) { if (mine === turn) say("That file could not be turned into Markdown. It may be damaged."); return; }
+    if (mine !== turn) return;
+    if (!text) { say("No words were found to save."); return; }
+    var dot = from.file.name.lastIndexOf(".");
+    download(new Blob([text + "\n"], { type: "text/markdown" }), (dot > 0 ? from.file.name.slice(0, dot) : from.file.name) + ".md");
   }
 
   // ----- picture and cover boxes -----
@@ -519,7 +608,7 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
     var mine = ++turn, big = file.size > MAX_FILE, report = $("report");
     if (picture) { picture.close(); picture = null; }
     boxes = []; drag = null; paintBoxes(); $("photo").width = $("photo").height = 0;
-    report.hidden = true; report.removeAttribute("data-done"); $("editor").hidden = $("details").hidden = true;
+    report.hidden = true; report.removeAttribute("data-done"); $("editor").hidden = $("details").hidden = $("mdBox").hidden = true; source = null;
     $("view").textContent = ""; $("exif").textContent = ""; $("hash").textContent = "Working..."; say("Reading...");
     var bytes = new Uint8Array(await (big ? file.slice(0, MAX_READ) : file).arrayBuffer());
     if (mine !== turn) return;
@@ -529,6 +618,10 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
       : !ext ? "The name has no ending, so there is nothing to compare."
       : kind.ext.indexOf(ext) >= 0 ? "The name fits: ." + ext
       : "The name does not match: it ends ." + ext + " but the content is usually ." + kind.ext.filter(Boolean)[0] + ". Take care before opening it elsewhere.";
+    var type = kind.show === "csv" ? "csv"
+      : /^HTML page/.test(kind.label) || (kind.show === "text" && /^x?html?$/.test(ext)) ? "html"
+      : ext === "docx" && starts(bytes, "PK\x03\x04") ? "docx" : "";
+    if (type && !big) { source = { file: file, type: type, ext: ext }; $("mdBox").hidden = false; }
     report.hidden = false;
     if (big) { $("hash").textContent = "Not worked out: the file is over 50 MB."; note("This file is over 50 MB, so only its start was checked and it is not shown."); }
     else {
@@ -586,11 +679,10 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
     paintPicture();
     $("photo").toBlob(function (blob) {
       if (!blob) { say("This browser could not make the copy. The picture may be too large for it."); return; }
-      var a = document.createElement("a"), url = URL.createObjectURL(blob);
-      a.download = name + "-tidy." + (jpeg ? "jpg" : "png"); a.href = url; a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      say("Copy saved: " + a.download);
+      download(blob, name + "-tidy." + (jpeg ? "jpg" : "png"));
     }, jpeg ? "image/jpeg" : "image/png", 0.92);
   });
+  $("md").addEventListener("click", saveMarkdown);
   $("look").addEventListener("click", function () {
     var cur = root.getAttribute("data-look") || look;
     look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; write(HUB, p); paintLook();

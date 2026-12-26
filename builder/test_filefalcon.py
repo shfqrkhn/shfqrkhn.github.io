@@ -6,13 +6,19 @@ import re
 import shutil
 import struct
 import tempfile
+import io
+import sys
 import threading
 import unittest
+import zipfile
 import zlib
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402  the libraries are inlined by the build
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-TOOL-FileFalcon-v0.1.0.html"
 
@@ -29,6 +35,31 @@ def png(width, height, rows=None):
     raw = b"".join(b"\0" + bytes(v for px in row for v in px) for row in rows or [])
     return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
             + chunk(b"IDAT", zlib.compress(raw)) + chunk(b"IEND", b""))
+
+
+def docx():
+    """A small Word file: a heading, bold text and a two-column table."""
+    w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    run = lambda t, b="": "<w:r>%s<w:t>%s</w:t></w:r>" % (b, t)
+    para = lambda t, style="", b="": "<w:p>%s%s</w:p>" % (
+        style and '<w:pPr><w:pStyle w:val="%s"/></w:pPr>' % style, run(t, b))
+    row = lambda *cells: "<w:tr>%s</w:tr>" % "".join("<w:tc>%s</w:tc>" % para(c) for c in cells)
+    parts = {
+        "[Content_Types].xml": '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Default Extension="xml" ContentType="application/xml"/></Types>',
+        "_rels/.rels": '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="a" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" '
+            'Target="word/document.xml"/></Relationships>',
+        "word/document.xml": "<w:document %s><w:body>%s%s<w:tbl>%s%s</w:tbl></w:body></w:document>" % (
+            w, para("Trip plan", "Heading1"), para("Pack early", b="<w:rPr><w:b/></w:rPr>"),
+            row("Item", "Count"), row("Socks | wool", "4")),
+    }
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        for name, body in parts.items():
+            z.writestr(name, body)
+    return out.getvalue()
 
 
 def exif():
@@ -68,7 +99,7 @@ class FileFalcon(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
         cls.temp = Path(temp.name)
-        shutil.copy(SOURCE, cls.temp / "index.html")
+        (cls.temp / "index.html").write_text(expand_source(str(SOURCE)), "utf8", newline="")
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)
@@ -131,9 +162,10 @@ class FileFalcon(unittest.TestCase):
         self.assertIn("default-src 'none'", text)
         self.assertIn("img-src data:;", text)
         for tag in ("script", "style"):
-            body = re.search("<%s>(.*?)</%s>" % (tag, tag), text, re.S).group(1)
-            digest = base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
-            self.assertIn("%s-src 'sha256-%s'" % (tag, digest), text)
+            policy = re.search("%s-src ([^;\"]+)" % tag, text).group(1)
+            for body in re.findall("<%s>(.*?)</%s>" % (tag, tag), text, re.S):
+                digest = base64.b64encode(hashlib.sha256(body.encode()).digest()).decode()
+                self.assertIn("'sha256-%s'" % digest, policy)
         self.assertNotIn("innerHTML", text)
         self.assertEqual(self.page.title(), "FileFalcon")
 
@@ -291,6 +323,45 @@ class FileFalcon(unittest.TestCase):
         self.open("loop.jpg", b"\xff\xd8\xff\xe1" + struct.pack(">H", len(loop) + 2) + loop + b"\xff\xd9")
         self.open("empty.txt", b"")
         self.assertIn("Empty", self.text("#kind"))
+
+    def markdown(self):
+        with self.page.expect_download() as download:
+            self.page.get_by_role("button", name="Save as Markdown", exact=True).press("Enter")
+        return download.value.suggested_filename, Path(download.value.path()).read_text("utf8")
+
+    def test_csv_saves_as_a_markdown_table(self):
+        self.open("shop.list.csv", b'item,note\r\nmilk,"2 | cold\nsoon"\r\neggs\r\n')
+        name, text = self.markdown()
+        self.assertEqual(name, "shop.list.md")
+        self.assertEqual(text, "| item | note |\n| --- | --- |\n| milk | 2 \\| cold soon |\n| eggs |  |\n")
+
+    def test_html_saves_as_markdown_without_running_or_loading_it(self):
+        self.open("page.html", b"<!doctype html><title>t</title><style>p{}</style><h1>Head</h1>"
+                  b"<p>Some <b>bold</b> <a href='https://example.org/a?one=1' onclick='alert(4)'>link</a> <a href='javascript:alert(1)'>bad</a></p>"
+                  b"<img src='https://example.org/x.png' onerror='alert(2)'><script>alert(3)</script>"
+                  b"<ul><li style='color:red'>one</li></ul><table><tr><th>a</th></tr><tr><td>1</td></tr></table>")
+        name, text = self.markdown()
+        self.assertEqual(name, "page.md")
+        for part in ("# Head", "**bold**", "[link](https://example.org/a?one=1)", " bad", "one", "| a |\n| --- |\n| 1 |"):
+            self.assertIn(part, text)
+        for part in ("alert", "javascript:", "x.png", "p{}"):
+            self.assertNotIn(part, text)
+
+    def test_word_saves_as_markdown(self):
+        self.open("Report.DOCX", docx())
+        name, text = self.markdown()
+        self.assertEqual(name, "Report.md")
+        for part in ("# Trip plan", "**Pack early**", "| Item | Count |\n| --- | --- |\n| Socks \\| wool | 4 |"):
+            self.assertIn(part, text)
+
+    def test_markdown_is_offered_only_where_it_works(self):
+        button = self.page.get_by_role("button", name="Save as Markdown", exact=True)
+        for name, data in (("a.txt", b"words"), ("a.zip", b"PK\x03\x04\0\0\0\0"), ("p.png", png(1, 1, [[(1, 2, 3)]]))):
+            self.open(name, data)
+            self.assertFalse(button.is_visible(), name)
+        self.open("broken.docx", b"PK\x03\x04\0\0\0\0")
+        button.press("Enter")
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('could not be turned')")
 
     def test_nothing_about_files_is_saved(self):
         self.open("secret.txt", b"secret words")

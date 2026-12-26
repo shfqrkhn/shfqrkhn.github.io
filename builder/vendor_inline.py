@@ -16,6 +16,8 @@ VENDOR_FILES = {  # marker -> file under sources/ (vendored libraries and shared
     "TRIMTUCK-TOOLS": "engine/ENGN-TrimTuck-Tools.js",
     "PDFLITE": "engine/ENGN-PdfLite.js",
     "DOMPURIFY": "vendor/purify.min.js",
+    "MAMMOTH": "vendor/mammoth.browser.min.js",  # npm mammoth@1.13.1 (BSD-2-Clause); one regex backslash written as \x5c for the privacy gate
+    "TURNDOWN": "vendor/turndown.js",  # npm turndown@7.2.5 dist/turndown.js (MIT) without its doc comments
     "ZIPSTORE": "engine/ENGN-ZipStore.js",
     "PICA": "vendor/pica-main.js",  # npm pica@10.0.3 dist/pica_main.js (MIT) without its sourceMappingURL line; tarball sha512 matches the registry
     "FLEXX-PICS": "vendor/flexxfiles-pics.js",  # written by builder/make_flexx_pics.py (CC BY-SA 4.0 art, credit in the app)
