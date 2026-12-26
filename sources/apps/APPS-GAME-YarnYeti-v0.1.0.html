@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9H0tajUDmrerwrTAFGgZDPKXPWpgQ1mONV0BgvB6Ur4='; style-src 'sha256-4j2fVX8wC9oh6EaU8/PZFcUj45QVSUU9Pcbo1eyzMII='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7Y9hTLF9TkIkJMr9FHKNNYdwblYTBdfEeF7zvYDcIho='; style-src 'sha256-4j2fVX8wC9oh6EaU8/PZFcUj45QVSUU9Pcbo1eyzMII='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Pass-along stories and games by link.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -456,8 +456,9 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var turn = moves.length % 2 ? "T" : "G";
     return { board: board, placed: placed, taken: taken, win: win, turn: turn, moves: win ? [] : baghMoves(board, turn, placed) };
   }
-  var RULES = { go: go, ur: ur, bagh: bagh };
-  function pebble(kind, v) { RULES[kind](arr(v, BOARD[kind])); return v.slice(); }
+  // named calls, not a lookup by string: the board name can come from the page
+  function rules(kind, moves) { return kind === "go" ? go(moves) : kind === "ur" ? ur(moves) : bagh(moves); }
+  function pebble(kind, v) { rules(kind, arr(v, BOARD[kind])); return v.slice(); }
 
   function clean(v) {
     need(v && typeof v === "object" && !Array.isArray(v));
@@ -778,7 +779,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     bagh: "4 tigers against 20 goats. Goats move first and are all placed before any goat moves. Pieces follow the lines one step. A tiger jumps a goat in a straight line to take it. Tigers win by taking 5 goats; goats win by leaving the tigers no move. Here, after all goats are placed, a position seen three times is a draw."
   };
   function paintBoard() {
-    var k = $("boardKind").value, g = RULES[k](data.pebbles[k]), box = $("board");
+    var k = $("boardKind").value, g = rules(k, data.pebbles[k]), box = $("board");
     box.textContent = ""; $("boardActs").textContent = ""; box.className = "board " + k;
     box.setAttribute("role", "group"); box.setAttribute("aria-label", { go: "Go board", ur: "Ur board", bagh: "Bagh Chal board" }[k]);
     $("boardRules").textContent = HOW[k];

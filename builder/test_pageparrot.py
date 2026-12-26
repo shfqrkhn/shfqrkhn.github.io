@@ -2,7 +2,7 @@
 import functools
 import io
 import json
-import shutil
+import sys
 import tempfile
 import threading
 import unittest
@@ -12,6 +12,9 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 from playwright.sync_api import sync_playwright
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from vendor_inline import expand_source  # noqa: E402
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-PageParrot-v0.1.0.html"
 STORE = "omn.apps.pageparrot.v1"
@@ -36,7 +39,7 @@ class PageParrot(unittest.TestCase):
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        shutil.copy(SOURCE, Path(temp.name) / "index.html")
+        (Path(temp.name) / "index.html").write_text(expand_source(SOURCE), encoding="utf-8", newline="\n")  # as the build ships it
         server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=temp.name))
         threading.Thread(target=server.serve_forever, daemon=True).start()
         cls.addClassCleanup(server.server_close)

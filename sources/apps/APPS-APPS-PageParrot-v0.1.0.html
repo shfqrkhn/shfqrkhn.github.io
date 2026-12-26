@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BzMRPCp0zwJBiStHfKfNTz1FWxK3gmKPfOtWharG/Ng='; style-src 'sha256-gDKnm3TgDlFKqtGXOLPSvHWPePq8CzoH8voaC2Q/XnE='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WuGQ5SeIYsszMIAiTAuhDfz1kW9cfMLjUB6vaTv/cIU=' 'sha256-MehVIPxct+a1u4hJkYzA9KvYyaWTYsbBhDaoN6d8VY4='; style-src 'sha256-gDKnm3TgDlFKqtGXOLPSvHWPePq8CzoH8voaC2Q/XnE='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Hear your text read aloud, play two reading games and bind an article into an e-book.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -591,13 +591,15 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     if (address && !web(address)) { say("The source address must start with http:// or https://, or be left empty."); return; }
     address = address ? web(address) : "";
     if (looksHtml(source)) {
-      // styling and event handlers are disarmed before parsing: this page's security policy would refuse them, and the e-book drops them anyway
+      // styling and event handlers are disarmed first: this page's security policy would refuse them while parsing, and the e-book drops them anyway
       var bare = source.replace(/<style[\s>\/][\s\S]*?(<\/style\s*>|$)/gi, "").replace(/<[a-z](?:"[^"]*"|'[^']*'|[^"'<>])*>/gi, function (tag) {
         return tag.replace(/([\s\/"'])(style|on[a-z]+)(\s*=)/gi, "$1data-$2$3");
       });
-      var parsed = new DOMParser().parseFromString(bare, "text/html");   // parsed aside: nothing in it runs or loads
-      from = parsed.querySelector("article") || parsed.querySelector("main") || parsed.body;
-      if (!title) title = xmlText(parsed.title.trim());
+      // then cleaned by the vendored DOMPurify into a detached document: nothing in it runs or loads
+      var parsed = window.DOMPurify.sanitize(bare, { WHOLE_DOCUMENT: true, RETURN_DOM: true });
+      from = parsed.querySelector("article") || parsed.querySelector("main") || parsed.querySelector("body") || parsed;
+      var heading = parsed.querySelector("title");
+      if (!title && heading) title = xmlText(heading.textContent.trim());
     }
     if (!title) { say("Give the e-book a title."); return; }
     title = title.slice(0, 200);
@@ -696,6 +698,9 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   paintLook(); show("read");
   data = stored() || fresh(); paintSettings(); $("text").value = data.text; render(data.text);
 })();
+</script>
+<script>
+@@DOMPURIFY@@
 </script>
 </body>
 </html>
