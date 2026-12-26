@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EL1exodYAxtqJa9ujsrJ8Y8lkhGyxI3+H/LpnFCkuyU=' 'sha256-l8MRMogoXsyx5aTveqNS6C5ez92JYM92uP8EdUXdlHA=' 'sha256-UQvnw1lvB9nQUMW4+GRbkiEia+dKz0RzGdhQa+z3plM='; style-src 'sha256-7iEmkRzuOG/u1+m7cA9+Ntcg0dM5Q62WW9J9Lrvcp0o='; img-src data:; font-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EL1exodYAxtqJa9ujsrJ8Y8lkhGyxI3+H/LpnFCkuyU=' 'sha256-l8MRMogoXsyx5aTveqNS6C5ez92JYM92uP8EdUXdlHA=' 'sha256-UOEV2l1aaCGaMxFq0OkyWtriQbT9IjA+brHpv6gH+1w='; style-src 'sha256-CLBzrw/dRPNnGkOA4qMmUnWti+wxfRmQDG+tg6/QmiU='; img-src data:; font-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Build dual-route elemental flow networks on a 12 by 12 board, offline on this device.">
 <meta name="application-version" content="1.0.0">
@@ -153,6 +153,7 @@ body {
   outline-offset: -1px;
   z-index: 2;
 }
+.ee-board .ee-cell:focus-visible { outline-color: var(--fg); outline-offset: 1px; z-index: 3; }
 .ee-cell.t-rock { background: var(--ee-earth); color: #fff; border-color: #3f3a32; }
 .ee-cell.t-border { background: var(--ee-border-rock); cursor: default; }
 .ee-cell.f-spring { border-color: var(--ee-water); border-width: 2px; }
@@ -274,6 +275,7 @@ body {
               <button class="btn" id="btnLoadSeed" type="button">Load seed</button>
               <button class="btn" id="btnNewSeed" type="button">New world</button>
               <button class="btn" id="btnRefEncounter" type="button">Reference board</button>
+              <button class="btn" id="btnRestoreKept" type="button" hidden>Restore replaced run</button>
             </div>
             <div class="ee-bar">
               <button class="btn" id="btnExport" type="button">Back up run</button>
@@ -493,6 +495,84 @@ body {
     });
   }
 
+  // ---- Set-aside runs: 'kept-*' = replaced by the player (newest 5), 'hold-*' = unreadable (never pruned) ----
+  var KEPT_MAX = 5;
+  var keptInMemory = [];  // copies storage refused; restorable until this page closes
+  var elRestoreKept = document.getElementById('btnRestoreKept');
+
+  function slotTime(key) { return parseInt(String(key).split('-')[1], 10) || 0; }
+
+  function writeSlot(record, prune) {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction('checkpoints', 'readwrite');
+        var st = tx.objectStore('checkpoints');
+        st.put(record);
+        if (prune) {
+          var g = st.getAllKeys();
+          g.onsuccess = function () {
+            g.result.filter(function (k) { return String(k).indexOf('kept-') === 0; })
+              .sort(function (a, b) { return slotTime(b) - slotTime(a); })
+              .slice(KEPT_MAX)
+              .forEach(function (k) { st.delete(k); });
+          };
+        }
+        tx.oncomplete = function () { db.close(); resolve(); };
+        tx.onabort = function () { var e = tx.error; db.close(); reject(e || new Error('idb-tx-aborted')); };
+      });
+    });
+  }
+
+  function findKeptRecord() {
+    return openDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var g = db.transaction('checkpoints', 'readonly').objectStore('checkpoints').getAll();
+        g.onsuccess = function () { db.close(); resolve(g.result || []); };
+        g.onerror = function () { var e = g.error; db.close(); reject(e); };
+      });
+    }).catch(function () { return []; }).then(function (all) {
+      // Oldest first: restoring stashes the current run as newest, so repeated restores visit every copy.
+      var list = all.filter(function (r) { return /^(kept|hold)-/.test(r.slot); })
+        .concat(keptInMemory)
+        .sort(function (a, b) { return slotTime(a.slot) - slotTime(b.slot); });
+      function next(i) {
+        if (i >= list.length) return Promise.resolve(null);
+        return validateStoredRecord(list[i]).then(function (v) { return v || next(i + 1); });
+      }
+      return next(0);
+    });
+  }
+
+  function refreshKeptButton() {
+    return findKeptRecord().then(function (v) { elRestoreKept.hidden = !v; }).catch(function () {});
+  }
+
+  // Snapshot synchronously: the caller overwrites the in-memory run immediately afterwards.
+  function stashRun() {
+    if (!state || !initialState || !commandLog.length) return;
+    var slot = 'kept-' + Date.now();
+    var payload = {
+      initialState: Core.cloneState(initialState),
+      state: Core.cloneState(state),
+      commandLog: commandLog.slice(),
+      isReferenceMode: isReferenceMode
+    };
+    txChain = txChain.then(function () {
+      return Core.sha256Hex(Core.canonicalEncode(payload.state)).then(function (hash) {
+        payload.hash = hash;
+        return writeSlot({ slot: slot, payload: payload }, true);
+      }).catch(function () {
+        keptInMemory.push({ slot: slot, payload: payload });
+        elStorageWarn.textContent = 'Storage refused a copy of the replaced run. It is kept only until this page closes: restore it and back it up.';
+        elStorageWarn.hidden = false;
+      }).then(refreshKeptButton);
+    });
+  }
+
+  function confirmReplace() {
+    return !commandLog.length || window.confirm('Replace the current run? A copy is kept on this device and can be restored.');
+  }
+
   function persistPrefs() {
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify({
@@ -655,6 +735,7 @@ body {
             playCue('select');
           });
           btn.addEventListener('keydown', function (ev) {
+            if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
             var cp = Core.xyOf(cellIndex);
             var nx = cp[0], ny = cp[1];
             if (ev.key === 'ArrowRight') nx = Math.min(11, nx + 1);
@@ -740,7 +821,7 @@ body {
 
     var bSnd = document.getElementById('btnSound');
     bSnd.setAttribute('aria-pressed', soundOn ? 'true' : 'false');
-    bSnd.setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off');
+    bSnd.setAttribute('aria-label', soundOn ? (ecoMode ? 'Sound muted by Eco' : 'Sound on') : 'Sound off');
   }
 
   function selectCell(idx, focus) {
@@ -755,7 +836,12 @@ body {
     elTileInfo.textContent = 'Selected: ' + describeCell(idx);
   }
 
+  var promptsDone = null;
   function renderAll(focusSelected) {
+    if (promptsDone !== state.objective.complete) {
+      promptsDone = state.objective.complete;
+      renderLearningPrompts();
+    }
     renderBoard(focusSelected);
     renderHud();
   }
@@ -812,6 +898,7 @@ body {
         setMsg('Generation failed for seed: ' + gen.reason);
         return false;
       }
+      stashRun();
       isReferenceMode = false;
       initialState = Core.cloneState(gen.state);
       state = Core.cloneState(gen.state);
@@ -829,6 +916,7 @@ body {
 
   function startReferenceBoard() {
     loadEpoch += 1;
+    stashRun();
     isReferenceMode = true;
     initialState = Core.createP04ReferenceState();
     state = Core.cloneState(initialState);
@@ -855,7 +943,14 @@ body {
   function renderLearningPrompts() {
     var host = document.getElementById('loHost');
     host.textContent = '';
-    Core.LEARNING_FIXTURES.slice(0, 4).forEach(function (fx) {
+    if (!state || !state.objective.complete) {
+      var wait = document.createElement('p');
+      wait.className = 'ee-sub';
+      wait.textContent = 'Prompts appear after you light the beacon.';
+      host.appendChild(wait);
+      return;
+    }
+    Core.LEARNING_FIXTURES.filter(function (fx) { return fx.id === 'LO01-A' || fx.id === 'LO02-A'; }).forEach(function (fx) {
       var card = document.createElement('div');
       card.className = 'ee-lo-card';
       var title = document.createElement('strong');
@@ -949,12 +1044,15 @@ body {
   }
 
   document.getElementById('btnLoadSeed').addEventListener('click', function () {
+    if (!confirmReplace()) return;
     startAdmittedSeed(elSeed.value.trim());
   });
   document.getElementById('btnNewSeed').addEventListener('click', function () {
+    if (!confirmReplace()) return;
     startAdmittedSeed(randomHexSeed());
   });
   document.getElementById('btnRefEncounter').addEventListener('click', function () {
+    if (!confirmReplace()) return;
     startReferenceBoard();
   });
   document.getElementById('btnBranch').addEventListener('click', function () {
@@ -981,17 +1079,46 @@ body {
       s = r.state;
       nextLog.push(c);
     }
+    if (!confirmReplace()) return;
+    stashRun();
     state = s;
     commandLog = nextLog;
     selectedIdx = Core.cellId(state.actor.x, state.actor.y);
-    setMsg('Branched run at first ' + targetLen + ' actions; previous checkpoint retained.');
+    setMsg('Branched run at first ' + targetLen + ' actions; the original run is kept.');
     renderAll(false);
     queueSave();
+  });
+  elRestoreKept.addEventListener('click', function () {
+    if (!confirmReplace()) return;
+    var myEpoch = ++loadEpoch;
+    findKeptRecord().then(function (v) {
+      if (!v || myEpoch !== loadEpoch) return;
+      stashRun();
+      initialState = v.rec.payload.initialState;
+      state = v.rec.payload.state;
+      commandLog = v.rec.payload.commandLog.slice();
+      isReferenceMode = !!v.rec.payload.isReferenceMode;
+      selectedIdx = Core.cellId(state.actor.x, state.actor.y);
+      setMsg('Restored a replaced run (' + commandLog.length + ' actions). Press again for the next one.');
+      renderAll(false);
+      queueSave();
+      txChain = txChain.then(function () {
+        if (!storageAvailable) return;
+        keptInMemory = keptInMemory.filter(function (r) { return r.slot !== v.rec.slot; });
+        return openDb().then(function (db) {
+          return new Promise(function (resolve) {
+            var tx = db.transaction('checkpoints', 'readwrite');
+            tx.objectStore('checkpoints').delete(v.rec.slot);
+            tx.oncomplete = tx.onabort = function () { db.close(); resolve(); };
+          });
+        }).then(refreshKeptButton).catch(function () {});
+      });
+    }).catch(function () { setMsg('Could not read the replaced run. Current run unchanged.'); });
   });
   document.getElementById('btnExport').addEventListener('click', function () {
     if (!initialState) return;
     if (isReferenceMode) {
-      setMsg('Reference board is a handcrafted practice layout. Load any generated seed to export a portable run.');
+      setMsg('The reference board is a practice layout and cannot be backed up. It stays on this device.');
       return;
     }
     Core.exportRunEnvelopeAsync(initialState, commandLog, { includeCheckpoint: true }).then(function (jsonStr) {
@@ -1029,7 +1156,9 @@ body {
           setMsg('Import rejected (' + res.reason + '). Existing save kept.');
           return;
         }
+        if (!confirmReplace()) return;
         loadEpoch += 1;
+        stashRun();
         isReferenceMode = false;
         initialState = res.initialState;
         state = res.state;
@@ -1055,6 +1184,9 @@ body {
         dbRevSynced = true;
         storageAvailable = true;
         elStorageWarn.hidden = true;
+        elRestoreKept.hidden = true;
+        keptInMemory = [];
+        commandLog = [];
         return Core.corpusSeedAsync(0).then(startAdmittedSeed);
       }).catch(function () {
         storageAvailable = false;
@@ -1088,6 +1220,7 @@ body {
       return Core.importRunEnvelopeAsync(raw).then(function (res) {
         if (snapEpoch !== loadEpoch || !res.ok) return res;
         loadEpoch += 1;
+        stashRun();
         isReferenceMode = false;
         initialState = res.initialState;
         state = res.state;
@@ -1165,7 +1298,16 @@ body {
   // Boot: restore validated 'current' checkpoint, fall back to 'previous' if corrupted, else load corpus seed 0
   loadPrefs();
   renderLearningPrompts();
+  refreshKeptButton();
   var bootEpoch = ++loadEpoch;
+  function holdUnreadable(records) {
+    var now = Date.now();
+    var held = records.filter(function (r) { return r && r.payload; });
+    return Promise.all(held.map(function (r, i) {
+      return writeSlot({ slot: 'hold-' + (now - i) + '-' + r.slot, payload: r.payload }, false);
+    })).then(function () { return held.length; });
+  }
+
   loadCheckpointSlot('current').then(function (curRec) {
     if (bootEpoch !== loadEpoch) return;
     return validateStoredRecord(curRec).then(function (validCur) {
@@ -1179,15 +1321,22 @@ body {
         return validateStoredRecord(prevRec).then(function (validPrev) {
           if (bootEpoch !== loadEpoch) return;
           if (validPrev) {
+            return holdUnreadable([curRec]).then(function () {
+            if (bootEpoch !== loadEpoch) return;
             var revCas = curRec && Number.isInteger(curRec.rev) ? curRec.rev : 0;
             applyRestoredRecord(validPrev, revCas, 'Recovered previous valid checkpoint after current save failed integrity check.');
             queueSave(true);
-            return;
+            });
           }
           dbRev = curRec && Number.isInteger(curRec.rev) ? curRec.rev : 0;
           dbRevSynced = true;
-          return Core.corpusSeedAsync(0).then(function (s0) {
-            if (bootEpoch === loadEpoch) return startAdmittedSeed(s0);
+          return holdUnreadable([curRec, prevRec]).then(function (n) {
+            return Core.corpusSeedAsync(0).then(function (s0) {
+              if (bootEpoch !== loadEpoch) return;
+              return startAdmittedSeed(s0).then(function (ok) {
+                if (ok && n) setMsg('A saved run could not be read by this version. It was set aside on this device; a new world is ready.');
+              });
+            });
           });
         });
       });
