@@ -148,25 +148,6 @@ class RestoreSafety(OfflineFiles):
         self.assertNotIn("other Omnevum tabs", both)
         self.assertIn("other Omnevum tabs", say({"failed": 0, "failedDatabases": 1, "blockedDatabases": 1}))
 
-    def test_backup_reports_omitted_database(self):
-        p = self.tab(hub=True)
-        p.on("dialog", lambda d: d.accept())
-        # A Map cannot be written to JSON, so this database cannot be backed up.
-        p.evaluate("""name => new Promise(resolve => {
-          const r = indexedDB.open(name, 1);
-          r.onupgradeneeded = () => r.result.createObjectStore('s').put(new Map(), 1);
-          r.onsuccess = () => { r.result.close(); resolve(); };
-        })""", DB)
-        self.wait(p, "!!window.omnevumRestorePreflight")
-        p.evaluate("window.omnevumShowPanel('settings')")
-        with p.expect_download():
-            p.get_by_role("button", name="Back up", exact=True).click()
-        status = p.locator("#rebuildVaultStatus")
-        self.wait(p, "document.querySelector('#rebuildVaultStatus').textContent.startsWith('Backup saved')")
-        self.assertIn(DB, status.inner_text())
-        self.assertIsNone(p.evaluate("OmnevumShellLoader.boot().then(s => s.vault.getMeta())"
-                                     ".then(m => (m && m.lastBackup) || null)"))
-
     def back_up_all(self, unreadable):
         p = self.tab(hub=True)
         p.on("dialog", lambda d: d.accept())
@@ -195,7 +176,7 @@ class RestoreSafety(OfflineFiles):
         self.assertIn("(today)", p.locator("#omnLastExport").inner_text())
 
     def test_unreadable_browser_storage_is_not_a_full_backup(self):
-        for button, line in (("Back up all apps", "#omnHubDataStatus"), ("Back up", "#rebuildVaultStatus")):
+        for button, line in (("Back up all apps", "#omnHubDataStatus"),):
             with self.subTest(button):
                 p = self.tab(hub=True)
                 said = []
@@ -240,7 +221,7 @@ class RestoreSafety(OfflineFiles):
         p.evaluate(self.BLOCK)
         with p.expect_download():
             button.click()
-        status = "#omnHubDataStatus"
+        status = "#omnAppDataStatus"
         self.wait(p, "document.querySelector('%s').textContent.startsWith('Backed up')" % status)
         self.assertIn("browser storage", p.locator(status).inner_text())
         self.assertIn("browser storage", " ".join(said))
@@ -269,18 +250,18 @@ class RestoreSafety(OfflineFiles):
                               ".filter(b => b.offsetHeight > 48).map(b => b.textContent)")
             self.assertEqual(tall, [], width)
 
-    def told(self, p, button, start):
+    def told(self, p, button, start, line="#omnHubDataStatus"):
         with p.expect_download() as got:
             button.click()
-        self.wait(p, "document.querySelector('#omnHubDataStatus').textContent.startsWith('%s')" % start)
-        self.assertIn("vault", p.locator("#omnHubDataStatus").inner_text())
+        self.wait(p, "document.querySelector('%s').textContent.startsWith('%s')" % (line, start))
+        self.assertIn("vault", p.locator(line).inner_text())
         self.assertIn("vault", " ".join(self.said))
         return json.loads(Path(got.value.path()).read_text("utf-8"))
 
     def test_one_app_back_up_says_the_vault_was_not_read(self):
         p = self.hub_settings()
         p.evaluate(self.NO_VAULT)
-        saved = self.told(p, p.locator("#omnAppList button[aria-label^='Back up ']").first, "Backed up")
+        saved = self.told(p, p.locator("#omnAppList button[aria-label^='Back up ']").first, "Backed up", "#omnAppDataStatus")
         self.assertTrue(saved["omittedVault"])
 
     def test_back_up_all_without_the_vault_is_not_a_full_export(self):

@@ -20,11 +20,11 @@ MEASURE = """()=>{
   const head = box(document.querySelector('header.bar .top'));
   const filter = box(document.querySelector('#appFilter'));
   show('panel-settings');
-  const title = box(document.querySelector('#omnVaultTitle'));
-  const insets = [...document.querySelectorAll('#omnVault li, #omnVault button')].filter(shown)
+  const title = box(document.querySelector('#omnPointersTitle'));
+  const insets = [...document.querySelectorAll('#omnPointers h4, #omnPointers button')].filter(shown)
     .slice(0, 2).map(e => Math.round(box(e).left - title.left));
-  const blocks = [...document.querySelectorAll('#panel-settings .omn-settings-block')].filter(shown);
-  const rules = blocks.slice(1).map(b => parseFloat(getComputedStyle(b).borderTopWidth));
+  const blocks = [...document.querySelectorAll('#panel-settings .omn-pointer')].filter(shown);
+  const rules = blocks.map(b => parseFloat(getComputedStyle(b).borderTopWidth));
   return {gaps, left: Math.round(filter.left - head.left), right: Math.round(head.right - filter.right), insets, rules};
 }"""
 
@@ -33,7 +33,7 @@ class HubSpacing(OfflineFiles):
     def measure(self, width):
         tab = self.tab(hub=True)
         tab.set_viewport_size({"width": width, "height": 900})
-        tab.wait_for_selector("#omnVault button", state="attached")
+        tab.wait_for_selector("#omnPointers button", state="attached")
         got = tab.evaluate(MEASURE)
         tab.context.close()
         return got
@@ -51,11 +51,11 @@ class HubSpacing(OfflineFiles):
                 got = self.measure(width)
                 self.assertEqual((got["left"], got["right"]), (0, 0))
 
-    def test_vault_block_is_not_indented(self):
+    def test_pointers_are_not_indented(self):
         got = self.measure(390)
         self.assertEqual(got["insets"], [0, 0])
 
-    def test_settings_blocks_share_one_divider(self):
+    def test_pointers_have_no_divider_lines(self):
         rules = self.measure(390)["rules"]
         self.assertEqual(rules, [0] * len(rules))
         self.assertGreaterEqual(len(rules), 1)

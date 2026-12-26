@@ -44,7 +44,7 @@
 
   function renderHubApps(container) {
     var listEl = container.querySelector("#omnAppList");
-    var statusEl = container.querySelector("#omnHubDataStatus");
+    var statusEl = container.querySelector("#omnAppDataStatus");
     if (!listEl) return;
     var apps = getCatalogApps();
     if (!apps.length) { listEl.hidden = true; return; }
@@ -209,28 +209,67 @@
     line.textContent = msg;
   }
 
+  /* Older builds had a second backup button that kept its date in the vault; show the later of the two. */
+  function adoptVaultDate(line) {
+    var vault = window.OmnevumVault;
+    if (!vault || !vault.getMeta) return;
+    vault.getMeta().then(function (meta) {
+      var d = meta && meta.lastBackup ? new Date(meta.lastBackup) : null;
+      var have = readLastExport();
+      if (!d || isNaN(d) || d > new Date() || (have && localDay(have) >= localDay(d))) return;
+      localStorage.setItem(LAST_KEY, JSON.stringify({ schemaVersion: 1, day: localDay(d) }));
+      renderLastExport(line);
+    }).catch(function () {});
+  }
+
+  function statusLine(id) {
+    var p = el("p", "omn-about-status");
+    p.id = id;
+    p.setAttribute("role", "status");
+    p.setAttribute("aria-live", "polite");
+    return p;
+  }
+
+  function pointer(title, text) {
+    var section = el("section", "omn-pointer");
+    section.append(el("h4", "", title), el("p", "", text));
+    return section;
+  }
+
   function mountHubData(mount) {
-    if (!mount || mount.getAttribute("data-mounted") === "1") return;
+    var appData = document.getElementById("omnAppData");
+    if (!mount || !appData || mount.getAttribute("data-mounted") === "1") return;
     mount.setAttribute("data-mounted", "1");
-    var wrap = el("div", "omn-hub-data");
-    var body = el("div", "omn-about-body",
-      "Clear Yours, back up, restore or reset individual apps, or reset everything on this device. Look, theme, accent, and size live under Appearance.");
-    var status = el("p", "omn-about-status");
-    status.id = "omnHubDataStatus";
-    status.setAttribute("role", "status");
-    status.setAttribute("aria-live", "polite");
-    var storageDurability = mountStorageDurability(status);
-    var hubActions = el("div", "omn-about-actions");
-    var btnClearYours = el("button", "", "Clear Yours");
-    btnClearYours.type = "button";
-    btnClearYours.id = "omnClearYours";
-    hubActions.append(btnClearYours);
-    var appList = el("ul", "omn-app-list");
-    appList.id = "omnAppList";
-    appList.setAttribute("aria-label", "Per-app data controls");
-    var actions = el("div", "omn-about-actions");
+
+    var keep = pointer("Keep", "Your data lives only on this device. Back up now and then.");
+    var status = statusLine("omnHubDataStatus");
+    var keepActions = el("div", "omn-about-actions");
     var btnExport = el("button", "", "Back up all apps");
     btnExport.type = "button";
+    keepActions.append(btnExport);
+    var lastLine = el("p", "omn-about-status");
+    lastLine.id = "omnLastExport";
+    renderLastExport(lastLine);
+    adoptVaultDate(lastLine);
+    keep.append(keepActions, status, lastLine, mountStorageDurability(status));
+
+    // Sharing sends the file off the device, so it is its own button, never automatic.
+    var share = el("button", "", "Share backup (not encrypted)");
+    share.type = "button";
+    var shareFile = null;
+    share.addEventListener("click", function () {
+      navigator.share({ files: [shareFile] }).catch(function () {});
+    });
+    function offerShare(json) {
+      if (!navigator.share || !navigator.canShare) return;
+      shareFile = new File([json], "omnevum-export.json", { type: "application/json" });
+      if (navigator.canShare({ files: [shareFile] })) keepActions.appendChild(share);
+      else share.remove();
+    }
+
+    var move = pointer("Move", "New phone, or a newly installed copy? An installed copy keeps its own data: " +
+      "use Back up all apps here, then Restore backup there.");
+    var moveActions = el("div", "omn-about-actions");
     var btnImport = el("button", "", "Restore backup");
     btnImport.type = "button";
     btnImport.id = "omnImportData";
@@ -240,24 +279,41 @@
     impFile.hidden = true;
     impFile.id = "omnImportFile";
     impFile.setAttribute("aria-label", "Choose an Omnevum export file");
+    moveActions.append(btnImport, impFile);
+    var moveStatus = statusLine("omnMoveStatus");
+    move.append(moveActions, moveStatus);
+
+    var remind = pointer("Remind", "These apps can't alert you while they're closed. " +
+      "Add the date to your calendar and let that remind you.");
+    mount.append(keep, move, remind);
+
+    var wrap = el("div", "omn-hub-data");
+    var appStatus = statusLine("omnAppDataStatus");
+    var hubActions = el("div", "omn-about-actions");
+    var btnClearYours = el("button", "", "Clear Yours");
+    btnClearYours.type = "button";
+    btnClearYours.id = "omnClearYours";
+    hubActions.append(btnClearYours);
+    var appList = el("ul", "omn-app-list");
+    appList.id = "omnAppList";
+    appList.setAttribute("aria-label", "Per-app data controls");
+    var actions = el("div", "omn-about-actions");
     var btnReset = el("button", "danger", "Reset everything");
     btnReset.type = "button";
-    actions.append(btnExport, btnImport, impFile, btnReset);
-    var lastLine = el("p", "omn-about-status");
-    lastLine.id = "omnLastExport";
-    renderLastExport(lastLine);
-    wrap.append(body, storageDurability, status, hubActions, appList, actions, lastLine);
-    mount.appendChild(wrap);
+    actions.append(btnReset);
+    wrap.append(el("p", "", "Back up or reset one app, or reset everything."), appStatus, hubActions, appList, actions);
+    appData.appendChild(wrap);
     btnClearYours.addEventListener("click", function () {
       if (typeof window.omnevumClearYours === "function") {
         window.omnevumClearYours();
       } else {
         try { localStorage.removeItem("hub.yours.v1"); } catch (e) {}
       }
-      status.textContent = "Cleared pinned and recent apps in Yours.";
+      appStatus.textContent = "Cleared pinned and recent apps in Yours.";
     });
     btnExport.addEventListener("click", function () {
       reset.exportWithAlert(reset.exportAllData(), "omnevum-export.json").then(function (json) {
+        offerShare(json);
         var file = JSON.parse(json), omitted = file.omittedDatabases, unread = reset.unreadNote(file);
         // A backup with a hole in it is not the last full export.
         if (omitted || unread) {
@@ -280,15 +336,15 @@
       f.text().then(function (text) { return reset.importData(text); }).then(function (r) {
         if (r.result === "imported" && r.kind === "vault") { location.reload(); return; }
         if (r.result === "imported" || r.result === "partial") {
-          status.textContent = reset.restoreSummary(r) +
+          moveStatus.textContent = reset.restoreSummary(r) +
             (r.kind === "vault" ? " Vault records were restored." : "") +
             (r.failed ? " Free some storage, then retry." : "") + " Reload other open app tabs before editing.";
           renderHubApps(wrap);
-        } else if (r.result === "cancelled") status.textContent = "Import cancelled.";
-        else if (r.result === "empty") status.textContent = "That file has no saved data to restore.";
-        else if (r.result === "failed") status.textContent = "Import failed. Check the backup before trying again.";
-        else status.textContent = "That is not an Omnevum export or backup file.";
-      }).catch(function () { status.textContent = "Import failed."; });
+        } else if (r.result === "cancelled") { moveStatus.textContent = "Import cancelled."; btnImport.focus(); }
+        else if (r.result === "empty") moveStatus.textContent = "That file has no saved data to restore.";
+        else if (r.result === "failed") moveStatus.textContent = "Import failed. Check the backup before trying again.";
+        else moveStatus.textContent = "That is not an Omnevum export or backup file.";
+      }).catch(function () { moveStatus.textContent = "Import failed."; });
     });
     btnReset.addEventListener("click", function () {
       reset.loadMap().catch(function () { return {}; }).then(function (map) {
@@ -296,9 +352,9 @@
         if (!confirm("Remove all Omnevum data, demo data, and workers on this device?" +
           (also ? " This also deletes " + also : ""))) return;
         return reset.resetOmnevum().then(function (result) {
-          if (result.blocked.length) status.textContent = reset.blockedSummary(result, "of Omnevum");
+          if (result.blocked.length) appStatus.textContent = reset.blockedSummary(result, "of Omnevum");
         });
-      }).catch(function () { status.textContent = "Could not reset."; });
+      }).catch(function () { appStatus.textContent = "Could not reset."; });
     });
     renderHubApps(wrap);
   }
@@ -309,11 +365,11 @@
     }
     var hubMount = document.getElementById("omnHubData");
     if (hubMount) mountHubData(hubMount);
-    var title = document.getElementById("omnHubDataTitle");
+    var title = document.getElementById("omnPointersTitle");
     if (title) title.focus();
   }
 
-  /** App-only About dialog. Hub export/reset lives in Settings (#omnHubData). */
+  /** App-only About dialog. Hub backup and restore live in Settings, Pocket Pointers. */
   function ensureAbout() {
     if (APP === "hub") return null;
     var existing = document.getElementById("omnAbout");
@@ -348,7 +404,12 @@
     dlg.append(h, body, actions);
     document.body.appendChild(dlg);
     dlg._updateMeta = function () {
-      body.textContent = "Data stays on this device. Back up saves this app's data to a file. To put it back, open Omnevum home, Settings, Restore backup.";
+      // A downloaded copy has no home page beside it, and its data is not the site's.
+      var copy = location.protocol === "file:";
+      var link = el("a", "", "Pocket Pointers");
+      link.href = (copy ? "https://shfqrkhn.github.io/" : "../../") + "#pointers";
+      body.textContent = "Data stays on this device. Back up saves this app's data to a file. Restore backup, moving and installing: see ";
+      body.append(link, " on Omnevum home." + (copy ? " This downloaded copy keeps its own data, separate from the site's." : ""));
     };
     dlg._updateMeta();
     btnClose.addEventListener("click", function () { dlg.close(); });

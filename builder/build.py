@@ -738,8 +738,6 @@ YOURS = ('<section class="sec yours" id="yours" data-s="yours" hidden aria-label
          '<button type="button" class="yclear" id="clearYours" aria-label="Clear Yours" title="Clear pinned and recent apps">Clear</button></div>'
          '<div id="yoursLive" class="vh" aria-live="polite"></div>'
          '<ul class="rows" id="yoursRows" role="list"></ul></section>' % tsvg(TMAP["ui"]["yours"]))
-REBUILD_PREV = ('<div class="rebuild-prev" id="rebuildPrev" data-s="vault" hidden>'
-                '<div class="omn-shell" data-omn-design="1" id="rebuildVaultMount"></div></div>')
 
 def _omn_tab(target, label, panel_id):
     return ('<button type="button" class="omn-tab" data-omn-panel-target="%s" aria-controls="%s">%s</button>'
@@ -817,6 +815,7 @@ a.tile:hover{border-color:var(--acc)}
 .omn-today{max-width:none;margin:0 0 var(--s1);padding:var(--s1) var(--s3)}
 .omn-today .wx{margin:0}.omn-today .wx[hidden]{display:none}.omn-today .wx a{display:flex;align-items:center;min-height:44px;color:inherit;overflow-wrap:anywhere}
 .omn-app-filter{display:block;margin:0 0 var(--s2)}
+.omn-pointer{margin:var(--s3) 0 0}.omn-pointer[hidden]{display:none}.omn-pointer h4{margin:0 0 var(--s1);font-size:.95rem}.omn-pointer p{margin:0 0 var(--s1)}
 #omnOfflineRows{list-style:none;margin:0;padding:0}#omnOfflineRows li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:44px}#omnOfflineRows span{flex:1 1 12rem}#omnOfflineRows button{min-height:44px;min-width:44px;padding:0 12px}
 .omn-more{margin:0 0 var(--s2)}.omn-more p{margin:0;color:var(--mut,inherit)}.omn-more ul{list-style:none;margin:0;padding:0}.omn-more a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 .omn-app-filter input{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--fg);font:inherit}
@@ -1042,12 +1041,13 @@ addEventListener("resize",onDeskChange);
  Object.defineProperty(el,"hidden",{get:function(){syncDeskIfNeeded();return hiddenDesc.get.call(this)},set:function(v){hiddenDesc.set.call(this,v)},configurable:true,enumerable:true});
 });
 /* each view has an address: Today is the plain one, the others are #apps and #settings. Other fragments (#main) are left alone. */
-function fromHash(){var h=location.hash.slice(1);return ["today","apps","settings"].indexOf(h)<0?(h?null:"today"):h}
-function onHash(){var n=fromHash();if(n)showPanel(n)}
+function fromHash(){var h=location.hash.slice(1);if(h==="pointers")return "settings";return ["today","apps","settings"].indexOf(h)<0?(h?null:"today"):h}
+function toPointers(){if(location.hash==="#pointers")$("omnPointersTitle").focus()}
+function onHash(){var n=fromHash();if(n)showPanel(n);toPointers()}
 document.querySelectorAll("[data-omn-panel-target]").forEach(function(btn){btn.addEventListener("click",function(){var n=btn.getAttribute("data-omn-panel-target");showPanel(n);
  if(fromHash()!==n)history.pushState(null,"",n==="today"?location.pathname+location.search:"#"+n)})});
 addEventListener("popstate",onHash);addEventListener("hashchange",onHash);
-showPanel(fromHash()||"today");
+showPanel(fromHash()||"today");toPointers();
 document.addEventListener("keydown",function(e){
  if(e.ctrlKey||e.metaKey||e.altKey)return;
  var k=e.key;if(k.length!==1||k.toLowerCase()===k.toUpperCase())return;
@@ -1112,8 +1112,10 @@ document.addEventListener("keydown",function(e){
  }
 })();
 /* iPhone and iPad have no install prompt, so they get the steps; iPadOS says it is a Mac but has touch */
-var ios=(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))&&navigator.standalone!==true&&!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
-if(ios){$("omnIosInstall").hidden=false;$("install").hidden=false;$("install").addEventListener("click",function(){showPanel("settings");$("omnIosInstallTitle").focus()})}
+var installed=navigator.standalone===true||!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+if(installed)$("omnInstall").hidden=true;
+var ios=(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))&&!installed;
+if(ios){$("omnInstallElse").hidden=true;$("omnIosInstall").hidden=false;$("install").hidden=false;$("install").addEventListener("click",function(){showPanel("settings");$("omnIosInstallTitle").focus()})}
 function setWaitingBadge(waiting){try{if(waiting&&navigator.setAppBadge)navigator.setAppBadge(1).catch(function(){});else if(!waiting&&navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})}catch(e){}}
 window.setWaitingBadge=setWaitingBadge;
 /* offline readiness: the worker saves every page in the background; large pages wait for a tap */
@@ -1183,7 +1185,7 @@ if("serviceWorker" in navigator){
   showPanel("settings");$("omnOfflineTitle").focus()});
  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e;ins.hidden=false});
  ins.addEventListener("click",function(){if(ios)return;if(dip){dip.prompt();dip=null}ins.hidden=true});
- window.addEventListener("appinstalled",function(){ins.hidden=true})}
+ window.addEventListener("appinstalled",function(){ins.hidden=true;$("omnInstall").hidden=true})}
 })();'''
 
 GJS = """(function(){var L=["paper","charcoal"],K="hub.prefs.v1",R=document.documentElement;function dark(){return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}function sys(){return dark()?"charcoal":"paper"}function norm(v){if(v==="light")return"paper";if(v==="dark")return"charcoal";if(v==="oled")return"black";return v}function read(){try{var s=JSON.parse(localStorage.getItem(K)||"null");if(s&&typeof s==="object"&&!Array.isArray(s)){var l=norm(s.look);if(L.indexOf(l)>=0||l==="black"||l==="ink")return l}}catch(e){}return null}function cur(){return read()||sys()}function apply(l){R.setAttribute("data-look",l);R.setAttribute("data-omn-theme","precision-slab");var b=document.getElementById("look");if(b){var d=l==="charcoal"||l==="black",nx=d?"Light":"Dark";b.setAttribute("aria-pressed",d?"true":"false");b.setAttribute("aria-label","Look: switch to "+nx);b.setAttribute("title","Look: "+(d?"Dark":"Light")+" (switch to "+nx+")")}}function save(l){try{var raw=JSON.parse(localStorage.getItem(K)||"null");var c=(raw&&typeof raw==="object"&&!Array.isArray(raw))?raw:{schemaVersion:1};c.schemaVersion=1;c.look=l;localStorage.setItem(K,JSON.stringify(c))}catch(e){}}apply(cur());var b=document.getElementById("look");if(b)b.addEventListener("click",function(){var c=R.getAttribute("data-look")||cur(),n=c==="charcoal"||c==="black"?"paper":"charcoal";apply(n);save(n)});window.addEventListener("storage",function(e){if(e.key===K||e.key===null)apply(cur())});try{var mq=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");if(mq&&mq.addEventListener)mq.addEventListener("change",function(){if(!read())apply(sys())})}catch(e){}})();"""
@@ -1248,13 +1250,17 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<div class="omn-more" id="omnMore" hidden></div>\n'
  '<div class="groups" id="omnAppGroups">%s</div>\n%s\n</section>\n'
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
- '<div class="omn-settings-block" id="omnVault"><h3 id="omnVaultTitle">Vault</h3>\n@@REBUILD@@</div>\n'
- '<div class="omn-settings-block" id="omnHubDataBlock"><h3 id="omnHubDataTitle" tabindex="-1">Hub &amp; App Data</h3>\n<div id="omnHubData"></div></div>\n'
- '<div class="omn-settings-block" id="omnIosInstall" hidden><h3 id="omnIosInstallTitle" tabindex="-1">Add to Home Screen</h3>'
- '<ol><li>Tap Share. On newer iPhones it may be under the \u22ef button.</li><li>Choose Add to Home Screen, then Add.</li></ol>'
- '<p>The installed copy keeps its own data. Before you switch, use Back up all apps here, then Restore backup in the installed copy.</p></div>\n'
- '<div class="omn-settings-block" id="omnOffline" hidden><h3 id="omnOfflineTitle" tabindex="-1">Offline</h3>'
- '<p>A page is saved when you visit it. Save more here.</p><p id="omnOfflineNote" role="status"></p><ul id="omnOfflineRows"></ul></div>\n'
+ '<div class="omn-settings-block" id="omnPointers"><h3 id="omnPointersTitle" tabindex="-1">Pocket Pointers</h3>\n'
+ '<p>Install, keep and move what you do here.</p>\n'
+ '<section class="omn-pointer" id="omnInstall"><h4>Install</h4>'
+ '<p id="omnInstallElse">Use the Install button at the top when it shows, or your browser\u2019s menu: Install app or Add to Home Screen.</p>'
+ '<div id="omnIosInstall" hidden><p id="omnIosInstallTitle" tabindex="-1">On iPhone or iPad, Add to Home Screen:</p>'
+ '<ol><li>Tap Share. On newer iPhones it may be under the \u22ef button.</li><li>Choose Add to Home Screen, then Add.</li></ol></div></section>\n'
+ '<div id="omnHubData"></div>\n'
+ '<section class="omn-pointer" id="omnOffline" hidden><h4 id="omnOfflineTitle" tabindex="-1">Offline</h4>'
+ '<p>Pages you open are saved. Save more here. Live data, such as weather, still needs a connection.</p><p id="omnOfflineNote" role="status"></p><ul id="omnOfflineRows"></ul></section>\n'
+ '<section class="omn-pointer"><h4>Limits</h4><p>No alerts while closed, no automatic sync. Live data can be late or missing. For dangerous weather, use your official alert service.</p></section>\n'
+ '<section class="omn-pointer"><h4>Saved on this device</h4><div id="omnAppData"></div></section></div>\n'
  '</section>\n'
  '</main>\n'
  '</div>\n'
@@ -1270,7 +1276,7 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
      "\n".join(main), archive, VERSION,
      cj, JS)
 present = [k for k in KINDS if any(a["kind"] == k[0] and not a["sensitive"] for a in apps)]
-page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS).replace("@@REBUILD@@", REBUILD_PREV)
+page = (page.replace("@@TODAY@@", TODAY).replace("@@YOURS@@", YOURS)
         .replace("@@NAV@@", OMN_NAV_DESK).replace("@@TABS@@", OMN_TABS_MOBILE).replace("@@FRESH@@", fj))
 page = re.sub(r' data-k="[^"]*"', "", page)  # search is gone, so the tiles carry no search text
 _btns = ('<button class="ib" id="look" type="button" aria-label="Look" title="Look">%s</button>'
