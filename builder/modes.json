@@ -429,8 +429,8 @@
     "kind": "tools",
     "topic": "home",
     "hue": 230,
-    "blurb": "Opens files on your device, checks what they really are, blurs photos and strips location.",
-    "keywords": "file viewer hex json csv exif location strip blur redact photo checksum sha256"
+    "blurb": "Opens files on your device, checks what they really are, blurs photos, strips location and saves Markdown copies.",
+    "keywords": "file viewer hex json csv exif location strip blur redact photo checksum sha256 markdown md word docx html convert"
   },
   "library/pageparrot": {
     "host": "library",

@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-26: FileFalcon can save a Word (.docx), HTML or CSV file as a Markdown (.md) copy, using mammoth and Turndown inlined by the build (notices in `sources/filefalcon/`). Pictures and most styling are left out. The page grows to about 470 KB. Test: `builder/test_filefalcon.py`.
 - 2026-12-25: KeyboardKoala, a Keys tab in DrillDingo: a full-screen toddler keyboard screen, left by typing exit or holding a button. It cannot block system keys. Test: `builder/test_drilldingo.py`.
 - 2026-12-25: ScamSalami, a Library guide: family code word, fake-call drill, safer links, account check, and what to do if you paid, from Canadian anti-fraud and cyber security pages. Test: `builder/test_packs.py`.
 - 2026-12-25: ElementalEon draws its board with tile art rendered from CC0 models by Kenney, with the letter codes kept as small labels on fixtures. Test: `converge/tests/ElementalEon/smoke_elementaleon.py`.
