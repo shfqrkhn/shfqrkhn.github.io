@@ -1,0 +1,29 @@
+"""Every builder test file is run by the pull request checks.
+
+The self-test's browser block is skipped in CI (--no-playwright), so a test listed only
+there is never run by GitHub. Each file must be named in the workflow, in build.py, or in the
+part of selftest.py that runs without a browser.
+"""
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Coverage(unittest.TestCase):
+    def test_every_builder_test_file_runs_in_ci(self):
+        run_by = "".join(
+            (ROOT / p).read_text(encoding="utf-8")
+            for p in (".github/workflows/deploy.yml", "builder/build.py")
+        )
+        selftest = (ROOT / "builder" / "selftest.py").read_text(encoding="utf-8")
+        head, block = selftest.split("if not _args.no_playwright:", 1)
+        run_by += head + block.split('print("SKIP playwright block', 1)[1]
+        names = sorted(p.stem for p in (ROOT / "builder").glob("test_*.py"))
+        missing = [n for n in names if not re.search(r"\b%s\b" % n, run_by)]
+        self.assertEqual(missing, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
