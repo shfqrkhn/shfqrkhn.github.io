@@ -332,6 +332,12 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: python converge/tests/DrizzleDiva/smoke_drizzlediva.py
+      - name: ElementalEon browser and offline journeys
+        if: matrix.shard == 0
+        timeout-minutes: 8
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python converge/tests/ElementalEon/smoke_elementaleon.py
       - name: SpoonSpool saved data, restore and delete
         if: matrix.shard == 0
         timeout-minutes: 5

@@ -24,6 +24,15 @@ class Coverage(unittest.TestCase):
         missing = [n for n in names if not re.search(r"\b%s\b" % n, run_by)]
         self.assertEqual(missing, [])
 
+    def test_converge_tests_in_the_selftest_run_in_ci(self):
+        """The same skipped block also names tests under converge/; the workflow must run them."""
+        selftest = (ROOT / "builder" / "selftest.py").read_text(encoding="utf-8")
+        workflow = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
+        listed = re.findall(r'"converge", "tests", "([\w-]+)", "(\w+\.py)"', selftest)
+        self.assertTrue(listed)
+        missing = ["%s/%s" % t for t in listed if "converge/tests/%s/%s" % t not in workflow]
+        self.assertEqual(missing, [])
+
     def test_page_waits_are_functions(self):
         """A bare expression is re-evaluated as a string while waiting, which a page's CSP
         refuses; it only passes when the first look already succeeds."""

@@ -299,6 +299,8 @@ def main():
             assert seen == {1, 2, 3}, f"Some replaced runs are unreachable: {seen}"
 
             sp.evaluate("() => window.__elementalEonTest.flushSave()")
+            # Leave the game first: a running game saves again and would overwrite the edit below.
+            sp.goto(base + "not-the-game")
             sp.evaluate("""async () => {
                 const db = await new Promise(res => { const r = indexedDB.open('ElementalEonDB', 1); r.onsuccess = () => res(r.result); });
                 await new Promise(res => {
@@ -316,7 +318,7 @@ def main():
                     tx.oncomplete = () => { db.close(); res(); };
                 });
             }""")
-            sp.reload(wait_until="load")
+            sp.goto(base + MODE_REL, wait_until="load")
             sp.wait_for_function("() => !!window.__elementalEonTest.getState()")
             sp.wait_for_function("() => document.getElementById('msg').textContent.includes('set aside')", timeout=4000)
             sp.click("#btnStep")
