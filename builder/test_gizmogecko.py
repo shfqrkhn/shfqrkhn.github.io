@@ -234,6 +234,29 @@ class GizmoGecko(unittest.TestCase):
         self.click("Touch")
         self.assertIn("No touch screen", self.text("#touchState"))
 
+    def test_turnitoff_turnip_prints_only_the_filled_sheet(self):
+        self.click("Help")
+        self.assertIn("TurnItOffTurnip", self.text("#tab-help h2"))
+        self.assertIn("Do not write passwords", self.text("#sheet"))
+        self.assertEqual(self.page.locator("input[type=password]").count(), 0)
+        for label in self.page.locator("#tab-help label").all_inner_texts():
+            self.assertNotRegex(label.lower(), "password|pin")
+        self.page.get_by_label("Who to call").fill("<b>Sam</b>")
+        self.page.get_by_label("Phone number").fill("01234 567890")
+        self.page.get_by_label("How to restart").fill("Hold the button.\nWait.")
+        sheet = self.text("#sheet")
+        for part in ("<b>Sam</b>", "01234 567890", "Hold the button.\nWait."):
+            self.assertIn(part, sheet)
+        self.page.locator("#look").click()
+        self.page.emulate_media(media="print")
+        self.assertEqual(self.page.locator("body").inner_text().strip(), self.text("#sheet").strip())
+        self.assertEqual(self.page.evaluate("getComputedStyle(document.querySelector('#sheet h3')).color"), "rgb(0, 0, 0)")
+        self.page.emulate_media(media="screen")
+        self.page.evaluate("() => { window.printed = 0; window.print = () => window.printed++; }")
+        self.click("Print the sheet")
+        self.assertEqual(self.page.evaluate("printed"), 1)
+        self.assertEqual(self.page.evaluate("localStorage.length + sessionStorage.length"), 0)
+
     def test_nothing_is_saved_and_the_hub_look_is_used(self):
         self.click("Look: switch to Dark")
         self.assertEqual(self.page.locator("html").get_attribute("data-look"), "charcoal")
@@ -245,10 +268,10 @@ class GizmoGecko(unittest.TestCase):
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
-            for name in ("Keys", "Mouse", "Touch", "Pad", "Screen", "Sound", "Device"):
+            for name in ("Keys", "Mouse", "Touch", "Pad", "Screen", "Sound", "Device", "Help"):
                 self.click(name)
                 self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360, name)
-                small = self.page.evaluate("""() => [...document.querySelectorAll('button,a')]
+                small = self.page.evaluate("""() => [...document.querySelectorAll('button,a,input,textarea')]
                     .filter(e => e.offsetParent && !e.classList.contains('skip'))
                     .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
                     .map(e => e.outerHTML.slice(0, 80))""")

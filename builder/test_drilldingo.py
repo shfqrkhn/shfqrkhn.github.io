@@ -215,6 +215,57 @@ class DrillDingo(unittest.TestCase):
         self.click("Delete all pairs")
         self.assertEqual(self.saved()["pairs"], [])
 
+    def test_accentric_aardvark_marks_each_character(self):
+        self.tab("Accents")
+        self.assertIn("AccentricAardvark", self.text("#tab-accents h2"))
+        target = self.text("#xQ")
+        self.answer("#xA", target)
+        self.assertIn("All right", self.text("#xSay"))
+        self.assertEqual(self.page.locator("#xMarks li.bad").count(), 0)
+        self.assertEqual(self.page.locator("#xMarks li.ok").count(), len(target))
+        self.answer("#xA", target.replace("\u00e8", "e", 1))
+        self.assertIn("should be \u00e8", self.text("#xSay"))
+        self.assertEqual(self.page.locator("#xMarks li.bad").count(), 1)
+        self.answer("#xA", target[1:])  # one missing letter must not mark the rest wrong
+        self.assertEqual(self.page.locator("#xMarks li.bad").count(), 1)
+        self.answer("#xA", target + "x")
+        self.assertEqual(self.page.locator("#xMarks li.bad").count(), 1)
+        self.click("Next sentence")
+        self.assertNotEqual(self.text("#xQ"), target)
+        self.assertEqual(self.page.locator("#xMarks li").count(), 0)
+
+    def test_accent_buttons_insert_at_the_cursor(self):
+        self.tab("Accents")
+        self.page.fill("#xA", "ab")
+        self.page.evaluate("() => document.getElementById('xA').setSelectionRange(1, 1)")
+        self.page.get_by_role("button", name="Insert \u00e9", exact=True).focus()
+        self.page.keyboard.press("Enter")
+        self.page.keyboard.type("c")
+        self.assertEqual(self.page.input_value("#xA"), "a\u00e9cb")
+
+    def test_own_sentences_are_saved_backed_up_and_wiped(self):
+        self.tab("Accents")
+        self.page.fill("#xPaste", "\n  L\u2019\u00e9t\u00e9 <b>ici</b>.  \n")
+        self.click("Add my sentences")
+        self.assertEqual(self.saved()["sentences"], ["L\u2019\u00e9t\u00e9 <b>ici</b>."])
+        self.page.select_option("#xFrom", "own")
+        self.assertEqual(self.text("#xQ"), "L\u2019\u00e9t\u00e9 <b>ici</b>.")
+        self.answer("#xA", "L'e\u0301t\u00e9 <b>ici</b>.")  # straight apostrophe and a combining accent both count
+        self.assertIn("All right", self.text("#xSay"))
+        copy = self.backup()
+        self.assertEqual(copy["sentences"], self.saved()["sentences"])
+        self.click("Delete all")
+        self.assertEqual(self.text("#xQ"), "Add a sentence below.")
+        self.restore(copy)
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('restored')")
+        self.assertEqual(self.saved(), copy)
+        self.click("Delete my sentences")
+        self.assertEqual(self.saved()["sentences"], [])
+        old = self.saved()
+        del old["sentences"]
+        self.put(json.dumps(old))
+        self.assertNotIn("could not be read", self.text("#msg"))
+
     def test_clock(self):
         self.tab("Clock")
         for step in ("60", "30", "15", "5"):
@@ -323,7 +374,7 @@ class DrillDingo(unittest.TestCase):
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
-            for name in ("Tables", "Facts", "Yours", "Clock", "Timer", "Sums"):
+            for name in ("Tables", "Facts", "Yours", "Clock", "Timer", "Sums", "Accents"):
                 self.tab(name)
                 self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390, name)
                 small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input,textarea,.tick,summary')]

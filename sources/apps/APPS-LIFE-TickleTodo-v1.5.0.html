@@ -128,6 +128,10 @@ select.field{padding-right:var(--s2)}
 .tools>summary::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .12s var(--ease);margin-right:var(--s2)}
 .tools[open]>summary::after{transform:rotate(45deg)}
 .tools-body{display:grid;gap:var(--s4);padding:var(--s2) 0 var(--s4)}
+.ww-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:var(--s2)}
+.ww-days label,.ww-task label{display:block;font-size:14px;overflow-wrap:anywhere}
+.ww-task{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:var(--s2);align-items:center}
+#ww-verdict{font-weight:600}
 .tool-group{display:grid;gap:var(--s2)}
 .tool-group>label{font-weight:600}
 .tool-row{display:flex;flex-wrap:wrap;gap:var(--s2)}
@@ -444,6 +448,15 @@ dialog form,.dlg-box{display:flex;flex-direction:column;min-height:0;max-height:
           </div>
           <p class="tool-hint" id="saveHint">Saved in this browser only. Export JSON to back up. One safety copy is kept before an import or clear.</p>
         </div>
+      </div>
+    </details>
+    <details class="tools" id="wiggleWeek">
+      <summary>Wiggle-Room Week</summary>
+      <div class="tools-body">
+        <p class="tool-hint">Does your week fit? Type your free hours and how long each task due in the next 7 days will take. Only what you type is counted.</p>
+        <div class="ww-days" id="ww-days" role="group" aria-label="Free hours per day"></div>
+        <div class="tools-body" id="ww-tasks" role="group" aria-label="Hours per task"></div>
+        <p id="ww-verdict" role="status"></p>
       </div>
     </details>
   </aside>
@@ -1378,7 +1391,7 @@ const DoneDepot = (() => {
   function parseImport(json) {
     const bad = findUnsafeKey(json);
     if (bad) throw new Error('the file contains the key "' + bad + '", which is not allowed');
-    let name = '', list, om;
+    let name = '', list, om, week = null;
     if (Array.isArray(json)) {
       list = json;
     } else if (json && typeof json === 'object') {
@@ -1388,7 +1401,7 @@ const DoneDepot = (() => {
         if (typeof json.schemaVersion === 'number' && json.schemaVersion > SCHEMA_VERSION) throw new Error('the file was made by a newer version of ' + APP_LABEL);
         const d = json.data;
         if (Array.isArray(d)) list = d;
-        else if (d && typeof d === 'object' && (Array.isArray(d.items) || d.items === null)) { list = d.items || []; name = d.checklistName; om = d.orderMode; }
+        else if (d && typeof d === 'object' && (Array.isArray(d.items) || d.items === null)) { list = d.items || []; name = d.checklistName; om = d.orderMode; week = WeekDepot.clean(d.week); }
         else throw new Error('the export has no task list');
       } else if (Array.isArray(json.items) || json.items === null) {
         list = json.items || [];
@@ -1403,7 +1416,7 @@ const DoneDepot = (() => {
     if (om !== undefined && om !== 'manual' && om !== 'derived') throw new Error('orderMode must be manual or derived');
     const ctx = { seen: new Set(), count: 0 };
     const items = normalizeItems(list, true, ctx, 1, 'Task');
-    return { orderMode: om === 'manual' ? 'manual' : 'derived', name: (typeof name === 'string' && name.trim()) ? name.trim() : config.DEFAULT_CHECKLIST_NAME, items, count: ctx.count, changed: ctx.changed || 0 };
+    return { orderMode: om === 'manual' ? 'manual' : 'derived', name: (typeof name === 'string' && name.trim()) ? name.trim() : config.DEFAULT_CHECKLIST_NAME, items, count: ctx.count, changed: ctx.changed || 0, week };
   }
 
   function csvCell(v) {
@@ -2273,10 +2286,12 @@ const DoneDepot = (() => {
       this.checklistItems = candidate.items;
       this.checklistName = candidate.name || config.DEFAULT_CHECKLIST_NAME;
       this.orderMode = candidate.orderMode === 'manual' ? 'manual' : 'derived';
-      return this.saveData(true);
+      const saved = this.saveData(true);
+      if (saved !== false) WeekDepot.merge(candidate.week);
+      return saved;
     },
     importData(jsonData) { this.commitImport(parseImport(jsonData)); },
-    getDataForExport() { return { checklistName: this.checklistName, items: this.checklistItems, orderMode: this.orderMode }; },
+    getDataForExport() { return { checklistName: this.checklistName, items: this.checklistItems, orderMode: this.orderMode, week: WeekDepot.read() }; },
     getEnvelope() {
       return { app: APP_NAME, appVersion: APP_VERSION, schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), data: this.getDataForExport() };
     },
@@ -2285,6 +2300,100 @@ const DoneDepot = (() => {
       return { completed: c.all - c.open, total: c.all };
     }
   };
+
+  /* ---------- Wiggle-Room Week: typed free hours against typed task hours ---------- */
+  const WeekDepot = {
+    KEY: 'Done-Depot_week_v1',
+    /* keeps only sensible numbers: free hours by weekday 0-6, task hours by task id */
+    clean(w) {
+      if (!w || typeof w !== 'object') return null;
+      const pick = (o, ok) => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, v]) => typeof v === 'number' && ok(k, v)).slice(0, config.MAX_ITEMS));
+      return { free: pick(w.free, (k, v) => /^[0-6]$/.test(k) && v >= 0 && v <= 24), est: pick(w.est, (k, v) => v > 0 && v <= 1000) };
+    },
+    read() {
+      try { return this.clean(JSON.parse(localStorage.getItem(this.KEY))) || { free: {}, est: {} }; } catch (e) { return { free: {}, est: {} }; }
+    },
+    write(w) {
+      try { localStorage.setItem(this.KEY, JSON.stringify(w)); return true; } catch (e) { return false; }
+    },
+    /* an import adds its hours; a backup without any keeps what is here */
+    merge(incoming) {
+      if (!incoming) return;
+      const cur = this.read();
+      this.write({ free: Object.keys(incoming.free).length ? incoming.free : cur.free, est: Object.assign(cur.est, incoming.est) });
+    },
+    all(list = DataManager.checklistItems, out = []) {
+      list.forEach(it => { out.push(it); if (Array.isArray(it.subItems)) this.all(it.subItems, out); });
+      return out;
+    },
+    days() {
+      const now = new Date();
+      return [0, 1, 2, 3, 4, 5, 6].map(i => {
+        const d = addDays(now, i);
+        return { iso: toISO(d), wd: d.getDay(), name: d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + d.getDate() };
+      });
+    },
+    due(days) {
+      return this.all().filter(it => DataManager.isOpen(it) && it.dueDate >= days[0].iso && it.dueDate <= days[6].iso)
+        .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    },
+    field(box, id, label, value, max, set) {
+      const wrap = el('div'), lab = el('label', '', label), input = el('input', 'field');
+      lab.htmlFor = input.id = id;
+      input.type = 'number'; input.min = '0'; input.max = String(max); input.step = 'any'; input.inputMode = 'decimal';
+      input.value = value === undefined ? '' : String(value);
+      input.addEventListener('input', () => {
+        const n = input.value.trim() === '' ? undefined : Number(input.value);
+        const bad = input.validity.badInput || (n !== undefined && !(n >= 0 && n <= max));
+        input.setAttribute('aria-invalid', String(bad));
+        const w = this.read(), ids = new Set(this.all().map(it => it.id));
+        set(w, bad ? undefined : n);
+        w.est = Object.fromEntries(Object.entries(w.est).filter(([k]) => ids.has(k)));
+        this.verdict(this.write(w) ? '' : 'These hours could not be saved in this browser. ');
+      });
+      wrap.append(lab, input);
+      box.append(wrap);
+      return wrap;
+    },
+    render() {
+      const box = document.getElementById('wiggleWeek');
+      if (!box || !box.open) return;
+      const w = this.read(), days = this.days(), daysBox = document.getElementById('ww-days'), tasksBox = document.getElementById('ww-tasks');
+      daysBox.replaceChildren();
+      tasksBox.replaceChildren();
+      days.forEach((d, i) => this.field(daysBox, 'ww-free-' + i, 'Free hours ' + d.name, w.free[d.wd], 24,
+        (s, n) => { if (n === undefined) delete s.free[d.wd]; else s.free[d.wd] = n; }));
+      this.due(days).forEach((it, i) => {
+        const row = this.field(tasksBox, 'ww-task-' + i, 'Hours for ' + clip(it.text), w.est[it.id], 1000,
+          (s, n) => { if (!n) delete s.est[it.id]; else s.est[it.id] = n; });
+        row.className = 'ww-task';
+      });
+      this.verdict('');
+    },
+    verdict(problem) {
+      const out = document.getElementById('ww-verdict'), w = this.read(), days = this.days(), due = this.due(days);
+      const h = n => Math.round(n * 100) / 100 + ' h';
+      const missing = due.filter(it => !w.est[it.id]).length;
+      const late = this.all().filter(it => DataManager.isOpen(it) && it.dueDate && it.dueDate < days[0].iso).length;
+      let text;
+      if (!due.length) text = 'No open tasks are due in the next 7 days.';
+      else if (!Object.keys(w.free).length) text = 'Type your free hours to see whether the week fits.';
+      else if (missing === due.length) text = 'Type hours for the tasks to check the week.';
+      else {
+        let need = 0, have = 0, short = '';
+        days.forEach(d => {
+          have += w.free[d.wd] || 0;
+          due.forEach(it => { if (it.dueDate === d.iso) need += w.est[it.id] || 0; });
+          if (!short && need > have + 1e-9) short = 'Does not fit: by ' + d.name + ' you need ' + h(need) + ' and have ' + h(have) + ' free.';
+        });
+        text = short || (missing ? 'Fits so far: ' : 'Fits: ') + h(need) + ' of tasks, ' + h(have) + ' free.';
+      }
+      if (missing && due.length) text += ' ' + missing + (missing === 1 ? ' task has' : ' tasks have') + ' no estimate and ' + (missing === 1 ? 'is' : 'are') + ' not counted.';
+      if (late) text += ' ' + late + (late === 1 ? ' overdue task is' : ' overdue tasks are') + ' not counted.';
+      out.textContent = problem + text;
+    }
+  };
+  document.addEventListener('toggle', e => { if (e.target.id === 'wiggleWeek') WeekDepot.render(); }, true);
 
   /* ---------- dialogs (native <dialog>) ---------- */
   class Dlg {
@@ -3290,6 +3399,7 @@ const DoneDepot = (() => {
     },
     setUnsavedChanges(hasChanges) { this._hasUnsavedChanges = hasChanges; },
     refreshChecklistDisplay(newlyAddedItemId = null, lastEditedItemId = null, focusPart = null, justDoneId = null) {
+      WeekDepot.render();
       const filterText = UIManager.dom.searchInput.value.trim();
       const displayData = DataManager.getSortedAndFilteredDataForDisplay(filterText);
       const isChecklistTrulyEmpty = DataManager.checklistItems.length === 0;

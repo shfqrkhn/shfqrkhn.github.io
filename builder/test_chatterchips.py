@@ -331,6 +331,85 @@ class ChatterChips(unittest.TestCase):
         expect(self.page.locator("#data_out")).to_contain_text("Not saved")
         expect(self.page.locator("#data_out")).to_be_in_viewport()
 
+    LOCK = """(() => { window.locks = []; Object.defineProperty(navigator, "wakeLock", { configurable: true, value: {
+      request: async t => { const l = { type: t, released: false, release: async () => { l.released = true; } }; window.locks.push(l); return l; } } }); })()"""
+
+    def prompter(self, motion="no-preference", lock=True):
+        self.page = self.open()
+        self.page.emulate_media(reduced_motion=motion)
+        self.page.add_init_script(self.LOCK if lock else
+                                  "Object.defineProperty(navigator, 'wakeLock', {configurable: true, value: undefined})")
+        self.reload()
+        self.page.fill("#script", "\n".join("Line %d <b>x</b>" % n for n in range(200)))
+        self.page.click("#prompt_open")
+
+    def top(self):
+        return self.page.evaluate("document.getElementById('prompt_box').scrollTop")
+
+    def locks(self):
+        return self.page.evaluate("window.locks.map(l => l.released)")
+
+    def test_prompter_scrolls_pauses_and_keeps_the_screen_awake(self):
+        self.prompter()
+        self.assertIn("Scrolling Sloth", self.page.inner_text("#talk ~ details:has(#script) summary"))
+        expect(self.page.locator("#prompt_play")).to_have_text("Pause")
+        self.page.wait_for_function("() => prompt_box.scrollTop > 5")
+        self.assertEqual(self.page.locator("#prompt_text b").count(), 0)
+        self.assertEqual(self.locks(), [False])
+        self.page.click("#prompt_play")
+        expect(self.page.locator("#prompt_play")).to_have_text("Start")
+        self.assertEqual(self.locks(), [True])
+        held = self.top()
+        self.page.wait_for_timeout(300)
+        self.assertEqual(self.top(), held)
+        self.page.focus("#prompt_box")
+        self.page.keyboard.press("Space")
+        self.page.wait_for_function("h => prompt_box.scrollTop > h", arg=held)
+        self.page.keyboard.press("Escape")
+        expect(self.page.locator("#prompter")).to_be_hidden()
+        self.page.wait_for_function("() => window.locks.every(l => l.released)")  # the close event is async
+        self.assertEqual(self.locks(), [True, True])
+
+    def test_prompter_waits_under_reduced_motion_and_without_wake_lock(self):
+        self.prompter("reduce", lock=False)
+        expect(self.page.locator("#prompt_play")).to_have_text("Start")
+        self.page.wait_for_timeout(300)
+        self.assertEqual(self.top(), 0)
+        self.page.click("#prompt_play")
+        self.page.wait_for_function("() => prompt_box.scrollTop > 2")
+        expect(self.page.locator("#prompt_awake")).to_contain_text("cannot keep")
+
+    def test_prompter_settings_are_kept_and_backed_up(self):
+        self.prompter()
+        self.page.fill("#prompt_speed", "120")
+        self.page.fill("#prompt_size", "64")
+        self.page.check("#prompt_mirror")
+        self.assertEqual(self.page.evaluate("getComputedStyle(prompt_text).fontSize"), "64px")
+        self.assertIn("-1", self.page.evaluate("getComputedStyle(prompt_text).transform"))
+        small = self.page.evaluate("""[...prompter.querySelectorAll('button,input')].map(e => e.type === 'checkbox' ? e.closest('label') : e)
+          .filter(e => e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().right > 390).map(e => e.outerHTML)""")
+        self.assertEqual(small, [])
+        self.assertLessEqual(self.page.evaluate("prompt_box.scrollWidth - prompt_box.clientWidth"), 0)
+        self.page.click("#prompt_close")
+        copy = self.backup()
+        self.assertEqual((copy["roll"], copy["size"], copy["mirror"]), (120, 64, True))
+        self.assertIn("Line 199", copy["script"])
+        self.page.once("dialog", lambda d: d.accept())
+        self.page.click("#wipe")
+        self.assertEqual(self.page.input_value("#script"), "")
+        self.page.once("dialog", lambda d: d.accept())
+        self.restore(json.dumps(copy))
+        expect(self.page.locator("#data_out")).to_have_text("Restored.")
+        self.assertEqual(json.loads(self.stored()), copy)
+        old = {k: v for k, v in copy.items() if k not in ("script", "roll", "size", "mirror")}
+        self.page.once("dialog", lambda d: d.accept())
+        self.restore(json.dumps(old))
+        expect(self.page.locator("#script")).to_have_value("")
+        self.page.evaluate("([k, v]) => localStorage.setItem(k, v)", [STORE, json.dumps(old)])
+        self.reload()
+        expect(self.page.locator("#data_out")).to_have_text("")
+        self.assertEqual(self.page.input_value("#prompt_speed"), "40")
+
     def test_width_targets_labels_and_looks(self):
         self.add("x" * 200)
         self.page.click("#cat_mine")

@@ -93,6 +93,83 @@ class MemoirMarmot(unittest.TestCase):
             {"name": "synthetic.json", "mimeType": "application/json", "buffer": raw.encode()})
         self.page.wait_for_function("() => document.getElementById('msg').textContent.replace('Opening the copy...', '') !== ''")
 
+    def ask(self, name, text):
+        self.click("Question")
+        self.page.fill("#dailyWho", name)
+        self.page.fill("#dailyText", text)
+        self.click("Save answer")
+
+    def write(self, to, date, text):
+        self.click("Letters")
+        self.page.fill("#letterTo", to)
+        self.page.fill("#letterDate", date)
+        self.page.fill("#letterText", text)
+        self.click("Seal letter")
+
+    def test_question_of_the_day(self):
+        self.page.clock.set_fixed_time("2030-03-10T12:00:00")
+        self.page.reload()
+        self.click("Question")
+        self.assertIn("Quizzical Quokka", self.page.locator("#tab-daily h2").first.inner_text())
+        first = self.page.inner_text("#dailyQuestion")
+        self.ask("Ada <b>x</b>", "")
+        self.assertIn("answer", self.msg())
+        self.ask("Ada <b>x</b>", "Porridge.")
+        self.ask("Ben", "Toast.")
+        self.ask("Ben", "Eggs.")
+        self.page.reload()
+        self.click("Question")
+        self.assertEqual(self.page.inner_text("#dailyQuestion"), first)
+        rows = self.page.locator("#dailyPast li")
+        self.assertEqual(rows.count(), 2)
+        for part in (first, "2030-03-10", "Ben", "Eggs."):
+            self.assertIn(part, self.page.inner_text("#dailyPast"))
+        self.assertEqual(self.page.locator("#dailyPast b b").count(), 0)
+        self.page.clock.set_fixed_time("2030-03-11T12:00:00")
+        self.page.reload()
+        self.click("Question")
+        self.assertNotEqual(self.page.inner_text("#dailyQuestion"), first)
+
+    def test_letter_stays_closed_until_its_date(self):
+        self.page.clock.set_fixed_time("2030-03-10T12:00:00")
+        self.page.reload()
+        self.click("Letters")
+        said = self.page.inner_text("#tab-letters")
+        for part in ("Postdated Possum", "cannot truly enforce", "stored readably on this device"):
+            self.assertIn(part, said)
+        self.write("Kid", "2030-03-10", "Too soon.")
+        self.assertIn("after today", self.msg())
+        self.write("Kid", "2030-04-01", "Hidden words.")
+        self.assertIn("2030-04-01", self.page.inner_text("#letters"))
+        self.assertNotIn("Hidden words", self.page.locator("main").text_content())
+        self.assertEqual(self.page.input_value("#letterText"), "")
+        self.page.evaluate("() => { window.print = () => {}; }")
+        self.click("Print pages")
+        self.assertNotIn("Hidden words", self.page.locator("#book").text_content())
+        self.page.clock.set_fixed_time("2030-04-01T08:00:00")
+        self.page.reload()
+        self.click("Letters")
+        self.click("Open letter 1")
+        self.assertIn("Hidden words.", self.page.inner_text("#letters"))
+
+    def test_new_things_are_in_the_locked_copy_and_old_saves_load(self):
+        self.ask("Ada", "Porridge.")
+        self.write("Kid", "2199-01-01", "Hidden words.")
+        before = self.saved()
+        copy = self.backup()
+        self.page.fill("#dailyText", "draft") if self.page.locator("#dailyText").is_visible() else None
+        self.click("Delete all")
+        self.assertEqual(self.page.locator("#dailyText").input_value(), "")
+        self.restore(copy)
+        self.assertEqual(self.saved(), before)
+        old = {"app": "memoirmarmot", "schema": 1, "people": []}
+        self.page.evaluate("([k, v]) => localStorage.setItem(k, v)", [STORE, json.dumps(old)])
+        self.page.reload()
+        self.assertNotIn("could not be read", self.msg())
+        self.click("Question")
+        self.assertEqual(self.page.locator("#dailyPast li").count(), 1)
+        self.assertIn("No answers yet", self.page.inner_text("#dailyPast"))
+
     def test_home_link_and_policy(self):
         text = SOURCE.read_text("utf8")
         self.assertEqual(text.count('href="../"'), 1)
@@ -262,10 +339,12 @@ class MemoirMarmot(unittest.TestCase):
     def test_fits_narrow_screen_in_light_and_dark(self):
         self.add("Ada Example", "1950")
         self.add("B" * 80)
+        self.ask("C" * 80, "D" * 300)
+        self.write("E" * 80, "2199-01-01", "F")
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
-            for name in ("People", "Stories", "Tree", "Timeline"):
+            for name in ("People", "Stories", "Tree", "Timeline", "Question", "Letters"):
                 self.click(name)
                 self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390, name)
                 small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input,textarea')]

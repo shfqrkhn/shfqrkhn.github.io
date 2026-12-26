@@ -255,6 +255,99 @@ class GaugeGoblin(unittest.TestCase):
           .filter(e => !e.labels.length).map(e => e.id)""")
         self.assertEqual(bare, [])
 
+    def fake_microphone(self, later=False):
+        """A made-up sound source stands in for the microphone."""
+        self.page.evaluate("""later => { window.tracks = [];
+            navigator.mediaDevices.getUserMedia = () => new Promise(done => {
+              const c = new AudioContext(), o = c.createOscillator(), d = c.createMediaStreamDestination();
+              o.connect(d); o.start(); c.resume(); window.tracks.push(...d.stream.getTracks());
+              window.give = () => done(d.stream); if (!later) window.give(); }); }""", later)
+
+    def mic_states(self):
+        return self.page.evaluate("window.tracks.map(t => t.readyState)")
+
+    def hide(self):
+        self.page.evaluate("Object.defineProperty(document, 'hidden', {value: true, configurable: true});"
+                           "document.dispatchEvent(new Event('visibilitychange'))")
+
+    def test_din_dingo_starts_only_on_the_button_and_stops(self):
+        self.fake_microphone()
+        self.assertEqual(self.mic_states(), [])
+        self.has("#din", "Din Dingo", "not calibrated", "not a safety")
+        self.assertTrue(self.page.is_disabled("#din_stop"))
+        self.page.press("#din_start", "Enter")
+        self.has("#din_out", "Listening")
+        expect(self.page.locator("#din_level")).to_contain_text(re.compile(r"Relative level [1-9]\d* out of 100"))
+        self.assertEqual(self.mic_states(), ["live"])
+        self.page.press("#din_stop", "Enter")
+        self.assertEqual(self.mic_states(), ["ended"])
+        self.has("#din_out", "Stopped")
+        self.assertEqual(self.page.inner_text("#din_level"), "")
+
+    def test_din_dingo_stops_when_hidden(self):
+        self.fake_microphone()
+        self.page.click("#din_start")
+        self.has("#din_out", "Listening")
+        self.hide()
+        self.assertEqual(self.mic_states(), ["ended"])
+        self.assertTrue(self.page.is_enabled("#din_start"))
+
+    def test_din_dingo_late_permission_is_released(self):
+        self.fake_microphone(later=True)
+        self.page.click("#din_start")
+        self.hide()
+        self.page.evaluate("window.give()")
+        self.page.wait_for_function("() => window.tracks[0].readyState === 'ended'")
+        self.has("#din_out", "Stopped")
+
+    def test_din_dingo_refusal(self):
+        self.page.evaluate("() => { navigator.mediaDevices.getUserMedia = () => "
+                           "Promise.reject(new DOMException('no', 'NotAllowedError')); }")
+        self.page.click("#din_start")
+        expect(self.page.locator("#din_out")).to_contain_text("not allowed")
+        self.assertTrue(self.page.is_enabled("#din_start"))
+        self.assertTrue(self.page.is_disabled("#din_stop"))
+
+    def picture(self, width=800, height=400):
+        url = self.page.evaluate("([w, h]) => { const c = document.createElement('canvas'); c.width = w; c.height = h;"
+                                 "c.getContext('2d').fillRect(0, 0, 9, 9); return c.toDataURL(); }", [width, height])
+        self.page.set_input_files("#dot_file", {"name": "beans.png", "mimeType": "image/png",
+                                                "buffer": base64.b64decode(url.split(",")[1])})
+        expect(self.page.locator("#dot_work")).to_be_visible()
+
+    def test_dot_dalmatian_tap_undo_clear(self):
+        self.assertFalse(self.page.locator("#dot_work").is_visible())
+        self.has("#dots", "Dot Dalmatian", "count")
+        self.picture()
+        self.has("#dot_out", "Total: 0")
+        canvas = self.page.locator("#dot_canvas")
+        canvas.click(position={"x": 30, "y": 30})
+        canvas.click(position={"x": 100, "y": 60})
+        self.has("#dot_out", "Total: 2")
+        red = canvas.evaluate("""c => { const k = c.width / c.getBoundingClientRect().width;
+            return Array.from(c.getContext('2d').getImageData(Math.round(31 * k), Math.round(31 * k), 40, 1).data).some(v => v); }""")
+        self.assertTrue(red)
+        self.page.click("#dot_undo")
+        self.has("#dot_out", "Total: 1")
+        self.page.click("#dot_clear")
+        self.has("#dot_out", "Total: 0")
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+        for name in ("#dot_undo", "#dot_clear", "#din_start", "#din_stop"):
+            self.assertGreaterEqual(self.page.locator(name).bounding_box()["height"], 44)
+        self.assertIsNone(self.stored())
+
+    def test_dot_dalmatian_keyboard(self):
+        self.picture()
+        self.page.focus("#dot_canvas")
+        for key in ("Enter", "ArrowRight", "ArrowDown", "Space"):
+            self.page.keyboard.press(key)
+        self.has("#dot_out", "Total: 2")
+
+    def test_dot_dalmatian_says_when_not_a_picture(self):
+        self.page.set_input_files("#dot_file", {"name": "a.png", "mimeType": "image/png", "buffer": b"words"})
+        expect(self.page.locator("#dot_out")).to_contain_text("could not be opened")
+        self.assertFalse(self.page.locator("#dot_work").is_visible())
+
 
 if __name__ == "__main__":
     unittest.main()

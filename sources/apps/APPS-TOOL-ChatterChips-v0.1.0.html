@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-y0K0XbGxIvGAPaPOjRSXjWnfT8/MdEZ33XWMytVX3N0='; style-src 'sha256-ss4YfnZZB4f+03aNj6Vm8Fbn4eZ3YZZxak/J122eB1c='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+817xSaUP3QyGSCPuT/5H/d4lrgcso73EDts3dZm214='; style-src 'sha256-Bmh6PVzfqfyJYsBBKXi+GioVGeBFVr88bPzsaWpMG4Y='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Speak up: tap tiles to talk, show a big message, or scan with one switch. Stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -159,6 +159,13 @@ body.scanning{padding-bottom:200px}
 #big_text{flex:1;min-height:0;overflow-y:auto;margin:0;white-space:pre-line;overflow-wrap:anywhere;text-align:center;align-content:safe center;font-weight:700;line-height:1.2;font-size:clamp(2rem,11vw,6rem)}
 #big_text.long{font-size:clamp(1.6rem,7vw,3rem)}
 #big_close{min-height:72px;font-size:1.3rem}
+#prompter{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;padding:var(--s2) var(--s3);border:0;background:var(--bg);color:var(--ink)}
+#prompter[open]{display:flex;flex-direction:column;gap:var(--s2)}
+#prompt_box{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
+#prompt_text{margin:0;padding:30vh 0 70vh;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35;font-weight:600}
+#prompt_text.mirror{transform:scaleX(-1)}
+#prompter .btns,#prompter .fl,#prompter .note{margin:0}
+#prompter .chk label{min-height:44px}
 </style>
 </head>
 <body>
@@ -207,6 +214,16 @@ body.scanning{padding-bottom:200px}
     </details>
 
     <details class="sec">
+      <summary><h2>Scrolling Sloth: teleprompter</h2></summary>
+      <div class="card">
+        <label class="fl">Words to read<textarea id="script" maxlength="20000"></textarea></label>
+        <div class="btns"><button type="button" class="btn" id="prompt_open">Open teleprompter</button></div>
+        <p class="note">Large scrolling words to read aloud. If your device asks for less motion, scrolling waits until you press Start.</p>
+        <p class="out" id="prompt_out" aria-live="polite"></p>
+      </div>
+    </details>
+
+    <details class="sec">
       <summary><h2>Energy and support card</h2></summary>
       <div class="card">
         <fieldset class="chk" id="levels"><legend>How I am doing</legend></fieldset>
@@ -244,6 +261,18 @@ body.scanning{padding-bottom:200px}
 <dialog id="big" aria-label="Big message">
   <p id="big_text"></p>
   <button type="button" class="btn" id="big_close" autofocus>Close</button>
+</dialog>
+<dialog id="prompter" aria-label="Teleprompter">
+  <div id="prompt_box" tabindex="0" role="region" aria-label="Scrolling words. Space starts or pauses."><p id="prompt_text"></p></div>
+  <label class="fl">Speed<input id="prompt_speed" type="range" min="10" max="200" step="5"></label>
+  <label class="fl">Text size<input id="prompt_size" type="range" min="24" max="96" step="4"></label>
+  <div class="chk"><label><input type="checkbox" id="prompt_mirror"><span>Mirror the words</span></label></div>
+  <p class="note" id="prompt_awake" aria-live="polite"></p>
+  <div class="btns">
+    <button type="button" class="btn" id="prompt_play" autofocus>Start</button>
+    <button type="button" class="btn" id="prompt_top">Back to top</button>
+    <button type="button" class="btn" id="prompt_close">Close</button>
+  </div>
 </dialog>
 <script>
 (function () {
@@ -300,9 +329,12 @@ body.scanning{padding-bottom:200px}
   $("tile_cat").value = "mine";
 
   /* saved state */
-  function fresh() { return { app: APP, schema: 1, tiles: [], level: "", helps: {}, note: "", message: "", speed: 1800, voice: "" }; }
+  function fresh() { return { app: APP, schema: 1, tiles: [], level: "", helps: {}, note: "", message: "", speed: 1800, voice: "", script: "", roll: 40, size: 40, mirror: false }; }
+  // saves and copies from before the teleprompter lack its four settings
+  function filled(d) { var f = fresh(); ["script", "roll", "size", "mirror"].forEach(function (k) { if (d[k] === undefined) d[k] = f[k]; }); return d; }
   var data = fresh(), seen = null, held = false, group = "quick", words = [], editing = null;
   function str(v, max) { return typeof v === "string" && v.length <= max; }
+  function within(v, min, max) { return typeof v === "number" && v >= min && v <= max; }
   function valid(d) {
     if (!plain(d) || d.app !== APP || d.schema !== 1 || !Array.isArray(d.tiles) || d.tiles.length > MAX_TILES || !plain(d.helps)) return false;
     var ids = Object.create(null);
@@ -311,7 +343,9 @@ body.scanning{padding-bottom:200px}
       ids[t.id] = true; return true;
     }) && typeof d.level === "string" && (d.level === "" || own(LEVELS, d.level)) &&
       Object.keys(d.helps).every(function (k) { return own(HELPS, k) && typeof d.helps[k] === "boolean"; }) &&
-      str(d.note, 500) && str(d.message, 500) && str(d.voice, 300) && typeof d.speed === "number" && d.speed >= 600 && d.speed <= 5000;
+      str(d.note, 500) && str(d.message, 500) && str(d.voice, 300) && within(d.speed, 600, 5000) &&
+      (d.script === undefined || str(d.script, 20000)) && (d.roll === undefined || within(d.roll, 10, 200)) &&
+      (d.size === undefined || within(d.size, 24, 96)) && (d.mirror === undefined || typeof d.mirror === "boolean");
   }
 
   function tell(text) { $("data_out").textContent = text; if (text) $("data_out").scrollIntoView({ block: "nearest" }); }
@@ -330,7 +364,7 @@ body.scanning{padding-bottom:200px}
     seen = raw;
     if (raw === null) { data = fresh(); held = false; return ""; }
     try { d = JSON.parse(raw); } catch (e) {}
-    if (valid(d)) { data = d; held = false; return ""; }
+    if (valid(d)) { data = filled(d); held = false; return ""; }
     var first = null; try { first = localStorage.getItem(STORE + ".unread"); } catch (e) {}  // the first kept copy is never replaced
     if ((first !== null && first !== raw) || !write(STORE + ".unread", raw)) { held = true; return "Saved data could not be read. It is left untouched, so changes are not saved."; }
     held = false;
@@ -382,6 +416,7 @@ body.scanning{padding-bottom:200px}
   function render() {
     strip(); tiles(); ownList(); form(); voices();
     $("note").value = data.note; $("message").value = data.message; $("speed").value = data.speed; speedText();
+    $("script").value = data.script; prompterLook();
     document.querySelectorAll('input[name="level"]').forEach(function (i) { i.checked = i.value === data.level; });
     Object.keys(HELPS).forEach(function (k) { $("help_" + k).checked = data.helps[k] === true; });
   }
@@ -447,6 +482,57 @@ body.scanning{padding-bottom:200px}
     $("card_out").textContent = lines.length ? "" : "Choose or write something first.";
     if (lines.length) showBig(lines.join("\n\n"));
   });
+
+  /* teleprompter */
+  var prompter = $("prompter"), box = $("prompt_box"), rolling = false, frame = 0, pos = 0, last = 0, lock = null, asking = false;
+  function prompterLook() {
+    $("prompt_speed").value = data.roll; $("prompt_size").value = data.size; $("prompt_mirror").checked = data.mirror;
+    $("prompt_text").style.fontSize = data.size + "px"; $("prompt_text").classList.toggle("mirror", data.mirror);
+  }
+  function release() { if (lock) { lock.release().catch(function () {}); lock = null; } $("prompt_awake").textContent = ""; }
+  function awake() {
+    function no() { $("prompt_awake").textContent = "This device cannot keep the screen awake from here."; }
+    if (!navigator.wakeLock) return no();
+    if (asking || (lock && !lock.released)) return;
+    asking = true;
+    navigator.wakeLock.request("screen").then(function (l) {
+      asking = false; lock = l;
+      if (!rolling) return release();   // paused while the request was on its way
+      $("prompt_awake").textContent = "Keeping the screen awake.";
+    }, function () { asking = false; no(); });
+  }
+  function step(now) {
+    if (!rolling) return;
+    if (Math.abs(box.scrollTop - pos) > 2) pos = box.scrollTop;   // scrolled by hand
+    pos += data.roll * Math.min(now - (last || now), 100) / 1000; last = now;
+    box.scrollTop = pos;
+    if (pos >= box.scrollHeight - box.clientHeight) return roll(false);
+    frame = requestAnimationFrame(step);
+  }
+  function roll(on) {
+    rolling = on; cancelAnimationFrame(frame); $("prompt_play").textContent = on ? "Pause" : "Start";
+    if (!on) return release();
+    pos = box.scrollTop; last = 0; frame = requestAnimationFrame(step); awake();
+  }
+  $("script").addEventListener("input", function () { var v = this.value; change(function () { data.script = v; }); });
+  $("prompt_open").addEventListener("click", function () {
+    var text = $("script").value.trim();
+    $("prompt_out").textContent = text ? "" : "Paste or write some words first.";
+    if (!text) return;
+    stop(); $("prompt_text").textContent = text; prompter.showModal(); box.scrollTop = 0;
+    if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) roll(true);
+  });
+  $("prompt_play").addEventListener("click", function () { roll(!rolling); });
+  $("prompt_top").addEventListener("click", function () { box.scrollTop = 0; pos = 0; });
+  $("prompt_close").addEventListener("click", function () { prompter.close(); });
+  prompter.addEventListener("close", function () { roll(false); });
+  box.addEventListener("keydown", function (e) { if (e.key === " " && !e.repeat) { e.preventDefault(); roll(!rolling); } });
+  [["prompt_speed", "roll"], ["prompt_size", "size"]].forEach(function (p) {
+    $(p[0]).addEventListener("input", function () { var v = Number(this.value); change(function () { data[p[1]] = v; }); });
+  });
+  $("prompt_mirror").addEventListener("change", function () { var v = this.checked; change(function () { data.mirror = v; }); });
+  // the browser drops a wake lock while the page is hidden
+  document.addEventListener("visibilitychange", function () { if (!rolling) return; if (document.hidden) { lock = null; } else { last = 0; awake(); } });
 
   /* one-switch scanning */
   var timer = 0, at = 0;
@@ -539,7 +625,8 @@ body.scanning{padding-bottom:200px}
       var d; try { d = JSON.parse(text); } catch (e) { return no(); }
       if (!valid(d)) return no();
       if (!window.confirm("Replace what is saved on this device with this copy?")) return tell("Not restored: nothing was changed.");
-      data = { app: APP, schema: 1, tiles: d.tiles.map(function (t) { return { id: t.id, cat: t.cat, text: t.text }; }), level: d.level, helps: d.helps, note: d.note, message: d.message, speed: d.speed, voice: d.voice };
+      data = { app: APP, schema: 1, tiles: d.tiles.map(function (t) { return { id: t.id, cat: t.cat, text: t.text }; }), level: d.level, helps: d.helps, note: d.note, message: d.message, speed: d.speed, voice: d.voice, script: d.script, roll: d.roll, size: d.size, mirror: d.mirror };
+      data = filled(data);
       endEdit();
       var kept = save(); render(); if (timer) restart();
       tell(kept ? "Restored." : "Restored for now, but this browser will not save it.");

@@ -213,6 +213,46 @@ class BuzzerBeaver(unittest.TestCase):
         self.click("Words")
         self.assertIn("constructor: 1", self.text("#scores"))
 
+    def test_impasta_imposter_one_player_has_no_word(self):
+        self.click("Imposter")
+        self.assertIn("Impasta Imposter", self.text("#tab-imposta h2"))
+        for bad in ("2", "21", "3.5"):
+            self.page.fill("#players", bad)
+            self.click("Deal the word")
+            self.assertIn("3 to 20", self.text("#msg"))
+        self.page.fill("#players", "3")
+        # first draw picks the word; 2**32 - 1 is above the largest multiple of 3 and must be drawn again; then player 2
+        self.page.evaluate("""() => { let q = [0, 4294967295, 4]; crypto.getRandomValues = a => { a[0] = q.shift(); return a; }; }""")
+        self.click("Deal the word")
+        seen = []
+        for n in (1, 2, 3):
+            self.assertIn("Player %d of 3" % n, self.text("#turn"))
+            self.assertEqual(self.text("#secret"), "")
+            self.page.keyboard.press("Enter")
+            seen.append(self.text("#secret"))
+            self.page.keyboard.press("Enter")
+        self.assertEqual((seen[0], seen[2]), ("apple", "apple"))
+        self.assertIn("imposter", seen[1])
+        self.assertNotIn("apple", self.text("#tab-imposta"))
+        self.click("Reveal the imposter")
+        self.assertIn("Player 2", self.text("#secret"))
+        self.assertIn("apple", self.text("#secret"))
+
+    def test_impasta_secret_is_hidden_on_leaving_and_a_double_tap_skips_nobody(self):
+        self.click("Imposter")
+        self.click("Deal the word")
+        self.click("Show my word")
+        self.click("Bracket")
+        self.click("Imposter")
+        self.assertEqual(self.text("#secret"), "")
+        self.assertIn("Player 1 of", self.text("#turn"))
+        self.click("Show my word")
+        self.page.get_by_role("button", name="Hide and pass on").dblclick()
+        self.assertIn("Player 2 of", self.text("#turn"))
+        self.assertEqual(self.text("#secret"), "")
+        self.click("Delete all")
+        self.assertEqual(self.text("#turn"), "")
+
     def test_bingo_cards(self):
         self.click("Bingo")
         self.page.fill("#howmany", "2")
@@ -297,7 +337,7 @@ class BuzzerBeaver(unittest.TestCase):
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
-            for name in ("Bracket", "Blinds", "Picker", "Words", "Bingo"):
+            for name in ("Bracket", "Blinds", "Picker", "Words", "Bingo", "Imposter"):
                 self.click(name)
                 if name == "Bingo":
                     self.click("Make cards")

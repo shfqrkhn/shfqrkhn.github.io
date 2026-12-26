@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fBq3YH768nfP007U+rASsn+i0SOkjTqGO+X7S97aeuE='; style-src 'sha256-HWkFsLdp3Ns1z7aND6pBh7Xi7u3z4GZuxkk+F3kBeos='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dw9+bl2/xOx4oNN2I5ZugXVsT9M+EUeUIM5WzmpD+a0='; style-src 'sha256-HWkFsLdp3Ns1z7aND6pBh7Xi7u3z4GZuxkk+F3kBeos='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Party night tools on one phone: bracket, blind timer, name picker, word game, bingo cards.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -176,6 +176,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="picker">Picker</button>
       <button class="btn" type="button" data-tab="words">Words</button>
       <button class="btn" type="button" data-tab="bingo">Bingo</button>
+      <button class="btn" type="button" data-tab="imposta">Imposter</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -231,6 +232,16 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <label class="tick"><input id="free" type="checkbox"> Free square in the middle</label>
       <div class="row"><button class="btn main" type="button" id="deal">Make cards</button><button class="btn" type="button" id="print">Print cards</button></div>
       <div id="cards"></div>
+    </section>
+
+    <section class="card" id="tab-imposta" hidden>
+      <h2>Impasta Imposter: find the player with no word</h2>
+      <p class="note">Pass the phone round. Everyone sees the same secret word, except one random imposter. Talk, vote, then reveal. A round is not saved.</p>
+      <label class="field">Players (3 to 20) <input id="players" type="number" min="3" max="20" step="1" value="4" inputmode="numeric"></label>
+      <button class="btn" type="button" id="impDeal">Deal the word</button>
+      <p class="mid" id="turn" aria-live="polite"></p>
+      <p class="big" id="secret" aria-live="polite"></p>
+      <div class="row"><button class="btn main" type="button" id="impShow" hidden>Show my word</button><button class="btn main" type="button" id="impHide" hidden>Hide and pass on</button><button class="btn main" type="button" id="impReveal" hidden>Reveal the imposter</button></div>
     </section>
 
     <section class="card">
@@ -621,6 +632,41 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   });
   $("print").addEventListener("click", function () { window.print(); });
 
+  // ----- imposter: kept in memory only, so the secret is never written anywhere -----
+  var imp = null;   // { count, word, spy, at, open, told }
+  function paintImp() {
+    var turn = "", text = "";
+    if (imp && imp.at < imp.count) {
+      turn = "Player " + (imp.at + 1) + " of " + imp.count + ": take the phone. No peeking by others.";
+      if (imp.open) text = imp.at === imp.spy ? "You are the imposter. You have no word." : WORDS[imp.word];
+    } else if (imp) {
+      turn = "Everyone has had a turn. Talk, vote, then reveal.";
+      if (imp.told) text = "Player " + (imp.spy + 1) + " was the imposter. The word was " + WORDS[imp.word] + ".";
+    }
+    $("turn").textContent = turn; $("secret").textContent = text;
+    $("impShow").hidden = !imp || imp.at >= imp.count || imp.open;
+    $("impHide").hidden = !imp || !imp.open;
+    $("impReveal").hidden = !imp || imp.at < imp.count || imp.told;
+  }
+  function impStep(id, fn) {   // the second click of a double tap is ignored, so no player is skipped
+    $(id).addEventListener("click", function (e) {
+      if (e.detail > 1) return;
+      fn(); paintImp();
+      var next = ["impShow", "impHide", "impReveal", "impDeal"].filter(function (b) { return !$(b).hidden; })[0];
+      $(next).focus();
+    });
+  }
+  $("impDeal").addEventListener("click", function () {
+    var n = Number($("players").value);
+    if (!(n >= 3 && n <= 20 && Math.floor(n) === n)) { say("Give 3 to 20 players."); return; }
+    say(""); var word = rand(WORDS.length);
+    imp = { count: n, word: word, spy: rand(n), at: 0, open: false, told: false };
+    paintImp(); $("impShow").focus();
+  });
+  impStep("impShow", function () { imp.open = true; });
+  impStep("impHide", function () { imp.open = false; imp.at++; });
+  impStep("impReveal", function () { imp.told = true; });
+
   // ----- look -----
   function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
   function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
@@ -635,6 +681,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   function show(name) {
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
     document.body.classList.toggle("bingo-open", name === "bingo");
+    if (imp) { imp.open = false; paintImp(); }
   }
   all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
   function paint() { paintBracket(); paintBlinds(); paintPicker(); paintWords(); paintBingo(); }
@@ -657,7 +704,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   $("wipe").addEventListener("click", function () {
     if (!confirm("Delete all BuzzerBeaver data on this device?")) return;
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) { say("Could not delete on this device."); return; }
-    held = false; last = null; data = fresh(); paint(); say("All deleted.");
+    held = false; last = null; data = fresh(); imp = null; paintImp(); paint(); say("All deleted.");
   });
   $("look").addEventListener("click", function () {
     var cur = root.getAttribute("data-look") || look;
