@@ -15,7 +15,7 @@ import zlib
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vendor_inline import expand_source  # noqa: E402  the libraries are inlined by the build
@@ -60,6 +60,13 @@ def docx():
         for name, body in parts.items():
             z.writestr(name, body)
     return out.getvalue()
+
+
+def wav():
+    """Half a second of quiet 8-bit mono sound."""
+    data = bytes([128, 140] * 2000)
+    return (b"RIFF" + struct.pack("<I", 36 + len(data)) + b"WAVEfmt " + struct.pack("<IHHIIHH", 16, 1, 1, 8000, 8000, 1, 8)
+            + b"data" + struct.pack("<I", len(data)) + data)
 
 
 def exif():
@@ -369,6 +376,48 @@ class FileFalcon(unittest.TestCase):
         self.open("broken.docx", b"PK\x03\x04\0\0\0\0")
         button.press("Enter")
         self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('could not be turned')")
+
+    def test_media_policy_allows_blob_only(self):
+        text = SOURCE.read_text("utf8")
+        self.assertEqual(re.findall("media-src ([^;\"]+)", text), ["blob:"])
+
+    def test_sound_plays_from_a_blob_address(self):
+        self.open("beep.wav", wav())
+        player = self.page.locator("#view audio")
+        self.assertTrue(player.evaluate("e => e.controls && !e.autoplay && e.src.startsWith('blob:')"))
+        self.assertTrue(player.get_attribute("aria-label"))
+        self.page.wait_for_function("() => document.querySelector('#view audio').duration > 0.4")
+        self.assertIn("Playback Puffin", self.text("#view"))
+        self.assertGreaterEqual(player.bounding_box()["height"], 44)
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+        address = player.get_attribute("src")
+        self.open("a.txt", b"words")
+        self.assertEqual(self.page.locator("#view audio").count(), 0)
+        self.assertFalse(self.page.evaluate("u => fetch(u).then(() => true, () => false)", address))
+        self.errors.clear()  # the refused fetch above is reported by the page's policy
+
+    def test_video_plays(self):
+        data = self.page.evaluate("""() => new Promise(done => {
+            const c = document.createElement('canvas'); c.width = 640; c.height = 360; const g = c.getContext('2d');
+            const r = new MediaRecorder(c.captureStream(30), {mimeType: 'video/webm'}), parts = [];
+            r.ondataavailable = e => parts.push(e.data);
+            r.onstop = async () => done(Array.from(new Uint8Array(await new Blob(parts).arrayBuffer())));
+            let n = 0; const t = setInterval(() => { g.fillStyle = n % 2 ? '#f00' : '#00f'; g.fillRect(0, 0, 640, 360);
+              if (++n > 10) { clearInterval(t); r.stop(); } }, 40);
+            r.start(); })""")
+        self.open("clip.webm", bytes(data))
+        self.page.wait_for_function("() => document.querySelector('#view video').videoWidth === 640")
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+
+    def test_media_the_browser_cannot_play_is_said(self):
+        self.open("broken.mp4", b"\0\0\0\x18ftypisom\0\0\0\0isommp41" + bytes(64))
+        expect(self.page.locator("#view")).to_contain_text("This browser cannot play this file")
+        self.assertEqual(self.page.locator("#view video, #view audio").count(), 0)
+        self.assertEqual(self.page.locator("#view pre").count(), 1)
+
+    def test_a_name_alone_gets_no_player(self):
+        self.open("fake.mp3", b"just words")
+        self.assertEqual(self.page.locator("#view video, #view audio").count(), 0)
 
     def test_nothing_about_files_is_saved(self):
         self.open("secret.txt", b"secret words")

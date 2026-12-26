@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O4byr7DQXOYvFY74YjBfvEN6OMR2+DemiPKxZ36TTj8='; style-src 'sha256-1p/J5IwPKbhHcP+tt6ilUFUcYiOekKPINI9oWQbvcxc='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ugdjw4LAGeHKSxiqCFPEnadktBh6y+FYdjbneRuYC8Y='; style-src 'sha256-eE93XrNg1C5jmlzLVOyMk+GGYPJjA6y8uZF+HqRJ9fY='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Test your keyboard, mouse, touch screen, game controller, screen and speakers.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -135,6 +135,11 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 .page h3{margin:var(--s3) 0 var(--s1);font-size:1rem}
 .row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin:var(--s2) 0}
 .note{color:var(--mut);font-size:.9rem}
+.field{display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0;margin:var(--s2) 0}
+.field input,.field textarea{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.field textarea{min-height:130px;resize:vertical}
+#sheet{border:1px solid var(--line);border-radius:10px;padding:var(--s3);overflow-wrap:anywhere}
+#sheet p{white-space:pre-wrap;margin:var(--s1) 0}
 .big{font-size:1.3rem;font-weight:700;overflow-wrap:anywhere;min-height:1.5em}
 .chips{list-style:none;margin:var(--s1) 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .chips li{padding:2px 8px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere;min-width:0}
@@ -153,6 +158,7 @@ dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:n
 #fill[data-colour=black]{background:#000}
 #fill:focus-visible{outline:0}
 html:has(dialog[open]){scrollbar-gutter:auto;overflow:hidden}
+@media print{body.help-open .skip,body.help-open .ph,body.help-open .modes,body.help-open .page>p,body.help-open .page>section:not(#tab-help),body.help-open #tab-help>:not(#sheet){display:none!important}body.help-open{background:#fff}body.help-open .card{border:0;padding:0;background:none;box-shadow:none}#sheet,#sheet *{color:#000}#sheet{border:0;padding:0}}
 </style>
 </head>
 <body>
@@ -175,6 +181,7 @@ html:has(dialog[open]){scrollbar-gutter:auto;overflow:hidden}
       <button class="btn" type="button" data-tab="screen">Screen</button>
       <button class="btn" type="button" data-tab="sound">Sound</button>
       <button class="btn" type="button" data-tab="device">Device</button>
+      <button class="btn" type="button" data-tab="help">Help</button>
     </nav>
 
     <section class="card" id="tab-keys">
@@ -243,6 +250,35 @@ html:has(dialog[open]){scrollbar-gutter:auto;overflow:hidden}
       <h2>What this page can see about your device</h2>
       <dl id="facts"></dl>
       <p>Nothing is sent anywhere. The camera and microphone are not used.</p>
+    </section>
+
+    <section class="card" id="tab-help" hidden>
+      <h2>TurnItOffTurnip: a printable tech help sheet</h2>
+      <p>Fill it in for a relative, then print it. Nothing you type is saved, so print before you leave. Do not type or write any password on it.</p>
+      <label class="field">Sheet for <input id="hFor" type="text" maxlength="80" autocomplete="off"></label>
+      <label class="field">Who to call <input id="hWho" type="text" maxlength="80" autocomplete="off"></label>
+      <label class="field">Phone number <input id="hPhone" type="text" maxlength="80" autocomplete="off" inputmode="tel"></label>
+      <label class="field">Good times to call <input id="hWhen" type="text" maxlength="80" autocomplete="off"></label>
+      <label class="field">How to restart <textarea id="hRestart" maxlength="800">1. Save your work if you can.
+2. Choose Restart from the power menu.
+3. If it is frozen, hold the power button until the screen goes black.
+4. Wait ten seconds, then press the power button once.</textarea></label>
+      <label class="field">Common steps <textarea id="hSteps" maxlength="1200">No internet: check Wi-Fi is on, then unplug the router for 30 seconds.
+No sound: check the volume and mute, and unplug headphones.
+Will not turn on: plug in the charger and wait 15 minutes.</textarea></label>
+      <div class="row"><button class="btn main" type="button" id="hPrint">Print the sheet</button></div>
+      <div id="sheet">
+        <h3>Tech help for <span data-from="hFor"></span></h3>
+        <p><strong>Call:</strong> <span data-from="hWho"></span></p>
+        <p><strong>Phone:</strong> <span data-from="hPhone"></span></p>
+        <p><strong>Good times to call:</strong> <span data-from="hWhen"></span></p>
+        <h3>How to restart</h3>
+        <p data-from="hRestart"></p>
+        <h3>Common steps</h3>
+        <p data-from="hSteps"></p>
+        <h3>Stay safe</h3>
+        <p>Do not write passwords on this sheet. If someone you do not know calls or a pop-up says your device has a problem, do nothing they ask and call the person above.</p>
+      </div>
     </section>
   </main>
 </div>
@@ -488,11 +524,20 @@ html:has(dialog[open]){scrollbar-gutter:auto;overflow:hidden}
     window.addEventListener(n, function () { paintFacts(); if (tab === "touch") sizeCanvas(); });
   });
 
+  // ----- help sheet: typed text goes to the sheet and nowhere else -----
+  function paintSheet() {
+    all("[data-from]").forEach(function (n) { n.textContent = $(n.getAttribute("data-from")).value || "________________"; });
+  }
+  all("#tab-help input,#tab-help textarea").forEach(function (f) { f.addEventListener("input", paintSheet); });
+  $("hPrint").addEventListener("click", function () { window.print(); });
+  paintSheet();
+
   // ----- tabs -----
   function show(name) {
     tab = name;
     if (name !== "keys") { setCapture(false); release(); }
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
+    document.body.classList.toggle("help-open", name === "help");
     if (name === "touch") sizeCanvas();
     if (name === "device") paintFacts();
     watchPads();

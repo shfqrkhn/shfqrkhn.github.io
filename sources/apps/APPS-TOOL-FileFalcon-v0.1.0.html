@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-njT7ZFv5FgThoM6F9YtpHdV4Eou0lZnPmKmiluYTWzg='; style-src 'sha256-Nd8FN6VxdrGPNUUI9CRjZUle1SIGHeoFodnGm47nZPA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-5TV6XPSFrfxDsy2SCQZPDinCO5Qex0m3WkjFDgirj4E='; style-src 'sha256-ysMudnwTZmcUdIsQCL8DoOodpmzgd+fccsxvJY+rD0k='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Open and tidy files on your own device. Nothing is uploaded.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -146,6 +146,8 @@ td{white-space:pre-wrap;min-width:5em;overflow-wrap:anywhere}
 #boxes li{display:flex;gap:var(--s2);align-items:center;justify-content:space-between}
 #msg{min-height:1.5em;margin:var(--s2) 0}
 input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:inherit}
+#view audio,#view video{display:block;width:100%;max-width:100%;min-height:44px;margin:var(--s2) 0}
+#view video{max-height:70vh}
 </style>
 </head>
 <body>
@@ -258,8 +260,8 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
     ["\x1f\x8b", "Gzip archive", "gz tgz", ""], ["7z\xbc\xaf\x27\x1c", "7-Zip archive", "7z", ""], ["Rar!\x1a\x07", "RAR archive", "rar cbr", ""],
     ["MZ", "Windows program or library", "exe dll sys scr com", ""], ["\x7fELF", "Linux program or library", "so elf bin o", ""],
     ["SQLite format 3\x00", "SQLite database", "db sqlite sqlite3", ""],
-    ["ID3", "MP3 audio", "mp3", ""], ["fLaC", "FLAC audio", "flac", ""], ["OggS", "Ogg audio or video", "ogg oga ogv opus", ""],
-    ["\x1a\x45\xdf\xa3", "Matroska or WebM video", "mkv webm mka", ""]
+    ["ID3", "MP3 audio", "mp3", "audio/mpeg"], ["fLaC", "FLAC audio", "flac", "audio/flac"], ["OggS", "Ogg audio or video", "ogg oga ogv opus", "audio/ogg"],
+    ["\x1a\x45\xdf\xa3", "Matroska or WebM video", "mkv webm mka", "video/webm"]
   ];
   function textOf(bytes) {   // null: not text
     var enc = starts(bytes, "\xff\xfe") ? "utf-16le" : starts(bytes, "\xfe\xff") ? "utf-16be" : "utf-8", s;
@@ -272,14 +274,14 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
     for (var i = 0; i < MAGIC.length; i++) if (starts(b, MAGIC[i][0])) return r(MAGIC[i][1], MAGIC[i][2], MAGIC[i][3]);
     if (starts(b, "RIFF")) {
       if (starts(b, "WEBP", 8)) return r("WebP image", "webp", "image");
-      if (starts(b, "WAVE", 8)) return r("WAV audio", "wav", "");
-      if (starts(b, "AVI ", 8)) return r("AVI video", "avi", "");
+      if (starts(b, "WAVE", 8)) return r("WAV audio", "wav", "audio/wav");
+      if (starts(b, "AVI ", 8)) return r("AVI video", "avi", "video/x-msvideo");
     }
     if (starts(b, "ftyp", 4)) {
       var brand = ascii(b, 8, 4);
       if (/^avi[fs]/.test(brand)) return r("AVIF image", "avif", "image");
       if (/^(hei|hev|mif|msf)/.test(brand)) return r("HEIC or HEIF image (not opened in this version)", "heic heif", "");
-      return r("MP4 or QuickTime media", "mp4 m4a m4v mov 3gp", "");
+      return r("MP4 or QuickTime media", "mp4 m4a m4v mov 3gp", brand === "M4A " ? "audio/mp4" : "video/mp4");
     }
     if (starts(b, "BM") && b.length > 26 && b[6] === 0 && b[7] === 0 && b[8] === 0 && b[9] === 0) return r("BMP image", "bmp dib", "image");
     var s = textOf(b.subarray(0, MAX_READ));
@@ -533,6 +535,30 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
     download(new Blob([text + "\n"], { type: "text/markdown" }), (dot > 0 ? from.file.name.slice(0, dot) : from.file.name) + ".md");
   }
 
+  // ----- sound and video (Playback Puffin) -----
+  var media = "";   // the blob: address of the open sound or video
+  function dropMedia() { if (media) URL.revokeObjectURL(media); media = ""; }
+  // Only reached when the first bytes are a sound or video kind; the name only picks sound or picture inside that kind.
+  function showMedia(file, bytes, mime, ext, mine) {
+    if (ext === "ogv") mime = "video/ogg";
+    else if (ext === "m4a") mime = "audio/mp4";
+    else if (ext === "mka") mime = "audio/webm";
+    var sound = mime.indexOf("audio/") === 0, player = el(sound ? "audio" : "video");
+    player.controls = true; player.preload = "metadata"; player.playsInline = true;
+    player.setAttribute("aria-label", (sound ? "Sound" : "Video") + " player for the opened file");
+    player.addEventListener("error", function () {
+      if (mine !== turn) return;
+      dropMedia(); $("view").textContent = "";
+      note("This browser cannot play this file. It may be damaged, or in a format this browser does not support."); showHex(bytes);
+    });
+    player.addEventListener("loadedmetadata", function () {
+      if (mine === turn && !sound && !player.videoWidth) note("No picture to show: either the file holds sound only, or this browser cannot decode its picture.");
+    });
+    note("Playback Puffin: plays this " + (sound ? "sound" : "video") + " here on your device. Nothing is uploaded.");
+    media = URL.createObjectURL(file.slice(0, file.size, mime));
+    player.src = encodeURI(media); $("view").appendChild(player);
+  }
+
   // ----- picture and cover boxes -----
   var picture = null, boxes = [], drag = null, turn = 0;
   function cover(g, box) {
@@ -613,7 +639,7 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
     if (picture) { picture.close(); picture = null; }
     boxes = []; drag = null; paintBoxes(); $("photo").width = $("photo").height = 0;
     report.hidden = true; report.removeAttribute("data-done"); $("editor").hidden = $("details").hidden = $("mdBox").hidden = true; source = null;
-    $("view").textContent = ""; $("exif").textContent = ""; $("hash").textContent = "Working..."; say("Reading...");
+    dropMedia(); $("view").textContent = ""; $("exif").textContent = ""; $("hash").textContent = "Working..."; say("Reading...");
     var bytes = new Uint8Array(await (big ? file.slice(0, MAX_READ) : file).arrayBuffer());
     if (mine !== turn) return;
     var dot = file.name.lastIndexOf("."), ext = dot < 0 ? "" : file.name.slice(dot + 1).toLowerCase(), kind = detect(bytes, ext);
@@ -627,7 +653,12 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
       : ext === "docx" && starts(bytes, "PK\x03\x04") ? "docx" : "";
     if (type && !big) { source = { file: file, type: type, ext: ext }; $("mdBox").hidden = false; }
     report.hidden = false;
-    if (big) { $("hash").textContent = "Not worked out: the file is over 50 MB."; note("This file is over 50 MB, so only its start was checked and it is not shown."); }
+    var plays = /^(audio|video)\//.test(kind.show);
+    if (big) {
+      $("hash").textContent = "Not worked out: the file is over 50 MB.";
+      note("This file is over 50 MB, so only its start was checked" + (plays ? "." : " and it is not shown."));
+      if (plays) showMedia(file, bytes, kind.show, ext, mine);   // the player reads the file in pieces, so size does not matter
+    }
     else {
       hash(bytes, mine).catch(function () { if (mine === turn) $("hash").textContent = "Could not be worked out."; });
       if (kind.show === "image" || kind.show === "tiff" || /^HEIC/.test(kind.label)) {
@@ -643,6 +674,7 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
       else if (text !== null && kind.show === "json") showJson(text, partial);
       else if (text !== null) showText(text, partial);
       else if (kind.show === "image") await showPicture(file, bytes, mine);
+      else if (plays) showMedia(file, bytes, kind.show, ext, mine);
       else if (bytes.length) showHex(bytes);
       else note("There is nothing in this file.");
     }

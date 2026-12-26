@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vB57786jOaju/lWKlqBPmdBW3FJAw064+7EJzJ9U2jk='; style-src 'sha256-QMnMEUlKPtG/qXeN4OCWIrd4J25i+lsoTIc9olJDjuI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xYSST4XA4qbJ6GhJ/5ewhOpRb9tIVvRt3ZKNq6GMF7U='; style-src 'sha256-NL2BGG1bteuFMVJZpiuK6ZU6pKF0ugm3vuyCJL2wIn0='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Family stories that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -126,11 +126,11 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 :root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
 :root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
 /* OMNEVUM KIT:END */
-select,textarea,input[type=text],input[type=number],input[type=password]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+select,textarea,input[type=text],input[type=number],input[type=password],input[type=date]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 textarea{min-height:96px;resize:vertical}
 .btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;overflow-wrap:anywhere}
 .btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
-.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:var(--s2) 0}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:var(--s2) 0}
 .modes .btn{min-width:0;padding:6px 2px}
 .page h2{margin-top:0}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s2);align-items:end;margin:var(--s2) 0}
@@ -143,6 +143,7 @@ textarea{min-height:96px;resize:vertical}
 .tree,.tree ul{margin:var(--s1) 0;padding-left:var(--s4)}
 .tree li{margin:var(--s1) 0;overflow-wrap:anywhere}
 .note{color:var(--mut);font-size:.9rem;overflow-wrap:anywhere}
+.said{white-space:pre-wrap}
 #msg{min-height:1.5em;margin:var(--s2) 0}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 #book{display:none}
@@ -167,6 +168,8 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="stories">Stories</button>
       <button class="btn" type="button" data-tab="tree">Tree</button>
       <button class="btn" type="button" data-tab="timeline">Timeline</button>
+      <button class="btn" type="button" data-tab="daily">Question</button>
+      <button class="btn" type="button" data-tab="letters">Letters</button>
     </nav>
     <p id="msg" role="status"></p>
     <div class="card" id="conflict" hidden>
@@ -209,6 +212,26 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <ul class="lines" id="timeline"></ul>
     </section>
 
+    <section class="card" id="tab-daily" hidden>
+      <h2>Quizzical Quokka: question of the day</h2>
+      <p class="note">One family question for each date on this device.</p>
+      <p><b id="dailyQuestion"></b></p>
+      <label class="field">Who is answering <input id="dailyWho" type="text" maxlength="80" autocomplete="off"></label>
+      <label class="field">Answer <textarea id="dailyText" maxlength="4000" rows="3"></textarea></label>
+      <div class="row"><button class="btn main" type="button" id="dailySave">Save answer</button></div>
+      <h2>Past answers</h2>
+      <ul class="lines" id="dailyPast"></ul>
+    </section>
+
+    <section class="card" id="tab-letters" hidden>
+      <h2>Postdated Possum: letters to open later</h2>
+      <p class="note">A letter is shown closed until its date. A web page cannot truly enforce the date: changing this device's clock opens it early. The words are stored readably on this device.</p>
+      <div class="fields"><label>Who it is for <input id="letterTo" type="text" maxlength="80" autocomplete="off"></label><label>Open on <input id="letterDate" type="date" max="2999-12-31"></label></div>
+      <label class="field">Letter <textarea id="letterText" maxlength="4000" rows="6"></textarea></label>
+      <div class="row"><button class="btn main" type="button" id="letterSave">Seal letter</button></div>
+      <ul class="lines" id="letters"></ul>
+    </section>
+
     <section class="card">
       <h2>Your data</h2>
       <div class="row"><button class="btn" type="button" id="print">Print pages</button></div>
@@ -226,7 +249,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 (function () {
   "use strict";
   var STORE = "omn.apps.memoirmarmot.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
-  var ROUNDS = 600000, MAX_SAVED = 2000000, MAX_FILE = 20000000, MAX_PEOPLE = 200, MAX_EVENTS = 100;
+  var ROUNDS = 600000, MAX_SAVED = 2000000, MAX_FILE = 20000000, MAX_PEOPLE = 200, MAX_EVENTS = 100, MAX_DAILY = 4000, MAX_LETTERS = 200;
   // id, label, questions. Question ids are the theme id plus the position, so only add at the end.
   var THEMES = [
     ["childhood", "Childhood", ["What is the first place you remember living?", "What did you like to play, and with whom?", "Who looked after you, and what were they like?", "What got you into trouble?", "What did an ordinary day look like?"]],
@@ -237,10 +260,44 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     ["people", "Friends and love", ["Who was your closest friend when young?", "How did you meet the people closest to you?", "What did you do for fun together?", "Who do you miss?", "What makes a good friend?"]],
     ["looking", "Looking back", ["What big events did you live through?", "What was a hard time, and what got you through?", "What are you proud of?", "What has changed most in your lifetime?", "What would you like your family to know?"]]
   ];
+  // Question of the day. Saved answers hold the position, so only add at the end.
+  var DAILY = [
+    "What made you laugh this week?",
+    "What is the best thing you have eaten lately?",
+    "Which small job do you secretly enjoy?",
+    "If today had a theme song, what would it be?",
+    "What did someone do for you recently that you liked?",
+    "Which place would you go back to tomorrow if you could?",
+    "What is something you want to learn?",
+    "What smell takes you straight back somewhere?",
+    "If our home had a mascot, what should it be?",
+    "What are you looking forward to?",
+    "Which rule would you add to this household for one day?",
+    "What was the hardest part of your week?",
+    "What is a thing you are better at than you used to be?",
+    "Who would you like to hear from?",
+    "What would you cook if nothing could go wrong?",
+    "Which animal would be worst at your job or school day?",
+    "What is the most useful thing you own?",
+    "What would you like more of at weekends?",
+    "Which story do you never get tired of hearing?",
+    "What surprised you lately?",
+    "If you could rename one day of the week, what would you call it?",
+    "What is your favourite way to spend a rainy hour?",
+    "What did you make, fix or finish recently?",
+    "Which sound do you like best?",
+    "What would you put in a box to open in ten years?",
+    "What is something kind you could do tomorrow?",
+    "Which word or saying do you use too much?",
+    "What did you want for a birthday and still remember?",
+    "If you had a free afternoon together, what should we do?",
+    "What are you glad about today?",
+    "Which chore would you hand to a robot first?"
+  ];
   var QUESTIONS = {};
   THEMES.forEach(function (t) { t[2].forEach(function (q, i) { QUESTIONS[t[0] + (i + 1)] = q; }); });
 
-  function fresh() { return { app: "memoirmarmot", schema: 1, people: [] }; }
+  function fresh() { return { app: "memoirmarmot", schema: 1, people: [], daily: [], letters: [] }; }
 
   // One validator for storage and restore: returns a clean copy or throws.
   function need(ok) { if (!ok) throw new Error("bad data"); }
@@ -251,6 +308,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   function year(v) { need(v === null || isYear(v)); return v; }
   function arr(v, max, fn) { need(Array.isArray(v) && v.length <= max); return v.map(fn); }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function day(v) { need(/^\d{4}-\d{2}-\d{2}$/.test(str(v, 10))); return v; }
   function clean(v) {
     obj(v); need(v.app === "memoirmarmot" && v.schema === 1);
     var ids = new Map();
@@ -271,7 +329,15 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       seen.set(p.id, 2);
     }
     people.forEach(walk);
-    return { app: "memoirmarmot", schema: 1, people: people };
+    // Saves and copies from before the question and the letters have neither list.
+    var daily = arr(v.daily === undefined ? [] : v.daily, MAX_DAILY, function (d) {
+      obj(d); need(Number.isInteger(d.q) && d.q >= 0 && d.q < DAILY.length);
+      return { date: day(d.date), q: d.q, who: words(d.who, 80), text: words(d.text, 4000) };
+    });
+    var letters = arr(v.letters === undefined ? [] : v.letters, MAX_LETTERS, function (l) {
+      obj(l); return { to: words(l.to, 80), written: day(l.written), open: day(l.open), text: words(l.text, 4000) };
+    });
+    return { app: "memoirmarmot", schema: 1, people: people, daily: daily, letters: letters };
   }
 
   function $(id) { return document.getElementById(id); }
@@ -410,9 +476,74 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     list.forEach(function (m) { line.appendChild(el("li", m[0] + ": " + m[1])); });
     if (!list.length) line.appendChild(el("li", "Add a birth year or a life event."));
   }
+  // ----- question of the day and letters -----
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function pick(date) { var p = date.split("-"); return Math.floor(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000) % DAILY.length; }
+  var shownDay = "";   // the date whose question is on screen
+  function paintDaily() {
+    shownDay = today(); $("dailyQuestion").textContent = DAILY[pick(shownDay)];
+    var box = $("dailyPast"); box.textContent = "";
+    data.daily.slice().sort(function (a, b) { return b.date.localeCompare(a.date); }).forEach(function (d, i) {
+      var li = el("li", null, "line"), words = el("span"), x = el("button", "×", "btn");
+      words.appendChild(el("b", d.date + ", " + d.who));
+      words.appendChild(el("div", DAILY[d.q], "note")); words.appendChild(el("div", d.text, "said"));
+      x.type = "button"; x.setAttribute("aria-label", "Remove answer " + (i + 1));
+      x.addEventListener("click", function () {
+        if (!confirm("Delete this answer?")) return;
+        data.daily.splice(data.daily.indexOf(d), 1); save(); paintDaily(); $("dailyWho").focus();
+      });
+      li.appendChild(words); li.appendChild(x); box.appendChild(li);
+    });
+    if (!data.daily.length) box.appendChild(el("li", "No answers yet."));
+  }
+  function isOpen(l) { return today() >= l.open; }
+  function paintLetters() {
+    var box = $("letters"); box.textContent = "";
+    data.letters.forEach(function (l, i) {
+      var li = el("li", null, "line"), words = el("span"), x = el("button", "×", "btn");
+      words.appendChild(el("b", "For " + l.to));
+      words.appendChild(el("div", "Written " + l.written + ". " + (isOpen(l) ? "Ready since " : "Closed until ") + l.open + ".", "note"));
+      if (isOpen(l)) {
+        var b = el("button", "Open", "btn"), body = el("div", null, "said");
+        b.type = "button"; b.setAttribute("aria-label", "Open letter " + (i + 1)); b.setAttribute("aria-expanded", "false");
+        b.addEventListener("click", function () {
+          var on = !body.textContent; body.textContent = on ? l.text : ""; b.setAttribute("aria-expanded", on ? "true" : "false");
+        });
+        words.appendChild(b); words.appendChild(body);
+      }
+      x.type = "button"; x.setAttribute("aria-label", "Remove letter " + (i + 1));
+      x.addEventListener("click", function () {
+        if (!confirm("Delete this letter?")) return;
+        data.letters.splice(data.letters.indexOf(l), 1); save(); paintLetters(); $("letterTo").focus();
+      });
+      li.appendChild(words); li.appendChild(x); box.appendChild(li);
+    });
+    if (!data.letters.length) box.appendChild(el("li", "No letters yet."));
+  }
+  $("dailySave").addEventListener("click", function () {
+    var who = $("dailyWho").value.trim(), text = $("dailyText").value.trim(), date = shownDay;
+    if (!who || !text) { say("Say who is answering and write an answer."); return; }
+    var at = data.daily.findIndex(function (d) { return d.date === date && d.who === who; });
+    if (at < 0 && data.daily.length >= MAX_DAILY) { say("This list is full (" + MAX_DAILY + " answers)."); return; }
+    data.daily[at < 0 ? data.daily.length : at] = { date: date, q: pick(date), who: who, text: text };
+    $("dailyText").value = ""; say("");
+    var ok = save(); paintDaily(); if (ok) say("Answer saved.");
+  });
+  $("letterSave").addEventListener("click", function () {
+    var to = $("letterTo").value.trim(), open = $("letterDate").value, text = $("letterText").value.trim();
+    if (!to || !text || !open) { say("Say who it is for, pick a date and write the letter."); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(open) || open <= today()) { say("Pick a date after today."); return; }
+    if (data.letters.length >= MAX_LETTERS) { say("This list is full (" + MAX_LETTERS + " letters)."); return; }
+    data.letters.push({ to: to, written: today(), open: open, text: text });
+    $("letterTo").value = ""; $("letterDate").value = ""; $("letterText").value = ""; say("");
+    var ok = save(); paintLetters(); if (ok) say("Letter sealed.");
+  });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { paintLetters(); if (!$("dailyText").value) paintDaily(); } });
+
   function paint() {   // repaint everything and put the keyboard back where it was
     var at = document.activeElement && document.activeElement.id;
-    paintWho(); paintEditor(); paintQuestions(); paintViews();
+    paintWho(); paintEditor(); paintQuestions(); paintViews(); paintDaily(); paintLetters();
     if (at && $(at) && document.activeElement !== $(at)) $(at).focus();
   }
 
@@ -484,6 +615,14 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       });
       box.appendChild(s);
     });
+    if (data.daily.length) {
+      var asked = el("section"); asked.appendChild(el("h2", "Questions of the day"));
+      data.daily.forEach(function (d) { asked.appendChild(el("h4", d.date + ", " + d.who + ": " + DAILY[d.q])); asked.appendChild(el("p", d.text)); });
+      box.appendChild(asked);
+    }
+    data.letters.filter(isOpen).forEach(function (l) {   // closed letters are never printed
+      var s = el("section"); s.appendChild(el("h2", "Letter for " + l.to + ", written " + l.written)); s.appendChild(el("p", l.text)); box.appendChild(s);
+    });
     var list = moments(); if (!list.length) return;
     var last = el("section"), ul = el("ul"); last.appendChild(el("h2", "Timeline"));
     list.forEach(function (m) { ul.appendChild(el("li", m[0] + ": " + m[1])); });
@@ -543,7 +682,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     if (!confirm("Delete all MemoirMarmot data on this device?")) return;
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) { say("Could not delete on this device."); return; }
     held = false; base = null; dirty = false; setConflict(false); data = fresh(); sel = "";
-    all("input").forEach(function (i) { i.value = ""; }); paint(); say("All deleted.");
+    all("input,textarea").forEach(function (i) { i.value = ""; }); paint(); say("All deleted.");
   });
 
   // ----- controls -----
@@ -568,7 +707,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     if (save()) say("Saved this version.");
     $("main").focus();
   });
-  window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", function (e) { if (dirty || $("dailyText").value || $("letterText").value) { e.preventDefault(); e.returnValue = ""; } });
   $("look").addEventListener("click", function () {
     var cur = root.getAttribute("data-look") || look;
     look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; write(HUB, p); paintLook();

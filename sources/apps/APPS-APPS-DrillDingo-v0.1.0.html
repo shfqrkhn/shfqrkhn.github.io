@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WPGEHGFwnrWFzPiW8osFGciD660kLCYEO6hStEqGoqk='; style-src 'sha256-JyZ8v+1+Kskx3VHeUGCNkvql+Riw2CV3QqBgEGWJyVY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JGyNu8++5+ceOviihj0C5n/8YZBXa90FN1HMlIF8dvM='; style-src 'sha256-A3ho1iJV/4WcwAU+c9ZiMIN9t3C0CHyYBX9Y4RPtwOQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Short drills for tables, alphabets, clocks and sums that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -154,6 +154,12 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .dial text{fill:var(--fg);font:700 16px var(--type-ui);text-anchor:middle;dominant-baseline:central}
 .dial #wedge{fill:#d9534f}
 .note{color:var(--mut);font-size:.9rem}
+.q.say3{font-size:1.4rem}
+.accents{display:flex;flex-wrap:wrap;gap:4px;margin:var(--s2) 0}
+.marks{list-style:none;margin:var(--s2) 0;padding:0;display:flex;flex-wrap:wrap;gap:4px}
+.marks li{min-width:2em;padding:2px 4px;text-align:center;border:1px solid var(--line);border-radius:6px;white-space:pre}
+.marks li.bad{border:3px solid #d9534f;font-weight:700}
+.marks li small{display:block;font-size:.75rem}
 #msg{min-height:1.5em;margin:var(--s2) 0;overflow-wrap:anywhere}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 #koala{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:var(--s5) var(--s4) max(var(--s5),env(safe-area-inset-bottom));background:var(--bg);touch-action:none;user-select:none;overflow:hidden}
@@ -180,6 +186,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="timer">Timer</button>
       <button class="btn" type="button" data-tab="sums">Sums</button>
       <button class="btn" type="button" data-tab="keys">Keys</button>
+      <button class="btn" type="button" data-tab="accents">Accents</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -253,6 +260,20 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn main" type="button" id="koalaGo">Start toddler keys</button>
     </section>
 
+    <section class="card" id="tab-accents" hidden>
+      <h2>AccentricAardvark: type French with its accents</h2>
+      <label class="field">Sentences <select id="xFrom"><option value="built">Built-in French</option><option value="own">My sentences</option></select></label>
+      <p class="q say3" id="xQ" lang="fr" aria-live="polite"></p>
+      <label class="field">Type it here <input id="xA" type="text" lang="fr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="220"></label>
+      <div class="accents" role="group" aria-label="Accented letters"><button class="btn" type="button" aria-label="Insert é" title="e acute">é</button><button class="btn" type="button" aria-label="Insert è" title="e grave">è</button><button class="btn" type="button" aria-label="Insert ê" title="e circumflex">ê</button><button class="btn" type="button" aria-label="Insert ë" title="e diaeresis">ë</button><button class="btn" type="button" aria-label="Insert à" title="a grave">à</button><button class="btn" type="button" aria-label="Insert â" title="a circumflex">â</button><button class="btn" type="button" aria-label="Insert ç" title="c cedilla">ç</button><button class="btn" type="button" aria-label="Insert î" title="i circumflex">î</button><button class="btn" type="button" aria-label="Insert ï" title="i diaeresis">ï</button><button class="btn" type="button" aria-label="Insert ô" title="o circumflex">ô</button><button class="btn" type="button" aria-label="Insert ù" title="u grave">ù</button><button class="btn" type="button" aria-label="Insert û" title="u circumflex">û</button><button class="btn" type="button" aria-label="Insert ü" title="u diaeresis">ü</button><button class="btn" type="button" aria-label="Insert œ" title="oe ligature">œ</button></div>
+      <div class="row"><button class="btn main" type="button" id="xGo">Check</button><button class="btn" type="button" id="xNext">Next sentence</button></div>
+      <p class="say2" id="xSay" role="status"></p>
+      <ul class="marks" id="xMarks" aria-hidden="true" lang="fr"></ul>
+      <label class="field">Add your own sentences, one per line <textarea id="xPaste" maxlength="20000"></textarea></label>
+      <div class="row"><button class="btn" type="button" id="xAdd">Add my sentences</button><button class="btn" type="button" id="xClear">Delete my sentences</button></div>
+      <p class="note" id="xCount"></p>
+    </section>
+
     <section class="card">
       <h2>Your data</h2>
       <label class="field">Restore from a copy <input id="restore" type="file" accept=".json,application/json"></label>
@@ -284,7 +305,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     capitals: CAPITALS
   };
 
-  function fresh() { return { app: "drilldingo", schema: 1, tables: TABLES.slice(), set: "nato", sound: false, misses: {}, pairs: [], best: {} }; }
+  function fresh() { return { app: "drilldingo", schema: 1, tables: TABLES.slice(), set: "nato", sound: false, misses: {}, pairs: [], best: {}, sentences: [] }; }
 
   // One validator for storage and restore: returns a clean copy or throws.
   function need(ok) { if (!ok) throw new Error("bad data"); }
@@ -304,6 +325,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     return { app: "drilldingo", schema: 1, tables: tables, set: v.set, sound: v.sound,
       misses: map(v.misses, /^(t:([2-9]|1[0-2])x([1-9]|1[0-2])|(nato|morse|greek|capitals):[0-9]{1,2})$/, 1, 9),
       pairs: arr(v.pairs, 500, function (p) { obj(p); return { q: str(p.q, 200), a: str(p.a, 200), miss: int(p.miss, 0, 9) }; }),
+      sentences: v.sentences === undefined ? [] : arr(v.sentences, 100, function (s) { return str(s, 200); }),   // absent in older copies
       best: map(v.best, /^(add|sub|mul|div|mix)-(10|20|100)-(30|60|120)$/, 0, 10000) };
   }
 
@@ -491,6 +513,72 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   $("qSkip").addEventListener("click", function () { $("qSay").textContent = ""; nextPair(); });
   enter("qA", "qGo");
 
+  // ----- French accents -----
+  var FRENCH = ["J'ai très faim.", "Ma mère est à la fenêtre.", "Il a mangé une pêche.", "Nous allons à l'école.", "Le garçon boit du café.",
+    "Voici un gâteau à la crème.", "C'est bientôt Noël.", "Ma sœur aime la forêt."];
+  var xAt = 0;
+  // phones type curly apostrophes, French keyboards add narrow spaces, and an accent can arrive as two code points
+  function typed_(s) { return s.normalize("NFC").replace(/\u2019/g, "'").replace(/\s+/g, " ").trim(); }
+  function xList() { return $("xFrom").value === "own" ? data.sentences : FRENCH; }
+  function paintAccent() {
+    var list = xList(); xAt = list.length ? xAt % list.length : 0;
+    $("xQ").textContent = list.length ? list[xAt] : "Add a sentence below.";
+    $("xA").value = ""; $("xSay").textContent = ""; $("xMarks").textContent = "";
+    $("xA").disabled = $("xGo").disabled = $("xNext").disabled = !list.length;
+    $("xCount").textContent = data.sentences.length + " of your own sentences saved.";
+    $("xClear").disabled = !data.sentences.length;
+  }
+  function align(want, got) {   // fewest edits, so one missed letter does not mark the rest wrong
+    var cost = [], i, j;
+    for (i = want.length; i >= 0; i--) {
+      cost[i] = [];
+      for (j = got.length; j >= 0; j--) cost[i][j] = i === want.length ? got.length - j : j === got.length ? want.length - i
+        : Math.min(cost[i + 1][j + 1] + (want[i] === got[j] ? 0 : 1), cost[i + 1][j] + 1, cost[i][j + 1] + 1);
+    }
+    var out = []; i = 0; j = 0;
+    while (i < want.length || j < got.length) {
+      if (i < want.length && j < got.length && cost[i][j] === cost[i + 1][j + 1] + (want[i] === got[j] ? 0 : 1)) out.push([want[i++], got[j++]]);
+      else if (i < want.length && cost[i][j] === cost[i + 1][j] + 1) out.push([want[i++], null]);
+      else out.push([null, got[j++]]);
+    }
+    return out;
+  }
+  function spoken(c) { return c === " " ? "space" : c; }
+  $("xGo").addEventListener("click", function () {
+    var list = xList(); if (!list.length || !$("xA").value.trim()) return;
+    var box = $("xMarks"), wrong = [], at = 0; box.textContent = "";
+    align(Array.from(typed_(list[xAt])), Array.from(typed_($("xA").value))).forEach(function (p) {
+      var ok = p[0] === p[1], li = el("li", p[0] === null ? p[1] : p[0], ok ? "ok" : "bad");
+      if (p[0] !== null) at++;
+      if (!ok) wrong.push(p[0] === null ? "extra " + spoken(p[1]) + " after character " + at
+        : "character " + at + " should be " + spoken(p[0]) + (p[1] === null ? " and is missing" : ", you typed " + spoken(p[1])));
+      li.appendChild(el("small", ok ? "\u2713" : "\u2717")); box.appendChild(li);
+    });
+    $("xSay").textContent = wrong.length ? wrong.length + " wrong: " + wrong.join("; ") + "." : "All right.";
+  });
+  $("xNext").addEventListener("click", function () { xAt++; paintAccent(); $("xA").focus(); });
+  $("xFrom").addEventListener("change", function () { xAt = 0; paintAccent(); });
+  all(".accents button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var f = $("xA"); if (f.disabled) return;
+      if (f.value.length < f.maxLength) f.setRangeText(b.textContent, f.selectionStart, f.selectionEnd, "end");
+      f.focus();
+    });
+  });
+  $("xAdd").addEventListener("click", function () {
+    var found = $("xPaste").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!found.length) { say("Write at least one sentence."); return; }
+    if (found.some(function (s) { return s.length > 200; })) { say("Keep each sentence to 200 characters."); return; }
+    if (data.sentences.length + found.length > 100) { say("That would pass the limit of 100 sentences, so none were added."); return; }
+    data.sentences = data.sentences.concat(found); if (!save()) return;
+    $("xPaste").value = ""; paintAccent(); if (!unsaved) say(found.length + " added.");
+  });
+  $("xClear").addEventListener("click", function () {
+    if (!confirm("Delete all your sentences?")) return;
+    data.sentences = []; if (save()) paintAccent();
+  });
+  enter("xA", "xGo");
+
   // ----- clock reading -----
   var cNow = null;
   function nextClock() {
@@ -613,7 +701,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
   }
   all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
-  function paint() { paintTables(); paintFacts(); paintPairs(); }
+  function paint() { paintTables(); paintFacts(); paintPairs(); paintAccent(); }
 
   $("export").addEventListener("click", function () {   // always give the user their data back
     var a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));

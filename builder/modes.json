@@ -237,8 +237,8 @@
     "kind": "tools",
     "topic": "home",
     "hue": 215,
-    "blurb": "Trade sums, a ruler and tone, camera and bike sums, and resistor colours.",
-    "keywords": "ohm law electrical paint tile cut list ruler compass tone exposure aperture bike gear resistor colour code"
+    "blurb": "Trade sums, ruler and tone, camera and bike sums, resistor colours, a rough loudness meter and photo counting.",
+    "keywords": "sound level noise microphone din dingo count photo tally dot dalmatian ohm law electrical paint tile cut list ruler compass tone exposure aperture bike gear resistor colour code"
   },
   "apps/tickletodo-tasks/nestnewt": {
     "host": "apps/tickletodo-tasks",
@@ -285,8 +285,8 @@
     "kind": "tools",
     "topic": "health",
     "hue": 20,
-    "blurb": "Tap tiles to speak, scan with one switch and show one big message.",
-    "keywords": "speak aac tap to talk speech one switch communication big message"
+    "blurb": "Tap tiles to speak, scan with one switch, show one big message and run a teleprompter.",
+    "keywords": "speak aac tap to talk speech one switch communication big message teleprompter autocue scrolling sloth"
   },
   "tools/trimtuck-tools/grumblegoose": {
     "host": "tools/trimtuck-tools",
@@ -309,8 +309,8 @@
     "kind": "games",
     "topic": "games",
     "hue": 15,
-    "blurb": "Runs a bracket, a poker blind timer, a fair name picker, a word game and bingo cards.",
-    "keywords": "party tournament bracket poker blinds timer random name picker word game bingo"
+    "blurb": "Runs a bracket, a poker blind timer, a fair name picker, word games with an imposter, and bingo cards.",
+    "keywords": "party tournament bracket poker blinds timer random name picker word game bingo imposter impostor secret word impasta"
   },
   "games/dicedigest-board-game-guides/puzzleplatypus": {
     "host": "games/dicedigest-board-game-guides",
@@ -357,8 +357,8 @@
     "kind": "references",
     "topic": "learning",
     "hue": 35,
-    "blurb": "Drills times tables, alphabets, clock reading, sums and your own questions.",
-    "keywords": "keyboardkoala toddler baby keys bashing times tables nato phonetic morse greek capitals quiz flashcards analog clock mental maths"
+    "blurb": "Drills times tables, alphabets, clock reading, sums, French accents and your own questions.",
+    "keywords": "keyboardkoala toddler baby keys bashing times tables nato phonetic morse greek capitals quiz flashcards analog clock mental maths french accents typing sentences accentricaardvark"
   },
   "games/dicedigest-board-game-guides/elementaleon": {
     "host": "games/dicedigest-board-game-guides",
@@ -393,8 +393,8 @@
     "kind": "apps",
     "topic": "home",
     "hue": 25,
-    "blurb": "Family life stories, interview questions, a family tree and a password-locked copy.",
-    "keywords": "family history memoir life story interview questions family tree timeline genealogy"
+    "blurb": "Family life stories, interview questions, a family tree, a daily question, letters for later and a password-locked copy.",
+    "keywords": "family history memoir life story interview questions family tree timeline genealogy question of the day letter open later quizzical quokka postdated possum"
   },
   "games/dicedigest-board-game-guides/cluecaboodle": {
     "host": "games/dicedigest-board-game-guides",
@@ -429,8 +429,8 @@
     "kind": "tools",
     "topic": "home",
     "hue": 230,
-    "blurb": "Opens files on your device, checks what they really are, blurs photos, strips location and saves Markdown copies.",
-    "keywords": "file viewer hex json csv exif location strip blur redact photo checksum sha256 markdown md word docx html convert"
+    "blurb": "Opens files and plays sound and video on your device, blurs photos, strips location and saves Markdown copies.",
+    "keywords": "file viewer audio video play mp3 mp4 playback puffin hex json csv exif location strip blur redact photo checksum sha256 markdown md word docx html convert"
   },
   "library/pageparrot": {
     "host": "library",
@@ -453,8 +453,8 @@
     "kind": "tools",
     "topic": "work",
     "hue": 140,
-    "blurb": "Tests your keyboard, mouse, touch screen, game controller, display and speakers.",
-    "keywords": "keyboard mouse gamepad stick drift dead pixel speaker test hardware"
+    "blurb": "Tests your keyboard, mouse, touch screen, game controller, display and speakers, and prints a tech help sheet.",
+    "keywords": "keyboard mouse gamepad stick drift dead pixel speaker test hardware tech support help sheet relative printable turnitoffturnip"
   },
   "library/fizzferret": {
     "host": "library",
