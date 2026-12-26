@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mdB8RCfwBrXG56yPC0t4iSZt0APxnv0OKSCuYvGas/k='; style-src 'sha256-uU+bRRJ2CmE1robadRrEI8/oxy7XXbkIPpetwIMVacQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="A handbook of game ideas, film technique, listening guides and music styles.">
+<meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>GenreGenie</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;min-height:44px;display:inline-flex;align-items:center;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:44px;height:44px;border:0;background:none;box-shadow:none}
+.ib.sm svg{width:1.15em;height:1.15em}
+.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.omn-today{padding:var(--s1) var(--s4) var(--s2)}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
+/* OMNEVUM KIT:END */
+.btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+input[type=text]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.page h2{margin-top:0}
+.note{color:var(--mut);font-size:.9rem}
+#msg{min-height:1.5em;margin:var(--s2) 0}
+.jump{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s2);margin:var(--s2) 0}
+.jump a,a.rel{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
+.field{display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0}
+.items{list-style:none;margin:0;padding:0}
+.items>li{padding:var(--s2) 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.page h3{margin:var(--s4) 0 var(--s1);font-size:1rem}
+.page h4{margin:0;font-size:.98rem}
+.tick{display:inline-flex;align-items:center;gap:var(--s2);min-height:44px;min-width:44px;cursor:pointer}
+.tick input,.opt input{width:24px;height:24px;flex:none;accent-color:var(--acc)}
+.opt{display:flex;align-items:center;gap:var(--s2);min-height:44px}
+summary{min-height:44px;cursor:pointer;padding:10px 0;font-weight:600}
+.fam>summary{font-size:1.02rem}
+.kids{list-style:none;margin:0;padding:0 0 0 var(--s3);border-left:2px solid var(--line)}
+.kids li{min-width:0;overflow-wrap:anywhere}
+.rels{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin:var(--s1) 0}
+figure{margin:var(--s3) 0}
+figcaption{color:var(--mut);font-size:.9rem}
+svg.dia{display:block;width:100%;max-width:340px;height:auto;fill:none;stroke:var(--fg);stroke-width:1.5;font:12px system-ui,sans-serif}
+svg.dia text{fill:var(--fg);stroke:none}
+svg.dia .dash{stroke-dasharray:5 4}
+svg.dia .solid{fill:var(--fg)}
+section[id],li[data-key]{scroll-margin-top:var(--s3)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network; no personal data; home link first; short words plus icons.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
+<div class="wrap narrow">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>GenreGenie</h1>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <main id="main" tabindex="-1" class="page">
+    <p class="note">A music, film and game handbook. Your ticks are saved on this device only.</p>
+    <nav class="jump" aria-label="Sections">
+      <a href="#ideas">Game ideas</a><a href="#films">Film technique</a><a href="#listen">Listening guide</a><a href="#styles">Music styles</a>
+    </nav>
+    <label class="field">Search all four sections <input id="find" type="text" maxlength="60" autocomplete="off"></label>
+    <label class="opt"><input id="hide" type="checkbox"> Hide what I have tried</label>
+    <p class="note" id="count" role="status"></p>
+    <p id="msg" role="status"></p>
+
+    <section class="card" id="ideas">
+      <h2>Game idea atlas</h2>
+      <p class="note">Each entry has one prompt to start from. Tick it once you have tried it.</p>
+      <div class="body"></div>
+      <p class="none" hidden>Nothing here matches.</p>
+    </section>
+
+    <section class="card" id="films">
+      <h2>Film technique handbook</h2>
+      <p class="note">Tick a technique once you have spotted it or used it.</p>
+      <figure>
+        <svg class="dia" viewBox="0 0 320 96" role="img" aria-label="Three frames showing the same person in a wide shot, a medium shot and a close-up">
+          <rect x="4" y="4" width="96" height="68"/><circle cx="52" cy="30" r="5"/><path d="M52 35v17M52 40l-8 7M52 40l8 7M52 52l-7 14M52 52l7 14M8 66h88"/>
+          <rect x="112" y="4" width="96" height="68"/><circle cx="160" cy="28" r="12"/><path d="M135 72c2 -22 12 -30 25 -30s23 8 25 30"/>
+          <rect x="220" y="4" width="96" height="68"/><ellipse cx="268" cy="40" rx="26" ry="34"/><path d="M256 32h8M272 32h8M268 38v12M260 60h16"/>
+          <text x="52" y="90" text-anchor="middle">Wide</text><text x="160" y="90" text-anchor="middle">Medium</text><text x="268" y="90" text-anchor="middle">Close-up</text>
+        </svg>
+        <figcaption>Shot sizes: how much of the person fills the frame.</figcaption>
+      </figure>
+      <figure>
+        <svg class="dia" viewBox="0 0 320 200" role="img" aria-label="Lighting plan from above: camera in front of the subject, key light to one side, fill light to the other, back light behind">
+          <circle cx="160" cy="90" r="16"/><text x="160" y="125" text-anchor="middle">Subject</text>
+          <rect x="144" y="164" width="32" height="20"/><text x="160" y="198" text-anchor="middle">Camera</text>
+          <circle class="solid" cx="60" cy="155" r="10"/><path class="dash" d="M68 148L146 100"/><text x="60" y="182" text-anchor="middle">Key</text>
+          <circle cx="260" cy="155" r="10"/><path class="dash" d="M252 148L174 100"/><text x="260" y="182" text-anchor="middle">Fill</text>
+          <circle cx="230" cy="24" r="10"/><path class="dash" d="M222 30L172 78"/><text x="264" y="28" text-anchor="middle">Back</text>
+        </svg>
+        <figcaption>Three-point lighting, seen from above.</figcaption>
+      </figure>
+      <figure>
+        <svg class="dia" viewBox="0 0 320 150" role="img" aria-label="The 180 degree rule from above: two people joined by a line, with cameras kept on one side of it">
+          <circle cx="100" cy="50" r="14"/><text x="100" y="55" text-anchor="middle">A</text>
+          <circle cx="220" cy="50" r="14"/><text x="220" y="55" text-anchor="middle">B</text>
+          <path class="dash" d="M10 50h76M114 50h92M234 50h76"/>
+          <rect x="70" y="100" width="30" height="18"/><rect x="220" y="100" width="30" height="18"/><rect x="145" y="112" width="30" height="18"/>
+          <text x="160" y="145" text-anchor="middle">Cameras stay on this side</text>
+        </svg>
+        <figcaption>Keeping one side of the line keeps each person facing the same way on screen.</figcaption>
+      </figure>
+      <div class="body"></div>
+      <p class="none" hidden>Nothing here matches.</p>
+    </section>
+
+    <section class="card" id="listen">
+      <h2>Listening guide</h2>
+      <p class="note">Each work is given as parts in the order you hear them, not as clock times, because recordings differ in speed and in which repeats they play. Copyright rules differ by country, and a recording can be protected even when the music is not.</p>
+      <div class="body"></div>
+      <p class="none" hidden>Nothing here matches.</p>
+    </section>
+
+    <section class="card" id="styles">
+      <h2>Map of music styles</h2>
+      <p class="note">Open a family, then a style. The links show main influences only; real histories are more tangled.</p>
+      <div class="body"></div>
+      <p class="none" hidden>Nothing here matches.</p>
+    </section>
+
+    <section class="card">
+      <h2>Your data</h2>
+      <p><button class="btn" type="button" id="wipe">Delete all ticks</button></p>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var STORE = "omn.references.genregenie.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
+  var MAXTICKS = 500, MAXID = 60;
+
+  // key, name, what it is, original prompt
+  var IDEAS = [
+    ["Mechanics", [
+      ["idea-resource", "Resource management", "Spend a limited supply where it matters most.", "You run a lighthouse with oil for half the night. Choose which ships to light."],
+      ["idea-placement", "Worker placement", "Claim actions by putting a piece on them, which blocks others.", "Beekeepers send bees to meadows that only one hive can work each morning."],
+      ["idea-deck", "Deck building", "Grow and thin a set of cards that you draw from during play.", "Your cards are a chef's habits. Drop the bad ones before the dinner rush."],
+      ["idea-push", "Push your luck", "Keep going for more, at the risk of losing what you gathered.", "Dive for bells in a flooded town, one more room per breath."],
+      ["idea-hidden", "Hidden roles", "Players have secret aims and must read each other.", "A choir has one singer who wants the concert to fail, gently."],
+      ["idea-coop", "Cooperation", "Everyone wins or loses together against the game.", "Move a piano across a city where each player steers one corner."],
+      ["idea-loop", "Time loop", "Repeat a span of time, keeping only what you learned.", "A village fair resets at dusk. Only your sketchbook keeps its pages."],
+      ["idea-stealth", "Stealth", "Reach a goal while staying unnoticed.", "Return overdue library books at night without waking the cat."],
+      ["idea-program", "Programmed movement", "Set orders in advance, then watch them run.", "Plan five steps for two clumsy waiters who share one doorway."],
+      ["idea-tiles", "Tile laying", "Build the board piece by piece as you play.", "Lay river tiles so your otters reach the sea before the drought does."],
+      ["idea-trade", "Trading", "Players swap goods on terms they agree.", "Stallholders barter weather: sun for drizzle, fog for a breeze."],
+      ["idea-deduce", "Deduction", "Use clues to rule out answers until one remains.", "Work out which of six clocks in a shop has been lying."]
+    ]],
+    ["Themes", [
+      ["idea-survival", "Survival", "Stay alive and supplied in a hostile place.", "Keep a greenhouse alive through a winter inside a stranded train."],
+      ["idea-mystery", "Mystery", "Find out what happened and why.", "Every letter in town arrived a day early. Learn who is sorting them."],
+      ["idea-explore", "Exploration", "Chart the unknown and name what you find.", "Map a garden from the height of a beetle."],
+      ["idea-building", "Building a place", "Found something and help it grow.", "Start a night market under a bridge, one stall at a time."],
+      ["idea-heist", "Heist", "Plan a job, then cope when it goes wrong.", "Put a borrowed painting back before the gallery opens."],
+      ["idea-care", "Care and repair", "Mend things or look after someone.", "Restore a broken music box, and the memories tied to each pin."],
+      ["idea-rivalry", "Rivalry", "Outdo another side in sport, trade or craft.", "Two bakeries on one street compete to name the new bread."]
+    ]]
+  ];
+
+  // key, name, what it is, what to look for
+  var FILMS = [
+    ["Shots and angles", [
+      ["shot-wide", "Wide shot", "Shows the whole body and the place around it.", "Where people stand in relation to each other."],
+      ["shot-medium", "Medium shot", "Frames a person from about the waist up.", "Gestures and expression in one view."],
+      ["shot-close", "Close-up", "A face or object fills most of the frame.", "What the film wants you to notice or feel now."],
+      ["shot-shoulder", "Over-the-shoulder", "Looks past one person toward another.", "Conversations that place you beside a speaker."],
+      ["shot-pov", "Point of view", "Shows what a character sees.", "A look, then the thing looked at."],
+      ["shot-angle", "High and low angles", "The camera looks down on or up at a subject.", "Whether someone seems small or imposing, and whether the story agrees."]
+    ]],
+    ["Camera moves", [
+      ["move-pan", "Pan", "The camera turns left or right from a fixed point.", "Reveals that happen at the edge of the frame."],
+      ["move-tilt", "Tilt", "The camera turns up or down from a fixed point.", "Height or scale being shown bit by bit."],
+      ["move-dolly", "Dolly", "The whole camera moves toward or away from the subject.", "Near and far objects shifting against each other."],
+      ["move-zoom", "Zoom", "The lens changes focal length while the camera stays put.", "A flat enlargement without that shift in perspective."],
+      ["move-track", "Tracking shot", "The camera travels with a moving subject.", "Long walks where the world slides past."],
+      ["move-hand", "Handheld", "The operator carries the camera, so the frame moves.", "A sense of urgency or of being there."],
+      ["move-crane", "Crane or drone rise", "The camera lifts to a high view.", "Endings and openings that place a person in a wider world."]
+    ]],
+    ["Editing", [
+      ["edit-match", "Match cut", "Joins two shots through a similar shape or movement.", "A link in time or idea made without words."],
+      ["edit-jump", "Jump cut", "Cuts within nearly the same view, so time skips.", "Restlessness, or time passing in small hops."],
+      ["edit-cross", "Cross-cutting", "Alternates between events in different places.", "Tension built by two lines of action meeting."],
+      ["edit-split", "J and L cuts", "Sound and picture change at different moments.", "A voice from the next scene arriving before we see it, or lingering after."],
+      ["edit-fade", "Fades and dissolves", "An image fades out, or blends into the next.", "Gaps in time and ends of chapters."],
+      ["edit-montage", "Montage", "Short shots combined to compress time or join ideas.", "Training, travel or growth told in moments."],
+      ["edit-line", "The 180-degree rule", "Cameras stay on one side of the line between subjects.", "Who faces left and who faces right, and when a film breaks this."]
+    ]],
+    ["Sound", [
+      ["sound-world", "Diegetic sound", "Sound that belongs to the story world, such as a radio in the room.", "Whether the characters could hear it."],
+      ["sound-score", "Non-diegetic sound", "Sound added for the audience, such as score or narration.", "When music starts and stops, and what it tells you."],
+      ["sound-foley", "Foley", "Everyday sounds performed and recorded to match the picture.", "Footsteps and cloth that are unusually clear."],
+      ["sound-room", "Room tone", "The quiet sound of a place, used to keep edits smooth.", "How different two silent rooms can sound."],
+      ["sound-motif", "Leitmotif", "A tune or sound tied to a person or idea.", "Its return, changed, later in the story."],
+      ["sound-silence", "Dropping the sound", "Most or all sound is removed for a moment.", "Shock, focus or loss."]
+    ]],
+    ["Lighting", [
+      ["light-three", "Three-point lighting", "A main key light, a softer fill and a back light.", "An edge of light that lifts a head from the background."],
+      ["light-high", "High-key", "Bright, even light with gentle shadows.", "Often used for comedy and cheerful scenes."],
+      ["light-low", "Low-key", "Strong contrast and large dark areas.", "Often used for suspense and crime stories."],
+      ["light-soft", "Hard and soft light", "A small source gives sharp shadows; a large one gives soft ones.", "The edge of the shadow under a nose or chin."],
+      ["light-back", "Silhouette", "The subject is lit from behind and reads as a dark shape.", "Mystery, or an outline that says enough."],
+      ["light-source", "Motivated light", "Light that seems to come from something in the scene.", "Lamps and windows that justify the direction of light."],
+      ["light-colour", "Warm and cool colour", "Orange or blue casts set mood, time or place.", "A shift in colour when the story shifts."]
+    ]]
+  ];
+
+  // key, title, note, parts in order
+  var WORKS = [
+    ["listen-fifth", "Beethoven, Symphony No. 5, first movement", "Watch one short rhythm, three quick notes and a long one, build a whole movement.", [
+      "The four-note figure sounds twice, and the music at once starts stacking copies of it.",
+      "A horn call announces a change. A smoother theme in a major key follows, with the rhythm still muttering underneath.",
+      "Many performances now play the opening part again.",
+      "The middle breaks the material into smaller and smaller pieces, passed between strings and winds.",
+      "The opening returns. A short, slow oboe line briefly stops the drive.",
+      "The smoother theme comes back in the bright home major, introduced this time by bassoons.",
+      "A long closing section keeps developing the figure before the final hammered chords."]],
+    ["listen-canon", "Pachelbel, Canon in D", "One bass pattern repeats while three violins play the same line, starting one after another.", [
+      "The bass pattern of eight notes begins. Follow it: it never changes.",
+      "The first violin enters in slow, even notes. The second and then the third follow with the same music.",
+      "The line moves into quicker notes, so you hear older and newer ideas at once.",
+      "The busiest stretch: short, fast figures chase each other.",
+      "The motion eases into longer notes and settles on the home chord."]],
+    ["listen-troll", "Grieg, In the Hall of the Mountain King", "From the music for Peer Gynt. One tune, repeated, growing all the time.", [
+      "Very quiet and low: the creeping tune in short steps.",
+      "The tune moves higher and more instruments join.",
+      "The speed starts to climb along with the volume.",
+      "The full orchestra pounds the tune as fast as it can go.",
+      "Sharp chords and a drum roll bring it to a sudden stop."]],
+    ["listen-surprise", "Haydn, Symphony No. 94, slow movement", "Known as the Surprise. A plain tune is dressed in new ways.", [
+      "Strings play a simple tune quietly, then repeat it more quietly still.",
+      "A sudden loud chord with timpani breaks the calm.",
+      "Variations begin: the tune stays recognisable while new lines wind around it.",
+      "A variation turns to a minor key and grows stormy.",
+      "The major key returns with lighter, busier decoration.",
+      "The full orchestra takes the tune, then the movement ends quietly."]],
+    ["listen-bolero", "Ravel, Bol\u00e9ro", "A fixed rhythm and two long melodies; the change is mostly in colour and volume.", [
+      "A snare drum sets the rhythm very quietly. It keeps going almost to the end.",
+      "A flute gives the first melody, and a clarinet repeats it.",
+      "The second melody arrives, bending further from the home key, first on bassoon.",
+      "The two melodies keep taking turns, each time with a new instrument or mixture.",
+      "Strings take up the melody and the whole orchestra swells.",
+      "Close to the end the music jumps to a new key, snaps back and crashes to a finish."]]
+  ];
+
+  var FAMILIES = [["art", "Western art music"], ["blues", "Blues, jazz and soul"], ["rock", "Country and rock"],
+    ["jamaica", "Jamaica"], ["latin", "Latin America"], ["africa", "West Africa"], ["folk", "Folk roots"], ["electro", "Electronic"]];
+  // id, name, family, main influences, description
+  var STYLES = [
+    ["chant", "Plainchant", "art", [], "Unaccompanied single melody sung in medieval Christian worship."],
+    ["renaissance", "Renaissance polyphony", "art", ["chant"], "Several independent vocal lines woven together."],
+    ["baroque", "Baroque", "art", ["renaissance"], "Steady bass, ornament and contrast; opera and concerto take shape."],
+    ["classical", "Classical period", "art", ["baroque"], "Clear phrases and balanced forms such as sonata and symphony."],
+    ["romantic", "Romantic", "art", ["classical"], "Wider harmony, larger orchestras and personal expression."],
+    ["modern", "Modernism", "art", ["romantic"], "New approaches to key, rhythm and sound from around the start of the twentieth century."],
+    ["minimal", "Minimalism", "art", ["modern"], "Small patterns repeated and slowly changed."],
+    ["wafrican", "West African traditions", "folk", [], "Many distinct traditions, often with layered rhythms and call and response."],
+    ["efolk", "European folk and hymns", "folk", [], "Songs, dance tunes and church hymns passed on in communities."],
+    ["spirituals", "Spirituals", "blues", ["wafrican", "efolk"], "Religious songs created by enslaved African Americans."],
+    ["blues", "Blues", "blues", ["spirituals", "wafrican"], "Bent notes and repeating verse forms, rooted in the southern United States."],
+    ["ragtime", "Ragtime", "blues", ["efolk", "wafrican"], "Syncopated tunes over a steady march-like bass, often on piano."],
+    ["jazz", "Jazz", "blues", ["blues", "ragtime"], "Improvisation and swing, with early centres such as New Orleans."],
+    ["gospel", "Gospel", "blues", ["spirituals", "blues"], "Church music with powerful voices and call and response."],
+    ["rnb", "Rhythm and blues", "blues", ["blues", "jazz", "gospel"], "Danceable band music with a strong backbeat."],
+    ["soul", "Soul", "blues", ["rnb", "gospel"], "Gospel-style singing applied to secular songs."],
+    ["funk", "Funk", "blues", ["soul", "jazz"], "Interlocking bass and drum grooves with a heavy first beat."],
+    ["disco", "Disco", "blues", ["soul", "funk"], "Steady four-beat dance music made for clubs."],
+    ["hiphop", "Hip hop", "blues", ["funk", "disco", "dub"], "Rapping and DJ craft built on looped breaks, born in New York."],
+    ["country", "Country", "rock", ["efolk", "blues"], "Story songs with strings such as fiddle and guitar, from the southern United States."],
+    ["rocknroll", "Rock and roll", "rock", ["rnb", "country"], "Fast, electric youth music of the 1950s."],
+    ["rock", "Rock", "rock", ["rocknroll", "blues"], "Guitar-led band music that widened from the 1960s."],
+    ["punk", "Punk", "rock", ["rock"], "Short, loud, plain songs with a do-it-yourself attitude."],
+    ["postpunk", "Post-punk", "rock", ["punk"], "Punk energy turned to stranger textures and rhythms."],
+    ["metal", "Heavy metal", "rock", ["rock", "blues"], "Loud distorted guitar riffs and powerful drums."],
+    ["mento", "Mento", "jamaica", ["wafrican", "efolk"], "Jamaican acoustic folk song and dance music."],
+    ["ska", "Ska", "jamaica", ["mento", "rnb", "jazz"], "Brisk rhythm with accents off the beat, often with horns."],
+    ["rocksteady", "Rocksteady", "jamaica", ["ska"], "A slower, smoother turn with the bass forward."],
+    ["reggae", "Reggae", "jamaica", ["rocksteady"], "Relaxed off-beat guitar, deep bass and often social themes."],
+    ["dub", "Dub", "jamaica", ["reggae"], "Studio remixes that strip tracks down and add echo."],
+    ["son", "Son cubano", "latin", ["wafrican", "efolk"], "Cuban song joining Spanish strings with African-derived rhythm."],
+    ["salsa", "Salsa", "latin", ["son", "jazz"], "Energetic dance music shaped by Caribbean players in New York."],
+    ["samba", "Samba", "latin", ["wafrican", "efolk"], "Brazilian song and dance with dense percussion."],
+    ["bossa", "Bossa nova", "latin", ["samba", "jazz"], "Soft-voiced, guitar-based samba with rich harmony."],
+    ["highlife", "Highlife", "africa", ["wafrican"], "Ghanaian dance music mixing local rhythms with guitars or horns."],
+    ["afrobeat", "Afrobeat", "africa", ["highlife", "jazz", "funk"], "Long, layered grooves with horns, led from Nigeria by Fela Kuti."],
+    ["tape", "Early electronic and tape music", "electro", ["modern"], "Studio experiments with recorded and generated sound."],
+    ["synth", "Synth-pop", "electro", ["tape", "disco"], "Pop songs carried by synthesizers and drum machines."],
+    ["ambient", "Ambient", "electro", ["minimal", "tape"], "Slow textures meant to shape a space as much as to hold attention."],
+    ["house", "House", "electro", ["disco"], "Four-beat club music that grew in Chicago."],
+    ["techno", "Techno", "electro", ["synth", "funk"], "Machine-driven, repetitive club music that grew in Detroit."],
+    ["dnb", "Drum and bass", "electro", ["hiphop", "dub", "techno"], "Very fast broken beats over heavy bass, from Britain."]
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+  function add(parent) { for (var i = 1; i < arguments.length; i++) parent.appendChild(arguments[i]); return parent; }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function say(t) { $("msg").textContent = t; if (t) $("msg").scrollIntoView({ block: "nearest" }); }
+  function plain(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+
+  // ----- stored data -----
+  function fresh() { return { app: "genregenie", schema: 1, tried: [] }; }
+  var cut = false;   // true after clean() had to drop something
+  // Returns a clamped copy, or null when this is not GenreGenie data at all.
+  function clean(v) {
+    cut = false;
+    if (!v || typeof v !== "object" || v.app !== "genregenie" || v.schema !== 1 || !Array.isArray(v.tried)) return null;
+    var seen = Object.create(null), out = [];
+    v.tried.forEach(function (k) {
+      if (typeof k !== "string" || k.length > MAXID || seen[k] || out.length >= MAXTICKS) { cut = true; return; }
+      seen[k] = true; out.push(k);
+    });
+    return { app: "genregenie", schema: 1, tried: out };
+  }
+
+  var data, base = null, dirty = false, held = false;
+  var HELD = "Another unreadable copy of saved data is here. It will not be overwritten. Delete all ticks starts again.";
+  function stored() { try { return localStorage.getItem(STORE); } catch (e) { return base; } }
+  function keepAside(raw) {   // the first unreadable copy is never replaced
+    try {
+      var first = localStorage.getItem(STORE + ".unread");
+      if (first === null) { localStorage.setItem(STORE + ".unread", raw); return true; }
+      return first === raw;
+    } catch (e) { return false; }
+  }
+  function load() {
+    held = false; dirty = false; base = null;
+    try { base = localStorage.getItem(STORE); } catch (e) {}
+    if (base === null) return fresh();
+    var ok = null;
+    try { ok = clean(JSON.parse(base)); } catch (e) {}
+    if (ok && !cut) return ok;
+    if (!keepAside(base)) { held = true; say(HELD); }
+    else say("Some saved data could not be read. The original is kept on this device until Delete all ticks.");
+    return ok || fresh();
+  }
+  function otherTab() {
+    if (dirty) { held = true; say("Ticks changed in another tab, and this tab has unsaved ticks. Reload to see the saved ones."); return; }
+    data = load(); paint();
+  }
+  function save() {
+    if (held) { dirty = true; say("Not saved: saving is on hold so stored data is not overwritten."); return; }
+    var raw = JSON.stringify(data);
+    try { localStorage.setItem(STORE, raw); } catch (e) { dirty = true; say("Could not save on this device. This tick lasts until the page is closed."); return; }
+    base = raw; dirty = false; say("");
+  }
+  function setTried(key, on) {
+    if (!held && !dirty && stored() !== base) data = load();   // take the newer copy, then add this change
+    var i = data.tried.indexOf(key);
+    if (on && i < 0) data.tried.push(key);
+    if (!on && i >= 0) data.tried.splice(i, 1);
+    save(); paint();
+  }
+
+  // ----- building the page -----
+  var items = Object.create(null), keys = [];
+  function tick(key, name) {
+    var label = el("label", null, "tick"), box = el("input");
+    box.type = "checkbox"; box.id = "tick-" + key;
+    box.addEventListener("change", function () {
+      var all = Array.prototype.slice.call(document.querySelectorAll(".tick input")), at = all.indexOf(box);
+      setTried(key, box.checked);
+      if (!box.getClientRects().length) {   // it was just hidden: keep the keyboard place
+        var next = all.slice(at + 1).filter(function (b) { return b.getClientRects().length; })[0];
+        (next || $("hide")).focus();
+      }
+    });
+    return add(label, box, el("span", "Tried it"), el("span", ": " + name, "vh"));
+  }
+  function item(key, name, text) {
+    var li = el("li");
+    li.id = key; li.setAttribute("data-key", key);
+    keys.push(key);
+    items[key] = { node: li, words: plain(name + " " + text) };
+    return li;
+  }
+  function groups(section, list, lead) {
+    var body = $(section).querySelector(".body");
+    list.forEach(function (g) {
+      var box = el("div", null, "group"), ul = el("ul", null, "items");
+      add(box, el("h3", g[0]), ul);
+      g[1].forEach(function (r) {
+        var li = item(r[0], r[1], g[0] + " " + r[2] + " " + r[3]), p = el("p");
+        add(p, el("b", lead), document.createTextNode(r[3]));
+        add(ul, add(li, el("h4", r[1]), el("p", r[2]), p, tick(r[0], r[1])));
+      });
+      add(body, box);
+    });
+  }
+  function works() {
+    var ul = el("ul", null, "items");
+    WORKS.forEach(function (w) {
+      var li = item(w[0], w[1], w[2] + " " + w[3].join(" ")), ol = el("ol");
+      w[3].forEach(function (t) { add(ol, el("li", t)); });
+      add(ul, add(li, el("h3", w[1]), el("p", w[2]), ol, tick(w[0], w[1])));
+    });
+    add($("listen").querySelector(".body"), ul);
+  }
+  function styles() {
+    var byId = Object.create(null), led = Object.create(null), under = Object.create(null);
+    STYLES.forEach(function (s) { byId[s[0]] = s; led[s[0]] = []; });
+    STYLES.forEach(function (s) { s[3].forEach(function (f) { led[f].push(s[0]); }); });
+    function links(word, rel, ids) {
+      var box = el("div", null, "rels");
+      add(box, el("span", word));
+      ids.forEach(function (id) {
+        var a = el("a", byId[id][1], "rel");
+        a.href = "#style-" + id; a.setAttribute("data-rel", rel);
+        a.addEventListener("click", function (e) {
+          e.preventDefault();
+          if (location.hash === a.getAttribute("href")) show(); else location.hash = a.getAttribute("href");
+        });
+        add(box, a);
+      });
+      return box;
+    }
+    FAMILIES.forEach(function (fam) {
+      var members = STYLES.filter(function (s) { return s[2] === fam[0]; });
+      members.forEach(function (s) {
+        var parent = s[3].filter(function (f) { return byId[f][2] === fam[0]; })[0] || "";
+        (under[fam[0] + "/" + parent] = under[fam[0] + "/" + parent] || []).push(s);
+      });
+      function branch(parent, cls) {
+        var list = under[fam[0] + "/" + parent];
+        if (!list) return null;
+        var ul = el("ul", null, cls);
+        list.forEach(function (s) {
+          var key = "style-" + s[0], li = item(key, s[1], s[4]), d = el("details");
+          add(d, el("summary", s[1]), el("p", s[4]));
+          if (s[3].length) add(d, links("Came from", "from", s[3]));
+          if (led[s[0]].length) add(d, links("Led to", "led", led[s[0]]));
+          add(d, tick(key, s[1]));
+          var kids = branch(s[0], "kids");
+          if (kids) add(d, kids);
+          add(ul, add(li, d));
+        });
+        return ul;
+      }
+      var box = el("details", null, "fam");
+      box.open = true;
+      add($("styles").querySelector(".body"), add(box, el("summary", fam[1]), branch("", "kids")));
+    });
+  }
+
+  // ----- search and ticks -----
+  var wasOpen = null;   // which branches were open before a search
+  function paint() {
+    var q = plain($("find").value.trim()), hide = $("hide").checked, done = 0;
+    var tree = Array.prototype.slice.call($("styles").querySelectorAll("details"));
+    if (q && !wasOpen) wasOpen = tree.map(function (d) { return d.open; });
+    keys.slice().reverse().forEach(function (key) {   // children before parents
+      var it = items[key], on = data.tried.indexOf(key) >= 0;
+      if (on) done++;
+      $("tick-" + key).checked = on;
+      var own = it.words.indexOf(q) >= 0 && !(hide && on);
+      it.node.hidden = !own && !it.node.querySelector("li[data-key]:not([hidden])");
+    });
+    Array.prototype.forEach.call(document.querySelectorAll(".group,.fam"), function (g) { g.hidden = !g.querySelector("li[data-key]:not([hidden])"); });
+    ["ideas", "films", "listen", "styles"].forEach(function (id) {
+      var s = $(id);
+      s.querySelector(".none").hidden = !!s.querySelector("li[data-key]:not([hidden])");
+    });
+    if (q) tree.forEach(function (d) { d.open = true; });
+    else if (wasOpen) { tree.forEach(function (d, i) { d.open = wasOpen[i]; }); wasOpen = null; }
+    $("count").textContent = done + " of " + keys.length + " tried.";
+  }
+
+  // ----- direct links -----
+  function show() {
+    var id = location.hash.slice(1), at = id && $(id);
+    if (!at || !$("main").contains(at)) return;
+    if (items[id]) {
+      if (at.hidden) { $("find").value = ""; $("hide").checked = false; paint(); }
+      else if ($("find").value) { $("find").value = ""; paint(); }
+      for (var p = at.parentElement; p && p !== $("main"); p = p.parentElement) if (p.tagName === "DETAILS") p.open = true;
+      var own = at.firstElementChild;
+      if (own && own.tagName === "DETAILS") { own.open = true; own.firstElementChild.focus({ preventScroll: true }); }
+    }
+    at.scrollIntoView();
+  }
+
+  // ----- look -----
+  function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  var look = readLook() || sys();
+  function paintLook() {
+    root.setAttribute("data-look", look);
+    var lb = $("look"), d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark";
+    lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
+  }
+
+  // ----- controls -----
+  $("find").addEventListener("input", paint);
+  $("hide").addEventListener("change", paint);
+  $("wipe").addEventListener("click", function () {
+    if (!confirm("Delete all GenreGenie ticks on this device?")) return;
+    try { localStorage.removeItem(STORE + ".unread"); localStorage.removeItem(STORE); } catch (e) { say("Could not delete on this device."); return; }
+    held = false; dirty = false; base = null; data = fresh(); paint(); say("All deleted.");
+  });
+  $("look").addEventListener("click", function () {
+    var cur = root.getAttribute("data-look") || look;
+    look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; write(HUB, p); paintLook();
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === HUB || e.key === null) { look = readLook() || sys(); paintLook(); }
+    if ((e.key === STORE || e.key === null) && stored() !== base) otherTab();
+  });
+  window.addEventListener("hashchange", show);
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paintLook(); } }); } catch (e) {}
+  groups("ideas", IDEAS, "Prompt: ");
+  groups("films", FILMS, "Look for: ");
+  works();
+  styles();
+  paintLook(); data = load(); paint(); show();
+})();
+</script>
+</body>
+</html>
