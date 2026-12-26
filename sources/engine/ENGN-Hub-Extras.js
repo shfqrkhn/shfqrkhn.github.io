@@ -56,7 +56,7 @@
     var what = $("remindWhat").value.trim(), date = $("remindDate").value, time = $("remindAt").value, note = $("remindNote");
     if (!what || !date || !time) { note.textContent = "Fill in what, date and time."; return; }
     try {
-      var text = OmnCalendar.calendarText([{ uid: "alarm-" + Date.now() + "-" + Math.floor(Math.random() * 1e9), date: date, time: time, title: what,
+      var text = OmnCalendar.calendarText([{ uid: "alarm-" + Date.now() + "-" + crypto.getRandomValues(new Uint32Array(1))[0], date: date, time: time, title: what,
         alarm: Number($("remindBefore").value), repeat: $("remindRepeat").value }]);
       save("reminder-" + date + ".ics", text, "text/calendar");
       note.textContent = "File made. Open it to add the reminder to your calendar app.";

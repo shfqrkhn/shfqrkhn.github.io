@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-GiXfapOCizlVha9VgHyAcW4exH9FUZAqBDTirjSinMM='; style-src 'sha256-y8jeH6Rf8Bwji3g6eep3ZefMn4GFjfmw0cbbsV2JcC4='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-pY7tpHnP6jpMePx4Fej2ISti03kIYYwGQcqa4Yz66oc='; style-src 'sha256-y8jeH6Rf8Bwji3g6eep3ZefMn4GFjfmw0cbbsV2JcC4='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Open and tidy files on your own device. Nothing is uploaded.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -591,6 +591,47 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
     room.left -= size;
     return new Uint8Array(await new Blob(parts).arrayBuffer());
   }
+  // A small reader for the XML inside Office files: tags, attributes, text and CDATA. File text never reaches the browser's parsers.
+  function unxml(s) {
+    var named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+    return s.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g, function (_, e) {
+      return e.charAt(0) === "#" ? String.fromCodePoint(Number(e.charAt(1) === "x" ? "0" + e.slice(1) : e.slice(1))) : named[e];
+    });
+  }
+  function xmlRead(text) {
+    var s = text.replace(/\r\n?/g, "\n"), top = { kids: [] }, open = [top], at = 0;
+    var tag = /<(\/?)([^\s\/<>!?=]+)((?:\s+[^\s\/<>=]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?)>/y, pair = /([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+    var bad = function () { throw new Error("bad XML"); };
+    while (at < s.length) {
+      var lt = s.indexOf("<", at), here = open[open.length - 1];
+      if (lt < 0) lt = s.length;
+      if (lt > at) here.kids.push(unxml(s.slice(at, lt)));
+      if (lt === s.length) break;
+      var skip = s.startsWith("<!--", lt) ? [4, "-->"] : s.startsWith("<![CDATA[", lt) ? [9, "]]>"] : s.startsWith("<?", lt) ? [2, "?>"] : null;
+      if (skip) {
+        var end = s.indexOf(skip[1], lt + skip[0]);
+        if (end < 0) bad();
+        if (skip[0] === 9) here.kids.push(s.slice(lt + 9, end));
+        at = end + skip[1].length;
+        continue;
+      }
+      tag.lastIndex = lt;
+      var m = tag.exec(s);
+      if (!m) bad();
+      at = tag.lastIndex;
+      if (m[1]) { if (open.length < 2 || here.name !== m[2]) bad(); open.pop(); continue; }
+      var node = { name: m[2], localName: m[2].slice(m[2].indexOf(":") + 1), attrs: Object.create(null), kids: [], parentNode: here };
+      for (var a; (a = pair.exec(m[3])) !== null;) node.attrs[a[1]] = unxml(a[2] !== undefined ? a[2] : a[3]);
+      here.kids.push(node);
+      if (!m[4]) open.push(node);
+    }
+    var roots = top.kids.filter(function (k) { return typeof k !== "string"; });
+    if (open.length !== 1 || roots.length !== 1) bad();
+    top.documentElement = roots[0];
+    return top;
+  }
+  function xmlText(node) { return node.kids.map(function (k) { return typeof k === "string" ? k : xmlText(k); }).join(""); }
+  function get(node, name) { return name in node.attrs ? node.attrs[name] : null; }
   // The parts of an Office file (a ZIP): returns a function that reads one part as XML, or null when it is not there.
   function officeFile(b) {
     var v = view(b), end = b.length - 22, room = { left: MAX_OPEN }, entries = Object.create(null);
@@ -611,23 +652,35 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
       else room.left -= data.length;
       var xml = new TextDecoder().decode(data);
       if (xml.indexOf("<!DOCTYPE") >= 0) throw new Error("unexpected doctype");
-      var doc = new DOMParser().parseFromString(xml, "application/xml");
-      if (doc.getElementsByTagName("parsererror").length) throw new Error("bad XML");
-      return doc;
+      return xmlRead(xml);
     };
   }
-  function all(node, name) { return node ? Array.from(node.getElementsByTagNameNS("*", name)) : []; }
-  function attr(node, name) {   // by local name, whatever the prefix
-    for (var i = 0; i < node.attributes.length; i++) if (node.attributes[i].localName === name) return node.attributes[i].value;
-    return "";
+  // Every element under a node with this local name ("*" for all), in document order.
+  function all(node, name, found) {
+    found = found || [];
+    if (node) node.kids.forEach(function (k) {
+      if (typeof k === "string") return;
+      if (name === "*" || k.localName === name) found.push(k);
+      all(k, name, found);
+    });
+    return found;
   }
-  function relId(node) { return node.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id"); }
+  function relId(node) {
+    var ns = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    for (var q in node.attrs) {
+      var colon = q.indexOf(":");
+      if (colon < 0 || q.slice(colon + 1) !== "id") continue;
+      for (var up = node; up && up.attrs; up = up.parentNode) if (get(up, "xmlns:" + q.slice(0, colon)) !== null) break;
+      if (up && up.attrs && get(up, "xmlns:" + q.slice(0, colon)) === ns) return node.attrs[q];
+    }
+    return null;
+  }
   async function linksOf(read, part) {   // id -> { type, to } for the parts one part points at
     var cut = part.lastIndexOf("/") + 1, out = Object.create(null);
     all(await read(part.slice(0, cut) + "_rels/" + part.slice(cut) + ".rels"), "Relationship").forEach(function (r) {
-      var to = r.getAttribute("Target") || "", path = [];
+      var to = get(r, "Target") || "", path = [];
       (to.charAt(0) === "/" ? to : part.slice(0, cut) + to).split("/").forEach(function (p) { if (p === "..") path.pop(); else if (p && p !== ".") path.push(p); });
-      out[r.getAttribute("Id")] = { type: (r.getAttribute("Type") || "").split("/").pop(), to: path.join("/") };
+      out[get(r, "Id")] = { type: (get(r, "Type") || "").split("/").pop(), to: path.join("/") };
     });
     return out;
   }
@@ -645,11 +698,11 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
     var read = officeFile(bytes), book = await read("xl/workbook.xml");
     if (!book) throw new Error("not a workbook");
     var links = await linksOf(read, "xl/workbook.xml"), styles = await read("xl/styles.xml"), codes = Object.create(null);
-    var from1904 = all(book, "workbookPr").some(function (p) { return /^(1|true)$/.test(p.getAttribute("date1904")); });
-    var words = function (node) { return all(node, "t").filter(function (t) { return t.parentNode.localName !== "rPh"; }).map(function (t) { return t.textContent; }).join(""); };
+    var from1904 = all(book, "workbookPr").some(function (p) { return /^(1|true)$/.test(get(p, "date1904")); });
+    var words = function (node) { return all(node, "t").filter(function (t) { return t.parentNode.localName !== "rPh"; }).map(function (t) { return xmlText(t); }).join(""); };
     var shared = all(await read("xl/sharedStrings.xml"), "si").map(words);
-    all(styles, "numFmt").forEach(function (f) { codes[f.getAttribute("numFmtId")] = f.getAttribute("formatCode"); });
-    var dated = all(all(styles, "cellXfs")[0], "xf").map(function (x) { var id = Number(x.getAttribute("numFmtId")); return isDate(id, codes[id]); });
+    all(styles, "numFmt").forEach(function (f) { codes[get(f, "numFmtId")] = get(f, "formatCode"); });
+    var dated = all(all(styles, "cellXfs")[0], "xf").map(function (x) { var id = Number(get(x, "numFmtId")); return isDate(id, codes[id]); });
     var sheets = all(book, "sheet"), out = [], budget = MAX_CELLS;
     for (var i = 0; i < sheets.length; i++) {
       var link = links[relId(sheets[i])];
@@ -658,14 +711,14 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
       all(await read(link.to), "row").forEach(function (row) {
         var cells = [], next = 0, filled = false;
         all(row, "c").forEach(function (c) {
-          var ref = /^[A-Z]{1,3}/.exec(c.getAttribute("r") || ""), col = next;
+          var ref = /^[A-Z]{1,3}/.exec(get(c, "r") || ""), col = next;
           if (ref) col = ref[0].split("").reduce(function (n, x) { return n * 26 + x.charCodeAt(0) - 64; }, 0) - 1;
           next = col + 1;
-          var type = c.getAttribute("t"), v = all(c, "v")[0], value = v ? v.textContent : "";
+          var type = get(c, "t"), v = all(c, "v")[0], value = v ? xmlText(v) : "";
           if (type === "s") value = v ? shared[Number(value)] || "" : "";
           else if (type === "inlineStr") value = words(c);
           else if (type === "b") value = v ? (value === "1" ? "TRUE" : "FALSE") : "";
-          else if ((!type || type === "n") && value && dated[Number(c.getAttribute("s"))]) value = dateText(Number(value), from1904);
+          else if ((!type || type === "n") && value && dated[Number(get(c, "s"))]) value = dateText(Number(value), from1904);
           if (!value) return;
           if (col >= MAX_WIDE) { missed.cut = true; return; }
           cells[col] = escCell(value); filled = true; width = Math.max(width, col + 1);
@@ -675,17 +728,17 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
       var fit = width ? Math.floor(budget / width) : 0;
       if (rows.length > fit) { rows.length = fit; missed.cut = true; }
       budget -= rows.length * width;
-      var state = sheets[i].getAttribute("state");
+      var state = get(sheets[i], "state");
       if (rows.length) rows[0] = Array.from({ length: width }, function (_, c) { return rows[0][c] || ""; });
-      out.push("## " + escCell(sheets[i].getAttribute("name") || "Sheet") + (state && state !== "visible" ? " (hidden sheet)" : "") +
+      out.push("## " + escCell(get(sheets[i], "name") || "Sheet") + (state && state !== "visible" ? " (hidden sheet)" : "") +
         "\n\n" + (rows.length ? mdTable(rows.map(function (r) { return Array.from(r, function (c) { return c || ""; }); })).trim() : "(empty)"));
     }
     return out.join("\n\n");
   }
   function paragraph(p) {
-    return Array.from(p.getElementsByTagNameNS("*", "*")).map(function (n) { return n.localName === "t" ? n.textContent : n.localName === "br" ? " " : ""; }).join("").replace(/\s+/g, " ").trim();
+    return all(p, "*").map(function (n) { return n.localName === "t" ? xmlText(n) : n.localName === "br" ? " " : ""; }).join("").replace(/\s+/g, " ").trim();
   }
-  function placeholder(shape) { var ph = all(shape, "ph")[0]; return ph ? ph.getAttribute("type") || "obj" : ""; }
+  function placeholder(shape) { var ph = all(shape, "ph")[0]; return ph ? get(ph, "type") || "obj" : ""; }
   async function fromPptx(bytes, escape) {
     var read = officeFile(bytes), show = await read("ppt/presentation.xml");
     if (!show) throw new Error("not a presentation");
@@ -693,16 +746,16 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
     for (var i = 0; i < ids.length; i++) {
       var link = links[relId(ids[i])], slide = link && await read(link.to);
       if (!slide) throw new Error("slide missing");
-      all(slide, "Fallback").forEach(function (n) { n.remove(); });   // the same shape twice, for older programs
+      all(slide, "Fallback").forEach(function (n) { n.kids = []; });   // the same shape twice, for older programs
       var title = "", blocks = [], notes = [];
-      Array.from(slide.getElementsByTagNameNS("*", "*")).forEach(function (shape) {
+      all(slide, "*").forEach(function (shape) {
         if (shape.localName === "sp") {
           var kind = placeholder(shape);
           if (/^(sldNum|dt|ftr|hdr)$/.test(kind)) return;
           var lines = [];
           all(shape, "p").forEach(function (p) {
             var t = paragraph(p), pr = all(p, "pPr")[0];
-            if (t) lines.push({ t: t, level: Math.min(Math.max(Number(pr && pr.getAttribute("lvl")) || 0, 0), 8) });
+            if (t) lines.push({ t: t, level: Math.min(Math.max(Number(pr && get(pr, "lvl")) || 0, 0), 8) });
           });
           if (/^(title|ctrTitle)$/.test(kind)) title = escape(lines.map(function (l) { return l.t; }).join(" "));
           else if (lines.length) blocks.push(lines.map(function (l) { return "  ".repeat(l.level) + "- " + escape(l.t); }).join("\n"));
@@ -718,7 +771,7 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
           if (placeholder(shape) === "body") all(shape, "p").map(paragraph).filter(Boolean).forEach(function (t) { notes.push(escape(t)); });
         });
       }
-      var hidden = /^(0|false)$/.test(slide.documentElement.getAttribute("show"));
+      var hidden = /^(0|false)$/.test(get(slide.documentElement, "show"));
       if (notes.length) blocks.push("Notes:\n\n" + notes.join("\n\n"));
       out.push(["## Slide " + (i + 1) + (hidden ? " (hidden)" : "") + (title ? ": " + title : "")].concat(blocks).join("\n\n"));
     }

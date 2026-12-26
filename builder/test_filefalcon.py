@@ -456,6 +456,24 @@ class FileFalcon(unittest.TestCase):
         self.assertEqual(text, "## Slide 1: Spring outing\n\n- Bring water\n  - two bottles\n\nNotes:\n\nSay hello first\n"
                                "\n## Slide 2 (hidden)\n\n| Day | Plan |\n| --- | --- |\n| One | Walk |\n")
 
+    def test_office_xml_entities_cdata_comments_and_broken_tags(self):
+        ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:rel="%s"' % OFFICE
+        def book(cell):
+            return zipped({
+                "xl/workbook.xml": "<?xml version='1.0'?>\n<!-- <sheet name='no'/> --><workbook %s><sheets>"
+                    "<sheet name='A &amp; B &#x2713;' sheetId='1' rel:id='a'/></sheets></workbook>" % ns,
+                "xl/_rels/workbook.xml.rels": rels(("a", "worksheet", "worksheets/sheet1.xml")),
+                "xl/worksheets/sheet1.xml": "<worksheet %s><sheetData><row>%s</row></sheetData></worksheet>" % (ns, cell),
+            })
+        self.open("odd.xlsx", book('<c r="A1" t="inlineStr"><is><t>&lt;x&gt; &quot;q&quot; &amp;lt; <![CDATA[1<2 &amp;]]></t></is></c>'))
+        _, text = self.markdown()
+        self.assertIn("## A & B \u2713\n", text)
+        self.assertIn('x> "q" &', text)
+        self.assertIn("2 &amp;", text.replace("\\", ""))
+        self.open("torn.xlsx", book('<c r="A1"><v>1</c></v>'))
+        self.page.get_by_role("button", name="Save as Markdown", exact=True).press("Enter")
+        expect(self.page.locator("#msg")).to_contain_text("could not be turned")
+
     def test_simple_pdf_text_saves_as_markdown(self):
         self.open("letter.pdf", pdf(b"BT (# not a heading) Tj ET BT (Caf\\351 \\223open\\224) Tj ET BT [(Sec) -20 (ond)] TJ ET",
                                     b"BT (Page two <b>) Tj ET"))
