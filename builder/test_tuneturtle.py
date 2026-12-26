@@ -146,7 +146,7 @@ class TuneTurtle(unittest.TestCase):
         def restore(data):
             self.page.set_input_files("#restore", {"name": "c.json", "mimeType": "application/json",
                                                    "buffer": data.encode("utf8")})
-            self.page.wait_for_function("document.getElementById('data-msg').textContent !== ''")
+            self.page.wait_for_function("() => document.getElementById('data-msg').textContent !== ''")
             message = self.page.inner_text("#data-msg")
             self.js("document.getElementById('data-msg').textContent = ''")
             return message

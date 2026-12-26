@@ -24,6 +24,15 @@ class Coverage(unittest.TestCase):
         missing = [n for n in names if not re.search(r"\b%s\b" % n, run_by)]
         self.assertEqual(missing, [])
 
+    def test_page_waits_are_functions(self):
+        """A bare expression is re-evaluated as a string while waiting, which a page's CSP
+        refuses; it only passes when the first look already succeeds."""
+        bare = re.compile(r'wait_for_function\(\s*"(?!(?:\([\w, ]*\)|\w+)\s*=>)')
+        found = ["%s:%d" % (p.name, n) for p in sorted((ROOT / "builder").glob("test_*.py"))
+                 for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+                 if bare.search(line)]
+        self.assertEqual(found, [])
+
 
 if __name__ == "__main__":
     unittest.main()

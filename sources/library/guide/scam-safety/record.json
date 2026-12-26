@@ -1,0 +1,26 @@
+{
+  "id": "scam-safety",
+  "kind": "guide",
+  "schemaVersion": 1,
+  "revision": "1.0.0",
+  "title": "ScamSalami: check before you pay",
+  "language": "en",
+  "summary": "A family code word, a fake-call drill, safer links, an account check, and what to do if you paid.",
+  "subjects": [
+    "safety",
+    "scams",
+    "family"
+  ],
+  "relations": [],
+  "renderer": "pack",
+  "payload": {
+    "file": "scam-safety.json"
+  },
+  "attribution": "Written for this Library in its own words, from the public pages listed in the guide.",
+  "rights": {
+    "basis": "MIT"
+  },
+  "reviewed": "2026-12-25",
+  "freshness": "Phone numbers and reporting pages change. Check them at the source before you rely on them.",
+  "assets": []
+}

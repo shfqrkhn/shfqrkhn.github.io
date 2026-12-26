@@ -72,6 +72,17 @@ def make_table(root, item="demo-table", data=TABLE):
     return record, folder
 
 
+class ScamSalami(unittest.TestCase):
+    def test_the_guide_covers_checking_the_caller_and_what_to_do_after(self):
+        folder = Path(__file__).resolve().parent.parent / "sources" / "library" / "guide" / "scam-safety"
+        record = json.loads((folder / "record.json").read_text(encoding="utf-8"))
+        data = json.loads((folder / record["payload"]["file"]).read_text(encoding="utf-8"))
+        self.assertTrue(record["title"].startswith("ScamSalami"))
+        ids = {section["id"] for section in data["sections"]}
+        self.assertLessEqual({"code-word", "call-drill", "links", "lockout", "paid", "report"}, ids)
+        self.assertTrue(all(source["href"].startswith("https://") for source in data["sources"]))
+
+
 class Records(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()

@@ -2,6 +2,8 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-25: KeyboardKoala, a Keys tab in DrillDingo: a full-screen toddler keyboard screen, left by typing exit or holding a button. It cannot block system keys. Test: `builder/test_drilldingo.py`.
+- 2026-12-25: ScamSalami, a Library guide: family code word, fake-call drill, safer links, account check, and what to do if you paid, from Canadian anti-fraud and cyber security pages. Test: `builder/test_packs.py`.
 - 2026-12-25: ElementalEon draws its board with tile art rendered from CC0 models by Kenney, with the letter codes kept as small labels on fixtures. Test: `converge/tests/ElementalEon/smoke_elementaleon.py`.
 - 2026-12-25: ElementalEon keeps a copy of any run before it is replaced (Restore replaced run), sets saves it cannot read aside instead of overwriting them, asks before replacing, shows board focus, and shows two reflection prompts after a completed run. Tests: `converge/tests/ElementalEon/smoke_elementaleon.py`.
 - 2026-12-25: Three more offline pages: GenreGenie (game ideas, film technique, classical listening, music styles), BonjourBureaucrat (travel pocket card and menu decoder) in the Library, and RetroReindeer in MellowMuffle (tones, ringing pitch finder, hearing check, pet noise practice, slow scenes). Tests: `builder/test_<page name>.py` and `builder/test_modes.py`.
