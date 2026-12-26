@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "sections": [
+    {
+      "id": "start",
+      "title": "Start here",
+      "text": "A voice, a caller name or a sender address is not proof of who is there. Scammers rush you so that you act before you check. It is fine to hang up and check, even if the caller is upset."
+    },
+    {
+      "id": "code-word",
+      "title": "Agree a family code word",
+      "text": "Pick a word or short phrase that only your household and close family know, or agree that everyone calls back before money moves. Do not post it, and do not say it first: ask the caller for it. If they cannot give it, treat the call as not real. A code word is an extra check, so still call back."
+    },
+    {
+      "id": "call-drill",
+      "title": "Practise the fake call",
+      "text": "Take turns. One person plays a relative in trouble who needs money now and asks for secrecy. The other says: I will call you back. Then they hang up and ring the number they already have, or another relative. If the caller says they are police, hang up and call your local police on a number you looked up yourself. Do not use a number the caller gave you, or the call-back button."
+    },
+    {
+      "id": "links",
+      "title": "Treat surprise messages with care",
+      "text": "Do not open links, attachments or QR codes in a message you did not expect. A sender address can be faked. To check a bank, shop or government notice, type the address yourself or use the app you already have. A new number from a relative whose phone is supposedly broken is a common trick: ring the old number first."
+    },
+    {
+      "id": "lockout",
+      "title": "Check your accounts and lockout",
+      "text": "For your email, bank and phone accounts: use a different password for each one, turn on two-step sign-in, and store the recovery codes somewhere safe. Check that the recovery phone and email are yours. Look at recent sign-ins and transactions if the service shows them. Never read a one-time code out to a caller."
+    },
+    {
+      "id": "paid",
+      "title": "If you paid or shared details",
+      "text": "Act quickly. Contact the bank, card company or payment service that moved the money and ask them to stop or reverse it. It may not be possible. Change the password on the affected account and anywhere else you used it. Keep messages, receipts and phone numbers. Be wary of anyone who offers to get your money back for a fee."
+    },
+    {
+      "id": "report",
+      "title": "Report it",
+      "text": "Tell your local police and keep the file number. In Canada, the Canadian Anti-Fraud Centre takes reports online and by phone; its page, linked below, gives the number. Elsewhere, use your country's fraud reporting service. If someone is in immediate danger, call your emergency number."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Canadian Anti-Fraud Centre: emergency scams",
+      "href": "https://antifraudcentre-centreantifraude.ca/scams-fraudes/emergency-urgence-eng.htm"
+    },
+    {
+      "title": "Canadian Anti-Fraud Centre: phishing",
+      "href": "https://antifraudcentre-centreantifraude.ca/scams-fraudes/phishing-hameconnage-eng.htm"
+    },
+    {
+      "title": "Canadian Anti-Fraud Centre: if you are a victim of fraud",
+      "href": "https://antifraudcentre-centreantifraude.ca/scams-fraudes/victim-victime-eng.htm"
+    },
+    {
+      "title": "Canadian Centre for Cyber Security: voice phishing",
+      "href": "https://www.cyber.gc.ca/en/what-voice-phishing-vishing-itsap00102"
+    }
+  ]
+}
