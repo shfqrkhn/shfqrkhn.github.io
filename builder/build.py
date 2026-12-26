@@ -1111,6 +1111,9 @@ document.addEventListener("keydown",function(e){
   more().then(function(){window.scrollTo(0,+was.y||0);var a=[].filter.call(apps.querySelectorAll("a[href]"),function(x){return x.getAttribute("href")===was.href})[0];if(a)a.focus({preventScroll:true})});
  }
 })();
+/* iPhone and iPad have no install prompt, so they get the steps; iPadOS says it is a Mac but has touch */
+var ios=(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))&&navigator.standalone!==true&&!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+if(ios){$("omnIosInstall").hidden=false;$("install").hidden=false;$("install").addEventListener("click",function(){showPanel("settings");$("omnIosInstallTitle").focus()})}
 function setWaitingBadge(waiting){try{if(waiting&&navigator.setAppBadge)navigator.setAppBadge(1).catch(function(){});else if(!waiting&&navigator.clearAppBadge)navigator.clearAppBadge().catch(function(){})}catch(e){}}
 window.setWaitingBadge=setWaitingBadge;
 /* offline readiness: the worker saves every page in the background; large pages wait for a tap */
@@ -1179,7 +1182,7 @@ if("serviceWorker" in navigator){
  off.addEventListener("click",function(){if(!total||err){start(true);return}post({type:"status"});if(!navigator.onLine)return;
   showPanel("settings");$("omnOfflineTitle").focus()});
  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dip=e;ins.hidden=false});
- ins.addEventListener("click",function(){if(dip){dip.prompt();dip=null}ins.hidden=true});
+ ins.addEventListener("click",function(){if(ios)return;if(dip){dip.prompt();dip=null}ins.hidden=true});
  window.addEventListener("appinstalled",function(){ins.hidden=true})}
 })();'''
 
@@ -1247,6 +1250,9 @@ page = ('<!doctype html>\n<html lang="en" data-look="paper" data-omn-theme="prec
  '<section class="omn-panel" id="panel-settings" hidden>\n<h2 class="omn-title">Settings</h2>\n'
  '<div class="omn-settings-block" id="omnVault"><h3 id="omnVaultTitle">Vault</h3>\n@@REBUILD@@</div>\n'
  '<div class="omn-settings-block" id="omnHubDataBlock"><h3 id="omnHubDataTitle" tabindex="-1">Hub &amp; App Data</h3>\n<div id="omnHubData"></div></div>\n'
+ '<div class="omn-settings-block" id="omnIosInstall" hidden><h3 id="omnIosInstallTitle" tabindex="-1">Add to Home Screen</h3>'
+ '<ol><li>Tap Share. On newer iPhones it may be under the \u22ef button.</li><li>Choose Add to Home Screen, then Add.</li></ol>'
+ '<p>The installed copy keeps its own data. Before you switch, use Back up all apps here, then Restore backup in the installed copy.</p></div>\n'
  '<div class="omn-settings-block" id="omnOffline" hidden><h3 id="omnOfflineTitle" tabindex="-1">Offline</h3>'
  '<p>A page is saved when you visit it. Save more here.</p><p id="omnOfflineNote" role="status"></p><ul id="omnOfflineRows"></ul></div>\n'
  '</section>\n'

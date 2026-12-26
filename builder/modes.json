@@ -431,5 +431,65 @@
     "hue": 230,
     "blurb": "Opens files on your device, checks what they really are, blurs photos and strips location.",
     "keywords": "file viewer hex json csv exif location strip blur redact photo checksum sha256"
+  },
+  "library/pageparrot": {
+    "host": "library",
+    "back": "Library",
+    "source": "apps/APPS-APPS-PageParrot-v*.html",
+    "title": "PageParrot",
+    "keys": "pageparrot",
+    "kind": "apps",
+    "topic": "learning",
+    "hue": 95,
+    "blurb": "Reads your text aloud, shows it large and easy to read, with two first-reading games.",
+    "keywords": "read aloud text to speech dyslexia reading spelling words child e-reader"
+  },
+  "library/gizmogecko": {
+    "host": "library",
+    "back": "Library",
+    "source": "apps/APPS-APPS-GizmoGecko-v*.html",
+    "title": "GizmoGecko",
+    "keys": "gizmogecko",
+    "kind": "tools",
+    "topic": "work",
+    "hue": 140,
+    "blurb": "Tests your keyboard, mouse, touch screen, game controller, display and speakers.",
+    "keywords": "keyboard mouse gamepad stick drift dead pixel speaker test hardware"
+  },
+  "library/fizzferret": {
+    "host": "library",
+    "back": "Library",
+    "source": "apps/APPS-APPS-FizzFerret-v*.html",
+    "title": "FizzFerret",
+    "keys": "fizzferret",
+    "kind": "games",
+    "topic": "learning",
+    "hue": 200,
+    "blurb": "Science toys: falling sand, snow crystals and sound patterns.",
+    "keywords": "falling sand snowflake chladni science toy simulation"
+  },
+  "library/ballotbadger": {
+    "host": "library",
+    "back": "Library",
+    "source": "apps/APPS-APPS-BallotBadger-v*.html",
+    "title": "BallotBadger",
+    "keys": "ballotbadger",
+    "kind": "apps",
+    "topic": "learning",
+    "hue": 265,
+    "blurb": "Compares voting systems on the same ballots, and checks how good your estimates are.",
+    "keywords": "voting election ranked choice borda condorcet approval runoff estimate calibration"
+  },
+  "library/mindmoose": {
+    "host": "library",
+    "back": "Library",
+    "source": "apps/APPS-APPS-MindMoose-v*.html",
+    "title": "MindMoose",
+    "keys": "mindmoose",
+    "kind": "apps",
+    "topic": "work",
+    "hue": 320,
+    "blurb": "Turns an indented outline into a mind map you can save as a picture.",
+    "keywords": "mind map outline diagram tree brainstorm svg png"
   }
 }

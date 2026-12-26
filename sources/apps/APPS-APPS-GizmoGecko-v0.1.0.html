@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O4byr7DQXOYvFY74YjBfvEN6OMR2+DemiPKxZ36TTj8='; style-src 'sha256-1p/J5IwPKbhHcP+tt6ilUFUcYiOekKPINI9oWQbvcxc='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Test your keyboard, mouse, touch screen, game controller, screen and speakers.">
+<meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>GizmoGecko</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;min-height:44px;display:inline-flex;align-items:center;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:44px;height:44px;border:0;background:none;box-shadow:none}
+.ib.sm svg{width:1.15em;height:1.15em}
+.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.omn-today{padding:var(--s1) var(--s4) var(--s2)}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
+/* OMNEVUM KIT:END */
+.btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:var(--s2) 0}
+.modes .btn{padding:6px 2px}
+.page h2{margin-top:0}
+.page h3{margin:var(--s3) 0 var(--s1);font-size:1rem}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin:var(--s2) 0}
+.note{color:var(--mut);font-size:.9rem}
+.big{font-size:1.3rem;font-weight:700;overflow-wrap:anywhere;min-height:1.5em}
+.chips{list-style:none;margin:var(--s1) 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.chips li{padding:2px 8px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere;min-width:0}
+.chips li.on{background:var(--acc);color:var(--on-acc);border-color:var(--acc)}
+.area{display:block;width:100%;height:240px;border:2px dashed var(--line);border-radius:12px;background:var(--card);user-select:none;-webkit-user-select:none}
+#mousePad{display:grid;place-items:center;color:var(--mut);text-align:center;padding:var(--s3)}
+#touchArea{touch-action:none;color:var(--acc)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:var(--s1) var(--s3);margin:var(--s2) 0}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere;min-width:0}
+dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none}
+#fill{display:block;width:100%;height:100%;border:0;border-radius:0;padding:0;cursor:pointer}
+#fill[data-colour=red]{background:#f00}
+#fill[data-colour=green]{background:#0f0}
+#fill[data-colour=blue]{background:#00f}
+#fill[data-colour=white]{background:#fff}
+#fill[data-colour=black]{background:#000}
+#fill:focus-visible{outline:0}
+html:has(dialog[open]){scrollbar-gutter:auto;overflow:hidden}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network; nothing saved; home link first; short words plus icons.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
+<div class="wrap narrow">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>GizmoGecko</h1>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <main id="main" tabindex="-1" class="page">
+    <p class="note">Gadget tests that run on this device. Nothing is saved or sent.</p>
+    <nav class="modes" aria-label="Tests">
+      <button class="btn" type="button" data-tab="keys">Keys</button>
+      <button class="btn" type="button" data-tab="mouse">Mouse</button>
+      <button class="btn" type="button" data-tab="touch">Touch</button>
+      <button class="btn" type="button" data-tab="pad">Pad</button>
+      <button class="btn" type="button" data-tab="screen">Screen</button>
+      <button class="btn" type="button" data-tab="sound">Sound</button>
+      <button class="btn" type="button" data-tab="device">Device</button>
+    </nav>
+
+    <section class="card" id="tab-keys">
+      <h2>Keyboard test</h2>
+      <p>Press any key. Tab and Escape work as usual.</p>
+      <p>Capture mode keeps keys such as Tab, Space and Enter on this page. To leave it, hold Escape for one second or press Stop capture. Some system and browser shortcuts cannot be captured.</p>
+      <div class="row"><button class="btn main" type="button" id="capture">Start capture</button><button class="btn" type="button" id="keyClear">Clear keys</button></div>
+      <p id="captureState" role="status"></p>
+      <h3>Last key</h3>
+      <p class="big" id="keyLast">None yet</p>
+      <h3>Held now</h3>
+      <p id="keyHeld">None</p>
+      <h3>Different keys seen: <span id="keyCount">0</span></h3>
+      <ul class="chips" id="keySeen"></ul>
+    </section>
+
+    <section class="card" id="tab-mouse" hidden>
+      <h2>Mouse test</h2>
+      <div class="area" id="mousePad">Click every button and turn the wheel inside this box.</div>
+      <ul class="chips" id="mouseCounts"></ul>
+      <p id="mouseWheel"></p>
+      <p id="mouseBounce"></p>
+      <p class="note">A fast repeat is the same button pressed again within 80 ms. If single clicks cause it, the button may be bouncing.</p>
+      <div class="row"><button class="btn" type="button" id="mouseReset">Reset mouse</button></div>
+    </section>
+
+    <section class="card" id="tab-touch" hidden>
+      <h2>Touch test</h2>
+      <p id="touchState"></p>
+      <p class="big" id="touchCount"></p>
+      <canvas class="area" id="touchArea" role="img" aria-label="Drawing area for touch"></canvas>
+      <div class="row"><button class="btn" type="button" id="touchClear">Clear drawing</button></div>
+    </section>
+
+    <section class="card" id="tab-pad" hidden>
+      <h2>Game controller test</h2>
+      <p id="padState" role="status"></p>
+      <div id="padList"></div>
+      <p>For stick drift, let go of both sticks, then check.</p>
+      <div class="row"><button class="btn" type="button" id="driftRun">Check drift</button></div>
+      <p id="drift" role="status"></p>
+    </section>
+
+    <section class="card" id="tab-screen" hidden>
+      <h2>Screen test</h2>
+      <p>Pick a colour and look for dots that stay dark, bright or the wrong colour. Tap or press Escape to come back.</p>
+      <p id="screenState" class="note"></p>
+      <div class="row" id="colours">
+        <button class="btn" type="button" data-colour="red">Red</button>
+        <button class="btn" type="button" data-colour="green">Green</button>
+        <button class="btn" type="button" data-colour="blue">Blue</button>
+        <button class="btn" type="button" data-colour="white">White</button>
+        <button class="btn" type="button" data-colour="black">Black</button>
+      </div>
+    </section>
+
+    <section class="card" id="tab-sound" hidden>
+      <h2>Left and right speaker test</h2>
+      <p>Each button plays a short quiet tone on one side. Check your volume first.</p>
+      <div class="row"><button class="btn" type="button" id="soundLeft">Play left</button><button class="btn" type="button" id="soundRight">Play right</button></div>
+      <p id="soundState" role="status"></p>
+      <p class="note">A mono speaker or a mono audio setting plays both sides from the same place.</p>
+    </section>
+
+    <section class="card" id="tab-device" hidden>
+      <h2>What this page can see about your device</h2>
+      <dl id="facts"></dl>
+      <p>Nothing is sent anywhere. The camera and microphone are not used.</p>
+    </section>
+  </main>
+</div>
+<dialog id="screen" aria-label="Colour screen"><button type="button" id="fill" aria-label="Close colour screen"></button></dialog>
+<script>
+(function () {
+  "use strict";
+  var HUB = "hub.prefs.v1", root = document.documentElement;
+  var BUTTONS = ["Left", "Middle", "Right", "Back", "Forward"];
+  var BOUNCE_MS = 80, HOLD_MS = 1000, DRIFT = 0.1;
+
+  function $(id) { return document.getElementById(id); }
+  function all(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+  var tab = "keys";
+
+  // ----- look: the hub choice is read, never written -----
+  function sys() { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "charcoal" : "paper"; }
+  function readLook() {
+    var p = null; try { p = JSON.parse(localStorage.getItem(HUB) || "null"); } catch (e) {}
+    if (!p || typeof p !== "object") return null;
+    var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look;
+    return ["paper", "charcoal", "black", "ink"].indexOf(l) >= 0 ? l : null;
+  }
+  var chosen = null, look;
+  function paintLook() {
+    look = chosen || readLook() || sys();
+    root.setAttribute("data-look", look);
+    var lb = $("look"), d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark";
+    lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
+  }
+  $("look").addEventListener("click", function () { chosen = look === "charcoal" || look === "black" ? "paper" : "charcoal"; paintLook(); });
+  window.addEventListener("storage", function (e) { if (e.key === HUB || e.key === null) { chosen = null; paintLook(); } });
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintLook); } catch (e) {}
+
+  // ----- keyboard -----
+  var capturing = false, holdTimer = 0, held = new Map(), seen = new Set();
+  function keyName(e) { return (e.key === " " ? "Space" : e.key) + (e.code ? " (" + e.code + ")" : ""); }
+  function paintHeld() { $("keyHeld").textContent = held.size ? Array.from(held.values()).join(", ") : "None"; }
+  function setCapture(on) {
+    capturing = on; clearTimeout(holdTimer); holdTimer = 0;
+    $("capture").textContent = on ? "Stop capture" : "Start capture";
+    $("captureState").textContent = on ? "Capture is on. Hold Escape or press Stop capture to leave." : "";
+  }
+  document.addEventListener("keydown", function (e) {
+    if (tab !== "keys") return;
+    if (capturing) e.preventDefault();
+    var id = e.code || e.key, name = keyName(e);
+    held.set(id, name); paintHeld();
+    $("keyLast").textContent = name;
+    if (!seen.has(id)) { seen.add(id); $("keySeen").appendChild(el("li", name)); $("keyCount").textContent = String(seen.size); }
+    if (capturing && e.key === "Escape" && !holdTimer) holdTimer = setTimeout(function () { setCapture(false); }, HOLD_MS);
+  });
+  document.addEventListener("keyup", function (e) {
+    if (capturing) e.preventDefault();
+    held.delete(e.code || e.key);
+    if (e.key === "Meta") held.clear();   // macOS sends no keyup for letters let go while Command is down
+    paintHeld();
+    if (e.key === "Escape") { clearTimeout(holdTimer); holdTimer = 0; }
+  });
+  function release() { held.clear(); paintHeld(); clearTimeout(holdTimer); holdTimer = 0; }
+  window.addEventListener("blur", release);
+  $("capture").addEventListener("click", function () { $("capture").focus(); setCapture(!capturing); });
+  $("keyClear").addEventListener("click", function () {
+    seen.clear(); release(); $("keySeen").textContent = ""; $("keyCount").textContent = "0"; $("keyLast").textContent = "None yet";
+  });
+
+  // ----- mouse -----
+  var counts, wheel, fast, shortest, lastDown;
+  function resetMouse() {
+    counts = [0, 0, 0, 0, 0]; wheel = { up: 0, down: 0, left: 0, right: 0 }; fast = 0; shortest = null; lastDown = {};
+    paintMouse();
+  }
+  function paintMouse() {
+    var box = $("mouseCounts"); box.textContent = "";
+    BUTTONS.forEach(function (n, i) { box.appendChild(el("li", n + ": " + counts[i], counts[i] ? "on" : "")); });
+    $("mouseWheel").textContent = "Wheel: up " + wheel.up + ", down " + wheel.down + ", left " + wheel.left + ", right " + wheel.right;
+    $("mouseBounce").textContent = "Fast repeats: " + fast + ". Shortest gap between presses: " + (shortest === null ? "none yet" : Math.round(shortest) + " ms");
+  }
+  var mouse = $("mousePad");
+  mouse.addEventListener("mousedown", function (e) {
+    e.preventDefault();
+    var b = e.button; if (b < 0 || b >= BUTTONS.length) return;
+    counts[b]++;
+    if (b in lastDown) {
+      var gap = e.timeStamp - lastDown[b];
+      if (gap < BOUNCE_MS) fast++;
+      if (shortest === null || gap < shortest) shortest = gap;
+    }
+    lastDown[b] = e.timeStamp; paintMouse();
+  });
+  ["mouseup", "auxclick", "contextmenu"].forEach(function (n) { mouse.addEventListener(n, function (e) { e.preventDefault(); }); });
+  mouse.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    if (e.deltaY) wheel[e.deltaY < 0 ? "up" : "down"]++;
+    if (e.deltaX) wheel[e.deltaX < 0 ? "left" : "right"]++;
+    paintMouse();
+  }, { passive: false });
+  $("mouseReset").addEventListener("click", resetMouse);
+
+  // ----- touch -----
+  var canvas = $("touchArea"), touches = new Map(), most = 0;
+  function paintTouch() { $("touchCount").textContent = "Touching now: " + touches.size + ". Most at once: " + most; }
+  function sizeCanvas() {   // resizing clears a canvas, so only do it when the size really changed
+    var r = window.devicePixelRatio || 1, w = Math.round(canvas.clientWidth * r), h = Math.round(canvas.clientHeight * r);
+    if (w && h && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; }
+  }
+  function point(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height };
+  }
+  function stroke(a, b) {
+    var c = canvas.getContext("2d"); if (!c) return;
+    c.strokeStyle = getComputedStyle(canvas).color; c.lineWidth = 8 * (window.devicePixelRatio || 1); c.lineCap = "round";
+    c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+  }
+  canvas.addEventListener("pointerdown", function (e) {
+    if (e.pointerType !== "touch") return;
+    var p = point(e); touches.set(e.pointerId, p); most = Math.max(most, touches.size); stroke(p, p); paintTouch();
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    var a = touches.get(e.pointerId); if (!a) return;
+    var p = point(e); stroke(a, p); touches.set(e.pointerId, p);
+  });
+  ["pointerup", "pointercancel"].forEach(function (n) { canvas.addEventListener(n, function (e) { touches.delete(e.pointerId); paintTouch(); }); });
+  $("touchClear").addEventListener("click", function () { var c = canvas.getContext("2d"); if (c) c.clearRect(0, 0, canvas.width, canvas.height); most = touches.size; paintTouch(); });
+  $("touchState").textContent = !window.PointerEvent ? "This browser cannot report touches."
+    : navigator.maxTouchPoints > 0 ? "This browser reports up to " + navigator.maxTouchPoints + " touch points. Put several fingers on the box."
+    : "No touch screen reported by this browser.";
+
+  // ----- game controller -----
+  var frame = 0, shape = "", cells = [], driftTimer = 0;
+  function pads() {   // null: not supported or not allowed here
+    try { return navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : null; } catch (e) { return null; }
+  }
+  function set(node, text) { if (node.textContent !== text) node.textContent = text; }
+  function paintPads() {
+    var list = pads(), box = $("padList");
+    if (!list) { set($("padState"), "This browser has no game controller support."); $("driftRun").disabled = true; box.textContent = ""; return false; }
+    set($("padState"), list.length ? "Controllers seen: " + list.length : "No controller seen yet. Connect one and press a button.");
+    var next = JSON.stringify(list.map(function (p) { return [p.index, p.id, p.buttons.length, p.axes.length]; }));
+    if (next !== shape) {
+      shape = next; box.textContent = ""; cells = [];
+      list.forEach(function (p) {
+        var ul = el("ul", null, "chips"), mine = { buttons: [], axes: [] };
+        box.appendChild(el("h3", p.id));
+        p.axes.forEach(function () { mine.axes.push(ul.appendChild(el("li"))); });
+        p.buttons.forEach(function () { mine.buttons.push(ul.appendChild(el("li"))); });
+        box.appendChild(ul); cells.push(mine);
+      });
+    }
+    list.forEach(function (p, n) {
+      p.axes.forEach(function (v, i) { set(cells[n].axes[i], "Axis " + i + ": " + v.toFixed(2)); });
+      p.buttons.forEach(function (b, i) {
+        var li = cells[n].buttons[i];
+        set(li, "Button " + i + ": " + (b.pressed ? "pressed" : b.value > 0 ? b.value.toFixed(2) : "up"));
+        li.className = b.pressed ? "on" : "";
+      });
+    });
+    return true;
+  }
+  function watchPads() {
+    cancelAnimationFrame(frame);
+    if (tab === "pad" && paintPads()) frame = requestAnimationFrame(watchPads);
+  }
+  $("driftRun").addEventListener("click", function () {
+    clearInterval(driftTimer);
+    var first = (pads() || [])[0];
+    if (!first) { $("drift").textContent = "Connect a controller and press a button first."; return; }
+    var worst = [], left = 30;
+    $("drift").textContent = "Checking. Leave the sticks alone.";
+    driftTimer = setInterval(function () {
+      var p = (pads() || []).filter(function (x) { return x.index === first.index; })[0];
+      if (!p) { clearInterval(driftTimer); $("drift").textContent = "The controller was disconnected."; return; }
+      // on a standard pad only the first four axes are sticks
+      (p.mapping === "standard" ? p.axes.slice(0, 4) : p.axes).forEach(function (v, i) { worst[i] = Math.max(worst[i] || 0, Math.abs(v)); });
+      if (--left) return;
+      clearInterval(driftTimer);
+      $("drift").textContent = worst.length ? "Largest reading at rest. " + worst.map(function (v, i) {
+        return "Axis " + i + ": " + v.toFixed(2) + (v >= 0.9 ? ", rests at the end like a trigger, not judged" : v > DRIFT ? ", may drift" : ", steady");
+      }).join(". ") + "." : "This controller reports no sticks.";
+    }, 50);
+  });
+
+  // ----- screen colours -----
+  var dialog = $("screen"), opener = null;
+  function leaveFull() { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); }
+  if (!dialog.showModal) {
+    $("screenState").textContent = "This browser cannot show the colour screen.";
+    all("[data-colour]").forEach(function (b) { b.disabled = true; });
+  } else if (!root.requestFullscreen) {
+    $("screenState").textContent = "This browser cannot go full screen, so the colour fills the window only.";
+  }
+  all("#colours button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      opener = b; $("fill").setAttribute("data-colour", b.getAttribute("data-colour")); dialog.showModal();
+      if (root.requestFullscreen) root.requestFullscreen().then(function () { if (!dialog.open) leaveFull(); }, function () {});
+    });
+  });
+  $("fill").addEventListener("click", function () { dialog.close(); });
+  dialog.addEventListener("close", function () { leaveFull(); if (opener) opener.focus(); });
+  document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && dialog.open) dialog.close(); });
+
+  // ----- speakers -----
+  var Audio = window.AudioContext || window.webkitAudioContext, audio = null, tone = null;
+  function play(side, name) {
+    try {
+      if (!audio) audio = new Audio();
+      audio.resume();
+      if (tone) tone.stop();
+      var osc = audio.createOscillator(), gain = audio.createGain(), merger = audio.createChannelMerger(2), t = audio.currentTime;
+      osc.frequency.value = 440;
+      gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(0.08, t + 0.05);
+      gain.gain.setValueAtTime(0.08, t + 0.7); gain.gain.linearRampToValueAtTime(0, t + 0.8);
+      osc.connect(gain); gain.connect(merger, 0, side); merger.connect(audio.destination);
+      osc.start(t); osc.stop(t + 0.85); tone = osc;
+      $("soundState").textContent = "Tone sent to the " + name + " side.";
+    } catch (e) { $("soundState").textContent = "The tone could not be played."; }
+  }
+  if (!Audio) {
+    $("soundState").textContent = "This browser cannot play test tones.";
+    $("soundLeft").disabled = $("soundRight").disabled = true;
+  }
+  $("soundLeft").addEventListener("click", function () { play(0, "left"); });
+  $("soundRight").addEventListener("click", function () { play(1, "right"); });
+
+  // ----- device facts -----
+  function paintFacts() {
+    var zone = ""; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+    var box = $("facts"); box.textContent = "";
+    [["Screen size", screen.width + " x " + screen.height],
+     ["Window size", window.innerWidth + " x " + window.innerHeight],
+     ["Pixel ratio", window.devicePixelRatio],
+     ["Language", navigator.language],
+     ["Time zone", zone],
+     ["Processor cores", navigator.hardwareConcurrency],
+     ["Touch points", navigator.maxTouchPoints],
+     ["Online", navigator.onLine ? "Yes" : "No"]].forEach(function (f) {
+      box.appendChild(el("dt", f[0])); box.appendChild(el("dd", f[1] === undefined || f[1] === "" ? "Not available" : String(f[1])));
+    });
+  }
+  ["resize", "online", "offline", "languagechange"].forEach(function (n) {
+    window.addEventListener(n, function () { paintFacts(); if (tab === "touch") sizeCanvas(); });
+  });
+
+  // ----- tabs -----
+  function show(name) {
+    tab = name;
+    if (name !== "keys") { setCapture(false); release(); }
+    all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
+    if (name === "touch") sizeCanvas();
+    if (name === "device") paintFacts();
+    watchPads();
+  }
+  all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-tab")); }); });
+  paintLook(); resetMouse(); paintTouch(); paintFacts(); show("keys");
+})();
+</script>
+</body>
+</html>
