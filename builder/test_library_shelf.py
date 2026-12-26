@@ -92,6 +92,14 @@ class Shelf(OfflineFiles):
         p.evaluate(SEED, [a, {"done": [i for i, _ in a["lessons"]]}])
         self.assertIsNone(self.summary(p)["next"])
 
+    def test_junk_scheduling_fields_are_ignored_as_the_course_engine_ignores_them(self):
+        p = self.library()
+        a = self.kd[0]
+        p.evaluate("""c => { const d = new Date(Date.now() + 100 * 864e5).toISOString().slice(0, 10);
+            localStorage.setItem(c.key + '.progress', JSON.stringify({v: 2, first: '2026-01-01', done: {},
+              q: {[c.cards[0]]: 'got'}, qd: {[c.cards[0]]: {b: 1, d: d, s: 'x', last: 'nope'}}})); }""", a)
+        self.assertEqual(1, self.summary(p)["due"]["total"])
+
     def test_damaged_records_are_skipped(self):
         p = self.library()
         good = self.kd[0]
@@ -210,6 +218,20 @@ class Page(OfflineFiles):
         p.click("#example")
         self.assertFalse(p.is_visible("#continue") or p.is_visible("#reviews"))
         self.assertEqual("[]", p.evaluate(ALL))
+
+    def test_due_quizzes_alone_are_called_quizzes(self):
+        p = self.open_library()
+        p.evaluate("""() => { window.OmnevumShelf = {summary: () => ({next: null, due: {total: 3, courses: [
+            {kind: 'quiz', title: 'A', href: 'library/', n: 1}, {kind: 'quiz', title: 'B', href: 'library/', n: 2}]}})}; }""")
+        p.click("#example")
+        self.wait(p, "!document.getElementById('reviews').hidden")
+        self.assertIn("(from 2 quizzes)", p.inner_text("#reviews"))
+
+    def test_an_example_that_cannot_load_says_so(self):
+        p = self.open_library()
+        p.route("**/index/courses.json", lambda route: route.abort())
+        p.click("#example")
+        self.wait(p, "/could not load/.test(document.getElementById('status').textContent)")
 
     def test_opening_fetches_no_course_and_back_returns(self):
         p = self.tab(hub=True)

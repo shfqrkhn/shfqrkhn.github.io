@@ -129,7 +129,7 @@ def _shelves(found, courses, shelves, xref):
             if links:
                 parts.append('<section id="shelf-%s"><h3>%s</h3><ul class="lib-list">%s</ul></section>'
                              % (ident, html.escape(title), "".join(links)))
-        shelved = {c["href"] for c in courses}
+        shelved = {by_id[i]["href"] for ident, _, ids in shelves for i in (*ids, *xref.get(ident, ())) if i in by_id}
         more = [_link(r[1], r[0], "archived" if r[6] else "") for r, _ in found if r[2] == "courses" and r[1] not in shelved]
         if more:
             parts.append('<section id="shelf-more"><h3>More</h3><ul class="lib-list">%s</ul></section>' % "".join(more))

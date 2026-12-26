@@ -85,9 +85,10 @@
     $("continue").hidden = !next;
     if (next) link($("continue").querySelector("a"), next.href, next.lesson ? next.title + ": " + next.lesson : next.title);
     $("reviews").hidden = !due.total;
-    var quizzes = due.courses.some(function (c) { return c.kind === "quiz"; });
-    $("reviews").querySelector("p").textContent = due.total + " (from " + due.courses.length + (due.courses.length === 1
-      ? (quizzes ? " quiz)" : " course)") : (quizzes ? " courses and quizzes)" : " courses)"));
+    var count = due.courses.length, quizzes = due.courses.filter(function (c) { return c.kind === "quiz"; }).length;
+    var one = count === 1;
+    $("reviews").querySelector("p").textContent = due.total + " (from " + count + " "
+      + (!quizzes ? (one ? "course" : "courses") : quizzes === count ? (one ? "quiz" : "quizzes") : "courses and quizzes") + ")";
     list.textContent = "";
     due.courses.forEach(function (c) {
       var li = document.createElement("li"), span = document.createElement("span");
@@ -105,10 +106,17 @@
       fetch("index/courses.json").then(function (r) { if (!r.ok) throw new Error(); return r.json(); }),
       fetch("index/quizzes.json").then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
     ]).then(function (found) { courses = found[0].concat(found[1]); });
-    return loading.then(progress).catch(function () { loading = null; });  // the shelves and search still work
+    return loading.then(progress).catch(function () {  // the shelves and search still work
+      loading = null;
+      if (example) { example = false; $("status").textContent = "The example could not load."; }
+    });
   }
   $("example").hidden = false;
-  $("example").addEventListener("click", function () { example = !example; withCourses(); });
+  $("example").addEventListener("click", function () {
+    example = !example;
+    $("status").textContent = example ? "Showing an invented example. Nothing is saved." : "";
+    withCourses();
+  });
   window.addEventListener("pageshow", function () { if (courses.length || saved()) withCourses(); });  // also back from a course
 
   ["q", "type", "subject"].forEach(function (id) { $(id).addEventListener("input", run); });

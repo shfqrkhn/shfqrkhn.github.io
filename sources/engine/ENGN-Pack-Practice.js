@@ -36,12 +36,13 @@
   }
 
   function write(event) {
-    if (!save || !save.checked) return;
+    if (!save || !save.checked) return false;
     var log = read();
     log.events.push(event);
     if (log.events.length > 50000) log.events = log.events.slice(-50000);
-    try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(log)); } catch (e) { return false; }
     showStatus();
+    return true;
   }
 
   data.questions.forEach(function (question) {
@@ -49,7 +50,12 @@
     var result = document.getElementById("result-" + question.id);
     var rates = document.getElementById("rates-" + question.id);
     if (!check || !result) return;
+    var answered = "";
+    var rateable = function (on) {
+      if (rates) rates.querySelectorAll("button[data-rate]").forEach(function (b) { b.disabled = !on; });
+    };
     check.addEventListener("click", function () {
+      rateable(true);
       var given = "", ok = false;
       if (question.type === "choice") {
         var picked = document.querySelector('input[name="' + question.id + '"]:checked');
@@ -60,7 +66,7 @@
         given = box ? box.value.trim() : "";
         ok = given.toLowerCase() === String(question.answer).trim().toLowerCase();
       }
-      result.textContent = ok ? "Right" : "Not yet";
+      result.textContent = answered = ok ? "Right" : "Not yet";
       if (rates) rates.hidden = false;
       rates && (rates.dataset.ok = ok ? "1" : "0");
     });
@@ -70,7 +76,9 @@
       if (!button) return;
       var rating = Number(button.getAttribute("data-rate"));
       var event = { q: fsrsQ(question.id), d: 1, t: Date.now(), ok: rates.dataset.ok === "1" ? 1 : 0, r: rating };
-      write(event);
+      var kept = write(event);
+      result.textContent = answered + (kept ? ". Saved." : save && save.checked ? ". Not saved: storage refused it." : ". Not saved. Tick Save progress to keep ratings.");
+      if (kept) rateable(false);
     });
   });
 

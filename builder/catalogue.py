@@ -313,7 +313,7 @@ def registry_ids():
 def problems(found):
     """Every reason these records cannot be published; empty when none."""
     out = []
-    ids = Counter(r.get("id") for r, _ in found)
+    ids = Counter(r["id"] for r, _ in found if isinstance(r.get("id"), str))
     out += ["duplicate slug %s" % i for i, n in ids.items() if n > 1]
     pages = registry_ids()
     pages |= {m["keys"] for m in modes.load().values()}  # a retired page's records and relations live on in its mode
@@ -321,6 +321,9 @@ def problems(found):
     for record, folder in found:
         name = record.get("id")
         say = lambda text: out.append("%s: %s" % (name, text))
+        if name is not None and not isinstance(name, str):
+            say("id is not text")
+            continue
         missing = [k for k in REQUIRED if record.get(k) in (None, "")]
         if missing:
             say("missing " + ", ".join(missing))

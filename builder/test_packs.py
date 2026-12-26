@@ -120,6 +120,12 @@ class Records(unittest.TestCase):
                 self.assertTrue(found, name)
                 self.assertTrue(found[0].startswith(one[0]["id"] + ":") or found[0].startswith("duplicate"), found)
 
+    def test_an_id_that_is_not_text_is_refused_without_crashing(self):
+        for bad in (123, ["demo-pack"]):
+            record, folder = make(self.root)
+            record["id"] = bad
+            self.assertTrue(any("id is not text" in line for line in catalogue.problems([(record, folder)])), bad)
+
     def test_table_rules(self):
         self.assertEqual([], catalogue.problems([make_table(self.root)]))
 

@@ -54,6 +54,14 @@
     } catch (e) { return null; }
   }
 
+  // Only the fields the due rule reads, kept or dropped as the course engine's clean() would.
+  function cleaned(c) {
+    var out = { b: c.b, d: c.d };
+    if (typeof c.s === "number" && isFinite(c.s) && c.s > 0 && c.s <= 36500) out.s = c.s;
+    if (dayMs(c.last)) out.last = c.last;
+    return out;
+  }
+
   function kd(course, read, now) {
     var o = record(course, read);
     if (!o) return null;
@@ -63,7 +71,7 @@
       if (rating !== "got" && rating !== "review") return;
       var saved = own(qd, id) ? obj(qd[id]) : {};
       var card = Number.isInteger(saved.b) && saved.b >= 1 && saved.b <= 5 && dayMs(saved.d)
-        ? saved : g.OmnevumKdDue.legacyCard(o.first);
+        ? cleaned(saved) : g.OmnevumKdDue.legacyCard(o.first);
       if (g.OmnevumKdDue.dueDay(rating, card, today) <= today) due++;
     });
     // A time still to come (the clock was wrong) says nothing about which course was studied last.
