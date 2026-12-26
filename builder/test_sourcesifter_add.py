@@ -30,6 +30,13 @@ class Wording(unittest.TestCase):
         self.assertEqual(s.neutral("MIT; previously queued skip is stale."), "MIT.")
 
 
+class Descriptions(unittest.TestCase):
+    def test_a_sentence_the_privacy_gate_refuses_is_left_out(self):
+        self.assertEqual(s.public_summary("Print sheets.  Created " "by Some Person Name."), "Print sheets.")
+        self.assertEqual(s.public_summary("A gallery. By @somebody."), "A gallery.")
+        self.assertEqual(s.public_summary("Plain notes app."), "Plain notes app.")
+
+
 class Screening(unittest.TestCase):
     def screen(self, entries, facts):
         return s.screen(entries, PAGE_DATA, facts)

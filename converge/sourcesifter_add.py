@@ -50,6 +50,19 @@ def neutral(text):
     return text
 
 
+def public_summary(text):
+    """A repository's description without any sentence the site's privacy gate refuses (author credits, handles)."""
+    sys.path.insert(0, str(ROOT / "site" / "scripts"))
+    argv, sys.argv = sys.argv, sys.argv[:1]  # the gate reads the command line when first imported
+    try:
+        import check_privacy
+    finally:
+        sys.argv = argv
+        sys.path.pop(0)
+    return " ".join(part for part in re.split(r"(?<=[.!?])\s+", " ".join(text.split()))
+                    if not any(pattern.search(part) for _, pattern in check_privacy.RULES))
+
+
 def graphql(query):
     out = subprocess.run(["gh", "api", "graphql", "-f", "query=" + query], capture_output=True, text=True, encoding="utf-8")
     reply = json.loads(out.stdout or "{}")
@@ -132,7 +145,7 @@ def add(page, entries, version, day, lookup=None):
     for e in fresh:
         g = (lookup or github)(e["slug"])
         slug, licence = g["full_name"], (g.get("license") or {}).get("spdx_id") or "NOASSERTION"
-        summary = " ".join((g.get("description") or "").split())
+        summary = public_summary(g.get("description") or "")
         data["repositories"].append({
             "id": slug.lower(), "slug": slug, "status": "researched_addition", "category_code": "EXT",
             "category_name": e["topic"], "title": e["name"], "url": "https://github.com/" + slug,
