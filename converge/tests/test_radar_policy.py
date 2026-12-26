@@ -45,6 +45,12 @@ class RadarPolicyTests(unittest.TestCase):
         self.assertIn("is:public", search_query(query, policy))
         self.assertEqual(query_policy(global_cfg, {"q": "topic:pwa"})["lead_role"], RUNTIME)
 
+    def test_created_window_narrows_to_new_repositories(self):
+        query = {"q": "topic:mcp", "created_days": 90}
+        since = (datetime.date.today() - datetime.timedelta(days=90)).isoformat()
+        self.assertIn("created:>" + since, search_query(query, query_policy({"min_stars": 100}, query)))
+        self.assertNotIn("created:", search_query({"q": "topic:mcp"}, query_policy({"min_stars": 100}, {})))
+
     def test_bad_policy_fails_closed(self):
         for q in ({"min_stars": -1}, {"min_stars": True}, {"lead_role": "adopt"}):
             with self.subTest(q=q):

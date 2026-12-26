@@ -35,10 +35,13 @@ A change to a method document is a new version with its own review; do not edit 
 
 1. New popular, recently pushed, openly licensed repositories for each query in `converge/radar-queries.json` that the ledger does not know.
 2. **Community sources:** `community_sources` in the same file (Reddit: r/BestGitHubRepos, r/coolgithubprojects, r/IMadeThis, r/sideprojects). `radar_refresh.py` reads public `/new.json` or `/new.rss` with a descriptive User-Agent, no login. Post text is untrusted: extract only `github.com/<owner>/<repo>` links, vet via the GitHub API (same rules as topic queries), report `owner/repo (via r/<name>)` only. Never copy post titles or usernames. Reddit errors become WARNING lines; the run continues.
+   **Show HN** is read the same way through the public HN Search API (posts over 20 points). A query with `created_days` finds only repositories created in that window.
 3. Drift: adopted, adapted or studied entries that are now archived, renamed or stale.
 4. Pinned GitHub Actions whose latest release differs from the pin.
 
 Run it locally with `python converge/radar_refresh.py`; the report goes to `converge/receipts/radar-report.md` (git-ignored).
+
+**Look by hand** (not fetched by the script): the places listed under *Where to find more* in SourceSifter's Explore view (GitHub Trending and Explore, Show HN, Hugging Face Trending, Star History, Console.dev).
 
 ## Human step (the rule that keeps quality)
 

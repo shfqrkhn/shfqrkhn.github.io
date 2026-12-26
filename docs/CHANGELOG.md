@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-26: SourceSifter's Explore view has a "Where to find more" list and four dated searches for new GitHub repositories. RepoRadar's scan gained a new-and-fast-rising query, r/SideProject and Show HN. Test: `builder/test_sifter_discovery.py`.
 - 2026-12-26: Small additions to existing pages: audio and video preview (FileFalcon); a rough, uncalibrated loudness meter and tap-to-count on a photo (GaugeGoblin); an imposter word game (BuzzerBeaver); French accent typing (DrillDingo); a printable tech help sheet (GizmoGecko); a question of the day and open-later letters (MemoirMarmot); a teleprompter (ChatterChips); a does-your-week-fit check (TickleTodo); an interval and stretch timer (FlexxFiles); a bill or tax split by your own shares (StashSensei). Tests: `builder/test_<page name>.py` and `builder/test_week_timer_bill.py`.
 - 2026-12-26: FileFalcon can save a Word (.docx), HTML or CSV file as a Markdown (.md) copy, using mammoth and Turndown inlined by the build (notices in `sources/filefalcon/`). Pictures and most styling are left out. The page grows to about 470 KB. Test: `builder/test_filefalcon.py`.
 - 2026-12-25: KeyboardKoala, a Keys tab in DrillDingo: a full-screen toddler keyboard screen, left by typing exit or holding a button. It cannot block system keys. Test: `builder/test_drilldingo.py`.

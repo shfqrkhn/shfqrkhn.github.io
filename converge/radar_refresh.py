@@ -4,7 +4,7 @@ Usage (repository root): python converge/radar_refresh.py [--out converge/receip
 Uses only the standard library and the public GitHub API (set GITHUB_TOKEN for a higher rate limit; it is never printed).
 Four checks:
   1. NEW: recently pushed public repository leads with explicit metadata roles for each query in converge/radar-queries.json that the ledger does not know.
-  2. REDDIT: GitHub repo links from configured subreddits (public JSON or RSS; no titles or usernames in the report).
+  2. COMMUNITY: GitHub repo links from configured subreddits and Show HN (public feeds; no titles or usernames in the report).
   3. DRIFT: ledger entries marked adopt, adapt or study that are now archived, renamed or stale (no push for 18 months).
   4. PINS: GitHub Actions pinned in .github/workflows whose latest release tag differs from the pinned comment.
 Every candidate still goes through the normal path: read the README, add a ledger entry with a disposition and a reason, then a change request.
@@ -82,7 +82,7 @@ def main():
     seen = set()
     q_fail = calls["fail"]
     for q in cfg["queries"][:maxq]:
-        if not q.get("q") or not q.get("name"):
+        if not (q.get("q") or q.get("created_days")) or not q.get("name"):
             continue
         if calls["ok"] + calls["fail"] >= cfg["max_calls"]:
             break
@@ -100,19 +100,21 @@ def main():
                 r["full_name"], r["stargazers_count"], lic, r["pushed_at"][:10], policy["lead_role"]))
         lines += ["### %s (serves: %s)" % (q["name"], q.get("serves", "")), ""] + (rows or ["- none new" if res is not None else "- UNCHECKED: the search call failed (rate limit or network); rerun later"]) + [""]
 
-    lines += ["## 2. Reddit community sources", ""]
+    lines += ["## 2. Community sources", ""]
     community = cfg.get("community_sources") or []
     comm_seen = set()
     for src in community:
-        slug = radar_reddit.subreddit_slug(src)
+        hn = src.get("kind") == "show-hn"
+        slug = "" if hn else radar_reddit.subreddit_slug(src)
         label = slug or src.get("name") or "unknown"
-        if not slug:
+        title = label if hn else "r/" + label
+        if not slug and not hn:
             lines.append("- r/%s: WARNING invalid source config" % label)
             lines.append("")
             continue
-        ids, warn = radar_reddit.fetch_reddit_repo_ids(slug)
+        ids, warn = radar_reddit.fetch_show_hn_repo_ids() if hn else radar_reddit.fetch_reddit_repo_ids(slug)
         if warn:
-            lines.append("- r/%s: WARNING %s (skipped or empty)" % (label, warn))
+            lines.append("- %s: WARNING %s (skipped or empty)" % (title, warn))
             lines.append("")
             continue
         rows = []
@@ -126,8 +128,8 @@ def main():
             if r:
                 comm_seen.add(repo_id)
                 seen.add(r["full_name"].lower())
-                rows.append("- %s (runtime-candidate via r/%s)" % (r["full_name"], label))
-        lines += ["### r/%s (serves: %s)" % (label, src.get("serves", "")), ""] + (rows or ["- none new after vetting"]) + [""]
+                rows.append("- %s (runtime-candidate via %s)" % (r["full_name"], title))
+        lines += ["### %s (serves: %s)" % (title, src.get("serves", "")), ""] + (rows or ["- none new after vetting"]) + [""]
 
     lines += ["## 3. Drift in adopted, adapted or studied entries", ""]
     drift = []
