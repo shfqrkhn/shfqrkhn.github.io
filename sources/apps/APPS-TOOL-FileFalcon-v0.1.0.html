@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-rM5sr74WbV77EISnCNp1FLrHzP6veO/uRA7g6Cv61YI='; style-src 'sha256-ysMudnwTZmcUdIsQCL8DoOodpmzgd+fccsxvJY+rD0k='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-5TV6XPSFrfxDsy2SCQZPDinCO5Qex0m3WkjFDgirj4E='; style-src 'sha256-ysMudnwTZmcUdIsQCL8DoOodpmzgd+fccsxvJY+rD0k='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Open and tidy files on your own device. Nothing is uploaded.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -556,7 +556,7 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
     });
     note("Playback Puffin: plays this " + (sound ? "sound" : "video") + " here on your device. Nothing is uploaded.");
     media = URL.createObjectURL(file.slice(0, file.size, mime));
-    player.src = media; $("view").appendChild(player);
+    player.src = encodeURI(media); $("view").appendChild(player);
   }
 
   // ----- picture and cover boxes -----
