@@ -80,7 +80,7 @@ class DiceDigest(unittest.TestCase):
 
     def test_source_script_pins_match_its_scripts(self):
         pins = re.search(rb"script-src([^;]*);", self.html).group(1)
-        for body in re.findall(rb"<script>(.*?)</script>", self.html, re.S):
+        for body in re.findall(rb"<script>(.*?)</script[^>]*>", self.html, re.S | re.I):
             self.assertIn(base64.b64encode(hashlib.sha256(body).digest()), pins, body[:60])
 
     # ----- Tally Telegram: a score pad moves between phones as a copied code -----
