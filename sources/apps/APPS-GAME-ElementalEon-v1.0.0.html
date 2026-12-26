@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EL1exodYAxtqJa9ujsrJ8Y8lkhGyxI3+H/LpnFCkuyU=' 'sha256-l8MRMogoXsyx5aTveqNS6C5ez92JYM92uP8EdUXdlHA=' 'sha256-Br/pmATlORuD9UyeGLm/8Gn3dNV+VNahxmEINiliPc8='; style-src 'sha256-y7rUksenfR3mhPZFcOPy61K6dmqz6sHirjL1PmrNRf8='; img-src data:; font-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-EL1exodYAxtqJa9ujsrJ8Y8lkhGyxI3+H/LpnFCkuyU=' 'sha256-l8MRMogoXsyx5aTveqNS6C5ez92JYM92uP8EdUXdlHA=' 'sha256-UQvnw1lvB9nQUMW4+GRbkiEia+dKz0RzGdhQa+z3plM='; style-src 'sha256-7iEmkRzuOG/u1+m7cA9+Ntcg0dM5Q62WW9J9Lrvcp0o='; img-src data:; font-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Build dual-route elemental flow networks on a 12 by 12 board, offline on this device.">
 <meta name="application-version" content="1.0.0">
@@ -17,6 +17,7 @@
   --ee-water: #1d6b87;
   --ee-wind: #3d6d5c;
   --ee-earth: #696054;
+  --ee-border-rock: #4a433a;
   --ee-beacon: #9a6510;
   --ee-supply: #54692b;
   --ee-actor: #22548a;
@@ -28,6 +29,7 @@
   --ee-water: #4ca3c2;
   --ee-wind: #6ab097;
   --ee-earth: #5a5146;
+  --ee-border-rock: #3d3730;
   --ee-beacon: #dfa33e;
   --ee-supply: #8cb14d;
   --ee-actor: #5ea0e6;
@@ -152,7 +154,7 @@ body {
   z-index: 2;
 }
 .ee-cell.t-rock { background: var(--ee-earth); color: #fff; border-color: #3f3a32; }
-.ee-cell.t-border { opacity: .72; cursor: default; }
+.ee-cell.t-border { background: var(--ee-border-rock); cursor: default; }
 .ee-cell.f-spring { border-color: var(--ee-water); border-width: 2px; }
 .ee-cell.f-heatVent { border-color: var(--ee-fire); border-width: 2px; }
 .ee-cell.f-windVent { border-color: var(--ee-wind); border-width: 2px; }
@@ -294,7 +296,7 @@ body {
 
         <details class="ee-details" id="panelHelp">
           <summary>Help, keys and credits</summary>
-          <p class="ee-sub ee-mt">Two routes power the beacon: Thermal (Spring + Heat Vent -> Converter -> Rotor -> Beacon) or Wind (Wind Vent -> Rotor -> Beacon). Arrows move selection; M move, G gather, D duct, C converter, R rotor, T rotate, S step, V switch view.</p>
+          <p class="ee-sub ee-mt">Two routes power the beacon: Thermal (Spring + Heat Vent -> Converter -> Rotor -> Beacon) or Wind (Wind Vent -> Rotor -> Beacon). Arrows move selection; on the board press M move, G gather, D duct, C converter, R rotor, T rotate, S step; use the Individual and Settlement tabs to switch views.</p>
           <p class="ee-sub">Credits: ElementalEon v1.0.0 (MIT). Original procedural CSS/SVG tile craft and Web Audio cues; zero external runtime libraries. Integer game tokens are an abstraction, not physical mass or energy formulas.</p>
         </details>
       </aside>
@@ -336,6 +338,7 @@ body {
   var ecoMode = false;
   var zoomed = false;
   var dbRev = 0;
+  var dbRevSynced = false;
   var loadEpoch = 0;
   var storageAvailable = true;
   var audioCtx = null;
@@ -510,6 +513,16 @@ body {
     } catch (_) {}
   }
 
+  function ensureDbRevSynced() {
+    if (dbRevSynced) return Promise.resolve();
+    return loadCheckpointSlot('current').then(function (cur) {
+      if (!dbRevSynced) {
+        dbRev = cur && Number.isInteger(cur.rev) ? cur.rev : 0;
+        dbRevSynced = true;
+      }
+    });
+  }
+
   function drainSaves() {
     drainScheduled = false;
     var job = pendingSave;
@@ -519,13 +532,15 @@ body {
       lastHash = hash;
       elHash.textContent = 'Hash: ' + hash.slice(0, 16) + '... (seq ' + job.snapState.lastSequence + ')';
       if (!storageAvailable) return;
-      return saveCheckpointAtomic(dbRev, {
-        initialState: job.snapInit,
-        state: job.snapState,
-        commandLog: job.snapLog,
-        hash: hash,
-        isReferenceMode: job.refFlag
-      }, !!job.preservePrevious).then(function (res) {
+      return ensureDbRevSynced().then(function () {
+        return saveCheckpointAtomic(dbRev, {
+          initialState: job.snapInit,
+          state: job.snapState,
+          commandLog: job.snapLog,
+          hash: hash,
+          isReferenceMode: job.refFlag
+        }, !!job.preservePrevious);
+      }).then(function (res) {
         if (res.status === 'saved') {
           dbRev = res.rev;
         } else if (res.status === 'stale') {
@@ -865,11 +880,23 @@ body {
   }
 
   // ---- Wire Controls ----
-  document.getElementById('tabIndividual').addEventListener('click', function () {
+  var elTabInd = document.getElementById('tabIndividual');
+  var elTabSet = document.getElementById('tabSettlement');
+  elTabInd.addEventListener('click', function () {
     activeView = 'individual'; renderHud(); persistPrefs();
   });
-  document.getElementById('tabSettlement').addEventListener('click', function () {
+  elTabSet.addEventListener('click', function () {
     activeView = 'settlement'; renderHud(); persistPrefs();
+  });
+  [elTabInd, elTabSet].forEach(function (tabEl, idx) {
+    tabEl.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+      ev.preventDefault();
+      var next = idx === 0 ? elTabSet : elTabInd;
+      activeView = idx === 0 ? 'settlement' : 'individual';
+      renderHud(); persistPrefs();
+      next.focus();
+    });
   });
   document.getElementById('btnZoom').addEventListener('click', function () {
     zoomed = !zoomed; renderAll(false); persistPrefs();
@@ -995,13 +1022,14 @@ body {
       setMsg('Import failed: could not read selected file. Existing save kept.');
     };
     reader.onload = function () {
-      var myEpoch = ++loadEpoch;
+      var snapEpoch = loadEpoch;
       Core.importRunEnvelopeAsync(String(reader.result || '')).then(function (res) {
-        if (myEpoch !== loadEpoch) return;
+        if (snapEpoch !== loadEpoch) return;
         if (!res.ok) {
           setMsg('Import rejected (' + res.reason + '). Existing save kept.');
           return;
         }
+        loadEpoch += 1;
         isReferenceMode = false;
         initialState = res.initialState;
         state = res.state;
@@ -1011,7 +1039,7 @@ body {
         renderAll(false);
         queueSave();
       }).catch(function () {
-        if (myEpoch === loadEpoch) setMsg('Import rejected: invalid backup payload. Existing save kept.');
+        if (snapEpoch === loadEpoch) setMsg('Import rejected: invalid backup payload. Existing save kept.');
       });
     };
     reader.readAsText(file, 'utf-8');
@@ -1024,6 +1052,7 @@ body {
       return clearCheckpoints().then(function () {
         try { localStorage.removeItem(PREFS_KEY); } catch (_) {}
         dbRev = 0;
+        dbRevSynced = true;
         storageAvailable = true;
         elStorageWarn.hidden = true;
         return Core.corpusSeedAsync(0).then(startAdmittedSeed);
@@ -1046,7 +1075,6 @@ body {
     else if (k === 'r') dispatch('place', selectedIdx, { fixture: 'pressureRotor', orientation: placeDir });
     else if (k === 't') dispatch('rotate', selectedIdx, placeDir);
     else if (k === 's') dispatch('step', null, null);
-    else if (k === 'v') { activeView = activeView === 'individual' ? 'settlement' : 'individual'; renderHud(); persistPrefs(); }
   });
 
   // Automated browser-test verification hook
@@ -1056,9 +1084,10 @@ body {
     getCommandLog: function () { return commandLog.slice(); },
     exportEnvelope: function () { return Core.exportRunEnvelopeAsync(initialState, commandLog, { includeCheckpoint: true }); },
     importEnvelope: function (raw) {
-      var myEpoch = ++loadEpoch;
+      var snapEpoch = loadEpoch;
       return Core.importRunEnvelopeAsync(raw).then(function (res) {
-        if (myEpoch !== loadEpoch || !res.ok) return res;
+        if (snapEpoch !== loadEpoch || !res.ok) return res;
+        loadEpoch += 1;
         isReferenceMode = false;
         initialState = res.initialState;
         state = res.state;
@@ -1099,6 +1128,8 @@ body {
       if (!descriptorCompatible(st.descriptor) || !descriptorCompatible(init.descriptor)) {
         return Promise.resolve(null);
       }
+      Core.normalizeSeed(init.descriptor.seed);
+      if (!Core.validateStructuralCandidate(init).ok) return Promise.resolve(null);
       if (!Array.isArray(log) || log.length > Core.MAX_SEQUENCE) return Promise.resolve(null);
       var replayed = Core.cloneState(init);
       for (var i = 0; i < log.length; i++) {
@@ -1119,6 +1150,7 @@ body {
 
   function applyRestoredRecord(valid, revForCas, notice) {
     dbRev = Number.isInteger(revForCas) ? revForCas : 0;
+    dbRevSynced = true;
     initialState = valid.rec.payload.initialState;
     state = valid.rec.payload.state;
     commandLog = valid.rec.payload.commandLog.slice();
@@ -1147,12 +1179,13 @@ body {
         return validateStoredRecord(prevRec).then(function (validPrev) {
           if (bootEpoch !== loadEpoch) return;
           if (validPrev) {
-            var revCas = curRec && Number.isInteger(curRec.rev) ? curRec.rev : (prevRec && Number.isInteger(prevRec.rev) ? prevRec.rev : 0);
+            var revCas = curRec && Number.isInteger(curRec.rev) ? curRec.rev : 0;
             applyRestoredRecord(validPrev, revCas, 'Recovered previous valid checkpoint after current save failed integrity check.');
             queueSave(true);
             return;
           }
-          if (curRec && Number.isInteger(curRec.rev)) dbRev = curRec.rev;
+          dbRev = curRec && Number.isInteger(curRec.rev) ? curRec.rev : 0;
+          dbRevSynced = true;
           return Core.corpusSeedAsync(0).then(function (s0) {
             if (bootEpoch === loadEpoch) return startAdmittedSeed(s0);
           });

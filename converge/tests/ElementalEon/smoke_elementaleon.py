@@ -218,6 +218,25 @@ def main():
                 });
             }""")
             assert prev_valid == h_saved, f"Corrupt current overwrote previous slot: {prev_valid}"
+            # Also verify missing 'current' slot recovers cleanly from 'previous' with no stale lockout + opaque border rock
+            assert page.evaluate("() => getComputedStyle(document.querySelector('.ee-cell.t-border')).opacity") == "1"
+            page.evaluate("""async () => {
+                const db = await new Promise((res, rej) => {
+                    const r = indexedDB.open('ElementalEonDB', 1);
+                    r.onsuccess = () => res(r.result);
+                    r.onerror = () => rej(r.error);
+                });
+                await new Promise((res, rej) => {
+                    const tx = db.transaction('checkpoints', 'readwrite');
+                    tx.objectStore('checkpoints').delete('current');
+                    tx.oncomplete = () => { db.close(); res(); };
+                    tx.onerror = () => { db.close(); rej(tx.error); };
+                });
+            }""")
+            page.reload(wait_until="load")
+            page.wait_for_function("() => window.__elementalEonTest.getState()?.lastSequence === 10")
+            page.evaluate("() => window.__elementalEonTest.flushSave()")
+            assert page.evaluate("() => document.getElementById('storageWarn').hidden") is True, "Missing-current recovery falsely tripped stale warning"
 
             # (e) Explicit prefix branch creates a shorter replayed run from initialState
             page.locator("#panelWorld > summary").click()
