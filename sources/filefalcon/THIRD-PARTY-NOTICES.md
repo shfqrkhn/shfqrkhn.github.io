@@ -38,7 +38,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 - Licence: MIT
 - Source: https://github.com/mixmark-io/turndown (npm `turndown@7.2.5`, tarball sha512 matches the registry)
-- File: `dist/turndown.js` without its doc comments and sourceMappingURL line
+- File: `dist/turndown.js` without its doc comments and sourceMappingURL line; link addresses and titles also escape backslashes (a local change)
 - Use: turns HTML into Markdown
 
 ```text

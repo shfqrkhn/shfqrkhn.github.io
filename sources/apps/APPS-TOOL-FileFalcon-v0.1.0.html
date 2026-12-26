@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-ASkjj5sisxhZXOL0JFSbK3KMoxAY/A4SsGlRhl0Tin4='; style-src 'sha256-Nd8FN6VxdrGPNUUI9CRjZUle1SIGHeoFodnGm47nZPA='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-njT7ZFv5FgThoM6F9YtpHdV4Eou0lZnPmKmiluYTWzg='; style-src 'sha256-Nd8FN6VxdrGPNUUI9CRjZUle1SIGHeoFodnGm47nZPA='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Open and tidy files on your own device. Nothing is uploaded.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -457,12 +457,16 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
 
   // ----- Markdown copy -----
   var source = null;   // { file, type: "csv" | "html" | "docx", ext }
+  // Puts a backslash before the mark unless the backslashes already there escape it.
+  function escapeOnce(text, mark) {
+    return text.replace(mark, function (all, slashes, c) { return slashes + (slashes.length % 2 ? "" : "\\") + c; });
+  }
   function mdTable(rows) {   // the first row is the heading; cells are already Markdown
     var width = rows.reduce(function (n, r) { return Math.max(n, r.length); }, 0);
     if (!width) return "";
     var line = function (r) {
       var out = "|";
-      for (var i = 0; i < width; i++) out += " " + (r[i] || "").replace(/\s*[\r\n]+\s*/g, " ").replace(/\|/g, "\\|").trim() + " |";
+      for (var i = 0; i < width; i++) out += " " + escapeOnce((r[i] || "").replace(/\s*[\r\n]+\s*/g, " "), /(\\*)(\|)/g).trim() + " |";
       return out;
     };
     var rule = "|" + " --- |".repeat(width);
@@ -479,7 +483,7 @@ input[type=file]{display:block;width:100%;max-width:100%;min-height:44px;font:in
     doc.querySelectorAll("script,noscript,template,iframe,object,embed,svg,img").forEach(function (n) { n.remove(); });
     var service = new TurndownService({ headingStyle: "atx", bulletListMarker: "-", codeBlockStyle: "fenced" });
     var escape = service.escape.bind(service);
-    service.escape = function (t) { return escape(t).replace(/</g, "\\<"); };   // text must not turn into HTML later
+    service.escape = function (t) { return escapeOnce(escape(t), /(\\*)(<)/g); };   // text must not turn into HTML later
     service.addRule("unsafeLink", {
       filter: function (n) {
         var to = n.nodeName === "A" ? (n.getAttribute("href") || "").replace(/[\u0000-\u0020]/g, "") : "";

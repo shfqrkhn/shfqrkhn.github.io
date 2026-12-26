@@ -347,6 +347,13 @@ class FileFalcon(unittest.TestCase):
         for part in ("alert", "javascript:", "x.png", "p{}"):
             self.assertNotIn(part, text)
 
+    def test_markdown_escapes_hold_after_a_backslash(self):
+        self.open("odd.html", rb"<table><tr><th><code>x\|y</code></th><th>b</th></tr><tr><td>p|q\</td><td>\&lt;i&gt;</td></tr></table>"
+                  rb"<p><a href='https://example.org/a\)b' title='t\\'>end</a></p>")
+        text = self.markdown()[1]
+        for part in (r"| `x\|y` | b |", r"| p\|q\\ | \\\<i> |", r'(https://example.org/a\\\)b "t\\\\")'):
+            self.assertIn(part, text)
+
     def test_word_saves_as_markdown(self):
         self.open("Report.DOCX", docx())
         name, text = self.markdown()
