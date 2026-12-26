@@ -1,10 +1,13 @@
 """Add researched repositories to the SourceSifter catalogue, keeping its own integrity check passing.
 
-    python converge/sourcesifter_add.py entries.json VERSION YYYY-MM-DD
+    python converge/sourcesifter_add.py entries.json VERSION YYYY-MM-DD [--clear]
 
 entries.json: [{"slug", "name", "domain", "topic", "stream": "build"|"explore", "family", "why", "tradeoff",
-"stance" (optional), "stages" (optional)}]. Repository facts come from the GitHub API (needs `gh`).
-A repository already listed is skipped. Nothing is written unless the page's Verify button then says PASS.
+"stance" (optional), "stages" (optional)}]. Repository facts come from the GitHub API (needs `gh`), 50 to a query.
+Every entry is rechecked first: one that is gone, private, archived, already listed, listed twice, in an
+unknown topic or worded about why it was looked for is left out and named in entries.rejected.json.
+Nothing is written unless the page's Verify button then says PASS. The page file takes the new version's name.
+--clear removes what was added or already listed from the entries file; rejected entries stay in it.
 """
 import base64
 import collections
@@ -30,6 +33,87 @@ def github(slug):
     return json.loads(out.stdout)
 
 
+COPYLEFT = "copyleft, so reusing its code carries that licence"
+NEUTRAL = [(r"idea only(?: for MIT (?:apps|browser tools))?", COPYLEFT),
+           (r"created [\d-]+, under the 14-day adoption window|under the 14-day adoption window", "very new"),
+           (r"by its own and our tests", "by its own tests"),
+           (r"[;,] previously queued skip is stale", "")]
+# Words about why a project was looked at, which the public page must not carry.
+PRIVATE = re.compile(r"(?i)idea only|\bfor MIT\b|adoption window|\bqueued\b|\bour (?:app|apps|tests|own)\b|\bomnevum\b|\bqq\b")
+SLUG = re.compile(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\Z")
+FIELDS = "nameWithOwner isArchived isPrivate isDisabled licenseInfo{spdxId} description stargazerCount pushedAt"
+
+
+def neutral(text):
+    for pattern, new in NEUTRAL:
+        text = re.sub(pattern, new, text)
+    return text
+
+
+def public_summary(text):
+    """A repository's description without any sentence the site's privacy gate refuses (author credits, handles)."""
+    sys.path.insert(0, str(ROOT / "site" / "scripts"))
+    argv, sys.argv = sys.argv, sys.argv[:1]  # the gate reads the command line when first imported
+    try:
+        import check_privacy
+    finally:
+        sys.argv = argv
+        sys.path.pop(0)
+    return " ".join(part for part in re.split(r"(?<=[.!?])\s+", " ".join(text.split()))
+                    if not any(pattern.search(part) for _, pattern in check_privacy.RULES))
+
+
+def graphql(query):
+    out = subprocess.run(["gh", "api", "graphql", "-f", "query=" + query], capture_output=True, text=True, encoding="utf-8")
+    reply = json.loads(out.stdout or "{}")
+    # A missing repository is an answer; any other error (rate limit, bad login) must stop the run.
+    other = [e for e in reply.get("errors", []) if e.get("type") != "NOT_FOUND"]
+    if other or not reply.get("data"):
+        raise SystemExit("GitHub query failed: " + (json.dumps(other)[:300] if other else out.stderr[:300]))
+    return reply["data"]
+
+
+def facts(slugs, run=graphql, size=50):
+    """slug -> the facts `add` reads, or None where GitHub has no such repository."""
+    found = dict.fromkeys(slugs)
+    asked = [x for x in found if SLUG.match(x)]
+    for start in range(0, len(asked), size):
+        batch = asked[start:start + size]
+        data = run("query{%s}" % " ".join(
+            'r%d:repository(owner:"%s",name:"%s"){%s}' % (i, *x.split("/"), FIELDS) for i, x in enumerate(batch)))
+        for i, slug in enumerate(batch):
+            r = data.get("r%d" % i)
+            if r:
+                found[slug] = {"full_name": r["nameWithOwner"], "description": r["description"],
+                               "license": {"spdx_id": r["licenseInfo"]["spdxId"]} if r["licenseInfo"] else None,
+                               "stargazers_count": r["stargazerCount"], "pushed_at": r["pushedAt"] or "",
+                               "archived": r["isArchived"], "private": r["isPrivate"] or r["isDisabled"]}
+    return found
+
+
+def screen(entries, data, found):
+    """(entries fit to add, {slug: why each other one was left out})."""
+    listed = {r["slug"].lower() for r in data["repositories"]}
+    topics = {(d["name"], t["name"]) for d in data["taxonomy"]["primary_domains"] for t in d["topics"]}
+    ok, rejected, seen = [], {}, set()
+    for e in entries:
+        slug, g = e["slug"], found.get(e["slug"])
+        name = (g["full_name"] if g else slug).lower()
+        e = dict(e, stream="build" if e["stream"] == "build" else "explore",
+                 why=neutral(e["why"]), tradeoff=neutral(e["tradeoff"]))
+        reason = ("listed" if slug.lower() in listed or name in listed else
+                  "duplicate" if name in seen or slug.lower() in seen else
+                  "unavailable" if not g else "private" if g["private"] else "archived" if g["archived"] else
+                  "taxonomy" if (e["domain"], e["topic"]) not in topics else
+                  "wording" if any(PRIVATE.search(e[k]) for k in ("name", "why", "tradeoff", "family")) else None)
+        if reason:
+            rejected[slug] = reason
+        else:
+            ok.append(e)
+            seen.update((name, slug.lower()))
+    return ok, rejected
+
+
 def dump(data):
     return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
@@ -50,7 +134,7 @@ def restamp(page, old, version, day):
     return one(page, r"(RESOURCE CATALOGUE v)[\d.]+", r"\g<1>%s" % version)
 
 
-def add(page, entries, version, day):
+def add(page, entries, version, day, lookup=None):
     data = json.loads(DATA.search(page).group(2))
     have = {r["slug"].lower() for r in data["repositories"]}
     fresh = [e for e in entries if e["slug"].lower() not in have]
@@ -59,9 +143,9 @@ def add(page, entries, version, day):
         return page, [], skipped
     old = {"repos": len(data["repositories"]), "version": data["artifact_version"]}
     for e in fresh:
-        g = github(e["slug"])
+        g = (lookup or github)(e["slug"])
         slug, licence = g["full_name"], (g.get("license") or {}).get("spdx_id") or "NOASSERTION"
-        summary = " ".join((g.get("description") or "").split())
+        summary = public_summary(g.get("description") or "")
         data["repositories"].append({
             "id": slug.lower(), "slug": slug, "status": "researched_addition", "category_code": "EXT",
             "category_name": e["topic"], "title": e["name"], "url": "https://github.com/" + slug,
@@ -98,7 +182,8 @@ def add(page, entries, version, day):
     release = data["release_manifest"]
     release.update(version=version, parent_version=old["version"], date=day)
     release["change_log"].insert(0, {"date": day, "version": version,
-                                     "change": "Add %d researched repositories from public GitHub metadata; nothing installed or run." % n})
+                                     "change": "Add %d researched repositories from public GitHub metadata and notes; "
+                                               "nothing installed, most not run." % n})
     page = DATA.sub(lambda m: m.group(1) + dump(data) + m.group(3), page)
     page = restamp(page, old["version"], version, day)
 
@@ -153,20 +238,32 @@ def seal(text):
     return text, verdict
 
 
-def main(entries_file, version, day):
+def main(entries_file, version, day, clear=None):
     path = source()
-    entries = json.loads(Path(entries_file).read_text(encoding="utf-8"))
-    text, added, skipped = add(path.read_bytes().decode("utf-8"), entries, version, day)
-    print("already listed:", ", ".join(skipped) or "none")
-    if not added:
+    entries_file = Path(entries_file)
+    entries = json.loads(entries_file.read_text(encoding="utf-8"))
+    page = path.read_bytes().decode("utf-8")
+    found = facts([e["slug"] for e in entries])
+    ok, rejected = screen(entries, json.loads(DATA.search(page).group(2)), found)
+    entries_file.with_suffix(".rejected.json").write_text(json.dumps(rejected, indent=1), encoding="utf-8")
+    print("left out:", dict(collections.Counter(rejected.values())) or "none")
+    if not ok:
         return
+    text, added, _ = add(page, ok, version, day, lookup=found.get)
     text, verdict = seal(repin(text))
     print(verdict)
     if not verdict.startswith("PASS"):
         raise SystemExit("not written")
+    target = path.with_name(re.sub(r"-v[\d.]+\.html$", "-v%s.html" % version, path.name))
     path.write_bytes(text.encode("utf-8"))
-    print("added %d to %s" % (len(added), path.name))
+    path.replace(target)
+    print("added %d to %s" % (len(added), target.name))
+    if clear == "--clear":
+        done = {x.lower() for x in added} | {k.lower() for k, v in rejected.items() if v == "listed"}
+        left = [e for e in entries if e["slug"].lower() not in done]
+        entries_file.write_text(json.dumps(left, ensure_ascii=False, indent=1), encoding="utf-8")
+        print("left in the entries file:", len(left))
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
