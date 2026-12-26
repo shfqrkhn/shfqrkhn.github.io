@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en" data-app data-look="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GfxWMYpi6xLE3tkhyYtUKyP7JrZHtFl9kZXdXenyKVk='; style-src 'sha256-mrmBrFl3XDo8vfUr6my73O+S00Iob0GlTYNyW9XC268='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Travel pocket card with phrases and emergency numbers, plus a menu decoder.">
+<meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
+<title>BonjourBureaucrat</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+/* OMNEVUM KIT:BEGIN */
+:root{--ink:var(--fg);--accent-secondary:hsl(32 58% 40%);--on-accent-secondary:#fff;--type-display:Georgia,serif;--type-ui:system-ui,sans-serif;
+--bg:#f7f4ee;--fg:#1a1816;--mut:#5a544c;--card:#fffefb;--line:#d4cfc4;--acc:#2a6358;--on-acc:#ffffff;
+--r:16px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:40px;--shadow:0 1px 2px rgb(0 0 0/.06),0 1px 1px rgb(0 0 0/.04);
+--ic-fg-s:55%;--ic-fg-l:30%;--ic-bg-s:60%;--ic-bg-l:91%;--sic-bg-l:90%;--app-s:55%;--app-l:28%;--app-on:#fff;color-scheme:light only}
+:root[data-look=charcoal]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;color-scheme:dark only}
+:root[data-look=black]{--bg:#000;--fg:#f2efe9;--mut:#a9a399;--card:#0d0d0d;--line:#2e2e2e;--acc:#7ab8a8;--on-acc:#000;--shadow:none;color-scheme:dark only}
+:root[data-look=charcoal],:root[data-look=black]{--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d}
+:root[data-look=ink]{--bg:#ffffff;--fg:#000000;--ink:#000000;--mut:#000000;--card:#ffffff;--line:#000000;--acc:#000000;--on-acc:#ffffff;--accent-secondary:#000000;--on-accent-secondary:#ffffff;--shadow:none;--ic-fg-s:0%;--ic-fg-l:0%;--ic-bg-s:0%;--ic-bg-l:100%;--sic-bg-l:100%;--app-s:0%;--app-l:0%;--app-on:#ffffff;color-scheme:light only}
+@media(prefers-color-scheme:dark){:root[data-look=auto]{--bg:#1a1916;--fg:#e8e4dc;--mut:#a8a296;--card:#24221e;--line:#3d3a33;--acc:#8bc4b4;--on-acc:#12110e;--shadow:none;
+--ic-fg-s:70%;--ic-fg-l:80%;--ic-bg-s:25%;--ic-bg-l:24%;--sic-bg-l:24%;--app-s:70%;--app-l:78%;--app-on:#14110d;color-scheme:dark only}}
+:root[data-app]{--acc:hsl(var(--hue,215) var(--app-s) var(--app-l));--on-acc:var(--app-on)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scrollbar-gutter:stable}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--type-ui);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:var(--on-acc)}
+svg{width:1.5em;height:1.5em;fill:currentColor;flex:none}
+svg.tb{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.f{display:none}[aria-selected=true] svg.f{display:inline}[aria-selected=true] svg.r{display:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.skip{position:absolute;left:var(--s4);top:-60px;min-height:44px;display:inline-flex;align-items:center;padding:var(--s2) var(--s4);background:var(--acc);color:var(--on-acc);border-radius:var(--r);z-index:9;text-decoration:none;font-weight:600}
+.skip:focus{top:var(--s2)}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left))}
+.wrap.narrow{max-width:720px}
+header.bar{padding:var(--s5) 0 var(--s2)}
+.top,.ph{display:flex;align-items:center;gap:var(--s2)}
+.ph{padding:var(--s4) 0 var(--s2)}
+.ph h1{margin:0 auto 0 var(--s1);font-size:clamp(1.25rem,4.5vw,1.6rem);line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+.brand{display:flex;flex-direction:column;margin-right:auto;min-width:0}
+.brand b{font-family:var(--type-display);font-size:clamp(1.7rem,7vw,2.1rem);letter-spacing:-.025em;line-height:1.1}
+.say{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.95rem;white-space:nowrap}
+.say i{font-style:normal}
+.ib{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--card);color:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow)}
+.ib:hover{border-color:var(--acc)}.ib:active{transform:scale(.96)}.ib[hidden]{display:none}
+.ib.sm{width:44px;height:44px;border:0;background:none;box-shadow:none}
+.ib.sm svg{width:1.15em;height:1.15em}
+.card,.today,.omn-today{background-color:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4);box-shadow:var(--shadow)}
+.today{margin:var(--s2) 0 var(--s4)}
+.sec{margin:var(--s3) 0}
+.sec>summary{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;list-style:none}
+.sec>summary::-webkit-details-marker{display:none}
+.sec h2{margin:0;font-size:1.1rem;color:var(--fg)}
+.sec .n{color:var(--mut);font-size:.9rem;font-weight:400}
+.sec>summary .chev{margin-left:auto;width:20px;height:20px;color:var(--mut)}
+.sec:not([open])>summary .chev{rotate:-90deg}
+.sic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.sic svg{width:22px;height:22px}
+.rows{list-style:none;margin:var(--s1) 0 0;padding:0;display:grid;gap:6px}
+.launch{display:flex;align-items:stretch;gap:6px;min-width:0}
+.launch>.tile{flex:1;min-width:0}
+.tile{display:flex;align-items:center;gap:var(--s3);min-height:52px;padding:var(--s2) var(--s3);border:1px solid var(--line);border-radius:12px;background-color:var(--card);color:var(--fg);text-decoration:none;box-shadow:var(--shadow)}
+a.tile:hover{border-color:hsl(var(--h) 55% 45%)}a.tile:active{transform:scale(.99)}
+.ic{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--ic-bg-l))}
+.ic svg{width:22px;height:22px}
+.tx{display:flex;flex-direction:column;min-width:0}
+.nm{font-size:.9375rem;font-weight:600;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere;color:var(--fg)}
+.tg{font-size:.8125rem;line-height:1.3;color:var(--mut);overflow-wrap:anywhere}
+.pin{flex:none;display:inline-grid;place-items:center;width:44px;height:44px;min-height:44px;margin:4px 0;align-self:center;padding:0;border:1px solid var(--line);border-radius:0;background:var(--card);color:var(--mut);cursor:pointer;box-shadow:var(--shadow)}
+.pin:hover{border-color:var(--acc);color:var(--fg)}
+.pin svg{width:20px;height:20px}
+.pin[aria-pressed=true]{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}
+.pin .po{display:none}
+.pin[aria-pressed=true] .pi{display:none}
+.pin[aria-pressed=true] .po{display:inline}
+.fr{align-self:flex-start;margin-top:3px;padding:0 7px;border-radius:999px;font-size:.72rem;font-weight:600;line-height:1.5;background:var(--acc);color:var(--on-acc)}
+.held{opacity:.6;cursor:not-allowed}
+.lock{position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.lock svg{width:11px;height:11px}
+.arch .tile{opacity:.85}
+.none{display:flex;flex-direction:column;align-items:center;gap:var(--s2);padding:var(--s6) 0;color:var(--mut)}.none svg{width:2.4em;height:2.4em}
+.tile[hidden],li[hidden],.sec[hidden],.none[hidden],h3[hidden],ul[hidden]{display:none}
+footer{padding:var(--s5) 0 var(--s6);color:var(--mut);font-size:.85rem;display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
+#upd{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:max(var(--s4),env(safe-area-inset-bottom))}
+#upd .ib{background:var(--acc);color:var(--on-acc);border-color:var(--acc);width:52px;height:52px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.page section{margin:var(--s3) 0}
+.page h2{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px;font-size:1.05rem}
+.chk,.steps{margin:0;padding:0;list-style:none}
+.steps{counter-reset:s}.steps li{counter-increment:s;display:flex;gap:10px;padding:6px 0}
+.steps li::before{content:counter(s);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--on-acc);font-weight:700;font-size:.85rem}
+.plain{margin:0;padding-left:1.2em}
+.chk label{display:flex;align-items:center;gap:var(--s3);min-height:44px;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.chk input:checked+span{color:var(--mut);text-decoration:line-through}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:var(--s2);border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{white-space:nowrap}
+.page p{margin:6px 0}
+.lost{min-height:100vh;display:grid;place-items:center}.lost a{display:grid;justify-items:center;gap:var(--s2);color:inherit;text-decoration:none;padding:var(--s5)}.lost svg{width:56px;height:56px}.lost b{font-size:1.6rem}
+@media(prefers-reduced-motion:no-preference){a.tile,.ib,.kinds a{transition:border-color .15s,transform .12s,box-shadow .15s}a.tile:hover{transform:translateY(-1px)}}
+@media(forced-colors:active){.tile,.ib,.card,.today,.omn-today,.kinds a,.find input{border:1px solid CanvasText}.tabs button[aria-selected=true]{outline:2px solid Highlight}}
+@media print{.ib,.kinds,.skip,#upd,.tc{display:none!important}.slides{display:block!important}.slides>.nudge.off{visibility:visible!important;opacity:1!important}body{background:#fff;color:#000}.card,.today,.omn-today{box-shadow:none;border-color:#999}.wrap{max-width:none}}
+.off{position:relative}.off .st{display:none}
+.off[data-s=idle] .st-idle,.off[data-s=busy] .st-busy,.off[data-s=ready] .st-ready,.off[data-s=out] .st-out{display:inline}
+.off .cnt{position:absolute;right:-3px;bottom:-3px;min-width:1.7em;padding:0 4px;border-radius:999px;background:var(--acc);color:var(--on-acc);font-size:.62rem;font-weight:700;line-height:1.5;text-align:center}
+.off .cnt:empty{display:none}
+.off[data-s=ready]{color:var(--acc)}
+@media(prefers-reduced-motion:no-preference){.off[data-s=busy] .st-busy{animation:spin 1.1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}}
+a,button,input,summary,label{touch-action:manipulation}
+body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
+@media(hover:none){a.tile:hover{transform:none}}
+.omn-today{padding:var(--s1) var(--s4) var(--s2)}
+.today{padding:var(--s1) var(--s4) var(--s2)}
+.th{display:flex;align-items:center;gap:var(--s1);min-height:44px}
+.td{display:grid;place-items:center;width:36px;height:36px;color:var(--mut)}
+.dt{margin-right:auto;color:var(--mut);font-weight:600}
+.nudge{display:flex;gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line)}
+.nudge>div{min-width:0}
+.nic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;color:hsl(var(--h) var(--ic-fg-s) var(--ic-fg-l));background:hsl(var(--h) var(--ic-bg-s) var(--sic-bg-l))}
+.nt{margin:0;font-weight:700}.nb{margin:2px 0 0}.na{margin:2px 0 0;color:var(--mut)}
+.nudge p[hidden]{display:none}
+:root[data-look=ink],:root[data-look=ink] *,:root[data-look=ink] *::before,:root[data-look=ink] *::after{transition:none!important;animation:none!important}
+:root[data-look=ink] :focus-visible{outline:2px solid #000000;outline-offset:2px}
+:root[data-look=ink] .card,:root[data-look=ink] .today,:root[data-look=ink] .omn-today,:root[data-look=ink] .tile,:root[data-look=ink] .ib,:root[data-look=ink] .pin{box-shadow:none;border-color:#000000}
+:root[data-look=ink] .ic,:root[data-look=ink] .sic,:root[data-look=ink] .nic{border:1px solid #000000}
+:root[data-look=ink] a.tile:hover,:root[data-look=ink] a.tile:active,:root[data-look=ink] .ib:active{transform:none}
+/* OMNEVUM KIT:END */
+select,input[type=text],input[type=search],textarea{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:5em;resize:vertical}
+.btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
+.page h2{margin-top:0}
+.page h3{margin:var(--s3) 0 var(--s1);font-size:1rem}
+.field{display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:end;margin:var(--s2) 0}
+.row>label{flex:1 1 140px}
+.note{color:var(--mut);font-size:.9rem}
+#msg{min-height:1.5em;margin:var(--s2) 0}
+.list{list-style:none;margin:var(--s2) 0;padding:0}
+.list li{padding:var(--s2) 0;border-top:1px solid var(--line);overflow-wrap:anywhere;break-inside:avoid}
+.list p{margin:2px 0}
+.big{font-size:1.1rem;font-weight:700}
+.num{display:inline-flex;align-items:center;justify-content:center;min-width:88px;min-height:44px;padding:0 var(--s3);border:2px solid var(--acc);border-radius:10px;font-size:1.4rem;font-weight:700;color:inherit}
+#from a{overflow-wrap:anywhere}
+#printed p{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 var(--s2)}
+#printed{display:none}
+@media print{header,.ph .ib,.row,#menu,#data,#entry,#msg,.screen,footer{display:none!important}#printed{display:block}.page section.card{border:0;box-shadow:none;padding:0;margin:var(--s2) 0}.num{border:0;min-height:0;min-width:0;padding:0}.list li{padding:3px 0}body{font-size:12px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip</a>
+<!-- App rules: one file; no network unless the app needs it; no personal data; home link first; short words plus icons; offline only where it suits the app.
+     Keep the home link pointing one folder up (the first link below). The site build rewrites it for the deeper folder. -->
+<div class="wrap narrow">
+  <div class="ph">
+    <a class="ib" id="back-to-hub" href="../" aria-label="Omnevum home" title="Omnevum"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a>
+    <h1>BonjourBureaucrat</h1>
+    <button class="ib" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button>
+  </div>
+  <main id="main" tabindex="-1" class="page">
+    <p class="note screen">Travel pocket card and menu decoder. What you type is saved on this device only.</p>
+    <p id="msg" role="status"></p>
+
+    <section class="card" aria-labelledby="card-h">
+      <h2 id="card-h">Pocket card</h2>
+      <div class="row">
+        <label class="field">Language <select id="lang"></select></label>
+        <label class="field">Country <select id="country"></select></label>
+        <button class="btn" type="button" id="print">Print card</button>
+      </div>
+      <div id="sos">
+        <h3 id="sos-h">Emergency numbers</h3>
+        <div id="numbers"></div>
+        <p><strong>Confirm locally</strong> when you arrive: numbers and services can change.</p>
+        <div id="from" class="note"></div>
+      </div>
+      <h3 id="phrases-h">Phrases</h3>
+      <p class="note">Say the second line as if it were English; stress the parts in capitals. It is only a rough guide.</p>
+      <ul class="list" id="phrases"></ul>
+      <div id="printed"></div>
+    </section>
+
+    <section class="card" id="entry" aria-labelledby="notes-h">
+      <h2 id="notes-h">Your notes</h2>
+      <p class="note">These print on the card. Anyone who sees the paper can read them.</p>
+      <label class="field">Where I am staying <textarea id="stay" maxlength="500"></textarea></label>
+      <label class="field">Allergies and needs <textarea id="needs" maxlength="500"></textarea></label>
+      <label class="field">Who to contact <textarea id="contact" maxlength="500"></textarea></label>
+      <label class="field">Other <textarea id="other" maxlength="500"></textarea></label>
+    </section>
+
+    <section class="card" id="menu" aria-labelledby="menu-h">
+      <h2 id="menu-h">Menu decoder</h2>
+      <p><strong>Always ask staff about allergens.</strong> Recipes differ from kitchen to kitchen, and a dish may contain things not listed here.</p>
+      <div class="row">
+        <label class="field">Cuisine <select id="cuisine"></select></label>
+        <label class="field">Find a dish or ingredient <input id="find" type="search" maxlength="60"></label>
+      </div>
+      <ul class="list" id="dishes" aria-live="polite"></ul>
+    </section>
+
+    <section class="card" id="data">
+      <h2>Your data</h2>
+      <div class="row"><button class="btn" type="button" id="wipe">Delete all</button></div>
+    </section>
+  </main>
+</div>
+<script>
+(function () {
+  "use strict";
+  var STORE = "omn.apps.bonjourbureaucrat.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
+  var MAXNOTE = 500, NOTES = ["stay", "needs", "contact", "other"];
+  var NOTENAMES = { stay: "Where I am staying", needs: "Allergies and needs", contact: "Who to contact", other: "Other" };
+
+  // ----- emergency numbers: only countries checked against an official or government-funded page -----
+  var CHECKED = "2026-12";
+  var EU = ["European Commission: 112", "https://digital-strategy.ec.europa.eu/en/policies/112"];
+  var ALL = "Police, ambulance, fire";
+  var COUNTRIES = {
+    au: ["Australia", [["000", ALL], ["112", "Also from a mobile phone"]], [["Healthdirect Australia (government funded)", "https://www.healthdirect.gov.au/calling-triple-zero"]]],
+    ca: ["Canada", [["911", ALL]], [["Parks Canada (Government of Canada)", "https://parks.canada.ca/pn-np/mtn/securiteenmontagne-mountainsafety/contact"]]],
+    fr: ["France", [["112", ALL]], [EU]],
+    de: ["Germany", [["110", "Police"], ["112", "Ambulance, fire"]], [["Berlin police", "https://www.berlin.de/en/tourism/travel-information/1749512-2862820-police.en.html"], ["Federal health portal", "https://gesund.bund.de/en/emergency-numbers"]]],
+    it: ["Italy", [["112", ALL]], [EU]],
+    jp: ["Japan", [["110", "Police"], ["119", "Ambulance, fire"]], [["National Police Agency", "https://www.npa.go.jp/english/bureau/traffic/document/r8_followtherules_en01.pdf"], ["Fire and Disaster Management Agency", "https://www.fdma.go.jp/publication/portal/items/portal001_pamphiet_english.pdf"]]],
+    mx: ["Mexico", [["911", ALL]], [["Government of Mexico", "https://www.gob.mx/911/articulos/numero-unico-de-emergencias-9-1-1"]]],
+    nz: ["New Zealand", [["111", ALL]], [["New Zealand Police", "https://www.police.govt.nz/call-111"]]],
+    pt: ["Portugal", [["112", ALL]], [EU]],
+    es: ["Spain", [["112", ALL]], [EU]],
+    gb: ["United Kingdom", [["999", ALL + ", coastguard"], ["112", "Works the same way"]], [["GOV.UK", "https://www.gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers"]]],
+    us: ["United States", [["911", ALL]], [["Federal Communications Commission", "https://www.fcc.gov/general/9-1-1-and-e9-1-1-services"]]]
+  };
+
+  // ----- phrases: the same meanings in the same order for every language -----
+  var MEANINGS = ["Hello", "Please", "Thank you", "Excuse me", "Do you speak English?", "I do not understand", "Where is the toilet?",
+    "How much is it?", "The bill, please", "Help!", "I need a doctor", "Call an ambulance", "I have an allergy"];
+  var LANGS = {
+    fr: ["French", [["Bonjour", "bon-ZHOOR"], ["S'il vous plaît", "seel voo PLEH"], ["Merci", "mair-SEE"], ["Excusez-moi", "ex-kew-zay MWAH"], ["Parlez-vous anglais ?", "par-lay voo on-GLEH"], ["Je ne comprends pas", "zhuh nuh kom-pron PAH"], ["Où sont les toilettes ?", "oo son lay twah-LET"], ["C'est combien ?", "say kom-BYAN"], ["L'addition, s'il vous plaît", "lah-dee-SYON seel voo PLEH"], ["Au secours !", "oh suh-KOOR"], ["J'ai besoin d'un médecin", "zhay buh-ZWAN dun mayd-SAN"], ["Appelez une ambulance", "ap-lay ewn om-bew-LONSS"], ["J'ai une allergie", "zhay ewn al-air-ZHEE"]]],
+    de: ["German", [["Guten Tag", "GOO-ten TAHK"], ["Bitte", "BIT-tuh"], ["Danke", "DAHN-kuh"], ["Entschuldigung", "ent-SHOOL-di-goong"], ["Sprechen Sie Englisch?", "SHPREKH-en zee ENG-lish"], ["Ich verstehe nicht", "ikh fair-SHTAY-uh nikht"], ["Wo ist die Toilette?", "voh ist dee twah-LET-uh"], ["Was kostet das?", "vahs KOS-tet dahs"], ["Die Rechnung, bitte", "dee REKH-noong BIT-tuh"], ["Hilfe!", "HIL-fuh"], ["Ich brauche einen Arzt", "ikh BROW-khuh EYE-nen ARTST"], ["Rufen Sie einen Krankenwagen", "ROO-fen zee EYE-nen KRAHN-ken-vah-gen"], ["Ich habe eine Allergie", "ikh HAH-buh EYE-nuh al-air-GHEE"]]],
+    it: ["Italian", [["Buongiorno", "bwon-JOR-no"], ["Per favore", "pair fa-VOH-reh"], ["Grazie", "GRAT-see-eh"], ["Mi scusi", "mee SKOO-zee"], ["Parla inglese?", "PAR-la een-GLAY-zeh"], ["Non capisco", "non ka-PEE-sko"], ["Dov'è il bagno?", "doh-VEH eel BAN-yo"], ["Quanto costa?", "KWAN-toh KOS-ta"], ["Il conto, per favore", "eel KON-toh pair fa-VOH-reh"], ["Aiuto!", "eye-OO-toh"], ["Ho bisogno di un medico", "oh bee-ZON-yo dee oon MEH-dee-ko"], ["Chiami un'ambulanza", "KYA-mee oon am-boo-LAN-tsa"], ["Ho un'allergia", "oh oon al-lair-JEE-a"]]],
+    ja: ["Japanese", [["こんにちは", "kon-nee-chee-wa"], ["お願いします", "o-ne-gai shee-mass"], ["ありがとうございます", "a-ree-ga-toh go-zai-mass"], ["すみません", "soo-mee-ma-sen"], ["英語を話せますか", "ay-go o ha-na-se-mass ka"], ["わかりません", "wa-ka-ree-ma-sen"], ["トイレはどこですか", "toy-re wa do-ko dess ka"], ["いくらですか", "ee-koo-ra dess ka"], ["お会計をお願いします", "o-kai-kay o o-ne-gai shee-mass"], ["助けて！", "tass-ke-te"], ["医者が必要です", "ee-sha ga hee-tsu-yoh dess"], ["救急車を呼んでください", "kyoo-kyoo-sha o yon-de koo-da-sai"], ["アレルギーがあります", "a-re-roo-gee ga a-ree-mass"]]],
+    pt: ["Portuguese", [["Olá", "oh-LAH"], ["Por favor", "poor fa-VOR"], ["Obrigado (man), obrigada (woman)", "oh-bree-GAH-doo, oh-bree-GAH-da"], ["Com licença", "kong lee-SEN-sa"], ["Fala inglês?", "FAH-la een-GLAYSH"], ["Não compreendo", "nowng kom-pree-EN-doo"], ["Onde é a casa de banho?", "ON-duh eh a KAH-za duh BAN-yoo"], ["Quanto custa?", "KWAN-too KOOSH-ta"], ["A conta, por favor", "a KON-ta poor fa-VOR"], ["Socorro!", "soo-KOH-roo"], ["Preciso de um médico", "pre-SEE-zoo duh oong MEH-dee-koo"], ["Chame uma ambulância", "SHA-muh OO-ma am-boo-LAN-see-a"], ["Tenho uma alergia", "TEN-yoo OO-ma a-ler-ZHEE-a"]]],
+    es: ["Spanish", [["Hola", "OH-la"], ["Por favor", "por fa-VOR"], ["Gracias", "GRA-syas"], ["Perdone", "per-DOH-neh"], ["¿Habla inglés?", "AH-bla een-GLESS"], ["No entiendo", "no en-TYEN-doh"], ["¿Dónde está el baño?", "DON-deh es-TA el BAN-yo"], ["¿Cuánto es?", "KWAN-toh ess"], ["La cuenta, por favor", "la KWEN-ta por fa-VOR"], ["¡Socorro!", "so-KOR-ro"], ["Necesito un médico", "neh-seh-SEE-toh oon MEH-dee-ko"], ["Llame a una ambulancia", "YA-meh a OO-na am-boo-LAN-sya"], ["Tengo una alergia", "TEN-go OO-na a-LAIR-hya"]]]
+  };
+
+  // ----- dishes: name, what it is, common ingredients, common allergens -----
+  var MENUS = {
+    fr: ["French", "fr", [
+      ["Soupe à l'oignon", "Onion soup topped with toast and melted cheese.", "onions, stock, bread, hard cheese", "gluten, milk, celery"],
+      ["Quiche lorraine", "Open savoury tart with a bacon and egg filling.", "pastry, eggs, cream, bacon", "gluten, egg, milk"],
+      ["Bœuf bourguignon", "Beef stewed slowly in red wine.", "beef, red wine, onions, mushrooms, bacon", "gluten (flour), sulphites, celery"],
+      ["Ratatouille", "Stewed summer vegetables.", "aubergine, courgette, pepper, tomato, olive oil", "celery in some stock"],
+      ["Moules marinière", "Mussels steamed in white wine.", "mussels, white wine, shallots, butter", "molluscs, milk, sulphites"],
+      ["Salade niçoise", "Cold salad from the south coast.", "tuna, eggs, olives, anchovies, tomatoes, beans", "fish, egg, mustard in the dressing"],
+      ["Crêpes", "Very thin pancakes, sweet or savoury.", "flour, eggs, milk, butter", "gluten, egg, milk"]]],
+    it: ["Italian", "it", [
+      ["Bruschetta", "Grilled bread with toppings, often tomato.", "bread, garlic, olive oil, tomato", "gluten"],
+      ["Risotto", "Creamy rice cooked in stock.", "rice, stock, onion, butter, hard cheese", "milk, celery, sulphites"],
+      ["Spaghetti alla carbonara", "Pasta in an egg and cheese sauce with cured pork.", "pasta, eggs, pecorino, guanciale, pepper", "gluten, egg, milk"],
+      ["Pesto alla genovese", "Green basil sauce, served on pasta.", "basil, pine nuts, garlic, hard cheese, olive oil", "tree nuts, milk, gluten (in the pasta)"],
+      ["Gnocchi", "Small soft dumplings.", "potato, flour, sometimes egg", "gluten, egg"],
+      ["Melanzane alla parmigiana", "Baked layers of aubergine.", "aubergine, tomato, mozzarella, hard cheese", "milk, gluten (flour)"],
+      ["Tiramisù", "Chilled coffee dessert.", "mascarpone, eggs, sponge fingers, coffee, cocoa", "milk, egg (may be raw), gluten"]]],
+    ja: ["Japanese", "ja", [
+      ["寿司 (sushi)", "Vinegared rice with fish, seafood or vegetables.", "rice, raw or cooked fish, seaweed", "fish, crustaceans, molluscs, soy, sesame, gluten (soy sauce), egg"],
+      ["天ぷら (tempura)", "Seafood or vegetables fried in light batter.", "batter, prawns, vegetables, dipping sauce", "gluten, egg, crustaceans, fish, soy"],
+      ["ラーメン (ramen)", "Noodle soup.", "wheat noodles, broth, pork, egg", "gluten, soy, egg, fish, sesame, sometimes crustaceans or molluscs"],
+      ["味噌汁 (miso shiru)", "Soup made with fermented soybean paste.", "miso, fish stock, tofu, seaweed", "soy, fish, gluten in barley miso"],
+      ["お好み焼き (okonomiyaki)", "Savoury pancake cooked on a griddle.", "flour, cabbage, egg, pork or seafood, sauce", "gluten, egg, fish, crustaceans, molluscs, soy"],
+      ["そば (soba)", "Buckwheat noodles, hot or cold.", "buckwheat, often wheat, dipping sauce", "buckwheat, gluten, soy, fish"],
+      ["唐揚げ (karaage)", "Marinated fried chicken pieces.", "chicken, soy sauce, ginger, starch or flour", "soy, gluten"]]],
+    mx: ["Mexican", "es", [
+      ["Tacos", "Small folded tortillas with a filling.", "maize or wheat tortilla, meat, onion, coriander, salsa", "gluten in wheat tortillas"],
+      ["Quesadilla", "Folded tortilla heated with a filling, often cheese.", "tortilla, cheese", "milk, gluten in wheat tortillas"],
+      ["Guacamole", "Mashed avocado dip.", "avocado, onion, chilli, lime, coriander", "allergens from chips or toppings served with it"],
+      ["Enchiladas", "Rolled filled tortillas covered in chilli sauce.", "tortillas, chicken or cheese, sauce, cream", "milk, gluten, sesame"],
+      ["Mole", "Thick dark sauce, often over chicken.", "chillies, spices, seeds, nuts, chocolate", "tree nuts, peanuts, sesame, gluten"],
+      ["Pozole", "Hearty soup with large maize kernels.", "hominy, pork or chicken, chilli, radish", "celery in some stock"],
+      ["Tamales", "Maize dough with a filling, steamed in a leaf.", "maize dough, lard, meat or cheese", "milk"]]],
+    es: ["Spanish", "es", [
+      ["Tortilla española", "Thick potato omelette.", "eggs, potatoes, olive oil, often onion", "egg"],
+      ["Gazpacho", "Cold raw vegetable soup.", "tomato, pepper, cucumber, garlic, bread, vinegar", "gluten, sulphites"],
+      ["Paella", "Rice cooked in a wide shallow pan.", "rice, saffron, stock, seafood or meat", "crustaceans, molluscs, fish"],
+      ["Croquetas", "Crumbed fried rolls with a creamy centre.", "white sauce, ham or fish, breadcrumbs", "gluten, milk, egg, fish"],
+      ["Gambas al ajillo", "Prawns sizzled in garlic oil.", "prawns, garlic, chilli, olive oil", "crustaceans"],
+      ["Patatas bravas", "Fried potatoes with a spicy sauce.", "potatoes, tomato or paprika sauce", "egg or gluten in some sauces"],
+      ["Churros", "Fried dough sticks, often with thick chocolate.", "flour, water, oil, sugar", "gluten, milk in the chocolate"]]]
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; }
+  function read(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
+  function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function say(t) { $("msg").textContent = t; if (t) $("msg").scrollIntoView({ block: "nearest" }); }
+  function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+  // ----- stored data -----
+  function fresh() { return { app: "bonjourbureaucrat", schema: 1, lang: "fr", country: "", cuisine: "fr", notes: { stay: "", needs: "", contact: "", other: "" } }; }
+  var cut = false;   // true after clean() had to drop or shorten something
+  // Returns a clamped copy, or null when this is not BonjourBureaucrat data at all.
+  function clean(v) {
+    cut = false;
+    if (!v || typeof v !== "object" || v.app !== "bonjourbureaucrat" || v.schema !== 1) return null;
+    var out = fresh(), notes = v.notes && typeof v.notes === "object" ? v.notes : {};
+    [["lang", LANGS], ["country", COUNTRIES], ["cuisine", MENUS]].forEach(function (p) {
+      var x = v[p[0]];
+      if (typeof x === "string" && (has(p[1], x) || (p[0] === "country" && x === ""))) out[p[0]] = x; else cut = true;
+    });
+    NOTES.forEach(function (k) {
+      var x = notes[k];
+      if (typeof x !== "string") { cut = true; return; }
+      if (x.length > MAXNOTE) cut = true;
+      out.notes[k] = x.slice(0, MAXNOTE);
+    });
+    return out;
+  }
+  var data, base = null, held = false;
+  var HELD = "Another unreadable copy of saved data is here. It will not be overwritten. Delete all starts again.";
+  function stored() { try { return localStorage.getItem(STORE); } catch (e) { return base; } }
+  function keepAside(raw) {   // the first unreadable copy is never replaced
+    try {
+      var first = localStorage.getItem(STORE + ".unread");
+      if (first === null) { localStorage.setItem(STORE + ".unread", raw); return true; }
+      return first === raw;
+    } catch (e) { return false; }
+  }
+  function load() {
+    held = false; base = null;
+    try { base = localStorage.getItem(STORE); } catch (e) {}
+    if (base === null) return fresh();
+    var ok = null;
+    try { ok = clean(JSON.parse(base)); } catch (e) {}
+    if (ok && !cut) return ok;
+    if (!keepAside(base)) { held = true; say(HELD); }
+    else say("Some saved data could not be read. The original is kept on this device until Delete all.");
+    return ok || fresh();
+  }
+  var dirty = false;
+  function otherTab() {
+    if (dirty) { held = true; say("Notes changed in another tab, and this tab has unsaved work. Copy your notes, then reload."); return; }
+    data = load(); paint();
+  }
+  function save() {
+    if (held) { dirty = true; say("Not saved: saving is on hold so stored data is not overwritten."); return false; }
+    if (stored() !== base) {
+      otherTab();
+      if (!held) say("Notes changed in another tab. The newer copy is shown and your last change was not made.");
+      return false;
+    }
+    var raw = JSON.stringify(data);
+    try { localStorage.setItem(STORE, raw); } catch (e) { dirty = true; say("Could not save on this device. Print the card or copy your notes to keep them."); return false; }
+    base = raw; dirty = false;
+    return true;
+  }
+
+  // ----- drawing -----
+  function link(text, href, cls) { var a = el("a", text, cls); a.href = href; return a; }
+  function paintSos() {
+    var box = $("numbers"), from = $("from"), c = data.country && COUNTRIES[data.country];
+    box.textContent = ""; from.textContent = "";
+    if (!c) { box.appendChild(el("p", "Choose a country to see its numbers.")); return; }
+    box.appendChild(el("p", c[0], "big"));
+    c[1].forEach(function (n) {
+      var p = el("p");
+      p.appendChild(link(n[0], "tel:" + n[0], "num"));
+      p.appendChild(document.createTextNode(" " + n[1]));
+      box.appendChild(p);
+    });
+    c[2].forEach(function (s) {
+      var p = el("p", "Source: "), a = link(s[0], s[1]);
+      a.rel = "noreferrer";
+      p.appendChild(a); p.appendChild(document.createTextNode(", checked " + CHECKED + ". " + s[1]));
+      from.appendChild(p);
+    });
+  }
+  function paintPhrases() {
+    var list = $("phrases"), l = LANGS[data.lang];
+    list.textContent = "";
+    $("phrases-h").textContent = l[0] + " phrases";
+    l[1].forEach(function (p, i) {
+      var li = el("li"), local = el("p", p[0], "big");
+      local.lang = data.lang;
+      li.appendChild(el("p", MEANINGS[i], "note"));
+      li.appendChild(local);
+      li.appendChild(el("p", p[1], "say-it"));
+      list.appendChild(li);
+    });
+  }
+  function fold(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function paintDishes() {
+    var list = $("dishes"), m = MENUS[data.cuisine], q = fold($("find").value.trim());
+    list.textContent = "";
+    m[2].forEach(function (d) {
+      if (q && fold(d.join(" ")).indexOf(q) < 0) return;
+      var li = el("li"), name = el("p", d[0], "big");
+      name.lang = m[1];
+      li.appendChild(name);
+      li.appendChild(el("p", d[1]));
+      li.appendChild(el("p", "Usually made with: " + d[2] + "."));
+      li.appendChild(el("p", "Often contains: " + d[3] + ". Ask staff."));
+      list.appendChild(li);
+    });
+    if (!list.firstChild) list.appendChild(el("li", "No dish matches. Ask staff what is in it."));
+  }
+  function paintPrinted() {
+    var box = $("printed");
+    box.textContent = "";
+    NOTES.forEach(function (k) {
+      if (!data.notes[k].trim()) return;
+      box.appendChild(el("h3", NOTENAMES[k]));
+      box.appendChild(el("p", data.notes[k]));
+    });
+  }
+  function paint() {
+    ["lang", "country", "cuisine"].forEach(function (k) { $(k).value = data[k]; });
+    NOTES.forEach(function (k) { if ($(k).value !== data.notes[k]) $(k).value = data.notes[k]; });
+    paintSos(); paintPhrases(); paintDishes(); paintPrinted();
+  }
+  function options(id, table, first) {
+    if (first) { var f = el("option", first); f.value = ""; $(id).appendChild(f); }
+    Object.keys(table).sort(function (a, b) { return table[a][0].localeCompare(table[b][0]); }).forEach(function (k) {
+      var o = el("option", table[k][0]); o.value = k; $(id).appendChild(o);
+    });
+  }
+
+  // ----- look -----
+  function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }
+  function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
+  var look = readLook() || sys();
+  function paintLook() {
+    root.setAttribute("data-look", look);
+    var lb = $("look"), d = look === "charcoal" || look === "black", nx = d ? "Light" : "Dark";
+    lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
+  }
+
+  // ----- controls -----
+  ["lang", "country", "cuisine"].forEach(function (k) {
+    $(k).addEventListener("change", function () {
+      var v = $(k).value;
+      if (stored() !== base) otherTab();   // take the newer copy first, then apply this choice
+      data[k] = v; save(); paint();
+    });
+  });
+  NOTES.forEach(function (k) {
+    $(k).addEventListener("input", function () {
+      data.notes[k] = $(k).value.slice(0, MAXNOTE);
+      if (save()) say("");
+      paintPrinted();
+    });
+  });
+  $("find").addEventListener("input", paintDishes);
+  $("print").addEventListener("click", function () { window.print(); });
+  $("wipe").addEventListener("click", function () {
+    if (!confirm("Delete all BonjourBureaucrat notes and choices on this device?")) return;
+    try { localStorage.removeItem(STORE + ".unread"); localStorage.removeItem(STORE); } catch (e) { say("Could not delete on this device."); return; }
+    held = false; dirty = false; base = null; data = fresh(); $("find").value = ""; paint(); say("All deleted.");
+  });
+  $("look").addEventListener("click", function () {
+    var cur = root.getAttribute("data-look") || look;
+    look = (cur === "charcoal" || cur === "black") ? "paper" : "charcoal"; var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) p = { schemaVersion: 1 }; p.look = look; write(HUB, p); paintLook();
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === HUB || e.key === null) { look = readLook() || sys(); paintLook(); }
+    if ((e.key === STORE || e.key === null) && stored() !== base) otherTab();
+  });
+  try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paintLook(); } }); } catch (e) {}
+  options("lang", LANGS); options("country", COUNTRIES, "Choose a country"); options("cuisine", MENUS);
+  paintLook(); data = load(); paint();
+})();
+</script>
+</body>
+</html>

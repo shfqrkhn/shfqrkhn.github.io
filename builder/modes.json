@@ -491,5 +491,41 @@
     "hue": 320,
     "blurb": "Turns an indented outline into a mind map you can save as a picture.",
     "keywords": "mind map outline diagram tree brainstorm svg png"
+  },
+  "library/genregenie": {
+    "host": "library",
+    "back": "Library",
+    "source": "apps/APPS-APPS-GenreGenie-v*.html",
+    "title": "GenreGenie",
+    "keys": "genregenie",
+    "kind": "references",
+    "topic": "learning",
+    "hue": 270,
+    "blurb": "A handbook of game ideas, film technique, classical listening and music styles.",
+    "keywords": "game design mechanics themes prompts film shots camera editing sound lighting classical listening music genres styles history handbook"
+  },
+  "library/bonjourbureaucrat": {
+    "host": "library",
+    "back": "Library",
+    "source": "apps/APPS-APPS-BonjourBureaucrat-v*.html",
+    "title": "BonjourBureaucrat",
+    "keys": "bonjourbureaucrat",
+    "kind": "apps",
+    "topic": "travel",
+    "hue": 225,
+    "blurb": "A printable travel pocket card with phrases and emergency numbers, plus a menu decoder.",
+    "keywords": "travel phrasebook emergency numbers menu dishes allergens french spanish italian german portuguese japanese print"
+  },
+  "apps/mellowmuffle-radio/retroreindeer": {
+    "host": "apps/mellowmuffle-radio",
+    "back": "MellowMuffle",
+    "source": "apps/APPS-APPS-RetroReindeer-v*.html",
+    "title": "RetroReindeer",
+    "keys": "retroreindeer",
+    "kind": "apps",
+    "topic": "health",
+    "hue": 200,
+    "blurb": "Calm sounds and ear tools: two tones, ringing pitch finder, simple hearing check, pet noise practice and slow scenes.",
+    "keywords": "calm sound binaural tones tinnitus ringing ears pitch hearing check pet dog cat noise desensitisation thunder fireworks relax"
   }
 }

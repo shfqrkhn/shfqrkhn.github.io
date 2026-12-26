@@ -61,7 +61,8 @@ NEW = tuple(("%s/%s" % (host, name), "omn.%s.%s.v1" % (kind, name)) for host, na
     ("apps/tickletodo-tasks", "pantrypanda", "references"), ("apps/musingmug-journal", "memoirmarmot", "apps"),
     ("games/dicedigest-board-game-guides", "cluecaboodle", "games"), ("games/dicedigest-board-game-guides", "yarnyeti", "games"),
     ("library", "pageparrot", "apps"),
-    ("library", "ballotbadger", "apps"), ("library", "mindmoose", "apps")))
+    ("library", "ballotbadger", "apps"), ("library", "mindmoose", "apps"),
+    ("library", "genregenie", "references"), ("library", "bonjourbureaucrat", "apps"), ("apps/mellowmuffle-radio", "retroreindeer", "apps")))
 # a mode that is one part of its old page, built from a source of its own, so it has nothing to be equal to
 EXTRACTED = {"library/promptpantry"}
 STATELESS = {"transcripttidy", "filefalcon", "gizmogecko", "fizzferret"}  # saves nothing, so the storage map has no rule for it
