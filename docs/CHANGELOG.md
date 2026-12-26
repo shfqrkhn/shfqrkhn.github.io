@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-25: ElementalEon draws its board with tile art rendered from CC0 models by Kenney, with the letter codes kept as small labels on fixtures. Test: `converge/tests/ElementalEon/smoke_elementaleon.py`.
 - 2026-12-25: ElementalEon keeps a copy of any run before it is replaced (Restore replaced run), sets saves it cannot read aside instead of overwriting them, asks before replacing, shows board focus, and shows two reflection prompts after a completed run. Tests: `converge/tests/ElementalEon/smoke_elementaleon.py`.
 - 2026-12-25: Three more offline pages: GenreGenie (game ideas, film technique, classical listening, music styles), BonjourBureaucrat (travel pocket card and menu decoder) in the Library, and RetroReindeer in MellowMuffle (tones, ringing pitch finder, hearing check, pet noise practice, slow scenes). Tests: `builder/test_<page name>.py` and `builder/test_modes.py`.
 - 2026-12-25: iPhone and iPad now get Add to Home Screen steps in the hub (with a warning that the installed copy keeps its own data). Five more offline pages in the Library: PageParrot (read aloud), GizmoGecko (gadget tests), FizzFerret (science toys), BallotBadger (voting systems compared) and MindMoose (mind maps from text). Tests: `builder/test_<page name>.py`, `builder/test_hub_ios_install.py` and `builder/test_modes.py`.
