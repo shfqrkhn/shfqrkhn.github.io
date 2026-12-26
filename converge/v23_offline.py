@@ -35,7 +35,6 @@ with sync_playwright() as p:
     ctx = b.new_context(service_workers="allow")
     pg = ctx.new_page()
     pg.goto(base)
-    pg.wait_for_function("navigator.serviceWorker && navigator.serviceWorker.controller || navigator.serviceWorker.ready.then(()=>true)", timeout=20000)
     pg.evaluate("navigator.serviceWorker.ready")
     pg.reload()
     pg.wait_for_timeout(1500)

@@ -8,6 +8,7 @@ import json
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -146,7 +147,10 @@ class Browser(unittest.TestCase):
         live = ["app-old-two-words-viewer-v1-cccc", "app-tickletodo-tasks-v1-bbbb"]
         self.page.evaluate("names=>Promise.all(names.map(n=>caches.open(n)))", live + ["app-old-two-words-v1-aaaa"])
         self.page.evaluate("()=>navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready)")
-        self.page.wait_for_function("()=>caches.keys().then(k=>!k.includes('app-old-two-words-v1-aaaa'))", timeout=15000)
+        deadline = time.monotonic() + 15  # wait_for_function does not await a promise
+        while not self.page.evaluate("()=>caches.keys().then(k=>!k.includes('app-old-two-words-v1-aaaa'))"):
+            assert time.monotonic() < deadline, 'the retired cache was never deleted'
+            self.page.wait_for_timeout(50)
         kept = self.page.evaluate("()=>caches.keys()")
         for name in live:
             self.assertIn(name, kept)

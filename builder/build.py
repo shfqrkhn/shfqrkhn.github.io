@@ -840,13 +840,6 @@ html:not([data-look=ink]) .omn-today .dt{transition:opacity .22s ease}
 html:not([data-look=ink]) .omn-today .dt.omn-dt-fade{opacity:.4}
 html:not([data-look=ink]) .omn-today .th .ib.sm:disabled{opacity:.45;transition:opacity .2s ease}}
 .today-file-hint{font-size:.8rem;color:var(--mut);margin-left:var(--s2)}
-.lib-intro{margin:0 0 var(--s2);color:var(--mut);font-size:.875rem;line-height:1.4}
-.lib-shelf{margin:0 0 var(--s2)}
-.lib-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s1);margin:0 0 var(--s1);border-bottom:1px solid var(--line);padding-bottom:var(--s1)}
-.lib-head h2{margin:0;font-size:.95rem;font-weight:600}
-.lib-xref{display:inline-flex;align-items:center;min-height:44px;margin-top:var(--s1);padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-size:.875rem}
-.lib-xref:hover{border-color:var(--acc)}
-@media(min-width:42em){.lib-shelf .rows{grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr))}}
 main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .off[data-s=busy] .st-busy{animation:none}
 .yours[hidden]{display:none}
