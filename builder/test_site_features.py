@@ -152,6 +152,16 @@ class SiteFeatures(OfflineFiles):
         page.click("#trayClose")
         self.assertEqual(page.evaluate(keys), stored)
 
+    def test_body_atlas_starter_names_parts_by_region(self):
+        page = self.page("#apps")
+        page.click("#omnTray summary")
+        page.get_by_role("button", name="Try it: Body atlas").click()
+        shown = page.locator("#trayOut").inner_text()
+        for word in ("Skull", "Femur", "Biceps", "Liver"):
+            self.assertIn(word, shown)
+        self.assertIn("not medical advice", page.locator("#trayHint").inner_text())
+        self.assertTrue(page.evaluate(NARROW))
+
     def test_search_finds_a_page_by_a_related_word(self):
         page = self.page("#apps")
         found = page.evaluate("""async()=>{
