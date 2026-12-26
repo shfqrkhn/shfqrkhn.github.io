@@ -37,9 +37,8 @@ LIST_OPFS = """async () => {
 }"""
 
 # Rewinds the app to "nothing saved" and leaves one schema-6 rescue copy in the old mirror database.
-SEED_RESCUE = """async () => {
+SEED_RESCUE = """async (old) => {
   const done = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
-  const old = JSON.parse(JSON.stringify(DEFAULT()));
   old.schema = 6;
   old.prefs.unit = 'kg';
   await done(indexedDB.deleteDatabase('strength_tracker_v2'));
@@ -155,8 +154,12 @@ class ResetTruth(OfflineFiles):
         p = self.tab()
         p.goto(FLEXX)
         self.wait(p, BOOTED)
-        p.evaluate(SEED_RESCUE)
-        p.reload()
+        fresh = p.evaluate("JSON.parse(JSON.stringify(DEFAULT()))")
+        # Leave the app before rewinding its storage: it saves what it holds as its page goes away, which raced the seeded copy.
+        p.goto(ORIGIN + "/")
+        p.evaluate("localStorage.clear()")
+        p.evaluate(SEED_RESCUE, fresh)
+        p.goto(FLEXX)
         self.wait(p, BOOTED)
         # The copy is real: with nothing else saved, the app takes its data from it.
         self.assertEqual("kg", p.evaluate("db.prefs.unit"))
