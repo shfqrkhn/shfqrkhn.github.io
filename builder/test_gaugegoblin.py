@@ -308,6 +308,82 @@ class GaugeGoblin(unittest.TestCase):
         self.assertTrue(self.page.is_enabled("#din_start"))
         self.assertTrue(self.page.is_disabled("#din_stop"))
 
+    def tilt(self, beta, gamma):
+        self.page.evaluate("([b, g]) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', {beta: b, gamma: g}))",
+                           [beta, gamma])
+
+    def test_level_lynx_asks_on_tap_reads_and_stops(self):
+        self.page.evaluate("() => { window.asked = 0; DeviceOrientationEvent.requestPermission = "
+                           "() => { window.asked++; return Promise.resolve('granted'); }; }")
+        self.has("#lynx", "Level Lynx", "Rough")
+        self.tilt(5, 5)
+        self.assertEqual((self.page.evaluate("window.asked"), self.page.inner_text("#lynx_read")), (0, ""))
+        self.page.press("#lynx_start", "Enter")
+        self.tilt(2.4, -3.2)
+        self.has("#lynx_read", "Left-right -3.2\u00b0", "front-back 2.4\u00b0")
+        self.assertEqual(self.page.evaluate("window.asked"), 1)
+        self.tilt(0.3, -0.2)
+        self.has("#lynx_read", "Level")
+        self.page.press("#lynx_stop", "Enter")
+        self.tilt(9, 9)
+        self.assertEqual(self.page.inner_text("#lynx_read"), "")
+        self.has("#lynx_out", "Stopped")
+        self.assertIsNone(self.stored())
+
+    def test_level_lynx_refused_or_silent(self):
+        self.page.evaluate("() => { DeviceOrientationEvent.requestPermission = () => Promise.resolve('denied'); }")
+        self.page.click("#lynx_start")
+        expect(self.page.locator("#lynx_out")).to_contain_text("not allowed")
+        self.page.evaluate("() => { delete DeviceOrientationEvent.requestPermission; }")
+        self.page.click("#lynx_start")
+        expect(self.page.locator("#lynx_out")).to_contain_text("not available")
+        self.assertTrue(self.page.is_enabled("#lynx_start"))
+
+    def fake_camera(self, shade="#fff", later=False):
+        """A painted canvas stands in for the camera."""
+        self.page.evaluate("""([shade, later]) => { window.tracks = []; window.asked = [];
+            navigator.mediaDevices.getUserMedia = wanted => new Promise(done => {
+              window.asked.push(wanted);
+              const c = document.createElement('canvas'); c.width = 64; c.height = 48; const g = c.getContext('2d');
+              const paint = () => { g.fillStyle = shade; g.fillRect(0, 0, 64, 48); }; paint(); setInterval(paint, 50);
+              const s = c.captureStream(20); window.tracks.push(...s.getTracks());
+              window.give = () => done(s); if (!later) window.give(); }); }""", [shade, later])
+
+    def light(self):
+        expect(self.page.locator("#llama_read")).to_contain_text("out of 100")
+        return int(re.search(r"(\d+) out of 100", self.page.inner_text("#llama_read")).group(1))
+
+    def test_lumen_llama_reads_bright_and_dark_and_stops(self):
+        self.fake_camera("#fff")
+        self.has("#llama", "Lumen Llama", "Rough", "not lux")
+        self.assertEqual(self.page.evaluate("window.asked"), [])
+        self.page.press("#llama_start", "Enter")
+        self.assertGreaterEqual(self.light(), 90)
+        self.page.press("#llama_stop", "Enter")
+        self.assertEqual(self.mic_states(), ["ended"])
+        self.has("#llama_out", "Stopped")
+        self.assertEqual(self.page.inner_text("#llama_read"), "")
+        self.assertNotIn("audio", json.dumps(self.page.evaluate("window.asked")))
+        self.fake_camera("#000")
+        self.page.click("#llama_start")
+        self.assertLessEqual(self.light(), 10)
+        self.hide()
+        self.assertEqual(self.mic_states(), ["ended"])
+        self.assertIsNone(self.stored())
+
+    def test_lumen_llama_late_permission_and_refusal(self):
+        self.fake_camera(later=True)
+        self.page.click("#llama_start")
+        self.page.click("#llama_stop")
+        self.page.evaluate("window.give()")
+        self.page.wait_for_function("() => window.tracks[0].readyState === 'ended'")
+        self.page.evaluate("() => { navigator.mediaDevices.getUserMedia = () => "
+                           "Promise.reject(new DOMException('no', 'NotAllowedError')); }")
+        self.page.click("#llama_start")
+        expect(self.page.locator("#llama_out")).to_contain_text("not allowed")
+        self.assertTrue(self.page.is_enabled("#llama_start"))
+        self.assertTrue(self.page.is_disabled("#llama_stop"))
+
     def picture(self, width=800, height=400):
         url = self.page.evaluate("([w, h]) => { const c = document.createElement('canvas'); c.width = w; c.height = h;"
                                  "c.getContext('2d').fillRect(0, 0, 9, 9); return c.toDataURL(); }", [width, height])

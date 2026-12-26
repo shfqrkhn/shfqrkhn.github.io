@@ -272,6 +272,17 @@ def main() -> int:
         </div>
         <p class="hint">Add up to 12 semitones either way here and on each track. Drums and backing files keep their pitch. Tab needs strings and may show negative frets below the open string.</p>
       </details>
+      <details class="card" id="tinker">
+        <summary>Tex Tinker: type a score</summary>
+        <p class="hint">A small alphaTex text editor. Notes are pitch.length (C4.4 is a quarter note) and | ends a bar. What you type is drawn in the score above after a short pause. It is not saved until you press Keep.</p>
+        <label class="ctl">Score text<textarea id="tx-text" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
+        <p id="tx-status" role="status"></p>
+        <div class="row-actions">
+          <button type="button" class="btn" id="tx-load">Load the score on screen</button>
+          <label class="ctl">Name<input type="text" id="tx-name" maxlength="60" value="My tune"></label>
+          <button type="button" class="btn primary" id="tx-keep">Keep in library</button>
+        </div>
+      </details>
       <div class="card" id="mixer-card" hidden>
         <h3>Tracks</h3>
         <p class="hint">Mute, solo or turn down a part. Solo plays only the soloed tracks.</p>
@@ -357,8 +368,84 @@ def main() -> int:
           <button type="button" class="btn" id="chord-next">Next shape</button>
         </div>
       </div>
+      <details class="card" id="plummet">
+        <summary>Plinky Plummet: piano notes that wait</summary>
+        <p class="hint">The next note sits at the bottom and waits until you play it. Play it on the screen keys, a MIDI keyboard or a real piano heard by the microphone. One hand at a time. Finger numbers are a simple suggestion, not a teacher's fingering. The tunes are old public-domain melodies; the left-hand bass notes are simple ones made for this app.</p>
+        <div class="row-actions">
+          <label class="ctl">Tune<select id="pp-tune"><option value="twinkle">Twinkle Twinkle</option><option value="mary">Mary Had a Little Lamb</option><option value="joy">Ode to Joy</option></select></label>
+          <label class="ctl">Hand<select id="pp-hand"><option value="right">Right hand</option><option value="left">Left hand</option></select></label>
+          <button type="button" class="btn primary" id="pp-start">Start</button>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn" id="pp-midi">Connect MIDI keyboard</button>
+          <button type="button" class="btn" id="pp-mic" aria-pressed="false">Use microphone</button>
+        </div>
+        <p class="hint">With the microphone, any octave counts. For a repeated note, let the first one stop.</p>
+        <p class="big" id="pp-next" role="status"></p>
+        <p><span id="pp-count"></span> <span id="pp-note-msg" role="status"></span></p>
+        <div class="pp-scroll" id="pp-scroll" tabindex="0" role="region" aria-label="Falling notes and piano keys"><div class="pp-board"><div id="pp-lane" aria-hidden="true"></div><div id="pp-keys" role="group" aria-label="Piano keys"></div></div></div>
+        <p id="pp-review" role="status"></p>
+      </details>
+      <details class="card" id="warble">
+        <summary>Warble Warden: singing practice</summary>
+        <p class="hint">Sing the target note, in any octave that suits your voice. The microphone starts only when you press the button, and nothing is recorded. Pitch detection is approximate; a quiet room helps.</p>
+        <div class="row-actions">
+          <label class="ctl">Start note<select id="ww-note"></select></label>
+          <label class="ctl">Exercise<select id="ww-kind"><option value="hold">Hold one note</option><option value="steps">Three steps: do, mi, so</option></select></label>
+        </div>
+        <div class="row-actions">
+          <button type="button" class="btn" id="ww-play">Hear the note</button>
+          <button type="button" class="btn primary" id="ww-start">Start singing (microphone)</button>
+          <button type="button" class="btn" id="ww-stop" disabled>Stop mic</button>
+        </div>
+        <p class="big" id="ww-now">Sing: —</p>
+        <p id="ww-steady" role="status"></p>
+        <progress id="ww-held" max="2" value="0" aria-label="Seconds held on the target"></progress>
+        <p id="ww-summary" role="status"></p>
+      </details>
+      <details class="card" id="lasso">
+        <summary>Loop Lasso: loop and slow your own audio</summary>
+        <p class="hint">Pick an audio file from this device; it is not uploaded or saved. Set A and B to repeat that part. Slower speeds keep the pitch using the browser's own player, so sound quality varies by browser.</p>
+        <label class="ctl">Audio file<input type="file" id="ll-file" accept="audio/*"></label>
+        <audio id="ll-audio" controls preload="metadata" aria-label="Your audio"></audio>
+        <label class="ctl" for="ll-speed"><span>Speed <output id="ll-speed-out">100%</output></span><input type="range" id="ll-speed" min="30" max="150" step="5" value="100"></label>
+        <div class="row-actions">
+          <label class="ctl">A (seconds)<input type="number" id="ll-a" min="0" step="0.1" value="0"></label>
+          <button type="button" class="btn" id="ll-seta">Set A here</button>
+          <label class="ctl">B (seconds)<input type="number" id="ll-b" min="0" step="0.1" value="0"></label>
+          <button type="button" class="btn" id="ll-setb">Set B here</button>
+        </div>
+        <div class="row-actions checks"><label><input type="checkbox" id="ll-on"> Loop from A to B</label></div>
+        <p id="ll-status" role="status"></p>
+      </details>
+      <details class="card" id="turner">
+        <summary>Tandem Turner: timed page turns for a band</summary>
+        <p class="hint">Pages turn by the clock from tempo and bar counts. Send the link so each player opens the same settings and start time. This is not live sync: there is no server, each device follows its own clock, and a stop or tempo change on one device does not reach the others. Check the clocks match. Each player pastes their own chart; it stays on this screen and is not saved or put in the link.</p>
+        <div class="row-actions">
+          <label class="ctl">Beats per minute<input type="number" id="tn-bpm" min="30" max="300" value="96"></label>
+          <label class="ctl">Beats per bar<input type="number" id="tn-beats" min="1" max="12" value="4"></label>
+          <label class="ctl">Bars per page<input type="number" id="tn-bars" min="1" max="64" value="8"></label>
+          <label class="ctl">Pages<input type="number" id="tn-pages" min="1" max="40" value="4"></label>
+        </div>
+        <label class="ctl">Your chart (a line with --- starts the next page)<textarea id="tn-chart" spellcheck="false"></textarea></label>
+        <div class="row-actions">
+          <button type="button" class="btn primary" id="tn-now">Start here now</button>
+          <button type="button" class="btn" id="tn-soon">Start together in 20 s</button>
+          <button type="button" class="btn" id="tn-stop">Stop</button>
+        </div>
+        <label class="ctl">Link to these settings<input type="text" id="tn-link" readonly></label>
+        <div class="row-actions">
+          <button type="button" class="btn" id="tn-copy">Copy link</button>
+          <button type="button" class="btn" id="tn-prev">Page back</button>
+          <button type="button" class="btn" id="tn-next">Page on</button>
+        </div>
+        <p class="big" id="tn-page">Page 1 of 4</p>
+        <p id="tn-count" role="status"></p>
+        <div id="tn-show"></div>
+      </details>
     </section>
   </main>
+  <p class="modes"><a class="link" href="../riffready-music-practice/tuneturtle/">TuneTurtle ear training</a></p>
   <details class="card notices" id="notices">
     <summary>Third-party notices</summary>
     <ul>

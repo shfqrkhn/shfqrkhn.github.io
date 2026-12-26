@@ -193,7 +193,7 @@ class TripTapir(unittest.TestCase):
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
-            for name in ("Pack", "Steps", "Food", "Camp"):
+            for name in ("Pack", "Steps", "Food", "Camp", "Long weekends"):
                 self.tab(name)
                 if name == "Camp" and not dark:
                     self.click("Add car")
@@ -258,6 +258,42 @@ class TripTapir(unittest.TestCase):
         self.click("Delete all")
         self.assertTrue(self.page.evaluate(
             "(r => r.top >= 0 && r.bottom <= innerHeight)(document.getElementById('msg').getBoundingClientRect())"))
+
+
+    def holidays(self, year, area, take="1"):
+        self.tab("Long weekends")
+        self.page.fill("#bYear", year)
+        self.page.select_option("#bArea", area)
+        self.page.select_option("#bTake", take)
+        return (self.page.locator("#bHolidays li").all_inner_texts(),
+                self.page.locator("#bIdeas li").all_inner_texts())
+
+    def test_bridge_day_holiday_table(self):
+        # 2026 federal dates as listed by the Canada Revenue Agency public-holiday page
+        days, _ = self.holidays("2026", "fed")
+        self.assertEqual([d.split(" (")[0] for d in days], [
+            "Thu 1 Jan: New Year's Day", "Fri 3 Apr: Good Friday", "Mon 18 May: Victoria Day",
+            "Wed 1 Jul: Canada Day", "Mon 7 Sep: Labour Day",
+            "Wed 30 Sep: National Day for Truth and Reconciliation", "Mon 12 Oct: Thanksgiving Day",
+            "Wed 11 Nov: Remembrance Day", "Fri 25 Dec: Christmas Day", "Sat 26 Dec: Boxing Day"])
+        self.assertIn("weekend; day off assumed Mon 28 Dec", days[-1])
+        days, _ = self.holidays("2027", "on")
+        self.assertEqual(len(days), 9)
+        self.assertEqual(days[1], "Mon 15 Feb: Family Day")
+        self.assertEqual(days[2], "Fri 26 Mar: Good Friday")
+        self.assertEqual(days[3], "Mon 24 May: Victoria Day")
+        self.assertIn("Tue 28 Dec", days[-1])  # Christmas Saturday and Boxing Sunday take Monday and Tuesday
+        self.assertIn("Mon 27 Dec", days[-2])
+
+    def test_bridge_day_ideas(self):
+        _, ideas = self.holidays("2026", "on")
+        self.assertIn("Take Fri 2 Jan off: 4 days off, Thu 1 Jan to Sun 4 Jan", ideas)
+        self.assertFalse([i for i in ideas if "Jun" in i])
+        _, ideas = self.holidays("2026", "on", "2")
+        self.assertIn("Take Mon 29 Jun and Tue 30 Jun off: 5 days off, Sat 27 Jun to Wed 1 Jul", ideas)
+        self.page.fill("#bYear", "12")
+        self.assertIn("1900", self.page.locator("#bSay").inner_text())
+        self.assertEqual(self.page.locator("#bIdeas li").count(), 0)
 
 
 if __name__ == "__main__":

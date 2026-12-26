@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-30QRMj4FKQliYClLeKR83f5T8962AFJo7Uf/XtbTCLM=' 'sha256-N6M2tX/5EF+9LEvHXpIjvdaeXygU5D22L4BAvkzk9d0=' 'sha256-g4y/K5o3SR9gjP4z1E2LY6ouhHMMEsqJcOPq+ehejhw=' 'sha256-MbWoJ9DeHqVWsFEJFX3/G9u9NGmU5fOCVDCSA+C2uxI=' 'sha256-J5z24PJy1GKmlAB/QVfoFtYkuZX+ODRWnQ5ihe6Lsuk='; style-src 'sha256-CJ/ylv6yaw7CZSxSEiw7eTPWkeBvZ3ltaPctIsXXYV4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-30QRMj4FKQliYClLeKR83f5T8962AFJo7Uf/XtbTCLM=' 'sha256-N6M2tX/5EF+9LEvHXpIjvdaeXygU5D22L4BAvkzk9d0=' 'sha256-g4y/K5o3SR9gjP4z1E2LY6ouhHMMEsqJcOPq+ehejhw=' 'sha256-MbWoJ9DeHqVWsFEJFX3/G9u9NGmU5fOCVDCSA+C2uxI=' 'sha256-1auTtWZM3Dzf/VSbCb0BQ/Nm7gR2YmEaSGb7c8GkMNk='; style-src 'sha256-9vQObwN8oXY8WkL1qBA56xjGAapN6fsaboefaz9zfTY='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Trim, convert and strip camera data from images on this device.">
 <meta name="application-version" content="1.2.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -30,6 +30,7 @@
 .btn:hover{border-color:var(--acc)}
 .btn:disabled{opacity:.5;cursor:default}
 .hint{color:var(--mut);font-size:.9rem;margin:0 0 var(--s2)}
+#badgerCanvas{display:block;max-width:100%;max-height:70vh;margin:var(--s2) auto;border:1px solid var(--line);cursor:crosshair;touch-action:none}
 .msg{min-height:1.5em;margin:var(--s2) 0;font-weight:600}
 .items,.results{list-style:none;margin:0;padding:0}
 .item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:var(--s2);align-items:center;padding:var(--s2) 0;border-bottom:1px solid var(--line)}
@@ -137,6 +138,38 @@
       </div>
       <p id="busy" class="hint" aria-live="polite"></p>
     </section>
+
+    <section class="card panel" id="badger">
+      <h2>Blot Badger: cover boxes</h2>
+      <p class="hint">Draw boxes over faces, number plates or names in a photo or chat screenshot, then save a new copy. Nothing is detected for you, so check every part yourself. The new file is made from the covered pixels, so camera data and other metadata are not copied. Use Solid for anything that must stay hidden: pixelate and blur can sometimes be undone, especially on text, numbers and faces.</p>
+      <label class="field">Picture to cover
+        <input id="badgerFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp">
+      </label>
+      <p id="badgerMsg" class="hint" role="status"></p>
+      <div id="badgerWork" hidden>
+        <label class="field">Cover new boxes with
+          <select id="badgerStyle">
+            <option value="solid">Solid black</option>
+            <option value="pixel">Pixelate (weaker)</option>
+            <option value="blur">Blur (weaker)</option>
+          </select>
+        </label>
+        <div class="row">
+          <button class="btn" id="badgerAdd" type="button">Add box</button>
+          <button class="btn" id="badgerNext" type="button">Choose next box</button>
+          <button class="btn" id="badgerRemove" type="button">Remove chosen box</button>
+        </div>
+        <p class="hint">Drag on the picture to draw a box. Keyboard: press Add box, then focus the picture; arrow keys move the chosen box and Shift with arrows changes its size.</p>
+        <canvas id="badgerCanvas" tabindex="0" role="application" aria-label="Picture with cover boxes. Arrow keys move the chosen box; Shift with arrows resizes it."></canvas>
+        <label class="field">Save as
+          <select id="badgerType">
+            <option value="image/png">PNG (lossless)</option>
+            <option value="image/jpeg">JPEG</option>
+          </select>
+        </label>
+        <div class="row"><button class="btn" id="badgerSave" type="button">Save covered copy</button></div>
+      </div>
+    </section>
     </div>
 
     <div id="panel-pdf" role="tabpanel" aria-labelledby="tab-pdf" hidden>
@@ -222,6 +255,25 @@ C -> D(Save Manifest)</textarea>
         <label class="field">Passphrase <input id="unlockPass" type="password" autocomplete="current-password"></label>
         <div class="row"><button class="btn" id="unlockGo" type="button">Open file</button></div>
         <p id="unlockMsg" class="hint" role="status"></p>
+      </section>
+      <section class="card panel" id="shepherd">
+        <h2>Shard Shepherd: split a secret</h2>
+        <p class="hint">Splits a short secret, such as a password or recovery phrase, into N shares. Any K of them rebuild it. Fewer than K reveal nothing about it except its length. If shares are lost and fewer than K remain, the secret is gone for good. Anyone who gathers K shares can read it. Nothing is saved or sent. Try a rebuild before you delete the original.</p>
+        <label class="field">Secret <textarea class="ta" id="shardSecret" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+        <div class="grid2">
+          <label class="field">Shares to make (N, up to 16) <input id="shardN" type="number" min="2" max="16" value="3" inputmode="numeric"></label>
+          <label class="field">Shares needed (K) <input id="shardK" type="number" min="2" max="16" value="2" inputmode="numeric"></label>
+        </div>
+        <div class="row"><button class="btn" id="shardSplit" type="button">Split into shares</button></div>
+        <p id="shardMsg" class="hint" role="status"></p>
+        <label class="field">Shares (give one line to each holder) <textarea class="ta" id="shardShares" readonly autocomplete="off"></textarea></label>
+        <label class="field">To rebuild, paste at least K shares, one per line <textarea class="ta" id="shardIn" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label>
+        <div class="row">
+          <button class="btn" id="shardJoin" type="button">Rebuild secret</button>
+          <button class="btn" id="shardClear" type="button">Clear all</button>
+        </div>
+        <p id="shardJoinMsg" class="hint" role="status"></p>
+        <label class="field">Rebuilt secret <textarea class="ta" id="shardOut" readonly autocomplete="off"></textarea></label>
       </section>
     </div>
 
@@ -769,6 +821,184 @@ var rough=function(){"use strict";function t(t,e,s){if(t&&t.length){const[n,o]=e
       });
     }).catch(function (e) { lockFail("unlockMsg", e && e.message || String(e)); })
       .then(function () { $("unlockGo").disabled = false; });
+  });
+
+  // Blot Badger: boxes drawn by hand. The saved copy is painted from scratch with the covered pixels replaced,
+  // so neither the pixels under a box nor the file's metadata reach it.
+  var badger = null, badgerTurn = 0;
+  function coverPixels(d, w, h, style) {
+    var x, y, i, c;
+    if (style === "solid") {
+      for (i = 0; i < d.length; i += 4) { d[i] = d[i + 1] = d[i + 2] = 0; d[i + 3] = 255; }
+      return;
+    }
+    // pixelate and blur keep only the average of each large block
+    var b = Math.max(16, Math.ceil(Math.max(w, h) / 8)), cols = Math.ceil(w / b), rows = Math.ceil(h / b);
+    var sum = new Float64Array(cols * rows * 3), count = new Float64Array(cols * rows);
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      i = (y * w + x) * 4; c = Math.floor(y / b) * cols + Math.floor(x / b); count[c]++;
+      sum[c * 3] += d[i]; sum[c * 3 + 1] += d[i + 1]; sum[c * 3 + 2] += d[i + 2];
+    }
+    function mean(col, row, ch) { var at = row * cols + col; return sum[at * 3 + ch] / count[at]; }
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      i = (y * w + x) * 4;
+      var gx = Math.floor(x / b), gy = Math.floor(y / b), x1 = gx, y1 = gy, fx = 0, fy = 0;
+      if (style === "blur") {
+        var px = Math.max(0, Math.min(cols - 1, (x + 0.5) / b - 0.5)), py = Math.max(0, Math.min(rows - 1, (y + 0.5) / b - 0.5));
+        gx = Math.floor(px); gy = Math.floor(py); fx = px - gx; fy = py - gy;
+        x1 = Math.min(cols - 1, gx + 1); y1 = Math.min(rows - 1, gy + 1);
+      }
+      for (var ch = 0; ch < 3; ch++) {
+        d[i + ch] = Math.round((mean(gx, gy, ch) * (1 - fx) + mean(x1, gy, ch) * fx) * (1 - fy) + (mean(gx, y1, ch) * (1 - fx) + mean(x1, y1, ch) * fx) * fy);
+      }
+      d[i + 3] = 255;
+    }
+  }
+  function badgerRender(type) {
+    var c = document.createElement("canvas"); c.width = badger.image.width; c.height = badger.image.height;
+    var g = c.getContext("2d", { willReadFrequently: true });
+    if (type === "image/jpeg") { g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); }
+    g.drawImage(badger.image, 0, 0);
+    // solid boxes go last, so nothing is painted back over them
+    badger.boxes.slice().sort(function (a, b) { return (a.style === "solid") - (b.style === "solid"); }).forEach(function (b) {
+      var data = g.getImageData(b.x, b.y, b.w, b.h);
+      coverPixels(data.data, b.w, b.h, b.style);
+      g.putImageData(data, b.x, b.y);
+    });
+    return c;
+  }
+  function badgerOutline() {
+    var c = $("badgerCanvas"), g = c.getContext("2d");
+    g.drawImage(badger.cache, 0, 0);
+    var k = c.width / (c.clientWidth || c.width);
+    badger.boxes.concat(badger.drag ? [badger.drag] : []).forEach(function (b, i) {
+      var chosen = i === badger.chosen || b === badger.drag;
+      [["#000", chosen ? 5 : 3], [chosen ? "#ff0" : "#fff", chosen ? 3 : 1]].forEach(function (p) {
+        g.strokeStyle = p[0]; g.lineWidth = p[1] * k; g.strokeRect(b.x, b.y, b.w, b.h);
+      });
+    });
+  }
+  function badgerChanged(note) {
+    badger.cache = badgerRender(); badgerOutline();
+    var n = badger.boxes.length;
+    $("badgerMsg").textContent = note || (n + (n === 1 ? " box" : " boxes") + " on the picture.");
+  }
+  function badgerPut(box) {
+    var W = badger.image.width, H = badger.image.height;
+    box.w = Math.max(1, Math.min(W, box.w)); box.h = Math.max(1, Math.min(H, box.h));
+    box.x = Math.max(0, Math.min(W - box.w, box.x)); box.y = Math.max(0, Math.min(H - box.h, box.y));
+  }
+  function badgerAdd(box) {
+    box.style = $("badgerStyle").value; badgerPut(box);
+    badger.boxes.push(box); badger.chosen = badger.boxes.length - 1; badgerChanged();
+  }
+  $("badgerFile").addEventListener("change", function () {
+    var f = this.files && this.files[0], mine = ++badgerTurn;
+    this.value = "";
+    if (!f) return;
+    badger = null; $("badgerWork").hidden = true;
+    function no(why) { if (mine === badgerTurn) $("badgerMsg").textContent = why || "That picture could not be opened."; }
+    if (f.size > MAX_BYTES) return no(f.name + " is larger than 25 MB.");
+    createImageBitmap(f, ORIENT).then(function (bm) {
+      if (mine !== badgerTurn) return bm.close();
+      if (bm.width * bm.height > MAX_PIXELS) { bm.close(); return no("That picture has more than 25 megapixels."); }
+      badger = { image: bm, name: f.name, boxes: [], chosen: -1, drag: null };
+      $("badgerCanvas").width = bm.width; $("badgerCanvas").height = bm.height;
+      $("badgerWork").hidden = false;
+      badgerChanged("Picture ready. No boxes yet.");
+    }, function () { no(); });
+  });
+  function badgerPoint(e) {
+    var c = $("badgerCanvas"), r = c.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(c.width, Math.round((e.clientX - r.left - c.clientLeft) * c.width / c.clientWidth))),
+      y: Math.max(0, Math.min(c.height, Math.round((e.clientY - r.top - c.clientTop) * c.height / c.clientHeight)))
+    };
+  }
+  var badgerFrom = null;
+  $("badgerCanvas").addEventListener("pointerdown", function (e) {
+    if (!badger || e.button) return;
+    this.setPointerCapture(e.pointerId); badgerFrom = badgerPoint(e);
+  });
+  $("badgerCanvas").addEventListener("pointermove", function (e) {
+    if (!badger || !badgerFrom) return;
+    var p = badgerPoint(e);
+    badger.drag = { x: Math.min(p.x, badgerFrom.x), y: Math.min(p.y, badgerFrom.y), w: Math.abs(p.x - badgerFrom.x), h: Math.abs(p.y - badgerFrom.y) };
+    badgerOutline();
+  });
+  $("badgerCanvas").addEventListener("pointerup", function (e) {
+    if (!badger || !badgerFrom) return;
+    var p = badgerPoint(e), from = badgerFrom, box = { x: Math.min(p.x, from.x), y: Math.min(p.y, from.y), w: Math.abs(p.x - from.x), h: Math.abs(p.y - from.y) };
+    badgerFrom = null; badger.drag = null;
+    if (box.w >= 4 && box.h >= 4) return badgerAdd(box);
+    badger.boxes.forEach(function (b, i) { if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) badger.chosen = i; });
+    badgerOutline();
+  });
+  $("badgerCanvas").addEventListener("pointercancel", function () { badgerFrom = null; if (badger) { badger.drag = null; badgerOutline(); } });
+  $("badgerCanvas").addEventListener("keydown", function (e) {
+    var move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    var box = badger && badger.boxes[badger.chosen];
+    if (!move || !box) return;
+    e.preventDefault();
+    var step = Math.max(1, Math.round(Math.max(badger.image.width, badger.image.height) / 50));
+    if (e.shiftKey) { box.w = Math.max(step, box.w + move[0] * step); box.h = Math.max(step, box.h + move[1] * step); }
+    else { box.x += move[0] * step; box.y += move[1] * step; }
+    badgerPut(box); badgerChanged();
+  });
+  $("badgerAdd").addEventListener("click", function () {
+    if (!badger) return;
+    var w = Math.max(8, Math.round(badger.image.width / 4)), h = Math.max(8, Math.round(badger.image.height / 8));
+    badgerAdd({ x: Math.round((badger.image.width - w) / 2), y: Math.round((badger.image.height - h) / 2), w: w, h: h });
+  });
+  $("badgerNext").addEventListener("click", function () {
+    if (!badger || !badger.boxes.length) return;
+    badger.chosen = (badger.chosen + 1) % badger.boxes.length; badgerOutline();
+    var kind = { solid: "solid black", pixel: "pixelated", blur: "blurred" }[badger.boxes[badger.chosen].style];
+    $("badgerMsg").textContent = "Box " + (badger.chosen + 1) + " of " + badger.boxes.length + " chosen (" + kind + ").";
+  });
+  $("badgerRemove").addEventListener("click", function () {
+    if (!badger || !badger.boxes[badger.chosen]) return;
+    badger.boxes.splice(badger.chosen, 1); badger.chosen = badger.boxes.length - 1; badgerChanged();
+  });
+  $("badgerSave").addEventListener("click", function () {
+    if (!badger) return;
+    if (!badger.boxes.length) { $("badgerMsg").textContent = "Draw at least one box first."; return; }
+    var type = $("badgerType").value, c = badgerRender(type), from = badger.name;
+    var name = stemOf(from) + "-covered." + extOf(type);
+    c.toBlob(function (blob) {
+      if (!blob) { $("badgerMsg").textContent = "Could not make the new picture."; return; }
+      pushResult(name, blob, c.width, c.height, from).then(function () {
+        $("badgerMsg").textContent = "Added " + name + " to Results below. Open it and check every box before you share it.";
+      });
+    }, type, 0.92);
+  });
+
+  // Shard Shepherd: the maths is in ENGN-TrimTuck-Tools.js; nothing here is kept or saved
+  function shardJob(button, msg, run) {
+    $(button).disabled = true;
+    run().catch(function (e) { $(msg).textContent = e && e.message || String(e); }).then(function () { $(button).disabled = false; });
+  }
+  $("shardSplit").addEventListener("click", function () {
+    $("shardShares").value = ""; $("shardMsg").textContent = "";
+    shardJob("shardSplit", "shardMsg", function () {
+      var k = Number($("shardK").value), n = Number($("shardN").value);
+      return Core.splitSecret($("shardSecret").value, k, n).then(function (shares) {
+        $("shardShares").value = shares.join("\n");
+        $("shardMsg").textContent = "Made " + n + " shares. Any " + k + " of them rebuild the secret.";
+      });
+    });
+  });
+  $("shardJoin").addEventListener("click", function () {
+    $("shardOut").value = ""; $("shardJoinMsg").textContent = "";
+    shardJob("shardJoin", "shardJoinMsg", function () {
+      return Core.combineShares($("shardIn").value.split("\n")).then(function (secret) {
+        $("shardOut").value = secret; $("shardJoinMsg").textContent = "Rebuilt.";
+      });
+    });
+  });
+  $("shardClear").addEventListener("click", function () {
+    ["shardSecret", "shardShares", "shardIn", "shardOut"].forEach(function (id) { $(id).value = ""; });
+    $("shardMsg").textContent = ""; $("shardJoinMsg").textContent = "";
   });
 
   // Batch B: Offline PDF merge, split, and content-stream text extraction

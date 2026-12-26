@@ -1,4 +1,5 @@
 """MemoirMarmot source page, served as is over a local port, so its own CSP applies. Synthetic data."""
+import base64
 import functools
 import json
 import shutil
@@ -12,6 +13,9 @@ from playwright.sync_api import sync_playwright
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-APPS-MemoirMarmot-v0.1.0.html"
 STORE = "omn.apps.memoirmarmot.v1"
+PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFElEQVR4nGP4z8DAwMDAxAADCAAAHgQBA1kCqOQAAAAASUVORK5CYII=")
+SPY = """() => { const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.streams = [];
+  navigator.mediaDevices.getUserMedia = c => real(c).then(s => { window.streams.push(s); return s; }); }"""
 SECRET = "synthetic pass phrase"
 
 
@@ -33,7 +37,7 @@ class MemoirMarmot(unittest.TestCase):
         cls.url = "http://127.0.0.1:%d/" % server.server_address[1]
         pw = sync_playwright().start()
         cls.addClassCleanup(pw.stop)
-        cls.browser = pw.chromium.launch()
+        cls.browser = pw.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"])
         cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
@@ -169,6 +173,158 @@ class MemoirMarmot(unittest.TestCase):
         self.click("Question")
         self.assertEqual(self.page.locator("#dailyPast li").count(), 1)
         self.assertIn("No answers yet", self.page.inner_text("#dailyPast"))
+
+    def record(self, button):
+        self.page.get_by_role("button", name=button).click()
+        self.page.get_by_role("button", name="Stop recording").wait_for()
+        self.page.wait_for_timeout(400)
+        self.page.get_by_role("button", name="Stop recording").click()
+        self.page.wait_for_function("() => document.getElementById('msg').textContent === 'Recording saved.'")
+
+    def media(self):
+        return self.page.evaluate("""() => new Promise(done => { const o = indexedDB.open('omn.apps.memoirmarmot.media');
+            o.onsuccess = () => { const g = o.result.transaction('items').objectStore('items').getAll();
+                g.onsuccess = () => { o.result.close(); done(g.result); }; }; })""")
+
+    def mic_off(self):
+        return self.page.evaluate("window.streams.length > 0 && window.streams.every(s => s.getTracks().every(t => t.readyState === 'ended'))")
+
+    def face(self, name, note):
+        self.click("Faces")
+        self.page.fill("#faceName", name)
+        self.page.fill("#faceNote", note)
+        self.page.locator("#facePhoto").set_input_files({"name": "p.png", "mimeType": "image/png", "buffer": PNG})
+        self.click("Add face")
+        self.page.wait_for_function("() => document.getElementById('msg').textContent === 'Face added.'")
+
+    def test_interview_answer_can_be_recorded(self):
+        self.page.evaluate(SPY)
+        self.add("Ada Example")
+        self.click("Stories")
+        self.assertIn("Vocal Vole", self.page.inner_text("#tab-stories"))
+        self.assertEqual(self.page.evaluate("window.streams.length"), 0)   # no microphone before the tap
+        self.record("Record an answer to: What is the first place you remember living?")
+        self.assertTrue(self.mic_off())
+        item = self.media()[0]
+        self.assertEqual((item["kind"], item["for"], item["key"]), ("voice", "answer", "p1/childhood1"))
+        self.assertTrue(item["data"].startswith("data:audio/"))
+        self.page.reload()
+        self.click("Stories")
+        audio = self.page.locator("#questions audio")
+        self.assertEqual(audio.count(), 1)
+        self.page.wait_for_function("() => document.querySelector('#questions audio').readyState > 0")   # CSP lets it load
+        self.click("Delete recording")
+        self.page.wait_for_function("() => !document.querySelector('#questions audio')")
+        self.assertEqual(self.media(), [])
+
+    def test_leaving_the_part_stops_the_microphone_and_keeps_the_recording(self):
+        self.page.evaluate(SPY)
+        self.add("Ada Example")
+        self.click("Stories")
+        self.page.get_by_role("button", name="Record an answer to: What is the first place you remember living?").click()
+        self.page.get_by_role("button", name="Stop recording").wait_for()
+        self.page.wait_for_timeout(400)
+        self.click("Tree")
+        self.page.wait_for_function("() => document.getElementById('msg').textContent === 'Recording saved.'")
+        self.assertTrue(self.mic_off())
+        self.click("People")
+        self.click("Delete person")
+        self.page.wait_for_timeout(300)
+        self.assertEqual(self.media(), [])
+
+    def test_refused_microphone_says_so(self):
+        self.page.evaluate("() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError')); }")
+        self.click("Question")
+        self.page.fill("#dailyWho", "Ada")
+        self.page.get_by_role("button", name="Record a spoken answer").click()
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not allowed')")
+        self.assertEqual(self.media(), [])
+
+    def test_question_of_the_day_voice_answer(self):
+        self.page.clock.set_system_time("2030-03-10T12:00:00")
+        self.page.reload()
+        self.page.evaluate(SPY)
+        self.click("Question")
+        self.assertIn("Warbling Wombat", self.page.inner_text("#tab-daily"))
+        self.page.get_by_role("button", name="Record a spoken answer").click()
+        self.assertIn("who is answering", self.msg())
+        self.page.fill("#dailyWho", "Ben <b>x</b>")
+        self.record("Record a spoken answer")
+        self.assertTrue(self.mic_off())
+        said = self.page.inner_text("#dailyVoices")
+        for part in ("2030-03-10", "Ben <b>x</b>", self.page.inner_text("#dailyQuestion")):
+            self.assertIn(part, said)
+        self.assertEqual(self.page.locator("#dailyVoices audio").count(), 1)
+        self.click("Delete recording")
+        self.page.wait_for_function("() => !document.querySelector('#dailyVoices audio')")
+
+    def test_faces_and_voices_viewer(self):
+        self.page.evaluate(SPY)
+        self.click("Faces")
+        said = self.page.inner_text("#tab-faces")
+        for part in ("Familiar Finch", "personal"):
+            self.assertIn(part, said)
+        self.face("Rosa <i>x</i>", "Your daughter")
+        self.face("Sam", "Your neighbour")
+        self.record("Record a voice note for Rosa <i>x</i>")
+        self.assertTrue(self.mic_off())
+        face = [m for m in self.media() if m["kind"] == "face"][0]
+        self.assertTrue(face["photo"].startswith("data:image/jpeg;base64,"))
+        self.page.reload()
+        self.click("Faces")
+        self.click("Show Rosa <i>x</i> large")
+        view = self.page.locator("#viewer")
+        for part in ("Rosa <i>x</i>", "Your daughter", "1 of 2"):
+            self.assertIn(part, view.inner_text())
+        self.assertGreater(self.page.evaluate("document.querySelector('#viewer img').naturalWidth"), 0)
+        self.assertEqual(view.locator("i").count(), 0)
+        self.click("Play voice note 1")
+        self.click("Next")
+        self.assertIn("Sam", view.inner_text())
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+        self.page.keyboard.press("Escape")
+        self.assertFalse(view.is_visible())
+        self.click("Delete Rosa <i>x</i>")
+        self.page.wait_for_function("() => document.querySelectorAll('#faces li.face').length === 1")
+        self.assertEqual([m["name"] for m in self.media()], ["Sam"])
+
+    def test_recordings_and_photos_are_in_the_locked_copy(self):
+        self.add("Ada Example")
+        self.click("Stories")
+        self.record("Record an answer to: What is the first place you remember living?")
+        self.face("Rosa", "Your daughter")
+        before = sorted(self.media(), key=lambda m: m["id"])
+        copy = self.backup()
+        self.assertNotIn("Rosa", copy)
+        self.click("Delete all")
+        self.page.wait_for_function("() => document.getElementById('msg').textContent === 'All deleted.'")
+        self.assertEqual(self.media(), [])
+        self.restore(copy)
+        self.assertIn("restored", self.msg())
+        self.assertEqual(sorted(self.media(), key=lambda m: m["id"]), before)
+
+    def test_bad_media_in_a_copy_is_refused_and_older_copies_keep_faces(self):
+        self.face("Rosa", "Your daughter")
+        before = self.media()
+        text = {"app": "memoirmarmot", "schema": 1, "people": []}
+        bad = dict(before[0], photo="data:text/html;base64,AAAA")
+        self.restore(self.lock({**text, "media": [bad]}))
+        self.assertIn("not restored", self.msg())
+        self.assertEqual(self.media(), before)
+        self.restore(self.lock(text))
+        self.assertIn("restored", self.msg())
+        self.assertEqual(self.media(), before)
+
+    def lock(self, plain):
+        """A copy made the same way the page makes one, holding any content."""
+        return self.page.evaluate("""async ([plain, secret]) => {
+            const b = a => btoa(String.fromCharCode(...new Uint8Array(a))), e = new TextEncoder();
+            const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+            const base = await crypto.subtle.importKey('raw', e.encode(secret), 'PBKDF2', false, ['deriveKey']);
+            const key = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 600000}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt']);
+            const out = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, key, e.encode(plain));
+            return JSON.stringify({app: 'memoirmarmot', locked: 1, iterations: 600000, salt: b(salt), iv: b(iv), data: b(out)});
+        }""", [json.dumps(plain), SECRET])
 
     def test_home_link_and_policy(self):
         text = SOURCE.read_text("utf8")
@@ -341,10 +497,11 @@ class MemoirMarmot(unittest.TestCase):
         self.add("B" * 80)
         self.ask("C" * 80, "D" * 300)
         self.write("E" * 80, "2199-01-01", "F")
+        self.face("G" * 80, "H" * 200)
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
-            for name in ("People", "Stories", "Tree", "Timeline", "Question", "Letters"):
+            for name in ("People", "Stories", "Tree", "Timeline", "Question", "Letters", "Faces"):
                 self.click(name)
                 self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390, name)
                 small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input,textarea')]

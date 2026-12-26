@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uVRPMaZ8iT9ME7BQNe7yA+Fq7jPI/NCxwJGCCyyNCiY='; style-src 'sha256-56TzucJ5z0xUYp3AP3XDd4mJC94tu/zK4x6bkojp2bs='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gBeg4SPwfPwRaYOVe+tqtPCwkx2HTuiBAeW8swGjRmM='; style-src 'sha256-6EuMD3zjYxPIoz0UpNn9OYeMgKtplRb9tf00hWvDso4='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Trade, ruler, camera, bike and resistor sums that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -148,6 +148,9 @@ svg#ruler{display:block;width:100%;height:56px;stroke:currentColor;stroke-width:
 .bands{display:flex;gap:10px;justify-content:center;padding:6px var(--s4);margin:var(--s2) 0;border:1px solid var(--line);border-radius:12px}
 .bands i{width:12px;height:36px;border:1px solid var(--line)}
 meter{display:block;width:100%;height:24px}
+.level{position:relative;width:128px;height:128px;margin:var(--s2) auto;border:2px solid var(--line);border-radius:50%}
+.level::after{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);border:1px solid var(--line);border-radius:50%}
+.level i{position:absolute;left:54px;top:54px;width:20px;height:20px;border-radius:50%;background:var(--acc)}
 #dot_canvas{display:block;max-width:100%;height:auto;margin:var(--s2) auto;border:1px solid var(--line);cursor:crosshair;touch-action:manipulation}
 </style>
 </head>
@@ -279,6 +282,28 @@ meter{display:block;width:100%;height:24px}
         <meter id="din_meter" min="0" max="100" value="0" aria-label="Relative loudness"></meter>
         <p class="out" id="din_level"></p>
         <p class="out" id="din_out" aria-live="polite"></p>
+      </div>
+    </details>
+
+    <details class="sec" id="lynx">
+      <summary><h2>Level Lynx: spirit level</h2></summary>
+      <div class="card">
+        <p class="note">Rough. Lay the device flat on its back, screen upright (portrait). It reads the device's own tilt sensor, so a case or camera bump can tip it. Do not rely on it where an exact level matters.</p>
+        <div class="level" aria-hidden="true"><i id="lynx_bubble"></i></div>
+        <div class="btns"><button type="button" class="btn" id="lynx_start">Start level</button><button type="button" class="btn" id="lynx_stop" disabled>Stop level</button></div>
+        <p class="out" id="lynx_read"></p>
+        <p class="out" id="lynx_out" aria-live="polite"></p>
+      </div>
+    </details>
+
+    <details class="sec" id="llama">
+      <summary><h2>Lumen Llama: rough light reading</h2></summary>
+      <div class="card">
+        <p class="note">Rough brightness of what the camera sees. This is not lux: the camera adjusts itself to the scene, so use it only as a loose comparison. No picture is shown, saved or sent.</p>
+        <div class="btns"><button type="button" class="btn" id="llama_start">Start camera</button><button type="button" class="btn" id="llama_stop" disabled>Stop camera</button></div>
+        <meter id="llama_meter" min="0" max="100" value="0" aria-label="Rough brightness"></meter>
+        <p class="out" id="llama_read"></p>
+        <p class="out" id="llama_out" aria-live="polite"></p>
       </div>
     </details>
 
@@ -602,6 +627,85 @@ meter{display:block;width:100%;height:24px}
   $("din_stop").addEventListener("click", micStop);
   document.addEventListener("visibilitychange", function () { if (document.hidden) micStop(); });
   window.addEventListener("pagehide", micStop);
+
+  /* Level Lynx: tilt from the orientation sensor, never saved */
+  var tilting = false, tiltTurn = 0, tiltTimer = 0;
+  function tiltRead(e) {
+    if (typeof e.beta !== "number" || typeof e.gamma !== "number") return;
+    clearTimeout(tiltTimer);
+    var x = Math.round(e.gamma * 10) / 10, y = Math.round(e.beta * 10) / 10;
+    function clamp(v) { return Math.max(-50, Math.min(50, v * 4)); }
+    $("lynx_bubble").style.transform = "translate(" + clamp(-x) + "px," + clamp(-y) + "px)";
+    show("lynx_read", "Left-right " + x + "\u00b0, front-back " + y + "\u00b0" + (Math.abs(x) <= 0.5 && Math.abs(y) <= 0.5 ? ". Level (roughly)." : ""));
+    if ($("lynx_out").textContent !== "Reading the sensor.") show("lynx_out", "Reading the sensor.");
+  }
+  function tiltStop(why) {
+    tiltTurn++; clearTimeout(tiltTimer);
+    if (tilting) { tilting = false; window.removeEventListener("deviceorientation", tiltRead); }
+    if ($("lynx_stop").disabled) return;
+    $("lynx_stop").disabled = true; $("lynx_start").disabled = false;
+    $("lynx_bubble").style.transform = ""; show("lynx_read", ""); show("lynx_out", typeof why === "string" ? why : "Stopped.");
+  }
+  $("lynx_start").addEventListener("click", function () {
+    var D = window.DeviceOrientationEvent, gone = "A tilt sensor is not available on this device or browser.";
+    if (!D) return show("lynx_out", gone);
+    var mine = ++tiltTurn;
+    function begin() {
+      if (mine !== tiltTurn) return;
+      tilting = true; window.addEventListener("deviceorientation", tiltRead);
+      show("lynx_out", "Waiting for the sensor...");
+      tiltTimer = setTimeout(function () { tiltStop(gone); }, 1500);
+    }
+    function refused() { if (mine === tiltTurn) tiltStop("Motion sensor not allowed. Allow it in your browser's site settings, then try again."); }
+    $("lynx_start").disabled = true; $("lynx_stop").disabled = false;
+    if (typeof D.requestPermission === "function") D.requestPermission().then(function (a) { if (a === "granted") begin(); else refused(); }, refused);
+    else begin();
+  });
+  $("lynx_stop").addEventListener("click", tiltStop);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) tiltStop(); });
+  window.addEventListener("pagehide", tiltStop);
+
+  /* Lumen Llama: average brightness of small camera frames, never shown or saved */
+  var cam = null, camTurn = 0;
+  function release(stream) { stream.getTracks().forEach(function (t) { t.stop(); }); }
+  function camStop() {
+    camTurn++;
+    var was = cam; cam = null;
+    if (was) { clearInterval(was.timer); was.video.srcObject = null; release(was.stream); }
+    if ($("llama_stop").disabled) return;
+    $("llama_stop").disabled = true; $("llama_start").disabled = false;
+    $("llama_meter").value = 0; show("llama_read", ""); show("llama_out", "Stopped. The camera is off.");
+  }
+  $("llama_start").addEventListener("click", function () {
+    var devices = navigator.mediaDevices;
+    if (!devices || !devices.getUserMedia) return show("llama_out", "The camera is not available in this browser.");
+    var mine = ++camTurn;
+    function fail(e) {
+      if (mine !== camTurn) return;
+      camStop();
+      show("llama_out", e && (e.name === "NotAllowedError" || e.name === "SecurityError") ? "Camera not allowed. Allow it in your browser's site settings, then try again." : "No camera could be started.");
+    }
+    $("llama_start").disabled = true; $("llama_stop").disabled = false; show("llama_out", "Waiting for the camera...");
+    devices.getUserMedia({ video: { facingMode: "environment" } }).then(function (stream) {
+      if (mine !== camTurn) return release(stream);
+      var video = el("video"), frame = el("canvas"), g;
+      video.muted = true; video.playsInline = true; video.srcObject = stream;
+      frame.width = 32; frame.height = 24; g = frame.getContext("2d", { willReadFrequently: true });
+      cam = { stream: stream, video: video, timer: setInterval(function () {
+        if (video.readyState < 2) return;
+        g.drawImage(video, 0, 0, 32, 24);
+        var p = g.getImageData(0, 0, 32, 24).data, sum = 0;
+        for (var i = 0; i < p.length; i += 4) sum += 0.2126 * p[i] + 0.7152 * p[i + 1] + 0.0722 * p[i + 2];
+        var n = Math.round(sum / (p.length / 4) / 255 * 100);
+        $("llama_meter").value = n; show("llama_read", "Rough brightness " + n + " out of 100");
+      }, 200) };
+      show("llama_out", "Camera on. The number is rough and not lux.");
+      video.play().catch(fail);
+    }, fail);
+  });
+  $("llama_stop").addEventListener("click", camStop);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) camStop(); });
+  window.addEventListener("pagehide", camStop);
 
   /* Dot Dalmatian: numbered dots on a local photo, never saved */
   var photo = null, dots = [], cross = { x: 0.5, y: 0.5 }, crossOn = false, photoTurn = 0;

@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 
 SOURCE = Path(__file__).resolve().parents[1] / "sources/apps/APPS-GAME-PuzzlePlatypus-v0.1.0.html"
 STORE = "omn.games.puzzleplatypus.v1"
-TABS = ("Sudoku", "Reversi", "Nonogram", "Memory", "Words")
+TABS = ("Sudoku", "Reversi", "Nonogram", "Memory", "Words", "Crossword", "Mines", "Action", "Cube", "Spot")
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -388,8 +388,240 @@ class PuzzlePlatypus(unittest.TestCase):
         self.assertEqual(self.page.evaluate("k => localStorage.getItem(k)", STORE), raw)
         self.assertIn("another tab", self.msg())
 
+    # ----- crossword -----
+    def test_crossword_is_well_formed_and_can_be_solved_by_typing(self):
+        self.click("Crossword")
+        for _ in range(4):
+            self.click("New crossword")
+            game = self.saved()["cross"]
+            n, words = game["size"], game["words"]
+            self.assertGreaterEqual(len(words), 6)
+            grid = {}
+            for w in words:
+                for k, ch in enumerate(w["w"]):
+                    r, c = w["r"] + (k if w["d"] == "down" else 0), w["c"] + (k if w["d"] == "across" else 0)
+                    self.assertTrue(0 <= r < n and 0 <= c < n)
+                    self.assertEqual(grid.setdefault(r * n + c, ch), ch)
+            self.assertEqual(sorted(grid), [i for i, x in enumerate(game["cells"]) if x != "#"])
+            # every run of two or more open squares is a listed word
+            found = []
+            for d in ("across", "down"):
+                for a in range(n):
+                    line = "".join(grid.get(a * n + b if d == "across" else b * n + a, " ") for b in range(n))
+                    found += [x for x in line.split() if len(x) > 1]
+            self.assertEqual(sorted(found), sorted(w["w"] for w in words))
+        for i, w in enumerate(words):
+            self.page.locator("#cw-list button").nth(i).click()
+            self.page.fill("#cw-answer", w["w"].lower())
+            self.click("Enter answer")
+        self.assertIn("Solved", self.status("cross"))
+
+    def test_crossword_keyboard_check_and_resume(self):
+        self.click("Crossword")
+        self.click("New crossword")
+        game = self.saved()["cross"]
+        i = next(i for i, x in enumerate(game["cells"]) if x != "#")
+        w = game["words"][0]
+        i = w["r"] * game["size"] + w["c"]
+        wrong = "Q" if w["w"][0] != "Q" else "Z"
+        self.cell("cw-board", i)
+        self.page.keyboard.press(wrong.lower())
+        self.assertEqual(self.saved()["cross"]["cells"][i], wrong)
+        self.click("Check")
+        self.assertIn("1 wrong", self.msg())
+        self.page.reload()
+        self.click("Crossword")
+        self.assertEqual(self.saved()["cross"]["cells"][i], wrong)
+        self.cell("cw-board", i)
+        self.page.keyboard.press("Backspace")
+        self.assertEqual(self.saved()["cross"]["cells"][i], "-")
+
+    # ----- hex minesweeper -----
+    @staticmethod
+    def hex_near(i):
+        r, c = divmod(i, 7)
+        out = [(r, c - 1), (r, c + 1)]
+        for dr in (-1, 1):
+            out += [(r + dr, c), (r + dr, c + (1 if r % 2 else -1))]
+        return [y * 7 + x for y, x in out if 0 <= y < 9 and 0 <= x < 7]
+
+    def test_hex_mines_first_tap_safe_numbers_flags_and_win(self):
+        self.click("Mines")
+        for _ in range(3):
+            self.click("New minefield")
+            self.cell("mn-board", 31)
+            game = self.saved()["mines"]
+            self.assertEqual(game["mines"].count("1"), 10)
+            self.assertEqual(game["open"][31], "1")
+            self.assertEqual([game["mines"][j] for j in self.hex_near(31) + [31]], ["0"] * 7)
+        for i in range(63):
+            if game["open"][i] == "1":
+                k = sum(game["mines"][j] == "1" for j in self.hex_near(i))
+                self.assertIn("%d next to it" % k, self.page.locator("#mn-board [data-i='%d']" % i).get_attribute("aria-label"))
+        mine = game["mines"].index("1")
+        self.cell("mn-board", mine)
+        self.click("New minefield")  # the game is over only if the mine was opened
+        self.cell("mn-board", 0)
+        game = self.saved()["mines"]
+        mine = game["mines"].index("1")
+        self.cell("mn-board", mine)
+        self.assertIn("Boom", self.status("mines"))
+        self.click("New minefield")
+        self.cell("mn-board", 0)
+        game = self.saved()["mines"]
+        mine = game["mines"].index("1")
+        self.page.locator("#mn-board [data-i='%d']" % mine).press("f")
+        self.assertEqual(self.saved()["mines"]["open"][mine], "f")
+        self.cell("mn-board", mine)  # a flag protects the tile
+        self.assertEqual(self.saved()["mines"]["open"][mine], "f")
+        for i in range(63):
+            if game["mines"][i] == "0" and self.saved()["mines"]["open"][i] == "0":
+                self.cell("mn-board", i)
+        self.assertIn("Cleared", self.status("mines"))
+
+    # ----- action games -----
+    def test_pouncing_platypus_scores_by_tap_and_key(self):
+        self.page.clock.install()
+        self.page.reload()
+        self.click("Action")
+        self.click("Start pouncing")
+        bug = self.page.locator("#po-board [data-bug]")
+        self.assertEqual(bug.count(), 1)
+        bug.click()
+        self.assertEqual(self.page.locator("#po-board [data-bug]").count(), 1)
+        i = int(self.page.locator("#po-board [data-bug]").get_attribute("data-i"))
+        self.page.keyboard.press(str(i + 1))
+        self.assertIn("Score 2", self.status("pounce"))
+        self.page.clock.run_for(40000)
+        self.assertIn("Time", self.status("pounce"))
+        self.assertEqual(self.saved()["action"]["pounce"], 2)
+
+    def test_dodging_ducklings_moves_crashes_and_keeps_best(self):
+        self.page.clock.install()
+        self.page.reload()
+        self.click("Action")
+        self.click("Start dodging")
+        lane = lambda: int(self.page.locator("#dg-board").get_attribute("data-lane"))
+        self.assertEqual(lane(), 2)
+        self.page.keyboard.press("ArrowLeft")
+        self.assertEqual(lane(), 1)
+        self.click("Move right")
+        self.assertEqual(lane(), 2)
+        self.page.clock.run_for(120000)  # standing still is hit sooner or later
+        self.assertIn("Bumped", self.status("dodge"))
+        score = self.saved()["action"]["dodge"]
+        self.assertGreater(score, 0)
+        self.click("Start dodging")
+        self.click("Memory")  # leaving the tab stops the game
+        self.page.clock.run_for(120000)
+        self.click("Action")
+        self.assertIn("Stopped", self.status("dodge"))
+
+    # ----- cube -----
+    def cube(self):
+        return self.saved()["cube"]["state"]
+
+    def turn(self, seq):
+        for m in seq.split():
+            self.click("Turn " + m)
+
+    def test_cube_turns_follow_a_real_cube(self):
+        self.click("Cube")
+        self.click("Reset cube")
+        solved = "".join(f * 9 for f in "URFDLB")
+        self.assertEqual(self.cube(), solved)
+        self.turn("R")
+        up = self.cube()[:9]
+        self.assertEqual([up[2], up[5], up[8]], ["F"] * 3)
+        self.turn("R'")
+        self.assertEqual(self.cube(), solved)
+        for face in "URFDLB":
+            self.turn(" ".join([face] * 4))
+            self.assertEqual(self.cube(), solved, face)
+        self.turn("R U R' U' " * 5)
+        self.assertNotEqual(self.cube(), solved)
+        self.turn("R U R' U'")
+        self.assertEqual(self.cube(), solved)
+        t = "R U R' U' R' F R R U' R' U' R U R' F'"
+        self.turn(t)
+        self.assertNotEqual(self.cube(), solved)
+        self.turn(t)
+        self.assertEqual(self.cube(), solved)
+
+    def test_cube_scramble_undo_keys_and_resume(self):
+        self.click("Cube")
+        self.click("Scramble")
+        mixed = self.cube()
+        self.assertEqual(sorted(mixed), sorted("URFDLB" * 9))
+        self.assertNotEqual(mixed, "".join(f * 9 for f in "URFDLB"))
+        self.page.locator("#tab-cube button", has_text="Undo").focus()
+        self.page.keyboard.press("u")
+        self.page.keyboard.press("Shift+F")
+        self.assertNotEqual(self.cube(), mixed)
+        self.page.reload()
+        self.click("Cube")
+        self.page.locator("#cu-undo").click()
+        self.page.locator("#cu-undo").click()
+        self.assertEqual(self.cube(), mixed)
+        self.assertTrue(self.page.locator("#cu-undo").is_disabled())
+
+    # ----- spot the difference -----
+    def test_spot_the_difference_by_shape_not_colour(self):
+        self.click("Spot")
+        for _ in range(3):
+            self.click("New pictures")
+            game = self.saved()["spot"]
+            diff = [i for i in range(16) if game["a"][i] != game["b"][i]]
+            self.assertEqual(len(diff), 5)
+        label = lambda board, i: self.page.locator("#%s [data-i='%d']" % (board, i)).get_attribute("aria-label")
+        for i in range(16):
+            self.assertEqual(label("sd-a", i) != label("sd-b", i), i in diff)
+        self.cell("sd-b", next(i for i in range(16) if i not in diff))
+        self.assertEqual(self.saved()["spot"]["misses"], 1)
+        self.cell("sd-b", diff[0])
+        self.page.reload()
+        self.click("Spot")
+        self.assertEqual(self.saved()["spot"]["found"], [diff[0]])
+        for i in diff[1:]:
+            self.cell("sd-a", i)
+        self.assertIn("All 5", self.status("spot"))
+
+    def test_new_games_backup_restore_delete_and_old_data(self):
+        for tab, button in (("Crossword", "New crossword"), ("Mines", "New minefield"), ("Cube", "Scramble"),
+                            ("Spot", "New pictures")):
+            self.click(tab)
+            self.click(button)
+        self.click("Mines")
+        self.cell("mn-board", 3)
+        copy = self.backup()
+        self.assertEqual(copy, self.saved())
+        self.click("Delete all")
+        self.restore(copy)
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('restored')")
+        self.assertEqual(self.saved(), copy)
+        bad = [{**copy, "cross": {**copy["cross"], "cells": "A"}},
+               {**copy, "cross": {**copy["cross"], "words": [{"w": "<B>", "r": 0, "c": 0, "d": "across"}]}},
+               {**copy, "mines": {"mines": "1" * 63, "open": "0" * 63}},
+               {**copy, "action": {"pounce": -1, "dodge": 0}},
+               {**copy, "cube": {**copy["cube"], "state": "U" * 54}},
+               {**copy, "cube": {**copy["cube"], "history": [99]}},
+               {**copy, "spot": {**copy["spot"], "found": [99]}},
+               {**copy, "spot": {**copy["spot"], "b": copy["spot"]["a"]}}]
+        for data in bad:
+            self.page.evaluate("() => document.getElementById('msg').textContent = ''")
+            self.restore(data)
+            self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not restored')")
+            self.assertEqual(self.saved(), copy)
+        old = {"app": "puzzleplatypus", "schema": 1, "myWords": "kept", "sudoku": None, "reversi": None,
+               "nono": None, "memory": None, "words": None}
+        self.put(json.dumps(old))
+        self.assertEqual(self.msg(), "")
+        self.click("Words")
+        self.assertEqual(self.page.input_value("#ws-words"), "kept")
+
     def test_fits_narrow_screen_in_light_and_dark(self):
-        for name, button in zip(TABS, ("New sudoku", "New game", "New nonogram", "Deal cards", "New word search")):
+        for name, button in zip(TABS, ("New sudoku", "New game", "New nonogram", "Deal cards", "New word search",
+                                      "New crossword", "New minefield", "Start pouncing", "Scramble", "New pictures")):
             self.click(name)
             if name == "Nonogram":
                 self.page.select_option("#ng-size", "10")

@@ -312,7 +312,95 @@
     };
   }
 
+  // Shard Shepherd: Shamir secret sharing over GF(256) (AES polynomial 0x11B, generator 3). Every byte of the
+  // secret is the constant term of its own random polynomial of degree K-1; share x holds the values at x.
+  // The first 4 bytes of the secret's SHA-256 are split along with it, so a wrong rebuild is noticed; they are
+  // never written into a share, so fewer than K shares show nothing except the length.
+  var SHARE_MAX_BYTES = 1024, SHARE_MAX_N = 16;
+  var GF_EXP = [], GF_LOG = [];
+  (function () {
+    for (var i = 0, v = 1; i < 255; i++) {
+      GF_EXP[i] = GF_EXP[i + 255] = v; GF_LOG[v] = i;
+      v ^= (v << 1) ^ (v & 0x80 ? 0x11b : 0);  // v times 3
+      v &= 0xff;
+    }
+  })();
+  function gfMul(a, b) { return a && b ? GF_EXP[GF_LOG[a] + GF_LOG[b]] : 0; }
+  function gfDiv(a, b) { return a ? GF_EXP[GF_LOG[a] + 255 - GF_LOG[b]] : 0; }
+  function randomBytes(n) {
+    var out = new Uint8Array(n), source = typeof crypto !== 'undefined' && crypto.getRandomValues ? crypto : require('crypto').webcrypto;
+    for (var at = 0; at < n; at += 65536) source.getRandomValues(out.subarray(at, at + 65536));
+    return out;
+  }
+  function toHex(bytes) { return Array.prototype.map.call(bytes, function (b) { return (b < 16 ? '0' : '') + b.toString(16); }).join(''); }
+  function fromHex(hex) {
+    var out = new Uint8Array(hex.length / 2);
+    for (var i = 0; i < out.length; i++) out[i] = parseInt(hex.substr(i * 2, 2), 16);
+    return out;
+  }
+  function shareCheck(text) { return sha256Hex(new TextEncoder().encode(text)).then(function (d) { return d.slice(0, 4); }); }
+
+  function splitSecret(secret, k, n) {
+    var bytes = new TextEncoder().encode(String(secret || ''));
+    if (!bytes.length) return Promise.reject(new Error('Type a secret first.'));
+    if (bytes.length > SHARE_MAX_BYTES) return Promise.reject(new Error('The secret is longer than ' + SHARE_MAX_BYTES + ' bytes. Lock a file instead and split its passphrase.'));
+    if (!Number.isInteger(n) || !Number.isInteger(k) || n < 2 || n > SHARE_MAX_N || k < 2 || k > n) {
+      return Promise.reject(new Error('Use 2 to ' + SHARE_MAX_N + ' shares, and need at least 2 of them but no more than all of them.'));
+    }
+    return sha256Hex(bytes).then(function (digest) {
+      var whole = new Uint8Array(bytes.length + 4);
+      whole.set(bytes); whole.set(fromHex(digest.slice(0, 8)), bytes.length);
+      var coefficients = randomBytes(whole.length * (k - 1)), set = toHex(randomBytes(4)), shares = [];
+      for (var x = 1; x <= n; x++) {
+        var data = new Uint8Array(whole.length);
+        for (var i = 0; i < whole.length; i++) {
+          var y = 0;
+          for (var d = k - 2; d >= 0; d--) y = gfMul(y, x) ^ coefficients[i * (k - 1) + d];
+          data[i] = gfMul(y, x) ^ whole[i];
+        }
+        shares.push('TT1-' + k + '-' + x + '-' + set + '-' + toHex(data));
+      }
+      return Promise.all(shares.map(function (text) { return shareCheck(text).then(function (c) { return text + '-' + c; }); }));
+    });
+  }
+
+  function combineShares(list) {
+    var texts = Array.from(list || []).map(function (t) { return String(t).replace(/\s+/g, ''); }).filter(Boolean);
+    if (!texts.length) return Promise.reject(new Error('Paste the shares first, one per line.'));
+    return Promise.all(texts.map(function (text, at) {
+      var m = /^TT1-(\d{1,2})-(\d{1,2})-([0-9a-f]{8})-((?:[0-9a-f]{2}){5,})-([0-9a-f]{4})$/i.exec(text);
+      var where = 'Line ' + (at + 1);
+      if (!m || +m[1] < 2 || +m[2] < 1 || +m[2] > 255) throw new Error(where + ' is not a share made here.');
+      var body = 'TT1-' + m[1] + '-' + m[2] + '-' + m[3].toLowerCase() + '-' + m[4].toLowerCase();
+      return shareCheck(body).then(function (c) {
+        if (c !== m[5].toLowerCase()) throw new Error(where + ' was typed wrong or cut short.');
+        return { k: +m[1], x: +m[2], set: m[3].toLowerCase(), data: fromHex(m[4]) };
+      });
+    })).then(function (shares) {
+      var first = shares[0], seen = {};
+      shares.forEach(function (s) {
+        if (s.set !== first.set || s.k !== first.k || s.data.length !== first.data.length) throw new Error('These shares come from different splits.');
+        if (seen[s.x]) throw new Error('The same share is there twice.');
+        seen[s.x] = true;
+      });
+      if (shares.length < first.k) throw new Error('This secret needs ' + first.k + ' shares; you gave ' + shares.length + '.');
+      var whole = new Uint8Array(first.data.length);
+      shares.forEach(function (s) {
+        var weight = 1;  // Lagrange basis at 0; in GF(256) subtraction is XOR
+        shares.forEach(function (o) { if (o !== s) weight = gfMul(weight, gfDiv(o.x, o.x ^ s.x)); });
+        for (var i = 0; i < whole.length; i++) whole[i] ^= gfMul(s.data[i], weight);
+      });
+      var secret = whole.subarray(0, whole.length - 4);
+      return sha256Hex(secret).then(function (digest) {
+        if (digest.slice(0, 8) !== toHex(whole.subarray(secret.length))) throw new Error('The shares do not fit together. One of them is wrong.');
+        return new TextDecoder().decode(secret);
+      });
+    });
+  }
+
   return {
+    splitSecret: splitSecret,
+    combineShares: combineShares,
     OCR_BUDGET_CAP_BYTES: OCR_BUDGET_CAP_BYTES,
     OCR_MEASUREMENT: OCR_MEASUREMENT,
     PDF_BATCH_CONTRACT: PDF_BATCH_CONTRACT,

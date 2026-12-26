@@ -202,10 +202,108 @@ class TuneTurtle(unittest.TestCase):
         self.page.locator("#note-next").press("Enter")
         self.assertTrue(self.js("document.activeElement.parentElement.id === 'names'"))
 
+    # Drumhead Doodle: draw a drum shape and hear a computer simulation of it
+    def painted(self):
+        return self.js("TT.doodle().shape").count("1")
+
+    def test_doodle_bigger_drum_sounds_lower_and_rings_longer_when_asked(self):
+        got = self.js("""() => {
+            const square = n => Array.from({length: 576}, (_, i) => i % 24 < n && Math.floor(i / 24) < n ? '1' : '0').join('');
+            const peak = s => { let best = 0, at = 0;
+              for (let f = 60; f <= 1500; f += 2) { let re = 0, im = 0;
+                for (let i = 0; i < 4000; i++) { const a = 2 * Math.PI * f * i / 8000; re += s[i] * Math.cos(a); im += s[i] * Math.sin(a); }
+                if (re * re + im * im > best) { best = re * re + im * im; at = f; } }
+              return at; };
+            const late = s => s.slice(3200, 4000).reduce((a, b) => a + b * b, 0);
+            const small = TT.synth(square(8), 1), big = TT.synth(square(20), 1);
+            return [peak(small), peak(big), late(TT.synth(square(12), 2)), late(TT.synth(square(12), .3)),
+              Math.max(...big.map(Math.abs)), Math.max(...TT.synth('0'.repeat(576), 1).map(Math.abs))]; }""")
+        small, big, long_ring, short_ring, loud, empty = got
+        self.assertGreater(small, big * 1.5, got)
+        self.assertGreater(long_ring, short_ring * 3, got)
+        self.assertTrue(0.5 < loud <= 1, got)
+        self.assertEqual(empty, 0)
+
+    def test_doodle_draw_hit_and_keep(self):
+        self.page.click("#tab-doodle")
+        self.assertFalse(self.js("TT.audioStarted()"))
+        self.page.select_option("#doodle-preset", "circle")
+        self.assertGreater(self.painted(), 200)
+        self.page.click("#doodle-hit")
+        self.assertTrue(self.js("TT.audioStarted()"))
+        self.assertIn("Hit", self.page.inner_text("#doodle-status"))
+
+        self.page.click("#doodle-clear")
+        self.assertEqual(self.painted(), 0)
+        self.page.click("#doodle-hit")
+        self.assertIn("Draw", self.page.inner_text("#doodle-status"))
+        self.page.locator("#doodle-pad").scroll_into_view_if_needed()
+        box = self.page.locator("#doodle-pad").bounding_box()
+        self.page.mouse.move(box["x"] + box["width"] * .2, box["y"] + box["height"] * .5)
+        self.page.mouse.down()
+        self.page.mouse.move(box["x"] + box["width"] * .8, box["y"] + box["height"] * .5, steps=3)
+        self.page.mouse.up()
+        drawn = self.painted()
+        self.assertGreater(drawn, 20)
+        self.page.click("#doodle-erase")
+        self.page.mouse.click(box["x"] + box["width"] * .5, box["y"] + box["height"] * .5)
+        self.assertLess(self.painted(), drawn)
+
+        self.page.click("#doodle-clear")
+        self.page.click("#doodle-draw")
+        self.page.focus("#doodle-pad")
+        for key in ("Space", "ArrowRight", "ArrowDown", "Space", "Enter"):
+            self.page.keyboard.press(key)
+        self.assertGreater(self.painted(), 4)
+        self.assertIn("Hit", self.page.inner_text("#doodle-status"))
+        self.page.locator("#doodle-decay").fill("2")
+        self.assertEqual(self.stored()["doodle"], self.js("TT.doodle()"))
+        self.assertEqual(self.stored()["doodle"]["decay"], 2)
+        kept = self.stored()
+        self.page.reload()
+        self.assertEqual(self.js("TT.doodle()"), kept["doodle"])
+        self.width_ok()
+
+    def test_doodle_backup_restore_delete(self):
+        self.page.click("#play")
+        self.page.locator("#answers button").first.click()
+        old = self.stored()
+        self.assertNotIn("doodle", old)
+        self.page.click("#tab-doodle")
+        self.page.select_option("#doodle-preset", "triangle")
+        with self.page.expect_download() as download:
+            self.page.click("#export")
+        copy = json.loads(Path(download.value.path()).read_text("utf8"))
+        self.assertEqual(copy, self.stored())
+        self.assertIn("1", copy["doodle"]["shape"])
+
+        def restore(data, ok=True):
+            if ok:
+                self.page.once("dialog", lambda d: d.accept())
+            self.page.set_input_files("#restore", {"name": "c.json", "mimeType": "application/json",
+                                                   "buffer": json.dumps(data).encode("utf8")})
+            self.page.wait_for_function("() => document.getElementById('data-msg').textContent !== ''")
+            message = self.page.inner_text("#data-msg")
+            self.js("document.getElementById('data-msg').textContent = ''")
+            return message
+
+        for bad in (5, {"shape": "1", "decay": 1}, {"shape": "2" * 576, "decay": 1}, {"shape": "0" * 576, "decay": 99}):
+            self.assertIn("Not a", restore(dict(copy, doodle=bad), False), bad)
+            self.assertEqual(self.stored(), copy)
+        self.assertIn("Restored", restore(old))
+        self.assertEqual(self.stored(), old)
+        self.assertEqual(self.painted(), 0)
+        self.assertIn("Restored", restore(copy))
+        self.assertEqual(self.js("TT.doodle()"), copy["doodle"])
+        self.page.once("dialog", lambda d: d.accept())
+        self.page.click("#wipe")
+        self.assertIsNone(self.stored())
+        self.assertEqual(self.painted(), 0)
+
     def test_layout_look_and_targets(self):
         self.assertEqual(SOURCE.read_text("utf8").count('href="../"'), 1)
         for look in range(2):
-            for tab in ("ear", "read", "drums"):
+            for tab in ("ear", "read", "drums", "doodle"):
                 self.page.click("#tab-" + tab)
                 self.width_ok()
                 small = self.js("""() => [...document.querySelectorAll('button, select, input, a.ib')]

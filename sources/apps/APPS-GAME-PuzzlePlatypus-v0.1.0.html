@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GHFltNaD0gMLjENSEXuHU4oVobtY9uXK2TcmeNl5zQ0='; style-src 'sha256-CduOClmtUzlikwnxaiqYpysFal8m9COBMFGvtjTgyFE='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ld1ZsRp4EHTzO6M10njekDbIFIahJmqhO944Ql1OvAQ='; style-src 'sha256-/MCeVu/KUwXoFyAI7PI3RzLb53JEqvVZEAsYwrByTto='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="A puzzle box that stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -157,6 +157,36 @@ select,textarea{font:inherit;color:inherit;min-height:44px;width:100%;min-width:
 #me-board .cell{border-radius:10px}
 #me-board svg{width:60%;height:60%}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
+input.txt{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);text-transform:uppercase}
+.clues{list-style:none;margin:var(--s2) 0;padding:0;display:grid;gap:4px}
+.clues .btn{width:100%;text-align:left}
+#cw-board .cell{position:relative;font-size:.95rem}
+#cw-board .cell.block{background:var(--fg);cursor:default}
+#cw-board .cell.word{background:color-mix(in srgb,var(--acc) 22%,var(--card))}
+#cw-board .cell.wrong{text-decoration:line-through;border:3px double var(--fg)}
+.num{position:absolute;left:1px;top:0;font-size:.55rem;font-weight:400}
+#mn-board{padding:0 12px;row-gap:1px}
+#mn-board .cell{border-radius:50%}
+#mn-board .cell.odd{transform:translateX(25%)}
+#mn-board .cell.even{transform:translateX(-25%)}
+#mn-board .cell.open{background:var(--bg);border-style:dashed}
+#mn-board .cell.boom{background:var(--fg);color:var(--bg)}
+#po-board{gap:6px;max-width:300px}
+#po-board .cell{border-radius:10px}
+#po-board svg{width:55%;height:55%}
+#dg-board{grid-template-columns:repeat(5,1fr);max-width:260px;border:1px solid var(--line)}
+#dg-board span{display:grid;place-items:center;aspect-ratio:1;font-size:1.4rem}
+#cu-net{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1px;max-width:450px;margin:var(--s2) auto}
+#cu-net span{display:grid;place-items:center;aspect-ratio:1;border:1px solid #000;font-weight:700;font-size:.8rem;color:#000}
+#cu-net .kU{background:#fff}#cu-net .kR{background:#b3161c;color:#fff}#cu-net .kF{background:#0a6b2d;color:#fff}
+#cu-net .kD{background:#ffd800}#cu-net .kL{background:#ff8a1f}#cu-net .kB{background:#1447a6;color:#fff}
+.pad.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.board.pic{max-width:280px;gap:2px}
+.board.pic+.board.pic{margin-top:var(--s4)}
+.board.pic svg.tb{width:42%;height:42%}
+.board.pic svg.tb.big{width:76%;height:76%}
+.board.pic svg.tb.solid{fill:currentColor}
+@media(forced-colors:active){#cw-board .cell.block,#mn-board .cell.boom{background:CanvasText}#cu-net span{forced-color-adjust:none}}
 @media(forced-colors:active){.disc.b,#ng-board .cell.fill{background:CanvasText}.cell.hit,.cell.on{outline:3px solid Highlight;outline-offset:-3px}}
 </style>
 </head>
@@ -179,6 +209,11 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="nono">Nonogram</button>
       <button class="btn" type="button" data-tab="memory">Memory</button>
       <button class="btn" type="button" data-tab="words">Words</button>
+      <button class="btn" type="button" data-tab="cross">Crossword</button>
+      <button class="btn" type="button" data-tab="mines">Mines</button>
+      <button class="btn" type="button" data-tab="action">Action</button>
+      <button class="btn" type="button" data-tab="cube">Cube</button>
+      <button class="btn" type="button" data-tab="spot">Spot</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -221,6 +256,56 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <p class="status" id="words-status" role="status"></p>
       <div class="board" id="ws-board" role="group" aria-label="Letter grid. Choose the first and then the last letter of a word. Arrow keys move."></div>
       <ul class="plain" id="ws-list"></ul>
+    </section>
+
+    <section id="tab-cross" hidden>
+      <h2>Cackling Crosswords</h2>
+      <div class="row"><button class="btn main" type="button" id="cw-new">New crossword</button></div>
+      <p class="status" id="cross-status" role="status"></p>
+      <div class="board" id="cw-board" role="group" aria-label="Crossword grid. Arrow keys move, letters fill, Delete clears."></div>
+      <div class="row" id="cw-entry"><label>Answer for the chosen clue <input class="txt" id="cw-answer" type="text" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="btn" type="button" id="cw-enter">Enter answer</button></div>
+      <div class="row"><button class="btn" type="button" id="cw-check">Check</button><button class="btn" type="button" id="cw-reveal">Reveal a letter</button></div>
+      <ul class="clues" id="cw-list"></ul>
+    </section>
+
+    <section id="tab-mines" hidden>
+      <h2>Hazardous Hexes</h2>
+      <div class="row"><button class="btn main" type="button" id="mn-new">New minefield</button><button class="btn" type="button" id="mn-flag" aria-pressed="false">Flag mode</button></div>
+      <p class="status" id="mines-status" role="status"></p>
+      <div class="board" id="mn-board" role="group" aria-label="Hexagon minefield. Arrow keys move, F flags."></div>
+      <p class="note">Minesweeper on an odd grid: each tile touches up to six others, and a number counts the mines among them. The first tap is safe. F flags a tile.</p>
+    </section>
+
+    <section id="tab-action" hidden>
+      <h2>Pouncing Platypus</h2>
+      <p class="note">Tap the bug, or press its square's number, 1 to 9, before it moves. 30 seconds.</p>
+      <div class="row"><label>Speed <select id="po-speed"><option value="1800">Relaxed</option><option value="1100">Brisk</option></select></label><button class="btn main" type="button" id="po-start">Start pouncing</button></div>
+      <p class="status" id="pounce-status" role="status"></p>
+      <div class="board" id="po-board" role="group" aria-label="Nine puddles. Arrow keys move."></div>
+      <h2>Dodging Ducklings</h2>
+      <p class="note">Steer the duckling (triangle) past the falling rocks (circles). Arrow keys, A and D, or the buttons. Leaving this tab stops the game.</p>
+      <div class="row"><label>Speed <select id="dg-speed"><option value="700">Relaxed</option><option value="400">Brisk</option></select></label><button class="btn main" type="button" id="dg-start">Start dodging</button></div>
+      <p class="status" id="dodge-status" role="status"></p>
+      <div class="board" id="dg-board" role="img"></div>
+      <div class="row"><button class="btn" type="button" id="dg-left">Move left</button><button class="btn" type="button" id="dg-right">Move right</button></div>
+    </section>
+
+    <section id="tab-cube" hidden>
+      <h2>Kooky Cube</h2>
+      <p class="status" id="cube-status" role="status"></p>
+      <div id="cu-net" role="img"></div>
+      <div class="pad six" id="cu-pad"></div>
+      <div class="row"><button class="btn main" type="button" id="cu-scramble">Scramble</button><button class="btn" type="button" id="cu-undo">Undo</button><button class="btn" type="button" id="cu-reset">Reset cube</button></div>
+      <p class="note">The cube is shown unfolded: left, front, right and back in a row, up above front, down below. Letters name the colours. Buttons turn a face clockwise; a ' turns it back. Keys U R F D L B turn, with Shift for back.</p>
+    </section>
+
+    <section id="tab-spot" hidden>
+      <h2>Dubious Doubles</h2>
+      <div class="row"><button class="btn main" type="button" id="sd-new">New pictures</button></div>
+      <p class="status" id="spot-status" role="status"></p>
+      <div class="board pic" id="sd-a" role="group" aria-label="First picture. Arrow keys move."></div>
+      <div class="board pic" id="sd-b" role="group" aria-label="Second picture. Arrow keys move."></div>
+      <p class="note">Five tiles differ in shape, size or fill, never in colour alone. Tap a differing tile in either picture.</p>
     </section>
 
     <section class="card">
@@ -393,7 +478,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   }
 
   // ----- stored data: one validator for storage and restore; returns a clean copy or throws -----
-  function fresh() { return { app: "puzzleplatypus", schema: 1, myWords: "", sudoku: null, reversi: null, nono: null, memory: null, words: null }; }
+  function fresh() { return { app: "puzzleplatypus", schema: 1, myWords: "", sudoku: null, reversi: null, nono: null, memory: null, words: null, cross: null, mines: null, action: null, cube: null, spot: null }; }
   function need(ok) { if (!ok) throw new Error("bad data"); }
   function obj(v) { need(v && typeof v === "object" && !Array.isArray(v)); return v; }
   function str(v, re) { need(typeof v === "string" && re.test(v)); return v; }
@@ -402,6 +487,39 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   function unique(a) { return a.every(function (x, i) { return a.indexOf(x) === i; }); }
   function mask(v) { int(v, 0, 1022); need(!(v & 1)); return v; }
   function maybe(v, fn) { return v === null ? null : fn(obj(v)); }
+  function later(v, fn) { return v === undefined ? null : maybe(v, fn); }   // copies made before a game existed lack its key
+  function cleanCross(g) {
+    need(g.size === CW);
+    var grid = {}, list = arr(g.words, 30, function (x) {
+      obj(x); need(x.d === "across" || x.d === "down");
+      var w = str(x.w, /^[A-Z]{3,11}$/), r = int(x.r, 0, CW - 1), c = int(x.c, 0, CW - 1), item = { w: w, r: r, c: c, d: x.d };
+      need((x.d === "down" ? r : c) + w.length <= CW);
+      slots(item).forEach(function (i, k) { need(!grid[i] || grid[i] === w[k]); grid[i] = w[k]; });
+      return item;
+    });
+    need(list.length);
+    str(g.cells, /^[-#A-Z]+$/);
+    need(g.cells.length === CW * CW && range(CW * CW).every(function (i) { return (g.cells[i] === "#") === !grid[i]; }));
+    return { size: CW, words: list, cells: g.cells };
+  }
+  function cleanMines(g) {
+    str(g.open, /^[01f]{63}$/);
+    need(typeof g.mines === "string" && (g.mines === "" ? g.open.indexOf("1") < 0 : /^[01]{63}$/.test(g.mines) && g.mines.split("1").length - 1 === MINES));
+    return { mines: g.mines, open: g.open };
+  }
+  function cleanCube(g) {
+    str(g.state, /^[URFDLB]{54}$/);
+    need(FACES.split("").every(function (f, k) { return g.state[k * 9 + 4] === f && g.state.split(f).length === 10; }));
+    return { state: g.state, history: arr(g.history, 500, function (m) { return int(m, 0, 11); }) };
+  }
+  function cleanSpot(g) {
+    function pic(a) { var p = arr(a, 16, function (x) { return int(x, 0, 23); }); need(p.length === 16); return p; }
+    var a = pic(g.a), b = pic(g.b), diff = range(16).filter(function (i) { return a[i] !== b[i]; });
+    need(diff.length === 5);
+    var found = arr(g.found, 5, function (x) { int(x, 0, 15); need(diff.indexOf(x) >= 0); return x; });
+    need(unique(found));
+    return { a: a, b: b, found: found, misses: int(g.misses, 0, 1000000) };
+  }
   function clean(v) {
     obj(v); need(v.app === "puzzleplatypus" && v.schema === 1 && typeof v.myWords === "string" && v.myWords.length <= 1000);
     return { app: "puzzleplatypus", schema: 1, myWords: v.myWords,
@@ -444,7 +562,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
         });
         need(list.length);
         return { size: size, grid: g.grid, start: int(g.start, -1, cells - 1), list: list };
-      }) };
+      }),
+      cross: later(v.cross, cleanCross),
+      mines: later(v.mines, cleanMines),
+      action: later(v.action, function (g) { return { pounce: int(g.pounce, 0, 1000000), dodge: int(g.dodge, 0, 1000000) }; }),
+      cube: later(v.cube, cleanCube),
+      spot: later(v.spot, cleanSpot) };
   }
 
   // ----- storage -----
@@ -708,6 +831,406 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     data.words = next; data.myWords = $("ws-words").value.slice(0, 1000); commit();
   });
 
+  // ----- crossword -----
+  var CW = 11;
+  var LIST = ("ANCHOR:Keeps a moored boat in place|APPLE:Crisp orchard fruit|ARROW:It leaves the bow|BADGER:Striped digger that lives in a sett|BAKER:Makes the daily loaves|BALLOON:Party sphere on a string|BANJO:Stringed instrument with a round drum body|BEACON:Signal light on a hill|BEAVER:Builder of dams|BLANKET:Warm bed cover|BRIDGE:Way over a river|BROOM:Sweeper with bristles|BUCKET:Pail|BUTTON:Fastener that goes through a hole|CACTUS:Prickly desert plant|CAMEL:Humped desert carrier|CANDLE:Wax stick with a wick|CANOE:Narrow paddled boat|CARROT:Orange root vegetable|CASTLE:Home with towers and a moat|CELLO:Large string instrument played sitting down|CHEESE:Food made from curdled milk|CLOCK:It tells the time|CLOUD:White shape that may bring rain|COMET:Icy visitor with a tail|COMPASS:Its needle points north|CRADLE:Rocking bed for a baby|CRAYON:Waxy drawing stick|DAISY:White flower with a yellow centre|DESERT:Very dry land|DOLPHIN:Clever sea mammal that leaps|DONKEY:Long-eared beast that brays|DRAGON:Fire-breathing beast of story|EAGLE:Large bird of prey|EARTH:The planet we live on|ENGINE:It drives a machine|FEATHER:Part of a bird's coat|FERRY:Boat that carries people across water|FIDDLE:Another name for a violin|FOREST:Large area of trees|FOSSIL:Ancient trace preserved in rock|GARDEN:Plot for flowers and vegetables|GLOVE:Cover for a hand|GOOSE:Honking farm bird|GUITAR:Strummed instrument, usually with six strings|HAMMER:Tool that drives nails|HARBOUR:Sheltered place for ships|HELMET:Hard hat for a rider|HONEY:Sweet food made by bees|ICICLE:Hanging spike of frozen water|ISLAND:Land with water all round|JACKET:Short coat|JIGSAW:Puzzle of interlocking pieces|JUNGLE:Dense tropical growth|KETTLE:It boils water|KITTEN:Young cat|LADDER:Climb it rung by rung|LANTERN:Portable light in a case|LEMON:Sour yellow fruit|LIZARD:Scaly sunbather|MAGNET:It attracts iron|MARBLE:Small glass ball for games|MEADOW:Grassy field with flowers|MIRROR:It shows your reflection|MITTEN:Glove with one space for four fingers|MONKEY:Tree-climbing primate with a tail|NEEDLE:Thread goes through its eye|NEST:A bird's home|OCEAN:Vast body of salt water|ONION:Layered vegetable that brings tears|ORBIT:Path around a planet|OTTER:Playful river swimmer|OWL:Night bird that hoots|PADDLE:Short oar|PARROT:Bird that can copy speech|PEBBLE:Small smooth stone|PENCIL:Writing tool you can sharpen|PEPPER:Partner of salt|PIANO:Instrument with black and white keys|PILLOW:Head rest in bed|PLANET:Mars or Venus|POCKET:Small pouch sewn into clothes|PUDDLE:Small pool after rain|PUMPKIN:Large orange squash|RABBIT:Hopper with long ears|RAINBOW:Arc of colours in the sky|RIVER:Water flowing to the sea|ROCKET:Craft that blasts into space|SADDLE:Seat on a horse|SAILOR:Person who works on a ship|SCARF:Worn round the neck|SHOVEL:Tool for scooping soil|SNAIL:Slow creature with a shell|SPIDER:Eight-legged web spinner|SPOON:Utensil for soup|STATION:Where trains stop|SUMMER:Warmest season|TABLE:Furniture with a flat top and legs|TEAPOT:Vessel with a spout for brewing|THUNDER:Rumble after lightning|TICKET:Pass to get in or ride|TIGER:Striped big cat|TOMATO:Red fruit used in salads|TRUMPET:Brass instrument with three valves|TUNNEL:Passage through a hill|TURTLE:Reptile that carries its shell|UMBRELLA:Keeps off the rain|VALLEY:Low land between hills|VIOLIN:Held under the chin and bowed|WAGON:Four-wheeled cart|WALRUS:Tusked sea mammal|WHALE:Huge sea mammal that spouts|WHISTLE:Blow it for a shrill note|WINDOW:Pane that lets in light|WINTER:Coldest season|WIZARD:Caster of spells|YOGURT:Cultured milk food|ZEBRA:Striped relative of the horse").split("|")
+    .map(function (x) { return x.split(":"); });
+  var CLUE = {}; LIST.forEach(function (p) { CLUE[p[0]] = p[1]; });
+  function slots(x) { return range(x.w.length).map(function (k) { return (x.r + (x.d === "down" ? k : 0)) * CW + x.c + (x.d === "across" ? k : 0); }); }
+  function fits(grid, x) {   // number of crossings, or -1 when the word cannot go there
+    var dr = x.d === "down" ? 1 : 0, dc = 1 - dr, n = x.w.length, crossed = 0;
+    function at(r, c) { return r >= 0 && r < CW && c >= 0 && c < CW ? grid[r * CW + c] : undefined; }
+    if (x.r < 0 || x.c < 0 || x.r + dr * (n - 1) >= CW || x.c + dc * (n - 1) >= CW || at(x.r - dr, x.c - dc) || at(x.r + dr * n, x.c + dc * n)) return -1;
+    for (var k = 0; k < n; k++) {
+      var r = x.r + dr * k, c = x.c + dc * k, have = at(r, c);
+      if (have) { if (have !== x.w[k]) return -1; crossed++; }
+      else if (at(r - dc, c - dr) || at(r + dc, c + dr)) return -1;
+    }
+    return crossed < n ? crossed : -1;
+  }
+  function buildCross() {
+    var words = shuffle(LIST.map(function (p) { return p[0]; })), grid = {}, placed = [];
+    function put(x) { placed.push(x); slots(x).forEach(function (i, k) { grid[i] = x.w[k]; }); }
+    put({ w: words[0], r: 5, c: Math.floor((CW - words[0].length) / 2), d: "across" });
+    words.slice(1).forEach(function (w) {
+      if (placed.length >= 10) return;
+      var tries = [];
+      placed.forEach(function (p) {
+        var d = p.d === "across" ? "down" : "across";
+        slots(p).forEach(function (i, at) {
+          for (var k = 0; k < w.length; k++) {
+            if (w[k] !== p.w[at]) continue;
+            var x = { w: w, r: Math.floor(i / CW) - (d === "down" ? k : 0), c: i % CW - (d === "across" ? k : 0), d: d };
+            if (fits(grid, x) > 0) tries.push(x);
+          }
+        });
+      });
+      if (tries.length) put(tries[rand(tries.length)]);
+    });
+    return { grid: grid, words: placed };
+  }
+  function numbers(g) {
+    var starts = unique2(g.words.map(function (x) { return x.r * CW + x.c; })).sort(function (a, b) { return a - b; }), out = {};
+    starts.forEach(function (i, k) { out[i] = k + 1; });
+    return out;
+  }
+  function unique2(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
+  function newCross() {
+    var best = null;
+    for (var t = 0; t < 40 && !(best && best.words.length >= 8); t++) { var b = buildCross(); if (!best || b.words.length > best.words.length) best = b; }
+    best.words.sort(function (a, b) { return a.d === b.d ? (a.r - b.r) || (a.c - b.c) : a.d === "across" ? -1 : 1; });
+    return { size: CW, words: best.words, cells: range(CW * CW).map(function (i) { return best.grid[i] ? "-" : "#"; }).join("") };
+  }
+  var cwSel = 0, cwDir = "across", wrong = {};
+  function answers(g) { var grid = {}; g.words.forEach(function (x) { slots(x).forEach(function (i, k) { grid[i] = x.w[k]; }); }); return grid; }
+  function crossDone(g) { var a = answers(g); return Object.keys(a).every(function (i) { return g.cells[i] === a[i]; }); }
+  function wordAt(g, i, d) { return g.words.filter(function (x) { return slots(x).indexOf(i) >= 0; }).sort(function (a) { return a.d === d ? -1 : 1; })[0]; }
+  function crossPick(i) {
+    var g = data.cross; if (!g || g.cells[i] === "#") return;
+    var x = wordAt(g, i, i === cwSel ? (cwDir === "across" ? "down" : "across") : cwDir);
+    cwSel = i; cwDir = x.d; paintCross();
+  }
+  function setLetters(pairs) {
+    var g = data.cross; if (!g || crossDone(g)) return;
+    pairs.forEach(function (p) { g.cells = swap(g.cells, p[0], p[1]); delete wrong[p[0]]; });
+    commit();
+  }
+  function paintCross() {
+    var g = data.cross, box = $("cw-board"), list = $("cw-list");
+    ["cw-check", "cw-reveal", "cw-enter", "cw-answer"].forEach(function (id) { $(id).disabled = !g; });
+    if (!g) { list.textContent = ""; box.textContent = ""; box.removeAttribute("data-cols"); $("cross-status").textContent = "Start a crossword."; return; }
+    var num = numbers(g), cur = wordAt(g, cwSel, cwDir);
+    if (!cur) { cur = g.words[0]; cwSel = cur.r * CW + cur.c; cwDir = cur.d; }
+    var lit = slots(cur);
+    cells(box, CW, CW * CW, crossPick).forEach(function (b, i) {
+      var v = g.cells[i], block = v === "#";
+      b.textContent = "";
+      if (num[i]) b.appendChild(el("span", String(num[i]), "num"));
+      if (!block && v !== "-") b.appendChild(el("span", v));
+      b.className = "cell" + (block ? " block" : "") + (lit.indexOf(i) >= 0 ? " word" : "") + (i === cwSel ? " on" : "") + (wrong[i] ? " wrong" : "");
+      b.tabIndex = i === cwSel ? 0 : -1;
+      if (block) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
+      b.setAttribute("aria-label", where(i, CW) + ", " + (block ? "blank" : (num[i] ? "clue " + num[i] + ", " : "") + (v === "-" ? "empty" : v) + (wrong[i] ? ", wrong" : "")));
+    });
+    var items = list.querySelectorAll("button");
+    if (list.getAttribute("data-words") !== g.words.map(function (x) { return x.w; }).join()) {
+      list.textContent = ""; list.setAttribute("data-words", g.words.map(function (x) { return x.w; }).join());
+      g.words.forEach(function (x) {
+        var li = el("li"), b = el("button", num[x.r * CW + x.c] + " " + x.d + ": " + (CLUE[x.w] || "No clue saved") + " (" + x.w.length + " letters)", "btn");
+        b.type = "button";
+        b.addEventListener("click", function () { cwSel = x.r * CW + x.c; cwDir = x.d; paintCross(); $("cw-answer").focus(); });
+        li.appendChild(b); list.appendChild(li);
+      });
+      items = list.querySelectorAll("button");
+    }
+    Array.prototype.forEach.call(items, function (b, k) { b.setAttribute("aria-pressed", g.words[k] === cur ? "true" : "false"); });
+    var left = g.cells.split("-").length - 1;
+    $("cross-status").textContent = crossDone(g) ? "Solved. Well done." : left ? left + " squares to fill." : "All filled, but something is wrong. Try Check.";
+  }
+  $("cw-board").addEventListener("keydown", function (e) {
+    var t = e.target.getAttribute("data-i"), g = data.cross;
+    if (t === null || !g || e.ctrlKey || e.metaKey || e.altKey) return;
+    var i = Number(t), letter = /^[a-z]$/i.test(e.key), erase = e.key === "Backspace" || e.key === "Delete";
+    if (/^Arrow/.test(e.key)) {   // the highlighted word follows the focus
+      var now = document.activeElement.getAttribute("data-i");
+      if (now !== null && g.cells[now] !== "#") { cwSel = Number(now); cwDir = /Left|Right/.test(e.key) ? "across" : "down"; paintCross(); }
+      return;
+    }
+    if (!letter && !erase) return;
+    e.preventDefault();
+    if (g.cells[i] === "#") return;
+    var x = wordAt(g, i, cwDir), line = slots(x), at = line.indexOf(i);
+    cwSel = i; cwDir = x.d;
+    if (erase && g.cells[i] === "-" && at > 0) i = line[at - 1];
+    if (letter && at < line.length - 1) cwSel = line[at + 1]; else cwSel = i;
+    var next = cwSel;
+    setLetters([[i, letter ? e.key.toUpperCase() : "-"]]);
+    var target = $("cw-board").querySelector("[data-i='" + next + "']"); if (target) target.focus();
+    paintCross();
+  });
+  function enterAnswer() {
+    var g = data.cross; if (!g) return;
+    var x = wordAt(g, cwSel, cwDir), text = $("cw-answer").value.trim().toUpperCase();
+    if (!/^[A-Z]+$/.test(text) || text.length !== x.w.length) { say("That clue needs " + x.w.length + " letters."); return; }
+    say(""); $("cw-answer").value = "";
+    setLetters(slots(x).map(function (i, k) { return [i, text[k]]; }));
+  }
+  $("cw-enter").addEventListener("click", enterAnswer);
+  $("cw-answer").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); enterAnswer(); } });
+  $("cw-check").addEventListener("click", function () {
+    var g = data.cross; if (!g) return;
+    var a = answers(g); wrong = {};
+    Object.keys(a).forEach(function (i) { if (g.cells[i] !== "-" && g.cells[i] !== a[i]) wrong[i] = true; });
+    paintCross(); say(Object.keys(wrong).length + " wrong letters, crossed through.");
+  });
+  $("cw-reveal").addEventListener("click", function () {
+    var g = data.cross; if (!g) return;
+    var a = answers(g), x = wordAt(g, cwSel, cwDir), i = [cwSel].concat(slots(x)).filter(function (j) { return g.cells[j] !== a[j]; })[0];
+    if (i !== undefined) setLetters([[i, a[i]]]);
+  });
+  $("cw-new").addEventListener("click", function () {
+    var g = data.cross;
+    if (!mayReplace(g, g && crossDone(g))) return;
+    say(""); wrong = {}; data.cross = newCross(); var x = data.cross.words[0]; cwSel = x.r * CW + x.c; cwDir = x.d; commit();
+  });
+
+  // ----- hex minesweeper: 7 wide, 9 high, every second row shifted right -----
+  var MINES = 10, flagMode = false;
+  function near(i) {
+    var r = Math.floor(i / 7), c = i % 7, side = r % 2 ? 1 : -1;
+    return [[r, c - 1], [r, c + 1], [r - 1, c], [r - 1, c + side], [r + 1, c], [r + 1, c + side]]
+      .filter(function (p) { return p[0] >= 0 && p[0] < 9 && p[1] >= 0 && p[1] < 7; }).map(function (p) { return p[0] * 7 + p[1]; });
+  }
+  function count(g, i) { return near(i).filter(function (j) { return g.mines[j] === "1"; }).length; }
+  function boom(g) { return range(63).some(function (i) { return g.open[i] === "1" && g.mines[i] === "1"; }); }
+  function swept(g) { return g.mines !== "" && !boom(g) && g.open.split("1").length - 1 === 63 - MINES; }
+  function flag(i) {
+    var g = data.mines; if (!g || boom(g) || swept(g) || g.open[i] === "1") return;
+    g.open = swap(g.open, i, g.open[i] === "f" ? "0" : "f"); commit();
+  }
+  function dig(i) {
+    var g = data.mines; if (!g || boom(g) || swept(g)) return;
+    if (flagMode) { flag(i); return; }
+    if (g.open[i] !== "0") return;
+    if (!g.mines) {
+      var safe = near(i).concat(i), spots = shuffle(range(63).filter(function (j) { return safe.indexOf(j) < 0; })).slice(0, MINES);
+      g.mines = range(63).map(function (j) { return spots.indexOf(j) >= 0 ? "1" : "0"; }).join("");
+    }
+    var queue = [i];
+    while (queue.length) {
+      var j = queue.pop();
+      if (g.open[j] !== "0") continue;
+      g.open = swap(g.open, j, "1");
+      if (g.mines[j] === "0" && !count(g, j)) queue = queue.concat(near(j));
+    }
+    commit();
+  }
+  function paintMines() {
+    var g = data.mines, box = $("mn-board");
+    if (!g) { box.textContent = ""; box.removeAttribute("data-cols"); $("mines-status").textContent = "Start a minefield."; return; }
+    var lost = boom(g), won = swept(g);
+    cells(box, 7, 63, dig).forEach(function (b, i) {
+      var v = g.open[i], mine = g.mines[i] === "1", shown = lost && mine, n = v === "1" && !mine ? count(g, i) : 0;
+      b.textContent = shown ? "✹" : v === "f" ? "⚑" : v === "1" && n ? String(n) : "";
+      b.className = "cell " + (Math.floor(i / 7) % 2 ? "odd" : "even") + (v === "1" ? " open" : "") + (shown && v === "1" ? " boom" : "");
+      b.setAttribute("aria-label", where(i, 7) + ", " + (shown ? "mine" : v === "f" ? "flagged" : v === "1" ? n + " next to it" : "hidden"));
+    });
+    var flags = g.open.split("f").length - 1;
+    $("mines-status").textContent = lost ? "Boom. That was a mine." : won ? "Cleared. Well done." : MINES + " mines, " + flags + " flagged.";
+  }
+  $("mn-board").addEventListener("keydown", function (e) {
+    var t = e.target.getAttribute("data-i");
+    if (t !== null && (e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); flag(Number(t)); }
+  });
+  $("mn-flag").addEventListener("click", function () { flagMode = !flagMode; $("mn-flag").setAttribute("aria-pressed", flagMode ? "true" : "false"); });
+  $("mn-new").addEventListener("click", function () {
+    var g = data.mines;
+    if (!mayReplace(g, g && (boom(g) || swept(g)))) return;
+    say(""); data.mines = { mines: "", open: range(63).map(function () { return "0"; }).join("") }; commit();
+  });
+
+  // ----- action games: a running round is not saved, only the best scores -----
+  var po = { timer: 0, score: 0, at: -1, left: 0, age: 0, note: "" }, dg = { timer: 0, score: 0, lane: 2, rows: [], note: "" };
+  function bestOf(k) { return data.action ? data.action[k] : 0; }
+  function record(k, score) {
+    if (score <= bestOf(k)) return;
+    var a = data.action || { pounce: 0, dodge: 0 };
+    a[k] = score; data.action = a; commit();
+  }
+  function paintPounce() {
+    cells($("po-board"), 3, 9, pounce).forEach(function (b, i) {
+      b.textContent = "";
+      if (i === po.at) { b.appendChild(icon("M8 9a4 4 0 0 1 8 0v6a4 4 0 0 1 -8 0zM8 12H3M16 12h5M8 17l-4 3M16 17l4 3M8 8L4 5M16 8l4 -3")); b.setAttribute("data-bug", ""); }
+      else { b.textContent = String(i + 1); b.removeAttribute("data-bug"); }
+      b.setAttribute("aria-label", "Puddle " + (i + 1) + (i === po.at ? ", bug" : ""));
+    });
+    $("po-start").textContent = po.timer ? "Stop" : "Start pouncing";
+    var text = po.timer ? "Score " + po.score + ". Bug in puddle " + (po.at + 1) + ". " + Math.ceil(po.left / 1000) + " seconds." : (po.note + " Best " + bestOf("pounce") + ".").trim();
+    if ($("pounce-status").textContent !== text) $("pounce-status").textContent = text;
+  }
+  function moveBug() { var n = rand(8); po.at = n >= po.at && po.at >= 0 ? n + 1 : n; po.age = 0; }
+  function stopPounce(why) {
+    if (!po.timer) return;
+    clearInterval(po.timer); po.timer = 0; po.at = -1; po.note = why + " Score " + po.score + "."; record("pounce", po.score); paintPounce();
+  }
+  function pounce(i) { if (!po.timer || i !== po.at) return; po.score++; moveBug(); paintPounce(); }
+  $("po-start").addEventListener("click", function () {
+    if (po.timer) { stopPounce("Stopped."); return; }
+    stopDodge("Stopped.");
+    po.score = 0; po.left = 30000; po.at = -1; moveBug();
+    var every = Number($("po-speed").value);
+    po.timer = setInterval(function () {
+      po.left -= 100; po.age += 100;
+      if (po.left <= 0) { stopPounce("Time."); return; }
+      if (po.age >= every) moveBug();
+      paintPounce();
+    }, 100);
+    paintPounce();
+  });
+  function emptyRow() { return [0, 0, 0, 0, 0]; }
+  function paintDodge() {
+    var box = $("dg-board");
+    if (!box.firstChild) range(35).forEach(function () { box.appendChild(el("span")); });
+    if (!dg.rows.length) dg.rows = range(7).map(emptyRow);
+    Array.prototype.forEach.call(box.children, function (s, i) {
+      var r = Math.floor(i / 5), c = i % 5, t = r === 6 && c === dg.lane ? "▲" : dg.rows[r][c] ? "●" : "";
+      if (s.textContent !== t) s.textContent = t;
+    });
+    box.setAttribute("data-lane", dg.lane);
+    var next = range(5).filter(function (c) { return dg.rows[5][c]; }).map(function (c) { return c + 1; });
+    box.setAttribute("aria-label", "Duckling in lane " + (dg.lane + 1) + " of 5. " + (next.length ? "Rock about to land in lane " + next.join(" and ") : "Nothing about to land"));
+    $("dg-start").textContent = dg.timer ? "Stop dodging" : "Start dodging";
+    var text = dg.timer ? "Keep dodging." : (dg.note + " Best " + bestOf("dodge") + ".").trim();
+    if ($("dodge-status").textContent !== text) $("dodge-status").textContent = text;
+  }
+  function stopDodge(why) {
+    if (!dg.timer) return;
+    clearInterval(dg.timer); dg.timer = 0; dg.note = why + " Score " + dg.score + "."; record("dodge", dg.score); paintDodge();
+  }
+  function steer(step) {
+    if (!dg.timer) return;
+    dg.lane = Math.max(0, Math.min(4, dg.lane + step));
+    if (dg.rows[6][dg.lane]) stopDodge("Bumped a rock."); else paintDodge();
+  }
+  $("dg-start").addEventListener("click", function () {
+    if (dg.timer) { stopDodge("Stopped."); return; }
+    stopPounce("Stopped.");
+    dg.score = 0; dg.lane = 2; dg.rows = range(7).map(emptyRow);
+    var tick = 0;
+    dg.timer = setInterval(function () {
+      var row = emptyRow();
+      if (tick++ % 2 === 0) { row[rand(5)] = 1; if (rand(2)) row[rand(5)] = 1; }
+      dg.rows.pop(); dg.rows.unshift(row);
+      if (dg.rows[6][dg.lane]) { stopDodge("Bumped a rock."); return; }
+      dg.score++; paintDodge();
+    }, Number($("dg-speed").value));
+    paintDodge();
+  });
+  $("dg-left").addEventListener("click", function () { steer(-1); });
+  $("dg-right").addEventListener("click", function () { steer(1); });
+  function stopAction() { stopPounce("Stopped."); stopDodge("Stopped."); }
+  document.addEventListener("visibilitychange", function () { if (document.hidden) stopAction(); });
+
+  // ----- cube: 54 stickers in face order U R F D L B -----
+  var FACES = "URFDLB", COLOUR = { U: "W", R: "R", F: "G", D: "Y", L: "O", B: "B" }, SIDE = { U: "Up", R: "Right", F: "Front", D: "Down", L: "Left", B: "Back" };
+  var SOLVED = FACES.split("").map(function (f) { return new Array(10).join(f); }).join("");
+  var NORMAL = [[0, 1, 0], [1, 0, 0], [0, 0, 1], [0, -1, 0], [-1, 0, 0], [0, 0, -1]];
+  var STICKERS = range(54).map(function (i) {   // position and outward direction of each sticker
+    var f = Math.floor(i / 9), r = Math.floor(i % 9 / 3), c = i % 3;
+    var p = [[c - 1, 1, r - 1], [1, 1 - r, 1 - c], [c - 1, 1 - r, 1], [c - 1, -1, 1 - r], [-1, 1 - r, c - 1], [1 - c, 1 - r, -1]][f];
+    return { p: p, n: NORMAL[f] };
+  });
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function spin(v, n) {   // a clockwise quarter turn seen from the face with outward direction n
+    var d = dot(n, v);
+    return [n[2] * v[1] - n[1] * v[2] + n[0] * d, n[0] * v[2] - n[2] * v[0] + n[1] * d, n[1] * v[0] - n[0] * v[1] + n[2] * d];
+  }
+  var QUARTER = NORMAL.map(function (n) {   // QUARTER[face][to] = from
+    var from = range(54);
+    STICKERS.forEach(function (s, i) {
+      if (dot(s.p, n) !== 1) return;
+      var p = spin(s.p, n).join(), m = spin(s.n, n).join();
+      from[STICKERS.findIndex(function (t) { return t.p.join() === p && t.n.join() === m; })] = i;
+    });
+    return from;
+  });
+  function turned(state, move) {   // moves 0..11: each face clockwise, then back
+    for (var t = move % 2 ? 3 : 1; t; t--) state = QUARTER[move >> 1].map(function (i) { return state[i]; }).join("");
+    return state;
+  }
+  function moveName(m) { return FACES[m >> 1] + (m % 2 ? "'" : ""); }
+  function cube() { return data.cube || { state: SOLVED, history: [] }; }
+  function turn(move) {
+    var g = cube();
+    g.state = turned(g.state, move); g.history.push(move); if (g.history.length > 500) g.history.shift();
+    data.cube = g; commit();
+  }
+  var net = range(54).map(function (i) {
+    var f = Math.floor(i / 9), s = el("span"), at = [[0, 3], [3, 6], [3, 3], [6, 3], [3, 0], [3, 9]][f];
+    s.style.gridRowStart = at[0] + Math.floor(i % 9 / 3) + 1; s.style.gridColumnStart = at[1] + i % 3 + 1;
+    $("cu-net").appendChild(s); return s;
+  });
+  function paintCube() {
+    var g = cube();
+    net.forEach(function (s, i) { s.textContent = COLOUR[g.state[i]]; s.className = "k" + g.state[i]; });
+    $("cu-net").setAttribute("aria-label", "Unfolded cube. " + FACES.split("").map(function (f, k) {
+      return SIDE[f] + ": " + g.state.slice(k * 9, k * 9 + 9).split("").map(function (x) { return COLOUR[x]; }).join(" ");
+    }).join(". "));
+    $("cu-undo").disabled = !g.history.length;
+    $("cube-status").textContent = g.state === SOLVED ? "Solved." : "Mixed up. " + g.history.length + " turns of yours.";
+  }
+  range(12).forEach(function (k) {
+    var m = [0, 2, 4, 6, 8, 10, 1, 3, 5, 7, 9, 11][k], b = el("button", moveName(m), "btn");
+    b.type = "button"; b.setAttribute("aria-label", "Turn " + moveName(m));
+    b.addEventListener("click", function () { turn(m); });
+    $("cu-pad").appendChild(b);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (!$("tab-cube").hidden) {
+      var f = e.key.length === 1 ? FACES.indexOf(e.key.toUpperCase()) : -1;
+      if (f >= 0) { e.preventDefault(); turn(f * 2 + (e.shiftKey ? 1 : 0)); }
+    } else if (!$("tab-action").hidden) {
+      if (dg.timer && (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "a" || e.key === "d")) {
+        e.preventDefault(); steer(e.key === "ArrowLeft" || e.key === "a" ? -1 : 1);
+      } else if (po.timer && /^[1-9]$/.test(e.key)) { e.preventDefault(); pounce(Number(e.key) - 1); }
+    }
+  });
+  $("cu-scramble").addEventListener("click", function () {
+    var g = cube();
+    if (!mayReplace(data.cube, g.state === SOLVED)) return;
+    var state = SOLVED, last = -1;
+    do {
+      for (var k = 0; k < 20; k++) { var f = rand(5); if (last >= 0 && f >= last) f++; last = f; state = turned(state, f * 2 + rand(2)); }
+    } while (state === SOLVED);
+    say(""); data.cube = { state: state, history: [] }; commit();
+  });
+  $("cu-undo").addEventListener("click", function () {
+    var g = data.cube; if (!g || !g.history.length) return;
+    g.state = turned(g.state, g.history.pop() ^ 1); commit();
+  });
+  $("cu-reset").addEventListener("click", function () {
+    if (!mayReplace(data.cube, cube().state === SOLVED)) return;
+    say(""); data.cube = { state: SOLVED, history: [] }; commit();
+  });
+
+  // ----- spot the difference: a tile is shape * 4 + filled * 2 + big -----
+  var TILES = [0, 1, 2, 3, 5, 7];   // closed shapes only, so filling always shows
+  function tileName(v) { return (v & 1 ? "big " : "small ") + (v & 2 ? "filled " : "outline ") + SHAPES[TILES[v >> 2]][0]; }
+  function newSpot() {
+    var a = range(16).map(function () { return rand(24); }), b = a.slice();
+    shuffle(range(16)).slice(0, 5).forEach(function (i) {
+      var kind = rand(3), v = a[i];
+      b[i] = kind < 2 ? v ^ (kind + 1) : (((v >> 2) + 1 + rand(5)) % 6) * 4 + (v & 3);
+    });
+    return { a: a, b: b, found: [], misses: 0 };
+  }
+  function spot(i) {
+    var g = data.spot; if (!g || g.found.length === 5 || g.found.indexOf(i) >= 0) return;
+    if (g.a[i] !== g.b[i]) g.found.push(i); else g.misses++;
+    commit();
+  }
+  function paintSpot() {
+    var g = data.spot;
+    ["a", "b"].forEach(function (side) {
+      var box = $("sd-" + side);
+      if (!g) { box.textContent = ""; box.removeAttribute("data-cols"); return; }
+      cells(box, 4, 16, spot).forEach(function (b, i) {
+        var v = g[side][i], hit = g.found.indexOf(i) >= 0, s = icon(SHAPES[TILES[v >> 2]][1]);
+        s.setAttribute("class", "tb" + (v & 1 ? " big" : "") + (v & 2 ? " solid" : ""));
+        b.textContent = ""; b.appendChild(s); b.className = "cell" + (hit ? " on" : "");
+        b.setAttribute("aria-label", where(i, 4) + ", " + tileName(v) + (hit ? ", difference found" : ""));
+      });
+    });
+    $("spot-status").textContent = !g ? "Make a pair of pictures." : g.found.length === 5 ? "All 5 differences found, with " + g.misses + " misses."
+      : g.found.length + " of 5 found, " + g.misses + " misses.";
+  }
+  $("sd-new").addEventListener("click", function () {
+    var g = data.spot;
+    if (!mayReplace(g, g && g.found.length === 5)) return;
+    say(""); data.spot = newSpot(); commit();
+  });
+
   // ----- look and controls -----
   function sys() { return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "charcoal" : "paper"; }
   function readLook() { var p = read(HUB); if (!p || typeof p !== "object" || Array.isArray(p)) return null; var l = p.look === "light" ? "paper" : p.look === "dark" ? "charcoal" : p.look === "oled" ? "black" : p.look; return (LOOKS.indexOf(l) >= 0 || l === "black" || l === "ink") ? l : null; }
@@ -718,10 +1241,11 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     lb.setAttribute("aria-pressed", d ? "true" : "false"); lb.setAttribute("aria-label", "Look: switch to " + nx); lb.setAttribute("title", "Look: " + (d ? "Dark" : "Light") + " (switch to " + nx + ")");
   }
   function show(name) {
+    if (name !== "action") stopAction();
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
   }
   all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
-  function paint() { paintSudoku(); paintReversi(); paintNono(); paintMemory(); paintWords(); }
+  function paint() { paintSudoku(); paintReversi(); paintNono(); paintMemory(); paintWords(); paintCross(); paintMines(); paintPounce(); paintDodge(); paintCube(); paintSpot(); }
   function reload() { data = load(); settle(data.reversi); paint(); }
 
   $("export").addEventListener("click", function () {
@@ -734,6 +1258,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var done = function (text) {
       var next; try { next = clean(JSON.parse(text.replace(/^\uFEFF/, ""))); } catch (e) { fail(); return; }
       if (!confirm("Replace everything here with this copy?")) return;
+      stopAction(); po.note = dg.note = ""; wrong = {};
       data = next; settle(data.reversi); sel = 0; if (commit()) say("Copy restored.");
     };
     if (file.size > 2000000) fail(); else file.text().then(done, fail);
@@ -741,6 +1266,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   });
   $("wipe").addEventListener("click", function () {
     if (!confirm("Delete all PuzzlePlatypus data on this device?")) return;
+    stopAction(); po.note = dg.note = ""; wrong = {};
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) { say("Could not delete on this device."); return; }
     held = false; seen = null; data = fresh(); sel = 0; paint(); say("All deleted.");
   });

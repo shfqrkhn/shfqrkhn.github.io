@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r0HAhGg9CLIr5tB8vfI9wbPybhRjS0hpPeRYT4oB2Ls='; style-src 'sha256-K77K+5VBqG4h638ykUplY/G0x55cLgSIxxpsbb+BMcw='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r0HAhGg9CLIr5tB8vfI9wbPybhRjS0hpPeRYT4oB2Ls='; style-src 'sha256-DWsrhWziDNQIHIYQ87/oT6b6v8H1HLvVNwxS4oaKFW4='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Letters, a rental condition report and a noise diary that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -142,6 +142,8 @@ textarea{min-height:100px;resize:vertical}
 .item{border-top:1px solid var(--line);padding:var(--s2) 0;overflow-wrap:anywhere}
 .item h3{margin:0}
 ul#noise_list{list-style:none;margin:0;padding:0}
+#ferret ul{list-style:none;margin:0;padding:0}
+#ferret a{display:flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
 #sheet{display:none;overflow-wrap:anywhere}
 #sheet .letter{white-space:pre-wrap}
 #sheet th{white-space:normal}
@@ -225,6 +227,29 @@ ul#noise_list{list-style:none;margin:0;padding:0}
         <p class="out" id="noise_out" aria-live="polite"></p>
         <ul id="noise_list"></ul>
         <div class="btns"><button type="button" class="btn" id="noise_print">Print log</button><button type="button" class="btn" id="noise_csv">Download CSV</button></div>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary><h2>Farewell Ferret</h2></summary>
+      <div class="card" id="ferret">
+        <p class="note">Subscription cancel pages for some common services in Canada. Each link opens that company's or government's own page. Checked 2026-12-26; pages move, so read the page you land on. If an app store, phone or TV provider bills you, cancel with them.</p>
+        <ul>
+          <li><a href="https://support.apple.com/en-ca/118428" target="_blank" rel="noopener noreferrer">Apple subscriptions</a></li>
+          <li><a href="https://plus.crave.ca/en/faq/plans-billing-bundles/canceling-or-pausing-my-crave-subscription/" target="_blank" rel="noopener noreferrer">Crave</a></li>
+          <li><a href="https://help.disneyplus.com/article/disneyplus-cancel" target="_blank" rel="noopener noreferrer">Disney+</a></li>
+          <li><a href="https://help.dropbox.com/plans/downgrade-dropbox-individual-plans" target="_blank" rel="noopener noreferrer">Dropbox</a></li>
+          <li><a href="https://support.google.com/googleplay/answer/7018481?hl=en-CA" target="_blank" rel="noopener noreferrer">Google Play subscriptions</a></li>
+          <li><a href="https://support.microsoft.com/en-us/accounts-billing/subscriptions/cancel-your-microsoft-subscription" target="_blank" rel="noopener noreferrer">Microsoft</a></li>
+          <li><a href="https://help.netflix.com/en/node/407" target="_blank" rel="noopener noreferrer">Netflix</a></li>
+          <li><a href="https://en-americas-support.nintendo.com/app/answers/detail/a_id/41196" target="_blank" rel="noopener noreferrer">Nintendo Switch Online</a></li>
+          <li><a href="https://www.playstation.com/en-ca/support/subscriptions/cancel-playstation-plus/" target="_blank" rel="noopener noreferrer">PlayStation Plus</a></li>
+          <li><a href="https://www.siriusxm.ca/help/manage-or-cancel-service/" target="_blank" rel="noopener noreferrer">SiriusXM Canada</a></li>
+          <li><a href="https://support.spotify.com/ca-en/article/cancel-premium/" target="_blank" rel="noopener noreferrer">Spotify</a></li>
+          <li><a href="https://support.google.com/youtube/answer/6308278?hl=en-CA" target="_blank" rel="noopener noreferrer">YouTube Premium</a></li>
+          <li><a href="https://ised-isde.canada.ca/site/office-consumer-affairs/en" target="_blank" rel="noopener noreferrer">Government of Canada: Office of Consumer Affairs (help with a dispute, not a cancel page)</a></li>
+        </ul>
+        <p class="note">Not listed because the page could not be opened and read on that date: Amazon Prime, Adobe, Audible, Paramount+ and Xbox.</p>
       </div>
     </details>
 

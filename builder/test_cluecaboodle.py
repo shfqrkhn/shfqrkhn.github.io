@@ -1,4 +1,5 @@
 """ClueCaboodle source page, served as is over a local port, so its own CSP applies. Synthetic data."""
+import base64
 import functools
 import json
 import shutil
@@ -84,6 +85,54 @@ class ClueCaboodle(unittest.TestCase):
         self.click("Add clue")
         self.page.fill("#clue-%d" % n, clue)
         self.page.fill("#word-%d" % n, word)
+
+    def solid(self, colour):
+        data = self.page.evaluate("""c => { const v = document.createElement('canvas'); v.width = v.height = 40;
+            const x = v.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 40, 40); return v.toDataURL(); }""", colour)
+        return {"name": "synthetic.png", "mimeType": "image/png", "buffer": base64.b64decode(data.split(",")[1])}
+
+    def test_hue_hullabaloo_judges_colour(self):
+        self.click("Hunt")
+        self.add_clue(0, "Something like a postbox")
+        self.page.select_option("#colour-0", "red")
+        self.add_clue(1, "Something like the sea")
+        self.page.select_option("#colour-1", "blue")
+        self.click("Start hunt")
+        self.assertIn("not objects", self.text("#play"))
+        self.page.set_input_files("#photo", self.solid("#20a040"))
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('Not yet')")
+        self.page.set_input_files("#photo", {"name": "bad.png", "mimeType": "image/png", "buffer": b"not a picture"})
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('could not be read')")
+        self.page.set_input_files("#photo", self.solid("#d01818"))
+        self.page.wait_for_function("() => document.getElementById('play').textContent.includes('the sea')")
+        self.page.set_input_files("#photo", self.solid("#1850d0"))
+        self.page.wait_for_function("() => document.getElementById('play').textContent.includes('finished')")
+        self.assertNotIn("data:", self.page.evaluate("k => localStorage.getItem(k)", STORE))
+
+    def test_hunt_link_passes_the_hunt_on(self):
+        self.click("Hunt")
+        self.page.fill("#huntTitle", "Park")
+        self.add_clue(0, "By the old gate", "fig")
+        self.page.select_option("#colour-0", "green")
+        self.click("Make hunt link")
+        link = self.page.input_value("#huntLink")
+        self.assertIn("#h1.", link)
+        self.click("Delete all")
+        self.page.fill("#paste", link)
+        self.click("Open hunt link")
+        self.assertEqual(self.saved()["hunt"]["clues"], [{"clue": "By the old gate", "word": "fig", "colour": "green"}])
+        self.page.goto(self.url + "#h1.e30")
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('broken')")
+        self.assertEqual(self.saved()["hunt"]["title"], "Park")
+
+    def test_bad_colour_is_not_restored(self):
+        self.click("Hunt")
+        self.add_clue(0, "x")
+        copy = self.backup()
+        for colour in ("puce", None):
+            self.page.evaluate("() => document.getElementById('msg').textContent = ''")
+            self.restore({**copy, "hunt": {**copy["hunt"], "clues": [{"clue": "x", "word": "", "colour": colour}]}})
+            self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not restored')")
 
     def test_home_link_and_policy(self):
         text = SOURCE.read_text("utf8")

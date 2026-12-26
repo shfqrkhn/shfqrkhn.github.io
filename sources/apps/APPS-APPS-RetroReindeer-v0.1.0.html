@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eLdfIukz1CgFPAQmTBCMIJxbAFQrrwOQEOZQm4AOHxA='; style-src 'sha256-cSDXbyMgOuuSpdmh6hYRtd4XSmyeVk94jnFE4jgzwUQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VKAHjqWPBjrUTKBiPXYHugQ9LKjeQmDPGBvyAybcb9o='; style-src 'sha256-F8kcRr+S9JQPz+PMzkO9f0+RuXC8ZmfFHnLr1VNbl2g='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Calm sounds and ear tools, made on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -138,6 +138,8 @@ input[type=file]{min-height:44px;width:100%;min-width:0}
 .note{color:var(--mut);font-size:.9rem}
 #msg{min-height:1.5em;margin:var(--s2) 0}
 .big{font-size:1.2rem;font-weight:700;margin:var(--s2) 0}
+.rec{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;color:inherit}
+.rec+.note{display:block;margin:0 0 var(--s2)}
 #art{display:block;width:100%;aspect-ratio:2/1;border:1px solid var(--line);border-radius:10px;background:#1f3a4d}
 #stopbar{position:sticky;bottom:0;padding:var(--s2) 0 max(var(--s2),env(safe-area-inset-bottom));background:var(--bg)}
 #stopall{width:100%;background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:700}
@@ -207,6 +209,23 @@ input[type=file]{min-height:44px;width:100%;min-width:0}
       <canvas id="art" width="640" height="320" role="img" aria-label="Calm moving scene"></canvas>
       <div class="row"><button class="btn" type="button" id="sstart">Start scene</button><button class="btn" type="button" id="sstop">Stop scene</button></div>
       <p id="snote" class="note" role="status"></p>
+      <h3>Boogie Bars: pictures that move to your sound</h3>
+      <p class="note">Pick an audio file of your own (up to 30 MB), or use the microphone. Worked out on this device; nothing is saved or sent. A file plays quietly, capped like every sound here. The microphone is only measured, never played, and switches off after 10 minutes. Internet radio from other sites cannot be analysed here, because browsers block reading it.</p>
+      <label class="field">Your audio file <input id="vfile" type="file" accept="audio/*"></label>
+      <div class="row"><button class="btn" type="button" id="vmic">Use the microphone</button><button class="btn" type="button" id="vstop">Stop Boogie Bars</button></div>
+      <p id="vnote" class="note" role="status"></p>
+    </section>
+
+    <section class="card" id="safari">
+      <h2>Static Safari: old shortwave recordings</h2>
+      <p class="note">Links to recordings on the Internet Archive (archive.org), another site. Nothing loads until you choose a link, which opens in a new tab. Each licence named here is what the item page stated on 26 December 2026; it was set by the uploader and may not cover every broadcast or song heard in the recording.</p>
+      <ul class="items">
+        <li><a class="rec" href="https://archive.org/details/radio-maya-guatemala_202601" target="_blank" rel="noopener noreferrer">Radio Maya, Guatemala, 1971</a><span class="note"> Public Domain Mark. Uploader: Dan Greenall.</span></li>
+        <li><a class="rec" href="https://archive.org/details/zairelongtalk3" target="_blank" rel="noopener noreferrer">La Voix du Za&iuml;re, 1975</a><span class="note"> Public Domain Mark. Recorded by Jack Widner.</span></li>
+        <li><a class="rec" href="https://archive.org/details/HCJBDXPartyline6.095MHz07Dec19760230UTC" target="_blank" rel="noopener noreferrer">HCJB, Ecuador: DX Partyline, 1976</a><span class="note"> CC0. Uploader: Wireless Static.</span></li>
+        <li><a class="rec" href="https://archive.org/details/RadioNederLandHappyStation6.165MHz27Dec19760200UTC" target="_blank" rel="noopener noreferrer">Radio Nederland: Happy Station, Christmas 1976</a><span class="note"> CC0. Uploader: Wireless Static.</span></li>
+        <li><a class="rec" href="https://archive.org/details/radio-station-wwv-1991-12-08-0218-utc" target="_blank" rel="noopener noreferrer">WWV time signal station, 1991</a><span class="note"> Public Domain Mark. Listed creator: NIST.</span></li>
+      </ul>
     </section>
 
     <section class="card">
@@ -300,7 +319,7 @@ input[type=file]{min-height:44px;width:100%;min-width:0}
   }
   // build(env) wires sources into env and returns them. done() runs once, however the sound ends.
   function play(kind, target, seconds, build, done) {
-    stop();
+    stopAll();
     if (!Ctx) { say("This browser cannot make sound."); return false; }
     try {
       ctx = ctx || new Ctx();
@@ -330,6 +349,7 @@ input[type=file]{min-height:44px;width:100%;min-width:0}
     if (r.done) r.done();
   }
   function running(kind) { return !!run && run.kind === kind; }
+  function stopAll() { endBars(); stop(); }
   function tone(freq) { var o = ctx.createOscillator(); o.frequency.value = freq; return o; }
   function toEar(source, ear, env) {
     var merge = ctx.createChannelMerger(2);
@@ -468,11 +488,84 @@ input[type=file]{min-height:44px;width:100%;min-width:0}
   function halt() { if (frame) cancelAnimationFrame(frame); frame = 0; }
   function move(now) { if (!began) began = now; draw((now - began) / 1000); frame = requestAnimationFrame(move); }
   function startScene() {
+    if (running("bars")) stop(); else endBars();
     halt();
     if (still.matches) { draw(0); $("snote").textContent = "Still picture, because your device asks for less motion."; return; }
     $("snote").textContent = ""; began = 0; frame = requestAnimationFrame(move);
   }
   if (still.addEventListener) still.addEventListener("change", function () { if (still.matches && frame) startScene(); });
+
+  // ----- Boogie Bars: bars that follow your own file, or the microphone. Nothing is kept. -----
+  var an = null, mic = null, bframe = 0, job = 0, micTimer = 0, MAXFILE = 30 * 1024 * 1024;
+  function bars() {
+    var w = art.width, h = art.height, n = 32, i, k, sum, tall, got = new Uint8Array(an ? an.frequencyBinCount : 128);
+    if (an && !still.matches) an.getByteFrequencyData(got);
+    pen.fillStyle = "#1f3a4d"; pen.fillRect(0, 0, w, h);
+    pen.fillStyle = "#8fc0cc";
+    for (i = 0; i < n; i++) {
+      for (k = 0, sum = 0; k < 3; k++) sum += got[i * 3 + k];
+      tall = 4 + (h - 12) * sum / (3 * 255);
+      pen.fillRect(i * w / n + 3, h - tall, w / n - 6, tall);
+    }
+  }
+  function dance() { bars(); bframe = requestAnimationFrame(dance); }
+  function showBars(words) {
+    halt(); $("snote").textContent = "";
+    if (still.matches) { bars(); words += " Still picture, because your device asks for less motion."; } else dance();
+    $("vnote").textContent = words;
+  }
+  function analyser() { var a = ctx.createAnalyser(); a.fftSize = 256; a.smoothingTimeConstant = 0.85; return a; }
+  function endBars() {
+    job++; clearTimeout(micTimer);
+    if (bframe) cancelAnimationFrame(bframe);
+    bframe = 0;
+    if (mic) { mic.stream.getTracks().forEach(function (t) { t.stop(); }); mic.source.disconnect(); mic = null; }
+    $("vnote").textContent = "";
+    if (an) { an = null; draw(0); }
+    $("stopbar").hidden = !run;
+  }
+  function audioReady() {
+    if (!Ctx) { say("This browser cannot make sound."); return false; }
+    try { ctx = ctx || new Ctx(); if (ctx.state === "suspended") ctx.resume(); } catch (e) { say("Sound could not start."); return false; }
+    return true;
+  }
+  function startFile(file) {
+    stopAll();
+    if (file.size > MAXFILE) { say("That file is larger than 30 MB. Use a shorter one."); return; }
+    if (!audioReady()) return;
+    var mine = job;
+    var fail = function () { if (mine === job) { $("vnote").textContent = ""; say("That file could not be played here."); } };
+    $("vnote").textContent = "Reading the file\u2026";
+    file.arrayBuffer().then(function (raw) { return ctx.decodeAudioData(raw); }).then(function (buffer) {
+      if (mine !== job) return;
+      var source, look;
+      var ok = play("bars", CAP, Math.ceil(buffer.duration) + 2, function (env) {
+        source = ctx.createBufferSource(); source.buffer = buffer;
+        look = analyser(); source.connect(look); look.connect(env);
+        return [source];
+      }, endBars);
+      if (!ok) return;
+      source.onended = function () { if (run && run.sources[0] === source) { stop(); say("The file has finished."); } };
+      an = look; showBars("Playing " + file.name + ".");
+    }, fail);
+  }
+  function startMic() {
+    stopAll();
+    if (still.matches) { $("vnote").textContent = "Boogie Bars stays still because your device asks for less motion, so the microphone was not turned on."; return; }
+    var media = navigator.mediaDevices;
+    if (!media || !media.getUserMedia) { say("This browser cannot use the microphone here."); return; }
+    if (!audioReady()) return;
+    var mine = job, fail = function () { if (mine === job) { $("vnote").textContent = ""; say("The microphone was not allowed or could not be opened."); } };
+    $("vnote").textContent = "Waiting for the microphone\u2026";
+    media.getUserMedia({ audio: true }).then(function (stream) {
+      if (mine !== job) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+      mic = { stream: stream, source: ctx.createMediaStreamSource(stream) };
+      an = analyser(); mic.source.connect(an);   // never connected to the speakers
+      say(""); $("stopbar").hidden = false;
+      micTimer = setTimeout(function () { endBars(); say("Time is up: the microphone is off."); }, 600000);
+      showBars("Listening through the microphone.");
+    }, fail);
+  }
 
   // ----- painting -----
   function paint() {
@@ -522,10 +615,13 @@ input[type=file]{min-height:44px;width:100%;min-width:0}
   [["bstop", "beat"], ["rstop", "pitch"], ["hstop", "check"], ["pstop", "pet"]].forEach(function (b) {
     on(b[0], "click", function () { if (running(b[1])) stop(); });
   });
-  on("stopall", "click", stop);
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") stop(); });
-  document.addEventListener("visibilitychange", function () { if (document.hidden) { stop(); halt(); } });
-  window.addEventListener("pagehide", function () { stop(); halt(); });
+  on("stopall", "click", stopAll);
+  on("vfile", "change", function () { var file = $("vfile").files[0]; $("vfile").value = ""; if (file) startFile(file); });
+  on("vmic", "click", startMic);
+  on("vstop", "click", function () { if (running("bars")) stop(); else endBars(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") stopAll(); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) { stopAll(); halt(); } });
+  window.addEventListener("pagehide", function () { stopAll(); halt(); });
   on("scene", "change", function () { setting("scene", $("scene").value); if (frame) startScene(); else draw(0); });
   on("sstart", "click", startScene);
   on("sstop", "click", halt);
@@ -540,7 +636,7 @@ input[type=file]{min-height:44px;width:100%;min-width:0}
     var finish = function (text) {
       var next; try { next = clean(JSON.parse(text.replace(/^\uFEFF/, ""))); } catch (e) { fail(); return; }
       if (!confirm("Replace everything here with this copy?")) return;
-      stop(); load();
+      stopAll(); load();
       data = next; pending = [];
       if (!held && write(STORE, data)) say("Copy restored."); else say("Could not save on this device. The copy was not kept.");
       paint(); paintPet(); draw(0);
@@ -550,7 +646,7 @@ input[type=file]{min-height:44px;width:100%;min-width:0}
   });
   on("wipe", "click", function () {
     if (!confirm("Delete all RetroReindeer data on this device?")) return;
-    stop();
+    stopAll();
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) { say("Could not delete on this device."); return; }
     held = false; pending = []; done = { left: 0, right: 0 }; data = fresh(); paint(); paintPet(); draw(0); say("All deleted.");
   });

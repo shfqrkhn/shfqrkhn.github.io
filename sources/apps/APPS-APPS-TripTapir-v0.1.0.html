@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OCER5ax7INUr2ES7awac8TMLv5zVejsUbP8AQa01RBI='; style-src 'sha256-YNv4qnhCvQXOT7ZTekoqt9sba3ObhunxeyZzt1Exmyo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pbDhOJ8s7279ebljr68Eueif0s7smeu4YYbDeG72hjA='; style-src 'sha256-8dY7lFeyLjfZVUgHuTdWAzn8FEOohmkCqL/wYF2Z97k='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Sums and lists that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -129,7 +129,7 @@ body{min-height:100vh;min-height:100dvh;overscroll-behavior-y:contain}
 select,input[type=text],input[type=number]{font:inherit;color:inherit;min-height:44px;width:100%;min-width:0;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .btn{font:inherit;color:inherit;min-height:44px;min-width:44px;padding:6px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer}
 .btn[aria-pressed=true],.btn.main{background:var(--acc);color:var(--on-acc);border-color:var(--acc);font-weight:600}
-.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:var(--s2) 0}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin:var(--s2) 0}
 .page h2{margin-top:0}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--s2);align-items:end;margin:var(--s2) 0}
 .fields label,.field{display:flex;flex-direction:column;gap:2px;font-size:.9rem;min-width:0}
@@ -177,6 +177,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="steps">Steps</button>
       <button class="btn" type="button" data-tab="food">Food</button>
       <button class="btn" type="button" data-tab="camp">Camp</button>
+      <button class="btn" type="button" data-tab="bridge">Long weekends</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -234,6 +235,23 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
         </div>
         <div class="row"><button class="btn" type="button" id="turn">Turn</button><button class="btn" type="button" id="drop">Remove</button></div>
       </div>
+    </section>
+
+    <section class="card" id="tab-bridge" hidden>
+      <h2>Bridge-Day Bonanza: long weekends</h2>
+      <p class="note">Which workdays to take off to join a holiday to a weekend, for a Monday to Friday week. Nothing here is saved.</p>
+      <div class="fields">
+        <label>Year <input id="bYear" type="number" min="1900" max="2999" step="1" inputmode="numeric"></label>
+        <label>Holidays for <select id="bArea"><option value="on">Ontario workplaces</option><option value="fed">Federally regulated workplaces</option></select></label>
+        <label>Most days to take <select id="bTake"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select></label>
+      </div>
+      <p id="bSay" role="status"></p>
+      <h3>Days to take off</h3>
+      <ul class="foods" id="bIdeas"></ul>
+      <h3>Holidays used</h3>
+      <ul class="foods" id="bHolidays"></ul>
+      <p class="note">Check with your employer before booking. Dates are worked out by rule, using today's holidays for every year, so other years may differ. A holiday that falls on a weekend is assumed to move to the next free weekday; your employer may choose another day or pay instead. Workplace and union agreements can add or swap days. This is not legal advice.</p>
+      <p class="note">Sources: Government of Canada, Vacations and holidays (federally regulated): canada.ca/en/services/jobs/workplace/federal-labour-standards/vacations-holidays.html. Ontario, Your guide to the Employment Standards Act, public holidays: ontario.ca/document/your-guide-employment-standards-act/public-holidays. The Ontario page was not read directly when this list was made; check it.</p>
     </section>
 
     <section class="card">
@@ -533,6 +551,65 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var p = at(e); i.x = p.x - drag.dx; i.y = p.y - drag.dy; fit(i); paintSite();
   });
   ["pointerup", "pointercancel"].forEach(function (n) { $("plot").addEventListener(n, function () { if (drag) { drag = null; save(); } }); });
+
+  // ----- long weekends: holidays by rule, days counted as whole UTC day numbers -----
+  var DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function dayNo(y, m, d) { return Date.UTC(y, m - 1, d) / 86400000; }
+  function weekday(n) { return new Date(n * 86400000).getUTCDay(); }
+  function dayText(n) { var d = new Date(n * 86400000); return DOW[d.getUTCDay()] + " " + d.getUTCDate() + " " + MON[d.getUTCMonth()]; }
+  function nth(y, m, dow, count) { var first = dayNo(y, m, 1); return first + (dow - weekday(first) + 7) % 7 + 7 * (count - 1); }
+  function easter(y) {   // Gregorian Easter Sunday (the anonymous "Meeus/Jones/Butcher" method)
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+    var l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), t = h + l - 7 * m + 114;
+    return dayNo(y, Math.floor(t / 31), t % 31 + 1);
+  }
+  function holidays(y, area) {
+    var may24 = dayNo(y, 5, 24), fed = area === "fed";
+    var list = [[dayNo(y, 1, 1), "New Year's Day"]];
+    if (!fed) list.push([nth(y, 2, 1, 3), "Family Day"]);
+    list.push([easter(y) - 2, "Good Friday"], [may24 - (weekday(may24) + 6) % 7, "Victoria Day"], [dayNo(y, 7, 1), "Canada Day"], [nth(y, 9, 1, 1), "Labour Day"]);
+    if (fed) list.push([dayNo(y, 9, 30), "National Day for Truth and Reconciliation"]);
+    list.push([nth(y, 10, 1, 2), "Thanksgiving Day"]);
+    if (fed) list.push([dayNo(y, 11, 11), "Remembrance Day"]);
+    list.push([dayNo(y, 12, 25), "Christmas Day"], [dayNo(y, 12, 26), "Boxing Day"]);
+    var taken = {};
+    list.forEach(function (h) { taken[h[0]] = true; });
+    return list.map(function (h) {
+      var to = h[0];
+      if (weekday(to) === 0 || weekday(to) === 6) {
+        while (weekday(to) === 0 || weekday(to) === 6 || taken[to]) to++;
+        taken[to] = true;
+      }
+      return { day: h[0], off: to, name: h[1] };
+    });
+  }
+  function joined(names) { return names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]; }
+  function paintBridge() {
+    var y = Number($("bYear").value), area = $("bArea").value, max = Number($("bTake").value);
+    var ideas = $("bIdeas"), used = $("bHolidays"); ideas.textContent = ""; used.textContent = ""; $("bSay").textContent = "";
+    if (!(y >= 1900 && y <= 2999 && Math.floor(y) === y)) { $("bSay").textContent = "Give a year from 1900 to 2999."; return; }
+    var holiday = {};
+    [y - 1, y, y + 1].forEach(function (year) { holidays(year, area).forEach(function (h) { holiday[h.day] = true; holiday[h.off] = true; }); });
+    function free(n) { return weekday(n) === 0 || weekday(n) === 6 || holiday[n] === true; }
+    holidays(y, area).forEach(function (h) {
+      used.appendChild(el("li", dayText(h.day) + ": " + h.name + (h.off !== h.day ? " (weekend; day off assumed " + dayText(h.off) + ")" : "")));
+    });
+    for (var start = dayNo(y, 1, 1); start <= dayNo(y, 12, 31); start++) {
+      if (free(start) || !free(start - 1)) continue;
+      var take = [], n = start;
+      while (!free(n) && take.length <= max) take.push(n++);
+      if (take.length > max) continue;
+      var from = start, to = n - 1, has = false;
+      while (free(from - 1)) from--;
+      while (free(to + 1)) to++;
+      for (var i = from; i <= to; i++) if (holiday[i]) has = true;
+      if (has) ideas.appendChild(el("li", "Take " + joined(take.map(dayText)) + " off: " + (to - from + 1) + " days off, " + dayText(from) + " to " + dayText(to)));
+    }
+    if (!ideas.children.length) $("bSay").textContent = "No gap that small next to a holiday.";
+  }
+  $("bYear").value = new Date().getFullYear();
+  ["input", "change"].forEach(function (name) { ["bYear", "bArea", "bTake"].forEach(function (id) { $(id).addEventListener(name, paintBridge); }); });
+  paintBridge();
 
   // ----- controls -----
   function show(name) {

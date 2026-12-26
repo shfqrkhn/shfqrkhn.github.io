@@ -118,7 +118,7 @@ class SquatSquirrel(unittest.TestCase):
         script = text.split("<script>")[1]
         self.assertNotIn("innerHTML", script)
         self.assertNotIn("toISOString().slice(0, 10)", script)
-        self.assertEqual([u for u in re.findall(r"https?://[^\s\"'%]+", text) if u != "http://www.w3.org/2000/svg"], [])
+        self.assertEqual([u for u in re.findall(r"https?://[^\s\"'%]+", text) if u not in ("http://www.w3.org/2000/svg", "https://world.openfoodfacts.org/product/")], [])
         css = {"media", "supports", "keyframes"}
         self.assertEqual([w for w in re.findall(r"@([A-Za-z]+)", text) if w not in css], [])
         self.assertEqual(self.page.title(), "SquatSquirrel")
@@ -307,6 +307,54 @@ class SquatSquirrel(unittest.TestCase):
         self.plan("marathon", "2200-12-01")
         self.page.reload()
         self.assertTrue(self.page.locator("#start").is_visible())
+
+
+    def test_barcode_burrow_remembers_your_own_entries(self):
+        self.click("Food")
+        link = self.page.locator("#offLink")
+        self.assertFalse(link.is_visible())
+        self.page.fill("#barcode", "12ab")
+        self.page.fill("#mealName", "Oat bar")
+        self.click("Add meal")
+        self.assertIn("8 to 14 digits", self.msg())
+        self.page.fill("#barcode", "0000000012345")
+        self.assertEqual(link.get_attribute("href"), "https://world.openfoodfacts.org/product/0000000012345")
+        for part in ("noopener", "noreferrer"):
+            self.assertIn(part, link.get_attribute("rel"))
+        self.assertEqual(link.get_attribute("target"), "_blank")
+        self.page.fill("#kcal", "190")
+        self.page.fill("#protein", "4")
+        self.click("Add meal")
+        self.assertEqual(self.saved()["meals"][-1]["barcode"], "0000000012345")
+        self.assertEqual(self.page.input_value("#barcode"), "")
+        self.page.fill("#barcode", "0000000012345")
+        self.assertEqual(self.page.input_value("#mealName"), "Oat bar")
+        self.assertEqual(self.page.input_value("#kcal"), "190")
+        self.assertEqual(self.page.input_value("#protein"), "4")
+        copy = self.backup()
+        self.assertEqual(copy, self.saved())
+        self.restore({**copy, "meals": [{**copy["meals"][-1], "barcode": "<b>"}]})
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not')")
+        self.assertEqual(self.saved(), copy)
+
+    def test_barcode_scan_only_where_the_browser_has_it(self):
+        self.page.add_init_script("delete window.BarcodeDetector;")
+        self.page.reload()
+        self.click("Food")
+        self.assertFalse(self.page.locator("#scanBox").is_visible())
+        self.page.add_init_script("""window.BarcodeDetector = class {
+            async detect() { return [{rawValue: window.fakeCode || ""}]; } };""")
+        self.page.reload()
+        self.click("Food")
+        self.assertTrue(self.page.locator("#scanBox").is_visible())
+        png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==")
+        photo = {"name": "synthetic.png", "mimeType": "image/png", "buffer": png}
+        self.page.evaluate("() => { window.fakeCode = '4000000000006'; }")
+        self.page.locator("#scan").set_input_files(photo)
+        self.page.wait_for_function("() => document.getElementById('barcode').value === '4000000000006'")
+        self.page.evaluate("() => { window.fakeCode = ''; }")
+        self.page.locator("#scan").set_input_files(photo)
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('No barcode')")
 
 
 if __name__ == "__main__":

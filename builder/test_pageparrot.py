@@ -1,12 +1,15 @@
 """PageParrot source page, served as is over a local port, so its own CSP applies. Synthetic data, fake speech."""
 import functools
+import io
 import json
 import shutil
 import tempfile
 import threading
 import unittest
+import zipfile
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from xml.etree import ElementTree
 
 from playwright.sync_api import sync_playwright
 
@@ -325,9 +328,9 @@ class PageParrot(unittest.TestCase):
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
-            for name in ("Read", "Find", "Spell"):
+            for name in ("Read", "Find", "Spell", "Book"):
                 self.click(name)
-                if name != "Read" and not dark:
+                if name in ("Find", "Spell") and not dark:
                     self.click("Start")
                 self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360, name)
                 small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input,textarea')]
@@ -338,6 +341,72 @@ class PageParrot(unittest.TestCase):
                 unnamed = self.page.evaluate("""() => [...document.querySelectorAll('input,select,textarea')]
                     .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
                 self.assertEqual(unnamed, [], name)
+
+
+    def binder(self, title, source, url="https://example.org/a", credit=""):
+        self.click("Book")
+        self.page.fill("#bookTitle", title)
+        self.page.fill("#bookText", source)
+        self.page.fill("#bookUrl", url)
+        self.page.fill("#bookCredit", credit)
+
+    def book(self):
+        with self.page.expect_download() as got:
+            self.click("Make e-book")
+        raw = Path(got.value.path()).read_bytes()
+        z = zipfile.ZipFile(io.BytesIO(raw))
+        self.assertIsNone(z.testzip())
+        files = {n: z.read(n).decode("utf8") for n in z.namelist()}
+        for name, text in files.items():
+            if name.endswith(("xml", "opf", "xhtml")):
+                ElementTree.fromstring(text.encode())
+        return got.value.suggested_filename, z, files
+
+    def test_beak_binder_makes_a_clean_epub(self):
+        hostile = ('<html><head><style>p{color:red}</style></head><body><nav>Menu</nav><article><h1>Owls</h1>'
+                   '<script>window.bad=1</script><p onclick="window.bad=2" style="x:y">Owls &amp; <b>mice</b>\x0b.</p>'
+                   '<img src="https://example.org/x.png" onerror="window.bad=3"><iframe src="https://example.org/"></iframe>'
+                   '<a href="javascript:window.bad=4">no</a> <a href="https://example.org/b">yes</a>'
+                   '<unknown-tag><ul><li>one</li></ul></unknown-tag></article></body></html>')
+        self.binder("Owls: a <note>", hostile)
+        self.click("Add CC BY-SA 4.0 credit")
+        self.assertIn("https://example.org/a", self.page.input_value("#bookCredit"))
+        name, z, files = self.book()
+        self.assertEqual(name, "Owls a note.epub")
+        first = z.infolist()[0]
+        self.assertEqual((first.filename, first.compress_type, files["mimetype"]), ("mimetype", 0, "application/epub+zip"))
+        self.assertEqual(set(files), {"mimetype", "META-INF/container.xml", "OEBPS/content.opf", "OEBPS/nav.xhtml",
+                                      "OEBPS/article.xhtml"})
+        page = files["OEBPS/article.xhtml"]
+        for banned in ("script", "onclick", "onerror", "style=", "<img", "iframe", "javascript:", "window.bad", "Menu"):
+            self.assertNotIn(banned, page)
+        for kept in ("Owls &amp; ", "<b>mice</b>", "<li>one</li>", 'href="https://example.org/b"',
+                     "https://example.org/a", "creativecommons.org/licenses/by-sa/4.0/"):
+            self.assertIn(kept, page)
+        self.assertIn("Owls: a &lt;note&gt;", files["OEBPS/content.opf"])
+        self.assertIsNone(self.page.evaluate("window.bad"))
+
+    def test_beak_binder_takes_plain_text_and_a_file_and_refuses_bad_input(self):
+        self.binder("", "")
+        self.click("Make e-book")
+        self.assertIn("title", self.msg())
+        self.binder("Plain", "")
+        self.click("Make e-book")
+        self.assertIn("article", self.msg())
+        self.binder("Plain", "x < y\nstill one\n\nSecond <b> part")
+        page = self.book()[2]["OEBPS/article.xhtml"]
+        self.assertIn("<p>x &lt; y<br />still one</p>", page)
+        self.assertIn("Second &lt;b&gt; part", page)
+        self.binder("Bad address", "words", "javascript:alert(1)")
+        self.click("Make e-book")
+        self.assertIn("http", self.msg())
+        self.page.locator("#bookFile").set_input_files(
+            {"name": "saved.html", "mimeType": "text/html", "buffer": b"<!doctype html><title>Saved owl</title><p>Hoot"})
+        self.page.wait_for_function("() => document.getElementById('bookText').value.includes('Hoot')")
+        self.page.fill("#bookTitle", "")
+        self.page.fill("#bookUrl", "")
+        self.assertEqual(self.book()[0], "Saved owl.epub")
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360)
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dD1fOHPWCzULazKpq8DQj6wgazX8qFBfX+K67V/hzwo='; style-src 'sha256-VEcBqxHeN2j0UGoQQ+lnm/rVq3ZLtxg34an3CjoifYI='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-DCiLDar+aVf3eVl3yCjzMKvukjpN4vZjpZNqywtYcc8='; style-src 'sha256-VEcBqxHeN2j0UGoQQ+lnm/rVq3ZLtxg34an3CjoifYI='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Story dice, maps, world notes and treasure hunts that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -207,8 +207,14 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <div id="builder">
         <p class="note">Write the clues in order. A code word is optional: hide it where the clue leads, and the player types it to move on.</p>
         <label class="field">Hunt name <input id="huntTitle" type="text" maxlength="80"></label>
+        <p class="note">Hue Hullabaloo: a clue can ask for a photo that is mostly one colour. It judges colour, not objects.</p>
         <ol class="items" id="clues"></ol>
         <div class="row"><button class="btn" type="button" id="clueAdd">Add clue</button><button class="btn" type="button" id="print">Print cards</button><button class="btn main" type="button" id="start">Start hunt</button></div>
+        <h3>Pass the hunt on</h3>
+        <p class="note">The link holds the clues and code words after the # sign, so it works on trust.</p>
+        <div class="row"><button class="btn" type="button" id="huntShare">Make hunt link</button></div>
+        <label class="field" id="huntBox" hidden>Hunt link to send <input id="huntLink" type="text" readonly></label>
+        <div class="row"><label>Paste a hunt link <input id="paste" type="text"></label><button class="btn" type="button" id="pasteOpen">Open hunt link</button></div>
       </div>
       <div id="play" hidden></div>
     </section>
@@ -243,6 +249,8 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   var FEATURE = "a dripping pipe|a locked chest|loose floor stones|a sleeping creature|a painted wall|a cold draught|a broken ladder|a bowl of coins|strange footprints|a mirror facing the wall|a warm lantern|nothing at all, which is odd".split("|");
   var SIZES = { small: [24, 18, 6], medium: [32, 24, 10], large: [40, 30, 15] };  // width, height, rooms wanted
   var KINDS = ["Place", "Person", "Creature", "Item", "Lore"], MAX_NOTES = 200, MAX_CLUES = 50;
+  var COLOURS = ["red", "blue", "green", "yellow"], SHARE = 0.4;   // share of a photo that must be the colour
+  var LINK_MAX = 120000;       // larger than the longest link a valid hunt can make
 
   function fresh() {
     return { app: "cluecaboodle", schema: 1, dice: { n: 5, roll: [0, 0, 0, 0, 0, 0, 0, 0, 0], held: [false, false, false, false, false, false, false, false, false] },
@@ -257,13 +265,18 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   function bool(v) { need(typeof v === "boolean"); return v; }
   function arr(v, max, fn) { need(Array.isArray(v) && v.length <= max); return v.map(fn); }
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function oneClue(c) {   // colour is optional: older saved hunts have none
+    obj(c); var out = { clue: str(c.clue, 300), word: str(c.word, 60) };
+    if (has(c, "colour")) { need(COLOURS.indexOf(c.colour) >= 0); out.colour = c.colour; }
+    return out;
+  }
   function clean(v) {
     obj(v); need(v.app === "cluecaboodle" && v.schema === 1);
     var d = obj(v.dice), m = obj(v.map), h = obj(v.hunt);
     need(has(SIZES, m.size));
     var roll = arr(d.roll, 9, function (x) { return int(x, 0, 11); }), held = arr(d.held, 9, bool);
     need(roll.length === 9 && held.length === 9);
-    var clues = arr(h.clues, MAX_CLUES, function (c) { obj(c); return { clue: str(c.clue, 300), word: str(c.word, 60) }; });
+    var clues = arr(h.clues, MAX_CLUES, oneClue);
     return { app: "cluecaboodle", schema: 1,
       dice: { n: int(d.n, 3, 9), roll: roll, held: held },
       map: { seed: str(m.seed, 40), size: m.size },
@@ -323,7 +336,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var wrap = el("label", label, "field"), input = el(tag);
     input.id = id; if (tag === "input") input.type = "text";
     input.maxLength = max; input.value = value;
-    input.addEventListener("input", function () { apply(input.value.slice(0, max)); save(); });
+    input.addEventListener("input", function () { apply(input.value.slice(0, max)); $("huntBox").hidden = true; save(); });
     wrap.appendChild(input); return wrap;
   }
 
@@ -422,7 +435,8 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   }
 
   // ----- treasure hunt -----
-  function changedClues(target) { var ok = save(); paintHunt(); if (ok) { say(""); focus(target); } }
+  var cleared = { at: -1, colour: false };   // checks already passed for the current clue; not saved
+  function changedClues(target) { cleared.at = -1; var ok = save(); paintHunt(); if (ok) { say(""); focus(target); } }
   function move(i, by) {
     var list = data.hunt.clues, j = i + by, item = list[i];
     list[i] = list[j]; list[j] = item; data.hunt.at = 0;
@@ -435,6 +449,11 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       var li = el("li"), row = el("div", null, "row"), n = i + 1;
       li.appendChild(field("textarea", "clue-" + i, "Clue " + n, c.clue, 300, function (v) { c.clue = v; }));
       li.appendChild(field("input", "word-" + i, "Code word for clue " + n + " (optional)", c.word, 60, function (v) { c.word = v; }));
+      var pickLabel = el("label", "Photo to find for clue " + n, "field"), pick = el("select");
+      pick.id = "colour-" + i; [""].concat(COLOURS).forEach(function (k) { var o = el("option", k ? "Something mostly " + k : "No photo"); o.value = k; pick.appendChild(o); });
+      pick.value = c.colour || "";
+      pick.addEventListener("change", function () { if (pick.value) c.colour = pick.value; else delete c.colour; $("huntBox").hidden = true; save(); });
+      pickLabel.appendChild(pick); li.appendChild(pickLabel);
       var up = button("up-" + i, "Up", "Move clue " + n + " up", function () { move(i, -1); });
       var down = button("down-" + i, "Down", "Move clue " + n + " down", function () { move(i, 1); });
       up.disabled = i === 0; down.disabled = i === list.length - 1;
@@ -449,11 +468,35 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     $("print").disabled = $("start").disabled = !list.length;
   }
   function plain(t) { return t.trim().replace(/\s+/g, " ").toLowerCase(); }
+  function focusStep() { focus(["photo", "answer", "found", "again"].filter(function (id) { return $(id); })[0]); }
   function step() {
-    data.hunt.at++; var ok = save(); paintHunt();
-    if (ok) { say("Well done."); focus($("answer") ? "answer" : $("found") ? "found" : "again"); }
+    cleared.at = -1; data.hunt.at++; var ok = save(); paintHunt();
+    if (ok) { say("Well done."); focusStep(); }
+  }
+
+  // ----- Hue Hullabaloo: counts pixel colours on this device; the photo is not saved or sent -----
+  function colourOf(r, g, b) {
+    var max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    if (max < 64 || d / max < 0.35) return "";   // too dark or too grey to call
+    var h = 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
+    return h < 15 || h >= 345 ? "red" : h >= 40 && h < 70 ? "yellow" : h >= 75 && h < 165 ? "green" : h >= 190 && h < 260 ? "blue" : "";
+  }
+  function judge(file, c) {
+    var unreadable = function () { say("That picture could not be read. Try another."); };
+    createImageBitmap(file).then(function (image) {
+      var canvas = document.createElement("canvas"); canvas.width = canvas.height = 64;
+      var pen = canvas.getContext("2d"); pen.drawImage(image, 0, 0, 64, 64); image.close();
+      var p = pen.getImageData(0, 0, 64, 64).data, hits = 0;
+      for (var i = 0; i < p.length; i += 4) if (p[i + 3] > 200 && colourOf(p[i], p[i + 1], p[i + 2]) === c.colour) hits++;
+      if (data.hunt.clues[data.hunt.at] !== c || !$("photo")) return;
+      var part = hits / 4096;
+      if (part < SHARE) { say("Not yet: about " + Math.round(part * 100) + "% of the picture looks " + c.colour + ", and it needs " + SHARE * 100 + "%."); return; }
+      if (!plain(c.word)) { step(); return; }
+      cleared.colour = true; paintHunt(); say("Colour found. Now the code word."); focusStep();
+    }, unreadable);
   }
   function paintHunt() {
+    $("huntBox").hidden = true; $("huntLink").value = "";
     var h = data.hunt, box = $("play"), playing = h.playing && h.clues.length > 0;
     $("huntTitle").value = h.title; paintClues();
     $("builder").hidden = playing; box.hidden = !playing; box.textContent = "";
@@ -462,11 +505,18 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var c = h.clues[h.at], row = el("div", null, "row");
     if (!c) {
       box.appendChild(el("p", "You finished the hunt. All " + h.clues.length + " clues solved.", "big"));
-      row.appendChild(button("again", "Play again", null, function () { data.hunt.at = 0; changedClues("answer"); focus($("answer") ? "answer" : "found"); }));
+      row.appendChild(button("again", "Play again", null, function () { data.hunt.at = 0; changedClues("answer"); focusStep(); }));
     } else {
       box.appendChild(el("p", "Clue " + (h.at + 1) + " of " + h.clues.length, "note"));
       box.appendChild(el("p", c.clue, "big"));
-      if (plain(c.word)) {
+      if (cleared.at !== h.at) cleared = { at: h.at, colour: false };
+      if (c.colour && !cleared.colour) {
+        var shot = el("label", "Photo of something mostly " + c.colour, "field"), photo = el("input");
+        photo.type = "file"; photo.id = "photo"; photo.accept = "image/*"; photo.setAttribute("capture", "environment");
+        photo.addEventListener("change", function () { var f = photo.files[0]; if (f) { judge(f, c); photo.value = ""; } });
+        shot.appendChild(photo); row.appendChild(shot);
+        row.appendChild(el("p", "This judges colour, not objects: at least " + SHARE * 100 + "% of the picture must look " + c.colour + ". The photo is not saved or sent.", "note"));
+      } else if (plain(c.word)) {
         var lab = el("label", "Code word"), input = el("input");
         input.type = "text"; input.id = "answer"; input.maxLength = 60; input.autocomplete = "off";
         var check = function () { if (plain(input.value) === plain(c.word)) step(); else { say("Not yet. Look again."); input.focus(); } };
@@ -501,7 +551,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   $("mapSize").addEventListener("change", function () { drawMap(data.map.seed); });
   $("newSeed").addEventListener("click", function () { drawMap(newSeed()); });
   $("noteAdd").addEventListener("click", function () { if (addNote({ kind: "Place", name: "", text: "" })) { say(""); focus("name-" + (data.notes.length - 1)); } });
-  $("huntTitle").addEventListener("input", function () { data.hunt.title = $("huntTitle").value.slice(0, 80); save(); });
+  $("huntTitle").addEventListener("input", function () { data.hunt.title = $("huntTitle").value.slice(0, 80); $("huntBox").hidden = true; save(); });
   $("clueAdd").addEventListener("click", function () {
     if (data.hunt.clues.length >= MAX_CLUES) { say("This hunt is full (" + MAX_CLUES + " clues). Remove one first."); return; }
     data.hunt.clues.push({ clue: "", word: "" }); data.hunt.at = 0; changedClues("clue-" + (data.hunt.clues.length - 1));
@@ -509,9 +559,50 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   $("print").addEventListener("click", function () { paintCards(); root.setAttribute("data-print", "cards"); window.print(); });
   window.addEventListener("afterprint", function () { root.removeAttribute("data-print"); });
   $("start").addEventListener("click", function () {
-    data.hunt.playing = true; data.hunt.at = 0; var ok = save(); paintHunt();
-    if (ok) { say(""); focus($("answer") ? "answer" : "found"); }
+    data.hunt.playing = true; data.hunt.at = 0; cleared.at = -1; var ok = save(); paintHunt();
+    if (ok) { say(""); focusStep(); }
   });
+
+  // ----- hunt links: everything is in the part after #, which browsers do not send to a server -----
+  function huntLink() {
+    var bytes = new TextEncoder().encode(JSON.stringify({ title: data.hunt.title, clues: data.hunt.clues.map(oneClue) })), s = "";
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    // A page opened from a file has no address others can use, and its path is private.
+    return (location.protocol === "file:" ? "" : location.origin + location.pathname) + "#h1." + btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function openHunt(fragment) {
+    var next;
+    try {
+      need(fragment.length <= LINK_MAX && /^#h1\.[A-Za-z0-9_-]+$/.test(fragment));
+      var s = atob(fragment.slice(4).replace(/-/g, "+").replace(/_/g, "/")), bytes = new Uint8Array(s.length);
+      for (var i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i);
+      var v = obj(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)));
+      next = { title: str(v.title, 80), clues: arr(v.clues, MAX_CLUES, oneClue), at: 0, playing: false };
+      need(next.clues.length > 0);
+    } catch (e) { say("That hunt link is broken or too long, so nothing was changed."); return; }
+    if (data.hunt.clues.length && !confirm("Replace your hunt with the one in the link?")) { say("Link not opened. Nothing was changed."); return; }
+    data.hunt = next; cleared.at = -1; show("hunt");
+    var ok = save(); paintHunt(); if (ok) say("Opened the hunt from the link.");
+  }
+  function fromAddress() {
+    var h = location.hash;
+    if (h.slice(0, 2) !== "#h") return;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}   // a reload must not replace the hunt again
+    openHunt(h);
+  }
+  $("huntShare").addEventListener("click", function () {
+    if (!data.hunt.clues.length) { say("Add a clue first."); return; }
+    var link = huntLink(), box = $("huntLink");
+    $("huntBox").hidden = false; box.value = link; box.focus(); box.select();
+    var byHand = function () { say("Copy the link in the box and send it."); };
+    if (navigator.clipboard) navigator.clipboard.writeText(link).then(function () { say("Link copied."); }, byHand); else byHand();
+  });
+  $("pasteOpen").addEventListener("click", function () {
+    var v = $("paste").value.trim(), i = v.indexOf("#h1.");
+    if (i < 0) { say("That hunt link is broken or too long, so nothing was changed."); return; }
+    $("paste").value = ""; openHunt(v.slice(i));
+  });
+  window.addEventListener("hashchange", fromAddress);
 
   $("export").addEventListener("click", function () {   // always give the user their data back
     var a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
@@ -523,7 +614,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var done = function (text) {
       var next; try { next = clean(JSON.parse(text.replace(/^\uFEFF/, ""))); } catch (e) { fail(); return; }
       if (!confirm("Replace everything here with this copy?")) return;
-      data = next; var ok = save(); paint(); if (ok) say("Copy restored.");
+      data = next; cleared.at = -1; var ok = save(); paint(); if (ok) say("Copy restored.");
     };
     if (file.size > 6000000) fail(); else file.text().then(done, fail);  // room for a full notebook in any script
     $("restore").value = "";
@@ -531,7 +622,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   $("wipe").addEventListener("click", function () {
     if (!confirm("Delete all ClueCaboodle data on this device?")) return;
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); } catch (e) { say("Could not delete the data on this device."); return; }
-    held = false; last = null; data = fresh(); $("cards").textContent = ""; paint(); say("All deleted.");
+    held = false; last = null; data = fresh(); cleared.at = -1; $("paste").value = ""; $("cards").textContent = ""; paint(); say("All deleted.");
   });
   $("look").addEventListener("click", function () {
     var cur = root.getAttribute("data-look") || look;
@@ -542,7 +633,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     if (e.key === STORE || e.key === null) reload();
   });
   try { var mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)"); if (mq && mq.addEventListener) mq.addEventListener("change", function () { if (!readLook()) { look = sys(); paintLook(); } }); } catch (e) {}
-  paintLook(); show("dicebox"); data = load(); paint();
+  paintLook(); show("dicebox"); data = load(); paint(); fromAddress();
 })();
 </script>
 </body>

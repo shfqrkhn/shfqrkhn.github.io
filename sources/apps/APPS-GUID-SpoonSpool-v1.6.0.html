@@ -229,6 +229,8 @@ label{cursor:pointer}
 .free{display:flex;gap:var(--s3);align-items:end;flex-wrap:wrap;font-family:var(--sans);font-size:var(--t-sm);margin-bottom:var(--s4)}
 .free label{display:flex;flex-direction:column;gap:var(--s1);cursor:default}
 .free input{width:6rem}
+.timing>summary{min-height:44px;line-height:44px;cursor:pointer;font-weight:600}
+.timing input[type=datetime-local]{width:14rem;max-width:100%;min-height:44px;padding:0 var(--s2);background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:var(--r-ctl);font-family:var(--sans);font-size:var(--t-body)}
 .field-label{display:block;font-family:var(--sans);font-size:var(--t-sm);font-weight:600;margin-bottom:var(--s2)}
 
 /* footer */
@@ -371,6 +373,28 @@ body.cooking .step p{font-size:1.25rem}
       </div>
       <p id="dough-out" role="status"></p>
       <p class="note">Percentages are of the flour weight. Yeast means instant dry yeast.</p>
+    </details>
+    <details id="kimchi" class="timing">
+      <summary>Crock Clock: kimchi timing</summary>
+      <div class="free">
+        <label>Packed into jars on<input type="datetime-local" id="kimchi-start"></label>
+      </div>
+      <div id="kimchi-out" role="status"></div>
+      <p class="note">General timings, not a test of your jar. Follow your recipe, including its salt amount. Throw it out if there is mould, a bad smell that is not the usual sour one, or an unusual texture. Anyone at higher risk from foodborne illness should ask a health professional.</p>
+      <p class="note">Source: <a href="https://fieldreport.caes.uga.edu/publications/C1362/homemade-kimchi-a-science-based-guide-to-safe-fermentation/" rel="noopener noreferrer">University of Georgia Cooperative Extension, Homemade kimchi: a science-based guide to safe fermentation</a> (Circular 1362, August 2025), read 2026-12-26. It gives no longest storage time.</p>
+    </details>
+    <details id="rise" class="timing">
+      <summary>Rise Rewinder: dough timing</summary>
+      <p class="note">Put in your recipe's own times. This only counts backwards from when you want to eat.</p>
+      <div class="free">
+        <label>Eat at<input type="datetime-local" id="rise-eat"></label>
+        <label>First rise, room (hours)<input type="number" id="rise-bulk" min="0" max="240" step="0.25" inputmode="decimal"></label>
+        <label>In the fridge (hours)<input type="number" id="rise-cold" value="0" min="0" max="240" step="0.25" inputmode="decimal"></label>
+        <label>Final proof (hours)<input type="number" id="rise-proof" min="0" max="240" step="0.25" inputmode="decimal"></label>
+        <label>Bake (minutes)<input type="number" id="rise-bake" value="0" min="0" max="1440" step="1" inputmode="numeric"></label>
+      </div>
+      <div id="rise-out" role="status"></div>
+      <p class="note">No alarm sounds. Dough speed changes with temperature, flour and yeast: go by how the dough looks.</p>
     </details>
   </section>
   <div id="recipe-view" hidden>
@@ -1593,6 +1617,46 @@ function showView(first){
   }
   ids.forEach(function(k){$('#dough-'+k).addEventListener('input',paint);});
   paint();
+})();
+/* kimchi and dough timing: worked out on screen only, nothing is saved */
+(function(){
+  var HOUR=3600000;
+  function when(t){return t.toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}
+  function day(t){return t.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});}
+  function at(id){var s=$('#'+id).value,t=s?new Date(s):null;return t&&!isNaN(t.getTime())?t:null;}
+  function say(box,text,rows){
+    var out=$(box);out.textContent='';
+    if(text){var p=document.createElement('p');p.textContent=text;out.appendChild(p);}
+    if(rows){var ul=document.createElement('ul');rows.forEach(function(r){var li=document.createElement('li');li.textContent=r;ul.appendChild(li);});out.appendChild(ul);}
+  }
+  function kimchi(){
+    var start=at('kimchi-start');
+    if(!start){say('#kimchi-out','Enter when you packed the jars.');return;}
+    function later(days){var t=new Date(start);t.setDate(t.getDate()+days);return t;}
+    say('#kimchi-out','',[
+      'Until '+when(new Date(start.getTime()+48*HOUR))+': room temperature, jar loosely covered (first 48 hours). Bubbles often show in the first 1 to 2 days.',
+      'Then: into the fridge at 5 \u00b0C (41 \u00b0F) or colder.',
+      'About '+day(later(5))+' to '+day(later(7))+' (days 5 to 7): tangier and softer.',
+      'About '+day(later(14))+' (2 weeks): usually sour enough, below pH 4.6, to stop most harmful germs. Before then it may not be.'
+    ]);
+  }
+  function rise(){
+    var eat=at('rise-eat'),n={},ok=true;
+    [['bulk',240],['cold',240],['proof',240],['bake',1440]].forEach(function(k){
+      var s=$('#rise-'+k[0]).value,x=s===''?NaN:Number(s);
+      if(!(x>=0&&x<=k[1])){ok=false;}n[k[0]]=x;
+    });
+    if(!eat||!ok){say('#rise-out','Enter when you want to eat and the times from your recipe (0 or more).');return;}
+    var bake=new Date(eat.getTime()-n.bake*60000),proof=new Date(bake.getTime()-n.proof*HOUR),
+      cold=new Date(proof.getTime()-n.cold*HOUR),mix=new Date(cold.getTime()-n.bulk*HOUR);
+    var rows=[when(mix)+': Mix the dough and start the first rise'];
+    if(n.cold>0){rows.push(when(cold)+': Into the fridge');}
+    rows.push(when(proof)+': Shape and start the final proof',when(bake)+': Bake',when(eat)+': Eat');
+    say('#rise-out',mix.getTime()<Date.now()?'The time to mix has already passed: choose a later time to eat.':'',rows);
+  }
+  $('#kimchi-start').addEventListener('input',kimchi);
+  ['eat','bulk','cold','proof','bake'].forEach(function(k){$('#rise-'+k).addEventListener('input',rise);});
+  kimchi();rise();
 })();
 window.addEventListener('hashchange',function(){showView(false);});
 (function(){

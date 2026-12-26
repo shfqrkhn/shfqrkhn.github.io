@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LckqS9vSsxph9j6EnOC9UGeRMvEANa8pgbXn2wvVMAY='; style-src 'sha256-HYSMGW+Ceo6RTUh2wgvxYON7G1y96jHbL7t1irCW+rM='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0cWyHQlWGrYqs+69w3uZyyNV3n0p2hDgE9t5o2Oy8iQ='; style-src 'sha256-xHPz1PLGIrhTzeAIoZm/Yh5fr/JXoaVjbeg9pPSr5mk='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Runs, food and health log that stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -148,6 +148,7 @@ select,input[type=text],input[type=number],input[type=date]{font:inherit;color:i
 #trend text{fill:var(--fg);font:12px var(--type-ui)}
 .note{color:var(--mut);font-size:.9rem}
 #msg{min-height:1.5em;margin:var(--s2) 0}
+#offLink,.off{display:inline-block;min-height:44px;line-height:44px}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 </style>
 </head>
@@ -192,6 +193,14 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <div class="fields"><label>Day <input id="mealDate" type="date"></label></div>
       <p id="totals"></p>
       <ul class="items" id="meals"></ul>
+      <h3>Barcode Burrow</h3>
+      <p class="note">Optional. Type the number under a barcode. A barcode you have saved before fills in your own earlier entry.</p>
+      <div class="fields">
+        <label>Barcode (8 to 14 digits) <input id="barcode" type="text" inputmode="numeric" autocomplete="off" maxlength="20"></label>
+        <label id="scanBox" hidden>Scan from a photo <input id="scan" type="file" accept="image/*" capture="environment"></label>
+      </div>
+      <p><a id="offLink" target="_blank" rel="noopener noreferrer" hidden>Look up this barcode on Open Food Facts</a></p>
+      <p class="note">The link opens Open Food Facts, a public database that anyone can edit, so check it against the label. This page fetches nothing from it.</p>
       <div class="fields">
         <label>Meal <input id="mealName" type="text" maxlength="200"></label>
         <label>Calories (kcal, optional) <input id="kcal" type="number" min="0" max="20000" step="any" inputmode="decimal"></label>
@@ -282,6 +291,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   }
   function sessionsOf(plan) { return [].concat.apply([], build(plan.goal, plan.start).map(function (w) { return w.sessions; })); }
 
+  var BARCODE = /^[0-9]{8,14}$/;
   function fresh() { return { app: "squatsquirrel", schema: 1, plan: null, meals: [], health: [] }; }
 
   // One validator for storage and restore: returns a clean copy or throws.
@@ -299,7 +309,11 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var keys = sessionsOf(v).map(function (s) { return s.key; }), seen = {};
     return { goal: v.goal, start: v.start, done: arr(v.done, keys.length, function (k) { need(keys.indexOf(k) >= 0 && !has(seen, k)); seen[k] = 1; return k; }) };
   }
-  function cleanMeal(m) { obj(m); return { date: day(m.date), name: str(m.name, 200, true), kcal: opt(m.kcal, 0, 20000), protein: opt(m.protein, 0, 1000) }; }
+  function cleanMeal(m) {
+    obj(m); var out = { date: day(m.date), name: str(m.name, 200, true), kcal: opt(m.kcal, 0, 20000), protein: opt(m.protein, 0, 1000) };
+    if (m.barcode !== undefined) { need(typeof m.barcode === "string" && BARCODE.test(m.barcode)); out.barcode = m.barcode; }
+    return out;
+  }
   function cleanEntry(h) { obj(h); return { date: day(h.date), name: str(h.name, 60, true), value: num(h.value, -1e9, 1e9), unit: str(h.unit, 20), note: str(h.note, 500) }; }
   function clean(v) {
     obj(v); need(v.app === "squatsquirrel" && v.schema === 1);
@@ -437,7 +451,9 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       if (m.kcal === null) noKcal++; else kcal += m.kcal;
       if (m.protein === null) noProtein++; else protein += m.protein;
       var li = el("li"), extra = [m.kcal === null ? null : m.kcal + " kcal", m.protein === null ? null : m.protein + " g protein"].filter(Boolean).join(", ");
-      li.appendChild(el("div", m.name + (extra ? " (" + extra + ")" : ""))); li.appendChild(removeButton(m.name, "meals", m)); box.appendChild(li);
+      var text = el("div", m.name + (extra ? " (" + extra + ")" : ""));
+      if (m.barcode) { var a = offAnchor(el("a", "Barcode " + m.barcode, "off"), m.barcode); text.appendChild(document.createTextNode(" ")); text.appendChild(a); }
+      li.appendChild(text); li.appendChild(removeButton(m.name, "meals", m)); box.appendChild(li);
     });
     $("totals").textContent = !count ? "No meals for this day." : "Day total: " + round(kcal) + " kcal, " + round(protein) + " g protein." +
       (noKcal || noProtein ? " Not counted: " + noKcal + " without calories, " + noProtein + " without protein." : "");
@@ -446,11 +462,41 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   function addMeal() {
     var m;
     if (data.meals.length >= 5000) { say("The diary is full (5000 meals). Save a copy, then remove some."); return; }
-    try { m = cleanMeal({ date: $("mealDate").value, name: $("mealName").value.trim(), kcal: optional("kcal"), protein: optional("protein") }); }
+    var code = typed();
+    if (code && !BARCODE.test(code)) { say("A barcode is 8 to 14 digits. Correct it or leave it empty."); return; }
+    try { m = cleanMeal({ date: $("mealDate").value, name: $("mealName").value.trim(), kcal: optional("kcal"), protein: optional("protein"), barcode: code || undefined }); }
     catch (e) { say("Give a day and a meal name. Calories 0 to 20000 and protein 0 to 1000, or leave them empty."); return; }
     say("");
     if (!commit(function () { data.meals.push(m); })) return;
-    $("mealName").value = $("kcal").value = $("protein").value = ""; paintFood();
+    $("mealName").value = $("kcal").value = $("protein").value = $("barcode").value = ""; paintLink(); paintFood();
+  }
+
+  // ----- barcode: the diary itself is the memory, so backup, restore and delete all cover it -----
+  function typed() { return $("barcode").value.replace(/\s+/g, ""); }
+  function offAnchor(a, code) { a.href = "https://world.openfoodfacts.org/product/" + code; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+  function paintLink() {
+    var code = typed(), link = $("offLink"), ok = BARCODE.test(code);
+    link.hidden = !ok; if (ok) offAnchor(link, code); else link.removeAttribute("href");
+  }
+  function recall() {
+    paintLink();
+    var code = typed(), mine = BARCODE.test(code) ? data.meals.filter(function (m) { return m.barcode === code; }) : [];
+    if (!mine.length) return;
+    var m = mine[mine.length - 1];
+    $("mealName").value = m.name; $("kcal").value = m.kcal === null ? "" : m.kcal; $("protein").value = m.protein === null ? "" : m.protein;
+    say("Filled in from your own earlier entry. Check it before adding.");
+  }
+  function scan() {
+    var file = $("scan").files[0]; if (!file) return;
+    $("scan").value = "";
+    var none = function () { say("No barcode found in that photo. Type the number instead."); };
+    createImageBitmap(file).then(function (image) {
+      return new window.BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e"] }).detect(image);
+    }).then(function (found) {
+      var hit = found.filter(function (f) { return BARCODE.test(f.rawValue); })[0];
+      if (!hit) { none(); return; }
+      say(""); $("barcode").value = hit.rawValue; recall();
+    }).catch(none);
   }
 
   // ----- health -----
@@ -521,10 +567,13 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   $("mealDate").addEventListener("change", paintFood);
   $("mealDate").addEventListener("input", paintFood);
   $("mealAdd").addEventListener("click", addMeal);
+  $("barcode").addEventListener("input", recall);
+  $("scan").addEventListener("change", scan);
+  $("scanBox").hidden = !("BarcodeDetector" in window);
   $("hAdd").addEventListener("click", addEntry);
   $("trendName").addEventListener("change", paintTrend);
   $("csv").addEventListener("click", csv);
-  enter(["mealName", "kcal", "protein"], "mealAdd"); enter(["hName", "hValue", "hUnit", "hNote"], "hAdd");
+  enter(["barcode", "mealName", "kcal", "protein"], "mealAdd"); enter(["hName", "hValue", "hUnit", "hNote"], "hAdd");
   $("export").addEventListener("click", function () { give("squatsquirrel-copy.json", "application/json", JSON.stringify(data, null, 2)); });
   $("restore").addEventListener("change", function () {
     var file = $("restore").files[0]; if (!file) return;

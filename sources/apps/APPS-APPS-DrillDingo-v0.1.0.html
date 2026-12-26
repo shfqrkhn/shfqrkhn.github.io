@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JGyNu8++5+ceOviihj0C5n/8YZBXa90FN1HMlIF8dvM='; style-src 'sha256-A3ho1iJV/4WcwAU+c9ZiMIN9t3C0CHyYBX9Y4RPtwOQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-itNEJI3G30lJ4Dq7nq+BzKMPurtBGBcxvv0ulMyKHJ8='; style-src 'sha256-A3ho1iJV/4WcwAU+c9ZiMIN9t3C0CHyYBX9Y4RPtwOQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Short drills for tables, alphabets, clocks and sums that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -187,6 +187,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="sums">Sums</button>
       <button class="btn" type="button" data-tab="keys">Keys</button>
       <button class="btn" type="button" data-tab="accents">Accents</button>
+      <button class="btn" type="button" data-tab="memory">Memory</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -274,6 +275,44 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <p class="note" id="xCount"></p>
     </section>
 
+    <section class="card" id="tab-memory" hidden>
+      <h2>Memory games</h2>
+      <p class="note">Practice at these three tasks. Not a test of memory or health.</p>
+      <label class="field">Game <select id="memKind"><option value="nback">N-back Numbat (same letter as before?)</option><option value="names">Moniker Mongoose (names and lists)</option><option value="palace">Palace Platypus (memory palace)</option></select></label>
+
+      <div id="memN">
+        <h3>N-back Numbat</h3>
+        <p class="note">Letters show one at a time. Press Match, or the M key, when a letter is the same as the one that many steps back.</p>
+        <div class="row"><label>Steps back <select id="nBack"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label><button class="btn main" type="button" id="nStart">Start letters</button></div>
+        <p class="q" id="nQ" aria-live="assertive"></p>
+        <div class="row"><button class="btn main" type="button" id="nMatch" disabled>Match</button></div>
+        <p class="say2" id="nSay" role="status"></p>
+      </div>
+
+      <div id="memNames" hidden>
+        <h3>Moniker Mongoose</h3>
+        <p class="note">The names are random syllables, made up for practice. Study as long as you like, then hide them.</p>
+        <div class="row"><label>How many <select id="mSize"><option value="4">4</option><option value="6">6</option><option value="8">8</option></select></label><label>Ask for <select id="mMode"><option value="jobs">Who does what</option><option value="list">The whole list</option></select></label><button class="btn main" type="button" id="mStart">Show names</button></div>
+        <ul class="list" id="mStudy"></ul>
+        <div class="row"><button class="btn" type="button" id="mHide" hidden>Hide and test</button></div>
+        <div id="mAsk"></div>
+        <div class="row"><button class="btn main" type="button" id="mCheck" hidden>Check names</button></div>
+        <p class="say2" id="mSay" role="status"></p>
+      </div>
+
+      <div id="memPalace" hidden>
+        <h3>Palace Platypus</h3>
+        <p class="note">Pick places you know, in the order you would walk past them. Picture each thing at its place, then walk the route again from memory.</p>
+        <label class="field">Your places, one per line (3 to 12) <textarea id="pPlaces" maxlength="1000"></textarea></label>
+        <div class="row"><button class="btn main" type="button" id="pStart">Fill my palace</button></div>
+        <ul class="list" id="pStudy"></ul>
+        <div class="row"><button class="btn" type="button" id="pHide" hidden>Walk it from memory</button></div>
+        <div id="pAsk"></div>
+        <div class="row"><button class="btn main" type="button" id="pCheck" hidden>Check my walk</button></div>
+        <p class="say2" id="pSay" role="status"></p>
+      </div>
+    </section>
+
     <section class="card">
       <h2>Your data</h2>
       <label class="field">Restore from a copy <input id="restore" type="file" accept=".json,application/json"></label>
@@ -305,7 +344,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     capitals: CAPITALS
   };
 
-  function fresh() { return { app: "drilldingo", schema: 1, tables: TABLES.slice(), set: "nato", sound: false, misses: {}, pairs: [], best: {}, sentences: [] }; }
+  function fresh() { return { app: "drilldingo", schema: 1, tables: TABLES.slice(), set: "nato", sound: false, misses: {}, pairs: [], best: {}, sentences: [], palace: [] }; }
 
   // One validator for storage and restore: returns a clean copy or throws.
   function need(ok) { if (!ok) throw new Error("bad data"); }
@@ -326,6 +365,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       misses: map(v.misses, /^(t:([2-9]|1[0-2])x([1-9]|1[0-2])|(nato|morse|greek|capitals):[0-9]{1,2})$/, 1, 9),
       pairs: arr(v.pairs, 500, function (p) { obj(p); return { q: str(p.q, 200), a: str(p.a, 200), miss: int(p.miss, 0, 9) }; }),
       sentences: v.sentences === undefined ? [] : arr(v.sentences, 100, function (s) { return str(s, 200); }),   // absent in older copies
+      palace: v.palace === undefined ? [] : arr(v.palace, 12, function (s) { need(str(s, 60).trim()); return s; }),   // absent in older copies
       best: map(v.best, /^(add|sub|mul|div|mix)-(10|20|100)-(30|60|120)$/, 0, 10000) };
   }
 
@@ -696,12 +736,130 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   });
   ["pointerup", "pointerleave", "pointercancel"].forEach(function (name) { $("koalaOut").addEventListener(name, function () { clearTimeout(hold); }); });
 
+  // ----- memory: n-back -----
+  var LETTERS = "BFHKLQRT".split(""), back = null;
+  function stopBack() {
+    if (back) clearTimeout(back.timer);
+    back = null; $("nQ").textContent = ""; $("nMatch").disabled = true;
+  }
+  function startBack() {
+    stopBack(); $("nSay").textContent = "";
+    var n = Number($("nBack").value), seq = [], i;
+    for (i = 0; i < 20 + n; i++) {
+      var other = i >= n ? seq[i - n] : null;
+      if (other && Math.random() < 0.3) seq.push(other);
+      else { var pool = LETTERS.filter(function (l) { return l !== other; }); seq.push(pool[rand(pool.length)]); }
+    }
+    back = { n: n, seq: seq, at: -1, hit: 0, miss: 0, pressed: false, timer: 0 };
+    $("nMatch").disabled = false; stepBack();
+  }
+  function stepBack() {
+    var r = back;
+    r.at++; r.pressed = false;
+    if (r.at >= r.seq.length) {
+      var all_ = r.seq.filter(function (l, i) { return i >= r.n && r.seq[i - r.n] === l; }).length;
+      var text = "Caught " + r.hit + " of " + all_ + " matches. False alarms: " + r.miss + ".";
+      stopBack(); $("nSay").textContent = text; return;
+    }
+    $("nQ").textContent = r.seq[r.at];
+    r.timer = setTimeout(function () { $("nQ").textContent = ""; r.timer = setTimeout(stepBack, 500); }, 2000);
+  }
+  function match() {
+    var r = back; if (!r || r.pressed) return;
+    r.pressed = true;
+    if (r.at >= r.n && r.seq[r.at - r.n] === r.seq[r.at]) r.hit++; else r.miss++;
+  }
+  $("nStart").addEventListener("click", startBack);
+  $("nMatch").addEventListener("click", match);
+  $("nBack").addEventListener("change", function () { stopBack(); $("nSay").textContent = ""; });
+  window.addEventListener("keydown", function (e) {
+    if (back && (e.key === "m" || e.key === "M") && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat && $("koala").hidden) match();
+  });
+
+  // ----- memory: names, lists and the palace -----
+  var SOUNDS = "ba ko li mu ne ra to vi zu pe da fi go hu ja ce".split(" ");
+  var JOBS = ["keeps bees", "bakes bread", "fixes clocks", "paints signs", "grows melons", "plays the tuba", "mends kites", "trains parrots", "carves spoons", "maps caves", "tunes pianos", "brews tea"];
+  var THINGS = ["giant teapot", "purple umbrella", "singing cabbage", "golden boot", "frozen violin", "bouncing cheese", "knitted anchor", "glowing ladder", "tiny piano", "striped balloon", "wooden octopus", "velvet bicycle", "melting clock", "paper crown"];
+  function shuffled(list) { var a = list.slice(); for (var i = a.length - 1; i > 0; i--) { var j = rand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function ask(box, text) {
+    var lab = el("label", text, "field"), input = el("input");
+    input.type = "text"; input.autocomplete = "off"; input.maxLength = 60; lab.appendChild(input); box.appendChild(lab);
+  }
+  function answers(box) { return Array.prototype.map.call(box.querySelectorAll("input"), function (i) { return norm(i.value); }); }
+  function hideStudy(p) { $(p + "Study").hidden = true; $(p + "Hide").hidden = true; $(p + "Check").hidden = false; }
+  function clearGame(p) {
+    $(p + "Study").textContent = ""; $(p + "Study").hidden = false; $(p + "Ask").textContent = ""; $(p + "Say").textContent = "";
+    $(p + "Hide").hidden = $(p + "Check").hidden = true;
+  }
+  var cast = [], mode = "jobs";
+  $("mStart").addEventListener("click", function () {
+    var size = Number($("mSize").value), jobs = shuffled(JOBS); cast = []; mode = $("mMode").value; clearGame("m");
+    while (cast.length < size) {
+      var name = "", parts = 2 + rand(2);
+      while (parts--) name += SOUNDS[rand(SOUNDS.length)];
+      name = name.charAt(0).toUpperCase() + name.slice(1);
+      if (!cast.some(function (c) { return c.name === name; })) cast.push({ name: name, job: jobs[cast.length] });
+    }
+    cast.forEach(function (c) { $("mStudy").appendChild(el("li", mode === "jobs" ? c.name + ": " + c.job : c.name)); });
+    $("mHide").hidden = false;
+  });
+  $("mHide").addEventListener("click", function () {
+    var box = $("mAsk"); hideStudy("m");
+    if (mode === "jobs") shuffled(cast.map(function (c, i) { return i; })).forEach(function (i) { ask(box, "Who " + cast[i].job + "?"); box.lastChild.lastChild.setAttribute("data-i", i); });
+    else {
+      var lab = el("label", "Type every name you remember, one per line", "field"), area = el("textarea");
+      area.id = "mList"; area.maxLength = 1000; lab.appendChild(area); box.appendChild(lab);
+    }
+    var first = box.querySelector("input,textarea"); if (first) first.focus();
+  });
+  $("mCheck").addEventListener("click", function () {
+    var missed, extra = 0;
+    if (mode === "jobs") {
+      missed = cast.filter(function (c, i) { return norm($("mAsk").querySelector("[data-i='" + i + "']").value) !== norm(c.name); });
+    } else {
+      var said = $("mList").value.split("\n").map(norm).filter(function (s, i, a) { return s && a.indexOf(s) === i; });
+      missed = cast.filter(function (c) { return said.indexOf(norm(c.name)) < 0; });
+      extra = said.length - (cast.length - missed.length);
+    }
+    $("mSay").textContent = (cast.length - missed.length) + " of " + cast.length + " right." + (extra ? " " + extra + " not on the list." : "") +
+      (missed.length ? " Missed: " + missed.map(function (c) { return mode === "jobs" ? c.name + " " + c.job : c.name; }).join(", ") + "." : "");
+  });
+  var DOORS = ["Front door", "Hallway", "Sofa", "Kitchen table", "Bath", "Bed"], walk = [];
+  function paintMemory() {
+    stopBack(); $("nSay").textContent = ""; clearGame("m"); clearGame("p"); walk = [];
+    $("pPlaces").value = (data.palace.length ? data.palace : DOORS).join("\n");
+  }
+  $("pStart").addEventListener("click", function () {
+    var places = $("pPlaces").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+    if (places.length < 3 || places.length > 12 || places.some(function (s) { return s.length > 60; })) { say("Give 3 to 12 places, each up to 60 characters."); return; }
+    say(""); data.palace = places; if (!save()) return;
+    var things = shuffled(THINGS);
+    clearGame("p"); walk = places.map(function (p, i) { return { place: p, thing: things[i] }; });
+    walk.forEach(function (w) { $("pStudy").appendChild(el("li", w.place + ": " + w.thing)); });
+    $("pHide").hidden = false;
+  });
+  $("pHide").addEventListener("click", function () {
+    hideStudy("p"); walk.forEach(function (w) { ask($("pAsk"), "At " + w.place); });
+    $("pAsk").querySelector("input").focus();
+  });
+  $("pCheck").addEventListener("click", function () {
+    var said = answers($("pAsk"));
+    var missed = walk.filter(function (w, i) { return said[i] !== w.thing && said[i] !== w.thing.split(" ")[1]; });
+    $("pSay").textContent = (walk.length - missed.length) + " of " + walk.length + " right." +
+      (missed.length ? " Missed: " + missed.map(function (w) { return w.place + " had the " + w.thing; }).join("; ") + "." : "");
+  });
+  $("memKind").addEventListener("change", function () {
+    var kind = $("memKind").value; stopBack();
+    $("memN").hidden = kind !== "nback"; $("memNames").hidden = kind !== "names"; $("memPalace").hidden = kind !== "palace";
+  });
+
   // ----- controls -----
   function show(name) {
+    if (name !== "memory") stopBack();
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
   }
   all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
-  function paint() { paintTables(); paintFacts(); paintPairs(); paintAccent(); }
+  function paint() { paintTables(); paintFacts(); paintPairs(); paintAccent(); paintMemory(); }
 
   $("export").addEventListener("click", function () {   // always give the user their data back
     var a = document.createElement("a"), url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
