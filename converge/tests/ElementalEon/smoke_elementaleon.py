@@ -251,7 +251,10 @@ def main():
             page.click("#btnStep")
             page.wait_for_selector("#btnRestoreKept:not([hidden])", timeout=4000)
             page.click("#btnRestoreKept")
-            page.wait_for_function("h => window.__elementalEonTest.getHash().then(x => x === h)", arg=h_orig)
+            deadline = time.monotonic() + 30  # wait_for_function does not await a promise
+            while page.evaluate("() => window.__elementalEonTest.getHash()") != h_orig:
+                assert time.monotonic() < deadline, 'the pre-branch run was not restored'
+                page.wait_for_timeout(50)
 
             # Save-safety, focus and prompt regressions, each in a fresh context
             sctx = b.new_context(viewport={"width": 1280, "height": 800})
@@ -292,7 +295,10 @@ def main():
             for _ in range(3):
                 before = sp.evaluate("() => window.__elementalEonTest.getHash()")
                 sp.click("#btnRestoreKept")
-                sp.wait_for_function("h => window.__elementalEonTest.getHash().then(x => x !== h)", arg=before)
+                deadline = time.monotonic() + 30  # wait_for_function does not await a promise
+                while sp.evaluate("() => window.__elementalEonTest.getHash()") == before:
+                    assert time.monotonic() < deadline, 'restore did not change the run'
+                    sp.wait_for_timeout(50)
                 sp.evaluate("() => window.__elementalEonTest.flushSave()")
                 sp.wait_for_selector("#btnRestoreKept:not([hidden])")
                 seen.add(sp.evaluate("() => window.__elementalEonTest.getState().lastSequence"))

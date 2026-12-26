@@ -9,6 +9,7 @@ import re
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -261,7 +262,10 @@ class Built(unittest.TestCase):
                 page.evaluate("()=>navigator.serviceWorker.ready.then(()=>1)")
                 page.wait_for_function("()=>!!navigator.serviceWorker.controller")
                 page.goto(url + address + "/")
-                page.wait_for_function("u=>caches.match(u).then(r=>!!r)", arg=url + address + "/")
+                deadline = time.monotonic() + 30  # wait_for_function does not await a promise
+                while not page.evaluate("u=>caches.match(u).then(r=>!!r)", url + address + "/"):
+                    assert time.monotonic() < deadline, 'the mode page was never cached'
+                    page.wait_for_timeout(50)
                 server.shutdown()
                 server.server_close()
                 page.reload()
