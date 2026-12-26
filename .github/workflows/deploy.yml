@@ -344,6 +344,55 @@ jobs:
         env:
           PYTHONUNBUFFERED: "1"
         run: python converge/tests/ProjectPopQuiz/test_p10_projectpopquiz.py
+  page-tests:
+    if: github.event_name == 'pull_request'
+    needs: site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site-built
+          path: site
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-${{ hashFiles('requirements.txt') }}
+      - name: Install Playwright (Chromium with deps)
+        run: |
+          python -m pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+      - name: Tests per tool page (one limit per file)
+        timeout-minutes: 12
+        env:
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          failed=0
+          check() {
+            status=0
+            timeout --kill-after=10 180 "$@" || status=$?
+            if [ "$status" -eq 124 ] || [ "$status" -eq 137 ]; then
+              echo "::error::$* exceeded 180s"
+              exit "$status"
+            fi
+            if [ "$status" -ne 0 ]; then failed=1; fi
+          }
+          for module in test_ballotbadger test_bonjourbureaucrat test_breathebear test_budgetbuffalo test_buzzerbeaver test_chatterchips test_cluecaboodle test_ditherdodo test_doodledandy test_drilldingo test_filefalcon test_fizzferret test_folderflamingo test_frost_table test_gaugegoblin test_genregenie test_gizmogecko test_grumblegoose test_html_tools test_memoirmarmot test_mindmoose test_nestnewt test_pageparrot test_pantrypanda test_puzzleplatypus test_refundrhino test_retroreindeer test_squatsquirrel test_triptapir test_tuneturtle test_yarnyeti test_csp_connect_favicon test_backup_completeness test_hub_ios_install test_library_items test_sidecar_csp test_lobby_scope test_vendor_versions test_exercise_pictures test_hub_external test_ci_coverage; do
+            echo "== builder.$module"
+            check python -m unittest "builder.$module"
+          done
+          for script in test_app_frame_csp test_app_frame_factory_reset test_sw_upgrade test_update_harness; do
+            echo "== builder/$script.py"
+            check python "builder/$script.py"
+          done
+          exit "$failed"
   personalize:
     if: github.event_name == 'pull_request' && needs.scope.outputs.run_playwright_extras == 'true'
     needs: [site, scope]
@@ -417,6 +466,7 @@ jobs:
       - scope
       - selftest
       - browser
+      - page-tests
       - personalize
       - rehearsal
     if: always()
@@ -437,13 +487,14 @@ jobs:
           import json, os, sys
           needs = json.loads(os.environ["NEEDS_JSON"])
           event = os.environ["EVENT"]
-          skip = {"selftest", "browser", "personalize", "rehearsal", "scope"}
+          skip = {"selftest", "browser", "page-tests", "personalize", "rehearsal", "scope"}
           if event == "push":
               pass
           else:
               skip.discard("scope")
               skip.discard("selftest")
               skip.discard("browser")
+              skip.discard("page-tests")
               if os.environ.get("PW_EXTRAS") == "true":
                   skip.discard("personalize")
                   skip.discard("rehearsal")
