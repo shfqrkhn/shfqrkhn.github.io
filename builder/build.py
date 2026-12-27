@@ -1499,6 +1499,15 @@ for _address, _mode in MODES.items():
 if "library/body-atlas" in PAGES:  # a cut-down build without the app has no page to put them beside
     for _name in ("index.json", "bones.bin.gz", "muscles.bin.gz", "organs.bin.gz", "ATTRIBUTION.md"):
         shutil.copyfile(os.path.join(V, "vendor", "bodyparts3d", _name), os.path.join(OUT, "library", "body-atlas", _name))
+# FlexxFiles' 3D view: its own page and policy; the player and data load only when a person opens it
+if "apps/flexxfiles-workout-log" in PAGES:
+    _view = os.path.join(OUT, "apps", "flexxfiles-workout-log", "3d")
+    _pack = os.path.join(V, "vendor", "talktofit")
+    shutil.rmtree(_view, ignore_errors=True)
+    shutil.copytree(os.path.join(V, "flexxfiles", "3d"), _view)
+    shutil.copytree(_pack, os.path.join(_view, "data"), ignore=shutil.ignore_patterns("player.js", "LICENSE*"))
+    for _name in ("player.js", "LICENSE-talktofit", "LICENSE-three", "LICENSE-gym3d"):
+        shutil.copyfile(os.path.join(_pack, _name), os.path.join(_view, _name))
 import rebuild_assets
 rebuild_assets.emit(apps, VERSION)
 _r = subprocess.run([sys.executable, "-B", os.path.join(OM, "test_demo_mode_sync.py")], capture_output=True, text=True, cwd=OM)

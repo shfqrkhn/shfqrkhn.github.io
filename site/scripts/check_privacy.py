@@ -41,13 +41,31 @@ for _a in sys.argv[1:]:
         print("usage: check_privacy.py [--root <folder>]  (unknown option %s)" % _a); sys.exit(2)
 SKIP_DIRS = {".git"}
 SKIP_EXT = {".pyc", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".woff", ".woff2", ".ico"}
-# Packed numbers, not text (3D shapes written by builder/fetch_atlas.py): random bytes there look like handles and
+# Packed numbers, not text (3D shapes written by builder/fetch_atlas.py and builder/make_talktofit.py): random bytes there look like handles and
 # email addresses, so the pattern rules skip the content of these exact files. The file name and the private-name list
 # are still checked, and a changed file has another hash and is read as text again.
 BINARY_DATA = {
     "5131567ba9379b76e55d7715d84940b14970c74c0edc1a95e072f2451f4882a3",  # bodyparts3d/bones.bin.gz
     "f10ae78b311ef727275d7d0a663bd0b15b8abf9d3ddc566825281afa19f0c62d",  # bodyparts3d/muscles.bin.gz
     "52bfbeef75daaf145cd27d58c4ac3036cfffe1da5d9d49a86e82c5fa221ed43a",  # bodyparts3d/organs.bin.gz
+    "0ce7a2a3fb58d7761cc90121185db8f28f53f0021d1e680f524fa02201a01d58",  # talktofit/clips/barbell-hip-thrust-male.bin.gz
+    "7ca7a6a0aaa20447a752425c931eaf80e3955484e8b7398dbb668a9363b8f4d7",  # talktofit/clips/dumbbell-seated-overhead-press-female.bin.gz
+    "70ab111a6506f2a256bc0d5711a844ee9eb06f2d363b02f84b9e594293c05a87",  # talktofit/clips/dumbbell-seated-overhead-press-male.bin.gz
+    "aba6d3427a84a7a953b3a82a7a585e18d3aa7e670f6de48cfc885550fdc255a1",  # talktofit/clips/front-plank-on-elbows-male.bin.gz
+    "326a97a0eb1c3ce5f5af6037ce49c003211a7ac7803e177ee3c4ff48a21fdfdd",  # talktofit/clips/lat-pulldown-female.bin.gz
+    "96415f766cb6eeb97e88d9dda50cb1f47ae1a31c157606cce2facd2cf2a96451",  # talktofit/clips/lat-pulldown-male.bin.gz
+    "0a17c23fb0e899bffadafbcf98e2f41ce499c96f635abd304367ddcb859bf95f",  # talktofit/equipment/bar-heavy.bin.gz
+    "cbefad2facb18a46055b3edc093d085e9fca13db3e6326fbbed4f5b88ec60e64",  # talktofit/equipment/gym-cable-column.bin.gz
+    "3f0cabe5528d8b742bc7b2c6c285c41bbb68ad57d0afcf11de5c15fa9f4313cc",  # talktofit/equipment/gym-lat-pulldown.bin.gz
+    "34fc1e4bc9fb9a0f7d6d36714f6ac9870cb2db1612a14fb3239fd8ef17c72998",  # talktofit/equipment/gym-seated-leg-curl.bin.gz
+    "736249b8d557f7f5e0b7cb0112d51a1d14d02049e8137b5eace434d08f05d59b",  # talktofit/equipment/set-b1de100f4718.bin.gz
+    "1e8fbd0724408c8fa2c2f86ac4b8267cf7f44250fa367c51927aa8dd00925062",  # talktofit/equipment/set-ba75372099a1.bin.gz
+    "8ae2d35cf2c8b999cb2555e6d2b46a8c87b7d5bdf11dd832742f0e60c1c5b1e0",  # talktofit/rigs/body-grip-female.bin.gz
+    "a3e909ac7bc10207217a78d47773486e7657004e5dbcb0b988e68d86ef9b0491",  # talktofit/rigs/body-grip-male.bin.gz
+    "176296140c7e7680f607d6932b7840f9fba6a698d036b749dceda5b60d5c33af",  # talktofit/rigs/body-overhead-female.bin.gz
+    "cc4674e6d649f5056ae1b74f5ac7b14b09d34d6e7f1da038c969dad4380b6400",  # talktofit/rigs/body-overhead-male.bin.gz
+    "26344528ecd3b3b121a30c468555d5b6717d42e91a3957071fb07c04ffaf7a29",  # talktofit/rigs/body-palm-female.bin.gz
+    "4af2a95f8736692881603632a026c28ebc8931796d26c23f8cbf9dcdbfca7850",  # talktofit/rigs/body-palm-male.bin.gz
 }
 B64_RUN = re.compile(r"[A-Za-z0-9+/=]{200,}")
 DATA_URI = re.compile(r"(?<=;base64,)[A-Za-z0-9+/=]+")

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A rotatable 3D figure doing one planned FlexxFiles exercise.">
+<title>Rep Replay 3D view - FlexxFiles</title>
+<style>
+:root{color-scheme:light dark;font-family:system-ui,sans-serif}
+body{margin:0 auto;max-width:40rem;padding:1rem}
+h1{font-size:1.35rem;margin:.25rem 0}
+p{margin:.5rem 0}
+canvas{display:block;width:100%;aspect-ratio:1;max-height:75vh;border-radius:.75rem;background:#eef1f5}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0}
+button,.row a{min-height:44px;min-width:44px;padding:0 1rem;font:inherit;border:1px solid currentColor;border-radius:.6rem;background:transparent;color:inherit;display:inline-flex;align-items:center}
+button[aria-pressed="true"]{background:CanvasText;color:Canvas}
+small{display:block;margin-top:.75rem}
+a{color:inherit}
+</style>
+</head>
+<body>
+<p><small>Rep Replay, a 3D view of one planned exercise</small></p>
+<h1 id="name">3D view</h1>
+<p id="status" role="status">Loading...</p>
+<canvas id="view" role="img" aria-label="3D figure doing the exercise. Drag to turn it." hidden></canvas>
+<div class="row" id="tools" hidden>
+<button type="button" id="play">Pause</button>
+<button type="button" id="male" aria-pressed="false">Male body</button>
+<button type="button" id="female" aria-pressed="false">Female body</button>
+</div>
+<p id="muscles"></p>
+<p>This animation is a general illustration. It was made as code with AI in the TalktoFit project and was not checked by a coach. Follow the written guide and your own limits.</p>
+<div class="row"><a href="../">Open FlexxFiles</a></div>
+<small>Player and animations: TalktoFit, <a href="LICENSE-talktofit">MIT</a>. three.js, <a href="LICENSE-three">MIT</a>. Gym machines: gym3d, <a href="LICENSE-gym3d">MIT</a>.</small>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>
