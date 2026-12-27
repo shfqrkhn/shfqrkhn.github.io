@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-le/HU54YbQN4fO8sSzk3UMuO55h0Hf84U6WlRoEEvfE='; style-src 'sha256-8brqh4qMl932opyG+w8u60J7IuadNQgRzLMQWUYD5pQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-c1MimEgwcb3vBOT5J+8FjQN6ZbwcvlEPnp4n+2Av8Pc='; style-src 'sha256-8brqh4qMl932opyG+w8u60J7IuadNQgRzLMQWUYD5pQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Ear training, note reading, a drum pad and drum shapes you draw.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -201,6 +201,7 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
     <section class="card" id="doodle" hidden>
       <h2>Drumhead Doodle</h2>
       <p>Draw a drum skin, then hit it. The sound is a simple computer simulation of a stretched skin in that shape, not a recording of a real drum.</p>
+      <div class="field"><label for="doodle-mallet">Mallet</label><select id="doodle-mallet"><option value="hard">Hard: sharp start</option><option value="soft">Soft: gentle start</option></select></div>
       <div class="field"><label for="doodle-preset">Start from</label>
         <select id="doodle-preset"><option value="">Choose a shape</option><option value="circle">Circle</option><option value="square">Square</option><option value="triangle">Triangle</option><option value="bar">Long bar</option></select></div>
       <p class="acts"><button type="button" id="doodle-draw" aria-pressed="true">Draw</button><button type="button" id="doodle-erase" aria-pressed="false">Rub out</button><button type="button" id="doodle-clear">Clear</button></p>
@@ -272,8 +273,9 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
     });
     if (d.doodle !== undefined) {
       var k = d.doodle;
-      if (!plain(k) || typeof k.shape !== "string" || !/^[01]{576}$/.test(k.shape) || typeof k.decay !== "number" || !(k.decay >= 0.2 && k.decay <= 3)) return null;
+      if (!plain(k) || typeof k.shape !== "string" || !/^[01]{576}$/.test(k.shape) || typeof k.decay !== "number" || !(k.decay >= 0.2 && k.decay <= 3) || (k.mallet !== undefined && k.mallet !== "soft")) return null;
       out.doodle = { shape: k.shape, decay: k.decay };
+      if (k.mallet) out.doodle.mallet = k.mallet;
     }
     return ok ? out : null;
   }
@@ -435,8 +437,12 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
   // ---- Drumhead Doodle: draw a skin on a 24 by 24 grid; a finite-difference wave simulation makes its sound ----
   var SIDE = 24, CELL = 14, RATE = 8000, cursor = { x: 12, y: 12 }, painting = 1, stroke = null;
   function blank() { return new Array(SIDE * SIDE + 1).join("0"); }
-  function doodle() { var d = data.doodle; return d ? { shape: d.shape, decay: d.decay } : { shape: blank(), decay: 1 }; }
-  function synth(shape, decay) {
+  function doodle() {
+    var d = data.doodle, out = d ? { shape: d.shape, decay: d.decay } : { shape: blank(), decay: 1 };
+    if (d && d.mallet) out.mallet = d.mallet;
+    return out;
+  }
+  function synth(shape, decay, mallet) {
     var w = SIDE + 2, out = new Float32Array(Math.round(RATE * decay)), cells = [], sx = 0, sy = 0, i;
     for (i = 0; i < shape.length; i++) if (shape[i] === "1") { cells.push((Math.floor(i / SIDE) + 1) * w + i % SIDE + 1); sx += i % SIDE + 1; sy += Math.floor(i / SIDE) + 1; }
     if (!cells.length) return Array.from(out);
@@ -446,7 +452,7 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
     var strike = near(sx / cells.length - 2, sy / cells.length - 1), pickup = near(sx / cells.length + 2, sy / cells.length + 2);
     var now = new Float64Array(w * w), before = new Float64Array(w * w), next = new Float64Array(w * w);
     var keep = Math.exp(-13.8 / (decay * RATE)), top = 0, t, n, c, spare;   // 60 dB down after the ring time
-    var soft = Math.max(1, Math.sqrt(cells.length) / 5);   // mallet head grows with the drum
+    var soft = Math.max(1, Math.sqrt(cells.length) / 5) * (mallet === "soft" ? 2.5 : 1);   // mallet head grows with the drum
     cells.forEach(function (p) { var far = Math.hypot(p % w - strike % w, Math.floor(p / w) - Math.floor(strike / w)); now[p] = before[p] = Math.exp(-far * far / (2 * soft * soft)); });
     for (t = 0; t < out.length; t++) {
       for (n = 0; n < cells.length; n++) { c = cells[n]; next[c] = now[c] + keep * (now[c] - before[c]) + 0.49 * (now[c - 1] + now[c + 1] + now[c - w] + now[c + w] - 4 * now[c]); }
@@ -454,7 +460,8 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
       out[t] = now[pickup]; top = Math.max(top, Math.abs(out[t]));
     }
     var scale = top ? 0.8 / top : 0;
-    return Array.from(out, function (v) { return v * scale; });
+    var rise = mallet === "soft" ? Math.round(RATE * 0.04) : 0;   // a soft mallet fades the hit in
+    return Array.from(out, function (v, at) { return v * scale * (at < rise ? at / rise : 1); });
   }
   function drawDoodle() {
     var pad = $("doodle-pad"), g = pad.getContext("2d"), css = getComputedStyle(root), shape = doodle().shape, i;
@@ -463,7 +470,12 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
     for (i = 0; i < shape.length; i++) if (shape[i] === "1") g.fillRect(i % SIDE * CELL, Math.floor(i / SIDE) * CELL, CELL, CELL);
     if (document.activeElement === pad) { g.strokeStyle = css.getPropertyValue("--acc"); g.lineWidth = 4; g.strokeRect(cursor.x * CELL, cursor.y * CELL, CELL, CELL); }
   }
-  function keepDoodle(shape, decay) { data.doodle = { shape: shape, decay: decay }; save(); drawDoodle(); }
+  function keepDoodle(shape, decay, mallet) {
+    if (mallet === undefined) mallet = doodle().mallet;
+    data.doodle = { shape: shape, decay: decay };
+    if (mallet === "soft") data.doodle.mallet = mallet;
+    save(); drawDoodle();
+  }
   function brush(x, y) {   // a 3 by 3 dab, so a finger can draw a shape wide enough to ring
     var cells = doodle().shape.split(""), dx, dy;
     for (dy = -1; dy <= 1; dy++) for (dx = -1; dx <= 1; dx++)
@@ -479,7 +491,7 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
     var d = doodle(), size = d.shape.split("1").length - 1;
     if (!size) { $("doodle-status").textContent = "Draw a shape first."; return; }
     if (!audio()) { $("doodle-status").textContent = "This browser cannot make sound."; return; }
-    var samples = synth(d.shape, d.decay), buffer = ctx.createBuffer(1, samples.length, RATE), source = ctx.createBufferSource();
+    var samples = synth(d.shape, d.decay, d.mallet), buffer = ctx.createBuffer(1, samples.length, RATE), source = ctx.createBufferSource();
     buffer.getChannelData(0).set(samples); source.buffer = buffer; source.connect(master); source.start();
     $("doodle-status").textContent = "Hit a drum of " + size + " squares.";
   }
@@ -503,6 +515,7 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
   });
   $("doodle-clear").addEventListener("click", function () { keepDoodle(blank(), doodle().decay); });
   $("doodle-decay").addEventListener("input", function () { keepDoodle(doodle().shape, Number(this.value)); });
+  $("doodle-mallet").addEventListener("change", function () { keepDoodle(doodle().shape, doodle().decay, this.value); });
   $("doodle-hit").addEventListener("click", hitDoodle);
   $("doodle-pad").addEventListener("pointerdown", function (e) { this.setPointerCapture(e.pointerId); stroke = e.pointerId; cursor = at(e); brush(cursor.x, cursor.y); });
   $("doodle-pad").addEventListener("pointermove", function (e) {
@@ -521,7 +534,7 @@ main button.hit{background:var(--acc);color:var(--on-acc)}
     e.preventDefault();
   });
   ["focus", "blur"].forEach(function (k) { $("doodle-pad").addEventListener(k, drawDoodle); });
-  function showDoodle() { $("doodle-decay").value = doodle().decay; $("doodle-status").textContent = ""; drawDoodle(); }
+  function showDoodle() { $("doodle-decay").value = doodle().decay; $("doodle-mallet").value = doodle().mallet || "hard"; $("doodle-status").textContent = ""; drawDoodle(); }
 
   // ---- page ----
   var tab = "ear";

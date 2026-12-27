@@ -1372,7 +1372,10 @@ currentTex: currentTex,
   var TUNES = {
     twinkle: { right: [60, 60, 67, 67, 69, 69, 67, 65, 65, 64, 64, 62, 62, 60], left: [48, 48, 53, 48, 53, 48, 55, 48] },
     mary: { right: [64, 62, 60, 62, 64, 64, 64, 62, 62, 62, 64, 67, 67], left: [48, 55, 48, 55, 48, 55, 48] },
-    joy: { right: [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62], left: [48, 55, 48, 55, 48, 55, 48, 55] }
+    joy: { right: [64, 64, 65, 67, 67, 65, 64, 62, 60, 60, 62, 64, 64, 62, 62], left: [48, 55, 48, 55, 48, 55, 48, 55] },
+    buns: { right: [64, 62, 60, 64, 62, 60, 60, 60, 60, 60, 62, 62, 62, 62, 64, 62, 60], left: [48, 55, 48, 55, 48] },
+    clair: { right: [60, 60, 60, 62, 64, 62, 60, 64, 62, 62, 60], left: [48, 55, 48, 55, 48] },
+    bridge: { right: [67, 69, 67, 65, 64, 65, 67, 62, 64, 65, 64, 65, 67, 67, 69, 67, 65, 64, 65, 67, 62, 67, 64, 60], left: [48, 55, 48, 48, 55, 48] }
   };
   var WHITE = [0, 2, 4, 5, 7, 9, 11];
   function whiteIndex(n) { return Math.floor(n / 12) * 7 + WHITE.indexOf(n % 12); }
@@ -1478,14 +1481,19 @@ currentTex: currentTex,
   // ---- Warble Warden ----
   for (var m = 48; m <= 72; m++) $("ww-note").add(new Option(noteName(m), m));
   $("ww-note").value = "60";
+  Array.prototype.forEach.call($("pp-tune").options, function (o) { $("ww-kind").add(new Option("Sing " + o.text, "song:" + o.value)); });
   var sing = null;
   function wwEnd(why) {
     var s = sing; sing = null;
     closeMic();
     $("ww-start").disabled = false; $("ww-stop").disabled = true;
     if (!s) return;
+    if (s.song) { $("ww-summary").textContent = why + " Held " + s.results.filter(function (r) { return r.done; }).length + " of " + s.results.length + " notes."; return; }
     var parts = s.results.map(function (r) { return noteName(r.note) + (r.done ? " held" : " not held yet") + (r.count ? ", on average " + Math.round(r.sum / r.count) + " cents off" : ""); });
     $("ww-summary").textContent = why + " " + (s.results.some(function (r) { return r.done; }) ? "Held: " : "Heard: ") + (parts.join("; ") || "nothing") + ".";
+  }
+  function wwSing(s) {
+    return "Sing: " + noteName(s.targets[s.step]) + (s.song ? " (note " + (s.step + 1) + " of " + s.targets.length + ")" : "");
   }
   function wwPitch(hz, seconds) {
     var s = sing;
@@ -1498,24 +1506,25 @@ currentTex: currentTex,
     r.count++; r.sum += Math.abs(cents);
     var mean = s.window.reduce(function (a, b) { return a + b; }, 0) / s.window.length;
     var spread = Math.sqrt(s.window.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / s.window.length);
-    $("ww-now").textContent = "Sing: " + noteName(target) + " · heard " + noteName(Math.round(exact)) + " (" + (cents >= 0 ? "+" : "") + Math.round(cents) + " cents)";
+    $("ww-now").textContent = wwSing(s) + " · heard " + noteName(Math.round(exact)) + " (" + (cents >= 0 ? "+" : "") + Math.round(cents) + " cents)";
     $("ww-steady").textContent = cents < -25 ? "Too low: aim higher." : cents > 25 ? "Too high: aim lower." : s.window.length < 5 ? "Close." : spread > 15 ? "On pitch but wobbly." : "Steady and on pitch.";
     s.held = Math.abs(cents) <= 25 ? s.held + seconds : 0;
-    $("ww-held").value = Math.min(2, s.held);
-    if (s.held >= 2) {
+    $("ww-held").value = Math.min(2, 2 * s.held / s.need);
+    if (s.held >= s.need) {
       r.done = true; s.step++; s.held = 0; s.window = [];
       if (s.step >= s.targets.length) wwEnd("Done.");
-      else $("ww-now").textContent = "Sing: " + noteName(s.targets[s.step]);
+      else $("ww-now").textContent = wwSing(s);
     }
   }
   $("ww-play").onclick = function () { beep(sing ? sing.targets[sing.step] : Number($("ww-note").value), 1.2); };
   $("ww-start").onclick = function () {
-    var root = Number($("ww-note").value), targets = $("ww-kind").value === "steps" ? [root, root + 4, root + 7] : [root];
+    var root = Number($("ww-note").value), kind = $("ww-kind").value, name = kind.indexOf("song:") === 0 ? kind.slice(5) : "";
+    var targets = name ? TUNES[name].right.map(function (n) { return n - 60 + root; }) : kind === "steps" ? [root, root + 4, root + 7] : [root];
     openMic(wwPitch, function () { if (sing) wwEnd("Stopped."); }, function (why) { wwEnd(""); $("ww-summary").textContent = why; });
     if (!mic) return;
-    sing = { targets: targets, step: 0, held: 0, window: [], results: targets.map(function (n) { return { note: n, count: 0, sum: 0, done: false }; }) };
+    sing = { targets: targets, song: !!name, need: name ? 0.5 : 2, step: 0, held: 0, window: [], results: targets.map(function (n) { return { note: n, count: 0, sum: 0, done: false }; }) };
     this.disabled = true; $("ww-stop").disabled = false;
-    $("ww-now").textContent = "Sing: " + noteName(root); $("ww-summary").textContent = ""; $("ww-steady").textContent = "Listening."; $("ww-held").value = 0;
+    $("ww-now").textContent = wwSing(sing); $("ww-summary").textContent = ""; $("ww-steady").textContent = "Listening."; $("ww-held").value = 0;
   };
   $("ww-stop").onclick = function () { wwEnd("Stopped."); };
 
