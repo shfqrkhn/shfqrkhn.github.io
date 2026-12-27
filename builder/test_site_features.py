@@ -79,6 +79,19 @@ class SiteFeatures(OfflineFiles):
                 links = page.locator('#omnCalendars a[href$="/%s.ics"]' % cal["id"])
                 self.assertEqual(links.nth(0).bounding_box()["y"], links.nth(1).bounding_box()["y"])
 
+    def test_controls_on_other_pages_are_full_touch_size(self):
+        cases = (("library/quizzes/camera-care-check/", ".item summary"), ("library/tables/canada-frost-dates/", ".item th button, .item td button"),
+                 ("library/cook/", "#recipe-search"), ("library/promptpantry/", "button.tag, button.lnk"))
+        for path, selector in cases:
+            with self.subTest(path=path):
+                page = self.page(path)
+                page.locator(selector).first.wait_for()
+                sizes = page.eval_on_selector_all(selector, "all=>all.filter(e=>e.checkVisibility()).map(e=>{const r=e.getBoundingClientRect();"
+                                                  "return [Math.round(r.width),Math.round(r.height)]})")
+                self.assertTrue(sizes)
+                self.assertEqual([s for s in sizes if min(s) < 44], [])
+                self.assertTrue(page.evaluate(NARROW))
+
     def test_holiday_files_hold_every_listed_day_with_its_source(self):
         for cal in HOLIDAYS["calendars"]:
             with self.subTest(cal=cal["id"]):

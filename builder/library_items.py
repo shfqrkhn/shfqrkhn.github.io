@@ -15,7 +15,7 @@ import search_index
 COPY_JS = """(function(){var b=document.getElementById("copy"),s=document.getElementById("copied");
 b.hidden=false;b.addEventListener("click",function(){var t=document.getElementById("text").textContent;
 navigator.clipboard.writeText(t).then(function(){s.textContent="Copied"},function(){s.textContent="Could not copy. Select the text instead."})})})();"""
-STYLE = (".item pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid currentColor;padding:12px;"
+STYLE = (".item summary{min-height:44px;padding:10px 0}.item pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid currentColor;padding:12px;"
          "font-size:.875rem;line-height:1.5}.item pre[id]{scroll-margin-top:7rem}.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}"
          ".acts a,.acts button,.prac button,.prac label{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;"
          "border:1px solid currentColor;border-radius:0;background:transparent;color:inherit;font:inherit;cursor:pointer}"
@@ -29,7 +29,7 @@ TABLE_STYLE = (".item [type=search]{box-sizing:border-box;width:100%;min-height:
                "#totals strong{display:inline-block;margin-right:1em}"
                ".item th,.item td{text-align:left;vertical-align:top;padding:4px 3px;border-bottom:1px solid currentColor}"
                ".item th button,.item td button{font:inherit;color:inherit;background:transparent;border:0;padding:0;"
-               "min-height:44px;text-align:left;cursor:pointer}.item th button{font-weight:700}"
+               "min-height:44px;min-width:44px;text-align:left;cursor:pointer}.item th button{font-weight:700}"
                ".item td button{text-decoration:underline}.item tr.open td{overflow-wrap:anywhere}"
                ".item dt{font-weight:700}.item dd{margin:0 0 4px 12px}.item ul ul,.item td ul{padding-left:16px}")
 ENGINE = Path(__file__).resolve().parents[1] / "sources" / "engine"
