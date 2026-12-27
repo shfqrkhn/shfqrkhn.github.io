@@ -492,7 +492,7 @@ def evening_and_midnight(s):
 def place_clock(s):
     m = Mock(); t = Tab(s, m); t.add("Tokyo"); t.idle()   # Friday 00:00 in Tokyo, Thursday 10:00 on the phone
     check("the place's day is used, not the phone's", t.has("#place", "Tokyo") and "00:00" in t.text("#today") and "Sat" in t.text("#week")[:30], t.text("#week")[:60])
-    check("uncovered place says what warnings cover, with the world link", t.has("#alerts", "Warnings here cover Canada, the US, Germany and Norway only") and t.p.locator("#alerts a[href='https://severeweather.wmo.int/']").count() == 1 and not t.count("ca") and not t.count("us"), t.text("#alerts")); t.close()
+    check("uncovered place says what warnings cover, with the world link", t.has("#alerts", "Warnings here cover Canada, the US, Germany, Norway and Hong Kong only") and t.p.locator("#alerts a[href='https://severeweather.wmo.int/']").count() == 1 and not t.count("ca") and not t.count("us"), t.text("#alerts")); t.close()
 
 
 @journey
@@ -751,8 +751,8 @@ def layout_and_access(s):
         t.close()
     t = Tab(s, Mock()); csp = t.p.evaluate("()=>document.querySelector('meta[http-equiv]').content"); hosts = re.search(r"connect-src ([^;]*)", csp).group(1).split()
     want = {"https://" + h for h in ("api.open-meteo.com", "ensemble-api.open-meteo.com", "archive-api.open-meteo.com", "geocoding-api.open-meteo.com", "api.weather.gc.ca", "api.weather.gov",
-                                  "air-quality-api.open-meteo.com", "previous-runs-api.open-meteo.com", "api.brightsky.dev", "api.met.no")}
-    check("policy allows the ten services and this site, nothing else", set(hosts) - {"'self'"} == want and "unsafe" not in csp.replace("'unsafe-hashes'", ""), csp[:900])
+                                  "air-quality-api.open-meteo.com", "previous-runs-api.open-meteo.com", "api.brightsky.dev", "api.met.no", "data.weather.gov.hk")}
+    check("policy allows the eleven services and this site, nothing else", set(hosts) - {"'self'"} == want and "unsafe" not in csp.replace("'unsafe-hashes'", ""), csp[:900])
     t.p.click("#help"); h = t.text("#help-box"); need = ("90 days", "CC BY 4.0", "GeoNames", "ECMWF", "Data Source: Environment and Climate Change Canada", "National Weather Service", "MIT", "values are combined", "Canada's official", "Deutscher Wetterdienst", "MET Norway", "CAMS")
     check("Help covers logs, credits and scales", all(x in h for x in need), [x for x in need if x not in h]); t.close()
 
