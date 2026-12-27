@@ -27,6 +27,14 @@ _pages = json.loads(sw[_start:_end])
 sw_keys = set(_pages.keys())  # the worker's page table is plain JSON
 _heavy_ok = {k: {f.rstrip("/").split("/")[-1] for f in v.get("heavy") or []} for k, v in _pages.items() if isinstance(v, dict)}
 
+def _is_3d_view(top):
+    """The viewer, the player, three licences and data/: ids and packed 3D files, no other kind of file anywhere."""
+    if set(os.listdir(top)) != {"index.html", "viewer.js", "player.js", "LICENSE-talktofit", "LICENSE-three", "LICENSE-gym3d", "data"}:
+        return False
+    data = os.path.join(top, "data")
+    return set(os.listdir(data)) == {"exercises.json", "clips", "rigs", "equipment", "skins"} and all(
+        f.endswith((".json", ".bin.gz", ".jpg")) for _, _, files in os.walk(data) for f in files)
+
 expected = {}  # kind -> set of page folders
 SOFT_FILE = 25_000_000       # soft target; never fail
 WARN_FILE = 50_000_000       # warn at 50 MB per file
@@ -80,6 +88,9 @@ for a in catalog["apps"]:
         # a page built inside this one (builder/modes.json) is its own folder, holding nothing else
         extra -= {m.rsplit("/", 1)[1] for m in catalog.get("modes") or [] if m.rsplit("/", 1)[0] == rel
                   and os.listdir(os.path.join(ROOT, m)) == ["index.html"]}
+        # FlexxFiles' 3D view (builder/make_talktofit.py, copied by build.py) is allowed only with exactly these entries
+        if rel == "apps/flexxfiles-workout-log" and "3d" in extra and _is_3d_view(os.path.join(ROOT, rel, "3d")):
+            extra.discard("3d")
         if extra:
             fail(rel + " has extra files: " + ", ".join(sorted(extra)))
     if not a.get("own_pwa") and rel not in sw_keys:
