@@ -17,6 +17,17 @@ def holidays():
         return json.load(fh)
 
 
+def write_history(folder):
+    """One small file per month of builder/onthisday.json, read by the big screen only when its box is ticked."""
+    with open(os.path.join(OM, "onthisday.json"), encoding="utf-8") as fh:
+        days = json.load(fh)["days"]
+    os.makedirs(folder, exist_ok=True)
+    for month in range(1, 13):
+        part = {key[3:]: events for key, events in days.items() if int(key[:2]) == month}
+        with open(os.path.join(folder, "%02d.json" % month), "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(part, fh, ensure_ascii=False, separators=(",", ":"))
+
+
 def script():
     """The calendar writer, the holiday lists and the extras, as one piece of the hub's pinned inline script."""
     def read(name):
@@ -73,7 +84,7 @@ def settings_html(site_url):
         for c in data["calendars"])
     regions = "".join('<option value="%s">%s</option>' % (c["id"], E(c["name"])) for c in data["calendars"])
     wall = "".join('<label class="omn-check"><input type="checkbox" data-wall="%s"> %s</label>' % (k, v) for k, v in
-                   (("time", "Clock"), ("date", "Date"), ("facts", "Day facts"), ("quote", "Quote of the day")))
+                   (("time", "Clock"), ("date", "Date"), ("facts", "Day facts"), ("history", "On this day (Wikipedia)"), ("quote", "Quote of the day")))
     return (
         '<section class="omn-pointer" id="omnActions"><h4>Action Antelope: links that start a task</h4>'
         '<p>A home page address ending in #do=find&amp;q=soup opens that search. A link saves and sends nothing. '

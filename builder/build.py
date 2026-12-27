@@ -1476,6 +1476,7 @@ SHELL += ["./library/"] + ["./library/" + f for f in search_index.write(
              "archived": False, "sensitive": False}] + modes.rows(MODES), [r for r, _ in _records], css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS, courses=_courses, lessons=_lessons,
     shelves=COURSE_SHELVES, xref=COURSE_XREF) if f != "index.html"]
 hub_extras.write_calendars(os.path.join(OUT, "library", "calendars"))  # after the Library folder is rebuilt
+hub_extras.write_history(os.path.join(OUT, "library", "onthisday"))
 import library_items  # text item pages; left out of SHELL, so they are not saved offline
 library_items.write(os.path.join(OUT, "library"), _records, css=CSS, home_icon=UI("home"), look_icon=UI("look"), look_js=GJS)
 # after the Library directory, which starts its folder from empty

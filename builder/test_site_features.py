@@ -129,7 +129,38 @@ class SiteFeatures(OfflineFiles):
         self.assertTrue(page.evaluate("()=>{const d=document.getElementById('wallDlg');return d.scrollWidth<=d.clientWidth}"))
         page.keyboard.press("Escape")
         self.assertFalse(page.evaluate("()=>document.getElementById('wallDlg').open"))
-        self.assertEqual(page.evaluate(PREFS)["wall"], {"holiday": "france", "time": False, "date": False, "facts": True, "quote": False})
+        self.assertEqual(page.evaluate(PREFS)["wall"], {"holiday": "france", "time": False, "date": False, "facts": True, "history": False, "quote": False})
+
+    def test_big_screen_shows_that_days_history_only_when_asked(self):
+        asked = []
+        page = self.page("#settings")
+        page.on("request", lambda r: "/onthisday/" in r.url and asked.append(r.url))
+        page.click("#wallOpen")
+        page.click("#wallClose")
+        self.assertEqual(asked, [])
+        page.check('[data-wall="history"]')
+        page.clock.set_fixed_time("2026-07-20T12:00:00")
+        page.click("#wallOpen")
+        self.wait(page, "()=>[...document.querySelectorAll('#wallBoard p')].some(p=>/Wikipedia, CC BY-SA 4.0/.test(p.getAttribute('aria-label')))")
+        said = page.eval_on_selector_all("#wallBoard p", "all=>all.map(e=>e.getAttribute('aria-label'))")
+        self.assertRegex(said[0], r"^\d{3,4}: .+")
+        self.assertIn("Wikipedia, CC BY-SA 4.0", said[-1])
+        self.assertEqual(len(asked), 1, asked)
+        self.assertTrue(asked[0].startswith(ORIGIN) and asked[0].endswith("/library/onthisday/07.json"), asked)
+        self.assertTrue(page.evaluate("()=>{const d=document.getElementById('wallDlg');return d.scrollWidth<=d.clientWidth}"))
+
+    def test_history_data_covers_every_day_and_skips_grim_entries(self):
+        grim = re.compile(r"(?i)\b(massacre|killed|killing|kills|murder\w*|assassinat\w*|bomb\w*|attacks?|shooting|execut\w*|died|dead|deaths?|war|genocide|crash\w*|disaster)\b")
+        days = 0
+        for month in range(1, 13):
+            data = json.loads((SITE / "library" / "onthisday" / ("%02d.json" % month)).read_text("utf-8"))
+            for day, events in data.items():
+                days += 1
+                self.assertTrue(1 <= len(events) <= 3, (month, day))
+                for year, words in events:
+                    self.assertIsNone(grim.search(words), words)
+                    self.assertLessEqual(len(words), 160)
+        self.assertEqual(days, 366)
 
     def test_big_screen_ignores_bad_saved_choices(self):
         page = self.page("#settings")
