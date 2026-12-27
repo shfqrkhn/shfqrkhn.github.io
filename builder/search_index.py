@@ -53,7 +53,8 @@ def record_words(record, folder=None):
         return " ".join(words)
     if record["kind"] == "guide":
         for section in data["sections"]:
-            words += [section["title"], section["text"]]
+            if section["title"] != "Sources and rights":  # the legal block names other guides' subjects
+                words += [section["title"], section["text"]]
         words += [source["title"] for source in data.get("sources") or []]
     elif record["kind"] == "table":  # column names and row names, not every cell
         words += [column["title"] for column in data["columns"]]
