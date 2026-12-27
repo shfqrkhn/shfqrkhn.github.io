@@ -26,6 +26,9 @@ READ = """url => new Promise((ok, bad) => { const i = new Image(); i.onload = ()
     try { ok(QRDecode(x.getImageData(0, 0, c.width, c.height))); } catch (e) { bad(e); } }; i.src = url; })"""
 
 
+WIKI = "https://en.wiktionary.org/w/api.php"
+
+
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -56,7 +59,10 @@ class ClueCaboodle(unittest.TestCase):
         page.set_default_timeout(4000)
         page.on("console", lambda m: m.type == "error" and self.errors.append(m.text))
         page.on("pageerror", lambda e: self.errors.append(str(e)))
+        # the one outside address, and only once a test has tapped for it
+        self.asked = False
         page.on("request", lambda r: r.url.startswith((self.url, "data:", "blob:"))
+                or (self.asked and r.url.startswith(WIKI + "?"))
                 or self.errors.append("request " + r.url))
         page.on("dialog", lambda d: d.accept())
         page.goto(self.url)
@@ -451,6 +457,37 @@ class ClueCaboodle(unittest.TestCase):
         self.click("Delete all")
         self.assertEqual(self.page.input_value("#ww-q"), "")
         self.assertEqual(out.inner_text(), "")
+
+    def test_word_wombat_shows_the_origin_only_after_a_tap(self):
+        extract = ("== English ==\n\n\n=== Etymology 1 ===\n\nFrom Middle English <b>cat</b>.\n\n"
+                   "==== Noun ====\n\ncat (plural cats)\n\n=== Etymology 2 ===\n\nClipping of catalogue.\n\n"
+                   "== French ==\n\n=== Etymology ===\n\nNot this one.")
+        replies = [{"query": {"pages": [{"title": "cat", "extract": extract}]}},
+                   {"query": {"pages": [{"title": "cat", "missing": True}]}}]
+        seen = []
+        def answer(route):
+            seen.append(route.request.url)
+            route.fulfill(json=replies[len(seen) - 1], headers={"access-control-allow-origin": "*"})
+        self.page.route(WIKI + "?*", answer)
+        self.click("Rhyme")
+        self.wombat("cat")
+        self.assertEqual(seen, [])
+        self.asked = True
+        self.click("Show the origin of cat here (asks Wiktionary)")
+        out = self.page.locator("#ww-origin")
+        out.get_by_text("Clipping of catalogue.").wait_for()
+        shown = out.inner_text()
+        self.assertIn("From Middle English <b>cat</b>.", shown)
+        self.assertNotIn("plural cats", shown)
+        self.assertNotIn("Not this one", shown)
+        self.assertIn("CC BY-SA 4.0", shown)
+        self.assertEqual(out.locator("b").count(), 0)
+        self.assertEqual(len(seen), 1)
+        self.assertIn("titles=cat", seen[0])
+        self.fits()
+        self.wombat("cat")
+        self.click("Show the origin of cat here (asks Wiktionary)")
+        self.page.locator("#ww-origin").get_by_text("no origin").wait_for()
 
     def test_word_wombat_link_and_credits(self):
         self.page.goto(self.url + "#rhymes")

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Cn2A+qlWRJ/z5WIpZyAqY0+Tz6/HevCmojFcv9fbfXU=' 'sha256-HQDOii7olx3yL9FD4LJcgBAt8RsyJcNTHh8vkVx3Abs='; style-src 'sha256-y6MHbjdTdU+nhFN0jNC3NDrii1yreCPuOS9KVMjpk6k='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://en.wiktionary.org/w/api.php; script-src 'sha256-Cn2A+qlWRJ/z5WIpZyAqY0+Tz6/HevCmojFcv9fbfXU=' 'sha256-nH/C+VEV5LSeRr+dOisBwpsKMJVPgeq/4Y39RXlu0GA='; style-src 'sha256-y6MHbjdTdU+nhFN0jNC3NDrii1yreCPuOS9KVMjpk6k='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Story dice, maps, world notes and treasure hunts that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -770,6 +770,39 @@ and Australian word list.  It is under the following copyright:
     });
     return box;
   }
+  // ----- word origin: one Wiktionary request, only when its button is tapped -----
+  function wwEnglishOrigin(text) {   // the Etymology sections of the English entry only
+    var english = false, keep = false, out = [];
+    String(text).split("\n").forEach(function (line) {
+      var head = line.match(/^(=+)\s*(.*?)\s*=+\s*$/);
+      if (head) {
+        if (head[1].length === 2) english = head[2] === "English";
+        keep = english && /^Etymology/.test(head[2]);
+      } else if (keep && line.trim()) out.push(line.trim());
+    });
+    return out;
+  }
+  function wwOrigin(word, page) {
+    var box = el("div"), out = el("div"), ask = el("button", "Show the origin of " + word + " here (asks Wiktionary)", "btn");
+    box.id = "ww-origin"; ask.type = "button"; out.setAttribute("aria-live", "polite");
+    var tell = function (text) { out.textContent = ""; out.appendChild(el("p", text)); ask.disabled = false; };
+    ask.addEventListener("click", function () {
+      ask.disabled = true; out.textContent = ""; out.appendChild(el("p", "Asking Wiktionary..."));
+      fetch("https://en.wiktionary.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&formatversion=2&origin=*&titles=" + encodeURIComponent(word), { credentials: "omit", referrerPolicy: "no-referrer" })
+        .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function (reply) {
+          var lines = wwEnglishOrigin((reply.query.pages[0] || {}).extract || "");
+          if (!lines.length) { tell("Wiktionary gave no origin for this spelling. Its page may still have one."); return; }
+          out.textContent = "";
+          lines.forEach(function (l) { out.appendChild(el("p", l)); });
+          var from = el("a", "Wiktionary"); from.href = page; from.target = "_blank"; from.rel = "noopener noreferrer"; from.className = "btn";
+          var credit = el("p", null, "note"); credit.appendChild(document.createTextNode("Text from ")); credit.appendChild(from);
+          credit.appendChild(document.createTextNode(", CC BY-SA 4.0.")); out.appendChild(credit);
+        }).catch(function () { tell("Wiktionary could not be reached. Try again when you are online."); });
+    });
+    box.appendChild(ask); box.appendChild(out);
+    return box;
+  }
   function wwClear() { wwAsked = ""; $("ww-q").value = ""; $("ww-out").textContent = ""; $("ww-status").textContent = ""; }
   $("ww-form").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -780,7 +813,8 @@ and Australian word list.  It is under the following copyright:
     link.href = "https://en.wiktionary.org/wiki/" + encodeURIComponent(q); link.target = "_blank"; link.rel = "noopener noreferrer";
     result.appendChild(el("p", "Looking...")); status.textContent = "Looking.";
     out.appendChild(el("h3", q)); out.appendChild(link);
-    out.appendChild(el("p", "Opens another website. Word Wombat holds no word histories.", "note")); out.appendChild(result);
+    out.appendChild(el("p", "Both go to another website: the link opens it, the button brings the text here. Word Wombat holds no word histories.", "note"));
+    out.appendChild(wwOrigin(q, link.href)); out.appendChild(result);
     var tell = function (text) { result.textContent = ""; result.appendChild(el("p", text)); status.textContent = text; };
     wwLoad().then(function (index) {
       if (wwAsked !== q) return;

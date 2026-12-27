@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0cWyHQlWGrYqs+69w3uZyyNV3n0p2hDgE9t5o2Oy8iQ='; style-src 'sha256-xHPz1PLGIrhTzeAIoZm/Yh5fr/JXoaVjbeg9pPSr5mk='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://world.openfoodfacts.org/api/v2/product/; script-src 'sha256-adbpmxgGVzMmLILBt83thqrJb+8CxmTeUba6H6B6IXU='; style-src 'sha256-xHPz1PLGIrhTzeAIoZm/Yh5fr/JXoaVjbeg9pPSr5mk='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Runs, food and health log that stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -200,6 +200,8 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
         <label id="scanBox" hidden>Scan from a photo <input id="scan" type="file" accept="image/*" capture="environment"></label>
       </div>
       <p><a id="offLink" target="_blank" rel="noopener noreferrer" hidden>Look up this barcode on Open Food Facts</a></p>
+      <p><button class="btn" type="button" id="offAsk" hidden>Look it up here (asks Open Food Facts)</button></p>
+      <div id="offFound" aria-live="polite"></div>
       <p class="note">The link opens Open Food Facts, a public database that anyone can edit, so check it against the label. This page fetches nothing from it.</p>
       <div class="fields">
         <label>Meal <input id="mealName" type="text" maxlength="200"></label>
@@ -474,8 +476,35 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   // ----- barcode: the diary itself is the memory, so backup, restore and delete all cover it -----
   function typed() { return $("barcode").value.replace(/\s+/g, ""); }
   function offAnchor(a, code) { a.href = "https://world.openfoodfacts.org/product/" + code; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; }
+  // one Open Food Facts request, only when its button is tapped; the name is used only if the person says so
+  var lookAsk = 0;
+  function lookShow(p) {
+    var out = $("offFound"); out.textContent = "";
+    var name = String(p.product_name || "").trim(), brand = String(p.brands || "").trim(), n = p.nutriments || {};
+    if (!name) { out.appendChild(el("p", "Open Food Facts has no product name for this barcode.")); return; }
+    out.appendChild(el("b", name)); if (brand) out.appendChild(el("div", brand));
+    var kcal = n["energy-kcal_100g"], protein = n.proteins_100g, parts = [];
+    if (typeof kcal === "number") parts.push(Math.round(kcal) + " kcal");
+    if (typeof protein === "number") parts.push(protein.toFixed(1) + " g protein");
+    if (parts.length) out.appendChild(el("div", "Per 100 g: " + parts.join(", ") + ". Your amount is for you to work out."));
+    var use = el("button", "Use this name", "btn"); use.type = "button";
+    use.addEventListener("click", function () { $("mealName").value = (brand ? name + " (" + brand + ")" : name).slice(0, 200); });
+    out.appendChild(use);
+    out.appendChild(el("p", "From Open Food Facts (ODbL), entered by volunteers. Check the pack.", "note"));
+  }
+  function lookUp() {
+    var code = typed(), mine = ++lookAsk, out = $("offFound");
+    if (!BARCODE.test(code)) return;
+    out.textContent = ""; out.appendChild(el("p", "Asking Open Food Facts..."));
+    var say1 = function (text) { if (mine === lookAsk) { out.textContent = ""; out.appendChild(el("p", text)); } };
+    fetch("https://world.openfoodfacts.org/api/v2/product/" + code + ".json?fields=product_name,brands,nutriments", { credentials: "omit", referrerPolicy: "no-referrer" })
+      .then(function (r) { if (!r.ok && r.status !== 404) throw new Error(); return r.json(); })
+      .then(function (reply) { if (mine !== lookAsk) return; if (!reply.product) say1("Open Food Facts has no product for this barcode."); else lookShow(reply.product); })
+      .catch(function () { say1("Open Food Facts could not be reached. Try again when you are online."); });
+  }
   function paintLink() {
     var code = typed(), link = $("offLink"), ok = BARCODE.test(code);
+    lookAsk++; $("offFound").textContent = ""; $("offAsk").hidden = !ok;
     link.hidden = !ok; if (ok) offAnchor(link, code); else link.removeAttribute("href");
   }
   function recall() {
@@ -568,6 +597,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   $("mealDate").addEventListener("input", paintFood);
   $("mealAdd").addEventListener("click", addMeal);
   $("barcode").addEventListener("input", recall);
+  $("offAsk").addEventListener("click", lookUp);
   $("scan").addEventListener("change", scan);
   $("scanBox").hidden = !("BarcodeDetector" in window);
   $("hAdd").addEventListener("click", addEntry);
