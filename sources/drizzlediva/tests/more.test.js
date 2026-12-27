@@ -122,6 +122,19 @@ test('Norwegian warnings keep their official colour', () => {
   eq(L.readAlerts('no', j), [{ id: 'n1', country: 'no', colour: 'orange', name: 'Gale', area: 'Coast', agency: 'MET Norway', text: 'Windy.\n\nStay in.', start: Date.parse('2026-12-24T00:00:00Z'), end: Date.parse('2026-12-25T00:00:00Z'), expires: null, level: 3 }]);
 });
 
+test('Hong Kong warnings come from its observatory', () => {
+  eq([L.services({ cc: 'HK' }), L.services({ cc: null, tz: 'Asia/Hong_Kong' })], [['hk'], ['hk']]);
+  assert.ok(L.covered({ cc: null, tz: 'Asia/Hong_Kong' }, 0, 'out'));
+  eq(A.urls.alerts('hk', { lat: 22.3, lon: 114.17 }), 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en');
+  const j = { WRAIN: { name: 'Rainstorm Warning Signal', code: 'WRAINB', type: 'Black', actionCode: 'ISSUE', issueTime: '2026-12-27T10:00:00+08:00' },
+    WCOLD: { name: 'Cold Weather Warning', code: 'WCOLD', actionCode: 'REISSUE', issueTime: '2026-12-27T09:00:00+08:00', expireTime: '2026-12-28T00:00:00+08:00' },
+    WFIRE: { name: 'Fire Danger Warning', code: 'WFIRER', type: 'Red', actionCode: 'CANCEL' } };
+  const got = L.readAlerts('hk', j);
+  eq(got.map(a => [a.id, a.name, a.level, a.end]), [['hk-WRAINB', 'Rainstorm Warning Signal: Black', 4, null], ['hk-WCOLD', 'Cold Weather Warning', 2, Date.parse('2026-12-27T16:00:00Z')]]);
+  eq([got[0].area, got[0].agency, got[0].country, got[0].start], ['Hong Kong', 'Hong Kong Observatory', 'hk', Date.parse('2026-12-27T02:00:00Z')]);
+  eq(L.readAlerts('hk', {}), []);
+});
+
 test('outside Germany the German service is read as no coverage, not a fault', async () => {
   const c = A.client({ fetch: async () => ({ ok: false, status: 404, headers: { get: () => null }, json: async () => ({ title: '404 Not Found' }) }) });
   eq(await c.get(A.urls.alerts('de', { lat: 1, lon: 1 })), { outside: true });

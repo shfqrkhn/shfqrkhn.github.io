@@ -3,7 +3,7 @@
   'use strict';
   const L = typeof module !== 'undefined' && module.exports ? require('./logic.js') : root.DDLogic;
   const HOSTS = ['api.open-meteo.com', 'ensemble-api.open-meteo.com', 'archive-api.open-meteo.com', 'geocoding-api.open-meteo.com', 'api.weather.gc.ca', 'api.weather.gov',
-    'air-quality-api.open-meteo.com', 'previous-runs-api.open-meteo.com', 'api.brightsky.dev', 'api.met.no'];
+    'air-quality-api.open-meteo.com', 'previous-runs-api.open-meteo.com', 'api.brightsky.dev', 'api.met.no', 'data.weather.gov.hk'];
   const spot = p => 'latitude=' + L.coord(p.lat) + '&longitude=' + L.coord(p.lon) + '&timezone=auto&timeformat=unixtime';
   const box = p => [p.lon - 0.05, p.lat - 0.05, p.lon + 0.05, p.lat + 0.05].map(L.coord).join(',');
   const urls = {
@@ -25,6 +25,7 @@
       if (service === 'ca') return 'https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=50&bbox=' + box(p);
       if (service === 'de') return 'https://api.brightsky.dev/alerts?lat=' + lat + '&lon=' + lon;
       if (service === 'no') return 'https://api.met.no/weatherapi/metalerts/2.0/current.json?lat=' + lat + '&lon=' + lon + '&lang=en';
+      if (service === 'hk') return 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en';
       return 'https://api.weather.gov/alerts/active?point=' + lat + ',' + lon;
     },
     aqhi: p => 'https://api.weather.gc.ca/collections/aqhi-observations-realtime/items?f=json&latest=true&limit=100&bbox=' + [p.lon - 0.7, p.lat - 0.5, p.lon + 0.7, p.lat + 0.5].map(L.coord).join(','),

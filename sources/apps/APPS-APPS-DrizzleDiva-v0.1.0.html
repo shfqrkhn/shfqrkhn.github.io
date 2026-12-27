@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-DgBHDeYsAmZO26VdMubcqIeJqJOCV/ScAAMyXWSLpwg=' 'sha256-yFU9v3g2xSEv0ImPaFT/OmLaW0CX8125973O1rCeoAg=' 'sha256-i8iWm+EOtLzOfaH30k4F1ECnLBFZrItmqlncUGpV+5I=' 'sha256-qop6Dmj7modIR4Hh51Ur8YFi3Qky6YFUEVuEsMVOVsk=' 'sha256-zY432EHAGtl5xHixpmWgwfvlFy61kvZh2K107SZ2iMA='; style-src 'sha256-Gf92XGWalmifa6VH8bEkjVyPENhrGJEus+U5s0lQ0GQ='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-yATFT5EWCFaCko298V4Lf6F+qcpu/3BiA8BYvofDqgg=' 'sha256-dMsgKEigggK7Y2s8ecNFm/Y29Rt8w8Ork8Oq7nwtxII=' 'sha256-i8iWm+EOtLzOfaH30k4F1ECnLBFZrItmqlncUGpV+5I=' 'sha256-qop6Dmj7modIR4Hh51Ur8YFi3Qky6YFUEVuEsMVOVsk=' 'sha256-qVmN9OEBW5GMyCp4vtM2l0Cugkttx/orjzsMw82xMAg='; style-src 'sha256-Gf92XGWalmifa6VH8bEkjVyPENhrGJEus+U5s0lQ0GQ='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no https://data.weather.gov.hk; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
@@ -247,6 +247,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     <li>Globe coastlines: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">Natural Earth</a> 1:110m land, public domain, simplified.</li>
     <li>German warnings: Deutscher Wetterdienst, CC BY 4.0, through <a href="https://brightsky.dev/" target="_blank" rel="noopener noreferrer">Bright Sky</a>.</li>
     <li>Norwegian warnings: <a href="https://api.met.no/doc/License" target="_blank" rel="noopener noreferrer">MET Norway, CC BY 4.0</a>.</li>
+    <li>Hong Kong warnings, headlines only: <a href="https://data.gov.hk/en/terms-and-conditions" target="_blank" rel="noopener noreferrer">Hong Kong Observatory, through DATA.GOV.HK</a>.</li>
     <li>Air quality model: CAMS ENSEMBLE data through Open-Meteo, CC BY 4.0. Air quality in Canada: Environment and Climate Change Canada.</li>
     <li>Icons: Tabler Icons, MIT.</li>
   </ul>
@@ -594,11 +595,11 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 
   /* ---- official warnings, text unchanged ---- */
   const US = ['US', 'PR', 'GU', 'VI', 'AS', 'MP', 'FM', 'MH', 'PW'];     // the US service also warns for Micronesia, the Marshall Islands and Palau
-  const services = p => (p.cc === 'CA' ? ['ca'] : US.includes(p.cc) ? ['us'] : p.cc === 'DE' ? ['de'] : p.cc === 'NO' || p.cc === 'SJ' ? ['no'] : p.cc ? []
-    : p.tz === 'Europe/Berlin' ? ['de'] : p.tz === 'Europe/Oslo' || p.tz === 'Arctic/Longyearbyen' ? ['no'] : ['ca', 'us']);
+  const services = p => (p.cc === 'CA' ? ['ca'] : US.includes(p.cc) ? ['us'] : p.cc === 'DE' ? ['de'] : p.cc === 'HK' ? ['hk'] : p.cc === 'NO' || p.cc === 'SJ' ? ['no'] : p.cc ? []
+    : p.tz === 'Asia/Hong_Kong' ? ['hk'] : p.tz === 'Europe/Berlin' ? ['de'] : p.tz === 'Europe/Oslo' || p.tz === 'Arctic/Longyearbyen' ? ['no'] : ['ca', 'us']);
   const CA_ZONES = ['Toronto', 'Vancouver', 'Edmonton', 'Winnipeg', 'Halifax', 'St_Johns', 'Regina', 'Montreal', 'Moncton', 'Whitehorse', 'Yellowknife', 'Iqaluit', 'Rankin_Inlet', 'Resolute', 'Cambridge_Bay', 'Inuvik', 'Dawson', 'Dawson_Creek', 'Fort_Nelson', 'Creston', 'Swift_Current', 'Glace_Bay', 'Goose_Bay', 'Atikokan', 'Thunder_Bay', 'Nipigon', 'Rainy_River', 'Pangnirtung', 'Blanc-Sablon', 'Coral_Harbour'].map(z => 'America/' + z);
   // us is 'ok' or 'out' (the service answers "out of bounds" outside the United States); caCount is how many Canadian warnings came back.
-  const covered = (p, caCount, us) => services(p).length > 0 && (Boolean(p.cc) || /^(de|no)$/.test(services(p)[0]) || us === 'ok' || caCount > 0 || CA_ZONES.includes(p.tz));
+  const covered = (p, caCount, us) => services(p).length > 0 && (Boolean(p.cc) || /^(de|no|hk)$/.test(services(p)[0]) || us === 'ok' || caCount > 0 || CA_ZONES.includes(p.tz));
   // Which air quality scale a spot gets: its country, or the US one when the US or Canada answers for a phone location.
   function airCountry(p, tz, al) {
     const q = Object.assign({}, p, { tz });
@@ -630,7 +631,15 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       return { id: str(p.id), country: 'no', colour, name: cap(str(p.eventAwarenessName)) || 'Weather alert', area: str(p.area), agency: 'MET Norway', text: join([p.description, p.consequences, p.instruction]), start: when(x.when && x.when.interval && x.when.interval[0]), end: when(x.when && x.when.interval && x.when.interval[1]), expires: null, level: severity(p.severity) };
     }).filter(Boolean);
   }
+  // Hong Kong: the warnings summary, whole territory, headline only.
+  function readHK(j) {
+    return Object.values(j || {}).filter(w => w && str(w.name) && w.actionCode !== 'CANCEL').map(w => {
+      const type = str(w.type), code = str(w.code);
+      return { id: 'hk-' + code, country: 'hk', colour: '', name: str(w.name) + (type ? ': ' + type : ''), area: 'Hong Kong', agency: 'Hong Kong Observatory', text: '', start: when(w.issueTime), end: when(w.expireTime), expires: null, level: type === 'Black' || /^TC(8|9|10)/.test(code) ? 4 : type === 'Red' ? 3 : 2 };
+    });
+  }
   function readAlerts(country, j, place) {
+    if (country === 'hk') return readHK(j);
     if (country === 'de') return readDE(j);
     if (country === 'no') return readNO(j);
     let features = list(j, 'features');
@@ -842,7 +851,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   'use strict';
   const L = typeof module !== 'undefined' && module.exports ? require('./logic.js') : root.DDLogic;
   const HOSTS = ['api.open-meteo.com', 'ensemble-api.open-meteo.com', 'archive-api.open-meteo.com', 'geocoding-api.open-meteo.com', 'api.weather.gc.ca', 'api.weather.gov',
-    'air-quality-api.open-meteo.com', 'previous-runs-api.open-meteo.com', 'api.brightsky.dev', 'api.met.no'];
+    'air-quality-api.open-meteo.com', 'previous-runs-api.open-meteo.com', 'api.brightsky.dev', 'api.met.no', 'data.weather.gov.hk'];
   const spot = p => 'latitude=' + L.coord(p.lat) + '&longitude=' + L.coord(p.lon) + '&timezone=auto&timeformat=unixtime';
   const box = p => [p.lon - 0.05, p.lat - 0.05, p.lon + 0.05, p.lat + 0.05].map(L.coord).join(',');
   const urls = {
@@ -864,6 +873,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       if (service === 'ca') return 'https://api.weather.gc.ca/collections/weather-alerts/items?f=json&limit=50&bbox=' + box(p);
       if (service === 'de') return 'https://api.brightsky.dev/alerts?lat=' + lat + '&lon=' + lon;
       if (service === 'no') return 'https://api.met.no/weatherapi/metalerts/2.0/current.json?lat=' + lat + '&lon=' + lon + '&lang=en';
+      if (service === 'hk') return 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php?dataType=warnsum&lang=en';
       return 'https://api.weather.gov/alerts/active?point=' + lat + ',' + lon;
     },
     aqhi: p => 'https://api.weather.gc.ca/collections/aqhi-observations-realtime/items?f=json&latest=true&limit=100&bbox=' + [p.lon - 0.7, p.lat - 0.5, p.lon + 0.7, p.lat + 0.5].map(L.coord).join(','),
@@ -1079,7 +1089,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 (function () {
   'use strict';
   const L = window.DDLogic, A = window.DDApi, D = window.OmnevumDemo, APP = 'drizzlediva-weather', KEY = 'omn.apps.drizzlediva-weather.v1';
-  const MIN = 60e3, FRESH = { fc: 15 * MIN, en: 60 * MIN, mo: 60 * MIN, al: 10 * MIN, air: 60 * MIN, pv: 60 * MIN }, LINKS = { ca: 'https://weather.gc.ca/index_e.html', us: 'https://www.weather.gov/alerts', de: 'https://www.dwd.de/EN/weather/warnings/warnings_node.html', no: 'https://www.yr.no/en/weather-warnings', world: 'https://severeweather.wmo.int/' };
+  const MIN = 60e3, FRESH = { fc: 15 * MIN, en: 60 * MIN, mo: 60 * MIN, al: 10 * MIN, air: 60 * MIN, pv: 60 * MIN }, LINKS = { ca: 'https://weather.gc.ca/index_e.html', us: 'https://www.weather.gov/alerts', de: 'https://www.dwd.de/EN/weather/warnings/warnings_node.html', no: 'https://www.yr.no/en/weather-warnings', hk: 'https://www.hko.gov.hk/en/', world: 'https://severeweather.wmo.int/' };
   const $ = id => document.getElementById(id), now = () => Date.now(), has = v => v !== null && v !== undefined;
   let demo = false, client = A.client({ fetch: (u, o) => fetch(u, o) }), blocked = false, memory = null, state = null, hot = {}, trouble = {}, busy = 0, undo = null, want = '';
 
@@ -1251,7 +1261,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 
   function drawAlerts(p, d, t, tz) {
     const box = $('alerts'), open = new Set([...box.querySelectorAll('details[open]')].map(e => e.dataset.id)), asked = L.services(Object.assign({}, p, { tz })), out = [];
-    const nowhere = () => [h('p', null, 'Warnings here cover Canada, the US, Germany and Norway only. ', link(LINKS.world, 'Warnings elsewhere'))];
+    const nowhere = () => [h('p', null, 'Warnings here cover Canada, the US, Germany, Norway and Hong Kong only. ', link(LINKS.world, 'Warnings elsewhere'))];
     if (!asked.length) return calm(box, ...nowhere());
     const got = asked.filter(s => d.al[s]), zone = tz || 'UTC', failed = asked.filter(s => fault(p, 'al-' + s)), live = L.live(got.flatMap(s => d.al[s].list), t), at = s => clockAt(d.al[s].taken, zone);
     for (const a of live) {

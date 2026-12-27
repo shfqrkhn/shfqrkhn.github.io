@@ -4,7 +4,7 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var KEY = "hub.prefs.v1";
-  var WALL = ["time", "date", "facts", "quote"];
+  var WALL = ["time", "date", "facts", "history", "quote"];
 
   function el(tag, text, cls) {
     var e = document.createElement(tag);
@@ -102,6 +102,7 @@
       var total = (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1)) / 864e5;
       out.push(["Day " + day + " of " + total + ", week " + weekNumber(now) + ", " + (total - day) + " days left"]);
     }
+    if (on.history) history(out, pad(now.getMonth() + 1), pad(now.getDate()));
     var region = $("wallHoliday").value;
     if (region && OMN_HOLIDAYS[region]) {
       var today = iso(now), next = OMN_HOLIDAYS[region].days.filter(function (d) { return d[0] >= today; })[0];
@@ -112,6 +113,21 @@
       if (q && q.textContent) out.push([q.textContent + (by && by.textContent ? " (" + by.textContent + ")" : ""), "flap-long"]);
     }
     return out.length ? out : [["Nothing is switched on. Choose what to show in Settings."]];
+  }
+  // "On this day": this site's own file for the month, asked for only while the box is ticked.
+  var months = {};
+  function history(out, month, day) {
+    var got = months[month];
+    if (got === undefined) {
+      months[month] = null;
+      fetch("./library/onthisday/" + month + ".json").then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+        .then(function (d) { months[month] = d; if (dlg.open) paint(); })
+        .catch(function () { months[month] = false; if (dlg.open) paint(); });
+    }
+    if (got === false) out.push(["On this day could not be loaded."]);
+    if (!got || !got[day]) return;
+    got[day].forEach(function (e) { out.push([e[0] + ": " + e[1], "flap-long"]); });
+    out.push(["On this day: Wikipedia, CC BY-SA 4.0, shortened", "flap-long"]);
   }
   function flaps(text, cls) {
     var row = el("p", null, "flap-row" + (cls ? " " + cls : "")), n = 0;
@@ -146,6 +162,7 @@
   }
   $("wallOpen").addEventListener("click", function () {
     board.textContent = "";
+    Object.keys(months).forEach(function (k) { if (months[k] === false) delete months[k]; });  // try again after a failure
     paint();
     dlg.showModal();
     clearInterval(timer);

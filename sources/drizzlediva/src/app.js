@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const L = window.DDLogic, A = window.DDApi, D = window.OmnevumDemo, APP = 'drizzlediva-weather', KEY = 'omn.apps.drizzlediva-weather.v1';
-  const MIN = 60e3, FRESH = { fc: 15 * MIN, en: 60 * MIN, mo: 60 * MIN, al: 10 * MIN, air: 60 * MIN, pv: 60 * MIN }, LINKS = { ca: 'https://weather.gc.ca/index_e.html', us: 'https://www.weather.gov/alerts', de: 'https://www.dwd.de/EN/weather/warnings/warnings_node.html', no: 'https://www.yr.no/en/weather-warnings', world: 'https://severeweather.wmo.int/' };
+  const MIN = 60e3, FRESH = { fc: 15 * MIN, en: 60 * MIN, mo: 60 * MIN, al: 10 * MIN, air: 60 * MIN, pv: 60 * MIN }, LINKS = { ca: 'https://weather.gc.ca/index_e.html', us: 'https://www.weather.gov/alerts', de: 'https://www.dwd.de/EN/weather/warnings/warnings_node.html', no: 'https://www.yr.no/en/weather-warnings', hk: 'https://www.hko.gov.hk/en/', world: 'https://severeweather.wmo.int/' };
   const $ = id => document.getElementById(id), now = () => Date.now(), has = v => v !== null && v !== undefined;
   let demo = false, client = A.client({ fetch: (u, o) => fetch(u, o) }), blocked = false, memory = null, state = null, hot = {}, trouble = {}, busy = 0, undo = null, want = '';
 
@@ -174,7 +174,7 @@
 
   function drawAlerts(p, d, t, tz) {
     const box = $('alerts'), open = new Set([...box.querySelectorAll('details[open]')].map(e => e.dataset.id)), asked = L.services(Object.assign({}, p, { tz })), out = [];
-    const nowhere = () => [h('p', null, 'Warnings here cover Canada, the US, Germany and Norway only. ', link(LINKS.world, 'Warnings elsewhere'))];
+    const nowhere = () => [h('p', null, 'Warnings here cover Canada, the US, Germany, Norway and Hong Kong only. ', link(LINKS.world, 'Warnings elsewhere'))];
     if (!asked.length) return calm(box, ...nowhere());
     const got = asked.filter(s => d.al[s]), zone = tz || 'UTC', failed = asked.filter(s => fault(p, 'al-' + s)), live = L.live(got.flatMap(s => d.al[s].list), t), at = s => clockAt(d.al[s].taken, zone);
     for (const a of live) {

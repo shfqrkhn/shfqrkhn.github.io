@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-O47qltzsPhkG4yEvqW0g6OovgO9zHlDs4BMvtvEWIoA='; style-src 'sha256-ddgcLc5aTEJ7bUQIWjhLb3jPhP910is+OfwxQn9DhEw='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://www.saferproducts.gov/RestWebServices/Recall; script-src 'sha256-Rqybucj9fs2tiveMd28Icvt2yc3IrY39E84dPrpD2Bs='; style-src 'sha256-ddgcLc5aTEJ7bUQIWjhLb3jPhP910is+OfwxQn9DhEw='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Home jobs, appliances and lists that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -201,11 +201,13 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       </form>
       <ul class="list" id="things-list"></ul>
       <h3>Recall Rascal</h3>
-      <p class="note">Search official recall sites for a make or model. These are search links, not an automatic alert: nothing is checked until you open one, and the words go to that site only then.</p>
+      <p class="note">Check official recall sites for a make or model. This is not an automatic alert: nothing is checked until you tap the button or open a link, and the words go to that site only then.</p>
       <div class="fields">
         <label>Brand or product <input id="rMake" type="text" maxlength="200"></label>
         <label>Recall model number <input id="rModel" type="text" maxlength="200"></label>
       </div>
+      <p><button class="btn main" type="button" id="rCheck" hidden>Check US recalls here (asks saferproducts.gov)</button></p>
+      <div id="rFound" aria-live="polite"></div>
       <p><a id="rHc" class="out" target="_blank" rel="noopener noreferrer" hidden>Search Health Canada recalls</a>
         <a id="rCpsc" class="out" target="_blank" rel="noopener noreferrer" hidden>Search US CPSC (whole site)</a></p>
       <p class="note">No result does not mean there is no recall. Try the brand alone, check the label for the exact model, and ask the maker.</p>
@@ -385,8 +387,37 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     stopEditing(list); paintList(list);
     if (result === "ok") say(LISTS[list].done + (old ? " changed." : " added."));
   }
-  // ----- recall search links: built here, opened only by the person, nothing fetched or saved -----
+  // ----- recall check: links built here; one US list request only when its button is tapped; nothing saved -----
+  var recallAsk = 0;
+  function recallShow(rows, model) {
+    var out = $("rFound"); out.textContent = "";
+    if (!rows.length) { out.appendChild(el("p", "No US recall title has those words. That does not mean there is no recall.")); return; }
+    out.appendChild(el("p", rows.length + " US recalls have those words in the title, newest first. Read the notice before deciding.", "note"));
+    var list = el("ul", null, "list");
+    rows.sort(function (a, b) { return String(b.RecallDate) < String(a.RecallDate) ? -1 : 1; }).slice(0, 20).forEach(function (r) {
+      var li = el("li"), url = null;
+      li.appendChild(el("b", String(r.Title)));
+      var says = model && (r.Title + " " + r.Description).toLowerCase().indexOf(model.toLowerCase()) >= 0;
+      li.appendChild(el("div", String(r.RecallDate).slice(0, 10) + (says ? ", mentions " + model : "")));
+      try { url = new URL(r.URL); } catch (e) { url = null; }
+      if (url && url.protocol === "https:" && url.hostname === "www.cpsc.gov") {
+        var a = el("a", "Read the notice"); a.href = url.href; a.target = "_blank"; a.rel = "noopener noreferrer"; li.appendChild(a);
+      }
+      list.appendChild(li);
+    });
+    out.appendChild(list);
+  }
+  function recallCheck() {
+    var make = $("rMake").value.trim(), model = $("rModel").value.trim(), mine = ++recallAsk, out = $("rFound");
+    if (!make) return;
+    out.textContent = ""; out.appendChild(el("p", "Asking saferproducts.gov..."));
+    fetch("https://www.saferproducts.gov/RestWebServices/Recall?format=json&RecallTitle=" + encodeURIComponent(make.toWellFormed ? make.toWellFormed() : make), { credentials: "omit", referrerPolicy: "no-referrer" })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (rows) { if (mine === recallAsk) recallShow(rows, model); })
+      .catch(function () { if (mine === recallAsk) { out.textContent = ""; out.appendChild(el("p", "The US list could not be reached. Use the search links, or try again.")); } });
+  }
   function paintRecall() {
+    recallAsk++; $("rFound").textContent = ""; $("rCheck").hidden = !$("rMake").value.trim();
     var words = [$("rMake").value.trim(), $("rModel").value.trim()].filter(Boolean).join(" ");
     [["rHc", "https://recalls-rappels.canada.ca/en/search/site?search_api_fulltext="], ["rCpsc", "https://www.cpsc.gov/search?search_api_fulltext="]].forEach(function (s) {
       var a = $(s[0]); a.hidden = !words;
@@ -505,6 +536,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     if (LISTS[k].find) $(k + "-find").addEventListener("input", function () { paintList(k); });
   });
   ["rMake", "rModel"].forEach(function (id) { $(id).addEventListener("input", paintRecall); });
+  $("rCheck").addEventListener("click", recallCheck);
   $("ics").addEventListener("click", function () {
     if (!data.jobs.length) { say("Add a job first."); return; }
     download("nestnewt-dates.ics", calendar(), "text/calendar;charset=utf-8");

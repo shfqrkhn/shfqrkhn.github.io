@@ -19,6 +19,8 @@ STORE = "omn.apps.squatsquirrel.v1"
 START = "2026-03-02"
 
 
+OFF = "https://world.openfoodfacts.org/api/v2/product/"
+
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -45,6 +47,7 @@ class SquatSquirrel(unittest.TestCase):
             viewport={"width": 390, "height": 800}, accept_downloads=True, timezone_id="Pacific/Auckland")
         self.addCleanup(ctx.close)
         self.errors = []
+        self.asked = False
         self.page = self.open()
 
     def open(self):
@@ -52,7 +55,9 @@ class SquatSquirrel(unittest.TestCase):
         page.set_default_timeout(4000)
         page.on("console", lambda m: m.type == "error" and self.errors.append(m.text))
         page.on("pageerror", lambda e: self.errors.append(str(e)))
+        # the one outside address, and only once a test has tapped for it
         page.on("request", lambda r: r.url.startswith((self.url, "data:", "blob:"))
+                or (self.asked and r.url.startswith(OFF))
                 or self.errors.append("request " + r.url))
         page.on("dialog", lambda d: d.accept())
         # 12:30 UTC on 1 March is already 2 March in Auckland.
@@ -118,7 +123,7 @@ class SquatSquirrel(unittest.TestCase):
         script = text.split("<script>")[1]
         self.assertNotIn("innerHTML", script)
         self.assertNotIn("toISOString().slice(0, 10)", script)
-        self.assertEqual([u for u in re.findall(r"https?://[^\s\"'%]+", text) if u not in ("http://www.w3.org/2000/svg", "https://world.openfoodfacts.org/product/")], [])
+        self.assertEqual([u for u in re.findall(r"https?://[^\s\"'%]+", text) if u not in ("http://www.w3.org/2000/svg", "https://world.openfoodfacts.org/product/", OFF, OFF + ";")], [])
         css = {"media", "supports", "keyframes"}
         self.assertEqual([w for w in re.findall(r"@([A-Za-z]+)", text) if w not in css], [])
         self.assertEqual(self.page.title(), "SquatSquirrel")
@@ -355,6 +360,39 @@ class SquatSquirrel(unittest.TestCase):
         self.page.evaluate("() => { window.fakeCode = ''; }")
         self.page.locator("#scan").set_input_files(photo)
         self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('No barcode')")
+
+    def test_product_lookup_asks_open_food_facts_only_after_a_tap(self):
+        seen = []
+        def answer(route):
+            seen.append(route.request.url)
+            body = ({"status": 1, "product": {"product_name": "Oat <b> bar", "brands": "Acme",
+                     "nutriments": {"energy-kcal_100g": 420.4, "proteins_100g": 9.25}}} if len(seen) == 1
+                    else {"status": 0, "status_verbose": "product not found"})
+            route.fulfill(json=body, headers={"access-control-allow-origin": "*"})
+        self.page.route(OFF + "**", answer)
+        self.page.get_by_role("button", name="Food", exact=True).click()
+        button = self.page.locator("#offAsk")
+        self.assertFalse(button.is_visible())
+        self.page.fill("#barcode", "4000000000006")
+        self.assertEqual(seen, [])
+        self.assertIn("Open Food Facts", button.inner_text())
+        self.asked = True
+        button.click()
+        out = self.page.locator("#offFound")
+        out.get_by_text("Oat <b> bar").wait_for()
+        self.assertEqual(seen, [OFF + "4000000000006.json?fields=product_name,brands,nutriments"])
+        shown = out.inner_text()
+        for part in ("Acme", "Per 100 g", "420 kcal", "9.3 g protein", "ODbL"):
+            self.assertIn(part, shown)
+        self.assertEqual(out.locator("b b").count(), 0)
+        self.assertEqual(self.page.input_value("#mealName"), "")
+        self.click("Use this name")
+        self.assertEqual(self.page.input_value("#mealName"), "Oat <b> bar (Acme)")
+        self.assertEqual(self.page.input_value("#kcal"), "")
+        self.page.fill("#barcode", "4000000000013")
+        self.assertEqual(out.inner_text(), "")
+        button.click()
+        out.get_by_text("no product").wait_for()
 
 
 if __name__ == "__main__":

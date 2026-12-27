@@ -19,6 +19,8 @@ STORE = "omn.apps.nestnewt.v1"
 TABS = ("Jobs", "Appliances", "Home map", "Collection", "Bins")
 
 
+CPSC = "https://www.saferproducts.gov/RestWebServices/Recall"
+
 class Quiet(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -53,7 +55,10 @@ class NestNewt(unittest.TestCase):
         page.set_default_timeout(4000)
         page.on("console", lambda m: m.type == "error" and self.errors.append(m.text))
         page.on("pageerror", lambda e: self.errors.append(str(e)))
+        # the one outside address, and only once a test has tapped for it
+        self.asked = False
         page.on("request", lambda r: r.url.startswith((self.url, "data:", "blob:"))
+                or (self.asked and r.url.startswith(CPSC + "?"))
                 or self.errors.append("request " + r.url))
         page.on("dialog", lambda d: d.accept() if self.accept else d.dismiss())
         page.goto(self.url)
@@ -129,7 +134,9 @@ class NestNewt(unittest.TestCase):
         self.assertEqual(re.findall(r"@(?!media\b|keyframes\b)[A-Za-z]+", text), [])
         self.assertEqual(sorted(set(re.findall(r"https?://(?!www\.w3\.org/2000/svg)[^\s\"']*", text))), [
             "https://recalls-rappels.canada.ca/en/search/site?search_api_fulltext=",
-            "https://www.cpsc.gov/search?search_api_fulltext="])
+            "https://www.cpsc.gov/search?search_api_fulltext=",
+            CPSC + ";",   # the connect-src rule
+            CPSC + "?format=json&RecallTitle="])
         self.assertEqual(self.page.title(), "NestNewt")
         self.assertIn("not encrypted", self.text("main"))
 
@@ -377,6 +384,40 @@ class NestNewt(unittest.TestCase):
         self.page.fill("#rMake", "")
         self.page.fill("#rModel", "")
         self.assertFalse(self.page.locator("#rHc").is_visible())
+
+    def test_recall_check_asks_cpsc_only_after_a_tap(self):
+        rows = [{"Title": "Acme <b> kettles recalled", "RecallDate": "2026-05-02T00:00:00",
+                 "URL": "https://www.cpsc.gov/Recalls/2026/Acme", "Description": "Model K-9 kettles."},
+                {"Title": "Acme toasters recalled", "RecallDate": "2025-01-09T00:00:00",
+                 "URL": "https://evil.example/x", "Description": "Model T1."}]
+        seen = []
+        def answer(route):
+            seen.append(route.request.url)
+            route.fulfill(json=rows if len(seen) == 1 else [], headers={"access-control-allow-origin": "*"})
+        self.page.route(CPSC + "?*", answer)
+        self.page.get_by_role("button", name="Appliances", exact=True).click()
+        button = self.page.locator("#rCheck")
+        self.assertFalse(button.is_visible())
+        self.page.fill("#rMake", "Acme")
+        self.page.fill("#rModel", "K-9")
+        self.assertEqual(seen, [])
+        self.assertIn("saferproducts.gov", button.inner_text())
+        self.asked = True
+        button.click()
+        out = self.page.locator("#rFound")
+        out.get_by_text("Acme toasters recalled").wait_for()
+        self.assertEqual(seen, [CPSC + "?format=json&RecallTitle=Acme"])
+        shown = out.inner_text()
+        self.assertIn("2026-05-02", shown)
+        self.assertIn("mentions K-9", shown)
+        self.assertEqual(shown.count("mentions K-9"), 1)
+        self.assertEqual(out.locator("b b").count(), 0)
+        self.assertEqual(out.get_by_role("link").count(), 1)
+        self.assertEqual(out.get_by_role("link").get_attribute("href"), "https://www.cpsc.gov/Recalls/2026/Acme")
+        self.page.fill("#rMake", "Zzz")
+        self.assertEqual(out.inner_text(), "")
+        button.click()
+        out.get_by_text("does not mean there is no recall").wait_for()
 
 
 if __name__ == "__main__":

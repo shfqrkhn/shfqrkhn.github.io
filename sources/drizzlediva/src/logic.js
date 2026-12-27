@@ -333,11 +333,11 @@
 
   /* ---- official warnings, text unchanged ---- */
   const US = ['US', 'PR', 'GU', 'VI', 'AS', 'MP', 'FM', 'MH', 'PW'];     // the US service also warns for Micronesia, the Marshall Islands and Palau
-  const services = p => (p.cc === 'CA' ? ['ca'] : US.includes(p.cc) ? ['us'] : p.cc === 'DE' ? ['de'] : p.cc === 'NO' || p.cc === 'SJ' ? ['no'] : p.cc ? []
-    : p.tz === 'Europe/Berlin' ? ['de'] : p.tz === 'Europe/Oslo' || p.tz === 'Arctic/Longyearbyen' ? ['no'] : ['ca', 'us']);
+  const services = p => (p.cc === 'CA' ? ['ca'] : US.includes(p.cc) ? ['us'] : p.cc === 'DE' ? ['de'] : p.cc === 'HK' ? ['hk'] : p.cc === 'NO' || p.cc === 'SJ' ? ['no'] : p.cc ? []
+    : p.tz === 'Asia/Hong_Kong' ? ['hk'] : p.tz === 'Europe/Berlin' ? ['de'] : p.tz === 'Europe/Oslo' || p.tz === 'Arctic/Longyearbyen' ? ['no'] : ['ca', 'us']);
   const CA_ZONES = ['Toronto', 'Vancouver', 'Edmonton', 'Winnipeg', 'Halifax', 'St_Johns', 'Regina', 'Montreal', 'Moncton', 'Whitehorse', 'Yellowknife', 'Iqaluit', 'Rankin_Inlet', 'Resolute', 'Cambridge_Bay', 'Inuvik', 'Dawson', 'Dawson_Creek', 'Fort_Nelson', 'Creston', 'Swift_Current', 'Glace_Bay', 'Goose_Bay', 'Atikokan', 'Thunder_Bay', 'Nipigon', 'Rainy_River', 'Pangnirtung', 'Blanc-Sablon', 'Coral_Harbour'].map(z => 'America/' + z);
   // us is 'ok' or 'out' (the service answers "out of bounds" outside the United States); caCount is how many Canadian warnings came back.
-  const covered = (p, caCount, us) => services(p).length > 0 && (Boolean(p.cc) || /^(de|no)$/.test(services(p)[0]) || us === 'ok' || caCount > 0 || CA_ZONES.includes(p.tz));
+  const covered = (p, caCount, us) => services(p).length > 0 && (Boolean(p.cc) || /^(de|no|hk)$/.test(services(p)[0]) || us === 'ok' || caCount > 0 || CA_ZONES.includes(p.tz));
   // Which air quality scale a spot gets: its country, or the US one when the US or Canada answers for a phone location.
   function airCountry(p, tz, al) {
     const q = Object.assign({}, p, { tz });
@@ -369,7 +369,15 @@
       return { id: str(p.id), country: 'no', colour, name: cap(str(p.eventAwarenessName)) || 'Weather alert', area: str(p.area), agency: 'MET Norway', text: join([p.description, p.consequences, p.instruction]), start: when(x.when && x.when.interval && x.when.interval[0]), end: when(x.when && x.when.interval && x.when.interval[1]), expires: null, level: severity(p.severity) };
     }).filter(Boolean);
   }
+  // Hong Kong: the warnings summary, whole territory, headline only.
+  function readHK(j) {
+    return Object.values(j || {}).filter(w => w && str(w.name) && w.actionCode !== 'CANCEL').map(w => {
+      const type = str(w.type), code = str(w.code);
+      return { id: 'hk-' + code, country: 'hk', colour: '', name: str(w.name) + (type ? ': ' + type : ''), area: 'Hong Kong', agency: 'Hong Kong Observatory', text: '', start: when(w.issueTime), end: when(w.expireTime), expires: null, level: type === 'Black' || /^TC(8|9|10)/.test(code) ? 4 : type === 'Red' ? 3 : 2 };
+    });
+  }
   function readAlerts(country, j, place) {
+    if (country === 'hk') return readHK(j);
     if (country === 'de') return readDE(j);
     if (country === 'no') return readNO(j);
     let features = list(j, 'features');

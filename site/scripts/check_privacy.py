@@ -12,7 +12,7 @@ is skipped with a warning (fork pull requests without secrets; runs on main use 
 """
 import gzip
 import zlib
-import functools, json, os, re, sys
+import functools, hashlib, json, os, re, sys
 from concurrent.futures import ProcessPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,6 +41,14 @@ for _a in sys.argv[1:]:
         print("usage: check_privacy.py [--root <folder>]  (unknown option %s)" % _a); sys.exit(2)
 SKIP_DIRS = {".git"}
 SKIP_EXT = {".pyc", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".woff", ".woff2", ".ico"}
+# Packed numbers, not text (3D shapes written by builder/fetch_atlas.py): random bytes there look like handles and
+# email addresses, so the pattern rules skip the content of these exact files. The file name and the private-name list
+# are still checked, and a changed file has another hash and is read as text again.
+BINARY_DATA = {
+    "5131567ba9379b76e55d7715d84940b14970c74c0edc1a95e072f2451f4882a3",  # bodyparts3d/bones.bin.gz
+    "f10ae78b311ef727275d7d0a663bd0b15b8abf9d3ddc566825281afa19f0c62d",  # bodyparts3d/muscles.bin.gz
+    "52bfbeef75daaf145cd27d58c4ac3036cfffe1da5d9d49a86e82c5fa221ed43a",  # bodyparts3d/organs.bin.gz
+}
 B64_RUN = re.compile(r"[A-Za-z0-9+/=]{200,}")
 DATA_URI = re.compile(r"(?<=;base64,)[A-Za-z0-9+/=]+")
 EMBED = re.compile(r'(<template data-kd="embed"[^>]*>)[A-Za-z0-9+/=]+(?=</template>)')
@@ -349,13 +357,17 @@ def pattern_hits(allow, p):
     text = COLOR.sub(" ", BLOB.sub(lambda k: " " if len(set(k.group(0))) >= 12 else k.group(0), raw))
     shown = rel.replace("\\", "/")
     binary = os.path.splitext(p)[1].lower() in SKIP_EXT
+    numbers = False
+    if p.endswith(".bin.gz"):
+        with open(p, "rb") as fh:
+            numbers = hashlib.sha256(fh.read()).hexdigest() in BINARY_DATA
     for kind, rx in RULES:
         if kind in ("email", "phone", "phone-run", "key", "local-path") and any(
             rx.search(norm(_RETINA.sub("", _part) if kind == "email" else _part))
             for _part in rel.replace(chr(92), "/").split("/")
         ):
             problems.append("%s: %s: the file name carries personal data" % (shown, kind))
-        if binary and kind not in ("email", "key", "local-path"):
+        if numbers or binary and kind not in ("email", "key", "local-path"):
             continue
         if kind == "key":
             scan_text = EMBED.sub(r"\1", raw)

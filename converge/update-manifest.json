@@ -47,12 +47,12 @@
       "cadence": "quarterly",
       "paths": ["sources/method/TECH-AINT-GH-SourceSifter-v*.html"],
       "meta_probe": { "file": "html_meta", "names": ["catalogue-version", "catalogue-schema-version"] },
-      "tests": ["converge/tests/SourceSifter/test_p10_sourcesifter.py", "converge/tests/SourceSifter/smoke_sourcesifter_filters.py"],
+      "tests": ["builder/test_sourcesifter_add.py", "builder/test_sifter_discovery.py"],
       "notes": "Embedded omniData JSON; follow in-file AI governance block. Do not rename bookmark folder title (BACKLOG).",
       "checklist": [
         "Vet new repos via README/licence; never install unvetted code.",
         "Edit script#omniData in the SourceSifter source; bump catalogue-version meta tags.",
-        "Run SourceSifter converge tests and full build."
+        "Run the two SourceSifter builder tests and the full build."
       ]
     },
     {
@@ -77,12 +77,12 @@
       "cadence": "monthly",
       "paths": ["sources/apps/APPS-TOOL-YapYard-v*.html"],
       "meta_probe": { "file": "html_json", "hint": "provider", "fields": ["dataVersion", "date"] },
-      "tests": ["converge/tests/PromptPlayground/test_p10_yapyard.py", "converge/tests/PromptPlayground/test_promptplayground.py"],
+      "tests": [],
       "notes": "Provider preset list (endpoints/models); prompts are user-local. Check OpenAI-compatible vendor docs.",
       "checklist": [
         "Review provider docs for endpoint/model changes.",
         "Update provider preset JSON block; bump dataVersion and date.",
-        "Run YapYard tests; confirm CSP still allows only declared connect-src targets."
+        "Run the full build; confirm CSP still allows only declared connect-src targets."
       ]
     },
     {

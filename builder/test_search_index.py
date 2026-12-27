@@ -3,12 +3,15 @@ import functools
 import gzip
 import http.server
 import json
+import sys
 import tempfile
 import threading
 import unittest
 from pathlib import Path
 
 from builder import search_index
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))  # search_index imports its neighbour catalogue
 
 ICON = "<svg></svg>"
 APPS = [
@@ -42,6 +45,17 @@ http.server.ThreadingHTTPServer.request_queue_size = 128  # why: test_offline_pa
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+class GuideWords(unittest.TestCase):
+    def test_a_guides_legal_block_is_not_searchable(self):
+        folder = Path(__file__).resolve().parents[1] / "sources/library/guide/camera-care"
+        record = json.loads((folder / "camera-care.json").read_text("utf8"))
+        legal = [s for s in record["sections"] if s["title"] == "Sources and rights"]
+        self.assertTrue(legal)
+        words = search_index.record_words(json.loads((folder / "record.json").read_text("utf8")), folder)
+        self.assertNotIn("metronome", words)
+        self.assertIn(record["sections"][0]["title"], words)
 
 
 class Directory(unittest.TestCase):

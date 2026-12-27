@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-pY7tpHnP6jpMePx4Fej2ISti03kIYYwGQcqa4Yz66oc='; style-src 'sha256-y8jeH6Rf8Bwji3g6eep3ZefMn4GFjfmw0cbbsV2JcC4='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-VXls/GnSvLOUD54MBXCSYHLWNVthXp3LLSyitpP027w='; style-src 'sha256-y8jeH6Rf8Bwji3g6eep3ZefMn4GFjfmw0cbbsV2JcC4='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Open and tidy files on your own device. Nothing is uploaded.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -571,7 +571,7 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
   // ----- Excel, PowerPoint and simple PDF text -----
   var MAX_OPEN = 40 * 1024 * 1024, MAX_CELLS = 200000, MAX_WIDE = 200;
   var MD_NOTES = {
-    pdf: "Saves only the plain words of a simple PDF. Headings, lists, tables and pictures are lost, words may be split, joined or out of order, and scans and many modern fonts cannot be read. Compare the copy with the PDF before you rely on it.",
+    pdf: "Saves the words of a simple PDF and guesses headings, lists and paragraphs from type size and line spacing. Tables and pictures are lost, words may be split, joined or out of order, and scans and many modern fonts cannot be read. Compare the copy with the PDF before you rely on it.",
     xlsx: "Makes a table for each sheet from the saved values, with the first row as its heading. Dates are written as year-month-day. Other number formats such as money and percentages, charts, pictures and notes are left out. A formula with no saved result stays empty.",
     pptx: "Saves the words, tables and speaker notes of each slide. Pictures, charts, diagrams, layout and styling are left out, and every line of a text box becomes a list item. Check the copy before you rely on it.",
     other: "Makes a plain-text .md copy with headings, lists, links and tables. Pictures and most styling are left out, so check the copy before you rely on it."
@@ -777,7 +777,33 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
     }
     return out.join("\n\n");
   }
-  // Text operators only, one paragraph for each content stream (often one page), in the order the file holds them.
+  // Larger type becomes a heading, a bullet or number starts a list line, and a wider gap starts a paragraph.
+  function pdfBlocks(pages, escape) {
+    var chars = {}, body = 0, big = [], out = [];
+    pages.forEach(function (lines) { lines.forEach(function (l) { chars[l.size] = (chars[l.size] || 0) + l.text.length; }); });
+    Object.keys(chars).forEach(function (k) { if (!body || chars[k] > chars[body]) body = +k; });
+    Object.keys(chars).forEach(function (k) { if (+k > body && +k >= body * 1.15) big.push(+k); });
+    big.sort(function (a, b) { return b - a; });
+    pages.forEach(function (lines) {
+      var open = null, last = null;
+      lines.forEach(function (l) {
+        var level = big.indexOf(l.size) >= 0 && l.text.length < 120 ? Math.min(big.indexOf(l.size) + 1, 3) : 0;
+        var item = !level && l.text.match(/^(?:([\u2022\u2023\u25e6\u25aa\u2013*-])|(\d{1,3})[.)])\s+(.*)$/);
+        var near = last && l.y <= last.y && last.y - l.y <= Math.max(l.size, last.size) * 1.7;
+        if (level) { open = { head: level, text: l.text }; out.push(open); }
+        else if (item) { open = { mark: item[1] ? "- " : item[2] + ". ", text: item[3] }; out.push(open); }
+        else if (open && !open.head && near) open.text += " " + l.text;
+        else { open = { text: l.text }; out.push(open); }
+        last = l;
+      });
+    });
+    return out.map(function (b, i) {
+      var line = (b.head ? "###".slice(0, b.head) + " " : b.mark || "") + escape(b.text);
+      var list = b.mark && out[i + 1] && out[i + 1].mark && (b.mark === "- ") === (out[i + 1].mark === "- ");
+      return line + (i + 1 === out.length ? "" : list ? "\n" : "\n\n");
+    }).join("");
+  }
+  // Text operators only, page by page in the order the file holds them.
   async function fromPdf(bytes, escape, missed) {
     var s = "", at, room = { left: MAX_OPEN }, out = [];
     for (at = 0; at < bytes.length; at += 32768) s += String.fromCharCode.apply(null, bytes.subarray(at, at + 32768));
@@ -800,14 +826,17 @@ body.paper-print .leaf+.leaf{border-left:1px dashed #999}
       }
       if (body.indexOf("BT") < 0 || body.indexOf("ET") < 0) continue;
       if (/(^|[^<])<[0-9A-Fa-f\s]+>\s*(Tj|'|"|[^\[\]]*\]\s*TJ)/.test(body)) missed.text = true;   // hex strings are font codes this reader cannot decode
-      var raw = OmnevumPdfLite.textFromContent(body);
+      var lines = OmnevumPdfLite.linesFromContent(body);
+      var raw = lines.map(function (l) { return l.text; }).join(" ");
       if (!raw) continue;
       if ((raw.match(/[\x00-\x08\x0e-\x1f]/g) || []).length > raw.length / 20) { missed.text = true; continue; }
-      var words = new TextDecoder("windows-1252").decode(Uint8Array.from(raw, function (c) { return c.charCodeAt(0); }));
-      out.push(escape(words.replace(/[\x00-\x1f]/g, "")));
+      lines.forEach(function (l) {
+        l.text = new TextDecoder("windows-1252").decode(Uint8Array.from(l.text, function (c) { return c.charCodeAt(0); })).replace(/[\x00-\x1f]/g, "");
+      });
+      out.push(lines);
     }
     if (!out.length) throw oops("Could not read any text in this PDF. It may be a scan, or use fonts this reader cannot decode.");
-    return out.join("\n\n");
+    return pdfBlocks(out, escape);
   }
   async function markdownOf(from, missed) {
     var bytes = new Uint8Array(await from.file.arrayBuffer());

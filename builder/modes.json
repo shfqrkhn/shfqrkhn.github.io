@@ -527,5 +527,16 @@
     "hue": 200,
     "blurb": "Calm sounds and ear tools: two tones, ringing pitch finder, simple hearing check, pet noise practice and slow scenes.",
     "keywords": "calm sound binaural tones tinnitus ringing ears pitch hearing check pet dog cat noise desensitisation thunder fireworks relax"
+  },
+  "library/body-atlas": {
+    "host": "library",
+    "source": "apps/APPS-GUID-AnatomyArmadillo-v*.html",
+    "title": "Anatomy Armadillo",
+    "keys": "anatomyarmadillo-body-atlas",
+    "kind": "references",
+    "topic": "health",
+    "hue": 12,
+    "blurb": "3D body atlas: turn an adult male reference body and find bones, muscles and organs by name. For learning, not medical advice.",
+    "keywords": "3d anatomy body atlas skeleton bones muscles organs femur heart liver lungs human model names"
   }
 }

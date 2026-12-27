@@ -23,6 +23,75 @@ class SiteFeatures(OfflineFiles):
             action()
         return download.value.suggested_filename, download.value.path().read_bytes().decode("utf-8")
 
+    def pinned(self, *ids):
+        page = self.page()
+        page.evaluate("ids=>localStorage.setItem('hub.yours.v1',JSON.stringify({schemaVersion:1,pins:ids,recent:[]}))", list(ids))
+        page.reload()
+        return page
+
+    def test_reorder_buttons_show_arrows_at_full_touch_size(self):
+        page = self.pinned("dicedigest-board-game-guides", "drizzlediva-weather")
+        moves = page.locator("#yoursRows li").first.locator(".yours-move")
+        self.assertEqual(moves.all_inner_texts(), ["\u2191", "\u2193"])
+        for box in (moves.nth(0).bounding_box(), moves.nth(1).bounding_box()):
+            self.assertGreaterEqual(min(box["width"], box["height"]), 44)
+        self.assertTrue(page.evaluate(NARROW))
+
+    def test_one_pin_has_nothing_to_reorder(self):
+        page = self.pinned("dicedigest-board-game-guides")
+        self.assertEqual(page.locator("#yoursRows li").count(), 1)
+        self.assertEqual(page.locator("#yoursRows .yours-move").count(), 0)
+
+    def test_every_app_row_has_a_pin_as_tall_as_its_card(self):
+        page = self.page("#apps")
+        rows = page.evaluate("()=>[...document.querySelectorAll('#panel-apps .groups li.launch')].filter(l=>l.offsetParent).map(l=>{"
+                             "const t=l.querySelector('.tile'),p=l.querySelector('button.pin');"
+                             "return [t.dataset.id,Math.round(t.getBoundingClientRect().height),p&&Math.round(p.getBoundingClientRect().height),"
+                             "getComputedStyle(t).boxShadow,p&&getComputedStyle(p).boxShadow]})")
+        self.assertTrue(rows)
+        for app, card, pin, card_shadow, pin_shadow in rows:
+            with self.subTest(app=app):
+                self.assertEqual(pin, card)
+                self.assertEqual(pin_shadow, card_shadow)
+
+    def test_a_pinned_row_and_its_pin_look_alike(self):
+        page = self.pinned("dicedigest-board-game-guides")
+        card, pin = page.evaluate("()=>['a.tile','button.pin'].map(q=>{const n=document.querySelector('#yoursRows '+q);"
+                                  "return [Math.round(n.getBoundingClientRect().height),getComputedStyle(n).boxShadow]})")
+        self.assertEqual(pin, card)
+
+    def test_an_outside_app_can_be_pinned_and_still_opens_outside(self):
+        page = self.page("#apps")
+        page.locator('#panel-apps button.pin[data-id="planepeeper-flight-map"]').click()
+        link = page.locator('#yoursRows a.tile[data-id="planepeeper-flight-map"]')
+        self.assertEqual(link.get_attribute("target"), "_blank")
+
+    def test_today_has_one_rule_between_blocks(self):
+        page = self.pinned("dicedigest-board-game-guides")
+        rules = page.evaluate("()=>['#today','#yours'].map(q=>{const s=getComputedStyle(document.querySelector(q));return [s.borderTopWidth,s.borderBottomWidth]})")
+        self.assertEqual([rules[0], rules[1][1]], [["0px", "0px"], "0px"])
+        self.assertNotEqual(rules[1][0], "0px")
+
+    def test_each_calendar_keeps_its_two_buttons_together(self):
+        page = self.page("#settings")
+        for cal in HOLIDAYS["calendars"]:
+            with self.subTest(cal=cal["id"]):
+                links = page.locator('#omnCalendars a[href$="/%s.ics"]' % cal["id"])
+                self.assertEqual(links.nth(0).bounding_box()["y"], links.nth(1).bounding_box()["y"])
+
+    def test_controls_on_other_pages_are_full_touch_size(self):
+        cases = (("library/quizzes/camera-care-check/", ".item summary"), ("library/tables/canada-frost-dates/", ".item th button, .item td button"),
+                 ("library/cook/", "#recipe-search"), ("library/promptpantry/", "button.tag, button.lnk"))
+        for path, selector in cases:
+            with self.subTest(path=path):
+                page = self.page(path)
+                page.locator(selector).first.wait_for()
+                sizes = page.eval_on_selector_all(selector, "all=>all.filter(e=>e.checkVisibility()).map(e=>{const r=e.getBoundingClientRect();"
+                                                  "return [Math.round(r.width),Math.round(r.height)]})")
+                self.assertTrue(sizes)
+                self.assertEqual([s for s in sizes if min(s) < 44], [])
+                self.assertTrue(page.evaluate(NARROW))
+
     def test_holiday_files_hold_every_listed_day_with_its_source(self):
         for cal in HOLIDAYS["calendars"]:
             with self.subTest(cal=cal["id"]):
@@ -72,6 +141,16 @@ class SiteFeatures(OfflineFiles):
             with self.subTest(path=path):
                 page.goto(ORIGIN + "/" + path)
                 self.wait(page, "()=>document.documentElement.hasAttribute('data-easy')")
+        page.set_viewport_size({"width": 360, "height": 740})
+        for path in ("apps/flexxfiles-workout-log/", "apps/stashsensei-budget/"):
+            with self.subTest("button captions fit", path=path):
+                page.goto(ORIGIN + "/" + path)
+                self.wait(page, "()=>!!document.querySelector('.ib[data-omn-cap]')")
+                # fonts differ by system, so the captions must also fit in a wide one
+                page.add_style_tag(content="html[data-easy][data-easy] button.ib[data-omn-cap]{font-family:Verdana,'DejaVu Sans',sans-serif!important;letter-spacing:.1em!important}")
+                cut = page.evaluate("()=>[...document.querySelectorAll('.ib[data-omn-cap]')].filter(b=>b.offsetParent&&b.scrollWidth>b.clientWidth+2).map(b=>b.dataset.omnCap)")
+                self.assertEqual(cut, [])
+                self.assertTrue(page.evaluate(NARROW))
         page.goto(ORIGIN + "/#settings")
         self.assertTrue(page.is_checked("#easyOn"))
         page.uncheck("#easyOn")
@@ -122,7 +201,38 @@ class SiteFeatures(OfflineFiles):
         self.assertTrue(page.evaluate("()=>{const d=document.getElementById('wallDlg');return d.scrollWidth<=d.clientWidth}"))
         page.keyboard.press("Escape")
         self.assertFalse(page.evaluate("()=>document.getElementById('wallDlg').open"))
-        self.assertEqual(page.evaluate(PREFS)["wall"], {"holiday": "france", "time": False, "date": False, "facts": True, "quote": False})
+        self.assertEqual(page.evaluate(PREFS)["wall"], {"holiday": "france", "time": False, "date": False, "facts": True, "history": False, "quote": False})
+
+    def test_big_screen_shows_that_days_history_only_when_asked(self):
+        asked = []
+        page = self.page("#settings")
+        page.on("request", lambda r: "/onthisday/" in r.url and asked.append(r.url))
+        page.click("#wallOpen")
+        page.click("#wallClose")
+        self.assertEqual(asked, [])
+        page.check('[data-wall="history"]')
+        page.clock.set_fixed_time("2026-07-20T12:00:00")
+        page.click("#wallOpen")
+        self.wait(page, "()=>[...document.querySelectorAll('#wallBoard p')].some(p=>/Wikipedia, CC BY-SA 4.0/.test(p.getAttribute('aria-label')))")
+        said = page.eval_on_selector_all("#wallBoard p", "all=>all.map(e=>e.getAttribute('aria-label'))")
+        self.assertRegex(said[0], r"^\d{3,4}: .+")
+        self.assertIn("Wikipedia, CC BY-SA 4.0", said[-1])
+        self.assertEqual(len(asked), 1, asked)
+        self.assertTrue(asked[0].startswith(ORIGIN) and asked[0].endswith("/library/onthisday/07.json"), asked)
+        self.assertTrue(page.evaluate("()=>{const d=document.getElementById('wallDlg');return d.scrollWidth<=d.clientWidth}"))
+
+    def test_history_data_covers_every_day_and_skips_grim_entries(self):
+        grim = re.compile(r"(?i)\b(massacre|killed|killing|kills|murder\w*|assassinat\w*|bomb\w*|attacks?|shooting|execut\w*|died|dead|deaths?|war|genocide|crash\w*|disaster)\b")
+        days = 0
+        for month in range(1, 13):
+            data = json.loads((SITE / "library" / "onthisday" / ("%02d.json" % month)).read_text("utf-8"))
+            for day, events in data.items():
+                days += 1
+                self.assertTrue(1 <= len(events) <= 3, (month, day))
+                for year, words in events:
+                    self.assertIsNone(grim.search(words), words)
+                    self.assertLessEqual(len(words), 160)
+        self.assertEqual(days, 366)
 
     def test_big_screen_ignores_bad_saved_choices(self):
         page = self.page("#settings")
