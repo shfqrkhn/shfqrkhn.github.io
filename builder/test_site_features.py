@@ -72,6 +72,13 @@ class SiteFeatures(OfflineFiles):
             with self.subTest(path=path):
                 page.goto(ORIGIN + "/" + path)
                 self.wait(page, "()=>document.documentElement.hasAttribute('data-easy')")
+        page.set_viewport_size({"width": 360, "height": 740})
+        for path in ("apps/flexxfiles-workout-log/", "apps/stashsensei-budget/"):
+            with self.subTest("button captions fit", path=path):
+                page.goto(ORIGIN + "/" + path)
+                self.wait(page, "()=>!!document.querySelector('.ib[data-omn-cap]')")
+                cut = page.evaluate("()=>[...document.querySelectorAll('.ib[data-omn-cap]')].filter(b=>b.offsetParent&&b.scrollWidth>b.clientWidth+2).map(b=>b.dataset.omnCap)")
+                self.assertEqual(cut, [])
         page.goto(ORIGIN + "/#settings")
         self.assertTrue(page.is_checked("#easyOn"))
         page.uncheck("#easyOn")

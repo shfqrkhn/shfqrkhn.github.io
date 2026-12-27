@@ -80,7 +80,8 @@
   var EASY = "html[data-easy]{font-size:118.75%!important}" +
     "html[data-easy] body{font-family:'Atkinson Hyperlegible Next','Atkinson Hyperlegible',Verdana,Tahoma,sans-serif!important;" +
     "line-height:1.7!important;letter-spacing:.02em;word-spacing:.08em;overflow-wrap:break-word}" +
-    "html[data-easy] :is(p,li,dd,dt,td,th,label,summary,button,input,select,textarea){font-family:inherit!important;line-height:1.6!important}";
+    "html[data-easy] :is(p,li,dd,dt,td,th,label,summary,button,input,select,textarea){font-family:inherit!important;line-height:1.6!important}" +
+    "html[data-easy] button.ib[data-omn-cap]{font-family:system-ui,sans-serif!important;letter-spacing:0;word-spacing:0}";
   var easySheet = null;
   function easy() {
     var on = read().easy === true;
