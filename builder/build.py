@@ -677,12 +677,12 @@ def tile(a, sect=False):
     if a["sensitive"]:
         return ('<li class="launch"><span class="tile held" role="img" aria-label="%s, private" style="--h:%d"><span class="ic">%s<span class="lock">%s</span></span>%s</span></li>'
                 % (E(a["title"]), hue, ico, UI("lock"), tx))
-    if a["form"] == "remote":
-        return ('<li class="launch"><a class="tile ext" href="%s" target="_blank" rel="noopener noreferrer" style="--h:%d" title="%s" data-id="%s"><span class="ic">%s<span class="lock">%s</span></span>%s</a><span class="pin" aria-hidden="true" style="visibility:hidden"></span></li>'
-                % (E(a["url"]), hue, E(a["blurb"] + " (opens another site)"), E(a["id"]), ico, UI("external"), tx))
     pin = ('<button type="button" class="pin" aria-label="Pin %s" title="Pin" data-pin-title="%s" data-id="%s" aria-pressed="false">'
            '<span class="pi" aria-hidden="true">%s</span><span class="po" aria-hidden="true">%s</span></button>'
            % (E(a["title"]), E(a["title"]), E(a["id"]), PIN_OFF, PIN_ON))
+    if a["form"] == "remote":
+        return ('<li class="launch"><a class="tile ext" href="%s" target="_blank" rel="noopener noreferrer" style="--h:%d" title="%s" data-id="%s"><span class="ic">%s<span class="lock">%s</span></span>%s</a>%s</li>'
+                % (E(a["url"]), hue, E(a["blurb"] + " (opens another site)"), E(a["id"]), ico, UI("external"), tx, pin))
     return ('<li class="launch"><a class="tile" href="./%s/" style="--h:%d" title="%s" data-id="%s"><span class="ic">%s</span>%s</a>%s</li>'
             % (a["folder"] if sect else a["dir"], hue, E(a["blurb"]), E(a["id"]), ico, tx, pin))
 
@@ -826,7 +826,9 @@ a.tile:hover{border-color:var(--acc)}
 main.wrap .launch{gap:var(--s1)}
 main.wrap .tile{min-height:44px;padding:6px var(--s2);gap:var(--s2)}
 main.wrap a.tile .nos{margin-left:auto;flex:none;width:10px;height:10px;border:2px solid var(--mut,currentColor);border-radius:50%;opacity:.75}
-main.wrap .pin{margin:0;box-shadow:none}
+main.wrap .pin{margin:0;align-self:stretch;height:auto}
+:root[data-omn-theme] main.wrap .groups .pin{box-shadow:var(--omn-theme-card-shadow)}
+:root[data-omn-theme] main .omn-today{border-top:0;border-bottom:0}:root[data-omn-theme] main .sec.yours{border-bottom:0}.omn-acts{display:flex;gap:var(--s2);flex-wrap:wrap}
 @media(min-width:42em){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}
 .groups>[data-s=ai-tools],.groups>[data-s=learning]{grid-column:1/-1}
 .groups>[data-s=ai-tools] .rows,.groups>[data-s=learning] .rows,.arch .rows,#yoursRows{grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))}}
@@ -845,8 +847,8 @@ main.wrap a.tile:hover,main.wrap a.tile:active{transform:none}
 .yours[hidden]{display:none}
 .yours-head{display:flex;align-items:center;gap:var(--s2);min-height:44px;margin:0 0 var(--s1)}
 .yours-head h2{margin:0 auto 0 0;font-size:1.1rem;color:var(--fg)}
-.yours-moves{display:inline-flex;flex-direction:column;gap:2px;flex:none;align-self:center}
-.yours-move{min-width:44px;min-height:22px;padding:0;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;line-height:1;cursor:pointer}
+.yours-moves{display:inline-flex;gap:2px;flex:none;align-self:stretch}
+.yours-move{min-width:44px;min-height:44px;padding:0;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;line-height:1;cursor:pointer}
 .yours-move:disabled{opacity:.35;cursor:default}
 .yclear{min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:var(--r);background:transparent;color:var(--mut);font:inherit;font-size:.8rem;cursor:pointer}
 .yclear:hover,.yclear:focus-visible{color:var(--fg);border-color:var(--acc)}
@@ -981,9 +983,9 @@ if("speechSynthesis" in window&&window.SpeechSynthesisUtterance){say.hidden=fals
  function paint(){var st=read(),ids=order(st),pinSet={};st.pins.forEach(function(id){pinSet[id]=1});if(!ids.length){sec.hidden=true;rows.textContent="";return}sec.hidden=false;rows.textContent="";
   ids.forEach(function(id,i){var a=document.querySelector('main .groups a.tile[data-id="'+id+'"], main .arch a.tile[data-id="'+id+'"]'),p=qpin(id);
    if(!a||!p)return;var li=document.createElement("li");li.className="launch";var pinned=pinSet[id];
-   if(pinned){var title=titleForId(id),moves=document.createElement("span"),pinIdx=st.pins.indexOf(id);moves.className="yours-moves";
-    var up=document.createElement("button");up.type="button";up.className="yours-move";up.setAttribute("data-id",id);up.setAttribute("data-dir","up");up.setAttribute("aria-label","Move "+title+" up");up.textContent="\\u2191";up.disabled=pinIdx<=0;
-    var down=document.createElement("button");down.type="button";down.className="yours-move";down.setAttribute("data-id",id);down.setAttribute("data-dir","down");down.setAttribute("aria-label","Move "+title+" down");down.textContent="\\u2193";down.disabled=pinIdx<0||pinIdx>=st.pins.length-1;
+   if(pinned&&st.pins.length>1){var title=titleForId(id),moves=document.createElement("span"),pinIdx=st.pins.indexOf(id);moves.className="yours-moves";
+    var up=document.createElement("button");up.type="button";up.className="yours-move";up.setAttribute("data-id",id);up.setAttribute("data-dir","up");up.setAttribute("aria-label","Move "+title+" up");up.textContent="\u2191";up.disabled=pinIdx<=0;
+    var down=document.createElement("button");down.type="button";down.className="yours-move";down.setAttribute("data-id",id);down.setAttribute("data-dir","down");down.setAttribute("aria-label","Move "+title+" down");down.textContent="\u2193";down.disabled=pinIdx<0||pinIdx>=st.pins.length-1;
     moves.appendChild(up);moves.appendChild(down);li.appendChild(moves)}
    li.appendChild(a.cloneNode(true));var bp=p.cloneNode(true);label(bp,pinned);li.appendChild(bp);rows.appendChild(li)});
   rows.querySelectorAll("button.pin").forEach(function(b){b.addEventListener("click",tog)});wireReorder()}

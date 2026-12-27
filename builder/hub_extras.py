@@ -77,8 +77,8 @@ def settings_html(site_url):
     host = site_url.split("://", 1)[1].rstrip("/")
     rows = "".join(
         '<li><span>%s <small>%s to %s. Source: <a href="%s" rel="noopener noreferrer">%s</a>, %s.</small></span>'
-        '<a class="omn-btn" href="webcal://%s/library/calendars/%s.ics" aria-label="Subscribe to %s">Subscribe</a>'
-        '<a class="omn-btn" href="./library/calendars/%s.ics" download="%s.ics" aria-label="Download %s">Download</a></li>'
+        '<span class="omn-acts"><a class="omn-btn" href="webcal://%s/library/calendars/%s.ics" aria-label="Subscribe to %s">Subscribe</a>'
+        '<a class="omn-btn" href="./library/calendars/%s.ics" download="%s.ics" aria-label="Download %s">Download</a></span></li>'
         % (E(c["name"]), c["days"][0][0][:4], c["days"][-1][0][:4], E(c["url"]), E(c["source"]), E(c["licence"]),
            E(host), c["id"], E(c["name"]), c["id"], c["id"], E(c["name"]))
         for c in data["calendars"])

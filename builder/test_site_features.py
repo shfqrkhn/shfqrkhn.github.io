@@ -23,6 +23,62 @@ class SiteFeatures(OfflineFiles):
             action()
         return download.value.suggested_filename, download.value.path().read_bytes().decode("utf-8")
 
+    def pinned(self, *ids):
+        page = self.page()
+        page.evaluate("ids=>localStorage.setItem('hub.yours.v1',JSON.stringify({schemaVersion:1,pins:ids,recent:[]}))", list(ids))
+        page.reload()
+        return page
+
+    def test_reorder_buttons_show_arrows_at_full_touch_size(self):
+        page = self.pinned("dicedigest-board-game-guides", "drizzlediva-weather")
+        moves = page.locator("#yoursRows li").first.locator(".yours-move")
+        self.assertEqual(moves.all_inner_texts(), ["\u2191", "\u2193"])
+        for box in (moves.nth(0).bounding_box(), moves.nth(1).bounding_box()):
+            self.assertGreaterEqual(min(box["width"], box["height"]), 44)
+        self.assertTrue(page.evaluate(NARROW))
+
+    def test_one_pin_has_nothing_to_reorder(self):
+        page = self.pinned("dicedigest-board-game-guides")
+        self.assertEqual(page.locator("#yoursRows li").count(), 1)
+        self.assertEqual(page.locator("#yoursRows .yours-move").count(), 0)
+
+    def test_every_app_row_has_a_pin_as_tall_as_its_card(self):
+        page = self.page("#apps")
+        rows = page.evaluate("()=>[...document.querySelectorAll('#panel-apps .groups li.launch')].filter(l=>l.offsetParent).map(l=>{"
+                             "const t=l.querySelector('.tile'),p=l.querySelector('button.pin');"
+                             "return [t.dataset.id,Math.round(t.getBoundingClientRect().height),p&&Math.round(p.getBoundingClientRect().height),"
+                             "getComputedStyle(t).boxShadow,p&&getComputedStyle(p).boxShadow]})")
+        self.assertTrue(rows)
+        for app, card, pin, card_shadow, pin_shadow in rows:
+            with self.subTest(app=app):
+                self.assertEqual(pin, card)
+                self.assertEqual(pin_shadow, card_shadow)
+
+    def test_a_pinned_row_and_its_pin_look_alike(self):
+        page = self.pinned("dicedigest-board-game-guides")
+        card, pin = page.evaluate("()=>['a.tile','button.pin'].map(q=>{const n=document.querySelector('#yoursRows '+q);"
+                                  "return [Math.round(n.getBoundingClientRect().height),getComputedStyle(n).boxShadow]})")
+        self.assertEqual(pin, card)
+
+    def test_an_outside_app_can_be_pinned_and_still_opens_outside(self):
+        page = self.page("#apps")
+        page.locator('#panel-apps button.pin[data-id="planepeeper-flight-map"]').click()
+        link = page.locator('#yoursRows a.tile[data-id="planepeeper-flight-map"]')
+        self.assertEqual(link.get_attribute("target"), "_blank")
+
+    def test_today_has_one_rule_between_blocks(self):
+        page = self.pinned("dicedigest-board-game-guides")
+        rules = page.evaluate("()=>['#today','#yours'].map(q=>{const s=getComputedStyle(document.querySelector(q));return [s.borderTopWidth,s.borderBottomWidth]})")
+        self.assertEqual([rules[0], rules[1][1]], [["0px", "0px"], "0px"])
+        self.assertNotEqual(rules[1][0], "0px")
+
+    def test_each_calendar_keeps_its_two_buttons_together(self):
+        page = self.page("#settings")
+        for cal in HOLIDAYS["calendars"]:
+            with self.subTest(cal=cal["id"]):
+                links = page.locator('#omnCalendars a[href$="/%s.ics"]' % cal["id"])
+                self.assertEqual(links.nth(0).bounding_box()["y"], links.nth(1).bounding_box()["y"])
+
     def test_holiday_files_hold_every_listed_day_with_its_source(self):
         for cal in HOLIDAYS["calendars"]:
             with self.subTest(cal=cal["id"]):
