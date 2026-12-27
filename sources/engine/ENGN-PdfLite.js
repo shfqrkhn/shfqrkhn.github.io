@@ -38,6 +38,50 @@
     return chunks.join(' ').replace(/\s+/g, ' ').trim();
   }
 
+  // The same text as lines, each with its type size and height, for callers that rebuild headings and paragraphs.
+  // Follows Tf, Tm, Td, TD, TL, T*, ' and "; page transforms (cm) and rotation are ignored.
+  function linesFromContent(str) {
+    var tok = /\((?:\\[\s\S]|[^\\()]|\((?:\\[\s\S]|[^\\()])*\))*\)|<<|>>|<[^>]*>|\[|\]|%[^\r\n]*|\/[^\s\/\[\]()<>%]*|[^\s\/\[\]()<>%]+/g;
+    var lines = [], args = [], array = null, m, text = String(str || ''), on = false;
+    var size = 0, scale = 1, lead = 0, x = 0, y = 0;
+    function num(n) { return +args[args.length - n] || 0; }
+    function show(part) {
+      if (!part) return;
+      var tall = Math.abs(size * scale), last = lines[lines.length - 1];
+      if (last && Math.abs(last.y - y) <= Math.max(tall, last.size) * 0.5) { last.text += ' ' + part; last.size = Math.max(last.size, tall); }
+      else lines.push({ text: part, size: tall, y: y });
+    }
+    function literal(t) { return t && t.charAt(0) === '(' ? decodeLiteral(t.slice(1, -1)) : ''; }
+    function next() { y -= lead * scale; }
+    while ((m = tok.exec(text)) !== null) {
+      var t = m[0], c = t.charAt(0);
+      if (c === '%') continue;
+      if (!on) { if (t === 'BT') { on = true; x = y = 0; scale = 1; args = []; array = null; } continue; }
+      if (t === '[') { array = []; continue; }
+      if (t === ']') { args.push(array || []); array = null; continue; }
+      if (array) { array.push(t); continue; }
+      if (c === '(' || c === '<' || c === '/' || /^[-+.\d]/.test(t)) { args.push(t); continue; }
+      if (t === 'ET') on = false;
+      else if (t === 'Tf') size = num(1);
+      else if (t === 'TL') lead = num(1);
+      else if (t === 'Tm') { scale = Math.sqrt(num(4) * num(4) + num(3) * num(3)) || 1; x = num(2); y = num(1); }
+      else if (t === 'Td' || t === 'TD') { if (t === 'TD') lead = -num(1); x += num(2) * scale; y += num(1) * scale; }
+      else if (t === 'T*') next();
+      else if (t === 'Tj') show(literal(args[args.length - 1]));
+      else if (t === "'" || t === '"') { next(); show(literal(args[args.length - 1])); }
+      else if (t === 'TJ') {
+        var all = args[args.length - 1], joined = '';
+        if (Array.isArray(all)) all.forEach(function (p) {
+          if (p.charAt(0) === '(') joined += literal(p);
+          else if (+p < -180 && joined && !/ $/.test(joined)) joined += ' ';   // a wide gap stands for a space
+        });
+        show(joined);
+      }
+      args = [];
+    }
+    return lines.map(function (l) { return { text: l.text.replace(/\s+/g, ' ').trim(), size: l.size, y: l.y }; }).filter(function (l) { return l.text; });
+  }
+
   function toBytes(input) {
     if (input instanceof Uint8Array) return input;
     if (input instanceof ArrayBuffer) return new Uint8Array(input);
@@ -88,5 +132,5 @@
     return parts.join('\n').trim();
   }
 
-  return { decodeLiteral: decodeLiteral, textFromContent: textFromContent, extractText: extractText, extractTextSync: extractTextSync };
+  return { decodeLiteral: decodeLiteral, textFromContent: textFromContent, linesFromContent: linesFromContent, extractText: extractText, extractTextSync: extractTextSync };
 });

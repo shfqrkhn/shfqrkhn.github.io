@@ -481,6 +481,15 @@ class FileFalcon(unittest.TestCase):
         self.assertEqual(name, "letter.md")
         self.assertEqual(text, "\\# not a heading Caf\u00e9 \u201copen\u201d Second\n\nPage two \\<b>\n")
 
+    def test_pdf_headings_lists_and_paragraphs_save_as_markdown(self):
+        self.open("plan.pdf", pdf(
+            b"BT /F1 24 Tf 72 720 Td (Trip plan) Tj ET "
+            b"BT /F1 12 Tf 72 690 Td (Pack early and travel) Tj 0 -14 Td (light on the day.) Tj "
+            b"0 -30 Td (\\225 Water) Tj 0 -14 Td (\\225 Hat) Tj 0 -30 Td (1. Leave) Tj 0 -14 Td (2. Arrive) Tj ET",
+            b"BT /F1 16 Tf 1 0 0 1 72 720 Tm (Costs) Tj /F1 12 Tf 14 TL T* [(Under) -300 (ten)] TJ (a head.) ' ET"))
+        self.assertEqual(self.markdown()[1], "# Trip plan\n\nPack early and travel light on the day.\n\n- Water\n- Hat\n\n"
+                                             "1. Leave\n2. Arrive\n\n## Costs\n\nUnder ten a head.\n")
+
     def test_pdf_and_office_limits_are_said(self):
         button = self.page.get_by_role("button", name="Save as Markdown", exact=True)
         def press(name, data, words):
