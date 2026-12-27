@@ -4,8 +4,8 @@
 
 Ships only what FlexxFiles' planned exercises need (FLEXX_3D in the app), packed with gzip, plus one minified
 script holding TalktoFit's web player and the parts of three.js it uses. Two changes: the player asks for
-"*.bin.gz" and unpacks it, because a static host does not compress these files, and Math.random (three.js makes
-its ids with it) is replaced by the browser's secure generator."""
+"*.bin.gz" and unpacks it, because a static host does not compress these files, and three.js makes its ids with
+the browser's crypto.randomUUID() instead of Math.random."""
 import gzip
 import json
 import os
@@ -34,8 +34,7 @@ NEW_GET = """async function get(url: string, signal?: AbortSignal) {
   if (!response.ok) throw new Error(`${response.status} for ${url}`)
   return packed ? new Response(response.body!.pipeThrough(new DecompressionStream('gzip'))) : response
 }"""
-BANNER = ("/*! TalktoFit web player and three.js, both MIT; licences beside this file */\n"
-          "const secureRandom=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;")
+UUID = re.compile(r"^function generateUUID\(\) \{.*?^\}", re.M | re.S)
 
 
 def pack(source, target):
@@ -70,12 +69,19 @@ def bundle(repo, modules):
     with tempfile.TemporaryDirectory() as temp:
         player = Path(temp) / "player"
         shutil.copytree(repo / "web/src/player", player)
+        three = Path(temp) / "node_modules/three"  # a patched copy, found before the one in modules
+        shutil.copytree(modules / "three", three)
+        core = three / "build/three.core.js"
+        source, found = UUID.subn("function generateUUID() {\n\treturn crypto.randomUUID();\n}",
+                                  core.read_text("utf-8").replace("\r\n", "\n"))
+        assert found == 1, "three.js's id maker changed"
+        core.write_text(source, "utf-8")
         asset = (player / "asset.ts").read_text("utf-8").replace("\r\n", "\n")
         assert asset.count(OLD_GET) == 1, "the player's loader changed"
         (player / "asset.ts").write_text(asset.replace(OLD_GET, NEW_GET), "utf-8")
         subprocess.run([shutil.which("node"), str(modules / "esbuild/bin/esbuild"), str(player / "index.ts"), "--bundle",
                         "--format=esm", "--minify", "--target=es2022", "--legal-comments=none",
-                        "--banner:js=" + BANNER, "--define:Math.random=secureRandom",
+                        "--banner:js=/*! TalktoFit web player and three.js, both MIT; licences beside this file */",
                         "--outfile=" + str(OUT / "player.js")], check=True, env=dict(os.environ, NODE_PATH=str(modules)))
 
 

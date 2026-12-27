@@ -78,10 +78,10 @@ class Data(unittest.TestCase):
         for name, holder in (("LICENSE-talktofit", "Mustafa Cihat"), ("LICENSE-three", "three.js authors"), ("LICENSE-gym3d", "Permission is hereby granted")):
             self.assertIn(holder, (DATA / name).read_text("utf-8"), name)
 
-    def test_the_player_draws_random_numbers_from_crypto(self):
+    def test_the_players_ids_come_from_the_browsers_uuid_maker(self):
         script = (DATA / "player.js").read_text("utf-8")
-        self.assertNotIn("Math.random", script)
-        self.assertIn("crypto.getRandomValues", script)
+        self.assertIn("crypto.randomUUID()", script)
+        self.assertNotIn("Math.random()*4294967295", script)  # three.js's own id maker
 
     def test_the_shipped_files_pass_the_privacy_gate(self):
         run = subprocess.run([sys.executable, "-B", str(ROOT / "site/scripts/check_privacy.py"), "--root", str(DATA)],
