@@ -146,8 +146,11 @@ class SiteFeatures(OfflineFiles):
             with self.subTest("button captions fit", path=path):
                 page.goto(ORIGIN + "/" + path)
                 self.wait(page, "()=>!!document.querySelector('.ib[data-omn-cap]')")
+                # fonts differ by system, so the captions must also fit in a wide one
+                page.add_style_tag(content="html[data-easy][data-easy] button.ib[data-omn-cap]{font-family:Verdana,'DejaVu Sans',sans-serif!important;letter-spacing:.1em!important}")
                 cut = page.evaluate("()=>[...document.querySelectorAll('.ib[data-omn-cap]')].filter(b=>b.offsetParent&&b.scrollWidth>b.clientWidth+2).map(b=>b.dataset.omnCap)")
                 self.assertEqual(cut, [])
+                self.assertTrue(page.evaluate(NARROW))
         page.goto(ORIGIN + "/#settings")
         self.assertTrue(page.is_checked("#easyOn"))
         page.uncheck("#easyOn")
