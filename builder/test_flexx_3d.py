@@ -78,6 +78,11 @@ class Data(unittest.TestCase):
         for name, holder in (("LICENSE-talktofit", "Mustafa Cihat"), ("LICENSE-three", "three.js authors"), ("LICENSE-gym3d", "Permission is hereby granted")):
             self.assertIn(holder, (DATA / name).read_text("utf-8"), name)
 
+    def test_the_player_draws_random_numbers_from_crypto(self):
+        script = (DATA / "player.js").read_text("utf-8")
+        self.assertNotIn("Math.random", script)
+        self.assertIn("crypto.getRandomValues", script)
+
     def test_the_shipped_files_pass_the_privacy_gate(self):
         run = subprocess.run([sys.executable, "-B", str(ROOT / "site/scripts/check_privacy.py"), "--root", str(DATA)],
                              capture_output=True, text=True, env=dict(os.environ, PRIVACY_NAMES=""))

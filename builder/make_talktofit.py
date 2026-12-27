@@ -3,8 +3,9 @@
     python builder/make_talktofit.py <clone at COMMIT> <node_modules holding three THREE and esbuild ESBUILD>
 
 Ships only what FlexxFiles' planned exercises need (FLEXX_3D in the app), packed with gzip, plus one minified
-script holding TalktoFit's web player and the parts of three.js it uses. The only change to the player: it asks
-for "*.bin.gz" and unpacks it, because a static host does not compress these files."""
+script holding TalktoFit's web player and the parts of three.js it uses. Two changes: the player asks for
+"*.bin.gz" and unpacks it, because a static host does not compress these files, and Math.random (three.js makes
+its ids with it) is replaced by the browser's secure generator."""
 import gzip
 import json
 import os
@@ -33,6 +34,8 @@ NEW_GET = """async function get(url: string, signal?: AbortSignal) {
   if (!response.ok) throw new Error(`${response.status} for ${url}`)
   return packed ? new Response(response.body!.pipeThrough(new DecompressionStream('gzip'))) : response
 }"""
+BANNER = ("/*! TalktoFit web player and three.js, both MIT; licences beside this file */\n"
+          "const secureRandom=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;")
 
 
 def pack(source, target):
@@ -72,7 +75,7 @@ def bundle(repo, modules):
         (player / "asset.ts").write_text(asset.replace(OLD_GET, NEW_GET), "utf-8")
         subprocess.run([shutil.which("node"), str(modules / "esbuild/bin/esbuild"), str(player / "index.ts"), "--bundle",
                         "--format=esm", "--minify", "--target=es2022", "--legal-comments=none",
-                        "--banner:js=/*! TalktoFit web player and three.js, both MIT; licences beside this file */",
+                        "--banner:js=" + BANNER, "--define:Math.random=secureRandom",
                         "--outfile=" + str(OUT / "player.js")], check=True, env=dict(os.environ, NODE_PATH=str(modules)))
 
 
