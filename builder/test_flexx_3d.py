@@ -1,6 +1,6 @@
 """FlexxFiles offers a 3D view for the planned exercises only: a separate page, fetched only when opened."""
+import base64
 import functools
-import io
 import json
 import os
 import re
@@ -14,7 +14,6 @@ import gzip
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -160,8 +159,19 @@ class Browser(unittest.TestCase):
         return self.page.get_attribute("body", "data-state")
 
     def colours(self):
-        shot = Image.open(io.BytesIO(self.page.locator("#view").screenshot())).convert("RGB")
-        return len(shot.getcolors(maxcolors=1 << 24))
+        # Counted in a blank page: the viewer's own policy need not allow it, and no image library is needed.
+        shot = base64.b64encode(self.page.locator("#view").screenshot()).decode()
+        counter = self.page.context.new_page()
+        try:
+            return counter.evaluate("""async data => {
+                const image = new Image(); image.src = 'data:image/png;base64,' + data; await image.decode();
+                const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
+                const context = canvas.getContext('2d'); context.drawImage(image, 0, 0);
+                const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+                return new Set(new Uint32Array(pixels.buffer)).size;
+            }""", shot)
+        finally:
+            counter.close()
 
     def test_every_view_draws_a_moving_body_for_both_bodies(self):
         for name, clip_id in mapping().items():
