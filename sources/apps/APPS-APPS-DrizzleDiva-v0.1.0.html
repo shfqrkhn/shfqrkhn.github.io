@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-+MAOyCqlMc6f6U97ZNDNuI88U8W8ayZvX5LoW0Z/Y0w=' 'sha256-dMsgKEigggK7Y2s8ecNFm/Y29Rt8w8Ork8Oq7nwtxII=' 'sha256-i8iWm+EOtLzOfaH30k4F1ECnLBFZrItmqlncUGpV+5I=' 'sha256-qop6Dmj7modIR4Hh51Ur8YFi3Qky6YFUEVuEsMVOVsk=' 'sha256-qVmN9OEBW5GMyCp4vtM2l0Cugkttx/orjzsMw82xMAg='; style-src 'sha256-Gf92XGWalmifa6VH8bEkjVyPENhrGJEus+U5s0lQ0GQ='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no https://data.weather.gov.hk; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VivFMhhX8VsGveLbH34Sx4Jr/yFnmrip2XIzF6e5VNM=' 'sha256-0lsI0HrYMkFVV1zbMDgAnmRtr07pzBkdqciTbjw+nq4=' 'sha256-CZOCc0PNRqIXX19iY1+RMwaZVXWNf13RtK3TeQq77y4=' 'sha256-uf7MpCuvAIK+lsIRSz0POcMZEbAcK4hudA+Kmka8XeQ=' 'sha256-i8iWm+EOtLzOfaH30k4F1ECnLBFZrItmqlncUGpV+5I=' 'sha256-qop6Dmj7modIR4Hh51Ur8YFi3Qky6YFUEVuEsMVOVsk=' 'sha256-deWsO/HiNccqSEbfwLFO6UkQTJqrbEJ+8HNInbFPJiQ='; style-src 'sha256-dIqMrFASkSJi0gencEqw0p1MwyGjqTOMia1hUolRyOU='; img-src data:; connect-src https://api.open-meteo.com https://ensemble-api.open-meteo.com https://archive-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.weather.gc.ca https://api.weather.gov https://air-quality-api.open-meteo.com https://previous-runs-api.open-meteo.com https://api.brightsky.dev https://api.met.no https://data.weather.gov.hk; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#faf8f4">
 <meta name="description" content="See what to wear today, how sure the forecast is, and how today compares with past years.">
@@ -103,6 +103,15 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 .saved input{flex:1;min-width:8rem;min-height:44px;padding:0 var(--s3);border:1px solid var(--mut);border-radius:var(--r);background:var(--bg);color:var(--fg);font-size:16px}
 .saved [aria-disabled=true]{opacity:.45}
 #globe{display:block;width:100%;max-width:360px;height:auto;aspect-ratio:1;margin:0 auto}
+#play details{border-top:1px solid var(--line)}
+#play summary{min-height:44px;padding:var(--s2) 0;cursor:pointer}
+#play input:not([type=radio]){min-height:44px;min-width:0;max-width:100%;padding:var(--s1) var(--s2);border:1px solid var(--mut);border-radius:var(--r);background:var(--bg);color:var(--fg);font:inherit;font-size:16px}
+#play input[type=number]{width:8rem}
+#play fieldset{border:0;padding:0;margin:var(--s2) 0;min-width:0}
+#play [aria-pressed=true]{border:2px solid var(--acc);font-weight:700}
+#play table{font-size:.9rem;font-variant-numeric:tabular-nums}
+#play svg{display:block;width:100%;height:120px}
+#play .swatch{display:inline-block;width:1em;height:1em;margin-right:6px;vertical-align:middle}
 #wear p.thunder{font-size:1rem;letter-spacing:0;font-weight:600}
 .saved [aria-current=true]{border-color:var(--fg);font-weight:700}
 #find label{font-weight:600}
@@ -184,6 +193,37 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
       <p class="row"><label for="past">Look up a past date</label><input type="date" id="past" min="1940-01-01"></p>
       <p id="past-out" class="msg" role="status" hidden></p>
     </section>
+    <section id="play" class="card" aria-labelledby="play-h" hidden>
+      <h2 id="play-h">Past-weather playthings</h2>
+      <p class="mut">Rough guides from a weather archive: model estimates for an area, not station readings. Nothing you type here is saved.</p>
+      <details><summary><strong>Month Matchmaker</strong>: best time to go</summary>
+        <p class="mut">Compares up to 3 saved places month by month (heat is the average high and low; a wet day has 1 mm or more), averaged over the last 5 full years. Add places at the top of the page.</p>
+        <p class="row" id="mm-places" role="group" aria-label="Places to compare"></p>
+        <fieldset id="mm-what" class="opts"><legend>Show</legend><label class="opt" for="mm-what-heat"><input type="radio" name="mm-what" id="mm-what-heat" value="heat" checked><span>Heat</span></label><label class="opt" for="mm-what-wet"><input type="radio" name="mm-what" id="mm-what-wet" value="wet"><span>Wet days</span></label><label class="opt" for="mm-what-light"><input type="radio" name="mm-what" id="mm-what-light" value="light"><span>Daylight</span></label></fieldset>
+        <p class="row"><button type="button" id="mm-go" class="btn">Compare</button></p>
+        <div id="mm-out" aria-live="polite"></div>
+      </details>
+      <details><summary><strong>Yarn Yearbook</strong>: temperature blanket</summary>
+        <p class="mut">One row of knitting or crochet for each day of a year, coloured by that day&rsquo;s high at your place.</p>
+        <p class="row"><label for="yy-year">Year</label><input type="number" id="yy-year" min="1940" inputmode="numeric"><button type="button" id="yy-go" class="btn">Pick colours</button></p>
+        <div id="yy-out" aria-live="polite"></div>
+      </details>
+      <details><summary><strong>Sunbeam Sums</strong>: would solar panels pay here?</summary>
+        <p class="mut">Uses last year&rsquo;s sunlight on a tilted roof. It assumes every unit made saves or earns your price, and ignores shade, snow cover, ageing, interest and price changes. Not a quote or financial advice.</p>
+        <p class="row"><label for="ss-kw">Panel size (kW)</label><input type="number" id="ss-kw" min="0.1" max="1000" step="any" value="5" inputmode="decimal"></p>
+        <p class="row"><label for="ss-tilt">Roof tilt (degrees)</label><input type="number" id="ss-tilt" min="0" max="90" step="1" value="30" inputmode="numeric"></p>
+        <fieldset id="ss-face" class="opts"><legend>Panels face</legend><label class="opt" for="ss-face-0"><input type="radio" name="ss-face" id="ss-face-0" value="0" checked><span>South</span></label><label class="opt" for="ss-face--45"><input type="radio" name="ss-face" id="ss-face--45" value="-45"><span>South-east</span></label><label class="opt" for="ss-face-45"><input type="radio" name="ss-face" id="ss-face-45" value="45"><span>South-west</span></label><label class="opt" for="ss-face--90"><input type="radio" name="ss-face" id="ss-face--90" value="-90"><span>East</span></label><label class="opt" for="ss-face-90"><input type="radio" name="ss-face" id="ss-face-90" value="90"><span>West</span></label><label class="opt" for="ss-face-180"><input type="radio" name="ss-face" id="ss-face-180" value="180"><span>North</span></label></fieldset>
+        <p class="row"><label for="ss-ratio">Share of rated output delivered (%)</label><input type="number" id="ss-ratio" min="30" max="100" step="1" value="80" inputmode="numeric"></p>
+        <p class="row"><label for="ss-price">Price of one kWh</label><input type="number" id="ss-price" min="0" max="100" step="any" inputmode="decimal"></p>
+        <p class="row"><label for="ss-cost">Cost to install</label><input type="number" id="ss-cost" min="0" step="any" inputmode="decimal"><button type="button" id="ss-go" class="btn">Work it out</button></p>
+        <div id="ss-out" aria-live="polite"></div>
+      </details>
+      <details><summary><strong>Birthday Barometer</strong>: weather on your birthdays</summary>
+        <p class="mut">The day you were born (from 1940) and up to 10 recent birthdays, at the place shown at the top, which may not be where you were.</p>
+        <p class="row"><label for="bb-born">Date of birth</label><input type="date" id="bb-born"><button type="button" id="bb-go" class="btn">Look back</button></p>
+        <div id="bb-out" aria-live="polite"></div>
+      </details>
+    </section>
     <section id="settings" data-demo-tour class="card" aria-labelledby="set-h" tabindex="-1">
       <h2 id="set-h">Settings</h2>
       <fieldset><legend>Units</legend><div class="opts">
@@ -231,6 +271,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   <p><strong>GustyGlobe</strong> shows current wind 10 m above ground. It asks only when you tap it, in one request for 126 grid points and your place; Open-Meteo counts each point towards its free limit. Coastlines are rough.</p>
   <p><strong>Thunder Tattle</strong> names the first hour with a thunderstorm in the forecast, under the clothing line. A forecast without one does not rule one out.</p>
   <p>In Places, <strong>Nickname Nook</strong> renames a saved place and <strong>Shuffle Shelf</strong> moves it up or down. A nickname for your location is dropped if you locate again from about 20 km or more away.</p>
+  <p><strong>Past-weather playthings</strong> ask Open-Meteo&rsquo;s weather archive only when you tap their buttons, sending the place&rsquo;s rounded coordinates and the dates wanted; Birthday Barometer&rsquo;s dates include your birth date. Long ranges count several times towards its free limit.</p>
   <p>Air quality in Canada is Environment Canada's measured AQHI from a station within 50 km. Elsewhere, and where there is no station, it is a model estimate. A past date is an estimate from a weather archive.</p>
   <p>The wind chill, humidex and UV notes use Canada's official scales for every country. &ldquo;Feels like&rdquo; is a different calculation, so the numbers can differ.</p>
   <p>This is not a safety service. Follow your official weather service in dangerous weather.</p>
@@ -841,7 +882,46 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   const validBackup = b => Boolean(b && b.app === 'drizzlediva-weather' && b.schema === 1 && Array.isArray(b.places) && b.places.length <= MAX_PLACES && b.places.every(validPlace) && unique(b.places) &&
     UNITS.includes(b.units) && WARMTH.includes(b.warmth) && (b.places.length ? b.places.some(p => p.id === b.activeId) : b.activeId === null));
 
-  const api = { HOUR, OLD_MS, MAX_PLACES, SEARCH_MAX, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, parseSearch, searchQuery, filterSearch, readSearch, placeLabel, looksPostal, searchMiss, rankSearch, withSearchCode, fromLink, readState, cleanLog, validBackup,
+  /* ---- past-weather playthings ---- */
+  function monthly(j) {                                                   // twelve months of averages from daily archive rows
+    const d = j && j.daily, time = list(d, 'time'), off = num(j.utc_offset_seconds) || 0;
+    const m = Array.from({ length: 12 }, () => ({ hi: [], lo: [], light: [], wet: 0, seen: 0, years: new Set() }));
+    time.forEach((t, i) => {
+      const date = dayOf(t, off), x = m[+date.slice(5, 7) - 1], hi = cell(d, 'temperature_2m_max', i), lo = cell(d, 'temperature_2m_min', i), pr = cell(d, 'precipitation_sum', i), dl = cell(d, 'daylight_duration', i);
+      if (has(hi)) x.hi.push(hi); if (has(lo)) x.lo.push(lo); if (has(dl)) x.light.push(dl / 3600);
+      if (has(pr)) { x.seen++; x.years.add(date.slice(0, 4)); if (pr >= 1) x.wet++; }
+    });
+    return m.map(x => ({ hi: mean(x.hi), lo: mean(x.lo), wet: x.seen ? x.wet / x.years.size : null, light: mean(x.light) }));
+  }
+  const YARN_TOPS = [-10, 0, 10, 15, 20, 25, 30];                          // degrees Celsius; a day exactly on a line takes the warmer colour
+  const YARN = [['#1b2a5e', 'Navy'], ['#2f6fd6', 'Blue'], ['#17a2a0', 'Teal'], ['#3f9b45', 'Green'], ['#f2d024', 'Yellow'], ['#f08a1d', 'Orange'], ['#d0342c', 'Red'], ['#7a1230', 'Maroon']];
+  function yarnRange(i, units) {
+    const d = v => temp(v, units) + '\u00b0';
+    return i === 0 ? 'below ' + d(YARN_TOPS[0]) : i === YARN_TOPS.length ? d(YARN_TOPS[i - 1]) + ' or more' : d(YARN_TOPS[i - 1]) + ' to below ' + d(YARN_TOPS[i]);
+  }
+  function blanket(j) {
+    const d = j && j.daily, off = (j && num(j.utc_offset_seconds)) || 0;
+    return list(d, 'time').map((t, i) => { const v = cell(d, 'temperature_2m_max', i), at = has(v) ? YARN_TOPS.findIndex(top => v < top) : null; return { date: dayOf(t, off), temp: v, band: at === -1 ? YARN_TOPS.length : at }; });
+  }
+  function sunYear(j) {                                                    // kWh of sunlight on one square metre of the tilted face
+    const v = vals(list(j && j.hourly, 'global_tilted_irradiance').map(num));
+    if (v.length < 8000) throw new TypeError('not a whole year');
+    return round(v.reduce((s, x) => s + x, 0) / 1000);
+  }
+  function solar(sun, kw, ratio, price, cost) {
+    const kwh = round(sun * kw * ratio), money = round(kwh * price);
+    return { kwh, money, years: money > 0 && cost > 0 ? Math.round(cost / money * 10) / 10 : null };
+  }
+  // The day of birth (from 1940, where the archive starts) and up to ten recent birthdays, all at least a week old.
+  function birthdays(born, today) {
+    const last = addDays(today, -6), out = [];
+    if (born > last) return out;
+    for (let y = +last.slice(0, 4); y > +born.slice(0, 4) && out.length < 10; y--) { const d = pastDate(born, y); if (d <= last && d >= '1940-01-01') out.unshift(d); }
+    if (born >= '1940-01-01') out.unshift(born);
+    return out;
+  }
+
+  const api = { monthly, YARN, yarnRange, blanket, sunYear, solar, birthdays, HOUR, OLD_MS, MAX_PLACES, SEARCH_MAX, MODELS, round, coord, temp, speed, zoned, at, addDays, floorHour, clock, until, readForecast, readEnsemble, readModels, readHistory, pastDate, usual, compare, pct, stretch, sure, share, shareText, kind, modelCount, dayInfo, windows, spans, wear, windChill, humidex, safety, services, covered, readAlerts, live, old, age, firstUnits, place, parseSearch, searchQuery, filterSearch, readSearch, placeLabel, looksPostal, searchMiss, rankSearch, withSearchCode, fromLink, readState, cleanLog, validBackup,
     soon, wetSoon, frost, airCountry, moved, rename, shift, keptName, sunHeight, goldenHour, goldenText, plantHint, GRID, readWind, windAt, windText, ortho, amount, water, dayText, logDay, csv, pastText, readAqhi, readAirModel, airText, readPrevious, sinceYesterday };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DDLogic = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
@@ -881,6 +961,9 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     air: p => 'https://air-quality-api.open-meteo.com/v1/air-quality?' + spot(p) + '&current=us_aqi,european_aqi',
     previous: p => 'https://previous-runs-api.open-meteo.com/v1/forecast?' + spot(p) + '&hourly=temperature_2m,temperature_2m_previous_day1&forecast_days=8',
     past: (p, date) => 'https://archive-api.open-meteo.com/v1/archive?' + spot(p) + '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&start_date=' + date + '&end_date=' + date,
+    months: (p, from, to) => 'https://archive-api.open-meteo.com/v1/archive?' + spot(p) + '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,daylight_duration&start_date=' + from + '-01-01&end_date=' + to + '-12-31',
+    yearHighs: (p, year) => 'https://archive-api.open-meteo.com/v1/archive?' + spot(p) + '&daily=temperature_2m_max&start_date=' + year + '-01-01&end_date=' + year + '-12-31',
+    sun: (p, year, tilt, azimuth) => 'https://archive-api.open-meteo.com/v1/archive?' + spot(p) + '&hourly=global_tilted_irradiance&tilt=' + tilt + '&azimuth=' + azimuth + '&start_date=' + year + '-01-01&end_date=' + year + '-12-31',
     search: text => 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(text) + '&count=20&language=en&format=json'
   };
   const problem = kind => Object.assign(new Error(kind), { kind });
@@ -1223,7 +1306,8 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   }
   function draw() {
     const p = place(), d = p && data(p.id), t = now();
-    show($('first'), !p); for (const id of ['today', 'hours', 'week', 'glimmer', 'gusty', 'years']) show($(id), !!p);
+    show($('first'), !p); for (const id of ['today', 'hours', 'week', 'glimmer', 'gusty', 'years', 'play']) show($(id), !!p);
+    drawPlay(p);
     say($('store-msg'), blocked ? 'This browser is not saving data, so your places last only for this visit.' : '');
     const f = $('finder'), want = p || $('places').open ? $('dialog-slot') : $('first-slot'); if (f.parentNode !== want) want.append(f);
     $('units-' + state.units).checked = true; $('warm-' + state.warmth).checked = true;
@@ -1353,6 +1437,81 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
     try { const j = await client.get(A.urls.past(p, day)); if (past === mine) { mine.j = j; render(); } }
     catch (e) { if (past === mine) say($('past-out'), 'That day could not be loaded. ' + (WHY[e.kind] || WHY.bad), 'Retry', lookUp); }
   }
+
+  /* ---- past-weather playthings: asked only on a tap, shown for the place that asked, never saved ---- */
+  let playFor = '', months = null, yarn = null;
+  let picked = null; // null until a place button is tapped: then the current place and the next two
+  const lastYear = () => new Date(now()).getFullYear() - 1;
+  const cellRow = (tag, cells) => h('tr', null, ...cells.map((c, i) => h(i && tag !== 'th' ? 'td' : 'th', { scope: tag === 'th' ? 'col' : i ? null : 'row' }, c)));
+  const table = (head, rows) => h('div', { class: 'tw' }, h('table', null, h('thead', null, cellRow('th', head)), h('tbody', null, ...rows.map(r => cellRow('td', r)))));
+  const comparing = () => (picked ? picked.filter(x => state.places.some(q => q.id === x)) : [place(), ...state.places.filter(q => q !== place())].slice(0, 3).map(q => q.id));
+  function drawPlay(p) {
+    const id = p ? spot(p) + state.units : '';
+    if (p && id !== playFor) { playFor = id; months = yarn = null; for (const x of ['mm-out', 'yy-out', 'ss-out', 'bb-out']) put($(x)); }
+    calm($('mm-places'), ...state.places.map(q => h('button', { type: 'button', class: 'btn', id: 'mm-' + q.id, 'aria-pressed': String(comparing().includes(q.id)), on: () => {
+      const set = comparing().filter(x => x !== q.id);
+      if (set.length === comparing().length) { if (set.length >= 3) return; set.push(q.id); }
+      picked = set; $('mm-' + q.id).setAttribute('aria-pressed', String(set.includes(q.id)));
+    } }, q.name)));
+    if (!$('yy-year').value) $('yy-year').value = lastYear();
+    $('yy-year').max = lastYear();
+  }
+  // One button, one job: refuses in the demo, says it is working, and drops an answer for a place no longer shown.
+  async function play(out, work) {
+    if (demo) return say($(out), 'This is off in the demo.');
+    const mine = playFor; say($(out), 'Looking it up\u2026');
+    try { const show = await work(); if (mine === playFor) { $(out).hidden = false; put($(out), ...show); } }
+    catch (e) { if (mine === playFor) say($(out), 'That could not be loaded. ' + (WHY[e.kind] || WHY.bad)); }
+  }
+  function drawMonths() {
+    if (!months) return;
+    const what = document.querySelector('input[name=mm-what]:checked').value, show = m => (what === 'heat' ? (has(m.hi) ? deg(m.hi) + ' / ' + deg(m.lo) : '\u2013') : has(m[what]) ? L.round(m[what]) + (what === 'light' ? ' h' : ' days') : '\u2013');
+    put($('mm-out'), table(['Month', ...months.map(x => x.name)], Array.from({ length: 12 }, (_, i) => [new Intl.DateTimeFormat('en', { month: 'short', timeZone: 'UTC' }).format(Date.UTC(2001, i, 1)), ...months.map(x => show(x.m[i]))])));
+  }
+  function matchMonths() {
+    const chosen = state.places.filter(q => comparing().includes(q.id)), to = lastYear();
+    if (!chosen.length) { $('mm-out').hidden = false; return say($('mm-out'), 'Choose at least one place.'); }
+    return play('mm-out', async () => {
+      const got = await Promise.all(chosen.map(async q => ({ name: q.name, m: L.monthly(await client.get(A.urls.months(q, to - 4, to))) })));
+      months = got; setTimeout(drawMonths); return [];
+    });
+  }
+  function drawYarn(rows, year) {
+    const svg = s('svg', { viewBox: '0 0 ' + rows.length + ' 40', preserveAspectRatio: 'none', role: 'img', 'aria-label': 'One stripe for each day, January on the left. The counts are listed below.' });
+    rows.forEach((r, i) => { if (r.band !== null) svg.append(s('rect', { x: i, y: 0, width: 1.05, height: 40, fill: L.YARN[r.band][0] })); });
+    const count = L.YARN.map((y, i) => [y, i, rows.filter(r => r.band === i).length]).filter(x => x[2]), gaps = rows.filter(r => r.band === null).length;
+    return [h('p', null, year + ': ' + rows.length + ' rows' + (gaps ? ', ' + gaps + ' with no reading' : '') + '.'), svg,
+      h('ul', { class: 'plain' }, ...count.map(([y, i, n]) => { const dot = h('span', { class: 'swatch', 'aria-hidden': 'true' }); dot.style.background = y[0]; return h('li', null, dot, y[1] + ', ' + L.yarnRange(i, state.units) + ': ' + n + (n === 1 ? ' row' : ' rows')); })),
+      h('button', { type: 'button', class: 'btn', id: 'yy-save', on: () => download('yarn-yearbook-' + year + '.csv', 'text/csv', 'row,date,high_' + state.units + ',colour\n' + rows.map((r, i) => [i + 1, r.date, r.temp === null ? '' : L.temp(r.temp, state.units), r.band === null ? '' : L.YARN[r.band][1]].join(',')).join('\n') + '\n') }, 'Save the row list (CSV)')];
+  }
+  function yarnYear() {
+    const p = place(), year = Number($('yy-year').value);
+    if (!(Number.isInteger(year) && year >= 1940 && year <= lastYear())) { $('yy-out').hidden = false; return say($('yy-out'), 'Choose a full year from 1940 to ' + lastYear() + '.'); }
+    return play('yy-out', async () => drawYarn(L.blanket(await client.get(A.urls.yearHighs(p, year))), year));
+  }
+  function sunSums() {
+    const p = place(), num = id => ($(id).value === '' ? NaN : Number($(id).value)), kw = num('ss-kw'), tilt = num('ss-tilt'), ratio = num('ss-ratio'), price = num('ss-price'), cost = num('ss-cost'), year = lastYear();
+    if (!(kw > 0 && kw <= 1000 && tilt >= 0 && tilt <= 90 && ratio >= 30 && ratio <= 100 && price >= 0 && cost >= 0)) { $('ss-out').hidden = false; return say($('ss-out'), 'Fill in every box, including your price and cost.'); }
+    return play('ss-out', async () => {
+      const sun = L.sunYear(await client.get(A.urls.sun(p, year, Math.round(tilt), document.querySelector('input[name=ss-face]:checked').value))), r = L.solar(sun, kw, ratio / 100, price, cost);
+      return [h('p', null, h('strong', null, 'About ' + r.kwh + ' kWh a year'), ', worth about ' + r.money + ' at your price (' + year + ' sunlight: ' + sun + ' kWh per square metre of panel face).'),
+        h('p', null, r.years === null ? 'No payback time: give a price and a cost above zero.' : 'Simple payback: about ' + r.years + ' years.')];
+    });
+  }
+  function birthdayWeather() {
+    const p = place(), born = $('bb-born').value, todayDate = L.zoned(now(), p.tz || Intl.DateTimeFormat().resolvedOptions().timeZone).date;
+    const dates = born ? L.birthdays(born, todayDate) : [];
+    if (!dates.length) { $('bb-out').hidden = false; return say($('bb-out'), 'Choose a date of birth at least a week ago.'); }
+    const nice = d => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(d + 'T12:00Z'));
+    return play('bb-out', async () => {
+      const rows = await Promise.all(dates.map(async d => {
+        try { const x = (await client.get(A.urls.past(p, d))).daily, one = k => (typeof x[k][0] === 'number' ? x[k][0] : null); return [nice(d), deg(one('temperature_2m_max')), deg(one('temperature_2m_min')), has(one('precipitation_sum')) ? L.amount(one('precipitation_sum'), 0, state.units) || 'dry' : '\u2013']; }
+        catch (e) { if (e.kind === 'busy') throw e; return [nice(d), '\u2013', '\u2013', '\u2013']; }
+      }));
+      return [h('p', null, 'You have been here about ' + Math.round((Date.parse(todayDate) - Date.parse(born)) / 864e5).toLocaleString('en') + ' days.'), table(['Date', 'High', 'Low', 'Rain or melted snow'], rows)];
+    });
+  }
+  $('mm-go').addEventListener('click', matchMonths); $('mm-what').addEventListener('change', drawMonths); $('yy-go').addEventListener('click', yarnYear); $('ss-go').addEventListener('click', sunSums); $('bb-go').addEventListener('click', birthdayWeather);
 
   /* ---- places ---- */
   let renaming = null;

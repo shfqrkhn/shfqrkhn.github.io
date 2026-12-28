@@ -32,6 +32,9 @@
     air: p => 'https://air-quality-api.open-meteo.com/v1/air-quality?' + spot(p) + '&current=us_aqi,european_aqi',
     previous: p => 'https://previous-runs-api.open-meteo.com/v1/forecast?' + spot(p) + '&hourly=temperature_2m,temperature_2m_previous_day1&forecast_days=8',
     past: (p, date) => 'https://archive-api.open-meteo.com/v1/archive?' + spot(p) + '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&start_date=' + date + '&end_date=' + date,
+    months: (p, from, to) => 'https://archive-api.open-meteo.com/v1/archive?' + spot(p) + '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,daylight_duration&start_date=' + from + '-01-01&end_date=' + to + '-12-31',
+    yearHighs: (p, year) => 'https://archive-api.open-meteo.com/v1/archive?' + spot(p) + '&daily=temperature_2m_max&start_date=' + year + '-01-01&end_date=' + year + '-12-31',
+    sun: (p, year, tilt, azimuth) => 'https://archive-api.open-meteo.com/v1/archive?' + spot(p) + '&hourly=global_tilted_irradiance&tilt=' + tilt + '&azimuth=' + azimuth + '&start_date=' + year + '-01-01&end_date=' + year + '-12-31',
     search: text => 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(text) + '&count=20&language=en&format=json'
   };
   const problem = kind => Object.assign(new Error(kind), { kind });
