@@ -96,7 +96,7 @@ class Mock:
                 D["temperature_2m_max" + tag] = [v + spread * i for i, v in enumerate(hi)]
                 D["temperature_2m_min" + tag] = [v + spread * i / 2 for i, v in enumerate(lo)]
                 D["precipitation_sum" + tag] = [2 if m % 10 < 7 else 0] * 8
-                H["precipitation" + tag] = [0, 0, 0, 1 if m % 10 < 7 else 0, .5] + [0] * 31
+                H["precipitation" + tag] = [0, 0, 0, 1 if m % 10 < 7 else 0, .1] + [0] * 31
         return dict(out, daily=D, hourly=H)
 
     def models(self, q):
