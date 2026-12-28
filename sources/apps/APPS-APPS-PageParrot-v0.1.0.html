@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WuGQ5SeIYsszMIAiTAuhDfz1kW9cfMLjUB6vaTv/cIU=' 'sha256-MehVIPxct+a1u4hJkYzA9KvYyaWTYsbBhDaoN6d8VY4='; style-src 'sha256-gDKnm3TgDlFKqtGXOLPSvHWPePq8CzoH8voaC2Q/XnE='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7Lrw2h6Bvr/Ncn4eYtGbo+hKc3rxmDHfwr+p1WD97S8=' 'sha256-MehVIPxct+a1u4hJkYzA9KvYyaWTYsbBhDaoN6d8VY4='; style-src 'sha256-gDKnm3TgDlFKqtGXOLPSvHWPePq8CzoH8voaC2Q/XnE='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Hear your text read aloud, play two reading games and bind an article into an e-book.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -179,6 +179,12 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <label class="field">Your text <textarea id="text" rows="5"></textarea></label>
       <div class="row"><button class="btn main" type="button" id="show">Show text</button></div>
       <label class="field">Open a text file (.txt or .md) <input id="open" type="file" accept=".txt,.md,text/plain,text/markdown"></label>
+      <label class="field">Bookworm Budgie: read your own e-book (.epub) <input id="epub" type="file" accept=".epub,application/epub+zip"></label>
+      <div id="bookNav" hidden>
+        <label class="field">Part of the book <select id="chapter"></select></label>
+        <div class="row"><button class="btn" type="button" id="prevPart">Previous part</button><button class="btn" type="button" id="nextPart">Next part</button></div>
+        <p class="note">Words only: no pictures or layout. The book and your place in it are not saved. Locked (copy-protected) books cannot be opened.</p>
+      </div>
       <div class="row"><button class="btn main" type="button" id="play">Play</button><button class="btn" type="button" id="pause">Pause</button><button class="btn" type="button" id="stop">Stop</button></div>
       <div id="split" hidden>
         <p class="big" id="chunks" aria-live="polite"></p>
@@ -190,9 +196,9 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
         <label class="field">Line space <input id="line" type="range" min="1.2" max="2.4" step="0.1"></label>
         <label class="field">Letter space <input id="letter" type="range" min="0" max="0.3" step="0.02"></label>
         <label class="field">Reading speed <input id="speed" type="range" min="0.5" max="1.5" step="0.1"></label>
-        <label class="field">Font <select id="font"><option value="sans">Clear</option><option value="round">Rounded</option><option value="serif">Book</option><option value="mono">Typewriter</option><option value="system">Device default</option></select></label>
+        <label class="field">Font <select id="font"><option value="sans">Clear</option><option value="round">Rounded</option><option value="serif">Book</option><option value="mono">Typewriter</option><option value="system">Device default</option><option value="easy">Easy-read, if installed</option></select></label>
       </div>
-      <p class="note">Fonts and voices are the ones your device or browser has. Some browser voices may send the text to their maker to speak it.</p>
+      <p class="note">Easy-read uses OpenDyslexic, Atkinson Hyperlegible or Comic Sans when your device has one, otherwise a plain font. Fonts and voices are the ones your device or browser has. Some browser voices may send the text to their maker to speak it.</p>
       <div class="row"><button class="btn" type="button" id="wipe">Delete all</button></div>
     </section>
 
@@ -239,7 +245,8 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     round: "'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', ui-rounded, sans-serif",
     serif: "Georgia, 'Times New Roman', serif",
     mono: "ui-monospace, Consolas, 'Courier New', monospace",
-    system: "system-ui, sans-serif"
+    system: "system-ui, sans-serif",
+    easy: "'OpenDyslexic', 'Atkinson Hyperlegible', 'Comic Sans MS', 'Comic Neue', Verdana, sans-serif"
   };
   // setting: lowest, highest, start
   var RANGES = { size: [18, 64, 28], line: [1.2, 2.4, 1.6], letter: [0, 0.3, 0.02], speed: [0.5, 1.5, 0.9] };
@@ -341,11 +348,102 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   }
   function showText(text) {
     if (text.length > SHOW) { say("That text is too long to show. Use a shorter piece."); return; }
-    $("text").value = text; render(text); say("");
+    closeBook(); $("text").value = text; render(text); say("");
     var big = text.length > KEEP;
     if (!big) { keep({ text: text }); return; }
     say("This text is too long to keep. It will be gone when you close the page." + (data.text ? " The text you saved before is still saved." : ""));
   }
+  // ----- Bookworm Budgie: read an EPUB (a ZIP of web pages) as plain text, on this device, nothing saved -----
+  var BOOK_BYTES = 30000000, BOOK_CHARS = 3000000, PART = 12000, parts = [], part = 0, opening = 0;
+  async function unzip(file) {
+    var b = new Uint8Array(await file.arrayBuffer()), v = new DataView(b.buffer), end = b.length - 22, names = new Map(), dec = new TextDecoder();
+    while (end >= 0 && end > b.length - 70000 && v.getUint32(end, true) !== 0x06054b50) end--;
+    if (end < 0 || v.getUint32(end, true) !== 0x06054b50) throw new Error("not a zip");
+    for (var at = v.getUint32(end + 16, true), n = v.getUint16(end + 10, true); n > 0; n--) {
+      if (v.getUint32(at, true) !== 0x02014b50) throw new Error("bad zip");
+      var len = v.getUint16(at + 28, true);
+      names.set(dec.decode(b.subarray(at + 46, at + 46 + len)), { method: v.getUint16(at + 10, true), size: v.getUint32(at + 20, true), at: v.getUint32(at + 42, true) });
+      at += 46 + len + v.getUint16(at + 30, true) + v.getUint16(at + 32, true);
+    }
+    return async function (name) {   // the text of one part, or "" when the book has no such part
+      var e = names.get(name); if (!e) return "";
+      var from = e.at + 30 + v.getUint16(e.at + 26, true) + v.getUint16(e.at + 28, true), data = b.subarray(from, from + e.size);
+      if (e.method === 0) return dec.decode(data);
+      if (e.method !== 8) throw new Error("unknown packing");
+      var reader = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw")).getReader(), chunks = [], total = 0;
+      for (;;) {
+        var step = await reader.read(); if (step.done) break;
+        total += step.value.length; if (total > BOOK_CHARS * 2) { reader.cancel(); throw new Error("too big"); }
+        chunks.push(step.value);
+      }
+      return new Blob(chunks).text();
+    };
+  }
+  function readXml(text, type) { return new DOMParser().parseFromString(text, type || "application/xml"); }
+  function tags(doc, name) { return Array.prototype.slice.call(doc.getElementsByTagNameNS("*", name)); }
+  function words_of(node, out) {
+    for (var c = node.firstChild; c; c = c.nextSibling) {
+      if (c.nodeType === 3) out.push(c.nodeValue.replace(/\s+/g, " "));
+      else if (c.nodeType === 1 && !/^(script|style|svg|math)$/i.test(c.localName)) {
+        var block = /^(p|div|h[1-6]|li|br|tr|blockquote|section|pre|figcaption)$/i.test(c.localName);
+        if (block) out.push("\n");
+        words_of(c, out);
+        if (block) out.push("\n");
+      }
+    }
+    return out;
+  }
+  async function readBook(file) {
+    var read = await unzip(file);
+    if (tags(readXml(await read("META-INF/encryption.xml") || "<x/>"), "CipherReference").some(function (r) { return /\.x?html?$/i.test(r.getAttribute("URI") || ""); })) throw new Error("locked");
+    var root = tags(readXml(await read("META-INF/container.xml")), "rootfile")[0], path = root.getAttribute("full-path");
+    var opf = readXml(await read(path)), folder = path.slice(0, path.lastIndexOf("/") + 1), items = new Map();
+    tags(opf, "item").forEach(function (i) { items.set(i.getAttribute("id"), i.getAttribute("href")); });
+    var list = [], total = 0;
+    for (var ref of tags(opf, "itemref")) {
+      var href = items.get(ref.getAttribute("idref")); if (!href) continue;
+      var name = new URL(href.split("#")[0], "http://x/" + folder).pathname.slice(1), source = (await read(decodeURIComponent(name))).replace(/<style\b[\s\S]*?<\/style\s*>/gi, "").replace(/\sstyle\s*=\s*("[^"]*"|'[^']*')/gi, "");
+      var doc = readXml(source, "application/xhtml+xml");
+      if (doc.getElementsByTagName("parsererror").length) doc = readXml(source, "text/html");
+      var text = words_of(doc.body || doc.documentElement, []).join("").replace(/ *\n\s*/g, "\n").trim();
+      total += text.length; if (total > BOOK_CHARS) throw new Error("too big");
+      var piece = "";
+      text.split("\n").forEach(function (line) {
+        while (line.length > PART) { var cut = line.lastIndexOf(" ", PART); cut = cut > 0 ? cut : PART; if (piece) list.push(piece); piece = ""; list.push(line.slice(0, cut)); line = line.slice(cut).trim(); }
+        if (piece && piece.length + line.length > PART) { list.push(piece); piece = ""; }
+        piece += (piece ? "\n" : "") + line;
+      });
+      if (piece) list.push(piece);
+    }
+    if (!list.length) throw new Error("no text");
+    return list;
+  }
+  function showPart(n) {
+    part = Math.max(0, Math.min(parts.length - 1, n));
+    $("chapter").value = String(part); render(parts[part]); say("");
+    $("prevPart").disabled = part === 0; $("nextPart").disabled = part === parts.length - 1;
+  }
+  function closeBook() { opening++; parts = []; $("bookNav").hidden = true; $("chapter").textContent = ""; }
+  $("epub").addEventListener("change", function () {
+    var file = this.files[0]; this.value = ""; if (!file) return;
+    closeBook(); render("");
+    var mine = opening;
+    if (file.size > BOOK_BYTES) { say("That book file is too big to open here."); return; }
+    say("Opening the book...");
+    readBook(file).then(function (list) {
+      if (mine !== opening) return;
+      parts = list;
+      list.forEach(function (text, i) { var o = el("option", (i + 1) + ". " + text.slice(0, 40).replace(/\n/g, " ")); o.value = i; $("chapter").appendChild(o); });
+      $("bookNav").hidden = false; showPart(0);
+    }, function (e) {
+      if (mine !== opening) return;
+      say(e.message === "locked" ? "This book is locked (copy-protected), so it cannot be opened here." : e.message === "too big" ? "That book is too big to open here." : "That book could not be read.");
+    });
+  });
+  $("chapter").addEventListener("change", function () { showPart(Number(this.value)); });
+  $("prevPart").addEventListener("click", function () { showPart(part - 1); });
+  $("nextPart").addEventListener("click", function () { showPart(part + 1); });
+
   function light(n) {
     words.forEach(function (w, i) { w.classList.toggle("on", i === n); });
     if (words[n]) words[n].scrollIntoView({ block: "nearest" });
@@ -677,7 +775,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     if (!confirm("Delete the saved text and settings on this device?")) return;
     try { localStorage.removeItem(STORE); localStorage.removeItem(STORE + ".unread"); }
     catch (e) { say("Could not delete the saved data."); return; }
-    held = false; pending = {}; data = fresh(); $("text").value = ""; render(""); paintSettings(); say("All deleted.");
+    held = false; pending = {}; data = fresh(); closeBook(); $("text").value = ""; render(""); paintSettings(); say("All deleted.");
   });
   $("look").addEventListener("click", function () {
     look = look === "charcoal" || look === "black" ? "paper" : "charcoal";
