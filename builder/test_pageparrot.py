@@ -363,9 +363,9 @@ class PageParrot(unittest.TestCase):
         locked = ('<encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><EncryptedData><CipherData>'
                   '<CipherReference URI="OEBPS/text/one.xhtml"/></CipherData></EncryptedData></encryption>')
         self.page.locator("#epub").set_input_files(self.epub({"META-INF/encryption.xml": locked}))
-        self.page.wait_for_function("document.getElementById('msg').textContent.includes('locked')")
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('locked')")
         self.page.locator("#epub").set_input_files({"name": "x.epub", "mimeType": "application/epub+zip", "buffer": b"not a zip"})
-        self.page.wait_for_function("document.getElementById('msg').textContent.includes('could not be read')")
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('could not be read')")
 
     def test_easy_read_font_is_offered(self):
         self.page.select_option("#font", "easy")
