@@ -399,6 +399,33 @@ class PantryPanda(unittest.TestCase):
                     .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
                 self.assertEqual(unnamed, [], name)
 
+    def test_allergen_anteater_catches_common_names(self):
+        self.tab("Allergens")
+        for box in ("gluten", "milk", "egg", "peanut", "treenut", "fish", "crustacean", "mollusc", "vegetarian", "vegan"):
+            self.page.check("#diet-" + box)
+        cases = {
+            "mixed nuts": ["Peanuts", "Tree nuts"],
+            "rolled oats, oatmeal, bulgur, farro, durum": ["Gluten"],
+            "haddock": ["Fish", "Not vegetarian", "Not vegan"],
+            "trout, mackerel": ["Fish"],
+            "tuna": ["Fish", "Not vegetarian", "Not vegan"],
+            "crab": ["Crustaceans", "Not vegetarian", "Not vegan"],
+            "scampi, langoustine": ["Crustaceans"],
+            "calamari": ["Molluscs", "Not vegetarian", "Not vegan"],
+            "duck": ["Not vegetarian", "Not vegan"],
+            "veal, worcestershire": ["Not vegetarian", "Not vegan"],
+            "chestnut nougat": ["Tree nuts"],
+            "buttermilk, parmesan, mozzarella, custard, lactose": ["Milk", "Not vegan"],
+            "shellfish": ["Crustaceans", "Molluscs"],
+        }
+        for text, wanted in cases.items():
+            with self.subTest(text):
+                self.page.fill("#dietText", text)
+                self.click("Check ingredients")
+                said = self.page.locator("#dietOut").inner_text()
+                for name in wanted:
+                    self.assertIn(name + ": ", said)
+
     def test_allergen_anteater_flags_listed_words_and_promises_nothing(self):
         self.tab("Allergens")
         self.page.check("#diet-milk")

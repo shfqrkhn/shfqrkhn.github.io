@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hXjpwpWD1wRoLjYR+yxT/G1dsuMRIDQJNq6Raid7V1g='; style-src 'sha256-q6y9sCy9v/2Ipl6ckeH+RC0S54/Y6WygTVyKPeX/pao='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oKfzOR+VvRJ/Pxey9K8EBrZl7jWKSJn0PHi59A2fS8Y='; style-src 'sha256-q6y9sCy9v/2Ipl6ckeH+RC0S54/Y6WygTVyKPeX/pao='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="A breathing pacer that stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -389,6 +389,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     function no() { huffOff("The microphone could not be used. Allow it in your browser, or use the pacer above."); }
     if (!AC || !navigator.mediaDevices) { no(); return; }
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (stream) {
+      if (document.hidden) { stream.getTracks().forEach(function (t) { t.stop(); }); huffOff("Stopped. The microphone is off."); return; }
       var ctx = new AC(), an = ctx.createAnalyser(); an.fftSize = 2048; ctx.createMediaStreamSource(stream).connect(an); ctx.resume();
       var buf = new Float32Array(an.fftSize), floor = 0.01, quiet = 0, puffs = [], began = Date.now();
       huff = { stream: stream, ctx: ctx, timer: setInterval(function () {

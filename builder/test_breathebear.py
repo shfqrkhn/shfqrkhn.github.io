@@ -373,6 +373,16 @@ class BreatheBear(unittest.TestCase):
         self.assertIn("not medical", note)
         self.assertIn("never", note)
 
+    def test_huff_hamster_lets_go_if_the_tab_is_hidden_before_the_microphone_arrives(self):
+        self.page.evaluate("""() => { window.__tracks = [{ readyState: 'live', stop() { this.readyState = 'ended'; } }];
+            navigator.mediaDevices.getUserMedia = () => new Promise(done => window.__give = () => done({ getTracks: () => window.__tracks })); }""")
+        self.click("Listen to my breathing")
+        self.page.evaluate("""() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+            document.dispatchEvent(new Event('visibilitychange')); window.__give(); }""")
+        self.page.wait_for_function("() => window.__tracks[0].readyState === 'ended'")
+        self.assertTrue(self.page.locator("#huffStop").is_disabled())
+        self.assertFalse(self.page.locator("#huffStart").is_disabled())
+
     def test_huff_hamster_says_when_the_microphone_is_refused(self):
         self.page.evaluate("() => { navigator.mediaDevices.getUserMedia = async () => { throw new Error('no'); }; }")
         self.click("Listen to my breathing")

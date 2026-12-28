@@ -173,6 +173,28 @@ class TrimTuckTools(unittest.TestCase):
         self.assertEqual(self.read_form(Path(got.value.path()).read_bytes()), [])
         self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
 
+    def test_locking_answers_leaves_signature_fields_alone(self):
+        signed = base64.b64decode(self.page.evaluate("""async () => {
+            const L = PDFLib, doc = await L.PDFDocument.create(), page = doc.addPage([400, 400]);
+            doc.getForm().createTextField('name').addToPage(page, { x: 20, y: 340, width: 200, height: 24 });
+            const sig = doc.context.register(doc.context.obj({ Type: 'Annot', Subtype: 'Widget', FT: 'Sig',
+                Rect: [20, 40, 220, 80], T: L.PDFString.of('sign'), P: page.ref, F: 4 }));
+            page.node.addAnnot(sig); doc.getForm().acroForm.addField(sig);
+            return await doc.saveAsBase64(); }"""))
+        self.page.click("#tab-pdf")
+        self.page.set_input_files("#pdfFiles", {"name": "s.pdf", "mimeType": "application/pdf", "buffer": signed})
+        self.page.click("#formShow")
+        self.page.get_by_label("name", exact=True).fill("A Writer")
+        self.page.check("#formFlat")
+        self.page.click("#formSave")
+        expect(self.page.locator("#results a[download]")).to_have_count(1)
+        with self.page.expect_download() as got:
+            self.page.locator("#results a[download]").click()
+        kept = self.page.evaluate("""async b => (await PDFLib.PDFDocument.load(b)).getForm().getFields()
+            .map(f => [f.constructor === PDFLib.PDFSignature, f.getName()])""",
+                                  base64.b64encode(Path(got.value.path()).read_bytes()).decode())
+        self.assertEqual(kept, [[True, "sign"]])
+
     def test_pdf_without_a_form_says_so(self):
         plain = base64.b64decode(self.page.evaluate(
             "async () => { const d = await PDFLib.PDFDocument.create(); d.addPage(); return await d.saveAsBase64(); }"))

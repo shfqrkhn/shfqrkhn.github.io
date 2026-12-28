@@ -333,8 +333,8 @@
     "kind": "games",
     "topic": "games",
     "hue": 320,
-    "blurb": "Draw, make mandalas and pixel art, colour pictures and mix paints.",
-    "keywords": "drawing colouring mandala pixel art paint mixing doodle"
+    "blurb": "Draw, colour and craft: mandalas, pixel art, paint mixing, folding, patterns, handwriting and poses.",
+    "keywords": "drawing colouring mandala pixel art paint mixing doodle watercolour tessellation origami papercraft cross stitch colour vision handwriting letters pose reference"
   },
   "apps/flexxfiles-workout-log/squatsquirrel": {
     "host": "apps/flexxfiles-workout-log",
@@ -357,8 +357,8 @@
     "kind": "references",
     "topic": "learning",
     "hue": 35,
-    "blurb": "Drills times tables, alphabets, clock reading, sums, French accents and your own questions.",
-    "keywords": "keyboardkoala toddler baby keys bashing times tables nato phonetic morse greek capitals quiz flashcards analog clock mental maths french accents typing sentences accentricaardvark"
+    "blurb": "Short drills: tables, alphabets, clock, sums, French, road signs, algebra, Git, laundry symbols and more.",
+    "keywords": "keyboardkoala toddler baby keys bashing times tables nato phonetic morse greek capitals quiz flashcards analog clock mental maths french accents typing sentences accentricaardvark azerty citizenship amateur radio road signs git commands gender spoken numbers algebra calendar tricks laundry symbols shoe clothing sizes mail route bakery"
   },
   "games/dicedigest-board-game-guides/elementaleon": {
     "host": "games/dicedigest-board-game-guides",

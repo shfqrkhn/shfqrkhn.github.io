@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aBhsPvrtuaSZfucAS/+pDc7lGtfB53d8CDZvAKVOdA4='; style-src 'sha256-kkyoP4y35HVpkcl9zjsEUWiB1J4KkBA0xJKq42OhKGQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qA5JFJFDXDIFAQe4KS7vJGPrf0Ddggf3OnexnLta/bE='; style-src 'sha256-kkyoP4y35HVpkcl9zjsEUWiB1J4KkBA0xJKq42OhKGQ='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Pantry dates, kitchen measures, seasons, dinner timing and labels, kept on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -590,16 +590,21 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 
   // ----- controls -----
   // ----- allergen anteater -----
-  var DIETS = [["gluten", "Gluten", "wheat barley rye flour bread breadcrumb pasta noodle couscous semolina spelt malt seitan soy sauce"],
-    ["milk", "Milk", "milk butter cheese cream yogurt yoghurt whey casein ghee buttermilk custard parmesan mozzarella lactose"],
-    ["egg", "Egg", "egg yolk albumen mayonnaise meringue aioli"], ["peanut", "Peanuts", "peanut groundnut satay"],
-    ["treenut", "Tree nuts", "almond walnut cashew pecan hazelnut pistachio macadamia brazil nut pine nut praline marzipan pesto"],
-    ["soy", "Soy", "soy soya tofu tempeh miso edamame"], ["fish", "Fish", "fish anchovy tuna salmon cod sardine worcestershire"],
-    ["crustacean", "Crustaceans", "prawn shrimp crab lobster crayfish"], ["mollusc", "Molluscs", "mussel clam oyster scallop squid octopus snail"],
+  var MILK = "milk buttermilk butter cheese cream yogurt yoghurt whey casein ghee custard parmesan mozzarella lactose";
+  var EGG = "egg yolk albumen mayonnaise meringue aioli";
+  var FISH = "fish anchovy tuna salmon cod sardine haddock trout mackerel herring pollock hake tilapia halibut swordfish surimi roe caviar worcestershire";
+  var CRUST = "shellfish prawn shrimp crab lobster crayfish scampi langoustine krill";
+  var MOLL = "shellfish mussel clam oyster scallop squid calamari cuttlefish octopus snail whelk cockle";
+  var MEAT = "meat beef pork chicken turkey duck goose veal venison rabbit lamb mutton bacon ham sausage salami pepperoni chorizo prosciutto pancetta gelatin gelatine lard suet stock rennet";
+  var DIETS = [["gluten", "Gluten", "wheat barley rye oat oatmeal flour bread breadcrumb pasta noodle couscous semolina spelt bulgur farro durum triticale emmer einkorn freekeh udon malt seitan soy sauce"],
+    ["milk", "Milk", MILK], ["egg", "Egg", EGG], ["peanut", "Peanuts", "nut peanut groundnut satay"],
+    ["treenut", "Tree nuts", "nut almond walnut cashew pecan hazelnut filbert chestnut pistachio macadamia brazil nut pine nut praline marzipan nougat gianduja pesto"],
+    ["soy", "Soy", "soy soya tofu tempeh miso edamame"], ["fish", "Fish", FISH],
+    ["crustacean", "Crustaceans", CRUST], ["mollusc", "Molluscs", MOLL],
     ["sesame", "Sesame", "sesame tahini hummus halva"], ["mustard", "Mustard", "mustard"], ["sulphite", "Sulphites", "sulphite sulfite wine vinegar dried apricot"],
     ["celery", "Celery", "celery celeriac stock"], ["lupin", "Lupin", "lupin lupine"],
-    ["vegetarian", "Not vegetarian", "meat beef pork chicken turkey lamb bacon ham sausage gelatin gelatine lard stock fish anchovy prawn shrimp rennet"],
-    ["vegan", "Not vegan", "meat beef pork chicken turkey lamb bacon ham sausage gelatin gelatine lard stock fish anchovy prawn shrimp milk butter cheese cream yogurt yoghurt whey casein ghee egg honey mayonnaise"]];
+    ["vegetarian", "Not vegetarian", [MEAT, FISH, CRUST, MOLL].join(" ")],
+    ["vegan", "Not vegan", [MEAT, FISH, CRUST, MOLL, MILK, EGG, "honey"].join(" ")]];
   DIETS.forEach(function (d) {
     var l = el("label", null, "tick"), c = document.createElement("input"); c.type = "checkbox"; c.id = "diet-" + d[0];
     l.appendChild(c); l.appendChild(document.createTextNode(" " + (d[0] === "vegetarian" ? "Vegetarian" : d[0] === "vegan" ? "Vegan" : d[1]))); $("dietPick").appendChild(l);

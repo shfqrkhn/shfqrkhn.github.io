@@ -691,6 +691,14 @@ class FileFalcon(unittest.TestCase):
         self.assertIn("No chat messages", self.text("#paperNote"))
         self.paper_nothing_prints()
 
+    def test_chat_book_controls_and_preview_are_styled_on_screen(self):
+        self.paper("Keepsake Kookaburra")
+        self.page.fill("#chatText", "1/3/24, 09:00 - Sam: hello\nsecond line")
+        self.page.locator("#chatText").dispatch_event("change")
+        got = self.page.evaluate("""() => { const f = document.getElementById('chatFile'), c = document.querySelector('#paperOut .chat');
+            return [f.getBoundingClientRect().height >= 43.5, getComputedStyle(c).whiteSpace]; }""")
+        self.assertEqual(got, [True, "pre-wrap"])
+
     def test_slideshow_sloth_saves_powerpoint(self):
         self.page.fill("#deckText", "Trip <plan> & \"notes\"\nPack bags\n- Buy snacks\n\nSecond slide\nThe end\x01")
         with self.page.expect_download() as got:

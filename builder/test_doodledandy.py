@@ -545,6 +545,18 @@ class DoodleDandy(unittest.TestCase):
         name, raw = self.download(self.page.locator("#figurePng"))
         self.assertEqual(self.png_size(raw), (640, 640))
 
+    def test_a_huge_tiled_stroke_in_a_copy_does_not_multiply_without_bound(self):
+        self.stroke()
+        copy = self.saved()
+        copy["draw"] = [{"c": "#000000", "w": 4, "e": False, "n": 1, "t": 6, "k": 1,
+                         "p": [-2000, -2000, 3000, 3000]}]
+        self.page.evaluate("""() => { window.lines = 0; const was = CanvasRenderingContext2D.prototype.stroke;
+            CanvasRenderingContext2D.prototype.stroke = function () { window.lines++; return was.apply(this, arguments); }; }""")
+        self.restore(copy)
+        self.page.wait_for_function("k => (localStorage.getItem(k) || '').includes('-2000')", arg=STORE)
+        self.page.wait_for_timeout(200)
+        self.assertLess(self.page.evaluate("window.lines"), 3000)
+
     def test_new_saves_are_copied_restored_deleted_and_old_copies_still_load(self):
         self.click("Stitch")
         self.page.fill("#threadColour", "#ee0000")

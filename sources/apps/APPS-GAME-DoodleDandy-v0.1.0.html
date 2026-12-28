@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3hPNdPHU9JiDDqCKI3eVsB4CmqpcHFSNh51dG38UC5I='; style-src 'sha256-pKb+u3WUVRbuijnBxcqbJkcY5sQPZECOL0cn11VPRj4='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1S2Ey259dU4pSi1Cho8V4halP+wVpyOeZ/n0N/lp9IY='; style-src 'sha256-pKb+u3WUVRbuijnBxcqbJkcY5sQPZECOL0cn11VPRj4='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="A drawing and craft table that stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -521,7 +521,9 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
       var step = 1000 / s.t, xs = s.p.filter(function (v, i) { return !(i % 2); }), ys = s.p.filter(function (v, i) { return i % 2; });
       var from = function (a) { return Math.floor(-Math.max.apply(null, a) / step); }, to = function (a) { return Math.ceil((1000 - Math.min.apply(null, a)) / step); };
       shifts = [];
-      for (var x = from(xs); x <= to(xs); x++) for (var y = from(ys); y <= to(ys); y++) shifts.push([x * step, y * step]);
+      // no more than one sheet either way, so a damaged copy cannot ask for thousands of repeats
+      var near = function (v) { return Math.min(s.t, Math.max(-s.t, v)); };
+      for (var x = near(from(xs)); x <= near(to(xs)); x++) for (var y = near(from(ys)); y <= near(to(ys)); y++) shifts.push([x * step, y * step]);
     }
     if (washes > 1) ctx.globalAlpha = 0.11;   // thin see-through layers, wider each time, give a soft edge
     for (var k = 0; k < s.n; k++) shifts.forEach(function (d) {

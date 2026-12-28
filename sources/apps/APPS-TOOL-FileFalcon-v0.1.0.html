@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-5l0AIeITiE4QTXW1Rnp/4trtvehbRt84NeERsOFeRHc='; style-src 'sha256-1sS9sUQgIf9SrGHxt5QflcxWF7LXBmxRh1WK7VpHPv8='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PXysEUJ8GLdD5JaJoJ1lWGLk1nApPgxt7gtpXiFVC4c=' 'sha256-3b2HDD3Laj7I5koI521E9x2nnuEZs08qiCYuF0UMqB8=' 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-5l0AIeITiE4QTXW1Rnp/4trtvehbRt84NeERsOFeRHc='; style-src 'sha256-Ie4RgkoXwYIJ2eMOJ1dmxaftmsUH2bSIhpTdOtl6GhI='; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Open and tidy files on your own device. Nothing is uploaded.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -163,10 +163,9 @@ textarea{display:block;width:100%;min-width:0;min-height:120px;padding:6px 10px;
 .measure .leaf,.measure .words{overflow:hidden}
 .measure .leaf{width:130mm;height:190mm;flex:none;padding:10mm;border:1px solid}
 @page paper{size:landscape;margin:8mm}
-@media print{
-#paper input[type=file],#slideshow textarea{width:100%;min-width:0;min-height:44px}
-#slideshow textarea{font:inherit;color:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+#paper input[type=file]{width:100%;min-width:0;min-height:44px}
 #paperOut .chat{overflow-wrap:anywhere;white-space:pre-wrap}
+@media print{
 @page tall{size:portrait;margin:15mm}
 body.paper-print #paperOut .chat{page:tall}
 body.paper-print{min-height:0;background:#fff;color:#000}

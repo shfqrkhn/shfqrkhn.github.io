@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-30QRMj4FKQliYClLeKR83f5T8962AFJo7Uf/XtbTCLM=' 'sha256-N6M2tX/5EF+9LEvHXpIjvdaeXygU5D22L4BAvkzk9d0=' 'sha256-g4y/K5o3SR9gjP4z1E2LY6ouhHMMEsqJcOPq+ehejhw=' 'sha256-MbWoJ9DeHqVWsFEJFX3/G9u9NGmU5fOCVDCSA+C2uxI=' 'sha256-W2CmD17tfhWLsFbHt5o5z/N0OpDactRKCYhNs/JTYDk='; style-src 'sha256-lta3DFnpQBdmusKr0rik9Sg1/zoNM2UmK8Yf0hQpHlc='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvK3Kr9w1pL3teo8L9z2ojo/jzo6qerR8kMr5N7kVjw=' 'sha256-30QRMj4FKQliYClLeKR83f5T8962AFJo7Uf/XtbTCLM=' 'sha256-N6M2tX/5EF+9LEvHXpIjvdaeXygU5D22L4BAvkzk9d0=' 'sha256-g4y/K5o3SR9gjP4z1E2LY6ouhHMMEsqJcOPq+ehejhw=' 'sha256-MbWoJ9DeHqVWsFEJFX3/G9u9NGmU5fOCVDCSA+C2uxI=' 'sha256-WBbH5Kr5AQEerV4Qvchm64cRZpiml4Md9HL7206GcW4='; style-src 'sha256-lta3DFnpQBdmusKr0rik9Sg1/zoNM2UmK8Yf0hQpHlc='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Trim, convert and strip camera data from images on this device.">
 <meta name="application-version" content="1.2.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -1172,11 +1172,18 @@ var rough=function(){"use strict";function t(t,e,s){if(t&&t.length){const[n,o]=e
         else if (v) f.select(v);
         else f.clear();
       });
-      if ($("formFlat").checked) form.flatten();
+      if ($("formFlat").checked) {
+        // flatten cannot draw an empty signature field, so set those aside and put them back
+        var sigs = form.getFields().filter(function (f) { return f instanceof L.PDFSignature; });
+        if (sigs.some(function (f) { return f.acroField.getParent(); })) throw new Error("This form groups its signature fields, so untick locking.");
+        sigs.forEach(function (f) { form.acroForm.removeField(f.acroField); });
+        form.flatten();
+        sigs.forEach(function (f) { form.acroForm.addField(f.ref); });
+      }
       return doc.save().then(function (bytes) {
         return pushResult(stemOf(first.name) + "-filled.pdf", new Blob([bytes], { type: "application/pdf" }), doc.getPageCount(), 0, first.name);
       }).then(function () { say("Filled copy ready under Results."); });
-    }).catch(function (e) { say("Could not fill the form (some letters, such as non-Latin scripts, are not supported): " + (e && e.message || e)); });
+    }).catch(function (e) { say("Could not fill the form: " + (e && e.message || e) + " Note that some letters, such as non-Latin scripts, are not supported."); });
   });
   $("pdfExtractText").addEventListener("click", function () {
     if (!pdfItems.length) { say("Add a PDF first."); return; }
