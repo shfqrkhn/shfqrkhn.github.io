@@ -349,11 +349,228 @@ class DoodleDandy(unittest.TestCase):
             self.assertIn("not a Pixel Potluck code", self.msg(), bad[:40])
             self.assertEqual(self.raw(), before)
 
+    # ----- added parts -----
+    def photo(self, selector, *colours):
+        """Put synthetic PNG pictures into a file input: each is left half one colour, right half black."""
+        urls = self.page.evaluate("""cs => cs.map(c => { const k = document.createElement('canvas'); k.width = 80; k.height = 80;
+            const x = k.getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 80, 80); x.fillStyle = '#000000'; x.fillRect(40, 0, 40, 80);
+            return k.toDataURL(); })""", list(colours))
+        self.page.locator(selector).set_input_files(
+            [{"name": "s%d.png" % i, "mimeType": "image/png", "buffer": base64.b64decode(u.split(",")[1])} for i, u in enumerate(urls)])
+
+    def painted(self, selector):
+        """How many different colours a canvas holds."""
+        return self.page.evaluate("""s => { const c = document.querySelector(s);
+            const d = new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer);
+            return new Set(d).size; }""", selector)
+
+    def test_wishy_washy_watercolour_is_see_through_and_kept(self):
+        self.click("Red")
+        self.click("Wishy-washy watercolour")
+        self.page.fill("#width", "60")
+        self.stroke()
+        alpha = self.pixel(0.5, 0.5)[3]
+        self.assertTrue(0 < alpha < 250, alpha)
+        self.assertEqual(self.saved()["draw"][0]["k"], 1)
+        self.page.reload()
+        self.assertEqual(self.pixel(0.5, 0.5)[3], alpha)
+
+    def test_tessellation_tango_repeats_each_stroke_across_the_tiles(self):
+        self.click("Tiles")
+        self.page.select_option("#across", "4")
+        self.stroke((0.05, 0.1), (0.2, 0.1))
+        for point in ((0.125, 0.1), (0.375, 0.1), (0.625, 0.35), (0.875, 0.85)):
+            self.assertTrue(self.inked(*point), point)
+        self.assertFalse(self.inked(0.125, 0.22))
+        self.assertEqual((self.saved()["tile"][0]["t"], self.saved()["draw"]), (4, []))
+        self.click("Undo")
+        self.assertFalse(self.inked(0.375, 0.1))
+
+    def test_snapshot_squisher_turns_a_photo_into_pixel_art(self):
+        self.click("Pixels")
+        self.photo("#pixPhoto", "#ff0000")
+        self.page.wait_for_function("k => (localStorage.getItem(k) || '').includes('#ff0000')", arg=STORE)
+        cells = self.saved()["pixel"]["16"]
+        self.assertEqual((cells[0], cells[15]), ("#ff0000", "#000000"))
+        self.click("Undo")
+        self.assertEqual(set(self.saved()["pixel"]["16"]), {""})
+
+    def test_crease_capers_shows_every_step_of_every_fold(self):
+        self.click("Folds")
+        names = self.page.eval_on_selector_all("#fold option", "o => o.map(x => x.textContent)")
+        self.assertGreaterEqual(len(names), 6)
+        self.assertTrue(any("plane" in n.lower() for n in names) and any("cube" in n.lower() for n in names))
+        for value in self.page.eval_on_selector_all("#fold option", "o => o.map(x => x.value)"):
+            self.page.select_option("#fold", value)
+            while True:
+                self.assertGreater(self.painted("#foldPic"), 2, value)
+                self.assertTrue(self.page.locator("#foldText").inner_text(), value)
+                if self.page.locator("#foldNext").is_disabled():
+                    break
+                self.click("Next step")
+        name, raw = self.download(self.page.locator("#foldPng"))
+        self.assertEqual(self.png_size(raw), (1000, 1000))
+
+    def test_thread_tally_charts_the_pixels_in_owned_threads_with_progress(self):
+        self.click("Stitch")
+        self.click("Chart my pixels")
+        self.assertIn("thread", self.msg())
+        for colour in ("#ee0000", "#0000ee"):
+            self.page.fill("#threadColour", colour)
+            self.click("Add thread")
+        self.click("Pixels")
+        self.click("Red")
+        self.page.locator("#grid").click(position={"x": 4, "y": 4})
+        self.click("Stitch")
+        self.click("Chart my pixels")
+        chart = self.saved()["stitch"]
+        self.assertEqual((chart["size"], chart["cells"][0], chart["cells"][1]), (16, 0, -1))
+        self.page.locator("#chart").click(position={"x": 6, "y": 6})
+        self.assertEqual(self.saved()["stitch"]["done"][0], 1)
+        self.assertIn("1 of 1", self.page.locator("#chartText").inner_text())
+        for kind in ("bead", "knit", "cross"):
+            self.page.select_option("#chartKind", kind)
+            self.assertGreater(self.painted("#chart"), 2)
+        self.page.locator("#chart").focus()
+        self.page.keyboard.press("Enter")
+        self.assertEqual(self.saved()["stitch"]["done"][0], 0)
+        self.click("Remove thread 1")
+        self.assertIn("used in the chart", self.msg())
+        self.assertEqual(len(self.saved()["stitch"]["threads"]), 2)
+        self.page.reload()
+        self.click("Stitch")
+        self.assertIn("0 of 1", self.page.locator("#chartText").inner_text())
+
+    def test_string_fling_counts_the_strings_you_have_strung(self):
+        self.click("Stitch")
+        self.page.select_option("#nails", "36")
+        self.page.select_option("#times", "3")
+        self.assertIn("nail 1 to nail 3", self.page.locator("#stringText").inner_text())
+        self.click("I strung it")
+        self.assertIn("nail 2 to nail 6", self.page.locator("#stringText").inner_text())
+        self.assertEqual(self.saved()["string"], {"nails": 36, "times": 3, "done": 1})
+        self.click("Undo one string")
+        self.assertEqual(self.saved()["string"]["done"], 0)
+        self.assertGreater(self.painted("#strings"), 2)
+
+    def test_snapshot_shenanigans_mosaic_letters_and_snow_globe(self):
+        self.click("Photos")
+        self.photo("#photoIn", "#ffffff")
+        self.page.wait_for_function("() => document.getElementById('art').textContent.length > 100")
+        rows = self.page.locator("#art").text_content().split("\n")
+        self.assertEqual(rows[0][0], " ")
+        self.assertEqual(rows[0][-1], "@")
+        name, raw = self.download(self.page.locator("#artSave"))
+        self.assertTrue(name.endswith(".txt"))
+        self.photo("#tilesIn", "#ff0000", "#00ff00")
+        self.click("Make mosaic")
+        self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('Mosaic made')")
+        name, raw = self.download(self.page.locator("#mosaicPng"))
+        self.assertEqual(self.png_size(raw), (640, 640))
+        self.click("Shake the globe")
+        self.assertGreater(self.painted("#globe"), 3)
+        self.assertEqual(self.raw(), None)  # photos are never stored
+
+    def test_hue_hullabaloo_scores_a_matched_colour(self):
+        self.click("Mix")
+        self.click("New target colour")
+        target = self.page.locator("#target").get_attribute("data-colour")
+        self.assertRegex(target, "^#[0-9a-f]{6}$")
+        found = self.page.evaluate("""t => { const set = (i, v) => { const e = document.getElementById('parts' + i);
+            e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); };
+            for (let a = 0; a <= 4; a++) for (let b = 0; b <= 4; b++) for (let c = 0; c <= 4; c++) {
+              set(0, a); set(1, b); set(2, c);
+              if (document.getElementById('result').getAttribute('data-colour') === t) return true; }
+            return false; }""", target)
+        self.assertTrue(found)
+        self.click("Check my match")
+        self.assertIn("100%", self.page.locator("#matchText").inner_text())
+
+    def test_scribble_school_lessons_and_letter_trail(self):
+        self.click("Lessons")
+        for value in self.page.eval_on_selector_all("#lesson option", "o => o.map(x => x.value)"):
+            self.page.select_option("#lesson", value)
+            while not self.page.locator("#lessonNext").is_disabled():
+                self.click("Next line")
+            self.assertGreater(self.painted("#lessonPic"), 1, value)
+        self.page.fill("#word", "")
+        empty = self.painted("#trace")
+        # every offered character has stroke data
+        for chunk in ("ABCDEFGHIJKL", "MNOPQRSTUVWX", "YZabcdefghij", "klmnopqrstuv", "wxyz01234567", "89"):
+            self.page.fill("#word", chunk)
+            self.assertNotIn("No strokes", self.page.locator("#wordNote").inner_text(), chunk)
+        self.page.fill("#word", "\u4e00\u4e8c\u4e09\u5341\u4eba\u516b\u53e3\u5927\u6728\u5c71")
+        self.assertNotIn("No strokes", self.page.locator("#wordNote").inner_text())
+        self.page.fill("#word", "A!")
+        self.assertIn("No strokes for: !", self.page.locator("#wordNote").inner_text())
+        before = self.page.eval_on_selector("#trace", "c => c.toDataURL()")
+        self.stroke((0.1, 0.1), (0.9, 0.9), selector="#trace")
+        self.assertNotEqual(self.page.eval_on_selector("#trace", "c => c.toDataURL()"), before)
+        self.click("Wipe my tracing")
+        self.assertEqual(self.page.eval_on_selector("#trace", "c => c.toDataURL()"), before)
+        self.assertGreater(self.painted("#trace"), empty - 1)
+
+    def test_knot_knonsense_steps_and_safety_warning(self):
+        self.click("Knots")
+        self.assertIn("not for climbing", self.page.locator("#tab-knots").inner_text().lower())
+        values = self.page.eval_on_selector_all("#knot option", "o => o.map(x => x.value)")
+        self.assertGreaterEqual(len(values), 4)
+        for value in values:
+            self.page.select_option("#knot", value)
+            seen = set()
+            while True:
+                seen.add(self.page.eval_on_selector("#knotPic", "c => c.toDataURL()"))
+                if self.page.locator("#knotNext").is_disabled():
+                    break
+                self.click("Next knot step")
+            self.assertGreaterEqual(len(seen), 3, value)
+
+    def test_posable_pretzel_pal_moves_turns_and_is_kept(self):
+        self.click("Poser")
+        shot = lambda: self.page.eval_on_selector("#figure", "c => c.toDataURL()")
+        start = shot()
+        self.page.select_option("#part", "la")
+        self.page.locator("#side").fill("120")
+        raised = shot()
+        self.assertNotEqual(raised, start)
+        self.page.locator("#turn").fill("90")
+        self.assertNotEqual(shot(), raised)
+        self.assertEqual((self.saved()["pose"]["la"][1], self.saved()["pose"]["turn"]), (120, 90))
+        kept = shot()
+        self.page.reload()
+        self.click("Poser")
+        self.assertEqual(shot(), kept)
+        self.click("Sit")
+        self.assertNotEqual(shot(), kept)
+        name, raw = self.download(self.page.locator("#figurePng"))
+        self.assertEqual(self.png_size(raw), (640, 640))
+
+    def test_new_saves_are_copied_restored_deleted_and_old_copies_still_load(self):
+        self.click("Stitch")
+        self.page.fill("#threadColour", "#ee0000")
+        self.click("Add thread")
+        name, raw = self.download(self.page.locator("#export"))
+        copy = json.loads(raw)
+        self.click("Delete all")
+        self.assertIsNone(self.raw())
+        self.restore(copy)
+        self.page.wait_for_function("k => !!localStorage.getItem(k)", arg=STORE)
+        self.assertEqual(self.saved(), copy)
+        old = {k: copy[k] for k in ("app", "schema", "draw", "mandala", "pixel", "fills", "mix")}
+        self.put(json.dumps(old))
+        self.assertNotIn("could not be read", self.msg())
+        for key, bad in (("stitch", {"threads": [{"c": "red", "n": ""}]}), ("pose", {"turn": "x"}),
+                         ("string", {"nails": 7, "times": 2, "done": 0}), ("tile", [{}])):
+            self.page.evaluate("() => document.getElementById('msg').textContent = ''")
+            self.restore({**copy, key: bad})
+            self.page.wait_for_function("() => document.getElementById('msg').textContent.includes('not restored')")
+
     def test_fits_narrow_screen_in_light_and_dark(self):
         for dark in (False, True):
             if dark:
                 self.page.locator("#look").click()
-            for name in ("Draw", "Mandala", "Pixels", "Colouring", "Mix"):
+            for name in ("Draw", "Mandala", "Pixels", "Colouring", "Mix", "Tiles", "Folds", "Stitch", "Photos", "Lessons",
+                         "Knots", "Poser"):
                 self.click(name)
                 self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390, name)
                 small = self.page.evaluate("""() => [...document.querySelectorAll('button,select,input')]

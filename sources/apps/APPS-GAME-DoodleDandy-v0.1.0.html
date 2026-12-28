@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GUuAP3KEVCpk9RgaoqUgWsEPFQa/ah9XQzatMqALt7w='; style-src 'sha256-PwDsk7PJndmHZVXI5t6BdZtoTOCTcx0npjv8yidJpGo='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3hPNdPHU9JiDDqCKI3eVsB4CmqpcHFSNh51dG38UC5I='; style-src 'sha256-pKb+u3WUVRbuijnBxcqbJkcY5sQPZECOL0cn11VPRj4='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="A drawing table that stays on your device.">
+<meta name="description" content="A drawing and craft table that stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
 <title>DoodleDandy</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9' fill='none' stroke='%232a5584' stroke-width='2'/%3E%3C/svg%3E">
@@ -150,7 +150,14 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
 .parts label{display:flex;flex-direction:column;font-size:.9rem;min-width:0}
 .parts label:first-child{flex:1}
 .parts label+label{width:90px}
-#result{height:90px;border:1px solid var(--line);border-radius:12px}
+#result,#target{height:90px;border:1px solid var(--line);border-radius:12px}
+.view{display:block;width:100%;max-width:min(100%,85vh);height:auto;margin:var(--s2) auto;background:#fff;border:1px solid var(--line)}
+#chart,#trace{cursor:crosshair;user-select:none}
+#trace{touch-action:none}
+#chart{touch-action:manipulation}
+#art{max-width:100%;overflow:auto;font:clamp(4px,2vw,11px)/1.15 monospace;background:#fff;color:#111;margin:var(--s2) 0}
+.threads{list-style:none;margin:var(--s2) 0;padding:0;display:flex;flex-wrap:wrap;gap:var(--s2)}
+.threads i{display:inline-block;width:18px;height:18px;border:1px solid var(--line);vertical-align:-3px;margin-right:6px}
 </style>
 </head>
 <body>
@@ -172,6 +179,13 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
       <button class="btn" type="button" data-tab="pixel">Pixels</button>
       <button class="btn" type="button" data-tab="colour">Colouring</button>
       <button class="btn" type="button" data-tab="mix">Mix</button>
+      <button class="btn" type="button" data-tab="tile">Tiles</button>
+      <button class="btn" type="button" data-tab="folds">Folds</button>
+      <button class="btn" type="button" data-tab="stitch">Stitch</button>
+      <button class="btn" type="button" data-tab="photos">Photos</button>
+      <button class="btn" type="button" data-tab="lessons">Lessons</button>
+      <button class="btn" type="button" data-tab="knots">Knots</button>
+      <button class="btn" type="button" data-tab="pose">Poser</button>
     </nav>
     <p id="msg" role="status"></p>
     <button class="btn main" type="button" id="rescue" hidden>Download a copy now</button>
@@ -181,9 +195,12 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
     <section class="card" id="tab-draw">
       <h2 id="drawTitle">Free drawing</h2>
       <div class="row" id="waysRow" hidden><label>Symmetry <select id="ways"></select></label></div>
+      <div class="row" id="acrossRow" hidden><label>Tiles across <select id="across"></select></label></div>
+      <p class="note" id="tileNote" hidden>Tessellation Tango: whatever you draw repeats across every tile, so shapes join at the edges.</p>
       <div class="row">
         <button class="btn" type="button" id="pen">Pen</button>
         <button class="btn" type="button" id="eraser">Eraser</button>
+        <button class="btn" type="button" id="wet" aria-pressed="false">Wishy-washy watercolour</button>
         <button class="btn" type="button" id="undo">Undo</button>
         <button class="btn" type="button" id="redo">Redo</button>
         <button class="btn" type="button" id="clear">Clear</button>
@@ -209,6 +226,9 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
       </div>
       <canvas class="sheet" id="grid" width="640" height="640" tabindex="0" role="application" aria-label="Pixel grid. Tap a square, or move with the arrow keys and press Enter."></canvas>
       <p class="note" id="where" aria-live="polite"></p>
+      <h3>Snapshot Squisher</h3>
+      <p class="note">Turn a photo into pixel art: the middle square of the picture fills the grid. Undo brings back what was there. The photo stays on this device and is not kept.</p>
+      <div class="row"><label>Photo to squish <input id="pixPhoto" type="file" accept="image/*"></label></div>
       <h3>Pixel Potluck</h3>
       <p class="note">Make one picture together: each person paints, shows their code and sends it however you like. Adding a friend's code puts their painted squares on your grid; where you both painted, theirs wins. Nothing is sent by this app.</p>
       <div class="row"><button class="btn" type="button" id="potMake">Show my code</button></div>
@@ -231,6 +251,91 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
       <div id="result" role="img" aria-label="Mixed colour"></div>
       <p id="resultText" aria-live="polite"></p>
       <button class="btn main" type="button" id="useMix">Draw with this colour</button>
+      <h3>Hue Hullabaloo</h3>
+      <p class="note">A match-the-colour game. Take a target, then change the parts above until your mix looks the same. The target uses only your three chosen paints. Scores are not kept.</p>
+      <div class="row"><button class="btn" type="button" id="newTarget">New target colour</button><button class="btn" type="button" id="checkMatch" disabled>Check my match</button></div>
+      <div id="target" role="img" aria-label="Target colour" hidden></div>
+      <p id="matchText" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="tab-folds" hidden>
+      <h2>Crafty Crease Capers</h2>
+      <p class="note">Fold-up shapes, simple origami and paper planes, step by step. Dashed lines are folds, grey tabs are for glue, blue is the newest mark. These drawings are a rough guide.</p>
+      <div class="row"><label>Thing to fold <select id="fold"></select></label></div>
+      <canvas class="view" id="foldPic" width="640" height="640" role="img" aria-label="Folding step drawing"></canvas>
+      <p id="foldText" aria-live="polite"></p>
+      <div class="row"><button class="btn" type="button" id="foldPrev">Back a step</button><button class="btn" type="button" id="foldNext">Next step</button><button class="btn" type="button" id="foldPng">Save this drawing</button></div>
+    </section>
+
+    <section class="card" id="tab-stitch" hidden>
+      <h2>Thread-Count Kerfuffle</h2>
+      <p class="note">Cross-stitch, bead and knitting charts made from your pixel picture, using only the thread colours you say you own. Tap a square when you have stitched it. It does not make machine-embroidery files.</p>
+      <div class="row"><label>Thread colour <input id="threadColour" type="color" value="#d32f2f"></label><label>Thread name (optional) <input id="threadName" type="text" maxlength="20" autocomplete="off"></label><button class="btn" type="button" id="addThread">Add thread</button></div>
+      <ul class="threads" id="threads" aria-label="Your threads"></ul>
+      <div class="row"><label>Chart kind <select id="chartKind"><option value="cross">Cross-stitch</option><option value="bead">Beads</option><option value="knit">Knitting</option></select></label><button class="btn" type="button" id="makeChart">Chart my pixels</button><button class="btn" type="button" id="chartPng">Save chart</button></div>
+      <canvas class="view" id="chart" width="640" height="640" tabindex="0" role="application" aria-label="Stitch chart. Tap a square to tick it off, or move with the arrow keys and press Enter."></canvas>
+      <p id="chartText" aria-live="polite"></p>
+      <h3>String-a-Ling Fling</h3>
+      <p class="note">String art: hammer or pin nails in a circle, then wind from nail to nail. Your threads take turns. Nail 1 is at the right; count clockwise.</p>
+      <div class="row"><label>Nails <select id="nails"></select></label><label>Pattern (times table) <select id="times"></select></label></div>
+      <canvas class="view" id="strings" width="640" height="640" role="img" aria-label="String art pattern"></canvas>
+      <p id="stringText" aria-live="polite"></p>
+      <div class="row"><button class="btn" type="button" id="strung">I strung it</button><button class="btn" type="button" id="unstrung">Undo one string</button><button class="btn" type="button" id="stringReset">Start over</button></div>
+    </section>
+
+    <section class="card" id="tab-photos" hidden>
+      <h2>Snapshot Shenanigans</h2>
+      <p class="note">A photo mosaic, a picture made of letters and a snow globe. Photos stay on this device, are never sent and are not saved: choose them again next time.</p>
+      <div class="row"><label>Main photo <input id="photoIn" type="file" accept="image/*"></label></div>
+      <h3>Letter Litter</h3>
+      <p class="note">The photo written in letters and signs.</p>
+      <pre id="art" tabindex="0" aria-label="Text picture"></pre>
+      <div class="row"><button class="btn" type="button" id="artSave" disabled>Save the letters</button></div>
+      <h3>Mosaic Mash-up</h3>
+      <p class="note">Little pictures build the big one. Choose some tile photos, or leave this empty to build the photo out of small copies of itself. Tiles are tinted towards the colour they stand for.</p>
+      <div class="row"><label>Tile photos (optional) <input id="tilesIn" type="file" accept="image/*" multiple></label></div>
+      <div class="row"><button class="btn" type="button" id="makeMosaic">Make mosaic</button><button class="btn" type="button" id="mosaicPng" disabled>Save mosaic</button></div>
+      <canvas class="view" id="mosaic" width="640" height="640" role="img" aria-label="Photo mosaic"></canvas>
+      <h3>Shaken Snapshot Snow Globe</h3>
+      <canvas class="view" id="globe" width="640" height="720" role="img" aria-label="Snow globe holding your photo"></canvas>
+      <div class="row"><button class="btn" type="button" id="shake">Shake the globe</button></div>
+    </section>
+
+    <section class="card" id="tab-lessons" hidden>
+      <h2>Scribble Scholar School</h2>
+      <p class="note">Drawing lessons: each step adds the blue lines. Draw along on paper or in the Draw part.</p>
+      <div class="row"><label>Lesson <select id="lesson"></select></label></div>
+      <canvas class="view" id="lessonPic" width="640" height="640" role="img" aria-label="Drawing lesson step"></canvas>
+      <p id="lessonText" aria-live="polite"></p>
+      <div class="row"><button class="btn" type="button" id="lessonPrev">Back a line</button><button class="btn" type="button" id="lessonNext">Next line</button></div>
+      <h3>Dotty Letter Trail</h3>
+      <p class="note">Handwriting practice: type up to 12 letters or numbers, then trace the dots with a finger. Start at each numbered dot. Letter shapes and stroke order vary between schools, so treat these as a rough guide. Your tracing is not saved.</p>
+      <div class="row"><label>Letters to practise <input id="word" type="text" maxlength="12" autocomplete="off" value="Abc"></label></div>
+      <p class="note" id="wordNote"></p>
+      <canvas class="view" id="trace" width="640" height="640" role="img" aria-label="Tracing sheet. Trace with a finger, pen or mouse."></canvas>
+      <div class="row"><button class="btn" type="button" id="traceWipe">Wipe my tracing</button><button class="btn" type="button" id="tracePng">Save sheet</button></div>
+    </section>
+
+    <section class="card" id="tab-knots" hidden>
+      <h2>Knotty Knonsense</h2>
+      <p class="note">Step drawings of a few knots. A rough guide for string and play: <strong>not for climbing, rescue, lifting, towing or anything that holds a person or a load.</strong> Learn those from a qualified person.</p>
+      <div class="row"><label>Knot <select id="knot"></select></label></div>
+      <canvas class="view" id="knotPic" width="640" height="640" role="img" aria-label="Knot step drawing"></canvas>
+      <p id="knotText" aria-live="polite"></p>
+      <div class="row"><button class="btn" type="button" id="knotPrev">Back a knot step</button><button class="btn" type="button" id="knotNext">Next knot step</button></div>
+    </section>
+
+    <section class="card" id="tab-pose" hidden>
+      <h2>Posable Pretzel Pal</h2>
+      <p class="note">Bend a little figure and turn it round, to draw people from. It is a simple shape model, not real anatomy.</p>
+      <div class="row"><button class="btn" type="button" id="poseStand">Stand</button><button class="btn" type="button" id="poseWalk">Walk</button><button class="btn" type="button" id="poseSit">Sit</button><button class="btn" type="button" id="poseWave">Wave</button></div>
+      <canvas class="view" id="figure" width="640" height="640" role="img" aria-label="Posable figure"></canvas>
+      <div class="row"><label>Body part <select id="part"></select></label></div>
+      <div class="row"><label><span id="forwardName">Forward</span> <input id="forward" type="range" min="-180" max="180" step="5"></label></div>
+      <div class="row"><label><span id="sideName">Out to the side</span> <input id="side" type="range" min="-180" max="180" step="5"></label></div>
+      <div class="row"><label><span id="bendName">Bend</span> <input id="bend" type="range" min="0" max="150" step="5"></label></div>
+      <div class="row"><label>Turn the view <input id="turn" type="range" min="-180" max="180" step="5"></label></div>
+      <div class="row"><button class="btn" type="button" id="figurePng">Save figure</button></div>
     </section>
 
     <section class="card">
@@ -245,6 +350,10 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
   "use strict";
   var STORE = "omn.games.doodledandy.v1", HUB = "hub.prefs.v1", LOOKS = ["paper", "charcoal"], root = document.documentElement;
   var SVG = "http://www.w3.org/2000/svg", MAX_STROKES = 3000, MAX_POINTS = 4000, SIZES = [16, 32];
+  var ACROSS = [2, 3, 4, 5, 6], NAILS = [24, 36, 48, 60], MAX_THREADS = 40;
+  var PARTS = [["la", "Left arm"], ["ra", "Right arm"], ["ll", "Left leg"], ["rl", "Right leg"], ["body", "Body and head"]];
+  // each limb: forward, out to the side, bend (degrees); body: lean forward, lean sideways, head turn
+  function stance() { return { turn: 25, la: [0, 10, 10], ra: [0, 10, 10], ll: [0, 5, 0], rl: [0, 5, 0], body: [0, 0, 0] }; }
   var COLOURS = [["Black", "#1a1a1a"], ["White", "#ffffff"], ["Red", "#d32f2f"], ["Orange", "#f57c00"], ["Yellow", "#fbc02d"],
     ["Green", "#388e3c"], ["Blue", "#1976d2"], ["Purple", "#7b1fa2"], ["Pink", "#f06292"], ["Brown", "#795548"]];
   var PAINTS = { red: ["Red", [220, 40, 40]], yellow: ["Yellow", [250, 220, 20]], blue: ["Blue", [20, 90, 200]], white: ["White", [245, 245, 245]], black: ["Black", [25, 25, 25]] };
@@ -269,7 +378,8 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
   };
 
   function fresh() {
-    return { app: "doodledandy", schema: 1, draw: [], mandala: [], pixel: { size: 16, "16": blank(16), "32": blank(32) },
+    return { app: "doodledandy", schema: 1, draw: [], mandala: [], tile: [], stitch: { threads: [], kind: "cross", size: 16, cells: [], done: [] },
+      string: { nails: 48, times: 2, done: 0 }, pose: stance(), pixel: { size: 16, "16": blank(16), "32": blank(32) },
       fills: { house: {}, fish: {}, flower: {} },
       mix: [{ paint: "yellow", parts: 1 }, { paint: "blue", parts: 1 }, { paint: "red", parts: 0 }] };
   }
@@ -286,13 +396,44 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
     obj(s); need(typeof s.e === "boolean");
     var p = arr(s.p, MAX_POINTS, function (x) { return Math.min(3000, Math.max(-2000, num(x, -1e9, 1e9))); });
     need(p.length >= 2 && p.length % 2 === 0);
-    return { c: hex(s.c), w: num(s.w, 1, 80), e: s.e, n: Math.round(num(s.n, 1, 16)), p: p };
+    var out = { c: hex(s.c), w: num(s.w, 1, 80), e: s.e, n: Math.round(num(s.n, 1, 16)), p: p };
+    if (s.k !== undefined) { need(s.k === 1); out.k = 1; }
+    if (s.t !== undefined) { need(ACROSS.indexOf(s.t) >= 0); out.t = s.t; }
+    return out;
+  }
+  function whole(v, lo, hi) { need(Math.floor(num(v, lo, hi)) === v); return v; }
+  function stitchOf(v) {
+    obj(v); need(["cross", "bead", "knit"].indexOf(v.kind) >= 0 && SIZES.indexOf(v.size) >= 0);
+    var threads = arr(v.threads, MAX_THREADS, function (t) { obj(t); need(typeof t.n === "string" && t.n.length <= 20); return { c: hex(t.c), n: t.n }; });
+    var cells = arr(v.cells, 1024, function (i) { return whole(i, -1, threads.length - 1); });
+    var done = arr(v.done, 1024, function (d) { return whole(d, 0, 1); });
+    need(done.length === cells.length && (!cells.length || cells.length === v.size * v.size));
+    return { threads: threads, kind: v.kind, size: v.size, cells: cells, done: done };
+  }
+  function stringOf(v) {
+    obj(v); need(NAILS.indexOf(v.nails) >= 0); var out = { nails: v.nails, times: whole(v.times, 2, 9), done: 0 };
+    out.done = whole(v.done, 0, strings(out).length); return out;
+  }
+  function strings(v) {   // nail i joins nail i times k, round the circle; a nail never joins itself
+    var out = [];
+    for (var i = 1; i < v.nails; i++) if ((i * v.times) % v.nails !== i) out.push([i, (i * v.times) % v.nails]);
+    return out;
+  }
+  function poseOf(v) {
+    obj(v); var out = { turn: whole(v.turn, -180, 180) };
+    PARTS.forEach(function (p) { var a = arr(v[p[0]], 3, function (x) { return whole(x, -180, 180); }); need(a.length === 3); out[p[0]] = a; });
+    return out;
   }
   function clean(v) {
     obj(v); need(v.app === "doodledandy" && v.schema === 1);
     var px = obj(v.pixel), out = fresh(), f = obj(v.fills);
     out.draw = arr(v.draw, MAX_STROKES, stroke);
     out.mandala = arr(v.mandala, MAX_STROKES, stroke);
+    // parts added later: a copy made before them has none
+    if (v.tile !== undefined) out.tile = arr(v.tile, MAX_STROKES, stroke);
+    if (v.stitch !== undefined) out.stitch = stitchOf(v.stitch);
+    if (v.string !== undefined) out.string = stringOf(v.string);
+    if (v.pose !== undefined) out.pose = poseOf(v.pose);
     need(SIZES.indexOf(px.size) >= 0); out.pixel.size = px.size;
     SIZES.forEach(function (n) {
       out.pixel[n] = arr(px[n], n * n, function (c) { return c === "" ? "" : hex(c); });
@@ -331,7 +472,7 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
     return true;
   }
   function load() {   // unreadable data is copied aside before anything can overwrite it; the first copy stays
-    var raw = stored(); held = false; dirty = false; seen = raw; redo = { draw: [], mandala: [] }; past = []; ahead = [];
+    var raw = stored(); held = false; dirty = false; seen = raw; redo = noRedo(); past = []; ahead = [];
     $("rescue").hidden = true;
     if (raw === null) return fresh();
     try { return clean(JSON.parse(raw)); } catch (e) {}
@@ -368,21 +509,33 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
   }
 
   // ----- drawing and mandala: strokes on a 1000 by 1000 sheet, so any screen size shows the same picture -----
-  var sheet = $("sheet"), ink = sheet.getContext("2d"), live = null, redo = { draw: [], mandala: [] };
-  function layer() { return mode === "mandala" ? "mandala" : "draw"; }
+  var sheet = $("sheet"), ink = sheet.getContext("2d"), live = null, redo = noRedo(), wet = false;
+  function noRedo() { return { draw: [], mandala: [], tile: [] }; }
+  function layer() { return mode === "mandala" || mode === "tile" ? mode : "draw"; }
   function trace(ctx, s) {
     ctx.save();
     ctx.globalCompositeOperation = s.e ? "destination-out" : "source-over";
-    ctx.strokeStyle = ctx.fillStyle = s.c; ctx.lineWidth = s.w; ctx.lineCap = ctx.lineJoin = "round";
-    for (var k = 0; k < s.n; k++) {
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.translate(500, 500); ctx.rotate(2 * Math.PI * k / s.n); ctx.translate(-500, -500);
-      ctx.beginPath();
-      if (s.p.length === 2) { ctx.arc(s.p[0], s.p[1], s.w / 2, 0, 2 * Math.PI); ctx.fill(); continue; }
-      ctx.moveTo(s.p[0], s.p[1]);
-      for (var i = 2; i < s.p.length; i += 2) ctx.lineTo(s.p[i], s.p[i + 1]);
-      ctx.stroke();
+    ctx.strokeStyle = ctx.fillStyle = s.c; ctx.lineCap = ctx.lineJoin = "round";
+    var washes = s.k && !s.e ? 5 : 1, shifts = [[0, 0]];
+    if (s.t) {   // copy the stroke to every tile it can reach
+      var step = 1000 / s.t, xs = s.p.filter(function (v, i) { return !(i % 2); }), ys = s.p.filter(function (v, i) { return i % 2; });
+      var from = function (a) { return Math.floor(-Math.max.apply(null, a) / step); }, to = function (a) { return Math.ceil((1000 - Math.min.apply(null, a)) / step); };
+      shifts = [];
+      for (var x = from(xs); x <= to(xs); x++) for (var y = from(ys); y <= to(ys); y++) shifts.push([x * step, y * step]);
     }
+    if (washes > 1) ctx.globalAlpha = 0.11;   // thin see-through layers, wider each time, give a soft edge
+    for (var k = 0; k < s.n; k++) shifts.forEach(function (d) {
+      for (var j = 0; j < washes; j++) {
+        var w = s.w * (washes > 1 ? 0.7 + j * 0.2 : 1), jx = d[0] + (washes > 1 ? Math.sin(j * 2.4) * s.w / 9 : 0), jy = d[1] + (washes > 1 ? Math.cos(j * 2.4) * s.w / 9 : 0);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.translate(500, 500); ctx.rotate(2 * Math.PI * k / s.n); ctx.translate(jx - 500, jy - 500);
+        ctx.lineWidth = w; ctx.beginPath();
+        if (s.p.length === 2) { ctx.arc(s.p[0], s.p[1], w / 2, 0, 2 * Math.PI); ctx.fill(); continue; }
+        ctx.moveTo(s.p[0], s.p[1]);
+        for (var i = 2; i < s.p.length; i += 2) ctx.lineTo(s.p[i], s.p[i + 1]);
+        ctx.stroke();
+      }
+    });
     ctx.restore();
   }
   function paintSheet() {
@@ -405,6 +558,8 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
     if (data[layer()].length >= MAX_STROKES) { say("This sheet is full. Save a PNG, then Clear."); return; }
     capture(sheet, e);
     live = { id: e.pointerId, layer: layer(), s: { c: colour, w: Number($("width").value), e: erasing, n: mode === "mandala" ? Number($("ways").value) : 1, p: point(e, sheet) } };
+    if (wet && !erasing) live.s.k = 1;
+    if (mode === "tile") live.s.t = Number($("across").value);
     paintSheet();
   });
   sheet.addEventListener("pointermove", function (e) {
@@ -438,7 +593,7 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
     var c = out.getContext("2d"); c.fillStyle = "#ffffff"; c.fillRect(0, 0, out.width, out.height); c.drawImage(canvas, 0, 0);
     out.toBlob(function (b) { if (b) download(b, name); else say("Could not make the picture file."); }, "image/png");
   }
-  $("png").addEventListener("click", function () { savePng(sheet, "doodledandy-" + (mode === "mandala" ? "mandala" : "drawing") + ".png"); });
+  $("png").addEventListener("click", function () { savePng(sheet, "doodledandy-" + (mode === "draw" ? "drawing" : mode) + ".png"); });
 
   // ----- pixel art -----
   var grid = $("grid"), dots = grid.getContext("2d"), tool = "pencil", cursor = 0, keys = false, past = [], ahead = [], dragging = null;
@@ -604,20 +759,568 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
   });
   $("useMix").addEventListener("click", function () { var c = mixed(); if (!c) return; setColour(c); show("draw"); });
 
+  // ----- photos in: the middle square (or all) of a chosen picture, read on this device only -----
+  function picture(file) {
+    if (!file || file.size > 30000000) return Promise.reject(new Error("too big"));
+    return createImageBitmap(file);
+  }
+  function make(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+  function square(bmp, n) {
+    var c = make(n, n), x = c.getContext("2d"), side = Math.min(bmp.width, bmp.height);
+    x.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, n, n);
+    return c;
+  }
+  function hexOf(r, g, b) { return "#" + [r, g, b].map(function (v) { return ("0" + v.toString(16)).slice(-2); }).join(""); }
+  function badPhoto() { say("That picture could not be read."); }
+
+  $("pixPhoto").addEventListener("change", function () {
+    var file = $("pixPhoto").files[0]; $("pixPhoto").value = ""; if (!file) return;
+    picture(file).then(function (bmp) {
+      var n = size(), d = square(bmp, n).getContext("2d").getImageData(0, 0, n, n).data;
+      remember();
+      var a = cells();
+      for (var i = 0; i < n * n; i++) a[i] = d[i * 4 + 3] < 128 ? "" : hexOf(d[i * 4], d[i * 4 + 1], d[i * 4 + 2]);
+      var ok = save(); paintGrid(); if (ok) say("Photo squished onto the grid. Undo takes it off.");
+    }, badPhoto);
+  });
+
+  // ----- Hue Hullabaloo: match a colour made from the three chosen paints -----
+  var target = null;
+  $("newTarget").addEventListener("click", function () {
+    var keep = data.mix.map(function (m) { return m.parts; }), next;
+    for (var tries = 0; tries < 20; tries++) {
+      data.mix.forEach(function (m) { m.parts = Math.floor(Math.random() * 5); });
+      next = mixed();
+      if (next && next !== target) break;
+    }
+    data.mix.forEach(function (m, i) { m.parts = keep[i]; });
+    if (!next) next = "#808080";
+    target = next; $("target").hidden = false; $("target").style.background = next; $("target").setAttribute("data-colour", next);
+    $("checkMatch").disabled = false; $("matchText").textContent = "Mix this colour, then check.";
+  });
+  $("checkMatch").addEventListener("click", function () {
+    var mine = mixed(); if (!target) return;
+    if (!mine) { $("matchText").textContent = "Give at least one paint some parts."; return; }
+    var far = Math.sqrt([1, 3, 5].reduce(function (t, k) { var d = parseInt(mine.substr(k, 2), 16) - parseInt(target.substr(k, 2), 16); return t + d * d; }, 0));
+    var score = mine === target ? 100 : Math.min(99, Math.round(100 * (1 - far / 441.7)));
+    $("matchText").textContent = score + "% alike. " + (score === 100 ? "Spot on!" : score > 90 ? "So close." : "Keep stirring.");
+  });
+
+  // ----- step drawings on a 100 by 100 card: P paper, F flap, T glue tab, D fold line, L line, A arrow, C circle, S start dot -----
+  function points(text) { return text.split(" ").map(function (p) { return p.split(",").map(Number); }); }
+  function card(canvas, marks, fresh) {
+    var c = canvas.getContext("2d"), k = canvas.width / 100;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#ffffff"; c.fillRect(0, 0, canvas.width, canvas.height); c.setTransform(k, 0, 0, k, 0, 0);
+    marks.forEach(function (m, i) {
+      var kind = m[0], p = points(m.slice(1)), ink2 = fresh !== undefined && i >= fresh ? "#1565c0" : "#222222";
+      c.setLineDash(kind === "D" ? [2.5, 1.8] : []); c.lineWidth = 0.7; c.lineJoin = c.lineCap = "round"; c.strokeStyle = ink2;
+      c.beginPath();
+      if (kind === "C") { c.arc(p[0][0], p[0][1], p[1][0], 0, 2 * Math.PI); c.stroke(); return; }
+      p.forEach(function (q, j) { if (j) c.lineTo(q[0], q[1]); else c.moveTo(q[0], q[1]); });
+      if (kind === "P" || kind === "F" || kind === "T") { c.closePath(); c.fillStyle = kind === "P" ? "#fdf1d6" : kind === "F" ? "#f2cf8a" : "#cccccc"; c.fill(); }
+      if (kind === "A") c.strokeStyle = "#1565c0";
+      c.stroke();
+      if (kind === "A") {
+        var a = p[p.length - 2], b = p[p.length - 1], at = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        c.beginPath();
+        [at + 2.6, at - 2.6].forEach(function (t) { c.moveTo(b[0], b[1]); c.lineTo(b[0] + 4 * Math.cos(t), b[1] + 4 * Math.sin(t)); });
+        c.stroke();
+      }
+    });
+    c.setLineDash([]); c.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  // a picker with steps: items are [name, [[text, marks], ...]]
+  function stepper(selectId, prevId, nextId, items, draw) {
+    var pick = $(selectId), at = 0;
+    function show2() {
+      var steps = items[pick.value][1];
+      $(prevId).disabled = !at; $(nextId).disabled = at >= steps.length - 1;
+      draw(steps, at);
+    }
+    items.forEach(function (item, i) { var o = el("option", item[0]); o.value = i; pick.appendChild(o); });
+    pick.addEventListener("change", function () { at = 0; show2(); });
+    $(prevId).addEventListener("click", function () { at = Math.max(0, at - 1); show2(); });
+    $(nextId).addEventListener("click", function () { at = Math.min(items[pick.value][1].length - 1, at + 1); show2(); });
+    show2();
+  }
+
+  // ----- Crafty Crease Capers: all shapes drawn here -----
+  var FOLDS = [
+    ["Dart paper plane", [
+      ["Start with a tall rectangle, such as A4 or Letter paper. Fold it in half the long way, then open it again.", ["P20,8 80,8 80,92 20,92", "D50,8 50,92", "A26,70 50,62 72,70"]],
+      ["Fold both top corners in to the middle crease.", ["P20,38 50,8 80,38 80,92 20,92", "F20,38 50,8 50,38", "F80,38 50,8 50,38", "D50,38 50,92", "A24,18 36,14 44,28", "A76,18 64,14 56,28"]],
+      ["Fold both slanted edges in to the middle crease again.", ["P50,8 80,80.4 80,92 20,92 20,80.4", "F50,8 50,62 20,80.4", "F50,8 50,62 80,80.4", "D50,62 50,92", "A26,40 34,38 46,48", "A74,40 66,38 54,48"]],
+      ["Fold the whole plane in half along the middle, with the flaps inside.", ["P50,8 50,92 20,92 20,80.4", "F50,8 50,92 34,92", "A62,50 56,42 40,46"]],
+      ["Fold one wing down along the dashed line. Turn over and fold the other wing to match.", ["P50,8 50,92 20,92 20,80.4", "D50,8 40,92", "A26,70 38,60 48,64"]],
+      ["Open the wings flat so the plane looks like a T from behind. Throw gently, not at faces.", ["P50,10 58,88 50,78 42,88", "P50,10 42,88 14,80", "P50,10 58,88 86,80", "L50,10 50,78"]]]],
+    ["Blunt-nosed glider plane", [
+      ["Start with a tall rectangle. Fold the top edge down about a finger wide.", ["P20,8 80,8 80,92 20,92", "D20,18 80,18", "A50,10 58,16 50,28"]],
+      ["Fold that thick edge down once more. The weight at the front helps it glide.", ["P20,18 80,18 80,92 20,92", "F20,18 80,18 80,28 20,28", "D20,28 80,28", "A50,20 58,26 50,38"]],
+      ["Fold both top corners down towards the middle.", ["P20,44 34,28 66,28 80,44 80,92 20,92", "F20,44 34,28 34,44", "F80,44 66,28 66,44", "A24,32 30,28 33,38", "A76,32 70,28 67,38"]],
+      ["Fold in half along the middle, flaps inside.", ["P50,28 50,92 20,92 20,44 34,28", "D50,28 50,92", "A62,56 56,48 40,52"]],
+      ["Fold a wide wing down on each side, then open the wings flat.", ["P50,28 50,92 20,92 20,44 34,28", "D40,28 40,92", "A26,70 36,62 47,66"]]]],
+    ["Dog face (origami)", [
+      ["Start with a square, turned so it is a triangle: fold the bottom corner up to the top, then turn it so the long edge is on top.", ["P10,30 90,30 50,70", "D10,30 90,30", "A50,66 62,50 50,34"]],
+      ["Fold the two top corners down to make ears.", ["P28,30 72,30 82,38 50,70 18,38", "F28,30 18,38 16,60 34,46", "F72,30 82,38 84,60 66,46", "A10,30 10,44 16,52", "A90,30 90,44 84,52"]],
+      ["Fold the bottom point behind to make a chin, then draw eyes and a nose.", ["P28,30 72,30 82,38 60,60 40,60 18,38", "F28,30 18,38 16,60 34,46", "F72,30 82,38 84,60 66,46", "C42,42 2,0", "C58,42 2,0", "C50,52 3,0"]]]],
+    ["Paper cup (origami)", [
+      ["Start with a square. Fold it corner to corner into a triangle with the point at the top.", ["P10,80 90,80 50,40", "D10,80 90,80", "A62,90 60,70 52,48"]],
+      ["Fold the right corner across to the left edge, so the new top edge is level.", ["P10,80 90,80 50,40", "D56.9,80 66.6,56.6", "A86,72 70,46 38,54"]],
+      ["Fold the left corner across to the right in the same way.", ["P10,80 56.9,80 66.6,56.6 50,40", "F56.9,80 66.6,56.6 33.4,56.6", "D43.1,80 33.4,56.6", "A14,72 30,46 62,54"]],
+      ["Fold the front flap at the top down, and the back flap down behind. Then open the mouth.", ["P43.1,80 56.9,80 66.6,56.6 50,40 33.4,56.6", "D33.4,56.6 66.6,56.6", "A50,42 56,50 50,66"]],
+      ["A cup. It will hold dry snacks; water soon soaks through plain paper.", ["P43.1,80 56.9,80 66.6,56.6 33.4,56.6", "F33.4,56.6 66.6,56.6 50,72"]]]],
+    ["Cube (fold-up net)", [["Save or copy this net, cut round the outline, crease every dashed line, then glue each grey tab inside the edge it meets.", [
+      "P40,6 60,6 60,26 80,26 80,46 60,46 60,86 40,86 40,46 20,46 20,26 40,26",
+      "T40,6 43,1 57,1 60,6", "T40,6 35,9 35,23 40,26", "T60,6 65,9 65,23 60,26", "T20,26 15,29 15,43 20,46", "T80,26 85,29 85,43 80,46",
+      "T20,46 23,51 37,51 40,46", "T60,46 63,51 77,51 80,46",
+      "D40,26 60,26", "D40,46 60,46", "D40,26 40,46", "D60,26 60,46", "D40,66 60,66"]]]],
+    ["Square pyramid (fold-up net)", [["Cut round the outline, crease the dashed square, then glue the tabs so the four points meet.", [
+      "P35,35 50,8 65,35 92,50 65,65 50,92 35,65 8,50",
+      "T50,8 57,11 66,27 65,35", "T92,50 89,57 73,66 65,65", "T50,92 43,89 34,73 35,65", "T8,50 11,43 27,34 35,35",
+      "D35,35 65,35 65,65 35,65 35,35"]]]],
+    ["Triangle pyramid (fold-up net)", [["Cut round the outline, crease the dashed triangle, then fold the three points up together and glue the tabs.", [
+      "P50,10 90,79.3 10,79.3",
+      "T50,10 57,13 69,34 70,44.6", "T90,79.3 85,85 61,85 50,79.3", "T10,79.3 7,72 19,51 30,44.6",
+      "D30,44.6 70,44.6 50,79.3 30,44.6"]]]]
+  ];
+  stepper("fold", "foldPrev", "foldNext", FOLDS, function (steps, at) {
+    card($("foldPic"), steps[at][1]);
+    $("foldText").textContent = (steps.length > 1 ? "Step " + (at + 1) + " of " + steps.length + ". " : "") + steps[at][0];
+  });
+  $("foldPng").addEventListener("click", function () {
+    var out = make(1000, 1000), f = FOLDS[$("fold").value][1], at = 0;
+    for (var i = 0; i < f.length; i++) if ($("foldText").textContent.indexOf(f[i][0]) >= 0) at = i;
+    card(out, f[at][1]); savePng(out, "doodledandy-fold.png");
+  });
+
+  // ----- drawing lessons: each step is [what to do, new marks] -----
+  var LESSONS = [
+    ["Cat face", [["A big circle for the head.", ["C50,55 28,0"]], ["Two triangle ears.", ["L26,40 24,14 43,29", "L74,40 76,14 57,29"]],
+      ["Two round eyes.", ["C39,50 5,0", "C61,50 5,0"]], ["A small nose and a mouth.", ["L46,62 54,62 50,66 46,62", "L42,72 46,74 50,70 50,66", "L50,70 54,74 58,72"]],
+      ["Whiskers, three on each side.", ["L34,64 10,58", "L34,68 10,69", "L34,72 12,80", "L66,64 90,58", "L66,68 90,69", "L66,72 88,80"]]]],
+    ["Rocket", [["A tall body.", ["L38,75 38,35 62,35 62,75 38,75"]], ["A pointed nose.", ["L38,35 40,24 50,8 60,24 62,35"]], ["A round window.", ["C50,46 7,0"]],
+      ["Two fins.", ["L38,60 24,82 38,75", "L62,60 76,82 62,75"]], ["Flames underneath.", ["L42,75 40,86 46,82 50,94 54,82 60,86 58,75"]]]],
+    ["Pine tree", [["A top triangle.", ["L50,8 32,34 68,34 50,8"]], ["A wider one below.", ["L38,34 24,58 76,58 62,34"]], ["The widest at the bottom.", ["L32,58 16,80 84,80 68,58"]],
+      ["A trunk.", ["L44,80 44,94 56,94 56,80"]]]],
+    ["Fish", [["A leaf shape for the body.", ["L14,50 28,34 46,28 62,34 74,50 62,66 46,72 28,66 14,50"]], ["A tail.", ["L74,50 90,32 86,50 90,68 74,50"]],
+      ["An eye and a mouth.", ["C30,44 3.5,0", "L15,52 24,55"]], ["A gill line and fins.", ["L38,34 43,50 38,66", "L48,28 56,18 62,34", "L48,72 56,82 62,66"]]]]
+  ];
+  stepper("lesson", "lessonPrev", "lessonNext", LESSONS, function (steps, at) {
+    var marks = [], fresh = 0;
+    steps.slice(0, at + 1).forEach(function (st, i) { if (i === at) fresh = marks.length; marks = marks.concat(st[1]); });
+    card($("lessonPic"), marks, fresh);
+    $("lessonText").textContent = "Step " + (at + 1) + " of " + steps.length + ". " + steps[at][0];
+  });
+
+  // ----- Dotty Letter Trail. Own stroke data: strokes split by "|", points are x then y digits; x 0 to 4, y 0 top, 6 baseline, 8 tail. -----
+  var GLYPHS = {
+    A: "20 06|20 46|13 33", B: "00 06|00 30 41 42 33 03|33 44 45 36 06", C: "41 30 10 01 05 16 36 45", D: "00 06|00 20 42 44 26 06", E: "00 06|00 40|03 33|06 46",
+    F: "00 06|00 40|03 33", G: "41 30 10 01 05 16 36 45 43 23", H: "00 06|40 46|03 43", I: "10 30|20 26|16 36", J: "40 45 36 16 05", K: "00 06|40 03|03 46",
+    L: "00 06 46", M: "06 00 23 40 46", N: "06 00 46 40", O: "20 10 01 05 16 36 45 41 30 20", P: "00 06|00 30 41 42 33 03", Q: "20 10 01 05 16 36 45 41 30 20|24 46",
+    R: "00 06|00 30 41 42 33 03|23 46", S: "41 30 10 01 02 13 33 44 45 36 16 05", T: "00 40|20 26", U: "00 05 16 36 45 40", V: "00 26 40", W: "00 16 22 36 40",
+    X: "00 46|40 06", Y: "00 23|40 23 26", Z: "00 40 06 46",
+    a: "42 46|43 32 12 03 05 16 36 45", b: "00 06|03 12 32 43 45 36 16 05", c: "43 32 12 03 05 16 36 45", d: "43 32 12 03 05 16 36 45|40 46", e: "04 44 43 32 12 03 05 16 36 45",
+    f: "41 30 20 11 16|03 33", g: "43 32 12 03 04 15 35 44|42 47 38 18 07", h: "00 06|03 12 32 43 46", i: "22 26|20 21", j: "32 37 28 18 07|30 31", k: "00 06|32 04|14 36",
+    l: "20 25 36", m: "02 06|03 12 23 26|23 32 43 46", n: "02 06|03 12 32 43 46", o: "22 12 03 05 16 36 45 43 32 22", p: "02 08|03 12 32 43 45 36 16 05", q: "43 32 12 03 05 16 36 45|42 48",
+    r: "02 06|03 12 32 43", s: "43 32 12 03 14 34 45 36 16 05", t: "20 25 36 45|02 42", u: "02 05 16 36 45|42 46", v: "02 26 42", w: "02 16 23 36 42", x: "02 46|42 06",
+    y: "02 26|42 18", z: "02 42 06 46",
+    "0": "20 10 01 05 16 36 45 41 30 20", "1": "11 20 26|16 36", "2": "01 10 30 41 42 06 46", "3": "01 10 30 41 42 33 23|33 44 45 36 16 05", "4": "30 04 44|30 36",
+    "5": "40 00 02 32 43 45 36 16 05", "6": "40 20 02 05 16 36 45 44 33 13 04", "7": "00 40 16", "8": "20 11 12 23 34 45 36 16 05 14 23 32 41 30 20", "9": "42 33 13 02 01 10 30 41 43 26 16"
+  };
+  // a few Chinese characters, strokes in the usual order, on a 0 to 8 square
+  var HAN = {
+    "\u4e00": "04 84", "\u4e8c": "22 62|06 86", "\u4e09": "21 61|24 64|07 87", "\u5341": "03 83|40 48", "\u4eba": "40 33 25 07|33 46 58 87",
+    "\u516b": "32 25 07|42 55 67 87", "\u53e3": "12 17|12 72 77|17 77", "\u5927": "13 73|40 43 35 18|43 56 78", "\u6728": "03 83|40 48|43 25 07|43 65 87",
+    "\u5c71": "40 46|13 16 76|73 76"
+  };
+  var trace2 = $("trace"), pen2 = null;
+  function glyphLines(ch) {   // strokes as points in a box of 6 wide units, baseline at 6
+    var han = has(HAN, ch), g = han ? HAN[ch] : has(GLYPHS, ch) ? GLYPHS[ch] : null;
+    if (g === null) return null;
+    return { wide: han ? 7.5 : 5.5, lines: g.split("|").map(function (l) { return l.split(" ").map(function (p) {
+      return han ? [Number(p[0]) * 0.75, Number(p[1]) * 0.75] : [Number(p[0]), Number(p[1])]; }); }) };
+  }
+  function paintTrace() {
+    var c = trace2.getContext("2d"), found = [], missing = [];
+    Array.from($("word").value).forEach(function (ch) {
+      if (ch === " ") { found.push({ wide: 4, lines: [] }); return; }
+      var g = glyphLines(ch); if (g) found.push(g); else missing.push(ch);
+    });
+    $("wordNote").textContent = missing.length ? "No strokes for: " + missing.join(" ") : "";
+    c.fillStyle = "#ffffff"; c.fillRect(0, 0, 640, 640);
+    var rows = [[]], used = 0;   // wrap at 24 units a row
+    found.forEach(function (g) { if (used + g.wide > 24) { rows.push([]); used = 0; } rows[rows.length - 1].push(g); used += g.wide; });
+    var unit = 24, high = 9.5 * unit;
+    rows.slice(0, 2).forEach(function (row, r) {
+      var top = 40 + r * (high + 30);
+      [0, 2, 6].forEach(function (y) { c.strokeStyle = y === 6 ? "#888888" : "#cccccc"; c.lineWidth = 2; c.setLineDash(y === 2 ? [8, 8] : []); c.beginPath(); c.moveTo(16, top + y * unit); c.lineTo(624, top + y * unit); c.stroke(); });
+      var x = 32;
+      row.forEach(function (g) {
+        g.lines.forEach(function (line, n) {
+          c.strokeStyle = "#777777"; c.lineWidth = 5; c.lineCap = "round"; c.setLineDash([1, 11]); c.beginPath();
+          line.forEach(function (p, i) { if (i) c.lineTo(x + p[0] * unit, top + p[1] * unit); else c.moveTo(x + p[0] * unit, top + p[1] * unit); });
+          c.stroke(); c.setLineDash([]);
+          c.fillStyle = "#1565c0"; c.beginPath(); c.arc(x + line[0][0] * unit, top + line[0][1] * unit, 9, 0, 2 * Math.PI); c.fill();
+          c.fillStyle = "#ffffff"; c.font = "bold 13px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(String(n + 1), x + line[0][0] * unit, top + line[0][1] * unit);
+        });
+        x += g.wide * unit;
+      });
+    });
+    c.setLineDash([]);
+    if (rows.length > 2) $("wordNote").textContent += " Only two lines fit on the sheet.";
+  }
+  trace2.addEventListener("pointerdown", function (e) { if (pen2 || e.button > 0) return; e.preventDefault(); capture(trace2, e); pen2 = { id: e.pointerId, at: point(e, trace2) }; ink3(pen2.at, pen2.at); });
+  trace2.addEventListener("pointermove", function (e) { if (!pen2 || e.pointerId !== pen2.id) return; var p = point(e, trace2); ink3(pen2.at, p); pen2.at = p; });
+  function ink3(a, b) { var c = trace2.getContext("2d"); c.strokeStyle = "#d32f2f"; c.lineWidth = 7; c.lineCap = "round"; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0] + 0.1, b[1]); c.stroke(); }
+  function lift2(e) { if (pen2 && e.pointerId === pen2.id) pen2 = null; }
+  trace2.addEventListener("pointerup", lift2); trace2.addEventListener("pointercancel", lift2);
+  $("word").addEventListener("input", paintTrace);
+  $("traceWipe").addEventListener("click", paintTrace);
+  $("tracePng").addEventListener("click", function () { savePng(trace2, "doodledandy-tracing.png"); });
+  paintTrace();
+
+  // ----- Knotty Knonsense: ropes are [colour, "x,y,h x,y,h ..."], h is height: the higher strand is drawn on top -----
+  var R = "#c62828", B = "#1565c0", POST = "#8d6e63";
+  var KNOTS = [
+    ["Overhand knot", [
+      ["Take a length of string.", [[R, "6,60,0 35,60,0 65,60,0 94,60,0"]]],
+      ["Make a loop: take the right-hand end up, round and across the top of the long part.", [[R, "94,70,0 70,70,0 48,68,0 30,54,0 34,32,0 54,26,0 68,38,0 66,56,0 56,70,3 44,86,0 30,94,0"]]],
+      ["Take that end round behind and up through the loop, then pull both ends.", "trefoil"]]],
+    ["Figure-eight knot", [
+      ["Fold the string into a loop, keeping the two parts side by side.", [[R, "8,90,0 28,84,0 42,66,0 34,46,0 28,26,0 48,12,0 68,26,0 64,46,0 56,66,0 70,82,0 92,90,0"]]],
+      ["Twist the loop a full turn, so the two parts cross twice.", [[R, "8,90,0 30,84,0 50,72,-3 64,62,0 50,52,3 36,42,0 30,26,0 50,12,0 70,26,0 64,42,0 50,52,-3 36,62,0 50,72,3 68,84,0 92,90,0"]]],
+      ["Bring the end round and pass it through the loop: under the near side of the loop, then over the far side. Pull both ends.",
+        [[R, "8,90,0 30,84,0 50,72,-3 64,62,0 50,52,3 36,42,0 30,26,0 50,12,0 70,26,0 64,42,0 50,52,-3 36,62,0 50,72,3 68,84,0 86,76,0 90,52,0 82,30,0 68,28,-3 50,30,0 30,30,3 14,32,0 6,34,0"]]]]],
+    ["Clove hitch (on a post)", [
+      ["Bring the end up in front of the post and over the top.", [[R, "40,96,1 40,70,1 40,50,1 40,40,1 38,32,0 31,36,-2"]], true],
+      ["Go down behind the post, then cross in front, over the part you started with.", [[R, "40,96,1 40,70,1 40,50,1 40,40,1 38,32,0 31,36,-2 28,50,-2 25,62,0 30,66,2 40,59,3 55,49,3 68,39,2 72,33,0"]], true],
+      ["Go behind the post again, come up at the bottom and tuck the end under the crossing strand. Pull tight.",
+        [[R, "40,96,1 40,70,1 40,50,1 40,40,1 38,32,0 31,36,-2 28,50,-2 25,62,0 30,66,2 40,59,3 55,49,3 68,39,2 74,33,0 78,40,-2 78,55,-2 76,66,0 71,62,1 65,48,1.5 60,32,1.5 56,12,1.5"]], true]]],
+    ["Round turn and two half hitches", [
+      ["Take the end right round the post once: behind, then back to the front.", [[R, "94,42,0 60,42,0 30,42,-2 16,42,-2 10,54,0 16,66,2 30,66,2 56,66,0"]], "upright"],
+      ["Take the end over the long part, round behind it and back through: one half hitch.",
+        [[R, "94,42,0 60,42,0 30,42,-2 16,42,-2 10,54,0 16,66,2 30,66,2 42,62,2 48,52,2 50,42,2 52,32,0 58,34,-2 60,42,-2 58,52,-1 52,58,0 42,54,1 38,48,0"]], "upright"],
+      ["Make a second half hitch the same way, next to the first. Pull the end and the long part.",
+        [[R, "94,42,0 60,42,0 30,42,-2 16,42,-2 10,54,0 16,66,2 30,66,2 42,62,2 48,52,2 50,42,2 52,32,0 58,34,-2 60,42,-2 58,52,-1 52,58,1 54,52,1 68,50,2 74,42,2 76,32,0 82,34,-2 84,42,-2 82,54,-1 76,62,0 66,66,0 58,78,0"]], "upright"]]]
+  ];
+  function trefoil() {   // the overhand knot, computed: height alternates so the crossings weave
+    var pts = [[96, 94, 0], [78, 93, 0]];
+    for (var t = Math.PI + 0.3; t <= 3 * Math.PI - 0.29; t += 0.3)
+      pts.push([50 + 13 * (Math.sin(t) + 2 * Math.sin(2 * t)), 50 - 13 * (Math.cos(t) - 2 * Math.cos(2 * t)), -3 * Math.sin(3 * t)]);
+    pts.push([22, 93, 0], [4, 94, 0]);
+    return pts;
+  }
+  function curve(pts) {   // smooth the control points (Catmull-Rom)
+    var out = [];
+    for (var i = 0; i < pts.length - 1; i++) for (var j = 0; j < 10; j++) {
+      var t = j / 10, a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(pts.length - 1, i + 2)];
+      out.push([0, 1, 2].map(function (k) {
+        return 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t);
+      }));
+    }
+    out.push(pts[pts.length - 1]);
+    return out;
+  }
+  function knotDraw(steps, at) {
+    var st = steps[at], cv = $("knotPic"), c = cv.getContext("2d"), bits = [];
+    var ropes = st[1] === "trefoil" ? [[R, trefoil()]] : st[1].map(function (r) { return [r[0], points(r[1])]; });
+    ropes.forEach(function (r) {
+      var p = curve(r[1]);
+      for (var i = 0; i < p.length - 1; i++) bits.push({ h: (p[i][2] + p[i + 1][2]) / 2, colour: r[0], line: [p[Math.max(0, i - 1)], p[i], p[i + 1], p[Math.min(p.length - 1, i + 2)]], core: [p[i], p[i + 1]] });
+    });
+    // a post lies across the picture at height 0
+    if (st[2]) for (var k = 0; k < 40; k++) {
+      var up = st[2] === "upright", u = up ? [20, 10 + k * 2] : [8 + k * 2.1, 50], v = up ? [20, 12 + k * 2] : [10.1 + k * 2.1, 50];
+      bits.push({ h: 0, colour: POST, post: true, line: [u, v], core: [u, v] });
+    }
+    bits.sort(function (a, b) { return a.h - b.h; });
+    c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = "#ffffff"; c.fillRect(0, 0, 640, 640); c.setTransform(6.4, 0, 0, 6.4, 0, 0);
+    c.lineJoin = "round";
+    function run(line, width, colour, cap) {
+      c.strokeStyle = colour; c.lineWidth = width; c.lineCap = cap; c.beginPath();
+      line.forEach(function (p, i) { if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); });
+      c.stroke();
+    }
+    bits.forEach(function (b) {
+      var wide = b.post ? 10 : 4.4;
+      run(b.core, wide + 1.8, "#222222", "butt"); run(b.line, wide, b.colour, b.post ? "butt" : "round");
+    });
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    $("knotText").textContent = "Step " + (at + 1) + " of " + steps.length + ". " + st[0];
+  }
+  stepper("knot", "knotPrev", "knotNext", KNOTS, knotDraw);
+
+  // ----- Thread-Count Kerfuffle -----
+  var SYMBOLS = "XO+*#%&=?$ABCDEFGHJKLMNPRSTUVWYZ23456789", stitchAt = 0, stitchKeys = false;
+  function chartHigh() { return data.stitch.kind === "knit" ? 480 : 640; }   // knit stitches are wider than tall
+  function paintChart() {
+    var st = data.stitch, cv = $("chart"), n = st.size, w = 640 / n, h = chartHigh() / n;
+    if (cv.height !== chartHigh()) cv.height = chartHigh();
+    var c = cv.getContext("2d"); c.fillStyle = "#ffffff"; c.fillRect(0, 0, 640, cv.height);
+    var left = {}, total = 0, done = 0;
+    st.cells.forEach(function (t, i) {
+      var x = (i % n) * w, y = Math.floor(i / n) * h;
+      if (t < 0) return;
+      var colour2 = st.threads[t].c, light = parseInt(colour2.substr(1, 2), 16) * 3 + parseInt(colour2.substr(3, 2), 16) * 6 + parseInt(colour2.substr(5, 2), 16) > 1280;
+      total++; if (st.done[i]) done++; else left[t] = (left[t] || 0) + 1;
+      c.fillStyle = colour2;
+      if (st.kind === "bead") { c.beginPath(); c.arc(x + w / 2, y + h / 2, w / 2 - 1, 0, 2 * Math.PI); c.fill(); }
+      else c.fillRect(x, y, w, h);
+      c.fillStyle = light ? "#000000" : "#ffffff"; c.font = "bold " + Math.floor(h * 0.6) + "px monospace"; c.textAlign = "center"; c.textBaseline = "middle";
+      c.fillText(st.done[i] ? "\u2713" : SYMBOLS[t], x + w / 2, y + h / 2);
+      if (st.done[i]) { c.fillStyle = "rgba(255,255,255,0.55)"; c.fillRect(x, y, w, h); }
+    });
+    c.fillStyle = "#999999";
+    for (var k = 1; k < n; k++) { c.fillRect(k * w, 0, k % 8 ? 1 : 2, cv.height); c.fillRect(0, k * h, 640, k % 8 ? 1 : 2); }
+    if (stitchKeys) { c.strokeStyle = "#1565c0"; c.lineWidth = 4; c.strokeRect((stitchAt % n) * w + 2, Math.floor(stitchAt / n) * h + 2, w - 4, h - 4); }
+    var list = st.threads.map(function (t, i) { return left[i] ? SYMBOLS[i] + " " + (t.n || t.c) + ": " + left[i] : ""; }).filter(Boolean);
+    $("chartText").textContent = !st.cells.length ? "No chart yet. Add your threads, then chart the picture from the Pixels part."
+      : done + " of " + total + " done. " + (list.length ? "Still to stitch: " + list.join(", ") + "." : "All finished!")
+      + (st.kind === "knit" ? " Knitting charts are read from the bottom row up; in flat knitting, odd rows right to left, even rows left to right." : "");
+    $("chartPng").disabled = !st.cells.length;
+  }
+  function paintStitch() {
+    var st = data.stitch, list = $("threads");
+    list.textContent = "";
+    st.threads.forEach(function (t, i) {
+      var li = el("li"), dot = el("i"), b = el("button", "Remove thread " + (i + 1), "btn");
+      dot.style.background = t.c; b.type = "button";
+      b.addEventListener("click", function () {
+        if (st.cells.indexOf(i) >= 0) { say("That thread is used in the chart. Chart your pixels again without it first, or Delete all."); return; }
+        st.threads.splice(i, 1); st.cells = st.cells.map(function (x) { return x > i ? x - 1 : x; }); save(); paintStitch();
+      });
+      li.appendChild(dot); li.appendChild(document.createTextNode(SYMBOLS[i] + " " + (t.n || t.c) + " ")); li.appendChild(b); list.appendChild(li);
+    });
+    $("chartKind").value = st.kind; $("nails").value = data.string.nails; $("times").value = data.string.times;
+    paintChart(); paintStrings();
+  }
+  $("addThread").addEventListener("click", function () {
+    var st = data.stitch;
+    if (st.threads.length >= MAX_THREADS) { say("That is as many threads as the box holds."); return; }
+    st.threads.push({ c: $("threadColour").value, n: $("threadName").value.trim().slice(0, 20) });
+    $("threadName").value = ""; if (save()) say(""); paintStitch();
+  });
+  $("makeChart").addEventListener("click", function () {
+    var st = data.stitch, a = cells();
+    if (!st.threads.length) { say("Add at least one thread colour first."); return; }
+    if (!a.some(Boolean)) { say("Paint something in the Pixels part first."); return; }
+    if (st.done.indexOf(1) >= 0 && !confirm("Make a new chart? The ticks on this one are lost.")) return;
+    st.size = size();
+    st.cells = a.map(function (c) {
+      if (!c) return -1;
+      var best = 0, far = Infinity;
+      st.threads.forEach(function (t, i) {
+        var d = [1, 3, 5].reduce(function (sum, k) { var x = parseInt(c.substr(k, 2), 16) - parseInt(t.c.substr(k, 2), 16); return sum + x * x; }, 0);
+        if (d < far) { far = d; best = i; }
+      });
+      return best;
+    });
+    st.done = st.cells.map(function () { return 0; }); stitchAt = 0; save(); paintChart();
+  });
+  function tick(i) { var st = data.stitch; if (!st.cells.length || st.cells[i] < 0) return; st.done[i] = st.done[i] ? 0 : 1; save(); paintChart(); }
+  $("chart").addEventListener("click", function (e) {
+    var st = data.stitch, cv = $("chart"), p = point(e, cv), n = st.size;
+    var x = Math.min(n - 1, Math.floor(p[0] / (640 / n))), y = Math.min(n - 1, Math.floor(p[1] / (cv.height / n)));
+    stitchKeys = false; stitchAt = y * n + x; tick(stitchAt);
+  });
+  $("chart").addEventListener("keydown", function (e) {
+    var n = data.stitch.size, x = stitchAt % n, y = Math.floor(stitchAt / n);
+    if (e.key === "ArrowLeft") x--; else if (e.key === "ArrowRight") x++; else if (e.key === "ArrowUp") y--; else if (e.key === "ArrowDown") y++;
+    else if (e.key !== "Enter" && e.key !== " ") return;
+    e.preventDefault(); stitchKeys = true; stitchAt = Math.min(n - 1, Math.max(0, y)) * n + Math.min(n - 1, Math.max(0, x));
+    if (e.key === "Enter" || e.key === " ") tick(stitchAt); else paintChart();
+  });
+  $("chartKind").addEventListener("change", function () { data.stitch.kind = $("chartKind").value; save(); paintChart(); });
+  $("chartPng").addEventListener("click", function () { stitchKeys = false; paintChart(); savePng($("chart"), "doodledandy-chart.png"); });
+
+  // ----- String-a-Ling Fling -----
+  function paintStrings() {
+    var v = data.string, all2 = strings(v), c = $("strings").getContext("2d"), threads = data.stitch.threads;
+    function at(i) { var a = 2 * Math.PI * i / v.nails; return [320 + 270 * Math.cos(a), 320 + 270 * Math.sin(a)]; }
+    c.fillStyle = "#ffffff"; c.fillRect(0, 0, 640, 640);
+    all2.forEach(function (s2, i) {
+      var from = at(s2[0]), to = at(s2[1]);
+      c.strokeStyle = i < v.done ? (threads.length ? threads[i % threads.length].c : "#222222") : "#dddddd"; c.lineWidth = i === v.done ? 4 : 1.5;
+      if (i === v.done) c.strokeStyle = "#1565c0";
+      c.beginPath(); c.moveTo(from[0], from[1]); c.lineTo(to[0], to[1]); c.stroke();
+    });
+    c.fillStyle = "#222222"; c.font = "13px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+    for (var n = 0; n < v.nails; n++) {
+      var p = at(n), a = 2 * Math.PI * n / v.nails;
+      c.beginPath(); c.arc(p[0], p[1], 4, 0, 2 * Math.PI); c.fill();
+      if (v.nails < 50 || n % 2 === 0) c.fillText(String(n || v.nails), 320 + 296 * Math.cos(a), 320 + 296 * Math.sin(a));
+    }
+    var next = all2[v.done];
+    $("stringText").textContent = v.done + " of " + all2.length + " strung. " + (next ? "Next: nail " + (next[0] || v.nails) + " to nail " + (next[1] || v.nails)
+      + (threads.length ? ", using " + (threads[v.done % threads.length].n || threads[v.done % threads.length].c) : "") + "." : "Finished!");
+    $("strung").disabled = !next; $("unstrung").disabled = !v.done;
+  }
+  NAILS.forEach(function (n) { var o = el("option", n + " nails"); o.value = n; $("nails").appendChild(o); });
+  for (var times2 = 2; times2 <= 9; times2++) { var o2 = el("option", times2 + " times"); o2.value = times2; $("times").appendChild(o2); }
+  ["nails", "times"].forEach(function (id) {
+    $(id).addEventListener("change", function () { data.string = { nails: Number($("nails").value), times: Number($("times").value), done: 0 }; save(); paintStrings(); });
+  });
+  $("strung").addEventListener("click", function () { if (data.string.done < strings(data.string).length) data.string.done++; save(); paintStrings(); });
+  $("unstrung").addEventListener("click", function () { if (data.string.done > 0) data.string.done--; save(); paintStrings(); });
+  $("stringReset").addEventListener("click", function () { if (!data.string.done || !confirm("Start the string picture again?")) return; data.string.done = 0; save(); paintStrings(); });
+
+  // ----- Snapshot Shenanigans -----
+  var photo = null, shades = " .:-=+*#%@", flakes = [], globeRun = 0;
+  function average(canvas, x, y, w, h) {
+    var d = canvas.getContext("2d").getImageData(x, y, w, h).data, t = [0, 0, 0], n = d.length / 4;
+    for (var i = 0; i < d.length; i += 4) for (var k = 0; k < 3; k++) t[k] += d[i + 3] < 128 ? 255 : d[i + k];
+    return t.map(function (v) { return Math.round(v / n); });
+  }
+  function letters() {
+    var cols = 60, rows = Math.max(1, Math.min(90, Math.round(photo.height / photo.width * cols * 0.5)));
+    var c = make(cols, rows), x = c.getContext("2d"); x.fillStyle = "#ffffff"; x.fillRect(0, 0, cols, rows); x.drawImage(photo, 0, 0, cols, rows);
+    var d = x.getImageData(0, 0, cols, rows).data, lines = [];
+    for (var r = 0; r < rows; r++) {
+      var line = "";
+      for (var i = 0; i < cols; i++) { var p = (r * cols + i) * 4, light = (d[p] * 3 + d[p + 1] * 6 + d[p + 2]) / 2550; line += shades[Math.min(9, Math.floor((1 - light) * 10))]; }
+      lines.push(line);
+    }
+    $("art").textContent = lines.join("\n"); $("artSave").disabled = false;
+  }
+  $("photoIn").addEventListener("change", function () {
+    var file = $("photoIn").files[0]; if (!file) return;
+    picture(file).then(function (bmp) { photo = bmp; letters(); paintGlobe(); say("Photo ready."); }, badPhoto);
+  });
+  $("artSave").addEventListener("click", function () { download(new Blob([$("art").textContent + "\n"], { type: "text/plain" }), "doodledandy-letters.txt"); });
+  $("makeMosaic").addEventListener("click", function () {
+    if (!photo) { say("Choose a main photo first."); return; }
+    var files = Array.prototype.slice.call($("tilesIn").files, 0, 200);
+    Promise.all(files.map(function (f) { return picture(f).then(function (b) { return square(b, 32); }, function () { return null; }); })).then(function (tiles) {
+      tiles = tiles.filter(Boolean);
+      var own = !tiles.length; if (own) tiles = [square(photo, 32)];
+      var looks = tiles.map(function (t) { return average(t, 0, 0, 32, 32); });
+      var n = 40, big = square(photo, n * 4), c = $("mosaic").getContext("2d"), last = -1;
+      c.fillStyle = "#ffffff"; c.fillRect(0, 0, 640, 640);
+      for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+        var want = average(big, x * 4, y * 4, 4, 4), best = 0, far = Infinity;
+        looks.forEach(function (v, i) {
+          var d = v.reduce(function (s2, val, k) { return s2 + (val - want[k]) * (val - want[k]); }, i === last ? 1500 : 0);   // avoid the same tile twice running
+          if (d < far) { far = d; best = i; }
+        });
+        last = best; c.drawImage(tiles[best], x * 16, y * 16, 16, 16);
+        c.globalAlpha = own ? 0.7 : 0.45; c.fillStyle = "rgb(" + want.join(",") + ")"; c.fillRect(x * 16, y * 16, 16, 16); c.globalAlpha = 1;
+      }
+      $("mosaicPng").disabled = false; say("Mosaic made" + (own ? " from small copies of your photo." : " from " + tiles.length + " tile photos."));
+    }, badPhoto);
+  });
+  $("mosaicPng").addEventListener("click", function () { savePng($("mosaic"), "doodledandy-mosaic.png"); });
+  function paintGlobe() {
+    var c = $("globe").getContext("2d");
+    c.fillStyle = "#ffffff"; c.fillRect(0, 0, 640, 720);
+    c.save(); c.beginPath(); c.arc(320, 310, 290, 0, 2 * Math.PI); c.clip();
+    c.fillStyle = "#b3d4ee"; c.fillRect(0, 0, 640, 720);
+    if (photo) c.drawImage(square(photo, 580), 30, 20);
+    else { c.fillStyle = "#2e7d32"; c.beginPath(); c.moveTo(320, 180); c.lineTo(210, 470); c.lineTo(430, 470); c.fill(); }
+    c.fillStyle = "#ffffff"; c.beginPath(); c.ellipse(320, 590, 320, 70, 0, 0, 2 * Math.PI); c.fill();
+    flakes.forEach(function (f) { c.beginPath(); c.arc(f[0], f[1], f[2], 0, 2 * Math.PI); c.fill(); });
+    c.restore();
+    c.strokeStyle = "#607d8b"; c.lineWidth = 6; c.beginPath(); c.arc(320, 310, 290, 0, 2 * Math.PI); c.stroke();
+    c.fillStyle = "#795548"; c.beginPath(); c.moveTo(150, 560); c.lineTo(490, 560); c.lineTo(540, 700); c.lineTo(100, 700); c.fill();
+  }
+  $("shake").addEventListener("click", function () {
+    flakes = [];
+    for (var i = 0; i < 220; i++) flakes.push([40 + Math.random() * 560, Math.random() * 560, 2 + Math.random() * 4, 0.6 + Math.random() * 1.8]);
+    cancelAnimationFrame(globeRun);
+    paintGlobe();
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var frames = 0;
+    (function fall() {
+      flakes.forEach(function (f) { f[1] = Math.min(540 + f[2] * 8, f[1] + f[3]); f[0] += Math.sin((frames + f[2] * 40) / 30) * 0.6; });
+      paintGlobe();
+      if (++frames < 420) globeRun = requestAnimationFrame(fall);
+    })();
+  });
+  paintGlobe();
+
+  // ----- Posable Pretzel Pal: a stick figure with thickness, in three dimensions -----
+  var POSES = {
+    Stand: stance(),
+    Walk: { turn: 60, la: [30, 8, 20], ra: [-30, 8, 20], ll: [-30, 3, 25], rl: [30, 3, 5], body: [5, 0, 0] },
+    Sit: { turn: 60, la: [30, 10, 50], ra: [30, 10, 50], ll: [90, 8, 90], rl: [90, 8, 90], body: [0, 0, 0] },
+    Wave: { turn: 0, la: [0, 10, 10], ra: [0, 150, 40], ll: [0, 6, 0], rl: [0, 6, 0], body: [0, 5, 0] }
+  };
+  function rad(d) { return d * Math.PI / 180; }
+  function swing(v, fwd) { var a = rad(fwd); return [v[0], v[1] * Math.cos(a) + v[2] * Math.sin(a), -v[1] * Math.sin(a) + v[2] * Math.cos(a)]; }
+  function tip(v, a) { var r = rad(a); return [v[0] * Math.cos(r) - v[1] * Math.sin(r), v[0] * Math.sin(r) + v[1] * Math.cos(r), v[2]]; }
+  function plus(p, v, k) { return [p[0] + v[0] * k, p[1] + v[1] * k, p[2] + v[2] * k]; }
+  function paintFigure() {
+    var v = data.pose, b = v.body, parts = [], c = $("figure").getContext("2d");
+    function lean(q) { return tip(swing(q, -b[0]), -b[1]); }   // upper body bends at the hips
+    var hips = [0, 0, 0], chest = plus(hips, lean([0, 1, 0]), 1.45), neck = plus(hips, lean([0, 1, 0]), 1.7);
+    var head = plus(neck, lean([0, 1, 0]), 0.42), nose = plus(head, lean([Math.sin(rad(b[2])), 0, Math.cos(rad(b[2]))]), 0.42);
+    parts.push([hips, chest, 46], [chest, neck, 16], [head, head, 62], [nose, nose, 12]);
+    [["la", -1], ["ra", 1]].forEach(function (s2) {
+      var a = v[s2[0]], side = s2[1], shoulder = plus(chest, lean([side, 0, 0]), 0.52);
+      function limb(down) { return lean(tip(swing(down, a[0]), side * a[1])); }
+      var elbow = plus(shoulder, limb([0, -1, 0]), 0.85), hand = plus(elbow, limb(swing([0, -1, 0], a[2])), 0.8);
+      parts.push([chest, shoulder, 22], [shoulder, elbow, 24], [elbow, hand, 20], [hand, hand, 26]);
+    });
+    [["ll", -1], ["rl", 1]].forEach(function (s2) {
+      var a = v[s2[0]], side = s2[1], hip = plus(hips, [side, 0, 0], 0.32);
+      function limb(down) { return tip(swing(down, a[0]), side * a[1]); }
+      var knee = plus(hip, limb([0, -1, 0]), 1.15), foot = plus(knee, limb(swing([0, -1, 0], -a[2])), 1.1);
+      var toe = plus(foot, limb(swing([0, -1, 0], -a[2] + 90)), 0.32);
+      parts.push([hips, hip, 30], [hip, knee, 34], [knee, foot, 26], [foot, toe, 20]);
+    });
+    var yaw = rad(v.turn);
+    function view(p) { var x = p[0] * Math.cos(yaw) + p[2] * Math.sin(yaw), z = -p[0] * Math.sin(yaw) + p[2] * Math.cos(yaw); return [320 + x * 105, 340 - p[1] * 105 + z * 16, z]; }
+    var shapes = parts.map(function (p) { var u = view(p[0]), w = view(p[1]); return { u: u, w: w, wide: p[2], z: (u[2] + w[2]) / 2, nose: p[0] === nose }; });
+    shapes.sort(function (x, y) { return x.z - y.z; });
+    c.fillStyle = "#ffffff"; c.fillRect(0, 0, 640, 640);
+    c.fillStyle = "#eeeeee"; c.beginPath(); c.ellipse(320, 596, 220, 36, 0, 0, 2 * Math.PI); c.fill();
+    c.lineCap = "round";
+    shapes.forEach(function (s2) {
+      var light = Math.max(35, Math.min(75, 56 + s2.z * 12));
+      [[s2.wide + 4, "#222222"], [s2.wide, s2.nose ? "#c62828" : "hsl(28 45% " + light + "%)"]].forEach(function (pass) {
+        c.strokeStyle = pass[1]; c.lineWidth = pass[0]; c.beginPath(); c.moveTo(s2.u[0], s2.u[1]); c.lineTo(s2.w[0] + 0.01, s2.w[1]); c.stroke();
+      });
+    });
+  }
+  function poseSliders() {
+    var key = $("part").value, v = data.pose[key], body = key === "body", leg = key === "ll" || key === "rl";
+    $("forwardName").textContent = body ? "Lean forward" : "Forward";
+    $("sideName").textContent = body ? "Lean sideways" : "Out to the side";
+    $("bendName").textContent = body ? "Turn the head" : leg ? "Bend the knee" : "Bend the elbow";
+    $("bend").min = body ? -90 : 0; $("bend").max = body ? 90 : 150;
+    $("forward").value = v[0]; $("side").value = v[1]; $("bend").value = v[2]; $("turn").value = data.pose.turn;
+  }
+  function paintPose() { poseSliders(); paintFigure(); }
+  PARTS.forEach(function (p) { var o = el("option", p[1]); o.value = p[0]; $("part").appendChild(o); });
+  $("part").addEventListener("change", poseSliders);
+  ["forward", "side", "bend"].forEach(function (id, i) {
+    $(id).addEventListener("input", function () { data.pose[$("part").value][i] = Number($(id).value); save(); paintFigure(); });
+  });
+  $("turn").addEventListener("input", function () { data.pose.turn = Number($("turn").value); save(); paintFigure(); });
+  Object.keys(POSES).forEach(function (name) {
+    $("pose" + name).addEventListener("click", function () { data.pose = poseOf(POSES[name]); save(); paintPose(); });
+  });
+  $("figurePng").addEventListener("click", function () { savePng($("figure"), "doodledandy-figure.png"); });
+
+  ACROSS.forEach(function (n) { var o = el("option", n + " tiles"); o.value = n; $("across").appendChild(o); });
+  $("across").value = "4";
+  $("wet").addEventListener("click", function () { wet = !wet; $("wet").setAttribute("aria-pressed", wet ? "true" : "false"); });
+
   // ----- controls -----
   function show(name) {
     live = null; mode = name;
     all("[data-tab]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-tab") === name ? "true" : "false"); });
-    var drawing = name === "draw" || name === "mandala";
+    var drawing = name === "draw" || name === "mandala" || name === "tile";
     $("tab-draw").hidden = !drawing; $("waysRow").hidden = name !== "mandala";
-    $("drawTitle").textContent = name === "mandala" ? "Mandala" : "Free drawing";
-    ["pixel", "colour", "mix"].forEach(function (t) { $("tab-" + t).hidden = t !== name; });
-    $("colours").hidden = name === "mix";
+    $("acrossRow").hidden = $("tileNote").hidden = name !== "tile";
+    $("drawTitle").textContent = name === "mandala" ? "Mandala" : name === "tile" ? "Tiles" : "Free drawing";
+    ["pixel", "colour", "mix", "folds", "stitch", "photos", "lessons", "knots", "pose"].forEach(function (t) { $("tab-" + t).hidden = t !== name; });
+    $("colours").hidden = !(drawing || name === "pixel" || name === "colour");
     if (drawing) paintSheet();
+    if (name === "stitch") { paintChart(); paintStrings(); }
   }
   function paint() {
     live = null; dragging = null; $("size").value = data.pixel.size; cursor = 0;
-    paintSheet(); paintGrid(); paintPicture(); paintMix();
+    paintSheet(); paintGrid(); paintPicture(); paintMix(); paintStitch(); paintPose();
   }
   COLOURS.forEach(function (c) {
     var b = el("button", null, "swatch"); b.type = "button"; b.value = c[1]; b.title = c[0]; b.setAttribute("aria-label", c[0]); b.style.background = c[1];
@@ -641,7 +1344,7 @@ input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line
     var done = function (text) {
       var next; try { next = clean(JSON.parse(text.replace(/^\uFEFF/, ""))); } catch (e) { fail(); return; }
       if (!confirm("Replace everything here with this copy?")) return;
-      data = next; redo = { draw: [], mandala: [] }; past = []; ahead = [];
+      data = next; redo = noRedo(); past = []; ahead = [];
       var ok = save(); paint(); if (ok) say("Copy restored.");
     };
     if (file.size > 20000000) fail(); else file.text().then(done, fail);
