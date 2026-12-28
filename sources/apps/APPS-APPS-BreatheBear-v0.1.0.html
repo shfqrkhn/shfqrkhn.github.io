@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IfEElqkWlblgmccgg2w71c4Fv1hN4uzK1dg+AL5oX3U='; style-src 'sha256-BDaYLIXr23tO5M1/PDzlNV49jfYIL9T+wzOoPIfZ5us='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hXjpwpWD1wRoLjYR+yxT/G1dsuMRIDQJNq6Raid7V1g='; style-src 'sha256-q6y9sCy9v/2Ipl6ckeH+RC0S54/Y6WygTVyKPeX/pao='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="A breathing pacer that stays on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -146,6 +146,7 @@ select,input[type=number]{font:inherit;color:inherit;min-height:44px;width:100%;
 .note{color:var(--mut);font-size:.9rem}
 #msg{min-height:1.5em;margin:var(--s2) 0}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
+#huffLevel{width:100%;height:24px}
 </style>
 </head>
 <body>
@@ -170,6 +171,14 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <p id="count"></p>
       <p id="left" class="note"></p>
       <div class="row"><button class="btn main" type="button" id="start">Start</button><button class="btn" type="button" id="pause" disabled>Pause</button><button class="btn" type="button" id="stop" disabled>Stop</button></div>
+    </section>
+
+    <section class="card" id="huff">
+      <h2>Huff-and-Hear Hamster: hear your breathing</h2>
+      <p class="note">A rough sound meter, not medical and not accurate. Hold the microphone near your mouth or nose in a quiet room. Other noise counts too. Sound is measured on this device and never recorded or sent.</p>
+      <meter id="huffLevel" min="0" max="100" value="0" aria-label="Sound level"></meter>
+      <p id="huffSay" role="status"></p>
+      <div class="row"><button class="btn" type="button" id="huffStart">Listen to my breathing</button><button class="btn" type="button" id="huffStop" disabled>Stop listening</button></div>
     </section>
 
     <section class="card">
@@ -367,6 +376,36 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       run.from += Date.now() - run.pausedAt; run.pausedAt = null; run.key = -1; wake(); $("pause").textContent = "Pause"; tick();
     }
   });
+  // ----- huff and hear hamster: loudness only, nothing kept -----
+  var huff = null;
+  function huffOff(text) {
+    if (huff) { clearInterval(huff.timer); huff.stream.getTracks().forEach(function (t) { t.stop(); }); huff.ctx.close(); huff = null; }
+    $("huffLevel").value = 0; $("huffStart").disabled = false; $("huffStop").disabled = true;
+    if (text !== undefined) $("huffSay").textContent = text;
+  }
+  $("huffStart").addEventListener("click", function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    $("huffStart").disabled = true;
+    function no() { huffOff("The microphone could not be used. Allow it in your browser, or use the pacer above."); }
+    if (!AC || !navigator.mediaDevices) { no(); return; }
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(function (stream) {
+      var ctx = new AC(), an = ctx.createAnalyser(); an.fftSize = 2048; ctx.createMediaStreamSource(stream).connect(an); ctx.resume();
+      var buf = new Float32Array(an.fftSize), floor = 0.01, quiet = 0, puffs = [], began = Date.now();
+      huff = { stream: stream, ctx: ctx, timer: setInterval(function () {
+        an.getFloatTimeDomainData(buf);
+        var sum = 0; for (var i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+        var rms = Math.sqrt(sum / buf.length);
+        $("huffLevel").value = Math.min(100, Math.round(rms * 500));
+        floor = rms < floor ? rms : floor * 1.002 + 0.00001;
+        if (rms > floor * 2 + 0.01) { if (quiet >= 10) puffs.push(Date.now()); quiet = 0; } else quiet++;
+        var secs = Math.round((Date.now() - began) / 1000);
+        $("huffSay").textContent = "Listening " + secs + " s. Puffs heard: " + puffs.length + (secs >= 30 ? ", about " + Math.round(puffs.length * 60 / secs) + " a minute." : ".");
+      }, 100) };
+      $("huffStop").disabled = false;
+    }).catch(no);
+  });
+  $("huffStop").addEventListener("click", function () { huffOff("Stopped. The microphone is off."); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && huff) huffOff("Stopped. The microphone is off."); });
   document.addEventListener("visibilitychange", tick);
 
   // ----- controls -----

@@ -26,6 +26,13 @@ class FrostTable(unittest.TestCase):
         self.assertEqual("OGL-Canada-2.0", record["rights"]["basis"])
         self.assertIn("Natural Earth", record["attribution"])
 
+    def test_native_newshound_links_only(self):
+        page = open(glob.glob(str(ROOT / "sources" / "apps" / "APPS-GUID-RootRoutine-v*.html"))[0], encoding="utf-8").read()
+        self.assertIn("Native Newshound", page)
+        for link in ("https://data.canadensys.net/vascan/", "https://nativeplantfinder.nwf.org/"):
+            self.assertIn('href="%s"' % link, page)
+        self.assertIn("connect-src 'none'", page)
+
 
 if __name__ == "__main__":
     unittest.main()

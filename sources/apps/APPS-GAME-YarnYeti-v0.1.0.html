@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7Y9hTLF9TkIkJMr9FHKNNYdwblYTBdfEeF7zvYDcIho='; style-src 'sha256-4j2fVX8wC9oh6EaU8/PZFcUj45QVSUU9Pcbo1eyzMII='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-L1ZXl9pL/MlNSxZA+VccWgPBv8J41wu3wp/REmywAfU='; style-src 'sha256-4j2fVX8wC9oh6EaU8/PZFcUj45QVSUU9Pcbo1eyzMII='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Pass-along stories and games by link.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -181,6 +181,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="games">Games</button>
       <button class="btn" type="button" data-tab="boards">Boards</button>
       <button class="btn" type="button" data-tab="tale">Adventure</button>
+      <button class="btn" type="button" data-tab="wonder">Wonder</button>
     </nav>
     <p id="kept" role="alert"></p>
     <p id="msg" role="status"></p>
@@ -255,6 +256,13 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <div class="row"><button class="btn" type="button" id="taleShare">Make link</button></div>
       <label class="field" id="taleBox" hidden>Link to send <input id="taleLink" type="text" readonly></label>
       <div class="row"><button class="btn" type="button" id="taleNew">Clear adventure</button></div>
+    </section>
+
+    <section class="card" id="tab-wonder" hidden>
+      <h2>Wonder Walrus: big questions to talk about</h2>
+      <p class="note">Questions to talk over with children. There are no right answers. Ask why, listen, and say what you think too. Skip any question that does not suit your child today.</p>
+      <p class="big" id="wonderQ" aria-live="polite"></p>
+      <div class="row"><button class="btn main" type="button" id="wonderNext">Another question</button></div>
     </section>
 
     <section class="card">
@@ -838,6 +846,11 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     stale(); paintStory(); paintSketch(); paintGames(); paintBoard(); paintTale();
     if (id && $(id) && document.activeElement !== $(id)) $(id).focus();
   }
+  var WONDER = ["What makes someone a good friend?", "Is it ever right to break a promise?", "If an animal could talk, what would it tell us?", "What is the difference between being brave and not being scared?", "Where do you think ideas come from?", "Is it fair if everyone gets the same thing?", "Can you be happy and sad at once?", "What should people do when they disagree?", "Is it a lie if you believe it is true?", "What would you change about the world, and what would you keep?", "How do you know you are not dreaming?", "What makes something beautiful?", "Do grown-ups always know best?", "If you did a kind thing and nobody saw, does it still count?", "What would you do if a friend was left out?", "Are you the same person you were last year?", "What is something that money cannot buy?", "When is it good to be quiet?", "Should a robot have rules? Which ones?", "What happens to a number if you keep counting?"];
+  var wonderAt = Math.floor(Math.random() * WONDER.length);
+  function wonder() { wonderAt = (wonderAt + 1) % WONDER.length; $("wonderQ").textContent = WONDER[wonderAt]; }
+  $("wonderNext").addEventListener("click", wonder);
+  wonder();
   all("[data-tab]").forEach(function (b) { b.addEventListener("click", function () { say(""); show(b.getAttribute("data-tab")); }); });
   ["story", "ttt", "four", "tale", "sketch"].forEach(function (k) { $(k + "Share").addEventListener("click", function () { share(k); }); });
   $("lineAdd").addEventListener("click", addLine);

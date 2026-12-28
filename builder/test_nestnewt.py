@@ -419,6 +419,25 @@ class NestNewt(unittest.TestCase):
         button.click()
         out.get_by_text("does not mean there is no recall").wait_for()
 
+    def test_telly_tadpole_plays_the_chosen_videos_then_ends(self):
+        self.click("Telly")
+        self.page.set_input_files("#telly-pick", [
+            {"name": "a.webm", "mimeType": "video/webm", "buffer": b"x"},
+            {"name": "b.webm", "mimeType": "video/webm", "buffer": b"y"}])
+        self.assertEqual(self.page.locator("#telly-list li").count(), 2)
+        self.page.evaluate("() => { HTMLMediaElement.prototype.play = () => Promise.resolve(); }")
+        self.click("Play the shelf")
+        video = self.page.locator("#telly-video")
+        self.assertTrue(video.get_attribute("src").startswith("blob:"))
+        first = video.get_attribute("src")
+        video.evaluate("v => v.dispatchEvent(new Event('ended'))")
+        self.assertNotEqual(video.get_attribute("src"), first)
+        video.evaluate("v => v.dispatchEvent(new Event('ended'))")
+        self.assertIn("All done", self.text("#telly-done"))
+        self.assertFalse(video.is_visible())
+        self.errors[:] = [e for e in self.errors if "blob:" not in e and "ERR_REQUEST_RANGE" not in e]
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+
 
 if __name__ == "__main__":
     unittest.main()

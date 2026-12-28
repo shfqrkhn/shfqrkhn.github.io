@@ -335,6 +335,37 @@ class BallotBadger(unittest.TestCase):
             .filter(e => e.getBoundingClientRect().height < 43.5 || e.getBoundingClientRect().width < 43.5)
             .map(e => e.outerHTML.slice(0, 80))"""), [])
 
+    def test_mayor_muddle_runs_eight_years(self):
+        self.click("Mayor")
+        for _ in range(8):
+            self.page.locator("#mayorChoices button").first.click()
+        self.assertIn("Term over", self.page.locator("#mayorText").inner_text())
+        self.assertEqual(self.page.locator("#mayorChoices button").count(), 0)
+        self.click("New term")
+        self.assertIn("Year 1", self.page.locator("#mayorState").inner_text())
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360)
+
+    def test_boundary_bandit_changes_the_winner_with_the_same_votes(self):
+        self.click("Districts")
+        self.assertIn("Circles 10", self.page.locator("#mapResult").inner_text())
+        self.click("Show rows")
+        rows = self.page.locator("#mapResult").inner_text()
+        self.assertIn("Circles win 2 districts, Triangles win 3", rows)
+        self.click("Show a squeeze")
+        squeeze = self.page.locator("#mapResult").inner_text()
+        self.assertIn("Circles win 3 districts, Triangles win 2", squeeze)
+        self.assertNotIn("not joined", squeeze)
+        self.click("District 1")
+        self.page.locator("#grid button").nth(24).click()
+        self.assertIn("needs exactly 5", self.page.locator("#mapResult").inner_text())
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 360)
+
+    def test_vote_vulture_links_to_recorded_votes(self):
+        self.click("Laws")
+        link = self.page.locator("#tab-law a[href='https://openparliament.ca/votes/']")
+        self.assertEqual(link.count(), 1)
+        self.assertIn("not a government site", self.page.locator("#tab-law").inner_text().lower())
+
 
 if __name__ == "__main__":
     unittest.main()
