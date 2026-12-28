@@ -426,6 +426,19 @@ class PantryPanda(unittest.TestCase):
                 for name in wanted:
                     self.assertIn(name + ": ", said)
 
+    def test_allergen_anteater_knows_official_names(self):
+        self.tab("Allergens")
+        for box in ("gluten", "milk", "fish", "mollusc", "sesame", "sulphite"):
+            self.page.check("#diet-" + box)
+        for text, group in (("khorasan flour", "Gluten"), ("kamut", "Gluten"), ("mascarpone", "Milk"), ("quark", "Milk"),
+                            ("fromage frais", "Milk"), ("cantal", "Milk"), ("sea bass", "Fish"), ("flounder", "Fish"),
+                            ("winkles", "Molluscs"), ("periwinkle", "Molluscs"), ("gingelly oil", "Sesame"),
+                            ("sodium metabisulphite", "Sulphites"), ("sodium bisulfite", "Sulphites"),
+                            ("preservative: sulphur dioxide", "Sulphites"), ("sulfur dioxide", "Sulphites")):
+            self.page.fill("#dietText", text)
+            self.click("Check ingredients")
+            self.assertIn(group + ": ", self.page.locator("#dietOut").inner_text(), text)
+
     def test_allergen_anteater_flags_listed_words_and_promises_nothing(self):
         self.tab("Allergens")
         self.page.check("#diet-milk")
