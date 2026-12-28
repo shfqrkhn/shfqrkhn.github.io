@@ -1,7 +1,9 @@
 """C4 and C5: what is saved for offline, on the built site with its real worker. Chromium, local server, synthetic data."""
 import faulthandler
 import functools
+import http.client
 import http.server
+import socket
 import threading
 import time
 import unittest
@@ -26,8 +28,32 @@ class Server(http.server.ThreadingHTTPServer):
     request_queue_size = 128
     delay, broken, patched = 0, (), ()
 
+    def __init__(self, *args, **kwargs):
+        self.open = set()
+        super().__init__(*args, **kwargs)
+
+    def process_request(self, request, client_address):
+        self.open.add(request)
+        super().process_request(request, client_address)
+
+    def shutdown_request(self, request):
+        self.open.discard(request)
+        super().shutdown_request(request)
+
+    def server_close(self):
+        for sock in list(self.open):  # kept-alive connections would go on answering after shutdown()
+            try:
+                sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+        super().server_close()
+
 
 class Files(http.server.SimpleHTTPRequestHandler):
+    # Keep connections open. HTTP/1.0 used one client port per file; under parallel runs Windows ran out (ERR_ADDRESS_IN_USE),
+    # a fetch failed, and a page was not saved or the worker never became ready.
+    protocol_version = "HTTP/1.1"
+
     def do_GET(self):
         time.sleep(self.server.delay)
         if any(part in self.path for part in self.server.broken):
@@ -102,6 +128,21 @@ class Offline(unittest.TestCase):
 
     def pack(self, state, kind):
         return next(p for p in state["packs"] if p["kind"] == kind)
+
+    def test_the_test_server_reuses_connections_and_stop_cuts_them(self):
+        conn = http.client.HTTPConnection(*self.server.server_address, timeout=10)
+        self.addCleanup(conn.close)
+        conn.request("GET", "/")
+        conn.getresponse().read()
+        first = conn.sock
+        conn.request("GET", "/")
+        conn.getresponse().read()
+        self.assertIsNotNone(first)
+        self.assertIs(conn.sock, first)  # a new connection per file uses up Windows client ports under load
+        self.stop()
+        with self.assertRaises((OSError, http.client.HTTPException)):  # "offline" must mean offline
+            conn.request("GET", "/")
+            conn.getresponse()
 
     def test_a_new_visitor_downloads_nothing_by_itself(self):
         time.sleep(2)

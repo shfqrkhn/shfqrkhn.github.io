@@ -40,6 +40,17 @@ class Coverage(unittest.TestCase):
         self.assertTrue(outs)
         self.assertEqual([o for o in outs if not o.startswith("converge/receipts/")], [])
 
+    def test_nightly_selftest_has_the_pull_request_limits(self):
+        """The same shards run nightly; tighter limits there fail a run pull requests pass."""
+        def limits(name):
+            text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+            job = re.search(r"(?ms)^  selftest:\n(.*?)(?=^  \w[\w-]*:\n)", text).group(1)
+            return (re.search(r"(?m)^    timeout-minutes: (\d+)", job).group(1),
+                    re.findall(r'- shard: (\d+)\s+max_sec: "(\d+)"\s+step_timeout_min: (\d+)', job))
+
+        self.assertEqual(len(limits("deploy.yml")[1]), 4)
+        self.assertEqual(limits("nightly-full.yml"), limits("deploy.yml"))
+
     def test_page_waits_are_functions(self):
         """A bare expression is re-evaluated as a string while waiting, which a page's CSP
         refuses; it only passes when the first look already succeeds."""

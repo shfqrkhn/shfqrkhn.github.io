@@ -2,6 +2,10 @@
 import { ExercisePlayer } from './player.js'
 
 const $ = (id) => document.getElementById(id)
+// the hub's easier-reading setting; this page loads none of the shared app script that applies it elsewhere
+try {
+  if (JSON.parse(localStorage.getItem('hub.prefs.v1'))?.easy === true) document.documentElement.setAttribute('data-easy', '')
+} catch { /* no storage: keep the normal size */ }
 const query = new URLSearchParams(location.search)
 const id = query.get('e')
 let body = query.get('body') === 'female' ? 'female' : 'male'
