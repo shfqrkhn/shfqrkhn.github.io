@@ -348,6 +348,12 @@ class TripTapir(unittest.TestCase):
         self.click("Show sky")
         self.assertIn("2 Aug 2027: total solar", self.page.locator("#eclipses").inner_text())
 
+    def test_sky_notes_say_what_the_lists_hold(self):
+        self.tab("Sky")
+        text = self.page.locator("body").inner_text()
+        self.assertIn("44 bright stars", text)
+        self.assertIn("Very faint penumbral eclipses may be left out", text)
+
     def test_shady_seat_sleuth(self):
         self.tab("Seat")
         answer = self.page.locator("#seatSay")

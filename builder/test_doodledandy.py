@@ -525,6 +525,11 @@ class DoodleDandy(unittest.TestCase):
                 self.click("Next knot step")
             self.assertGreaterEqual(len(seen), 3, value)
 
+    def test_round_turn_goes_twice_round_the_post(self):
+        self.click("Knots")
+        self.page.select_option("#knot", label="Round turn and two half hitches")
+        self.assertIn("twice round the post", self.page.inner_text("#knotText"))
+
     def test_posable_pretzel_pal_moves_turns_and_is_kept(self):
         self.click("Poser")
         shot = lambda: self.page.eval_on_selector("#figure", "c => c.toDataURL()")
