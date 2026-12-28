@@ -130,6 +130,19 @@ class GrumbleGoose(unittest.TestCase):
             for part in (words, "A Writer", "Example Shop", "Z9", "It leaks.", "5 March 2026"):
                 self.assertIn(part, text, kind)
 
+    def test_canadian_delete_letter(self):
+        self.assertFalse(self.page.locator("#let_eel").is_visible())
+        self.fill(let_name="A Writer", let_to="Example Shop")
+        self.page.select_option("#let_type", "delete-ca")
+        self.assertIn("not legal advice", self.page.inner_text("#let_eel"))
+        self.page.click("#let_make")
+        text = self.value("let_text")
+        for part in ("PIPEDA", "withdraw my consent", "legal or contractual restrictions and reasonable notice",
+                     "no longer need", "Principle 4.9", "within 30 days"):
+            self.assertIn(part, text)
+        self.page.reload()
+        self.assertEqual(self.page.input_value("#let_type"), "delete-ca")
+
     def test_letter_gaps_and_email(self):
         self.page.click("#let_make")
         self.assertIn("[your name]", self.value("let_text"))
