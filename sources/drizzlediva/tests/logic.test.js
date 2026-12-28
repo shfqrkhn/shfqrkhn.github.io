@@ -497,3 +497,15 @@ test('the globe projection hides the far side', () => {
   assert.ok(Math.abs(L.ortho(0, 90, 0, 0)[0] - 1) < 1e-9);
   eq(L.ortho(0, 180, 0, 0), null);
 });
+
+test('a run or model counts as wet from 0.2 mm', () => {
+  const day = s => { const v = Array(36).fill(0); v[1] = s; return L.share(ens(20, 0, v), at(JAN, 8), at(JAN, 8) + 24 * H); };
+  eq([day(20), day(19)], [1, 0]);                                      // hundredths of a millimetre
+  const m = { days: { [JAN]: [{ model: 'a', hi: 4, lo: -4, pr: 0.2 }, { model: 'b', hi: 7, lo: -1, pr: 0.19 }] } };
+  eq(L.dayInfo({ date: JAN, hi: 5, lo: 5, rain: 1, snow: 0 }, null, m).wet, '1 of 2 models show rain');
+});
+
+test('an ensemble day counts a run as wet from 0.2 mm', () => {
+  const at02 = v => { const j = fx('ensemble'); for (const k of Object.keys(j.daily)) if (k.startsWith('precipitation_sum')) j.daily[k] = j.daily[k].map(() => v); return L.readEnsemble(j).days[1].wet; };
+  eq([at02(0.2), at02(0.19)], [1, 0]);
+});

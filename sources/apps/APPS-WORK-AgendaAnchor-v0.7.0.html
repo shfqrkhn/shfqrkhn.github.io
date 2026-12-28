@@ -291,7 +291,7 @@ dialog.sheet .form-actions{margin-top:var(--s-6)}
 @media print{.omni-bar,.app-header,.app-footer,.global-notice,.btn,dialog{display:none!important}html,body{background:#fff;color:#000}.card{border:0;padding:0;background:none}}
 @media print{@page{margin:14mm}html[data-cg-route=facilitate] body,html[data-cg-route=facilitate] #app{min-height:0!important}html[data-cg-route=facilitate] .page-container>:not(#fz-printwrap){display:none!important}html[data-cg-route=facilitate] .page-container{padding:0;display:block}#fz-printwrap{display:block!important;border:0;border-radius:0;padding:0;background:none;font:9.5pt/1.25 Georgia,serif;color:#000}#fz-printwrap *{color:#000!important;background:none!important}#fz-printwrap h2{font:700 16pt/1.2 Georgia,serif}#fz-printwrap h3{font:700 12pt/1.2 Georgia,serif;margin:8pt 0 2pt}.fz-pr-item{break-inside:avoid;border-top:1px solid #000;padding:2pt 0}}
 </style>
-    <!-- AgendaAnchor v0.7.0 single-file build (0.7.0: save meeting minutes as a Markdown file with every agreement and action item; 0.6.0: every page has a link and Back works; 0.5.3: date-only values read as local dates, owner shown in commitments, right saved status, calmer matter and facilitation screens, running session reopens after reload, how-to rewritten; 0.5.2: patch, content version/date/source shown, how-to-update in Help, AI panel and theme colour from tokens, text 16 px minimum, dead update code removed, clearer newer-database message; 0.5.1: patch, own-database-only AI context, own-app import check, first-run import, reflow fixes; 0.5.0: facilitation session mode; 0.4.1: reset scoped to this app, model labels) (interface overhaul from v0.3.0: deck concept, embedded fonts, AI control inside screens) (from LocalFirstApps apps/commonground v0.1.130). Service worker, Workbox, manifest, iOS splash images removed. -->
+    <!-- AgendaAnchor v0.7.0 single-file build (0.7.0: save meeting minutes as a Markdown file with every agreement and action item; 0.6.0: every page has a link and Back works; 0.5.3: date-only values read as local dates, owner shown in commitments, right saved status, calmer matter and facilitation screens, running session reopens after reload, how-to rewritten; 0.5.2: patch, content version/date/source shown, how-to-update in Help, AI panel and theme colour from tokens, text 16 px minimum, dead update code removed, clearer newer-database message; 0.5.1: patch, own-database-only AI context, own-app import check, first-run import, reflow fixes; 0.5.0: facilitation session mode; 0.4.1: reset scoped to this app, model labels) (interface overhaul from v0.3.0: deck concept, AI control inside screens) (from LocalFirstApps apps/commonground v0.1.130). Service worker, Workbox, manifest, iOS splash images removed. -->
   </head>
   <body>
     <div class="omni-bar"><a href="../" id="back-to-hub" class="ib" aria-label="Omnevum home"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12l-2 0l9 -9l9 9l-2 0"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7"/><path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"/></svg></a><span class="appic"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/><path d="M12 6l-3.293 3.293a1 1 0 0 0 0 1.414l.543 .543c.69 .69 1.81 .69 2.5 0l1 -1a3.182 3.182 0 0 1 4.5 0l2.25 2.25"/><path d="M12.5 15.5l2 2"/><path d="M15 13l2 2"/></svg></span><div class="omni-title" role="presentation">AgendaAnchor Sessions</div><button type="button" class="ib" id="help-open" data-open="help-dialog" aria-label="Help"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0"/><path d="M12 16v.01"/><path d="M12 13a2 2 0 0 0 .914 -3.782a1.98 1.98 0 0 0 -2.414 .483"/></svg></button><button class="ib look" id="look" type="button" aria-label="Look" title="Look"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/></svg></button><button type="button" class="ib" data-nav="create-matter" aria-label="New matter"><svg class="tb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg></button></div>
@@ -516,109 +516,14 @@ dialog.sheet .form-actions{margin-top:var(--s-6)}
     </dialog>
     <dialog id="licences-dialog" class="sheet" aria-labelledby="lic-title">
       <h2 id="lic-title">Licences</h2>
-      <p>Two embedded fonts, SIL OFL 1.1. No outside requests.</p>
-      <h3>Atkinson Hyperlegible Next 2.001</h3>
-      <p>Variable font, weights 400 to 700. Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next).</p>
-      <h3>Literata 3.103</h3>
-      <p>36pt SemiBold. Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata).</p>
+      <p>No outside requests. No font files are included. Text uses the fonts on your device.</p>
       <h3>Method descriptions</h3>
       <p>The method templates are written in this app's own words from these public pages, read on 2026-10-30. Each page is licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); the template wording is shared on the same terms.</p>
       <p>1-2-4-All: Liberating Structures, http://www.liberatingstructures.com/1-2-4-all/. The final Record step is added by this app.</p>
       <p>Check-in and check-out rounds, and circle rounds: Sociocracy 3.0 patterns Check In and Rounds, https://patterns.sociocracy30.org/check-in.html and https://patterns.sociocracy30.org/rounds.html. The one-tap Pass and the Record step are added by this app.</p>
       <p>Dot voting: Wikipedia, Dotmocracy, https://en.wikipedia.org/wiki/Dotmocracy. The number of dots per person is a setting, not a rule from the source.</p>
       <p>Neutral wording: the template text avoids the words listed in the test file test_fz.py, which cites the Retrospective Prime Directive (retrospectivewiki.org, CC BY) and the Google SRE book chapter on blameless postmortems.</p>
-      <h3>SIL Open Font License, Version 1.1</h3>
-      <pre tabindex="0">This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-https://openfontlicense.org
-
-
------------------------------------------------------------
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
------------------------------------------------------------
-
-PREAMBLE
-The goals of the Open Font License (OFL) are to stimulate worldwide
-development of collaborative font projects, to support the font creation
-efforts of academic and linguistic communities, and to provide a free and
-open framework in which fonts may be shared and improved in partnership
-with others.
-
-The OFL allows the licensed fonts to be used, studied, modified and
-redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
-redistributed and/or sold with any software provided that any reserved
-names are not used by derivative works. The fonts and derivatives,
-however, cannot be released under any other type of license. The
-requirement for fonts to remain under this license does not apply
-to any document created using the fonts or their derivatives.
-
-DEFINITIONS
-"Font Software" refers to the set of files released by the Copyright
-Holder(s) under this license and clearly marked as such. This may
-include source files, build scripts and documentation.
-
-"Reserved Font Name" refers to any names specified as such after the
-copyright statement(s).
-
-"Original Version" refers to the collection of Font Software components as
-distributed by the Copyright Holder(s).
-
-"Modified Version" refers to any derivative made by adding to, deleting,
-or substituting -- in part or in whole -- any of the components of the
-Original Version, by changing formats or by porting the Font Software to a
-new environment.
-
-"Author" refers to any designer, engineer, programmer, technical
-writer or other person who contributed to the Font Software.
-
-PERMISSION &amp; CONDITIONS
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the Font Software, to use, study, copy, merge, embed, modify,
-redistribute, and sell modified and unmodified copies of the Font
-Software, subject to the following conditions:
-
-1) Neither the Font Software nor any of its individual components,
-in Original or Modified Versions, may be sold by itself.
-
-2) Original or Modified Versions of the Font Software may be bundled,
-redistributed and/or sold with any software, provided that each copy
-contains the above copyright notice and this license. These can be
-included either as stand-alone text files, human-readable headers or
-in the appropriate machine-readable metadata fields within text or
-binary files as long as those fields can be easily viewed by the user.
-
-3) No Modified Version of the Font Software may use the Reserved Font
-Name(s) unless explicit written permission is granted by the corresponding
-Copyright Holder. This restriction only applies to the primary font name as
-presented to the users.
-
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
-Software shall not be used to promote, endorse or advertise any
-Modified Version, except to acknowledge the contribution(s) of the
-Copyright Holder(s) and the Author(s) or with their explicit written
-permission.
-
-5) The Font Software, modified or unmodified, in part or in whole,
-must be distributed entirely under this license, and must not be
-distributed under any other license. The requirement for fonts to
-remain under this license does not apply to any document created
-using the Font Software.
-
-TERMINATION
-This license becomes null and void if any of the above conditions are
-not met.
-
-DISCLAIMER
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
-OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
-COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
+      
       <div class="form-actions"><button type="button" class="btn btn-primary" data-close>Close</button></div>
     </dialog>
     <noscript>

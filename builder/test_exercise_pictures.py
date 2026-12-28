@@ -26,6 +26,16 @@ class ExercisePictures(unittest.TestCase):
             assert [imgs.nth(i).get_attribute("alt") for i in (0, 1)] == [name + ", start position", name + ", end position"]
             assert "CC BY-SA 4.0" in first.locator(".expics").inner_text()
             assert pg.evaluate("exercisePicsHtml('No Such Lift')") == ""
+            for lift in ("Chest Press", "Shoulder Press", "DB Bench Press", "DB RDL", "Incline DB Press",
+                         "Seated DB Press", "45-Degree Back Extension", "Neutral-Grip Pulldown"):
+                html = pg.evaluate("n=>exercisePicsHtml(n)", lift)
+                assert html.count("<img") == 2 and "CC BY-SA 4.0" in html, lift
+            for lift in ("Incline Chest Press", "Incline Machine Press"):
+                html = pg.evaluate("n=>exercisePicsHtml(n)", lift)
+                assert html.count("<img") == 2 and "3D view" in html and "MIT" in html and "CC BY-SA" not in html, lift
+            # no drawing shows these as done here (lying curl, barbell row, unsupported split squat)
+            for lift in ("Standing Leg Curl", "Chest-Supported DB Row", "Supported Split Squat"):
+                assert pg.evaluate("n=>exercisePicsHtml(n)", lift) == "", lift
             assert pg.evaluate("document.documentElement.scrollWidth<=document.documentElement.clientWidth+1")
             pg.click("[data-action=show-licences]") if pg.is_visible("[data-action=show-licences]") else pg.evaluate("showLicences()")
             assert "Everkinetic" in pg.inner_text("#modal-content")

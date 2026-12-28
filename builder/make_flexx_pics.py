@@ -11,7 +11,14 @@ PACK_COMMIT = "aac599224bb9780305239607ef98540b7e0ce389"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "sources", "apps", "APPS-LIFE-FlexxFiles-v2.7.0.html")
 OUT = os.path.join(ROOT, "sources", "vendor", "flexxfiles-pics.js")
-ALIASES = {"Smith Bench Press": "smith-machine-bench-press", "Smith Squat": "smith-machine-squat", "Low Step-Up": "step-up"}
+STILLS = os.path.join(ROOT, "builder", "flexx_stills.json")  # planned lifts with no drawing: made by make_flexx_stills.py
+ALIASES = {
+    "Smith Bench Press": "smith-machine-bench-press", "Smith Squat": "smith-machine-squat", "Low Step-Up": "step-up",
+    # checked by eye against the picture and the app's equipment note
+    "Chest Press": "machine-chest-press", "Shoulder Press": "seated-dumbbell-press", "Seated DB Press": "seated-dumbbell-press",
+    "DB Bench Press": "dumbbell-bench-press", "DB RDL": "dumbbell-romanian-deadlift", "Incline DB Press": "incline-dumbbell-press",
+    "45-Degree Back Extension": "back-extension", "Neutral-Grip Pulldown": "close-grip-lat-pulldown",
+}
 
 
 def words(name):
@@ -55,10 +62,15 @@ def main(pack):
         folder = os.path.join(base, "assets", slug)
         pictures.setdefault(slug, [webp(os.path.join(folder, "frame-%d.png" % f["index"])) for f in (frames[0], frames[-1])])
         names[name.lower()] = slug
+    stills = json.load(open(STILLS, encoding="utf-8"))
+    assert not set(names) & set(stills["names"]), "a drawing now exists: drop its still"
+    names.update(stills["names"])
+    pictures.update(stills["pictures"])
     body = json.dumps({"names": names, "pictures": pictures}, sort_keys=True, separators=(",", ":"))
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write("/* Exercise drawings: Bryl Lim, workout-guide@%s, from Everkinetic (github.com/everkinetic/data). CC BY-SA 4.0. "
-                "Changed: first and last frame, resized to 192 px WebP. Made by builder/make_flexx_pics.py. */\n"
+                "Changed: first and last frame, resized to 192 px WebP. Entries named 3d-* are stills of the TalktoFit animations and gym3d machines, MIT. "
+                "Made by builder/make_flexx_pics.py. */\n"
                 "const FLEXX_PICS=%s;\n" % (PACK_COMMIT[:12], body))
     print(len(names), "names,", len(pictures), "exercises,", os.path.getsize(OUT), "bytes")
 

@@ -8,7 +8,7 @@ from paths import OM, OUT
 
 GROUPS = [
     ("health-habits", "Health and Habits", ("health", "food")),
-    ("home-gear", "Home and Gear", ("home", "money", "games")),
+    ("home-gear", "Home, Hoard and Hijinks", ("home", "money", "games")),
     ("ai-tools", "AI and Tools", ("ai",)),
     ("learning", "Learning", ("learning",)),
 ]
