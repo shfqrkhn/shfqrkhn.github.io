@@ -439,6 +439,14 @@ class PantryPanda(unittest.TestCase):
             self.click("Check ingredients")
             self.assertIn(group + ": ", self.page.locator("#dietOut").inner_text(), text)
 
+    def test_allergen_anteater_reads_both_spellings_of_egg_white_protein(self):
+        self.tab("Allergens")
+        self.page.check("#diet-egg")
+        for text in ("albumen", "egg-free? dried albumin"):
+            self.page.fill("#dietText", text)
+            self.click("Check ingredients")
+            self.assertIn(text.split()[-1], self.page.locator("#dietOut").inner_text(), text)
+
     def test_allergen_anteater_flags_listed_words_and_promises_nothing(self):
         self.tab("Allergens")
         self.page.check("#diet-milk")

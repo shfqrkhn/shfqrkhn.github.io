@@ -2,6 +2,7 @@
 
 Newest first. History only: a line here is never a rule.
 
+- 2026-12-28: DoodleDandy saves a cross-stitch chart as a rough DST stitch file (not tried on a machine). Corrections after a fact check: two knot drawings and the dog-face fold, eclipse times now in approximate UTC, breadboard and Thunderbolt notes, gluten cereals on the allergy card, an egg word, and small wording and link changes. Tests: `builder/test_<page name>.py`.
 - 2026-12-28: SourceSifter catalogue 4.12.0 adds 49 repositories (mobile, game, video, desktop and security tools among them) from public GitHub metadata; none installed or run.
 - 2026-12-28: More inside existing pages: science and coding toys, craft patterns and made-up maps, drills and games, trail, sky and place tools, and everyday helpers. Some are small first versions, and facts in them are unchecked. Birthday Barometer sends the dates you enter to Open-Meteo. NestNewt's policy now allows media made in the page (`blob:`). Tests: `builder/test_<page name>.py`.
 - 2026-12-27: FlexxFiles has a 3D view of the 12 planned exercises on its own page (TalktoFit player and animations, gym3d machines, three.js, all MIT; not checked by a coach; not saved for offline use). SourceSifter catalogue 4.11.0 adds Shipyard. Test: `builder/test_flexx_3d.py`.

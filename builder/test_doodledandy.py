@@ -441,6 +441,50 @@ class DoodleDandy(unittest.TestCase):
         self.click("Stitch")
         self.assertIn("0 of 1", self.page.locator("#chartText").inner_text())
 
+    def test_stitch_file_holds_one_cross_per_square_in_thread_order(self):
+        self.click("Stitch")
+        for colour in ("#ee0000", "#0000ee"):
+            self.page.fill("#threadColour", colour)
+            self.click("Add thread")
+        self.click("Pixels")
+        for name, x in (("Red", 4), ("Blue", 40)):
+            self.click(name)
+            self.page.locator("#grid").click(position={"x": x, "y": 4})
+        self.click("Stitch")
+        self.assertTrue(self.page.locator("#chartDst").is_disabled())
+        self.click("Chart my pixels")
+        with self.page.expect_download() as got:
+            self.click("Save stitch file (DST)")
+        data = Path(got.value.path()).read_bytes()
+        head, body = data[:512], data[512:]
+        self.assertEqual((head[:3], got.value.suggested_filename), (b"LA:", "doodledandy-stitch.dst"))
+        self.assertEqual((len(body) % 3, body[-3:]), (0, b"\x00\x00\xf3"))
+        self.assertIn(b"ST:%7d\r" % (len(body) // 3), head)
+        self.assertIn(b"CO:%3d\r" % 1, head)
+        x = y = 0
+        lines, blocks = [], [[]]
+        for i in range(0, len(body) - 3, 3):
+            b0, b1, b2 = body[i:i + 3]
+            if b2 == 0xC3:
+                blocks.append([])
+                continue
+            bit = lambda b, n: (b >> n) & 1
+            dx = (81 * (bit(b2, 2) - bit(b2, 3)) + 27 * (bit(b1, 2) - bit(b1, 3)) + 9 * (bit(b0, 2) - bit(b0, 3))
+                  + 3 * (bit(b1, 0) - bit(b1, 1)) + (bit(b0, 0) - bit(b0, 1)))
+            dy = -(81 * (bit(b2, 5) - bit(b2, 4)) + 27 * (bit(b1, 5) - bit(b1, 4)) + 9 * (bit(b0, 5) - bit(b0, 4))
+                   + 3 * (bit(b1, 7) - bit(b1, 6)) + (bit(b0, 7) - bit(b0, 6)))
+            if not b2 & 0x80:
+                blocks[-1].append(((x, y), (x + dx, y + dy)))
+            x, y = x + dx, y + dy
+        # two crossing diagonals per square, 3 mm (30 units) a side, one block per thread
+        self.assertEqual([len(b) for b in blocks], [2, 2])
+        for (a, b), (c, d) in blocks:
+            self.assertEqual((b[0] - a[0], b[1] - a[1]), (30, 30))
+            self.assertEqual((d[0] - c[0], d[1] - c[1]), (-30, 30))
+        self.assertGreater(blocks[1][0][0][0], blocks[0][0][0][0])
+        self.page.select_option("#chartKind", "bead")
+        self.assertTrue(self.page.locator("#chartDst").is_disabled())
+
     def test_string_fling_counts_the_strings_you_have_strung(self):
         self.click("Stitch")
         self.page.select_option("#nails", "36")
@@ -529,6 +573,41 @@ class DoodleDandy(unittest.TestCase):
         self.click("Knots")
         self.page.select_option("#knot", label="Round turn and two half hitches")
         self.assertIn("twice round the post", self.page.inner_text("#knotText"))
+
+    def rope(self, knot, step):
+        line = SOURCE.read_text(encoding="utf-8").split('["%s"' % knot)[1].split('["%s' % step)[1]
+        return [tuple(map(float, p.split(","))) for p in re.search(r'"([0-9., -]{40,})"', line).group(1).split()]
+
+    def test_both_half_hitches_end_in_a_tuck_under_a_crossing(self):
+        def side(a, b, c):
+            return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+
+        pts = self.rope("Round turn and two half hitches", "Go round")
+        tucks = []
+        for i in range(len(pts) - 1):
+            for j in range(i + 2, len(pts) - 1):
+                a, b, c, d = pts[i], pts[i + 1], pts[j], pts[j + 1]
+                if a[1] == b[1] == 42:
+                    continue  # the long part itself
+                if min(a[0], b[0], c[0], d[0]) > 32 and side(a, b, c) * side(a, b, d) < 0 and side(c, d, a) * side(c, d, b) < 0:
+                    tucks.append((j, (c[2] + d[2]) < (a[2] + b[2])))
+        self.assertGreaterEqual(len(tucks), 2)
+        self.assertTrue(max(tucks)[1], "the end must finish under the strand it crosses")
+
+    def test_overhand_loop_is_made_with_the_end_that_moves(self):
+        self.click("Knots")
+        self.click("Next knot step")
+        self.assertIn("left-hand end", self.page.inner_text("#knotText"))
+
+    def test_dog_ears_are_where_folding_the_corner_puts_them(self):
+        step = SOURCE.read_text(encoding="utf-8").split("Fold the two top corners down to make ears.")[1].split("]]")[0]
+        flap = re.search(r'"F(\d+),(\d+) (\d+),(\d+) (\d+),(\d+)(?: [\d, ]+)?"', step)
+        ax, ay, bx, by, tx, ty = map(float, flap.groups())
+        # reflect the left corner of the triangle (10,30) across the crease a-b
+        dx, dy = bx - ax, by - ay
+        t = ((10 - ax) * dx + (30 - ay) * dy) / (dx * dx + dy * dy)
+        self.assertAlmostEqual(tx, 2 * (ax + t * dx) - 10, delta=1.5)
+        self.assertAlmostEqual(ty, 2 * (ay + t * dy) - 30, delta=1.5)
 
     def test_posable_pretzel_pal_moves_turns_and_is_kept(self):
         self.click("Poser")

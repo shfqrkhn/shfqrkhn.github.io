@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-rcWPBvejXk1m7UOUiFJ7NpUrF7B7+g41yDKgJC23W68='; style-src 'sha256-fZLM9KOu2D9OQN9Egu7NePAv4U3h53tp6LgTH5zhi7o='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V1QBEfXcPumkZjwkjNgoL/QIrub3Qah1XkReXidjq6Y='; style-src 'sha256-fZLM9KOu2D9OQN9Egu7NePAv4U3h53tp6LgTH5zhi7o='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Sums and lists that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -833,7 +833,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var u = 0.0059 + 0.0046 * E * cos(M) - 0.0182 * cos(P) + 0.0004 * cos(2 * P) - 0.0005 * cos(M + P), kind;
     if (lunar) kind = (1.0128 - u - g) / 0.545 >= 1 ? "total" : 1.0128 - u - g > 0 ? "partial" : 1.5573 + u - g > 0 ? "faint (penumbral)" : null;
     else kind = g > 1.5433 + u ? null : g > 0.9972 ? "partial" : u < 0 ? "total" : u > 0.0047 || u >= 0.00464 * Math.sqrt(1 - g * g) ? "annular" : "annular-total";
-    return kind && { ms: (jde - 2440587.5) * 86400000, lunar: lunar, kind: kind };
+    return kind && { ms: (jde - 2440587.5) * 86400000 - 69000,  /* about 69 s from the astronomers' uniform clock to UTC */ lunar: lunar, kind: kind };
   }
   function paintEclipses(m) {
     var box = $("eclipses"); box.textContent = "";
