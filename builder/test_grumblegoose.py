@@ -135,6 +135,8 @@ class GrumbleGoose(unittest.TestCase):
         self.fill(let_name="A Writer", let_to="Example Shop")
         self.page.select_option("#let_type", "delete-ca")
         self.assertIn("not legal advice", self.page.inner_text("#let_eel"))
+        for part in ("instead of PIPEDA", "up to 30 more days"):
+            self.assertIn(part, self.page.inner_text("#let_eel"))
         self.page.click("#let_make")
         text = self.value("let_text")
         for part in ("PIPEDA", "withdraw my consent", "legal or contractual restrictions and reasonable notice",
