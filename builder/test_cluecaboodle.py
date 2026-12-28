@@ -504,6 +504,32 @@ class ClueCaboodle(unittest.TestCase):
             self.assertIn(part, text)
         self.fits()
 
+    def test_cipher_chinchilla_caesar_vigenere_enigma_and_puzzle(self):
+        self.click("Cipher")
+        page = self.page
+        for kind, key, text, want in (("caesar", "3", "HELLO", "KHOOR"), ("vigenere", "LEMON", "ATTACKATDAWN", "LXFOPVEFRNHR"),
+                                      ("enigma", "AAA", "AAAAA", "BDZGO")):
+            page.select_option("#cipherKind", kind)
+            page.fill("#cipherKey", key)
+            page.fill("#cipherIn", text)
+            self.assertEqual(self.text("#cipherOut"), want, kind)
+        page.fill("#cipherIn", "BDZGO")
+        self.assertEqual(self.text("#cipherOut"), "AAAAA")   # Enigma undoes itself
+        page.select_option("#cipherKind", "caesar")
+        page.fill("#cipherKey", "3")
+        page.fill("#cipherIn", "KHOOR")
+        page.check("#cipherBack")
+        self.assertEqual(self.text("#cipherOut"), "HELLO")
+        page.uncheck("#cipherBack")
+        page.fill("#cipherIn", "Meet at noon!")
+        self.click("Make puzzle")
+        card = self.text("#puzzle")
+        self.assertIn("Phhw dw qrrq!", card)
+        self.assertNotIn("Meet at noon", card)
+        self.click("Show the answer")
+        self.assertIn("Meet at noon!", self.text("#puzzle"))
+        self.assertLessEqual(page.evaluate("document.documentElement.scrollWidth"), 390)
+
 
 if __name__ == "__main__":
     unittest.main()

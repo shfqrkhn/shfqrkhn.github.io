@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://www.saferproducts.gov/RestWebServices/Recall; script-src 'sha256-Rqybucj9fs2tiveMd28Icvt2yc3IrY39E84dPrpD2Bs='; style-src 'sha256-ddgcLc5aTEJ7bUQIWjhLb3jPhP910is+OfwxQn9DhEw='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; connect-src https://www.saferproducts.gov/RestWebServices/Recall; script-src 'sha256-gvHldbYq94d04oEqYhockG0l5f0LhH5SD6ySeueOfCM='; style-src 'sha256-EgrxHNmFs8sEBuwKzxKVUOec/wRm+BRYJwRqNzDuvso='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Home jobs, appliances and lists that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -144,6 +144,7 @@ a.out{display:inline-block;min-height:44px;line-height:44px;margin-right:var(--s
 .note{color:var(--mut);font-size:.9rem}
 #msg{min-height:1.5em;margin:var(--s2) 0}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
+#telly-video{width:100%;max-height:60vh}
 </style>
 </head>
 <body>
@@ -165,6 +166,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="map">Home map</button>
       <button class="btn" type="button" data-tab="coll">Collection</button>
       <button class="btn" type="button" data-tab="bins">Bins</button>
+      <button class="btn" type="button" data-tab="telly">Telly</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -255,6 +257,16 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       </form>
       <label class="field">Search the rules <input id="bins-find" type="search"></label>
       <ul class="list" id="bins-list"></ul>
+    </section>
+
+    <section class="card" id="tab-telly" hidden>
+      <h2>Telly Tadpole: a video shelf that ends</h2>
+      <p class="note">A grown-up picks videos already on this device. They play once in order, then stop. No suggestions and no autoplay of anything else. This is not a lock: a child can still leave the page. The shelf is forgotten when the page closes, and the videos are not copied or sent.</p>
+      <label class="field">Choose videos <input id="telly-pick" type="file" accept="video/*" multiple></label>
+      <ol class="list" id="telly-list"></ol>
+      <div class="row"><button class="btn main" type="button" id="telly-go">Play the shelf</button><button class="btn" type="button" id="telly-clear">Empty the shelf</button></div>
+      <video id="telly-video" controls playsinline hidden></video>
+      <p class="mid" id="telly-done" aria-live="polite"></p>
     </section>
 
     <section class="card">
@@ -526,6 +538,33 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   }
 
   // ----- controls -----
+  // ----- telly tadpole: nothing is kept -----
+  var shelf = [], tellyAt = 0, tellyUrl = "";
+  function tellyStop() {
+    var v = $("telly-video"); v.pause(); v.removeAttribute("src"); v.load(); v.hidden = true;
+    if (tellyUrl) URL.revokeObjectURL(tellyUrl); tellyUrl = "";
+  }
+  function tellyPlay() {
+    var file = shelf[tellyAt], v = $("telly-video");
+    tellyStop();
+    if (!file) { $("telly-done").textContent = "All done. The shelf is finished."; return; }
+    tellyUrl = URL.createObjectURL(file); v.src = tellyUrl; v.hidden = false;
+    $("telly-done").textContent = "Video " + (tellyAt + 1) + " of " + shelf.length;
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+  }
+  function tellyList() {
+    var list = $("telly-list"); list.textContent = "";
+    shelf.forEach(function (f) { list.appendChild(el("li", f.name)); });
+  }
+  $("telly-pick").addEventListener("change", function () {
+    shelf = shelf.concat(Array.prototype.slice.call($("telly-pick").files)).slice(0, 30); $("telly-pick").value = "";
+    tellyStop(); $("telly-done").textContent = ""; tellyList();
+  });
+  $("telly-go").addEventListener("click", function () { if (!shelf.length) { say("Choose a video first."); return; } say(""); tellyAt = 0; tellyPlay(); });
+  $("telly-clear").addEventListener("click", function () { shelf = []; tellyStop(); $("telly-done").textContent = ""; tellyList(); });
+  $("telly-video").addEventListener("ended", function () { tellyAt++; tellyPlay(); });
+  document.addEventListener("click", function (e) { if (e.target.getAttribute && e.target.getAttribute("data-tab") && e.target.getAttribute("data-tab") !== "telly") $("telly-video").pause(); });
+
   function show(name) {
     all("[data-tab]").forEach(function (b) { var on = b.getAttribute("data-tab") === name; b.setAttribute("aria-pressed", on ? "true" : "false"); $("tab-" + b.getAttribute("data-tab")).hidden = !on; });
   }

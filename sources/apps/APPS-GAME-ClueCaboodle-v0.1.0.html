@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://en.wiktionary.org/w/api.php; script-src 'sha256-Cn2A+qlWRJ/z5WIpZyAqY0+Tz6/HevCmojFcv9fbfXU=' 'sha256-nH/C+VEV5LSeRr+dOisBwpsKMJVPgeq/4Y39RXlu0GA='; style-src 'sha256-y6MHbjdTdU+nhFN0jNC3NDrii1yreCPuOS9KVMjpk6k='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://en.wiktionary.org/w/api.php; script-src 'sha256-Cn2A+qlWRJ/z5WIpZyAqY0+Tz6/HevCmojFcv9fbfXU=' 'sha256-tLyyveZUMiu3mnM7RFapLH97ucCjAXt+KacrmHE/ZQo='; style-src 'sha256-WK7T0Nozs/37gE1pau2tUAfMZCa4wFrM0qfa0dagpzc='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Story dice, maps, world notes and treasure hunts that stay on your device.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -166,6 +166,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
 @media print{:root[data-print=cards] .ph,:root[data-print=cards] .modes,:root[data-print=cards] #msg,:root[data-print=cards] main>.note,:root[data-print=cards] main>section{display:none!important}
 :root[data-print=cards] #cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #cards div{border:2px dashed #555;padding:16px;min-height:160px;break-inside:avoid;overflow-wrap:anywhere;white-space:pre-wrap}}
+#cipherOut,#puzzle{overflow-wrap:anywhere;white-space:pre-wrap}#cipherOut{font-size:1.2rem}
 </style>
 </head>
 <body>
@@ -187,6 +188,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="world">World</button>
       <button class="btn" type="button" data-tab="hunt">Hunt</button>
       <button class="btn" type="button" data-tab="wombat">Rhyme</button>
+      <button class="btn" type="button" data-tab="cipher">Cipher</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -236,6 +238,23 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
         <div class="row"><label>Paste a hunt link <input id="paste" type="text"></label><button class="btn" type="button" id="pasteOpen">Open hunt link</button></div>
       </div>
       <div id="play" hidden></div>
+    </section>
+
+    <section class="card" id="tab-cipher" hidden>
+      <h2>Cipher Chinchilla: secret codes</h2>
+      <p class="note">Toy codes for puzzles, not for real secrets. Nothing here is saved.</p>
+      <details><summary>How each code works</summary>
+        <p><strong>Caesar Salad:</strong> every letter moves the same number of places along the alphabet. Only 25 shifts exist, so trying them all breaks it.</p>
+        <p><strong>Vigenere Vinaigrette:</strong> a key word gives a different shift for each letter, repeating. Guessing the key length and counting letters can break it.</p>
+        <p><strong>Enigma Eggbeater:</strong> three wired wheels turn as you type, so each letter is scrambled a new way. A reflector sends the signal back, so the same setting also decodes, and no letter ever becomes itself. This is a simplified model with wheels I, II and III, reflector B, rings at A and no plugboard.</p>
+      </details>
+      <label class="field">Code <select id="cipherKind"><option value="caesar">Caesar Salad</option><option value="vigenere">Vigenere Vinaigrette</option><option value="enigma">Enigma Eggbeater</option></select></label>
+      <label class="field"><span id="cipherKeyName">Shift (1 to 25)</span> <input id="cipherKey" type="text" maxlength="40" autocomplete="off" value="3"></label>
+      <label class="tick" id="cipherBackRow"><input id="cipherBack" type="checkbox"> Decode</label>
+      <label class="field">Message <textarea id="cipherIn" maxlength="600"></textarea></label>
+      <p id="cipherOut" aria-live="polite"></p>
+      <div class="row"><button class="btn main" type="button" id="puzzleMake">Make puzzle</button><button class="btn" type="button" id="puzzleAnswer" hidden>Show the answer</button></div>
+      <p id="puzzle"></p>
     </section>
 
     <section class="card ww" id="tab-wombat" hidden>
@@ -826,6 +845,69 @@ and Australian word list.  It is under the following copyright:
       status.textContent = found.full.size + " rhymes and " + found.close.size + " near rhymes for " + q + ".";
     }, function () { if (wwAsked === q) tell("Rhymes could not load in this browser."); });
   });
+
+  // ----- cipher chinchilla -----
+  var A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  var ROTORS = [["EKMFLGDQVZNTOWYHXUSPAIBRCJ", "Q"], ["AJDKSIRUXBLHWTMCQGZNPYFVOE", "E"], ["BDFHJLCPRTXVZNYEIWGAKMUSQO", "V"]];
+  var REFLECTOR = "YRUHQSLDPXNGOKMIEBFZCWVJAT";
+  function mod(n) { return ((n % 26) + 26) % 26; }
+  function shift(ch, by) { var i = A.indexOf(ch.toUpperCase()); if (i < 0) return ch; var out = A.charAt(mod(i + by)); return ch === ch.toUpperCase() ? out : out.toLowerCase(); }
+  function enigma(text, start) {
+    var pos = start.split("").map(function (c) { return A.indexOf(c); }), out = "";
+    text.split("").forEach(function (ch) {
+      var c = A.indexOf(ch.toUpperCase());
+      if (c < 0) { out += ch; return; }
+      var midAt = pos[1] === A.indexOf(ROTORS[1][1]), rightAt = pos[2] === A.indexOf(ROTORS[2][1]);
+      if (midAt) pos[0] = mod(pos[0] + 1);
+      if (midAt || rightAt) pos[1] = mod(pos[1] + 1);
+      pos[2] = mod(pos[2] + 1);
+      for (var r = 2; r >= 0; r--) c = mod(A.indexOf(ROTORS[r][0].charAt(mod(c + pos[r]))) - pos[r]);
+      c = A.indexOf(REFLECTOR.charAt(c));
+      for (var q = 0; q < 3; q++) c = mod(ROTORS[q][0].indexOf(A.charAt(mod(c + pos[q]))) - pos[q]);
+      out += ch === ch.toUpperCase() ? A.charAt(c) : A.charAt(c).toLowerCase();
+    });
+    return out;
+  }
+  function cipher(text, back) {   // the text coded, or null when the key does not fit
+    var kind = $("cipherKind").value, key = $("cipherKey").value.trim();
+    if (kind === "caesar") {
+      var n = Number(key);
+      if (!(n >= 1 && n <= 25 && Math.floor(n) === n)) return null;
+      return text.split("").map(function (c) { return shift(c, back ? -n : n); }).join("");
+    }
+    key = key.toUpperCase();
+    if (kind === "enigma") return /^[A-Z]{3}$/.test(key) ? enigma(text, key) : null;
+    if (!/^[A-Z]+$/.test(key)) return null;
+    var at = 0;
+    return text.split("").map(function (c) {
+      if (A.indexOf(c.toUpperCase()) < 0) return c;
+      var by = A.indexOf(key.charAt(at++ % key.length));
+      return shift(c, back ? -by : by);
+    }).join("");
+  }
+  var puzzle = null;
+  function paintCipher() {
+    var kind = $("cipherKind").value, out = cipher($("cipherIn").value, $("cipherBack").checked);
+    $("cipherKeyName").textContent = kind === "caesar" ? "Shift (1 to 25)" : kind === "vigenere" ? "Key word (letters)" : "Wheel start (3 letters, such as AAA)";
+    $("cipherBackRow").hidden = kind === "enigma";
+    $("cipherOut").textContent = out === null ? "That key does not fit this code." : out;
+    puzzle = null; $("puzzle").textContent = ""; $("puzzleAnswer").hidden = true;
+  }
+  ["cipherIn", "cipherKey", "cipherBack"].forEach(function (id) { $(id).addEventListener("input", paintCipher); $(id).addEventListener("change", paintCipher); });
+  $("cipherKind").addEventListener("change", function () {
+    $("cipherKey").value = { caesar: "3", vigenere: "LEMON", enigma: "AAA" }[$("cipherKind").value]; $("cipherBack").checked = false; paintCipher();
+  });
+  $("puzzleMake").addEventListener("click", function () {
+    var plain = $("cipherIn").value.trim(), coded = cipher(plain, false);
+    if (!plain || coded === null) { say("Type a message and a key that fits."); return; }
+    say("");
+    var names = { caesar: "Caesar shift", vigenere: "Vigenere key word", enigma: "Enigma wheels I, II, III, reflector B" };
+    var clue = { caesar: "Every letter moved the same number of places.", vigenere: "The key word has " + $("cipherKey").value.trim().length + " letters.", enigma: "The wheels started at " + $("cipherKey").value.trim().toUpperCase() + "." }[$("cipherKind").value];
+    puzzle = { head: "Secret message (" + names[$("cipherKind").value] + "):\n" + coded + "\nClue: " + clue, answer: plain };
+    $("puzzle").textContent = puzzle.head; $("puzzleAnswer").hidden = false;
+  });
+  $("puzzleAnswer").addEventListener("click", function () { if (puzzle) $("puzzle").textContent = puzzle.head + "\nAnswer: " + puzzle.answer; });
+  paintCipher();
 
   // ----- controls -----
   function show(name) {

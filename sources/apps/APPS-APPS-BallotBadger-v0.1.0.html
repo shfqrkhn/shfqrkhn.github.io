@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ldaKmM1VItakDAQOX20bzNFKjc3Qk7tQb9h3gt8c4Y8='; style-src 'sha256-Rx8Lt3NBgPflxCOSdK5Ssuuwixk2iV1PdtFvWMZlrSY='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7YlagOXJWk4tKpaESY/17Ro5oL0GY/OaE2Z7/otEvTs='; style-src 'sha256-WYXTCFkYwNvzgYE6q2AEXBqdyGncvMiDh0UfFxJMGDY='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Compare ways of counting votes, and test how good your estimates are.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -151,6 +151,7 @@ select,input[type=text],input[type=number]{font:inherit;color:inherit;min-height
 .stats td span{display:block;color:var(--mut)}
 #msg{min-height:1.5em;margin:var(--s2) 0}
 input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
+#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;max-width:360px}#mapResult{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -171,6 +172,8 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
       <button class="btn" type="button" data-tab="guess">Estimates</button>
       <button class="btn" type="button" data-tab="facts">Countries</button>
       <button class="btn" type="button" data-tab="law">Laws</button>
+      <button class="btn" type="button" data-tab="mayor">Mayor</button>
+      <button class="btn" type="button" data-tab="map">Districts</button>
     </nav>
     <p id="msg" role="status"></p>
 
@@ -228,6 +231,26 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
         <li>Committee meetings often have separate transcripts and reports.</li>
         <li>A debate is not the law. Read the final text as passed, and check for later changes.</li>
       </ul>
+      <h3>Vote Vulture: your view against recorded votes</h3>
+      <p>Pick a bill you care about, write down how you would vote, then look up how members did. Canada's House of Commons votes are listed at <a href="https://openparliament.ca/votes/" target="_blank" rel="noopener noreferrer">openparliament.ca</a>, which is not a government site. This page does not fetch or score anything.</p>
+    </section>
+
+    <section class="card" id="tab-mayor" hidden>
+      <h2>Mayor Muddle: run a town for eight years</h2>
+      <p class="note">A made-up game. The costs and effects are invented and teach only that every choice trades something. Nothing is saved.</p>
+      <p class="mid" id="mayorState"></p>
+      <p id="mayorText" aria-live="polite"></p>
+      <div class="row" id="mayorChoices"></div>
+      <div class="row"><button class="btn" type="button" id="mayorNew">New term</button></div>
+    </section>
+
+    <section class="card" id="tab-map" hidden>
+      <h2>Boundary Bandit: redraw districts, see who wins</h2>
+      <p class="note">25 voters, 10 for Circle and 15 for Triangle, make 5 districts of 5. Pick a district, then tap squares to move them into it. Each district must be one joined piece. Nothing is saved.</p>
+      <div class="row" id="districtPick"></div>
+      <div id="grid"></div>
+      <p id="mapResult" aria-live="polite"></p>
+      <div class="row"><button class="btn" type="button" id="mapRows">Show rows</button><button class="btn" type="button" id="mapSqueeze">Show a squeeze</button></div>
     </section>
 
     <div id="tab-facts" hidden>
@@ -333,6 +356,75 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     } catch (e) {}
     say("Could not save on this device. Use Save a copy.");
   }
+
+  // ----- mayor muddle -----
+  var ISSUES = [["The main road is cracking.", [["Rebuild it", -30, 12], ["Patch it", -8, -4]]], ["A storm floods the low streets.", [["Build drains", -35, 10], ["Hand out sandbags", -10, -8]]],
+    ["The library wants longer hours.", [["Fund the hours", -14, 9], ["Say no", 0, -7]]], ["A factory asks for a tax break.", [["Grant it", -12, 6], ["Refuse", 6, -5]]],
+    ["Bus riders ask for more buses.", [["Add buses", -22, 11], ["Raise fares", 8, -9]]], ["The budget is tight.", [["Raise taxes", 30, -12], ["Cut park care", 14, -10]]],
+    ["A park could be sold for housing.", [["Sell it", 28, -10], ["Keep it", 0, 5]]], ["A heat wave arrives.", [["Open cooling rooms", -10, 8], ["Do nothing", 0, -12]]]];
+  var mayor;
+  function mayorNew() { mayor = { year: 0, money: 50, mood: 60 }; paintMayor(""); }
+  function paintMayor(note) {
+    var over = mayor.year >= ISSUES.length, box = $("mayorChoices");
+    box.textContent = "";
+    $("mayorState").textContent = (over ? "Term over" : "Year " + (mayor.year + 1)) + " | Treasury " + mayor.money + " | Town mood " + mayor.mood + " of 100";
+    if (over) {
+      $("mayorText").textContent = "Term over. " + (mayor.money < 0 ? "The town is in debt" : "The books balance") + " and people are " + (mayor.mood >= 60 ? "pleased." : mayor.mood >= 40 ? "so-so." : "grumbling.");
+      return;
+    }
+    $("mayorText").textContent = note + ISSUES[mayor.year][0];
+    ISSUES[mayor.year][1].forEach(function (c) {
+      var b = el("button", c[0] + " (money " + (c[1] > 0 ? "+" : "") + c[1] + ")", "btn"); b.type = "button";
+      b.addEventListener("click", function () {
+        mayor.money += c[1] + 10; mayor.mood = Math.max(0, Math.min(100, mayor.mood + c[2] - (mayor.money < 0 ? 5 : 0))); mayor.year++;
+        paintMayor("Taxes brought in 10. ");
+      });
+      box.appendChild(b);
+    });
+  }
+  $("mayorNew").addEventListener("click", mayorNew);
+  mayorNew();
+
+  // ----- boundary bandit -----
+  var VOTERS = "1110011100110000010001000";   // 1 = Circle
+  var ROWS = "1111122222333334444455555", SQUEEZE = "1111233122344223445534555";
+  var plan = ROWS.split(""), district = "1";
+  function joined(cells) {
+    var seen = [cells[0]], i = 0;
+    while (i < seen.length) {
+      var c = seen[i++];
+      [c - 5, c + 5, c % 5 ? c - 1 : -1, c % 5 < 4 ? c + 1 : -1].forEach(function (n) { if (cells.indexOf(n) >= 0 && seen.indexOf(n) < 0) seen.push(n); });
+    }
+    return seen.length === cells.length;
+  }
+  function paintMap() {
+    var grid = $("grid"); grid.textContent = "";
+    plan.forEach(function (d, i) {
+      var circle = VOTERS.charAt(i) === "1", b = el("button", (circle ? "\u25CF" : "\u25B2") + d, "btn"); b.type = "button";
+      b.setAttribute("aria-label", "Row " + (Math.floor(i / 5) + 1) + " column " + (i % 5 + 1) + ", " + (circle ? "Circle" : "Triangle") + " voter, district " + d);
+      b.style.padding = "0"; b.style.minHeight = "48px";
+      b.style.borderWidth = "3px"; b.style.borderStyle = ["solid", "dashed", "dotted", "double", "groove"][d - 1];
+      b.addEventListener("click", function () { plan[i] = district; paintMap(); $("grid").children[i].focus(); });
+      grid.appendChild(b);
+    });
+    all("#districtPick button").forEach(function (b) { b.setAttribute("aria-pressed", b.textContent === "District " + district ? "true" : "false"); });
+    var wins = [0, 0], notes = [];
+    for (var d = 1; d <= 5; d++) {
+      var cells = []; plan.forEach(function (x, i) { if (x === String(d)) cells.push(i); });
+      if (cells.length !== 5) notes.push("District " + d + " has " + cells.length + " voters and needs exactly 5.");
+      else if (!joined(cells)) notes.push("District " + d + " is not joined up.");
+      else wins[cells.filter(function (i) { return VOTERS.charAt(i) === "1"; }).length >= 3 ? 0 : 1]++;
+    }
+    $("mapResult").textContent = "Votes: Circles 10, Triangles 15.\n" + (notes.length ? notes.join("\n") : "Seats: Circles win " + wins[0] + " districts, Triangles win " + wins[1] + ".");
+  }
+  [1, 2, 3, 4, 5].forEach(function (d) {
+    var b = el("button", "District " + d, "btn"); b.type = "button";
+    b.addEventListener("click", function () { district = String(d); paintMap(); });
+    $("districtPick").appendChild(b);
+  });
+  $("mapRows").addEventListener("click", function () { plan = ROWS.split(""); paintMap(); });
+  $("mapSqueeze").addEventListener("click", function () { plan = SQUEEZE.split(""); paintMap(); });
+  paintMap();
 
   // ----- look -----
   function sys() { return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) ? "charcoal" : "paper"; }

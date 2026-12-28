@@ -399,6 +399,21 @@ class PantryPanda(unittest.TestCase):
                     .filter(e => !e.labels.length && !e.getAttribute('aria-label')).map(e => e.outerHTML)""")
                 self.assertEqual(unnamed, [], name)
 
+    def test_allergen_anteater_flags_listed_words_and_promises_nothing(self):
+        self.tab("Allergens")
+        self.page.check("#diet-milk")
+        self.page.check("#diet-peanut")
+        self.page.fill("#dietText", "Plain flour, BUTTER, eggplant, peanuts")
+        self.click("Check ingredients")
+        said = self.page.locator("#dietOut").inner_text()
+        self.assertIn("Milk: butter", said)
+        self.assertIn("Peanuts: peanuts", said)
+        self.assertNotIn("Egg", said)
+        self.page.fill("#dietText", "rice, water")
+        self.click("Check ingredients")
+        self.assertIn("not a promise", self.page.locator("#dietOut").inner_text())
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+
 
 if __name__ == "__main__":
     unittest.main()

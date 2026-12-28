@@ -361,6 +361,17 @@ class DitherDodo(unittest.TestCase):
             self.options(["C", "D"])
             self.assertTrue(self.page.is_visible("#ask"))
 
+    def test_predictable_pigeon_learns_a_pattern(self):
+        self.page.click("#tab-odds")
+        for n in range(40):
+            self.page.click("#odds-left" if n % 2 else "#odds-right")
+        said = self.page.inner_text("#odds-score")
+        self.assertIn("40 taps", said)
+        self.assertGreaterEqual(int(said.split("guessed ")[1].split()[0]), 30)
+        self.page.click("#odds-reset")
+        self.assertIn("0 taps", self.page.inner_text("#odds-score"))
+        self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), 390)
+
 
 if __name__ == "__main__":
     unittest.main()
