@@ -324,7 +324,7 @@ class PageParrot(unittest.TestCase):
         first.fill("#line", "2")
         self.assertEqual((self.saved()["text"], self.saved()["line"]), ("newer", 2))
 
-    def epub(self, extra=None, long=False):
+    def epub(self, extra=None, long=False, first=None):
         out = io.BytesIO()
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
             z.writestr("mimetype", "application/epub+zip", zipfile.ZIP_STORED)
@@ -334,7 +334,7 @@ class PageParrot(unittest.TestCase):
                        '<item id="b" href="text/two%20b.xhtml"/><item id="a" href="text/one.xhtml"/></manifest>'
                        '<spine><itemref idref="a"/><itemref idref="b"/></spine></package>')
             page = '<html xmlns="http://www.w3.org/1999/xhtml"><head><title>t</title><style>p{}</style></head><body>%s</body></html>'
-            z.writestr("OEBPS/text/one.xhtml", page % ("<h1>Opening</h1><p>The <em>red</em> hen.</p><script>alert(1)</script>"
+            z.writestr("OEBPS/text/one.xhtml", first or page % ("<h1>Opening</h1><p>The <em>red</em> hen.</p><script>alert(1)</script>"
                                                       + ("<p>%s</p>" % ("word " * 800)) * (8 if long else 0)))
             z.writestr("OEBPS/text/two b.xhtml", page % "<h2>Later</h2><p>&lt;img src=x&gt; done</p>")
             for name, data in (extra or {}).items():
@@ -355,6 +355,13 @@ class PageParrot(unittest.TestCase):
         self.click("Show text")
         self.assertFalse(self.page.locator("#bookNav").is_visible())
         self.assertEqual(self.words(), ["My", "own", "words."])
+
+    def test_odd_style_tags_leave_the_words_and_no_style_rules(self):
+        first = ('<html xmlns="http://www.w3.org/1999/xhtml"><head><title>t</title><style/></head><body>'
+                 '<p style="color:red">Kept words.</p><style>p{}</style ><p>Also kept.</p></body></html>')
+        self.page.locator("#epub").set_input_files(self.epub(first=first))
+        self.page.wait_for_selector("#bookNav:not([hidden])")
+        self.assertEqual(self.words(), ["Kept", "words.", "Also", "kept."])
 
     def test_long_chapters_are_split_and_locked_books_refused(self):
         self.page.locator("#epub").set_input_files(self.epub(long=True))

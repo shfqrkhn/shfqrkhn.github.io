@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9FVTK1YmPcFVLcNBu2rD98CtqQFHZuMwnsNbdeBJaf8=' 'sha256-MehVIPxct+a1u4hJkYzA9KvYyaWTYsbBhDaoN6d8VY4='; style-src 'sha256-gDKnm3TgDlFKqtGXOLPSvHWPePq8CzoH8voaC2Q/XnE='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6YdT4XohT4nK+keWvTFDxzs0XmnZkaPmEPr5izlsRhg=' 'sha256-MehVIPxct+a1u4hJkYzA9KvYyaWTYsbBhDaoN6d8VY4='; style-src 'sha256-gDKnm3TgDlFKqtGXOLPSvHWPePq8CzoH8voaC2Q/XnE='; img-src data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Hear your text read aloud, play two reading games and bind an article into an e-book.">
 <meta name="application-version" content="0.1.0"> <!-- keep equal to the version in the file name; the build checks it -->
@@ -384,7 +384,7 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
   function words_of(node, out) {
     for (var c = node.firstChild; c; c = c.nextSibling) {
       if (c.nodeType === 3) out.push(c.nodeValue.replace(/\s+/g, " "));
-      else if (c.nodeType === 1 && !/^(script|style|svg|math)$/i.test(c.localName)) {
+      else if (c.nodeType === 1 && !/^(script|style|x-style|svg|math)$/i.test(c.localName)) {
         var block = /^(p|div|h[1-6]|li|br|tr|blockquote|section|pre|figcaption)$/i.test(c.localName);
         if (block) out.push("\n");
         words_of(c, out);
@@ -402,8 +402,9 @@ input[type=file]{display:block;max-width:100%;min-height:44px;font:inherit}
     var list = [], total = 0;
     for (var ref of tags(opf, "itemref")) {
       var href = items.get(ref.getAttribute("idref")); if (!href) continue;
-      var name = new URL(href.split("#")[0], "http://x/" + folder).pathname.slice(1), source = await read(decodeURIComponent(name)), before;
-      do { before = source; source = source.replace(/<style\b[\s\S]*?<\/style\s*>/gi, "").replace(/\sstyle\s*=\s*("[^"]*"|'[^']*')/gi, ""); } while (source !== before);
+      var name = new URL(href.split("#")[0], "http://x/" + folder).pathname.slice(1);
+      // renamed, not cut: an inline style would trip this page's policy when parsed, and words_of skips x-style
+      var source = (await read(decodeURIComponent(name))).replace(/<(\/?)style\b/gi, "<$1x-style").replace(/\sstyle(\s*=\s*["'])/gi, " data-style$1");
       var doc = readXml(source, "application/xhtml+xml");
       if (doc.getElementsByTagName("parsererror").length) doc = readXml(source, "text/html");
       var text = words_of(doc.body || doc.documentElement, []).join("").replace(/ *\n\s*/g, "\n").trim();
